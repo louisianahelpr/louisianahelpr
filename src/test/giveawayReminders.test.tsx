@@ -20,11 +20,17 @@
  * @mutate supabase/migrations/20261119200128_giveaway_reminders.sql | giveaway_reminders boolean NOT NULL DEFAULT true; | giveaway_reminders boolean NOT NULL DEFAULT false;
  * @mutate src/components/sponsor/Sections.tsx | href={enterUrl} target="_blank" | href={C.links.website} target="_blank"
  * @mutate src/pages/sponsor/SponsorPage.tsx | const enterUrl = entryQ.data ?? C.links.facebookPage; | const enterUrl = C.links.website;
+ * @mutate supabase/migrations/20261128215519_giveaway_reminder_its_here_evening.sql |    SET send_at = '2026-12-01 20:15:00 America/Chicago', |    SET send_at = '2026-12-01 09:00:00 America/Chicago',
  * @mutate supabase/migrations/20261122012526_giveaway_reminders_daily_entry_copy.sql |  WHERE key IN ('not_too_late_dec5', 'not_too_late_dec10', 'not_too_late_dec15', 'not_too_late_dec19') |  WHERE key IN ('not_too_late_dec5', 'not_too_late_dec10', 'not_too_late_dec15')
  *
  * Owner 2026-11-21 ("All the rules will be on Facebook not our website."; each day is its own entry): the words are the
  * seed's as reworded by every later guarded UPDATE (20261122012526). Before that date this pinned the seed's "Enter once
  * for a chance at all 25 days" / "One entry covers every day left", which the new entry method made untrue.
+ *
+ * Owner 2026-11-28 (pop-up, new daily times: entries close 7 PM; the 8 PM post names the winner and opens the next day;
+ * Day 1 still closes Tue Dec 1 8 AM, its winner posted at 8 PM with Day 2): nothing is open from 8 AM to 8 PM on Dec 1,
+ * so "It's here! Enter today's..." moved from 09:00 to 20:15 (20261128215519, a guarded UPDATE of send_at). Backend
+ * proof: giveawayReminders.pglite.mjs (EVENING_MIGRATION=skip red; the owner-set-time guard shown red by dropping it).
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -64,7 +70,8 @@ function seededRows(): Array<{ key: string; at: string; message: string; link: s
 /**
  * The words each reminder ends up with: the seed, then every later migration's
  * `UPDATE public.giveaway_reminders SET message = '<new>' ... WHERE key [= '<k>' | IN (...)] AND message = '<old>'`,
- * in file order, applied only where the row still holds <old> (as the database does).
+ * in file order, applied only where the row still holds <old> (as the database does); likewise each guarded
+ * `UPDATE ... SET send_at = '<new>' ... WHERE key = '<k>' AND send_at = '<old>'` moves a reminder's time.
  */
 function effectiveRows(): Array<{ key: string; at: string; message: string; link: string }> {
   const rows = seededRows().map((r) => ({ ...r }));
@@ -74,7 +81,14 @@ function effectiveRows(): Array<{ key: string; at: string; message: string; link
     "g",
   );
   const unq = (x: string) => x.replace(/''/g, "'");
+  const when = new RegExp(
+    `UPDATE public\\.giveaway_reminders SET send_at = '([0-9-]+ [0-9:]+) America/Chicago', updated_at = now\\(\\) WHERE key = ${sqlStr} AND send_at = '([0-9-]+ [0-9:]+) America/Chicago';`,
+    "g",
+  );
   for (const m of all.filter((x) => MIG && x.f > MIG.f)) {
+    for (const u of m.sql.matchAll(when)) {
+      for (const r of rows) if (r.key === unq(u[2]) && r.at === u[3]) r.at = u[1];
+    }
     for (const u of m.sql.matchAll(upd)) {
       const keys = u[2] ? [u[2]] : [...u[3].matchAll(/'([a-z0-9_]+)'/g)].map((k) => k[1]);
       for (const r of rows) if (keys.includes(r.key) && r.message === unq(u[4])) r.message = unq(u[1]);
@@ -89,13 +103,15 @@ describe("25 Days giveaway reminders (owner 11-19)", () => {
     const r = effectiveRows();
     expect(r.map((x) => `${x.at} | ${x.message}`)).toEqual([
       "2026-11-30 18:00:00 | 🎄 25 Days of Louisiana Giveaways starts tomorrow! A new giveaway every day. Tap for details.",
-      "2026-12-01 09:00:00 | It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁",
+      "2026-12-01 20:15:00 | It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁",
       "2026-12-05 18:00:00 | It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.",
       "2026-12-10 18:00:00 | It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.",
       "2026-12-15 18:00:00 | It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.",
       "2026-12-19 18:00:00 | It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.",
       "2026-12-23 18:00:00 | Last chance! Only a few days of giveaways left 🎄",
     ]);
+    // Owner 2026-11-28: Day 1 closes Dec 1 at 8 AM and Day 2 opens at the 8 PM post, so nothing pushes "enter today"
+    // on Dec 1 before 8 PM; the 6 PM pushes on other days come an hour before the 7 PM close.
     // Owner 2026-11-21: each day is its own entry, so no reminder may say one entry covers every day.
     expect(r.filter((x) => /enter once|one entry covers|all 25 days/i.test(x.message))).toEqual([]);
     expect(new Set(r.map((x) => x.key)).size).toBe(r.length);

@@ -15,6 +15,11 @@
  * rewords the reminders that said "enter once" / "one entry covers every day left", only where the message is still the
  * seeded text (an owner-edited row keeps her words). Applied 3x after the seed.
  *
+ * 20261128215519 (owner 2026-11-28: entries close 7 PM, the 8 PM post names the winner and opens the next day; Day 1
+ * still closes Tue Dec 1 8 AM): moves its_here from Dec 1 09:00 to 20:15 Louisiana time, only while it still holds 09:00
+ * (an owner-set time survives). Applied 3x after the copy migration.
+ *   EVENING_MIGRATION=skip node src/test/pglite/giveawayReminders.pglite.mjs # RED: its_here stays at 09:00
+ *
  * World: cut-down tables carrying the columns the sweep reads. Stubbed, and said so: is_test_subject = a test_accounts
  * list (its own proof: adminAlertsSkipTestAccounts.pglite.mjs); sponsor_25days_on_for = audience 'everyone', or
  * 'testers' and the member is in a testers list (the real one asks feature_enabled_for_user); auth.uid() = NULL.
@@ -30,6 +35,8 @@ const THIS = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminders.sq
 if (!THIS) throw new Error("migration not found");
 const COPY = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminders_daily_entry_copy.sql"));
 if (!COPY) throw new Error("copy migration not found");
+const EVENING = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminder_its_here_evening.sql"));
+if (!EVENING) throw new Error("evening migration not found");
 
 const MUTANTS = {
   noDedupe: ["      ON CONFLICT (reminder_key, user_id) DO NOTHING\n", "      ON CONFLICT (reminder_key, user_id) DO UPDATE SET sent_at = now()\n"],
@@ -93,6 +100,9 @@ await db.exec(`UPDATE public.giveaway_reminders SET message = 'Owner''s own word
 if (process.env.COPY_MIGRATION !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + COPY, "utf8"));
 }
+if (process.env.EVENING_MIGRATION !== "skip") {
+  for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + EVENING, "utf8"));
+}
 
 const q = async (sql) => (await db.query(sql)).rows;
 const safe = async (sql) => { try { return await q(sql); } catch (e) { return { error: String(e.message ?? e) }; } };
@@ -114,13 +124,19 @@ const rows = await safe(`SELECT key, to_char(send_at AT TIME ZONE 'America/Chica
 const seeded = Array.isArray(rows) ? rows.map((r) => `${r.at} ${r.message} ${r.link}`) : [];
 check(JSON.stringify(seeded) === JSON.stringify([
  "2026-11-30 18:00 🎄 25 Days of Louisiana Giveaways starts tomorrow! A new giveaway every day. Tap for details. /25days",
-  "2026-12-01 09:00 It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁 /25days",
+  "2026-12-01 20:15 It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁 /25days",
   "2026-12-05 18:00 It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win. /25days",
   "2026-12-10 18:00 It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win. /25days",
   "2026-12-15 18:00 It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win. /25days",
   "2026-12-19 18:00 Owner's own words for Dec 19. /25days",
   "2026-12-23 18:00 Last chance! Only a few days of giveaways left 🎄 /25days",
-]), "schedule in Louisiana time; the 11-21 daily-entry words replace the old 'enter once' ones; an owner-edited row keeps her words");
+]), "schedule in Louisiana time; the 11-21 daily-entry words replace the old 'enter once' ones; an owner-edited row keeps her words; It's here goes at 8:15 PM, after the 8 PM post that opens Day 2");
+
+// An owner-set time for its_here survives a replay of the evening move.
+await safe(`UPDATE public.giveaway_reminders SET send_at = '2026-12-01 21:00:00 America/Chicago' WHERE key = 'its_here'`);
+await db.exec(readFileSync(MIG_DIR + EVENING, "utf8"));
+const kept = await safe(`SELECT to_char(send_at AT TIME ZONE 'America/Chicago', 'HH24:MI') AS at FROM public.giveaway_reminders WHERE key = 'its_here'`);
+check(Array.isArray(kept) && kept[0]?.at === "21:00", "the evening move touches its_here only while it still holds 09:00");
 
 // Make one reminder due now, one 7 hours past (too late), one in an hour (too early); the rest stay in December.
 await safe(`UPDATE public.giveaway_reminders SET send_at = now() - interval '1 minute' WHERE key = 'starts_tomorrow'`);

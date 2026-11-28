@@ -32,6 +32,7 @@ import {
   serviceFeeCentsFor,
 } from "../_shared/jobCheckout.ts";
 import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
+import { checkoutSurface, closeOtherKindOpenPages, openLivePage, pageAnswer, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 import {
   CARD_HOLD_CHECKOUT_API_VERSION,
   CARD_HOLD_COPY,
@@ -216,6 +217,8 @@ async function underBanReview(
   return null;
 }
 const PAYER_UNDER_REVIEW = "This payment can't go through right now. Please contact support.";
+// Phase W: no page could be opened just now (a Stripe page that would not close, or kept coming back closed).
+const TIP_TRY_AGAIN = "Could not start the tip just now. Nothing was charged. Please try again in a few minutes.";
 /** Q1415 (c): a poster's own refund held by an open ban review. Names no review. */
 const REFUND_UNDER_REVIEW = "This refund can't go through right now. Your job and payment were not changed. Please contact support.";
 
@@ -2498,14 +2501,46 @@ serve(async (req) => {
       // Stripe's card fee on the whole charge.
       const tipQuote = tipChargeBreakdown(tipCents);
 
+      // ── Which page (phase W, owner 2026-11-27: "checkout should never leave the app/site") ──
+      // The website asks for Stripe's form inside our own sheet (embedded); the app and old builds keep the hosted page
+      // ({url}). Same session, same destination charge and fee, same webhook (_shared/embeddedCheckout.ts).
+      const surface = await checkoutSurface(supabaseAdmin, user, body, stripeMode);
+      // One payable page per tip: the two kinds of page carry different keys, so this same tip (this tipper, job,
+      // Helpr and amount) opened on the website after the app could leave two open pages. An open page of the other
+      // kind recorded in the last 24 hours (a Checkout Session lives at most 24 h) is closed first, newest five only (a
+      // tip has no expiry handler, so closed pages stay pending rows; lh-money-escrow review 11-27). A read fault fails
+      // closed: no page. Accepted, as for the gift card: an app and a website request at the SAME moment can each open
+      // a page before either ledger row exists; a second tip is charged only if the tipper pays both pages.
+      const { data: pendingTips, error: pendingTipsErr } = await supabaseAdmin
+        .from("tips")
+        .select("stripe_session_id")
+        .eq("job_id", jobId)
+        .eq("tipper_id", user.id)
+        .eq("helper_id", helperId)
+        .eq("amount", tipCents / 100)
+        .eq("payment_status", "pending")
+        .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (pendingTipsErr) {
+        console.error(JSON.stringify({ event: "tip_open_page_read_failed", job_id: jobId, detail: String(pendingTipsErr.message ?? pendingTipsErr).slice(0, 200) }));
+        return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
+      }
+      const closedTipPages = await closeOtherKindOpenPages(stripe.checkout.sessions,
+        ((pendingTips ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "tip_page");
+      // Paid is not an error: the tip went through (answered like Declutter's { paid: true }), never shown again.
+      if (closedTipPages === "paid") return new Response(JSON.stringify({ paid: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+      if (closedTipPages === "try_again") return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
+
       // A tip is a DESTINATION charge (transfer_data to the Helpr's account):
       // Stripe refuses it, before any money moves, when that account cannot
       // receive money. Not live-gated (lead 2026-10-23): the refusal is made
       // LOUD instead, a plain sentence for the poster and an ops alert
       // (error_logs) once a day (_shared/livePayoutHold.ts).
       let session;
+      let tipPageOutcome: "paid" | "try_again" | null = null;
       try {
-        session = await payerWallet((walletCustomer, walletRetry) => stripe.checkout.sessions.create({
+        const openTipPage = (keyExtra: string) => payerWallet((walletCustomer, walletRetry) => stripe.checkout.sessions.create({
         customer: walletCustomer,
         line_items: [
           {
@@ -2546,8 +2581,11 @@ serve(async (req) => {
             helper_cents: String(tipQuote.helperCents),
           },
         },
-        success_url: buildRedirectUrl(`/posts?tip=success`, isNative),
-        cancel_url: buildRedirectUrl(`/posts`, isNative),
+        // Embedded (phase W): Stripe sends the tab to the same success page; closing our sheet is the way back.
+        ...surfaceRedirects(surface, {
+          success_url: buildRedirectUrl(`/posts?tip=success`, isNative),
+          cancel_url: buildRedirectUrl(`/posts`, isNative),
+        }, buildRedirectUrl(`/posts?tip=success`, false)),
         metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" },
       }, {
         // Dedupe client retries (double-tap, network retry) without blocking a
@@ -2564,10 +2602,17 @@ serve(async (req) => {
         // only replay a session whose money fields are identical.
         // A crew tip names its member too, so tipping two members the same
         // amount in one attempt window is two sessions, not one replayed.
+        // Phase W: the embedded page has its own key (":embedded"); keyExtra is set only for a page made again after
+        // Stripe replayed a CLOSED one (openLivePage). The hosted key is unchanged.
         idempotencyKey: tipAttemptId
-          ? `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${tipAttemptId}${walletRetry ? ":new-wallet" : ""}`
-          : `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${Math.floor(Date.now() / 600_000)}${walletRetry ? ":new-wallet" : ""}`,
+          ? `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${tipAttemptId}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`
+          : `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${Math.floor(Date.now() / 600_000)}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
       }));
+        // A repeated key makes Stripe answer with the SAVED body of the first create ("open", the old url or secret)
+        // after that page was closed or paid, so the page's LIVE status decides (openLivePage).
+        const opened = await openLivePage(stripe.checkout.sessions, openTipPage, "tip_page");
+        if (opened.kind === "open") session = opened.session;
+        else tipPageOutcome = opened.kind;
       } catch (tipErr) {
         const refused = await noteDestinationChargeRefused(tipErr, {
           fn: "create-payment",
@@ -2577,6 +2622,11 @@ serve(async (req) => {
         });
         if (refused) throw new PublicError(refused);
         throw tipErr;
+      }
+
+      if (tipPageOutcome === "paid") return new Response(JSON.stringify({ paid: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+      if (tipPageOutcome === "try_again" || !session) {
+        return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
       }
 
       // Ledger row for the webhook to reconcile against. The idempotency key
@@ -2606,7 +2656,20 @@ serve(async (req) => {
         }
       }
 
-      return new Response(JSON.stringify({ url: session.url }), {
+      // Hosted: `{ url }`, exactly as before. Embedded: the client secret and the publishable key of the session's own
+      // mode. A page that cannot be shown on this surface is closed: no payment is taken on a page never shown.
+      const tipAnswer = pageAnswer(session, surface);
+      if (!tipAnswer) {
+        const unshowableTipPage = session.id;
+        console.error(JSON.stringify({ event: "tip_page_unshowable", session: unshowableTipPage, surface }));
+        try {
+          await stripe.checkout.sessions.expire(unshowableTipPage);
+        } catch (e) {
+          console.error(JSON.stringify({ event: "tip_page_unshowable_close_failed", session: session.id, detail: String(e).slice(0, 200) }));
+        }
+        throw new PublicError("Could not start the tip — please try again");
+      }
+      return new Response(JSON.stringify(tipAnswer), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
     }

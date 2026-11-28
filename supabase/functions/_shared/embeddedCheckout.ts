@@ -153,7 +153,7 @@ export async function closeOtherKindOpenPages(
     try {
       await sessions.expire(id);
     } catch (e) {
-      console.log(JSON.stringify({ event: `${event}_expire_refused`, session: id, detail: String(e).slice(0, 200) }));
+      console.error(JSON.stringify({ event: `${event}_expire_refused`, session: id, detail: String(e).slice(0, 200) }));
       const again = await sessions.retrieve(id);
       if (again.status === "complete") return "paid";
       // Closed meanwhile (another request, or it ran out): nothing payable is left.

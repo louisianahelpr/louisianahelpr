@@ -12,7 +12,9 @@ import {
 import { formatPriceExact } from "@/lib/format";
 import { toast } from "sonner";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
-import { openExternalUrl } from "@/lib/openExternalUrl";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checkoutPage";
+import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { userFacingError } from "@/lib/userFacingError";
 import { report } from "@/lib/errorLogger";
@@ -41,6 +43,10 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
   // ME-007: one id per opening of the prompt. The server salts the Stripe
   // idempotency key with it, so a retry while open collapses onto one
   // session and a deliberate second tip after reopening gets its own.
+  // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch); the
+  // app keeps Stripe's hosted page in the in-app browser sheet.
+  const embeddedOn = useFeature("embedded_checkout");
+  const checkoutPage = useCheckoutPage();
   const tipAttemptIdRef = useRef<string>(crypto.randomUUID());
   useEffect(() => {
     if (open) tipAttemptIdRef.current = crypto.randomUUID();
@@ -77,10 +83,12 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     }
     hapticMedium();
     setSending(true);
+    // Phase W: the website asks for Stripe's form in our own sheet; the server may still answer hosted.
+    const askEmbedded = asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {};
     try {
       const { data, error } = await supabase.functions.invoke("create-payment", {
         // helperId: undefined on a single-helper job, dropped by JSON.
-        body: { action: "tip", jobId, amount: tipAmount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, helperId },
+        body: { action: "tip", jobId, amount: tipAmount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, helperId, ...askEmbedded },
       });
       // A non-2xx makes the SDK throw a FunctionsHttpError whose message is the
       // useless "Edge Function returned a non-2xx status code" — while the real
@@ -89,8 +97,12 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
       // could never work reported a generic failure. Read the body first.
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send your tip — try again?"));
       if (data?.error) throw new Error(data.error);
-      if (data?.url) { hapticSuccess(); await openExternalUrl(data.url, () => onClose()); }
-      else throw new Error("Couldn't start checkout. Please try again.");
+      // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
+      if (data?.paid === true) { hapticSuccess(); toast.success("Your tip went through."); onClose(); return; }
+      const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
+      if (!page) throw new Error("Couldn't start checkout. Please try again.");
+      await checkoutPage.open(page, () => onClose());
+      hapticSuccess();
     } catch (err: unknown) {
       hapticError();
       report(err, { tags: { source: "money.tip", action: "tip", screen: currentScreen() }, context: { jobId } });
@@ -106,6 +118,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
   // Board 180 ("tip later"): the same step as the Job done screen's tip,
   // reached from the completed card or a notification.
   return (
+    <>
     <Dialog open={open} onOpenChange={onClose}>
       {/* Area 03 L11 (design audit 11-18): the tip sheet has its close X, like every other sheet with a choice in it. */}
       <DialogContent keepClose>
@@ -136,5 +149,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
         )}
       </DialogContent>
     </Dialog>
+    {checkoutPage.sheet}
+    </>
   );
 }

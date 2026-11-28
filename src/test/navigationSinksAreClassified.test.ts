@@ -199,10 +199,8 @@ const CLASSIFIED: Record<string, string> = {
   "hooks/useStartPayoutSetup.ts::data.url": STRIPE_EDGE_URL,
   // Q2453: startDeliveryTip() returns declutter-checkout delivery_tip's Stripe page url (server-built).
   "components/identity/IdentityCheckSheet.tsx::data.url": STRIPE_EDGE_URL,
-  "components/CompletionPrompts.tsx::data.url": STRIPE_EDGE_URL,
   "components/JobBoostDialog.tsx::data.url": STRIPE_EDGE_URL,
   "components/PayoutSetupForm.tsx::data.url": STRIPE_EDGE_URL,
-  "components/TipDialog.tsx::data.url": STRIPE_EDGE_URL,
   "components/profile/BackgroundCheckCard.tsx::data.url": STRIPE_EDGE_URL,
   "components/profile/SubscriptionTab.tsx::data.url": STRIPE_EDGE_URL,
   // Shops M1: requestOrder() returns shop-checkout's Checkout session url (server-built).
@@ -222,8 +220,8 @@ const CLASSIFIED: Record<string, string> = {
   // startCardSave() returns declutter-card's Checkout (setup) session url (server-built).
   "components/declutter/DeclutterOfferPanel.tsx::url": STRIPE_EDGE_URL,
   // Phase W (11-27): the hosted half of useCheckoutPage, the page an edge function answered (checkoutPageFrom reads
-  // data.url); Declutter's cart Pay (DeclutterTradeViews) and the gift card checkout (pages/profile/GiftCard.tsx)
-  // open it through here now.
+  // data.url); Declutter's cart Pay (DeclutterTradeViews), the gift card checkout (pages/profile/GiftCard.tsx) and the
+  // job tip (TipDialog, CompletionPrompts) open it through here now.
   "components/payments/useCheckoutPage.tsx::page.url": STRIPE_EDGE_URL,
   "pages/post-job/useJobSubmit.ts::paymentUrl": STRIPE_EDGE_URL,
   "lib/escrowCheckout.ts::url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",

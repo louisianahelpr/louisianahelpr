@@ -21,7 +21,9 @@ import { fetchReferralData } from "@/hooks/useReferralData";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { report } from "@/lib/errorLogger";
-import { openExternalUrl } from "@/lib/openExternalUrl";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checkoutPage";
+import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { TipCostBreakdown, TipPicker, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
@@ -255,9 +257,15 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   // double-tap, flaky network, a slow first request — always collapses onto the
   // same checkout session no matter how much wall-clock time passed. The old
   // bucket meant a retry straddling the boundary produced a SECOND session and
-  // a second pending tips row. A successful send navigates away to Stripe, so
-  // the component unmounts and a genuinely new tip attempt gets a fresh id on
-  // remount — no manual regeneration needed.
+  // a second pending tips row. A successful send navigates away to Stripe (in
+  // the app, and on the website once Stripe's form inside our sheet is paid),
+  // so the component unmounts and a genuinely new tip attempt gets a fresh id on
+  // remount. Closing the website's sheet unpaid keeps the id: the next send
+  // replays that same page, or is told it was paid.
+  // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch); the
+  // app keeps Stripe's hosted page in the in-app browser sheet.
+  const embeddedOn = useFeature("embedded_checkout");
+  const checkoutPage = useCheckoutPage();
   const tipAttemptIdRef = useRef<string>(crypto.randomUUID());
 
   const sendTip = async (rawAmount: number) => {
@@ -282,18 +290,25 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       setSaving(false);
       return;
     }
+    // Phase W: the website asks for Stripe's form in our own sheet; the server may still answer hosted.
+    const askEmbedded = asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {};
     try {
       const { data, error } = await supabase.functions.invoke("create-payment", {
-        body: { action: "tip", jobId, amount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform },
+        body: { action: "tip", jobId, amount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, ...askEmbedded },
       });
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
       if (data?.error) throw new Error(data.error);
-      if (data?.url) await openExternalUrl(data.url);
+      // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
+      if (data?.paid === true) { toast.success("Your tip went through."); setStep("share"); return; }
+      const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
+      if (page) await checkoutPage.open(page);
       else throw new Error("Couldn't start checkout. Please try again.");
     } catch (err) {
+      // Reported like TipDialog's (a sheet that failed to load is otherwise invisible).
+      report(err, { tags: { source: "money.tip", action: "tip", screen: "job_done" }, context: { jobId } });
       const message = userFacingError(err, "Couldn't send that tip — please try again.");
       toast.error(message);
     } finally {
@@ -444,6 +459,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
         </Suspense>
       )}
+      {checkoutPage.sheet}
     </>
   );
 };

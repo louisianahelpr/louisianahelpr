@@ -218,12 +218,12 @@ const CLASSIFIED: Record<string, string> = {
   "components/shops/ShopCustomOrderForm.tsx::url": STRIPE_EDGE_URL,
   // Custom orders (50% deposit): payOrderRest() returns shop-checkout's pay-the-rest Checkout session url (server-built).
   "components/shops/ShopOrderCard.tsx::url": STRIPE_EDGE_URL,
-  "pages/profile/GiftCard.tsx::data.url": STRIPE_EDGE_URL,
   "pages/posts/postedJobs/RecurringVisitPayments.tsx::url": STRIPE_EDGE_URL,
   // startCardSave() returns declutter-card's Checkout (setup) session url (server-built).
   "components/declutter/DeclutterOfferPanel.tsx::url": STRIPE_EDGE_URL,
   // Phase W (11-27): the hosted half of useCheckoutPage, the page an edge function answered (checkoutPageFrom reads
-  // data.url); Declutter's cart Pay (DeclutterTradeViews) opens it through here now.
+  // data.url); Declutter's cart Pay (DeclutterTradeViews) and the gift card checkout (pages/profile/GiftCard.tsx)
+  // open it through here now.
   "components/payments/useCheckoutPage.tsx::page.url": STRIPE_EDGE_URL,
   "pages/post-job/useJobSubmit.ts::paymentUrl": STRIPE_EDGE_URL,
   "lib/escrowCheckout.ts::url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",

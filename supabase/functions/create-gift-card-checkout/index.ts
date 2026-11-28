@@ -10,6 +10,7 @@ import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { isPartyRefusal, stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor, type StripeMode } from "../_shared/stripeMode.ts";
 import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
 import { exactDollars } from "../_shared/exactDollars.ts";
+import { checkoutSurface, closeOtherKindOpenPages, openLivePage, pageAnswer, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +30,9 @@ const MAX_MESSAGE_LEN = 140;  // matches MAX_NOTE_LENGTH in the donate UI
 // person opens the emailed claim link; this only blocks obviously-malformed
 // input before we spend a Stripe round-trip on it.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Phase W: a page of this gift that was paid while the donor opened it again elsewhere.
+const JUST_PAID = "That gift was just paid. It will show in your sent gifts in a moment. Nothing more was charged.";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -248,7 +252,41 @@ serve(async (req) => {
       ...(stripeMode === "test" && recipientUserId ? { recipient_id: recipientUserId } : {}),
     };
 
-    const session = await withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, (customerId, walletRetry) => stripe.checkout.sessions.create({
+    // ── Which page (phase W, owner 2026-11-27: "checkout should never leave the app/site") ──
+    // The website asks for Stripe's form inside our own sheet (embedded); the app and old builds keep the hosted page
+    // ({url}). Same session, same metadata, same webhook either way (_shared/embeddedCheckout.ts).
+    const surface = await checkoutSurface(supabaseAdmin, user, body, stripeMode);
+
+    // ── One payable page per gift ──
+    // The idempotency key collapses a double tap onto ONE page, but the two kinds of page carry different keys
+    // (surfaceKeySuffix), so the same gift opened on the website after the app (or the other way round) could leave two
+    // open pages, each able to charge for one gift. So an OPEN page of the other kind for this same donor, recipient
+    // and amount is closed FIRST, as the Declutter cart closes one. Only pending pre-registrations from the last
+    // 24 hours can still be open (a Checkout Session lives at most 24 h). A read fault fails closed (no page).
+    // Accepted (lh-money-escrow review 11-27 #3): two requests at the SAME moment, one from the app and one from the
+    // website, can each read before the other's row is written and each open a page. Both pages are real gifts: each
+    // payment mints its own credit for the named recipient, nothing is lost, and the rate limit is 5 a minute.
+    const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: pendingGifts, error: pendingErr } = await supabaseAdmin
+      .from("gift_cards")
+      .select("stripe_session_id")
+      .eq("donor_id", user.id)
+      .eq("recipient_email", recipientEmail)
+      .eq("amount", amountCents / 100)
+      .eq("payment_status", "pending")
+      .gte("created_at", sinceIso);
+    if (pendingErr) {
+      console.error("[create-gift-card-checkout] open-page read failed:", pendingErr.message);
+      return fail(503, "We couldn't start your gift just now. Nothing was charged. Please try again.");
+    }
+    // Pages of another Stripe mode are skipped unread (the mode is the buyer's, so they are not this gift). A refused
+    // close is re-read: "paid" only when that page IS complete, a still-open one is a try-again (_shared/embeddedCheckout.ts).
+    const closed = await closeOtherKindOpenPages(stripe.checkout.sessions,
+      ((pendingGifts ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "gift_page");
+    if (closed === "paid") return fail(409, JUST_PAID);
+    if (closed === "try_again") return fail(503, "We couldn't start your gift just now. Nothing was charged. Please try again.");
+
+    const openPage = (keyExtra: string) => withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, (customerId, walletRetry) => stripe.checkout.sessions.create({
       customer: customerId,
       // automatic_tax needs a tax location. An existing Stripe Customer with no
       // address made Stripe refuse the session (customer_tax_location_invalid,
@@ -287,8 +325,11 @@ serve(async (req) => {
       // the end of a successful purchase — the worst possible place for one.
       // `/gift-card` was a redirect onto this tab until 2026-09-23 and is gone
       // (Q194: every link we mint is the current address, never a redirect).
-      success_url: buildRedirectUrl(`/profile?tab=gift_card&gift=success`, isNative),
-      cancel_url: buildRedirectUrl(`/profile?tab=gift_card&gift=cancelled`, isNative),
+      // Embedded (phase W): Stripe sends the tab to the same success page; closing our sheet is the way back.
+      ...surfaceRedirects(surface, {
+        success_url: buildRedirectUrl(`/profile?tab=gift_card&gift=success`, isNative),
+        cancel_url: buildRedirectUrl(`/profile?tab=gift_card&gift=cancelled`, isNative),
+      }, buildRedirectUrl(`/profile?tab=gift_card&gift=success`, false)),
       metadata: sharedMeta,
     }, {
       // Same donor + recipient + amount collapses to ONE charge on a double-tap
@@ -300,8 +341,19 @@ serve(async (req) => {
       // LIVE key is unchanged.
       // v2: the wallet customer and payment methods changed the request (Q2084).
       // v3: the $1 handling-fee cap changed unit_amount (La. R.S. 51:1423(B)(2)); a v2 key would make Stripe refuse the changed request.
-      idempotencyKey: `gift-card:v3:${stripeMode === "test" ? "test:" : ""}${user.id}:${recipientEmail}:${amountCents}${walletRetry ? ":new-wallet" : ""}`,
+      // Phase W: the embedded page has its own key (":embedded"); the hosted key is unchanged. keyExtra is set only
+      // for a page made again after Stripe replayed a CLOSED one (below).
+      idempotencyKey: `gift-card:v3:${stripeMode === "test" ? "test:" : ""}${user.id}:${recipientEmail}:${amountCents}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
     }), { adoptTagged: true });
+
+    // A repeated idempotency key makes Stripe answer with the SAVED body of the first create ("open", with the old url
+    // or client secret) after that page was closed or paid (lh-money-escrow + lh-silent-failure review 11-27), so the
+    // page's LIVE status decides: a closed page is made again keyed on it, a paid one is said as paid
+    // (openLivePage, _shared/embeddedCheckout.ts).
+    const opened = await openLivePage(stripe.checkout.sessions, openPage, "gift_page");
+    if (opened.kind === "paid") return fail(409, JUST_PAID);
+    if (opened.kind === "try_again") return fail(503, "We couldn't start your gift just now. Nothing was charged. Please try again in a few minutes.");
+    const session = opened.session;
 
     // ── Pre-register the gift BEFORE the donor can pay ──
     // Until this existed, this function did exactly ONE database operation (the
@@ -358,7 +410,20 @@ serve(async (req) => {
       return fail(500, "We couldn't start your gift safely. Nothing has been charged — please try again.");
     }
 
-    return new Response(JSON.stringify({ url: session.url }), {
+    // Hosted: `{ url }`, exactly as before. Embedded: the client secret and the publishable key of the session's own
+    // mode. The page is open here (a closed one was remade above, a paid one answered). One that cannot be shown on
+    // this surface is closed, since no payment should be taken on a page the donor was never shown.
+    const answer = pageAnswer(session, surface);
+    if (!answer) {
+      console.error(JSON.stringify({ event: "gift_page_unshowable", session: session.id, surface }));
+      try {
+        await stripe.checkout.sessions.expire(session.id);
+      } catch (e) {
+        console.error(JSON.stringify({ event: "gift_page_unshowable_close_failed", session: session.id, detail: String(e).slice(0, 200) }));
+      }
+      return fail(500, "Something went wrong starting your gift. Please try again.");
+    }
+    return new Response(JSON.stringify(answer), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });

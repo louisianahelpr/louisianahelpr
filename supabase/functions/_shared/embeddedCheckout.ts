@@ -110,3 +110,85 @@ export function pageAnswer(session: SessionLike, surface: CheckoutSurface): { ur
     ? { client_secret: session.client_secret, publishable_key: key }
     : null;
 }
+
+/**
+ * True when an open page is of the OTHER kind than this request's surface. Decided on `ui_mode` alone, never on the
+ * client secret (lh-money-escrow review 11-27: a retrieve is not relied on to carry it), so an embedded page is never
+ * taken for a hosted one.
+ */
+export function isOtherKind(session: SessionLike, surface: CheckoutSurface): boolean {
+  return (session.ui_mode === "embedded") !== (surface === "embedded");
+}
+
+/** The two Checkout Session calls the page helpers below make (the caller's Stripe client, in the caller's mode). */
+type SessionsApi = {
+  retrieve(id: string): Promise<SessionLike>;
+  expire(id: string): Promise<unknown>;
+};
+
+/**
+ * One payable page per payment, for a flow whose idempotency key is per intent but which keeps no page pointer on a row
+ * (the job tip). The two kinds of page carry different keys (surfaceKeySuffix), so the same intent opened on the
+ * website after the app could leave two open pages, each able to charge. Each candidate (`ids`: the pages the flow has
+ * recorded for this same intent) that is OPEN and of the OTHER kind is closed before the caller makes its page. A page
+ * of another Stripe mode is skipped unread (this client could not read it, and the mode is fixed per payer).
+ *
+ *   "go"        nothing payable of the other kind is left;
+ *   "paid"      Stripe refused to close one and a re-read says it is complete: that payment went through;
+ *   "try_again" Stripe refused to close one and the re-read says it is still open (a 5xx, a dropped connection).
+ *
+ * A failed read throws (the caller's 500): never "paid", never a page.
+ */
+export async function closeOtherKindOpenPages(
+  sessions: SessionsApi,
+  ids: Array<string | null | undefined>,
+  mode: StripeMode,
+  surface: CheckoutSurface,
+  event: string,
+): Promise<"go" | "paid" | "try_again"> {
+  for (const id of new Set(ids)) {
+    if (!id || sessionIdMode(id) !== mode) continue;
+    const page = await sessions.retrieve(id);
+    if (page.status !== "open" || !isOtherKind(page, surface)) continue;
+    try {
+      await sessions.expire(id);
+    } catch (e) {
+      console.log(JSON.stringify({ event: `${event}_expire_refused`, session: id, detail: String(e).slice(0, 200) }));
+      const again = await sessions.retrieve(id);
+      if (again.status === "complete") return "paid";
+      // Closed meanwhile (another request, or it ran out): nothing payable is left.
+      if (again.status === "expired") continue;
+      return "try_again";
+    }
+  }
+  return "go";
+}
+
+/** How many pages one request may make while Stripe keeps replaying closed ones (each a deterministic `:after:` key). */
+export const MAX_PAGES_PER_REQUEST = 8;
+
+/**
+ * Makes the caller's page and decides on its LIVE status. A repeated idempotency key makes Stripe answer with the
+ * SAVED body of the first create, which still says "open" (with its url / client secret) after that page was closed
+ * or paid, so the page is read again after every create:
+ *   open     -> { kind: "open", session } (the create's own body, which carries the url / client secret);
+ *   complete -> { kind: "paid" }: that payment went through, never shown again;
+ *   expired  -> a new page keyed on the closed one (`:after:<id>`, deterministic, so a double tap still collapses onto
+ *               one page), at most MAX_PAGES_PER_REQUEST pages in all, then { kind: "try_again" }.
+ * A failed create or read throws (the caller's 500).
+ */
+export async function openLivePage<S extends SessionLike & { id: string }>(
+  sessions: SessionsApi,
+  open: (keyExtra: string) => Promise<S>,
+  event: string,
+): Promise<{ kind: "open"; session: S } | { kind: "paid" } | { kind: "try_again" }> {
+  let session = await open("");
+  for (let made = 1; ; made++) {
+    const live = await sessions.retrieve(session.id);
+    if (live.status === "complete") return { kind: "paid" };
+    if (live.status !== "expired") return { kind: "open", session };
+    console.log(JSON.stringify({ event: `${event}_replayed_closed`, session: session.id, made }));
+    if (made >= MAX_PAGES_PER_REQUEST) return { kind: "try_again" };
+    session = await open(`:after:${session.id}`);
+  }
+}

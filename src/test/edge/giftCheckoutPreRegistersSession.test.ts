@@ -72,9 +72,10 @@ describe("gift checkout pre-registers its Stripe session", () => {
     // create and the response that hands back session.url.
     const sessionCreate = src.indexOf("checkout.sessions.create");
     const preRegisterAt = src.search(preRegister);
-    const respond = src.indexOf("url: session.url");
+    // Phase W: the answer is `{ url }` (hosted) or the embedded page's client secret, sent as JSON.stringify(answer).
+    const respond = src.indexOf("JSON.stringify(answer)");
     expect(sessionCreate, "expected a checkout.sessions.create in this function").toBeGreaterThan(-1);
-    expect(respond, "expected this function to return session.url").toBeGreaterThan(-1);
+    expect(respond, "expected this function to return the page answer").toBeGreaterThan(-1);
     expect(
       preRegisterAt > sessionCreate && preRegisterAt < respond,
       "the gift_cards pre-registration must happen after the Checkout Session is created " +

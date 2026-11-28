@@ -6,7 +6,7 @@
  * retry: a happy path keeps its key, and any other error is never retried, so it never gets a second key.
  * Run through the real create-gift-card-checkout (a fixed-key caller) and the real _shared/stripeCustomer.ts.
  *
- * @mutate supabase/functions/create-gift-card-checkout/index.ts | :${amountCents}${walletRetry ? ":new-wallet" : ""}`, | :${amountCents}`,
+ * @mutate supabase/functions/create-gift-card-checkout/index.ts | ${keyExtra}${walletRetry ? ":new-wallet" : ""}`, | ${keyExtra}`,
  * @mutate supabase/functions/_shared/stripeCustomer.ts |     return await fn(customerId, false); |     return await fn(customerId, true);
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";

@@ -68,7 +68,9 @@ import { EmptyState } from "./giftCards/EmptyState";
 import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton";
 import { RecipientPicker, type RecipientMatch } from "./giftCards/RecipientPicker";
 import { GIFT_RECEIVED_ID, useShowReceivedGifts } from "./giftCards/useShowReceivedGifts";
-import { openExternalUrl } from "@/lib/openExternalUrl";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checkoutPage";
+import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { userFacingError } from "@/lib/userFacingError";
@@ -183,6 +185,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   const receivedOffline = useFeedPhase({ status: receivedStatus, fetchStatus: receivedFetchStatus }) === "offline-empty";
   const donatedOffline = useFeedPhase({ status: donatedStatus, fetchStatus: donatedFetchStatus }) === "offline-empty";
 
+  // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch); the
+  // app keeps Stripe's hosted page in the in-app browser sheet.
+  const embeddedOn = useFeature("embedded_checkout");
+  const checkoutPage = useCheckoutPage();
+
   // ── Donate mutation — launches Stripe Checkout, never writes the row ───────
   const donateMutation = useMutation({
     mutationFn: async () => {
@@ -208,14 +215,17 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
           occasion: occasionId,
           design_id: design.id,
           native: isNativePlatform,
+          // Phase W: the website asks for Stripe's form in our own sheet; the server may still answer hosted.
+          ...(asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {}),
         },
       });
       if (error) {
         throw new Error(await functionErrorMessage(error, "Couldn't start your gift card. Please try again."));
       }
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Couldn't start your gift card. Please try again.");
-      await openExternalUrl(data.url);
+      const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
+      if (!page) throw new Error("Couldn't start your gift card. Please try again.");
+      await checkoutPage.open(page);
     },
     onError: (e) => {
       report(e, { tags: { source: "GiftCard.donate" } });
@@ -592,6 +602,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
             </div>
           </section>
         </div>
+      {checkoutPage.sheet}
     </ProfileTabBody>
   );
 }

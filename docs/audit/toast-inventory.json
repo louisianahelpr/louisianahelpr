@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1266,
     "files": 370,
-    "rendering": 1186,
-    "suppressedByPolicy": 80,
+    "rendering": 1188,
+    "suppressedByPolicy": 78,
     "byKind": {
       "confirmConsequential": 33,
       "errorToast": 14,
       "successToast": 8,
-      "toast": 255,
+      "toast": 257,
       "toast.error": 841,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 86,
+      "toast.success": 84,
       "toast.warning": 27
     },
     "copyPiecesByForm": {
@@ -294,12 +294,12 @@
     {
       "file": "src/components/CompletionPrompts.tsx",
       "line": 305,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "literal",
         "text": "Your tip went through."
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
@@ -1258,12 +1258,12 @@
     {
       "file": "src/components/TipDialog.tsx",
       "line": 101,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "literal",
         "text": "Your tip went through."
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/TipDialog.tsx",

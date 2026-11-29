@@ -34,8 +34,8 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
-const toastSuccess = vi.hoisted(() => vi.fn());
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: toastSuccess }) }));
+const toastPlain = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast: Object.assign(toastPlain, { error: vi.fn(), success: vi.fn() }) }));
 vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 
 import { TipDialog } from "../TipDialog";
@@ -54,7 +54,7 @@ describe("TipDialog: phase W embedded page on the website", () => {
     state.embeddedOn = false;
     state.paid = false;
     state.closed = 0;
-    toastSuccess.mockReset();
+    toastPlain.mockReset();
     state.opened = [];
     state.bodies = [];
   });
@@ -78,7 +78,7 @@ describe("TipDialog: phase W embedded page on the website", () => {
     state.embeddedOn = true;
     state.paid = true;
     await sendFive();
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith("Your tip went through."));
+    await waitFor(() => expect(toastPlain).toHaveBeenCalledWith("Your tip went through."));
     expect(state.closed).toBe(1);
     expect(screen.queryByTestId("embedded-sheet")).toBeNull();
     expect(state.opened).toEqual([]);

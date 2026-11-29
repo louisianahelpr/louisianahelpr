@@ -4,7 +4,7 @@
  * switch off it sends today's request and opens Stripe's hosted page.
  *
  * @mutate src/components/CompletionPrompts.tsx |       {checkoutPage.sheet} |       {null}
- * @mutate src/components/CompletionPrompts.tsx | toast.success("Your tip went through."); setStep("share"); return; | toast.success("Your tip went through."); return;
+ * @mutate src/components/CompletionPrompts.tsx | toast("Your tip went through."); setStep("share"); return; | toast("Your tip went through."); return;
  * @mutate src/components/CompletionPrompts.tsx | const askEmbedded = asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {}; | const askEmbedded = {};
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

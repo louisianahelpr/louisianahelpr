@@ -116,7 +116,7 @@ export function pageAnswer(session: SessionLike, surface: CheckoutSurface): { ur
  * client secret (lh-money-escrow review 11-27: a retrieve is not relied on to carry it), so an embedded page is never
  * taken for a hosted one.
  */
-export function isOtherKind(session: SessionLike, surface: CheckoutSurface): boolean {
+function isOtherKind(session: SessionLike, surface: CheckoutSurface): boolean {
   return (session.ui_mode === "embedded") !== (surface === "embedded");
 }
 
@@ -165,7 +165,7 @@ export async function closeOtherKindOpenPages(
 }
 
 /** How many pages one request may make while Stripe keeps replaying closed ones (each a deterministic `:after:` key). */
-export const MAX_PAGES_PER_REQUEST = 8;
+const MAX_PAGES_PER_REQUEST = 8;
 
 /**
  * Makes the caller's page and decides on its LIVE status. A repeated idempotency key makes Stripe answer with the

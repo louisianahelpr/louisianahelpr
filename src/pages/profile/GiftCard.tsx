@@ -42,7 +42,6 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { functionErrorMessage } from "@/lib/supabaseResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { hapticMedium } from "@/lib/haptics";
 import { giftCardHandlingFeeCents } from "@/lib/posterFees";
@@ -69,7 +68,8 @@ import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton
 import { RecipientPicker, type RecipientMatch } from "./giftCards/RecipientPicker";
 import { GIFT_RECEIVED_ID, useShowReceivedGifts } from "./giftCards/useShowReceivedGifts";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
-import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checkoutPage";
+import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
+import { giftCheckoutPage } from "./giftCards/giftCheckoutPage";
 import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -205,12 +205,10 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
         if (isSelfGiftSelected) throw new Error("You can't send a gift card to yourself.");
       }
 
-      const { data, error } = await supabase.functions.invoke("create-gift-card-checkout", {
+      const page = await giftCheckoutPage(await supabase.functions.invoke("create-gift-card-checkout", {
         body: {
           amount: amt,
-          ...(recipientMode === "email"
-            ? { recipient_email: trimmedRecipient }
-            : { recipient_id: selectedRecipient!.user_id }),
+          ...(recipientMode === "email" ? { recipient_email: trimmedRecipient } : { recipient_id: selectedRecipient!.user_id }),
           message: note.trim(),
           occasion: occasionId,
           design_id: design.id,
@@ -218,13 +216,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
           // Phase W: the website asks for Stripe's form in our own sheet; the server may still answer hosted.
           ...(asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {}),
         },
-      });
-      if (error) {
-        throw new Error(await functionErrorMessage(error, "Couldn't start your gift card. Please try again."));
-      }
-      if (data?.error) throw new Error(data.error);
-      const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
-      if (!page) throw new Error("Couldn't start your gift card. Please try again.");
+      }));
       await checkoutPage.open(page);
     },
     onError: (e) => {

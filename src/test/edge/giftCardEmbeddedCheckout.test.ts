@@ -20,7 +20,7 @@
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |       if (again.status === "expired") continue; |       if (again.status === "nope") continue;
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |     if (live.status !== "expired") return { kind: "open", session }; |     if (live.status !== "nope") return { kind: "open", session };
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |     if (live.status === "complete") return { kind: "paid" }; |     if (live.status === "nope") return { kind: "paid" };
- * @mutate supabase/functions/_shared/embeddedCheckout.ts | export const MAX_PAGES_PER_REQUEST = 8; | export const MAX_PAGES_PER_REQUEST = 9;
+ * @mutate supabase/functions/_shared/embeddedCheckout.ts | const MAX_PAGES_PER_REQUEST = 8; | const MAX_PAGES_PER_REQUEST = 9;
  * @mutate supabase/functions/create-gift-card-checkout/index.ts |     if (closed === "paid") return fail(409, JUST_PAID); |     if (closed === "nope") return fail(409, JUST_PAID);
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | const answer = pageAnswer(session, surface); | const answer = pageAnswer(session, "hosted");
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | }, buildRedirectUrl(`/profile?tab=gift_card&gift=success`, false)), | }, buildRedirectUrl(`/profile?tab=gift_card&gift=success`, true)),

@@ -40,15 +40,16 @@ import { PRICE_SECTIONS, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { themeAge, themeChunkPicks } from "../../scripts/giftGuideThemePicks.mjs";
 import { themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { blankComments } from "./helpers/blankNonCode";
+import { walmartRow1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
 await loadAllGuidePicks();
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 // The newest price-read day (guides audit 1126 re-read prices on 11-26); a row priced after "today" shows "price soon".
-const TODAY = "2026-11-26";
+const TODAY = "2026-11-29"; // the newest price-read day (the Walmart switch, scripts/giftGuideWalmart1129.mjs)
 const renderAt = async (url: string) => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-26T18:00:00Z"));
+  vi.setSystemTime(new Date(`${TODAY}T18:00:00Z`));
   let out!: ReturnType<typeof render>;
   await act(async () => {
     out = render(
@@ -103,7 +104,8 @@ describe("the data: one chunk rule for the generator and the import", () => {
     expect(chunk.map((p) => p.priceRank)).toEqual(chunk.map((_, i) => i + 1));
     // The Filter shows Age on every theme (as on Kids), so every theme must have aged picks to show under it.
     expect(chunk.filter((p) => typeof p.ageMin === "number").length, slug).toBeGreaterThan(2);
-    const byHref = new Map(themeRows1124(slug).map((r) => [r.href, r]));
+    // A row moved to Walmart 11-29 sits on the page under its Walmart link (scripts/giftGuideWalmart1129.mjs).
+    const byHref = new Map(themeRows1124(slug).map((r) => [walmartRow1129(r).href, r]));
     for (const p of chunk) {
       const want = themeAge(byHref.get(p.href)?.age);
       expect({ ageMin: p.ageMin, ageMax: p.ageMax }, p.name).toEqual({ ageMin: want.ageMin, ageMax: want.ageMax });

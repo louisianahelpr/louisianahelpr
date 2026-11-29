@@ -15,6 +15,7 @@
  * Guard: src/test/giftGuideThemeLayout1124.test.tsx.
  */
 import { rankByPrice } from "./giftGuidePriceRank1121.mjs";
+import { walmartRow1129 } from "./giftGuideWalmart1129.mjs";
 
 const num = "(\\d+(?:\\.\\d+)?)";
 /** "18m" -> 1.5, "5T" / "5" -> 5 (T is a toddler clothing size: years). */
@@ -40,7 +41,8 @@ export function themeAge(age) {
 
 /** One theme's chunk picks, cheapest first (the ResearchedPick shape the other guides use). */
 export function themeChunkPicks(slug, rows) {
-  const ranked = rankByPrice(rows.map((r) => ({ ...r, sortPrice: Number(r.price) })));
+  // Owner 11-29: an exact-match Amazon pick moves to its Walmart link and price first (scripts/giftGuideWalmart1129.mjs).
+  const ranked = rankByPrice(rows.map(walmartRow1129).map((r) => ({ ...r, sortPrice: Number(r.price) })));
   return ranked.map(({ row, priceRank }) => {
     const { id: _id, was: _was, age, section: _section, sectionId: _sectionId, ownerAdd, sortPrice: _sp, ...p } = row;
     // ownerAdd (guides audit 1126): the owner sent this one herself, so the page puts it first in its price section

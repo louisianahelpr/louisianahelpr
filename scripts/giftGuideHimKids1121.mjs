@@ -32,6 +32,7 @@ import { AMAZON_PRICES_AT_1124, amazonPrice1124 } from "./giftGuideAmazonPrices1
 import { HIM_KEEPS_1123_ROWS, HIM_LINKS_1123_ROWS, HIM_WALMART_1123_ROWS, KEEPS_PRICE_AT, KIDS_KEEPS_1123_ROWS, KIDS_LINKS_1123_ROWS } from "./giftGuideOwnerKeeps1123.mjs";
 import { HIM_ADDS_1124, KIDS_ADDS_1124, STORES_1124, rateSwitch1124 } from "./giftGuideOwner1124.mjs";
 import { kidsThemeMovesLive1124 } from "./giftGuideThemes1124.mjs";
+import { walmartRow1129 } from "./giftGuideWalmart1129.mjs";
 
 export const HIM_GUIDE = "him";
 export const KIDS_GUIDE = "kids";
@@ -480,7 +481,8 @@ const withReread1124 = (r) => {
 
 const build = (rows, slug, g) =>
   // Guides audit 1126: a price that changed on 11-26 wins over the 11-24 re-read (scripts/giftGuidePrices1126.mjs).
-  rankByPrice(rows.map(withReread1124).map((r) => { const n = withPrice1126(r); return n === r ? r : { ...n, reread1124: false }; })).map(({ row: r, priceRank }) => {
+  // Owner 11-29: an exact-match Amazon pick moves to its Walmart link and price first (scripts/giftGuideWalmart1129.mjs).
+  rankByPrice(rows.map(walmartRow1129).map(withReread1124).map((r) => { const n = withPrice1126(r); return n === r ? r : { ...n, reread1124: false }; })).map(({ row: r, priceRank }) => {
     const { sortPrice: _sp, price, reread1124, price1126: _p1126, ...rest } = r;
     const p = { ...rest, image: isAmazon(r) ? r.image : cutoutPhoto(r.image), ownerPick: true, from: slug, priceRank };
     // AMAZON PRICES ON (owner 2026-11-21 ~12:05 PM: "each item also needs a price"; she chose "Show Amazon prices

@@ -6,7 +6,7 @@
  *     from the audit's reads, not from the module, so the check is two-way.
  *  2. Owner picks first in each price section on a themed guide: the chunk keeps the research's `ownerAdd`, and the page
  *     (src/content/giftGuideOwnerOrder.ts ownerAddsFirst, applied in GiftGuideView) puts those rows first inside each section, in the order they had.
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(rows.map(withPrice1126)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows.map(walmartRow1129)).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuidePrices1126.mjs |   B0HJ9ZJ8KM: 10.99, |   B0HJ9ZJ8KM: 6.99,
  * @mutate src/content/giftGuideOwnerOrder.ts |     out.push(...run.filter((p) => p.ownerAdd), ...run.filter((p) => !p.ownerAdd)); |     out.push(...run);
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const picks = sortable ? ownerAddsFirst(ordered) : ordered; |   const picks = ordered;
@@ -20,6 +20,7 @@ import { themeChunkPicks } from "../../scripts/giftGuideThemePicks.mjs";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
 import { KIDS_THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
 import { blankComments } from "./helpers/blankNonCode";
+import { WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
 type P = { name: string; href: string; price?: number; priceAt?: string; ownerAdd?: true };
 const chunk = (slug: string): P[] => JSON.parse(readFileSync(`src/content/giftGuidePicks/${slug}.json`, "utf8")).picks;
@@ -63,7 +64,12 @@ describe("11-26 price changes on Her, Him and Kids", () => {
     expect(Object.keys(PRICES_1126).length).toBe(READ.length);
     expect(READ.length).toBeGreaterThan(25);
   });
-  it.each(READ)("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
+  // A pick moved to Walmart 11-29 shows its Walmart price instead (scripts/giftGuideWalmart1129.mjs; its own guards).
+  const movedToWalmart = (key: string) => WALMART_SWITCH_1129.some((w) => w.amazonHref.includes(key));
+  it("the 11-26 re-reads that moved to Walmart 11-29 are exactly HEYDUDE, Jack Black and Primal Hatch", () => {
+    expect(READ.filter(([, key]) => movedToWalmart(key)).map(([, , , name]) => name).sort()).toEqual(["HEYDUDE Austin Lift", "Jack Black Intense Therapy", "Primal Hatch Megalodon"]);
+  });
+  it.each(READ.filter(([, key]) => !movedToWalmart(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
     for (const list of [chunk(g), built[g]]) {
       const hits = list.filter((p) => p.href.includes(key));
       expect(hits.length, name).toBe(1);

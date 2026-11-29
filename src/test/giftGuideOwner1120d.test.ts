@@ -29,6 +29,7 @@ import { HER_OWNER_1126_ROWS, KIDS_OWNER_SCREENSHOTS_1125 } from "../../scripts/
 import { priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { HER_1121 } from "../../scripts/giftGuideHer1121.mjs";
 import { HIM_1121 } from "../../scripts/giftGuideHimKids1121.mjs";
+import { walmartSwitch1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
 type Pick = { name: string; brand?: string; href: string; image?: string; line?: string; store?: string; price?: number; type?: string; from?: string; section?: string; sectionId?: string };
 const DIR = "src/content/giftGuidePicks";
@@ -41,7 +42,8 @@ describe("gift guides: owner 11-20 removals and style rules", () => {
     expect(CHUNKS.size).toBeGreaterThan(40);
     // Owner 11-21: For Her is her own 25 saves (scripts/giftGuideHer1121.mjs) and keeps her HEYDUDE Austin Lift (it is
     // banned from the men's guides only, by the men's style rule below). That one link on For Her alone is allowed.
-    const ownerKept = (slug: string, p: Pick) => slug === "her" && HER_1121.some((r) => r.href === p.href);
+    // Her HEYDUDE moved to its Walmart link 11-29 (scripts/giftGuideWalmart1129.mjs): still her own kept pick.
+    const ownerKept = (slug: string, p: Pick) => slug === "her" && HER_1121.some((r) => r.href === p.href || walmartSwitch1129(r)?.href === p.href);
     expect(CHUNKS.get("her")?.filter((p) => /austin lift/i.test(p.name)).length).toBe(1);
     const hits = [...CHUNKS.entries()].flatMap(([slug, picks]) => picks.filter((p) => !ownerKept(slug, p)).filter((p) => NAMED.some((re) => re.test(`${p.brand ?? ""} ${p.name}`)) || /p-107836771\b/.test(p.href) || OWNER_REMOVED(p) || blockedBrand(p)).map((p) => `${slug}: ${p.name}`));
     expect(hits).toEqual([]);

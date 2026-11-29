@@ -302,7 +302,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
       if (data?.error) throw new Error(data.error);
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
-      if (data?.paid === true) { toast.success("Your tip went through."); setStep("share"); return; }
+      if (data?.paid === true) { toast("Your tip went through."); setStep("share"); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
       if (page) await checkoutPage.open(page);
       else throw new Error("Couldn't start checkout. Please try again.");

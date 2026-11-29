@@ -98,7 +98,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send your tip — try again?"));
       if (data?.error) throw new Error(data.error);
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
-      if (data?.paid === true) { hapticSuccess(); toast.success("Your tip went through."); onClose(); return; }
+      if (data?.paid === true) { hapticSuccess(); toast("Your tip went through."); onClose(); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
       if (!page) throw new Error("Couldn't start checkout. Please try again.");
       await checkoutPage.open(page, () => onClose());

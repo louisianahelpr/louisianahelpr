@@ -14,7 +14,7 @@
  *   5. "Other kind" is read from ui_mode alone, so an embedded page whose retrieve carries no client secret is never
  *      closed by an embedded request.
  *
- * @mutate supabase/functions/_shared/embeddedCheckout.ts | if (page.status !== "open" \|\| !isOtherKind(page, surface)) continue; | continue;
+ * @mutate supabase/functions/_shared/embeddedCheckout.ts | if (page.status !== "open" \|\| !(isOtherKind(page, surface) \|\| alsoClose?.(page) === true)) continue; | continue;
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |   return (session.ui_mode === "embedded") !== (surface === "embedded"); |   return !pageServes(session, surface);
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |       if (again.status === "complete") return "paid"; |       if (again.status !== "nope") return "paid";
  * @mutate supabase/functions/_shared/embeddedCheckout.ts |       if (again.status === "expired") continue; |       if (again.status === "nope") continue;
@@ -33,12 +33,15 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
+import { createHash } from "node:crypto";
 
 const BUYER = "33333333-3333-4333-8333-333333333333";
 const RECIPIENT = "44444444-4444-4444-8444-444444444444";
 const RECIPIENT_EMAIL = "real.person@example.com";
 const PK = "pk_live_helprGiftTest1";
-const HOSTED_KEY = `gift-card:v3:${BUYER}:${RECIPIENT_EMAIL}:2500`;
+/** The hosted key (v4, Q2860): it carries a digest of the whole request, so a changed note or design never reuses a key. */
+const hostedKey = (params: unknown) =>
+  `gift-card:v4:${BUYER}:${createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 16)}:2500`;
 
 function env(extra: Record<string, string> = {}) {
   setEnv({
@@ -109,7 +112,7 @@ describe("create-gift-card-checkout: phase W embedded page on the website", () =
       expect(params.return_url).toBeUndefined();
       expect(params.success_url).toContain("/profile?tab=gift_card&gift=success");
       expect(params.cancel_url).toContain("gift=cancelled");
-      expect(opts).toEqual({ idempotencyKey: HOSTED_KEY });
+      expect(opts).toEqual({ idempotencyKey: hostedKey(params) });
     }
   });
 
@@ -125,7 +128,7 @@ describe("create-gift-card-checkout: phase W embedded page on the website", () =
     expect(params.return_url).toBe("https://www.louisianahelpr.com/profile?tab=gift_card&gift=success");
     expect(params.success_url).toBeUndefined();
     expect(params.cancel_url).toBeUndefined();
-    expect(opts).toEqual({ idempotencyKey: `${HOSTED_KEY}:embedded` });
+    expect(opts).toEqual({ idempotencyKey: `${hostedKey(params)}:embedded` });
     // Same money: amount + the $1-capped handling fee, same metadata kind.
     expect(params.line_items[0].price_data.unit_amount).toBe(2600);
     expect(params.metadata.kind).toBe("gift_card_purchase");
@@ -212,7 +215,7 @@ describe("create-gift-card-checkout: phase W embedded page on the website", () =
     const res = await buy({ native: true });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ url: "https://checkout.stripe.test/new" });
-    expect(created().map((c) => c[1].idempotencyKey)).toEqual([HOSTED_KEY, `${HOSTED_KEY}:after:cs_live_old`]);
+    expect(created().map((c) => c[1].idempotencyKey)).toEqual([hostedKey(created()[0][0]), `${hostedKey(created()[0][0])}:after:cs_live_old`]);
     const write = scenario.writes.find((w) => w.table === "gift_cards");
     expect((write?.payload as Record<string, unknown>)?.stripe_session_id).toBe("cs_live_new");
   });
@@ -227,7 +230,7 @@ describe("create-gift-card-checkout: phase W embedded page on the website", () =
     }
     const res = await buy({ native: true });
     expect(res.status).toBe(503);
-    expect(created().map((c) => c[1].idempotencyKey)).toEqual([HOSTED_KEY, ...ids.slice(0, 7).map((id) => `${HOSTED_KEY}:after:cs_live_${id}`)]);
+    expect(created().map((c) => c[1].idempotencyKey)).toEqual([hostedKey(created()[0][0]), ...ids.slice(0, 7).map((id) => `${hostedKey(created()[0][0])}:after:cs_live_${id}`)]);
     expect(scenario.writes.filter((w) => w.table === "gift_cards")).toHaveLength(0);
   });
 

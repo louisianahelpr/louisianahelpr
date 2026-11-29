@@ -11,7 +11,7 @@
  * and the webhook refused every TEST-mode gift as not routed.
  *
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | if (stripeMode === "test") | if (stripeMode === "nope")
- * @mutate supabase/functions/create-gift-card-checkout/index.ts | withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, (customerId, walletRetry) => | ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, f: (c: string, r: boolean) => unknown) => stripe.customers.list({ email: user.email, limit: 1 }).then((l: { data: Array<{ id: string }> }) => f(l.data[0]?.id ?? "cus_byemail", false)))(supabaseAdmin, stripe, user, stripeMode, (customerId, walletRetry) =>
+ * @mutate supabase/functions/create-gift-card-checkout/index.ts | withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId, walletRetry) => | ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, f: (c: string, r: boolean) => unknown) => stripe.customers.list({ email: user.email, limit: 1 }).then((l: { data: Array<{ id: string }> }) => f(l.data[0]?.id ?? "cus_byemail", false)))(supabaseAdmin, stripe, user, stripeMode, async (customerId, walletRetry) =>
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | if (!bothTest) | if (bothTest && false)
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | const stripe = new Stripe(stripeSecretKeyFor(stripeMode), | const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") \|\| "",
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | recipientUserId = String(eligibleProfile.user_id); | recipientUserId = null;
@@ -34,6 +34,10 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
+import { createHash } from "node:crypto";
+
+/** The digest of the whole request the gift key carries (v4, Q2860). */
+const paramsDigest = (params: unknown) => createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 16);
 
 const LIVE_KEY = "sk_live_real_money";
 const TEST_KEY = "sk_test_sandbox";
@@ -150,7 +154,8 @@ describe("Q1750: a gift card runs in the buyer mode, and test credit goes only t
       expect(stripeMock.__keys).toEqual([TEST_KEY]);
       expect(giftWrites()).toHaveLength(1);
       // The mode is part of the idempotency key (lh-money-escrow review, finding 4).
-      expect(stripeMock.checkout.sessions.create.mock.calls[0][1]).toEqual({ idempotencyKey: `gift-card:v3:test:${TEST_BUYER}:${TEST_RECIPIENT_EMAIL}:2500` });
+      const [giftParams, giftOpts] = stripeMock.checkout.sessions.create.mock.calls[0];
+      expect(giftOpts).toEqual({ idempotencyKey: `gift-card:v4:test:${TEST_BUYER}:${paramsDigest(giftParams)}:2500` });
     });
 
     it("a test buyer gifting a test account picked by name pays on the TEST key", async () => {

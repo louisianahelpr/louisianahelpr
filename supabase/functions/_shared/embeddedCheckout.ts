@@ -84,7 +84,10 @@ export function surfaceKeySuffix(surface: CheckoutSurface): string {
   return surface === "embedded" ? ":embedded" : "";
 }
 
-type SessionLike = { id?: string | null; status?: string | null; ui_mode?: string | null; url?: string | null; client_secret?: string | null };
+type SessionLike = {
+  id?: string | null; status?: string | null; ui_mode?: string | null; url?: string | null; client_secret?: string | null;
+  metadata?: Record<string, string> | null;
+};
 
 /**
  * True when an existing OPEN session can be handed to this request as it is: an embedded session (with its client
@@ -137,6 +140,9 @@ type SessionsApi = {
  *   "paid"      Stripe refused to close one and a re-read says it is complete: that payment went through;
  *   "try_again" Stripe refused to close one and the re-read says it is still open (a 5xx, a dropped connection).
  *
+ * `alsoClose` (optional) names an OPEN page of the SAME kind that must close too: one made for this intent with other
+ * details (the gift's note or card design), which the caller's new idempotency key will not reuse.
+ *
  * A failed read throws (the caller's 500): never "paid", never a page.
  */
 export async function closeOtherKindOpenPages(
@@ -145,13 +151,16 @@ export async function closeOtherKindOpenPages(
   mode: StripeMode,
   surface: CheckoutSurface,
   event: string,
+  alsoClose?: (page: SessionLike) => boolean,
 ): Promise<"go" | "paid" | "try_again"> {
   for (const id of new Set(ids)) {
     if (!id || sessionIdMode(id) !== mode) continue;
     const page = await sessions.retrieve(id);
-    if (page.status !== "open" || !isOtherKind(page, surface)) continue;
+    if (page.status !== "open" || !(isOtherKind(page, surface) || alsoClose?.(page) === true)) continue;
     try {
       await sessions.expire(id);
+      // A donor whose first link stopped working can be traced to the close (lh-silent-failure review of Q2860 #4).
+      console.log(JSON.stringify({ event: `${event}_closed`, session: id, why: isOtherKind(page, surface) ? "other_kind" : "details_changed" }));
     } catch (e) {
       console.error(JSON.stringify({ event: `${event}_expire_refused`, session: id, detail: String(e).slice(0, 200) }));
       const again = await sessions.retrieve(id);

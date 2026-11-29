@@ -1,10 +1,10 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1264,
+    "calls": 1266,
     "files": 370,
     "rendering": 1186,
-    "suppressedByPolicy": 78,
+    "suppressedByPolicy": 80,
     "byKind": {
       "confirmConsequential": 33,
       "errorToast": 14,
@@ -13,11 +13,11 @@
       "toast.error": 841,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 84,
+      "toast.success": 86,
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 457,
+      "literal": 459,
       "template": 101,
       "dynamic": 763,
       "jsx": 0
@@ -233,7 +233,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 145,
+      "line": 147,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -243,7 +243,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 169,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -253,7 +253,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 203,
+      "line": 205,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -263,7 +263,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 204,
+      "line": 206,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -273,7 +273,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 205,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -283,7 +283,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 280,
+      "line": 288,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -293,7 +293,17 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 298,
+      "line": 305,
+      "kind": "toast.success",
+      "title": {
+        "form": "literal",
+        "text": "Your tip went through."
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/CompletionPrompts.tsx",
+      "line": 313,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1227,7 +1237,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 51,
+      "line": 57,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1237,7 +1247,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 75,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -1247,7 +1257,17 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 97,
+      "line": 101,
+      "kind": "toast.success",
+      "title": {
+        "form": "literal",
+        "text": "Your tip went through."
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/TipDialog.tsx",
+      "line": 109,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17122,7 +17142,7 @@
     },
     {
       "file": "src/pages/profile/GiftCard.tsx",
-      "line": 222,
+      "line": 224,
       "kind": "errorToast",
       "title": {
         "form": "literal",

@@ -158,7 +158,7 @@ describe("the sort control on the page (owner 11-21)", () => {
   // and the default order (low to high) follows the shown prices.
   it("every row shows its price in either order, Amazon rows too, and the default order is the shown prices low to high", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-26T18:00:00Z")); // the newest check day (11-26: her Walmart carousel picks, HER_OWNER_1126_ROWS / KIDS_OWNER_1126_ROWS; was 11-25, the Festive Factory puzzle, and 11-24, the switches and Macy's adds)
+    vi.setSystemTime(new Date("2026-11-29T18:00:00Z")); // the newest check day (11-29: the Amazon -> Walmart switch, scripts/giftGuideWalmart1129.mjs; was 11-26: her Walmart carousel picks, HER_OWNER_1126_ROWS / KIDS_OWNER_1126_ROWS; was 11-25, the Festive Factory puzzle, and 11-24, the switches and Macy's adds)
     await act(async () => { await loadGuidePicks("her"); });
     const { container } = renderAt("/gift-guides/her");
     const dollars = () => [...openPriceSections(container).querySelectorAll<HTMLElement>("[data-gift-pick]")].map((li) => Number((li.querySelector("[data-gift-price]")?.textContent ?? "").replace(/^(~|from )\$/, "")));
@@ -194,7 +194,7 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
   }));
   it.each(["him", "kids", "her"])("/gift-guides/%s: Under $25, $25 to $50, $50 to $75, $75 to $100, $100 and up, each labelled with its count; reversed high to low", async (slug) => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-26T18:00:00Z")); // the newest check day (11-26: her Walmart carousel picks, HER_OWNER_1126_ROWS / KIDS_OWNER_1126_ROWS; was 11-25, the Festive Factory puzzle, and 11-24, the switches and Macy's adds)
+    vi.setSystemTime(new Date("2026-11-29T18:00:00Z")); // the newest check day (11-29: the Amazon -> Walmart switch, scripts/giftGuideWalmart1129.mjs; was 11-26: her Walmart carousel picks, HER_OWNER_1126_ROWS / KIDS_OWNER_1126_ROWS; was 11-25, the Festive Factory puzzle, and 11-24, the switches and Macy's adds)
     await act(async () => { await loadGuidePicks(slug); });
     const { container } = renderAt(`/gift-guides/${slug}`);
     // Every "Show more" (50 at a time; Him holds 141 of her saves since 11-21).
@@ -256,7 +256,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Guides audit 1126 (scripts/giftGuidePrices1126.mjs): Jack Black lip balm ($8.50) in, the gun patches ($9.99, ~$10)
       // out of Stocking stuffers; the Palmetto knife ($26.95) moves from Under $25 to $25 to $50.
       // Him owner pick 11-26 (HIM_OWNER_1126_ROWS): the $19.99 power bank from her Walmart Creator screenshots, Under $25.
-      him: { "Stocking stuffers under $10": 23, "Under $25": 48, "$25–$50": 53, "$50–$75": 25, "$75–$100": 13, "$100+": 49 },
+      // Walmart switch 11-29 (scripts/giftGuideWalmart1129.mjs): the Callaway Supersoft balls ($24.99 -> $22.50) move from $25 to $50 to Under $25, and the Rush Creek rod rack ($49.29 -> $49.99, reads ~$50) from $25 to $50 to $50 to $75.
+      him: { "Stocking stuffers under $10": 23, "Under $25": 49, "$25–$50": 51, "$50–$75": 26, "$75–$100": 13, "$100+": 49 },
       // 11-22 (owner adds, scripts/giftGuideOwnerAdds1122.mjs): Kids gained the two Camp Snap 2 colors ($60); Her gained
       // EADEM ($24), Crown Affair and Camp Snap 2 ($59, $60), CS-Pro, Serta and Aera ($79, from $85, $98), CS-8, Coravin
       // and Sleep Crown ($159, $199, $289). Batch 2: Her + 3 STIL under $25, Lemme, Nest, STIL binder and Emi Jay ($25-$50),

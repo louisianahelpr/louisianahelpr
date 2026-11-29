@@ -3,7 +3,7 @@
  * amazon.com/dp page; the ones whose price changed show the price read, dated that day, on both the committed chunk and the
  * builder. The expected rows are copied from the read (~/.lh-shots/kids-bf-sweep-1124/amazon-reads.jsonl), not from the
  * module, so the check is two-way.
- * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(rows.map(withReread1124).map((r) => { | rankByPrice(rows.map((r) => r).map((r) => {
+ * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(rows.map(walmartRow1129).map(withReread1124).map((r) => { |   rankByPrice(rows.map(walmartRow1129).map((r) => r).map((r) => {
  * @mutate scripts/giftGuideAmazonPrices1124.mjs |   "B0GH39S2GJ": 49.99, |   "B0GH39S2GJ": 83,
  */
 import { readFileSync } from "node:fs";
@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { AMAZON_PRICES_1124, AMAZON_PRICES_AT_1124, amazonPrice1124 } from "../../scripts/giftGuideAmazonPrices1124.mjs";
 import { kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { KIDS_THEME_MOVES_1124 } from "../../scripts/giftGuideKidsThemeMoves1124.mjs";
+import { WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
 const READ: [string, number, string][] = [
   ["B0CBT2N7N1", 14.28, "UNO Show 'em No Mercy Card Game in Tin"],
@@ -48,6 +49,8 @@ describe("Kids Amazon prices re-read 11-24", () => {
       for (const [asin, price, name] of READ) {
         // A pick that moved to its themed guide (scripts/giftGuideKidsThemeMoves1124.mjs) is no longer on Kids.
         if (KIDS_THEME_MOVES_1124.some(([href]) => href.includes(`/dp/${asin}`))) continue;
+        // A pick moved to Walmart 11-29 shows its Walmart price (scripts/giftGuideWalmart1129.mjs; its own guards).
+        if (WALMART_SWITCH_1129.some((w) => w.amazonHref.includes(`/dp/${asin}?`))) continue;
         const hits = list.filter((p) => p.href.includes(`/dp/${asin}`));
         expect(hits.length, name).toBe(1);
         expect(hits[0], name).toMatchObject({ name, price, priceAt: AMAZON_PRICES_AT_1124, store: "store-amazon" });

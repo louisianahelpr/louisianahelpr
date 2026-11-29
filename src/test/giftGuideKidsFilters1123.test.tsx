@@ -47,7 +47,9 @@ describe("the Kids tag file covers every pick, and every age says where it came 
   it("the 16 new Amazon kids picks the owner kept (owner-keeps-1123) are tagged by ASIN, so they match once they land", () => {
     const keeps = Object.entries(TAGS).filter(([, t]) => (t as KidTag & { list?: string }).list === "owner-keeps-1123");
     expect(keeps.length).toBe(22);
-    expect(keeps.filter(([k]) => k.startsWith("amazon:")).length).toBe(16);
+    // 12 still on Amazon; 4 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs) and are keyed by their walmrt.us link.
+    expect(keeps.filter(([k]) => k.startsWith("amazon:")).length).toBe(12);
+    expect(keeps.filter(([k]) => k.startsWith("walmrt.us/")).length).toBe(4);
   });
 
   it("an age is never guessed: every ageMin has a source, and a range runs low to high", () => {

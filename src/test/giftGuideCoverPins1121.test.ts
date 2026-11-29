@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CUTOUT_BASE } from "../../scripts/giftGuideCutouts1120.mjs";
 import { isAmazonPhoto } from "../../scripts/check-gift-cover-in-guide.mjs";
+import { WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
 type Pins = Record<string, { items: string[]; photos?: Record<string, string> }>;
 type Pick = { name: string; href: string; store?: string };
@@ -28,6 +29,12 @@ const amazonHost = (href: string) => {
   }
 };
 const isAmazonPick = (p: Pick) => p.store === "store-amazon" || amazonHost(p.href);
+/**
+ * Pinned while Amazon-linked, moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs): the drawn Kids cover still shows
+ * the stand-in cutout of the same product, so its stand-in stays until that cover is redrawn. Exactly these two.
+ */
+const MOVED_TO_WALMART_1129 = new Set(["Segway Ninebot C2 Go Kids Scooter", "Tickle Me Elmo Giggle Max"]);
+const movedToWalmart1129 = (p: Pick) => MOVED_TO_WALMART_1129.has(p.name) && WALMART_SWITCH_1129.some((w) => w.href === p.href);
 
 describe("the owner's pinned cover picks (11-21)", () => {
   it("pins her, him and kids, with four to six products each", () => {
@@ -44,11 +51,19 @@ describe("the owner's pinned cover picks (11-21)", () => {
     expect(manifest[slug]?.items.map((i) => i.name)).toEqual(pins[slug].items);
   });
 
+  it("the Walmart 11-29 exception is exactly the two pinned Kids picks that moved, each still a stand-in on the Kids cover", () => {
+    for (const name of MOVED_TO_WALMART_1129) {
+      expect(name in (pins.kids.photos ?? {}), name).toBe(true);
+      const p = picksOf("kids").find((x) => x.name === name);
+      expect(p && movedToWalmart1129(p), name).toBe(true);
+    }
+  });
+
   it.each(Object.keys(pins))("%s: a stand-in photo is only for an Amazon-linked pick, and is a non-Amazon transparent cutout", (slug) => {
     const picks = picksOf(slug);
     for (const [name, url] of Object.entries(pins[slug].photos ?? {})) {
       const p = picks.find((x) => x.name === name);
-      expect(p && isAmazonPick(p), `${slug}: "${name}" is not an Amazon-linked pick in the guide`).toBe(true);
+      expect(p && (isAmazonPick(p) || movedToWalmart1129(p)), `${slug}: "${name}" is not an Amazon-linked pick in the guide`).toBe(true);
       expect(isAmazonPhoto(url), url).toBe(false);
       expect(url.startsWith(CUTOUT_BASE), url).toBe(true);
       const file = `public/gift-guides/cutouts/${url.slice(CUTOUT_BASE.length)}`;

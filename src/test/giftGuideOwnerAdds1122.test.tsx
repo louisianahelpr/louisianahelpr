@@ -25,6 +25,9 @@ import { guideBySlug, loadAllGuidePicks, type CatalogPick } from "@/content/gift
 import { PickRow } from "@/pages/info/giftGuides/GiftGuideView";
 import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
+import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+/** Owner 11-29: picks moved Amazon -> Walmart (scripts/giftGuideWalmart1129.mjs), by ASIN. */
+const WALMART_1129 = new Map(WALMART_SWITCH_1129.map((r) => [/\/dp\/([A-Z0-9]{10})/.exec(r.amazonHref)![1], r]));
 /** Kids picks that moved to their themed guide 11-24 (scripts/giftGuideKidsThemeMoves1124.mjs; that move's own guard is
  *  src/test/giftGuideKidsThemeRow1124.test.tsx): off Kids by design, so not expected here. */
 const MOVED_TO_THEME = new Set(kidsThemeMovesLive1124().map((m: { href: string }) => m.href));
@@ -188,6 +191,14 @@ describe("the owner's launch-day picks (11-22)", () => {
 
   it("each Amazon pick is on its guide once, with her tag, Amazon's own photo (never cut out) and the price she'd see 11-22", () => {
     for (const [asin, slug, price] of AMAZON_1122) {
+      // Moved to Walmart 11-29: once, on its Walmart link, price and day (scripts/giftGuideWalmart1129.mjs).
+      const sw = WALMART_1129.get(asin);
+      if (sw) {
+        const w = chunk(slug).filter((x) => x.href === sw.href);
+        expect(w.length, `${slug}: ${asin}`).toBe(1);
+        expect([w[0].store, w[0].price, w[0].priceAt], asin).toEqual(["store-walmart", sw.price, WALMART_PRICE_AT_1129]);
+        continue;
+      }
       const rows = chunk(slug).filter((x) => x.href === `https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);
       expect(rows.length, `${slug}: ${asin}`).toBe(1);
       expect(rows[0].store, asin).toBe("store-amazon");
@@ -208,8 +219,10 @@ describe("the owner's launch-day picks (11-22)", () => {
     const herBuilt = new Set(her1121Picks().map((p) => p.href));
     const kidsBuilt = new Set(kids1121Picks().map((p) => p.href));
     expect(HER_ADDS_1122.length + KIDS_ADDS_1122.length).toBeGreaterThan(10);
-    for (const r of HER_ADDS_1122) expect(herBuilt.has(r.href), r.name).toBe(true);
-    for (const r of KIDS_ADDS_1122) expect(kidsBuilt.has(r.href) || MOVED_TO_THEME.has(r.href), r.name).toBe(true);
+    // An add moved to Walmart 11-29 is on its page under its Walmart link (scripts/giftGuideWalmart1129.mjs).
+    const live = (href: string) => WALMART_SWITCH_1129.find((w) => w.amazonHref === href)?.href ?? href;
+    for (const r of HER_ADDS_1122) expect(herBuilt.has(live(r.href)), r.name).toBe(true);
+    for (const r of KIDS_ADDS_1122) expect(kidsBuilt.has(live(r.href)) || MOVED_TO_THEME.has(r.href), r.name).toBe(true);
   });
 
   it("the Swank Camp Snap pins are not used; every Camp Snap row carries her code LEXILOMBAS7", () => {

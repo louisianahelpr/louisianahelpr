@@ -43,6 +43,19 @@ import him from "@/content/giftGuidePicks/him.json";
 import kids from "@/content/giftGuidePicks/kids.json";
 import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
+import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+/** Owner 11-29: the keeps moved Amazon -> Walmart (scripts/giftGuideWalmart1129.mjs), by ASIN. */
+const WALMART_1129 = new Map(WALMART_SWITCH_1129.map((r) => [/\/dp\/([A-Z0-9]{10})/.exec(r.amazonHref)![1], r]));
+/** A keep that moved to Walmart 11-29: once on its guide, on its Walmart link, store, price and day. */
+const expectWalmart1129 = (list: readonly { href: string; store?: string; price?: number; priceAt?: string }[], asin: string) => {
+  const sw = WALMART_1129.get(asin)!;
+  const rows = list.filter((p) => p.href === sw.href);
+  expect(rows.length, asin).toBe(1);
+  expect(rows[0].store, asin).toBe("store-walmart");
+  expect(rows[0].price, asin).toBe(sw.price);
+  expect(rows[0].priceAt, asin).toBe(WALMART_PRICE_AT_1129);
+  expect(list.some((p) => p.href.includes(`/dp/${asin}`)), asin).toBe(false);
+};
 /** Kids picks that moved to their themed guide 11-24 (scripts/giftGuideKidsThemeMoves1124.mjs; that move's own guard is
  *  src/test/giftGuideKidsThemeRow1124.test.tsx): off Kids by design, so not expected here. */
 const MOVED_TO_THEME = new Set(kidsThemeMovesLive1124().map((m: { href: string }) => m.href));
@@ -84,7 +97,7 @@ describe("Her, Him and Kids open with Stocking stuffers under $10", () => {
   for (const slug of GUIDES) {
     it(`${slug}: the first section is the stocking stuffers, exactly the picks under $10, cheapest first, open`, async () => {
       const want = await expectedStocking(slug);
-      expect(want.length, slug).toBeGreaterThan(3); // her 19, him 23, kids 5 on 2026-11-23 (after the held links); kids 4 from 2026-11-24 ~10:45 PM (owner moved the Minecraft toothbrush to Minecraft)
+      expect(want.length, slug).toBeGreaterThan(2); // kids 3 at this test's frozen 11-23 once the Ms. Rachel phone took its Walmart price dated 11-29 (scripts/giftGuideWalmart1129.mjs); her 19, him 23, kids 5 on 2026-11-23 (after the held links); kids 4 from 2026-11-24 ~10:45 PM (owner moved the Minecraft toothbrush to Minecraft)
       const { container } = render(
         <MemoryRouter initialEntries={[`/gift-guides/${slug}`]}>
           <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
@@ -123,6 +136,7 @@ describe("the owner's 11-23 Amazon keeps are on their guides", () => {
       expect(asins.length).toBeGreaterThan(13);
       for (const a of asins) {
         if (name === "kids" && MOVED_TO_THEME.has(`https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`)) continue;
+        if (WALMART_1129.has(a)) { expectWalmart1129(list as { href: string }[], a); continue; }
         const rows = (list as { href: string; price: number; priceAt: string; image: string }[]).filter((p) => p.href.includes(`/dp/${a}`));
         expect(rows.length, a).toBe(1);
         expect(rows[0].href).toBe(`https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`);
@@ -178,6 +192,7 @@ describe("the owner's second 11-23 keeps are on Her and Him", () => {
     it(`${name}: each keep once, named, priced as read today, with Amazon's photo and the tagged link`, () => {
       expect(keeps.length).toBeGreaterThan(8);
       for (const [asin, price, img, title] of keeps) {
+        if (WALMART_1129.has(asin)) { expectWalmart1129(list as { href: string }[], asin); continue; }
         const rows = (list as { name: string; href: string; price: number; priceAt: string; image: string }[]).filter((p) => p.href.includes(`/dp/${asin}`));
         expect(rows.length, asin).toBe(1);
         expect(rows[0].href).toBe(`https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);

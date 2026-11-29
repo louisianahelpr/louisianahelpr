@@ -105,7 +105,26 @@ function createCalls(src: string): string[] {
       if (src[j] === "(") depth++;
       else if (src[j] === ")" && --depth === 0) break;
     }
-    out.push(src.slice(i, j + 1));
+    const call = src.slice(i, j + 1);
+    // Q2860: a call that passes a NAMED params object (create(sessionParams, ...), so its idempotency key can
+    // hash the whole request) is read with that object's literal, the text the rules below must find.
+    const named = /^checkout\.sessions\.create\((\w+)\s*[,)]/.exec(call)?.[1];
+    // The NEAREST declaration before the call (lh-silent-failure review of Q2860 #3), never the file's first one.
+    const decl = named
+      ? [...src.slice(0, i).matchAll(new RegExp(`const ${named}(?:\\s*:[^=]+)?\\s*=\\s*\\{`, "g"))].pop() ?? null
+      : null;
+    if (decl) {
+      let d = 0;
+      const at = decl.index ?? 0;
+      let k = at + decl[0].length - 1;
+      for (; k < src.length; k++) {
+        if (src[k] === "{") d++;
+        else if (src[k] === "}" && --d === 0) break;
+      }
+      out.push(`${call} ${src.slice(at, k + 1)}`);
+    } else {
+      out.push(call);
+    }
     i = src.indexOf(needle, j);
   }
   return out;

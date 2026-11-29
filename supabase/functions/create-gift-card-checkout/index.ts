@@ -281,12 +281,23 @@ serve(async (req) => {
     }
     // Pages of another Stripe mode are skipped unread (the mode is the buyer's, so they are not this gift). A refused
     // close is re-read: "paid" only when that page IS complete, a still-open one is a try-again (_shared/embeddedCheckout.ts).
+    // An open page of the SAME kind made with other details (the donor changed the note, occasion or card design) is
+    // closed too: the new details mint a new idempotency key below, so that old page would otherwise stay payable.
+    // A page whose retrieve carries no metadata is left alone (the same as before this check).
+    // Accepted (lh-money-escrow review of Q2860 #4): a same-kind page with the SAME details but other params (the wallet
+    // customer was replaced meanwhile, the fee changed, an app page beside an old website hosted page (their return pages
+    // differ), or a v3-keyed page from before this change, for its last 24 h) stays open beside the
+    // new one. Under v3 that case was a 500 and no page. Both pages are real gifts, as in the race accepted above.
+    const detailsChanged = (page: { metadata?: Record<string, string> | null }) =>
+      page.metadata != null && Object.entries(sharedMeta).some(([k, v]) => (page.metadata?.[k] ?? "") !== String(v));
     const closed = await closeOtherKindOpenPages(stripe.checkout.sessions,
-      ((pendingGifts ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "gift_page");
+      ((pendingGifts ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "gift_page",
+      detailsChanged);
     if (closed === "paid") return fail(409, JUST_PAID);
     if (closed === "try_again") return fail(503, "We couldn't start your gift just now. Nothing was charged. Please try again.");
 
-    const openPage = (keyExtra: string) => withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, (customerId, walletRetry) => stripe.checkout.sessions.create({
+    const openPage = (keyExtra: string) => withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId, walletRetry) => {
+    const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
       // automatic_tax needs a tax location. An existing Stripe Customer with no
       // address made Stripe refuse the session (customer_tax_location_invalid,
@@ -331,11 +342,23 @@ serve(async (req) => {
         cancel_url: buildRedirectUrl(`/profile?tab=gift_card&gift=cancelled`, isNative),
       }, buildRedirectUrl(`/profile?tab=gift_card&gift=success`, false)),
       metadata: sharedMeta,
-    }, {
-      // Same donor + recipient + amount collapses to ONE charge on a double-tap
-      // or network retry. A deliberate second identical gift is rare enough that
-      // sharing the key is the money-safe default; changing any field mints a new
-      // session.
+    };
+    // v4 (Q2860): the key carries a digest of the WHOLE request. Stripe refuses a reused key whose params differ
+    // (idempotency_error), and v3 left the note, occasion and card design out while they ride in the metadata, so a donor
+    // who changed the note for the same recipient and amount within 24 h got "Something went wrong" (function_logs
+    // 04:15Z 11-29). An identical retry hashes the same, so a double tap still collapses onto ONE page. The recipient
+    // email is no longer spelled out in the key (the digest covers it through the metadata), which keeps the longest key
+    // (test + embedded + :after:<id> + :new-wallet) well under Stripe's 255 characters. 16 hex characters (64 bits) is
+    // on purpose: the key already names the donor, so only one donor's own requests could ever collide.
+    const paramsDigest = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(sessionParams)))),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("").slice(0, 16);
+    return await stripe.checkout.sessions.create(sessionParams, {
+      // Same donor + recipient + amount + details collapses to ONE charge on a
+      // double-tap or network retry. A deliberate second identical gift is rare
+      // enough that sharing the key is the money-safe default; changing any field
+      // mints a new session (the digest).
       // The mode is in a TEST key (lh-money-escrow review of Q1750, finding 4),
       // so the two Stripe environments never rely on keys being separate; the
       // LIVE key is unchanged.
@@ -343,8 +366,9 @@ serve(async (req) => {
       // v3: the $1 handling-fee cap changed unit_amount (La. R.S. 51:1423(B)(2)); a v2 key would make Stripe refuse the changed request.
       // Phase W: the embedded page has its own key (":embedded"); the hosted key is unchanged. keyExtra is set only
       // for a page made again after Stripe replayed a CLOSED one (below).
-      idempotencyKey: `gift-card:v3:${stripeMode === "test" ? "test:" : ""}${user.id}:${recipientEmail}:${amountCents}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
-    }), { adoptTagged: true });
+      idempotencyKey: `gift-card:v4:${stripeMode === "test" ? "test:" : ""}${user.id}:${paramsDigest}:${amountCents}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
+    });
+    }, { adoptTagged: true });
 
     // A repeated idempotency key makes Stripe answer with the SAVED body of the first create ("open", with the old url
     // or client secret) after that page was closed or paid (lh-money-escrow + lh-silent-failure review 11-27), so the

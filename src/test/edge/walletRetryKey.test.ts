@@ -15,10 +15,13 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
+import { createHash } from "node:crypto";
 
 const BUYER = "33333333-3333-4333-8333-333333333333";
 const RECIPIENT = "44444444-4444-4444-8444-444444444444";
 const RECIPIENT_EMAIL = "real.person@example.com";
+const giftKey = (params: unknown) =>
+  `gift-card:v4:${BUYER}:${createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 16)}:2500`;
 
 function world() {
   setEnv({
@@ -79,7 +82,10 @@ describe("Q2140: the retry after a replaced wallet customer gets its own idempot
     const [[p1, o1], [p2, o2]] = creates();
     expect(p1.customer).toBe("cus_dead");
     expect(p2.customer).toBe("cus_fresh");
-    expect(o2.idempotencyKey).toBe(`${o1.idempotencyKey}:new-wallet`);
+    // The gift key (v4, Q2860) carries a digest of the whole request, and the customer is in it, so the retry key is
+    // the key of ITS request plus ':new-wallet'; the first one never carries the suffix.
+    expect(o1.idempotencyKey).toBe(giftKey(p1));
+    expect(o2.idempotencyKey).toBe(`${giftKey(p2)}:new-wallet`);
     expect(replaceCalls()).toHaveLength(1);
     expect(replaceCalls()[0].args).toMatchObject({ p_user: BUYER, p_mode: "live", p_old: "cus_dead", p_new: "cus_fresh" });
   });

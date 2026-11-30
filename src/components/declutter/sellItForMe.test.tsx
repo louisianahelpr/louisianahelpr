@@ -35,7 +35,7 @@
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setDescription(kept?.description \|\| p.description); |     setDescription(p.description);
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -230,7 +230,10 @@ describe("Sell it for me: B, ask a local business", () => {
     show();
     open();
     const sheet = await screen.findByTestId("sell-it-for-me-sheet");
-    await waitFor(() => expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull());
+    // Wait for the DATA (the shops read answered, waitForEmptyIsVacuous), then assert the section is gone.
+    await waitFor(() => expect(state.browseCalls).toHaveLength(1));
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
     expect(screen.queryByText("Or ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);

@@ -164,11 +164,11 @@ const NotFound = () => {
                   <Link to={copy.primaryTo}>{copy.primary}</Link>
                 </Button>
                 <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
-                  <Link to="/browse" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
+                  <Link to="/browse" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
                   <span aria-hidden className="text-muted-foreground">·</span>
-                  <Link to="/declutter" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
+                  <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
                   <span aria-hidden className="text-muted-foreground">·</span>
-                  <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
+                  <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
                 </nav>
               </div>
             }

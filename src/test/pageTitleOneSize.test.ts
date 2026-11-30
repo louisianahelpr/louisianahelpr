@@ -42,6 +42,8 @@ const EXEMPT: Record<string, string> = {
   // The gift guides' banner title in its cover's own look (Bodoni, in the gingham arch; live audit 11-18 r3 #7).
   "src/pages/info/giftGuides/GiftGuideCover.tsx": "gift guide banner title, its own design (giftGuidesStyles .gg-banner h1)",
   // The decorative "404" numeral, not a page title.
+  // Audit 11-30 Medium #13: the auth cards (Forgot, Reset, Check your email, the Terms step) head at Log in's line size, 16px.
+  "src/components/auth/AuthCardHead.tsx": "auth card heading at the Log in line size (audit 11-30 #13: one auth layout)",
 };
 
 const TITLE_SIZE = /\b(text-page-title|text-headline-hero|sr-only)\b/;

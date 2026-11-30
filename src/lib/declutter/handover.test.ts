@@ -144,16 +144,28 @@ describe("reads", () => {
     await expect(fetchMyPayouts("u1")).rejects.toBeTruthy();
   });
 
-  it("soldstates-4: fetchMyPayouts reads attempts, and reads as before while that column is refused (42501)", async () => {
-    h.queue.push(ok([{ order_id: "o1", status: "failed", attempts: 12 }]));
-    expect(await fetchMyPayouts("u1")).toEqual([{ order_id: "o1", status: "failed", attempts: 12 }]);
+  it("soldstates-4 + Q2837: fetchMyPayouts reads attempts and the hand-settled amount, and steps down while a column is refused (42501)", async () => {
+    const refusedCol = () => ({ data: null, error: { message: "permission denied for table declutter_payouts", code: "42501" } }) as unknown as Result;
+    h.queue.push(ok([{ order_id: "o1", status: "settled_by_hand", attempts: 12, settled_by_hand_cents: 2750 }]));
+    expect(await fetchMyPayouts("u1")).toEqual([{ order_id: "o1", status: "settled_by_hand", attempts: 12, settled_by_hand_cents: 2750 }]);
+    expect(h.queries[0].ops).toContainEqual(["select", [expect.stringContaining("attempts, settled_by_hand_cents")]]);
+    // settled_by_hand_cents refused (before 20261130031004): read with attempts, as before.
     h.queue.length = 0;
     h.queries.length = 0;
-    h.queue.push({ data: null, error: { message: "permission denied for table declutter_payouts", code: "42501" } } as unknown as Result);
-    h.queue.push(ok([{ order_id: "o1", status: "failed" }]));
-    expect(await fetchMyPayouts("u1")).toEqual([{ order_id: "o1", status: "failed" }]);
+    h.queue.push(refusedCol());
+    h.queue.push(ok([{ order_id: "o1", status: "failed", attempts: 12 }]));
+    expect(await fetchMyPayouts("u1")).toEqual([{ order_id: "o1", status: "failed", attempts: 12 }]);
     expect(h.queries.length).toBe(2);
     expect(h.queries[1].ops).toContainEqual(["eq", ["seller_id", "u1"]]);
+    // attempts refused too (before 20261031184338): read without both.
+    h.queue.length = 0;
+    h.queries.length = 0;
+    h.queue.push(refusedCol());
+    h.queue.push(refusedCol());
+    h.queue.push(ok([{ order_id: "o1", status: "failed" }]));
+    expect(await fetchMyPayouts("u1")).toEqual([{ order_id: "o1", status: "failed" }]);
+    expect(h.queries.length).toBe(3);
+    expect(h.queries[2].ops).toContainEqual(["eq", ["seller_id", "u1"]]);
   });
 
   it("fetchOpenProblemsForAdmin reads open problems oldest first", async () => {

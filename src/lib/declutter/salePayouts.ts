@@ -3,7 +3,9 @@
  * payouts). A seller's sale payouts are declutter_payouts rows (fetchMyPayouts, the sold card's read; RLS: the
  * seller's own), named by the paid cart line's item_title (the seller reads their own lines). Not declutter_my_cart:
  * it stops at 30 days.
- *   - Earned counts a sale once its payout SUCCEEDED, on the day it was sent (executed_at), like a job payout.
+ *   - Earned counts a sale once its payout SUCCEEDED, on the day it was sent (executed_at), like a job payout, and a
+ *     payout Louisiana Helpr SETTLED BY HAND at the amount actually paid (settled_by_hand_cents, Q2837; a row whose
+ *     amount is not readable, or 0, is left out rather than guessed from amount_cents).
  *   - The rows say each payout's state in plain words.
  */
 import { supabase } from "@/integrations/supabase/client";
@@ -40,8 +42,22 @@ export const salePayoutsKey = (userId: string) => ["declutter", "sale-payouts", 
 
 /** The sales Earned counts for a range: payouts sent on or after `sinceMs` (null = all time). */
 export function salesEarnedIn(rows: SalePayout[], sinceMs: number | null): { cents: number; count: number } {
-  const sent = rows.filter((r) => r.status === "succeeded" && r.executed_at && (sinceMs === null || Date.parse(r.executed_at) >= sinceMs));
-  return { cents: sent.reduce((s, r) => s + r.amount_cents, 0), count: sent.length };
+  const inRange = (r: SalePayout) => Boolean(r.executed_at) && (sinceMs === null || Date.parse(r.executed_at as string) >= sinceMs);
+  let cents = 0;
+  let count = 0;
+  for (const r of rows) {
+    if (!inRange(r)) continue;
+    if (r.status === "succeeded") {
+      // A hand-settle that named a Stripe transfer is 'succeeded' with the amount staff paid stored too (review note 4).
+      cents += typeof r.settled_by_hand_cents === "number" ? r.settled_by_hand_cents : r.amount_cents;
+      count += 1;
+    } else if (r.status === "settled_by_hand" && typeof r.settled_by_hand_cents === "number" && r.settled_by_hand_cents > 0) {
+      // Q2837: the exact amount paid by hand, never amount_cents (the two can differ).
+      cents += r.settled_by_hand_cents;
+      count += 1;
+    }
+  }
+  return { cents, count };
 }
 
 /**

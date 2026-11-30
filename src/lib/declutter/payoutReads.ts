@@ -21,11 +21,21 @@ export interface MyPayout {
   setup_fee_cents?: number;
   /** soldstates-4: the payout run's tries so far (20261031184338); absent until that grant is live. */
   attempts?: number;
+  /** Q2837: what Louisiana Helpr paid by hand on a settled_by_hand row (20261130031004); absent until that grant is live. */
+  settled_by_hand_cents?: number | null;
 }
 
 /** The seller's payout rows (row 93): what was paid, minus any card-fee debt. */
 export async function fetchMyPayouts(userId: string): Promise<MyPayout[]> {
   const cols = "order_id, items_cents, delivery_cents, refunded_cents, debt_cents, amount_cents, status, executed_at, setup_fee_cents";
+  // Q2837: the amount paid by hand (Money > Earned counts it) is readable once 20261130031004 is live; before that the
+  // column read is refused (42501), so the payouts are read as before, without it.
+  const full = await supabase.from("declutter_payouts").select(`${cols}, attempts, settled_by_hand_cents`).eq("seller_id", userId);
+  if (!(full.error && full.error.code === "42501" && /settled_by_hand_cents|permission denied/i.test(full.error.message ?? ""))) {
+    return (unwrap(full) ?? []) as MyPayout[];
+  }
+  // Not silent: Earned leaves out only a payout settled by hand; said here.
+  console.warn("[declutter] hand-settled payout amount not readable yet; reading payouts without it", full.error);
   const res = await supabase.from("declutter_payouts").select(`${cols}, attempts`).eq("seller_id", userId);
   // soldstates-4: attempts is readable once 20261031184338 is live; before that the column read is refused (42501,
   // permission denied for the column), so the payouts are read as before, without the try count.

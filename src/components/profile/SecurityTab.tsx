@@ -41,13 +41,9 @@ import { parseUserAgent, useSecuritySessions } from "@/components/profile/securi
 import { userFacingError } from "@/lib/userFacingError";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
-import { TAB_TITLES } from "@/pages/profile/types";
-import { sessionSeenWords } from "@/components/profile/sessionSeenWords";
+import { sessionSeenInLang, sessionSeenWords } from "@/components/profile/sessionSeenWords";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
-import type { MsgKey } from "@/lib/i18n/en";
-import { wordInLang } from "@/lib/i18n/inLang";
-import { sessionSeenInLang } from "@/components/profile/sessionSeenWords";
 
 /**
  * Short display labels for the "Lock again" segmented control, keyed by the
@@ -66,7 +62,7 @@ import { sessionSeenInLang } from "@/components/profile/sessionSeenWords";
  * value, and anything without an entry falls back to the canonical label, so a
  * future option cannot render blank.
  */
-const GRACE_SHORT_LABELS: Record<number, MsgKey> = {
+const GRACE_SHORT_LABELS: Record<number, "sec.graceNow" | "sec.grace1" | "sec.grace5"> = {
   0: "sec.graceNow",
   60_000: "sec.grace1",
   300_000: "sec.grace5",
@@ -232,7 +228,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader
-        title={wordInLang("settings.security", TAB_TITLES.security)}
+        title={t("sec.title")}
         onBack={onBack}
         wrapTitle
       />

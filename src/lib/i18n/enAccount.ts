@@ -118,6 +118,7 @@ export const enAccount = {
   "ss.pauseAll": "Pause all alerts",
   "ss.pauseAllBody": "Keep the searches, stop the alerts",
   // Audit 11-30 High #8: Account and security's cards (SecurityTab, PasswordResetCard, TwoFactorCard, the sessions list).
+  "sec.title": "Account and security",
   "sec.email": "Email address",
   "sec.change": "Change",
   "sec.changeAria": "Change email address",

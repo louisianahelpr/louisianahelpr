@@ -352,8 +352,7 @@ export function PayoutSetupForm({ onSettled }: {
             onClick={() => { void statusQuery.refetch(); }}
             disabled={statusQuery.isFetching}
           >
-            <RefreshCw className={`w-4 h-4 mr-2 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
-            {wordInLang("mny.retry", "Retry")}
+            <RefreshCw className={`w-4 h-4 mr-2 ${statusQuery.isFetching ? "animate-spin" : ""}`} />{wordInLang("mny.retry", "Retry")}
           </Button>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
-import { catalogLandingFor } from "../../e2e/happy-path/auditRoutes";
 
 /**
  * Q1816 ui-sweep (run 46016110673, 2026-11-27): the overlay sweep's ROUTE_BOUNCE check failed on two redirects that
@@ -15,6 +14,7 @@ import { catalogLandingFor } from "../../e2e/happy-path/auditRoutes";
 const app = blankComments(readFileSync("src/App.tsx", "utf8"));
 const admin = blankComments(readFileSync("src/pages/admin/Admin.tsx", "utf8"));
 const sweep = blankComments(readFileSync("e2e/happy-path/overlay-sweep.spec.ts", "utf8"));
+const catalog = blankComments(readFileSync("e2e/happy-path/auditRoutes.ts", "utf8"));
 
 describe("the overlay sweep's expected landings are the router's", () => {
   it("/browse lands where App.tsx's MarketingRedirect sends a member", () => {
@@ -25,8 +25,8 @@ describe("the overlay sweep's expected landings are the router's", () => {
   it("/admin?view=sponsors lands where Admin.tsx forwards it, and the sweep asks by the full URL", () => {
     const to = /case "sponsors": return <Navigate to="([^"]+)"/.exec(admin)?.[1];
     expect(to, "Admin.tsx sponsors Navigate").toBeTruthy();
-    expect(catalogLandingFor("/admin?view=sponsors")).toBe(to);
-    expect(catalogLandingFor("/admin?view=users")).toBeUndefined();
+    // Read as text: importing auditRoutes.ts pulls the mocked happy-path fixtures into the app's type project.
+    expect(catalog).toContain(`...(view === "sponsors" ? { redirectsTo: "${to}" } : {}),`);
     expect(sweep).toMatch(/const allowed = expectedLandingFor\(route\) \?\? expectedLandingFor\(requestedPath\);/);
   });
 });

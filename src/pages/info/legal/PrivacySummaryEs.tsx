@@ -10,9 +10,9 @@ import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
  *
  * Always on the Privacy tab; open when the reader has chosen Spanish. Guard: src/test/frontDoorSpanish1130.test.tsx.
  */
-export const PRIVACY_COURTESY_NOTE_ES = "Traducción de cortesía. La versión en inglés de la Política de Privacidad es la que rige.";
+const PRIVACY_COURTESY_NOTE_ES = "Traducción de cortesía. La versión en inglés de la Política de Privacidad es la que rige.";
 
-export function privacySummaryEsItems(idOn: boolean): string[] {
+function privacySummaryEsItems(idOn: boolean): string[] {
   return [
     `Solo recopilamos lo que necesitamos para conectar trabajos y procesar pagos: nombre, correo electrónico, teléfono, ubicación, datos de uso y ${
       idOn

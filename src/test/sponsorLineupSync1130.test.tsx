@@ -33,7 +33,7 @@ describe("25 Days lineup matches the tracker snapshot of 2026-11-30", () => {
     expect(days.map((d) => d.day)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
     const got = Object.fromEntries(days.map((d) => [String(d.day), d.partners.map((p) => `${p.brand} | ${p.prize}`)]));
     expect(got).toEqual(SNAP.days);
-    expect(Object.values(SNAP.days).flat().length).toBeGreaterThan(180);
+    expect(Object.values(SNAP.days).flat().length).toBeGreaterThan(190);
   });
 });
 

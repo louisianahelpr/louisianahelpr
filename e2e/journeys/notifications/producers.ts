@@ -101,6 +101,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:referral_settle_for": {
     uncovered: "pays a referral once both the referrer and the referred member have a completed job (20261027201034, called by check_referral_bonus); no referrals row names either shared account (measured on prod 2026-09-26: 0 rows), and a new referred account needs a signup the journeys cannot complete (email verification)",
   },
+  "sql:referral_unsettle_for": {
+    uncovered: "takes back a referral bonus (and tells the member 'Referral bonus removed') when a full refund is recorded on the handed-over Declutter order that earned it (Q2838, 20261130030445, run by the declutter_refunds trigger); the journeys never refund a real Declutter payment (Stripe is live) and no referrals row names a shared account. Proven in src/test/pglite/referralBonusReversedOnRefund.pglite.mjs (the notice is sent, a redeemed credit is logged instead, a failing notice never undoes the refund).",
+  },
   "sql:claim_series_dates": { uncovered: SERIES },
   "sql:clear_job_accept_pending": {
     uncovered:

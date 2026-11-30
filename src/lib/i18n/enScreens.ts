@@ -83,12 +83,12 @@ export const enScreens = {
   "login.verifying": "Verifying…",
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
-  "login.mfaCheckFailed": "Couldn't verify your security settings — try again?",
+  "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
   "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
-  "login.mfaWrongCode": "That code didn't match. Check your app and try again.",
+  "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).
-  "login.noMatch": "That email and password don't match an account.",
+  "login.noMatch": "That email and password don’t match an account.",
   "login.newToHelpr": "New to Louisiana Helpr?",
   "login.createAccountCta": "Create an account \u2192",
   "authTabs.label": "Log in or create an account",
@@ -99,11 +99,11 @@ export const enScreens = {
 
   // Forgot password (F029, owner UI audit 11-09: the page has the English / Español switch too)
   "forgot.title": "Reset your password",
-  "forgot.sub": "We'll email you a link to set a new one.",
+  "forgot.sub": "We’ll email you a link to set a new one.",
   "forgot.sentTitle": "Check your inbox",
   "forgot.sentLead": "If",
-  "forgot.sentTail": "is registered, we've sent a reset link. It expires in 1 hour.",
-  "forgot.spamHint": "Don't see it? Check your spam folder or wait a minute — emails can take a moment to arrive.",
+  "forgot.sentTail": "is registered, we’ve sent a reset link. It expires in 1 hour.",
+  "forgot.spamHint": "Don’t see it? Check your spam folder or wait a minute — emails can take a moment to arrive.",
   "forgot.stillNothing": "Still nothing after a few minutes?",
   "forgot.contactSupport": "Contact support",
   "forgot.useAnother": "Use another email",
@@ -117,9 +117,9 @@ export const enScreens = {
   "forgot.remembered": "Remembered it?",
   "forgot.backToLogin": "Back to log in",
   "forgot.close": "Close",
-  "forgot.captchaFailed": "The security check didn't finish. Try again.",
+  "forgot.captchaFailed": "The security check didn’t finish. Try again.",
   "forgot.tooMany": "Too many attempts just now. Give it a moment and try again.", // area 11 L13: authErrors AUTH_RATE_LIMIT_MESSAGE
-  "forgot.sendFailed": "Couldn't send it. Check your connection and try again.", // flow audit 11-23 B3
+  "forgot.sendFailed": "Couldn’t send it. Check your connection and try again.", // flow audit 11-23 B3
 
   // Sign up, step 1
   "signup.title": "Create your account",
@@ -137,7 +137,7 @@ export const enScreens = {
   "signup.passwordHint": "At least {n} characters with a lowercase letter, a capital letter, a number and a symbol.",
   "signup.passwordRulesAllMet": "Your password meets every rule.",
   "signup.ruleNotMet": "still needed",
-  "signup.agreeLead": "I'm 18 or older and agree to the",
+  "signup.agreeLead": "I’m 18 or older and agree to the",
   "signup.terms": "Terms",
   "signup.rules": "Rules",
   "signup.and": "&",
@@ -165,12 +165,12 @@ export const enScreens = {
   "signup.lastNameToast": "Add your last name.",
   "signup.emailToast": "Add your email address.",
   "signup.termsToast": "Check the box to agree to the terms and platform rules.",
-  "signup.ageToast": "Check the box to confirm you're 18 or older.",
+  "signup.ageToast": "Check the box to confirm you’re 18 or older.",
   "signup.tooManyAttempts": "Too many attempts — try again in {seconds}s.",
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
-  "signup.finishFailed": "We couldn't finish setting up your profile.",
+  "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then sign in to finish.",
-  "signup.createFailed": "Couldn't create your account — try again?",
+  "signup.createFailed": "Couldn’t create your account — try again?",
   "photo.staleAvatar": "Your new photo is saved, but we couldn't remove the previous one — it may still be visible. Please try changing your photo again.",
 
   // Finish your profile (CompleteProfile, the gate after sign-up)
@@ -222,8 +222,8 @@ export const enScreens = {
   "auth.or": "or",
   "auth.continueWith": "Continue with {provider}",
   "auth.connecting": "Connecting…",
-  "auth.socialFailed": "Couldn't sign in with {provider} — try again?",
-  "auth.googleInApp": "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn't work inside Facebook or Instagram.",
+  "auth.socialFailed": "Couldn’t sign in with {provider} — try again?",
+  "auth.googleInApp": "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn’t work inside Facebook or Instagram.",
 
   // Shared helpers on Sign up / Finish your profile (password, photo file, timeout, notify, ZIP)
   "pw.stillNeeds": "Your password still needs {needs}.",

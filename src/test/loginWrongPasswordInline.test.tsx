@@ -3,7 +3,7 @@
  * that went away, while the email field still wore its green check. The words now sit above the Log in button (with
  * the Forgot password link) until either field changes, and the check is gone while they show.
  *
- * Signup-confusion 11-19: the invalid-credentials words are now "That email and password don't match an account." with a
+ * Signup-confusion 11-19: the invalid-credentials words are now "That email and password don’t match an account." with a
  * Create account button and the Forgot password nudge under them (signupConfusion1119.test.tsx owns the button).
  * @mutate src/pages/auth/Login.tsx |         setCredError(t("login.noMatch")); |         toast.error(t("login.noMatch"));
  * @mutate src/pages/auth/Login.tsx |               {emailValid && !credError && ( |               {emailValid && (
@@ -37,7 +37,7 @@ vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 import Login from "@/pages/auth/Login";
 import { writeAttemptState } from "@/pages/auth/loginAttempts";
 
-const WORDS = "That email and password don't match an account."; // enScreens login.noMatch (signup-confusion 11-19)
+const WORDS = "That email and password don’t match an account."; // enScreens login.noMatch (signup-confusion 11-19)
 
 describe("F028: a wrong email or password is said above Log in, not in a corner toast", () => {
   it("shows the words inline with the Forgot password link, drops the green check, and clears on typing", async () => {

@@ -11,7 +11,7 @@ import { es } from "@/lib/i18n/es";
  * A3-92 (audit 11-01, lead 11-01: "in one line if it fits"): the consent line now names the age; measured
  * 2026-11-01 in Chromium it takes 2 lines (36 px at a 17.9 px line) at 375, 390 and 1440, so it does not fit in one.
  *
- * @mutate src/lib/i18n/enScreens.ts | "signup.agreeLead": "I'm 18 or older and agree to the" | "signup.agreeLead": "I agree to the"
+ * @mutate src/lib/i18n/enScreens.ts | "signup.agreeLead": "I’m 18 or older and agree to the" | "signup.agreeLead": "I agree to the"
  * @mutate src/lib/i18n/es.ts | "signup.agreeLead": "Tengo 18 años o más y acepto los" | "signup.agreeLead": "Acepto los"
  * @mutate src/pages/auth/signup/SignupStep1.tsx | {serverPasswordError ?? (password ? t("pw.finishRules") : t("signup.passwordMissing"))} | {serverPasswordError ?? (password ? "Check your password" : t("signup.passwordMissing"))}
  *
@@ -52,7 +52,7 @@ describe("sign-up step 1 fits one line per item", () => {
     // Spanish option (2026-10-29): the words come from en.ts through t().
     expect(step1).toContain('{t("signup.agreeLead")}{" "}');
     // A3-92 (audit 11-01): the one box records ageConfirmed, so its label names the age (members are 18+, owner rule).
-    expect(en["signup.agreeLead"]).toBe("I'm 18 or older and agree to the");
+    expect(en["signup.agreeLead"]).toBe("I’m 18 or older and agree to the");
     expect(es["signup.agreeLead"]).toBe("Tengo 18 años o más y acepto los");
     expect(step1).not.toMatch(/I'm 18/);
     expect(terms).toMatch(/By agreeing to these Terms when you sign up, you confirm you are 18 or older/);

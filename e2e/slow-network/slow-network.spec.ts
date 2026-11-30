@@ -12,7 +12,7 @@ import {
   SUPABASE_URL,
   type Session,
 } from "../journeys/fixtures";
-import { fillBudget, fillJobDetails, fillLogistics, slotAhead, ZONE } from "../journeys/postJobForm";
+import { fillJobDetails, fillLogistics, slotAhead, ZONE } from "../journeys/postJobForm";
 import { ensureFundedOpenJob } from "../prod-audit/fundedOpenJob";
 import { COLD_LOAD_BUDGET_MS, HANG_MS, NETWORK_3G, PROGRESS_GRACE_MS, stepTitle } from "./steps";
 import { FORM_PASSWORD, answerPasswordGrantWithMintedSession, mintedSignInAvailable } from "../helpers/mintedPasswordGrant";
@@ -211,7 +211,6 @@ async function fillToCheckout(page: Page, title: string, allowReport: (m: RegExp
   await page.goto("/post-job");
   await expect(page.getByRole("heading", { name: "What do you need done?" })).toBeVisible({ timeout: 60_000 });
   await fillJobDetails(page, title);
-  await fillBudget(page);
   // Three days out: no day-of ladder here, and never "today" at any hour.
   const review = await fillLogistics(page, slotAhead(3 * 24 * 60), allowReport);
   await review.click();

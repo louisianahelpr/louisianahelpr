@@ -2,7 +2,6 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect, assertHealthy, getSession, newUserContext, sessionsAvailable, rest, SUPABASE_URL, E2E_TITLE_MARKER, type Session } from "./fixtures";
 import { fitJobTitle } from "../../scripts/lib/jobTextBounds.mjs";
 import { COMPLETE_PROFILE_FORM, expectGateSendsToCompleteProfile } from "./incompleteAccount";
-import { fillBudget } from "./postJobForm";
 import { clearJobPostDraft } from "./jobPostDraft";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { defaultInboxTab } from "../../src/lib/inboxDefault";
@@ -354,13 +353,12 @@ test(authedTitle, async ({ browser, request, journey }) => {
     // The calendar is on screen 4, "When and where?" (FormStep data-form-page="4", hidden until reached): steps d
     // and e stop on screen 2, so the date group was never in the accessibility tree there (e2e-journeys 41585440777's
     // error-context is screen 2, "Tell us about it"). Go on the way a poster does (postJobForm.ts fillJobDetails'
-    // second half, then fillBudget). Nothing is posted: the leg never presses Review, then pay.
+    // second half; owner 11-20 put When before Budget). Nothing is posted: the leg never presses Review, then pay.
     await page.getByRole("textbox", { name: "Job Title *" }).fill(fitJobTitle(`${E2E_TITLE_MARKER} kbd`));
     await page.getByRole("textbox", { name: "Description *" }).fill(
       "Automated journey test. Not a real job; created and removed by the test suite. Please ignore.",
     );
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await fillBudget(page);
     await expect(page.getByRole("heading", { name: "When and where?" }), "Post a job never reached When and where?").toBeVisible({ timeout: 30_000 });
     const calendar = page.getByRole("group", { name: /Date needed|Start date/i });
     // Board 45: the calendar opens inline from "More dates" under the day strip.

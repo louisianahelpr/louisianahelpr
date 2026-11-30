@@ -36,7 +36,7 @@ export const PROFILE_SHOWS = [
   "When you joined and roughly when you were last active",
   "Your badges: ID verified, payouts set up, a verified license or insurance (with your business name), a background check, your membership and the job milestones you reach",
   "Your rating, the reviews people leave you and your replies to them",
-  "How many jobs you have posted, and the jobs you have completed with each one's title, date, type of work and price",
+  "How many jobs you have posted, and the jobs you have completed with each one’s title, date, type of work and price",
   "How many jobs you and they have worked on together",
   "Items you list for sale, and reviews from buyers",
 ] as const;

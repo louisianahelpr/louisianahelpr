@@ -79,7 +79,7 @@ describe("the Declutter photo check flags only what truly cannot be sold (owner 
 
   it("covers every kind the Terms say can't be sold (What you can't sell)", () => {
     const terms = readFileSync(join(ROOT, "src/pages/info/legal/TermsSection.tsx"), "utf8");
-    const line = terms.match(/title="What you can't sell"[\s\S]*?<p>([^<]+)<\/p>/)?.[1] ?? "";
+    const line = terms.match(/title="What you can’t sell"[\s\S]*?<p>([^<]+)<\/p>/)?.[1] ?? "";
     expect(line.length).toBeGreaterThan(100);
     const kinds: Array<[RegExp, RegExp]> = [
       [/Weapons/, /a real weapon/], [/ammunition/, /ammunition/], [/alcohol/, /alcohol/],

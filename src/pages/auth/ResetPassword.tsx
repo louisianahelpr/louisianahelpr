@@ -169,7 +169,7 @@ const ResetPassword = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-    if (password !== confirm) { fail("Passwords don't match."); return; }
+    if (password !== confirm) { fail("Passwords don’t match."); return; }
     // One sentence naming everything still missing, from the shared rule list
     // — not four hand-written checks that between them covered three of the
     // five rules and used the wrong length for one of those.
@@ -370,7 +370,7 @@ const ResetPassword = () => {
                     className="inline-flex items-center gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]"
                     role="alert"
                   >
-                    <X className="w-3 h-3" aria-hidden /> Passwords don't match
+                    <X className="w-3 h-3" aria-hidden /> Passwords don’t match
                   </p>
                 )
               )}

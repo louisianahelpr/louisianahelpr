@@ -50,13 +50,13 @@ export function loginNotice(o: {
       : accountChoice
       ? null // the dialog says it; "That page needs an account" (the /home bounce) would not fit
       : connectName
-      ? `Log in to the account you already have. Next you'll connect ${connectName} to it, so that button opens this same account from now on.`
+      ? `Log in to the account you already have. Next you’ll connect ${connectName} to it, so that button opens this same account from now on.`
       : o.sessionLost || (o.bouncedFromGatedRoute && o.hadSessionHere)
       ? SESSION_LOST_NOTICE
       : o.signedOutForInactivity
       ? INACTIVITY_NOTICE
       : o.arrivedFromSignup
-        ? "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in."
+        ? "If that email already has an account, log in below. Forgot your password? Reset it and you’ll be back in."
         : o.bouncedFromGatedRoute
           ? declutterPage ?? GENERIC_PAGE_NOTICE
           : null;
@@ -68,13 +68,13 @@ export function loginNotice(o: {
   return { accountChoice, notice, timedOut };
 }
 
-const SESSION_LOST_NOTICE = "You were signed out on this browser. Log back in and we'll take you right back to where you were.";
+const SESSION_LOST_NOTICE = "You were signed out on this browser. Log back in and we’ll take you right back to where you were.";
 const INACTIVITY_NOTICE = "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.";
 /** Polish audit 11-27 #4: one short line per page, the same "Log in to …" pattern everywhere. */
 const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 /** Log in from an open job a guest was reading (guestLogInUrl): it is public, so never "only visible to". */
 export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
-export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we'll take you straight back to it.";
+export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**
  * F080 (owner UI audit 11-09): most gated pages said a generic "That page needs an account" over the Log in form,
@@ -151,7 +151,7 @@ export function declutterGatedNotice(redirect: string | null | undefined): strin
  * (an OAuth error, the connect line) stays as it is. English readers get the notice unchanged.
  */
 const NOTICE_KEYS: readonly [english: string, key: string][] = [
-  ["This job is only visible to the person who posted it and the person doing it. Log in and we'll take you straight back to it.", "ln.jobLink"],
+  ["This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.", "ln.jobLink"],
   ["Log in to apply for this job.", "ln.jobApply"],
   ["Log in to post a job.", "ln.g.postJob"],
   ["Log in to see Shops.", "ln.g.shops"],
@@ -172,9 +172,9 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see your Declutter listings.", "ln.d.selling"],
   ["Log in to use Declutter.", "ln.d.any"],
   ["Log in to see that page.", "ln.pageNeeds"],
-  ["You were signed out on this browser. Log back in and we'll take you right back to where you were.", "ln.sessionLost"],
+  ["You were signed out on this browser. Log back in and we’ll take you right back to where you were.", "ln.sessionLost"],
   ["You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.", "ln.inactivity"],
-  ["If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.", "ln.fromSignup"],
+  ["If that email already has an account, log in below. Forgot your password? Reset it and you’ll be back in.", "ln.fromSignup"],
 ];
 
 export function loginNoticeInLang(notice: string): string {

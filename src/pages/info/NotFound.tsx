@@ -39,7 +39,7 @@ import { useLanguage } from "@/lib/i18n/language";
 export function notFoundCopy(pathname: string): { title: string; body: string; primary: string; primaryTo: string } {
   if (/^\/messages\/[^/]+/.test(pathname)) {
     return {
-      title: w("pub.nf.msgTitle", "We couldn't find that conversation"),
+      title: w("pub.nf.msgTitle", "We couldn’t find that conversation"),
       body: w("pub.nf.msgBody", "It may have been removed, or the link may be old."),
       primary: w("pub.nf.msgPrimary", "Go to my messages"),
       primaryTo: "/messages",
@@ -48,7 +48,7 @@ export function notFoundCopy(pathname: string): { title: string; body: string; p
   return {
     // Design audit areas 11-18 #1: Spanish for a Spanish reader (English otherwise, word for word as before).
     title: w("pub.nf.title", "Page not found"),
-    body: w("pub.nf.body", "This page doesn't exist or has moved. The link may be old."),
+    body: w("pub.nf.body", "This page doesn’t exist or has moved. The link may be old."),
     primary: w("pub.goHome", "Go home"),
     primaryTo: "/",
   };
@@ -101,7 +101,7 @@ const NotFound = () => {
   usePageMeta({
     // Design audit areas 11-18 #20: one tab title for every not-found screen.
     title: "Not found — Helpr",
-    description: "The page you're looking for doesn't exist or has been moved.",
+    description: "The page you’re looking for doesn’t exist or has been moved.",
     robots: "noindex",
     noCanonical: true,
   });

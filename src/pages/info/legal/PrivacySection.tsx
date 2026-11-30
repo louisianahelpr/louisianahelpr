@@ -32,7 +32,7 @@ const PORTABILITY_ROW_TITLE = "Deletion & portability";
 // card matches the same body words, or the link would point at nothing again.
 const PORTABILITY_ROW_BODY = (
   <>
-    <p><strong className="text-foreground">Deletion:</strong> Permanently delete your account and personal data yourself from <Link to="/profile" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Profile settings</Link> — it takes effect immediately. Financial and tax records we're legally required to keep are retained; everything else is removed. One exception, to stop repeat abuse: if you verified your ID and have active Declutter strikes, we keep a record of those strikes (a one-way code made from your ID check, the reason and the dates, never your name or contact details) until each strike would have ended, and restore them if the same ID verifies a new account.</p>
+    <p><strong className="text-foreground">Deletion:</strong> Permanently delete your account and personal data yourself from <Link to="/profile" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Profile settings</Link>. It takes effect immediately. Financial and tax records we’re legally required to keep are retained; everything else is removed. One exception, to stop repeat abuse: if you verified your ID and have active Declutter strikes, we keep a record of those strikes (a one-way code made from your ID check, the reason and the dates, never your name or contact details) until each strike would have ended, and restore them if the same ID verifies a new account.</p>
     {/* Points at the export's real home: the "Download your data"
         card further down THIS policy (owner, 2026-09-14, VN-47). An
         in-page hash link, not a route, so it works on the public
@@ -58,12 +58,12 @@ const PrivacyShortVersion = () => {
   return (
     <TldrCard
       items={[
-        `We collect only what we need to match jobs and process payments — name, email, phone, location, usage data, and ${idCheckOn ? ID_ONCE_PER_ACCOUNT : "ID, if you choose to verify it"}.`,
+        `We collect only what we need to match jobs and process payments: name, email, phone, location, usage data, and ${idCheckOn ? ID_ONCE_PER_ACCOUNT : "ID, if you choose to verify it"}.`,
         // F238 (audit 11-10): the question a first-timer opens this page with. The ID images stay with Stripe
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
-        "Delete your account or download your data yourself, anytime, from the Download your data card in this policy — no waiting on support.",
+        "Delete your account or download your data yourself, anytime, from the Download your data card in this policy. No waiting on support.",
       ]}
     />
   );
@@ -156,7 +156,7 @@ export const PrivacyContent = () => (
     <PolicySection
       icon={Shield}
       title="Information sharing"
-      subtitle="Who we share with — and what we never share"
+      subtitle="Who we share with, and what we never share"
       anchorId="information-sharing"
     >
       <PolicyRowItem
@@ -187,18 +187,18 @@ export const PrivacyContent = () => (
           <>
             <p>We use a small set of trusted vendors to run Helpr. Each only receives the data it needs for its function, under its own privacy policy:</p>
             <ul className="mt-2 list-disc pl-5 space-y-1">
-              <li><strong className="text-foreground">Supabase</strong> — database, authentication, and file storage.</li>
-              <li><strong className="text-foreground">Stripe</strong> — payments, payouts, and identity verification.</li>
-              <li><strong className="text-foreground">Apple</strong> — push-notification delivery (APNs).</li>
-              <li><strong className="text-foreground">Apple Maps (MapKit JS)</strong> — address search and maps: the address text you type and the location you share.</li>
-              <li><strong className="text-foreground">OpenStreetMap (Nominatim)</strong> — turning an address or your current location into map coordinates.</li>
-              <li><strong className="text-foreground">Anthropic</strong> — the job details you give the AI job builder, to draft your post, and the photos and words of a Declutter listing (and room photos when you're moving out), to draft and check the listing, and a Declutter listing's words and price, to suggest a seller's lowest price or a buyer's offer, and a buyer's question about a Declutter listing with that listing's photos and words, to suggest the seller's answer, and the subject and message of a support request (with email addresses, phone and card numbers and links removed), to suggest an answer from our Help Center and Terms and to draft our team's reply.</li>
-              <li><strong className="text-foreground">Resend</strong> — email delivery: your email address and the content of the emails we send you.</li>
-              <li><strong className="text-foreground">Twilio</strong> — text-message delivery, only if you turn on text alerts: your mobile number and the alert text.</li>
-              <li><strong className="text-foreground">PostHog</strong> — privacy-respecting product analytics.</li>
-              <li><strong className="text-foreground">Meta</strong> — the Meta Pixel on our website (not in our app), to measure visits from Facebook and Instagram and show relevant ads. See &ldquo;Meta Pixel&rdquo; under Cookies &amp; tracking.</li>
-              <li><strong className="text-foreground">Sentry</strong> — crash and error monitoring.</li>
-              <li><strong className="text-foreground">Cloudflare (Turnstile)</strong> — bot protection on sign-up, sign-in and password reset; sees browser and IP signals.</li>
+              <li><strong className="text-foreground">Supabase</strong>: database, authentication, and file storage.</li>
+              <li><strong className="text-foreground">Stripe</strong>: payments, payouts, and identity verification.</li>
+              <li><strong className="text-foreground">Apple</strong>: push-notification delivery (APNs).</li>
+              <li><strong className="text-foreground">Apple Maps (MapKit JS)</strong>: address search and maps: the address text you type and the location you share.</li>
+              <li><strong className="text-foreground">OpenStreetMap (Nominatim)</strong>: turning an address or your current location into map coordinates.</li>
+              <li><strong className="text-foreground">Anthropic</strong>: the job details you give the AI job builder, to draft your post, and the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing, and a Declutter listing’s words and price, to suggest a seller’s lowest price or a buyer’s offer, and a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer, and the subject and message of a support request (with email addresses, phone and card numbers and links removed), to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li>
+              <li><strong className="text-foreground">Resend</strong>: email delivery: your email address and the content of the emails we send you.</li>
+              <li><strong className="text-foreground">Twilio</strong>: text-message delivery, only if you turn on text alerts: your mobile number and the alert text.</li>
+              <li><strong className="text-foreground">PostHog</strong>: privacy-respecting product analytics.</li>
+              <li><strong className="text-foreground">Meta</strong>: the Meta Pixel on our website (not in our app), to measure visits from Facebook and Instagram and show relevant ads. See &ldquo;Meta Pixel&rdquo; under Cookies &amp; tracking.</li>
+              <li><strong className="text-foreground">Sentry</strong>: crash and error monitoring.</li>
+              <li><strong className="text-foreground">Cloudflare (Turnstile)</strong>: bot protection on sign-up, sign-in and password reset; sees browser and IP signals.</li>
             </ul>
           </>
         }

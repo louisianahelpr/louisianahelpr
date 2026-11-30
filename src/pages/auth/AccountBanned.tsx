@@ -137,7 +137,7 @@ const AccountBanned = () => {
       ? "Your access to Helpr has been permanently revoked."
       : "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules."
     : isTemp
-      ? "Your account has been temporarily suspended. You'll regain access once the suspension period ends."
+      ? "Your account has been temporarily suspended. You’ll regain access once the suspension period ends."
       : "Your account has been suspended pending review.";
 
   const formattedUntil = suspendedUntil
@@ -280,7 +280,7 @@ const AccountBanned = () => {
 
         <div className="border-t pt-6 space-y-3" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            If you believe your account was suspended in error, contact our support team with your account email and we'll review your case.
+            If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.
           </p>
         </div>
 
@@ -347,8 +347,8 @@ const AccountBanned = () => {
             // delete button, is the route back in.
             extraKeptItems={[
               isPermanent
-                ? "This ban — it applies again if you sign up with this email"
-                : "This suspension — it applies again if you sign up with this email before it ends",
+                ? "This ban: it applies again if you sign up with this email"
+                : "This suspension: it applies again if you sign up with this email before it ends",
             ]}
           />
         </Suspense>

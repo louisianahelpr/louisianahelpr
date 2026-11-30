@@ -15,10 +15,10 @@
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Anthropic</strong> | <strong className="text-foreground">An AI model</strong>
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Cloudflare (Turnstile)</strong> | <strong className="text-foreground">A bot check</strong>
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Twilio</strong> | <strong className="text-foreground">Our texting provider</strong>
- * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Meta</strong> — the Meta Pixel on our website (not in our app), to measure visits from Facebook and Instagram and show relevant ads. See &ldquo;Meta Pixel&rdquo; under Cookies &amp; tracking.</li> | <li><strong className="text-foreground">An ad network</strong> — an ad pixel on our website.</li>
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Meta</strong>: the Meta Pixel on our website (not in our app), to measure visits from Facebook and Instagram and show relevant ads. See &ldquo;Meta Pixel&rdquo; under Cookies &amp; tracking.</li> | <li><strong className="text-foreground">An ad network</strong>: an ad pixel on our website.</li>
  *
  * @mutate supabase/functions/_shared/payments/paypalClient.ts | live: "https://api-m.paypal.com", | live: "https://api.paypal-processor.example.net",
- * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Stripe</strong> — payments, payouts, and identity verification.</li> | <li><strong className="text-foreground">Stripe</strong> — payments, payouts, and identity verification.</li><li><strong className="text-foreground">PayPal</strong> — payments.</li>
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Stripe</strong>: payments, payouts, and identity verification.</li> | <li><strong className="text-foreground">Stripe</strong>: payments, payouts, and identity verification.</li><li><strong className="text-foreground">PayPal</strong>: payments.</li>
  *
  * Q2336 (owner, 2026-10-20): Twilio (SMS alerts) is named in the vendor list.
  * The name must appear IN the "Service providers we rely on" list, not merely

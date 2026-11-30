@@ -18,7 +18,7 @@ describe("F281a: /login tells a lapsed member from a guest", () => {
 
   it("a browser that held a session gets the session-lost line and leads with Log in", () => {
     const n = loginNotice({ ...base, hadSessionHere: true });
-    expect(n.notice).toBe("You were signed out on this browser. Log back in and we'll take you right back to where you were.");
+    expect(n.notice).toBe("You were signed out on this browser. Log back in and we’ll take you right back to where you were.");
   });
 
   it("a browser that never held one keeps the guest line (polish audit 11-27 #4: one short Log in line)", () => {

@@ -101,7 +101,7 @@ describe("#1 guest pages speak Spanish", () => {
   });
 
   it("English readers see exactly the old words", () => {
-    expect(notFoundCopy("/nope")).toEqual({ title: "Page not found", body: "This page doesn't exist or has moved. The link may be old.", primary: "Go home", primaryTo: "/" });
+    expect(notFoundCopy("/nope")).toEqual({ title: "Page not found", body: "This page doesn’t exist or has moved. The link may be old.", primary: "Go home", primaryTo: "/" });
     const n = gatedPageNotice("/post-job")!;
     expect(loginNoticeInLang(n)).toBe(n);
     expect(guestFactLabel("Parish")).toBe("Parish");

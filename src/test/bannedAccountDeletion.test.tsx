@@ -19,7 +19,7 @@
  *      pressing "Delete my account" believing it clears their suspension is the
  *      exact trust defect RetentionSummary was written to prevent.
  *
- * @mutate src/pages/auth/AccountBanned.tsx | : "This suspension — it applies again if you sign up with this email before it ends", | : "Your data will be removed.",
+ * @mutate src/pages/auth/AccountBanned.tsx | : "This suspension: it applies again if you sign up with this email before it ends", | : "Your data will be removed.",
  * @mutate src/hooks/useDeleteAccount.ts | if (error) throw error; | if (error) void error;
  * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center"> |     <AuthShell hideBack centerColumn eyebrow="Account status" maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
  * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center"> |     <AuthShell hideBack hideHeader centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
@@ -134,7 +134,7 @@ describe("/account-banned — in-app account deletion", () => {
     // Under "Kept, without your name", beside the payment records and the
     // reviews they wrote.
     expect(
-      await screen.findByText(/this suspension .* applies again if you sign up with this email/i),
+      await screen.findByText(/this suspension: it applies again if you sign up with this email/i),
     ).toBeInTheDocument();
   });
 
@@ -144,7 +144,7 @@ describe("/account-banned — in-app account deletion", () => {
     fireEvent.click(await screen.findByRole("button", { name: /delete account/i }));
 
     expect(
-      await screen.findByText(/this ban .* applies again if you sign up with this email/i),
+      await screen.findByText(/this ban: it applies again if you sign up with this email/i),
     ).toBeInTheDocument();
     expect(screen.queryByText(/before it ends/i)).not.toBeInTheDocument();
   });

@@ -31,13 +31,13 @@ import { userFacingError } from "@/lib/userFacingError";
  * cannot say anything more specific about.
  */
 export const SIGNUP_SAVED_ACCOUNT_ONLY =
-  "Your account is created, but your details didn't save. Log in to finish your profile.";
+  "Your account is created, but your details didn’t save. Log in to finish your profile.";
 
 /**
  * Same situation, plus the one cause the person can act on themselves.
  */
 export const SIGNUP_SAVED_ACCOUNT_ONLY_OFFLINE =
-  "Your account is created, but your details didn't save — the connection dropped. Log in to finish your profile.";
+  "Your account is created, but your details didn’t save. The connection dropped. Log in to finish your profile.";
 
 /** Duck-typed `FunctionsHttpError.context`: the unread `Response`. */
 type ErrorBodyCarrier = { context?: { json?: () => unknown } };

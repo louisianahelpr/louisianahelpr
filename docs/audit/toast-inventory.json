@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 459,
-      "template": 101,
-      "dynamic": 763,
+      "literal": 458,
+      "template": 98,
+      "dynamic": 767,
       "jsx": 0
     }
   },
@@ -745,7 +745,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 177,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -755,7 +755,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 184,
+      "line": 185,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -765,7 +765,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 207,
+      "line": 208,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -775,7 +775,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 240,
+      "line": 241,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9955,7 +9955,7 @@
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 128,
+      "line": 130,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -9965,7 +9965,7 @@
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 137,
+      "line": 139,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9975,7 +9975,7 @@
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 145,
+      "line": 147,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -9985,7 +9985,7 @@
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 152,
+      "line": 154,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -10444,27 +10444,27 @@
     },
     {
       "file": "src/components/profile/PasswordResetCard.tsx",
-      "line": 57,
+      "line": 60,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "captchaRefusal(error.message) ?? \"Couldn't send the reset link — try again?\""
+        "text": "captchaRefusal(error.message) ?? t(\"sec.pwFailed\")"
       },
       "renders": true
     },
     {
       "file": "src/components/profile/PasswordResetCard.tsx",
-      "line": 63,
+      "line": 66,
       "kind": "confirmConsequential",
       "title": {
-        "form": "template",
-        "text": "Reset link sent to ${email}."
+        "form": "dynamic",
+        "text": "t(\"sec.pwSent\", { email })"
       },
       "renders": true
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 102,
+      "line": 105,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10491,21 +10491,38 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 152,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't update your security settings — try again?\")"
+        "text": "userFacingError(error, t(\"sec.saveFailed\"))"
       },
       "renders": true
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 173,
+      "line": 176,
       "kind": "confirmConsequential",
       "title": {
-        "form": "template",
-        "text": "Check ${trimmed} to confirm your new address."
+        "form": "dynamic",
+        "text": "t(\"sec.checkInbox\", { email: trimmed })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -10826,7 +10843,7 @@
     },
     {
       "file": "src/components/profile/TwoFactorCard.tsx",
-      "line": 172,
+      "line": 178,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -10836,7 +10853,7 @@
     },
     {
       "file": "src/components/profile/TwoFactorCard.tsx",
-      "line": 412,
+      "line": 418,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14342,7 +14359,7 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 85,
+      "line": 86,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14366,7 +14383,7 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 218,
+      "line": 219,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14390,7 +14407,7 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 237,
+      "line": 238,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14400,21 +14417,63 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 268,
+      "line": 271,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "${fileName} downloaded"
+        "form": "dynamic",
+        "text": "wordInLang(\"dl.title\", \"Downloaded\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "It's in your browser's downloads."
+        "form": "dynamic",
+        "text": "wordInLang(\"dl.where\", `${fileName} is in your browser's downloads.`, { file: fileName })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 336,
+      "line": 339,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14428,7 +14487,7 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 349,
+      "line": 352,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14442,7 +14501,7 @@
     },
     {
       "file": "src/lib/nativeShare.ts",
-      "line": 371,
+      "line": 374,
       "kind": "toast.error",
       "title": {
         "form": "literal",

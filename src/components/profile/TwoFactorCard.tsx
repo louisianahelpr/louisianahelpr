@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import "@/lib/i18n/enAccount";
+import { useLanguage } from "@/lib/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,6 +52,7 @@ export function useVerifiedFactor() {
 
 export function TwoFactorCard() {
   const { data: verified, isLoading, isError, refetch } = useVerifiedFactor();
+  const { t, lang } = useLanguage();
 
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [disableOpen, setDisableOpen] = useState(false);
@@ -77,7 +80,7 @@ export function TwoFactorCard() {
             className="font-display font-bold leading-tight text-headline-card"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
-            Two-step verification
+            {t("sec.2fa")}
           </h2>
           {isLoading ? (
             // Sized to the one line of prose it stands in for, so the card
@@ -102,8 +105,11 @@ export function TwoFactorCard() {
                   content, not spacing. Nothing is lost: the enrol dialog is
                   where the setup instructions actually live. */}
               {isError
-                ? "We couldn't check your status."
-                : verified
+                ? t("sec.2faErr")
+                // Audit 11-30 High #8: Spanish reads its own sentence (no-break spaces keep its last words together).
+                : lang === "es"
+                  ? t(verified ? "sec.2faRequired" : "sec.2faOff")
+                  : verified
                   // AUD31-72: "sign-in" stays whole; at 360 it split "sign- / in.".
                   ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Support can remove it.</>
                   // F456 (audit 11-10): "Authenticator code at sign-in." said the mechanism, not what it adds.
@@ -119,7 +125,7 @@ export function TwoFactorCard() {
               color: "hsl(var(--bark))",
             }}
           >
-            On
+            {t("sec.on")}
           </span>
         )}
         {/* Retry takes the action slot when the state is unknown, so the error
@@ -130,10 +136,10 @@ export function TwoFactorCard() {
             size="sm"
             variant="outline"
             className="shrink-0"
-            aria-label="Retry checking two-step verification status"
+            aria-label={t("sec.retryAria")}
             onClick={() => refetch()}
           >
-            Retry
+            {t("sec.retry")}
           </Button>
         )}
         {/* Gated on !isError: with the state unknown, offering "Turn on" to
@@ -144,20 +150,20 @@ export function TwoFactorCard() {
             size="sm"
             variant="outline"
             className="shrink-0"
-            aria-label="Turn off two-step verification"
+            aria-label={t("sec.turnOffAria")}
             onClick={() => setDisableOpen(true)}
           >
-            Turn off
+            {t("sec.turnOff")}
           </Button>
         ) : (
           <Button
             size="sm"
             variant="outline"
             className="shrink-0"
-            aria-label="Turn on two-step verification"
+            aria-label={t("sec.turnOnAria")}
             onClick={() => setEnrollOpen(true)}
           >
-            Turn on
+            {t("sec.turnOn")}
           </Button>
         ))}
       </div>

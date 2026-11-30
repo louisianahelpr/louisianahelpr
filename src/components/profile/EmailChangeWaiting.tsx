@@ -6,6 +6,8 @@
  * Guard: src/components/profile/securityTabEmailChange.test.tsx.
  */
 import { useQuery } from "@tanstack/react-query";
+import "@/lib/i18n/enAccount";
+import { t } from "@/lib/i18n/language";
 import type { User } from "@supabase/supabase-js";
 import { SECURITY_AUTH_USER_KEY, readSecurityAuthUser } from "@/components/profile/securityAuthUser";
 
@@ -26,7 +28,7 @@ export function EmailWaitingLine({ waitingFor, email }: { waitingFor: string | n
   if (!waitingFor || waitingFor.toLowerCase() === (email ?? "").toLowerCase()) return null;
   return (
     <p data-email-waiting="" className="text-ds-11 font-sans mt-0.5 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      Waiting for you to confirm {waitingFor}.
+      {t("sec.waiting", { email: waitingFor })}
     </p>
   );
 }

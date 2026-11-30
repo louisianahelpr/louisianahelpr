@@ -91,6 +91,17 @@ const GATED_PAGE_LINES: readonly [prefix: string, line: string][] = [
   ["/posts", "Log in to see your posts."],
 ];
 
+/** Audit 11-30 #97: the You tabs a signed-out link most often opens, each named for itself (TAB_TITLES' words). */
+const PROFILE_TAB_LINES: Readonly<Record<string, string>> = {
+  earnings: "Log in to see your Money page.",
+  payment: "Log in to see your Money page.",
+  receipts: "Log in to see your receipts.",
+  payout_history: "Log in to see your payout history.",
+  settings: "Log in to see your settings.",
+  notifications: "Log in to see your notification settings.",
+  security: "Log in to see your account and security.",
+};
+
 /**
  * F252 (audit 11-10): /payment-success and /complete-profile are only reached by someone who already has an account
  * (back from Stripe; mid sign-up), so "Create an account" was the wrong lead. These say log in, and Login does not
@@ -121,6 +132,12 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
   const first = `/${path.split("/")[1] ?? ""}`;
   const returning = RETURNING_PAGE_LINES.find(([prefix]) => prefix === first)?.[1];
   if (returning) return returning;
+  // Audit 11-30 #97: a You tab names itself ("Log in to see your Money."), not "your profile".
+  if (first === "/profile") {
+    const tab = new URL(redirect, "https://x.invalid").searchParams.get("tab");
+    const tabLine = tab ? PROFILE_TAB_LINES[tab] : undefined;
+    if (tabLine) return tabLine;
+  }
   return GATED_PAGE_LINES.find(([prefix]) => prefix === first)?.[1] ?? null;
 }
 
@@ -157,6 +174,12 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see Shops.", "ln.g.shops"],
   ["Log in to see your jobs.", "ln.g.jobs"],
   ["Log in to see your profile.", "ln.g.profile"],
+  ["Log in to see your Money page.", "ln.p.money"],
+  ["Log in to see your receipts.", "ln.p.receipts"],
+  ["Log in to see your payout history.", "ln.p.payouts"],
+  ["Log in to see your settings.", "ln.p.settings"],
+  ["Log in to see your notification settings.", "ln.p.notifications"],
+  ["Log in to see your account and security.", "ln.p.security"],
   ["Log in to see your Home.", "ln.g.home"],
   ["Log in to see your posts.", "ln.g.posts"],
   ["Log in to see your payment.", "ln.r.payment"],

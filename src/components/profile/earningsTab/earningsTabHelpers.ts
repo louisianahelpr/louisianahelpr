@@ -104,17 +104,6 @@ export const completedWithin = <
   sinceMs: number | null,
 ): T[] => (sinceMs === null ? rows : rows.filter((j) => completedAtMs(j) >= sinceMs));
 
-/** The caption printed under the headline figure. Named for the range so the
- *  number can never sit under a scope it doesn't have. */
-export const earnedRangeLabel = (range: "lifetime" | "week" | "month" | "year"): string =>
-  range === "lifetime"
-    ? "total earned"
-    : range === "week"
-    ? "earned this week"
-    : range === "month"
-    ? "earned this month"
-    : "earned this year";
-
 // ─── WHAT COUNTS AS THE HELPER'S MONEY ──────────────────────────────────────
 //
 // Reported 2026-09-06 by external QA: a helper finished a job, watched the

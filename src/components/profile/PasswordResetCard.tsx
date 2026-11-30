@@ -9,6 +9,8 @@ import { captchaRefusal } from "@/lib/turnstile";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { TurnstileField } from "@/components/auth/TurnstileField";
 import { AhaEvent, track } from "@/lib/analytics";
+import "@/lib/i18n/enAccount";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * Profile > Security's Password card: mails a reset link to the account's
@@ -18,6 +20,7 @@ import { AhaEvent, track } from "@/lib/analytics";
 export function PasswordResetCard({ email }: { email: string | null | undefined }) {
   const [resettingPassword, setResettingPassword] = useState(false);
   const captcha = useCaptcha();
+  const { t } = useLanguage();
   return (
     <div className="rounded-2xl liquid-glass p-3.5">
       <div className="flex items-center gap-2">
@@ -26,7 +29,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-            Password
+            {t("sec.password")}
           </h2>
           {/* Sits INSIDE the title block, exactly where the email address
               sits on the card above — not in a detached band under the whole
@@ -35,7 +38,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
               middle of it, and the prose landed below with a dead strip
               above AND below: three cards, three silhouettes. */}
           <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Reset via secure email link.
+            {t("sec.pwBody")}
           </p>
         </div>
         <Button
@@ -46,7 +49,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
           // enabled-but-inert without one (the handler early-returned in
           // silence), which reads as a broken button.
           disabled={!email || resettingPassword}
-          aria-label="Email me a password reset link"
+          aria-label={t("sec.pwAria")}
           onClick={async () => {
             if (!email || resettingPassword) return;
             setResettingPassword(true);
@@ -54,17 +57,17 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
               supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: getPublicResetPasswordUrl(), captchaToken }),
             );
             setResettingPassword(false);
-            if (error) toast.error(captchaRefusal(error.message) ?? "Couldn't send the reset link — try again?");
+            if (error) toast.error(captchaRefusal(error.message) ?? t("sec.pwFailed"));
             // Say it worked — the only visible change was the button label
             // flicking back from "Sending…", which reads as nothing happened.
             else {
               // Same event as ForgotPassword (Q2852): the freshness check counts every app-asked recovery email.
               track(AhaEvent.PasswordResetSent);
-              confirmConsequential(`Reset link sent to ${email}.`);
+              confirmConsequential(t("sec.pwSent", { email }));
             }
           }}
         >
-          {resettingPassword ? "Sending…" : "Reset"}
+          {resettingPassword ? t("acct.sending") : t("sec.reset")}
         </Button>
       </div>
       <TurnstileField ref={captcha.ref} action="password_reset" className="mt-2" />

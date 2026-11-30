@@ -180,7 +180,7 @@ export function YouMenu({
           >
             <span aria-hidden className="hairline pointer-events-none absolute top-0 left-4 right-4" />
             <Gift className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-            <span className="whitespace-nowrap shrink-0 text-ds-15 font-semibold text-foreground">Holiday gift guides</span>
+            <span className="whitespace-nowrap shrink-0 text-ds-15 font-semibold text-foreground">{t("yp.giftGuides")}</span>
           </ListRowLink>
         }
       />

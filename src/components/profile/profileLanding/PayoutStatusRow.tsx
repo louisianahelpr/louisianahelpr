@@ -1,5 +1,6 @@
 import { AlertTriangle, ChevronRight as ChevronRightIcon, RefreshCw } from "lucide-react";
 import type { PayoutPrompt } from "@/hooks/useStripeConnectStatus";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface PayoutStatusRowProps {
   prompt: PayoutPrompt;
@@ -54,13 +55,13 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
         {/* Accept-first (owner, 2026-10-07, Q1399): payouts are how you get
             PAID; they never stand between a Helpr and accepting a job. */}
         <span className={cell("setup")} data-payout-copy="setup">
-          <span className="font-semibold">Finish setting up</span> — add your payout account so you can get paid.
+          <span className="font-semibold">{wordInLang("yp.payout.setupLead", "Finish setting up")}</span> {wordInLang("yp.payout.setupRest", "— add your payout account so you can get paid.")}
         </span>
         {/* Burnt-sienna, not destructive red: we have NOT established that
             anything is wrong with the account — only that we couldn't ask. The
             row claims exactly that much, and its action is to ask again. */}
         <span className={cell("error")} data-payout-copy="error">
-          <span className="font-semibold">We couldn't check your payout account.</span> Check it before you count on getting paid.
+          <span className="font-semibold">{wordInLang("yp.payout.errLead", "We couldn't check your payout account.")}</span> {wordInLang("yp.payout.errRest", "Check it before you count on getting paid.")}
         </span>
       </p>
       <span
@@ -68,10 +69,10 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
         style={{ color: "hsl(var(--burnt-sienna))" }}
       >
         <span className={`${cell("setup")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="setup">
-          Set up <ChevronRightIcon className="w-3.5 h-3.5" />
+          {wordInLang("yp.payout.setUp", "Set up")} <ChevronRightIcon className="w-3.5 h-3.5" />
         </span>
         <span className={`${cell("error")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="error">
-          Retry <RefreshCw className="w-3.5 h-3.5" />
+          {wordInLang("yp.payout.retry", "Retry")} <RefreshCw className="w-3.5 h-3.5" />
         </span>
       </span>
     </>

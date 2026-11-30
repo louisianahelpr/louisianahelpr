@@ -1,4 +1,6 @@
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 /** The TWO halves of the Money tab (Q1177, owner 2026-10-04: "earning and
  *  payouts are the same. So do earning and spent instead").
@@ -14,11 +16,6 @@ import { SegmentedControl, type SegmentedOption } from "@/components/ui/Segmente
  * into the URL is deliberately not done (WebKit throttles replaceState; see
  * useSearchParamMirror). */
 export type MoneyView = "earned" | "spent";
-
-const MONEY_VIEWS: SegmentedOption<MoneyView>[] = [
-  { value: "earned", label: "Earned" },
-  { value: "spent", label: "Spent" },
-];
 
 export const moneyViewFromSearch = (params: URLSearchParams): MoneyView =>
   params.get("view") === "spent" ? "spent" : "earned";
@@ -40,14 +37,19 @@ export function MoneyViewSwitcher({
   value: MoneyView;
   onChange: (v: MoneyView) => void;
 }) {
+  const { t } = useLanguage();
+  const views: SegmentedOption<MoneyView>[] = [
+    { value: "earned", label: t("mny.earned") },
+    { value: "spent", label: t("mny.spent") },
+  ];
   return (
     <SegmentedControl
       semantics="tab"
-      ariaLabel="Money sections"
+      ariaLabel={t("mny.sections")}
       /* `min-w-fit` on each segment means they never truncate at large type;
          this lets the overflow become a scroll rather than a clipped word. */
       className="overflow-x-auto scrollbar-hide"
-      options={MONEY_VIEWS}
+      options={views}
       value={value}
       onChange={onChange}
     />

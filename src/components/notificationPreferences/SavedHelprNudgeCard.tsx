@@ -2,6 +2,8 @@ import { Label } from "@/components/ui/label";
 import { Bell } from "lucide-react";
 import type { Prefs } from "./types";
 import { SwitchSlot } from "./SwitchSlot";
+import "@/lib/i18n/enNotifPrefs";
+import { t } from "@/lib/i18n/language";
 
 /** The Notifications tab's saved-Helpr availability nudge card (moved out of NotificationPreferences.tsx, Q806). */
 export function SavedHelprNudgeCard({ prefs, toggle, locked, saving, savingKey, loaded }: {
@@ -37,10 +39,10 @@ export function SavedHelprNudgeCard({ prefs, toggle, locked, saving, savingKey, 
             className="font-sans font-semibold block text-ds-14 mb-0"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            Saved Helpr openings
+            {t("np.sh.title")}
           </Label>
           <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Get a nudge when a Helpr you've saved opens up new availability. Off by default.
+            {t("np.sh.body")}
           </p>
         </div>
       </div>
@@ -51,11 +53,11 @@ export function SavedHelprNudgeCard({ prefs, toggle, locked, saving, savingKey, 
           checked={prefs.saved_helper_availability}
           onCheckedChange={() => toggle("saved_helper_availability")}
           disabled={locked || !prefs.push_enabled}
-          ariaLabel="Saved Helpr availability nudges"
+          ariaLabel={t("np.sh.aria")}
           savingId="saved_helper_availability"
         />
         {/* Push-only — no email version. */}
-        <div className="w-[51px] flex justify-center" title="Push-only — no email version of this">
+        <div className="w-[51px] flex justify-center" title={t("np.sh.pushOnlyTitle")}>
           <span
             className="font-sans text-ds-14"
             style={{ color: "hsl(var(--olivewood) / 0.7)" }}
@@ -63,7 +65,7 @@ export function SavedHelprNudgeCard({ prefs, toggle, locked, saving, savingKey, 
           >
             —
           </span>
-          <span className="sr-only">Push-only, no email version</span>
+          <span className="sr-only">{t("np.sh.pushOnly")}</span>
         </div>
       </div>
     </div>

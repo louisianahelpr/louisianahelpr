@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * Board 177's two doors from You → Money: "Payout history" (bank payouts, each
@@ -10,9 +12,10 @@ import { ListRow } from "@/components/ui/ListRow";
  */
 export function MoneyRecordRows({ showPayouts }: { showPayouts: boolean }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const rows = [
-    ...(showPayouts ? [{ key: "payout_history", title: "Payout history", sub: "Each bank payout and what it carried" }] : []),
-    { key: "receipts", title: "Receipts", sub: "What you paid, amounts owed and tax forms" },
+    ...(showPayouts ? [{ key: "payout_history", title: t("mny.payoutHistory"), sub: t("mny.payoutHistorySub") }] : []),
+    { key: "receipts", title: t("mny.receipts"), sub: t("mny.receiptsSub") },
   ];
   return (
     <div className="space-y-2" data-money-record-rows="">

@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Zap, Info, ChevronRight } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TAB_TITLES } from "@/pages/profile/types";
 import { instantPayoutFeeLabel, instantPayoutMinLabel } from "@/lib/instantPayoutFee";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
@@ -52,6 +51,8 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { FeesOwedLine } from "@/components/money/FeesOwedLine";
 import { SectionRule } from "./SectionRule";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 // MERGED IN 2026-08-19 (owner request, stated three times): "My earnings",
 // "Earnings & Analytics" (/analytics) and "Payout & Payments" were three
 // separate Profile entry points onto three screens about the same subject —
@@ -82,6 +83,7 @@ const PaymentTab = lazy(() => import("@/components/PaymentTab").then(m => ({ def
 
 export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled }: EarningsTabProps) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user, profile } = useCurrentUser();
   const money = useHomeMoney(user);
   const streakState = useHelperStreak(helperId);
@@ -211,7 +213,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const rangeTipRows =
     rangeSince === null
       ? tips
-      : tips.filter((t) => new Date(t.created_at).getTime() >= rangeSince);
+      : tips.filter((tip) => new Date(tip.created_at).getTime() >= rangeSince);
   const rangeEarnings = earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, payoutLedger);
   // A3-56: Declutter sales count in Earned too (a sale counts once its payout is sent), with their own rows.
   const rangeSales = salesEarnedIn(salePayouts ?? [], rangeSince);
@@ -249,7 +251,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   return (
     <ProfileTabBody>
       <ProfileTabHeader
-        title={TAB_TITLES.earnings}
+        title={t("mny.title")}
         onBack={onBack}
         rightSlot={
           <EarningsToolsMenu
@@ -374,8 +376,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           {(stripeError || ledgerError) && !stripeLoading && (
             <ErrorState
               variant="inline"
-              title="We couldn't load your payout data."
-              body="Your money is safe — we just couldn't reach Stripe. Tap Try again."
+              title={t("mny.loadFailed")}
+              body={t("mny.loadFailedBody")}
               onRetry={handleRefresh}
               retryDisabled={refreshing}
             />
@@ -437,7 +439,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               2026-10-08: "remove payout", "delete sent to your bank"). */}
           {feeDue > 0 && (
             <p className="text-ds-12 px-1" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              Your next payout is ${feeDue % 1 === 0 ? feeDue : feeDue.toFixed(2)} less: the one-time payout setup fee.
+              {t("mny.feeDue", { amount: `$${feeDue % 1 === 0 ? feeDue : feeDue.toFixed(2)}` })}
             </p>
           )}
 
@@ -457,10 +459,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               <ListRow className="group rounded-2xl liquid-glass gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-                    More insights
+                    {t("mny.insights")}
                   </span>
                   <span className="block text-ds-11 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                    Where your money comes from, by category and month
+                    {t("mny.insightsSub")}
                   </span>
                 </span>
                 <ChevronRight
@@ -485,10 +487,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-                    Advanced analytics
+                    {t("mny.analytics")}
                   </span>
                   <span className="block text-ds-11 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                    Trends over time, and when work gets posted near you
+                    {t("mny.analyticsSub")}
                   </span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" data-money-chevron="" />
@@ -527,14 +529,14 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             <span>
               {/* Polish audit 11-27 #72: two lines and "Learn more" (it was 8 lines with an em dash and a forced break
                   before the link). Still no typed threshold, still the IRS rule and the IRS link. */}
-              <strong className="text-muted-foreground">Tax reporting:</strong> Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. What you earn here is income you report whether or not a 1099-K is issued (IRS).{" "}
+              <strong className="text-muted-foreground">{t("mny.taxLead")}</strong> {t("mny.taxBody")}{" "}
               <a
                 href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="link-standard whitespace-nowrap"
               >
-                Learn more
+                {t("mny.learnMore")}
               </a>
             </span>
           </p>

@@ -12,6 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { fetchMyPayouts, type MyPayout } from "@/lib/declutter/payoutReads";
 import { payoutWentOut } from "@/lib/declutter/payoutWords";
+import { t as tr } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
+import "@/lib/i18n/enMoneyPages";
 
 export type SalePayout = MyPayout & { title: string };
 
@@ -64,12 +67,15 @@ export function salesEarnedIn(rows: SalePayout[], sinceMs: number | null): { cen
  * "Paid Oct 29" / "Not sent yet" / "On hold" / "Didn't go through".
  * Deep audit 11-22 #51: a payout Louisiana Helpr settled by hand said "Not sent yet" here while the sale card said
  * "paid on Nov 7". Both read payoutWentOut now.
+ * Audit 11-30 High #8: in the member's language (enMoneyPages / esMoneyPages), the date in their locale.
  */
 export function salePayoutWords(r: SalePayout): string {
   if (payoutWentOut(r.status)) {
-    return r.executed_at ? `Paid ${new Date(r.executed_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Paid";
+    return r.executed_at
+      ? tr("mny.salePaidOn", { date: new Date(r.executed_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }) })
+      : tr("mny.salePaid");
   }
-  if (r.status === "failed") return "Didn't go through";
-  if (r.status === "held_for_review") return "On hold";
-  return "Not sent yet";
+  if (r.status === "failed") return tr("mny.saleFailed");
+  if (r.status === "held_for_review") return tr("mny.saleOnHold");
+  return tr("mny.saleNotSent");
 }

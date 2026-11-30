@@ -16,7 +16,7 @@
  * @mutate src/pages/info/NotFound.tsx |           <h1 className="sr-only">{copy.title}</h1> |           <h1 className="sr-only">Error 404</h1>
  * @mutate src/lib/requireOnline.ts |   toast.error(offlineMessage); |   toast.error(OFFLINE_MESSAGE);
  * @mutate src/pages/messages/messagesData/sendHandlers.ts |     if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return false; |     if (!requireOnline()) return false;
- * @mutate src/components/notificationPreferences/PushDeviceHint.tsx |           Get alerts on this phone\n |           Turn on app notifications\n
+ * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.cta", "Get alerts on this phone") | wordInLang("np.push.cta", "Turn on app notifications")
  * @mutate src/components/messages/ConversationList.tsx |         placeholder={`${t("chat.searchHint")}…`} |         placeholder={`${t("chat.search")}…`}
  * @mutate src/components/profile/ProfileEditForm.tsx |               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>\n |
  */

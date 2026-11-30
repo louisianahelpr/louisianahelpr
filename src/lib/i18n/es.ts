@@ -40,6 +40,7 @@ import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
 import { esVerify } from "./esVerify";
 import { esPushAsk } from "./esPushAsk";
+import { esMoneyPages } from "./esMoneyPages";
 import { esAccount } from "./esAccount";
 import { esJobSteps } from "./esJobSteps";
 import { esJobPoster } from "./esJobPoster";
@@ -97,6 +98,7 @@ export const es: Record<MsgKey, string> = {
   ...esGuest,
   ...esVerify,
   ...esPushAsk,
+  ...esMoneyPages,
   ...esAccount,
   ...esJobSteps,
   ...esJobPoster,

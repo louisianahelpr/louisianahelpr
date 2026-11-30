@@ -62,6 +62,6 @@ describe("A3-112: Spent purchases follow Receipts' paid-order rule", () => {
     const rec = blankComments(readFileSync("src/pages/profile/Receipts.tsx", "utf8"));
     expect(rec).toContain("queryFn: () => fetchMyRefundedCents(paidIds)");
     expect(rec).toContain("paid.data ?? null, back.data ?? null));");
-    expect(blankComments(readFileSync("src/components/profile/earningsTab/SpentSection.tsx", "utf8"))).toContain("{p.note}");
+    expect(blankComments(readFileSync("src/components/profile/earningsTab/SpentSection.tsx", "utf8"))).toContain("{moneyNote(p.note, lang)}");
   });
 });

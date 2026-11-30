@@ -96,7 +96,8 @@ describe("Help and Receipts say the same thing about money back (F089/F105)", ()
     const receipts = blankComments(readFileSync(resolve(ROOT, "src/pages/profile/Receipts.tsx"), "utf8"));
     expect(receipts).toMatch(/import \{ CARD_COST_NOT_REFUNDED \} from "@\/lib\/refundWords"/);
     expect(receipts).toMatch(/\? CARD_COST_NOT_REFUNDED : undefined/);
-    expect(receipts).toMatch(/\{r\.detailNote\}/);
+    // Audit 11-30 High #8: shown through moneyWord (the same line, in Spanish for a Spanish reader).
+    expect(receipts).toMatch(/\{moneyWord\(r\.detailNote\)\}/);
     expect(CARD_COST_NOT_REFUNDED).toMatch(/card processing cost/i);
     expect(NO_HIRE_REFUND).toMatch(/card processing cost/i);
   });

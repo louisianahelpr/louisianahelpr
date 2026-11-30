@@ -15,7 +15,9 @@
  *
  * @mutate src/pages/info/HelpCenter.tsx | <PublicHeaderPage phoneAppChrome title="Help center" | <PublicHeaderPage phoneAppChrome title="Help Center"
  * @mutate src/components/PayoutSetupForm.tsx | Add your bank (with Stripe) | Add Your Bank (with Stripe)
- * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx | label: "This week" | label: "This Week"
+ * Audit 11-30 High #8: the Money range and section words moved into the dictionary (enMoneyPages.ts); the same rule
+ * reads them there.
+ * @mutate src/lib/i18n/enMoneyPages.ts |   "mny.r.week": "This week", |   "mny.r.week": "This Week",
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={confirmDiscard}>Discard Changes</DialogPrimaryAction>
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={save}>Save Changes</DialogPrimaryAction>
  * @mutate src/components/TermsReconsentDialog.tsx | "Saving…" : "I agree" | "Saving…" : "I Agree"
@@ -25,6 +27,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import { sentenceCaseProblems } from "./helpers/sentenceCase";
+import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
 
 /** Admin is operator vocabulary; legal pages name documents. */
 const SKIP = /^src\/(components\/admin|pages\/admin|pages\/info\/legal)\/|\.test\.tsx$|^src\/test\//;
@@ -130,6 +133,12 @@ describe("buttons, links, tabs and headings are sentence case (owner 2026-10-21)
 
   it("every control and heading the scan reads is sentence case", () => {
     expect(findings()).toEqual([]);
+  });
+
+  it("the Money pages' control words in the dictionary are sentence case too (audit 11-30 High #8)", () => {
+    const controls = Object.entries(enMoneyPages).filter(([k]) => /^mny\.(r\.|earned$|spent$|insights$|payoutHistory$|receipts$|setUpPayouts$|checkPayouts$|learnMore$|w\.cashOut$|w\.instant$)/.test(k));
+    expect(controls.length).toBeGreaterThan(12);
+    expect(controls.filter(([, v]) => sentenceCaseProblems(v).length > 0)).toEqual([]);
   });
 
   it("the rule catches Title Case and allows names and acronyms", () => {

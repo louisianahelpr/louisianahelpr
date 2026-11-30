@@ -26,9 +26,9 @@
  * @mutate src/index.css |   .range-label-full { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; } |   .range-label-full { display: inline; }
  * @mutate src/index.css | .range-cq .segmented-option { position: relative; padding-left: 0.5rem; padding-right: 0.5rem; } | .range-cq .segmented-option { position: relative; padding-left: 0.75rem; padding-right: 0.75rem; }
  * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx | <span className="range-label-short" aria-hidden> | <span className="range-label-short">
- * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx |   value,\n  label:\n    label === short ? ( |   value,\n  ariaLabel: label,\n  label:\n    label === short ? (
+ * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx |   return { value, label:\n    label === short ? ( |   return { value, ariaLabel: label, label:\n    label === short ? (
  * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx |     <div className="range-cq"> |     <div>
- * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx |   { value: "year", label: "This year", short: "Year" }, |   { value: "year", label: "This year", short: "This year" },
+ * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx |   { value: "year", label: "mny.r.year", short: "mny.r.yearShort" }, |   { value: "year", label: "mny.r.year", short: "mny.r.year" },
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

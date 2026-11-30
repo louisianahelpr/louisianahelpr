@@ -165,6 +165,20 @@ async function settleCheckoutSession(
         }
       } catch (e) {
         logStep("Could not retrieve line items", { error: String(e) });
+        // Lane-2 review 11-30: with no metadata.tier, the line item is the only thing that says "membership". This
+        // cannot throw (job, tip and gift checkouts share this lookup and must still settle), so a session that
+        // carries no job / tip / kind marker, the only kind a membership is, pages ops instead of passing silently:
+        // if it was a membership, the customer paid and got no tier.
+        const meta = (session.metadata ?? {}) as Record<string, string | undefined>;
+        if (!meta.job_id && !meta.type && !meta.kind) {
+          await postSlackOpsAlert({
+            kind: "custom",
+            severity: "critical",
+            title: "Checkout — membership check failed, no tier granted",
+            message: "A one-time checkout with no tier in its metadata completed, and Stripe's line-item lookup failed, so we could not tell whether it was a membership. No tier was granted. If it was a membership purchase, grant it by hand.",
+            fields: { session_id: session.id, customer: String(session.customer ?? "(none)"), amount_total: String(session.amount_total ?? "(unknown)"), error: String(e).slice(0, 200) },
+          });
+        }
       }
     }
 

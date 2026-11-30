@@ -14,6 +14,27 @@ export const SMS_CONSENT_TEXT_VERSION = "sms-v2";
 export const SMS_CONSENT_TEXT_BEFORE_LINKS =
   "Text me alerts from Louisiana Helpr about my jobs, offers and new messages at this number. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel, HELP for help. Consent is not a condition of using Louisiana Helpr. See our";
 
+/**
+ * Audit 11-30 High #8: the SAME consent, sentence for sentence, for a member reading the app in Spanish (the box in
+ * Notifications only; the public /sms-opt-in page Twilio reviewed keeps the English). Every legal element is kept:
+ * who sends, what about, to this number, frequency varies, msg & data rates, the carrier keywords STOP and HELP
+ * (left in English, the words the carriers act on), consent not a condition of use, and the Terms and Privacy links.
+ * src/test/smsConsentSpanish.test.ts holds each element. The server stamps the same SMS_CONSENT_TEXT_VERSION.
+ */
+export const SMS_CONSENT_TEXT_BEFORE_LINKS_ES =
+  "Envíenme alertas por texto de Louisiana Helpr sobre mis trabajos, ofertas y mensajes nuevos a este número. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para obtener ayuda. El consentimiento no es una condición para usar Louisiana Helpr. Consulte nuestros";
+
+/** The consent's three link words, by language: [Terms, "and", Privacy Policy]. */
+export const SMS_CONSENT_LINK_WORDS = {
+  en: ["Terms", "and", "Privacy Policy"],
+  es: ["Términos", "y", "Política de privacidad"],
+} as const;
+
+/** The consent sentence before the links in the member's language. */
+export function smsConsentBeforeLinks(lang: "en" | "es"): string {
+  return lang === "es" ? SMS_CONSENT_TEXT_BEFORE_LINKS_ES : SMS_CONSENT_TEXT_BEFORE_LINKS;
+}
+
 export interface SmsConsent {
   phone_e164: string | null;
   sms_opt_in: boolean;

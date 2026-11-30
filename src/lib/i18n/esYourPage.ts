@@ -56,4 +56,12 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.count.shopOrders": "{n} abiertos",
   "yp.you.count.buying": "{n} en curso",
   "yp.you.count.none": "Ninguno aún",
+  "yp.payout.setupLead": "Termine la configuración",
+  "yp.payout.setupRest": "— agregue su cuenta de pagos para recibir su dinero.",
+  "yp.payout.errLead": "No pudimos revisar su cuenta de pagos.",
+  "yp.payout.errRest": "Revísela antes de contar con recibir un pago.",
+  "yp.payout.setUp": "Configurar",
+  "yp.payout.retry": "Reintentar",
+  "yp.giftGuides": "Guías de regalos navideños",
+  "yp.giftGuidesLine": "Regalos, ofertas y códigos",
 };

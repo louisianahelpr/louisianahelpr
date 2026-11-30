@@ -101,7 +101,7 @@ function renderSpent() {
 const text = () => (document.body.textContent ?? "").replace(/\s+/g, " ");
 
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | ` · includes ${formatCents(r.tipGivenCents)} tip` | ` · includes ${formatCents(r.tipCents)} tip`
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |                   {refundedReceiptNote(r)}\n |
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |                   {moneyNote(refundedReceiptNote(r), lang)}\n |
 // @mutate src/lib/posterSpend.ts |   return r.job && r.refundedCents > 0 ? ` · $${(r.refundedCents / 100).toFixed(2)} refunded` : ""; |   return "";
 describe("the Spent half of the Money tab (Q1177)", () => {
   beforeEach(() => {

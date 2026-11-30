@@ -65,9 +65,10 @@ describe("gift guides train 1120b", () => {
     for (const s of SPEC.nationalSponsors as { brand: string; guide: string; sponsorsOnly?: boolean }[]) {
       const spots = guideChunks.flatMap(([slug, c]) => c.picks.filter((p) => isBrandPick(p, s.brand) || (s.brand === "FELCO North America" && /felco/i.test(p.name))).map((p) => ({ slug, p })));
       // Owner 11-30: K18, Hilma and Arey are her own ShopMy gifts, not 25 Days sponsors: none is on the sponsors guide
-      // (Hilma's regular Home & Kitchen pick stays, unflagged: src/test/sponsorLineupSync1130.test.tsx).
+      // Hilma's 0% Home & Kitchen pick went too (lead 2026-11-30: owner rule, no 0% pick but a sponsor's).
       if (/^(K18|Hilma|Arey)\b/.test(s.brand)) {
         expect(sponsorsGuide.filter((p) => isBrandPick(p, s.brand)).length, s.brand).toBe(0);
+        expect(spots.map((x) => `${x.slug}: ${x.p.name}`), s.brand).toEqual([]);
         continue;
       }
       if (s.sponsorsOnly) {

@@ -11,13 +11,14 @@
  *    Before this sync the page was days behind (Day 22 still listed Botanical and Escape My Room, Day 23 Faith & Fire).
  *  - Owner 11-30: she KEEPS the three personal ShopMy gifts (K18, Hilma, Arey); they are not 25 Days sponsors any more,
  *    so none of them is in the lineup, its links, the sponsors guide, the logo row, the gift types or the national
- *    sponsor sites. The regular Home & Kitchen guide keeps its Hilma pick, without the "25 Days sponsor" flag.
+ *    sponsor sites. Hilma's 0% Home & Kitchen pick existed only as a sponsor spot, so it is gone too (lead 2026-11-30:
+ *    the owner's rule, no 0% pick but a sponsor's).
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { sponsorPage } from "@/content/sponsorPage";
-import { NATIONAL_SPONSOR_SITES, SPONSOR_SITES } from "@/content/giftGuides";
+import { BRAND_SITES, NATIONAL_SPONSOR_SITES, SPONSOR_SITES } from "@/content/giftGuides";
 import { SPONSOR_GIFT_TYPES } from "@/content/giftGuideSponsorGiftTypes";
 
 const ROOT = resolve(__dirname, "../..");
@@ -60,10 +61,10 @@ describe("K18, Hilma and Arey are the owner's own gifts, not 25 Days sponsors (o
     expect(index.filter(([name, slug]) => slug === "25-days-sponsors" && KEPT_BY_OWNER.test(name)).map(([n]) => n)).toEqual([]);
   });
 
-  it("the regular Home & Kitchen guide keeps its Hilma pick, with no 25 Days sponsor flag", () => {
-    const { picks } = JSON.parse(read("src/content/giftGuidePicks/home-and-kitchen.json")) as { picks: { brand?: string; sponsor?: boolean }[] };
-    const hilma = picks.filter((p) => p.brand === "Hilma");
-    expect(hilma.length).toBe(1);
-    expect(hilma[0].sponsor ?? false).toBe(false);
+  it("no guide keeps a pick of theirs that was only a sponsor spot (Hilma's 0% Home & Kitchen pick), and no host of theirs is allowed", () => {
+    const { picks } = JSON.parse(read("src/content/giftGuidePicks/home-and-kitchen.json")) as { picks: { brand?: string; href?: string }[] };
+    expect(picks.length).toBeGreaterThan(20);
+    expect(picks.filter((p) => KEPT_BY_OWNER.test(p.brand ?? "") || KEPT_HOSTS.test(new URL(p.href ?? "https://x.invalid").hostname)).length).toBe(0);
+    expect(BRAND_SITES.filter((h: string) => KEPT_HOSTS.test(h))).toEqual([]);
   });
 });

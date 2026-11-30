@@ -108,11 +108,20 @@ export function dealDayParts(id: string, deals: readonly Deal[], today: string):
  * Sales. The pre-JS body lists the same rows (seo bodies 1123, src/prerender/seoData.ts dealListsTable), so a reader with
  * no JavaScript sees what the page shows.
  */
+/**
+ * The codes a deal card already shows, keyed by store AND code (cm-fix-1130: Revision Skincare's card showed CYBER20,
+ * and keying by the code alone hid XTRATUF's own CYBER20 card from the Discount codes list).
+ */
+export const shownCodeKeys = (list: readonly Deal[], today: string): Set<string> =>
+  new Set(list.flatMap((d) => { const c = dealCode(d, today, STORE_CODES); return c ? [`${d.brand.toLowerCase()}|${c.toUpperCase()}`] : []; }));
+/** Whether a code row is the one a deal card already shows (shownCodeKeys). */
+export const codeOnACard = (shown: ReadonlySet<string>, c: DiscountCode) => shown.has(`${c.store.toLowerCase()}|${c.code.toUpperCase()}`);
+
 export function dealDayLists(id: string, deals: readonly Deal[], today: string): { deals: Deal[]; steals: Deal[]; codes: DiscountCode[]; sales: { store: string; sales: Sale[] }[] } {
   const day = DEAL_EVENTS.find((e) => e.id === id)!;
   const list = dealsIn(liveDeals(deals, today, STORE_CODES), id);
-  const shown = new Set(list.flatMap((d) => dealCode(d, today, STORE_CODES) ?? []).map((c) => c.toUpperCase()));
+  const shown = shownCodeKeys(list, today);
   const on = codesDay(day, today);
   // Owner pop-up 11-24: the store sales ("Biggest store sales") and the steals (by category) are separate sections.
-  return { deals: list.filter((d) => !isSteal(d)), steals: list.filter(isSteal), codes: codesOn(on, today).filter((c) => !shown.has(c.code.toUpperCase())), sales: salesOn(on) };
+  return { deals: list.filter((d) => !isSteal(d)), steals: list.filter(isSteal), codes: codesOn(on, today).filter((c) => !codeOnACard(shown, c)), sales: salesOn(on) };
 }

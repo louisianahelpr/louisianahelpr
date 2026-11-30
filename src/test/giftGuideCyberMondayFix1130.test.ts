@@ -11,12 +11,13 @@
  *     last sale day.
  * Reads the shipped data the page draws (giftGuideDeals.json through dealsIn/liveDeals, the codes through codesOn).
  *
+ * @mutate src/content/giftGuideDealCounts.ts | shown.has(`${c.store.toLowerCase()}\|${c.code.toUpperCase()}`) | [...shown].some((k) => k.endsWith(`\|${c.code.toUpperCase()}`))
  * @mutate src/lib/giftGuideOfferCopy.mjs | export const RETIRED_CODES = new Set(["WINTERBREW"]); | export const RETIRED_CODES = new Set([]);
  */
 import { describe, expect, it } from "vitest";
 import dealsJson from "@/content/giftGuideDeals.json";
 import { dealsIn, liveDeals, type Deal } from "@/content/giftGuideDeals.mjs";
-import { codesOn } from "@/content/giftGuideDealCounts";
+import { codesOn, dealDayLists } from "@/content/giftGuideDealCounts";
 
 const DAY = "2026-11-30";
 const cards = dealsIn(liveDeals(dealsJson as Deal[], DAY), "cyber-monday");
@@ -75,5 +76,12 @@ describe("Cyber Monday fixes 11-30", () => {
     const dec2 = dealsIn(liveDeals(dealsJson as Deal[], "2026-12-02"), "cyber-monday").map((d) => d.brand);
     expect(dec2).toContain("Divi");
     expect(dec2).not.toContain("Ring Concierge");
+  });
+
+  it("XTRATUF's CYBER20 card is listed although Revision's deal card shows a CYBER20 of its own (codes are per store)", () => {
+    const listed = dealDayLists("cyber-monday", dealsJson as Deal[], DAY).codes;
+    expect(listed.some((c) => c.store === "XTRATUF" && c.code === "CYBER20")).toBe(true);
+    expect(cards.some((d) => d.brand === "Revision Skincare" && d.code === "CYBER20")).toBe(true);
+    expect(listed.some((c) => c.store === "Muck Boot" && c.code === "CYBER")).toBe(false); // on Muck Boot's own card
   });
 });

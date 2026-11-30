@@ -11,7 +11,8 @@
  * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(rows.map(walmartRow1129).map( |   const ranked = rankByPrice(rows.map(
  * @mutate scripts/giftGuideWalmart1129.mjs |   return w ? { ...row, ...w, sortPrice: w.price } : row; |   return w ? { ...row, ...w, store: "store-amazon", sortPrice: w.price } : row;
  */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";

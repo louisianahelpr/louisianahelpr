@@ -28,15 +28,12 @@
  *   race 1  apply vs cancel. A = poster_cancel_job; B = INSERT INTO
  *           applications (trigger enforce_application_job_state judges the job).
  *           BAD = a pending application on a cancelled job.
- *   race 2  confirm vs cancel. A = poster_cancel_job; B = the confirmation
- *           write: UPDATE jobs SET helper_confirmed_at WHERE id AND
- *           helper_confirmed_at IS NULL — no status predicate, deliberately, so
- *           the database guarantee (trg_confirm_on_live_job) is under test.
- *           Since 20261004001807 (Q1187) jobs_award_gate refuses that write in
- *           a user session unless the accept RPC made it, so B sets the flag
- *           complete_job_accept sets (app.accept_rpc) first: it is the accept's
- *           own UPDATE minus its status predicate. Without the flag B is
- *           refused with accept_required whatever A does, and the CONTROL fails.
+ *   race 2  confirm vs cancel. A = poster_cancel_job; B = the Helpr's accept,
+ *           accept_job_offer, as the app calls it. Until 2026-11-20 B was the
+ *           accept's raw UPDATE minus its status predicate (so
+ *           trg_confirm_on_live_job was under test), but 20261120205350 hides an
+ *           unaccepted job from its Helpr's session, so that UPDATE now matches
+ *           no row: the RPC is the only accept path a Helpr has.
  *           BAD = a cancelled job with helper_confirmed_at stamped.
  *   race 3  arrival vs cancel (cancel first). A = poster_cancel_job; B = the
  *           Helpr's "I'm here" through mark_helper_arrival (FOR UPDATE on the
@@ -428,14 +425,17 @@ const RACES = {
   2: {
     name: "helper confirm vs cancel",
     A: CANCEL,
+    // Q1816 race-runner (red every run since 2026-11-21, "control write affected 0 rows"): 20261120205350 lets a
+    // Helpr SEE a job only once they have accepted it ("Users can view their own jobs": helper_confirmed_at IS NOT
+    // NULL), so a direct UPDATE from the Helpr's session matches no row before the accept. A Helpr accepts only
+    // through accept_job_offer (SECURITY DEFINER, the app's call): it takes the job FOR UPDATE, so it queues behind a
+    // concurrent cancel and then refuses with offer_not_active. One row back when it accepted, so control() still
+    // proves the fixture can be accepted (a pending_setup answer is zero rows and fails the control).
     B: {
       as: "helper",
-      run: async (c, f) => {
-        await c.query("SELECT set_config('app.accept_rpc', '1', true)");
-        return c.query("UPDATE public.jobs SET helper_confirmed_at = now(), response_deadline = NULL WHERE id = $1 AND helper_confirmed_at IS NULL", [f.job]);
-      },
+      run: (c, f) => c.query("SELECT 1 FROM (SELECT public.accept_job_offer($1) AS r) s WHERE s.r->>'state' = 'accepted'", [f.job]),
     },
-    refusal: /job_not_confirmable/,
+    refusal: /offer_not_active/,
     bad: (s) => s.status === "cancelled" && s.confirmed,
   },
   // Done vs cancel retired 2026-11-11 (#4245), see the header; 3-4 are now arrival vs cancel.

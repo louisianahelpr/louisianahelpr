@@ -1744,6 +1744,23 @@ async function main() {
        * listens for — and give it the transition to finish. Real dead controls
        * are unaffected: they are on screen, so this does nothing to them.
        */
+      /**
+       * A LINK INSIDE A CLOSED <details> IS FOLDED, NOT DEAD (Q1816, run 46141044765: 99 "Guides menu › <a>" NOT
+       * CLICKABLE on /holidays and the gift-guide pages). The Guides menu folds the themed kids guides under Kids in a
+       * <details> (GiftGuidesSidebar.tsx, open only on Kids and its themes), so on every other page those links sit in
+       * the DOM, enumerate and resolve, but are not visible. A person opens the fold first; so does this. A control
+       * that is the fold's own <summary> is left alone (pressing it IS the test).
+       */
+      const openEnclosingDetails = async (target) => {
+        await target
+          .evaluate((el) => {
+            for (let d = el.parentElement?.closest("details"); d; d = d.parentElement?.closest("details") ?? null) {
+              const summary = d.querySelector(":scope > summary");
+              if (!d.open && !(summary && summary.contains(el))) d.open = true;
+            }
+          })
+          .catch(() => {});
+      };
       const revealIfScrolledAway = async (target) => {
         const box = await target.boundingBox().catch(() => null);
         const vh = page.viewportSize()?.height ?? 0;
@@ -2235,6 +2252,7 @@ async function main() {
           // classification below; a gated (mutating) press is not watched.
           if (!entry.mutating) netGate.arm();
           try {
+            await openEnclosingDetails(target);
             await revealIfScrolledAway(target);
             await target.scrollIntoViewIfNeeded({ timeout: 2500 }).catch(() => {});
             await target.click({ timeout: PRESS_TIMEOUT });

@@ -213,7 +213,9 @@ const EXPECTED_LANDING: Record<string, string> = {
   // its `/browse` row has never probed the browse screen's overlays — it
   // probed the dashboard's, a second time, under browse's name. Real redirect,
   // real coverage gap: the browse filter sheet is audited by nobody here.
-  "/browse": "/home",
+  // Since App audit 11-23 H1 the member goes to the Jobs feed itself, /jobs?tab=browse (App.tsx's
+  // MarketingRedirect to=); UI sweep 46016110673 flagged the stale "/home" (Q1816).
+  "/browse": "/jobs?tab=browse",
 
   // JobDetail forwards every signed-in visitor away. NOT to /home, which
   // is what auditRoutes.ts's comment and empty-state-sweep both say: with the
@@ -662,7 +664,9 @@ sweepDescribe("overlay sweep", () => {
         const requestedPath = route.split("?")[0];
         const landedPath = landed.split("?")[0];
         if (!landedPath || landedPath === requestedPath) return null;
-        const allowed = expectedLandingFor(requestedPath);
+        // A catalog row is keyed by its full URL (/admin?view=sponsors redirects, /admin?view=users does not), so the
+        // full route is asked first and the bare path second (UI sweep 46016110673, Q1816).
+        const allowed = expectedLandingFor(route) ?? expectedLandingFor(requestedPath);
         if (!allowed) return `${route} -> ${landed}`;
         // Compare at the granularity the expectation was WRITTEN at. Six of the
         // seven Profile aliases forward to a specific `?tab=`, and comparing

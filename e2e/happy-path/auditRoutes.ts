@@ -513,6 +513,8 @@ export const ADMIN_SCREENS: ScreenSpec[] = [
     name: `admin-${view.replace(/_/g, "-")}`,
     url: `/admin?view=${view}`,
     rules: adminRules(),
+    // 25 Days has its own page; the admin view forwards there (design audit area 10, 11-18).
+    ...(view === "sponsors" ? { redirectsTo: "/admin/sponsors" } : {}),
   })),
   // Q2585: the Declutter stage preview (made-up data, every request answered locally).
   { name: "admin-preview-declutter", url: "/admin/preview/declutter?stage=paid&side=buyer", rules: adminRules() },

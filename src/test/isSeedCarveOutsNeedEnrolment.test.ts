@@ -56,6 +56,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   // purchase that earns the $5; is_seed only keeps a bonus from paying (fails safe), it never lets one pay.
   check_referral_bonus_declutter: "hides",
   referral_member_has_completed_job: "hides",
+  // Q2838 (20261130030445): a refunded test order never earned the bonus, so its refund takes none back; fails safe.
+  referral_bonus_reverse_on_declutter_refund: "hides",
   get_helper_completed_counts: "hides", // b62 (20261030015205): test data never counts in this total
   get_helper_on_time_percents: "hides", // b62 (20261030015205): test data never counts in this total
   get_helper_repeat_hire_percents: "hides", // b62 (20261030015205): test data never counts in this total

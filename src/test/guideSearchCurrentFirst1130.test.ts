@@ -1,5 +1,5 @@
 /**
- * Audit 11-30 High #10: the guide search listed every guide's gifts with the current guide not first (Her "socks" gave
+ * Audit 2026-11-30 High #10: the guide search listed every guide's gifts with the current guide not first (Her "socks" gave
  * Bluey socks; Monster Jam "truck" gave no Monster Jam item), capped at 6 rows under a count that said otherwise, and
  * Enter did nothing. Now this guide's matches lead (labelled only beside other guides' matches, #148), 20 rows show
  * before "See all N" with the real total, and Enter lists every match.

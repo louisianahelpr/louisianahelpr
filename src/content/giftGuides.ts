@@ -364,6 +364,9 @@ export const giftGuides = {
   searchGuidesTitle: "Guides",
   searchItemsTitle: "Gifts",
   searchItemIn: (guide: string) => `In ${guide}`,
+  /** Audit 11-30 #10: the label over the other guides' gifts, under this guide's own. */
+  searchOtherGuides: "In other guides",
+  searchSeeAll: (n: number) => `See all ${n} gifts`,
   /** Polish audit 11-27 #148: a 25 Days sponsor business in the results (it has no price): what it is, not its page. */
   searchLocalShop: "Louisiana shop",
   /** A store page's live deal sections (follow-up batch 2026-11-18), after its picks. */
@@ -406,7 +409,14 @@ export const giftGuides = {
     title: "25 Days of Louisiana Giveaways",
     body: "A new Louisiana giveaway every day, December 1 to 25. Follow us on Facebook so you don't miss one.",
     cta: "Follow on Facebook",
+    /** Audit 11-30 #107: the card says when it starts, then which day it is (GiftGuideLanding giveawayDayLine). */
+    startsTomorrow: "Starts tomorrow, Dec 1",
+    startsOn: "Starts Dec 1",
+    dayOf: (n: number) => `Day ${n} of 25`,
+    sponsors: "See the sponsors ›",
   },
+  /** Audit 11-30 #56: the hub's one row to the Cyber Monday deals, through Cyber Monday. */
+  cyberMondayRow: (today: boolean) => (today ? "Cyber Monday deals and codes, today" : "Cyber Monday deals and codes"),
   helpr: {
     title: "No time to wrap?",
     body: "Hire a local Helpr to wrap your gifts, assemble toys or hang the Christmas lights.",

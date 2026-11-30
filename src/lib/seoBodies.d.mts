@@ -33,6 +33,8 @@ export interface SeoData {
   lineup?: { title: string; intro: string; partners: [brand: string, prizes: string[], page: string][] };
   /** Search pages (owner 11-23, guideSearchPages.mjs): each page's matching picks, in the guide rows' shape. */
   searchPages?: Record<string, SeoGuide["picks"]>;
+  /** Each guide's first screen for a phone (audit 11-30 #9, src/lib/guideShell.mjs): its trimmed markup, photo preloads, and the rules they use. */
+  guideShells?: { css: string; pages: Record<string, { html: string; preloads: { href: string; srcset: string; sizes: string }[] }> };
 }
 export interface SeoDealLists {
   codes: [store: string, code: string, offer: string, runs: string, href: string][];

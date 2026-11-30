@@ -1,0 +1,42 @@
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { guideBySlug, loadGuidePicks } from "@/content/giftGuideCatalog";
+import { LIVE_GUIDES_1121 } from "@/content/giftGuideLive.mjs";
+import GiftGuides from "@/pages/info/GiftGuides";
+import { GiftGuideThemeRow, THEME_ROW_CSS } from "@/pages/info/giftGuides/GiftGuideThemeRow";
+import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { GIFT_WISH_CSS } from "@/pages/info/giftGuides/giftWishStyles";
+
+/**
+ * The guides whose first screen goes into the HTML (audit 11-30 High #9; src/lib/guideShell.mjs): every live guide
+ * with its own picks chunk (Her, Him, Kids, the themed kids guides, the 25 Days sponsors page). The deals days are
+ * drawn by their own lazy part and keep the boot loader.
+ */
+export const GUIDE_SHELL_SLUGS: string[] = LIVE_GUIDES_1121.filter((s) => guideBySlug(s) !== undefined && s !== "cyber-monday");
+
+/** The guides page's own sheets (the page puts them in <style>s; the shell keeps only the rules its markup uses). */
+export const GUIDE_PAGE_CSS = GIFT_GUIDES_CSS + GIFT_WISH_CSS + THEME_ROW_CSS;
+
+const atGuide = (slug: string, node: ReactNode) =>
+  renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[`/gift-guides/${slug}`]}>
+        <Routes><Route path="/gift-guides/:slug" element={node} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+/**
+ * One guide's page exactly as the app draws it for a first-time signed-out phone visitor once its picks are in: the
+ * GiftGuides route itself, in a router at /gift-guides/<slug>. Kids' theme covers are their own lazy part (a blank
+ * stand-in until it loads), so they are rendered on their own for the shell to put in its place (`themeRow`).
+ * scripts/prerender-static-pages.mjs runs this under a phone-sized window (jsdom, 375 px) and trims the markup
+ * (trimGuideMarkup).
+ */
+export async function renderGuidePage(slug: string): Promise<{ page: string; themeRow: string | null }> {
+  await loadGuidePicks(slug);
+  const page = atGuide(slug, <GiftGuides />);
+  return { page, themeRow: page.includes("data-gift-theme-row-wait") ? atGuide(slug, <GiftGuideThemeRow />) : null };
+}

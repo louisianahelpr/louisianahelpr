@@ -32,7 +32,7 @@
  * @mutate src/pages/info/giftGuides/smallBizCardStyles.ts | .gg-sb .gg-sb-name-link{display:inline-block;padding:12px 0;margin:-12px 0; | .gg-sb .gg-sb-name-link{display:inline-block;padding:9px 0;margin:-9px 0;
  * @mutate src/pages/info/giftGuides/GiftGuideSmallBiz.tsx |             <Out href={b.href} className="gg-sb-name-link"> |             <Out href={b.href} className="gg-sb-name-link rounded-full border">
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   return Local ? <Local sponsors={[]} /> : <FeatureCta />; |   return null;
- * @mutate src/content/giftGuideDeals.mjs |   runs: (start, end) => (start && end ? | runs: (start, end) => (false ? 
+ * @mutate src/content/giftGuideDeals.mjs |   runs: (start, end, today = louisianaDay(new Date())) => (start && end ? |   runs: (start, end, today = louisianaDay(new Date())) => (false ?
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | const when = DEALS_WORDS.runs(c.starts, c.expires); | const when = DEALS_WORDS.runs(null, c.expires);
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <style>{DEALS_CSS + CARD_CSS}</style> |       <style>{DEALS_CSS + CARD_CSS}</style><p data-gift-deal-day="">{day[eventPhase(day, today)]}</p>
  * @mutate src/content/printables.ts | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter((p) => pageOfPrintable(p) === key); | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter(() => Boolean(key));
@@ -179,7 +179,10 @@ describe("owner 11-21: codes and sales are photo cards", () => {
 describe("owner 11-21: every card says when it starts and ends; no day line", () => {
   it("runs: both days when both are known, else the one we know, else nothing", () => {
     expect(DEALS_WORDS.runs("2026-11-20", "2026-11-28")).toBe("Nov 20 – Nov 28");
-    expect(DEALS_WORDS.runs("2026-11-27", null)).toBe("Starts Nov 27");
+    expect(DEALS_WORDS.runs("2026-11-27", null, "2026-11-26")).toBe("Starts Nov 27");
+    // Audit 11-30 #57: a start already passed says nothing (DSW read "Starts Nov 29" on Nov 30).
+    expect(DEALS_WORDS.runs("2026-11-29", null, "2026-11-30")).toBe("");
+    expect(DEALS_WORDS.runs("2026-11-30", null, "2026-11-30")).toBe("");
     expect(DEALS_WORDS.runs(undefined, "2026-12-17")).toBe("Ends Dec 17");
     expect(DEALS_WORDS.runs(undefined, undefined)).toBe("");
   });

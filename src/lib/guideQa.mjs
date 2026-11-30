@@ -50,6 +50,8 @@ export function shortDate(day) {
   return p ? `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}` : "";
 }
 
+/** "Cadets" -> "Cadets'", "DSW" -> "DSW's" (audit 11-30 #57: the FAQ said "Cadets's"). */
+export const possessive = (name) => (/s$/i.test(String(name).trim()) ? `${String(name).trim()}'` : `${String(name).trim()}'s`);
 /** "Nov 22" (no year). */
 const monthDay = (day) => {
   const p = ymd(day);
@@ -307,7 +309,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   qa.push({
     q: `When do the ${day.title} top deals end?`,
     a: ending.length
-      ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${d.brand}'s ends ${monthDay(d.ends)}`))}. A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.`
+      ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}. A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.`
       : `None of these stores gave an end date, so each deal stays listed through ${monthDay(RETITLE_AFTER)}.`,
   });
   return qa;

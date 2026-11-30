@@ -93,6 +93,7 @@ import {
 } from "../src/lib/seoBodies.mjs";
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
+import { withGuideShell } from "../src/lib/guideShell.mjs";
 import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
 import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
@@ -1789,7 +1790,7 @@ export default {
         const preload = declutterPhotoPreloadHeader(SUPABASE_URL, await fetchDeclutterFirstPhotos());
         return respond(page, DECLUTTER_PAGE_CDN_CACHE, 200, meta.noindexHeader === true, preload ? { Link: preload } : {});
       }
-      return respond(page, meta.cdnCache, 200, meta.noindexHeader === true);
+      return respond(withGuideShellFor(page, url), meta.cdnCache, 200, meta.noindexHeader === true);
     } catch {
       // Silence is the contract here: an OG-meta lookup that fails must
       // degrade to the plain shell, never to a broken share page. The
@@ -1808,6 +1809,19 @@ export default {
     }
   },
 };
+
+/**
+ * Audit 11-30 #9 (src/lib/guideShell.mjs): a live guide's page carries its first screen for a phone (top, first rows,
+ * first photos preloaded), drawn by the build from the page itself. Any other page, or no shell: unchanged.
+ */
+function withGuideShellFor(page: string, url: URL): string {
+  const route = resolveRoute(url);
+  if (!route || route.kind !== "page" || !route.id.startsWith("gift-guides/")) return page;
+  const slug = giftGuideSlug(route.id);
+  const shells = seoData()?.guideShells;
+  if (!slug || !shells || !hasOwn(shells.pages, slug)) return page;
+  return withGuideShell(page, shells.pages[slug], shells.css);
+}
 
 /** L7: a /u/<handle> request (the profile rewrite), read without throwing; it fails closed to noindex. */
 function isProfileRequest(request: Request): boolean {

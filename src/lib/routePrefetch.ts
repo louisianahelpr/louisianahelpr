@@ -74,12 +74,19 @@ export function prefetchRoutesWhenIdle(paths: string[]): () => void {
  * this covers pages without a dock. `prefetchRoute`'s `warmed` set keeps each
  * to one fetch whichever caller gets there first.
  */
+/** Pages a guest's visit warms nothing from (audit 11-30 #9): the gift guides and the Holiday Hub. */
+export const GUEST_NO_WARM_PAGE = /^\/(?:gift-guides(?:\/|$)|holidays\/?$)/;
+
 export const LIKELY_NEXT_ROUTES = {
   guest: ["/browse", "/login", "/signup"],
   signedIn: ["/home", "/messages", "/jobs", "/post-job", "/profile"],
 } as const;
 
 export function prefetchLikelyNextRoutes(signedIn: boolean, currentPath: string): () => void {
+  // Audit 11-30 #9: a guest on a gift guide or the Holiday Hub came from a shared link (Facebook) and leaves through a
+  // store link or another guide, not Jobs or sign-up: warming those pages cost ~124 KB of Slow 4G beside the guide's own
+  // photos. Nothing is warmed there.
+  if (!signedIn && GUEST_NO_WARM_PAGE.test(currentPath)) return () => {};
   const list: readonly string[] = signedIn ? LIKELY_NEXT_ROUTES.signedIn : LIKELY_NEXT_ROUTES.guest;
   return prefetchRoutesWhenIdle(list.filter((p) => p !== currentPath));
 }

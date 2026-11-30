@@ -15,6 +15,22 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { createRequire } from "node:module";
+import { readFileSync, existsSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { JSDOM } from "jsdom";
+import postcss from "postcss";
+import { shellCriticalCss } from "./inline-shell-css.mjs";
+import { MAX_GUIDE_SHELL_GZ, guideShellOverlay, trimGuideMarkup } from "../src/lib/guideShell.mjs";
+
+// Audit 11-30 #9 (src/lib/guideShell.mjs): the guide shells render the real GiftGuides page on the server, and its
+// stores read through useSyncExternalStore (several with no server snapshot: a browser-only page). The shell is the
+// page a FIRST visit sees, so this build render reads every store's client value in a fresh browser (empty storage):
+// the menu tip shows, nothing is saved. Done before anything imports React, so every import sees the same function.
+// The static pages above have no such store.
+const React = createRequire(import.meta.url)("react");
+const clientUseSyncExternalStore = React.useSyncExternalStore;
+React.useSyncExternalStore = (subscribe, getSnapshot) => clientUseSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outPath = path.join(root, "scripts", "generated", "static-pages.js");
@@ -48,6 +64,8 @@ try {
   pages = mod.renderStaticPages();
   gaps = mod.staticPageGaps(pages);
   seoData = await (await server.ssrLoadModule("/src/prerender/seoData.ts")).buildSeoData();
+  const shells = await renderGuideShells(server);
+  if (shells) seoData.guideShells = shells;
 } finally {
   await server.close();
 }
@@ -80,4 +98,83 @@ await rename(seoTmp, seoOutPath);
 console.log(`prerender-static-pages: seo-data ${guideCount} guides`);
 for (const [p, html] of Object.entries(pages)) {
   console.log(`prerender-static-pages: ${p} ${html.length} bytes`);
+}
+
+/**
+ * Each live guide's first screen for a phone (audit 11-30 #9, src/lib/guideShell.mjs), or null without a built app
+ * sheet (a run outside `npm run build`). A guide whose page fails to render, or whose overlay is over its cap, gets no
+ * shell (it keeps the boot loader) and the build says so; the page itself is unaffected.
+ */
+async function renderGuideShells(viteServer) {
+  const distIndex = path.join(root, "dist", "index.html");
+  if (!existsSync(distIndex)) {
+    console.warn("prerender-static-pages: no dist/index.html, so no guide shells");
+    return null;
+  }
+  const hrefs = [...readFileSync(distIndex, "utf8").matchAll(/<link rel="stylesheet" href="(\/assets\/[^"]+\.css)"[^>]*data-async-css>/g)].map((m) => m[1]);
+  if (hrefs.length === 0) {
+    console.warn("prerender-static-pages: no app stylesheet in dist/index.html, so no guide shells");
+    return null;
+  }
+  const appCss = hrefs.map((h) => readFileSync(path.join(root, "dist", h), "utf8")).join("\n");
+  // A signed-out phone (375 px): the page reads the width through matchMedia and innerWidth.
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "https://www.louisianahelpr.com/gift-guides", pretendToBeVisual: true });
+  const w = dom.window;
+  w.matchMedia = (q) => ({ matches: /max-width/.test(q) && !/min-width/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false });
+  Object.defineProperty(w, "innerWidth", { value: 375, configurable: true });
+  const saved = {};
+  for (const k of ["window", "document", "localStorage", "sessionStorage", "location", "navigator", "HTMLElement", "matchMedia"]) {
+    saved[k] = Object.getOwnPropertyDescriptor(globalThis, k);
+    Object.defineProperty(globalThis, k, { value: k === "matchMedia" ? w.matchMedia : w[k], configurable: true, writable: true });
+  }
+  const pages = {};
+  try {
+    const mod = await viteServer.ssrLoadModule("/src/prerender/guideShells.tsx");
+    for (const slug of mod.GUIDE_SHELL_SLUGS) {
+      try {
+        const { page: markup, themeRow } = await mod.renderGuidePage(slug);
+        const doc = new JSDOM(`<!doctype html><html><body>${markup}</body></html>`).window.document;
+        const trimmed = trimGuideMarkup(doc, themeRow);
+        if (trimmed) pages[slug] = trimmed;
+        else console.warn(`prerender-static-pages: guide shell ${slug}: the page drew no gift row`);
+      } catch (e) {
+        console.warn(`prerender-static-pages: guide shell ${slug} failed: ${e?.message ?? e}`);
+      }
+    }
+    if (Object.keys(pages).length === 0) return null;
+    const css = phoneFirstFrameCss(shellCriticalCss(Object.values(pages).map((p) => ({ html: p.html, htmlAttr: "" })), appCss + "\n" + mod.GUIDE_PAGE_CSS));
+    for (const [slug, p] of Object.entries(pages)) {
+      const gz = gzipSync(guideShellOverlay(p.html, css)).length;
+      if (gz > MAX_GUIDE_SHELL_GZ) {
+        console.warn(`prerender-static-pages: guide shell ${slug} is ${gz} B gz, over ${MAX_GUIDE_SHELL_GZ}: left out`);
+        delete pages[slug];
+      } else console.log(`prerender-static-pages: guide shell ${slug} ${gz} B gz`);
+    }
+    return Object.keys(pages).length ? { css, pages } : null;
+  } finally {
+    for (const [k, d] of Object.entries(saved)) {
+      if (d) Object.defineProperty(globalThis, k, d);
+      else delete globalThis[k];
+    }
+  }
+}
+
+/**
+ * The guide shell is drawn on a phone only (src/lib/guideShell.mjs hides it from 768px) and for its first frame: the
+ * rules for wider screens, print and reduced motion go, and so do the @font-face blocks for anything but basic Latin
+ * (a face is fetched only when a glyph needs it, so dropping the others changes nothing on these English pages; the
+ * app sheet brings them all).
+ */
+function phoneFirstFrameCss(css) {
+  const tree = postcss.parse(css);
+  tree.walkAtRules((at) => {
+    const min = /min-width:\s*(\d+)px/.exec(at.params);
+    if (at.name === "media" && (/\bprint\b|prefers-reduced-motion/.test(at.params) || (min && Number(min[1]) >= 768))) at.remove();
+    else if (at.name === "font-face") {
+      let range = "";
+      at.walkDecls("unicode-range", (d) => { range = d.value; });
+      if (range && !/^\s*U\+(?:0-|\?\?|20-)/i.test(range)) at.remove();
+    }
+  });
+  return tree.toString().replace(/\n+/g, "");
 }

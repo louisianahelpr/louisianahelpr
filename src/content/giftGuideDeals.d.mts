@@ -68,7 +68,7 @@ export const DEALS_WORDS: {
   topTitle: string;
   endsOn: (ymd: string) => string;
   startsOn: (ymd: string) => string;
-  runs: (start?: string | null, end?: string | null) => string;
+  runs: (start?: string | null, end?: string | null, today?: string) => string;
   shopSmall: string;
   none: string;
   noneCta: string;

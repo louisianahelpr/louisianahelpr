@@ -139,28 +139,37 @@ function CodeCard({ store, codes }: { store: string; codes: DiscountCode[] }) {
     const when = DEALS_WORDS.runs(c.starts, c.expires);
     return <><span className="gg-card-offer">{offerOnly(c.offer)}</span>{when && <span className="gg-card-when">{when}</span>}</>;
   };
+  // Audit 11-30 #57: each offer sits right above its own code (Bonheur's codes read in the other order: the best code's
+  // chip sat at the card's foot under the other offers), and codes with the same offer and dates share ONE offer line
+  // (Bon Wellness said "20% off" twice with a gap between its two codes).
+  const groups: { key: string; codes: DiscountCode[] }[] = [];
+  for (const c of [best, ...others]) {
+    const key = `${offerOnly(c.offer)} ${DEALS_WORDS.runs(c.starts, c.expires)}`;
+    const g = groups.find((x) => x.key === key);
+    if (g) g.codes.push(c);
+    else groups.push({ key, codes: [c] });
+  }
+  const shown = all ? groups : groups.slice(0, 1);
+  const hidden = groups.slice(shown.length).reduce((n, g) => n + g.codes.length, 0);
   return (
     <Card store={store} href={href} name={`${store}: ${best.offer}`} line={
       <>
-        {line(best)}
-        {all && (
-          <ul className="gg-card-sales" data-gift-code-more-list={store}>
-            {others.map((c) => (
-              <li key={c.code || c.offer} data-gift-code-extra={c.code}>
-                <span>{line(c)}</span>
-                {c.code && <CodeChip code={c.code} />}
-              </li>
-            ))}
-          </ul>
-        )}
-        {!all && others.length > 0 && (
-          <InlineTextButton className="gg-card-more" onClick={() => setAll(true)} data-gift-code-more={store}>{CARD_WORDS.moreCodes(others.length)}</InlineTextButton>
+        <ul className="gg-card-sales gg-card-codes" data-gift-code-more-list={store}>
+          {shown.map((g) => (
+            <li key={g.key}>
+              <span>{line(g.codes[0])}</span>
+              {/* A no-code sale (code "", Bruno Marc's Black Friday 25%) has nothing to copy. */}
+              {g.codes.map((c) => (c === best ? (c.code ? <CodeChip key={c.code} code={c.code} /> : null) : (
+                <span key={c.code || c.offer} className="gg-card-code" data-gift-code-extra={c.code}>{c.code && <CodeChip code={c.code} />}</span>
+              )))}
+            </li>
+          ))}
+        </ul>
+        {hidden > 0 && (
+          <InlineTextButton className="gg-card-more" onClick={() => setAll(true)} data-gift-code-more={store}>{CARD_WORDS.moreCodes(hidden)}</InlineTextButton>
         )}
       </>
-    } data={{ "data-gift-code": best.code, "data-gift-code-store": store }}>
-      {/* A no-code sale (code "", Bruno Marc's Black Friday 25%) has nothing to copy. */}
-      {best.code && <CodeChip code={best.code} />}
-    </Card>
+    } data={{ "data-gift-code": best.code, "data-gift-code-store": store }} />
   );
 }
 
@@ -231,6 +240,9 @@ export const CARD_CSS = `
 .gg-code-chip svg{width:15px;height:15px;flex:none;color:var(--gg-olive)}
 .gg-code-copied{font-size:12px;font-weight:700;color:var(--gg-olive)}
 .gg-code-copied:empty{display:none}
+.gg-card-codes{gap:8px}
+.gg-card-codes>li{display:flex;flex-direction:column;gap:4px}
+.gg-card-code{display:block}
 /* Visual audit 1122-night #4: on a phone (under 480px) two Sales cards side by side squeezed the busiest stores'
    4-5 deals into a ~130px column, a wall of text. There each Sales card takes the full row, its photo a 96px square on
    the left and the store name and every deal beside it (the heart stays top-right). 480px and up: unchanged. */

@@ -177,8 +177,12 @@ describe("the guide search, polished (owner 2026-11-22)", () => {
     const count = row.querySelector<HTMLElement>("[data-gift-search-count]")!;
     const links = row.querySelectorAll("#gift-search-results a").length;
     expect(links).toBeGreaterThan(0);
-    expect(count.textContent).toBe(G.searchCount(links));
-    expect(Number(count.dataset.giftSearchCount)).toBe(links);
+    // Audit 11-30 #10: the count is every match; gifts past the first 20 wait behind "See all N" (their real total).
+    const itemLinks = row.querySelectorAll("#gift-search-results a[data-gift-found-item]").length;
+    const seeAll = row.querySelector<HTMLElement>("[data-gift-search-all]");
+    const total = seeAll ? links - itemLinks + Number(seeAll.dataset.giftSearchAll) : links;
+    expect(count.textContent).toBe(G.searchCount(total));
+    expect(Number(count.dataset.giftSearchCount)).toBe(total);
     expect(G.searchCount(1)).toBe("1 result");
     await act(async () => { fireEvent.click(row.querySelector("button[data-gift-search-close]")!); });
     await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });

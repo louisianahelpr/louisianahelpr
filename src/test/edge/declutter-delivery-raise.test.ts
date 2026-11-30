@@ -366,7 +366,7 @@ describe("declutter-checkout: raise_pay", () => {
         expect(body.url).toBe("https://checkout.stripe.test/raise");
         expect(params.ui_mode).toBeUndefined();
         expect(params.success_url).toContain("raised=1");
-        expect(opts).toEqual({ idempotencyKey: `declutter-raise-${RAISE}` });
+        expect(opts).toEqual({ idempotencyKey: `declutter-raise-${RAISE}:app` });
       } else {
         expect(body).toEqual({ client_secret: "cs_live_raise_secret_z", publishable_key: "pk_live_helprTest1", order_id: ORDER, raise_id: RAISE });
         expect(params.ui_mode).toBe("embedded");

@@ -918,7 +918,10 @@ async function raisePay(body: Record<string, unknown>, user: { id: string; email
         cancel_url: buildRedirectUrl("/declutter?view=cart", isNativeRequest(body)),
       }, buildRedirectUrl("/declutter?view=cart&raised=1", false)),
     },
-    { idempotencyKey: `declutter-raise-${raise.raise_id}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}` },
+    // Q2861: the app's return pages differ from the website's, so the key names which one asked (":app"); Stripe refuses
+    // a reused key whose params differ. Each call starts a NEW raise row (declutter_delivery_raise_start inserts), so
+    // this key is not reused across calls today; the suffix keeps that true if the row is ever reused.
+    { idempotencyKey: `declutter-raise-${raise.raise_id}${surfaceKeySuffix(surface)}${isNativeRequest(body) ? ":app" : ""}${walletRetry ? ":new-wallet" : ""}` },
   ));
   if (session.amount_total !== raise.total_cents) {
     await expirePage(stripe, session.id);
@@ -1079,7 +1082,10 @@ async function deliveryTip(body: Record<string, unknown>, user: { id: string; em
         success_url: buildRedirectUrl("/declutter?view=cart&tipped=1", isNativeRequest(body)),
         cancel_url: buildRedirectUrl("/declutter?view=cart", isNativeRequest(body)),
       }, buildRedirectUrl("/declutter?view=cart&tipped=1", false)),
-    }, { idempotencyKey: `delivery-tip-${tip.tip_id}-c${q.chargeCents}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}` }));
+      // Q2861: ":app" when the app asked (its return pages differ from the website's; Stripe refuses a reused key whose
+      // params differ). Only that flag, not a digest of the whole request: an attach-failed retry must replay THIS page,
+      // never open a second payable tip page beside it (the row would keep only one).
+    }, { idempotencyKey: `delivery-tip-${tip.tip_id}-c${q.chargeCents}${surfaceKeySuffix(surface)}${isNativeRequest(body) ? ":app" : ""}${walletRetry ? ":new-wallet" : ""}` }));
   } catch (tipErr) {
     const refused = await noteDestinationChargeRefused(tipErr, {
       fn: "declutter-checkout", what: "A delivery tip checkout", helperId: helprId, fields: { task_id: taskId, tip_cents: tipCents, held: held ? "yes" : "no" },

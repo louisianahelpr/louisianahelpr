@@ -67,4 +67,13 @@ describe("Cyber Monday fixes 11-30", () => {
     expect(dealsIn(liveDeals(dealsJson as Deal[], "2026-12-02"), "cyber-monday").some((d) => d.brand === "Brooklinen")).toBe(true);
     expect(dealsIn(liveDeals(dealsJson as Deal[], "2026-12-03"), "cyber-monday").some((d) => d.brand === "Brooklinen")).toBe(false);
   });
+
+  it("Ring Concierge, Monica Vinader and Divi (lead 11-30) carry their site's offer, end day and our ShopMy pin", () => {
+    expect(card("Ring Concierge")).toMatchObject({ deal: "30% off everything", ends: "2026-12-01", href: "https://go.shopmy.us/p-113839210" });
+    expect(card("Monica Vinader")).toMatchObject({ ends: DAY, href: "https://go.shopmy.us/p-113839703" });
+    expect(card("Divi")).toMatchObject({ deal: "Up to 40% off sitewide", ends: "2026-12-04", href: "https://go.shopmy.us/p-113839931" });
+    const dec2 = dealsIn(liveDeals(dealsJson as Deal[], "2026-12-02"), "cyber-monday").map((d) => d.brand);
+    expect(dec2).toContain("Divi");
+    expect(dec2).not.toContain("Ring Concierge");
+  });
 });

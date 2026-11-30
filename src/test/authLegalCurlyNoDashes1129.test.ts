@@ -13,7 +13,8 @@
  * @mutate src/pages/auth/Unsubscribe.tsx | "You’re unsubscribed" | "You're unsubscribed"
  * @mutate src/pages/info/legal/TermsSection.tsx | We don’t give tax advice; | We don&apos;t give tax advice;
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";

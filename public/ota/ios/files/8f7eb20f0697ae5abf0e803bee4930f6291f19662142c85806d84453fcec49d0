@@ -1,0 +1,1 @@
+import{o as e}from"./notificationFeed-D7_Tv4lb.js";import{t}from"./arrivalAlert-Dm4KIWDJ.js";import{dt as n,ft as r}from"./app-shared-Va0MF3eG.js";var i=0,a=null;function o(){i+=1,i===1&&(a=e(t),n()&&r());let o=!1;return()=>{o||(o=!0,--i,i===0&&(a?.(),a=null))}}export{o as holdArrivalAlerts};

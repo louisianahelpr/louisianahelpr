@@ -322,16 +322,17 @@ describe("deals days: one page per day (owner 11-21)", () => {
       const on = codesDay(day, "2026-11-21");
       expect(on).toBe(day.day);
       // Polish audit 1122 #12: less any code a Top deal card on the page already shows (Black Friday's XT25).
-      const onDeals = new Set([...subs[0].querySelectorAll("[data-gift-code-copy]")].map((x) => x.getAttribute("data-gift-code-copy")!.toUpperCase()));
+      // cm-fix-1130: per store AND code (Revision's CYBER20 card no longer hides XTRATUF's own CYBER20 code card).
+      const onDeals = new Set([...subs[0].querySelectorAll("[data-gift-code-copy]")].map((x) => `${x.closest("[data-gift-deal]")!.getAttribute("data-gift-deal")!.toLowerCase()}|${x.getAttribute("data-gift-code-copy")!.toUpperCase()}`));
       // Guide audit 1123 #5/#11: an embargoed code stays off until its `starts` day comes (Bonheur BLKFRIDAY35, Nov 26),
       // and a code whose offer names the other deal day stays off this day's page (codesOn, giftGuideDealCounts.ts).
       const otherDays = DEAL_EVENTS.filter((e) => e.kind === "deals" && e.day !== day.day).map((e) => e.title);
       const boxCodes = activeCodes(all, on)
-        .filter((x) => !onDeals.has(x.code.toUpperCase()))
+        .filter((x) => !onDeals.has(`${x.store.toLowerCase()}|${x.code.toUpperCase()}`))
         .filter((x) => !(x.embargo && x.starts && "2026-11-21" < x.starts))
         .filter((x) => !(otherDays.some((t) => x.offer.includes(t)) && !x.offer.includes(day.title)));
       const want = boxCodes.map((x) => x.code).sort();
-      if (day === BF) expect(onDeals.has("XT25")).toBe(true);
+      if (day === BF) expect(onDeals.has("xtratuf|XT25")).toBe(true);
       // One card per store (audit 1122 #13); its other codes sit under "+N more codes", so open those before reading.
       for (const more of box.querySelectorAll("[data-gift-code-more]")) fireEvent.click(more);
       const shown = [...box.querySelectorAll("[data-gift-code],[data-gift-code-extra]")].map((x) => x.getAttribute("data-gift-code") ?? x.getAttribute("data-gift-code-extra")).sort();

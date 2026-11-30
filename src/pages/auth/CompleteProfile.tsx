@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { LATEST_TERMS_VERSION } from "@/lib/consent";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -498,9 +499,10 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
                 <button role="checkbox"> with empty content, so the box
                 announced as an unnamed checkbox while the user was agreeing to
                 the rules, terms and privacy policy. */}
-            {/* Audit 11-30 Medium #16: a profile whose Terms and 18+ are already on record is not asked to agree again
-                (acceptedPolicies is hydrated true from the same columns, so the save is unchanged). */}
-            {!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && (profile.age_attested_at || profile.date_of_birth)) && (
+            {/* Audit 11-30 Medium #16: a profile whose CURRENT Terms and 18+ are already on record is not asked to agree
+                again (acceptedPolicies is hydrated true from the same columns, so the save is unchanged). An older Terms
+                version still shows the box (review note: the save stamps the latest version). */}
+            {!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && profile.terms_version_accepted === LATEST_TERMS_VERSION && (profile.age_attested_at || profile.date_of_birth)) && (
             <label htmlFor="accept-policies" className="flex min-h-11 items-start gap-2.5 text-ds-11 cursor-pointer" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               <Checkbox
                 id="accept-policies"

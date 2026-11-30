@@ -24,7 +24,7 @@
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx |           <LanguageToggle />\n | \n
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5"> | <form onSubmit={submit} className="rounded-2xl border border-border/60 bg-card p-6 space-y-5">
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"} | : "w-full rounded-full"}
- * @mutate src/pages/auth/CompleteProfile.tsx | {!(profile && (profile.accepted_terms_at \|\| profile.terms_accepted_at) && (profile.age_attested_at \|\| profile.date_of_birth)) && ( | {true && (
+ * @mutate src/pages/auth/CompleteProfile.tsx |  && profile.terms_version_accepted === LATEST_TERMS_VERSION && | &&
  * @mutate src/pages/auth/CompleteProfile.tsx |               data-profile-log-out="" |               data-profile-log-out="" size="lg"
  * @mutate src/pages/admin/preview/OnboardingPreviewPage.tsx | <div key={stage} data-preview-view={stage}> | <div data-preview-view={stage}>
  */
@@ -95,7 +95,7 @@ describe("front door Lows (audit 11-30)", () => {
 
   it("Medium #16 Finish your profile hides the agreement already on record; Log out is a text button", () => {
     const src = code("src/pages/auth/CompleteProfile.tsx");
-    const gate = "{!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && (profile.age_attested_at || profile.date_of_birth)) && (";
+    const gate = "{!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && profile.terms_version_accepted === LATEST_TERMS_VERSION && (profile.age_attested_at || profile.date_of_birth)) && (";
     expect(src).toContain(gate);
     expect(src.indexOf(gate)).toBeLessThan(src.indexOf('<label htmlFor="accept-policies"'));
     const logOut = src.slice(src.lastIndexOf("<Button", src.indexOf('data-profile-log-out=""')), src.indexOf('data-profile-log-out=""'));

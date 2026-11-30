@@ -53,7 +53,7 @@ import {
   httpContextIntegration,
 } from "@sentry/react";
 import { resolveSentryRelease } from "./sentryRelease";
-import { isAutomatedBrowser } from "./automatedBrowser";
+import { isAutomatedBrowser, isKnownCrawler } from "./automatedBrowser";
 import { attachColdLaunchSink } from "./coldLaunchPhases";
 import { redactInviteToken } from "./redactInviteToken";
 import { loadModule } from "@/lib/loadModule";
@@ -241,7 +241,9 @@ export function isLocalBuildHost(loc: { protocol: string; hostname: string }): b
 export function initSentry() {
   if (initialized || typeof window === "undefined" || !DSN) return;
   try {
-    const automated = isAutomatedBrowser();
+    // A crawler's renderer is tagged automated too (Q2856, automatedBrowser.ts isKnownCrawler): the ledger sync skips
+    // a Sentry issue whose every event is automated.
+    const automated = isAutomatedBrowser() || isKnownCrawler();
     // Q386: a prod build served on this machine (vite preview, Lighthouse CI
     // and the press sweeps on http://127.0.0.1:4173) records no replay either.
     // beforeSend already drops its errors, but session sampling sent 10% of

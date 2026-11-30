@@ -15,7 +15,7 @@ import { Capacitor } from "@capacitor/core";
 import type { Json } from "@/integrations/supabase/types";
 import { backgroundImport, getBackgroundImportFailures, getChunkRecoveryDecline, isChunkLoadError, isPageLeaving, onBackgroundImportFailure } from "@/lib/chunkReload";
 import { onModuleUnavailable } from "@/lib/loadModule";
-import { isAutomatedBrowser, isServerRuntime } from "@/lib/automatedBrowser";
+import { isAutomatedBrowser, isKnownCrawler, isServerRuntime } from "@/lib/automatedBrowser";
 import { announcePermissionDenied, holdDenial, isPermissionDenied, isSessionLossNoise, isSignedInNoise, isSignedOutNoise, releaseHeldDenials } from "@/lib/permissionDenied";
 import { redactInviteToken } from "@/lib/redactInviteToken";
 import { isEnvironmentNoiseMessage } from "@/lib/clientNoise";
@@ -491,7 +491,8 @@ function reportNow(err: unknown, rawOpts: ReportOptions) {
     // A test runner's browser (navigator.webdriver) is not a person: the
     // user-error-screen alert skips rows tagged automated (3a8fb52e, a
     // HeadlessChrome boot on a stale deploy, paged as a real guest).
-    tags: isAutomatedBrowser() ? { ...(opts.tags ?? {}), automated: true } : (opts.tags ?? {}),
+    // A crawler's renderer (Googlebot, meta-webindexer, ...) is not a person either (Q2856, automatedBrowser.ts).
+    tags: isAutomatedBrowser() || isKnownCrawler() ? { ...(opts.tags ?? {}), automated: true } : (opts.tags ?? {}),
     context,
   });
 

@@ -94,3 +94,31 @@ export function isServerRuntime(): boolean {
     return false; // an unreadable navigator is treated as a person's browser
   }
 }
+
+/**
+ * A search engine's or link-preview service's renderer is not a person (Q2833, Q2856-Q2859). MEASURED 2026-11-29
+ * (read-only SQL, error_logs, 30 days): 70 of 1101 rows came from crawlers that run the page's JavaScript, by their
+ * own user agents: meta-webindexer 47, Googlebot 11, AhrefsBot 6, meta-externalagent 5, AdsBot-Google-Mobile 1. Every
+ * "Failed to fetch dynamically imported module" row of 11-26..11-29 (27 rows, among them the RouteErrorBoundary
+ * screens on /gift-guides/black-friday, /monster-jam, /numberblocks, /cyber-monday and /holidays) was
+ * meta-webindexer, which reports navigator.onLine false and loads no lazy chunk; both /25days "We couldn't load this
+ * page" rows (11-19, 11-21) were Googlebot. Their navigator.webdriver is false, so isAutomatedBrowser() missed them
+ * and the user-error-screen alert paged them as real guests. They are tagged automated (errorLogger, Sentry), never
+ * dropped: the rows still land, and user_error_screen_is_real skips them.
+ * Guard: src/test/crawlerErrorsTaggedAutomated1129.test.ts.
+ */
+const CRAWLER_UA = /\b(?:Googlebot|AdsBot-Google[\w-]*|Google-InspectionTool|bingbot|meta-webindexer|meta-externalagent|facebookexternalhit|AhrefsBot|Applebot|DuckDuckBot|YandexBot)\b/i;
+
+/** True for a known crawler's user agent (the list above). */
+export function isCrawlerUserAgent(ua: string | null | undefined): boolean {
+  return typeof ua === "string" && CRAWLER_UA.test(ua);
+}
+
+/** True when this page is being rendered by a known crawler. */
+export function isKnownCrawler(): boolean {
+  try {
+    return typeof navigator !== "undefined" && isCrawlerUserAgent(navigator.userAgent);
+  } catch {
+    return false; // an unreadable navigator is treated as a person's browser
+  }
+}

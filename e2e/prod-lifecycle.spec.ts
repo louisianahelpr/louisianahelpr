@@ -1136,10 +1136,33 @@ test.describe("full money loop against production", () => {
        only offers Before". The order was flipped then and the step changed
        underneath it. Both chips are still required by
        `enforce_helper_completion_gates`; only the order of the asks is fixed. */
-    const afterPath = await uploadProofThroughTheApp(page, helper, job.id, runId, "after", proofDir, false);
-
-    // No navigation: the card must move to the Before ask by itself.
-    const beforePath = await uploadProofThroughTheApp(page, helper, job.id, runId, "before", proofDir, false);
+    /* PHOTO FIRST ON ARRIVED (Q1816 e2e-real-backend 46178637847, 2026-11-28): when the Before photo is owed, the
+       tracker hides Start working until it is taken (jobStatusLine's before_photo: "no photo, no Start working:
+       tracker_requires_before_photo"), so the ladder above stops at Arrived, the "Start working is hidden" check
+       passes with nothing pressed, and the card reads "Next: take the before photo" (the artefact). Ask the card
+       which photo it wants: the Before first means Before, then Start working, then After. */
+    const beforeFirst = await expect
+      .poll(async () => {
+        if (await trackerCard.getByRole("button", { name: photoAskName("before") }).isVisible().catch(() => false)) return "before";
+        if (await trackerCard.getByRole("button", { name: photoAskName("after") }).isVisible().catch(() => false)) return "after";
+        return "none";
+      }, { timeout: 30_000, message: "the card asked for neither photo after the tracker ladder" })
+      .not.toBe("none")
+      .then(async () => trackerCard.getByRole("button", { name: photoAskName("before") }).isVisible().catch(() => false));
+    let afterPath: string;
+    let beforePath: string;
+    if (beforeFirst) {
+      beforePath = await uploadProofThroughTheApp(page, helper, job.id, runId, "before", proofDir, false);
+      const start = trackerCard.getByRole("button", { name: "Start working", exact: true });
+      await expect(start, "Start working never appeared once the before photo was taken").toBeVisible({ timeout: 30_000 });
+      await start.click();
+      await expect(start, "Start working stayed on the card after it was pressed").toBeHidden({ timeout: 30_000 });
+      afterPath = await uploadProofThroughTheApp(page, helper, job.id, runId, "after", proofDir, false);
+    } else {
+      afterPath = await uploadProofThroughTheApp(page, helper, job.id, runId, "after", proofDir, false);
+      // No navigation: the card must move to the Before ask by itself.
+      beforePath = await uploadProofThroughTheApp(page, helper, job.id, runId, "before", proofDir, false);
+    }
 
     /* THE OBJECT EXISTS — asked of storage, not of the app that just claimed
        it. Listed as the HELPER (the `Users can read proof photos for their

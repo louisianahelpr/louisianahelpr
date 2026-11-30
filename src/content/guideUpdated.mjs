@@ -26,7 +26,7 @@ export const GUIDE_UPDATED = {
   },
   "cyber-monday": {
     "day": "2026-11-30",
-    "hash": "c5655f2bb1def8ba"
+    "hash": "2ace65fb172a461d"
   },
   "holidays": {
     "day": "2026-11-23",

@@ -264,7 +264,7 @@ export const es: Record<MsgKey, string> = {
   "signup.capsLock": "Las mayúsculas están activadas",
   "signup.passwordMissing": "Escriba una contraseña",
   "signup.passwordHint": "Al menos {n} caracteres con una letra minúscula, una mayúscula, un número y un símbolo.",
-  "signup.ruleMet": "listo",
+  "signup.passwordRulesAllMet": "Su contraseña cumple todas las reglas.",
   "signup.ruleNotMet": "falta",
   "signup.agreeLead": "Tengo 18 años o más y acepto los",
   "signup.terms": "Términos",
@@ -273,7 +273,6 @@ export const es: Record<MsgKey, string> = {
   "signup.privacy": "Privacidad",
   "signup.marketing": "Envíenme noticias y ofertas de Helpr por correo.",
   "signup.consentNeeded": "Para continuar, confirme que tiene 18 años o más y que acepta los Términos, las Reglas y la Privacidad.",
-  "signup.mayEmailOnce": "Puede que le escribamos una vez si no termina.",
   "signup.haveAccount": "¿Ya tiene una cuenta?",
 
   // Sign up, step 2 (all optional)

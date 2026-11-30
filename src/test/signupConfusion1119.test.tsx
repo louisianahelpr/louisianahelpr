@@ -18,9 +18,9 @@
  *
  * @mutate src/pages/auth/Login.tsx |         setCredMismatch(true); |         setCredMismatch(false);
  * @mutate src/pages/auth/Login.tsx |                     <Link to={signupHref} state={forgotState} data-login-no-match-signup=""> |                     <Link to="/forgot-password" state={forgotState} data-login-no-match-signup="">
- * @mutate src/pages/auth/Login.tsx | <div className="w-full mb-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div> | <div className="w-full mb-3" />
+ * @mutate src/pages/auth/Login.tsx | <div className="w-full mt-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div> | <div className="w-full mt-3" />
  * @mutate src/pages/auth/signup/useSignupDraftField.ts |     setEmail(carried.trim()); |     setEmail(email);
- * @mutate src/pages/auth/signup/SignupStep1.tsx | <div className="w-full mb-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div> | <div className="w-full mb-3" />
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div> | <div className="w-full mt-3" />
  * @mutate src/pages/auth/signup/SignupStep1.tsx |   const loginHref = pendingRedirect ? `/login?redirect=${encodeURIComponent(pendingRedirect)}` : "/login"; |   const loginHref = "/login";
  * @mutate src/pages/auth/ForgotPassword.tsx |               <Link to="/signup" state={{ email: email.trim() }} | <Link to="/login" state={{ email: email.trim() }}
  * @mutate src/components/Navbar.tsx |                 to="/signup" |                 to="/login"
@@ -112,9 +112,10 @@ describe("signup-confusion 11-19: a new visitor on Log in is shown the way to Cr
     const signup = screen.getByRole("tab", { name: "Create account" });
     expect(login.getAttribute("aria-selected")).toBe("true");
     expect(signup.getAttribute("aria-selected")).toBe("false");
-    // The switch comes before the heading and the form.
-    const h1 = container.querySelector("h1")!;
-    expect(tabs.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Owner 11-30: the welcome line sits above the switch; the switch comes right before the form.
+    const welcome = screen.getByText("Welcome back, neighbor.");
+    expect(welcome.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tabs.compareDocumentPosition(container.querySelector("#email")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.change(container.querySelector("#email")!, { target: { value: "charles@example.com" } });
     fireEvent.click(signup);
     expect(await screen.findByTestId("signup-probe")).toHaveTextContent("charles@example.com");

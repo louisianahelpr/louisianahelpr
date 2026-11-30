@@ -135,7 +135,7 @@ export const enScreens = {
   "signup.capsLock": "Caps Lock is on",
   "signup.passwordMissing": "Add a password",
   "signup.passwordHint": "At least {n} characters with a lowercase letter, a capital letter, a number and a symbol.",
-  "signup.ruleMet": "done",
+  "signup.passwordRulesAllMet": "Your password meets every rule.",
   "signup.ruleNotMet": "still needed",
   "signup.agreeLead": "I'm 18 or older and agree to the",
   "signup.terms": "Terms",
@@ -144,7 +144,6 @@ export const enScreens = {
   "signup.privacy": "Privacy",
   "signup.marketing": "Email me Helpr news and offers.",
   "signup.consentNeeded": "To continue, confirm you are 18 or older and agree to the Terms, Rules and Privacy.",
-  "signup.mayEmailOnce": "We may email once if you don't finish.",
   "signup.haveAccount": "Already have an account?",
 
   // Sign up, step 2 (all optional)

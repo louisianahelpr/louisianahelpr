@@ -236,11 +236,12 @@ export function SignupStep1({
       <div className="flex flex-col items-center text-center gap-1.5" data-testid="signup-card-head">
         {/* The H (links home) with the back arrow at the card's top-left (owner 11-21, AuthCardMarkRow). */}
         <AuthCardMarkRow />
-        {/* Signup-confusion 11-19: which form this is, before anything else (AuthModeTabs). */}
-        <div className="w-full mb-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div>
         {/* Polish audit 11-27 #4: the tab and the button already say "Create account"; the heading is for screen readers only. */}
         <h1 className="sr-only">{t("signup.title")}</h1>
+        {/* Owner 11-30: the one line sits under the H and ABOVE the Log in / Create account tabs. */}
         <p className="text-ds-14 text-muted-foreground">{subtitle ?? t("signup.subtitle")}</p>
+        {/* Signup-confusion 11-19: which form this is, right above the form (AuthModeTabs). */}
+        <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div>
       </div>
 
       <section className="space-y-3.5">
@@ -297,15 +298,8 @@ export function SignupStep1({
               {email.trim() ? t("login.emailInvalid") : t("login.emailMissing")}
             </p>
           )}
-          {/* "Create account" saves the email for ONE reminder if sign-up is not finished (owner 2026-10-09;
-              src/lib/signupLead.ts), so it is said before it happens. F026 (owner UI audit 11-09): never under "Create account",
-              where it read like a warning at the moment of decision. Design audit areas 11-18 #17: under the Email field
-              it is about (it sat under the Terms line, which is about something else). */}
-          {!emailError && (
-            <p className="text-ds-13 font-sans text-muted-foreground" data-may-email-once="">
-              {t("signup.mayEmailOnce")}
-            </p>
-          )}
+          {/* Owner 11-30: no "We may email once if you don't finish." line here. The one reminder to an unfinished sign-up
+              (src/lib/signupLead.ts) is disclosed in the Privacy Policy's "Unfinished sign-up" paragraph instead. */}
           {emailSuggestion && (
             <div
               role={attempted ? "alert" : "status"}
@@ -354,9 +348,8 @@ export function SignupStep1({
               {serverPasswordError ?? (password ? passwordProblem(password) : t("signup.passwordMissing"))}
             </p>
           )}
-          {/* F021 (owner UI audit 11-09; the lead's call, superseding the 10-25 removal, the owner may override): the rule
-              shows under the field from the start, and each part ticks off as it is met. passwordProblem() above still
-              names what is missing after "Create account". */}
+          {/* F021 (owner UI audit 11-09): the rule shows under the field from the start; owner 11-30: only the parts still
+              unmet, each gone once met. passwordProblem() above still names what is missing after "Create account". */}
           <PasswordRuleList password={password} />
           {/* The one shared strength meter (also on Reset password). */}
           <PasswordStrengthMeter password={password} />

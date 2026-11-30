@@ -85,6 +85,9 @@ export const PrivacyContent = () => (
         body={
           <>
             <p><strong className="text-foreground">Account information:</strong> Name, email, phone, date of birth, and profile photo.</p>
+            {/* Owner 11-30 took "We may email once if you don't finish." off Create account; this paragraph is where that
+                disclosure lives now (src/lib/signupLead.ts, signup-lead-reminders, sweep_signup_leads' 30-day retention). */}
+            <p data-privacy-unfinished-signup=""><strong className="text-foreground">Unfinished sign-up:</strong> If you press Create account but don’t finish signing up, we keep the email you entered (never your password) and may send you one email, about a day later, to help you finish. It has a one-tap unsubscribe. If you never finish and we never emailed you, the address is deleted after 30 days; if we did email you, we keep it so we never email it twice.</p>
             <p><strong className="text-foreground">Identity verification:</strong> Stripe Identity checks your government-issued ID and keeps the ID images under its own privacy policy. We never receive or store the images: we keep the result of the check and a one-way code made from your ID details, which lets us tell if a removed account tries to pass the ID check again.</p>
           </>
         }

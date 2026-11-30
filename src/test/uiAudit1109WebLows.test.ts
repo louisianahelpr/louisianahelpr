@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/auth/Signup.tsx | <div className="flex justify-center pt-3" data-signup-language=""> | <div className="hidden" data-signup-language="">
  * @mutate src/pages/auth/ForgotPassword.tsx |       <div className="flex justify-center pt-3" data-forgot-language=""> |       <div className="hidden" data-forgot-language="">
- * @mutate src/pages/info/NotFound.tsx |                     <Link to="/declutter">{w("pub.browseDeclutter", "Browse Declutter")}</Link> |                     <Link to="/">{w("pub.browseDeclutter", "Browse Declutter")}</Link>
+ * @mutate src/pages/info/NotFound.tsx | <Link to="/declutter" className= | <Link to="/" className=
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutter", | { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutterx",
  * @mutate src/pages/profile/HelperAnalytics.tsx |         body="Your earnings and payouts are on the Money page." |         body="Your earnings and payouts are all on the Earnings tab."
  * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |           Back to You\n |           \n
@@ -47,11 +47,12 @@ describe("owner UI audit 11-09: web LOWs", () => {
     expect(step1).not.toContain("data-may-email-once");
   });
 
-  it("F032: the 404 offers Browse Declutter and Browse jobs", () => {
+  it("F032: the 404 offers Declutter and Jobs one tap away", () => {
     const src = read("src/pages/info/NotFound.tsx");
     // Design audit areas 11-18 #1: the words go through wordInLang (Spanish for a Spanish reader).
-    expect(src).toContain('<Link to="/declutter">{w("pub.browseDeclutter", "Browse Declutter")}</Link>');
-    expect(src).toContain('<Link to="/browse">{w("pub.browseJobs", "Browse jobs")}</Link>');
+    // Audit 11-30 Low #61: still one tap away, now as one quiet link row (Jobs · Declutter · Gift guides).
+    expect(src).toMatch(/<Link to="\/declutter"[^>]*>Declutter<\/Link>/);
+    expect(src).toMatch(/<Link to="\/browse"[^>]*>\{w\("pub\.jobsLink", "Jobs"\)\}<\/Link>/);
   });
 
   it("F035/F041: Declutter is the second Help topic, and counts read as words", () => {

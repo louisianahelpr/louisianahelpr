@@ -43,7 +43,7 @@ export function ReferralCodeField({
         <InlineTextButton
           data-testid="referral-code-toggle"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1 text-ds-12 underline"
+          className="flex items-center gap-1 min-h-11 text-ds-12 underline"
           style={{ color: "hsl(var(--olivewood) / 0.85)" }}
           aria-expanded={false}
         >

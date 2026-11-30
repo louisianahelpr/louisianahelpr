@@ -60,6 +60,8 @@ export const enPublic = {
   "pub.nf.msgPrimary": "Go to my messages",
   "pub.goHome": "Go home",
   "pub.goBack": "Go back",
+  "pub.jobsLink": "Jobs", // audit 11-30 Low #61: the 404 link row
+  "pub.notFoundMore": "More places",
   "pub.browseDeclutter": "Browse Declutter",
   "pub.browseJobs": "Browse jobs",
   "pub.giftGuides": "Gift guides",

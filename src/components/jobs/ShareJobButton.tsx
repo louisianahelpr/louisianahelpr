@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHROME_ICON_LOOK } from "@/components/ui/chromeIcon";
@@ -150,7 +151,8 @@ export function ShareJobButton({
    * whether a re-render happened to run before hydration finished.
    */
   const [canNativeShare] = useState(deviceOpensShareSheet);
-  const restLabel = canNativeShare ? "Share" : "Copy link";
+  // Audit 11-30 High #4: "Compartir" / "Copiar enlace" for a Spanish reader.
+  const restLabel = canNativeShare ? wordInLang("jh.share", "Share") : wordInLang("jh.copyLink", "Copy link");
   // The accessible name CONTAINS the visible label (WCAG 2.5.3, label in
   // name): on a browser with no share sheet the button reads "Copy link", so
   // "Share this job" left voice control users unable to say what they see
@@ -286,7 +288,7 @@ export function ShareJobButton({
         ) : (
           <Share2 className="w-4 h-4 mr-1.5" />
         )}
-        {copied ? "Copied" : restLabel}
+        {copied ? wordInLang("jh.copied", "Copied") : restLabel}
         {liveRegion}
       </BarkPillButton>
     );

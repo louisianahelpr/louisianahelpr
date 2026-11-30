@@ -1,4 +1,5 @@
 import { useEffect, useId } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ChoicePill } from "@/components/ui/ChoicePill";
 import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
 import type { EnrichedJob } from "@/components/dashboard/types";
@@ -69,7 +70,7 @@ export function ApplyTimeQuestion({
   const startLabel = jobStartTimeLabel(job.start_time, job.is_flexible_schedule);
   const when = [job.date_needed ? (hasDateWindow(job) ? formatJobDate(job.date_needed) : jobDayLabel(job)) : null, startLabel === FLEXIBLE_TIME_LABEL ? null : startLabel]
     .filter(Boolean)
-    .join(" at ");
+    .join(wordInLang("jh.ap.at", " at "));
   // Q2607 (Jobs audit 1102b row 21): "9:00 AM" broke with "AM" alone on the next line; the time stays together.
   // Q2408: a week-window job asks about its FIRST day and says the poster takes any day in the window; "Other
   // time" then picks a day inside the window (hiring moves the job to it, which ends the window).
@@ -98,24 +99,25 @@ export function ApplyTimeQuestion({
     <fieldset className="space-y-2 min-w-0" data-testid="apply-time-question" disabled={disabled}>
       <legend className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
         {firstDayGone ? (
-          "Which day works for you?"
+          wordInLang("jh.ap.whichDay", "Which day works for you?")
         ) : (
-          <>Does {day}{day && time ? " at " : ""}{time && <span data-apply-time="" className="whitespace-nowrap">{time}</span>} work for you?</>
+          // Audit 11-30 High #4: the question in the reader's language ("¿Le funciona el dom, 6 de dic a las 8:00 AM?").
+          <>{wordInLang("jh.ap.doesPre", "Does ")}{day}{day && time ? wordInLang("jh.ap.at", " at ") : ""}{time && <span data-apply-time="" className="whitespace-nowrap">{time}</span>}{wordInLang("jh.ap.doesPost", " work for you?")}</>
         )}
       </legend>
       {windowed && !firstDayGone && (
         <p className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-testid="apply-time-window">
-          {jobDayLabel(job)} works for the person who posted this job. To pick another day that week, suggest it below.
+          {wordInLang("jh.ap.window", `${jobDayLabel(job)} works for the person who posted this job. To pick another day that week, suggest it below.`, { day: jobDayLabel(job) })}
         </p>
       )}
-      {!firstDayGone && <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={`Does ${when} work for you?`}>
+      {!firstDayGone && <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={`${wordInLang("jh.ap.doesPre", "Does ")}${when}${wordInLang("jh.ap.doesPost", " work for you?")}`}>
         <ChoicePill
           selected={!suggesting}
           onClick={() => onChange(null)}
           className="justify-center px-3"
           data-testid="apply-time-yes"
         >
-          Yes, that works
+          {wordInLang("jh.ap.yes", "Yes, that works")}
         </ChoicePill>
         <ChoicePill
           selected={suggesting}
@@ -123,15 +125,15 @@ export function ApplyTimeQuestion({
           className="justify-center px-3"
           data-testid="apply-time-suggest"
           // A3-95 (audit 11-01): a short label so the pair stays on one line at 375 (owner 11-01 12:49 PM); the full words stay here.
-          aria-label="Suggest another time"
+          aria-label={wordInLang("jh.ap.suggestAria", "Suggest another time")}
         >
-          Other time
+          {wordInLang("jh.ap.other", "Other time")}
         </ChoicePill>
       </div>}
       {suggesting && (
         <div className="grid grid-cols-2 gap-2 min-w-0">
           <label className="flex flex-col gap-1 min-w-0 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }} htmlFor={`${id}-d`}>
-            Day
+            {wordInLang("jh.ap.day", "Day")}
             <input
               id={`${id}-d`}
               type="date"
@@ -144,7 +146,7 @@ export function ApplyTimeQuestion({
             />
           </label>
           <label className="flex flex-col gap-1 min-w-0 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }} htmlFor={`${id}-t`}>
-            Start time
+            {wordInLang("jh.ap.startTime", "Start time")}
             <input
               id={`${id}-t`}
               type="time"
@@ -155,7 +157,12 @@ export function ApplyTimeQuestion({
             />
           </label>
           <p className="col-span-2 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            If they hire you, the job moves to this day{value.time ? " and time" : ` (start time stays ${jobStartTimeLabel(job.start_time, job.is_flexible_schedule) ?? "as posted"})`}.
+            {value.time
+              ? wordInLang("jh.ap.movesDayTime", "If they hire you, the job moves to this day and time.")
+              : (() => {
+                  const stays = jobStartTimeLabel(job.start_time, job.is_flexible_schedule) ?? wordInLang("jh.ap.asPosted", "as posted");
+                  return wordInLang("jh.ap.movesDay", `If they hire you, the job moves to this day (start time stays ${stays}).`, { time: stays });
+                })()}
           </p>
         </div>
       )}

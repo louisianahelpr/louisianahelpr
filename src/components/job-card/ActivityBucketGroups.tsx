@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ChevronRight } from "lucide-react";
@@ -11,6 +12,11 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 
 /** Posted's bucket words in the viewer's language (POSTED_GROUP_LABEL's English; esJobPoster.ts's Spanish). */
+/** Audit 11-30 High #4: Working's group headings in the reader's language (English as written). */
+const WORKING_GROUP_KEY: Record<ActivityBucket, string> = { needs_you: "jh.w.needs_you", waiting: "jh.w.g.waiting", scheduled: "jh.w.g.scheduled", done: "jh.w.completed", cancelled: "jh.w.g.cancelled" };
+export function workingGroupWords(): Record<ActivityBucket, string> {
+  return Object.fromEntries((Object.keys(WORKING_GROUP_LABEL) as ActivityBucket[]).map((k) => [k, wordInLang(WORKING_GROUP_KEY[k], WORKING_GROUP_LABEL[k])])) as Record<ActivityBucket, string>;
+}
 export function postedGroupWords(t: (k: "jp.g.needs_you" | "jp.g.waiting" | "jp.g.scheduled" | "jp.g.done" | "jp.g.cancelled") => string): Record<ActivityBucket, string> {
   return { needs_you: t("jp.g.needs_you"), waiting: t("jp.g.waiting"), scheduled: t("jp.g.scheduled"), done: t("jp.g.done"), cancelled: t("jp.g.cancelled") };
 }

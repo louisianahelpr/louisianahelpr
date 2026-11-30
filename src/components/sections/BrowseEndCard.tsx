@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -20,7 +21,7 @@ import { Button } from "@/components/ui/button";
  */
 export function BrowseEndCard({
   onWiden,
-  widenLabel = "Widen distance",
+  widenLabel = wordInLang("jh.end.widenBtn", "Widen distance"),
   onAlerts,
   footnote,
   title,
@@ -35,16 +36,17 @@ export function BrowseEndCard({
   /** A quiet line under the card's actions, inside the card (Declutter's "Can't find it?" link, owner 2026-10-28). */
   footnote?: ReactNode;
 }) {
+  // Audit 11-30 High #4: the end of the list in the reader's language (English stays as written).
   const body = onWiden
     ? onAlerts
-      ? "Widen your distance or turn on alerts."
-      : "Widen your distance to see more."
+      ? wordInLang("jh.end.widenOrAlerts", "Widen your distance or turn on alerts.")
+      : wordInLang("jh.end.widen", "Widen your distance to see more.")
     : onAlerts
-      ? "Check back soon, or turn on alerts."
-      : "Check back soon.";
+      ? wordInLang("jh.end.backOrAlerts", "Check back soon, or turn on alerts.")
+      : wordInLang("jh.end.back", "Check back soon.");
   return (
     <div data-testid="browse-end-card" className="flex flex-col items-center gap-1 px-4 pt-4 pb-6 text-center">
-      <p className="text-ds-14 font-semibold text-foreground">{title ?? (onWiden ? "That's everything nearby." : "That's everything for now.")}</p>
+      <p className="text-ds-14 font-semibold text-foreground">{title ?? (onWiden ? wordInLang("jh.end.everythingNear", "That's everything nearby.") : wordInLang("jh.end.everything", "That's everything for now."))}</p>
       <p className="text-ds-13 text-muted-foreground">{body}</p>
       {(onWiden || onAlerts) && (
         <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
@@ -56,7 +58,7 @@ export function BrowseEndCard({
           {onAlerts && (
             <Button type="button" size="sm" variant="outline" onClick={onAlerts} className="rounded-full">
               <Bell className="w-4 h-4 mr-1" aria-hidden />
-              Turn on alerts
+              {wordInLang("jh.end.alerts", "Turn on alerts")}
             </Button>
           )}
         </div>

@@ -6,7 +6,7 @@
  * @mutate src/components/messages/chatView/DealCard.tsx |           <div className="min-w-0 flex-1 text-ds-14">{step && <NextStep value={step} compact />}</div> |           <div className="min-w-0 flex-1 text-ds-14" />
  * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")} |           {t("msg.dc.openJob")}
  * Audit 11-30 High #5: the card's details line is the Browse row's one line (category, place, day, time), not the date.
- * @mutate src/components/messages/chatView/DealCard.tsx | data-deal-meta="">{meta}</div> | data-deal-meta="">{job.date_needed ? jobDayLabelShort(job) : null}</div>
+ * @mutate src/components/messages/chatView/DealCard.tsx |               category={job.category}\n | 
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

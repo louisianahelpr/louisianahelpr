@@ -7,6 +7,7 @@
  * Shared by the poster's Posted card and the Helpr's Working card so the two
  * tabs of one screen draw one card (spec §1.3, "one of each").
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Briefcase, ChevronUp } from "lucide-react";
@@ -35,6 +36,25 @@ export interface MineFaceAction {
   disabled?: boolean;
   /** Why a greyed button is greyed, on the line under it (the 30-minute wait on Mark it done). */
   note?: string;
+}
+
+/**
+ * A face button's words in the reader's language (audit 11-30 High #4: "Message E2E", "Manage job" and "Open the
+ * dispute" stayed English under Español). Display only: the labels stay English as data, because pairLabel,
+ * hiredHelprFace and the guards read them. English is returned as written.
+ */
+const FACE_WORDS: Record<string, string> = {
+  "Manage job": "jh.face.manage",
+  "Open the dispute": "jh.face.dispute",
+  "Leave a review": "jh.face.review",
+  "View application": "jh.face.application",
+  Confirm: "jh.face.confirm",
+  "More options": "jh.face.moreOptions",
+};
+export function faceWords(label: string): string {
+  if (FACE_WORDS[label]) return wordInLang(FACE_WORDS[label], label);
+  const m = /^Message (.+)$/.exec(label);
+  return m ? wordInLang("jh.face.message", label, { name: m[1] }) : label;
 }
 
 /** The line under a greyed face button: the card's face and the job page draw one note. */
@@ -104,7 +124,7 @@ export function MineJobFace({
               action.onClick();
             }}
           >
-            {action.label}
+            {faceWords(action.label)}
           </Button>
           <Button
             type="button"
@@ -117,7 +137,7 @@ export function MineJobFace({
               action.also?.onClick();
             }}
           >
-            {action.also.label}
+            {faceWords(action.also.label)}
           </Button>
         </div>
       ) : action?.chip ? (
@@ -134,7 +154,7 @@ export function MineJobFace({
               action.chip?.onClick();
             }}
           >
-            {action.chip.label}
+            {faceWords(action.chip.label)}
           </Button>
           <Button
             type="button"
@@ -149,7 +169,7 @@ export function MineJobFace({
               action.onClick();
             }}
           >
-            {chipFaceLabel}
+            {chipFaceLabel && faceWords(chipFaceLabel)}
           </Button>
         </div>
       ) : action && (
@@ -167,7 +187,7 @@ export function MineJobFace({
           }}
         >
           {/* Owner 11-01: every confirm reads just "Confirm" (pairLabel.ts buttonLabel); the full words are its name. */}
-          {buttonLabel(action.label)}
+          {faceWords(buttonLabel(action.label))}
         </Button>
       );
   const underNode = action?.under && (
@@ -182,7 +202,7 @@ export function MineJobFace({
             action.under?.onClick();
           }}
         >
-          {action.under.label}
+          {faceWords(action.under.label)}
         </Button>
       );
   return (

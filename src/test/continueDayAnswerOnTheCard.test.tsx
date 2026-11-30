@@ -19,7 +19,7 @@
  * @mutate src/components/jobs/ContinueDayOnCard.tsx | chip: { label: first ? `Message ${first}` : "Message", onClick: message }, | chip: undefined,
  * @mutate src/components/job-card/jobStepRow.tsx | const standsDown = !!ctx?.leadActive && !lead; | const standsDown = false;
  * @mutate src/components/job-card/JobStepCard.tsx | <JobStepRowSlot slot="primary" lead>{cardLead.primary}</JobStepRowSlot> | {null}
- * @mutate src/components/job-card/MineJobFace.tsx | {action.chip.label} | {null}
+ * @mutate src/components/job-card/MineJobFace.tsx | {faceWords(action.chip.label)} | {null}
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

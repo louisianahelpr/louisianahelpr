@@ -42,7 +42,10 @@ export function formatJobDate(dateStr: string): string {
 export function formatJobDateShort(dateStr: string): string {
   const locale = getLang() === "es" ? "es-US" : "en-US";
   const d = parseLocalDate(dateStr);
-  return `${d.toLocaleDateString(locale, { weekday: "short" })} ${d.toLocaleDateString(locale, { month: "numeric", day: "numeric" })}`;
+  const weekday = d.toLocaleDateString(locale, { weekday: "short" });
+  // Audit 11-30 Low #75: Spanish reads day/month, so "dom 6/12" read as June 12. Spanish names the month: "dom 6 dic".
+  if (locale === "es-US") return `${weekday.replace(/\.$/, "")} ${d.getDate()} ${d.toLocaleDateString(locale, { month: "short" }).replace(/\.$/, "")}`;
+  return `${weekday} ${d.toLocaleDateString(locale, { month: "numeric", day: "numeric" })}`;
 }
 
 /**

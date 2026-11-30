@@ -16,7 +16,7 @@
  *  - guest Browse's card tap opens that preview (it no longer navigates to sign-up), and its dialog is the preview.
  *
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   if (area) facts.push({ label: town && parishForTown(town) ? "Parish" : "Area", value: area }); |
- * @mutate src/components/dashboard/GuestJobPreview.tsx |   return parish ? parishLabel(parish) : town; |   return town;
+ * @mutate src/components/dashboard/GuestJobPreview.tsx |   return parish ? wordInLang("jh.g.parish", parishLabel(parish), { parish: parish.name }) : town; |   return town;
  * @mutate src/components/dashboard/GuestJobPreview.tsx | onClick={() => onSignUp(job.id)} | onClick={() => onSignUp("")}
  * @mutate src/pages/home/useGuestJobSheet.ts |     setDetailJob(job);\n | \n
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   const helpers = job.is_group_job && job.helpers_needed ? job.helpers_needed : 1; |   const helpers = 1;

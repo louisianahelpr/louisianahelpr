@@ -265,13 +265,15 @@ export default function GiftGuides() {
   const tagsKey = slug && isKidsTheme(slug) ? slug : "kids";
   const kidTags = tagsAt?.key === tagsKey ? tagsAt.tags : null;
   const guide = guideBySlug(slug) ?? (sm ? sm.searchGuide(searchSlug, kidTags) : null);
-  // Audit 11-30 #9: a guide's server-drawn first screen goes when this page is not that guide, or is left
-  // (GiftGuideView drops it once the guide's own list is drawn).
+  // Audit 11-30 #9: a guide's server-drawn first screen (src/boot/guideShellHandoff.ts) goes once the guide's own list
+  // is drawn (this page re-renders when the picks land), when this page is not a guide, or when it is left. A failed
+  // picks load drops it too (GiftGuideLoadError).
   const guideSlug = guide?.slug;
+  const listDrawn = guideSlug ? picksReady(guideSlug) : false;
   useEffect(() => {
-    if (!guideSlug) dropGuideShell();
+    if (!guideSlug || listDrawn) dropGuideShell();
     return () => dropGuideShell();
-  }, [guideSlug]);
+  }, [guideSlug, listDrawn]);
   // Owner 11-21 (iPhone, Kids): "put the icons below the red banner. On the same line as the 81 gifts ... also move the
   // order by dec below the red banner". On a phone, a guide page draws the pill and the icons on the count's row under
   // its banner (countRow below), not on the row above it; the landing and every desktop keep them in the header row.

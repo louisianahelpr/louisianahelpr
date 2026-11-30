@@ -375,7 +375,7 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
   if (itemsCents === 0) return null;
   return problemOpen ? (
     <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground [&_strong]:text-[hsl(var(--sienna-ink))]" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-money-note="">
-      Your <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> is held while Louisiana Helpr looks at the problem.
+      Your <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> waits until we decide.
     </p>
   ) : (
     <p className={GOOD_NEWS_NOTE} data-money-note="" data-tone="good">

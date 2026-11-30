@@ -34,7 +34,7 @@ export const enDeclSell = {
   "dsl.yourTrade": "Your trade: {title}",
   "dsl.youGetAfter": "You get {amount}{parts} after the handover.",
   "dsl.deliveryParts": " ({items} + {delivery} delivery)",
-  "dsl.heldWhile": "Your {amount} is held while Louisiana Helpr looks at the problem.",
+  "dsl.heldWhile": "Your {amount} waits until we decide.",
   "dsl.refundParts": " ({gross} minus {refunded} refunded)",
   "dsl.getOnceReady": "You get {amount}{parts} once your payout account is ready.",
   "dsl.getOnceSetup": "You get {amount}{parts} once you set up payouts in Settings.",

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { giftGuides as G } from "@/content/giftGuides";
+import { dropGuideShell } from "@/boot/guideShellHandoff";
 
 /**
  * A gift guides data file that did not load (holiday audit 1121: a guide opened offline, or a failed picks / deals /
@@ -12,6 +13,8 @@ export function GiftGuideLoadError({ message, onRetry }: { message: string; onRe
   const retry = useRef(onRetry);
   retry.current = onRetry;
   useEffect(() => {
+    // Audit 11-30 #9: a guide's server-drawn first screen must not cover the error.
+    dropGuideShell();
     const online = () => retry.current();
     window.addEventListener("online", online);
     return () => window.removeEventListener("online", online);

@@ -10,11 +10,13 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { QueryClient } from "@tanstack/react-query";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import AuthShell from "@/components/auth/AuthShell";
+import { AuthCardHead } from "@/components/auth/AuthCardHead";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { LATEST_PRIVACY_VERSION, LATEST_TERMS_VERSION } from "@/lib/consent";
 import { report } from "@/lib/errorLogger";
@@ -121,14 +123,11 @@ export function ConsentStep({
 
   return (
     <AuthShell hideBack hideHeader centerColumn maxWidth="lg" noWebChrome>
+      {/* Audit 11-30 Medium #15: the Log in / Sign up card: the H and the 16px heading (AuthCardHead), no frame below
+          480px (.auth-card), and English / Español under it. The two boxes stay (owner 10-14 18+ box). */}
       <div className="pb-12" data-testid="complete-profile-consent-step">
-        <div className="text-center mb-7">
-          <h1 className="font-display font-bold text-headline-hero leading-tight mt-2" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}>
-            {t("profileGate.consentTitle")}
-          </h1>
-          <p className="mt-2 text-ds-14" style={{ color: "hsl(var(--olivewood))" }}>{t("profileGate.consentIntro")}</p>
-        </div>
-        <form onSubmit={submit} className="rounded-2xl border border-border/60 bg-card shadow-[var(--card-shadow)] p-6 sm:p-7 space-y-5">
+        <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5">
+          <AuthCardHead title={t("profileGate.consentTitle")} sub={t("profileGate.consentIntro")} />
           <label htmlFor="accept-policies" className="flex min-h-11 items-start gap-2.5 text-ds-13 cursor-pointer" style={{ color: "hsl(var(--olivewood))" }}>
             <Checkbox id="accept-policies" aria-labelledby="accept-policies-label" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-px shrink-0" />
             <span id="accept-policies-label" className="leading-relaxed">
@@ -144,8 +143,17 @@ export function ConsentStep({
               <span id="age-confirm-label" className="leading-relaxed">{t("profileGate.ageConfirm")}</span>
             </label>
           )}
-          <Button type="submit" size="lg" className={ready && !saving ? "w-full btn-grad-primary" : "w-full"} disabled={saving || !ready}>
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
+          {/* Audit 11-30 Medium #15: a plain 48px Continue; while a box is unticked it is a solid muted fill (the washed-out
+              disabled look measured ~2:1), never a shield icon. */}
+          <Button
+            type="submit"
+            variant={ready ? "primary" : "ghost"}
+            size="authMain"
+            className={ready ? "w-full rounded-full" : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"}
+            disabled={saving || !ready}
+            data-consent-continue=""
+          >
+            {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             {saving ? t("profileGate.saving") : t("profileGate.continue")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={onSignOut} disabled={signingOut} className="w-full">
@@ -153,6 +161,9 @@ export function ConsentStep({
           </Button>
           {footer}
         </form>
+        <div className="flex justify-center pt-3" data-consent-language="">
+          <LanguageToggle />
+        </div>
       </div>
     </AuthShell>
   );

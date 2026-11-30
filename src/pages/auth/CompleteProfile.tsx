@@ -13,7 +13,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { toast } from "sonner";
 import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
 import { FieldError } from "@/components/ui/FieldError";
-import { AlertCircle, Check, Loader2, ShieldCheck, Trash2, X } from "lucide-react";
+import { AlertCircle, Check, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { CityAutocomplete } from "@/components/postjob/CityAutocomplete";
 import { cn } from "@/lib/utils";
@@ -498,6 +498,9 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
                 <button role="checkbox"> with empty content, so the box
                 announced as an unnamed checkbox while the user was agreeing to
                 the rules, terms and privacy policy. */}
+            {/* Audit 11-30 Medium #16: a profile whose Terms and 18+ are already on record is not asked to agree again
+                (acceptedPolicies is hydrated true from the same columns, so the save is unchanged). */}
+            {!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && (profile.age_attested_at || profile.date_of_birth)) && (
             <label htmlFor="accept-policies" className="flex min-h-11 items-start gap-2.5 text-ds-11 cursor-pointer" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               <Checkbox
                 id="accept-policies"
@@ -518,6 +521,7 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
                 {lang === "es" && <span className="block" data-testid="legal-in-english">{t("lang.legalInEnglish")}</span>}
               </span>
             </label>
+            )}
 
 
             {attempted && <StillNeededList checklist={checklist} allComplete={allComplete} t={t} />}
@@ -538,15 +542,17 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
               {submitting ? t("profileGate.saving") : t("profileGate.finish")}
             </Button>
 
+            {/* Audit 11-30 Medium #16: Log out is a quiet text button (as on the Terms step), not a second 60px button. */}
             <Button
               type="button"
-              variant="outline"
-              size="lg"
+              variant="ghost"
+              size="sm"
               onClick={() => { void signOut({ after: () => navigate("/login", { replace: true }) }); }}
               disabled={signingOut}
               className="w-full"
+              data-profile-log-out=""
             >
-              <X className="w-4 h-4 mr-2" /> {signingOut ? t("profileGate.loggingOut") : t("profileGate.signOut")}
+              {signingOut ? t("profileGate.loggingOut") : t("profileGate.signOut")}
             </Button>
 
             {/* Same treatment as AccountBanned's, the other account-state

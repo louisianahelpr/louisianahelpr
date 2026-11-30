@@ -14651,7 +14651,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14661,7 +14661,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 228,
+      "line": 229,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14671,7 +14671,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 258,
+      "line": 259,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14771,7 +14771,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 104,
+      "line": 106,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14781,7 +14781,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 105,
+      "line": 107,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14791,7 +14791,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 112,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

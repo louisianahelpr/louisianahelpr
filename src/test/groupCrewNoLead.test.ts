@@ -109,7 +109,8 @@ const SINGLE_HELPER_ONLY: Record<string, string> = {
   mark_helper_arrival: "single-helper arrival; a crew uses rpc_group_member_mark_arrival",
   prevent_job_field_escalation: "a crew member cannot write jobs at all",
   respond_job_detail_change: "Q1254: matches job_detail_change_answers.helper_id (the caller's own answer row); who is booked comes from job_booked_helpr_ids, which reads the crew roster, so a crew's every member answers",
-  enforce_identity_before_start: "the single booked Helpr's On the way (trg_jobs_identity_before_start on jobs); a crew member's start is gated by its own trg_crew_identity_before_start (20261021081258)",
+  enforce_jobs_proof_arrays_only_grow: "Q2839 (20261130030041): only the single assigned Helpr may remove a path from jobs.proof_before_urls / proof_after_urls; a crew member's proof is its own group_job_helpers row, appended only through rpc_group_member_set_proof (SECURITY DEFINER), and a crew member matches no jobs UPDATE policy",
+  enforce_identity_before_start:"the single booked Helpr's On the way (trg_jobs_identity_before_start on jobs); a crew member's start is gated by its own trg_crew_identity_before_start (20261021081258)",
   rpc_helper_mark_done: "single-helper Done; a crew uses rpc_group_member_mark_done",
   // CMP-4 instant book: a booking is a single-Helpr direct offer; rpc_instant_book refuses a crew job
   // (instant_book_block_reason), so neither has a crew version.

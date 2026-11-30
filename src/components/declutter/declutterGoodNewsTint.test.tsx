@@ -76,7 +76,7 @@ describe("a seller's good news about money is on the sage tint, not the rust war
     unmount();
 
     const held = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={1000} problemOpen />);
-    const heldNote = (await screen.findByText(/is held while/)).closest("[data-money-note]") as HTMLElement;
+    const heldNote = (await screen.findByText(/waits until we decide/)).closest("[data-money-note]") as HTMLElement;
     notes.push(heldNote);
     expect(tint(heldNote)).toMatch(RUST);
     expect(heldNote.className.split(/\s+/)).not.toContain(SAGE);

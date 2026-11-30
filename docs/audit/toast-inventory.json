@@ -14745,7 +14745,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "recognizedAuthError(error.message) ?? \"The security check didn't finish. Try again.\""
+        "text": "recognizedAuthError(error.message) ?? \"The security check didn’t finish. Try again.\""
       },
       "renders": true
     },

@@ -56,7 +56,7 @@ const TS_KEYS = ["generatedAt", "generated", "measuredAt", "measured", "at"];
 export const REFRESH = {
   "docs/audit/loading-states/baseline.json": "npm run loading-states:measure (browser + test accounts), then npm run check:loading-states",
   "e2e/happy-path/overlay-sweep.baseline.json": "UPDATE_BASELINE=1 npx playwright test e2e/happy-path/overlay-sweep.spec.ts",
-  "src/content/giftGuideEarnRank.json": "node scripts/gift-guide-earn-rank.mjs (prod read-only; weekly by hand since 11-21, no cron yet: Q?earnrankcron), then commit the JSON",
+  "src/content/giftGuideEarnRank.json": "node scripts/gift-guide-earn-rank.mjs (prod read-only; weekly by hand since 11-21, no cron yet), then commit the JSON",
   "docs/audit/loading-states/measurements.json": "npm run loading-states:measure (browser + test accounts); refreshed daily by loading-states-refresh.yml (download its artifact to land it)",
 };
 

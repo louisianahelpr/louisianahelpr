@@ -14721,7 +14721,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 166,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14741,17 +14741,17 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 196,
+      "line": 199,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "recognizedAuthError(error.message) ?? \"The security check didn’t finish. Try again.\""
+        "text": "recognizedAuthError(error.message) ?? wl(\"fd.pend.captchaFailed\", \"The security check didn’t finish. Try again.\")"
       },
       "renders": true
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 204,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15053,11 +15053,11 @@
     },
     {
       "file": "src/pages/info/Support.tsx",
-      "line": 274,
+      "line": 283,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "data?.error || (error ? await functionErrorMessage( error, \"We couldn't send that — please try again.\", ) : \"We couldn't send that — please try again.\")"
+        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"))"
       },
       "renders": true
     },

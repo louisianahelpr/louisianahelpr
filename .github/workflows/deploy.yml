@@ -171,37 +171,13 @@ jobs:
         run: npm run build
 
       - name: Guard against console.log in built bundle
-        run: |
-          # Vite's esbuild `drop` removes our own console.* calls in production.
-          # Some vendor chunks (supabase-js, jspdf, firebase) reference
-          # `console.log` legitimately as a logger property or feature-detect,
-          # so we exclude those known-safe vendor bundles from the check.
-          # FLOOR (Q52, 2026-09-23): the grep below cannot tell "no console.log"
-          # from "no bundle" — with no dist/assets/*.js it errored into an empty
-          # OFFENDERS and this guard reported clean. Prove there is a bundle first.
-          JS_COUNT=$(find dist/assets -maxdepth 1 -name '*.js' | wc -l)
-          if [ "$JS_COUNT" -lt 1 ]; then
-            echo "::error::no dist/assets/*.js to scan — the console.log guard would have passed on nothing"
-            exit 1
-          fi
-          OFFENDERS=$(grep -lE "console\.log" dist/assets/*.js \
-            | grep -vE "/(supabase|jspdf|firebase|charts|motion|stripe)-" \
-            | grep -vE "/index-[A-Za-z0-9_-]+\.js$" || true)
-          if [ -n "$OFFENDERS" ]; then
-            # BLOCKING (2026-08-31). This was ::warning:: with no exit code, so
-            # the step named "Guard against console.log in built bundle"
-            # guarded nothing: it printed the offending chunks and the release
-            # shipped anyway. Same shape as the `|| true` on the type check
-            # above (fixed 2026-08-27) — a step that reads as a gate and is
-            # not one. A stray console.log in a shipped App Store bundle can
-            # leak user/job/payment payloads to any attached console.
-            echo "::error::console.log statements found in the production bundle:"
-            echo "$OFFENDERS"
-            echo "::error::Vite's esbuild \`drop\` should have removed these. Either the call is in a vendor chunk that needs adding to the exclusion list above, or it is application code reached through a path \`drop\` cannot see (e.g. a string-built call). Fix it — do not widen the exclusion to get green."
-            exit 1
-          else
-            echo "✓ No stray console.log in application bundle (vendor refs ignored)"
-          fi
+        # BLOCKING (2026-08-31): a stray console.log in a shipped App Store bundle can leak user/job/payment payloads
+        # to any attached console. Q2842 (2026-11-29): the old step grepped dist/assets and skipped chunks by a
+        # hand-kept list of vendor file names, which went stale in April 2026 (run 45513001628: pdf.js, Vercel
+        # Insights, the social-login lib, jspdf) and kept this lane red. The script maps every console.log back to its
+        # source through the build's hidden sourcemaps: a dependency's passes, ours or an unplaceable one fails. It also
+        # refuses an empty dist/assets (Q52). Never skip a chunk by name.
+        run: node scripts/check-bundle-console-log.mjs dist/assets
 
   # ───────────────────────────────────────────────────────────────────────────
   # Stage 2: Build, sign, and upload via Fastlane

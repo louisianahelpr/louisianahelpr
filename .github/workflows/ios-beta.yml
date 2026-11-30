@@ -256,6 +256,12 @@ jobs:
         # bundle must carry the prod ref and no other project's.
         run: node scripts/verify-bundle-env.mjs dist/assets
 
+      # The same console.log check deploy.yml runs (Q2842): every console.log in dist/assets is mapped back through
+      # the build's hidden sourcemaps, before the strip step below removes them; a dependency's passes, ours or an
+      # unplaceable one stops the upload. Measured green on main 2026-11-29 (854 chunks, 10 with a vendor console.log).
+      - name: No console.log from our code in the bundle
+        run: node scripts/check-bundle-console-log.mjs dist/assets
+
       - name: Sync Fastlane metadata into Xcode
         run: bundle exec fastlane ios sync_xcode_metadata --verbose
 

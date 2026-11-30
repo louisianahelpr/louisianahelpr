@@ -56,7 +56,7 @@ describe("Continue with Google inside Facebook's and Instagram's browser (11-07)
       render(<MemoryRouter><SocialAuthButtons /></MemoryRouter>);
       expect(screen.queryByRole("button", { name: /Continue with Google/i })).toBeNull();
       expect(document.querySelector("[data-google-in-app]")?.textContent).toBe(
-        "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn't work inside Facebook or Instagram.");
+        "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn’t work inside Facebook or Instagram.");
       expect(screen.getByRole("button", { name: /Continue with Apple/i })).toBeTruthy();
     });
   }

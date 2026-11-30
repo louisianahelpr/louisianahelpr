@@ -1,5 +1,5 @@
 /*
- * F359o (audit 11-10): the seller reading their own listing when the session ends is told "You've been signed out.
+ * F359o (audit 11-10): the seller reading their own listing when the session ends is told "You’ve been signed out.
  * Log in again to manage this listing." with a Log in that returns here, instead of the page silently turning into
  * the guest view ("Signing up is free. We'll bring you back to this item.").
  */
@@ -36,7 +36,7 @@ describe("useSignedOutOwner (F359o)", () => {
 describe("DeclutterSignedOutOwner (F359o)", () => {
   it("says so and its Log in comes back to this listing", () => {
     render(<MemoryRouter initialEntries={["/declutter/item/de8ae5ef?tab=photos"]}><DeclutterSignedOutOwner /></MemoryRouter>);
-    expect(screen.getByRole("status")).toHaveTextContent("You've been signed out. Log in again to manage this listing.");
+    expect(screen.getByRole("status")).toHaveTextContent("You’ve been signed out. Log in again to manage this listing.");
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${encodeURIComponent("/declutter/item/de8ae5ef?tab=photos")}`);
   });
 

@@ -8,7 +8,7 @@
  *
  * The class, held here:
  *  1. A failed sign-in (invalid_credentials, which GoTrue returns alike for an unknown email and a wrong password, so
- *     nothing reveals whether the address is registered) says "That email and password don't match an account." and
+ *     nothing reveals whether the address is registered) says "That email and password don’t match an account." and
  *     puts a big Create an account button under it that carries the typed email to /signup.
  *  2. Both cards open with a Log in | Create account switch saying which form this is (AuthModeTabs).
  *  3. /signup fills the email the switch or the button carried.
@@ -79,7 +79,7 @@ describe("signup-confusion 11-19: a new visitor on Log in is shown the way to Cr
       expect(el).not.toBeNull();
       return el!;
     });
-    expect(alert).toHaveTextContent("That email and password don't match an account.");
+    expect(alert).toHaveTextContent("That email and password don’t match an account.");
     expect(alert).toHaveTextContent("New to Louisiana Helpr?");
     // Never says which half was wrong, or that the address is (or isn't) registered.
     expect(alert.textContent ?? "").not.toMatch(/no account (with|for) th|isn't registered|not registered|wrong password|already/i);

@@ -6,7 +6,7 @@
 import { addEnglish } from "./enRegistry";
 
 export const enGuest = {
-  "g.signedOut": "You've been signed out. Log in again to manage this listing.",
+  "g.signedOut": "You’ve been signed out. Log in again to manage this listing.",
   "g.askItem": "Ask for this item",
   "g.buyOrOffer": "Buy or make an offer",
   "g.buyItem": "Buy this item",

@@ -165,7 +165,7 @@ const Unsubscribe = () => {
 
         <p className="font-sans text-ds-11" style={muted}>
           Manage every kind of email under Notifications in your{" "}
-          <Link to="/profile?tab=notifications" className="underline underline-offset-2">
+          <Link to="/profile?tab=notifications" className="tap-44 underline underline-offset-2" data-unsub-profile-link="">
             profile
           </Link>
           .

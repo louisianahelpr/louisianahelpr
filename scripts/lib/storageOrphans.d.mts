@@ -31,7 +31,7 @@ export function selectOrphans(args: {
   waitMinutes?: number;
 }): { orphans: OrphanObject[]; skippedYoung: OrphanObject[]; skippedSecondRead: OrphanObject[]; error: string | null };
 export function checkCaps(args: {
-  orphans: StoredObject[];
+  orphans: Array<StoredObject & { reason?: string; seedDeleted?: boolean }>;
   objects: StoredObject[];
   maxFiles?: number;
   maxBucketPct?: number;

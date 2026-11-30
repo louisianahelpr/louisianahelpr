@@ -213,6 +213,32 @@ describe("caps", () => {
     expect(r.reasons.join()).toMatch(/avatars: 6 of 18/);
   });
 
+  // Q2854: the 2026-11-28 shape. One seller's 48 never-posted Sell a bunch photos (48 listing folders) plus 4 from a
+  // second seller: two units, not 52 files. 52 sellers' abandoned drafts still trip it.
+  // @mutate scripts/lib/storageOrphans.mjs | const key = o.reason === "listing gone" && seg[1] === "declutter" ? | const key = false ?
+  // @mutate scripts/lib/storageOrphans.mjs |     const key = o.reason === "listing gone" && seg[1] === "declutter" ? `${o.bucket}/${seg[0]}/declutter/` : `${o.bucket}/${o.name}`; |     const key = `${o.bucket}/declutter/`;
+  it("one seller's abandoned Sell a bunch photos count once toward the caps (Q2854)", () => {
+    const sellerA = "9c94837a-0000-4000-8000-000000000001";
+    const sellerB = "f612c22e-0000-4000-8000-000000000002";
+    const item = (i: number) => `${String(i).padStart(8, "0")}-1111-4111-8111-111111111111`;
+    const drafts = [
+      ...Array.from({ length: 48 }, (_, i) => ({ ...obj("job-photos", `${sellerA}/declutter/${item(i)}/p.jpg`), reason: "listing gone" })),
+      ...Array.from({ length: 4 }, (_, i) => ({ ...obj("job-photos", `${sellerB}/declutter/${item(100)}/${i}.jpg`), reason: "listing gone" })),
+    ];
+    const objects = [...drafts, ...many("job-photos", 514)];
+    expect(objects.length).toBeGreaterThan(500);
+    expect(checkCaps({ orphans: drafts, objects }).tripped).toBe(false);
+    const manySellers = Array.from({ length: 51 }, (_, i) => ({
+      ...obj("job-photos", `${item(i).replace(/^.{8}/, String(90000000 + i))}/declutter/${item(i)}/p.jpg`), reason: "listing gone",
+    }));
+    const r = checkCaps({ orphans: manySellers, objects: [...objects, ...manySellers] });
+    expect(r.tripped).toBe(true);
+    expect(r.reasons.join()).toMatch(/51 orphans is over the 50-file cap/);
+    // A job-gone orphan is still one unit per file.
+    const jobGone = Array.from({ length: 51 }, (_, i) => ({ ...obj("job-photos", `${J_GONE}/${i}.jpg`), reason: "job gone" }));
+    expect(checkCaps({ orphans: jobGone, objects: [...objects, ...jobGone] }).tripped).toBe(true);
+  });
+
   it("6 orphans at exactly 5% of the bucket do not", () => {
     const objects = many("avatars", 120);
     expect(checkCaps({ orphans: objects.slice(0, 6), objects }).tripped).toBe(false);

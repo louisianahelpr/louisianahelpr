@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect, assertHealthy, getSession, newUserContext, sessionsAvailable } from "./fixtures";
 import { clearJobPostDraft } from "./jobPostDraft";
-import { fillBudget, fillJobDetails } from "./postJobForm";
+import { fillJobDetails } from "./postJobForm";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 
 /**
@@ -123,7 +123,6 @@ test(title, async ({ browser, request, journey }) => {
         await page.goto("/post-job");
         await expect(page.getByRole("heading", { name: "What do you need done?" })).toBeVisible({ timeout: 60_000 });
         await fillJobDetails(page, "Repeats picker journey (never posted)");
-        await fillBudget(page);
         await expect(page.getByRole("heading", { name: "When and where?" })).toBeVisible({ timeout: 20_000 });
         await checkPicker(page, width);
         await journey.milestone(page, `recurring-picker-${width}`);

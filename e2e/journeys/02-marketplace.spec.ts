@@ -28,7 +28,7 @@ import { skipLivePay } from "../prod-audit/fundedOpenJob";
 import { ageJobPastEarlyAccess } from "../ageJobPastEarlyAccess";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { cardByTitle, findChip, findPageAction, openFaceName, openPostedCard } from "./cardChips";
-import { ZONE, fillJobDetails, fillLogistics, fillBudget, slotAhead, slotDeadWindow } from "./postJobForm";
+import { ZONE, fillJobDetails, fillLogistics, slotAhead, slotDeadWindow } from "./postJobForm";
 import { clearJobPostDraft } from "./jobPostDraft";
 import { searchFeed } from "../feedSearch";
 
@@ -321,10 +321,6 @@ test.describe.serial("marketplace chain", () => {
     await test.step("fills details with a photo", async () => {
       await fillJobDetails(page, TITLE, join(S.fileDir, "job-photo.png"));
       await journey.milestone(page, "post-details-photo");
-    });
-
-    await test.step("sets a budget", async () => {
-      await fillBudget(page);
     });
 
     await test.step("fills logistics with a parish-less ZIP and a date, and reviews", async () => {

@@ -21,7 +21,9 @@ const DIR = join(process.cwd(), "e2e/journeys");
 const specs = readdirSync(DIR)
   .filter((f) => f.endsWith(".spec.ts"))
   .map((f) => ({ f, src: blankComments(readFileSync(join(DIR, f), "utf8")) }));
-const typing = specs.filter((s) => /\bfill(JobDetails|Budget)\(/.test(s.src));
+// A spec types into the form through the driver, or by filling the Job Title box itself (keyboard-focus, since the
+// budget moved after When and where it no longer calls fillBudget).
+const typing = specs.filter((s) => /\bfill(JobDetails|Budget|Logistics)\(|name: "Job Title \*"/.test(s.src));
 
 describe("journeys that type into Post a job clear the account's draft (Q1035)", () => {
   it("finds the journeys that drive the form (inventory floor)", () => {

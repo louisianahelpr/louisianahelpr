@@ -1,7 +1,7 @@
 import { devices, type Browser, type Locator, type Page } from "@playwright/test";
 import { test, expect, assertHealthy, getSession, sessionsAvailable, AUTH_STORAGE_KEY, type Session } from "./fixtures";
 import { filteredOut, rotationFor, scenarioTitle, type Rotation } from "./scenarios";
-import { TODAY_CLOSES_AFTER_MIN, fillBudget, fillJobDetails, louisianaMinutesNow } from "./postJobForm";
+import { TODAY_CLOSES_AFTER_MIN, fillJobDetails, louisianaMinutesNow } from "./postJobForm";
 import { clearJobPostDraft } from "./jobPostDraft";
 
 /**
@@ -63,7 +63,6 @@ async function openWhenAndWhere(browser: Browser, session: Session, desktop: boo
   // JA-41: the group grid is the first screen (no "Start from scratch" tap).
   await expect(page.getByRole("heading", { name: "What do you need done?" })).toBeVisible({ timeout: 60_000 });
   await fillJobDetails(page, "Day tap journey (never posted)");
-  await fillBudget(page);
   await expect(page.getByRole("heading", { name: "When and where?" })).toBeVisible({ timeout: 20_000 });
   return { page, close: () => ctx.close() };
 }

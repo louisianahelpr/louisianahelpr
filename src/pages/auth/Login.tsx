@@ -487,7 +487,7 @@ const Login = () => {
               <span className="min-w-0 flex-1" data-login-cred-words="">{credError}</span>{" "}
               {/* F259f (audit 11-10): an unverified account was told to check its inbox with no way to get the email
                   again, and a second "Forgot password?" under the one on the Password row. It now gets the check-email
-                  page (its Resend button), carrying the typed address; every other error keeps Forgot password. */}
+                  page (its Resend button), carrying the typed address; a wrong email or password gets the reset link (audit 11-30 #12); other errors get only their words. */}
               {credMismatch ? (
                 <span className="basis-full mt-2 space-y-2" data-login-no-match="">
                   <span className="block font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("login.newToHelpr")}</span>

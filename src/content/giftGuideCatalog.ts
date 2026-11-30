@@ -959,6 +959,28 @@ export const searchItemDollars = ([, , price, priceAt]: SearchItem, today: strin
   price && priceAt && pickPriceShown(price, priceAt, today) ? shownDollars(price) : null;
 
 /**
+ * Audit 11-30 High #10: on a guide page the search ranks THAT guide's gifts first (Her "socks" led with Bluey socks;
+ * Monster Jam "truck" showed no Monster Jam truck under the old 6-row cap). The index names one guide per gift (the
+ * first that lists it), so a gift counts as this guide's when the index says so OR the guide's own list holds its
+ * name. Order inside each group is searchItems' own. `here` rows carry the current guide as theirs, so the row says
+ * "In Her" and its link opens it on this page.
+ */
+export const splitItemsByGuide = (hits: SearchItem[], current: string | undefined, names: readonly string[]): { here: SearchItem[]; elsewhere: SearchItem[] } => {
+  if (!current) return { here: [], elsewhere: hits };
+  const own = new Set(names.map((n) => fold(n.trim().replace(/\s+/g, " "))));
+  const here: SearchItem[] = [];
+  const elsewhere: SearchItem[] = [];
+  for (const h of hits) {
+    if (h[1] === current || own.has(fold(h[0]))) here.push(h[1] === current ? h : ([h[0], current, ...h.slice(2)] as SearchItem));
+    else elsewhere.push(h);
+  }
+  return { here, elsewhere };
+};
+
+/** Gift rows the search lists before "See all N" (audit 11-30 #10: it capped at 6 with a count that said more). */
+export const SEARCH_ITEM_ROWS = 20;
+
+/**
  * The items whose name holds every meaningful word of the query (holistic review 11-18 H5: "airpods" found nothing),
  * names starting with the first word first, at most `max`. Filler words are dropped as in searchGuides.
  * Holiday audit 1121 #7: a budget ("under $25", "cheap ... under 40") keeps only the items whose shown price is at or

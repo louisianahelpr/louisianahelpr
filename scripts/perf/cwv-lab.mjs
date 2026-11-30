@@ -60,6 +60,7 @@
 import { chromium, webkit } from "@playwright/test";
 import { allowedRead, mockedRead } from "./readAllowance.mjs";
 import { browseShellRowsUrl, browseShellSeedsHiddenUrl, shellRowsWhenSeedsHidden, withBrowseShell } from "../../src/lib/browseShellCards.mjs";
+import { withGuideShell } from "../../src/lib/guideShell.mjs";
 import { declutterGuestPreviewUrl, declutterPhotoPreloadHeader, firstPhotoPaths } from "../../src/lib/declutterFirstPhotos.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
@@ -641,6 +642,28 @@ async function declutterPreloadHeader(distDir) {
   }
 }
 
+/**
+ * Each live guide's page with its first screen in the HTML, as api/share.ts serves it on Vercel (audit 11-30 #9,
+ * src/lib/guideShell.mjs), from the build's scripts/generated/seo-data.js. LH_LAB_NO_GUIDE_SHELL=1: served without
+ * it, as before. A path -> compressed body map (empty without the generated data).
+ */
+async function guideShellPages(distDir) {
+  const out = new Map();
+  if (process.env.LH_LAB_NO_GUIDE_SHELL === "1") return out;
+  const repo = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+  const file = join(repo, "scripts", "generated", "seo-data.js");
+  if (!existsSync(file)) return out;
+  const { SEO_DATA } = await import(pathToFileURL(file).href);
+  const shells = SEO_DATA?.guideShells;
+  if (!shells) return out;
+  const html = readFileSync(join(distDir, "index.html"), "utf8");
+  for (const [slug, shell] of Object.entries(shells.pages)) {
+    const raw = Buffer.from(withGuideShell(html, shell, shells.css));
+    out.set(`/gift-guides/${slug}`, { raw, gz: gzipSync(raw, { level: 9 }), br: brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }) });
+  }
+  return out;
+}
+
 export async function startDistServer(distDir, port, tls = localCert()) {
   const cache = new Map();
   const load = (file) => {
@@ -670,12 +693,14 @@ export async function startDistServer(distDir, port, tls = localCert()) {
     br: brotliCompressSync(browseRaw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }),
   };
   const declutterLink = await declutterPreloadHeader(distDir);
+  const guides = await guideShellPages(distDir);
   const server = createSecureServer({ key: tls.key, cert: tls.cert, allowHTTP1: true }, (req, res) => {
     const p = decodeURIComponent(new URL(req.url, "https://x").pathname);
     let file = join(distDir, p);
     if (!file.startsWith(distDir) || !existsSync(file) || statSync(file).isDirectory()) file = join(distDir, "index.html");
     const type = TYPES[extname(file)] || "application/octet-stream";
-    const body = browse && p.replace(/\/+$/, "") === "/browse" ? browse : load(file);
+    const guide = guides.get(p.replace(/\/+$/, ""));
+    const body = browse && p.replace(/\/+$/, "") === "/browse" ? browse : guide ?? load(file);
     const accept = String(req.headers["accept-encoding"] || "");
     const enc = body.br && /\bbr\b/.test(accept) ? "br" : body.gz && /\bgzip\b/.test(accept) ? "gzip" : null;
     const data = enc ? body[enc === "br" ? "br" : "gz"] : body.raw;

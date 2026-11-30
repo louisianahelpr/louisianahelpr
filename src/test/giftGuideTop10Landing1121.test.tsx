@@ -110,7 +110,9 @@ describe("the landing shows the Top 10 under the three tiles", () => {
     const section = container.querySelector<HTMLElement>("[data-gift-top10]")!;
     expect(section).not.toBeNull();
     expect(section.querySelector("h2")?.textContent).toBe(G.top10Title);
-    expect(section.previousElementSibling?.matches("[data-gift-browse]")).toBe(true);
+    // Audit 11-30 #56: through Cyber Monday its one row sits between the tiles and the Top 10.
+    const before = section.previousElementSibling?.matches("[data-gift-cm-row]") ? section.previousElementSibling.previousElementSibling : section.previousElementSibling;
+    expect(before?.matches("[data-gift-browse]")).toBe(true);
     expect(section.nextElementSibling?.matches("[data-gift-giveaways]")).toBe(true);
     const cards = [...section.querySelectorAll<HTMLElement>("[data-gift-pick]")];
     expect(cards).toHaveLength(10);

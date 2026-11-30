@@ -243,7 +243,7 @@ describe("Lows", () => {
     const want: Record<string, string> = {
       "/25-days": "/25days", "/25-days-of-giveaways": "/25days", "/giveaway": "/25days", "/giveaways": "/25days",
       // Owner 2026-11-29: Black Friday and Small Business Saturday are over; their short URLs go straight to the page now.
-      "/black-friday": "/gift-guides/cyber-monday", "/cyber-monday": "/gift-guides/cyber-monday", "/small-business-saturday": "/gift-guides",
+      "/black-friday": "/gift-guides/cyber-monday", "/cyber-monday": "/gift-guides/cyber-monday", "/small-business-saturday": "/gift-guides/25-days-sponsors#louisiana-shops",
     };
     for (const [from, to] of Object.entries(want)) {
       const r = config.redirects.find((x) => x.source === from);

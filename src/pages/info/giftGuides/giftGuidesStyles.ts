@@ -138,6 +138,8 @@ color:var(--gg-ink)}
 .gg-search-results a{gap:10px;padding:4px 12px}
 .gg-search-thumb{width:36px;height:36px;flex:none;border-radius:8px;object-fit:cover}.gg-search-thumb-item{object-fit:contain}
 .gg-search-head{padding:8px 12px 2px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gg-muted)}
+.gg-search-sub{padding:8px 12px 2px;font-size:12px;font-weight:600;color:var(--gg-muted)}
+.gg-search-more{padding:6px 12px 10px}
 .gg-search-item{display:flex;flex-direction:column;min-width:0}.gg-search-item-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}.gg-search-item small{font-size:12px;color:var(--gg-muted)}
 .gg-search-results a:hover,.gg-search-results a:focus-visible{background:hsl(var(--muted) / .6)}
 .gg-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:999px;color:var(--gg-ink);background:transparent;border:0;text-decoration:none}
@@ -373,6 +375,10 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-helpr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0;padding:14px 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020}
 .gg-helpr b{display:block;font-size:15px}
 .gg-helpr span{font-size:13px;color:#55554a}
+.gg-helpr .gg-helpr-when{display:block;margin-top:4px;font-weight:700;color:#2f3020}
+.gg-helpr .gg-helpr-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--gg-olive,#4b4f33);text-decoration:none}
+.gg-cm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:12px 0 0;padding:0 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020;font-size:15px;font-weight:700;text-decoration:none}
+.gg-cm-row:hover,.gg-cm-row:focus-visible{text-decoration:underline}
 .gg-helpr-btn{display:inline-flex;align-items:center;min-height:44px;background:hsl(var(--bark));color:#fff;font-weight:700;font-size:13px;padding:0 16px;border-radius:999px;white-space:nowrap;text-decoration:none}
 @media (max-width:480px){.gg-helpr{flex-direction:column;align-items:flex-start}}
 .gg-divider{height:0;margin:20px 0 0;border:0;border-top:1px solid var(--gg-line)}

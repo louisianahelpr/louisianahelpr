@@ -19,6 +19,7 @@ import { report } from "@/lib/errorLogger";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { MY_LIST_SLUG } from "./giftGuides/giftList";
 import { GiftGuideTools } from "./giftGuides/GiftGuideShare";
+import { dropGuideShell } from "@/boot/guideShellHandoff";
 import type { GuideOrder } from "@/content/giftGuideEarnOrder";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { BUDGETS, BUDGET_MIN_PICKS, GiftGuideView, sectionLabel, sectionNav } from "./giftGuides/GiftGuideView";
@@ -264,6 +265,13 @@ export default function GiftGuides() {
   const tagsKey = slug && isKidsTheme(slug) ? slug : "kids";
   const kidTags = tagsAt?.key === tagsKey ? tagsAt.tags : null;
   const guide = guideBySlug(slug) ?? (sm ? sm.searchGuide(searchSlug, kidTags) : null);
+  // Audit 11-30 #9: a guide's server-drawn first screen goes when this page is not that guide, or is left
+  // (GiftGuideView drops it once the guide's own list is drawn).
+  const guideSlug = guide?.slug;
+  useEffect(() => {
+    if (!guideSlug) dropGuideShell();
+    return () => dropGuideShell();
+  }, [guideSlug]);
   // Owner 11-21 (iPhone, Kids): "put the icons below the red banner. On the same line as the 81 gifts ... also move the
   // order by dec below the red banner". On a phone, a guide page draws the pill and the icons on the count's row under
   // its banner (countRow below), not on the row above it; the landing and every desktop keep them in the header row.

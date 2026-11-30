@@ -17,7 +17,7 @@ import { GiftGuideTile } from "./GiftGuideTile";
  *  WebKit and Chromium on prod) and, with overflow-x:auto making overflow-y auto too, iOS let a swipe drag it up and down.
  *  The name now sits inside the cover's box (top:0) and the row never scrolls vertically (overflow-y:hidden).
  *  Guard: src/test/giftGuideKidsThemeRow1124.test.tsx. */
-const THEME_ROW_CSS = `.gg-themes-row{overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+export const THEME_ROW_CSS = `.gg-themes-row{overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gg-themes-row .gg-name{top:0}
 .gg-themes-row::-webkit-scrollbar{display:none}
 @media (min-width:768px){.gg-themes-row{scrollbar-width:thin}}

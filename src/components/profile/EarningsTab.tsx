@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Zap, Info, ChevronRight } from "lucide-react";
+import { Zap, Info, ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { instantPayoutFeeLabel, instantPayoutMinLabel } from "@/lib/instantPayoutFee";
@@ -465,8 +465,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                     {t("mny.insightsSub")}
                   </span>
                 </span>
-                <ChevronRight
-                  className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-90"
+                {/* Audit 11-30 #92: it opens in place, so it points down (a right chevron promised a new page). */}
+                <ChevronDown
+                  className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
                   style={{ color: "hsl(var(--olivewood) / 0.7)" }}
                   aria-hidden="true"
                   data-money-chevron=""
@@ -534,7 +535,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                 href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-standard whitespace-nowrap"
+                // Audit 11-30 #92: a 44px-tall target in the link colour, not a faint 18px word.
+                className="link-standard whitespace-nowrap inline-flex min-h-11 items-center align-middle font-semibold"
               >
                 {t("mny.learnMore")}
               </a>

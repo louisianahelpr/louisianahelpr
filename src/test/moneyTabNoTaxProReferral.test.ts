@@ -56,7 +56,11 @@ describe("the Money tab's tax note (JA-52)", () => {
     expect(note).toMatch(/\{t\("mny\.learnMore"\)\}\s*<\/a>\s*<\/span>\s*$/);
     const rows = src.slice(src.indexOf("<MoneyRecordRows"), src.indexOf("<Collapsible>"));
     expect(rows).not.toContain("<SectionRule");
-    expect(src.match(/<ChevronRight\s+className="h-5 w-5 shrink-0/g)?.length).toBe(2);
+    // Audit 11-30 #92: More insights opens in place, so its chevron points down; Advanced analytics opens a page.
+    // @mutate src/components/profile/EarningsTab.tsx |                 <ChevronDown\n |                 <ChevronRight\n
+    expect(src.match(/<ChevronRight\s+className="h-5 w-5 shrink-0/g)?.length).toBe(1);
+    expect(src).toMatch(/<ChevronDown\s+className="h-5 w-5 shrink-0 transition-transform group-data-\[state=open\]:rotate-180"/);
+    expect(src).toMatch(/className="link-standard whitespace-nowrap inline-flex min-h-11/);
     expect(src).not.toContain("&rsaquo;");
     const recordRows = blankComments(readFileSync(resolve(__dirname, "../components/profile/earningsTab/MoneyRecordRows.tsx"), "utf8"));
     expect(recordRows).toContain('<ChevronRight className="h-5 w-5 shrink-0"');

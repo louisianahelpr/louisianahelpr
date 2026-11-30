@@ -59,7 +59,7 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
             <div className="pr-card-body">
               <h2 className="pr-card-title">{b.title}</h2>
               <div className="pr-card-btns" data-printable-links={b.href}>
-                <Button type="button" variant="link" size="inline" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label} the ${b.title.toLowerCase()} (PDF)`} data-printable-download={b.href}>
+                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label} the ${b.title.toLowerCase()} (PDF)`} data-printable-download={b.href}>
                   {b.label}{"\u00a0›"}
                 </Button>
               </div>
@@ -83,13 +83,13 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
             row (12x18 print ›  Wide banner ›  Print at Walgreens ›), each 44px tall: the shared link Button. */}
         <div className="pr-card-btns" data-printable-links={p.id}>
           {p.files.map((f) => (
-            <Button key={f.href} type="button" variant="link" size="inline" className="pr-link" disabled={busy !== null} onClick={() => void get(f.href)} data-printable-download={f.href}>
+            <Button key={f.href} type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(f.href)} data-printable-download={f.href}>
               {f.label}{"\u00a0›"}
             </Button>
           ))}
           {/* Owner 2026-11-21: the banner says where to print it cheaply (a plain link for now; no affiliate program yet). */}
           {p.printAt && (
-            <Button asChild variant="link" size="inline" className="pr-link">
+            <Button asChild variant="link" size="inlineTap" className="pr-link">
               <a href={p.printAt.href} target="_blank" rel="noopener noreferrer" data-printable-print-at={p.id}>
                 {p.printAt.label}{"\u00a0›"}<span className="sr-only"> (opens in a new tab)</span>
               </a>

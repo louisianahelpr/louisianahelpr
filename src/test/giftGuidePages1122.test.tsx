@@ -36,7 +36,7 @@
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | guide={p.guide} similar={false} /> | guide={p.guide} />
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {heart && <MyListIcon current={myList} />} |       <MyListIcon current={myList} />
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {search && ( |       {true && (
- * @mutate src/pages/info/giftGuides/printables/Printables.tsx | <Button key={f.href} type="button" variant="link" size="inline" className="pr-link" | <Button key={f.href} type="button" variant="outline" size="sm" className="pr-link"
+ * @mutate src/pages/info/giftGuides/printables/Printables.tsx | <Button key={f.href} type="button" variant="link" size="inlineTap" className="pr-link" | <Button key={f.href} type="button" variant="outline" size="sm" className="pr-link"
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx |   const books = booksOf(p);\n |   const books = null as Book[] \| null;\n
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-books{grid-template-columns:repeat(2,minmax(0,1fr))} | .pr-books{grid-template-columns:minmax(0,1fr)}
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-book{align-items:center} | .pr-book{flex-direction:column;padding:16px}
@@ -277,7 +277,7 @@ describe("#15 the banner's downloads are plain links on one row with Print at Wa
     for (const l of links) {
       expect(l.className).toMatch(/\blink-standard\b/);
       expect(l.className).toMatch(/\bpr-link\b/);
-      expect(l.className).not.toMatch(/\bborder-\[|ctl-tint|btn-grad-primary|\bh-11\b/);
+      expect(l.className).not.toMatch(/\bborder-\[|ctl-tint|btn-grad-primary|(?<!min-)\bh-11\b/);
     }
     expect(links.map((l) => l.tagName)).toEqual(["BUTTON", "BUTTON", "A"]);
     const css = [...container.querySelectorAll("style")].map((x) => x.textContent ?? "").join("\n");

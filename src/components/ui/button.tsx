@@ -166,6 +166,10 @@ const buttonVariants = cva(
         // profile). No height floor and no padding, so the line keeps its height; the call site gives the 44px hit area
         // (a ::before or .tap-44), as .link-standard does.
         inline: "h-auto min-h-0 min-w-0 p-0",
+        // `inline` that keeps the 44px tap height on its own box: a text link standing alone in a row (the gift-guide
+        // printables' "12x18 print ›  Wide banner ›  Print at Walgreens ›", owner 11-22 #15). Its class says the 44px it
+        // renders, so the sweep's button-geometry check reads no ignored size (a11y-webkit-prod 46052894433, Q1816).
+        inlineTap: "h-auto min-h-11 min-w-0 p-0",
         md: "h-12 px-5 text-ds-16",
         // `default` from lg (900px) up, `sm` below it: the public profile's phone action row (Hire me | Share, owner
         // 11-14 Depop review item 10) is 44px on a phone and stays the 56px desktop button. A named size so no call site

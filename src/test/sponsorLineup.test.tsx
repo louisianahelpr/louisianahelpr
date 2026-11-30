@@ -54,38 +54,38 @@ import { blankComments } from "./helpers/blankNonCode";
  * then the Desktop tracker of Mon 2026-11-30 (final bundles; snapshot src/test/fixtures/25days-tracker-snapshot.json, guard
  * src/test/sponsorLineupSync1130.test.tsx): K18, Hilma and Arey off (owner 11-30: her own ShopMy gifts, not sponsors),
  * HOTWORX Kenner on 12 days, Haunted History Tours (two cards on Dec 10), 21 Collective, Gently Radiant Skin, Dansko and
- * Blue Bayou Waterpark placed, Cajun Fiya one seasoning per winner on 12 bundles, and days moved to match the final bundles
- * (tracker of 5:44 PM), 197.
+ * Blue Bayou Waterpark placed, and days moved to match the final bundles (final tracker of 5:50 PM), 197.
  * (owner rule 2026-11-18: nothing stale anywhere). Drift check against the tracker
  * itself: `node scripts/check-25days-lineup.mjs` (manual; the tracker lives on the owner's Desktop, not in CI).
  */
 const FINAL: Record<number, string[]> = {
   1: ["Olivia Grace Photography", "RYSE", "CMI Entertainment: A Christmas Carol", "Rip Van Winkle Gardens", "Paddlewheeler Creole Queen (New Orleans)", "Le Petit Theatre (New Orleans)"],
   2: ["Texas Beard Company", "World Ballet Company: The Nutcracker", "Cher Bebe Embroidery", "Wicks NOLA Candle Company", "Suzi Marques Photography", "Dupuy's Abbeville", "Wanderlust by Abby", "HOTWORX Kenner (Chateau Blvd)"],
-  3: ["Tevin Lewis, District 2 Alderman", "RYSE", "Crabtrap Functional Fitness", "Bake & Brush", "Everyday Dose", "Birdwell's", "Suzi Marques Photography", "Cajun Fiya", "Cajun Fiya"],
+  3: ["Tevin Lewis, District 2 Alderman", "RYSE", "Crabtrap Functional Fitness", "Bake & Brush", "Everyday Dose", "Birdwell's", "Suzi Marques Photography", "Cajun Fiya"],
   4: ["RYSE", "Monarch Books (Baton Rouge)", "Kate McLeod", "Tays Sweet Shop", "Jessica Lanham Photography", "HOTWORX Kenner (Chateau Blvd)", "21 Collective", "Dansko"],
-  5: ["Oyu Botanica", "Breads and Sweets by Babs", "AllWays Lounge & Cabaret (New Orleans)", "Jessica Lanham Photography", "SEEN", "Cure Hydration", "HOTWORX Kenner (Chateau Blvd)"],
+  5: ["Oyu Botanica", "Breads and Sweets by Babs", "AllWays Lounge & Cabaret (New Orleans)", "Jessica Lanham Photography", "SEEN", "Cure Hydration", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
   6: ["Mystic Forests Nursery", "homerunPET", "Jessica Lanham Photography", "Hair Fashion and Spa (Opelousas)", "Cat 5 Fishing Charters (Lake Charles)", "Faulk's Game Call Co.", "FELCO North America", "Cajun Fiya"],
-  7: ["Ace Bungee Fitness", "Wicks NOLA Candle Company", "Mind the Skin Labs", "Faith & Fire BBQ", "IOKA Skin+Science", "Cajun Fiya", "Cajun Fiya"],
+  7: ["Ace Bungee Fitness", "Wicks NOLA Candle Company", "Mind the Skin Labs", "Faith & Fire BBQ", "IOKA Skin+Science", "Mind the Skin Labs", "Cajun Fiya"],
   8: ["RYSE", "Timeless Skin Care", "Written on the River", "Tays Sweet Shop", "Active Beauty", "Candle Bloom Confections", "God's Country RV Resort", "HOTWORX Kenner (Chateau Blvd)"],
-  9: ["RYSE", "Let's Create LLC", "CHIC by dmo", "Suzi Marques Photography", "City Sightseeing New Orleans", "Ripley's Crawfish", "Adage Pilates Centre", "Botanical Nail and Skin Studio"],
+  9: ["RYSE", "Let's Create LLC", "CHIC by dmo", "Suzi Marques Photography", "City Sightseeing New Orleans", "Adage Pilates Centre", "Botanical Nail and Skin Studio", "Cajun Fiya"],
   10: ["RYSE", "GentleStyle Brush (CLM Creations)", "Restore Hyper Wellness Mandeville", "Everyday Dose", "RoseMae Eimear Creations", "Artivism Dance Theatre", "HOTWORX Kenner (Chateau Blvd)", "Haunted History Tours (New Orleans)", "Haunted History Tours (New Orleans)"],
-  11: ["RYSE", "aosu", "Beaver's Abundance", "Celebration Station (Baton Rouge)", "Ripley's Crawfish", "Suzi Marques Photography", "Wanderlust by Abby", "HOTWORX Kenner (Chateau Blvd)"],
+  11: ["RYSE", "aosu", "Beaver's Abundance", "Celebration Station (Baton Rouge)", "Ripley's Crawfish", "Suzi Marques Photography", "Wanderlust by Abby", "HOTWORX Kenner (Chateau Blvd)", "aosu"],
   12: ["Criquet Shirts", "Oyu Botanica", "Tree Frogs Adventure Park", "Tays Sweet Shop", "IDRA Wellness", "Suzi Marques Photography", "Wicks NOLA Candle Company", "HOTWORX Kenner (Chateau Blvd)"],
   13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya"],
-  14: ["Crew Dog", "Aeva Beauty", "Deming Delights", "The Sculpt Society", "Rock Bottom Golf", "Wildcat Brothers Distilling", "Gently Radiant Skin", "Everyday Dose"],
+  14: ["Crew Dog", "Aeva Beauty", "The Sculpt Society", "Rock Bottom Golf", "Wildcat Brothers Distilling", "Gently Radiant Skin", "Everyday Dose", "Cajun Fiya"],
   15: ["RYSE", "Zydeco Chop Chop", "Sky & Sol", "Cat Lady / CatLadyBox", "Whimsies from Within", "Britt Creates", "Tufted Artworks", "Miss Claudia's Vintage Clothing & Costumes"],
   16: ["GoodWolf Power Yoga", "Handmade By Hayli", "Tays Sweet Shop", "3 Redneck Tenors", "Forgiven Hearts", "Fleurish Forever", "Suzi Marques Photography", "The Charmed Page Bookstore"],
-  17: ["Dolly's Boutique", "LMNT", "Bayou Grace Outfitters", "Wicks NOLA Candle Company", "Mind the Skin Labs", "Accesorios Para Niñas", "Jessica Lanham Photography", "HOTWORX Kenner (Chateau Blvd)"],
+  17: ["Dolly's Boutique", "LMNT", "Bayou Grace Outfitters", "Wicks NOLA Candle Company", "Accesorios Para Niñas", "Jessica Lanham Photography", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
   18: ["Boston Mints", "Basic Bee", "Saranoni", "Megan Benoit's Closet", "BIME Beauty", "Pixie Dust Biodegradable Glitter (New Orleans)", "Camellia Point Public House", "HOTWORX Kenner (Chateau Blvd)"],
-  19: ["Ty's Boutique Shop", "RYSE", "Hannahbelle Photography", "aosu", "Everyday Dose", "Tushbaby", "Manta Sleep", "HOTWORX Kenner (Chateau Blvd)"],
+  19: ["Ty's Boutique Shop", "RYSE", "Hannahbelle Photography", "Everyday Dose", "Tushbaby", "Manta Sleep", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
   20: ["Proof & Pour Wax Co.", "Tiffany Morton Cosmetic Tattooing", "Krazy Bull Kreations", "Salty Cat", "Tays Sweet Shop", "Jubilant Soapsetions", "Escape My Room"],
-  21: ["The Soft Life Collective", "David Rabalais", "Phyllis Guy Dance Center", "Ripley's Crawfish", "Wanderlust by Abby", "Sweet Bee Organics", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya", "Cajun Fiya"],
-  22: ["LMNT", "Bashi", "Barclell Photography", "Ripley's Crawfish", "Wicks NOLA Candle Company", "Chattanooga Beard Co.", "Ethan's Closet Children's Boutique & Little Feet", "Cajun Fiya", "Cajun Fiya", "Cajun Fiya"],
-  23: ["Bashi", "Mary Kay", "Victoria Nicole Fine Art Portraits", "Jaboom Baits", "SRI Labs", "Cajun Fiya"],
+  21: ["The Soft Life Collective", "David Rabalais", "Phyllis Guy Dance Center", "Ripley's Crawfish", "Wanderlust by Abby", "Sweet Bee Organics", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
+  22: ["LMNT", "Bashi", "Barclell Photography", "Ripley's Crawfish", "Wicks NOLA Candle Company", "Chattanooga Beard Co.", "Ethan's Closet Children's Boutique & Little Feet", "Ripley's Crawfish", "Cajun Fiya"],
+  23: ["Bashi", "Mary Kay", "Victoria Nicole Fine Art Portraits", "Jaboom Baits", "SRI Labs", "Deming Delights", "Cajun Fiya"],
   24: ["LMNT", "Tays Sweet Shop", "Bashi", "Playtopia Lafayette", "Summar T. Photography", "HOTWORX Kenner (Chateau Blvd)", "Kart Ranch", "Blue Bayou Waterpark (Baton Rouge)"],
   25: ["Proof & Pour Wax Co.", "Bashi", "Mind the Skin Labs", "HOTWORX Denham Springs", "Grand Kyiv Ballet: Swan Lake (Symphony of Lights)", "Adagio Teas", "Teleflora", "Haylie Rudisill · Custom wreath sashes"],
 };
+
 
 const NO_DB: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
 
@@ -100,14 +100,13 @@ describe("the final lineup", () => {
     // 197 cards (2026-11-30 ~6 PM sync, see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
     // full sponsor list), and no brand twice on one day (each partner's row is keyed by its brand).
     expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(197);
-    // The exceptions, from the tracker (2026-11-30): a sponsor with one prize per winner in several bundles on one day
-    // (Haunted History Tours' two gift cards on Dec 10; Cajun Fiya's seasonings across the bundles). Listed per repeat.
+    // The exceptions, from the final tracker (2026-11-30 5:50 PM): a sponsor with a prize in two bundles on one day
+    // (two winners), e.g. Haunted History Tours' two gift cards on Dec 10. Listed once per repeat.
     const TWICE: Record<number, string[]> = {
-      3: ["Cajun Fiya"],
-      7: ["Cajun Fiya"],
+      7: ["Mind the Skin Labs"],
       10: ["Haunted History Tours (New Orleans)"],
-      21: ["Cajun Fiya"],
-      22: ["Cajun Fiya", "Cajun Fiya"],
+      11: ["aosu"],
+      22: ["Ripley's Crawfish"],
     };
     for (const d of days) {
       const brands = d.partners.map((p) => p.brand);
@@ -146,8 +145,8 @@ describe("the final lineup", () => {
     expect(tileCount(NO_DB, 8)).toBe(8);
     expect(tileCount(NO_DB, 12)).toBe(8);
     expect(tileCount(NO_DB, 1)).toBe(6);
-    expect(tileCount(NO_DB, 3)).toBe(9);
-    expect(tileCount(NO_DB, 5)).toBe(7); // Cure Hydration on (2026-11-26); HOTWORX Kenner on, FELCO to Dec 6 (2026-11-30)
+    expect(tileCount(NO_DB, 3)).toBe(8);
+    expect(tileCount(NO_DB, 5)).toBe(8); // Cure Hydration on (2026-11-26); 2026-11-30 final bundles
     expect(tileCount(NO_DB, 10)).toBe(9); // HOTWORX Kenner + two Haunted History cards on (2026-11-30)
     expect(tileCount({ dayCounts: { 2: 9 } }, 2)).toBe(9); // a higher sign-up count wins (Dec 2 lists 8 since the 2026-11-30 sync)
     render(<ClaimSection state={NO_DB} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);

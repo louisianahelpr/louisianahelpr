@@ -4571,7 +4571,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 295,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4581,7 +4581,7 @@
     },
     {
       "file": "src/components/dashboard/applyConfirmDialog/ApplyBody.tsx",
-      "line": 262,
+      "line": 263,
       "kind": "errorToast",
       "title": {
         "form": "literal",

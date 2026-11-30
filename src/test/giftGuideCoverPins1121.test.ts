@@ -73,3 +73,14 @@ describe("the owner's pinned cover picks (11-21)", () => {
     }
   });
 });
+
+// Q1816 vacuity (run 46328609073): every case above reads the manifest the cover script already wrote, so the script
+// returning the guide's own order instead of the owner's pins stayed green until someone re-ran it. The pinned branch
+// of picks_for_cover (scripts/gift-guide-photo-covers.py) must hand back exactly the pinned products.
+describe("the cover script's pinned branch returns the owner's picks", () => {
+  it("if pins: ... return first", () => {
+    const py = readFileSync("scripts/gift-guide-photo-covers.py", "utf8").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
+    expect(py.length).toBeGreaterThan(1000);
+    expect(py).toMatch(/\n {4}if pins:[^\n]*\n {8}first = \[q for n in pins for q in own if q\.get\("name"\) == n\]\[:len\(pins\)\]\n {8}return first\n/);
+  });
+});

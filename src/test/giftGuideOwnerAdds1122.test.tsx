@@ -187,6 +187,12 @@ describe("the owner's launch-day picks (11-22)", () => {
       expect(rows[0].image?.startsWith(CUTOUT_BASE), href).toBe(true);
     }
     expect(ADDS_PRICE_AT).toBe("2026-11-22");
+    // Q1816 vacuity (run 46328609073): every listed row is re-dated downstream by a later price recheck, so the page
+    // could not tell a row that lost its own check date. The exported rows themselves carry it (a later switch may
+    // only move it forward).
+    const adds = [...HER_ADDS_1122, ...HIM_ADDS_1122, ...KIDS_ADDS_1122] as { href: string; priceAt?: string }[];
+    expect(adds.length).toBeGreaterThan(10);
+    for (const r of adds) expect(typeof r.priceAt === "string" && r.priceAt >= ADDS_PRICE_AT, r.href).toBe(true);
   });
 
   it("each Amazon pick is on its guide once, with her tag, Amazon's own photo (never cut out) and the price she'd see 11-22", () => {

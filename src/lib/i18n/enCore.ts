@@ -81,4 +81,5 @@ export const enCore = {
   "home.stuckTitle": "We couldn't load your Home.",
   "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
+  "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
 } as const;

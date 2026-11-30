@@ -7,7 +7,7 @@
  *   F259h "Back to log in" on /forgot-password and /reset-password was a 16px-tall link; it has a 44px tap box.
  *
  * @mutate src/pages/info/legal/LegalChrome.tsx | A real person reads every message. {SUPPORT_REPLY_PROMISE} | A real person reads every message.
- * @mutate src/pages/info/Support.tsx |                     We reply by email. {SUPPORT_REPLY_PROMISE}\n |
+ * @mutate src/pages/info/Support.tsx | : <>We reply by email. {SUPPORT_REPLY_PROMISE}</>} | : <>We reply by email.</>}
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | : "Pick an amount"} | : "$—"}
  * @mutate src/components/NotificationPanelView.tsx |                 <CheckCheck className="w-4 h-4 mr-1" aria-hidden />\n |
  * @mutate src/pages/auth/ForgotPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"

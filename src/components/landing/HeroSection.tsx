@@ -80,8 +80,10 @@ const HeroSection = () => {
               className="landing-search mt-8 lg:mt-10 w-full max-w-xl lg:max-w-[640px] text-left flex items-center gap-1.5 p-1.5"
               data-testid="landing-search"
             >
-              <label htmlFor={inputId} className="sr-only">{searchLabel}</label>
-              <div className="landing-search-field flex-1 min-w-0 flex items-center gap-2.5 pl-4 lg:pl-5 pr-1 h-12 lg:h-[52px]">
+              {/* Audit 11-30 Medium #17: the whole field is the input's label, so a tap anywhere on the pill's left part
+                  (its padding, the icon) focuses the input, not only on its 24px text line. No visual change. */}
+              <label htmlFor={inputId} className="landing-search-field flex-1 min-w-0 flex items-center gap-2.5 pl-4 lg:pl-5 pr-1 h-12 lg:h-[52px] cursor-text" data-landing-search-field="">
+                <span className="sr-only">{searchLabel}</span>
                 <Search className="hidden sm:block w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0" aria-hidden style={{ color: "var(--lp-muted)" }} />
                 <input
                   id={inputId}
@@ -92,10 +94,10 @@ const HeroSection = () => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={searchLabel}
-                  className="w-full min-w-0 bg-transparent outline-none text-ds-16 lg:text-ds-17 placeholder:text-[color:var(--lp-muted)] placeholder:opacity-70"
+                  className="w-full min-w-0 h-full self-stretch bg-transparent outline-none text-ds-16 lg:text-ds-17 placeholder:text-[color:var(--lp-muted)] placeholder:opacity-70"
                   style={{ color: "var(--lp-ink)" }}
                 />
-              </div>
+              </label>
               <Button
                 type="submit"
                 className="btn-grad-primary h-12 w-12 sm:w-auto lg:h-[52px] rounded-full p-0 sm:px-7 lg:px-8 text-ds-15 lg:text-ds-16 font-semibold shrink-0"

@@ -17,6 +17,9 @@ import { report } from "@/lib/errorLogger";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import "@/lib/i18n/enVerify";
 import { useLanguage } from "@/lib/i18n/language";
+// Audit 11-30 High #1: the card stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
+// esFrontDoor.ts) once that dictionary is in, and useLanguage() above re-renders the card when it arrives.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
@@ -193,7 +196,7 @@ const SignupPending = () => {
       // Nothing was sent, and a refused security check says nothing about the
       // address, so it is named rather than shown as "sent".
       if (isCaptchaError(error.message)) {
-        toast.error(recognizedAuthError(error.message) ?? "The security check didn’t finish. Try again.");
+        toast.error(recognizedAuthError(error.message) ?? wl("fd.pend.captchaFailed", "The security check didn’t finish. Try again."));
         return;
       }
       const msg = (error.message ?? "").toLowerCase();
@@ -264,7 +267,7 @@ const SignupPending = () => {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
         <div className="liquid-glass auth-card p-card space-y-section">
-          <AuthCardHead testId="signup-pending-confirm-head" title="Confirm your email" />
+          <AuthCardHead testId="signup-pending-confirm-head" title={wl("fd.pend.confirmTitle", "Confirm your email")} />
           <ConfirmLinkPanel
             token={confirmLink.kind === "token" ? { tokenHash: confirmLink.tokenHash, type: confirmLink.type } : null}
             email={prefillEmail}
@@ -289,33 +292,34 @@ const SignupPending = () => {
        button above "your account exists" contradicted the card). */
     <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6">
-        <AuthCardHead testId="signup-pending-card-head" title="Check your email" />
+        <AuthCardHead testId="signup-pending-card-head" title={wl("fd.pend.title", "Check your email")} />
         {/* Name the ADDRESS. It's the one fact this screen exists to
             convey — how someone catches "jane@gmial.com" without opening
             the resend panel to look. Falls back to the generic sentence on
             a cold load, where router state carries no email. */}
         <p className="text-ds-14 font-sans text-center text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          We’ve sent a verification link to{" "}
+          {wl("fd.pend.sentLead", "We’ve sent a verification link to")}{" "}
           {prefillEmail
             ? <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{prefillEmail}</span>
-            : "your email"}
-          . Click it to confirm your account.
+            : wl("fd.pend.yourEmail", "your email")}
+          {/* Audit 11-30 Low #63: "Tap the link in it", the words step 2 uses (was "Click it"). */}
+          {wl("fd.pend.sentTail", ". Tap the link in it to confirm your account.")}
         </p>
 
         <div className="border-t pt-6 grid gap-4 text-left" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           <div className="flex items-start gap-3">
             {stepIcon(1)}
             <div>
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="1">Open the email we sent.</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="1">{wl("fd.pend.step1", "Open the email we sent.")}</p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
             {stepIcon(2)}
             <div>
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">Tap the link. We’ll sign you in here.</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">{wl("fd.pend.step2", "Tap the link. We’ll sign you in here.")}</p>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Opened it on another device? Log in below.
+                {wl("fd.pend.step2Other", "Opened it on another device? Log in below.")}
               </p>
             </div>
           </div>
@@ -353,7 +357,7 @@ const SignupPending = () => {
                   between "you're all set" and a promise we break later. */}
               {/* F030 (owner UI audit 11-09): the steps are short, and step 3 no longer says "you'll land straight in
                   the app", which confused someone signing up on the website. */}
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">You’re in.</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">{wl("fd.pend.step3", "You’re in.")}</p>
               {/* Audit 11-20 night #20/#25 (owner 11-20): no ID talk on a sign-up screen. The check comes later
                   (a poster's first offer, a Helpr's first hire, a delivery) and is explained there. */}
             </div>
@@ -375,7 +379,7 @@ const SignupPending = () => {
         <div className="border-t pt-4 space-y-2 text-center" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           {prefillEmail && (
             <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Didn’t get it?{" "}
+              {wl("fd.pend.didntGet", "Didn’t get it?")}{" "}
               <InlineTextButton
                 onClick={handleResend}
                 disabled={resending || resendCooldown > 0}
@@ -385,7 +389,7 @@ const SignupPending = () => {
                 style={{ color: resendCooldown > 0 ? "hsl(var(--olivewood) / 0.8)" : "hsl(var(--bark))" }}
               >
                 {/* F259e (audit 11-10): "Resent (58s)" read as a broken label; it now says when you can send again. */}
-                {resending ? "Sending…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend"}
+                {resending ? wl("fd.pend.sending", "Sending…") : resendCooldown > 0 ? wl("fd.pend.resendIn", `Resend in ${resendCooldown}s`, { s: resendCooldown }) : wl("fd.pend.resend", "Resend")}
               </InlineTextButton>
             </p>
           )}
@@ -397,35 +401,35 @@ const SignupPending = () => {
               style={{ background: "hsl(var(--bark) / 0.06)" }}
             >
               <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
-                If <span className="font-semibold [overflow-wrap:anywhere]">{prefillEmail}</span> still needs confirming, a new link is on its way. Check your spam folder too.
+                {wl("fd.pend.resentLead", "If")} <span className="font-semibold [overflow-wrap:anywhere]">{prefillEmail}</span> {wl("fd.pend.resentTail", "still needs confirming, a new link is on its way. Check your spam folder too.")}
               </p>
               <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
-                Already confirmed your email? Log in to continue.
+                {wl("fd.pend.alreadyConfirmed", "Already confirmed your email? Log in to continue.")}
               </p>
               <Button asChild variant="primary" size="sm" className="w-full">
-                <Link to="/login">Log in</Link>
+                <Link to="/login">{wl("fd.pend.logIn", "Log in")}</Link>
               </Button>
             </div>
           )}
           {/* Wrong-address escape hatch — re-entering the address is the only
               practical fix once the auth row exists against a typo. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Wrong address?{" "}
+            {wl("fd.pend.wrongAddress", "Wrong address?")}{" "}
             <Link to="/signup" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-              Start over
+              {wl("fd.pend.startOver", "Start over")}
             </Link>
           </p>
           {/* F260a (audit 11-10): a person whose email never comes had no way on but waiting. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-support="">
-            Still nothing after a few minutes?{" "}
+            {wl("fd.pend.stillNothing", "Still nothing after a few minutes?")}{" "}
             <Link to={`/support?topic=login&subject=${encodeURIComponent("My confirmation email didn’t arrive")}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-              Contact support
+              {wl("fd.pend.contactSupport", "Contact support")}
             </Link>
           </p>
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Verified?{" "}
+            {wl("fd.pend.verified", "Verified?")}{" "}
             <Link to="/login" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-              Log in
+              {wl("fd.pend.logIn", "Log in")}
             </Link>
           </p>
         </div>

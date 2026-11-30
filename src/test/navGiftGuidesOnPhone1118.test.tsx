@@ -17,9 +17,9 @@
  *
  * @mutate src/components/Navbar.tsx |           "max-[399px]:pl-[max(0.75rem,var(--safe-area-left,0px))] max-[399px]:pr-[max(0.75rem,var(--safe-area-right,0px))]", |           !landing && "max-[399px]:pl-[max(0.75rem,var(--safe-area-left,0px))] max-[399px]:pr-[max(0.75rem,var(--safe-area-right,0px))]",
  * @mutate src/components/Navbar.tsx |                 data-testid="nav-gift-guides-phone" |                 data-testid="nav-gift-guides-phone" hidden
- * @mutate src/components/Navbar.tsx |                 <span className="sr-only">Gift guides</span> |
+ * @mutate src/components/Navbar.tsx |                 <span className="sr-only">{wordInLang("pub.giftGuides", "Gift guides")}</span> |
  * @mutate src/components/Navbar.tsx |                 <Sofa aria-hidden className="min-[480px]:hidden" />\n                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />\n                <span className="max-[479px]:sr-only">Declutter</span> |                 <Sofa aria-hidden className="hidden" />\n                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />\n                <span>Declutter</span>
- * @mutate src/components/Navbar.tsx | <span aria-hidden className="max-[479px]:hidden">Guides</span> | <span aria-hidden>Guides</span>
+ * @mutate src/components/Navbar.tsx | <span aria-hidden className="max-[479px]:hidden">{wordInLang("g.guidesShort", "Guides")}</span> | <span aria-hidden>{wordInLang("g.guidesShort", "Guides")}</span>
  * @mutate src/components/Navbar.tsx | "flex items-center gap-0 min-[480px]:gap-1 sm:gap-3" | "flex items-center gap-1 sm:gap-3"
  */
 import { afterEach, describe, expect, it } from "vitest";

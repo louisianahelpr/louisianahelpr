@@ -1,4 +1,8 @@
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+// Audit 11-30 High #1: Reset password was all English with no language switch. English stays inline; wl() gives the
+// Spanish (enFrontDoor.ts / esFrontDoor.ts), and useLanguage() re-renders the card when it arrives or changes.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -33,6 +37,7 @@ const ResetPassword = () => {
   // Q401a: the same table api/share.ts serves pre-JS (src/lib/publicPageMeta.mjs), noindex included.
   usePageMeta(NOINDEX_PAGE_META["/reset-password"]);
   const navigate = useNavigate();
+  useLanguage();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   // One control reveals BOTH fields. This screen asks for the same secret
@@ -169,7 +174,7 @@ const ResetPassword = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-    if (password !== confirm) { fail("Passwords don’t match."); return; }
+    if (password !== confirm) { fail(wl("fd.reset.noMatchStop", "Passwords don’t match.")); return; }
     // One sentence naming everything still missing, from the shared rule list
     // — not four hand-written checks that between them covered three of the
     // five rules and used the wrong length for one of those.
@@ -231,25 +236,24 @@ const ResetPassword = () => {
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6" role={done ? "status" : undefined} aria-live={done ? "polite" : undefined}>
         {/* Design audit r3 #47: with no usable link the page's only action is to request one, so it is titled like
             /forgot-password and that button is the primary (was "Set a new password" over an outline button). */}
-        <AuthCardHead testId="reset-card-head" title={done ? "Password updated." : ready || verifying ? "Set a new password" : "Reset your password"} />
+        <AuthCardHead testId="reset-card-head" title={done ? wl("fd.reset.done", "Password updated.") : ready || verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password")} />
         {done ? (
           /* role="status" + aria-live: a screen-reader user gets the same
              evidence a sighted one does. Without it the panel is silent
              exactly the way the old no-op was. */
           <div className="text-center space-y-4">
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Your new password is active. You&rsquo;re still signed in on this device
-              &mdash; taking you home.
+              {wl("fd.reset.doneBody", "Your new password is active. You’re still signed in on this device. Taking you home.")}
             </p>
             <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {othersSignedOut
-                ? "Anywhere else you were signed in will ask for the new password next time."
-                : "We couldn\u2019t log out your other devices. Use \u201cLog out everywhere\u201d in You \u203a Settings \u203a Account and security."}
+                ? wl("fd.reset.othersOut", "Anywhere else you were signed in will ask for the new password next time.")
+                : wl("fd.reset.othersNotOut", "We couldn\u2019t log out your other devices. Use \u201cLog out everywhere\u201d in You \u203a Settings \u203a Account and security.")}
             </p>
             <Button
               variant="primary"
               type="button"
-              size="lg"
+              size="authMain"
               className="w-full rounded-full"
               onClick={() => {
                 if (redirectTidRef.current !== null) window.clearTimeout(redirectTidRef.current);
@@ -261,26 +265,26 @@ const ResetPassword = () => {
           </div>
         ) : !ready && verifying ? (
           <p role="status" className="text-center font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Checking your reset link…
+            {wl("fd.reset.checking", "Checking your reset link…")}
           </p>
         ) : !ready ? (
           <div className="text-center space-y-4">
             {/* Design audit areas 11-18 #18: plain sentences, no em dash. */}
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {linkError === "expired"
-                ? "This password-reset link has expired. Reset links work once and only for a short time. Request a new one below."
+                ? wl("fd.reset.expired", "This password-reset link has expired. Reset links work once and only for a short time. Request a new one below.")
                 : linkError === "used"
-                  ? "This password-reset link has already been used. Request a new one if you still need to change your password."
-                  : "Open the reset link from your email, or request a new one."}
+                  ? wl("fd.reset.used", "This password-reset link has already been used. Request a new one if you still need to change your password.")
+                  : wl("fd.reset.openLink", "Open the reset link from your email, or request a new one.")}
             </p>
             {/* Button asChild, not <Link><Button>: a button inside an anchor
                 is two nested interactive elements, and the inline <a> took
                 the space-y-4 margin, so the link sat flush against the
                 paragraph above it (0px, Q179). Guard:
                 src/test/noButtonInsideLink.test.ts. */}
-            <Button asChild variant="primary" className="w-full rounded-full">
+            <Button asChild variant="primary" size="authMain" className="w-full rounded-full">
               <Link to="/forgot-password">
-                {linkError ? "Request a new reset link" : "Request a reset link"}
+                {linkError ? wl("fd.reset.requestNew", "Request a new reset link") : wl("fd.reset.request", "Request a reset link")}
               </Link>
             </Button>
           </div>
@@ -292,7 +296,7 @@ const ResetPassword = () => {
                 its inline error the way sign-up does. Every rule is checked in
                 handleSubmit and named inline (submitError). */}
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-ds-13 font-sans font-medium">New password</Label>
+              <Label htmlFor="password" className="text-ds-13 font-sans font-medium">{wl("fd.reset.newPassword", "New password")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -317,7 +321,7 @@ const ResetPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? wl("fd.reset.hide", "Hide password") : wl("fd.reset.show", "Show password")}
                   className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -334,7 +338,7 @@ const ResetPassword = () => {
               <PasswordStrengthMeter password={password} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm" className="text-ds-13 font-sans font-medium">Confirm password</Label>
+              <Label htmlFor="confirm" className="text-ds-13 font-sans font-medium">{wl("fd.reset.confirm", "Confirm password")}</Label>
               <div className="relative">
                 <Input
                   id="confirm"
@@ -363,14 +367,14 @@ const ResetPassword = () => {
                     className="inline-flex items-center gap-1 text-ds-11"
                     style={{ color: "hsl(var(--primary))" }}
                   >
-                    <Check className="w-3 h-3" aria-hidden /> Passwords match
+                    <Check className="w-3 h-3" aria-hidden /> {wl("fd.reset.match", "Passwords match")}
                   </p>
                 ) : (
                   <p
                     className="inline-flex items-center gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]"
                     role="alert"
                   >
-                    <X className="w-3 h-3" aria-hidden /> Passwords don’t match
+                    <X className="w-3 h-3" aria-hidden /> {wl("fd.reset.noMatch", "Passwords don’t match")}
                   </p>
                 )
               )}
@@ -393,20 +397,24 @@ const ResetPassword = () => {
               variant="primary"
               type="submit"
               className="w-full rounded-full"
-              size="lg"
+              size="authMain"
               disabled={loading}
             >
-              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Updating…</> : "Update password"}
+              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {wl("fd.reset.updating", "Updating…")}</> : wl("fd.reset.update", "Update password")}
             </Button>
           </form>
         )}
         {!done && (
           <p className="text-center text-ds-13 text-muted-foreground">
             <Link to="/login" className="font-bold inline-flex items-center min-h-11 px-2" style={{ color: "hsl(var(--bark))" }}>
-              Back to log in
+              {wl("fd.reset.back", "Back to log in")}
             </Link>
           </p>
         )}
+      </div>
+      {/* Audit 11-30 High #1 / Medium #13: English / Español under the card, as on Log in, Sign up and Forgot. */}
+      <div className="flex justify-center pt-3" data-reset-language="">
+        <LanguageToggle />
       </div>
     </AuthShell>
   );

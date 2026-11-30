@@ -12,7 +12,7 @@ export const enVerify = {
   "verify.different": "Use a different email",
   "verify.whileWait": "While you wait",
   "verify.browseJobs": "Browse jobs near you",
-  "verify.startPost": "Start a job post",
+  "verify.startPost": "Post a job", // audit 11-30 Low #63: the site's words (was "Start a job post")
   "verify.browseDeclutter": "Browse Declutter",
 } as const;
 

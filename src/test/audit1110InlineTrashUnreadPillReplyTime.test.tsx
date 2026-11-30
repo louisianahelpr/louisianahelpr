@@ -11,7 +11,7 @@
  * @mutate src/components/messages/ConversationRow.tsx | {c.unread > 99 ? "99+" : c.unread} | {c.unread}
  * @mutate src/pages/info/Support.tsx |                     We reply by email. {SUPPORT_REPLY_PROMISE} |                     We reply by email.
  * Area 08 L15 (design audit 11-18): on /support the promise is said ONCE in the form (under Send), not twice.
- * @mutate src/pages/info/Support.tsx |                   A real person reads every message.\n |                   A real person reads every message. {SUPPORT_REPLY_PROMISE}\n
+ * @mutate src/pages/info/Support.tsx |                   {wl("fd.sup.realPerson", "A real person reads every message.")}\n |                   {wl("fd.sup.realPerson", "A real person reads every message.")} {SUPPORT_REPLY_PROMISE}\n
  * Design audit area 09 L9: the in-app form says only the reply time.
  * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p> | data-support-reply-time=""></p>
  */
@@ -51,7 +51,8 @@ describe("F235: both support forms state the reply time before sending", () => {
     expect(src.length).toBeGreaterThan(500);
     // /support: "A real person reads every message." heads the form (area 08 L15); the in-app form (titled "Talk to a
     // real person") says only the reply time (design audit area 09 L9).
-    expect(form).toMatch(/data-support-reply-time="">\s*(A real person reads every message\.|\{SUPPORT_REPLY_PROMISE\})/);
+    // Audit 11-30 High #1: /support's line goes through wl() for a Spanish reader, the English inline as before.
+    expect(form).toMatch(/data-support-reply-time="">\s*(A real person reads every message\.|\{SUPPORT_REPLY_PROMISE\}|\{wl\("fd\.sup\.realPerson", "A real person reads every message\."\)\})/);
     // Area 08 L15: the reply-time promise is in the form exactly once (it was said twice on /support).
     expect(form.split("{SUPPORT_REPLY_PROMISE}").length - 1).toBe(1);
   });

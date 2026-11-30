@@ -328,7 +328,7 @@ const ForgotPassword = () => {
                 variant="primary"
                 type="submit"
                 className="w-full rounded-full"
-                size="lg"
+                size="authMain"
                 // Loading-only disable (owner, V5). It used to also disable on
                 // `!emailValid`, which made the inline error above unreachable
                 // — the button the user would have tapped to find out what was

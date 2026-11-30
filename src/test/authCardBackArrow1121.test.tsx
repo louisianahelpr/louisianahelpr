@@ -6,7 +6,7 @@
  * else Home ("/"); one behaviour on phone web and in the app (no platform branch).
  *
  * @mutate src/components/auth/AuthCardHead.tsx |       <div className="absolute left-0 top-1/2 -translate-y-1/2" data-auth-card-back="">\n        <BackButton />\n      </div> |       <div className="absolute left-0 top-1/2 -translate-y-1/2" data-auth-card-back="" />
- * @mutate src/components/auth/AuthCardHead.tsx |       <AuthCardMarkRow />\n      <h1 |       <h1
+ * @mutate src/components/auth/AuthCardHead.tsx |       <AuthCardMarkRow />\n      {/* Audit 11-30 Medium #13 |       {/* Audit 11-30 Medium #13
  * @mutate src/pages/auth/signup/SignupStep1.tsx | <AuthCardMarkRow /> | <span />
  * @mutate src/components/auth/AuthCardHead.tsx | <div className="relative mb-2 flex w-full items-center justify-center" data-auth-card-mark=""> | <div className="relative mb-2 flex w-full flex-col items-center justify-center" data-auth-card-mark="">
  */

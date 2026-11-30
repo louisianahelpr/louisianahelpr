@@ -40,6 +40,7 @@ import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
 import { esVerify } from "./esVerify";
 import { esPushAsk } from "./esPushAsk";
+import { esFrontDoor } from "./esFrontDoor";
 import { esAccount } from "./esAccount";
 import { esJobSteps } from "./esJobSteps";
 import { esJobPoster } from "./esJobPoster";
@@ -97,6 +98,7 @@ export const es: Record<MsgKey, string> = {
   ...esGuest,
   ...esVerify,
   ...esPushAsk,
+  ...esFrontDoor,
   ...esAccount,
   ...esJobSteps,
   ...esJobPoster,
@@ -197,7 +199,7 @@ export const es: Record<MsgKey, string> = {
   "login.password": "Contraseña",
   "login.forgot": "¿Olvidó su contraseña?",
   "login.resendVerify": "Enviar el correo otra vez",
-  "login.forgotNudge": "¿Olvidó su contraseña? Podemos enviarle un enlace por correo para restablecerla.",
+  "login.forgotNudge": "Restablecer su contraseña",
   "login.emailInvalid": "Escriba un correo electrónico válido",
   "login.emailMissing": "Escriba su correo electrónico",
   "login.passwordMissing": "Escriba su contraseña",
@@ -440,6 +442,7 @@ export const es: Record<MsgKey, string> = {
   "home.stuckTitle": "No pudimos cargar su Inicio.",
   "home.stuckBody": "Toque Intentar de nuevo. Si sigue igual, el problema es nuestro, no suyo.",
   "core.tryAgain": "Intentar de nuevo",
+  "core.skipToContent": "Ir al contenido",
 
   // Post a job (A3-3 part 2, 11-01). Money wording stays English (enPostJob.ts).
   "postJob.progress": "Progreso de publicar un trabajo",

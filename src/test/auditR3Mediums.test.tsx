@@ -73,7 +73,7 @@ describe("design audit round 3 fixes", () => {
 
   it("#48 Legal: the short-version heading is the section-title size, titles semibold", () => {
     expect(code("src/pages/info/legal/LegalChrome.tsx")).toMatch(/className="text-ds-15 font-sans font-semibold"[^>]*data-tldr-heading=""/);
-    expect(code("src/components/policy/CollapsedPolicy.tsx")).toMatch(/block font-sans font-semibold text-foreground leading-tight text-ds-15">\s*\{isSearching \? highlight\(title, query\) : title\}/);
+    expect(code("src/components/policy/CollapsedPolicy.tsx")).toMatch(/block font-sans font-semibold text-foreground leading-tight text-ds-15">\s*\{isSearching \? highlight\(shownTitle, query\) : shownTitle\}/);
   });
 
   it("#3 Report: the pinned footer is the dialog's own colour with a top hairline", () => {

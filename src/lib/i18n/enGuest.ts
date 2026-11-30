@@ -25,6 +25,7 @@ export const enGuest = {
   // G1 (app audit 1123): guest Jobs on the web counts its list, as member Browse does.
   "g.openJobs": "{n} open jobs",
   "g.openJob": "1 open job",
+  "g.guidesShort": "Guides", // audit 11-30 High #1: the phone header's gift guides link (480 to md)
 } as const;
 
 addEnglish(enGuest);

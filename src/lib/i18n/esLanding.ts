@@ -26,6 +26,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.joinLead": "Únase a sus vecinos en",
   "landing.joinSub": "Una cuenta gratis para trabajos y Declutter.",
   "landing.createAccount": "Cree su cuenta gratis",
+  "landing.apple": "Continuar con Apple",
   "landing.memberLogin": "¿Ya es miembro? Inicie sesión",
   "landing.how.title": "Cómo funciona",
   "landing.how.sidesLabel": "¿Qué busca en Helpr?",

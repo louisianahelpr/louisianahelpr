@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
 
 /**
@@ -25,7 +26,8 @@ export function MoneyRecordRows({ showPayouts }: { showPayouts: boolean }) {
             <span className="block text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{r.title}</span>
             <span className="block text-ds-11 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>{r.sub}</span>
           </span>
-          <span className="text-ds-13 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true">&rsaquo;</span>
+          {/* Polish audit 11-27 #72: a 20px chevron (the 13px "›" read as a stray mark). */}
+          <ChevronRight className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" data-money-chevron="" />
         </ListRow>
       ))}
     </div>

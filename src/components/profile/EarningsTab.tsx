@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Zap, Info } from "lucide-react";
+import { Zap, Info, ChevronRight } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -445,7 +445,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           {/* While the wallet bones show, its row is held too: an account on the profile row reads connected. */}
           <MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} />
 
-          <SectionRule />
+          {/* Polish audit 11-27 #72: no rule between Receipts and More insights (two rows of one list). */}
           {/* BOTH ROWS BELOW ARE olivewood/0.7 — subtitles and chevrons alike.
               The subtitles were 0.65 (4.24:1) and the `›` affordances 0.5
               (2.84:1), against a 4.5:1 AA floor. 0.7 is the lowest alpha on
@@ -463,13 +463,12 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                     Where your money comes from, by category and month
                   </span>
                 </span>
-                <span
-                  className="text-ds-13 shrink-0 transition-transform group-data-[state=open]:rotate-90"
+                <ChevronRight
+                  className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-90"
                   style={{ color: "hsl(var(--olivewood) / 0.7)" }}
                   aria-hidden="true"
-                >
-                  &rsaquo;
-                </span>
+                  data-money-chevron=""
+                />
               </ListRow>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-3 pt-3">
@@ -492,9 +491,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                     Trends over time, and when work gets posted near you
                   </span>
                 </span>
-                <span className="text-ds-13 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true">
-                  &rsaquo;
-                </span>
+                <ChevronRight className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" data-money-chevron="" />
               </ListRow>)}
             </CollapsibleContent>
           </Collapsible>
@@ -528,16 +525,17 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           <p className="text-ds-11 text-muted-foreground leading-relaxed pt-2 flex gap-1.5">
             <Info className="w-3 h-3 mt-0.5 shrink-0" />
             <span>
-              <strong className="text-muted-foreground">Tax reporting:</strong> If your payments pass the federal Form 1099-K reporting thresholds for the year, Stripe issues the form automatically — no action needed on your side. It&rsquo;s a federal filing, not a Louisiana one. The thresholds have changed several times recently, so check{" "}
+              {/* Polish audit 11-27 #72: two lines and "Learn more" (it was 8 lines with an em dash and a forced break
+                  before the link). Still no typed threshold, still the IRS rule and the IRS link. */}
+              <strong className="text-muted-foreground">Tax reporting:</strong> Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. What you earn here is income you report whether or not a 1099-K is issued (IRS).{" "}
               <a
                 href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-standard"
+                className="link-standard whitespace-nowrap"
               >
-                the IRS&rsquo;s own 1099-K guidance
-              </a>{" "}
-              for the current numbers. What you earn here is income you report whether or not a 1099-K is issued (IRS).
+                Learn more
+              </a>
             </span>
           </p>
         </section>

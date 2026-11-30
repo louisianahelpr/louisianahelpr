@@ -11,7 +11,7 @@
  * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| signedIn \|\| !plain) { |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| !plain) {
  * @mutate src/boot/guideShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
  * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => el.remove(), SHELL_MAX_MS); |   void SHELL_MAX_MS;
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |     if (listDrawn) dropGuideShell(); |     if (listDrawn) void 0;
+ * @mutate src/pages/info/GiftGuides.tsx |     if (!guideSlug \|\| listDrawn) dropGuideShell(); |     if (!guideSlug) dropGuideShell();
  * @mutate src/lib/routePrefetch.ts |   if (!signedIn && GUEST_NO_WARM_PAGE.test(currentPath)) return () => {}; |   void GUEST_NO_WARM_PAGE;
  * @mutate api/share.ts |       return respond(withGuideShellFor(page, url), meta.cdnCache, 200, meta.noindexHeader === true); |       return respond(page, meta.cdnCache, 200, meta.noindexHeader === true);
  * @mutate src/main.tsx | adoptGuideShell(window.location.pathname, tokenProbeAtBoot(), document, window.location.search, window.location.hash); | void adoptGuideShell;
@@ -107,10 +107,12 @@ describe("the guide's first screen in the HTML (audit 11-30 #9)", () => {
   });
 
   it("the guide drops it once its own list (or its error) is drawn, and when the page is not that guide", () => {
-    const view = src("src/pages/info/giftGuides/GiftGuideView.tsx");
-    expect(view).toContain("const listDrawn = picksReady(guide.slug) || failed === guide.slug;");
-    expect(view).toContain("if (listDrawn) dropGuideShell();");
-    expect(src("src/pages/info/GiftGuides.tsx")).toMatch(/if \(!guideSlug\) dropGuideShell\(\);\s*return \(\) => dropGuideShell\(\);/);
+    const page = src("src/pages/info/GiftGuides.tsx");
+    expect(page).toContain("const listDrawn = guideSlug ? picksReady(guideSlug) : false;");
+    expect(page).toMatch(/if \(!guideSlug \|\| listDrawn\) dropGuideShell\(\);\s*return \(\) => dropGuideShell\(\);\s*\}, \[guideSlug, listDrawn\]\);/);
+    // The page re-renders when the picks land, so the drop runs right after the list is drawn.
+    expect(page).toContain("useSyncExternalStore(subscribeGuidePicks, guidePicksVersion);");
+    expect(src("src/pages/info/giftGuides/GiftGuideLoadError.tsx")).toContain("dropGuideShell();");
   });
 
   it("a guest on a guide or the Holiday Hub warms no other page", () => {

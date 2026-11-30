@@ -32,3 +32,6 @@ export function adoptBrowseShell(pathname: string, signedIn: boolean, doc: Docum
   doc.body.appendChild(el);
   setTimeout(() => el.remove(), SHELL_MAX_MS);
 }
+
+/** A gift guide's first screen hands off the same way (audit 11-30 #9); main.tsx takes both from here. */
+export { adoptGuideShell } from "./guideShellHandoff";

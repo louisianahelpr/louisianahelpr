@@ -26,8 +26,7 @@ import { bounceToNativeAppIfReturning } from "./lib/nativeReturnBounce";
 import { purgeApiCache, purgeApiCacheOnControllerChange } from "./lib/apiCachePurge";
 import { hasPersistedAuthToken as tokenProbeAtBoot } from "./lib/persistedAuthToken";
 import { installLargeTitles } from "./lib/largeTitles";
-import { adoptBrowseShell } from "./boot/browseShellHandoff";
-import { adoptGuideShell } from "./boot/guideShellHandoff";
+import { adoptBrowseShell, adoptGuideShell } from "./boot/browseShellHandoff";
 import { clearGreetingName } from "./lib/homeGreetingShell.mjs";
 
 // Build identifier — exposed on window so a deploy with only doc/cosmetic
@@ -227,11 +226,9 @@ if (import.meta.env.PROD && typeof navigator !== "undefined" && "serviceWorker" 
 // paints full-width and then reflows 248px narrower when the rail class
 // lands. See prePaintShellClasses for the full reasoning.
 applyPrePaintShellClasses();
-// /browse's server-drawn cards leave #boot-loader before React's first commit removes it (PERF-SHELL, Q652).
+// /browse's server-drawn cards (PERF-SHELL, Q652) and a guide's first screen (audit 11-30 #9) leave #boot-loader before React's first commit removes it.
 adoptBrowseShell(window.location.pathname, tokenProbeAtBoot(), document, window.location.search);
-// A gift guide's server-drawn first screen likewise (audit 11-30 #9, src/boot/guideShellHandoff.ts).
 adoptGuideShell(window.location.pathname, tokenProbeAtBoot(), document, window.location.search, window.location.hash);
-
 // If this page is a Stripe return being shown inside the app's in-app browser
 // sheet, hand control back to the app instead of rendering a web page the user
 // has to dismiss by hand. Runs BEFORE render so there's no flash of the site.

@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, HandHelping, Store, UserRound } from "lucide-react";
+import { ChevronRight, HandHelping, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -139,6 +139,10 @@ function LocalBusinesses() {
     onSuccess: (talkId, shopId) => navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`),
   });
   const group = categories.data?.find((c) => c.slug === SELL_FOR_ME_SHOP_CATEGORY)?.group_slug ?? null;
+  // Audit 11-30 #86 (sell-forme-375-1.png): with no business offering this near the member, the heading "Or ask a local
+  // business" sat over an empty "none yet" card. Then the section is not drawn: the sheet's one choice is the Helpr.
+  // A failed read still shows its error with Try again.
+  if (!loading && !shops.isError && list.length === 0) return null;
 
   return (
     <section className="space-y-3" aria-labelledby="sell-for-me-businesses" data-testid="sell-for-me-businesses">
@@ -153,11 +157,6 @@ function LocalBusinesses() {
           <Skeleton className="aspect-[2/1] w-full rounded-2xl bg-photo-empty" />
           <Skeleton className="h-4 w-2/5" />
           <Skeleton className="h-3.5 w-3/5" />
-        </div>
-      ) : list.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-4 text-center" data-testid="sell-for-me-no-businesses">
-          <Store className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden />
-          <p className="mt-2 text-sm font-semibold">No local businesses offer this yet.</p>
         </div>
       ) : (
         // One card across in a phone-width sheet, two side by side once the sheet is wide (desktop).

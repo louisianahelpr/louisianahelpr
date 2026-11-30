@@ -22,7 +22,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -166,6 +166,32 @@ describe("BUY-16: guests browse Declutter", () => {
       expect(sell[0]).toHaveAttribute("href", "/declutter/sell");
       expect(sell[0]).toHaveTextContent(desktop ? "Sell something" : /^Sell$/);
       r.unmount();
+    }
+  });
+
+  // Audit 11-30 #36 (search-after-scroll-out-375.png): a guest who scrolled down and then searched saw only the footer;
+  // the shorter results sat above the screen. A change of words brings the results' top back into view, only when it
+  // is out of view, and never on the first paint.
+  // @mutate src/components/declutter/DeclutterBrowseView.tsx |     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); |     void el;
+  it("audit 11-30 #36: searching after scrolling down brings the results back into view", async () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => undefined);
+    try {
+      show(<DeclutterBrowse userId={null} chrome={(h) => ({ tabs: <div>{h.end}{h.search}</div> })} />);
+      expect(await screen.findByText("Thing 1")).toBeInTheDocument();
+      const top = document.querySelector("[data-browse-results-top]") as HTMLElement;
+      expect(top).not.toBeNull();
+      const onTop = () => spy.mock.contexts.filter((c) => c === top).length;
+      expect(onTop()).toBe(0);
+      fireEvent.click(screen.getByRole("button", { name: "Search items" }));
+      // In view: typing does not move the page.
+      fireEvent.change(await screen.findByRole("searchbox", { name: "Search items" }), { target: { value: "th" } });
+      expect(onTop()).toBe(0);
+      // Scrolled past the results: the next change brings their top back.
+      vi.spyOn(top, "getBoundingClientRect").mockReturnValue({ top: -600, bottom: -600, left: 0, right: 0, width: 0, height: 0, x: 0, y: -600, toJSON: () => ({}) });
+      fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "thing" } });
+      expect(onTop()).toBe(1);
+    } finally {
+      spy.mockRestore();
     }
   });
 

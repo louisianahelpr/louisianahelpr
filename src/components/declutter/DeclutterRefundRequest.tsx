@@ -274,7 +274,7 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
         </div>
       );
     case "to_admin":
-      return <p className="text-sm" data-refund-to-admin="">Louisiana Helpr is looking at your refund request. We decide and tell you both.{decidesBy(r.decide_by)}</p>;
+      return <p className="text-sm" data-refund-to-admin="">We're looking at your refund request. We decide and tell you both.{decidesBy(r.decide_by)}</p>;
     case "withdrawn":
       return <p className="text-sm text-muted-foreground">You took back your refund request.</p>;
   }
@@ -377,7 +377,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
   if (r.status === "offered") return <p className="text-sm">You offered {refundDollars(r.offer_cents ?? 0)}. Waiting for {who} to answer.</p>;
   if (r.status === "declined" && r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">Louisiana Helpr decided: you keep the payment, and the sale is final.</p>;
   if (r.status === "declined") return <p className="text-sm">You said no to the refund. {cap(who)} can still ask Louisiana Helpr to decide.</p>;
-  if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">Louisiana Helpr is looking at this refund request. Your payout waits until we decide.{decidesBy(r.decide_by)}</p>;
+  if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}We're looking at this refund request. Your payout waits until we decide.{decidesBy(r.decide_by)}</p>;
   if (r.status === "withdrawn") return <p className="text-sm text-muted-foreground">{cap(who)} took back their refund request.</p>;
   const id = `dcl-answer-${r.id}`;
   return (

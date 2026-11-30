@@ -130,6 +130,11 @@ describe("B. The phone search results page (Depop/Vinted item 7)", () => {
     const bar = container.querySelector("[data-results-bar]") as HTMLElement;
     expect(bar.className).toMatch(/\bh-11\b/);
     for (const b of bar.querySelectorAll("button")) expect(b.className).toMatch(/\bh-11\b/);
+    // Audit 11-30 #79: the divider is a straight line of its own, never a pill's border (an arc on rounded-full).
+    // @mutate src/components/declutter/DeclutterResultsBar.tsx | <div className="flex h-11 items-stretch border-y border-border" data-results-bar=""> | <div className="flex h-11 items-stretch divide-x divide-border border-y border-border" data-results-bar="">
+    expect(bar.className).not.toMatch(/\bdivide-x\b/);
+    expect(bar.querySelectorAll("[data-results-divider]")).toHaveLength(1);
+    for (const b of bar.querySelectorAll("button")) expect(b.className).not.toMatch(/\bborder-l\b/);
     fireEvent.click(screen.getByRole("button", { name: "Filters (2)" }));
     expect(onFilters).toHaveBeenCalledTimes(1);
     // The Sort menu is its own chunk (Radix stays off Declutter's first screen, Q178): wait for it to be drawn.

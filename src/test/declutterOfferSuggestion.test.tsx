@@ -12,7 +12,7 @@
  * @mutate supabase/functions/declutter-ai-reply/reply.ts |   const max = Math.ceil(priceCents / 100) * 100 - 100; |   const max = priceCents;
  * @mutate supabase/functions/declutter-ai-reply/index.ts |     .eq("id", itemId).eq("status", "live").neq("seller_id", userId).maybeSingle(); |     .eq("id", itemId).maybeSingle();
  * @mutate supabase/functions/declutter-ai-reply/index.ts |   if (!item \|\| item.accepts_offers === false) return json({ error: "item_not_found" }, 404); |   if (!item) return json({ error: "item_not_found" }, 404);
- * @mutate src/components/declutter/OfferSuggestion.tsx |         onClick={() => onUse(String(offerCents / 100))} |         onClick={() => onUse("")}
+ * @mutate src/components/declutter/OfferSuggestion.tsx |         onClick={() => onUse(offerCents)} |         onClick={() => onUse(0)}
  * @mutate src/components/declutter/OfferSuggestion.tsx |   if (suggestion.isError \|\| !suggestion.data) return null; |   if (!suggestion.data) return <p>A suggestion isn't available.</p>;
  * @mutate src/components/declutter/OfferSuggestion.tsx |   if (lowestChip !== null && offerCents < lowestChip) return | if (lowestChip === -1) return
  */
@@ -80,18 +80,20 @@ describe("offer mode in declutter-ai-reply", () => {
   });
 });
 
-function renderIt(onUse: (v: string) => void, priceCents = 4000) {
+function renderIt(onUse: (cents: number) => void, priceCents = 4000) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><OfferSuggestion itemId="item-1" priceCents={priceCents} onUse={onUse} /></QueryClientProvider>);
 }
 
 describe("OfferSuggestion", () => {
-  it("one tap fills the box with the suggested dollars", async () => {
+  // Audit 11-30 #6: the suggestion is said fee-included ($33 item price = $35.35), and the item price goes to the box,
+  // which shows it fee-included too (DeclutterOfferPanel's buyerTotalInputDollars).
+  it("one tap fills the box with the suggested offer", async () => {
     requestSuggestedOffer.mockResolvedValueOnce({ offerCents: 3300, reason: "Similar lamps sold for $30 to $35 near you." });
     const onUse = vi.fn();
     renderIt(onUse);
-    fireEvent.click(await screen.findByRole("button", { name: /Suggested offer: \$33/ }));
-    expect(onUse).toHaveBeenCalledWith("33");
+    fireEvent.click(await screen.findByRole("button", { name: /Suggested offer: \$35\.35/ }));
+    expect(onUse).toHaveBeenCalledWith(3300);
     expect(screen.getByText("Similar lamps sold for $30 to $35 near you.")).toBeTruthy();
     expect(requestSuggestedOffer).toHaveBeenCalledWith("item-1");
   });
@@ -108,7 +110,7 @@ describe("OfferSuggestion", () => {
   it("a suggestion under the lowest quick chip says it is a strong offer, never the model's 'a bit under'", async () => {
     requestSuggestedOffer.mockResolvedValueOnce({ offerCents: 1100, reason: "A bit under the $15 ask." });
     renderIt(vi.fn(), 1500);
-    expect(await screen.findByText("$11 is a strong offer and may be declined.")).toBeTruthy();
+    expect(await screen.findByText("$12.25 is a strong offer and may be declined.")).toBeTruthy();
     expect(screen.queryByText("A bit under the $15 ask.")).toBeNull();
   });
   it("a suggestion between the chips keeps the model's reason", async () => {

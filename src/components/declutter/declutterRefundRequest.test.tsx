@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | Your payout waits until we decide.{decidesBy(r.decide_by)}</p>; | Your payout waits until we decide.</p>;
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | You keep the item.</p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | You keep the item.</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | , and we decide.` : ""}\n          </p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | , and we decide.` : ""}\n          </p>
- * @mutate src/lib/declutter/decideBy.ts | Louisiana Helpr usually decides within 2 days (by ${decideByWords(decideBy)}). | Louisiana Helpr decides soon.
+ * @mutate src/lib/declutter/decideBy.ts | We usually decide within 2 days (by ${decideByWords(decideBy)}). | We decide soon.
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && problemForm} |           {problemForm}
  * D2-5 (audit 1b #5): a request Louisiana Helpr decided says so on both sides, never "is looking" or "said no".
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
@@ -547,11 +547,13 @@ describe("the refund panel says the next step in the shared line (A3-20, A3-79)"
   });
 
   it("A3-74: at Louisiana Helpr, both sides read when it usually decides", async () => {
-    const toAdmin = { ...REQ, status: "to_admin" as const, decide_by: "2026-11-04T03:00:00Z" };
+    // Audit 11-30 #34: "we", and a day still ahead (a past one says it is taking longer: decideBy.test.ts).
+    const toAdmin = { ...REQ, status: "to_admin" as const, decide_by: "2099-11-05T03:00:00Z" };
     const first = show({ ...BASE, can_ask: false, request: toAdmin });
-    expect(await screen.findByText(/Louisiana Helpr usually decides within 2 days \(by Tue 11\/3, 9 PM\)\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^We're looking at your refund request\. We decide and tell you both\. We usually decide within 2 days \(by \w{3} 11\/4, 9 PM\)\.$/)).toBeInTheDocument();
     first.unmount();
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: toAdmin });
-    expect(await screen.findByText(/Your payout waits until we decide\. Louisiana Helpr usually decides within 2 days \(by Tue 11\/3, 9 PM\)\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^We're looking at this refund request\. Your payout waits until we decide\. We usually decide within 2 days \(by \w{3} 11\/4, 9 PM\)\.$/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Louisiana Helpr (is looking|usually decides)/);
   });
 });

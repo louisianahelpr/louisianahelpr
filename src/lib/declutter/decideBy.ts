@@ -11,7 +11,15 @@ export function decideByWords(iso: string): string {
   return `${day}, ${time.replace(":00", "")}`;
 }
 
-/** The time-frame sentence (with a leading space) for a refund Louisiana Helpr decides, or "" before it has one. */
-export function decidesBy(decideBy: string | null | undefined): string {
-  return decideBy ? ` Louisiana Helpr usually decides within 2 days (by ${decideByWords(decideBy)}).` : "";
+/**
+ * The time-frame sentence (with a leading space) for a refund we decide, or "" before it has one.
+ * Audit 11-30 #34 (chip-poster-e2e-Toanswer-375-3.png): the card said "Louisiana Helpr usually decides within 2 days
+ * (by Mon 11/16)" two weeks after that day, next to "we". It speaks as "we", and once the day has passed it says so
+ * plainly instead of promising a date behind us.
+ */
+export function decidesBy(decideBy: string | null | undefined, now: number = Date.now()): string {
+  if (!decideBy) return "";
+  const at = Date.parse(decideBy);
+  if (Number.isFinite(at) && at < now) return " This is taking longer than usual; we'll message you both.";
+  return ` We usually decide within 2 days (by ${decideByWords(decideBy)}).`;
 }

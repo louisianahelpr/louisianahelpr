@@ -63,7 +63,10 @@ describe("area 06b: Declutter selling gaps", () => {
 
   it("M9: the seller's own item page links their public page and says who pays the fee", () => {
     const src = code(FILES.item);
-    expect(src).toMatch(/\{isSeller && \(\s*<Link to=\{memberProfilePath\(it\.seller_id\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
+    // Audit 11-30 #83 (own-item-375-1.png, "0 viewsSee your public page"): the count and the link share ONE flex row
+    // with a gap, never two inline boxes side by side with none.
+    // @mutate src/components/declutter/DeclutterItemView.tsx | <div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3"> | <div data-item-seller-meta="" className="contents">
+    expect(src).toMatch(/\{isSeller && \(\s*<div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">\s*<ItemViewsCount sellerId=\{it\.seller_id\} itemId=\{it\.id\} \/>\s*(?:\{\s*\}\s*)?<Link to=\{memberProfilePath\(it\.seller_id\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
     expect(src).toContain('t("dsl.item.buyersPay", { amount: oneItemTotalDollars(it.current_price_cents) })');
     // "Buyers pay $X" is the seller's line only (a buyer's price already has the fee in it, owner 11-27).
     expect(src).toMatch(/\{it\.current_price_cents > 0 && isSeller && \(\s*<span data-item-buyers-pay=""/);

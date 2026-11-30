@@ -11,7 +11,7 @@
  *     SUPPRESSED_CEILING when you convert more.
  *
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       toast(t("dho.done")); |       toast.success(t("dho.done"));
- * @mutate src/components/declutter/DeclutterProblemSides.tsx |       toast("Report taken back. Nothing is held for it now."); |       toast.info("Report taken back. Nothing is held for it now.");
+ * @mutate src/components/declutter/DeclutterProblemSides.tsx |       toast(tNow("dpr.takenBackToast")); |       toast.info(tNow("dpr.takenBackToast"));
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     onSuccess: () => { toast("Refund sent. The buyer is told."); | onSuccess: () => { toast.success("Refund sent. The buyer is told.");
  */
 import { describe, expect, it } from "vitest";

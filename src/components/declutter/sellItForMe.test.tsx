@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/SellItForMe.tsx |     queryFn: () => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, category: SELL_FOR_ME_SHOP_CATEGORY }), |     queryFn: () => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null }),
  * @mutate src/components/declutter/SellItForMe.tsx |                   onClick={() => ask.mutate(s.id)} |                   onClick={() => {}}
  * @mutate src/components/declutter/SellItForMe.tsx | navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`) | navigate(`/shops/${shopId}?talk=${talkId}`)
- * @mutate src/components/declutter/SellItForMe.tsx |           <p className="mt-2 text-sm font-semibold">No local businesses offer this yet.</p>\n |           <p className="mt-2 text-sm font-semibold">No local businesses offer this yet.</p><button type="button">Hire a Helpr instead</button>\n
+ * @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   if (!loading && !shops.isError && list.length === 0) return <button type="button">Hire a Helpr instead</button>;
  * @mutate src/components/declutter/SellItForMe.tsx |     if (underAge) {\n      explain("post");\n      return;\n    } | 
  * @mutate src/components/declutter/SellItForMe.tsx |     onHire();\n |     onOpenChange(false);\n
  * @mutate src/components/declutter/SellItForMe.tsx |     if (shopsOn) setOpen(true); |     setOpen(true);
@@ -35,7 +35,7 @@
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setDescription(kept?.description \|\| p.description); |     setDescription(p.description);
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -223,13 +223,16 @@ describe("Sell it for me: B, ask a local business", () => {
     expect(talk.opened).toEqual(["s1"]);
   });
 
-  it("no businesses yet: says so, and the sheet has ONE way to hire a Helpr (deep audit #34)", async () => {
+  // Audit 11-30 #86 (sell-forme-375-1.png): with none, "Or ask a local business" sat over an empty card; now the section
+  // is not drawn at all, and the Helpr is the sheet's one choice.
+  // @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   void 0;
+  it("no businesses yet: no business section at all, and the sheet has ONE way to hire a Helpr (deep audit #34)", async () => {
     show();
     open();
-    const empty = await screen.findByTestId("sell-for-me-no-businesses");
-    expect(empty).toHaveTextContent("No local businesses offer this yet.");
-    expect(within(empty).queryAllByRole("button")).toHaveLength(0);
-    const sheet = screen.getByTestId("sell-it-for-me-sheet");
+    const sheet = await screen.findByTestId("sell-it-for-me-sheet");
+    await waitFor(() => expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull());
+    expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
+    expect(screen.queryByText("Or ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);
     fireEvent.click(screen.getByTestId("sell-for-me-hire-helpr"));
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }));

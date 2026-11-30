@@ -6,7 +6,7 @@
  * listing shows no drop step; a listing sent for review says so.
  *
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setSentCents(cents); |       toast.success("Offer sent. The seller has 48 hours to answer.");
- * @mutate src/components/declutter/OfferSentWhatNext.tsx | <BuyerTotal priceCents={cents} className={MONEY} /> | <Money cents={cents} />
+ * @mutate src/components/declutter/OfferSentWhatNext.tsx | <BuyerTotal priceCents={cents} className={MONEY} /> | <span className={MONEY}>{cents}</span>
  * @mutate src/components/declutter/OfferSentWhatNext.tsx |         returnFocusTo.current.focus({ preventScroll: true }); |         void returnFocusTo;
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | cents={sentCents} returnFocusTo={panel} onClose | cents={sentCents} onClose
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <section ref={panel} tabIndex={-1} className | <section ref={panel} className
@@ -61,7 +61,8 @@ describe("board 79: after an offer", () => {
     render(<OfferSentWhatNext cents={5000} onClose={() => {}} onBrowse={() => {}} />);
     const sheet = screen.getByTestId("what-next-sheet");
     const steps = within(sheet).getAllByRole("listitem");
-    expect(steps[0].textContent).toContain("You offered $50");
+    // Audit 11-30 #6: the offer is said fee-included, the figure the buyer typed.
+    expect(steps[0].textContent).toContain("You offered $53.20");
     expect(steps[1].getAttribute("data-state")).toBe("now");
     // 5000 + round(5000 * 0.05) + 70 = 5320
     expect(steps[2].textContent).toContain("24 hours to check out: $53.20 for pickup");

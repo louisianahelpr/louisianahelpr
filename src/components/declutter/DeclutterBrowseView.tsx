@@ -217,6 +217,16 @@ export function DeclutterBrowse({ userId, chrome, top, fab }: { userId: string |
     }, BROWSE_URL_WAIT_MS);
     return () => clearTimeout(t);
   }, [query, filters, maxMiles, params, setParams]);
+  // Audit 11-30 #36 (search-after-scroll-out-375.png): searching or filtering after scrolling down left the shorter
+  // results above the screen, so only the footer showed. When the words or filters change and the results' top is out
+  // of view, bring it back under the search bar. Never on the first paint, and never when the top is already in view.
+  const resultsTopRef = useRef<HTMLDivElement>(null);
+  const firstAsk = useRef(true);
+  useEffect(() => {
+    if (firstAsk.current) { firstAsk.current = false; return; }
+    const el = resultsTopRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+  }, [query, filters, maxMiles]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   // Phone: the list or the map (the sheet's View). Desktop: the map column shown or hidden.
@@ -581,6 +591,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab }: { userId: string |
     <SectionScreen section="declutter" title="Declutter" globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />
       {top}
+      <div ref={resultsTopRef} data-browse-results-top="" className="scroll-mt-28" aria-hidden />
       {body}
       {sheet}
     </SectionScreen>

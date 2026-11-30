@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | PERFORM public.attach_unconfirmed_email_gate(); | NULL;
  * @mutate src/lib/declutter/itemViews.ts | sent.add(key); | void key;
  * @mutate src/lib/declutter/itemViews.ts | const device = signedIn ? null : viewerDeviceId(); | const device = signedIn ? null : crypto.randomUUID();
- * @mutate src/components/declutter/DeclutterItemView.tsx | {isSeller && <ItemViewsCount | {true && <ItemViewsCount
+ * @mutate src/components/declutter/DeclutterItemView.tsx | {isSeller && (\n              <div data-item-seller-meta="" | {true && (\n              <div data-item-seller-meta=""
  * @mutate src/components/declutter/DeclutterItemView.tsx | const viewable = !!item.data && !ownListing && | const viewable = !!item.data &&
  */
 import { readFileSync } from "node:fs";
@@ -124,9 +124,11 @@ describe("item views: the item page reports a view once, after the page settled"
 describe("item views: buyers never see the count, and the seller's own visit is never reported", () => {
   const src = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
   it("the item page's count line is behind isSeller", () => {
-    const uses = [...src.matchAll(/(\S+)\s*&&\s*<ItemViewsCount\b/g)].map((m) => m[1]);
-    expect(uses.length).toBeGreaterThan(0);
-    expect(uses.every((u) => u === "{isSeller")).toBe(true);
+    // Audit 11-30 #83: the count may sit in the seller's own meta row, which is itself behind isSeller.
+    const all = [...src.matchAll(/<ItemViewsCount\b/g)].length;
+    const behind = [...src.matchAll(/\{isSeller && <ItemViewsCount\b|\{isSeller && \(\s*<div data-item-seller-meta=""[^>]*>\s*<ItemViewsCount\b/g)].length;
+    expect(all).toBeGreaterThan(0);
+    expect(behind).toBe(all);
   });
   it("the page reports only a listing that is not the viewer's own", () => {
     expect(src).toMatch(/const viewable = !!item\.data && !ownListing &&/);

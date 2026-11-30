@@ -415,12 +415,16 @@ export default function ItemView({ itemId }: { itemId: string }) {
             )}
             {/* Declutter top 5 #3 (owner 11-19): "3 offers this week · 8 people saved this", real counts past a threshold. */}
             {forSale && <Suspense fallback={null}><DemandLine itemId={it.id} offersOn={it.accepts_offers !== false} /></Suspense>}
-            {isSeller && <ItemViewsCount sellerId={it.seller_id} itemId={it.id} />}
-            {/* Area 06b M9: the seller's own item page has no seller card; a link to the public page buyers see instead. */}
+            {/* Audit 11-30 #83: the views count and the public-page link ran together ("0 viewsSee your public page"):
+                two inline-flex boxes with no gap. One row with a gap, wrapping at Bigger text. */}
             {isSeller && (
-              <Link to={memberProfilePath(it.seller_id)} data-item-public-page="" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2">
-                {t("dsl.item.publicPage")}
-              </Link>
+              <div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">
+                <ItemViewsCount sellerId={it.seller_id} itemId={it.id} />
+                {/* Area 06b M9: the seller's own item page has no seller card; a link to the public page buyers see instead. */}
+                <Link to={memberProfilePath(it.seller_id)} data-item-public-page="" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2">
+                  {t("dsl.item.publicPage")}
+                </Link>
+              </div>
             )}
             {drop && (
               <PriceDropBanner lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} />

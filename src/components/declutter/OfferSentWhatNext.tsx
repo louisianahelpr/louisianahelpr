@@ -1,12 +1,10 @@
 import type { RefObject } from "react";
 import { WhatNextSheet } from "@/components/whatNext/WhatNextSheet";
-import { formatPrice } from "@/lib/declutter/distance";
 import { BuyerTotal } from "@/components/declutter/BuyerTotal";
 import { forPhrase, type NoDeliveryWay } from "@/lib/declutter/pickupWords";
 import { t } from "@/lib/i18n/language";
 
 const MONEY = "font-semibold tabular-nums text-[hsl(var(--accent-ink))]";
-const Money = ({ cents }: { cents: number }) => <span className={MONEY}>{formatPrice(cents)}</span>;
 
 /**
  * Board 79, "What next" after a Declutter offer, on the shared WhatNextSheet. The real rules
@@ -29,7 +27,8 @@ export function OfferSentWhatNext({ cents, onClose, onBrowse, way = "pickup", re
       title={t("osw.title")}
       lead={t("osw.lead")}
       steps={cents === null ? [] : [
-        { key: "offered", label: <>{t("osw.youOffered")} <Money cents={cents} /></>, detail: t("osw.48h"), state: "done" },
+        // Audit 11-30 #6: the offer is said in the ONE price the buyer typed, fee included (owner 11-27), not the item price.
+        { key: "offered", label: <>{t("osw.youOffered")} <BuyerTotal className={MONEY} priceCents={cents} /></>, detail: t("osw.48h"), state: "done" },
         { key: "answer", label: t("osw.answer"), detail: t("osw.letKnow"), state: "now" },
         { key: "accepted", label: t("osw.ifAccepts"), detail: <>{t("osw.checkout")} <BuyerTotal priceCents={cents} className={MONEY} /> {forPhrase(way)}</>, state: "later" },
         { key: "pickup", label: t(way === "meetup" ? "osw.meet" : way === "none" ? "osw.delivered" : "osw.pickup"), detail: t("osw.thenPaid"), state: "later" },

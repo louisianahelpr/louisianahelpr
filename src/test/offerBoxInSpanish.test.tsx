@@ -54,7 +54,7 @@ describe("the offer box follows the member's language (F260q)", () => {
     sheet();
     const box = screen.getByTestId("what-next-sheet");
     const steps = within(box).getAllByRole("listitem");
-    expect(steps[0].textContent).toContain("Usted ofreció $50");
+    expect(steps[0].textContent).toContain("Usted ofreció $53.20");
     expect(steps[2].textContent).toContain("Tiene 24 horas para pagar: $53.20 para un encuentro seguro");
     expect(steps[3].textContent).toContain("Encuéntrense en el lugar seguro");
     expect(screen.getByRole("button", { name: "Entendido" })).toBeTruthy();

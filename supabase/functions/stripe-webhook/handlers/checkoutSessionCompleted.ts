@@ -169,12 +169,14 @@ async function settleCheckoutSession(
     }
 
     // Check if this is a one-time pass product
+    let passLookupFailed = false;
     if (!matchedProductId && tier) {
       // Try to find the product from line items
       try {
         const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 });
         matchedProductId = lineItems.data[0]?.price?.product as string || null;
       } catch (e) {
+        passLookupFailed = true;
         logStep("Could not retrieve line items for one-time pass check", { error: String(e) });
       }
     }
@@ -186,6 +188,16 @@ async function settleCheckoutSession(
     // Also check billing_cycle metadata from create-pro-checkout
     if ((session.metadata as any)?.billing_cycle === "one_time") {
       isOneTimePass = true;
+    }
+
+    // Q2865: with metadata.tier set, the line item (or billing_cycle above) is the only thing that tells a 30-day
+    // pass from a permanent grant. If the lookup failed and nothing else says "pass", granting now would write a tier
+    // with no subscription_expires_at, which expire-subscriptions never clears. Throw instead: the router rolls back
+    // the dedupe row and answers 500, so Stripe redelivers and the grant happens once the lookup works.
+    if (tier && !isOneTimePass && passLookupFailed) {
+      throw new Error(
+        `checkout ${session.id}: could not read the line item that tells a one-time pass from a permanent tier; not granting, Stripe will redeliver`,
+      );
     }
 
     if (isOneTimePass) {

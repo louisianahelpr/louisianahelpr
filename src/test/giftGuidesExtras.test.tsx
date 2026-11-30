@@ -16,7 +16,7 @@
  * @mutate src/content/giftGuideCatalog.ts | return rest.every((w) => hasWordStart(hay, w) \|\| | return rest.some((w) => hasWordStart(hay, w) \|\|
  * @mutate src/content/giftGuideCatalog.ts | hasWordStart(hay, w) \|\| (label.get(g.row) ?? []).includes(w)); | hasWordStart(hay, w));
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         {showResults && ( |         {false && (
- * @mutate src/content/giftGuideCatalog.ts |     loaded.set(slug, { picks: c.picks.map(toPick).map(typed).map(withDupe), | loaded.set(slug, { picks: [],
+ * @mutate src/content/giftGuideCatalog.ts |     loaded.set(slug, { picks: picks.map(toPick).map(typed).map(withDupe), | loaded.set(slug, { picks: [],
  */
 import { KIDS_THEME_GUIDES_1124, isLiveGuide } from "@/content/giftGuideLive.mjs";
 import { afterEach, describe, expect, it, vi } from "vitest";

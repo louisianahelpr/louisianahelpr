@@ -29,7 +29,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.yourTrade": "Su intercambio: {title}",
   "dsl.youGetAfter": "Recibe {amount}{parts} después de la entrega.",
   "dsl.deliveryParts": " ({items} + {delivery} de entrega)",
-  "dsl.heldWhile": "Sus {amount} quedan retenidos mientras Louisiana Helpr revisa el problema.",
+  "dsl.heldWhile": "Sus {amount} esperan hasta que decidamos.",
   "dsl.refundParts": " ({gross} menos {refunded} reembolsados)",
   "dsl.getOnceReady": "Recibe {amount}{parts} cuando su cuenta de pagos esté lista.",
   "dsl.getOnceSetup": "Recibe {amount}{parts} cuando configure los pagos en Ajustes.",

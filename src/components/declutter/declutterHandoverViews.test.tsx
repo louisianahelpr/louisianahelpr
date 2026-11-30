@@ -786,13 +786,13 @@ describe("Declutter slice 4: paid-order cards", () => {
   });
 
   // NIGHT-BUYINGopenpr-8 (three near-same boxes, p-buyer-375-card3): the tracker said "On hold while Louisiana Helpr
-  // looks at the problem.", the note "Problem reported: Louisiana Helpr is looking. Damaged, reported by you.", and the
+  // looks at the problem.", the note "Problem reported. We're looking at it. Damaged, reported by you.", and the
   // sides box "You reported a problem: It's damaged." One layout now: the tracker says where the order stands, the note
   // says what was reported and by whom (once), and the sides box shows each side's own words.
   // @mutate src/components/declutter/DeclutterProblemSides.tsx | <span className="font-semibold">{whose} report:</span> | <span className="font-semibold">{whose} reported a problem: Damaged.</span>
   // @mutate src/components/declutter/DeclutterProblemOpen.tsx | export const PROBLEM_ON_HOLD = "On hold until the problem is decided."; | export const PROBLEM_ON_HOLD = "On hold while Louisiana Helpr looks at the problem.";
   // @mutate src/components/declutter/DeclutterProblemOpen.tsx |     : noShowByBuyer ? noShowWords(side, delivery)\n | \n
-  it("openpr-8: a held card says what was reported and by whom once, and Louisiana Helpr is looking once", async () => {
+  it("openpr-8: a held card says what was reported and by whom once, and that we are looking once", async () => {
     state.problems = [{ id: "p8", order_id: "o1", reporter_side: "buyer", reason: "damaged" }];
     state.orderProblem = { id: "p8", reporter_side: "buyer", reason: "damaged", note: "The leg is cracked.", photo_paths: [], status: "open", created_at: "2026-10-20T14:00:00Z" };
     try {
@@ -804,15 +804,17 @@ describe("Declutter slice 4: paid-order cards", () => {
       expect(text).toContain('The buyer\'s report: "The leg is cracked."');
       expect(text.match(/damaged/gi)?.length).toBe(1);
       expect(text.match(/reported (by|a problem)/gi)?.length).toBe(1);
-      // The seller's money line under the tracker ("Your $40 is held while ...") stays: it carries the amount.
-      expect(text.match(/Louisiana Helpr is looking/g)?.length).toBe(1);
+      // The seller's money line under the tracker ("Your $40 waits until we decide.") stays: it carries the amount.
+      expect(text.match(/We're looking at it/g)?.length).toBe(1);
+      // Polish audit 11-27 #60: the note and the money line no longer name Louisiana Helpr three times; "we" instead.
+      expect(text).not.toMatch(/Louisiana Helpr (is looking|looks at the problem)/);
       expect(text).not.toContain("On hold while");
       v.unmount();
       // A buyer's no-show nobody answered yet: the note names who was said not to show (the sides box used to).
       state.problems = [{ id: "p9", order_id: "o1", reporter_side: "buyer", reason: "no_show" }];
       state.orderProblem = { id: "p9", reporter_side: "buyer", reason: "no_show", note: "Nobody came.", photo_paths: [], status: "open", created_at: "2026-10-20T14:00:00Z" };
       const b = show([line({ handover: "pickup_home" })]);
-      expect(await b.findByText(/You reported the seller didn't show\. Nobody is paid until they decide\./)).toBeInTheDocument();
+      expect(await b.findByText(/You reported the seller didn't show\. Nobody is paid until we decide\./)).toBeInTheDocument();
       expect(b.queryByText(/Someone didn't show/)).toBeNull();
     } finally {
       state.problems = [];
@@ -1617,16 +1619,16 @@ describe("D2-2: an open problem shows on both cards", () => {
     // Before: the same card books and reports.
     const before = show([line({ handover: "pickup_home" })]);
     expect(await screen.findByRole("button", { name: "Book" })).toBeInTheDocument();
-    expect(screen.queryByText("Problem reported: Louisiana Helpr is looking.")).toBeNull();
+    expect(screen.queryByText("Problem reported. We're looking at it.")).toBeNull();
     before.unmount();
     state.problems = [damaged];
     state.paid = { o1: 4470 };
     show([line({ handover: "pickup_home" })]);
-    expect(await screen.findByText("Problem reported: Louisiana Helpr is looking.")).toBeInTheDocument();
-    expect(screen.getByText(/Damaged, reported by you\. Nobody is paid until they decide\./)).toBeInTheDocument();
+    expect(await screen.findByText("Problem reported. We're looking at it.")).toBeInTheDocument();
+    expect(screen.getByText(/Damaged, reported by you\. Nobody is paid until we decide\./)).toBeInTheDocument();
     expect(screen.getByText("On hold until the problem is decided.")).toBeInTheDocument();
     // NIGHT-BUYINGopenpr-8: the money line says only what was paid; "the seller is paid after you pick it up" sat right
-    // above "Nobody is paid until they decide."
+    // above "Nobody is paid until we decide."
     expect((await screen.findByText(/You paid/)).textContent).toBe("You paid $44.70.");
     expect(screen.queryByText(/The seller is paid after you/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Book" })).toBeNull();
@@ -1641,8 +1643,8 @@ describe("D2-2: an open problem shows on both cards", () => {
     state.problems = [damaged];
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      const note = (await screen.findByText("Problem reported: Louisiana Helpr is looking.")).closest("[data-problem-open]") as HTMLElement;
-      expect(within(note).getByText("Next: they read both sides, then send you both a notice with what they decide.")).toBeInTheDocument();
+      const note = (await screen.findByText("Problem reported. We're looking at it.")).closest("[data-problem-open]") as HTMLElement;
+      expect(within(note).getByText("Next: we read both sides, then send you both a notice with what we decide.")).toBeInTheDocument();
       expect(note.textContent).not.toMatch(/\d+ (hours?|days?)|within|by tomorrow/i);
       r.unmount();
     }
@@ -1654,13 +1656,14 @@ describe("D2-2: an open problem shows on both cards", () => {
     state.bookings = [slot(-120)];
     state.handover = { side: "seller" };
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
-    expect(await screen.findByText("Problem reported: Louisiana Helpr is looking.")).toBeInTheDocument();
+    expect(await screen.findByText("Problem reported. We're looking at it.")).toBeInTheDocument();
     // NIGHT-BUYINGopenpr-8: the money is said held ONCE, by the money line with its amount; the note says only what
     // was reported and by whom (it said "Your money is held until they decide." too).
     expect(screen.getByText("Damaged, reported by the buyer.")).toBeInTheDocument();
-    expect((await screen.findByText(/is held while Louisiana Helpr looks at the problem/)).textContent)
-      .toBe("Your $40 is held while Louisiana Helpr looks at the problem.");
-    expect(document.body.textContent?.match(/\bheld\b/gi) ?? []).toHaveLength(1);
+    expect((await screen.findByText(/waits until we decide/)).textContent)
+      .toBe("Your $40 waits until we decide.");
+    // The money is said waiting ONCE (#60 reworded "is held while Louisiana Helpr looks at the problem").
+    expect(document.body.textContent?.match(/\bheld\b|waits until we decide/gi) ?? []).toHaveLength(1);
     expect(screen.queryByText(/once the sale is final/)).toBeNull();
     // NIGHT-BUYINGopenpr-4: nor "You're paid 24 hours after the handover" under it, while the money is held.
     expect(screen.queryByText(/You're paid 24 hours after the handover/)).toBeNull();
@@ -1675,7 +1678,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     before.unmount();
     state.problems = [damaged];
     show([line()]);
-    await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+    await screen.findByText("Problem reported. We're looking at it.");
     expect(screen.queryByRole("button", { name: "They didn't show" })).toBeNull();
   });
 
@@ -1686,7 +1689,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     before.unmount();
     state.problems = [damaged];
     show([line()]);
-    await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+    await screen.findByText("Problem reported. We're looking at it.");
     expect(screen.queryByRole("button", { name: "Report a problem" })).toBeNull();
   });
 
@@ -1699,7 +1702,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     before.unmount();
     state.problems = [damaged];
     const buyer = show([line({ order_status: "handed_over" })]);
-    expect(await screen.findByText("Problem reported: Louisiana Helpr is looking.")).toBeInTheDocument();
+    expect(await screen.findByText("Problem reported. We're looking at it.")).toBeInTheDocument();
     expect(screen.getByText("Refund panel")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ask Louisiana Helpr to look" })).toBeNull();
     buyer.unmount();
@@ -1738,7 +1741,7 @@ describe("DB-2: no I got it while a problem is open", () => {
       before.unmount();
       state.problems = [damaged];
       show([line({ handover })]);
-      await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+      await screen.findByText("Problem reported. We're looking at it.");
       expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
     });
   }
@@ -1751,7 +1754,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     for (const p of [damaged, { id: "p2", order_id: "o1", reporter_side: "system", reason: "other" }]) {
       state.problems = [p];
       const r = show([line({ my_side: "seller" })]);
-      await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+      await screen.findByText("Problem reported. We're looking at it.");
       expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
       r.unmount();
     }
@@ -1808,7 +1811,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     state.problems = [damaged];
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+      await screen.findByText("Problem reported. We're looking at it.");
       expect(screen.queryByText("Pickup at the door")).toBeNull();
       r.unmount();
     }
@@ -1821,7 +1824,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     before.unmount();
     state.problems = [damaged];
     show([line({ handover: "porch", porch_ok: true })]);
-    await screen.findByText("Problem reported: Louisiana Helpr is looking.");
+    await screen.findByText("Problem reported. We're looking at it.");
     expect(screen.queryByText(/You can tap "I got it"/)).toBeNull();
     expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
   });
@@ -2345,7 +2348,7 @@ describe("#49: a sold item's states are on its sale card", () => {
   it("D2-2: with a problem open the card says the money is held", async () => {
     state.problems = [{ id: "p1", order_id: "o1", reporter_side: "buyer", reason: "damaged" }];
     show([line({ my_side: "seller", price_cents: 2000 })]);
-    await waitFor(async () => expect((await card()).textContent).toContain("Your $20 is held while Louisiana Helpr looks at the problem."));
+    await waitFor(async () => expect((await card()).textContent).toContain("Your $20 waits until we decide."));
     expect((await card()).textContent).not.toMatch(/You get \$20 after the handover/);
   });
 });

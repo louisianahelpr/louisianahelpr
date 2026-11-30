@@ -474,7 +474,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     load(CASES.filter((c) => c.id === "porch0" || c.id === "home0"));
     state.problems = [{ id: "p1", order_id: "porch0", reporter_side: "buyer", reason: "not_as_described" }];
     show();
-    await waitFor(() => expect(within(card("porch0")).getByText("Problem reported: Louisiana Helpr is looking.")).toBeInTheDocument());
+    await waitFor(() => expect(within(card("porch0")).getByText("Problem reported. We're looking at it.")).toBeInTheDocument());
     const el = card("porch0");
     expect(within(el).getByText("On hold until the problem is decided.")).toBeInTheDocument();
     expect(within(el).getByText(/Not as described, reported by you\./)).toBeInTheDocument();

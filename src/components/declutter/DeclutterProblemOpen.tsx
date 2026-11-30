@@ -11,7 +11,8 @@ const REASON_WORDS: Record<ProblemReason, string> = {
 };
 
 /** The note's headline while a problem is open. */
-const PROBLEM_OPEN_HEADLINE = "Problem reported: Louisiana Helpr is looking.";
+/** Polish audit 11-27 #60: "Louisiana Helpr" was said three times in two sentences on the To answer card; "we" now. */
+const PROBLEM_OPEN_HEADLINE = "Problem reported. We're looking at it.";
 /**
  * Where the order stands while a problem is open (the server refuses booking and a no-show then: problem_open).
  * NIGHT-BUYINGopenpr-8: it said "On hold while Louisiana Helpr looks at the problem." right above the note's own
@@ -23,7 +24,7 @@ export const PROBLEM_ON_HOLD = "On hold until the problem is decided.";
  * (declutter_admin_decide_problem: declutter_notify to buyer and seller, "Louisiana Helpr decided"). No time is said:
  * there is no deadline on a decision or on adding a side (declutter_problems has none), so none is promised.
  */
-const PROBLEM_NEXT = "Next: they read both sides, then send you both a notice with what they decide.";
+const PROBLEM_NEXT = "Next: we read both sides, then send you both a notice with what we decide.";
 
 /** NIGHT-BUYINGopenpr-8: a buyer's no-show report nobody has answered yet, said once here (the sides box shows only the words). */
 function noShowWords(side: "buyer" | "seller", delivery: boolean) {
@@ -63,7 +64,7 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
         {/* NIGHT-BUYINGopenpr-8 (seller's held card): the money line under the tracker already says "Your $40 is held
             while Louisiana Helpr looks at the problem." (MoneyNote, SellerDeliveryMoney, payoutLine), with the amount and
             only while it is really held, so the note no longer says it a second time. A free giveaway has no money. */}
-        {side === "seller" ? reported : `${reported} Nobody is paid until they decide.`}
+        {side === "seller" ? reported : `${reported} Nobody is paid until we decide.`}
       </p>
       {/* F360a (owner 11-11): what the reporting buyer asked for, to both sides; Louisiana Helpr still decides. */}
       {problem.reporter_side === "buyer" && problem.buyer_wants && (

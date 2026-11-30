@@ -181,7 +181,7 @@ describe("release gate reads every run of the sha", () => {
 });
 
 describe("owner waivers are exact: named checks, named version, nothing else", () => {
-  it("OWNER_WAIVERS holds only the 1.0.4 owner decisions (Press + A11y at 11:50 AM; all six at 6:21 PM) and the 1.0.5 one (11-23)", () => {
+  it("OWNER_WAIVERS holds only the 1.0.4 owner decisions (Press + A11y at 11:50 AM; all six at 6:21 PM) the 1.0.5 one (11-23) and the 1.0.6 one (11-30, four robot checks)", () => {
     expect(OWNER_WAIVERS).toEqual({
       "1.0.4": {
         checks: ["press-every-control", "a11y-prod", "test", "e2e-real-backend", "journeys", "write-contract"],
@@ -191,15 +191,21 @@ describe("owner waivers are exact: named checks, named version, nothing else", (
         checks: ["press-every-control", "a11y-prod", "test", "e2e-real-backend", "journeys", "write-contract"],
         decision: expect.stringContaining("owner pop-up 11-23"),
       },
+      "1.0.6": {
+        checks: ["e2e-real-backend", "journeys", "press-every-control", "a11y-prod"],
+        decision: expect.stringContaining("owner pop-up Mon 11-30"),
+      },
     });
-    for (const v of ["1.0.4", "1.0.5"] as const) for (const id of OWNER_WAIVERS[v].checks) expect(CHECKS.map((c) => c.id)).toContain(id);
+    for (const v of ["1.0.4", "1.0.5", "1.0.6"] as const) for (const id of OWNER_WAIVERS[v].checks) expect(CHECKS.map((c) => c.id)).toContain(id);
   });
 
   it("refuses a check the owner did not waive, and any other version", () => {
     expect(() => resolveWaivers(["no-such-check"], "1.0.4")).toThrow(/not an owner-approved waiver/);
     expect(() => resolveWaivers(["no-such-check"], "1.0.5")).toThrow(/not an owner-approved waiver/);
-    expect(() => resolveWaivers(["journeys"], "1.0.6")).toThrow(/no owner waiver exists for version 1.0.6/);
-    expect(() => resolveWaivers(["a11y-prod"], "1.0.6")).toThrow(/no owner waiver exists for version 1.0.6/);
+    expect(() => resolveWaivers(["test"], "1.0.6")).toThrow(/not an owner-approved waiver/);
+    expect(() => resolveWaivers(["write-contract"], "1.0.6")).toThrow(/not an owner-approved waiver/);
+    expect(() => resolveWaivers(["journeys"], "1.0.7")).toThrow(/no owner waiver exists for version 1.0.7/);
+    expect(() => resolveWaivers(["a11y-prod"], "1.0.7")).toThrow(/no owner waiver exists for version 1.0.7/);
     expect([...resolveWaivers([], "9.9.9")]).toEqual([]);
   });
 
@@ -223,7 +229,7 @@ describe("owner waivers are exact: named checks, named version, nothing else", (
   it("ios-beta.yml offers only none or the owner's waived sets, and feeds both gate runs", () => {
     const yml = readFileSync(join(WORKFLOWS, "ios-beta.yml"), "utf8");
     const opts = /waive_checks:[\s\S]*?options:\n((?:\s+- .+\n)+)/.exec(yml)?.[1].trim().split(/\n\s*/).map((l) => l.replace(/^- /, ""));
-    expect(opts).toEqual(["none", "press-every-control,a11y-prod", "press-every-control,a11y-prod,test,e2e-real-backend,journeys,write-contract"]);
+    expect(opts).toEqual(["none", "press-every-control,a11y-prod", "press-every-control,a11y-prod,test,e2e-real-backend,journeys,write-contract", "e2e-real-backend,journeys,press-every-control,a11y-prod"]);
     expect(yml.match(/LH_RELEASE_GATE_WAIVE:/g)?.length).toBe(2);
   });
 });

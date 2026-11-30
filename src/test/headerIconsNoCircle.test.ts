@@ -9,6 +9,8 @@
  * @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx | const HEADER_ICON_ON = "ctl-tint text-[hsl(var(--bark))]"; | const HEADER_ICON_ON = "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))] ring-1 ring-inset";
  * @mutate src/components/dashboard/browseTasksToolbar/MapToggleButton.tsx |           ? "ctl-tint text-[hsl(var(--bark))]" |           ? "text-[hsl(var(--bark))] bg-[hsl(var(--bark)/0.10)]"
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | filter={<FiltersIconButton plain open={filtersOpen} | filter={<FiltersIconButton open={filtersOpen}
+ * Audit 11-30 #95: the Inbox filter icon wore a filled disc while a non-default view (Archived) was on.
+ * @mutate src/components/messages/InboxMenus.tsx | "text-muted-foreground" : "text-[hsl(var(--bark))]"}`} | "text-muted-foreground" : "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))]"}`}
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -32,6 +34,15 @@ describe("H3: Browse header icons have no circle", () => {
     // FiltersIconButton keeps its old look behind `plain = false`; every caller passes plain (checked below).
     if (f === "FiltersIconButton.tsx") src = src.replace(/: on\n\s*\? "[^"]*"\n\s*: "[^"]*";/, ": \"\";");
     expect(src.match(CIRCLE) ?? []).toEqual([]);
+  });
+
+  it("#95: the Inbox filter icon has no disc on a non-default view (olive with a corner dot)", () => {
+    const menus = blankComments(readFileSync(resolve(__dirname, "../components/messages/InboxMenus.tsx"), "utf8"));
+    const at = menus.indexOf('data-testid="messages-more"');
+    const trigger = menus.slice(menus.lastIndexOf("<DropdownMenuTrigger", at), menus.indexOf("</DropdownMenuTrigger>", at));
+    expect(trigger.length).toBeGreaterThan(100);
+    expect(trigger.match(CIRCLE) ?? []).toEqual([]);
+    expect(trigger).toContain("data-inbox-filter-dot");
   });
 
   it("every FiltersIconButton caller asks for the plain icon", () => {

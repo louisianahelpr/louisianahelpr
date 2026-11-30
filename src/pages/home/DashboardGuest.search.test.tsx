@@ -25,6 +25,9 @@ vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: async () => [], useBrowseSh
 vi.mock("./useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));
+// Q2836 (owner 11-29, "One look for both"): the PublicHeaderPage branch tested here is the wide desktop browser's;
+// phone web wears the app's guest screen (src/test/oneLookPhoneAndApp1129.test.tsx).
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => true }));
 
 import DashboardGuest from "./DashboardGuest";
 

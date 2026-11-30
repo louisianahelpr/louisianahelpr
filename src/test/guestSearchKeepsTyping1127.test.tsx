@@ -30,6 +30,9 @@ vi.mock("@/pages/home/fetchGuestJobs", () => ({ fetchGuestJobs: async () => jobs
 vi.mock("@/pages/home/useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("@/pages/home/useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (j: unknown[]) => ({ jobs: j, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));
+// Q2836 (owner 11-29, "One look for both"): the PublicHeaderPage branch tested here is the wide desktop browser's;
+// phone web wears the app's guest screen (src/test/oneLookPhoneAndApp1129.test.tsx).
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => true }));
 
 import DashboardGuest from "@/pages/home/DashboardGuest";
 import { RoutePageTransition } from "@/components/RoutePageTransition";

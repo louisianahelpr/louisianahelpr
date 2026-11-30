@@ -94,7 +94,8 @@ describe("gift guide standard 1120: the plan is what the pages show", () => {
     for (const f of readdirSync("src/content/giftGuidePicks").filter((x) => x.endsWith(".json"))) {
       for (const p of page(f.slice(0, -5))) if (OFF.test(p.name)) seen.push(`${f.slice(0, -5)}: ${p.name.match(OFF)![0]}`);
     }
-    expect(seen.sort()).toEqual(["25-days-sponsors: Arey The System", "25-days-sponsors: OYU Botanica Winter Radiance", "25-days-sponsors: SRI Labs DryQ"]);
+    // Owner 11-30: Arey is her own ShopMy gift, not a sponsor, so its pick left the sponsors guide too.
+    expect(seen.sort()).toEqual(["25-days-sponsors: OYU Botanica Winter Radiance", "25-days-sponsors: SRI Labs DryQ"]);
     // The popular picks that took those Her spots (Juicy Tubes, OLAPLEX, Flawless Filter) left with the plan's Her on 11-21,
     // when For Her became the owner's own 25 saves; none of the three sponsors is back on it.
     expect(page("her").filter((p) => p.sponsor)).toEqual([]);

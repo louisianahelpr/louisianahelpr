@@ -18,7 +18,6 @@
   "Active Beauty",
   "Aeva Beauty",
   "aosu",
-  "Arey",
   "BIME Beauty",
   "Boston Mints",
   "Cat Lady",
@@ -28,10 +27,8 @@
   "FELCO North America",
   "Forgiven Hearts",
   "GentleStyle Brush",
-  "Hilma",
   "homerunPET",
   "IOKA Skin+Science",
-  "K18 Hair",
   "Kate McLeod",
   "LMNT",
   "Manta Sleep",
@@ -59,7 +56,10 @@
   "Adagio Teas",
   "SEEN",
   "Teleflora",
-  "Cure Hydration"
+  "Cure Hydration",
+  "21 Collective",
+  "Dansko",
+  "Gently Radiant Skin"
  ],
  "value": {
   "3 Redneck Tenors": 82,
@@ -68,7 +68,6 @@
   "Aeva Beauty": 25,
   "AllWays Lounge & Cabaret": 75,
   "aosu": 100,
-  "Arey": 103,
   "Bake & Brush": 35,
   "Bayou Grace Outfitters": 25,
   "Beaver's Abundance": 50,
@@ -105,12 +104,10 @@
   "Handmade By Hayli": 30,
   "Hannahbelle Photography": 150,
   "Hello Darlin'": 125,
-  "Hilma": 50,
   "homerunPET": 149,
   "HOTWORX Denham Springs": 125,
   "IOKA Skin+Science": 50,
   "Jessica Lanham Photography": 1200,
-  "K18 Hair": 115,
   "Kate McLeod": 48,
   "Krazy Bull Kreations": 25,
   "Le Petit Theatre": 100,
@@ -176,6 +173,12 @@
   "Luminous Advanced Aesthetics": 200,
   "Miss Claudia's Vintage Clothing & Costumes": 20,
   "Camellia Point Public House": 25,
-  "Jubilant Soapsetions": 20
+  "Jubilant Soapsetions": 20,
+  "HOTWORX Kenner": 1500,
+  "Gently Radiant Skin": 48,
+  "Dansko": 0,
+  "Blue Bayou Waterpark": 90,
+  "Haunted History Tours": 60,
+  "21 Collective": 75
  }
 }

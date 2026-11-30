@@ -1443,7 +1443,9 @@
     "Escape My Room",
     "Fleurish Forever",
     "Luminous Advanced Aesthetics",
-    "Camellia Point Public House"
+    "Camellia Point Public House",
+    "Haunted History Tours",
+    "Blue Bayou Waterpark"
    ]
   },
   "National Brands": {
@@ -1482,9 +1484,7 @@
     "Tushbaby",
     "Salty Cat",
     "Bashi",
-    "Arey",
     "Mary Kay",
-    "Hilma",
     "BIME Beauty",
     "Texas Beard Company",
     "Dolly's Boutique",
@@ -1492,7 +1492,10 @@
     "RoseMae Eimear Creations",
     "SEEN",
     "Teleflora",
-    "Cure Hydration"
+    "Cure Hydration",
+    "21 Collective",
+    "Gently Radiant Skin",
+    "Dansko"
    ]
   }
  },
@@ -1718,10 +1721,6 @@
   }
  ],
  "sponsorLogoCards": {
-  "Hilma": {
-   "gift": "Daily Pre + Probiotic + Herbs",
-   "href": "https://www.hilma.co/"
-  },
   "Faith & Fire BBQ": {
    "gift": "Bible, seasoning + T-shirt"
   },
@@ -2009,6 +2008,36 @@
    "gift": "Hand soap + matching bar soap",
    "href": "https://jubilantsoapsetions.com/",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/jubilant-soapsetions.webp"
+  },
+  "HOTWORX Kenner": {
+   "gift": "1-month membership certificate",
+   "href": "https://www.louisianahelpr.com/25days",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/hotworx-kenner.webp"
+  },
+  "Haunted History Tours": {
+   "gift": "Walking tour gift card, New Orleans",
+   "href": "https://www.facebook.com/hauntedhistory",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/haunted-history-tours.webp"
+  },
+  "Blue Bayou Waterpark": {
+   "gift": "2 day tickets, summer 2027 season",
+   "href": "https://www.facebook.com/bluebayouwaterparkofficial",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/blue-bayou-waterpark.webp"
+  },
+  "21 Collective": {
+   "gift": "Respiratory therapist mock neck sweatshirt",
+   "href": "https://www.instagram.com/21.collective.co/",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/21-collective.webp"
+  },
+  "Gently Radiant Skin": {
+   "gift": "Soap & bath mitten gift set",
+   "href": "https://www.facebook.com/gentlyradiantskin",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/gently-radiant-skin.webp"
+  },
+  "Dansko": {
+   "gift": "Dansko gift certificate",
+   "href": "https://www.facebook.com/Dansko",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsors/dansko.webp"
   }
  }
 }

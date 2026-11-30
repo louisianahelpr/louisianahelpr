@@ -6,6 +6,8 @@
  *   node scripts/check-25days-lineup.mjs            # diff; exits 1 on any drift
  *   node scripts/check-25days-lineup.mjs --print    # print the expected lineup.days block (paste into sponsorPage.ts)
  *   node scripts/check-25days-lineup.mjs --tracker <path>    # .html (const S/D) or the Desktop tracker's data/sponsors.js
+ *   node scripts/check-25days-lineup.mjs --snapshot --tracker <path>   # write src/test/fixtures/25days-tracker-snapshot.json
+ *     (the tracker's public day lists, committed so CI can hold sponsorPage.ts to them: src/test/sponsorLineupSync1130.test.tsx)
  *
  * Manual only: CI never runs this (the tracker lives on the owner's Desktop, not in the repo).
  * Public page rule: brand names and prizes only. The tracker's contact field (`c`) and notes are never read.
@@ -45,6 +47,13 @@ const NOTE_PARENS = [
   // 2026-11-26 sync: "(the ShopMy gifted products, in hand)" and "; owner 11-25: use it as a prize" (Cure Hydration) and
   // ". Earlier: mug or tile" (Written on the River) are planning notes, not the prize.
   /\s*\([^)]*\bin hand\)/gi,
+  // 2026-11-30 sync: handover and count notes, never the prize. "(12 seasonings in hand, split across 4 winners)"
+  // (Cajun Fiya), "(card 1 of 2; booked online at ...)" (Haunted History), "(mailed to us)" (Dansko) and
+  // "(HOTWORX Kenner, Chateau Blvd; one per day, 12 days)" (a day count; the page never says how many days a brand has).
+  /\s*\([^)]*\bin hand\b[^)]*\)/gi,
+  /\s*\(card \d+ of \d+[^)]*\)/gi,
+  /\s*\(mailed to us\)/gi,
+  /\s*\([^)]*\b\d+ days\)/gi,
   /\s*;\s*owner \d{1,2}-\d{1,2}\b.*$/gi,
   /\.\s*Earlier:.*$/gi,
   // A street address inside a parenthetical ("(New Orleans, 1152 Camp St)" -> "(New Orleans)"): the town is enough.
@@ -173,6 +182,19 @@ async function main() {
     process.exit(2);
   }
   const want = expectedLineup(TRACKER.endsWith(".js") ? readTrackerJs(fs.readFileSync(TRACKER, "utf8")) : readTracker(fs.readFileSync(TRACKER, "utf8")));
+  if (args.includes("--snapshot")) {
+    let updatedAt = null;
+    if (TRACKER.endsWith(".js")) {
+      const sb = { window: {} };
+      vm.runInNewContext(fs.readFileSync(TRACKER, "utf8"), sb, { timeout: 5000 });
+      updatedAt = sb.window.LH_SPONSORS.updatedAt ?? null;
+    }
+    const snap = { trackerUpdatedAt: updatedAt, days: Object.fromEntries(want.map((d) => [d.day, d.partners.map((p) => `${p.brand} | ${p.prize}`)])) };
+    const out = path.join(HERE, "../src/test/fixtures/25days-tracker-snapshot.json");
+    fs.writeFileSync(out, `${JSON.stringify(snap, null, 1)}\n`);
+    console.log(`wrote ${path.relative(process.cwd(), out)} (${want.reduce((n, d) => n + d.partners.length, 0)} giveaways)`);
+    return;
+  }
   if (args.includes("--print")) {
     console.log(printBlock(want));
     return;

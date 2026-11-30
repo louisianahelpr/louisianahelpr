@@ -257,11 +257,22 @@ export function checkCaps({
   // A deleted seed job's files (Q1149, seedJobDeleted) are explained by the
   // database itself; the caps judge only the orphans nothing explains.
   orphans = orphans.filter((o) => !o.seedDeleted);
-  if (orphans.length > maxFiles) reasons.push(`${orphans.length} orphans is over the ${maxFiles}-file cap`);
+  // Q2854 (2026-11-28): one seller's abandoned Sell a bunch batch (48 photos, each staged into the folder of a
+  // listing that was never created) tripped both caps with nothing wrong in the matching. A never-posted listing's
+  // photos are ONE action by ONE seller, so they count as one unit per seller folder; every other orphan is its own
+  // unit. Each still passed both reads and the 7-day floor, and stillOrphan re-reads its own declutter_items row by
+  // id right before the delete, so a broken bulk read cannot vouch for it. Many sellers at once still trips.
+  const units = new Map();
+  for (const o of orphans) {
+    const seg = o.name.split("/");
+    const key = o.reason === "listing gone" && seg[1] === "declutter" ? `${o.bucket}/${seg[0]}/declutter/` : `${o.bucket}/${o.name}`;
+    if (!units.has(key)) units.set(key, o.bucket);
+  }
+  if (units.size > maxFiles) reasons.push(`${units.size} orphans is over the ${maxFiles}-file cap`);
   const totals = new Map();
   for (const o of objects) totals.set(o.bucket, (totals.get(o.bucket) ?? 0) + 1);
   const hits = new Map();
-  for (const o of orphans) hits.set(o.bucket, (hits.get(o.bucket) ?? 0) + 1);
+  for (const bucket of units.values()) hits.set(bucket, (hits.get(bucket) ?? 0) + 1);
   for (const [bucket, n] of hits) {
     const total = totals.get(bucket) ?? 0;
     const pct = total === 0 ? 100 : (n / total) * 100;

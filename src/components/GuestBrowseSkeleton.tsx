@@ -3,7 +3,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
 import PageHeader from "@/components/PageHeader";
 import { PUBLIC_CONTAINER } from "@/lib/publicContainer";
-import { isNativePlatform } from "@/lib/nativeInit";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { t } from "@/lib/i18n/language";
 
 /**
@@ -40,8 +40,9 @@ export const GUEST_FEED_RESERVE_CLASS = "min-h-screen md:min-h-0 content-start";
  * (glass-nav, h-[var(--public-nav-h)], safe-area top padding) and the layout's spacer are
  * restated from Navbar.tsx / PublicLayout.tsx.
  *
- * NATIVE keeps the PageScaffold-shaped placeholder below: that is the native
- * branch's shell (DashboardGuest's PageScaffold + the members' AppTopBar, M13).
+ * PHONE WEB AND THE APP keep the PageScaffold-shaped placeholder below: that is DashboardGuest's in-app branch
+ * (PageScaffold + the members' AppTopBar, M13). Picked by width like the page (Q2836, owner 11-29 "One look for both"),
+ * never by isNativePlatform; "WEB" above now means the wide desktop browser.
  *
  * Deliberately light (Skeleton, JobCardSkeleton, PageHeader) so it stays in
  * the eager bundle and renders before the route chunk arrives.
@@ -50,7 +51,8 @@ export const GUEST_FEED_RESERVE_CLASS = "min-h-screen md:min-h-0 content-start";
 const GuestBrowseSkeleton = () => {
   // Q1368 (owner at launch, 2026-10-07): cold or warm, the feed's card
   // shapes; real jobs are public, so the empty outline (Q722) is retired here.
-  if (isNativePlatform) {
+  const isWebDesktop = useIsWebDesktop();
+  if (!isWebDesktop) {
     return (
   <div
     role="status"

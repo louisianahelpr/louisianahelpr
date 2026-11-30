@@ -9,7 +9,7 @@
  * the reusable content blocks below survive.
  */
 import { categoryLabels } from "@/components/job-card/activityConstants";
-import { JOB_CATEGORY_GROUPS, categoryFilterLabel, isJobCategoryGroupId } from "@/lib/jobCategoryGroups";
+import { JOB_CATEGORY_GROUPS, categoryFilterLabel, isJobCategoryGroupId, jobCategoryGroupOf } from "@/lib/jobCategoryGroups";
 import { GROUP_ICON } from "@/lib/categoryEmoji";
 import { hapticLight } from "@/lib/haptics";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -104,47 +104,74 @@ export const SortContent = ({
 );
 
 /**
- * Category = the 8 GROUPS Post a job opens on (owner 2026-10-21: "show ONLY
- * the 8 main groups, from the same shared list, in sentence case. No
- * subcategories in the filter"), so the group a poster picks is the group a
- * Helpr filters by. One list, JOB_CATEGORY_GROUPS, and the group's line icon Post a
- * job draws (GROUP_ICON; owner 11-09, F113: line icons, not emoji, here as on Post a job). The stored value is the group id; the list, the map
- * and the server count all widen it to the group's categories
- * (categoryFilterMatches / categoriesForFilter).
+ * Category = the 8 GROUPS Post a job opens on (owner 2026-10-21), from the same shared list, JOB_CATEGORY_GROUPS, with
+ * the group's line icon Post a job draws (GROUP_ICON; owner 11-09, F113). The group a poster picks is the group a Helpr
+ * filters by: the stored value is the group id, and the list, the map and the server count all widen it to the group's
+ * categories (categoryFilterMatches / categoriesForFilter).
  *
- * A single category still applied from before the groups (an old `?cat=`
- * link, a saved search) shows as one lit chip with an x, the same pattern as
- * When's legacy "Closes within", so an active filter is never invisible.
+ * SUB-CATEGORIES UNDER THE CHIPS (owner pop-up 2026-11-29, polish audit 11-27 #29, "Sub-categories under chips"; this
+ * replaces 10-21's "no subcategories in the filter"). The chips said Home / Yard / Moving & errands / Trades while the
+ * rows say Cleaning / Handyman / Errands, so nobody could tell which chip finds "Handyman". Tapping a group that holds
+ * more than one category now opens that group's categories underneath, in Post a job's own order and words (its
+ * screen 1b, the same `items`): "All" keeps the whole group, a category filters to that one category (the value is the
+ * category, which every layer already reads as itself). A one-category group (Yard, Auto, Pets, Events, Something else)
+ * opens nothing: the group IS the category. The rows are unchanged.
+ *
+ * A single category with no group (a value outside the enum, from an old link) shows as one lit chip with an x, the same
+ * pattern as When's legacy "Closes within", so an active filter is never invisible.
+ * Guard: src/test/jobsFilterSubcategories1129.test.tsx.
  */
 export const CategoryContent = ({
   selectedCategory, setSelectedCategory, onSelect,
 }: { selectedCategory: string | null; setSelectedCategory: (v: string | null) => void; onSelect?: () => void }) => {
-  const legacy = selectedCategory && !isJobCategoryGroupId(selectedCategory) ? selectedCategory : null;
+  const openGroupId = !selectedCategory ? null : isJobCategoryGroupId(selectedCategory) ? selectedCategory : jobCategoryGroupOf(selectedCategory);
+  const legacy = selectedCategory && !openGroupId ? selectedCategory : null;
+  const openGroup = JOB_CATEGORY_GROUPS.find((g) => g.id === openGroupId && g.items.length > 1) ?? null;
+  const pick = (v: string | null) => { hapticLight(); setSelectedCategory(v); onSelect?.(); };
   return (
-    <div role="group" aria-label="Filter by category" className={chipRow}>
-      {JOB_CATEGORY_GROUPS.map((g) => {
-        const isActive = selectedCategory === g.id;
-        return (
-          <FilterChip
-            pressed={isActive}
-            key={g.id}
-            data-category-group={g.id}
-            onClick={() => { hapticLight(); setSelectedCategory(isActive ? null : g.id); onSelect?.(); }}
-          >
-            {(() => { const G = GROUP_ICON[g.id]; return <G aria-hidden data-chip-glyph="" className="h-4 w-4 shrink-0" />; })()}
-            {wordInLang(`postJob.group.${g.id}`, g.label)}
+    <div>
+      <div role="group" aria-label="Filter by category" className={chipRow}>
+        {JOB_CATEGORY_GROUPS.map((g) => {
+          const isActive = openGroupId === g.id;
+          return (
+            <FilterChip
+              pressed={isActive}
+              key={g.id}
+              data-category-group={g.id}
+              onClick={() => pick(isActive ? null : g.id)}
+            >
+              {(() => { const G = GROUP_ICON[g.id]; return <G aria-hidden data-chip-glyph="" className="h-4 w-4 shrink-0" />; })()}
+              {wordInLang(`postJob.group.${g.id}`, g.label)}
+            </FilterChip>
+          );
+        })}
+        {legacy && (
+          <FilterChip pressed onClick={() => pick(null)}>
+            {categoryFilterLabel(legacy)}
+            <X className="w-3.5 h-3.5" aria-hidden />
+            <span className="sr-only">, remove</span>
           </FilterChip>
-        );
-      })}
-      {legacy && (
-        <FilterChip
-          pressed
-          onClick={() => { hapticLight(); setSelectedCategory(null); onSelect?.(); }}
+        )}
+      </div>
+      {openGroup && (
+        <div
+          role="group"
+          data-category-subs={openGroup.id}
+          aria-label={wordInLang("jh.f.catSubs", `${openGroup.label} kinds of work`, { group: wordInLang(`postJob.group.${openGroup.id}`, openGroup.label) })}
+          className={`${chipRow} mt-3`}
         >
-          {categoryFilterLabel(legacy)}
-          <X className="w-3.5 h-3.5" aria-hidden />
-          <span className="sr-only">, remove</span>
-        </FilterChip>
+          <FilterChip pressed={selectedCategory === openGroup.id} data-category-sub="all" onClick={() => pick(openGroup.id)}>
+            {wordInLang("jh.f.catAll", "All")}
+          </FilterChip>
+          {openGroup.items.map((it) => {
+            const on = selectedCategory === it.value;
+            return (
+              <FilterChip key={it.value} pressed={on} data-category-sub={it.value} onClick={() => pick(on ? openGroup.id : it.value)}>
+                {wordInLang(`jc.${it.value}`, it.label)}
+              </FilterChip>
+            );
+          })}
+        </div>
       )}
     </div>
   );

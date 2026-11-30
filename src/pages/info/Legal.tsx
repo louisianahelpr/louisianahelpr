@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import PageHeader from "@/components/PageHeader";
 import AppShell from "@/components/AppShell";
-import { isNativePlatform } from "@/lib/nativeInit";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { PolicySearchContext, PolicyTabContext } from "@/components/policy/CollapsedPolicy";
 import { Tabs } from "@/components/ui/tabs";
 import { MIN_TYPABLE_FIELD_PX } from "@/lib/searchFieldFloor";
@@ -85,6 +85,8 @@ const Legal = () => {
   // Only the FALLBACK: BackButton prefers real in-app history over `to`, so a
   // normal in-app navigation still returns to wherever you actually came from.
   const { user } = useAuthReady();
+  // Q2836 (owner 11-29, "One look for both"): the in-app branch below is for every screen but the wide desktop browser.
+  const isWebDesktop = useIsWebDesktop();
   const homeTo = user ? "/home" : "/";
 
   // Cross-section policy search. The query feeds PolicySearchContext, which
@@ -474,13 +476,14 @@ const Legal = () => {
     </PolicySearchContext.Provider>
   );
 
-  // NATIVE: AppShell's internal scroll container dodges the iOS bug where a
+  // PHONE WEB AND THE APP (Q2836): AppShell's internal scroll container dodges the iOS bug where a
   // document-scroll `position: fixed` header detaches during momentum scroll
   // and lets text ghost into the notch. The only pinned element is a thin
   // opaque status-bar cap (carrying the safe-area inset) so scrolled content
   // is masked under the notch; the back button, title, and tabs live INSIDE
   // the scroll body, so they scroll away with the page rather than locking.
-  if (isNativePlatform) {
+  // Q2836: picked by width, never by isNativePlatform, so phone web and the app are one surface.
+  if (!isWebDesktop) {
     const statusBarCap = (
       <div
         aria-hidden
@@ -526,7 +529,7 @@ const Legal = () => {
     );
   }
 
-  // WEB: long-form document scroll (SEO). Rendered inside the shared marketing
+  // DESKTOP WEB: long-form document scroll (SEO). Rendered inside the shared marketing
   // chrome (PublicLayout → Navbar + Footer + page-warmth/mesh-gradient
   // background) so /legal matches every other public page instead of drifting
   // on its own bg-premium-page surface. PublicLayout supplies the nav spacer,
@@ -544,7 +547,7 @@ const Legal = () => {
     // an ancestor of the tab controls/content below — it doesn't need to
     // wrap the header, so it moves inside the shell's children instead of
     // outside it.
-    <PublicHeaderPage title="Legal" backTo="/" bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome title="Legal" backTo="/" bottomPaddingClassName="pb-8">
       <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="page-measure mx-auto space-y-3">
             {/* Opaque, not just blurred. `backdrop-blur-md` alone left the

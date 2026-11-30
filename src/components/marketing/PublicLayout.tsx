@@ -7,6 +7,7 @@ import { routeHasDock } from "@/components/mobileNav/mobileNavHelpers";
 import { useNotFoundPathname } from "@/lib/notFoundPath";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 
 /**
  * PublicLayout — shared chrome for the public marketing / SEO surface
@@ -49,6 +50,13 @@ interface PublicLayoutProps {
    * gives the Navbar and Footer their landing look. Only Index passes it.
    */
   landing?: boolean;
+  /**
+   * Q2836 (owner pop-up 2026-11-29, "One look for both"): the in-app look wherever the screen is not the wide desktop
+   * browser, phone web and the native app alike, signed in or out; the desktop browser keeps the marketing Navbar and
+   * Footer. Legal, Help center and Contact support pass it (through PublicHeaderPage). Without it a page still splits
+   * on isNativePlatform (Q?public-shell-rest). Guard: src/test/oneLookPhoneAndApp1129.test.tsx.
+   */
+  phoneAppChrome?: boolean;
 }
 
 const PublicLayout = ({
@@ -56,8 +64,10 @@ const PublicLayout = ({
   noNavSpacer = false,
   footer = true,
   landing = false,
+  phoneAppChrome = false,
 }: PublicLayoutProps) => {
   const location = useLocation();
+  const isWebDesktop = useIsWebDesktop();
   const { user } = useAuthReady();
   const notFoundPath = useNotFoundPathname(); // L8: the 404 keeps the dock, so it keeps the clearance
 
@@ -80,7 +90,8 @@ const PublicLayout = ({
   // over: it gave signed-in WEB users marketing chrome, and it split phone-web
   // from the native app (one surface — they must never diverge). It is now
   // AUTH: signed in, or native, means the in-app shell.
-  const useAppChrome = isNativePlatform || !!user;
+  // Q2836: a phoneAppChrome page picks by WIDTH (one look for phone web and the app), never by the flag.
+  const useAppChrome = !!user || (phoneAppChrome ? !isWebDesktop : isNativePlatform);
 
   // In-app shell: AppShell + a status-bar cap for the notch inset, dropping the
   // marketing nav, footer and web nav spacer. The global MobileNav supplies

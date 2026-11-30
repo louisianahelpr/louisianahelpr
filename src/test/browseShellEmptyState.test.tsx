@@ -76,7 +76,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     const src = blankComments(fs.readFileSync("src/pages/home/DashboardGuest.tsx", "utf8"));
     expect(src).toContain(`: "${TITLE}"`);
     expect(src).toContain(`: "${BODY}"`);
-    expect(src).toContain('const emptyWrapperClass = isNativePlatform ? "flex-1 min-h-full flex" : "flex";');
+    expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex";');
     expect(src).toMatch(/<EmptyState\s+icon=\{Search\}/);
     expect(src).toMatch(/<GuestEmptyStateActions\s+hasFilters=\{filters\.hasFilters\}/);
   });

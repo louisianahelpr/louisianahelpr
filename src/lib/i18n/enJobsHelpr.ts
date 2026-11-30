@@ -37,6 +37,8 @@ export const enJobsHelpr = {
   "jh.f.quotesHint": "Jobs where people ask for your price",
   "jh.f.quotesAria": "Show jobs that want quotes",
   "jh.f.any": "Any",
+  "jh.f.catAll": "All",
+  "jh.f.catSubs": "{group} kinds of work",
   "jh.f.locating": "Getting your location…",
   "jh.f.noLocation": "Couldn't get your location",
   "jh.f.sort.smart": "Best match",

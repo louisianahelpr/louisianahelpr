@@ -32,6 +32,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.quotesHint": "Trabajos donde le piden su precio",
   "jh.f.quotesAria": "Mostrar trabajos que piden cotización",
   "jh.f.any": "Cualquiera",
+  "jh.f.catAll": "Todos",
+  "jh.f.catSubs": "Tipos de trabajo en {group}",
   "jh.f.locating": "Buscando su ubicación…",
   "jh.f.noLocation": "No pudimos obtener su ubicación",
   "jh.f.sort.smart": "Mejor opción",

@@ -2,7 +2,7 @@
  * Explore › Jobs › Browse (owner report 2026-10-21, prod):
  *   - ONE group list for posting and browsing: the filter sheet's Category is
  *     exactly the 8 groups Post a job opens on (JOB_CATEGORY_GROUPS), in
- *     sentence case, no subcategories; the group a poster picks is the group a
+ *     sentence case (a group's sub-categories open under it: owner 11-29, src/test/jobsFilterSubcategories1129.test.tsx); the group a poster picks is the group a
  *     Helpr filters by;
  *   - a group filters the list, the map and the server count by its member
  *     categories; an old single-category value (old link, saved search) still
@@ -15,10 +15,10 @@
  * The Explore header's one search: src/test/jobsSectionTabs.test.tsx. Saved-search
  * alerts by group: src/test/savedSearchAlertsByGroup.test.ts.
  *
- * @mutate src/components/dashboard/JobFilters.tsx |       {JOB_CATEGORY_GROUPS.map((g) => { |       {JOB_CATEGORY_GROUPS.slice(1).map((g) => {
+ * @mutate src/components/dashboard/JobFilters.tsx |         {JOB_CATEGORY_GROUPS.map((g) => { |         {JOB_CATEGORY_GROUPS.slice(1).map((g) => {
  * @mutate src/components/dashboard/JobFilters.tsx | return <G aria-hidden data-chip-glyph="" className="h-4 w-4 shrink-0" />; | return <span aria-hidden>🏠</span>;
- * @mutate src/components/dashboard/JobFilters.tsx | onClick={() => { hapticLight(); setSelectedCategory(isActive ? null : g.id); onSelect?.(); }} | onClick={() => { hapticLight(); setSelectedCategory(isActive ? null : g.items[0].value); onSelect?.(); }}
- * @mutate src/components/dashboard/JobFilters.tsx |   const legacy = selectedCategory && !isJobCategoryGroupId(selectedCategory) ? selectedCategory : null; |   const legacy = null;
+ * @mutate src/components/dashboard/JobFilters.tsx | onClick={() => pick(isActive ? null : g.id)} | onClick={() => pick(isActive ? null : g.items[0].value)}
+ * @mutate src/components/dashboard/JobFilters.tsx |   const legacy = selectedCategory && !openGroupId ? selectedCategory : null; |   const legacy = null;
  * @mutate src/lib/jobCategoryGroups.ts |   if (isJobCategoryGroupId(value)) { |   if (false) {
  * @mutate src/hooks/useDashboardJobsCount.ts | query.in("category", categoriesForFilter(selectedCategory) as never) | query.eq("category", selectedCategory as never)
  * @mutate src/hooks/useDashboardFilters.ts |       if (!categoryFilterMatches(selectedCategory, job.category)) return false; |       if (selectedCategory && job.category !== selectedCategory) return false;
@@ -83,7 +83,7 @@ function category(selected: string | null, set = vi.fn()) {
 }
 
 describe("one group list for posting and browsing", () => {
-  it("the filter's Category is exactly the 8 groups Post a job opens on, in sentence case, with no subcategory", () => {
+  it("the filter's Category row is exactly the 8 groups Post a job opens on, in sentence case, with no subcategory in that row", () => {
     const { buttons } = category(null);
     const names = buttons.map((b) => b.textContent?.replace(/^\P{L}+/u, "").trim());
     expect(names).toEqual(JOB_CATEGORY_GROUPS.map((g) => g.label));
@@ -123,12 +123,14 @@ describe("one group list for posting and browsing", () => {
     expect(set).toHaveBeenLastCalledWith("home");
   });
 
-  it("an old single-category filter shows as one lit chip with a remove x; no group is lit", () => {
+  // A category inside a group opens under its group (owner 11-29, src/test/jobsFilterSubcategories1129.test.tsx); only a
+  // value with no group (an old link to a retired category) is the lone removable chip.
+  it("an old filter value with no group shows as one lit chip with a remove x; no group is lit", () => {
     const set = vi.fn();
-    const { buttons } = category("handyman", set);
+    const { buttons } = category("landscaping", set);
     const lit = buttons.filter((b) => b.getAttribute("aria-pressed") === "true");
     expect(lit).toHaveLength(1);
-    expect(lit[0].textContent).toMatch(/^Handyman/);
+    expect(lit[0].textContent).toMatch(/^landscaping/);
     fireEvent.click(lit[0]);
     expect(set).toHaveBeenLastCalledWith(null);
   });

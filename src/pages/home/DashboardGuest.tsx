@@ -47,7 +47,7 @@ import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
-import { isNativePlatform } from "@/lib/nativeInit";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { feedPhase } from "@/lib/feedPhase";
 import { fetchGuestJobs, useBrowseShellHandoff } from "./fetchGuestJobs";
@@ -62,15 +62,15 @@ import { useGuestJobSheet } from "./useGuestJobSheet";
  * reached natively (the iOS/Android app's guest home) and on the web at
  * `/browse`.
  *
- * SHELL SPLITS ON `isNativePlatform`, the same axis PublicLayout itself
- * already uses for Legal/Help/Support (see PublicLayout.tsx's `useAppChrome`)
- * — not a new role-based branch, the established one:
+ * SHELL SPLITS ON WIDTH, never on `isNativePlatform` (Q2836, owner pop-up 2026-11-29: "One look for both"; CLAUDE.md:
+ * phone web == native app). `appLook` is every screen but the wide desktop browser (useIsWebDesktop), the same axis
+ * PublicLayout's `phoneAppChrome` uses for Legal/Help/Support. Guard: src/test/oneLookPhoneAndApp1129.test.tsx.
  *
- *   - Native: the in-app dashboard chrome (PageScaffold's two-card layout —
+ *   - Phone web and the app: the in-app dashboard chrome (PageScaffold's two-card layout —
  *     greeting card on top, Browse Tasks card extending to the viewport
  *     bottom) so a guest inside the app sees the actual marketplace surface,
  *     not marketing chrome it can't be part of yet.
- *   - Web: `PublicLayout` — the SAME shell as /legal, /help and /support
+ *   - Desktop web: `PublicLayout` — the SAME shell as /legal, /help and /support on desktop
  *     (marketing Navbar with its own Log in / Get Started, and the site
  *     Footer with Company/Legal links). A signed-out visitor landing on
  *     /browse in a browser was getting the app's fixed-viewport dashboard
@@ -141,6 +141,8 @@ const DashboardGuest = () => {
   });
 
   const [view, setView] = usePersistedBrowseView("list");
+  // Q2836: the in-app look on phone web and in the app alike; only the wide desktop browser gets the site frame.
+  const appLook = !useIsWebDesktop();
 
   // Public open-jobs feed — no auth required (open_jobs_browse view is RLS-public).
   // TWO queries, deliberately, not one.
@@ -258,7 +260,7 @@ const DashboardGuest = () => {
   // PullToRefreshWrapper container — there is no such container on web (see
   // the shell-split note atop this component).
   const scrollFeedToTop = () => {
-    if (isNativePlatform) {
+    if (appLook) {
       const el = containerRef.current;
       if (el) el.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -276,9 +278,9 @@ const DashboardGuest = () => {
     {/* M13 (iOS audit 11-16): the visible "Jobs | Declutter" switch, the same one guest Declutter starts with. Polish
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
         header row there; only the app's guest screen (no site bar) keeps them. */}
-    {isNativePlatform && <GuestSectionSwitch at="jobs" className="mb-2" />}
+    {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
-    {!isNativePlatform && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
+    {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
       countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}
     <BrowseTasksToolbar
       // Same anchor the Filters button carries, so the desktop-web popover
@@ -300,7 +302,7 @@ const DashboardGuest = () => {
       onClearAllFilters={scrollFeedToTop}
       // The app's guest Jobs has no map (owner 2026-08-19, below): the Filters icon it gained 11-25 opens the sheet
       // without the List / Map row.
-      hideViewToggle={isNativePlatform}
+      hideViewToggle={appLook}
       // Polish audit 11-27 #115: the sheet's button reads "Show 4 jobs" as it does signed in (board 24's truth rule:
       // a number only when it is exact, so not on a full guest read of GUEST_JOBS_LIMIT rows, the map or an error).
       resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: baseJobs.length < GUEST_JOBS_LIMIT, listOnScreen: view === "list" && feedReady && !isError && phase === "ready" })}
@@ -336,11 +338,11 @@ const DashboardGuest = () => {
   // clearance for MobileNav, which never renders for guests — see the
   // original comment this replaced): on web the page ends in the real
   // Footer, not a bottom dock, so a small fixed gap stands in for it instead.
-  const feedBottomClass = isNativePlatform ? "pb-safe-nav" : "pb-4";
+  const feedBottomClass = appLook ? "pb-safe-nav" : "pb-4";
   // Web: no screen-tall reserve (Q1312: it left a big blank gap above the
   // footer). The Footer waits for the feed instead (the page's footer prop is feedSettled):
   // a footer first painted under settled content is a new node, not a shift.
-  const emptyWrapperClass = isNativePlatform ? "flex-1 min-h-full flex" : "flex";
+  const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex";
   // Settled = whatever replaces the loading bones is on screen: the list, the
   // empty state, the error state or the offline notice.
   const feedSettled = feedReady || phase === "offline-empty";
@@ -469,7 +471,7 @@ const DashboardGuest = () => {
     </Suspense>
   );
 
-  if (isNativePlatform) {
+  if (appLook) {
     return (
       /* Bottom clearance uses the `pb-safe-nav` token, never a hardcoded 96px.
          The token resolves to

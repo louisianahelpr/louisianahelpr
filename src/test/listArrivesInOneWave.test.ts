@@ -314,7 +314,7 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     expect(grids.length).toBeGreaterThanOrEqual(2);
     expect(grids.filter((g) => g.includes("${GUEST_FEED_RESERVE_CLASS}"))).toHaveLength(1);
     expect(read("components/marketing/PublicLayout.tsx")).toMatch(/\{footer && <Footer landing=\{landing\} \/>\}/);
-    expect(read("components/marketing/PublicHeaderPage.tsx")).toMatch(/<PublicLayout footer=\{footer\}>/);
+    expect(read("components/marketing/PublicHeaderPage.tsx")).toMatch(/<PublicLayout footer=\{footer\}[ >]/);
   });
 
   it("/browse's chunk skeleton restates the public shell's geometry VERBATIM (nav spacer, nav box, body gutter)", () => {

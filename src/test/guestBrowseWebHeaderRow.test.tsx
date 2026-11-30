@@ -4,8 +4,10 @@
  * now draws member Browse's header row: "N open jobs", then the SAME search icon and Filters button
  * (BrowseTasksActions) on the SAME filter state, and the Filters sheet opens. Nothing on it is a signed-in action.
  * Mounts the real page with every read answering a fixed list (never prod).
+ * Q2836 (owner 11-29, "One look for both"): this row is the wide DESKTOP browser's; phone web wears the app's guest
+ * screen (src/test/oneLookPhoneAndApp1129.test.tsx), so the page is mounted at desktop width here.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {!isNativePlatform && <GuestBrowseHeaderRow |     {false && <GuestBrowseHeaderRow
+ * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestBrowseHeaderRow |     {false && <GuestBrowseHeaderRow
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} /> |         {null}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |           {countLabel} |           {null}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
@@ -30,6 +32,7 @@ vi.mock("@/pages/home/fetchGuestJobs", () => ({ fetchGuestJobs: async () => feed
 vi.mock("@/pages/home/useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("@/pages/home/useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => true }));
 
 import DashboardGuest from "@/pages/home/DashboardGuest";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";

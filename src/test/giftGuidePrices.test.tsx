@@ -36,7 +36,7 @@ import { PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
 import { verifiedPrice } from "../../scripts/giftGuidePrice.mjs";
 import { PRICE_RECHECKS } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { AMAZON_PRICES_AT_1124, amazonPrice1124 } from "../../scripts/giftGuideAmazonPrices1124.mjs";
-import { HIM_KEEPS_1123, KIDS_KEEPS_1123, HIM_LINKS_1123, HIM_WALMART_1123, KIDS_LINKS_1123 } from "../../scripts/giftGuideHimKids1121.mjs";
+import { HIM_KEEPS_1123, KIDS_KEEPS_1123, HIM_LINKS_1123, HIM_WALMART_1123, KIDS_LINKS_1123, him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { HER_KEEPS_1123, HER_LINKS_1123 } from "../../scripts/giftGuideHer1121.mjs";
 import { KEEPS_PRICE_AT } from "../../scripts/giftGuideOwnerKeeps1123.mjs";
 import { HER_ADDS_1124, HIM_ADDS_1124, KIDS_ADDS_1124, OWNER_1124_PRICE_AT, RATE_SWITCHES_1124 } from "../../scripts/giftGuideOwner1124.mjs";
@@ -250,5 +250,16 @@ describe("gift-guide prices: a real guide page", () => {
     expect(dollars).toEqual([...dollars].sort((a, b) => a - b));
     expect(container.querySelectorAll("[data-gift-prices-as-of]").length).toBe(1);
     vi.useRealTimers();
+  });
+});
+
+// Q1816 vacuity (run 46328609073): this file read only the committed catalog, so dropping the Amazon price inside the
+// Him/Kids builder (scripts/giftGuideHimKids1121.mjs, "AMAZON PRICES ON", owner 11-21) stayed green. Ask the builder.
+describe("the Him and Kids builders give every Amazon pick its price (owner 11-21: Amazon prices on)", () => {
+  it("no Amazon pick leaves the builder without a price and a price date", () => {
+    const amazon = ([...him1121Picks(), ...kids1121Picks()] as { href: string; price?: number; priceAt?: string }[])
+      .filter((p) => /amazon\.com|amzn\.to/.test(p.href));
+    expect(amazon.length).toBeGreaterThan(20);
+    for (const p of amazon) expect(typeof p.price === "number" && p.price > 0 && typeof p.priceAt === "string", p.href).toBe(true);
   });
 });

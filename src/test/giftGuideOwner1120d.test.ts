@@ -30,6 +30,7 @@ import { priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { HER_1121 } from "../../scripts/giftGuideHer1121.mjs";
 import { HIM_1121 } from "../../scripts/giftGuideHimKids1121.mjs";
 import { walmartSwitch1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { applyOwner1120d } from "../../scripts/giftGuideOwner1120d.mjs";
 
 type Pick = { name: string; brand?: string; href: string; image?: string; line?: string; store?: string; price?: number; type?: string; from?: string; section?: string; sectionId?: string };
 const DIR = "src/content/giftGuidePicks";
@@ -122,5 +123,24 @@ describe("gift guides: owner 11-20 removals and style rules", () => {
     expect(on(/UGG .*Evelina/)).toContain("her");
     expect(on(/Quencher.*Nectarine/).length).toBeGreaterThan(0);
     expect(on(/^Eberjey/).length).toBeGreaterThan(0);
+  });
+});
+
+// Q1816 vacuity (run 46328609073): every case above reads the committed pages, so applyOwner1120d could stop placing
+// the owner's adds and stay green. Run it on a two-page fixture: an add lands in its own section on its guide, moves
+// off the other guide, and is counted.
+describe("applyOwner1120d places an owner add in its section", () => {
+  it("adds, moves and counts", () => {
+    const row = { name: "Test fleece pullover", href: "https://example.com/fleece", store: "store-test", price: 20 };
+    const pageList: Record<string, Array<Record<string, unknown> & { name: string; href: string; section?: string }>> = {
+      him: [{ name: "Socks", href: "https://example.com/socks", section: "Under $25" }],
+      her: [{ ...row, section: "Under $25" }],
+    };
+    const { counts, missing } = applyOwner1120d(pageList, { adds: [{ guide: "him", section: "Under $25", row }] });
+    expect(missing).toEqual([]);
+    expect(counts.adds).toBe(1);
+    expect(pageList.him.map((p) => p.href)).toContain(row.href);
+    expect(pageList.him.find((p) => p.href === row.href)?.section).toBe("Under $25");
+    expect(pageList.her.some((p) => p.href === row.href)).toBe(false);
   });
 });

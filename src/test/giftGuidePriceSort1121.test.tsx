@@ -33,7 +33,8 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 
 import GiftGuides from "@/pages/info/GiftGuides";
-import { loadGuidePicks } from "@/content/giftGuideCatalog";
+import { loadGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
+import { PickRow } from "@/pages/info/giftGuides/GiftGuideView";
 import { giftGuides as G } from "@/content/giftGuides";
 import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { rankByPrice } from "../../scripts/giftGuidePriceRank1121.mjs";
@@ -372,5 +373,18 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       her: { "Stocking stuffers under $10": 26, "Under $25": 83, "$25–$50": 72, "$50–$75": 22, "$75–$100": 16, "$100+": 40 },
     };
     expect(Object.fromEntries(low.map((x) => [x.title, x.dollars.length])), slug).toEqual(COUNTS[slug]);
+  });
+});
+
+// Q1816 vacuity (run 46328609073): nothing rendered a row, so printing priceRank beside the price stayed green. The
+// rank orders the list; a shopper never sees it: the row's price line is the price and nothing else.
+describe("a row's price line never shows its priceRank", () => {
+  it("the meta line reads exactly the price", () => {
+    const pick = { name: "Cozy throw", href: "https://walmrt.us/abc", store: "store-walmart", line: "", price: 24.4,
+      priceAt: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date()), priceRank: 7 } as unknown as CatalogPick;
+    const { container } = render(<MemoryRouter><ol><PickRow pick={pick} /></ol></MemoryRouter>);
+    const price = container.querySelector("[data-gift-price]")?.textContent;
+    expect(price).toBe("~$24");
+    expect(container.querySelector(".gg-nm-meta")?.textContent).toBe(price);
   });
 });

@@ -79,9 +79,6 @@ describe("gift guides follow-up 1120", () => {
       for (const p of list) {
         n += 1;
         if (p.sponsor || p.from === "subscriptions") continue;
-        // Lead 2026-11-30 (owner keeps her ShopMy gifts; Hilma is no longer a 25 Days sponsor): "LEAVE the regular-guide
-        // Hilma pick". It is the one 0% non-sponsor pick, by name; any other still fails.
-        if (slug === "home-and-kitchen" && p.name === "Hilma Daily Pre + Probiotic + Herbs") continue;
         if (GIFT_CARD.test(p.name)) bad.push(`${slug}: gift card ${p.name}`);
         if (p.commission === 0) bad.push(`${slug}: 0% ${p.name}`);
       }

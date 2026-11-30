@@ -61,9 +61,7 @@ export interface GiftSection {
 // earn" rule (21 Collective, a 25 Days sponsor with code COLLECTIVE10; Seven2seven; Monochromatic Finds badge reels;
 // Vix Socks), shown on their own sites at 0% and sorted by commission like every pick (so they sit lower).
 // Follow-up 1120 (owner: no 0% pick but a sponsor's): the owner-named nurse shops were swapped for earning picks.
-// Lead 2026-11-30: Hilma is no longer a 25 Days sponsor (owner keeps her ShopMy gift), so its host left
-// NATIONAL_SPONSOR_SITES; the regular Home & Kitchen pick stays, linking Hilma's own site.
-export const BRAND_SITES = ["www.hilma.co"] as const;
+export const BRAND_SITES = [] as const;
 
 /**
  * The affiliate networks' link hosts a pick's `affiliate_href` may use (follow-up batch 2026-11-18: Later/Mavely,

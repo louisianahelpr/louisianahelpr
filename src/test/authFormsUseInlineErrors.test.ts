@@ -78,14 +78,14 @@ describe("auth forms use the app's inline errors, not the browser's bubble (A3-L
 
   // F021 (owner UI audit 11-09; the lead's call): sign-up shows the rule line with live ticks from the start
   // (signupOneLine.test.tsx), and the follow-up gave Reset password the same shared list. Both still name the
-  // missing ones inline after a submit.
-  it("both forms name the missing rules inline and show the same up-front rule list (F021 + follow-up)", () => {
+  // missing ones inline after a submit. Audit 11-30 #2: Sign up's red line points at the list ("Finish the password
+  // rules below.", the list sits right under it); Reset still names them (its error sits by the button).
+  it("both forms say inline what is missing and show the same up-front rule list (F021 + follow-up)", () => {
     const reset = blankComments(readSource("src/pages/auth/ResetPassword.tsx") ?? "");
     const signup = blankComments(readSource("src/pages/auth/signup/SignupStep1.tsx") ?? "");
-    for (const src of [reset, signup]) {
-      expect(src.length).toBeGreaterThan(5000);
-      expect(src).toMatch(/passwordProblem\(password\)/);
-    }
+    for (const src of [reset, signup]) expect(src.length).toBeGreaterThan(5000);
+    expect(reset).toMatch(/passwordProblem\(password\)/);
+    expect(signup).toContain('t("pw.finishRules")');
     expect(reset).toContain("<PasswordRuleList password={password} />");
     expect(signup).toContain("<PasswordRuleList password={password} />");
   });

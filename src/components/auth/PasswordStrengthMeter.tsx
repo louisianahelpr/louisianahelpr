@@ -6,7 +6,9 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * and Reset password so the bar reads the same on both. Colour by rung:
  *   Weak        -> --alert-ink (the one warning colour);
  *   Fair        -> neutral (--muted-foreground);
- *   Good/Strong -> olive (--bark); the segment count and the label tell them apart.
+ *   Almost/Strong -> olive (--bark); the segment count and the label tell them apart.
+ * Audit 11-30 #2: rung 3 reads "Almost", never "Good": it is reached only while a rule is still unmet (passwordStrength
+ * caps there), so it sat beside the red "still needs" line saying the password was good.
  * Never rust (rust is for money) and never green (not in the palette).
  */
 export function strengthColor(score: number): string {
@@ -16,7 +18,9 @@ export function strengthColor(score: number): string {
 }
 
 export function PasswordStrengthMeter({ password }: { password: string }) {
-  if (!password) return null;
+  // Audit 11-30 #2: the empty field keeps the meter's row (an empty slot the same height), so the first keystroke
+  // does not push the form down.
+  if (!password) return <div className="h-4" aria-hidden data-password-strength-slot="" />;
   const { score, label } = passwordStrength(password);
   const barColor = strengthColor(score);
   return (

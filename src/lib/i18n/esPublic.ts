@@ -71,7 +71,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.job.details": "Detalles",
   "pub.pw.1": "Débil",
   "pub.pw.2": "Regular",
-  "pub.pw.3": "Buena",
+  "pub.pw.3": "Casi",
   "pub.pw.4": "Fuerte",
   "pub.helprs.title": "Buscar un Helpr",
   "pub.helprs.town": "Pueblo o parroquia",

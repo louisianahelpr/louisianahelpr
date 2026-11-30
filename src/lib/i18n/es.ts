@@ -354,6 +354,7 @@ export const es: Record<MsgKey, string> = {
 
   // Shared helpers on Sign up / Finish your profile (password, photo file, timeout, notify, ZIP)
   "pw.stillNeeds": "Su contraseña todavía necesita {needs}.",
+  "pw.finishRules": "Complete las reglas de la contraseña de abajo.",
   "pw.needLength": "{n} caracteres o más",
   "pw.needLower": "una letra minúscula",
   "pw.needUpper": "una letra mayúscula",

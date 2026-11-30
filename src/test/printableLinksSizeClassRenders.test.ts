@@ -9,7 +9,7 @@ import { blankComments } from "./helpers/blankNonCode";
  * asked 0px and the link rendered 44px. They use the named size inlineTap (min-h-11 = 44px), whose class says the
  * height they render.
  */
-// @mutate src/pages/info/giftGuides/printables/Printables.tsx | variant="link" size="inlineTap" className="pr-link" | variant="link" size="inline" className="pr-link"
+// @mutate src/pages/info/giftGuides/printables/Printables.tsx | <Button asChild variant="link" size="inlineTap" className="pr-link"> | <Button asChild variant="link" size="inline" className="pr-link">
 // @mutate src/components/ui/button.tsx |         inlineTap: "h-auto min-h-11 min-w-0 p-0", |         inlineTap: "h-auto min-h-0 min-w-0 p-0",
 const src = blankComments(readFileSync("src/pages/info/giftGuides/printables/Printables.tsx", "utf8"));
 const button = blankComments(readFileSync("src/components/ui/button.tsx", "utf8"));

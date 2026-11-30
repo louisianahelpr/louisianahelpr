@@ -119,7 +119,8 @@ describe("Session Replay: every enable site and the configured rates (Q386)", ()
     expect(decl).not.toBeNull();
     const terms = decl![1].split("&&").map((t) => t.trim()).sort();
     expect(terms).toEqual(["!automated", "!localBuild", "import.meta.env.PROD"].sort());
-    expect(SENTRY).toMatch(/const automated\s*=\s*isAutomatedBrowser\(\);/);
+    // A crawler's renderer counts as automated too (Q2856): it records no replay either.
+    expect(SENTRY).toMatch(/const automated\s*=\s*isAutomatedBrowser\(\) \|\| isKnownCrawler\(\);/);
     expect(SENTRY).toMatch(/const localBuild\s*=\s*isLocalBuildHost\(window\.location\);/);
   });
 

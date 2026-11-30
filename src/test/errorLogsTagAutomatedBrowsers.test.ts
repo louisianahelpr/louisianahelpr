@@ -9,7 +9,7 @@
  * every error_logs row from a WebDriver/CDP-driven browser (navigator.webdriver)
  * with automated: true, and the latest user_error_screen_is_real() skips it.
  */
-// @mutate src/lib/errorLogger.ts | tags: isAutomatedBrowser() ? { ...(opts.tags ?? {}), automated: true } : (opts.tags ?? {}), | tags: opts.tags ?? {},
+// @mutate src/lib/errorLogger.ts | tags: isAutomatedBrowser() \|\| isKnownCrawler() ? { ...(opts.tags ?? {}), automated: true } : (opts.tags ?? {}), | tags: opts.tags ?? {},
 // @mutate supabase/migrations/20260924131430_user_error_screen_skips_automated.sql |      AND coalesce(p_tags ->> 'automated', '') <> 'true' |      AND true
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

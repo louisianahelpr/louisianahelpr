@@ -10464,7 +10464,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 105,
+      "line": 101,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10491,7 +10491,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 155,
+      "line": 151,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10501,7 +10501,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 176,
+      "line": 172,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",

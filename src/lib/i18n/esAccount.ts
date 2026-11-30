@@ -102,6 +102,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.delete": "Borrar búsqueda",
   "ss.pauseAll": "Pausar todos los avisos",
   "ss.pauseAllBody": "Conservar las búsquedas, detener los avisos",
+  "sec.title": "Cuenta y seguridad",
   "sec.email": "Correo electrónico",
   "sec.change": "Cambiar",
   "sec.changeAria": "Cambiar el correo electrónico",

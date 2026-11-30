@@ -24,12 +24,28 @@
  *     file, no dependency, and no chunk of the live build (every JS file
  *     reachable from www's index.html, fetched and searched 2026-11-14). It is
  *     an injected script (a Safari extension) on that phone.
+ * Added 2026-11-29 (Q2826, Q2844, Q2850, Q2851, Q2855; read-only SQL on error_logs, the 20 days to then, user agents
+ * read row by row, plus each Sentry issue's event):
+ *   · "undefined is not an object (evaluating 'window.webkit.messageHandlers…')": 7 rows, every one from Facebook's
+ *     or Threads' (Barcelona) iOS in-app browser, on gift-guide pages. Sentry JAVASCRIPT-60/61/64/66 name the throwing
+ *     functions sendDataToNative, sendPageHideMessage and setupIosCallbackHandler, all at line 1 of the HTML page:
+ *     scripts the host app injects. None of them is in src/ or the live page; the only messageHandlers read we ship
+ *     is Capacitor's, which optional-chains it (e?.webkit?.messageHandlers?.bridge) and cannot throw this.
+ *   · "Invalid call to runtime.sendMessage(). Tab not found.": 3 rows from iPhone Safari (a Safari web extension's
+ *     own API; nothing we ship calls runtime.sendMessage), caught by our unhandledrejection handler.
+ *   · "Script error.": 10 rows, every one from an Android in-app WebView (Facebook FB_IAB, Threads, a "wv" WebView) or
+ *     a Fire tablet's: the browser's redacted form of an error in a CROSS-ORIGIN script, with no message, no line and
+ *     no stack. Our own scripts are same-origin module scripts, which always report their real error; so a bare
+ *     "Script error." is never one of ours and cannot be traced. Only the bare form matches (anchored).
  */
 const ENVIRONMENT_NOISE: RegExp[] = [
   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
   /Java object is gone/,
   /Failed to register a ServiceWorker/,
   /evaluating '[a-z]\.themes'/,
+  /evaluating 'window\.webkit\.messageHandlers/,
+  /Invalid call to runtime\.sendMessage\(\)\. Tab not found/,
+  /^(?:Error: )?Script error\.?$/,
 ];
 
 /** True when this message is one of the environment's own errors above. */

@@ -287,14 +287,36 @@ const shopmyLinkFor = (slug: string): GiftLink[] =>
  * A researched pick's store: Amazon, a Louisiana shop, a sponsor or a brand site by its host; otherwise (an affiliate
  * link, or a ShopMy pick with a retailer) the store page the loader named.
  */
-const researchedStore = (p: ResearchedPick): GiftStore => {
+const researchedStoreOrNull = (p: ResearchedPick): GiftStore | null => {
   const host = new URL(p.href).hostname;
   const fixed = (Object.keys(FIXED_STORES) as FixedStore[]).find((s) => FIXED_STORES[s].hosts.includes(host));
   // A ShopMy link to an Amazon product stays "On ShopMy" (the Amazon page lists Amazon links only).
   if (fixed && !(fixed === "shopmy" && p.store && p.store !== "store-amazon")) return fixed;
   if (p.store && STORES[p.store]) return p.store;
-  throw new Error(`gift guides: ${p.href} is on no store in STORES`);
+  return null;
 };
+/** The bundled picks: a store this build does not know is a content error, so it throws (the guide tests catch it). */
+const researchedStore = (p: ResearchedPick): GiftStore => {
+  const store = researchedStoreOrNull(p);
+  if (store === null) throw new Error(`gift guides: ${p.href} is on no store in STORES`);
+  return store;
+};
+/**
+ * A LIVE copy's picks (src/lib/liveGuideData.ts: a newer site's data, read by an older installed app or a page open
+ * across a deploy) may name a store page added after this build. That is not a content error: the pick is left out
+ * here (it shows once the app updates) and every other pick draws. Live bug 2026-11-30 02:52Z (Q2846): the Grinch
+ * Tonie (store-tonies, added 11-26) reached an older build's Kids guide and researchedStore threw, an unhandled
+ * rejection (error_logs), and a saved copy would throw on every later open of that guide.
+ */
+const liveStorePicks = (picks: readonly ResearchedPick[]): ResearchedPick[] =>
+  picks.filter((p) => {
+    try {
+      return researchedStoreOrNull(p) !== null;
+    } catch {
+      // A link that is no URL: validation (isLivePickChunk) refuses those first; never let one break the guide.
+      return false;
+    }
+  });
 const toPick = (p: ResearchedPick): CatalogPick => {
   const store = researchedStore(p);
   const badges = withShopLouisiana(badgesFor(p.brand, p), store);
@@ -373,7 +395,9 @@ const loadChunk = async (slug: string): Promise<void> => {
       const d = dupesFor(p, entries);
       return d.length ? { ...p, dupes: d } : p;
     };
-    loaded.set(slug, { picks: c.picks.map(toPick).map(typed).map(withDupe), ...(c.deals ? { deals: c.deals } : {}) });
+    // The bundled chunk is strict (researchedStore throws on a content error); a live copy drops what this build cannot place.
+    const picks = c === chunk ? c.picks : liveStorePicks(c.picks);
+    loaded.set(slug, { picks: picks.map(toPick).map(typed).map(withDupe), ...(c.deals ? { deals: c.deals } : {}) });
     version += 1;
     listeners.forEach((l) => l());
   };

@@ -36,6 +36,10 @@ describe("Sentry beforeSend drops the environment's own errors", () => {
     "Error invoking postMessage: Java object is gone",
     "Failed to register a ServiceWorker for scope ('https://www.louisianahelpr.com/') with script ('https://www.louisianahelpr.com/sw.js'): Opera",
     "null is not an object (evaluating 't.themes')",
+    "undefined is not an object (evaluating 'window.webkit.messageHandlers')",
+    "undefined is not an object (evaluating 'window.webkit.messageHandlers.navigationPerformanceLoggerWithReply.postMessage')",
+    "Invalid call to runtime.sendMessage(). Tab not found.",
+    "Script error.",
   ])("drops %s", (value) => {
     expect(beforeSend(asException(value))).toBeNull();
     expect(beforeSend({ message: value })).toBeNull();

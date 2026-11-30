@@ -37,7 +37,7 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 
 import GiftGuides from "@/pages/info/GiftGuides";
-import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
+import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isEndedPage } from "@/content/giftGuideLive.mjs";
 import { guideBySlug, loadAllGuidePicks } from "@/content/giftGuideCatalog";
 import { KIDS_THEME_MOVES_1124 } from "../../scripts/giftGuideKidsThemeMoves1124.mjs";
 import { kidsThemeMovesLive1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
@@ -196,7 +196,8 @@ describe("the Kids page's themed guides row (owner 2026-11-24)", () => {
   });
 
   it("is on the Kids page only", async () => {
-    for (const slug of ["her", "him", ...THEME_GUIDES_1124]) {
+    // Owner 2026-11-29: an ended page (the Sam's Club Black Friday guide; ENDED_PAGES_1129) has no page to render.
+    for (const slug of ["her", "him", ...THEME_GUIDES_1124.filter((s) => !isEndedPage(s))]) {
       const c = await renderAt(`/gift-guides/${slug}`);
       expect(c.querySelector("[data-gift-guide]"), slug).toBeTruthy();
       expect(c.querySelector("[data-gift-theme-row]"), slug).toBeNull();

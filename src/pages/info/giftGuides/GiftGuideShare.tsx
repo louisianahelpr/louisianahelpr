@@ -8,7 +8,7 @@ import { ToggleChip } from "@/components/ui/ToggleChip";
 import { SITE_ORIGIN } from "@/lib/publicPageMeta.mjs";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { giftGuides as G } from "@/content/giftGuides";
-import { guideBySlug, loadSearchItems, searchGuides, searchItemDollars, searchItems, searchPages, type SearchItem } from "@/content/giftGuideCatalog";
+import { SEARCH_ITEM_ROWS, guideBySlug, loadSearchItems, searchGuides, searchItemDollars, searchItems, searchPages, splitItemsByGuide, type SearchItem } from "@/content/giftGuideCatalog";
 import { MY_LIST_SLUG, useGiftList } from "./giftList";
 import { pickAnchor } from "@/content/giftGuidePickAnchor";
 import { openMyLists } from "./saveForPeople";
@@ -411,9 +411,38 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
     });
     return () => { live = false; };
   }, [query, items]);
-  const foundItems = query.trim() && items ? searchItems(items, query) : [];
-  // The "N results" line at the top of the list while typing (owner 11-22 search polish): every row the list shows.
-  const shown = pages.length + Math.min(found.length, 12) + foundItems.length;
+  // Audit 11-30 #10: every matching gift (no cap of 6), this guide's own first, then the other guides'; 20 rows show
+  // until "See all N" (or Enter) shows the rest. The count says the real total.
+  const current = /^\/gift-guides\/([^/]+)$/.exec(path)?.[1];
+  const currentGuide = current ? guideBySlug(current) : undefined;
+  const allItems = query.trim() && items ? searchItems(items, query, Infinity) : [];
+  const { here, elsewhere } = splitItemsByGuide(allItems, currentGuide ? current : undefined, currentGuide?.picks.map((p) => p.name) ?? []);
+  const [allShown, setAllShown] = useState<string | null>(null);
+  const showAll = allShown === query;
+  const limit = showAll ? Infinity : SEARCH_ITEM_ROWS;
+  const hereShown = here.slice(0, limit);
+  const elsewhereShown = elsewhere.slice(0, Math.max(0, limit - hereShown.length));
+  const foundItems = [...hereShown, ...elsewhereShown];
+  const itemTotal = here.length + elsewhere.length;
+  // The "N results" line at the top of the list while typing (owner 11-22 search polish): every match, shown or not.
+  const shown = pages.length + Math.min(found.length, 12) + itemTotal;
+  const itemRow = (item: SearchItem) => {
+    const [name, slug, , , image] = item;
+    // Holiday audit 1121 #7: the price beside the guide, by the card's own rule (fresh, rounded).
+    const dollars = searchItemDollars(item);
+    return (
+      <li key={`${slug} ${name}`}>
+        {/* Guide audit 1123 I2: lands ON the gift (its row's #link), on another guide or the one you are on. */}
+        <Link to={`/gift-guides/${slug}#${pickAnchor(name)}`} onClick={() => setQuery("")} data-gift-found-item={slug}>
+          {image && <img className="gg-search-thumb gg-search-thumb-item" loading="lazy" decoding="async" src={image} alt="" width={36} height={36} />}
+          <span className="gg-search-item">
+            <span className="gg-search-item-name">{name}</span>
+            <small>{slug === SPONSORS_SLUG ? G.searchLocalShop : G.searchItemIn(guideBySlug(slug)?.title ?? "")}{dollars !== null && <span data-gift-found-price="">{` · ${G.priceApprox(dollars)}`}</span>}</small>
+          </span>
+        </Link>
+      </li>
+    );
+  };
   return (
     <div className="gg-tools" role="group" aria-label={G.quickLabel} data-gift-quick="">
       {search && (
@@ -425,7 +454,12 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" /></svg>
             {/* Opened by a tap on the magnifier, so the field takes the focus at once (never on page load). */}
             <Input look="bare" type="search" autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setResultsOpen(true); }} onFocus={() => setResultsOpen(true)}
-              onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); closeSearch(); } }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+                // Audit 11-30 #10 ("Enter does nothing"): Enter lists every match and lowers the phone keyboard, so the
+                // whole list is in view.
+                else if (e.key === "Enter" && query.trim()) { e.preventDefault(); setAllShown(query); setResultsOpen(true); e.currentTarget.blur(); }
+              }}
               onBlur={(e) => { if (!query && !searchBox.current?.contains(e.relatedTarget as Node | null)) setSearchOpen(false); }}
               placeholder={G.searchPlaceholder} aria-label={G.searchLabel} role="combobox" aria-autocomplete="list" aria-expanded={showResults} aria-controls="gift-search-results" data-gift-search="" />
             <RoundIconButton className="gg-search-close" aria-label={G.searchCloseLabel} onClick={closeSearch} data-gift-search-close="">
@@ -467,23 +501,17 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
             ))}
             {/* Polish audit 11-27 #148: the group heading only beside another group (a lone "GIFTS" named nothing). */}
             {foundItems.length > 0 && found.length > 0 && <li className="gg-search-head" aria-hidden="true">{G.searchItemsTitle}</li>}
-            {foundItems.map((item) => {
-              const [name, slug, , , image] = item;
-              // Holiday audit 1121 #7: the price beside the guide, by the card's own rule (fresh, rounded).
-              const dollars = searchItemDollars(item);
-              return (
-              <li key={`${slug} ${name}`}>
-                {/* Guide audit 1123 I2: lands ON the gift (its row's #link), on another guide or the one you are on. */}
-                <Link to={`/gift-guides/${slug}#${pickAnchor(name)}`} onClick={() => setQuery("")} data-gift-found-item={slug}>
-                  {image && <img className="gg-search-thumb gg-search-thumb-item" loading="lazy" decoding="async" src={image} alt="" width={36} height={36} />}
-                  <span className="gg-search-item">
-                    <span className="gg-search-item-name">{name}</span>
-                    <small>{slug === SPONSORS_SLUG ? G.searchLocalShop : G.searchItemIn(guideBySlug(slug)?.title ?? "")}{dollars !== null && <span data-gift-found-price="">{` · ${G.priceApprox(dollars)}`}</span>}</small>
-                  </span>
-                </Link>
+            {/* Audit 11-30 #10: this guide's gifts lead, under their own label only when other guides' gifts follow
+                (#148: a label only beside another group). */}
+            {hereShown.length > 0 && elsewhereShown.length > 0 && <li className="gg-search-sub" aria-hidden="true" data-gift-search-group="here">{G.searchItemIn(currentGuide?.title ?? "")}</li>}
+            {hereShown.map(itemRow)}
+            {hereShown.length > 0 && elsewhereShown.length > 0 && <li className="gg-search-sub" aria-hidden="true" data-gift-search-group="elsewhere">{G.searchOtherGuides}</li>}
+            {elsewhereShown.map(itemRow)}
+            {foundItems.length < itemTotal && (
+              <li className="gg-search-more">
+                <InlineTextButton onClick={() => setAllShown(query)} data-gift-search-all={itemTotal}>{G.searchSeeAll(itemTotal)}</InlineTextButton>
               </li>
-              );
-            })}
+            )}
           </ul>
         )}
       </div>

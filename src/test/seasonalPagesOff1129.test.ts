@@ -25,12 +25,12 @@ type Redirect = { source: string; destination: string; permanent?: boolean; has?
 const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as { redirects: Redirect[] };
 const redirectFor = (source: string) => vercel.redirects.find((r) => r.source === source && !r.has);
 
-/** Where each ended page must land (Small Business Saturday: the landing, Shop Small Louisiana is not live). */
+/** Where each ended page must land (Small Business Saturday: the sponsors page's Louisiana Shops & Makers, audit 11-30 #101). */
 const EXPECTED: Record<string, string> = {
   "black-friday": "/gift-guides/cyber-monday",
   "sams-club-black-friday": "/gift-guides/cyber-monday",
   "black-friday-cyber-monday": "/gift-guides/cyber-monday",
-  "small-business-saturday": "/gift-guides",
+  "small-business-saturday": "/gift-guides/25-days-sponsors#louisiana-shops",
 };
 
 describe("Black Friday, Small Business Saturday and the Thanksgiving banner are off (owner 11-29)", () => {
@@ -53,10 +53,10 @@ describe("Black Friday, Small Business Saturday and the Thanksgiving banner are 
       expect(r?.permanent, slug).toBe(true);
     }
     expect(redirectFor("/gift-guides/black-friday/:path*")?.destination).toBe("/gift-guides/cyber-monday");
-    expect(redirectFor("/gift-guides/small-business-saturday/:path*")?.destination).toBe("/gift-guides");
+    expect(redirectFor("/gift-guides/small-business-saturday/:path*")?.destination).toBe("/gift-guides/25-days-sponsors#louisiana-shops");
     // The short addresses go straight to the final page (no chain through an ended page).
     expect(redirectFor("/black-friday")?.destination).toBe("/gift-guides/cyber-monday");
-    expect(redirectFor("/small-business-saturday")?.destination).toBe("/gift-guides");
+    expect(redirectFor("/small-business-saturday")?.destination).toBe("/gift-guides/25-days-sponsors#louisiana-shops");
     expect(redirectFor("/shop-small")?.destination).toBe("/gift-guides");
     // No redirect anywhere lands on an ended page.
     const ended = new Set(Object.keys(EXPECTED).map((s) => `/gift-guides/${s}`));

@@ -35,6 +35,7 @@ import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { SmallBizLink } from "./GiftGuideSmallBiz";
 import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint, MENU_HINT_GUIDES } from "./GiftGuideMenuHint";
+import { dropGuideShell } from "@/boot/guideShellHandoff";
 import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
@@ -543,6 +544,11 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
   // good; Try again (or the connection coming back) asks once more, and a second failure reloads the page, since a
   // browser may keep a failed import failed for the rest of the visit.
   const [failed, setFailed] = useState<string | null>(null);
+  // Audit 11-30 #9: the server-drawn first screen (src/boot/guideShellHandoff.ts) goes once this list, or its error, is drawn.
+  const listDrawn = picksReady(guide.slug) || failed === guide.slug;
+  useEffect(() => {
+    if (listDrawn) dropGuideShell();
+  }, [listDrawn]);
   useEffect(() => {
     loadGuidePicks(guide.slug).catch((e: unknown) => {
       console.warn("gift guides: picks chunk failed", guide.slug, e);

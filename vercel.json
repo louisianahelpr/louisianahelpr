@@ -62,12 +62,12 @@
     },
     {
       "source": "/gift-guides/small-business-saturday",
-      "destination": "/gift-guides",
+      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
       "permanent": true
     },
     {
       "source": "/gift-guides/small-business-saturday/:path*",
-      "destination": "/gift-guides",
+      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
       "permanent": true
     },
     {
@@ -162,7 +162,7 @@
     },
     {
       "source": "/small-business-saturday",
-      "destination": "/gift-guides",
+      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
       "permanent": true
     },
     {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
 import { giftGuides as G } from "@/content/giftGuides";
@@ -8,7 +8,7 @@ import { LIVE_GUIDES_1121, isThemeGuide } from "@/content/giftGuideLive.mjs";
 // The Facebook link alone, not the 25 Days page's words and reads (vite.config.ts sponsor-page-reads: ~46 KB gz off
 // every guide page's critical path, 11-22).
 import { LOUISIANA_HELPR_FACEBOOK } from "@/content/giftGuideConstants";
-import { DEAL_DAY_SLUGS } from "@/content/giftGuideDeals.mjs";
+import { DEAL_DAY_SLUGS, dealDay, louisianaDay } from "@/content/giftGuideDeals.mjs";
 import { CHUNK_PICK_COUNTS } from "@/content/giftGuidePicks";
 import { EXTRAS_WORDS, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import { GiftGuideTile } from "./GiftGuideTile";
@@ -135,11 +135,25 @@ function FinderView() {
   return <div className="gg-landing" data-gift-landing="" data-gift-finder-view=""><LazyGiftFinder /></div>;
 }
 
+/**
+ * The 25 Days card's day line (audit 11-30 #107): "Starts tomorrow, Dec 1" on Nov 30, "Starts Dec 1" before that,
+ * "Day N of 25" from Dec 1 to 25, and nothing after.
+ */
+export function giveawayDayLine(today: string): string | null {
+  if (today < "2026-12-01") return today === "2026-11-30" ? G.giveaways.startsTomorrow : G.giveaways.startsOn;
+  if (today <= "2026-12-25") return G.giveaways.dayOf(Number(today.slice(8, 10)));
+  return null;
+}
+
 export function GiftGuideLanding() {
   const { search, hash } = useLocation();
   // Owner 11-21: "if I click find a gift in 3 steps the guides shouldn't be opened up here. only the section I click in
   // the left panel should be displayed, nothing else": the finder view is the finder alone.
   if (finderAsked(search, hash)) return <FinderView />;
+  const today = louisianaDay(new Date());
+  const cm = dealDay("cyber-monday");
+  const cyberMonday = cm && today <= cm.day ? cm : null;
+  const giveawayDay = giveawayDayLine(today);
   return (
     <div className="gg-landing" data-gift-landing="">
       {/* Owner 11-21 (greeting mockup option B, "without gifts"): on the landing only, above the three guides, a cream
@@ -154,6 +168,13 @@ export function GiftGuideLanding() {
       {/* Owner 2026-11-22, 11:40 PM: the phone's one-line menu tip, under the greeting and above the three guides. */}
       <GuidesMenuHint />
       <LiveGuides />
+      {/* Audit 11-30 #56: on Cyber Monday (and the days before it) the hub points at its deals, one slim row under the
+          guides; from the day after it is gone (the deals page keeps its own link in the menu). */}
+      {cyberMonday && (
+        <Link to={`/gift-guides/${cyberMonday.id}`} className="gg-cm-row" data-gift-cm-row="">
+          <span>{G.cyberMondayRow(today === cyberMonday.day)}</span><span aria-hidden="true">›</span>
+        </Link>
+      )}
       <GiftGuideTop10 />
       {/* Owner 2026-11-18: the 25 Days card; owner 11-21 moved it up, right under the guides. App.tsx has no shopper
           giveaway page (/25days is the sponsors' page), so it links to the Facebook page the giveaways run on. */}
@@ -161,6 +182,9 @@ export function GiftGuideLanding() {
         <div>
           <b>{G.giveaways.title}</b>
           <span>{G.giveaways.body}</span>
+          {/* Audit 11-30 #107: when it starts (then which day it is), and the sponsors page. Rules stay on Facebook. */}
+          {giveawayDay && <span className="gg-helpr-when" data-gift-giveaway-day="">{giveawayDay}</span>}
+          <Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">{G.giveaways.sponsors}</Link>
         </div>
         <a href={LOUISIANA_HELPR_FACEBOOK} target="_blank" rel="noopener noreferrer" className="gg-helpr-btn" data-gift-social="">{G.giveaways.cta}</a>
       </aside>

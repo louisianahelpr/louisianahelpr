@@ -1,0 +1,1 @@
+import{a as e}from"./shopsUi-BLxjps7N.js";import{t}from"./ShopMyOrdersView-Co3DEqv2.js";import{t as n}from"./AppPage-BROy5YeC.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r();function a(){return(0,i.jsx)(e,{title:`My orders`,backTo:`/shops`,children:(0,i.jsx)(n,{title:`My orders`,backTo:`/shops`,children:(0,i.jsx)(t,{embedded:!0})})})}export{a as default};

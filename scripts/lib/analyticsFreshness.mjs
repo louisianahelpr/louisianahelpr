@@ -158,11 +158,24 @@ export const KEY_EVENTS = [
     event: "password_reset_sent",
     label: "password reset sent",
     windowDays: 7,
-    // GoTrue stamps recovery_sent_at when it sends a recovery email, which only ForgotPassword asks for in the app.
+    // GoTrue stamps recovery_sent_at when it sends a recovery email (ForgotPassword, or Profile > Security's
+    // PasswordResetCard; both fire this event). It ALSO stamps it when a server mints a link with
+    // auth.admin.generateLink: confirm-reminders' "magiclink" for an unconfirmed account is stored as the RECOVERY
+    // token (supabase/functions/confirm-reminders/index.ts), and admin-user-actions' reset_password mints a recovery
+    // link. Neither passes the app, so neither is this event's ground truth (Q2852, 2026-11-29: all 4 "real" resets of
+    // 11-25..11-28 were confirm reminders at :17:02, the cron's minute, from accounts that never confirmed).
     ground: `SELECT count(*) FILTER (WHERE NOT coalesce(p.is_seed, false)) AS real,
                     count(*) FILTER (WHERE p.is_seed) AS test
                FROM auth.users u LEFT JOIN public.profiles p ON p.user_id = u.id
-              WHERE u.recovery_sent_at > $SINCE`,
+              WHERE u.recovery_sent_at > $SINCE
+                AND NOT EXISTS (SELECT 1 FROM public.confirm_reminder_sends c
+                                 WHERE c.user_id = u.id
+                                   AND c.claimed_at BETWEEN u.recovery_sent_at - interval '15 minutes'
+                                                        AND u.recovery_sent_at + interval '15 minutes')
+                AND NOT EXISTS (SELECT 1 FROM public.admin_audit_log a
+                                 WHERE a.target_id = u.id::text AND a.action = 'send_password_reset'
+                                   AND a.created_at BETWEEN u.recovery_sent_at - interval '15 minutes'
+                                                        AND u.recovery_sent_at + interval '15 minutes')`,
   },
   {
     event: "declutter_offer_sent",

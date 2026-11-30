@@ -8,6 +8,7 @@ import { confirmConsequential } from "@/lib/toastPolicy";
 import { captchaRefusal } from "@/lib/turnstile";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { TurnstileField } from "@/components/auth/TurnstileField";
+import { AhaEvent, track } from "@/lib/analytics";
 
 /**
  * Profile > Security's Password card: mails a reset link to the account's
@@ -56,7 +57,11 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
             if (error) toast.error(captchaRefusal(error.message) ?? "Couldn't send the reset link — try again?");
             // Say it worked — the only visible change was the button label
             // flicking back from "Sending…", which reads as nothing happened.
-            else confirmConsequential(`Reset link sent to ${email}.`);
+            else {
+              // Same event as ForgotPassword (Q2852): the freshness check counts every app-asked recovery email.
+              track(AhaEvent.PasswordResetSent);
+              confirmConsequential(`Reset link sent to ${email}.`);
+            }
           }}
         >
           {resettingPassword ? "Sending…" : "Reset"}

@@ -6,6 +6,8 @@
 // @mutate src/components/job-card/activityActions/useOfferHandlers.ts |         if (!hiredErr && (count ?? 0) <= 1) track(AhaEvent.FirstHelperHired, { job_id: selectedJob.id }); |
 // @mutate scripts/lib/analyticsFreshness.mjs |   nps_submitted: "survey plumbing", |
 // @mutate scripts/check-analytics-freshness.mjs |     process.exit(1); |     process.exit(0);
+// @mutate scripts/lib/analyticsFreshness.mjs |                 AND NOT EXISTS (SELECT 1 FROM public.confirm_reminder_sends c |                 AND EXISTS (SELECT 1 FROM public.confirm_reminder_sends c
+// @mutate src/components/profile/PasswordResetCard.tsx |               track(AhaEvent.PasswordResetSent); |
 // @mutate .github/workflows/quota-monitor.yml |         run: node scripts/check-analytics-freshness.mjs |         run: echo skipped
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { execFile } from "node:child_process";
@@ -199,5 +201,27 @@ describe("quota-monitor.yml runs the analytics check", () => {
     expect(wf).toMatch(/-\s*cron:\s*"\d+ \d+ \* \* \*"/);
     expect(wf).toMatch(/run: node scripts\/check-analytics-freshness\.mjs\s*$/m);
     expect(wf).toMatch(/needs\.analytics\.result == 'success'/);
+  });
+});
+
+// Q2852 (2026-11-29): password_reset_sent read "broken" (0 events vs 4 real resets) because confirm-reminders'
+// auth.admin.generateLink magic links are stored by GoTrue as the RECOVERY token and stamp recovery_sent_at. The
+// ground truth must exclude those server-minted links, and every app path that asks for a recovery email must fire
+// the event.
+describe("password_reset_sent ground truth counts only app-asked recovery emails (Q2852)", () => {
+  const entry = KEY_EVENTS.find((e) => e.event === "password_reset_sent");
+  it("excludes confirm-reminder magic links and admin-minted resets", () => {
+    expect(entry?.ground).toBeTruthy();
+    const sql = String(entry?.ground).replace(/\s+/g, " ");
+    expect(sql).toMatch(/AND NOT EXISTS \(SELECT 1 FROM public\.confirm_reminder_sends c WHERE c\.user_id = u\.id AND c\.claimed_at BETWEEN/);
+    expect(sql).toMatch(/AND NOT EXISTS \(SELECT 1 FROM public\.admin_audit_log a WHERE a\.target_id = u\.id::text AND a\.action = 'send_password_reset'/);
+  });
+  it("every resetPasswordForEmail call site in src/ fires PasswordResetSent", () => {
+    const callers = walk(SRC).filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\./.test(f))
+      .filter((f) => /supabase\.auth\.resetPasswordForEmail\(/.test(blankComments(readFileSync(f, "utf8"))));
+    expect(callers.length).toBeGreaterThan(1);
+    for (const f of callers) {
+      expect(blankComments(readFileSync(f, "utf8")), relative(ROOT, f)).toMatch(/track\(AhaEvent\.PasswordResetSent\)/);
+    }
   });
 });

@@ -23,6 +23,38 @@
  * Rules: no static imports; the links it adds carry the mark index.html's boot watchdog skips; App.tsx's lazy imports
  * of the same modules own any failure.
  */
+/** Each live guide's picks chunk: the same files as src/content/giftGuidePicks.ts PICK_CHUNKS (one chunk per file). */
+const GUIDE_PICK_CHUNKS = import.meta.glob<{ picks?: { image?: string }[] }>(["../content/giftGuidePicks/25-days-sponsors.json","../content/giftGuidePicks/bluey.json","../content/giftGuidePicks/cars.json","../content/giftGuidePicks/her.json","../content/giftGuidePicks/him.json","../content/giftGuidePicks/hot-wheels.json","../content/giftGuidePicks/kids.json","../content/giftGuidePicks/kpop-demon-hunters.json","../content/giftGuidePicks/lego.json","../content/giftGuidePicks/marvel.json","../content/giftGuidePicks/melissa-and-doug.json","../content/giftGuidePicks/minecraft.json","../content/giftGuidePicks/monster-jam.json","../content/giftGuidePicks/numberblocks.json","../content/giftGuidePicks/pokemon.json","../content/giftGuidePicks/sams-club-black-friday.json"], { import: "default" });
+/** How many first photos a guide preloads: the rows a 375 phone shows above the fold (about four). */
+const FIRST_PHOTOS = 4;
+/** A copy of src/pages/info/giftGuides/guideThumbSrc.ts (this chunk may not import it): our cutouts' sized copies and the list's sizes. */
+const CUTOUT = /^https:\/\/www\.louisianahelpr\.com(\/gift-guides\/cutouts\/[\w.-]+\.(?:webp|png|jpe?g))$/;
+const THUMB_SIZES = "(max-width: 767px) 72px, 300px";
+/**
+ * Preloads the photos of a guide's first rows, in list order, exactly as PickThumb asks for them (same src, srcset and
+ * sizes, so the browser takes the image from the preload). The list is the chunk's own order: the page draws the first
+ * section's picks first.
+ */
+function preloadFirstPhotos(chunk: { picks?: { image?: string }[] }) {
+  const urls = (chunk.picks ?? []).map((p) => p.image).filter((u): u is string => typeof u === "string" && u.length > 0);
+  for (const image of urls.slice(0, FIRST_PHOTOS)) {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.setAttribute("as", "image");
+    const m = CUTOUT.exec(image);
+    if (m) {
+      const sized = (w: number) => `https://www.louisianahelpr.com/_vercel/image?url=${encodeURIComponent(m[1])}&w=${w}&q=75`;
+      link.href = sized(256);
+      link.setAttribute("imagesrcset", [...[128, 256, 384].map((w) => `${sized(w)} ${w}w`), `${image} 480w`].join(", "));
+      link.setAttribute("imagesizes", THUMB_SIZES);
+    } else {
+      link.href = image;
+    }
+    link.setAttribute("data-lh-page-preload", "");
+    document.head.appendChild(link);
+  }
+}
+
 const path = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, "") : location.pathname;
 const before = new Set(document.querySelectorAll('link[rel="modulepreload"]'));
 if (path.startsWith("/declutter/item/")) {
@@ -76,6 +108,26 @@ if (path.startsWith("/declutter/item/")) {
   import("@/pages/info/GiftGuides").catch(() => {
     /* App.tsx's lazy import of the same module owns the failure */
   });
+  // Speed 11-29 (Q2705, Facebook traffic lands on the guides): GiftGuides.tsx started the guide's picks chunk only once
+  // the page module RAN, i.e. after its whole static closure arrived. On prod (www, cwv-lab Slow 4G + 4x, 375, guest)
+  // /gift-guides/her drew "Loading picks…" at 5.3 s, asked for her.js at 4.96 s (the page round ended at 4.90 s),
+  // drew the list at 6.1 s and its first photos at ~8.0 s. The picks chunk and the dupes file (both leaves: JSON, no
+  // imports) now start here, beside the page; giftGuideCatalog's import() of the same files takes them from the module
+  // map. Once the picks are in, the first rows' photos are preloaded, so they do not wait for React to draw the list.
+  // GUIDE_PICK_CHUNKS mirrors src/content/giftGuidePicks.ts PICK_CHUNKS (generated); src/boot/guidePicksStartEarly.test.ts
+  // keeps the two lists equal.
+  const slug = /^\/gift-guides\/([^/]+)$/.exec(path)?.[1];
+  const loadPicks = slug ? GUIDE_PICK_CHUNKS[`../content/giftGuidePicks/${slug}.json`] : undefined;
+  if (loadPicks) {
+    import("@/content/giftGuideDupes.json").catch(() => {
+      /* giftGuideCatalog's import of the same module owns the failure */
+    });
+    loadPicks()
+      .then((chunk) => preloadFirstPhotos(chunk))
+      .catch(() => {
+        /* giftGuideCatalog's import of the same module owns the failure */
+      });
+  }
   // Guide speed 1124 (speed-1122n S4/S5): a deals day page drew "Loading your list…", then "Loading deals…", then its
   // cards, because its chunk and its deals file each waited for the one before (GiftGuides -> GiftGuideDeals ->
   // giftGuideDeals.json). The deals file (a leaf: no imports) starts here, beside the page; GiftGuides.tsx starts

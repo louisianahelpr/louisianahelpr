@@ -23,6 +23,7 @@
  * @mutate src/lib/giftWishListApi.ts |     ? raw.flatMap((l): SharedPersonList[] => { |     ? [].flatMap((l): SharedPersonList[] => {
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { guideThumbSrc } from "@/pages/info/giftGuides/guideThumbSrc";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
@@ -229,7 +230,7 @@ describe("the planner shows the same lists, and every list can be shared", () =>
 
     const view = renderAt("/gift-guides/planner");
     const li = view.container.querySelector<HTMLElement>(`[data-plan-idea="${stored().people[0].ideas[0].id}"]`)!;
-    expect(li.querySelector("img")?.getAttribute("src")).toBe(her[0].image);
+    expect(li.querySelector("img")?.getAttribute("src")).toBe(guideThumbSrc(her[0].image ?? "").src);
     expect(li.querySelector("[data-plan-shop]")!.closest("a")!.getAttribute("href")).toBe(her[0].href);
 
     const all = view.container.querySelector<HTMLElement>("[data-share-all-lists]")!;

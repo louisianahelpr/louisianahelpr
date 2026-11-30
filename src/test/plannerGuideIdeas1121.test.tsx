@@ -17,6 +17,7 @@
  * @mutate src/content/giftGuideFun1120.ts | typeof d.image === "string" && /^https:\/\//.test(d.image) | typeof d.image === "string"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { guideThumbSrc } from "@/pages/info/giftGuides/guideThumbSrc";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
@@ -94,7 +95,8 @@ describe("gift planner: add ideas from our guides", () => {
     expect(first).toBeDefined();
     const row = sheet.querySelector<HTMLElement>(`[data-plan-pick="${first.href}"]`)!;
     expect(row.textContent).toContain(first.name);
-    expect(row.querySelector("img")?.getAttribute("src")).toBe(first.image);
+    // Speed 11-29: a cutout draws its sized copy (guideThumbSrc).
+    expect(row.querySelector("img")?.getAttribute("src")).toBe(guideThumbSrc(first.image ?? "").src);
     expect(row.querySelector("[data-gift-price]")?.textContent).toBe(`~$${Math.max(1, Math.round(first.price!))}`);
 
     // The chips narrow; the search narrows.
@@ -123,7 +125,7 @@ describe("gift planner: add ideas from our guides", () => {
 
     // In the planner: the photo and a Shop link to the item; the price box holds the price.
     const li = c.querySelector<HTMLElement>(`[data-plan-idea="${idea.id}"]`)!;
-    expect(li.querySelector("img")?.getAttribute("src")).toBe(first.image);
+    expect(li.querySelector("img")?.getAttribute("src")).toBe(guideThumbSrc(first.image ?? "").src);
     const shop = li.querySelector(`[data-plan-shop="${idea.id}"]`)!.closest("a")!;
     expect(shop.textContent).toContain("Shop");
     expect(shop.getAttribute("href")).toBe(first.href);

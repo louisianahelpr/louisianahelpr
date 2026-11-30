@@ -173,7 +173,8 @@ describe("front door in Spanish (audit 11-30 High #1)", () => {
     expect(nav).toContain('wordInLang("g.guidesShort", "Guides")');
     expect(nav).not.toMatch(/>\s*Holiday gift guides\s*</);
     expect(es["pub.giftGuides"]).toBe("Guías de regalos");
-    expect(read("src/App.tsx")).toContain('t("core.skipToContent")');
+    expect(read("src/App.tsx")).toContain("<SkipToContent />");
+    expect(read("src/components/SkipToContent.tsx")).toContain('t("core.skipToContent")');
     expect(es["core.skipToContent"]).toBe("Ir al contenido");
   });
 

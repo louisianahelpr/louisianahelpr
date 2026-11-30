@@ -1,4 +1,4 @@
-// @mutate src/components/support/BugReportAttachments.tsx |             <dt className="text-muted-foreground">{PLAIN_LABEL[i.label] ?? i.label}</dt> |             <dt className="text-muted-foreground">{i.label}</dt>
+// @mutate src/components/support/BugReportAttachments.tsx | {PLAIN_LABEL[i.label] ? wl(PLAIN_KEY[i.label], PLAIN_LABEL[i.label]) : i.label}</dt> | {i.label}</dt>
 // @mutate src/components/profile/SupportInline.tsx |     () => supportCategories.find((c) => c.key === searchParams.get("topic"))?.key ?? "message", |     () => "message",
 // @mutate src/components/profile/SupportInline.tsx |         {bugContext && <BugReportAttachments context={bugContext} />} |         {null}
 // @mutate src/components/profile/SupportInline.tsx |     const text = bugContext ? withBugReport(message.trim(), bugContext, BUG_REPORT_MAX_CHARS) : message.trim(); |     const text = message.trim();

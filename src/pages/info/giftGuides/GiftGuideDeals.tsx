@@ -12,7 +12,7 @@ import { heartTapped } from "./GiftGuideHints";
 import { onAnyList, requestSaveFor } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { CARD_CSS, CARD_WORDS, CodeCards, CodeChip, codeCardCount, SaleCards, codesOn, salesOn } from "./GiftGuideDealCards";
-import { STORE_CODES, dealDayParts, setStoreCodes } from "@/content/giftGuideDealCounts";
+import { STORE_CODES, codeOnACard, dealDayParts, setStoreCodes, shownCodeKeys } from "@/content/giftGuideDealCounts";
 import { SmallBizGrid } from "./GiftGuideSmallBiz";
 import { FeatureCta, FeatureCtaLink } from "./SmallBizFeatureCta";
 import { GiftGuideSort, MyListIcon, type SortChoice } from "./GiftGuideShare";
@@ -175,7 +175,7 @@ function LazyLocalListings() {
 function DealSections({ day, today, deals, dealCount, steals, shownCodes }: { day: string; today: string; deals: ReactNode; dealCount: number | null; steals: { id: string; title: string; count: number; body: ReactNode }[]; shownCodes: ReadonlySet<string> }) {
   // Polish audit 1122 #12: a code a Top deal card already shows (XTRATUF's XT25) gets no second card under Discount codes.
   // `today` is the page's day (its `now`), so an embargoed code's `starts` reads the same clock as the rest of the page.
-  const codes = codesOn(day, today).filter((c) => !shownCodes.has(c.code.toUpperCase()));
+  const codes = codesOn(day, today).filter((c) => !codeOnACard(shownCodes, c));
   const sales = salesOn(day);
   const sections = [
     ...(dealCount !== 0 ? [{ id: "deals", title: CARD_WORDS.dealsTitle, count: dealCount, body: deals }] : []),
@@ -301,7 +301,7 @@ export function GiftGuideDeals({ day, now }: { day: DealEvent; now?: Date }) {
           }
           dealCount={deals === null ? null : stores.length}
           steals={deals === null ? [] : stealSections(list).map((s) => ({ id: s.id, title: s.title, count: s.deals.length, body: <DealGrid list={s.deals} today={today} labelledBy={`gg-deal-sec-steals-${s.id}-title`} data={{ "data-gift-steal-list": s.id }} /> }))}
-          shownCodes={new Set(list.flatMap((d) => dealCode(d, today, STORE_CODES) ?? []).map((c) => c.toUpperCase()))}
+          shownCodes={shownCodeKeys(list, today)}
         />
       ) : (
         <div className="gg-deals-list">

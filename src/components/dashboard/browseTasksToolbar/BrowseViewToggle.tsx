@@ -1,6 +1,7 @@
 import { startTransition } from "react";
 import { List, Map as MapIcon } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface BrowseViewToggleProps {
   /** List vs Map view selection. */
@@ -15,8 +16,8 @@ export interface BrowseViewToggleProps {
 }
 
 const OPTIONS = [
-  { value: "list", label: "List", Icon: List },
-  { value: "map", label: "Map", Icon: MapIcon },
+  { value: "list", label: "List", key: "jh.v.list", Icon: List },
+  { value: "map", label: "Map", key: "jh.v.map", Icon: MapIcon },
 ] as const;
 
 /**
@@ -49,9 +50,10 @@ export function BrowseViewToggle({ view, setView, onSelect, className = "w-full"
       }}
       className={className}
       optionClassName="flex-1"
-      options={OPTIONS.map(({ value, label, Icon }) => ({
+      options={OPTIONS.map(({ value, label, key, Icon }) => ({
         value,
-        label,
+        // Audit 11-30 High #4: "Lista" / "Mapa" for a Spanish reader.
+        label: wordInLang(key, label),
         icon: <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden />,
       }))}
     />

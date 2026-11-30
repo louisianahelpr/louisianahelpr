@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { POSTER_NAME_FALLBACK } from "@/components/dashboard/JobPosterCard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -233,7 +234,7 @@ export function ApplyBody({
   // as broken (deep audit 2026-10-28, real data whenever the poster's name lookup misses).
   const posterName = confirmApplyJob?.posterName?.trim() ?? "";
   const posterFirst = posterName && posterName !== POSTER_NAME_FALLBACK ? posterName.split(/\s+/)[0] : "";
-  const applyLabel = "Apply now";
+  const applyLabel = wordInLang("jh.s.applyNow", "Apply now");
 
   const handleConfirm = () => {
     if (underAge) return;
@@ -311,9 +312,10 @@ export function ApplyBody({
         <div className="flex items-baseline justify-between gap-2">
           <label htmlFor="apply-message" className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
             {/* Board 58: by the poster's first name when the row has it; never he/she. */}
-            {posterFirst ? `Say hi to ${posterFirst}` : "Note to the person who posted this job"}{" "}
+            {/* Audit 11-30 High #4: the apply sheet in the reader's language. */}
+            {posterFirst ? wordInLang("jh.ap.sayHi", `Say hi to ${posterFirst}`, { name: posterFirst }) : wordInLang("jh.ap.noteTo", "Note to the person who posted this job")}{" "}
             <span className="font-normal" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              (optional)
+              {wordInLang("jh.ap.optional", "(optional)")}
             </span>
           </label>
           {applyMessage.length >= COUNTER_VISIBLE_FROM && (
@@ -333,7 +335,7 @@ export function ApplyBody({
         {/* The scanner above blocks these before sending (Messages' rule, 85). F279a (audit 11-10): ABOVE the field,
             not under it: under it, the sticky Apply row covered the line while the member typed (Bigger text at 375). */}
         <p id="apply-message-help" className="font-sans text-ds-12 text-muted-foreground">
-          Keep it on Helpr. Phone numbers, emails and links can't be sent until you're hired.
+          {wordInLang("jh.ap.keepOnHelpr", "Keep it on Helpr. Phone numbers, emails and links can't be sent until you're hired.")}
         </p>
         <Textarea
           id="apply-message"
@@ -357,7 +359,7 @@ export function ApplyBody({
             style={{ color: "hsl(var(--bark))" }}
           >
             <BookmarkCheck className="w-3.5 h-3.5" />
-            Use saved message
+            {wordInLang("jh.ap.useSaved", "Use saved message")}
           </button>
         )}
         {/* ALWAYS RENDERED, never conditional on the field's contents. It used
@@ -387,7 +389,7 @@ export function ApplyBody({
               differsFromTemplate ? "text-muted-foreground" : "text-muted-foreground/90"
             }`}
           >
-            Use this message next time
+            {wordInLang("jh.ap.useNextTime", "Use this message next time")}
           </span>
         </label>
 

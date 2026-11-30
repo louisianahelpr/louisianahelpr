@@ -1,6 +1,6 @@
-// @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = "Apply now"; |   const applyLabel = confirmApplyJob?.is_group_job ? "Apply now" : "Apply now";
+// @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = wordInLang("jh.s.applyNow", "Apply now"); |   const applyLabel = confirmApplyJob?.is_group_job ? wordInLang("jh.s.applyNow", "Apply now") : "Apply now";
 // @mutate src/components/dashboard/ApplyConfirmDialog.tsx |           event.preventDefault(); |           void event;
-// @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = "Apply now"; |   const applyLabel = `Apply at $${confirmApplyJob?.budget}`;
+// @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = wordInLang("jh.s.applyNow", "Apply now"); |   const applyLabel = `Apply at $${confirmApplyJob?.budget}`;
 // @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx |         ${formatPriceFloor(takeHome)} |         ${formatPriceFloor(takeHome)}<span>after fees</span>
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
@@ -450,7 +450,7 @@ describe("ApplyConfirmDialog offline toast (Q131)", () => {
 
   // F279a (audit 11-10): with Bigger text at 375 the sticky Apply row covered the "Keep it on Helpr" line while the
   // member typed, because it sat UNDER the field. It now sits above it, still describing it.
-  // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |           Keep it on Helpr. Phone numbers, emails and links can't be sent until you're hired.\n        </p>\n        <Textarea | </p>\n        <Textarea
+  // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |           {wordInLang("jh.ap.keepOnHelpr", "Keep it on Helpr. Phone numbers, emails and links can't be sent until you're hired.")}\n        </p>\n        <Textarea | </p>\n        <Textarea
   it("the keep-it-on-Helpr line sits above the note field and still describes it", () => {
     render(<ApplyConfirmDialog {...makeProps()} />);
     const field = document.getElementById("apply-message") as HTMLElement;

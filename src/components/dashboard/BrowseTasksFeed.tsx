@@ -1,4 +1,5 @@
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Suspense, useCallback, useMemo, useRef, useEffect, useState } from "react";
 import { browseFilteredEmptyCopy, browseGroupEmptyTitle } from "@/lib/browseEmptyCopy";
 import { JOB_CATEGORY_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
@@ -440,7 +441,7 @@ export function BrowseTasksFeed({
             <BrowseEndCard
               onWiden={nearby ? () => filters.setLocationFilter(next ? `nearby:${next}` : "") : undefined}
               widenLabel={next ? `Widen to ${next} mi` : "Any distance"}
-              title={nearby ? "That's every open job near you." : "That's every open job for now."}
+              title={nearby ? wordInLang("jh.end.allJobsNear", "That's every open job near you.") : wordInLang("jh.end.allJobs", "That's every open job for now.")}
               onAlerts={() => void notifyWhenWorkLands()}
             />
           );

@@ -35,7 +35,7 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
       {place && (
         <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">
           <MapPin className={ICON} aria-hidden />
-          <span className="truncate">{place}</span>
+          <span className="truncate" title={place}>{place}</span>
         </span>
       )}
       {day && " "}
@@ -50,8 +50,13 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
  * A mine card's face row for one job: the node and the words it shows, in order (the face link's accessible name must
  * hold every word it shows, WCAG 2.5.3 / Q1816). `place` is the town, never a street (a list shows no address).
  */
-export function jobFaceRow(job: Parameters<typeof jobFaceMetaParts>[0] & { category?: string | null }, place: string | null): { meta: ReactNode; words: string } {
-  const { day, time } = jobFaceMetaParts(job);
+export function jobFaceRow(job: Parameters<typeof jobFaceMetaParts>[0] & { category?: string | null; status?: string | null }, place: string | null): { meta: ReactNode; words: string } {
+  // Audit 11-30 Low #69: a finished job's status line already says when it finished ("Finished Sat, Nov 28 ..."); the
+  // scheduled day beside it said the date twice, and the two could disagree. Done, the row is category and town.
+  const done = job.status === "completed";
+  const parts = jobFaceMetaParts(job);
+  const day = done ? null : parts.day;
+  const time = done ? null : parts.time;
   const category = job.category || null;
   const catWord = category ? wordInLang(`jc.${category}`, categoryLabels[category] || formatCategory(category)) : null;
   return {

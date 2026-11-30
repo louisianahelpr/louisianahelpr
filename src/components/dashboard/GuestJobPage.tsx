@@ -51,12 +51,12 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
       )}
       <div className="space-y-2">
         <Button type="button" className="w-full" data-guest-sign-up="" onClick={() => onSignUp(job.id)}>
-          Sign up to apply
+          {wordInLang("pub.job.signUpApply", "Sign up to apply")}
         </Button>
         {/* Polish audit 11-27 #5: no "Already a member? Log in" under Sign up to apply; the header's Log in covers it. */}
         <p className="text-center">
           <Button type="button" variant="link" size="sm" className="px-1 text-ds-13" data-guest-browse="" onClick={onBrowse}>
-            See other open jobs
+            {wordInLang("jh.g.seeOther", "See other open jobs")}
           </Button>
         </p>
         {/* Audit 11-21 (S34): a guest who opened a shared job could not pass it on from the page. The shared Share

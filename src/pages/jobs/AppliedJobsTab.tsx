@@ -23,7 +23,7 @@ import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllus
 import { type Application, type AppliedApp, type Job } from "../../components/job-card/activityConstants";
 import { AppliedJobCard } from "./AppliedJobCard";
 import { EmptyJobsWaysOut } from "./EmptyJobsWaysOut";
-import { ActivityBucketGroups, WORKING_GROUP_LABEL } from "@/components/job-card/ActivityBucketGroups";
+import { ActivityBucketGroups, workingGroupWords } from "@/components/job-card/ActivityBucketGroups";
 import { PagedActivityList } from "@/components/job-card/PagedActivityList";
 import { appliedActivityBucket } from "@/components/job-card/activityFilters";
 import type { TrackingData } from "@/components/JobTracking";
@@ -328,7 +328,7 @@ export const AppliedJobsTab = ({
       getKey={(app) => app.id}
       bucketOf={appliedActivityBucket}
       renderItem={renderAppliedCard}
-      labels={WORKING_GROUP_LABEL}
+      labels={workingGroupWords()}
       revealKey={highlightAppId ?? null}
     />
   ) : (

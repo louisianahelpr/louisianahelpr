@@ -104,7 +104,7 @@ export function posterFaceAction(
       // A crew is tipped member by member, in the card.
       return job.is_group_job || h.tipsReady === false
         ? { label: POSTER_CONTROLS_LABEL, onClick: h.manage, tone: "secondary" }
-        : { label: `Tip ${first(h.helperName)}`, onClick: h.tip, tone: "primary" };
+        : { label: `Tip ${first(h.helperName)}`, onClick: h.tip, tone: "secondary" }; // outline, as Leave a review (audit 11-30 Low #70)
     case "stalled":
       // No poster "it's done" path exists: a stalled job is released or refunded
       // only by a person (STALLED_APPROVE_DISABLED_REASON). Talking to them is.

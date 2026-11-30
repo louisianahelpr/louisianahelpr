@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { StatusBoxes } from "@/components/sections/StatusBoxes";
 import { InlineListSearch } from "@/components/sections/InlineListSearch";
@@ -65,7 +66,8 @@ export function EmbeddedActivityHeader({
   const chips: readonly string[] = tab === "posted" ? BOX_BUCKETS : WORKING_CHIPS;
   // Area 03 H3 (design audit 11-18): Posted's chips in Spanish too (they stayed English under Español).
   const { t } = useLanguage();
-  const labels: Record<string, string> = tab === "posted" ? postedGroupWords(t) : WORKING_CHIP_LABEL;
+  // Audit 11-30 High #4: Working's chips in Spanish too ("Needs you" and "Applied" stayed English under Español).
+  const labels: Record<string, string> = tab === "posted" ? postedGroupWords(t) : Object.fromEntries(Object.entries(WORKING_CHIP_LABEL).map(([k, v]) => [k, wordInLang(`jh.w.${k}`, v)]));
   const noRows = !search.trim() && Object.values(counts).every((n) => !n);
   // Desktop: the icon by the gear opens in place and its box fills the tabs row's rest while open. A phone's search is
   // the top bar's field (owner 11-08, the Vinted header), so it takes no room from a tab or a chip (audit F20).

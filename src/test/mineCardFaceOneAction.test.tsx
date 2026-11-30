@@ -12,7 +12,7 @@
  * Money: "Approve and release" opens the card and its completion sheet (the
  * sheet is the confirmation); it never calls onComplete itself.
  *
- * @mutate src/components/job-card/MineJobFace.tsx |           {buttonLabel(action.label)} |           {action.label}
+ * @mutate src/components/job-card/MineJobFace.tsx |           {faceWords(buttonLabel(action.label))} |           {faceWords(action.label)}
  * Q1816 (axe 4.14 label-content-name-mismatch, WCAG 2.5.3): the face link's name holds every word it shows, in order.
  * @mutate src/components/job-card/MineJobFace.tsx | aria-label={[`Open ${title}`, money, when].filter(Boolean).join(", ")} | aria-label={`Open ${title}`}
  * @mutate src/components/job-card/MineJobFace.tsx |             {when && " "}\n |
@@ -30,7 +30,7 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | return { label: t("jp.messageName", { name: first(h.helperName) }), onClick: h.message, tone: "secondary" }; | return { label: t("jp.messageName", { name: first(h.helperName) }), onClick: h.message, tone: "primary" };
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | if (s.isMinimalCard \|\| s.isOffered) return null; | if (s.isMinimalCard) return null;
  * Audit 11-30 High #5: the Posted face's details are the one-line row (category, town, day, time), not the bare date.
- * @mutate src/pages/posts/PostedJobCard.tsx |               meta={isExpanded ? null : face.meta} |               meta={null}
+ * @mutate src/pages/posts/PostedJobCard.tsx | face.words} meta={isExpanded ? null : face.meta} | face.words} meta={null}
  * @mutate src/pages/posts/PostedJobCard.tsx | expandable={false}\n            expanded={isExpanded} | expandable\n            expanded={isExpanded}
  */
 import { describe, it, expect, vi } from "vitest";

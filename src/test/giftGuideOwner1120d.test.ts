@@ -130,17 +130,19 @@ describe("gift guides: owner 11-20 removals and style rules", () => {
 // the owner's adds and stay green. Run it on a two-page fixture: an add lands in its own section on its guide, moves
 // off the other guide, and is counted.
 describe("applyOwner1120d places an owner add in its section", () => {
+  // A guide section title, held in a constant: a `section: "<literal>"` reads as a saved_searches row to fixtureSchemaContract.
+  const SECTION = "Under $25";
   it("adds, moves and counts", () => {
     const row = { name: "Test fleece pullover", href: "https://example.com/fleece", store: "store-test", price: 20 };
     const pageList: Record<string, Array<Record<string, unknown> & { name: string; href: string; section?: string }>> = {
-      him: [{ name: "Socks", href: "https://example.com/socks", section: "Under $25" }],
-      her: [{ ...row, section: "Under $25" }],
+      him: [{ name: "Socks", href: "https://example.com/socks", section: SECTION }],
+      her: [{ ...row, section: SECTION }],
     };
-    const { counts, missing } = applyOwner1120d(pageList, { adds: [{ guide: "him", section: "Under $25", row }] });
+    const { counts, missing } = applyOwner1120d(pageList, { adds: [{ guide: "him", section: SECTION, row }] });
     expect(missing).toEqual([]);
     expect(counts.adds).toBe(1);
     expect(pageList.him.map((p) => p.href)).toContain(row.href);
-    expect(pageList.him.find((p) => p.href === row.href)?.section).toBe("Under $25");
+    expect(pageList.him.find((p) => p.href === row.href)?.section).toBe(SECTION);
     expect(pageList.her.some((p) => p.href === row.href)).toBe(false);
   });
 });

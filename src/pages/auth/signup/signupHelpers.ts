@@ -317,7 +317,9 @@ export function passwordStrength(password: string): { score: number; label: stri
   score = Math.min(score, 4);
   // Cap below the top rung while any hard requirement is outstanding.
   if (unmetPasswordRules(password).length > 0) score = Math.min(score, 3);
-  return { score, label: ["", "Weak", "Fair", "Good", "Strong"][score] };
+  // Audit 11-30 High #2: rung 3 is "Almost". With every rule met the score is always 4 (length, mixed case, a digit
+  // and a symbol), so rung 3 only ever shows beside a rule still unmet, where "Good" said the opposite of the red line.
+  return { score, label: ["", "Weak", "Fair", "Almost", "Strong"][score] };
 }
 
 /** GoTrue's "this address already has an account" refusal from signUp. */

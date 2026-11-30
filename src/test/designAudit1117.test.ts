@@ -154,9 +154,10 @@ describe("design audit 11-17", () => {
     expect(src("src/components/job-card/jobStatusLine.ts")).not.toMatch(/No-Show\?"/);
   });
 
-  it("#30: sign-up rules are 13px with a check on each; Log in and the policy links have a 44px hit area", () => {
+  // Audit 11-30 #2 replaced the faint check with a dot (every row shown is unmet).
+  it("#30: sign-up rules are 13px with a dot on each; Log in and the policy links have a 44px hit area", () => {
     const rules = src("src/components/auth/PasswordRuleList.tsx");
-    expect(rules).toContain("inline-flex items-center gap-1 text-ds-13");
+    expect(rules).toContain("inline-flex items-center gap-1.5 text-ds-13");
     expect(rules).not.toMatch(/rounded-full border border-current/);
     const step1 = src("src/pages/auth/signup/SignupStep1.tsx");
     expect((step1.match(/className="tap-44 font-semibold underline text-primary"/g) ?? []).length).toBe(3);

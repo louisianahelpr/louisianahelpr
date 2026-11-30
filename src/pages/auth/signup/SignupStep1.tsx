@@ -24,7 +24,6 @@ import {
   pendingEmailTypo,
   PASSWORD_MIN_LENGTH,
   unmetPasswordRules,
-  passwordProblem,
 } from "./signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
@@ -225,7 +224,10 @@ export function SignupStep1({
   };
 
   return (
-    <div className="space-y-5">
+    // Audit 11-30 Low #65: a real <form> (noValidate: every rule is named inline), so password managers see a sign-up
+    // and offer to save the new password. Create account is its submit button and keeps its onClick: a submit (Enter
+    // in a field) clicks the submit button, so handleContinue runs once either way and the page never reloads.
+    <form className="space-y-5" noValidate onSubmit={(e) => e.preventDefault()} data-signup-form="">
       {/* Board 55 (2026-10-20): the same card as Log in (board 37): the ROUND H
           app icon, "Create your account" and one line, the fields (labels
           above, no placeholder text: the owner's 2026-08-22 label-only rule),
@@ -345,11 +347,12 @@ export function SignupStep1({
           {passwordError && (
             <p id="signup-password-error" role="alert" className="inline-flex items-start gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]">
               <X className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
-              {serverPasswordError ?? (password ? passwordProblem(password) : t("signup.passwordMissing"))}
+              {serverPasswordError ?? (password ? t("pw.finishRules") : t("signup.passwordMissing"))}
             </p>
           )}
           {/* F021 (owner UI audit 11-09): the rule shows under the field from the start; owner 11-30: only the parts still
-              unmet, each gone once met. passwordProblem() above still names what is missing after "Create account". */}
+              unmet, each gone once met. Audit 11-30 #2: after "Create account" the red line points at the list ("Finish the
+              password rules below.") instead of repeating a rule the list already shows. */}
           <PasswordRuleList password={password} />
           {/* The one shared strength meter (also on Reset password). */}
           <PasswordStrengthMeter password={password} />
@@ -446,6 +449,7 @@ export function SignupStep1({
         className="w-full rounded-full"
         size="authMain"
         onClick={handleContinue}
+        type="submit"
         disabled={loading}
         aria-busy={loading}
         data-testid="signup-create-account"
@@ -461,6 +465,6 @@ export function SignupStep1({
       )}
 
       {/* Polish audit 11-27 #4: no "Already have an account? Log in" line: the Log in tab at the top covers it. */}
-    </div>
+    </form>
   );
 }

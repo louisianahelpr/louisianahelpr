@@ -4,11 +4,17 @@
 // showed the rules only after a failed Continue. The follow-up gave Reset password the same up-front list, so the
 // two screens that set a password say the rule the same way. The list runs from PASSWORD_RULES (the real check);
 // passwordProblem() still names what is missing after a submit.
+//
+// Audit 11-30 High #2: every row shown is unmet, so a row carries a plain dot, never a check mark (a faint check read
+// as "done" beside the red "still needs" line). The block keeps the height of the full list (an invisible sizer in the
+// same grid cell, its words drawn by CSS so they are not page text), so the form below does not move as rules leave.
 
-import { Check } from "lucide-react";
 import { PASSWORD_MIN_LENGTH, PASSWORD_RULES } from "@/pages/auth/signup/signupHelpers";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
+
+const ROW = "inline-flex items-center gap-1.5 text-ds-13";
+const DOT = <span className="h-1 w-1 shrink-0 rounded-full bg-current" aria-hidden data-rule-dot="" />;
 
 export function PasswordRuleList({ password }: { password: string }) {
   const { t } = useLanguage();
@@ -18,23 +24,31 @@ export function PasswordRuleList({ password }: { password: string }) {
   // region stays mounted so a screen reader hears the rules still left, and hears when none are.
   const unmet = PASSWORD_RULES.filter((r) => !r.test(password));
   return (
-    <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "space-y-1" : "sr-only"}>
-      {/* F219 (audit 11-10): the rules were written twice, a sentence and this checklist; the sentence stays as the
-          list's label for a screen reader and the checklist is the one visible copy. */}
-      {unmet.length > 0 ? (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}>
-          {unmet.map((r) => (
-            // Design audit 11-17 #30: 13px (was 11) and a faint check beside each rule still needed.
-            <li key={r.needKey} data-rule-met="false" className="inline-flex items-center gap-1 text-ds-13 text-muted-foreground">
-              <Check className="w-3.5 h-3.5 text-border" aria-hidden />
-              <span>{t(r.needKey, { n: PASSWORD_MIN_LENGTH })}</span>
-              <span className="sr-only">{t("signup.ruleNotMet")}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p data-password-rules-all-met="">{t("signup.passwordRulesAllMet")}</p>
-      )}
+    <div className="grid" data-password-rules-block="">
+      {/* The sizer: every rule, invisible, so the cell is always as tall as the full list at this width and language. */}
+      <div aria-hidden className="invisible col-start-1 row-start-1 flex flex-wrap gap-x-3 gap-y-1" data-password-rules-sizer="">
+        {PASSWORD_RULES.map((r) => (
+          <span key={r.needKey} className={`${ROW} after:content-[attr(data-w)]`} data-w={t(r.needKey, { n: PASSWORD_MIN_LENGTH })}>{DOT}</span>
+        ))}
+      </div>
+      <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "col-start-1 row-start-1" : "sr-only"}>
+        {/* F219 (audit 11-10): the rules were written twice, a sentence and this checklist; the sentence stays as the
+            list's label for a screen reader and the checklist is the one visible copy. */}
+        {unmet.length > 0 ? (
+          <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}>
+            {unmet.map((r) => (
+              // Design audit 11-17 #30: 13px (was 11). Audit 11-30 #2: a dot, not a check (the row is unmet).
+              <li key={r.needKey} data-rule-met="false" className={`${ROW} text-muted-foreground`}>
+                {DOT}
+                <span>{t(r.needKey, { n: PASSWORD_MIN_LENGTH })}</span>
+                <span className="sr-only">{t("signup.ruleNotMet")}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p data-password-rules-all-met="">{t("signup.passwordRulesAllMet")}</p>
+        )}
+      </div>
     </div>
   );
 }

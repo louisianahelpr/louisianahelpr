@@ -120,7 +120,7 @@ describe("passwordStrength", () => {
     const capped = passwordStrength(SCORES_FOUR_ON_VARIETY_ALONE);
     expect(capped.label).not.toBe("Strong");
     expect(capped.score).toBe(3);
-    expect(capped.label).toBe("Good");
+    expect(capped.label).toBe("Almost");
   });
 
   it("is only Strong for passwords that pass every rule", () => {

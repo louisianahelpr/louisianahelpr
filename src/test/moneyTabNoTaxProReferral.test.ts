@@ -10,6 +10,9 @@
  * rule splits Receipts from More insights.
  * @mutate src/components/profile/EarningsTab.tsx | Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. | If your payments pass the federal Form 1099-K reporting thresholds for the year, Stripe issues the form automatically — no action needed on your side.
  * @mutate src/components/profile/EarningsTab.tsx | <MoneyRecordRows showPayouts={!!stripeData?.connected \|\| stripeBones} /> | <MoneyRecordRows showPayouts={!!stripeData?.connected \|\| stripeBones} /><SectionRule />
+ * Review of 158f991e74 (code-review): the Terms' Declutter tax paragraph also said "ask a tax professional about your
+ * situation"; it now says we give no tax advice and links the IRS guidance, and this file reads the Terms too.
+ * @mutate src/pages/info/legal/TermsSection.tsx | We don’t give tax advice; the IRS publishes the rules ( | We don’t give tax advice: ask a tax professional about your situation (
  * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx | <ChevronRight className="h-5 w-5 shrink-0" | <ChevronRight className="h-3 w-3 shrink-0"
  */
 import { describe, it, expect } from "vitest";
@@ -40,5 +43,11 @@ describe("the Money tab's tax note (JA-52)", () => {
     const recordRows = blankComments(readFileSync(resolve(__dirname, "../components/profile/earningsTab/MoneyRecordRows.tsx"), "utf8"));
     expect(recordRows).toContain('<ChevronRight className="h-5 w-5 shrink-0"');
     expect(recordRows).not.toContain("&rsaquo;");
+  });
+
+  it("the Terms never refer people to a tax professional or CPA either", () => {
+    const terms = blankComments(readFileSync(resolve(__dirname, "../pages/info/legal/TermsSection.tsx"), "utf8"));
+    expect(terms).toContain("We don’t give tax advice");
+    expect(terms).not.toMatch(/tax professional|tax pro\b|accountant|\bCPA\b/i);
   });
 });

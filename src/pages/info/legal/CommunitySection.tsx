@@ -131,7 +131,7 @@ export const CommunityContent = () => (
       <PolicyRowItem
         icon={CheckCircle}
         title="24+ hours before job: free cancellation"
-        body={<p>Nothing is charged and it isn&apos;t a strike. The Helpr can fill the slot.</p>}
+        body={<p>Nothing is charged and it isn’t a strike. The Helpr can fill the slot.</p>}
       />
       <PolicyRowItem
         icon={AlertTriangle}

@@ -58,7 +58,7 @@ describe("fee amounts in Help and the Terms come from the checkout's own numbers
     const terms = code("src/pages/info/legal/TermsSection.tsx");
     expect(terms).toContain('`One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account.');
     expect(terms).toContain("buyer’s fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
-    expect(terms).toContain("buyer&apos;s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
+    expect(terms).toContain("buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
     expect(terms).not.toMatch(/5% of the item price plus 70 cents/);
   });
 });

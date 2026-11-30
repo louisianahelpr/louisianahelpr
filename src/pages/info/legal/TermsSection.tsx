@@ -145,8 +145,8 @@ export const TermsContent = () => {
         title="Helpr Guarantee"
         body={
           <>
-            <p><strong className="text-foreground">Redo first:</strong> If a one-Helpr job wasn&apos;t done right, the person who posted it can say so in the app within 48 hours of the job being done, with a note and photos, while the Helpr&apos;s pay has not been sent. The Helpr has 48 hours to pick a day to fix it (within 3 days) or say they can&apos;t. The Helpr&apos;s pay for that job is held while the request is open.</p>
-            <p><strong className="text-foreground">Then settled:</strong> When the Helpr marks it fixed, the person who posted has {GUARANTEE_RULES.posterAnswerHours} hours to confirm; no answer counts as fixed, and the Helpr is paid on the usual schedule. If the Helpr can&apos;t fix it, doesn&apos;t answer, doesn&apos;t fix it by the day after the day they picked, or the fix doesn&apos;t solve it, it becomes a dispute that Helpr decides.</p>
+            <p><strong className="text-foreground">Redo first:</strong> If a one-Helpr job wasn’t done right, the person who posted it can say so in the app within 48 hours of the job being done, with a note and photos, while the Helpr’s pay has not been sent. The Helpr has 48 hours to pick a day to fix it (within 3 days) or say they can’t. The Helpr’s pay for that job is held while the request is open.</p>
+            <p><strong className="text-foreground">Then settled:</strong> When the Helpr marks it fixed, the person who posted has {GUARANTEE_RULES.posterAnswerHours} hours to confirm; no answer counts as fixed, and the Helpr is paid on the usual schedule. If the Helpr can’t fix it, doesn’t answer, doesn’t fix it by the day after the day they picked, or the fix doesn’t solve it, it becomes a dispute that Helpr decides.</p>
             <p><strong className="text-foreground">Refunds:</strong> A refund under the Helpr Guarantee is of the job price only; fees are not refunded. The guarantee can be used once per job.</p>
           </>
         }
@@ -236,11 +236,11 @@ export const TermsContent = () => {
               Helpr runs. We crop or blur faces, house numbers, street signs, license plates and anything else that shows
               where you live, and we never name you or your Helpr without asking first.
             </p>
-            <p>A job&apos;s photos are only used when BOTH the poster and the Helpr allow it.</p>
+            <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p>
             <p>
-              Don&apos;t want your photos used? Turn off &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "}
+              Don’t want your photos used? Turn off &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "}
               <Link to="/profile?tab=settings" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>Settings</Link>.
-              It stops future posts; it can&apos;t pull posts already shared.
+              It stops future posts; it can’t pull posts already shared.
             </p>
           </>
         }
@@ -263,11 +263,11 @@ export const TermsContent = () => {
             <p>These Declutter terms are part of these Terms. Everything else in the Terms, the Community Rules and the Privacy policy still applies in Declutter; where this section is more specific, it wins for Declutter.</p>
             <p>Declutter is where members sell their own used household items to other members. Each item has a price set by the seller. A buyer can buy it at that price or send the seller a private offer, and the seller decides.</p>
             <p><strong className="text-foreground">Declutter is not an auction.</strong> There is no bidding, no countdown and no &ldquo;highest bid wins&rdquo;. An item sells to the first buyer whose purchase or offer is accepted and who then pays.</p>
-            <p>Each listing says which of these it offers: <strong className="text-foreground">Porch pickup</strong> (the default: the seller leaves it on a porch or another safe place), <strong className="text-foreground">Meet at a safe spot</strong> (a public place; no home address is shared), <strong className="text-foreground">Helpr delivery</strong>, or <strong className="text-foreground">Seller delivers</strong> when the seller offers it. Some older listings may also be picked up at the seller&apos;s door. {shippingOn ? TERMS_SHIPPING_GET_ITEM : "Shipping is not offered."}</p>
-            <p><strong className="text-foreground">Free items.</strong> A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you: listing, asking for or receiving a free item never charges the one-time account setup fee. The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup. Free items are picked up from the seller&apos;s porch (some older listings also allow pickup at the door); if you don&apos;t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items. You can ask for or hold up to 3 free items at a time. The usual strike rules apply if you don&apos;t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</p>
+            <p>Each listing says which of these it offers: <strong className="text-foreground">Porch pickup</strong> (the default: the seller leaves it on a porch or another safe place), <strong className="text-foreground">Meet at a safe spot</strong> (a public place; no home address is shared), <strong className="text-foreground">Helpr delivery</strong>, or <strong className="text-foreground">Seller delivers</strong> when the seller offers it. Some older listings may also be picked up at the seller’s door. {shippingOn ? TERMS_SHIPPING_GET_ITEM : "Shipping is not offered."}</p>
+            <p><strong className="text-foreground">Free items.</strong> A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you: listing, asking for or receiving a free item never charges the one-time account setup fee. The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup. Free items are picked up from the seller’s porch (some older listings also allow pickup at the door); if you don’t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items. You can ask for or hold up to 3 free items at a time. The usual strike rules apply if you don’t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</p>
             {/* Audit S-T3 (11-23): trades were live with no rules written anywhere. Transcribed from the trade migrations (20261106163703,
                 20261106184913, 20261108195151: 48-hour offer window, both items held at $0, the free pickup, a lapse or a back-out before a pickup ends it with no strike, a sold or removed item voids it). */}
-            <p><strong className="text-foreground">Trades.</strong> A seller can mark a listing open to trades. You can offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no; if nobody answers, the offer expires. Once a trade is accepted, both items are held and each of you sets up the pickup of the other&apos;s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side lets that time run out, or backs out before a pickup is booked, the trade ends, both items go back up and nobody gets a strike. Not showing up for a booked pickup follows the usual strike rules. Free items can&apos;t be traded, and an item that sells or is removed ends every open trade it is part of.</p>
+            <p><strong className="text-foreground">Trades.</strong> A seller can mark a listing open to trades. You can offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no; if nobody answers, the offer expires. Once a trade is accepted, both items are held and each of you sets up the pickup of the other’s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side lets that time run out, or backs out before a pickup is booked, the trade ends, both items go back up and nobody gets a strike. Not showing up for a booked pickup follows the usual strike rules. Free items can’t be traded, and an item that sells or is removed ends every open trade it is part of.</p>
             <p>Louisiana Helpr is the place where the sale happens. We are not the seller.</p>
           </>
         }
@@ -277,7 +277,7 @@ export const TermsContent = () => {
         title="Who can buy and sell"
         body={
           <>
-            <p><strong className="text-foreground">18 or older.</strong> Members under 18 can&apos;t buy, make offers, post Wanted requests, deliver or sell.</p>
+            <p><strong className="text-foreground">18 or older.</strong> Members under 18 can’t buy, make offers, post Wanted requests, deliver or sell.</p>
             <p><strong className="text-foreground">In good standing:</strong> signed in, not banned, and with fewer than 3 active Declutter strikes.</p>
             <p><strong className="text-foreground">Items in Louisiana.</strong> Items and pickups are in Louisiana. Buyers may live anywhere.</p>
             <p>Sellers can list without setting up payouts. A seller sets up payouts with Stripe at their first paid sale, and the sale money is held until that setup is finished. Buyers save a card before making an offer or buying.</p>
@@ -290,15 +290,15 @@ export const TermsContent = () => {
         title="Listing an item"
         body={
           <>
-            <p><strong className="text-foreground">Only your own personal things.</strong> When you list, you confirm that you bought the item for your own personal or household use, that you&apos;re not in the business of selling items like it, that you don&apos;t sell things often, and that you&apos;ll keep the item until you hand it over. We keep your answers.</p>
+            <p><strong className="text-foreground">Only your own personal things.</strong> When you list, you confirm that you bought the item for your own personal or household use, that you’re not in the business of selling items like it, that you don’t sell things often, and that you’ll keep the item until you hand it over. We keep your answers.</p>
             <p><strong className="text-foreground">Photos:</strong> at least 1 and at most 12 photos you took of the actual item. The app removes location data from them.</p>
             <p><strong className="text-foreground">Be honest.</strong> The title, description, category, size and condition must describe the item accurately, including any damage or missing parts. The app can draft these from your photos; you must read and correct the draft, and you are responsible for every word of your listing.</p>
-            <p><strong className="text-foreground">Review:</strong> a listing goes live when you post it. One our automatic check flags, or can&apos;t finish checking, waits for a Louisiana Helpr admin first. We may remove any listing that breaks these terms.</p>
-            <p><strong className="text-foreground">Price:</strong> from $1 to $1,000 per item, plus a private lowest price you&apos;ll accept. Set the lowest price equal to the price if you don&apos;t want it to drop.</p>
-            <p><strong className="text-foreground">Location and times:</strong> your pickup address stays private; buyers see an area name (it can&apos;t contain your house number or street address). You set your usual weekly pickup times.</p>
+            <p><strong className="text-foreground">Review:</strong> a listing goes live when you post it. One our automatic check flags, or can’t finish checking, waits for a Louisiana Helpr admin first. We may remove any listing that breaks these terms.</p>
+            <p><strong className="text-foreground">Price:</strong> from $1 to $1,000 per item, plus a private lowest price you’ll accept. Set the lowest price equal to the price if you don’t want it to drop.</p>
+            <p><strong className="text-foreground">Location and times:</strong> your pickup address stays private; buyers see an area name (it can’t contain your house number or street address). You set your usual weekly pickup times.</p>
             <p><strong className="text-foreground">Porch or door:</strong> porch pickup is on for your items unless you turn it off in your Declutter settings (or when you finish a saved draft). You can change the ways on a live listing from Manage, then Edit.</p>
-            <p><strong className="text-foreground">Managing a listing:</strong> while it&apos;s for sale you can change its price or lowest price (never above the price it was first listed at), stop or restart the evening price drops, pause it (hidden from buyers, open offers close, nothing is charged) and relist it.</p>
-            <p><strong className="text-foreground">Taking it down</strong> is free any time before an offer is accepted or someone buys it; open offers close and those buyers are told. Backing out after you&apos;ve accepted is a strike.</p>
+            <p><strong className="text-foreground">Managing a listing:</strong> while it’s for sale you can change its price or lowest price (never above the price it was first listed at), stop or restart the evening price drops, pause it (hidden from buyers, open offers close, nothing is charged) and relist it.</p>
+            <p><strong className="text-foreground">Taking it down</strong> is free any time before an offer is accepted or someone buys it; open offers close and those buyers are told. Backing out after you’ve accepted is a strike.</p>
           </>
         }
       />
@@ -314,9 +314,9 @@ export const TermsContent = () => {
         title="Offers and price drops"
         body={
           <>
-            <p><strong className="text-foreground">Offers:</strong> at least half of today&apos;s price (and at least $1). The side whose turn it is has 48 hours to accept, say no or answer with another price; each answer restarts the 48 hours. If nobody answers, the offer expires with no strike. You can take an offer back before it&apos;s accepted.</p>
-            <p>One open offer per item, and at most 3 new offers on the same item in 24 hours. The first offer accepted gets the item; every other open offer closes and nobody is charged. If an offer is accepted, you pay the accepted amount or today&apos;s price, whichever is lower.</p>
-            <p><strong className="text-foreground">Evening price drops:</strong> every evening the price of each unsold item drops by the step its seller picked (5%, 10%, 15% or 20%), at most once a day, and stops a little above the seller&apos;s private lowest price at a point chosen at random. Open offers keep their amounts.</p>
+            <p><strong className="text-foreground">Offers:</strong> at least half of today’s price (and at least $1). The side whose turn it is has 48 hours to accept, say no or answer with another price; each answer restarts the 48 hours. If nobody answers, the offer expires with no strike. You can take an offer back before it’s accepted.</p>
+            <p>One open offer per item, and at most 3 new offers on the same item in 24 hours. The first offer accepted gets the item; every other open offer closes and nobody is charged. If an offer is accepted, you pay the accepted amount or today’s price, whichever is lower.</p>
+            <p><strong className="text-foreground">Evening price drops:</strong> every evening the price of each unsold item drops by the step its seller picked (5%, 10%, 15% or 20%), at most once a day, and stops a little above the seller’s private lowest price at a point chosen at random. Open offers keep their amounts.</p>
           </>
         }
       />
@@ -325,9 +325,9 @@ export const TermsContent = () => {
         title="Checkout and what buyers pay"
         body={
           <>
-            <p><strong className="text-foreground">Time to check out.</strong> Buy now holds an item for 30 minutes while you check out; an accepted offer gives you 24 hours to pay. On an accepted offer we remind you 2 hours before the end. Missing the deadline on an accepted offer is 1 Declutter strike, and the item goes back on sale. If you tapped Buy now and don&apos;t pay, the item just goes back on sale, with no strike. When an item goes back on sale, the offers its hold closed open again. A payment that arrives after the hold has ended is refunded in full.</p>
+            <p><strong className="text-foreground">Time to check out.</strong> Buy now holds an item for 30 minutes while you check out; an accepted offer gives you 24 hours to pay. On an accepted offer we remind you 2 hours before the end. Missing the deadline on an accepted offer is 1 Declutter strike, and the item goes back on sale. If you tapped Buy now and don’t pay, the item just goes back on sale, with no strike. When an item goes back on sale, the offers its hold closed open again. A payment that arrives after the hold has ended is refunded in full.</p>
             <p>Your saved card is charged only when you check out and pay, or automatically in a part of Louisiana Helpr where you turned on automatic charges.</p>
-            <p><strong className="text-foreground">What you pay:</strong> the item price plus a buyer&apos;s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout, which covers running Declutter and card processing. You see one total before you pay, delivery included.</p>
+            <p><strong className="text-foreground">What you pay:</strong> the item price plus a buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout, which covers running Declutter and card processing. You see one total before you pay, delivery included.</p>
             <p>Items from the same seller go into one checkout: one payment, one pickup or delivery.</p>
             <p><strong className="text-foreground">Sellers pay no fee</strong> and receive the whole item price, less anything they owe from a sale they cancelled. We hold the payment through Stripe until the sale is final.</p>
           </>
@@ -338,12 +338,12 @@ export const TermsContent = () => {
         title="Pickup and handover"
         body={
           <>
-            <p>Every pickup and delivery happens within 7 days of paying. Before you pay you see only the seller&apos;s area and the distance; right after you pay you get the exact address. If the pickup time passes and 7 days go by with nothing said, the address closes; your messages stay open.</p>
-            <p><strong className="text-foreground">Pickup:</strong> you book a 30-minute slot in the seller&apos;s pickup times. Each of you may move it once.</p>
-            <p><strong className="text-foreground">Porch pickup:</strong> the seller sets the item out, posts a photo and may add a short note on where it is. You collect it and tap &ldquo;I got it&rdquo;, or take a photo and tap &ldquo;Picked up&rdquo;. If you haven&apos;t collected it by the time the seller said it stays out, the seller may bring it in, and it counts as you not showing up.</p>
-            <p><strong className="text-foreground">At the door:</strong> you tap &ldquo;I got it&rdquo;, or the seller taps &ldquo;Picked up&rdquo;. After a seller&apos;s &ldquo;Picked up&rdquo; we ask you to confirm; if you don&apos;t answer, the seller is paid about 48 hours later unless you report a problem.</p>
-            <p>If nobody confirms a pickup at the door or a meeting spot, the money stays held until one of you does. We remind you both, and after 60 days Louisiana Helpr decides. A porch pickup counts as done 24 hours after the later of the pickup time and the seller&apos;s set-out photo, unless a problem was reported.</p>
-            <p><strong className="text-foreground">Someone didn&apos;t show:</strong> 15 minutes after the booked time the waiting side can say so. If the buyer says the seller didn&apos;t show, or that a seller delivery didn&apos;t come, the seller has 24 hours to answer: with no answer the buyer is refunded and the seller gets a strike; with an answer the money stays held and Louisiana Helpr decides, and nobody gets a strike until then. A buyer who misses a pickup may rebook once; a second miss cancels the sale.</p>
+            <p>Every pickup and delivery happens within 7 days of paying. Before you pay you see only the seller’s area and the distance; right after you pay you get the exact address. If the pickup time passes and 7 days go by with nothing said, the address closes; your messages stay open.</p>
+            <p><strong className="text-foreground">Pickup:</strong> you book a 30-minute slot in the seller’s pickup times. Each of you may move it once.</p>
+            <p><strong className="text-foreground">Porch pickup:</strong> the seller sets the item out, posts a photo and may add a short note on where it is. You collect it and tap &ldquo;I got it&rdquo;, or take a photo and tap &ldquo;Picked up&rdquo;. If you haven’t collected it by the time the seller said it stays out, the seller may bring it in, and it counts as you not showing up.</p>
+            <p><strong className="text-foreground">At the door:</strong> you tap &ldquo;I got it&rdquo;, or the seller taps &ldquo;Picked up&rdquo;. After a seller’s &ldquo;Picked up&rdquo; we ask you to confirm; if you don’t answer, the seller is paid about 48 hours later unless you report a problem.</p>
+            <p>If nobody confirms a pickup at the door or a meeting spot, the money stays held until one of you does. We remind you both, and after 60 days Louisiana Helpr decides. A porch pickup counts as done 24 hours after the later of the pickup time and the seller’s set-out photo, unless a problem was reported.</p>
+            <p><strong className="text-foreground">Someone didn’t show:</strong> 15 minutes after the booked time the waiting side can say so. If the buyer says the seller didn’t show, or that a seller delivery didn’t come, the seller has 24 hours to answer: with no answer the buyer is refunded and the seller gets a strike; with an answer the money stays held and Louisiana Helpr decides, and nobody gets a strike until then. A buyer who misses a pickup may rebook once; a second miss cancels the sale.</p>
             <p><strong className="text-foreground">Report a problem:</strong> either of you can report a problem until the sale is final. The money stays held while Louisiana Helpr looks at both sides&apos; photos and messages and decides.</p>
           </>
         }
@@ -354,12 +354,12 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Price:</strong> $6, plus $1.50 for each road mile, plus $20 for each large item and $40 for each extra-large item. Road miles are estimated from the straight-line distance (times 1.3, rounded up, at least 1 mile). There is no distance limit. Delivery is offered when every item is at one pickup address.</p>
-            <p>A Helpr takes the delivery, picks the pickup time within the seller&apos;s times and the 7 days, takes a photo at pickup and leaves the item at your door with a photo. Then you tap &ldquo;I got it&rdquo;, or it counts as done 24 hours after the drop-off.</p>
-            <p><strong className="text-foreground">No Helpr in 48 hours:</strong> everything you paid for delivery comes back to you. Then you pick it up at the seller&apos;s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>
-            <p><strong className="text-foreground">Raising the pay:</strong> while you wait, you may raise the delivery pay, at least $5 at a time in whole dollars, at most $150 in total for one delivery, and not in the last hour of the 48 hours. You see what the raise costs before you pay, and the Helpr gets the whole raise. A refunded raise comes back in full, unless you cancel for your own reason, when most of it comes back; if the seller&apos;s fault cancels a raised delivery, it comes back in full at the seller&apos;s cost.</p>
+            <p>A Helpr takes the delivery, picks the pickup time within the seller’s times and the 7 days, takes a photo at pickup and leaves the item at your door with a photo. Then you tap &ldquo;I got it&rdquo;, or it counts as done 24 hours after the drop-off.</p>
+            <p><strong className="text-foreground">No Helpr in 48 hours:</strong> everything you paid for delivery comes back to you. Then you pick it up at the seller’s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>
+            <p><strong className="text-foreground">Raising the pay:</strong> while you wait, you may raise the delivery pay, at least $5 at a time in whole dollars, at most $150 in total for one delivery, and not in the last hour of the 48 hours. You see what the raise costs before you pay, and the Helpr gets the whole raise. A refunded raise comes back in full, unless you cancel for your own reason, when most of it comes back; if the seller’s fault cancels a raised delivery, it comes back in full at the seller’s cost.</p>
             <p><strong className="text-foreground">Who can deliver:</strong> a member who is 18 or older, is not banned, has fewer than 3 Declutter strikes and is not the buyer or seller. You set up payouts after you take a delivery; your pay is held until that is done. Large items need a truck; extra-large items a truck and a second person.</p>
-            <p><strong className="text-foreground">The Helpr&apos;s pay:</strong> the take-home amount the delivery shows before the Helpr takes it, with any raise added in full, paid in whole dollars rounded down; Louisiana Helpr keeps the leftover cents.</p>
-            <p>A Helpr who backs out less than 2 hours before the pickup, or doesn&apos;t pick up within 2 hours of the pickup time, gets a strike on the jobs strike ladder. If the item is damaged on the way, you get everything back, the seller is still paid, and the Helpr isn&apos;t paid. If the Helpr already picked up the item and the sale is refunded for the seller&apos;s fault, the Helpr is paid for the trip and what you paid for delivery is not refunded.</p>
+            <p><strong className="text-foreground">The Helpr’s pay:</strong> the take-home amount the delivery shows before the Helpr takes it, with any raise added in full, paid in whole dollars rounded down; Louisiana Helpr keeps the leftover cents.</p>
+            <p>A Helpr who backs out less than 2 hours before the pickup, or doesn’t pick up within 2 hours of the pickup time, gets a strike on the jobs strike ladder. If the item is damaged on the way, you get everything back, the seller is still paid, and the Helpr isn’t paid. If the Helpr already picked up the item and the sale is refunded for the seller’s fault, the Helpr is paid for the trip and what you paid for delivery is not refunded.</p>
           </>
         }
       />
@@ -370,7 +370,7 @@ export const TermsContent = () => {
           <>
             <p>A seller may offer to deliver: one flat rate per order in whole dollars, from $5 to $150; a range of 5, 10, 25 or 50 miles from their pickup address (10 unless they change it); and weekly 1-hour delivery slots. The seller keeps the whole delivery rate; Louisiana Helpr takes no cut of it. The seller can turn delivery off for an item.</p>
             <p>At checkout it shows only when your address is in range and a time is open. You book a slot from 24 hours ahead up to 14 days out and choose &ldquo;Leave it at my door&rdquo; (left with a photo, confirmed like a porch pickup) or &ldquo;Hand it to me&rdquo; (if nobody is home, report a problem and an admin decides). The seller sees your address only after you pay. Either of you may ask to move the time, at most 3 times each.</p>
-            <p><strong className="text-foreground">Cancelling:</strong> you may cancel a paid seller delivery until 24 hours before the slot and get most of the payment back; after that, report a problem. A seller who cancels a paid delivery refunds you in full at the seller&apos;s cost and gets a Declutter strike.</p>
+            <p><strong className="text-foreground">Cancelling:</strong> you may cancel a paid seller delivery until 24 hours before the slot and get most of the payment back; after that, report a problem. A seller who cancels a paid delivery refunds you in full at the seller’s cost and gets a Declutter strike.</p>
           </>
         }
       />
@@ -382,15 +382,15 @@ export const TermsContent = () => {
         title="Refunds and when the sale is final"
         body={
           <>
-            <p><strong className="text-foreground">You always get 24 hours.</strong> However the pickup is confirmed, you have 24 hours after pickup to ask for a refund, unless Louisiana Helpr has already decided a problem on that order. The seller can refund all of it (most of the payment comes back to you, and the item goes back to the seller), offer to refund part of it (exactly the amount offered), or decline (you can then report a problem, and Louisiana Helpr decides). If the seller doesn&apos;t answer within 24 hours, Louisiana Helpr decides.</p>
+            <p><strong className="text-foreground">You always get 24 hours.</strong> However the pickup is confirmed, you have 24 hours after pickup to ask for a refund, unless Louisiana Helpr has already decided a problem on that order. The seller can refund all of it (most of the payment comes back to you, and the item goes back to the seller), offer to refund part of it (exactly the amount offered), or decline (you can then report a problem, and Louisiana Helpr decides). If the seller doesn’t answer within 24 hours, Louisiana Helpr decides.</p>
             <p><strong className="text-foreground">The seller is paid when the sale is final:</strong> 24 hours after pickup with no refund asked and no problem open, or once Louisiana Helpr has decided. After that the item is yours as is, with no returns.</p>
             <ul className="list-disc pl-4 space-y-0.5">
               <li><strong className="text-foreground">Our mistake</strong> (a duplicate charge, a payment on a closed order): everything back.</li>
-              <li><strong className="text-foreground">Not as described, seller no-show, seller backs out or blocks you after you paid:</strong> everything back, at the seller&apos;s cost, and the seller gets a strike. The same full refund applies if the seller can no longer sell when you pay.</li>
+              <li><strong className="text-foreground">Not as described, seller no-show, seller backs out or blocks you after you paid:</strong> everything back, at the seller’s cost, and the seller gets a strike. The same full refund applies if the seller can no longer sell when you pay.</li>
               <li><strong className="text-foreground">Damaged in Helpr delivery:</strong> everything back, delivery included.</li>
               <li><strong className="text-foreground">A delivery that falls through with less than 48 hours left:</strong> everything paid for delivery and most of the rest; no strike.</li>
               <li><strong className="text-foreground">Buyer never picks up, or misses a pickup twice:</strong> the item price back, and a buyer strike.</li>
-              <li><strong className="text-foreground">Buyer cancels, pays twice by restarting checkout, or nobody&apos;s fault:</strong> most of the payment back.</li>
+              <li><strong className="text-foreground">Buyer cancels, pays twice by restarting checkout, or nobody’s fault:</strong> most of the payment back.</li>
               <li><strong className="text-foreground">Missed the 24-hour checkout on an accepted offer:</strong> nothing was charged; a buyer strike.</li>
             </ul>
           </>
@@ -413,8 +413,8 @@ export const TermsContent = () => {
         title="Fair play, questions and messages"
         body={
           <>
-            <p>No offers on your own items, and no fake activity to push a price or find a seller&apos;s lowest price. Offers from someone sharing the seller&apos;s household, phone or card are flagged; a member proven to have made fake offers is removed from Declutter. Pay only through checkout: off-app payments are handled exactly as for jobs.</p>
-            <p>Questions and answers show on the item page; the asker is shown only as &ldquo;a neighbor&rdquo;. They, and listings, can&apos;t contain phone numbers, emails, payment handles or other contact details. You can ask up to 20 questions a day. Private messages open only after checkout, between that buyer and seller.</p>
+            <p>No offers on your own items, and no fake activity to push a price or find a seller’s lowest price. Offers from someone sharing the seller’s household, phone or card are flagged; a member proven to have made fake offers is removed from Declutter. Pay only through checkout: off-app payments are handled exactly as for jobs.</p>
+            <p>Questions and answers show on the item page; the asker is shown only as &ldquo;a neighbor&rdquo;. They, and listings, can’t contain phone numbers, emails, payment handles or other contact details. You can ask up to 20 questions a day. Private messages open only after checkout, between that buyer and seller.</p>
           </>
         }
       />
@@ -424,10 +424,10 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Add a Helpr:</strong> after you pay, you can book a Helpr to put an item together, hang it or set it up. It is an ordinary Helpr job under the normal job rules, paid separately. If the sale is refunded because the seller failed, that job is cancelled and everything you paid for it comes back, except the one-time account setup fee.</p>
-            <p><strong className="text-foreground">Haul-away:</strong> an item unsold 14 days after it went up for sale (or off sale without selling) can be taken by a Helpr to donation, or the dump if donation won&apos;t take it. Up to 10 items from one pickup address per trip; it is an ordinary Helpr job you price and pay for. Booking takes the items off sale. A paused item must be relisted first.</p>
+            <p><strong className="text-foreground">Haul-away:</strong> an item unsold 14 days after it went up for sale (or off sale without selling) can be taken by a Helpr to donation, or the dump if donation won’t take it. Up to 10 items from one pickup address per trip; it is an ordinary Helpr job you price and pay for. Booking takes the items off sale. A paused item must be relisted first.</p>
             <p><strong className="text-foreground">Moving out:</strong> photograph each room and the app drafts up to 15 listings at a time for you to check and price. A moving sale can show its name, dates and move-out date (up to 180 days away) on your profile, never your address. Room photos are used once and never stored.</p>
             <p><strong className="text-foreground">Price hint:</strong> what similar items sold for nearby, worked out only from real Declutter sales, and shown only when there are enough of them. It is a guide, not a promise.</p>
-            <p><strong className="text-foreground">Wanted posts:</strong> post what you&apos;re looking for and the most you&apos;d pay for the item, before our buyer&apos;s fee; a post lasts 30 days unless you close it. Sellers near you can always see it, with your first name and last initial and about how far away, never your address, and a seller can answer with an offer at or under your price.</p>
+            <p><strong className="text-foreground">Wanted posts:</strong> post what you’re looking for and the most you’d pay for the item, before our buyer’s fee; a post lasts 30 days unless you close it. Sellers near you can always see it, with your first name and last initial and about how far away, never your address, and a seller can answer with an offer at or under your price.</p>
           </>
         }
       />
@@ -436,8 +436,8 @@ export const TermsContent = () => {
         title="Our role, safety and pauses"
         body={
           <>
-            <p><strong className="text-foreground">Each sale is between the buyer and the seller.</strong> We don&apos;t own, inspect, store, test or guarantee any item. Our checks look for banned items and rule-breaking; they are not a promise that an item is safe, genuine, legal, working or as described. The disclaimers and limitation of liability below apply to Declutter sales and deliveries as they do to jobs.</p>
-            <p>You meet other members at your own risk. Porch pickup means you never have to meet; never pay or take payment outside the app; report anything that doesn&apos;t feel right.</p>
+            <p><strong className="text-foreground">Each sale is between the buyer and the seller.</strong> We don’t own, inspect, store, test or guarantee any item. Our checks look for banned items and rule-breaking; they are not a promise that an item is safe, genuine, legal, working or as described. The disclaimers and limitation of liability below apply to Declutter sales and deliveries as they do to jobs.</p>
+            <p>You meet other members at your own risk. Porch pickup means you never have to meet; never pay or take payment outside the app; report anything that doesn’t feel right.</p>
             <p>In severe weather or another emergency we may pause Declutter for all of Louisiana or chosen parishes: the checkout and pickup clocks stop and no new strikes are given until the pause ends. If we turn Declutter off, sales already agreed can still be paid for and handed over, with no strike for a sale the shutdown interrupted.</p>
           </>
         }
@@ -447,8 +447,8 @@ export const TermsContent = () => {
         title="Declutter and taxes"
         body={
           <>
-            <p>Louisiana exempts occasional sales by someone who is not in the business of selling. That is why every seller confirms the four statements when they list. A seller who lists like a business may be flagged, and a flagged seller can&apos;t complete a Declutter sale until our tax step is ready.</p>
-            <p>Taxes on your own income from selling or delivering are your responsibility. We don&apos;t give tax advice: ask a tax professional about your situation.</p>
+            <p>Louisiana exempts occasional sales by someone who is not in the business of selling. That is why every seller confirms the four statements when they list. A seller who lists like a business may be flagged, and a flagged seller can’t complete a Declutter sale until our tax step is ready.</p>
+            <p>Taxes on your own income from selling or delivering are your responsibility. We don’t give tax advice; the IRS publishes the rules (<a href="https://www.irs.gov/businesses/understanding-your-form-1099-k" target="_blank" rel="noopener noreferrer" className="link-standard">IRS 1099-K guidance</a>).</p>
           </>
         }
       />
@@ -457,9 +457,9 @@ export const TermsContent = () => {
         title="Declutter privacy and your account"
         body={
           <>
-            <p>Before a buyer pays, they see your area name and about how far away the item is; the exact address goes only to the buyer who paid or the Helpr who took the delivery. Listing photos are shown to members, and anyone with a photo&apos;s link can open it; porch, delivery and problem photos stay with the people in that sale and our admins.</p>
+            <p>Before a buyer pays, they see your area name and about how far away the item is; the exact address goes only to the buyer who paid or the Helpr who took the delivery. Listing photos are shown to members, and anyone with a photo’s link can open it; porch, delivery and problem photos stay with the people in that sale and our admins.</p>
             <p>The photos and text of your listing, and room photos when moving out, are sent to our AI provider to draft and check the listing.</p>
-            <p>You can&apos;t delete your account while a Declutter sale or delivery is in progress. After you delete it, your Declutter photos are removed, your Declutter strikes stay {idOn ? "tied to your verified ID" : "on record"}, and your finished sales stay visible to the other side with you shown as &ldquo;Former member&rdquo;.</p>
+            <p>You can’t delete your account while a Declutter sale or delivery is in progress. After you delete it, your Declutter photos are removed, your Declutter strikes stay {idOn ? "tied to your verified ID" : "on record"}, and your finished sales stay visible to the other side with you shown as &ldquo;Former member&rdquo;.</p>
             <p>Declutter always emails your sale, payout and refund receipts. Offers, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings. Listings and questions come only as a push notification and in-app alert.</p>
             <p>After a handover, buyer and seller can review each other with stars, quick tags and a comment, hidden until both have reviewed or 14 days pass. Declutter reviews count toward the same star rating used for jobs.</p>
           </>

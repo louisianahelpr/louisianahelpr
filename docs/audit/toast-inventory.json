@@ -10444,7 +10444,7 @@
     },
     {
       "file": "src/components/profile/PasswordResetCard.tsx",
-      "line": 56,
+      "line": 57,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10454,7 +10454,7 @@
     },
     {
       "file": "src/components/profile/PasswordResetCard.tsx",
-      "line": 59,
+      "line": 63,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",

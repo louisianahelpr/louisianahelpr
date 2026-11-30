@@ -3,7 +3,11 @@
  * (fetchMyPayouts) to the paid cart lines' item titles; a sale counts in Earned once its payout succeeded, on the day
  * it was sent.
  *
- * @mutate src/lib/declutter/salePayouts.ts |   const sent = rows.filter((r) => r.status === "succeeded" && r.executed_at && (sinceMs === null \|\| Date.parse(r.executed_at) >= sinceMs)); |   const sent = rows.filter((r) => sinceMs === null \|\| Date.parse(r.executed_at ?? "0") >= sinceMs);
+ * @mutate src/lib/declutter/salePayouts.ts |     if (!inRange(r)) continue; |     void inRange;
+ * @mutate src/lib/declutter/salePayouts.ts |     if (r.status === "succeeded") { |     if (r.status !== "settled_by_hand") {
+ * @mutate src/lib/declutter/salePayouts.ts |       cents += r.settled_by_hand_cents; |       cents += r.amount_cents;
+ * @mutate src/lib/declutter/salePayouts.ts |       cents += typeof r.settled_by_hand_cents === "number" ? r.settled_by_hand_cents : r.amount_cents; |       cents += r.amount_cents;
+ * @mutate src/lib/declutter/salePayouts.ts |     } else if (r.status === "settled_by_hand" && typeof r.settled_by_hand_cents === "number" && r.settled_by_hand_cents > 0) { |     } else if (false) {
  * @mutate src/lib/declutter/salePayouts.ts |     .filter((p) => p.status !== "nothing_due") |     .filter(() => true)
  * @mutate src/lib/declutter/salePayouts.ts |       const title = t.length === 0 ? "Declutter sale" : t.length === 1 ? t[0] : `${t[0]} and ${t.length - 1} more`; |       const title = "Declutter sale";
  * @mutate src/lib/declutter/salePayouts.ts |   if (r.status === "failed") return "Didn't go through"; |
@@ -45,6 +49,24 @@ describe("Declutter sale payouts in Money > Earned (A3-56)", () => {
       pay("c", "pending", 9999, null), pay("d", "failed", 7777, null)].map((r) => ({ ...r, title: "x" })) as SalePayout[];
     expect(salesEarnedIn(rows, null)).toEqual({ cents: 5000, count: 2 });
     expect(salesEarnedIn(rows, Date.parse("2026-10-01T00:00:00Z"))).toEqual({ cents: 4000, count: 1 });
+  });
+
+  it("Q2837: a payout settled by hand counts at the amount paid by hand, on the day it was settled", () => {
+    const rows = [
+      { ...pay("a", "succeeded", 4000, "2026-10-29T15:00:00Z") },
+      // Settled by hand with a Stripe transfer named: 'succeeded', at the amount staff paid.
+      { ...pay("t", "succeeded", 2000, "2026-11-10T15:00:00Z"), settled_by_hand_cents: 1500 },
+      { ...pay("h", "settled_by_hand", 3000, "2026-11-07T15:00:00Z"), settled_by_hand_cents: 2750 },
+      { ...pay("old", "settled_by_hand", 900, "2026-09-01T15:00:00Z"), settled_by_hand_cents: 900 },
+      // Not readable yet (before the grant) or nothing paid: left out, never guessed from amount_cents.
+      { ...pay("u", "settled_by_hand", 5000, "2026-11-08T15:00:00Z") },
+      { ...pay("z", "settled_by_hand", 5000, "2026-11-08T15:00:00Z"), settled_by_hand_cents: 0 },
+      { ...pay("p", "pending", 9999, null), settled_by_hand_cents: 9999 },
+      // A payout that did not go through never counts, even one stamped with a time.
+      { ...pay("f", "failed", 8888, "2026-11-09T15:00:00Z") },
+    ].map((r) => ({ ...r, title: "x" })) as SalePayout[];
+    expect(salesEarnedIn(rows, null)).toEqual({ cents: 4000 + 1500 + 2750 + 900, count: 4 });
+    expect(salesEarnedIn(rows, Date.parse("2026-10-01T00:00:00Z"))).toEqual({ cents: 4000 + 1500 + 2750, count: 3 });
   });
 
   it("each row's words: Paid <day> / Not sent yet / Didn't go through", () => {

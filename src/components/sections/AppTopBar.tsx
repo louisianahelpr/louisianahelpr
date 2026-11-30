@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Plus, Settings } from "lucide-react";
-import { mineToDoCount, type SectionMineMenu } from "./sectionMine";
+import { DOCK_COUNTED_SECTIONS, mineToDoCount, type SectionMineMenu } from "./sectionMine";
 import { useNavigate } from "react-router-dom";
 import HelprMark from "@/components/HelprMark";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -163,6 +163,8 @@ export function AppTopBar({
   const [mineOpen, setMineOpen] = useState(false);
   const [mineAsked, setMineAsked] = useState(false);
   const mineToDo = mineToDoCount(mine);
+  // #117: the dock tab of this section already shows the count; the photo draws its dot only where nothing else does.
+  const mineDot = mineToDo > 0 && !(section && DOCK_COUNTED_SECTIONS.has(section));
   const { t: tr } = useLanguage();
   // Nav redesign (owner 2026-11-06): the phone's section bars name their section; the Explore chips row left with
   // Explore (the bottom bar switches sections now). `explore` and `section` stay for the desktop bar.
@@ -211,7 +213,7 @@ export function AppTopBar({
           className="relative"
         >
           <UserAvatar userId={user.id} src={profile?.avatar_url} name={profile?.full_name} pixelSize={72} alt="" className="w-9 h-9" />
-          {mineToDo > 0 && <span data-top-bar-badge="mine" aria-hidden className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-background" style={{ background: "hsl(var(--alert))" }} />}
+          {mineDot && <span data-top-bar-badge="mine" aria-hidden className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-background" style={{ background: "hsl(var(--alert))" }} />}
         </Button>
       )}
     </>

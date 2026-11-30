@@ -19,7 +19,9 @@
  * @mutate src/components/sections/AppTopBar.tsx |             <div data-testid="app-top-bar-search" className="flex min-w-0 shrink-0 justify-end has-[[data-search-open]]:flex-1">{search}</div> | {null}
  * @mutate src/components/sections/AppTopBar.tsx | <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> | <h1 className="sr-only">{title}</h1>
  * @mutate src/components/sections/AppTopBar.tsx |           onClick={() => { if (mine) { setMineAsked(true); setMineOpen(true); } else navigate("/profile"); }} |           onClick={() => navigate("/profile")}
- * @mutate src/components/sections/AppTopBar.tsx |           {mineToDo > 0 && <span data-top-bar-badge="mine" | {false && <span data-top-bar-badge="mine"
+ * @mutate src/components/sections/AppTopBar.tsx |           {mineDot && <span data-top-bar-badge="mine" | {false && <span data-top-bar-badge="mine"
+ * @mutate src/components/sections/AppTopBar.tsx | const mineDot = mineToDo > 0 && !(section && DOCK_COUNTED_SECTIONS.has(section)); | const mineDot = mineToDo > 0;
+ * @mutate src/components/sections/sectionMine.ts | new Set(["jobs", "declutter", "shops"]) | new Set(["jobs", "shops"])
  * @mutate src/components/sections/sectionMine.ts | (i.count && i.count > 0 ? i.count : 0) | 0
  * @mutate src/components/sections/MySectionSheet.tsx |                   {i.count !== undefined && i.count > 0 && ( |                   {false && (
  * @mutate src/components/sections/MySectionSheet.tsx |           <Link to="/profile" onClick={close} data-mine-profile="" className={ROW}> |           <Link to="/profile" onClick={close} data-mine-profile="" className={ROW} hidden>
@@ -41,6 +43,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
+import { phoneDockItems } from "@/components/mobileNav/dockItems";
+import { DOCK_COUNTED_SECTIONS } from "@/components/sections/sectionMine";
+import { SECTIONS } from "@/components/sections/sectionsConfig";
 
 vi.mock("@/integrations/supabase/client", async () => (await import("./helpers/emptySupabaseClient")).emptySupabaseModule());
 const view = vi.hoisted(() => ({ desktop: false }));
@@ -83,6 +88,9 @@ const MINE: SectionMineMenu = {
   settings: { label: "Declutter settings", to: "/declutter/settings" },
 };
 
+/** The section a dock path opens (/jobs -> jobs). */
+const sectionKeyOfPath = (path: string) => SECTIONS.find((d) => d.path === path)?.key ?? path;
+
 describe("row 1: the search with the bell and the photo inline on its right (the compact top, owner 11-14)", () => {
   it("the bar is the search row; the title is a hidden h1; Messages (owner 11-14) but no '+'", async () => {
     render(<MemoryRouter><AppTopBar title="Declutter" explore section="declutter" search={<input aria-label="Search Declutter" />} mine={MINE} /></MemoryRouter>);
@@ -102,7 +110,8 @@ describe("row 1: the search with the bell and the photo inline on its right (the
     render(<MemoryRouter><AppTopBar title="Declutter" explore section="declutter" search={<span />} mine={MINE} /><Routes><Route path="*" element={<Where />} /></Routes></MemoryRouter>);
     const photo = screen.getByTestId("top-bar-profile");
     expect(photo).toHaveAccessibleName("My Declutter, 3 to do, TP"); // the initials the bare photo shows are part of its name (WCAG 2.5.3)
-    expect(photo.querySelector('[data-top-bar-badge="mine"]')).not.toBeNull();
+    // Polish audit 11-27 #117: the Declutter dock tab already wears this count, so the photo draws no second marker.
+    expect(photo.querySelector('[data-top-bar-badge="mine"]')).toBeNull();
     fireEvent.click(photo);
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("My Declutter", { selector: "h2, h3, [role=heading], *" })).toBeInTheDocument();
@@ -112,6 +121,21 @@ describe("row 1: the search with the bell and the photo inline on its right (the
     expect(sheet.querySelector('[data-mine-count="deliver"]')).toBeNull();
     fireEvent.click(within(sheet).getByRole("link", { name: "Selling, 1 to do" }));
     expect(screen.getByTestId("where").textContent).toBe("/declutter?tab=selling");
+  });
+
+  it("#117: the photo's dot shows only where no dock tab counts the section (Homes), never beside a counted tab", () => {
+    for (const section of ["jobs", "declutter", "shops"] as const) {
+      render(<MemoryRouter><AppTopBar title="X" explore section={section} search={<span />} mine={MINE} /></MemoryRouter>);
+      expect(screen.getByTestId("top-bar-profile").querySelector('[data-top-bar-badge="mine"]'), section).toBeNull();
+      cleanup();
+    }
+    render(<MemoryRouter><AppTopBar title="Homes" explore section="homes" search={<span />} mine={MINE} /></MemoryRouter>);
+    expect(screen.getByTestId("top-bar-profile").querySelector('[data-top-bar-badge="mine"]')).not.toBeNull();
+    cleanup();
+    // The list is exactly the dock's counted section tabs (a badgeKey), so the two cannot drift.
+    const counted = phoneDockItems().filter((i) => i.badgeKey).map((i) => sectionKeyOfPath(i.path)).sort();
+    expect(counted.length).toBeGreaterThan(1);
+    expect([...DOCK_COUNTED_SECTIONS].sort()).toEqual(counted);
   });
 
   it("nothing to do: no dot, and the photo is named after the menu", () => {

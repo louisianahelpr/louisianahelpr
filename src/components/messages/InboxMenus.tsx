@@ -98,7 +98,7 @@ export function MessagesMoreMenu({
   onTab,
   ...items
 }: InboxViewItemsProps & {
-  /** On a non-default filter the trigger wears the bark tint. */
+  /** On a non-default filter the trigger turns olive with a corner dot (audit 11-30 #95: no disc behind a header icon). */
   isDefaultFilter: boolean;
   /** No Active / All on a section with no threads (as before Q2231). */
   showTabs: boolean;
@@ -115,9 +115,10 @@ export function MessagesMoreMenu({
           aria-label={t("chat.inboxOptions")}
           title={t("chat.inboxOptions")}
           data-testid="messages-more"
-          className={`btn-press relative ${isDefaultFilter ? "text-muted-foreground" : "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))]"}`}
+          className={`btn-press relative ${isDefaultFilter ? "text-muted-foreground" : "text-[hsl(var(--bark))]"}`}
         >
           <ListFilter className="h-[18px] w-[18px]" aria-hidden />
+          {!isDefaultFilter && <span aria-hidden data-inbox-filter-dot="" className="absolute right-1 top-1 h-2 w-2 rounded-full" style={{ background: "hsl(var(--bark))" }} />}
         </RoundIconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

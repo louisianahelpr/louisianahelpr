@@ -3,7 +3,14 @@
  * (no accountant or lawyer): never send people to a CPA or tax pro; state the published rule and cite it. The note keeps
  * the IRS link and says the IRS rule plainly (income is reportable whether or not a 1099-K is issued).
  *
- * @mutate src/components/profile/EarningsTab.tsx | for the current numbers. What you earn here is income you report whether or not a 1099-K is issued (IRS). | for the current numbers, and talk to a tax professional about your situation.
+ * @mutate src/components/profile/EarningsTab.tsx | What you earn here is income you report whether or not a 1099-K is issued (IRS).{" "} | Talk to a tax professional about your situation.{" "}
+ *
+ * Polish audit 11-27 #72 (rest): the note is two short sentences and "Learn more" (no em dash, no "check the IRS's own
+ * guidance" sentence with its forced break); Receipts / More insights / Advanced analytics end in a 20px chevron, and no
+ * rule splits Receipts from More insights.
+ * @mutate src/components/profile/EarningsTab.tsx | Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. | If your payments pass the federal Form 1099-K reporting thresholds for the year, Stripe issues the form automatically — no action needed on your side.
+ * @mutate src/components/profile/EarningsTab.tsx | <MoneyRecordRows showPayouts={!!stripeData?.connected \|\| stripeBones} /> | <MoneyRecordRows showPayouts={!!stripeData?.connected \|\| stripeBones} /><SectionRule />
+ * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx | <ChevronRight className="h-5 w-5 shrink-0" | <ChevronRight className="h-3 w-3 shrink-0"
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -16,5 +23,22 @@ describe("the Money tab's tax note (JA-52)", () => {
     expect(src).toContain("https://www.irs.gov/businesses/understanding-your-form-1099-k");
     expect(src).toContain("income you report whether or not a 1099-K is issued (IRS)");
     expect(src).not.toMatch(/tax professional|tax pro\b|accountant|\bCPA\b/i);
+  });
+
+  it("#72: the note is short (no em dash, a Learn more link) and the money rows end in 20px chevrons with no rule between", () => {
+    const src = blankComments(readFileSync(resolve(__dirname, "../components/profile/EarningsTab.tsx"), "utf8"));
+    const note = src.slice(src.indexOf("Tax reporting:"), src.indexOf("</p>", src.indexOf("Tax reporting:")));
+    expect(note.length).toBeGreaterThan(100);
+    expect(note).not.toContain("—");
+    expect(note).toMatch(/>\s*Learn more\s*</);
+    // Under ~200 visible characters: two lines at the 11px size on a 390px phone, not eight.
+    expect(note.replace(/<[^>]+>|\{" "\}|className="[^"]*"|href="[^"]*"|target="[^"]*"|rel="[^"]*"/g, "").replace(/\s+/g, " ").length).toBeLessThan(260);
+    const rows = src.slice(src.indexOf("<MoneyRecordRows"), src.indexOf("<Collapsible>"));
+    expect(rows).not.toContain("<SectionRule");
+    expect(src.match(/<ChevronRight\s+className="h-5 w-5 shrink-0/g)?.length).toBe(2);
+    expect(src).not.toContain("&rsaquo;");
+    const recordRows = blankComments(readFileSync(resolve(__dirname, "../components/profile/earningsTab/MoneyRecordRows.tsx"), "utf8"));
+    expect(recordRows).toContain('<ChevronRight className="h-5 w-5 shrink-0"');
+    expect(recordRows).not.toContain("&rsaquo;");
   });
 });

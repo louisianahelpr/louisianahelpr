@@ -104,6 +104,13 @@ export const OWNER_WAIVERS = {
       "e2e-real-backend red all day on the Q104 anon request budget, press-every-control and the prod a11y sweep take 5-17 h and are red since 11-15; " +
       "OWNER-DECISIONS.md 11-23)",
   },
+  "1.0.6": {
+    checks: ["e2e-real-backend", "journeys", "press-every-control", "a11y-prod"],
+    decision:
+      'owner pop-up Mon 11-30 ~4:35 AM CST: "Waive for 1.0.6" (1.0.6 App Store submit only; the four robot checks red for days: ' +
+      "e2e-real-backend last 3 runs to 11-30, journeys 11-24/26/27, press-every-control 11-23/25/28, a11y-prod 11-23/25/27; " +
+      "test and write-contract stay enforced; OWNER-DECISIONS.md 11-30)",
+  },
 };
 
 /** Throws unless every requested id is waivable for this version; returns the waived id set. */

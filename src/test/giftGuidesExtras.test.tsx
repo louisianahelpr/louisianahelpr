@@ -172,7 +172,11 @@ describe("gift guides: a pick's photo that fails to load falls back to its initi
     const row = container.querySelectorAll("li[data-gift-pick]")[withPhoto];
     const img = row.querySelector("img.gg-thumb")!;
     expect(img.getAttribute("width")).toBe("52");
+    // Speed 11-29: a cutout first loads its sized copy; on error the original file is tried, then the letter tile.
     fireEvent.error(img);
+    const again = row.querySelector("img.gg-thumb");
+    expect(again?.getAttribute("src")).toBe(g.picks[withPhoto].image);
+    fireEvent.error(again!);
     expect(row.querySelector("img.gg-thumb")).toBeNull();
     expect(row.querySelector("[data-gift-letter]")?.textContent).toBe(storeLabel(g.picks[withPhoto]));
   });

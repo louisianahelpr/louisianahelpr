@@ -327,11 +327,12 @@ const Login = () => {
           <div className="flex flex-col items-center text-center gap-1.5" data-testid="login-card-head">
             {/* The H (links home) with the back arrow at the card's top-left (owner 11-21, AuthCardMarkRow). */}
             <AuthCardMarkRow />
-            {/* Signup-confusion 11-19: which form this is, before anything else (AuthModeTabs). */}
-            <div className="w-full mb-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div>
             {/* Polish audit 11-27 #4: the tab and the button already say "Log in"; the heading is for screen readers only. */}
             <h1 className="sr-only">{t("login.title")}</h1>
+            {/* Owner 11-30: the welcome line sits under the H and ABOVE the Log in / Create account tabs. */}
             <p className="text-ds-14 text-muted-foreground">{t("login.welcome")}</p>
+            {/* Signup-confusion 11-19: which form this is, right above the form (AuthModeTabs). */}
+            <div className="w-full mt-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div>
           </div>
         )}
         {mfaChallenge ? (

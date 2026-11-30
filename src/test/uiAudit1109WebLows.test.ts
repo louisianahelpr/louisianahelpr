@@ -39,13 +39,12 @@ describe("owner UI audit 11-09: web LOWs", () => {
     expect(forgot).not.toMatch(/<Mail\b/);
   });
 
-  // Design audit areas 11-18 #17: the line moved from the Terms text to under the Email field; still never under Continue.
-  it("F026: the one-reminder line sits under the Email field, not in the Terms text and not under Continue", () => {
+  // Design audit areas 11-18 #17 moved the line under the Email field; owner 11-30 took it off the screen entirely (the
+  // Privacy Policy's "Unfinished sign-up" paragraph discloses the one reminder). It never comes back under Continue.
+  it("F026: the one-reminder line is not on Create account at all (owner 11-30)", () => {
     const step1 = read("src/pages/auth/signup/SignupStep1.tsx");
-    const consent = step1.slice(step1.indexOf('id="policies-label"'), step1.indexOf('htmlFor="marketing-consent"'));
-    expect(consent).not.toContain('t("signup.mayEmailOnce")');
-    const emailArea = step1.slice(step1.indexOf('id="signup-email-error"'), step1.indexOf('id="policies-label"'));
-    expect(emailArea).toContain('t("signup.mayEmailOnce")');
+    expect(step1).not.toContain("signup.mayEmailOnce");
+    expect(step1).not.toContain("data-may-email-once");
   });
 
   it("F032: the 404 offers Browse Declutter and Browse jobs", () => {

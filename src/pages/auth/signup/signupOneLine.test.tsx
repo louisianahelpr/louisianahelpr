@@ -37,13 +37,13 @@ describe("sign-up step 1 fits one line per item", () => {
   // F021 (owner UI audit 11-09; lead's call 11-09, superseding the 10-25 "remove the stuff under the password"): the rule
   // shows under the field from the start and ticks off live; the error after Continue still names what is missing.
   // The list is the shared PasswordRuleList (also on Reset password, the F021 follow-up).
-  // @mutate src/components/auth/PasswordRuleList.tsx | {PASSWORD_RULES.map((r) => { | {[].map((r: (typeof PASSWORD_RULES)[number]) => {
+  // @mutate src/components/auth/PasswordRuleList.tsx | const unmet = PASSWORD_RULES.filter((r) => !r.test(password)); | const unmet: typeof PASSWORD_RULES = [];
   // @mutate src/pages/auth/signup/SignupStep1.tsx |           <PasswordRuleList password={password} />\n | \n
-  it("F021: the password rule shows under the field from the start, one tick per rule; the error still names what is missing", () => {
+  it("F021: the password rule shows under the field from the start (only the unmet parts, owner 11-30); the error still names what is missing", () => {
     expect(step1).toContain("<PasswordRuleList password={password} />");
-    expect(ruleList).toMatch(/PASSWORD_RULES\.map\(/);
+    expect(ruleList).toContain("const unmet = PASSWORD_RULES.filter((r) => !r.test(password));");
     expect(ruleList).toContain('t("signup.passwordHint", { n: PASSWORD_MIN_LENGTH })');
-    expect(ruleList).toMatch(/data-rule-met=\{met \? "true" : "false"\}/);
+    expect(ruleList).toContain('data-rule-met="false"');
     expect(en["signup.passwordHint"]).toMatch(/^At least \{n\} characters with a lowercase letter, a capital letter, a number and a symbol\.$/);
     expect(es["signup.passwordHint"]).toMatch(/\{n\}/);
     expect(step1).toMatch(/passwordProblem\(password\)/);

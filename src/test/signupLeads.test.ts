@@ -22,7 +22,7 @@
  * @mutate src/pages/auth/Signup.tsx | captureLead(email); // ONE | // ONE
  * @mutate src/lib/signupLead.ts |     capturedLeadRef.current = email;\n | \n
  * @mutate src/lib/signupLead.ts |     const replaces = capturedLeadRef.current;\n | \n
- * @mutate src/pages/auth/signup/SignupStep1.tsx |             {t("signup.mayEmailOnce")}\n | \n
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <p data-privacy-unfinished-signup=""> | <p data-privacy-gone="">
  * @mutate supabase/functions/email-unsubscribe/index.ts |     .from('signup_leads') |     .from('signup_leads_x')
  * @mutate supabase/migrations/20261012030524_admin_list_signup_leads.sql | REVOKE ALL ON FUNCTION public.admin_list_signup_leads() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.admin_list_signup_leads() FROM PUBLIC;
  * @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |   IF NOT COALESCE(public.has_role(auth.uid(), 'admin'::public.app_role), false) THEN | IF false THEN
@@ -184,10 +184,19 @@ describe("signup leads: client and unsubscribe layers", () => {
     expect(hook).toMatch(/queueRef\.current = queueRef\.current\.then\(\(\) => token\)\.then\(\(t\) => captureSignupLead\(email, source, replaces, t\)\);/);
   });
 
-  it("step 1 tells the visitor before it happens", () => {
-    // Spanish option (2026-10-29): the words come from en.ts through t().
-    expect(step1).toContain('{t("signup.mayEmailOnce")}');
-    expect(en["signup.mayEmailOnce"]).toBe("We may email once if you don't finish.");
+  // Owner 11-30 took "We may email once if you don't finish." off Create account; the Privacy Policy says it instead.
+  it("the Privacy Policy tells the visitor (the one-line notice left Create account, owner 11-30)", () => {
+    expect(step1).not.toContain("signup.mayEmailOnce");
+    expect("signup.mayEmailOnce" in en).toBe(false);
+    const privacy = blankComments(readFileSync(join(ROOT, "src/pages/info/legal/PrivacySection.tsx"), "utf8"));
+    const at = privacy.indexOf("data-privacy-unfinished-signup");
+    expect(at).toBeGreaterThan(0);
+    const para = privacy.slice(at, privacy.indexOf("</p>", at));
+    expect(para).toContain("Unfinished sign-up:");
+    expect(para).toContain("never your password");
+    expect(para).toContain("one email");
+    expect(para).toContain("unsubscribe");
+    expect(para).toContain("deleted after 30 days");
   });
 
   it("the one-click unsubscribe also stamps the lead, and a failed write is not reported as success", () => {

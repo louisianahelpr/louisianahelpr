@@ -134,6 +134,17 @@ export const enFrontDoor = {
   "fd.sup.t.other.field": "Your message",
   "fd.sup.t.other.submit": "Send message",
 
+  // What a bug report attaches (components/support/BugReportAttachments.tsx)
+  "fd.bug.what": "What we’ll send with your report",
+  "fd.bug.why": "So we can see what went wrong. No photos, passwords or card details.",
+  "fd.bug.screen": "Page you were on",
+  "fd.bug.route": "Web address",
+  "fd.bug.size": "Screen size",
+  "fd.bug.device": "Device",
+  "fd.bug.build": "App version",
+  "fd.bug.errors": "Problems the app noticed",
+  "fd.bug.none": "None",
+
   // Help center (/help): its own words (the questions and answers are helpCenterContent / helpCenterContentEs)
   "fd.help.title": "Help center",
   "fd.help.faq": "Frequently asked questions",

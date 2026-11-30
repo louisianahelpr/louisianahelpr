@@ -12,8 +12,8 @@
  * "[E2E DO NOT ACCEPT] automated lifecycle" jobs left in_progress.
  *
  * So the teardown DETACHES first: it rewrites each job's arrays without this
- * run's paths (the assigned helper may write both columns;
- * enforce_helper_jobs_column_whitelist) and deletes an object only once the row
+ * run's paths (with the service role: since Q2839 a client may not remove a
+ * proof path once the job is done or disputed) and deletes an object only once the row
  * that named it has been confirmed rewritten. A row that could not be rewritten
  * keeps its object.
  */

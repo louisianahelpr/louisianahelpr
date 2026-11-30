@@ -807,6 +807,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2259 lost sweep (20261103203204, lead PASS 11-03): verbatim (prod md5 ffe25aeb); only ship_lost joins full_seller_pays_fee.
       // Q2106 S3b (20261105042758): the gift share; the card fee on the card part only (see migration above).
       declutter_record_refund: "20261105042758_declutter_gift_refund_rows.sql 7a1149d2482fbbb0",
+      // Q2838 (20261130030445, lh-money-escrow reviewed): read-only of refunds. referral_member_has_completed_job only stops a
+      // fully refunded handed-over order from qualifying a referral; the AFTER INSERT trigger on declutter_refunds takes the
+      // referral credit back (referral_unsettle_for). Neither records a refund nor reads or changes its amount, fee or policy.
+      referral_member_has_completed_job: "20261130030445_referral_bonus_reversed_on_refund.sql 3577de8948969047",
+      referral_bonus_reverse_on_declutter_refund: "20261130030445_referral_bonus_reversed_on_refund.sql 8a0d959a79d8d4fd",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.
@@ -980,6 +985,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2259 lost sweep (lead PASS 11-03): the reason CHECK and the policy CHECK each add ship_lost.
       // Q2106 S3b: gift_refund_cents, its 0..refund CHECK, the payment intent nullable only for an all-gift row, one such
       // row per order. No amount, fee or policy CHECK changes.
+      // Q2838 (20261130030445): an AFTER INSERT trigger that takes back a referral credit; the refund row is already written.
+      "declutter_refunds 20261130030445_referral_bonus_reversed_on_refund.sql": ["aa98f4aaa9478965"],
       "declutter_refunds 20261105042758_declutter_gift_refund_rows.sql": ["01a4c9b634c92a93","81bb8bb4a3ee795a","ae954ccab6a92c38","d7f39ce10abc7070","86cf365eaf9d155b","2983c1cd97534153"],
       "declutter_refunds 20261103203204_shipping_lost_sweep.sql": ["1192c0e245b11665", "586eca928b6d3894", "afb94a44f9fb4011", "95c01ec626194161"],
       "declutter_refunds 20261102031000_declutter_seller_delivery_book_by.sql": ["1192c0e245b11665", "ee6fde0ace2bcc93", "afb94a44f9fb4011", "a6c1e85c039a7127"],

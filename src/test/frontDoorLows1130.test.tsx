@@ -7,6 +7,11 @@
  *  #68 the front door's dictionary words (Log in, Sign up, Forgot, auth, password rules, the guest header, Check your
  *      email, the public pages, enFrontDoor) use the curly apostrophe, extending authLegalCurlyNoDashes1129 to the
  *      dictionaries those screens read.
+ *  Medium #15 onboarding Terms + 18+ step: the Log in card (the H, a 16px heading, no frame below 480px via .auth-card),
+ *      English / Español under it, a plain 48px Continue, solid muted while a box is unticked, no shield icon. The two
+ *      boxes stay (owner 10-14 18+ box, socialSignupPassesThe18Box).
+ *  Medium #16 Finish your profile: a profile with Terms and 18+ on record is not asked to agree again; Log out is a
+ *      quiet text button.
  *  #67 admin onboarding preview: the form is keyed by the stage, so a chip shows that stage (it turned green, the form
  *      stayed put).
  *
@@ -16,6 +21,11 @@
  * @mutate src/pages/info/NotFound.tsx |                 </nav>\n | </nav><button>{w("pub.goBack", "Go back")}</button>\n
  * @mutate src/components/policy/CollapsedPolicy.tsx | border-l-2 border-border/40 ml-5 my-1 max-w-[72ch]" | border-l-2 border-border/40 ml-5 my-1"
  * @mutate src/lib/i18n/enScreens.ts | "login.noMatch": "That email and password don’t match an account.", | "login.noMatch": "That email and password don't match an account.",
+ * @mutate src/pages/auth/completeProfile/ConsentStep.tsx |           <LanguageToggle />\n | \n
+ * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5"> | <form onSubmit={submit} className="rounded-2xl border border-border/60 bg-card p-6 space-y-5">
+ * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"} | : "w-full rounded-full"}
+ * @mutate src/pages/auth/CompleteProfile.tsx | {!(profile && (profile.accepted_terms_at \|\| profile.terms_accepted_at) && (profile.age_attested_at \|\| profile.date_of_birth)) && ( | {true && (
+ * @mutate src/pages/auth/CompleteProfile.tsx |               data-profile-log-out="" |               data-profile-log-out="" size="lg"
  * @mutate src/pages/admin/preview/OnboardingPreviewPage.tsx | <div key={stage} data-preview-view={stage}> | <div data-preview-view={stage}>
  */
 import { describe, expect, it } from "vitest";
@@ -70,6 +80,29 @@ describe("front door Lows (audit 11-30)", () => {
     expect(words.length).toBeGreaterThan(200);
     const straight = words.filter(([, v]) => /[A-Za-z]'[a-z]/.test(v)).map(([k, v]) => `${k}: ${v}`);
     expect(straight).toEqual([]);
+  });
+
+  it("Medium #15 the Terms + 18+ step is the Log in card with a solid 48px Continue", () => {
+    const src = code("src/pages/auth/completeProfile/ConsentStep.tsx");
+    expect(src).toContain('<form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5">');
+    expect(src).toContain("<AuthCardHead title={t(\"profileGate.consentTitle\")}");
+    expect(src).toMatch(/<LanguageToggle \/>/);
+    expect(src).toContain('size="authMain"');
+    expect(src).toContain(': "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"}');
+    expect(src).not.toContain("ShieldCheck");
+    expect((src.match(/<Checkbox /g) ?? []).length).toBeGreaterThan(1);
+  });
+
+  it("Medium #16 Finish your profile hides the agreement already on record; Log out is a text button", () => {
+    const src = code("src/pages/auth/CompleteProfile.tsx");
+    const gate = "{!(profile && (profile.accepted_terms_at || profile.terms_accepted_at) && (profile.age_attested_at || profile.date_of_birth)) && (";
+    expect(src).toContain(gate);
+    expect(src.indexOf(gate)).toBeLessThan(src.indexOf('<label htmlFor="accept-policies"'));
+    const logOut = src.slice(src.lastIndexOf("<Button", src.indexOf('data-profile-log-out=""')), src.indexOf('data-profile-log-out=""'));
+    expect(logOut).toContain('variant="ghost"');
+    expect(logOut).toContain('size="sm"');
+    expect(src.slice(src.indexOf('data-profile-log-out=""'), src.indexOf('data-profile-log-out=""') + 200)).not.toMatch(/size=/);
+    expect(logOut.length).toBeGreaterThan(20);
   });
 
   it("#67 the onboarding preview form is keyed by its stage", () => {

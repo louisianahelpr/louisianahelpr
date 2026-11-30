@@ -234,7 +234,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   useScrollToLinkedOrder(cardRef, linked, () => setOpen(true));
   return (
     <article ref={cardRef} tabIndex={linked ? -1 : undefined} data-linked-order={linked ? "" : undefined} className="scroll-mt-3 rounded-[20px] border border-border bg-card p-4 space-y-3">
-      <OrderCardHead order={order} userId={userId} />
+      <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} />
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}

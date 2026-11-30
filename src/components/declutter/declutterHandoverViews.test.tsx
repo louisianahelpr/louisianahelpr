@@ -789,8 +789,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // looks at the problem.", the note "Problem reported. We're looking at it. Damaged, reported by you.", and the
   // sides box "You reported a problem: It's damaged." One layout now: the tracker says where the order stands, the note
   // says what was reported and by whom (once), and the sides box shows each side's own words.
-  // @mutate src/components/declutter/DeclutterProblemSides.tsx | <span className="font-semibold">{whose} report:</span> | <span className="font-semibold">{whose} reported a problem: Damaged.</span>
-  // @mutate src/components/declutter/DeclutterProblemOpen.tsx | export const PROBLEM_ON_HOLD = "On hold until the problem is decided."; | export const PROBLEM_ON_HOLD = "On hold while Louisiana Helpr looks at the problem.";
+  // @mutate src/components/declutter/DeclutterProblemSides.tsx | <span className="font-semibold">{t(whose)}</span> | <span className="font-semibold">{t(whose)} You reported a problem: Damaged.</span>
+  // @mutate src/lib/i18n/enDeclSell.ts | "dpr.onHold": "On hold until the problem is decided.", | "dpr.onHold": "On hold while Louisiana Helpr looks at the problem.",
   // @mutate src/components/declutter/DeclutterProblemOpen.tsx |     : noShowByBuyer ? noShowWords(side, delivery)\n | \n
   it("openpr-8: a held card says what was reported and by whom once, and that we are looking once", async () => {
     state.problems = [{ id: "p8", order_id: "o1", reporter_side: "buyer", reason: "damaged" }];
@@ -1597,7 +1597,7 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {payoutLine(payout, !!problem, { | {payoutLine(payout, false, {
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const { problems, settled: problemsSettled, answered: problemsAnswered } = useOpenProblemsRead(ids); |   const problems = new Map<string, OpenProblem>(); const problemsSettled = true; const problemsAnswered = true;
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |         : problemOpen\n | : false\n
-// @mutate src/components/declutter/DeclutterPorchHandover.tsx | : problemOpen && !done ? { who: "info", text: PROBLEM_ON_HOLD }\n        : side === "seller" | : false ? { who: "info", text: PROBLEM_ON_HOLD }\n        : side === "seller"
+// @mutate src/components/declutter/DeclutterPorchHandover.tsx | : problemOpen && !done ? { who: "info", text: problemOnHold() }\n        : side === "seller" | : false ? { who: "info", text: problemOnHold() }\n        : side === "seller"
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | problemOpen={!!problem}\n          refunded={fullRefund}\n          part= | refunded={fullRefund}\n          part=
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | (problem_open).\n    if (anyProblem) return null;\n | (problem_open).\n
 
@@ -1650,7 +1650,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     }
   });
 
-  // @mutate src/components/declutter/DeclutterProblemOpen.tsx | {side === "seller" ? reported : `${reported} Nobody | {side === "seller" ? `${reported} Your money is held until they decide.` : `${reported} Nobody
+  // @mutate src/components/declutter/DeclutterProblemOpen.tsx | {side === "seller" ? reported : `${reported} ${t("dpr.nobodyPaid")}`} | {side === "seller" ? `${reported} Your money is held until they decide.` : `${reported} ${t("dpr.nobodyPaid")}`}
   it("the seller: the reason and who reported it, and the money is held, not 'once the sale is final'", async () => {
     state.problems = [damaged];
     state.bookings = [slot(-120)];
@@ -2220,7 +2220,9 @@ describe("audit 11-10: the buyer's Report a problem form", () => {
     expect(radios.filter((r) => r.getAttribute("aria-checked") === "true")).toHaveLength(0);
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "Bent" } });
     expect(document.querySelector("[data-problem-note-short]")?.textContent).toMatch(/^6 more characters/);
-    expect(document.querySelector("[data-problem-after]")?.textContent).toMatch(/nobody is paid until Louisiana Helpr/);
+    // Audit 11-30 #34: the form speaks as "we", as the card and the toast do.
+    // @mutate src/components/declutter/DeclutterProblemForm.tsx | nobody is paid until we look at it and decide. | nobody is paid until Louisiana Helpr looks at it and decides.
+    expect(document.querySelector("[data-problem-after]")?.textContent).toBe("Once you send it, nobody is paid until we look at it and decide.");
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });
 });
@@ -2297,7 +2299,7 @@ describe("Low 6: the paid-order card in Spanish", () => {
  *  - SE-4: a free item is "Claimed", never "Sold";
  *  - #60: where the payout stands (paid on a day, waiting, none on a free claim);
  *  - D2-2: the money is held while a problem is open.
- * @mutate src/components/declutter/OrderCardHead.tsx | {trade ? t("dsl.trade") : itemPriceLabel(items)} | {trade ? t("dsl.trade") : ""}
+ * @mutate src/components/declutter/OrderCardHead.tsx | {trade ? t("dsl.trade") : headPrice(order, items, paidCents)} | {trade ? t("dsl.trade") : ""}
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |           ? <>{strongAmount(t("dsl.heldWhile", { amount: formatPrice(sellerCents) }), formatPrice(sellerCents))}</> |           ? null
  */
 describe("#49: a sold item's states are on its sale card", () => {

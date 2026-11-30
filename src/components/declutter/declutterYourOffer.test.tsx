@@ -398,14 +398,16 @@ describe("the item page knows the buyer's own open offer (#4)", () => {
     // The sticky bar's "Your offer" button points at the box; the box itself says "Your offer" too.
     await waitFor(() => expect(document.querySelector("[data-your-offer]")?.textContent).toContain("Your offer"));
     expect(screen.getByRole("button", { name: "Your offer" })).toBeInTheDocument();
-    expect(screen.getByText("$25")).toBeInTheDocument();
+    // Audit 11-30 #6: the buyer's own $25 offer is said fee-included, the figure they typed ($25 + $1.25 + 70c).
+    // @mutate src/components/declutter/DeclutterYourOffer.tsx | {oneItemTotalDollars(offer.amount_cents)}</p> | {`$${offer.amount_cents / 100}`}</p>
+    expect(screen.getByText("$26.95")).toBeInTheDocument();
     // The shared next-step line (owner 11-01): who it waits on, with the time left.
     // @mutate src/components/declutter/DeclutterYourOffer.tsx |           : { who: "them", text: "Waiting on the seller to answer", by: timeLeft(offer.respond_by) }} |           : { who: "them", text: "Waiting on the seller to answer" }}
     expect(document.querySelector("[data-your-offer] [data-next-step]")?.textContent).toBe("Waiting on the seller to answer · 39 hours left");
     expect(screen.queryByRole("button", { name: "Make offer" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change my offer" }));
     expect(state.responded).toEqual([]);
-    expect(await screen.findByText("Take back your $25 offer?")).toBeInTheDocument();
+    expect(await screen.findByText("Take back your $26.95 offer?")).toBeInTheDocument();
     state.offers = [];
     fireEvent.click(screen.getByRole("button", { name: "Take it back" }));
     await waitFor(() => expect(state.responded).toEqual([{ offerId: "o1", action: "withdraw" }]));
@@ -417,7 +419,7 @@ describe("the item page knows the buyer's own open offer (#4)", () => {
     state.offers = [{ ...OFFER, amount_cents: 3200, awaiting: "buyer", counter_count: 1 }];
     show(<OfferPanel item={ITEM} userId="u1" />);
     expect(await screen.findByText("The seller answered")).toBeInTheDocument();
-    expect(screen.getByText("$32")).toBeInTheDocument();
+    expect(screen.getByText("$34.30")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Answer it" })).toHaveAttribute("href", "/declutter?tab=buying");
     expect(screen.queryByRole("button", { name: "Make offer" })).toBeNull();
   });
@@ -503,7 +505,7 @@ describe("offers off = Buy only (smart offers)", () => {
 // (the amount field), the buyer's total incl. fee under them, and ONE Send offer button. A chip shows only where the
 // server's offer rule would take it (at least half the price, under the price; declutter_make_offer checks again).
 // @mutate src/lib/declutter/money.ts |   return cents >= minOfferCents(currentPriceCents) && cents < currentPriceCents ? cents : null; |   return cents;
-// @mutate src/components/declutter/DeclutterOfferPanel.tsx | onClick={() => setAmount(centsToDollars(chip))} | onClick={() => setAmount(centsToDollars(item.current_price_cents))}
+// @mutate src/components/declutter/DeclutterOfferPanel.tsx | onClick={() => setAmount(buyerTotalInputDollars(chip))} | onClick={() => setAmount(buyerTotalInputDollars(item.current_price_cents))}
 // @mutate src/components/declutter/DeclutterOfferPanel.tsx | data-offer-chip="custom" className="justify-center rounded-2xl px-2" onClick={() => { setAmount(""); offerBox.current?.focus(); }}> | data-offer-chip="custom" className="justify-center rounded-2xl px-2" onClick={() => undefined}>
 // Owner 11-27 (polish audit #2, "One price, fee included"): the tile shows ONE figure, what the buyer pays with the fee.
 // @mutate src/components/declutter/DeclutterOfferPanel.tsx | data-offer-chip-amount="">{oneItemTotalDollars(chip)}</span> | data-offer-chip-amount="">{formatPrice(chip)}</span>
@@ -526,11 +528,12 @@ describe("owner 11-07: offer chips, the total incl. fee, one Send offer", () => 
     await waitFor(() => expect(offerBtn).toBeEnabled());
     fireEvent.click(offerBtn);
     const chips = await within(region).findByRole("radiogroup", { name: "Quick offer amounts" });
-    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["10% off, an offer of $36 ($38.50 incl. fee)", "20% off, an offer of $32 ($34.30 incl. fee)", "Custom"]);
-    fireEvent.click(within(chips).getByRole("radio", { name: "10% off, an offer of $36 ($38.50 incl. fee)" }));
+    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["10% off, an offer of $38.50", "20% off, an offer of $34.30", "Custom"]);
+    fireEvent.click(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" }));
     const box = screen.getByLabelText("Your offer") as HTMLInputElement;
-    expect(box.value).toBe("36");
-    expect(within(chips).getByRole("radio", { name: "10% off, an offer of $36 ($38.50 incl. fee)" })).toHaveAttribute("aria-checked", "true");
+    // Audit 11-30 #6: the box takes the fee-included figure the chip shows ($36 item price + fee = $38.50).
+    expect(box.value).toBe("38.50");
+    expect(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" })).toHaveAttribute("aria-checked", "true");
     // Owner 11-27 (polish audit #2): the chip shows ONE price, what the buyer pays with the fee in it; no second line.
     expect(within(chips).getByRole("radio", { name: /^10% off/ }).textContent).toBe("10% off$38.50");
     const amt = within(chips).getByRole("radio", { name: /^10% off/ }).querySelector("[data-offer-chip-amount]")!;

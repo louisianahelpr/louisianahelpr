@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 459,
+      "literal": 457,
       "template": 101,
-      "dynamic": 763,
+      "dynamic": 765,
       "jsx": 0
     }
   },
@@ -5908,7 +5908,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 86,
+      "line": 85,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5918,7 +5918,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 241,
+      "line": 245,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5928,7 +5928,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 254,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6035,7 +6035,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 164,
+      "line": 179,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6045,7 +6045,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 165,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6055,7 +6055,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 173,
+      "line": 188,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6105,7 +6105,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 182,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6185,17 +6185,17 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemForm.tsx",
-      "line": 58,
+      "line": 59,
       "kind": "toast",
       "title": {
         "form": "literal",
-        "text": "Reported. Nobody is paid until Louisiana Helpr decides."
+        "text": "Reported. Nobody is paid until we decide."
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemForm.tsx",
-      "line": 64,
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6205,17 +6205,34 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 79,
+      "line": 103,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Sent. Louisiana Helpr reads both sides before it decides."
+        "form": "dynamic",
+        "text": "tNow(\"dpr.sentToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 84,
+      "line": 108,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6225,17 +6242,34 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 91,
+      "line": 115,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Report taken back. Nothing is held for it now."
+        "form": "dynamic",
+        "text": "tNow(\"dpr.takenBackToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 95,
+      "line": 119,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6568,7 +6602,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterShareCard.tsx",
-      "line": 52,
+      "line": 51,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6595,7 +6629,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterShareCard.tsx",
-      "line": 97,
+      "line": 96,
       "kind": "toast",
       "title": {
         "form": "dynamic",

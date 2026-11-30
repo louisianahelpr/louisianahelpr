@@ -55,7 +55,8 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       try { await setProblemWants(id, wants); } catch (err) { toast.error(declutterErrorMessage(err)); }
     },
     onSuccess: () => {
-      toast("Reported. Nobody is paid until Louisiana Helpr decides.");
+      // Audit 11-30 #34: the "we" voice the card uses ("Nobody is paid until we decide.").
+      toast("Reported. Nobody is paid until we decide.");
       setOpen(false);
       setNote("");
       setPhotos([]);
@@ -84,12 +85,12 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
         placeholder="What's wrong, and what would make it right?" />
       {/* BUY-35: one letter isn't a report; the same floor as Jobs' dispute (and said, so Send isn't dark for no reason). */}
       {note.trim().length > 0 && note.trim().length < DISPUTE_DETAILS_MIN && (
-        <p className="text-ds-12 text-muted-foreground" data-problem-note-short="">{DISPUTE_DETAILS_MIN - note.trim().length} more characters, please, so Louisiana Helpr can help.</p>
+        <p className="text-ds-12 text-muted-foreground" data-problem-note-short="">{DISPUTE_DETAILS_MIN - note.trim().length} more characters, please, so we can help.</p>
       )}
       {!reason && <p className="text-ds-12 text-muted-foreground" data-problem-pick="">Pick what went wrong.</p>}
       {PROBLEM_FORM_PHOTOS_READY && <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={send.isPending} />}
       {/* Audit 11-10 F387: what Send does, in the toast's own words (onSuccess). */}
-      <p className="text-ds-12 text-muted-foreground" data-problem-after="">Once you send it, nobody is paid until Louisiana Helpr looks at it and decides.</p>
+      <p className="text-ds-12 text-muted-foreground" data-problem-after="">Once you send it, nobody is paid until we look at it and decide.</p>
       {/* F388: one main button; "Not now" is the quiet way out, not a second button the same size. */}
       <div className="flex flex-col items-start gap-1">
         <Button type="button" variant="primary" size="sm" className="w-full text-sm font-semibold sm:w-auto" disabled={send.isPending || !reason || note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>Send</Button>

@@ -51,6 +51,8 @@ export type BuyerOrderView = {
   next: NextStepValue;
   /** "You paid $34.30." / "Free." */
   money: string | null;
+  /** Audit 11-30 #38: the card charge, the ONE price the buyer's card head shows (null until read, or on a free item). */
+  paidCents?: number | null;
   /** App audit 11-23 DB1: the buyer reported the seller didn't show and the report is still waiting (buyerNoShowStep). */
   noShow?: boolean;
 };
@@ -420,6 +422,7 @@ export function useBuyingTracker(): BuyingTracker {
         orderTimeWords(orderTimes, o.handover, slot), shipRows[shipOrders.indexOf(o)]?.data ?? null, checkUntil),
       // #6: a free item never reads like a paid order ("You paid $0").
       money: facts.free ? t("dbuy.order.free") : total != null && !facts.cancelled ? t("dbuy.order.paid", { amount: formatPrice(total) }) : null,
+      paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
   }

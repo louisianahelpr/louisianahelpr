@@ -185,20 +185,25 @@ describe("the counter box says its range and refuses a price outside it (NIGHT-S
     show("buyer");
     fireEvent.click(await screen.findByRole("button", { name: "Answer with a price" }));
     const input = screen.getByLabelText("Your price");
-    expect(input).toHaveAccessibleDescription("Between $23 and $39.");
+    // Audit 11-30 #38: the buyer types and reads the fee-included figure: the item range $22.50-$39.99 is
+    // $24.33-$42.69 with the fee, said in whole dollars; the seller's $40 counter is $42.70 to the buyer.
+    expect(input).toHaveAccessibleDescription("Between $25 and $42.");
     fireEvent.change(input, { target: { value: "1" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
-    fireEvent.change(input, { target: { value: "42" } });
+    fireEvent.change(input, { target: { value: "43" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
-    expect(input).toHaveAccessibleDescription("They're asking $40. Answer with less than that, or tap Accept.");
-    fireEvent.change(input, { target: { value: "23" } });
+    expect(input).toHaveAccessibleDescription("They're asking $42.70. Answer with less than that, or tap Accept.");
+    fireEvent.change(input, { target: { value: "25" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+    // $25 with the fee is a $23.14 item price ($23.14 + $1.16 + 70c): that is what the server gets.
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(state.responded).toContainEqual(["o1", "counter", 2314]));
   });
 });
 
 // BUY-10 (buying audit 10-30 #10): "Take back my offer" ended the offer in one tap.
 // @mutate src/components/declutter/DeclutterOffersSection.tsx | disabled={act.isPending} onClick={() => setWithdrawing(true)}> | disabled={act.isPending} onClick={() => act.mutate({ action: "withdraw" })}>
-// @mutate src/components/declutter/DeclutterOffersSection.tsx |         {t("dof.wdBody", { title: o.item_title, amount: formatPrice(o.amount_cents) })} |         {""}
+// @mutate src/components/declutter/DeclutterOffersSection.tsx |         {t("dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })} |         {""}
 describe("Take back my offer asks first (BUY-10)", () => {
   beforeEach(() => {
     state.offers = [{ ...OFFER, my_side: "buyer", awaiting: "seller" }];
@@ -210,7 +215,8 @@ describe("Take back my offer asks first (BUY-10)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Take back my offer" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Take back your offer?");
-    expect(sheet).toHaveTextContent('"Blue enamel mug": your offer of $22 ends. Nothing is charged.');
+    // Audit 11-30 #38: the buyer's own $22 offer, fee included ($22 + $1.10 + 70c).
+    expect(sheet).toHaveTextContent('"Blue enamel mug": your offer of $23.80 ends. Nothing is charged.');
     fireEvent.click(within(sheet).getByRole("button", { name: "Keep my offer" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(state.responded).toEqual([]);

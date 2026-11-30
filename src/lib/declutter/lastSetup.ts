@@ -30,6 +30,20 @@ export interface LastSetup {
 
 const WAYS: readonly SellerHandover[] = ["porch", "seller_delivery", "meetup", "delivery"];
 
+/**
+ * Audit 11-30 #35 (sell-in-375-1.png): a last listing with no private row (no pickup address saved) makes
+ * declutter_seller_item_private answer item_not_found (PT404, 20261103044329). That threw, so Sell showed "Check your
+ * connection" and never opened. No row only means no saved pickup to copy: start that part blank. Anything else still throws.
+ */
+async function lastPrivateRow(itemId: string) {
+  try {
+    return await fetchMyItemPrivate(itemId);
+  } catch (err) {
+    if (/(^|[^a-z_])item_not_found($|[^a-z_])/.test(String((err as { message?: unknown } | null)?.message ?? ""))) return null;
+    throw err;
+  }
+}
+
 /** The seller's most recent listing that went past draft, as a setup to start from; null when there is none. */
 export async function fetchLastSetup(userId: string): Promise<LastSetup | null> {
   const r = await supabase
@@ -45,7 +59,7 @@ export async function fetchLastSetup(userId: string): Promise<LastSetup | null> 
   const row = unwrap(r) as { id: string; area_label: string | null; handovers: string[] | null; drop_pct: number | null; price_cents: number } | null;
   if (!row) return null;
   const free = row.price_cents === 0;
-  const priv = await fetchMyItemPrivate(row.id);
+  const priv = await lastPrivateRow(row.id);
   const lat = Number(priv?.pickup_lat);
   const lng = Number(priv?.pickup_lng);
   const pct = Number(row.drop_pct);

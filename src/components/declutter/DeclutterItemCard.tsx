@@ -238,7 +238,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
           data-card-heart=""
           data-card-guest-heart=""
           data-card-saves={saves ?? undefined}
-          aria-label={`${t("decl.card.signUpToSave", { title: item.title })}${savesText ? t("decl.card.savedByShort", { n: saves ?? 0 }) : ""}`}
+          aria-label={`${t("decl.card.signUpToSave", { title: displayTitle(item.title) })}${savesText ? t("decl.card.savedByShort", { n: saves ?? 0 }) : ""}`}
           className="pointer-events-auto absolute bottom-0.5 right-0.5 flex h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className={`flex h-8 items-center justify-center gap-1 rounded-full bg-background/90 shadow-sm ${savesText ? "px-2.5" : "w-8"}`}>
@@ -278,7 +278,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         data-card-heart=""
         aria-pressed={save.on}
         // A3-98 (audit 7, 11-01): one word for keeping something for later, app-wide: Save (the owner's word; Jobs' "Save job").
-        aria-label={`${save.on ? t("decl.card.unsave", { title: item.title }) : t("decl.card.save", { title: item.title })}${savesText ? t("decl.card.savedByShort", { n: saves ?? 0 }) : ""}`}
+        aria-label={`${save.on ? t("decl.card.unsave", { title: displayTitle(item.title) }) : t("decl.card.save", { title: displayTitle(item.title) })}${savesText ? t("decl.card.savedByShort", { n: saves ?? 0 }) : ""}`}
         data-card-saves={saves ?? undefined}
         disabled={save.pending}
         onClick={save.toggle}

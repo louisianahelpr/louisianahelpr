@@ -62,3 +62,23 @@ describe("F372: the order card shows its item photo", () => {
     expect(fn).toContain("WHERE (c.buyer_id = v_uid OR c.seller_id = v_uid)");
   });
 });
+
+// Audit 11-30 #38 (t-helper-e2e-buying-375-1.png): the buyer's card head said the pre-fee $35 over "You paid $37.45".
+// The buyer's head is now the card charge (paidCents), or before it is read, the items with the buyer fee in it; the
+// seller's head stays the item price they keep, and a free item still says Free.
+// @mutate src/components/declutter/OrderCardHead.tsx |   if (order.side !== "buyer" \|\| items === 0) return itemPriceLabel(items); |   return itemPriceLabel(items);
+// @mutate src/components/declutter/OrderCardHead.tsx |   return paidCents != null ? formatPrice(paidCents) : oneItemTotalDollars(items); |   return oneItemTotalDollars(items);
+describe("audit 11-30 #38: the buyer's order head is the one price they paid", () => {
+  const price = () => document.querySelector("[data-order-head] > span:last-child")?.textContent;
+  it("buyer: what they paid; before that read, the fee-included figure; seller: the item price", () => {
+    const a = render(<OrderCardHead order={order(null)} userId="me" paidCents={4345} />);
+    expect(price()).toBe("$43.45");
+    a.unmount();
+    // $40 + $2 + 70c (one seller's checkout).
+    const b = render(<OrderCardHead order={order(null)} userId="me" />);
+    expect(price()).toBe("$42.70");
+    b.unmount();
+    render(<OrderCardHead order={{ ...(order(null) as object), side: "seller" } as never} userId="me" paidCents={4345} />);
+    expect(price()).toBe("$40");
+  });
+});

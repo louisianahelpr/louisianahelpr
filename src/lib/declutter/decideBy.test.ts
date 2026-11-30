@@ -25,7 +25,10 @@ describe("decide-by (A3-74)", () => {
   it("says the day and time in Louisiana words, or nothing before Louisiana Helpr has it", () => {
     expect(decideByWords("2026-11-04T03:00:00Z")).toBe("Tue 11/3, 9 PM");
     expect(decideByWords("2026-11-04T03:30:00Z")).toBe("Tue 11/3, 9:30 PM");
-    expect(decidesBy("2026-11-04T03:00:00Z")).toBe(" Louisiana Helpr usually decides within 2 days (by Tue 11/3, 9 PM).");
+    // Audit 11-30 #34: "we", and once the day has passed, no date behind us.
+    // @mutate src/lib/declutter/decideBy.ts |   if (Number.isFinite(at) && at < now) return " This is taking longer than usual; we'll message you both."; |   void at;
+    expect(decidesBy("2026-11-04T03:00:00Z", NOW)).toBe(" We usually decide within 2 days (by Tue 11/3, 9 PM).");
+    expect(decidesBy("2026-11-03T11:00:00Z", NOW)).toBe(" This is taking longer than usual; we'll message you both.");
     expect(decidesBy(null)).toBe("");
   });
 

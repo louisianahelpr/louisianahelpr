@@ -20,8 +20,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { noDeliveryWay, totalPhrase, type NoDeliveryWay } from "@/lib/declutter/pickupWords";
 import { deliveryPriceCents } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { formatPrice } from "@/lib/declutter/distance";
-import { centsToDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerChipCents } from "@/lib/declutter/money";
+import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
 import { BuyerTotal } from "./BuyerTotal";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { openExternalUrl } from "@/lib/openExternalUrl";
@@ -221,11 +220,16 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
   // Smart offers (20261029162620): the seller turned offers off = Buy only. An open offer of the buyer's still shows.
   const offersOff = item.accepts_offers === false;
   const minCents = minOfferCents(item.current_price_cents);
-  const cents = dollarsInputToCents(amount);
+  // Audit 11-30 #6 (High): the box, its chips, its floor and its errors are all in the ONE price the page shows, fee
+  // included (owner 11-27). `typed` is that figure; `cents` is the item price sent under it (offerCentsFromBuyerTotal,
+  // the inverse of the fee rule), converted only here, so the seller still gets an item price and the server's checks
+  // (under the price, at least half) are unchanged.
+  const typed = dollarsInputToCents(amount);
+  const cents = typed === null ? null : offerCentsFromBuyerTotal(typed);
   const offerProblem =
     cents === null ? t("offer.enterAmount")
       : cents >= item.current_price_cents ? t("offer.lessThanPrice")
-        : cents < minCents ? t("offer.atLeast", { min: formatPrice(minCents) })
+        : cents < minCents ? t("offer.atLeast", { min: oneItemTotalDollars(minCents) })
           : null;
   // Board 79: the offer just sent, for the "What next" sheet (replaces the toast).
   const [sentCents, setSentCents] = useState<number | null>(null);
@@ -429,8 +433,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
                 // Owner 11-27 (polish audit #2, "One price, fee included"): the tile shows ONE price, what the buyer would
                 // pay with the fee in it (the item page's figure is the same kind), no second "incl. fee" line. The bill
                 // under the field still itemizes the offer and the total. Display only: the offer sent is still `chip`.
-                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAria", { pct, total: `${oneItemTotalDollars(chip)} ${t("offer.inclFee")}`, amount: formatPrice(chip) })}
-                  className="flex-col justify-center rounded-2xl px-2 py-1 leading-tight" onClick={() => setAmount(centsToDollars(chip))}>
+                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAria", { pct, total: oneItemTotalDollars(chip) })}
+                  className="flex-col justify-center rounded-2xl px-2 py-1 leading-tight" onClick={() => setAmount(buyerTotalInputDollars(chip))}>
                   <span>{t("offer.pctOff", { pct })}</span>
                   <span className="block text-ds-13 font-bold tabular-nums" data-offer-chip-amount="">{oneItemTotalDollars(chip)}</span>
                 </ChoicePill>
@@ -442,7 +446,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
             </ChoicePill>
           </div>
           {/* Q2471 (2): Claude's suggested amount, one tap to fill the box. */}
-          <OfferSuggestion itemId={item.id} priceCents={item.current_price_cents} onUse={setAmount} />
+          <OfferSuggestion itemId={item.id} priceCents={item.current_price_cents} onUse={(c) => setAmount(buyerTotalInputDollars(c))} />
           {/* Area 05 #12 (11-18): a "$" in the field, as the counter box has, and a wrong amount marked invalid. */}
           <div className="relative min-w-0" data-offer-field="">
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>
@@ -453,7 +457,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               className="w-full min-w-0 pl-6"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder={t("offer.customPlaceholder", { min: formatPrice(minCents) })}
+              placeholder={t("offer.customPlaceholder", { min: oneItemTotalDollars(minCents) })}
               aria-describedby="declutter-offer-help"
               aria-invalid={amount.trim() && offerProblem ? true : undefined}
             />
@@ -462,8 +466,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
             // Board 67: what the buyer would pay if the seller says yes, from the same fee rule as Buy now and
             // checkout (buyNowTotalCents = checkoutAmounts for one item, pickup). Delivery is added at checkout.
             <dl className="space-y-1 rounded-[20px] border border-border bg-background p-3 text-ds-14" data-offer-bill="">
-              <div className="flex justify-between gap-3"><dt>{t("decl.buy.yourOffer")}</dt><dd className="font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(cents)}</dd></div>
-              <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1.5">
+              {/* Audit 11-30 #6: no pre-fee "Your offer $22.50" row over a $24.33 box; the box is the offer. */}
+              <div className="flex items-baseline justify-between gap-3">
                 <dt className="font-bold text-foreground">{t("offer.youPayIfYes")}</dt>
                 <dd className="text-right text-ds-18 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]"><BuyerTotal priceCents={cents} /><span className="block whitespace-nowrap text-right text-ds-12 font-medium text-muted-foreground" data-offer-incl-fee="">{t("offer.inclFee")}</span></dd>
               </div>

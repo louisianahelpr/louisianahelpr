@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
 import { checkoutLinkFor, holdHasNoStrike } from "@/lib/declutter/buyNowHold";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { formatPrice } from "@/lib/declutter/distance";
+import { oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { isTradeLine } from "@/lib/declutter/tradeLine";
@@ -91,7 +91,7 @@ export function YourOfferBox({ offer, onChange }: { offer: MyOffer; onChange: ()
     <div className="rounded-[20px] border border-border bg-background p-3 space-y-2" data-your-offer={sellerAnswered ? "answered" : "waiting"}>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-ds-14 font-semibold text-foreground">{sellerAnswered ? "The seller answered" : "Your offer"}</p>
-        <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(offer.amount_cents)}</p>
+        <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{/* Audit 11-30 #6: the buyer sees their offer in the one price they typed, fee included. */}{oneItemTotalDollars(offer.amount_cents)}</p>
       </div>
       {/* The shared next-step line (owner 11-01 12:02 PM): the buyer's move, or who it waits on, with the time left. */}
       <NextStep
@@ -112,7 +112,7 @@ export function YourOfferBox({ offer, onChange }: { offer: MyOffer; onChange: ()
       <ConfirmSheet
         open={asking}
         pending={takeBack.isPending}
-        title={`Take back your ${formatPrice(offer.amount_cents)} offer?`}
+        title={`Take back your ${oneItemTotalDollars(offer.amount_cents)} offer?`}
         confirmLabel="Take it back"
         onConfirm={() => takeBack.mutate()}
         onClose={() => setAsking(false)}

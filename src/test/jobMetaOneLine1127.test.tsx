@@ -13,6 +13,13 @@
  * @mutate src/components/job/JobMetaLine.tsx | <Clock className={ICON} aria-hidden />{time} | {time}
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |                   <JobMetaLine className="text-ds-13 | <span className="text-ds-13
  * @mutate src/components/profile/schedule/ScheduleCard.tsx |               <JobMetaLine className="text-ds-11 | <span className="text-ds-11
+ *
+ * Audit 11-30 High #5: the Posted and Applied cards' collapsed FACE and the chat's pinned job card printed only
+ * "Fri, Nov 27 · 10:00 AM". They now draw JobFaceMeta: category · town · day · time on ONE line, with the icons.
+ * @mutate src/pages/jobs/AppliedJobCard.tsx |             meta={addressOnFace \|\| isExpanded ? null : face.meta} |             meta={null}
+ * @mutate src/components/job/JobFaceMeta.tsx |       {category && <JobCategoryTab | {false && <JobCategoryTab
+ * @mutate src/components/job/JobFaceMeta.tsx | job-meta-row flex flex-nowrap items-center | job-meta-row flex flex-wrap items-center
+ * @mutate src/components/job-card/MineJobFace.tsx |             {meta ? ( |             {false ? (
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,6 +28,8 @@ import { MemoryRouter } from "react-router-dom";
 import { JobCardMetaRow } from "@/components/job-card/JobCardMetaRow";
 import { JobMetaLine, shortTime } from "@/components/job/JobMetaLine";
 import { blankComments } from "./helpers/blankNonCode";
+import { MineJobFace } from "@/components/job-card/MineJobFace";
+import { jobFaceRow } from "@/components/job/JobFaceMeta";
 
 function row(oneLine: boolean) {
   return render(
@@ -80,5 +89,32 @@ describe("the cards' one-line meta tells place, day and time apart (polish 11-27
     for (const f of ["src/pages/home/homeDashboard/FirstJobHome.tsx", "src/components/profile/schedule/ScheduleCard.tsx"]) {
       expect(blankComments(readFileSync(f, "utf8")), f).toMatch(/<JobMetaLine\b/);
     }
+  });
+
+  it("the Posted/Applied face draws category, town, day and time on ONE line (audit 11-30 High #5)", () => {
+    // An Applied card while the Helpr waits (no address yet), and a Posted card: the same face, the same row.
+    for (const job of [
+      { category: "moving", date_needed: "2037-11-27", start_time: "10:00", is_flexible_schedule: false, location: "New Orleans, LA" },
+      { category: "cleaning", date_needed: "2037-11-27", start_time: null, is_flexible_schedule: true, location: "Lafayette, LA 70503" },
+    ]) {
+      const face = jobFaceRow(job, job.location.split(",")[0]);
+      const { container, unmount } = render(
+        <MemoryRouter>
+          <MineJobFace jobId="j1" title="Help move a couch" category={job.category} photo={null} when={face.words} meta={face.meta} status={null} money="$40" action={null} />
+        </MemoryRouter>,
+      );
+      const row = container.querySelector("[data-mine-face-meta] [data-job-face-meta]") as HTMLElement;
+      expect(row, "the face prints only the bare date").not.toBeNull();
+      expect(row.className).toContain("flex-nowrap");
+      expect(row.querySelector(".job-cat-label")?.textContent).toBe(job.category === "moving" ? "Moving" : "Cleaning");
+      expect(row.querySelector("[data-meta-place]")?.textContent).toBe(job.location.split(",")[0]);
+      expect(row.querySelector("[data-meta-day]")?.textContent).toBe("Fri 11/27");
+      expect(row.querySelector("[data-meta-time]")?.textContent).toBe(job.start_time ? "10 AM" : "Flexible");
+      expect(row.querySelectorAll("svg").length).toBeGreaterThan(2);
+      unmount();
+    }
+    // Applied hands the face its row whenever the street address is not on it; the chat card draws it too.
+    expect(blankComments(readFileSync("src/pages/jobs/AppliedJobCard.tsx", "utf8"))).toMatch(/meta=\{addressOnFace \|\| isExpanded \? null : face\.meta\}/);
+    expect(blankComments(readFileSync("src/components/messages/chatView/DealCard.tsx", "utf8"))).toMatch(/<JobFaceMeta\b/);
   });
 });

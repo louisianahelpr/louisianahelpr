@@ -20580,6 +20580,10 @@ export type Database = {
         Args: { p_job_id: string; p_user: string }
         Returns: undefined
       }
+      referral_unsettle_for: {
+        Args: { p_a: string; p_b: string }
+        Returns: undefined
+      }
       save_my_job_post_draft: { Args: { p_draft: Json }; Returns: undefined }
       sell_for_me_listings_sent: {
         Args: {
@@ -22375,6 +22379,10 @@ export type Database = {
       promotions_unsubscribe: { Args: { p_user_id: string }; Returns: Json }
       proof_photo_object_attached: {
         Args: { p_name: string }
+        Returns: boolean
+      }
+      job_has_refund_request: {
+        Args: { p_job_id: string }
         Returns: boolean
       }
       prune_cron_http_requests: { Args: never; Returns: number }

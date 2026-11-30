@@ -125,7 +125,17 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sup.t.other.field": "Su mensaje",
   "fd.sup.t.other.submit": "Enviar mensaje",
 
-  "fd.help.title": "Centro de ayuda",
+  "fd.bug.what": "Lo que enviaremos con su reporte",
+  "fd.bug.why": "Para que podamos ver qué salió mal. Nada de fotos, contraseñas ni datos de tarjetas.",
+  "fd.bug.screen": "Página donde estaba",
+  "fd.bug.route": "Dirección web",
+  "fd.bug.size": "Tamaño de pantalla",
+  "fd.bug.device": "Dispositivo",
+  "fd.bug.build": "Versión de la app",
+  "fd.bug.errors": "Problemas que notó la app",
+  "fd.bug.none": "Ninguno",
+
+  "fd.help.title": "Ayuda", // "Centro de ayuda" truncated in the 375 title row
   "fd.help.faq": "Preguntas frecuentes",
   "fd.help.search": "Buscar en la ayuda",
   "fd.help.closeSearch": "Cerrar la búsqueda",

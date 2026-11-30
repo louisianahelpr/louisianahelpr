@@ -100,7 +100,7 @@ describe("front door in Spanish (audit 11-30 High #1)", () => {
       expect(text(), k).toContain(es[k]);
     }
     expect(text()).toContain(es["fd.sup.t.report.desc"]);
-    for (const english of ["Contact support", "A real person reads every message", "Your name", "Subject", "We reply by email", "Send report"]) {
+    for (const english of ["Contact support", "A real person reads every message", "Your name", "Subject", "We reply by email", "Send report", "send with your report"]) {
       expect(text(), english).not.toContain(english);
     }
   });

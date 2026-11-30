@@ -13,7 +13,7 @@ import { es } from "@/lib/i18n/es";
  *
  * @mutate src/lib/i18n/enScreens.ts | "signup.agreeLead": "I'm 18 or older and agree to the" | "signup.agreeLead": "I agree to the"
  * @mutate src/lib/i18n/es.ts | "signup.agreeLead": "Tengo 18 años o más y acepto los" | "signup.agreeLead": "Acepto los"
- * @mutate src/pages/auth/signup/SignupStep1.tsx | {serverPasswordError ?? (password ? passwordProblem(password) : t("signup.passwordMissing"))} | {serverPasswordError ?? (password ? "Check your password" : t("signup.passwordMissing"))}
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | {serverPasswordError ?? (password ? t("pw.finishRules") : t("signup.passwordMissing"))} | {serverPasswordError ?? (password ? "Check your password" : t("signup.passwordMissing"))}
  *
  * F022 (owner UI audit 11-09): Continue with the consent box unticked named nothing on the box. The message shows
  * under it, in the fields' error style, and stays the screen-reader alert.
@@ -46,7 +46,7 @@ describe("sign-up step 1 fits one line per item", () => {
     expect(ruleList).toContain('data-rule-met="false"');
     expect(en["signup.passwordHint"]).toMatch(/^At least \{n\} characters with a lowercase letter, a capital letter, a number and a symbol\.$/);
     expect(es["signup.passwordHint"]).toMatch(/\{n\}/);
-    expect(step1).toMatch(/passwordProblem\(password\)/);
+    expect(step1).toContain('t("pw.finishRules")');
   });
   it("the consent line is short, SAYS 18+ (it is the attestation), and the Terms carry the 18+ confirmation", () => {
     // Spanish option (2026-10-29): the words come from en.ts through t().

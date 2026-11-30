@@ -83,7 +83,7 @@ export const enPublic = {
   "pub.job.details": "Details",
   "pub.pw.1": "Weak",
   "pub.pw.2": "Fair",
-  "pub.pw.3": "Good",
+  "pub.pw.3": "Almost",
   "pub.pw.4": "Strong",
   "pub.helprs.title": "Find a Helpr",
   "pub.helprs.town": "Town or parish",

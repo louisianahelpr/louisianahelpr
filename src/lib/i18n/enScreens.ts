@@ -227,6 +227,7 @@ export const enScreens = {
 
   // Shared helpers on Sign up / Finish your profile (password, photo file, timeout, notify, ZIP)
   "pw.stillNeeds": "Your password still needs {needs}.",
+  "pw.finishRules": "Finish the password rules below.", // audit 11-30 #2: Sign up's red line after Create account
   "pw.needLength": "{n} characters or more",
   "pw.needLower": "a lowercase letter",
   "pw.needUpper": "an uppercase letter",

@@ -157,35 +157,19 @@ const NotFound = () => {
             body={copy.body}
             action={
               <div className="flex flex-col items-center gap-3 w-full">
-                <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
+                {/* Audit 11-30 Low #61: one 48px "Go home", then one quiet link row, no "Go back" (five actions read as
+                    a menu). F032 (owner UI audit 11-09) still holds: Jobs and Declutter are one tap away, and the guides
+                    too (audit 1123 LA-7). */}
+                <Button asChild variant="primary" size="authMain" className="w-full max-w-[280px] rounded-full">
                   <Link to={copy.primaryTo}>{copy.primary}</Link>
                 </Button>
-                {/* F032 (owner UI audit 11-09): most old links pointed at Jobs or Declutter, so both are one tap away. */}
-                <div className="flex flex-wrap justify-center gap-2 w-full" data-not-found-quick-links="">
-                  <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <Link to="/declutter">{w("pub.browseDeclutter", "Browse Declutter")}</Link>
-                  </Button>
-                  <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <Link to="/browse">{w("pub.browseJobs", "Browse jobs")}</Link>
-                  </Button>
-                  {/* Whole-app audit 1123 LA-7: the page's search description offers the gift guides, so they are one tap away too. */}
-                  <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <Link to="/gift-guides">{w("pub.giftGuides", "Gift guides")}</Link>
-                  </Button>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="px-3 tracking-normal"
-                  style={{ color: "hsl(var(--bark))" }}
-                  // A bare history.back() is a no-op on a cold deep-link / direct
-                  // landing where this 404 is the first history entry — fall back
-                  // to home so the link always does something.
-                  onClick={() => (window.history.length <= 1 ? navigate("/") : window.history.back())}
-                >
-                  {w("pub.goBack", "Go back")}
-                </Button>
+                <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
+                  <Link to="/browse" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
+                  <span aria-hidden className="text-muted-foreground">·</span>
+                  <Link to="/declutter" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
+                  <span aria-hidden className="text-muted-foreground">·</span>
+                  <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2 hover:underline" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
+                </nav>
               </div>
             }
           />

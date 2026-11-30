@@ -48,6 +48,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.nf.msgPrimary": "Ir a mis mensajes",
   "pub.goHome": "Ir al inicio",
   "pub.goBack": "Volver",
+  "pub.jobsLink": "Trabajos",
+  "pub.notFoundMore": "Otros lugares",
   "pub.browseDeclutter": "Ver Declutter",
   "pub.browseJobs": "Ver trabajos",
   "pub.giftGuides": "Guías de regalos",

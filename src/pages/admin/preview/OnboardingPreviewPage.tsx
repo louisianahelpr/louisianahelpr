@@ -136,7 +136,9 @@ export default function OnboardingPreviewPage() {
       <QueryClientProvider client={client}>
         <InertNavigation>
           <PreviewErrorBoundary resetKey={stage}>
-            <div data-preview-view={stage}>
+            {/* Audit 11-30 Low #67: keyed by the stage, so a chip remounts the form at that stage (the chip turned green
+                but the form kept its old step). */}
+            <div key={stage} data-preview-view={stage}>
               {me && (
                 <Suspense fallback={<div role="status" aria-busy="true" aria-label="Loading the preview" />}>
                   {stage === "profile" ? <CompleteProfile next={FULL_FORM_NEXT} /> : <CompleteProfile />}

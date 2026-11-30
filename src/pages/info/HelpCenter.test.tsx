@@ -291,7 +291,7 @@ describe("/help dispute answer matches the cards (VN-28)", () => {
 // @mutate src/pages/info/HelpCenter.tsx | const open = searching \|\| manualOpen \|\| (targeted && !dismissed); | const open = searching \|\| manualOpen;
 
 // Q2259 S8: the shipping answers show only where declutter_shipping is on; elsewhere "Shipping isn't offered." stays.
-// @mutate src/pages/info/HelpCenter.tsx | const allSections = withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); | const allSections = withSetupFeeAmount(FAQ_SECTIONS, setupFeeLabel);
+// @mutate src/pages/info/HelpCenter.tsx | : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); | : withSetupFeeAmount(FAQ_SECTIONS, setupFeeLabel);
 describe("/help Declutter shipping answers follow the switch", () => {
   const open = async () => {
     window.history.replaceState({}, "", "/help#faq-declutter");
@@ -317,7 +317,7 @@ describe("/help Declutter shipping answers follow the switch", () => {
 // F411 (audit 11-10, High): someone with a problem in hand had to guess which of seven topics held the answer, no
 // answer was called "How do I cancel a job?" or covered a no-show, and "What is the cancellation rate?" did not say
 // where it shows. A "Common problems" card row at the top opens three steps per problem.
-// @mutate src/pages/info/HelpCenter.tsx | {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} />} | {false && <CommonProblems setupFeeLabel={setupFeeLabel} />}
+// @mutate src/pages/info/HelpCenter.tsx | {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />} | {false && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
 // @mutate src/pages/info/HelpCenter.tsx | onClick={() => setOpenId(open ? null : problem.id)} | onClick={() => setOpenId(null)}
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "What does the cancellation rate on a profile mean?", | q: "What is the cancellation rate?",
 describe("/help Common problems (F411)", () => {

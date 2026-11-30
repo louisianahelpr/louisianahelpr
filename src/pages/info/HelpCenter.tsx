@@ -25,6 +25,34 @@ import {
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+// Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
+// esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
+// Spanish reader (an English reader downloads none of it).
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import { loadModule } from "@/lib/loadModule";
+import { report } from "@/lib/errorLogger";
+import type { CommonProblem } from "./helpCenter/helpCenterContent";
+
+type HelpEs = typeof import("./helpCenter/helpCenterContentEs");
+const helpEsModule = () => loadModule(() => import("./helpCenter/helpCenterContentEs"));
+
+/** The Spanish help data once it has loaded, for a Spanish reader; null in English (and until it arrives). */
+function useHelpEs(): HelpEs | null {
+  const { lang } = useLanguage();
+  const [mod, setMod] = useState<HelpEs | null>(null);
+  useEffect(() => {
+    if (lang !== "es" || mod) return;
+    let live = true;
+    helpEsModule().then(
+      (m) => { if (live && m) setMod(m); },
+      // A failed chunk (offline, stale deploy) leaves the answers in English; the words around them stay Spanish.
+      (err: unknown) => report(err, { severity: "warning", tags: { source: "HelpCenter.spanish" } }),
+    );
+    return () => { live = false; };
+  }, [lang, mod]);
+  return lang === "es" ? mod : null;
+}
 
 /**
  * Help Center — ONE component serving two surfaces, and now ONE visual block.
@@ -98,8 +126,11 @@ function useHashTarget(): string | null {
 
 // Blurb lookup for the merged topic list — TOPICS still owns the copy even
 // though its card grid is gone.
-const topicDesc = (topic: string): string | undefined =>
-  TOPICS.find((t) => t.label.toLowerCase() === topic.toLowerCase())?.desc;
+const topicDesc = (topic: string, es: HelpEs | null = null): string | undefined => {
+  const i = TOPICS.findIndex((t) => t.label.toLowerCase() === topic.toLowerCase());
+  if (i < 0) return undefined;
+  return es?.TOPICS_ES[i]?.desc ?? TOPICS[i].desc;
+};
 
 // ─── TopicSection — collapsible topic wrapper ────────────────────────────────
 /** "Trust & Safety" -> "Trust & safety" (spec v2: sentence case). */
@@ -109,10 +140,13 @@ const TopicSection = ({
   section,
   targeted,
   searching = false,
+  es = null,
 }: {
-  section: { topic: string; items: Array<{ q: string; a: string }> };
+  section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
   /** True when `location.hash` addresses THIS section. */
   targeted: boolean;
+  /** The Spanish help data (a Spanish reader), for the topic's blurb. */
+  es?: HelpEs | null;
   /** F034: a search is on, so this (matching) section shows its matches open. */
   searching?: boolean;
 }) => {
@@ -170,17 +204,17 @@ const TopicSection = ({
       >
         <span className="inline-flex flex-col gap-0.5 min-w-0">
           <span className="font-sans font-bold text-ds-15 text-foreground leading-snug">
-            {sentenceCase(section.topic)}
+            {section.topicEs ?? sentenceCase(section.topic)}
           </span>
           {/* F035 (owner UI audit 11-09): the count beside the name looked like an unread badge. It is said in words,
               muted, on the line under the name ("4 questions"), after the topic's blurb. */}
           {/* Design audit 11-17 #14: "· 3 questions" wrapped onto an orphan line after the blurb. The blurb and the
               count are two lines now, the count with no leading dot. */}
-          {topicDesc(section.topic) && (
-            <span className="font-sans text-ds-13 text-muted-foreground">{topicDesc(section.topic)}</span>
+          {topicDesc(section.topic, es) && (
+            <span className="font-sans text-ds-13 text-muted-foreground">{topicDesc(section.topic, es)}</span>
           )}
           <span className="block font-sans text-ds-13 text-muted-foreground" data-help-topic-count="">
-            {section.items.length === 1 ? "1 question" : `${section.items.length} questions`}
+            {section.items.length === 1 ? wl("fd.help.oneQuestion", "1 question") : wl("fd.help.nQuestions", `${section.items.length} questions`, { n: section.items.length })}
           </span>
         </span>
         <ChevronDown
@@ -210,15 +244,17 @@ const TopicSection = ({
  * at a time; its three steps show in a panel under the row. Hidden while a search is on, so the results stay the
  * only thing under the box.
  */
-const CommonProblems = ({ setupFeeLabel }: { setupFeeLabel: string | null }) => {
+const CommonProblems = ({ setupFeeLabel, es = null }: { setupFeeLabel: string | null; es?: HelpEs | null }) => {
   const [openId, setOpenId] = useState<string | null>(null);
-  const openProblem = COMMON_PROBLEMS.find((p) => p.id === openId) ?? null;
+  const problems: readonly CommonProblem[] = es?.COMMON_PROBLEMS_ES ?? COMMON_PROBLEMS;
+  const fill = es ? es.fillSetupFeeAmountEs : fillSetupFeeAmount;
+  const openProblem = problems.find((p) => p.id === openId) ?? null;
   return (
     <div data-help-common-problems="">
-      <h3 className="mb-3 px-1 font-sans text-ds-13 font-semibold uppercase tracking-wide text-muted-foreground">Common problems</h3>
+      <h3 className="mb-3 px-1 font-sans text-ds-13 font-semibold uppercase tracking-wide text-muted-foreground">{wl("fd.help.common", "Common problems")}</h3>
       {/* Design audit areas 11-18 #10: five tiles now (Declutter's joined), so an odd last tile takes the full row. */}
       <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2" role="list">
-        {COMMON_PROBLEMS.map((problem) => {
+        {problems.map((problem) => {
           const open = problem.id === openId;
           return (
             // L12 (iOS audit 11-16): every tile in a row is the row's height (a one-line title's tile was shorter than
@@ -248,7 +284,7 @@ const CommonProblems = ({ setupFeeLabel }: { setupFeeLabel: string | null }) => 
         >
           <ol className="list-decimal space-y-2 pl-5 font-sans text-ds-15 leading-relaxed text-foreground">
             {openProblem.steps.map((step) => (
-              <li key={step}>{fillSetupFeeAmount(step, setupFeeLabel)}</li>
+              <li key={step}>{fill(step, setupFeeLabel)}</li>
             ))}
           </ol>
         </div>
@@ -259,7 +295,7 @@ const CommonProblems = ({ setupFeeLabel }: { setupFeeLabel: string | null }) => 
 
 // ─── Search ───────────────────────────────────────────────────────────────────
 
-type FaqSection = { topic: string; items: Array<{ q: string; a: string }> };
+type FaqSection = { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
 
 /**
  * F034 (owner UI audit 11-09; the owner decided 11-09 to ADD the search back, reversing the 2026-08-22 removal):
@@ -284,6 +320,7 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
 
 const HelpCenter = () => {
   const hash = useHashTarget();
+  const es = useHelpEs();
   // F034: "Search help" at the top filters the questions as you type (owner 2026-11-09, reversing the 2026-08-22
   // "no search on this page" decision: people had to open every topic to find an answer). Matching topics open
   // with only their matching questions; no match says so and points at Contact support below.
@@ -316,7 +353,9 @@ const HelpCenter = () => {
   const shippingOn = useFeature("declutter_shipping");
   // F236/F258 (audit 11-10): the setup fee's amount, read live (the number pay-onboarding-fee charges).
   const setupFeeLabel = formatFeeLabel(useOnboardingFeeCents());
-  const allSections = withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
+  const allSections: FaqSection[] = es
+    ? es.withSetupFeeAmountEs(shippingOn ? es.withDeclutterShippingEs(es.FAQ_SECTIONS_ES) : es.FAQ_SECTIONS_ES, setupFeeLabel)
+    : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
 
@@ -335,14 +374,14 @@ const HelpCenter = () => {
     // 2026-08-30: "this should be 1 component not 3" — the masthead heading
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
-    <PublicHeaderPage phoneAppChrome title="Help center" width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
-      titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label="Search help" data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
+    <PublicHeaderPage phoneAppChrome title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+      titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label={wl("fd.help.search", "Search help")} data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section
         id="faq"
         aria-labelledby="faq-heading"
         className="scroll-mt-24"
       >
-        <h2 id="faq-heading" className="sr-only">Frequently asked questions</h2>
+        <h2 id="faq-heading" className="sr-only">{wl("fd.help.faq", "Frequently asked questions")}</h2>
         {/* F033 (owner UI audit 11-09): a reading measure on the answers, centred. At 1440 they ran ~1,250px a line. */}
         <div className="mx-auto page-measure max-w-[760px] space-y-section" data-help-measure="">
           {searchShown && <div className="relative" data-help-search="" data-search-open="">
@@ -359,18 +398,18 @@ const HelpCenter = () => {
                 if (e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) return;
                 if (!e.currentTarget.value) setSearchOpen(false);
               }}
-              placeholder="Search help"
-              aria-label="Search help"
+              placeholder={wl("fd.help.search", "Search help")}
+              aria-label={wl("fd.help.search", "Search help")}
               enterKeyHint="search"
               className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-11 text-ds-15 font-sans text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] [&::-webkit-search-cancel-button]:hidden"
             />
             {/* The shared field ✕ (FieldClearButton), so a press keeps it under the pointer (pressKeepsTranslate). */}
-            <FieldClearButton onClick={closeSearch} aria-label="Close search" className="right-3 rounded-full">
+            <FieldClearButton onClick={closeSearch} aria-label={wl("fd.help.closeSearch", "Close search")} className="right-3 rounded-full">
               <X className="h-4 w-4" aria-hidden />
             </FieldClearButton>
           </div>}
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
-          {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} />}
+          {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
             {sections.map((section) => (
               <TopicSection
@@ -378,12 +417,13 @@ const HelpCenter = () => {
                 section={section}
                 targeted={hash === `faq-${topicSlug(section.topic)}`}
                 searching={searching}
+                es={es}
               />
             ))}
             {searching && sections.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
-                No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.
+                {es ? wl("fd.help.noMatch", `No answers match “${query.trim()}”. Try other words, or contact support below.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.</>}
               </p>
             )}
           </div>
@@ -406,9 +446,9 @@ const HelpCenter = () => {
               this page is public, and /support serves guests and members. */}
           {/* F232 (audit 11-10): the 88x19 "Report a bug" text link is a full-width outline button (44px tap box). */}
           <div className="space-y-2">
-            <p className="text-center text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>Something not working?</p>
+            <p className="text-center text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>{wl("fd.help.notWorking", "Something not working?")}</p>
             <Button asChild variant="outline" size="md" className="w-full">
-              <Link to="/support?topic=report" data-help-report-bug="">Report a bug</Link>
+              <Link to="/support?topic=report" data-help-report-bug="">{wl("fd.help.reportBug", "Report a bug")}</Link>
             </Button>
           </div>
         </div>

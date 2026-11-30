@@ -16,7 +16,7 @@ import { report } from "@/lib/errorLogger";
  * other outcome says so and sends the visitor to the full sign-up page, never a
  * dead tap.
  */
-export default function LandingAppleButton() {
+export default function LandingAppleButton({ label = "Continue with Apple" }: { label?: string }) {
   const [busy, setBusy] = useState(false);
   if (!SOCIAL_SIGN_IN_ENABLED) return null;
   const go = async () => {
@@ -47,7 +47,7 @@ export default function LandingAppleButton() {
       data-testid="landing-apple"
     >
       <Apple className="w-[18px] h-[18px]" fill="currentColor" aria-hidden />
-      Continue with Apple
+      {label}
     </button>
   );
 }

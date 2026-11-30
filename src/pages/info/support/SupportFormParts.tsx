@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SUPPORT_TOPICS, type SupportTopicKey, findSupportTopic } from "@/lib/supportTopics";
+import { SUPPORT_TOPICS, type SupportTopicKey, findSupportTopic, topicWords } from "@/lib/supportTopics";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Inline field error — same shape as AddCalendarForm's budget error
@@ -42,7 +42,7 @@ export function SupportTopicField({
   return (
     <div>
       <Label htmlFor="support-topic" className="text-ds-11">
-        What&apos;s this about? *
+        {wordInLang("fd.sup.about", "What’s this about?")} *
       </Label>
       <Select value={value} onValueChange={(v) => onChange(v as SupportTopicKey)}>
         <SelectTrigger
@@ -57,7 +57,7 @@ export function SupportTopicField({
           {SUPPORT_TOPICS.map((topic) => (
             // Design audit areas 11-18 #22: the highlighted topic is olive, not the rust accent (rust is for money).
             <SelectItem key={topic.key} value={topic.key} className="focus:bg-[hsl(var(--bark)/0.1)] focus:text-foreground" data-support-topic-option="">
-              {topic.label}
+              {topicWords(topic, "label")}
             </SelectItem>
           ))}
         </SelectContent>
@@ -70,7 +70,7 @@ export function SupportTopicField({
             className="mt-1.5 font-sans text-ds-11 leading-snug"
             style={{ color: "hsl(var(--olivewood) / 0.75)" }}
           >
-            {selectedTopic.description}
+            {topicWords(selectedTopic, "description")}
           </p>
         )
       )}

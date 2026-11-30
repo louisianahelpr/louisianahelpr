@@ -84,6 +84,6 @@ describe("Report a bug: the in-app support form (Q1028)", () => {
     expect(src).toMatch(/label: REPORT_BUG_TITLE[^\n]*href: "\/profile\?tab=support&topic=report" \}/);
     const help = readFileSync(join(__dirname, "..", "..", "pages", "info", "HelpCenter.tsx"), "utf8");
     // F232 (audit 11-10): a full-width outline Button wrapping the link, not a small text link.
-    expect(help).toMatch(/<Button asChild variant="outline" size="md" className="w-full">\s*<Link to="\/support\?topic=report" data-help-report-bug="">Report a bug<\/Link>/);
+    expect(help).toMatch(/<Button asChild variant="outline" size="md" className="w-full">\s*<Link to="\/support\?topic=report" data-help-report-bug="">(?:Report a bug|\{wl\("fd\.help\.reportBug", "Report a bug"\)\})<\/Link>/);
   });
 });

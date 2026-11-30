@@ -1,0 +1,359 @@
+/**
+ * Audit 11-30 High #1: the Spanish twin of helpCenterContent.ts (the Help center at /help was 100% English in Spanish
+ * mode). Same order, same lengths and same ids as the English arrays, item for item: item i of section s here is the
+ * translation of item i of section s there (helpCenterContentEs.test.ts checks the shape and that every number in an
+ * English answer is in its Spanish twin). Change the two files together.
+ *
+ * Every number comes from the same constants the English reads (never retyped). Where the English interpolates an
+ * English sentence (NO_HIRE_REFUND, DONE_IS_FINAL, DECLUTTER_BUYER_FEE_WORDS, STANDARD_PAYOUT_PHRASE, ...), this file
+ * says the same thing in Spanish, built from the same numeric constants. Button and screen names use the exact words
+ * the app shows in Spanish (src/lib/i18n/es*.ts).
+ *
+ * A section's `topic` stays the ENGLISH topic: it is the anchor slug (faq-<topic>) and the key the shipping and
+ * fee helpers match on. `topicEs` is the heading shown in Spanish.
+ */
+import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import {
+  APPROVAL_WINDOW_HOURS,
+  STANDARD_PAYOUT_DAYS_AFTER_APPROVAL,
+} from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
+import { CREDENTIAL_TIER_CATEGORIES } from "@/components/postjob/detailsSection/detailsSectionConstants";
+import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
+import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT } from "@/lib/declutter/money";
+// The Spanish category names through wordInLang (the Spanish dictionaries load only through es.ts, never statically).
+import { wordInLang } from "@/lib/i18n/inLang";
+import type { CommonProblem } from "./helpCenterContent";
+
+// ─── Spanish forms of the English sentences the English answers interpolate ───
+
+/** NO_HIRE_REFUND (src/lib/refundWords.ts) in Spanish. */
+const NO_HIRE_REFUND_ES =
+  "Si no se contrata a nadie, se le devuelve su dinero, menos el pequeño costo de procesamiento de la tarjeta si ya se hizo el cargo a su tarjeta.";
+
+/** DONE_IS_FINAL (helpCenterContent.ts) in Spanish. */
+const DONE_IS_FINAL_ES = "Una vez que la persona que publicó el trabajo lo aprueba, es definitivo y no se puede disputar.";
+
+/** DECLUTTER_BUYER_FEE_WORDS (src/lib/declutter/money.ts), built from the same numbers. */
+const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo más ${
+  DECLUTTER_BUYER_FEE_FIXED_CENTS < 100
+    ? `${DECLUTTER_BUYER_FEE_FIXED_CENTS} centavos`
+    : `$${(DECLUTTER_BUYER_FEE_FIXED_CENTS / 100).toFixed(2)}`
+}`;
+
+/** STANDARD_PAYOUT_PHRASE (escrowTiming.ts), from the same number. */
+const STANDARD_PAYOUT_PHRASE_ES = `${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que se aprueba el trabajo`;
+
+/** STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts), from the same number. */
+const STANDARD_PAYOUT_WINDOW_ES = `en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles`;
+
+/** RELEASE_ACTION ("Approve and release") as the Spanish job card shows it: esJobPoster "jp.approveRelease". */
+const RELEASE_ACTION_ES = "Aprobar y pagar";
+
+/** NOT_RIGHT_LABEL ("Something's not right"). No Spanish dictionary key exists for it yet. */
+const NOT_RIGHT_LABEL_ES = "Algo no está bien";
+
+/** CREDENTIAL_CATEGORY_PHRASE in Spanish: the same categories, named as esJobCats names them (read when drawn). */
+function credentialCategoryPhraseEs(): string {
+  const names = JOB_CATEGORY_VALUES
+    .filter((value) => CREDENTIAL_TIER_CATEGORIES.has(value))
+    .map((value) => {
+      const es = wordInLang(`jc.${value}`, JOB_CATEGORY_LABELS[value]);
+      return /^[A-Z0-9]+$/.test(es) ? es : es.toLowerCase();
+    });
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+}
+
+// ─── Setup fee ────────────────────────────────────────────────────────────────
+
+/** SETUP_FEE_PHRASE in Spanish; HelpCenter swaps in the live amount through withSetupFeeAmountEs. */
+export const SETUP_FEE_PHRASE_ES = "un cargo único de configuración de la cuenta";
+
+/** One answer (or step) with SETUP_FEE_PHRASE_ES swapped for the live amount; unchanged while the amount is unknown. */
+export function fillSetupFeeAmountEs(text: string, feeLabel: string | null): string {
+  if (!feeLabel || !text.includes(SETUP_FEE_PHRASE_ES)) return text;
+  return text.split(SETUP_FEE_PHRASE_ES).join(`un cargo único de ${feeLabel} por configurar la cuenta`);
+}
+
+/** withSetupFeeAmount for the Spanish sections. */
+export function withSetupFeeAmountEs<T extends { topic: string; items: { q: string; a: string }[] }>(sections: T[], feeLabel: string | null): T[] {
+  if (!feeLabel) return sections;
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => (item.a.includes(SETUP_FEE_PHRASE_ES) ? { ...item, a: fillSetupFeeAmountEs(item.a, feeLabel) } : item)),
+  }));
+}
+
+// ─── Common problems ──────────────────────────────────────────────────────────
+
+export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
+  {
+    id: "cancel-a-job",
+    title: "Cancelar un trabajo",
+    steps: [
+      "Abra el trabajo en Trabajos › Publicados y toque Cancelar el trabajo.",
+      "Lea lo que se le devuelve antes de confirmar. Si ya contrató a un Helpr, cancelar no cuesta nada hasta 24 horas antes de la hora de inicio; con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta.",
+      `Confirme. ${NO_HIRE_REFUND_ES} Cada reembolso aparece en Perfil › Dinero › Recibos.`,
+    ],
+  },
+  {
+    id: "helpr-did-not-show-up",
+    title: "Mi Helpr no llegó",
+    steps: [
+      "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino.",
+      "El Helpr sale de su trabajo y queda en su historial. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
+      "Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le reembolsa.",
+    ],
+  },
+  {
+    id: "dont-like-the-work",
+    title: "No me gusta el trabajo",
+    steps: [
+      `No toque ${RELEASE_ACTION_ES}. En el trabajo, toque ${NOT_RIGHT_LABEL_ES} y describa lo que hay que volver a hacer; puede agregar fotos.`,
+      `El Helpr tiene tiempo para arreglarlo, y el dinero sigue retenido. Usted tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio.`,
+      "Si todavía no está bien cuando se acabe ese tiempo, abra una disputa desde la tarjeta del trabajo. Nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo; si ustedes dos no lo resuelven dentro del plazo de la disputa, nuestro equipo decide.",
+    ],
+  },
+  {
+    id: "charged-too-much",
+    title: "Me cobraron de más",
+    steps: [
+      `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado), el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto y, en su primer trabajo pagado, ${SETUP_FEE_PHRASE_ES}.`,
+      `En Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+      "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y envíe el recibo. Si el error fue nuestro, se le devuelve todo.",
+    ],
+  },
+  {
+    id: "item-never-came",
+    title: "Mi artículo nunca llegó",
+    steps: [
+      "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
+      "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
+      "Si el vendedor no se presenta, reporte un problema desde el pedido antes de que la venta sea definitiva. El dinero sigue retenido mientras revisamos las dos partes, y si el vendedor no se presenta, se le devuelve todo a costa del vendedor.",
+    ],
+  },
+];
+
+// ─── Topic names and blurbs (same order as TOPICS) ────────────────────────────
+
+export const TOPICS_ES: readonly { label: string; desc: string }[] = [
+  { label: "Primeros pasos", desc: "¿Es nuevo en Helpr? Empiece aquí." },
+  { label: "Declutter", desc: "Comprar, vender, recoger, entregas y reembolsos." },
+  { label: "Publicar un trabajo", desc: "Escriba una buena publicación y consiga resultados." },
+  { label: "Encontrar trabajo", desc: "Postúlese, consiga que lo contraten y aumente sus ingresos." },
+  { label: "Pagos y cómo se guarda su dinero", desc: "Cómo se retiene, se entrega y se paga el dinero." },
+  { label: "Confianza y seguridad", desc: "¿Algo salió mal con un trabajo? Disputas, reportes y verificación de identidad." },
+  { label: "Cuenta y ajustes", desc: "Correo, contraseña, eliminar la cuenta, texto más grande." },
+];
+
+// ─── FAQ (same order and count as FAQ_SECTIONS) ───────────────────────────────
+
+interface FaqItemEs {
+  q: string;
+  a: string;
+}
+
+interface FaqSectionEs {
+  /** The ENGLISH topic, unchanged: the anchor slug and the helpers' key. */
+  topic: string;
+  /** The heading shown in Spanish. */
+  topicEs: string;
+  items: FaqItemEs[];
+}
+
+export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
+  {
+    topic: "Getting Started",
+    topicEs: "Primeros pasos",
+    items: [
+      {
+        q: "¿Necesito una cuenta para ver los trabajos?",
+        get a() {
+          return identityCheckOn()
+            ? "No, puede ver los trabajos sin registrarse. Para publicar un trabajo o postularse a uno necesita una cuenta con el correo confirmado. Le pedimos su identificación una sola vez: cuando le envía una oferta a un Helpr, cuando lo contratan o cuando toma una entrega. Comprar, vender y los artículos gratis en Declutter nunca la piden."
+            : "No, puede ver los trabajos sin registrarse. Para publicar un trabajo o postularse a uno necesita una cuenta con el correo confirmado.";
+        },
+      },
+      {
+        q: "¿Helpr está disponible en toda Luisiana?",
+        a: "Estamos creciendo en las 64 parroquias de Luisiana. Si en su zona todavía no hay mucho movimiento, publicar un trabajo es la mejor manera de atraer a Helprs de la zona.",
+      },
+      {
+        q: "¿Puedo publicar trabajos y también hacerlos?",
+        a: "Sí, todas las cuentas pueden hacer las dos cosas. No hay un modo aparte de \"quien publica\" o de \"Helpr\".",
+      },
+      {
+        q: "¿Puedo regalar cosas en Declutter?",
+        a: 'Sí. Toque Vender, luego "Más formas de vender" y luego "Regalar". Los vecinos tocan "Pedirlo", usted escoge quién se lo lleva, y lo recogen en su porche. No se le cobra nada a ninguno de los dos, y cada persona puede pedir o tener apartados hasta 3 artículos gratis a la vez.',
+      },
+      {
+        q: "¿Puedo hacer cambios en Declutter?",
+        a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
+      },
+    ],
+  },
+  {
+    topic: "Declutter",
+    topicEs: "Declutter",
+    items: [
+      {
+        q: "¿Cómo compro algo en Declutter?",
+        a: "Toque Comprar ahora para pagar el precio, o envíele al vendedor una oferta privada de por lo menos la mitad del precio de hoy. No es una subasta: el artículo es para el primer comprador cuya compra u oferta se acepta y que luego paga. Después de tocar Comprar ahora, el artículo se le aparta por 30 minutos mientras paga; cuando aceptan su oferta, tiene 24 horas. Antes de pagar ve un solo total, con la entrega incluida. No pagar una oferta aceptada es una falta en Declutter; si no paga después de Comprar ahora, el artículo simplemente vuelve a estar a la venta.",
+      },
+      {
+        q: "¿Cómo vendo?",
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y se detiene antes de llegar a su precio mínimo. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+      },
+      {
+        q: "¿Cómo recibo el artículo?",
+        a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
+      },
+      {
+        q: "¿Y si algo está mal con mi artículo?",
+        a: "Tiene 24 horas después de recogerlo para pedirle un reembolso al vendedor: puede devolverle todo, ofrecerle una parte o decir que no, y entonces usted puede reportar un problema para que nosotros decidamos. Cualquiera de los dos puede reportar un problema hasta que la venta sea definitiva, y el dinero sigue retenido mientras revisamos las dos partes. Si el artículo no es como se describió, o si el vendedor no se presenta, se le devuelve todo a costa del vendedor. Una vez que la venta es definitiva, el artículo es suyo tal como está.",
+      },
+      {
+        q: "¿Puedo hacer entregas de Declutter?",
+        a: "Sí, si tiene 18 años o más, no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona. Configura los pagos después de tomar su primera entrega.",
+      },
+    ],
+  },
+  {
+    topic: "Posting a Job",
+    topicEs: "Publicar un trabajo",
+    items: [
+      {
+        q: "¿Qué debo escribir en la descripción del trabajo?",
+        a: "Mientras más específico, mejor. Incluya el trabajo exacto, cuánto tiempo cree que va a tomar, el equipo que se necesita y si hay dónde estacionarse.",
+      },
+      {
+        q: "¿Cómo se decide el precio?",
+        a: "Usted pone el precio. Escoja lo que el trabajo vale para usted.",
+      },
+      {
+        q: "¿Cómo cancelo un trabajo?",
+        a: `Abra el trabajo y toque Cancelar el trabajo. ${NO_HIRE_REFUND_ES} Si ya contrató a un Helpr, cancelar no cuesta nada hasta 24 horas antes de la hora de inicio. Con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta. Ve la cantidad exacta antes de confirmar.`,
+      },
+      {
+        q: "¿Y si mi Helpr no llega?",
+        a: "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino. El Helpr sale de su trabajo y queda en su historial. Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le reembolsa. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
+      },
+      {
+        q: "¿Puedo cancelar después de que alguien se postule?",
+        a: `Sí. ${NO_HIRE_REFUND_ES} Después de aceptar a un Helpr, cancelar funciona igual hasta 24 horas antes de la hora de inicio, sin falta. Con menos tiempo, el Helpr también recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta. Primero verá la cantidad exacta.`,
+      },
+    ],
+  },
+  {
+    topic: "Finding Work",
+    topicEs: "Encontrar trabajo",
+    items: [
+      {
+        q: "¿Cómo consigo que acepten mi primera postulación?",
+        a: "Un perfil completo (foto, descripción, habilidades) ayuda a que la gente confíe en usted más rápido. Conteste rápido: la gente nota cuando uno responde pronto.",
+      },
+      {
+        q: "¿Cuándo me pagan?",
+        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. ${SETUP_FEE_PHRASE_ES.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE_ES.slice(1)} se descuenta de su primer pago, a menos que ya lo haya pagado en un trabajo que usted publicó.`,
+      },
+      {
+        q: "¿Y si la persona que publicó el trabajo no confirma que está terminado?",
+        a: `Su pago sigue retenido. Si la persona que publicó el trabajo no lo ha aprobado ni ha pedido un cambio dentro de ${APPROVAL_WINDOW_HOURS} horas después de que usted marcó el trabajo como terminado, el soporte de Helpr interviene para resolverlo. Una vez aprobado, su pago se envía ${STANDARD_PAYOUT_PHRASE_ES}.`,
+      },
+    ],
+  },
+  {
+    topic: "Payments & how your money is held",
+    topicEs: "Pagos y cómo se guarda su dinero",
+    items: [
+      {
+        q: "¿Cómo retiene Louisiana Helpr mi pago?",
+        a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que el trabajo esté terminado, y a usted se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
+      },
+      {
+        q: "¿Qué cargos cobra Helpr?",
+        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Su primer trabajo pagado también lleva ${SETUP_FEE_PHRASE_ES}, que se cobra una sola vez por cuenta, a menos que ya lo haya pagado en un trabajo que usted hizo. En Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo. Cuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas). Si se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
+      },
+      {
+        q: "¿Y si hay una disputa?",
+        a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión. En un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES} Mientras una disputa está abierta, nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, nuestro equipo decide, y el pago sigue retenido hasta que lo hagamos.`,
+      },
+    ],
+  },
+  {
+    topic: "Trust & Safety",
+    topicEs: "Confianza y seguridad",
+    items: [
+      {
+        q: "¿Cómo se verifica a los Helprs?",
+        get a() {
+          return `Los Helprs pueden subir sus licencias de oficio y su seguro, y las insignias de verificación aparecen en su perfil. En los trabajos de oficio (${credentialCategoryPhraseEs()}) usted también escoge quién puede postularse: cualquier persona, solo profesionales con licencia, o con licencia y seguro. Solo los Helprs que cumplen con lo que usted escogió pueden postularse. Las demás categorías están abiertas a cualquier Helpr.`;
+        },
+      },
+      {
+        q: "¿Qué significa la tasa de cancelación en un perfil?",
+        a: "Mostramos el historial de cancelaciones de un Helpr en su perfil cuando ha participado en 5 trabajos o más, contando los dos lados y cualquier resultado. Pocas cancelaciones es una buena señal de confianza.",
+      },
+      {
+        q: "¿Puedo reportar a la otra persona de un trabajo?",
+        a: 'Sí, la opción "Reportar" está en el detalle de cada trabajo y en cada perfil. Revisamos cada reporte.',
+      },
+    ],
+  },
+  {
+    topic: "Account & Settings",
+    topicEs: "Cuenta y ajustes",
+    items: [
+      {
+        q: "¿Cómo cambio mi correo o mi contraseña?",
+        a: "Vaya a Perfil › Ajustes › Cuenta y seguridad.",
+      },
+      {
+        q: "¿Puedo eliminar mi cuenta?",
+        a: "Sí. Vaya a Perfil › Ajustes: \"Eliminar la cuenta\" está en Su cuenta. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele cualquier trabajo activo: no podemos eliminar una cuenta mientras todavía se esté reteniendo dinero. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos todos los datos personales.",
+      },
+      {
+        q: "¿Cómo hago más grandes el texto y los botones?",
+        a: "Active Texto y botones más grandes en Perfil › Ajustes › Color y texto. Hace que la app sea más fácil de leer y de tocar: letra más grande y botones más grandes en toda la app.",
+      },
+    ],
+  },
+];
+
+// ─── Declutter shipping (twin of declutterShippingCopy.ts) ────────────────────
+
+/** Where "How do I get the item?" sits in the Declutter section (the same position as in FAQ_SECTIONS). */
+const DECLUTTER_GET_ITEM_INDEX = 2;
+
+/** "No se ofrece envío." in that answer becomes this (HELP_SHIPPING_GET_ITEM in Spanish). */
+const NO_SHIPPING_ES = "No se ofrece envío.";
+const HELP_SHIPPING_GET_ITEM_ES = "Los artículos pequeños también se pueden enviar a una dirección de Luisiana.";
+
+/** HELP_SHIPPING_ITEMS in Spanish, same order. */
+const HELP_SHIPPING_ITEMS_ES: FaqItemEs[] = [
+  {
+    q: "¿Cómo funciona el envío cuando compro?",
+    a: "Escoja Envíemelo al pagar y escriba una dirección de Luisiana. Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
+  },
+  {
+    q: "¿Y si mi paquete no llega, o llega roto?",
+    a: "Después de que se entrega, tiene 2 días para revisarlo. Si llegó roto o no es como se describió, reporte un problema en su pedido dentro de esos 2 días: lo revisamos, y se le devuelve todo, envío incluido. Si el vendedor no lo envía a tiempo, la venta se cancela y se le devuelve todo. Si nunca se entrega 10 días después de que la compañía de envíos lo recibió, también se le devuelve todo. Si la compañía de envíos lo devuelve o no lo puede entregar, revisamos el pedido y el dinero sigue retenido hasta que decidamos. Si se pierde o se rompe en el correo, el costo es del vendedor, nunca suyo.",
+  },
+  {
+    q: "¿Cómo envío algo que vendí?",
+    a: "En Administrar publicación, active Enviarlo: confirme que no lleva nada de la lista de artículos restringidos de USPS (nada de aerosoles, perfume, esmalte de uñas, baterías, fósforos ni encendedores) y escoja la caja en la que cabe. Solo se pueden enviar artículos pequeños, y los aparatos electrónicos y electrodomésticos son solo para recoger. Cuando se vende, la etiqueta se compra por usted: imprímala desde el pedido, empaque el artículo y entrégueselo a la compañía de envíos dentro de 3 días hábiles. Se le paga cuando el comprador ha tenido 2 días después de la entrega para reportar un problema. Si se pierde o llega roto, al comprador se le devuelve todo y la etiqueta se descuenta de su próximo pago. Si no lo envía antes de la fecha límite, la venta se cancela y es una falta en Declutter.",
+  },
+];
+
+/** withDeclutterShipping for the Spanish sections: matched by position, never by English text. */
+export function withDeclutterShippingEs<T extends { topic: string; items: { q: string; a: string }[] }>(sections: T[]): T[] {
+  return sections.map((section) => {
+    if (section.topic !== "Declutter") return section;
+    const items = section.items.flatMap((item, index) =>
+      index === DECLUTTER_GET_ITEM_INDEX
+        ? [{ ...item, a: item.a.replace(NO_SHIPPING_ES, HELP_SHIPPING_GET_ITEM_ES) }, ...HELP_SHIPPING_ITEMS_ES]
+        : [item]);
+    return { ...section, items };
+  });
+}

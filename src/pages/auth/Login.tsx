@@ -371,7 +371,7 @@ const Login = () => {
                 variant="primary"
                 type="submit"
                 className="w-full"
-                size="lg"
+                size="authMain"
                 disabled={mfaVerifying || mfaCode.length !== 6}
               >
                 {mfaVerifying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("login.verifying")}</> : t("login.verify")}
@@ -481,15 +481,17 @@ const Login = () => {
           <TurnstileField ref={captcha.ref} action="login" />
           {credError && (
             <p role="alert" data-login-cred-error="" className="flex flex-wrap items-start gap-x-1 text-ds-13 font-sans text-[hsl(var(--destructive-ink))]">
+              {/* Audit 11-30 Medium #12: the words take the rest of the line (min-w-0 flex-1), so the X sits beside them,
+                  never alone on a line above. */}
               <X className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
-              <span>{credError}</span>{" "}
+              <span className="min-w-0 flex-1" data-login-cred-words="">{credError}</span>{" "}
               {/* F259f (audit 11-10): an unverified account was told to check its inbox with no way to get the email
                   again, and a second "Forgot password?" under the one on the Password row. It now gets the check-email
                   page (its Resend button), carrying the typed address; every other error keeps Forgot password. */}
               {credMismatch ? (
                 <span className="basis-full mt-2 space-y-2" data-login-no-match="">
                   <span className="block font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("login.newToHelpr")}</span>
-                  <Button asChild variant="primary" size="lg" className="w-full rounded-full">
+                  <Button asChild variant="primary" size="authMain" className="w-full rounded-full">
                     <Link to={signupHref} state={forgotState} data-login-no-match-signup="">
                       {t("login.createAccountCta")}
                     </Link>
@@ -500,9 +502,8 @@ const Login = () => {
                 <Link to="/signup-pending" state={{ email: email.trim() }} data-login-resend-verify="" className="font-bold underline underline-offset-4" style={{ color: "hsl(var(--bark))" }}>
                   {t("login.resendVerify")}
                 </Link>
-              ) : (
-                <LoginForgotNudge state={forgotState} />
-              )}
+              ) : null /* Audit 11-30 Medium #12: a connection error, a lockout or a server hiccup is not a forgotten
+                          password; the reset link comes only with a wrong email or password (the branch above). */}
             </p>
           )}
           <Button

@@ -13,7 +13,7 @@
  * literal written as a child ({"…"} and the string branches of a ternary).
  * Plus `label: "…"` entries in tab and range arrays (the segmented toggles).
  *
- * @mutate src/pages/info/HelpCenter.tsx | <PublicHeaderPage phoneAppChrome title="Help center" | <PublicHeaderPage phoneAppChrome title="Help Center"
+ * @mutate src/pages/info/HelpCenter.tsx | title={wl("fd.help.title", "Help center")} | title={wl("fd.help.title", "Help Center")}
  * @mutate src/components/PayoutSetupForm.tsx | Add your bank (with Stripe) | Add Your Bank (with Stripe)
  * @mutate src/components/profile/earningsTab/EarningsRangeToggle.tsx | label: "This week" | label: "This Week"
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={confirmDiscard}>Discard Changes</DialogPrimaryAction>

@@ -66,7 +66,7 @@ export const enScreens = {
   "login.password": "Password",
   "login.forgot": "Forgot password?",
   "login.resendVerify": "Send the email again",
-  "login.forgotNudge": "Forgot your password? We can email you a reset link.",
+  "login.forgotNudge": "Reset your password", // audit 11-30 Medium #12: the green link under a wrong email or password
   "login.emailInvalid": "Enter a valid email address",
   "login.emailMissing": "Add your email address",
   "login.passwordMissing": "Add your password",

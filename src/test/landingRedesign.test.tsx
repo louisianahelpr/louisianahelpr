@@ -140,7 +140,7 @@ describe("landing redesign: the honesty fixes hold", () => {
     expect(blocks).toMatch(/const LandingAppleButton = lazy\(\(\) => import\("\.\/LandingAppleButton"\)\);/);
     // UI audit F016 (11-09): never on first paint, but warmed once the page settles; a same-size slot holds its place.
     expect(blocks).toMatch(/const appleReady = joinSeen \|\| settled;/);
-    expect(blocks).toMatch(/\{appleReady \? \(\s*<Suspense fallback=\{<AppleSlot \/>\}>\s*<LandingAppleButton \/>/);
+    expect(blocks).toMatch(/\{appleReady \? \(\s*<Suspense fallback=\{<AppleSlot label=\{appleLabel\} \/>\}>\s*<LandingAppleButton label=\{appleLabel\} \/>/);
     // Never a static import: socialAuth pulls Supabase into the landing's first paint.
     expect(blocks).not.toMatch(/from "@\/lib\/socialAuth"/);
   });

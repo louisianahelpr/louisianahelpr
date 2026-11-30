@@ -31,8 +31,8 @@ import { helpSearchTerms } from "./helpCenter/helpSearchWords";
  *
  * `/help` is a public marketing route (a Footer destination, rendered inside
  * <PublicLayout> with the marketing Navbar + Footer) AND the in-app help
- * screen: on native, PublicLayout swaps its own chrome for AppShell and
- * renders this exact body. Identical at every width — no
+ * screen: on every screen but the wide desktop browser (phone web and the app alike, Q2836, owner 11-29 "One look
+ * for both"), PublicLayout (phoneAppChrome) swaps its own chrome for AppShell and renders this exact body. Identical at every width — no
  * `Capacitor.isNativePlatform()` branch, phone-width web and the native app
  * are the same surface.
  *
@@ -335,7 +335,7 @@ const HelpCenter = () => {
     // 2026-08-30: "this should be 1 component not 3" — the masthead heading
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
-    <PublicHeaderPage title="Help center" width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+    <PublicHeaderPage phoneAppChrome title="Help center" width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
       titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label="Search help" data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section
         id="faq"

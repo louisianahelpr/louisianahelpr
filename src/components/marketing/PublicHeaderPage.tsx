@@ -51,6 +51,8 @@ interface PublicHeaderPageProps {
   /** No header row at all: the page's body opens with its own h1 and has no back arrow or title-row actions (the
    *  /gift-guides landing, owner 11-20: one title, not "Gift guides" over "Holiday gift guides"). */
   hideHeader?: boolean;
+  /** Forwarded to PublicLayout: the in-app look on phone web and in the app alike (Q2836: Legal, Help, Support). */
+  phoneAppChrome?: boolean;
   children: ReactNode;
 }
 
@@ -85,6 +87,7 @@ export function PublicHeaderPage({
   hidesTitle = false,
   titleTag = "h1",
   hideHeader = false,
+  phoneAppChrome = false,
   children,
 }: PublicHeaderPageProps) {
   const header = (
@@ -104,7 +107,7 @@ export function PublicHeaderPage({
     />
   );
   return (
-    <PublicLayout footer={footer}>
+    <PublicLayout footer={footer} phoneAppChrome={phoneAppChrome}>
       {/* F017 (owner UI audit 11-09): the title and body sit in the same 78rem container as the bar (Navbar
           PUBLIC_CONTAINER), so the logo, the title and the content share a left edge on every public page. */}
       {/* Holiday audit 1121 #1 (High, live): signed in, PublicLayout is AppShell, whose scroll area is a flex column, and

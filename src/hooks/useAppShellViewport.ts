@@ -122,7 +122,18 @@ const DOCUMENT_SCROLL_ROUTES = [
 // (useAppChrome), the same internal-scroll container as Legal, so they need
 // the same lock; they were on DOCUMENT_SCROLL_ROUTES only.
 // /holidays (Holiday Hub, owner-approved 2026-11-20): a PublicHeaderPage like /gift-guides, so locked the same way.
-const NATIVE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support", "/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"];
+// Q2836 (owner pop-up 2026-11-29, "One look for both"): Legal (/legal /terms /privacy /rules), /help, /support and the
+// guest /browse board wear the in-app look at phone width on the web too (PublicLayout `phoneAppChrome`, Legal's and
+// DashboardGuest's app branches read useIsWebDesktop, not isNativePlatform), so they are locked by WIDTH: everywhere
+// that is not the wide desktop browser, native included (PHONE_APP_SHELL_ROUTES). The pages left in the native-only list
+// still split on the flag; Q?public-shell-rest tracks them.
+// Guards: src/test/publicHeaderPagesNativeLocked.test.ts, src/test/oneLookPhoneAndApp1129.test.tsx.
+const PHONE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support"];
+const NATIVE_APP_SHELL_ROUTES = ["/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"];
+const onRoute = (list: string[], pathname: string) => list.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+/** The wide desktop browser (the `web-desktop` gate: never native, min-width 900px), read synchronously. */
+const isWideDesktopBrowser = () =>
+  !isNativePlatform && typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(WEB_DESKTOP_QUERY).matches;
 
 /**
  * The pathname currently rendering the `path="*"` catch-all (NotFound), or
@@ -171,14 +182,8 @@ export const isGuestDocumentScrollRoute = (pathname: string) =>
 export const isDocumentScrollRoute = (pathname: string) => {
   // The 404 catch-all is document-scroll — see setNotFoundPathname above.
   if (getNotFoundPathname() === pathname) return true;
-  if (
-    isNativePlatform &&
-    NATIVE_APP_SHELL_ROUTES.some(
-      (route) => pathname === route || pathname.startsWith(`${route}/`),
-    )
-  ) {
-    return false;
-  }
+  if (!isWideDesktopBrowser() && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false;
+  if (isNativePlatform && onRoute(NATIVE_APP_SHELL_ROUTES, pathname)) return false;
   return DOCUMENT_SCROLL_ROUTES.some((route) =>
     route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`),
   );

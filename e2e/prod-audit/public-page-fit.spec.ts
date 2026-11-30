@@ -21,7 +21,7 @@
  *      just filling a short screen), the blank band between the last visible
  *      content and the footer is at most MAX_TAIL_GAP (one job card).
  */
-// @mutate src/pages/home/DashboardGuest.tsx | const emptyWrapperClass = isNativePlatform ? "flex-1 min-h-full flex" : "flex"; | const emptyWrapperClass = isNativePlatform ? "flex-1 min-h-full flex" : "min-h-screen md:min-h-[50vh] flex";
+// @mutate src/pages/home/DashboardGuest.tsx | const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex"; | const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "min-h-screen md:min-h-[50vh] flex";
 import { test, expect } from "../prodTest";
 import { newUserContext, POSTER_ID, HELPER_ID } from "./harness";
 // @ts-expect-error -- plain Node ESM with no .d.mts (same as page-settle.spec.ts)

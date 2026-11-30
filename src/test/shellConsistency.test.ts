@@ -159,8 +159,11 @@ function documentScrollRoutes(): string[] {
  * design, not a disagreement.
  */
 function nativeAppShellRoutes(): string[] {
-  const m = /NATIVE_APP_SHELL_ROUTES = \[([^\]]*)\]/.exec(VIEWPORT_HOOK);
-  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+  // Q2836: PHONE_APP_SHELL_ROUTES (locked on phone web and in the app, by width) plus the native-only list.
+  return ["PHONE_APP_SHELL_ROUTES", "NATIVE_APP_SHELL_ROUTES"].flatMap((name) => {
+    const m = new RegExp(`${name} = \\[([^\\]]*)\\]`).exec(VIEWPORT_HOOK);
+    return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+  });
 }
 
 /**

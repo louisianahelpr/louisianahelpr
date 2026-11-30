@@ -16,8 +16,12 @@
  * three, so /sms-opt-in and the /terms/full, /privacy/full pages were outside it), and a route counts as listed the
  * way useAppShellViewport matches it: the entry itself or a path under it.
  *
- * @mutate src/hooks/useAppShellViewport.ts | "/browse", "/help", "/support", "/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"]; | "/browse"];
- * @mutate src/hooks/useAppShellViewport.ts | "/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"]; | "/sms-opt-in", "/fees", "/safety", "/holidays"];
+ * Q2836 (owner 11-29, "One look for both"): Legal, /help, /support and /browse moved to PHONE_APP_SHELL_ROUTES, locked
+ * everywhere but the wide desktop browser (native included), so a route counts as locked on native when it is on
+ * either list. Width behaviour: src/test/oneLookPhoneAndApp1129.test.tsx.
+ *
+ * @mutate src/hooks/useAppShellViewport.ts | "/rules", "/browse", "/help", "/support"]; | "/rules", "/browse"];
+ * @mutate src/hooks/useAppShellViewport.ts | ["/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"]; | ["/sms-opt-in", "/fees", "/safety", "/holidays"];
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -50,7 +54,7 @@ function routesOf(file: string): string[] {
 }
 
 describe("PublicHeaderPage routes are html-locked on native (Q965)", () => {
-  const native = arr("NATIVE_APP_SHELL_ROUTES");
+  const native = [...arr("PHONE_APP_SHELL_ROUTES"), ...arr("NATIVE_APP_SHELL_ROUTES")];
   const docScroll = arr("DOCUMENT_SCROLL_ROUTES");
   const routes = PAGES.flatMap((f) => {
     expect(read(f), `${f} still renders PublicHeaderPage`).toMatch(/<PublicHeaderPage\b|<AppShell\b/);

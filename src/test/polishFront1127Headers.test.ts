@@ -5,8 +5,10 @@
  * "+ Sell" sits in the title row beside search and Filters. The app's guest screens (no site bar) keep the switch. The
  * back arrows stay: the owner asked for them on 11-21 ("needs a back button to the left of browse jobs").
  * (Guides pages: src/test/guidesPhonePolish1125.test.tsx.)
+ * Q2836 (owner 11-29, "One look for both"): guest Jobs wears the app's screen at phone width on the web too (no site
+ * bar there), so its switch follows `appLook` (every screen but the wide desktop browser), not isNativePlatform.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {isNativePlatform && <GuestSectionSwitch at="jobs" className="mb-2" />} |     <GuestSectionSwitch at="jobs" className="mb-2" />
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />} |     <GuestSectionSwitch at="jobs" className="mb-2" />
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |     tabs: siteBar ? undefined : | tabs: false ? undefined :
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | search: siteBar ? <div | search: false ? <div
  */
@@ -17,11 +19,11 @@ import { blankComments } from "./helpers/blankNonCode";
 const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 
 describe("one header row on a signed-out phone (polish audit 11-27 #7)", () => {
-  it("guest Jobs on the web draws no Jobs | Declutter chips (the site bar has both); the app keeps them", () => {
+  it("guest Jobs on the desktop web draws no Jobs | Declutter chips (the site bar has both); phone web and the app keep them", () => {
     const s = src("src/pages/home/DashboardGuest.tsx");
     const uses = s.match(/<GuestSectionSwitch\b[^>]*\/>/g) ?? [];
     expect(uses).toHaveLength(1);
-    expect(s).toContain('{isNativePlatform && <GuestSectionSwitch at="jobs" className="mb-2" />}');
+    expect(s).toContain('{appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}');
   });
 
   it("guest Declutter on the web: no chip row, '+ Sell' in the title row; the app keeps the switch row", () => {

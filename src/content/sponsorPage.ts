@@ -194,7 +194,7 @@ export const sponsorPage = {
    * The final lineup (owner 2026-11-16: "each person will have their own day" is no longer true; some days have
    * two or three brands, each with its own winner). Source: the owner's 25 Days Sponsor Tracker (const S and D); owner 2026-11-17: every sponsor who said yes by
    * email or Facebook is listed on their tracker day. Owner 2026-11-18 (nothing stale anywhere): lineup.days is exactly
-   * the tracker's calendar (176 giveaways as of 2026-11-20 6:45 PM; 175 after the owner dropped one Dec 5 sponsor on 2026-11-20; 164 after the 2026-11-23 sync: RYSE on 10 days, 7 new sponsors, Popsy Clothing public-off; 167 after the 2026-11-26 sync: Cure Hydration, Escape My Room, Fleurish Forever; 189 after the 2026-11-30 sync to the final bundles: K18, Hilma and Arey off, owner 11-30, her own ShopMy gifts). Check drift with `node scripts/check-25days-lineup.mjs`,
+   * the tracker's calendar (176 giveaways as of 2026-11-20 6:45 PM; 175 after the owner dropped one Dec 5 sponsor on 2026-11-20; 164 after the 2026-11-23 sync: RYSE on 10 days, 7 new sponsors, Popsy Clothing public-off; 167 after the 2026-11-26 sync: Cure Hydration, Escape My Room, Fleurish Forever; 197 after the 2026-11-30 sync to the final bundles: K18, Hilma and Arey off, owner 11-30, her own ShopMy gifts). Check drift with `node scripts/check-25days-lineup.mjs`,
    * regenerate with `--print` (manual; never in CI).
    * Business names, prizes and Facebook Page links ONLY: never a contact person's name, email or phone (this page and repo are public).
    * Owner 2026-11-19: three sponsors show by their own name (David Rabalais; Tevin Lewis, District 2 Alderman, linked to his own page;
@@ -378,7 +378,8 @@ export const sponsorPage = {
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
           { brand: "Birdwell's", prize: "$50 gift card" },
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
-          { brand: "Cajun Fiya", prize: "3 Cajun Fiya seasonings per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -399,7 +400,6 @@ export const sponsorPage = {
         partners: [
           { brand: "Oyu Botanica", prize: "Winter Radiance Duo stocking stuffer (one each day)" },
           { brand: "Breads and Sweets by Babs", prize: "$25 gift certificate" },
-          { brand: "FELCO North America", prize: "FELCO 2 pruner + FELCO 910 holster" },
           { brand: "AllWays Lounge & Cabaret (New Orleans)", prize: "Gift certificate: 2 show tickets + 2 free cocktails" },
           { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
           { brand: "SEEN", prize: "Travel Trio Kit (2 oz Shampoo, Conditioner and Blow-Out Creme)" },
@@ -410,12 +410,14 @@ export const sponsorPage = {
       {
         day: 6,
         partners: [
-          { brand: "IOKA Skin+Science", prize: "$50 gift card" },
           { brand: "Mystic Forests Nursery", prize: "5-gallon Rising Sun redbud" },
           { brand: "homerunPET", prize: "Pet-friendly space heater (PH20)" },
           { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
-          { brand: "Haylie Rudisill · Custom wreath sashes", prize: "Santa wreath sash" },
           { brand: "Hair Fashion and Spa (Opelousas)", prize: "$25 gift card" },
+          { brand: "Cat 5 Fishing Charters (Lake Charles)", prize: "$100 gift card toward a fishing charter trip" },
+          { brand: "Faulk's Game Call Co.", prize: "CA-11 Cane Duck Call" },
+          { brand: "FELCO North America", prize: "FELCO 2 pruner + FELCO 910 holster" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -424,9 +426,10 @@ export const sponsorPage = {
           { brand: "Ace Bungee Fitness", prize: "Private bungee fitness party for 6" },
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
           { brand: "Mind the Skin Labs", prize: "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)" },
-          { brand: "Cat 5 Fishing Charters (Lake Charles)", prize: "$100 gift card toward a fishing charter trip" },
           { brand: "Faith & Fire BBQ", prize: "Bible + seasoning" },
-          { brand: "Cajun Fiya", prize: "3 Cajun Fiya seasonings per winner" },
+          { brand: "IOKA Skin+Science", prize: "$50 gift card" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -500,11 +503,11 @@ export const sponsorPage = {
         partners: [
           { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
           { brand: "The Crab Man Plus", prize: "Seasoning + tumbler" },
-          { brand: "Faulk's Game Call Co.", prize: "CA-11 Cane Duck Call" },
           { brand: "Hello Darlin'", prize: "Sweet Hello Package: free 2-hr vintage audio guest book rental ($125)" },
           { brand: "Luminous Advanced Aesthetics", prize: "$200 Luminous Advanced Aesthetics gift card (facials; Baton Rouge studio)" },
           { brand: "Perfectly Planned Events", prize: "A custom event invitation + a decor shopping list for your budget" },
           { brand: "Cajun Belle Studio", prize: "Alligator earrings" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -602,12 +605,13 @@ export const sponsorPage = {
         partners: [
           { brand: "The Soft Life Collective", prize: "Giving Book Bundle (3 books)" },
           { brand: "David Rabalais", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" },
-          { brand: "Cajun Fiya", prize: "3 Cajun Fiya seasonings per winner" },
           { brand: "Phyllis Guy Dance Center", prize: "One month of kids' dance classes (1 class a week; winner picks ballet, tap, jazz, hip hop, modern or musical theatre)" },
           { brand: "Ripley's Crawfish", prize: "$25 gift certificate" },
           { brand: "Wanderlust by Abby", prize: "Private after-hours shopping party at Wanderlust by Abby (Baton Rouge): 6+ guests, 6:30-8:30 PM, 25% off the whole store, drinks + bites; winner 21+; winner texts Abby to set the date" },
           { brand: "Sweet Bee Organics", prize: "Sweet Sleep Magnesium Butter, 120 ml (Organic Lavender)" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -620,7 +624,9 @@ export const sponsorPage = {
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
           { brand: "Chattanooga Beard Co.", prize: "Beard care gift set" },
           { brand: "Ethan's Closet Children's Boutique & Little Feet", prize: "$25 gift card" },
-          { brand: "Cajun Fiya", prize: "3 Cajun Fiya seasonings per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -631,6 +637,7 @@ export const sponsorPage = {
           { brand: "Victoria Nicole Fine Art Portraits", prize: "Mini boudoir session with a digital image" },
           { brand: "Jaboom Baits", prize: "Jaboom hat + shirt + 15 packs of soft plastic baits" },
           { brand: "SRI Labs", prize: "DryQ blow dryer + KeeWee shampoo" },
+          { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
       },
       {
@@ -656,6 +663,7 @@ export const sponsorPage = {
           { brand: "Grand Kyiv Ballet: Swan Lake (Symphony of Lights)", prize: "Family four-pack: 4 tickets, The Strand Theatre Shreveport, Fri Jan 22 2027, 7 PM" },
           { brand: "Adagio Teas", prize: "Frosty's Faves Sampler Set (six holiday loose-leaf blends in collectible tins)" },
           { brand: "Teleflora", prize: "$100 Teleflora gift code (free shipping included; the winner picks a bouquet)" },
+          { brand: "Haylie Rudisill · Custom wreath sashes", prize: "Santa wreath sash" },
         ],
       },
     ],

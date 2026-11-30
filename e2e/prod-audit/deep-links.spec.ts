@@ -63,8 +63,8 @@ test.describe("signed out", () => {
       expect(new URL(page.url()).pathname, `a guest on /jobs/{${which}} was moved off the link`).toBe(`/jobs/${id}`);
       // The open fixture is shown only while it is browsable (open_jobs_browse); either face is a real screen.
       const face = job
-        ? page.getByText(job.title).first().or(page.getByText("This job isn't available.").first())
-        : page.getByText("This job isn't available.").first();
+        ? page.getByText(job.title).first().or(page.getByText(/This job isn[’']t available\./).first())
+        : page.getByText(/This job isn[’']t available\./).first();
       await expect(face, `guest /jobs/{${which}}: no job and no not-available screen`).toBeVisible({ timeout: 30_000 });
       await expect(page.getByLabel(/^password$/i), "a guest job link met a login form").toHaveCount(0);
       await assertHealthy(page, info, `signed-out /jobs/{${which}}`);
@@ -137,7 +137,7 @@ test.describe("signed in (helper)", () => {
     const page = await ctx.newPage();
     await page.goto(`/jobs/${fx.goneJobId}`);
     // The honest outcome is a toast/inline note, never silence and never a crash.
-    await expect(page.getByText(/no longer|isn't available|not available|gone|removed|couldn't find|not found|filled|closed/i).first(), "no message for a gone job").toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/no longer|isn[’']t available|not available|gone|removed|couldn[’']t find|not found|filled|closed/i).first(), "no message for a gone job").toBeVisible({ timeout: 20_000 });
     await assertHealthy(page, info, "gone-job");
     expect(new URL(page.url()).searchParams.get("quickApply"), "?quickApply was not cleared").toBeNull();
     await ctx.close();

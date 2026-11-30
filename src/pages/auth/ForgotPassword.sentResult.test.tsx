@@ -37,6 +37,6 @@ describe("ForgotPassword shows the result of a send", () => {
 
     expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
     expect(screen.getByText(EMAIL)).toBeInTheDocument();
-    expect(screen.getByText(/is registered, we've sent a reset link/i)).toBeInTheDocument();
+    expect(screen.getByText(/is registered, we’ve sent a reset link/i)).toBeInTheDocument();
   });
 });

@@ -48,7 +48,10 @@ vi.mock("@/content/giftGuideDupes.json", async () => {
 
 import { THEME_ROWS_FILES_1124, isAmazonRow, themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import GiftGuides from "@/pages/info/GiftGuides";
-import { LIVE_GUIDES_1121, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isThemeGuide, themeTitle } from "@/content/giftGuideLive.mjs";
+import { LIVE_GUIDES_1121, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isEndedPage, isThemeGuide, themeTitle } from "@/content/giftGuideLive.mjs";
+
+/** Owner 2026-11-29: an ended page (the Sam's Club Black Friday guide; giftGuideLive.mjs ENDED_PAGES_1129) keeps its rows file but is not live. */
+const LIVE_THEMES = THEME_GUIDES_1124.filter((s) => !isEndedPage(s));
 import { CHUNK_PICK_COUNTS, CHUNK_SLUGS, RESEARCHED_STORES } from "@/content/giftGuidePicks";
 import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
@@ -100,7 +103,8 @@ describe("the themed kids guides: live exactly when their rows file exists (owne
     expect(Object.keys(THEME_ROWS_FILES_1124)).toEqual([...THEME_GUIDES_1124]);
     // Inventory floor: Monster Jam at least.
     expect(THEME_GUIDES_1124.length).toBeGreaterThan(0);
-    expect(LIVE_GUIDES_1121.slice(0, 3 + THEME_GUIDES_1124.length)).toEqual(["her", "him", "kids", ...THEME_GUIDES_1124]);
+    expect(LIVE_GUIDES_1121.slice(0, 3 + LIVE_THEMES.length)).toEqual(["her", "him", "kids", ...LIVE_THEMES]);
+    for (const slug of THEME_GUIDES_1124.filter(isEndedPage)) expect(LIVE_GUIDES_1121, slug).not.toContain(slug);
     for (const slug of THEME_GUIDES_1124) {
       expect(isThemeGuide(slug)).toBe(true);
       expect(THEME_ROWS_FILES_1124[slug].slug).toBe(slug);
@@ -109,7 +113,7 @@ describe("the themed kids guides: live exactly when their rows file exists (owne
   });
 });
 
-describe.each([...THEME_GUIDES_1124])("the %s guide", (slug) => {
+describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
   const name = THEME_GUIDE_NAMES_1124[slug];
   const rows = themeRows1124(slug);
   const chunk = chunkOf(slug);

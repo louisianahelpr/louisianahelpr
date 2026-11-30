@@ -9,7 +9,7 @@ import { SITE_ORIGIN, NOINDEX_ROBOTS, PUBLIC_PAGE_META, publicPageMetaFor } from
 import { GIFT_GUIDE_SEO } from "../content/giftGuideSeo.mjs";
 import { dealDay, louisianaDay } from "../content/giftGuideDeals.mjs";
 import { DEAL_DAY_SEARCH_TITLES, GUIDE_SEARCH, GUIDE_TITLE_SUFFIX, guideSearchDescription } from "../content/guideSearch.mjs";
-import { THEME_GUIDE_NAMES_1124, isDealTheme } from "../content/giftGuideLive.mjs";
+import { THEME_GUIDE_NAMES_1124, isDealTheme, isEndedPage } from "../content/giftGuideLive.mjs";
 import { themeGuideSearch } from "../content/themeGuideSearch.mjs";
 
 /** "A, B and C" */
@@ -54,7 +54,7 @@ export const GUIDE_LEAD_PICKS = {
 };
 
 export function giftGuidePageMeta(slug, fallbackTitle = "", topNames = [], count = 0, themePicks = null, today = louisianaDay(new Date())) {
-  const day = dealDay(slug);
+  const day = isEndedPage(slug) ? null : dealDay(slug);
   if (day) return dealDayPageMeta(day);
   if (slug === SPONSORS_SLUG) return SPONSORS_META;
   const named = Object.prototype.hasOwnProperty.call(GIFT_GUIDE_SEO, slug) ? GIFT_GUIDE_SEO[slug] : null;
@@ -117,7 +117,7 @@ export function publicOrGiftGuidePageMetaFor(pathname, tabParam) {
   const path = pathname.replace(/\/+$/, "") || "/";
   const gift = path.match(/^\/gift-guides\/([a-z0-9-]+)$/)?.[1];
   if (gift && Object.prototype.hasOwnProperty.call(GIFT_GUIDE_SEO, gift)) return giftGuidePageMeta(gift);
-  if (gift && dealDay(gift)) return dealDayPageMeta(dealDay(gift));
+  if (gift && !isEndedPage(gift) && dealDay(gift)) return dealDayPageMeta(dealDay(gift));
   // The fun pages (owner 2026-11-20: swipe, planner, the Secret Santa drawer) are public pages of their own.
   if (gift && Object.prototype.hasOwnProperty.call(PUBLIC_PAGE_META, path)) return PUBLIC_PAGE_META[path];
   // Any other /gift-guides/<slug> (a store page the link audits emptied, a hub, a mistyped slug) is noindex before JS

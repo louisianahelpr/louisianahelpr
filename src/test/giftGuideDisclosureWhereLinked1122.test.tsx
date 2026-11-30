@@ -144,23 +144,20 @@ describe("the guide sub-pages fill the content column to the banner's edge (owne
 });
 
 describe("guide consistency audit 1122 follow-ups", () => {
-  it("#12: Small Business Saturday and an empty My Wish List carry no affiliate link, so no line", async () => {
+  // Owner 2026-11-29: Small Business Saturday and Black Friday are over (giftGuideLive.mjs ENDED_PAGES_1129); the empty
+  // My Wish List keeps the check, and Cyber Monday is the deals day with shop links.
+  it("#12: an empty My Wish List carries no affiliate link, so no line", async () => {
     // Pinned to the day this was written (lander 11-26): the deals days read today's date (embargoed codes, the day's own
     // cards), so an unpinned run changed answer as the calendar moved.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-22T18:00:00Z"));
     onTestFinished(() => { vi.useRealTimers(); });
-    const sbs = guidesAt("/gift-guides/small-business-saturday");
-    await waitFor(() => expect(sbs.querySelector("[data-gift-deal-day-page='small-business-saturday']")).not.toBeNull());
-    expect(affiliateLinks(sbs).length).toBe(0);
-    expect(disclosures(sbs).length).toBe(0);
-    cleanup();
     const mine = guidesAt("/gift-guides/my-list");
     await waitFor(() => expect(mine.querySelector("[data-gift-my-list-empty]")).not.toBeNull());
     expect(disclosures(mine).length).toBe(0);
     cleanup();
     // A deals day with shop links keeps it.
-    const bf = guidesAt("/gift-guides/black-friday");
+    const bf = guidesAt("/gift-guides/cyber-monday");
     await waitFor(() => expect(affiliateLinks(bf).length).toBeGreaterThan(0));
     await waitFor(() => expect(disclosures(bf).length).toBe(1));
   });

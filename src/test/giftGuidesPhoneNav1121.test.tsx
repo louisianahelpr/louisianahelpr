@@ -63,7 +63,7 @@ describe("the phone's gift guides menu (owner 11-21; opened by the head row's th
     // Everything the chips held is in the sheet: the guides, the deals days, the printables, and My Wish List.
     // A row's name, without its item count on the right (owner 11-22: "Number on the right"; giftGuideRailCounts1122).
     const names = within(sheet).getAllByRole("link").map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""));
-    for (const name of ["Her", "Him", "Kids", "My Wish List", "Black Friday", "Small Business Saturday", "Cyber Monday", "Gift tags", "Coloring books", "Banners", "Find a gift"]) {
+    for (const name of ["Her", "Him", "Kids", "My Wish List", "Cyber Monday", "Gift tags", "Coloring books", "Banners", "Find a gift"]) {
       expect(names, name).toContain(name);
     }
     expect(within(sheet).getByRole("link", { name: "My Wish List" }).getAttribute("href")).toBe("/gift-guides/my-list");

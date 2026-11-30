@@ -89,7 +89,6 @@ const useLiveCounts = () => {
     if (!started) {
       started = true;
       void loadModule(() => import("./railCounts")).then((m) => m ?? untilReload()).then((m) => {
-        void m.smallBizCount().then((n) => put({ "small-business-saturday": n }));
         return m.railCounts();
       }).then(put, (e) => console.warn("gift guides: menu counts failed", e));
     }

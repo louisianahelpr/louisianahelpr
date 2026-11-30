@@ -64,21 +64,23 @@ describe("gift guide search (holiday audit 1121)", () => {
     }
     expect(titles("under $25")).toEqual(expect.arrayContaining(["her", "him", "kids"]));
   });
-  it("the deals days and Shop Small are found by their words ('deals', 'black friday', 'codes', 'shop small')", () => {
+  // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129): search
+  // finds Cyber Monday and never an ended page.
+  it("the live deals day is found by its words ('deals', 'cyber monday', 'codes'); the ended days are not", () => {
     const to = (q: string) => searchPages(q).map((p) => p.to);
-    expect(to("deals")).toEqual(expect.arrayContaining(["/gift-guides/black-friday", "/gift-guides/cyber-monday"]));
-    expect(to("black friday")).toEqual(["/gift-guides/black-friday"]);
+    expect(to("deals")).toEqual(["/gift-guides/cyber-monday"]);
+    expect(to("black friday")).toEqual([]);
     expect(to("cyber monday")).toEqual(["/gift-guides/cyber-monday"]);
     expect(to("codes").length).toBeGreaterThan(0);
-    expect(to("shop small")).toEqual(["/gift-guides/small-business-saturday"]);
-    expect(to("small business")).toContain("/gift-guides/small-business-saturday");
+    expect(to("shop small")).toEqual([]);
+    expect(to("small business")).not.toContain("/gift-guides/small-business-saturday");
     expect(to("leggings")).toEqual([]);
     // The search box lists them instead of "No guides match".
     const { container } = render(<MemoryRouter><GiftGuideTools path="/gift-guides" title="t" many /></MemoryRouter>);
     // Owner 11-21 ("make search an icon always"): the field opens from the magnifier.
     fireEvent.click(container.querySelector("[data-gift-search-button]")!);
-    fireEvent.change(container.querySelector("[data-gift-search]")!, { target: { value: "black friday" } });
-    expect(container.querySelector('[data-gift-found-page="/gift-guides/black-friday"]')).not.toBeNull();
+    fireEvent.change(container.querySelector("[data-gift-search]")!, { target: { value: "cyber monday" } });
+    expect(container.querySelector('[data-gift-found-page="/gift-guides/cyber-monday"]')).not.toBeNull();
   });
   it("every synonym points only to live guides (and the menu's fun tools carry the pages' own names)", () => {
     expect(FUN_WORDS.tools.find((t) => t.to === "/gift-guides/draw-names")?.title).toBe(FUN_WORDS.santaTitle);
@@ -91,9 +93,9 @@ describe("gift guide search (holiday audit 1121)", () => {
 describe("heading order never skips a level (holiday audit 1121: h1 then h3 on the guides, deals and sponsors pages)", () => {
   it("Her, a relationship view, the sponsors page and a deals day go h1, h2, h3 without a jump", async () => {
     await loadAllGuidePicks();
-    for (const path of ["/gift-guides/her", "/gift-guides/wife", "/gift-guides/25-days-sponsors", "/gift-guides/black-friday"]) {
+    for (const path of ["/gift-guides/her", "/gift-guides/wife", "/gift-guides/25-days-sponsors", "/gift-guides/cyber-monday"]) {
       const { container } = renderAt(path);
-      if (path.endsWith("black-friday")) await waitFor(() => expect(document.querySelector("[data-gift-deal]")).not.toBeNull(), { timeout: 10_000 }); // the deals chunk is lazy; 1 s timed out on loaded CI shards (#4985, #4986)
+      if (path.endsWith("cyber-monday")) await waitFor(() => expect(document.querySelector("[data-gift-deal]")).not.toBeNull(), { timeout: 10_000 }); // the deals chunk is lazy; 1 s timed out on loaded CI shards (#4985, #4986)
       const levels = [...container.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => Number(h.tagName[1]));
       expect(levels.length, path).toBeGreaterThan(1);
       expect(levels[0], path).toBe(1);
@@ -156,7 +158,7 @@ describe("gift guide addresses and the menu (holiday audit 1121)", () => {
   it("a capitalised slug opens its guide; the old #gift-codes anchor opens the codes on the deals day", () => {
     expect(where(renderAt("/gift-guides/HER").container)).toBe("/gift-guides/her");
     cleanup();
-    expect(where(renderAt("/gift-guides#gift-codes").container)).toBe("/gift-guides/black-friday#gift-codes");
+    expect(where(renderAt("/gift-guides#gift-codes").container)).toBe("/gift-guides/cyber-monday#gift-codes");
   });
   it("someone's shared list marks no menu entry as the current page", () => {
     const { container } = renderAt("/gift-guides/list/abcdef0123");

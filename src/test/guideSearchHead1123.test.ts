@@ -23,6 +23,7 @@ import { DEAL_DAY_SEARCH_TITLES, GUIDE_CROSS_LINKS, GUIDE_SEARCH, MAX_DESCRIPTIO
 import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
+import { isEndedPage } from "@/content/giftGuideLive.mjs";
 
 const ROOT = resolve(__dirname, "..", "..");
 const ORIGIN = "https://www.louisianahelpr.com";
@@ -63,8 +64,10 @@ describe("gift guide search head (Her, Him, Kids)", () => {
       const body = decode(doc.slice(doc.indexOf('<main id="seo-page"')));
       expect(body).toContain(GUIDE_SEARCH[slug].intro);
       // Every other main guide and live deals day is linked from the body.
-      const others = GUIDE_CROSS_LINKS.filter(([s]) => s !== slug);
-      expect(others.length).toBeGreaterThan(3);
+      // Owner 2026-11-29: an ended deals day (giftGuideLive.mjs ENDED_PAGES_1129) is a redirect, never linked.
+      const others = GUIDE_CROSS_LINKS.filter(([s]) => s !== slug && !isEndedPage(s));
+      for (const [s] of GUIDE_CROSS_LINKS.filter(([x]) => isEndedPage(x))) expect(body, `${slug} -> ${s}`).not.toContain(`href="/gift-guides/${s}"`);
+      expect(others.length).toBeGreaterThan(2);
       for (const [s] of others) expect(body, `${slug} -> ${s}`).toContain(`href="/gift-guides/${s}"`);
       // ItemList of the picks, positions 1..n, each with a name and a URL.
       const list = ldBlocks(doc).find((b) => b["@type"] === "ItemList") as { itemListElement: { position: number; name?: string; url?: string; item?: { name: string; url: string } }[] } | undefined;
@@ -80,7 +83,7 @@ describe("gift guide search head (Her, Him, Kids)", () => {
   }
 
   it("the deals days and the landing carry their search titles (at most 60 characters)", () => {
-    for (const [id, t] of Object.entries(DEAL_DAY_SEARCH_TITLES)) {
+    for (const [id, t] of Object.entries(DEAL_DAY_SEARCH_TITLES).filter(([x]) => !isEndedPage(x))) {
       expect(giftGuidePageMeta(id).title, id).toBe(t);
       expect(t.replace(/ \| Louisiana Helpr$/, "").length, id).toBeLessThanOrEqual(60);
     }
@@ -90,7 +93,7 @@ describe("gift guide search head (Her, Him, Kids)", () => {
 
   it("the sitemap gives every guide and deals day a lastmod no older than its Updated day", () => {
     const xml = readFileSync(resolve(ROOT, "public/sitemap.xml"), "utf8");
-    const slugs = ["her", "him", "kids", "black-friday", "cyber-monday", "small-business-saturday"];
+    const slugs = ["her", "him", "kids", "cyber-monday"];
     for (const s of slugs) {
       const at = xml.indexOf(`<loc>${ORIGIN}/gift-guides/${s}</loc>`);
       const m = at < 0 ? null : xml.slice(at).match(/^<loc>[^<]*<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/);

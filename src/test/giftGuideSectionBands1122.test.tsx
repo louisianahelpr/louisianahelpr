@@ -137,7 +137,8 @@ describe("the deals days' Top deals, Discount codes and Sales wear the same sect
     return c;
   };
 
-  it("Black Friday and Cyber Monday: each subsection is a band in the page's red, title + (count) + chevron, open, and a tap closes and reopens it", async () => {
+  // Owner 2026-11-29: Black Friday is over (giftGuideLive.mjs ENDED_PAGES_1129); Cyber Monday keeps the check.
+  it("Cyber Monday: each subsection is a band in the page's red, title + (count) + chevron, open, and a tap closes and reopens it", async () => {
     // Her's header, the one to match.
     const her = await renderAt("her");
     const herToggle = her.querySelector<HTMLButtonElement>("button[data-gift-section-toggle]")!;
@@ -145,7 +146,7 @@ describe("the deals days' Top deals, Discount codes and Sales wear the same sect
     cleanup();
     expect(TINTS).toContain(DEALS_TINT);
     let headers = 0;
-    for (const slug of ["black-friday", "cyber-monday"]) {
+    for (const slug of ["cyber-monday"]) {
       const c = await renderAt(slug);
       await waitFor(() => expect(c.querySelectorAll("section[data-gift-deal-sub]").length, slug).toBeGreaterThanOrEqual(3));
       await waitFor(() => expect(c.querySelector("[data-gift-deal]"), slug).not.toBeNull());
@@ -179,7 +180,7 @@ describe("the deals days' Top deals, Discount codes and Sales wear the same sect
       expect(c.querySelector(`#${t.getAttribute("aria-controls")}`), slug).not.toBeNull();
       cleanup();
     }
-    // Three per day (store sales, codes, sales) plus Black Friday's steal categories (owner pop-up 11-24).
-    expect(headers).toBeGreaterThan(6);
+    // Three per day (store sales, codes, sales), plus any steal categories (owner pop-up 11-24).
+    expect(headers).toBeGreaterThan(2);
   });
 });

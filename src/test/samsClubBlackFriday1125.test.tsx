@@ -11,11 +11,10 @@
  *  - the Black Friday page has a card that opens it;
  *  - its search words say "deals", never "for kids".
  *
+ * Owner 2026-11-29 ("Black Friday deals ... over. Remove that."): the guide is off the site and its address opens
+ * Cyber Monday (giftGuideLive.mjs ENDED_PAGES_1129, guard src/test/seasonalPagesOff1129.test.ts), so its page, menu row,
+ * Black Friday card and search head checks are retired; its data stays a store deals guide, never a kids theme.
  * @mutate src/content/giftGuideLive.mjs | export const KIDS_THEME_GUIDES_1124 = THEME_GUIDES_1124.filter((s) => !isDealTheme(s)); | export const KIDS_THEME_GUIDES_1124 = THEME_GUIDES_1124;
- * @mutate src/pages/info/GiftGuides.tsx | {guide.slug === SAMS_BF_SLUG && <SamsJoinCard />} | {null}
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       {day.id === "black-friday" && <SamsBlackFridayFeature />} |       {null}
- * @mutate src/content/themeGuideSearch.mjs |   const head = deals ? | const head = false ?
- * @mutate src/pages/info/GiftGuides.tsx |   const tagsKey = slug && isKidsTheme(slug) ? slug : "kids"; |   const tagsKey = slug && isThemeGuide(slug) ? slug : "kids";
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,9 +29,8 @@ vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsL
 
 import GiftGuides from "@/pages/info/GiftGuides";
 import { DEAL_THEME_TITLES_1125, KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isDealTheme, isKidsTheme, themeTitle } from "@/content/giftGuideLive.mjs";
-import { SAMS_BF_SLUG, SAMS_MEMBERSHIP } from "@/content/samsClubBlackFriday1125";
+import { SAMS_BF_SLUG } from "@/content/samsClubBlackFriday1125";
 import { loadAllGuidePicks } from "@/content/giftGuideCatalog";
-import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 
 await loadAllGuidePicks();
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -79,38 +77,6 @@ describe("the Sam's Club Black Friday deals guide (owner 2026-11-25)", () => {
     }
   });
 
-  it("opens with the Join Sam's Club card, before the first gift, linking our Later membership link", async () => {
-    const c = await renderAt(`/gift-guides/${SAMS_BF_SLUG}`);
-    const card = c.querySelector("[data-gift-sams-join]");
-    expect(card).not.toBeNull();
-    const link = card!.querySelector<HTMLAnchorElement>("a[data-gift-sams-join-link]");
-    expect(link?.getAttribute("href")).toBe(SAMS_MEMBERSHIP.href);
-    expect(new URL(SAMS_MEMBERSHIP.href).hostname).toBe("mavely.app.link");
-    expect(card!.textContent).toContain(`$${SAMS_MEMBERSHIP.clubPerYear}`);
-    expect(card!.textContent).toContain(`$${SAMS_MEMBERSHIP.plusPerYear}`);
-    const first = c.querySelector("li[data-gift-pick]");
-    expect(first).not.toBeNull();
-    expect(card!.compareDocumentPosition(first!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(c.querySelectorAll("li[data-gift-pick]").length).toBe(chunk.length);
-    expect(c.textContent).toContain(themeTitle(SAMS_BF_SLUG));
-    // No Kids Filter on a deals page (its Age and For chips are for kids): the price sort only.
-    const quick = c.querySelector("[data-gift-quick]")!;
-    expect(quick.querySelector("[data-gift-filter-button]")).toBeNull();
-    expect(quick.querySelector("[data-gift-sort-button]")).not.toBeNull();
-  });
-
-  it("sits in the menu's Deals group after Black Friday, never under Kids, and has no landing tile", async () => {
-    const c = await renderAt("/gift-guides");
-    const deals = c.querySelector("[data-gift-sidebar] [data-gift-side-deals-group]");
-    const row = deals?.querySelector(`[data-gift-side="${SAMS_BF_SLUG}"]`);
-    expect(row).not.toBeNull();
-    const items = [...(deals?.querySelectorAll(":scope > li") ?? [])];
-    const bf = items.findIndex((li) => li.querySelector("[data-gift-side-deals='black-friday']"));
-    expect(items[bf + 1]?.querySelector(`[data-gift-side="${SAMS_BF_SLUG}"]`)).not.toBeNull();
-    expect(c.querySelector(`[data-gift-sidebar] [data-gift-side-themes] [data-gift-side="${SAMS_BF_SLUG}"]`)).toBeNull();
-    expect(c.querySelector(`[data-gift-live-guides] a[href="/gift-guides/${SAMS_BF_SLUG}"]`)).toBeNull();
-  });
-
   it("is not in the Kids page's green cover row", async () => {
     const c = await renderAt("/gift-guides/kids");
     await waitFor(() => expect(c.querySelector("[data-gift-theme-row]")).not.toBeNull());
@@ -119,16 +85,4 @@ describe("the Sam's Club Black Friday deals guide (owner 2026-11-25)", () => {
     expect(row.querySelector(`a[href="/gift-guides/${SAMS_BF_SLUG}"]`)).toBeNull();
   });
 
-  it("the Black Friday page has a card that opens it", async () => {
-    const c = await renderAt("/gift-guides/black-friday");
-    await waitFor(() => expect(c.querySelector("[data-gift-deal-day-page]")).not.toBeNull());
-    expect(c.querySelector(`a[data-gift-sams-feature][href="/gift-guides/${SAMS_BF_SLUG}"]`)).not.toBeNull();
-  });
-
-  it("its search words say deals, never for kids", () => {
-    const rows = chunk.map((p) => ({ name: p.name, price: p.price, priceAt: "2026-11-25", store: "Sam's Club" }));
-    const meta = giftGuidePageMeta(SAMS_BF_SLUG, "", [], rows.length, rows, "2026-11-25");
-    expect(meta.title).toMatch(/deals/i);
-    expect(`${meta.title} ${meta.description}`).not.toMatch(/for kids/i);
-  });
 });

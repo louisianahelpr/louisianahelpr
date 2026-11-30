@@ -133,15 +133,10 @@ if (path.startsWith("/declutter/item/")) {
   // giftGuideDeals.json). The deals file (a leaf: no imports) starts here, beside the page; GiftGuides.tsx starts
   // GiftGuideDeals as it runs. Starting GiftGuideDeals here too split the guides' shared chunk (+2 KB gz on every
   // guide's critical path, over its budget).
-  if (/^\/gift-guides\/(?:black-friday|small-business-saturday|cyber-monday)$/.test(path)) {
+  // Owner 11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129); Cyber Monday stays.
+  if (path === "/gift-guides/cyber-monday") {
     import("@/content/giftGuideDeals.json").catch(() => {
       /* GiftGuideDeals' import of the same module owns the failure */
-    });
-  }
-  // speed-1122n S6: Small Business Saturday's businesses file (a leaf too) starts beside its page.
-  if (path === "/gift-guides/small-business-saturday") {
-    import("@/content/giftGuideSmallBiz.json").catch(() => {
-      /* SmallBizGrid's import of the same module owns the failure */
     });
   }
 } else if (path === "/holidays") {

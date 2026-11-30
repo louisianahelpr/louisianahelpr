@@ -48,8 +48,7 @@ const PAGES: [url: string, title: RegExp][] = [
   ["/gift-guides/her", /Her/],
   ["/gift-guides/him", /Him/],
   ["/gift-guides/kids", /Kids/],
-  ["/gift-guides/black-friday", /Black Friday/],
-  ["/gift-guides/small-business-saturday", /Small Business Saturday/],
+  // Owner 2026-11-29: Black Friday and Small Business Saturday are over (redirects now; seasonalPagesOff1129).
   ["/gift-guides/cyber-monday", /Cyber Monday/],
   ["/gift-guides/printables/gift-tags", /tags/i],
   ["/gift-guides/printables/coloring-books", /coloring/i],

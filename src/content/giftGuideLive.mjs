@@ -28,7 +28,18 @@
 export const THEME_GUIDE_NAMES_1124 = { "monster-jam": "Monster Jam", "bluey": "Bluey", "marvel": "Marvel", "kpop-demon-hunters": "KPop Demon Hunters", "pokemon": "Pokémon", "minecraft": "Minecraft", "hot-wheels": "Hot Wheels", "cars": "Pixar Cars", "numberblocks": "Numberblocks", "melissa-and-doug": "Melissa & Doug", "lego": "LEGO", "sams-club-black-friday": "Sam's Club Black Friday" };
 export const THEME_GUIDES_1124 = Object.keys(THEME_GUIDE_NAMES_1124);
 
-export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"];
+/**
+ * The deals pages that are over (owner 2026-11-29 11:35 PM: "Black Friday deals, Thanksgiving banner, and small business
+ * Saturday are over. Remove that."): no tile, menu row, search row, sitemap, SEO or share entry, and their old links
+ * (hundreds of pins, Threads replies and Facebook posts) never 404: each answers a permanent redirect to the page here
+ * (vercel.json, api/share.ts, and in the app newSlugFor / the router). "" is the /gift-guides landing (Shop Small
+ * Louisiana is not live). The data and chunk sources stay. Guard: src/test/seasonalPagesOff1129.test.ts.
+ */
+export const ENDED_PAGES_1129 = { "black-friday": "cyber-monday", "sams-club-black-friday": "cyber-monday", "black-friday-cyber-monday": "cyber-monday", "small-business-saturday": "" };
+/** Whether a guide slug is an ended deals page (ENDED_PAGES_1129). */
+export const isEndedPage = (slug) => Object.prototype.hasOwnProperty.call(ENDED_PAGES_1129, slug);
+
+export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"].filter((s) => !isEndedPage(s));
 
 /** Whether a guide slug is one of the themed kids guides (THEME_GUIDES_1124). */
 export const isThemeGuide = (slug) => THEME_GUIDES_1124.includes(slug);

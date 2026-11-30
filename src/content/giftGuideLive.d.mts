@@ -8,3 +8,5 @@ export declare const isDealTheme: (slug: string) => boolean;
 export declare const KIDS_THEME_GUIDES_1124: readonly string[];
 export declare const isKidsTheme: (slug: string) => boolean;
 export declare const themeTitle: (slug: string) => string;
+export declare const ENDED_PAGES_1129: Readonly<Record<string, string>>;
+export declare const isEndedPage: (slug: string) => boolean;

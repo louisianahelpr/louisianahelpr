@@ -23,7 +23,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const list = deals ? dealsIn(liveDeals(deals, today, STORE_CODES), day.id) : []; |   const list = deals ? dealsIn(deals, day.id) : [];
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |           day={codesDay(day, today)} |           day={today}
  * @mutate src/content/giftGuideDeals.mjs |   return today > event.day ? today : event.day; |   return today;
- * @mutate src/content/giftGuideDeals.mjs |   return dealDay(String(hash ?? "").replace(/^#/, ""))?.id ?? DEAL_EVENTS[0].id; |   return DEAL_EVENTS[0].id;
+ * @mutate src/content/giftGuideDeals.mjs |   return "cyber-monday"; |   return DEAL_EVENTS[0].id;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const isOpen = (id: string) => open[id] ?? START_OPEN; |   const isOpen = (id: string) => open[id] ?? false;
  * @mutate scripts/gift-guide-deals.mjs |     const key = !amazon && r.image ? cutouts[r.image] : undefined; |     const key = undefined;
  * @mutate scripts/gift-guide-deals.mjs |     if (n > DEALS_PER_BRAND) throw | if (false) throw
@@ -48,6 +48,7 @@ import {
 } from "@/content/giftGuideDeals.mjs";
 import { dealDayPageMeta, giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { DEAL_DAY_SEARCH_TITLES } from "@/content/guideSearch.mjs";
+import { isEndedPage } from "@/content/giftGuideLive.mjs";
 import { DEAL_CODES } from "@/content/giftGuidePicks";
 import { cleanCodes } from "@/lib/giftGuideOfferCopy.mjs";
 import { activeCodes, discountCodes } from "@/content/giftGuides";
@@ -212,15 +213,14 @@ describe("deals days: one page per day (owner 11-21)", () => {
     expect([...DEAL_DAY_SLUGS]).toEqual(["black-friday", "small-business-saturday", "cyber-monday"]);
     expect(DEAL_EVENTS.map((e) => e.pageTitle)).toEqual(["Black Friday Deals", "Small Business Saturday", "Cyber Monday Deals"]);
     expect(dealDay(DEALS_SLUG)).toBeNull();
-    expect(oldDealsTarget("")).toBe("black-friday");
-    expect(oldDealsTarget("#black-friday")).toBe("black-friday");
-    expect(oldDealsTarget("#small-business-saturday")).toBe("small-business-saturday");
-    expect(oldDealsTarget("#cyber-monday")).toBe("cyber-monday");
-    expect(oldDealsTarget("#nope")).toBe("black-friday");
-    // Each day's head is its own: title, description and canonical.
+    // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129), so the
+    // old address and every anchor open Cyber Monday (src/test/seasonalPagesOff1129.test.ts).
+    for (const h of ["", "#black-friday", "#small-business-saturday", "#cyber-monday", "#nope"]) expect(oldDealsTarget(h), h).toBe("cyber-monday");
+    // Each day's head is its own: title, description and canonical (an ended day's page is a redirect, no head of its own).
     for (const e of DEAL_EVENTS) {
-      const m = giftGuidePageMeta(e.id);
-      expect(m).toEqual(dealDayPageMeta(e));
+      if (isEndedPage(e.id)) expect(giftGuidePageMeta(e.id), e.id).not.toEqual(dealDayPageMeta(e));
+      else expect(giftGuidePageMeta(e.id), e.id).toEqual(dealDayPageMeta(e));
+      const m = dealDayPageMeta(e);
       // Google search setup 11-23: each day's tab is its search title (src/content/guideSearch.mjs), naming the day.
       expect(m.title).toBe(DEAL_DAY_SEARCH_TITLES[e.id]);
       expect(m.title.startsWith(e.title), e.id).toBe(true);

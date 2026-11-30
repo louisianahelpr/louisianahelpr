@@ -77,7 +77,10 @@ export function dealDay(slug) {
  * Friday. `hash` is "" or "#small-business-saturday".
  */
 export function oldDealsTarget(hash) {
-  return dealDay(String(hash ?? "").replace(/^#/, ""))?.id ?? DEAL_EVENTS[0].id;
+  // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129), so the old
+  // one-page address and any of its #<day> anchors open Cyber Monday.
+  void hash;
+  return "cyber-monday";
 }
 
 /**

@@ -9,8 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * @mutate src/boot/routePreload.ts | \|gift-guides(?:\/[^/]+)?\|sponsor\|25days\|holidays)$/i; | )$/i;
  * @mutate src/boot/routePreload.ts | \|25days\|holidays)$/i; | \|25days)$/i;
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/holidays") { | } else if (path === "/holidaysx") {
- * @mutate src/boot/pathPageRoute.ts | (?:black-friday\|small-business-saturday\|cyber-monday)$/.test(path)) { | (?:x)$/.test(path)) {
- * @mutate src/boot/pathPageRoute.ts | if (path === "/gift-guides/small-business-saturday") { | if (path === "/gift-guides/sbs-x") {
+ * @mutate src/boot/pathPageRoute.ts | if (path === "/gift-guides/cyber-monday") { | if (path === "/gift-guides/cm-x") {
  * @mutate src/boot/coldPatternPages.ts | ?.[1].preload(); | ?.[1];
  * @mutate src/boot/coldPatternPages.ts | (?:draw-names\|swipe\|planner\|printables) | (?:draw-names\|swipe\|planner)
  * @mutate src/App.tsx | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]); | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides]]);
@@ -82,10 +81,12 @@ describe("the gift guides and the 25 Days page start on the first network round"
     await vi.waitFor(() => expect(loaded).toEqual(["GiftGuides"]), { timeout: 5000 });
   });
 
+  // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129): their old
+  // addresses redirect, so only Cyber Monday starts its deals file.
   it.each([
-    ["/gift-guides/black-friday", ["GiftGuides", "dealsFile"]],
     ["/gift-guides/cyber-monday", ["GiftGuides", "dealsFile"]],
-    ["/gift-guides/small-business-saturday", ["GiftGuides", "dealsFile", "smallBizFile"]],
+    ["/gift-guides/black-friday", ["GiftGuides"]],
+    ["/gift-guides/small-business-saturday", ["GiftGuides"]],
   ])("a deals day page (%s) starts its page and its data files side by side", async (path, files) => {
     await open(path);
     await vi.waitFor(() => expect([...loaded].sort()).toEqual(files), { timeout: 5000 });

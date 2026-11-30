@@ -27,7 +27,6 @@
  * @mutate scripts/gift-guide-rail-counts.mjs | else if (item.start === days[d]) | else if (false)
  * @mutate src/pages/info/giftGuides/railCounts.ts | return RAIL.smallBiz + (await featuredLocalCount()); | return RAIL.smallBiz;
  * @mutate src/pages/info/giftGuides/railCounts.ts | return RAIL.smallBiz; | return RAIL.smallBiz + 1;
- * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | put({ "small-business-saturday": n }) | put({})
  * @mutate src/pages/info/giftGuides/railCounts.ts | import { dealDayParts } from "@/content/giftGuideDealCounts"; | import { dealDayParts } from "@/content/giftGuideDealCounts"; import "./GiftGuideDealCards";
  * @mutate vite.config.ts |               name: "sbs-featured-reads", |               name: "sbs-featured-reads-off",
  * @mutate src/content/giftGuideCatalog.ts | import { loadModule, untilReload } from "@/lib/loadModule"; | import { loadModule, untilReload } from "@/lib/loadModule"; import "@/content/giftGuideSponsorGiftTypes";
@@ -71,12 +70,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { signedInOnlyModules, staticReach } from "../../scripts/perf/bootReach.mjs";
 import { blankComments } from "./helpers/blankNonCode";
-import { THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
+import { THEME_GUIDES_1124, isEndedPage } from "@/content/giftGuideLive.mjs";
 
 afterEach(cleanup);
 
 /** Each menu row by its link target: the rows with a list (a number), and the tools (none). */
-const COUNTED = ["/gift-guides/her", "/gift-guides/him", "/gift-guides/kids", ...THEME_GUIDES_1124.map((s) => `/gift-guides/${s}`), "/gift-guides/black-friday", "/gift-guides/small-business-saturday",
+// Owner 2026-11-29: Black Friday, Sam's Club Black Friday and Small Business Saturday are over (no menu row;
+// giftGuideLive.mjs ENDED_PAGES_1129).
+const COUNTED = ["/gift-guides/her", "/gift-guides/him", "/gift-guides/kids", ...THEME_GUIDES_1124.filter((s) => !isEndedPage(s)).map((s) => `/gift-guides/${s}`),
   "/gift-guides/cyber-monday", ...PRINTABLE_PAGES.map((p) => p.path), "/holidays", "/gift-guides/25-days-sponsors"];
 const NO_NUMBER = ["/gift-guides", `/gift-guides#${FINDER_ANCHOR}`, `/gift-guides/${MY_LIST_SLUG}`, ...FUN_TOOLS.map((t) => t.to)];
 
@@ -95,8 +96,7 @@ describe("gift guides menu numbers (owner 11-22: Number on the right)", () => {
     const box = renderMenu();
     // The date-bound numbers arrive from their chunk.
     await waitFor(() => expect(rowNumber(box.querySelector("a[href='/holidays']")!)).not.toBeNull());
-    // Small Business Saturday's number shows once its featured-local read is back: the sponsors plus the two listings.
-    await waitFor(() => expect(rowNumber(box.querySelector("a[href='/gift-guides/small-business-saturday']")!)).toBe(SMALL_BIZ.length + 2));
+    expect(box.querySelector("a[href='/gift-guides/small-business-saturday'], a[href='/gift-guides/black-friday']")).toBeNull();
     const rows = [...box.querySelectorAll("a")];
     expect(rows.length).toBeGreaterThan(12);
     const tools = new Set(NO_NUMBER);

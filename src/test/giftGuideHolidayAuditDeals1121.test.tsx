@@ -99,8 +99,9 @@ describe("deal cards and the codes box read cleanly (holiday audit 1121, Lows)",
 
 describe("the menu's deal days open each day's own page (holiday audit 1121, High)", () => {
   it("each entry links /gift-guides/<day>, and only the open day is marked current", () => {
-    expect(G.sideDeals.length).toBe(3);
-    for (const open of G.sideDeals) {
+    // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129): one day left.
+    expect(G.sideDeals.length).toBe(1);
+    for (const open of [...G.sideDeals, { id: "her" }]) {
       const { container } = render(<MemoryRouter><GiftGuidesSidebar active={null} page={open.id} /></MemoryRouter>);
       for (const d of G.sideDeals) {
         const a = container.querySelector(`[data-gift-side-deals="${d.id}"]`)!;

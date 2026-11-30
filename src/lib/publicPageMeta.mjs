@@ -121,14 +121,14 @@ export const PUBLIC_PAGE_META = {
     ogDescription: "Two 21-page Christmas coloring books to print at home, free from Louisiana Helpr.",
   },
   "/gift-guides/printables/banners": {
-    // Guide audit 1123 #6 / I6: the page holds 4 banners (Happy Thanksgiving and 3 Merry Christmas), so every line names both.
+    // Owner 2026-11-29: the Thanksgiving banner is over (printables.ts ready: false); the page holds the 3 Merry Christmas banners.
     title: "Free printable holiday banners | Louisiana Helpr",
-    description: "Four free holiday banners, Happy Thanksgiving and three Merry Christmas designs, to print as a 12x18 poster at Walgreens, from about $13 with same-day pickup, or at any photo counter. No sign-up.",
+    description: "Three free Merry Christmas banners to print as a 12x18 poster at Walgreens, from about $13 with same-day pickup, or at any photo counter. No sign-up.",
     canonical: `${SITE_ORIGIN}/gift-guides/printables/banners`,
-    ogTitle: "Free printable Happy Thanksgiving and Merry Christmas banners",
+    ogTitle: "Free printable Merry Christmas banners",
     // Lead 11-23 (live on train t, Facebook still showed the one-banner line): og:description and twitter:description
-    // (api/share.ts uses ogDescription for both) say the same four-banner line as the description.
-    ogDescription: "Four free holiday banners, Happy Thanksgiving and three Merry Christmas designs, to print as a 12x18 poster at Walgreens, from about $13 with same-day pickup, or at any photo counter. No sign-up.",
+    // (api/share.ts uses ogDescription for both) say the same line as the description.
+    ogDescription: "Three free Merry Christmas banners to print as a 12x18 poster at Walgreens, from about $13 with same-day pickup, or at any photo counter. No sign-up.",
   },
   "/browse": {
     title: "Browse local jobs — Helpr",
@@ -317,10 +317,10 @@ export const NOINDEX_PAGE_META = {
   // names, else Gift tags, so it stays out of the sitemap and serves noindex with its own head.
   "/gift-guides/printables": {
     title: "Free holiday printables — Helpr",
-    description: "Free holiday printables from Louisiana Helpr: Christmas gift tags with names, Christmas coloring books and Happy Thanksgiving and Merry Christmas banners, each on its own page.",
+    description: "Free holiday printables from Louisiana Helpr: Christmas gift tags with names, Christmas coloring books and Merry Christmas banners, each on its own page.",
     canonical: `${SITE_ORIGIN}/gift-guides/printables`,
     ogTitle: "Free holiday printables",
-    ogDescription: "Gift tags with names, Christmas coloring books and a Thanksgiving banner. Print at home, free from Louisiana Helpr.",
+    ogDescription: "Gift tags with names, Christmas coloring books and Merry Christmas banners. Print at home, free from Louisiana Helpr.",
     robots: NOINDEX_ROBOTS,
   },
   "/sponsor": {

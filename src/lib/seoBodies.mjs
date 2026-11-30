@@ -478,7 +478,7 @@ const INFO_PAGES = {
   "/gift-guides/printables": {
     name: "Free printables",
     h1: "Free holiday printables",
-    intro: "Christmas gift tags with names (pick a design, type the To and From names, print a sheet of 9 or 10 with cut lines), two Christmas coloring books, and Happy Thanksgiving and Merry Christmas banners. Free, with no sign-up, and nothing is saved.",
+    intro: "Christmas gift tags with names (pick a design, type the To and From names, print a sheet of 9 or 10 with cut lines), two Christmas coloring books, and Merry Christmas banners. Free, with no sign-up, and nothing is saved.",
     links: [["/gift-guides/printables/gift-tags", "Free gift tags"], ["/gift-guides/printables/coloring-books", "Free coloring books"], ["/gift-guides/printables/banners", "Free banners"], ["/gift-guides", "Holiday gift guides"]],
   },
   "/gift-guides/printables/gift-tags": {
@@ -496,7 +496,7 @@ const INFO_PAGES = {
   "/gift-guides/printables/banners": {
     name: "Free banners",
     h1: "Free printable holiday banners",
-    intro: "Four free banners, Happy Thanksgiving and three Merry Christmas designs, each ready to print as a 12x18 poster at Walgreens (from about $13, same-day pickup) or any photo counter. The original wide files are there too. No sign-up.",
+    intro: "Three free Merry Christmas banners, each ready to print as a 12x18 poster at Walgreens (from about $13, same-day pickup) or any photo counter. The original wide files are there too. No sign-up.",
     links: [["/gift-guides/printables/gift-tags", "Free gift tags"], ["/gift-guides/printables/coloring-books", "Free coloring books"], ["/gift-guides", "Holiday gift guides"]],
   },
   "/declutter": {

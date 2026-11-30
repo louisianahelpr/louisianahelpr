@@ -38,6 +38,7 @@ import { blankComments } from "./helpers/blankNonCode";
 import { buildSeoData } from "@/prerender/seoData";
 import type { SeoData } from "@/lib/seoBodies.mjs";
 import { QA_PAGES, catalogGuideQa, shortDate } from "@/lib/guideQa.mjs";
+import { isEndedPage } from "@/content/giftGuideLive.mjs";
 import { pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
 import { QA_CATALOG_GUIDES } from "@/pages/info/giftGuides/LazyGuideQa";
@@ -90,7 +91,8 @@ describe("guide Q&A in the HTML a crawler reads", () => {
     expect(QA_PAGES.length).toBeGreaterThan(7);
   });
 
-  for (const [slug, id] of Object.entries(PAGE_IDS)) {
+  // Owner 2026-11-29: an ended deals day (Black Friday, Small Business Saturday) is a redirect, no page (ENDED_PAGES_1129).
+  for (const [slug, id] of Object.entries(PAGE_IDS).filter(([s]) => !isEndedPage(s))) {
     it(`${id}: 3-5 questions inside <main>, Updated day + byline, and the same Q&A as FAQPage JSON-LD`, async () => {
       const doc = await page(id);
       const sec = section(doc);
@@ -187,7 +189,8 @@ describe("public/llms.txt", () => {
     for (const p of want) expect(linked, `llms.txt is missing ${p}`).toContain(p);
     const inSitemap = new Set(sitemapPaths(sitemap));
     for (const p of linked.filter((x) => x !== "/sitemap.xml")) expect(inSitemap.has(p), `llms.txt links ${p}, not in the sitemap`).toBe(true);
-    for (const slug of ["her", "him", "kids", "black-friday", "cyber-monday", "small-business-saturday", "25-days-sponsors"]) expect(linked).toContain(`/gift-guides/${slug}`);
+    for (const slug of ["her", "him", "kids", "cyber-monday", "25-days-sponsors"]) expect(linked).toContain(`/gift-guides/${slug}`);
+    for (const slug of ["black-friday", "small-business-saturday", "sams-club-black-friday"]) expect(linked).not.toContain(`/gift-guides/${slug}`);
     expect(linked).toContain("/holidays");
   });
 });

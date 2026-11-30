@@ -100,11 +100,11 @@ describe("Small Business Saturday: the page", () => {
     expect(render(<MemoryRouter><SmallBizFeature now={new Date("2026-12-02T18:00:00Z")} /></MemoryRouter>).container.querySelector("[data-gift-sb-feature]")).toBeNull();
   });
 
-  it("has its own indexed head; in the sitemap as a deals day (owner 11-21: each day its own page)", () => {
+  // Owner 2026-11-29 ("small business Saturday [is] over. Remove that."): the page is off the site, its address a
+  // permanent redirect to the landing (giftGuideLive.mjs ENDED_PAGES_1129; src/test/seasonalPagesOff1129.test.ts).
+  it("is over: no deals-day head of its own and not in the sitemap (owner 11-29)", () => {
     const meta = giftGuidePageMeta(SMALL_BIZ_SLUG);
-    expect(meta.canonical).toBe(`https://www.louisianahelpr.com/gift-guides/${SMALL_BIZ_SLUG}`);
-    expect("robots" in meta).toBe(false);
-    // Owner 11-21 (later): Small Business Saturday is a deals day page again (src/content/giftGuideDeals.mjs DEAL_EVENTS).
-    expect(readFileSync("public/sitemap.xml", "utf8")).toContain(`<loc>https://www.louisianahelpr.com/gift-guides/${SMALL_BIZ_SLUG}</loc>`);
+    expect(meta.title).not.toMatch(/Small Business Saturday/);
+    expect(readFileSync("public/sitemap.xml", "utf8")).not.toContain(`<loc>https://www.louisianahelpr.com/gift-guides/${SMALL_BIZ_SLUG}</loc>`);
   });
 });

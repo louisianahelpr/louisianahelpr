@@ -29,6 +29,8 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | return { label: "Leave a review", onClick: h.review, tone: "secondary" }; // outline (polish audit 11-27 #111) | return { label: "Manage job", onClick: h.manage, tone: "secondary" };
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | return { label: t("jp.messageName", { name: first(h.helperName) }), onClick: h.message, tone: "secondary" }; | return { label: t("jp.messageName", { name: first(h.helperName) }), onClick: h.message, tone: "primary" };
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | if (s.isMinimalCard \|\| s.isOffered) return null; | if (s.isMinimalCard) return null;
+ * Audit 11-30 High #5: the Posted face's details are the one-line row (category, town, day, time), not the bare date.
+ * @mutate src/pages/posts/PostedJobCard.tsx |               meta={isExpanded ? null : face.meta} |               meta={null}
  * @mutate src/pages/posts/PostedJobCard.tsx | expandable={false}\n            expanded={isExpanded} | expandable\n            expanded={isExpanded}
  */
 import { describe, it, expect, vi } from "vitest";
@@ -156,6 +158,17 @@ describe("the Posted card face (board 14)", () => {
     // never run together.
     expect(blankComments(readFileSync(resolve(__dirname, "../pages/home/HomeDashboard.tsx"), "utf8"))).toMatch(/\{sectionLabel\(s\)\}\s+\{line && <span data-tile-line[^>]*> · \{line\}<\/span>\}/);
     expect(blankComments(readFileSync(resolve(__dirname, "../components/DesktopSidebarNav.tsx"), "utf8"))).toMatch(/\{soon && " "\}\s+(?:\{\s*\}\s+)*\{soon && <SoonPill/);
+  });
+
+  it("the face's details are ONE row: category, town, day, time with their icons (audit 11-30 High #5)", () => {
+    renderCard(base);
+    const row = document.querySelector("[data-mine-face] [data-job-face-meta]") as HTMLElement;
+    expect(row, "the Posted face prints only the bare date").not.toBeNull();
+    expect(row.className).toContain("flex-nowrap");
+    expect(row.querySelector(".job-cat-label")?.textContent).toBe("Cleaning");
+    expect(row.querySelector("[data-meta-place]")?.textContent).toBe("Lafayette");
+    expect(row.querySelector("[data-meta-day]")?.textContent).toMatch(/^\w{3} \d{1,2}\/\d{1,2}$/);
+    expect(row.querySelectorAll("svg").length).toBeGreaterThan(1);
   });
 
   it("has exactly ONE button, and the poster sees their budget, never a take-home", () => {

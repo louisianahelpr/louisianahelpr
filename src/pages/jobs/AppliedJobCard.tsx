@@ -6,7 +6,7 @@ import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { useNavigate } from "react-router-dom";
 import type { AppliedApp } from "../../components/job-card/activityConstants";
 import { JobCardShell } from "../../components/job-card/JobCardShell";
-import { MineJobFace, MineOpenMeta, mineFaceWhen } from "../../components/job-card/MineJobFace"; import { jobProgress } from "@/components/tracker/jobProgressState";
+import { MineJobFace, MineOpenMeta } from "../../components/job-card/MineJobFace"; import { jobFaceRow } from "@/components/job/JobFaceMeta"; import { getCity } from "@/lib/locationUtils"; import { jobProgress } from "@/components/tracker/jobProgressState";
 import { helperFaceAction, helperFaceNextStep } from "./appliedJobCard/helperFaceAction";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PersonTile } from "@/components/PersonTile";
@@ -224,6 +224,7 @@ function AppliedJobCardInner({
   const hasCardBody = showDescription || bodyCarriesTile || showNotes || showBodyPhotos;
 
   // Location · date · time — built once, placed twice (HelperJobMetaRow says why).
+  const face = jobFaceRow(job, getCity(job.location ?? "") || null);
   const metaRow = <HelperJobMetaRow job={job} isOffered={isOffered} isConfirmed={isConfirmed} isActive={isActive} isDisputed={isDisputed} isExpanded={isExpanded} isPending={isPending} />;
 
   // The states the server already hands the full address to (the meta row's own gate).
@@ -267,7 +268,9 @@ function AppliedJobCardInner({
             // (owner, 2026-09-19: "the address needs to show ... when they say
             // they are on their way"): the meta row, which carries date and
             // time too, stands in for the plain date line.
-            when={addressOnFace || isExpanded ? "" : mineFaceWhen(job)}
+            // Audit 11-30 High #5: otherwise category · town · day · time on one line (JobFaceMeta), not the bare date.
+            when={addressOnFace || isExpanded ? "" : face.words}
+            meta={addressOnFace || isExpanded ? null : face.meta}
             // A tap on the row opens the job, like the face (MineJobFace); holding the address opens the map.
             extra={addressOnFace ? metaRow : null}
             // FLOORED, matching JobPrice (owner, 2026-08-19): a take-home never

@@ -1,6 +1,6 @@
 /**
  * The face of a "mine" job card (boards 14 and 21, spec §3 "Mine card"):
- * a 44px photo thumb, the title, date · time, ONE status line, the money on
+ * a 44px photo thumb, the title, its one details row (JobFaceMeta), ONE status line, the money on
  * the right in rust, and ONE button. Tapping the face opens the job page
  * (/jobs/:id); the button does the card's real next step.
  *
@@ -14,10 +14,8 @@ import { Button } from "@/components/ui/button";
 import { buttonLabel } from "@/components/ui/pairLabel";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { getCategoryIcon } from "@/lib/categoryIcons";
-import { jobStartTimeLabel } from "@/lib/jobDate";
 import { JobProgress } from "@/components/tracker/JobProgress";
 import type { JobProgressState } from "@/components/tracker/jobProgressState";
-import { jobDayLabel } from "@/lib/jobDateWindow";
 
 /** The card's one button: the real next step, or the quiet fallback that opens the card's controls. */
 export interface MineFaceAction {
@@ -49,26 +47,13 @@ export function MineFaceNote({ note, className = "" }: { note?: string; classNam
   );
 }
 
-/** "Sat, Oct 31 · 9:00 AM": only the parts the job really has (no street address on a list). */
-export function mineFaceWhen(job: {
-  date_needed?: string | null;
-  start_time?: string | null;
-  is_flexible_schedule?: boolean | null;
-}): string {
-  return [
-    job.date_needed ? jobDayLabel(job) : null,
-    jobStartTimeLabel(job.start_time ?? null, job.is_flexible_schedule ?? null),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 export function MineJobFace({
   jobId,
   title,
   category,
   photo,
   when,
+  meta,
   status,
   money,
   action,
@@ -82,6 +67,8 @@ export function MineJobFace({
   /** The job's first photo; absent, the category icon on its tint (spec §9.33 stress cases). */
   photo: string | null;
   when: string;
+  /** The one-line details row (JobFaceMeta: category, place, day, time); drawn in place of `when`, which still names the face for a screen reader. */
+  meta?: ReactNode;
   /** The one status line (JobStatusStrip, line variant). */
   status: ReactNode;
   /** Pre-formatted, with its "$". Null hides it (spec §1.5). */
@@ -255,7 +242,13 @@ export function MineJobFace({
               )}
             </span>
             {when && " "}
-            {when && (
+            {/* Audit 11-30 High #5 (owner 11-27: category · location · day · time on ONE line): the face draws the
+                Browse row's details line (JobFaceMeta) when the card hands one; the plain date string is the fallback. */}
+            {meta ? (
+              <span className="mt-0.5 block text-ds-12 text-muted-foreground" data-mine-face-meta="">
+                {meta}
+              </span>
+            ) : when && (
               <span className="mt-0.5 block text-ds-13 text-muted-foreground">
                 {when}
               </span>

@@ -5,6 +5,8 @@
  *
  * @mutate src/components/messages/chatView/DealCard.tsx |           <div className="min-w-0 flex-1 text-ds-14">{step && <NextStep value={step} compact />}</div> |           <div className="min-w-0 flex-1 text-ds-14" />
  * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")} |           {t("msg.dc.openJob")}
+ * Audit 11-30 High #5: the card's details line is the Browse row's one line (category, place, day, time), not the date.
+ * @mutate src/components/messages/chatView/DealCard.tsx | data-deal-meta="">{meta}</div> | data-deal-meta="">{job.date_needed ? jobDayLabelShort(job) : null}</div>
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -105,5 +107,17 @@ describe("the thread's job card says the next step", () => {
     show(false);
     expect(await screen.findByRole("button", { name: "Open job" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("the card's details are ONE row: category, parish, day, time with their icons (audit 11-30 High #5)", async () => {
+    show(false);
+    await screen.findByRole("button", { name: "Open job" });
+    const row = screen.getByTestId("deal-card").querySelector("[data-deal-meta] [data-job-face-meta]") as HTMLElement;
+    expect(row, "the chat card prints only 'Fri, Nov 27 · 10:00 AM'").not.toBeNull();
+    expect(row.className).toContain("flex-nowrap");
+    expect(row.querySelector(".job-cat-label")?.textContent).toBe("Cleaning");
+    expect(row.querySelector("[data-meta-place]")?.textContent).toBe("East Baton Rouge Parish");
+    expect(row.querySelector("[data-meta-time]")?.textContent).toBe("9 AM");
+    expect(row.querySelectorAll("svg").length).toBeGreaterThan(2);
   });
 });

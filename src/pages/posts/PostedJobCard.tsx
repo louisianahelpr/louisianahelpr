@@ -16,7 +16,7 @@ import { useUnsettledDisputeJobIds } from "@/hooks/useUnsettledDisputeJobIds";
 import { useJobRescheduled } from "@/hooks/useJobRescheduled";
 import { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { JobCardShell } from "../../components/job-card/JobCardShell"; import { JobProofPhotos } from "@/components/jobs/JobProofPhotos";
-import { MineJobFace, MineOpenMeta, mineFaceWhen } from "../../components/job-card/MineJobFace"; import { jobProgress } from "@/components/tracker/jobProgressState";
+import { MineJobFace, MineOpenMeta } from "../../components/job-card/MineJobFace"; import { jobFaceRow } from "@/components/job/JobFaceMeta"; import { getCity } from "@/lib/locationUtils"; import { jobProgress } from "@/components/tracker/jobProgressState";
 import { usePosterFaceAction } from "./postedJobCard/posterFaceAction";
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
@@ -172,6 +172,7 @@ function PostedJobCardInner({
   ) : null;
 
   // Location · date · time, built once and placed twice (PostedJobMetaRow.tsx says why).
+  const face = jobFaceRow(job, getCity(job.location ?? "") || null);
   const metaRow = <PostedJobMetaRow job={job} initialGroupHelpers={initialGroupHelpers} />;
 
   // The one tracker state for the face: its bar and (A3-15) its next-step line read the same value.
@@ -193,7 +194,9 @@ function PostedJobCardInner({
               jobId={job.id} title={job.title}
               category={job.category}
               photo={job.photos?.[0] ?? null}
-              when={isExpanded ? "" : mineFaceWhen(job)} // open, the meta row below says it
+              // Audit 11-30 High #5: category · town · day · time on one line (JobFaceMeta), not the bare date; open, the meta row below says it.
+              when={isExpanded ? "" : face.words}
+              meta={isExpanded ? null : face.meta}
               // The poster sees their own budget, never the Helpr's take-home (board 14; 09-24 rule).
               money={`$${formatPrice(job.budget)}`}
               // Open, the strip stands down: the body below says all of it (collapsedStatusSentence).

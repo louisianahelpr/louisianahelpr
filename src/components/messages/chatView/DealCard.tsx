@@ -22,7 +22,9 @@ import { subscribeJobRealtime } from "@/lib/jobRealtimeBus";
 import { helperProgress } from "@/pages/jobs/appliedJobCard/steps/helperProgress";
 import type { Job } from "@/components/job-card/activityConstants";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
-import { jobDayLabel } from "@/lib/jobDateWindow";
+import { jobDayLabelShort } from "@/lib/jobDateWindow";
+import { JobFaceMeta } from "@/components/job/JobFaceMeta";
+import { shortTime } from "@/components/job/JobMetaLine";
 import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 import "@/lib/i18n/enMessages";
@@ -266,8 +268,16 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
   });
   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue;
   const Icon = getCategoryIcon(job.category);
-  const when = [job.date_needed ? jobDayLabel(job) : null, clock(job.start_time)].filter(Boolean).join(" · ");
-  const meta = [when || null, job.parish ? t("msg.dc.parish", { parish: job.parish }) : null].filter(Boolean).join(" · ");
+  // Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line, not
+  // "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6).
+  const meta = (
+    <JobFaceMeta
+      category={job.category}
+      place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}
+      day={job.date_needed ? jobDayLabelShort(job) : null}
+      time={shortTime(clock(job.start_time))}
+    />
+  );
   const open = () =>
     navigate(
       viewerIsPoster
@@ -290,7 +300,7 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-sans font-semibold text-ds-14 leading-snug line-clamp-2 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--ink-deep))" }}>{job.title}</p>
-          {meta && <p className="font-sans text-ds-12 text-muted-foreground line-clamp-2">{meta}</p>}
+          <div className="mt-0.5 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">{meta}</div>
         </div>
         {typeof job.budget === "number" && job.budget > 0 && !viewerIsPoster && (
           <HelprDealPrice job={{ ...job, budget: job.budget }} />

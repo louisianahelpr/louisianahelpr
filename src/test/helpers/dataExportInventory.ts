@@ -854,9 +854,12 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
 
 type ExportSection = { name: string; table: string; text: string };
 
-/** The sections of an export_my_data() body: `v_out := v_out || jsonb_build_object('<name>', (SELECT … FROM public.<table> t WHERE …));` */
+/**
+ * The sections of an export_my_data() body: `v_out := v_out || jsonb_build_object('<name>', (SELECT … FROM public.<table> t WHERE …));`,
+ * or since Q2805 (20261130033223) `v_out := v_out || v_t; v_t := jsonb_build_object('<name>', (…));` (the one-pass shape).
+ */
 export function exportSections(body: string): ExportSection[] {
-  const parts = body.split(/v_out\s*:=\s*v_out\s*\|\|\s*jsonb_build_object\(\s*'/).slice(1);
+  const parts = body.split(/v_out\s*:=\s*v_out\s*\|\|\s*(?:v_t\s*;\s*v_t\s*:=\s*)?jsonb_build_object\(\s*'/).slice(1);
   return parts.map((p) => {
     const name = /^(\w+)'/.exec(p)?.[1] ?? "";
     const text = p.slice(0, p.indexOf(";"));

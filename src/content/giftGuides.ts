@@ -61,7 +61,9 @@ export interface GiftSection {
 // earn" rule (21 Collective, a 25 Days sponsor with code COLLECTIVE10; Seven2seven; Monochromatic Finds badge reels;
 // Vix Socks), shown on their own sites at 0% and sorted by commission like every pick (so they sit lower).
 // Follow-up 1120 (owner: no 0% pick but a sponsor's): the owner-named nurse shops were swapped for earning picks.
-export const BRAND_SITES = [] as const;
+// Lead 2026-11-30: Hilma is no longer a 25 Days sponsor (owner keeps her ShopMy gift), so its host left
+// NATIONAL_SPONSOR_SITES; the regular Home & Kitchen pick stays, linking Hilma's own site.
+export const BRAND_SITES = ["www.hilma.co"] as const;
 
 /**
  * The affiliate networks' link hosts a pick's `affiliate_href` may use (follow-up batch 2026-11-18: Later/Mavely,
@@ -106,7 +108,7 @@ export const SPONSOR_SITES = ["www.luminousadvancedaesthetics.com", "missclaudia
  * the sponsor badge, 0% allowed). Kept apart from SPONSOR_SITES, which are Louisiana businesses: a Louisiana host's
  * pick stays in the Louisiana section, a national sponsor's does not.
  */
-export const NATIONAL_SPONSOR_SITES = ["chattanoogabeard.co", "sweetbeeorganics.com", "homerunpet.com", "www.drinkryse.com", "www.rockbottomgolf.com", "www.timelessha.com", "gentlestylebrush.com", "srilabs.com", "thesculptsociety.com", "aevabeauty.com", "www.k18hair.com", "www.katemcleod.com", "mantasleep.com", "drinklmnt.com", "www.oyubotanica.com", "iokaskinscience.com", "saltycat.com", "mindtheskinlabs.com", "idrawellness.com", "arey.com", "bostonmints.com", "www.hilma.co", "saranoni.com", "skyandsol.co", "criquetshirts.com", "www.aosulife.com", "catlady.com", "www.demingdelights.com", "21collectiveco.com", "www.bimebeauty.com", "www.texasbeardcompany.com", "www.drinkbashi.com", "streamsideparks.com", "www.teleflora.com"] as const;
+export const NATIONAL_SPONSOR_SITES = ["chattanoogabeard.co", "sweetbeeorganics.com", "homerunpet.com", "www.drinkryse.com", "www.rockbottomgolf.com", "www.timelessha.com", "gentlestylebrush.com", "srilabs.com", "thesculptsociety.com", "aevabeauty.com", "www.katemcleod.com", "mantasleep.com", "drinklmnt.com", "www.oyubotanica.com", "iokaskinscience.com", "saltycat.com", "mindtheskinlabs.com", "idrawellness.com", "bostonmints.com", "saranoni.com", "skyandsol.co", "criquetshirts.com", "www.aosulife.com", "catlady.com", "www.demingdelights.com", "21collectiveco.com", "www.bimebeauty.com", "www.texasbeardcompany.com", "www.drinkbashi.com", "streamsideparks.com", "www.teleflora.com"] as const;
 
 /** The 25 Days of Giveaways sponsors among the picks' brands: their picks get the "25 Days sponsor" badge. */
 export const SPONSOR_BRANDS = ["Crew Dog", "Zydeco Chop Chop", "21 Collective"];

@@ -150,7 +150,9 @@ describe("gift guides holiday audit B", () => {
     for (const d of SPEC.sponsorNameOnly as { brand: string }[]) {
       // Owner 11-22: Hilma's probiotic stays off (never copied from another guide); Hilma shows once, as its logo card.
       const mine = sg.filter((p) => fold(p.brand).startsWith(fold(d.brand)) || fold(p.name).startsWith(fold(d.brand)));
-      expect(mine.map((p) => [p.name, Boolean((p as { gift?: string }).gift)]), d.brand).toEqual([[d.brand, true]]);
+      // Owner 11-30: Hilma (and K18, Arey) are her own ShopMy gifts, not 25 Days sponsors: off the sponsors guide entirely.
+      const kept = /^(Hilma|K18|Arey)\b/i.test(d.brand);
+      expect(mine.map((p) => [p.name, Boolean((p as { gift?: string }).gift)]), d.brand).toEqual(kept ? [] : [[d.brand, true]]);
       expect((NAME_ONLY["25-days-sponsors"] ?? []).filter((n) => fold(n).startsWith(fold(d.brand))), d.brand).toEqual([]);
     }
     for (const d of SPEC.sponsorOneName as { brand: string }[])

@@ -64,6 +64,12 @@ describe("gift guides train 1120b", () => {
     let held = 0;
     for (const s of SPEC.nationalSponsors as { brand: string; guide: string; sponsorsOnly?: boolean }[]) {
       const spots = guideChunks.flatMap(([slug, c]) => c.picks.filter((p) => isBrandPick(p, s.brand) || (s.brand === "FELCO North America" && /felco/i.test(p.name))).map((p) => ({ slug, p })));
+      // Owner 11-30: K18, Hilma and Arey are her own ShopMy gifts, not 25 Days sponsors: none is on the sponsors guide
+      // (Hilma's regular Home & Kitchen pick stays, unflagged: src/test/sponsorLineupSync1130.test.tsx).
+      if (/^(K18|Hilma|Arey)\b/.test(s.brand)) {
+        expect(sponsorsGuide.filter((p) => isBrandPick(p, s.brand)).length, s.brand).toBe(0);
+        continue;
+      }
       if (s.sponsorsOnly) {
         expect(spots.map((x) => `${x.slug}: ${x.p.name}`), s.brand).toEqual([]);
         expect(sponsorsGuide.filter((p) => isBrandPick(p, s.brand)).length, s.brand).toBe(1);
@@ -82,7 +88,8 @@ describe("gift guides train 1120b", () => {
       expect(p.image, s.brand).toMatch(/^https:\/\//);
     }
     // Not vacuous: the plan still keeps most sponsors' spots.
-    expect(held).toBeGreaterThanOrEqual(20);
+    // 19 since 2026-11-30: Hilma (no longer a sponsor, owner 11-30) left the count.
+    expect(held).toBeGreaterThanOrEqual(19);
     expect((SPEC.nationalSponsors as { brand: string; sponsorsOnly?: boolean }[]).filter((x) => x.sponsorsOnly).map((x) => x.brand).sort()).toEqual(["Arey", "Oyu Botanica", "SRI Labs"]);
   });
 

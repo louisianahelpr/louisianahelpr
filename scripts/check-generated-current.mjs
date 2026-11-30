@@ -336,6 +336,14 @@ export const EVIDENCE = [
     checkedBy: "src/test/giftGuideTrain1120b.test.ts (every lineup sponsor listed once, logo files exist, no giveaway day, links internal or https)",
   },
   {
+    id: "25days-tracker-snapshot",
+    script: "scripts/check-25days-lineup.mjs",
+    outputs: ["src/test/fixtures/25days-tracker-snapshot.json"],
+    refresh: "npx tsx scripts/check-25days-lineup.mjs --snapshot --tracker ~/Desktop/Louisiana\\ Helpr\\ Tracker/data/sponsors.js (reads the owner's Desktop tracker; not in CI)",
+    refreshedBy: "by the committer in the same commit as every lineup sync (with --print pasted into sponsorPage.ts lineup.days)",
+    checkedBy: "src/test/sponsorLineupSync1130.test.tsx (sponsorPage.ts lineup.days equals the snapshot day by day)",
+  },
+  {
     id: "gift-guide-small-biz",
     script: "scripts/gift-guide-small-biz.mjs",
     outputs: ["src/content/giftGuideSmallBiz.json"],

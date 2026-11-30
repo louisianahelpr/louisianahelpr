@@ -33,7 +33,8 @@ describe("25 Days sponsor cards: a photo and the sponsor's own link", () => {
 
   it("only the sponsors with no page found link to our /25days page", () => {
     expect(CHUNK.picks.filter((p) => p.href === OUR_PAGE).map((p) => p.name).sort()).toEqual(
-      ["Bake & Brush", "Bayou Grace Outfitters", "Breads and Sweets by Babs", "Summar T. Photography", "Victoria Nicole Fine Art Portraits"],
+      // HOTWORX Kenner (2026-11-30): the tracker has no studio page for it yet.
+      ["Bake & Brush", "Bayou Grace Outfitters", "Breads and Sweets by Babs", "HOTWORX Kenner", "Summar T. Photography", "Victoria Nicole Fine Art Portraits"],
     );
   });
 

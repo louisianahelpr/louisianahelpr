@@ -89,7 +89,6 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Dolly's Boutique": "Product",
   "BIME Beauty": "Gift set",
   Bashi: "Gift card",
-  Hilma: "Gift set",
   "Mary Kay": "Gift set",
   // 25 Days sync 2026-11-23 (placed on the Desktop tracker that day)
   "Artivism Dance Theatre": "Session",
@@ -107,6 +106,13 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Miss Claudia's Vintage Clothing & Costumes": "Gift card",
   "Camellia Point Public House": "Gift card",
   "Jubilant Soapsetions": "Gift set",
+  // 25 Days sync 2026-11-30 (lineup-1130: final bundles; days never shown)
+  "HOTWORX Kenner": "Experience",
+  "Haunted History Tours": "Gift card",
+  "Blue Bayou Waterpark": "Experience",
+  "21 Collective": "Product",
+  "Gently Radiant Skin": "Gift set",
+  Dansko: "Gift card",
 };
 
 /** The sponsors guide's label for a row with no price shown, or undefined (a row with a price, or any other guide). */

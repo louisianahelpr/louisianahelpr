@@ -119,19 +119,20 @@ describe("gift guides: the researched picks (scripts/gift-guide-picks.mjs -> src
     // guides' picks still follow the badge rules above, row by row.
     expect(picks.filter(({ p }) => p.badges?.includes("sponsor")).length).toBeGreaterThan(20);
   });
-  it("leaves out Hilma's probiotic product card; Hilma shows as its logo card (owner 11-22), no names-only line", () => {
-    // Owner 11-22 ("Find images from their Facebook or use there logo so all are included"): the "Also sponsoring"
-    // names became logo cards, Hilma's among them (its logo, the gift it gives, its site); its product card stays off.
+  it("Hilma is not on the sponsors guide (owner 11-30: her own ShopMy gift, not a 25 Days sponsor), and no names-only line", () => {
+    // Owner 11-22 made Hilma a logo card; owner 11-30 keeps the three personal ShopMy gifts (K18, Hilma, Arey), so they
+    // are off the sponsors guide entirely (src/test/sponsorLineupSync1130.test.tsx).
     const sg = guideBySlug("25-days-sponsors")!.picks;
+    expect(sg.length).toBeGreaterThan(50);
     expect(sg.some((p) => /probiotic/i.test(p.name))).toBe(false);
-    expect(sg.filter((p) => p.brand === "Hilma").map((p) => [p.name, p.gift])).toEqual([["Hilma", "Daily Pre + Probiotic + Herbs"]]);
+    expect(sg.filter((p) => /^(Hilma|K18|Arey)\b/.test(p.brand ?? "")).map((p) => p.name)).toEqual([]);
     const { container } = renderAt("/gift-guides/25-days-sponsors");
     expect(container.querySelector("[data-gift-also-sponsoring]")).toBeNull();
-    const hilma = container.querySelector<HTMLAnchorElement>('a[href^="https://www.hilma.co"]')!;
-    expect(hilma.textContent).toContain("Hilma");
-    // Owner 11-22 later ("Show the gift type"): the row says its gift type in the price slot, not the gift's name.
-    expect(hilma.querySelector("[data-gift-type]")?.textContent).toBe("Gift set");
-    expect(hilma.querySelector("[data-gift-price]")).toBeNull();
+    expect(container.querySelector('a[href^="https://www.hilma.co"]')).toBeNull();
+    // A sponsor logo card still says its gift type in the price slot, not the gift's name (owner 11-22, "Show the gift type").
+    const bashi = container.querySelector<HTMLAnchorElement>('a[href^="https://www.drinkbashi.com"]')!;
+    expect(bashi.querySelector("[data-gift-type]")?.textContent).toBe("Gift card");
+    expect(bashi.querySelector("[data-gift-price]")).toBeNull();
   });
   it("draws the badges on the list, no price but the checked one (owner 11-18), and every Shop link is sponsored + noopener", () => {
     // Owner 11-21: Shop Small Louisiana is retired (src/content/giftGuideLive.mjs); the sponsors page carries badges too.

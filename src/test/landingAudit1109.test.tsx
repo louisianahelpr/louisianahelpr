@@ -13,8 +13,8 @@
  * F016: "Continue with Apple" appeared a moment after the rest of the join block and pushed "Create your free account"
  * sideways (desktop) or up (phone). An invisible slot with the button's own box and label holds its place until the
  * lazily loaded button has arrived, both before it is asked for and while its chunk is in flight.
- * @mutate src/components/landing/SectionsShowcase.tsx | <Suspense fallback={<AppleSlot />}> | <Suspense fallback={null}>
- * @mutate src/components/landing/SectionsShowcase.tsx |             ) : (\n              <AppleSlot />\n            )} |             ) : null}
+ * @mutate src/components/landing/SectionsShowcase.tsx | <Suspense fallback={<AppleSlot label={appleLabel} />}> | <Suspense fallback={null}>
+ * @mutate src/components/landing/SectionsShowcase.tsx |             ) : (\n              <AppleSlot label={appleLabel} />\n            )} |             ) : null}
  *
  * F027: the landing's Continue with Apple was a white button; Sign up and Log in show the solid ink one (Apple's own
  * black/white pair, SocialAuthButtons board 37/55). The landing now wears the same fill and text colour, read from

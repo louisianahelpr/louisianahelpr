@@ -61,7 +61,7 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
         <p className="text-ds-14 font-sans text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           One tap and your account is ready.
         </p>
-        <Button type="button" variant="primary" size="lg" className="w-full rounded-full" onClick={() => void confirm()} disabled={state === "confirming"}>
+        <Button type="button" variant="primary" size="authMain" className="w-full rounded-full" onClick={() => void confirm()} disabled={state === "confirming"}>
           {state === "confirming" ? "Confirming…" : "Confirm my email"}
         </Button>
         {state === "failed" && (

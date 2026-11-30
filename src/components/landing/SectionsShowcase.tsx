@@ -196,7 +196,7 @@ const MONEY_STEPS: { title: string; body: string; key: string }[] = [
 ];
 
 /** Holds the Apple button's place (same box and label, invisible) until its chunk has loaded (F016). */
-function AppleSlot() {
+function AppleSlot({ label }: { label: string }) {
   return (
     <span
       aria-hidden
@@ -204,7 +204,7 @@ function AppleSlot() {
       data-testid="landing-apple-slot"
     >
       <span className="w-[18px] h-[18px]" />
-      Continue with Apple
+      {label}
     </span>
   );
 }
@@ -223,6 +223,7 @@ export function TrustAndJoin() {
   useEffect(() => whenPageSettled(() => setSettled(true)), []);
   const appleReady = joinSeen || settled;
   const { w } = useLandingWords();
+  const appleLabel = w("landing.apple", "Continue with Apple");
   // Same routing as everywhere on the landing: a signed-in visitor lands on Home, never on the sign-up form.
   const goToAccount = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -264,12 +265,13 @@ export function TrustAndJoin() {
             >
               {w("landing.createAccount", "Create your free account")}
             </Link>
+            {/* Audit 11-30 High #1: "Continuar con Apple" in Spanish (the Sign up button's own words, auth.continueWith). */}
             {appleReady ? (
-              <Suspense fallback={<AppleSlot />}>
-                <LandingAppleButton />
+              <Suspense fallback={<AppleSlot label={appleLabel} />}>
+                <LandingAppleButton label={appleLabel} />
               </Suspense>
             ) : (
-              <AppleSlot />
+              <AppleSlot label={appleLabel} />
             )}
           </div>
           {/* Polish audit 11-27 #16 (owner: remove the repeats): the close is one "Create your free account" + Apple; no

@@ -7,7 +7,7 @@
  *
  * Inventory: every string literal and JSX text in those files (the TypeScript parser, comments never read).
  *
- * @mutate src/pages/auth/ResetPassword.tsx | fail("Passwords don’t match."); | fail("Passwords don't match.");
+ * @mutate src/pages/auth/ResetPassword.tsx | fail(wl("fd.reset.noMatchStop", "Passwords don’t match.")); | fail(wl("fd.reset.noMatchStop", "Passwords don't match."));
  * @mutate src/pages/info/legal/TermsSection.tsx | We connect people. We don’t do the work. | We connect people — we don’t do the work.
  * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Sentry</strong>: crash | <li><strong className="text-foreground">Sentry</strong> — crash
  * @mutate src/pages/auth/Unsubscribe.tsx | "You’re unsubscribed" | "You're unsubscribed"

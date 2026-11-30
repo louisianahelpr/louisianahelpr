@@ -10,7 +10,7 @@
  *
  * @mutate src/components/marketing/PublicLayout.tsx | const useAppChrome = !!user \|\| (phoneAppChrome ? !isWebDesktop : isNativePlatform); | const useAppChrome = !!user \|\| isNativePlatform;
  * @mutate src/components/marketing/PublicHeaderPage.tsx |     <PublicLayout footer={footer} phoneAppChrome={phoneAppChrome}> |     <PublicLayout footer={footer}>
- * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome title="Contact support" | <PublicHeaderPage title="Contact support"
+ * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} | <PublicHeaderPage title={wl("fd.sup.title", "Contact support")}
  * @mutate src/hooks/useAppShellViewport.ts |   if (!isWideDesktopBrowser() && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false; |   if (isNativePlatform && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false;
  * @mutate src/pages/home/DashboardGuest.tsx |   const appLook = !useIsWebDesktop(); |   const appLook = isNativePlatform;
  * @mutate src/components/GuestBrowseSkeleton.tsx |   if (!isWebDesktop) { |   if (isNativePlatform) {

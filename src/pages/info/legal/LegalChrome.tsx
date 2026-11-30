@@ -1,4 +1,9 @@
 import { useContext, type ReactNode } from "react";
+// Audit 11-30 High #1: the policy chrome ("The short version", "Questions? Contact support", "Updated") stayed English
+// in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts / esFrontDoor.ts), useLanguage() re-renders.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import { policyDateEs } from "./legalHeadsEs";
 import { Link } from "react-router-dom";
 import { ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,6 +43,7 @@ export const HideOnSearch = ({ children }: { children: ReactNode }) => {
 
 export const TldrCard = ({ items }: { items: ReactNode[] }) => {
   const query = useContext(PolicySearchContext);
+  useLanguage();
   if (query.trim()) return null;
   return (
   // Spec v2 rebuild (audit 2026-10-21): the one card (20px radius, 1px
@@ -49,7 +55,7 @@ export const TldrCard = ({ items }: { items: ReactNode[] }) => {
       {/* Design audit r3 #48: the heading is the policy sections' title size (was 13 px over 16 px bold titles,
           so the hierarchy read upside down). */}
       <span className="text-ds-15 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-tldr-heading="">
-        The short version
+        {wl("fd.legal.short", "The short version")}
       </span>
     </div>
     <ul className="space-y-1.5 text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -96,7 +102,9 @@ export const TldrCard = ({ items }: { items: ReactNode[] }) => {
 // It is a prop rather than a second component precisely so the two cannot drift
 // — same surface, same border, same destination, one decision about emphasis.
 // Design audit areas 11-18 #21: a light tint with a hairline (bg-muted/40 + border), not a solid beige slab on the white app.
-export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?: boolean }) => (
+export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?: boolean }) => {
+  const { lang } = useLanguage();
+  return (
   <div
     data-print-hide
     className={
@@ -109,17 +117,19 @@ export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?:
       {cta ? (
         <>
           {/* F413 (audit 11-10): the help footer promised a person but never a time; the shared reply promise sits here too. */}
-          <span className="font-semibold">Still stuck?</span> A real person reads every message. {SUPPORT_REPLY_PROMISE}
+          {lang === "es"
+            ? <><span className="font-semibold">{wl("fd.legal.stillStuck", "Still stuck?")}</span> {wl("fd.legal.stillStuckBody", `A real person reads every message. ${SUPPORT_REPLY_PROMISE}`)}</>
+            : <><span className="font-semibold">Still stuck?</span> A real person reads every message. {SUPPORT_REPLY_PROMISE}</>}
         </>
       ) : (
         <>
-          Questions?{" "}
+          {wl("fd.legal.questions", "Questions?")}{" "}
           {/* /support, not /profile?tab=support: the legal pages are public, so
               this link is followed by logged-OUT visitors far more often than by
               signed-in ones, and the Profile tab forces a sign-in they may not
               have. /support renders the same form for both. */}
           <Link to="/support" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-            Contact support
+            {wl("fd.legal.contact", "Contact support")}
           </Link>
         </>
       )}
@@ -130,7 +140,7 @@ export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?:
       // (btn-grad-primary in index.css); never hand-paint a `background`
       // shorthand over it, which silently resets the gradient (CLAUDE.md).
       <Button variant="primary" size="lg" className="shrink-0 rounded-full h-12 w-full sm:w-auto" asChild>
-        <Link to="/support">Contact support</Link>
+        <Link to="/support">{wl("fd.legal.contact", "Contact support")}</Link>
       </Button>
     )}
     {updated && (
@@ -139,8 +149,9 @@ export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?:
         className="shrink-0 text-ds-13 font-sans tabular-nums"
         style={{ color: "hsl(var(--olivewood) / 0.8)" }}
       >
-        Updated {updated}
+        {wl("fd.legal.updated", `Updated ${updated}`, { date: policyDateEs(updated) })}
       </span>
     )}
   </div>
-);
+  );
+};

@@ -22,7 +22,7 @@
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx | className={`w-3.5 h-3.5 shrink-0 ${railIsCrowded ? "max-[399px]:hidden" : ""}`} | className="w-3.5 h-3.5 shrink-0"
  * @mutate src/pages/helprs/FindHelprs.tsx | <Button type="submit" variant="outline" size="md"> | <Button type="submit" variant="outline">
  * @mutate src/components/landing/LiveJobsSection.tsx | line-clamp-2 break-words lg:min-h-[2lh]" | line-clamp-2 break-words"
- * @mutate src/components/auth/PasswordRuleList.tsx | className="inline-flex items-center gap-1 text-ds-13 | className="inline-flex items-center gap-1 text-ds-11
+ * @mutate src/components/auth/PasswordRuleList.tsx | const ROW = "inline-flex items-center gap-1.5 text-ds-13"; | const ROW = "inline-flex items-center gap-1.5 text-ds-11";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

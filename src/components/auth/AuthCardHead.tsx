@@ -33,7 +33,9 @@ export function AuthCardHead({ title, sub, testId }: { title: string; sub?: Reac
   return (
     <div className="flex flex-col items-center text-center gap-1.5" data-testid={testId}>
       <AuthCardMarkRow />
-      <h1 className="text-page-title text-foreground text-balance">{title}</h1>
+      {/* Audit 11-30 Medium #13: the heading at Log in's line size (16px), not a 30px page title, so Forgot, Reset and
+          Check your email read as the same card as Log in and Sign up. */}
+      <h1 className="text-ds-16 font-semibold text-foreground text-balance" data-auth-card-title="">{title}</h1>
       {sub && <p className="text-ds-14 text-muted-foreground text-balance">{sub}</p>}
     </div>
   );

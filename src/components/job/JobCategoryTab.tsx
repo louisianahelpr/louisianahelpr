@@ -1,5 +1,6 @@
 import { categoryColors, categoryLabels } from "@/components/job-card/activityConstants";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
 import { formatCategory } from "@/lib/format";
 import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
@@ -61,6 +62,9 @@ export function JobCategoryTab({
   className?: string;
 }) {
   const catStyle = categoryColors[category] ?? categoryColors.other;
+  // Audit 11-30 High #1: subscribe to the language store, so a row drawn before the Spanish dictionary arrived re-renders
+  // in Spanish (guest /browse kept "Moving" and "Errands" beside "2 trabajos abiertos").
+  useLanguage();
   // Owner 2026-10-18 (tweak 3, "simpler job cards"): a small coloured icon +
   // plain label, no coloured tab. `flexible` still lets the label truncate.
   return (

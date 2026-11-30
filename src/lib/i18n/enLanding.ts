@@ -31,6 +31,7 @@ export const enLanding = {
   "landing.joinLead": "Join your neighbors on",
   "landing.joinSub": "One free account for jobs and Declutter.",
   "landing.createAccount": "Create your free account",
+  "landing.apple": "Continue with Apple", // audit 11-30 High #1: the close's Apple button (the Sign up button says the same)
   "landing.memberLogin": "Already a member? Log in",
   // How it works (HowItWorksSection.tsx; the hire steps are hireSteps.ts).
   "landing.how.title": "How it works",

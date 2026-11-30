@@ -17,7 +17,7 @@
  * @mutate src/components/profile/SecurityTab.tsx | text-foreground [overflow-wrap:anywhere] mt-0.5">{email}</p> | text-foreground truncate mt-0.5">{email}</p>
  * @mutate src/components/profile/SecurityTab.tsx | onBack={onBack}\n        wrapTitle | onBack={onBack}
  * @mutate src/components/profile/TwoFactorCard.tsx | <>Required at <span className="whitespace-nowrap">sign-in.</span> Support can remove it.</> | "Required at sign-in. Support can remove it."
- * @mutate src/pages/auth/SignupPending.tsx | If <span className="font-semibold [overflow-wrap:anywhere]">{prefillEmail}</span> | If <span className="font-semibold break-all">{prefillEmail}</span>
+ * @mutate src/pages/auth/SignupPending.tsx | {wl("fd.pend.resentLead", "If")} <span className="font-semibold [overflow-wrap:anywhere]">{prefillEmail}</span> | {wl("fd.pend.resentLead", "If")} <span className="font-semibold break-all">{prefillEmail}</span>
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

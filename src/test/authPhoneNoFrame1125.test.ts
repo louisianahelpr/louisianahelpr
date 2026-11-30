@@ -8,7 +8,8 @@
  * @mutate src/index.css |   .liquid-glass.auth-card {\n    border-color: transparent !important; |   .liquid-glass.auth-card-off {\n    border-color: transparent !important;
  * @mutate src/pages/auth/Login.tsx | <h1 className="sr-only">{t("login.title")}</h1> | <h1 className="text-page-title text-foreground">{t("login.title")}</h1>
  * @mutate src/pages/auth/signup/SignupStep1.tsx | <h1 className="sr-only">{t("signup.title")}</h1> | <h1 className="text-page-title text-foreground">{t("signup.title")}</h1>
- * @mutate src/components/ui/button.tsx | max-[479px]:h-12 max-[479px]:text-ds-16 | max-[479px]:text-ds-16
+ * Audit 11-30 Medium #13: 48px at every width now (Sign up desktop mixed 60px and 48px buttons).
+ * @mutate src/components/ui/button.tsx | authMain: "h-12 px-8 text-ds-16", | authMain: "h-[60px] px-8 text-ds-17",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -48,8 +49,13 @@ describe("auth screens on a phone (phone audit 11-25 #10)", () => {
     expect(src("src/pages/auth/signup/SignupStep1.tsx")).toContain('<h1 className="sr-only">{t("signup.title")}</h1>');
   });
 
-  it("the main button is 48px on a phone and 60px from 480px (named size authMain)", () => {
-    expect(src("src/components/ui/button.tsx")).toContain('authMain: "h-[60px] px-8 text-ds-17 max-[479px]:h-12 max-[479px]:text-ds-16",');
+  it("the main button is 48px at every width (named size authMain; audit 11-30 Medium #13)", () => {
+    expect(src("src/components/ui/button.tsx")).toContain('authMain: "h-12 px-8 text-ds-16",');
+    for (const f of ["src/pages/auth/ForgotPassword.tsx", "src/pages/auth/ResetPassword.tsx", "src/pages/auth/signupPending/ConfirmLinkPanel.tsx"]) {
+      expect(src(f), f).toContain('size="authMain"');
+      expect(src(f), f).not.toMatch(/variant="primary"[^>]*size="lg"|size="lg"[^>]*variant="primary"/);
+    }
+    expect(src("src/components/auth/AuthCardHead.tsx")).toContain('<h1 className="text-ds-16 font-semibold text-foreground text-balance"');
     const login = src("src/pages/auth/Login.tsx");
     expect(login).toMatch(/type="submit"\s+className="w-full rounded-full"\s+size="authMain"/);
     expect(src("src/pages/auth/signup/SignupStep1.tsx")).toMatch(/className="w-full rounded-full"\s+size="authMain"\s+onClick=\{handleContinue\}/);

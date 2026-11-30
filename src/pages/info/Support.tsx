@@ -1,6 +1,10 @@
 // /support — the contact form every screen links to.
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+// Audit 11-30 High #1: /support stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
+// esFrontDoor.ts) and useLanguage() re-renders the form when that dictionary arrives or the language changes.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { suggestHelp } from "@/lib/helpSuggestions";
 import { FAQ_SECTIONS } from "./helpCenter/helpCenterContent";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
@@ -29,6 +33,7 @@ import {
   SUPPORT_REPLY_PROMISE,
   supportFallbackPayload,
   OLD_FUNCTION_TOPIC_REFUSAL,
+  topicWords,
 } from "@/lib/supportTopics";
 
 /**
@@ -97,25 +102,25 @@ function validate(draft: Draft, identified: boolean): Partial<Record<FieldKey, s
 
   if (!identified) {
     const name = draft.name.trim();
-    if (!name) errors.name = "Please tell us your name.";
-    else if (name.length < NAME_MIN) errors.name = "That name looks too short.";
+    if (!name) errors.name = wl("fd.sup.err.name", "Please tell us your name.");
+    else if (name.length < NAME_MIN) errors.name = wl("fd.sup.err.nameShort", "That name looks too short.");
 
     const email = draft.email.trim();
-    if (!email) errors.email = "We need an email address to reply to.";
-    else if (!EMAIL_RE.test(email)) errors.email = "That doesn't look like a valid email address.";
+    if (!email) errors.email = wl("fd.sup.err.email", "We need an email address to reply to.");
+    else if (!EMAIL_RE.test(email)) errors.email = wl("fd.sup.err.emailBad", "That doesn't look like a valid email address.");
   }
 
-  if (!draft.topic) errors.topic = "Choose what your message is about.";
+  if (!draft.topic) errors.topic = wl("fd.sup.err.topic", "Choose what your message is about.");
 
   // Required (owner). It was optional, so most tickets arrived with a blank
   // subject line and support had to open each one to know what it was about.
   const subject = draft.subject.trim();
-  if (!subject) errors.subject = "Add a short subject so we can triage this.";
+  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we can triage this.");
 
   const message = draft.message.trim();
-  if (!message) errors.message = "Tell us what's going on.";
+  if (!message) errors.message = wl("fd.sup.err.message", "Tell us what's going on.");
   else if (message.length < MESSAGE_MIN) {
-    errors.message = `Please write at least ${MESSAGE_MIN} characters so we can help.`;
+    errors.message = wl("fd.sup.err.messageShort", `Please write at least ${MESSAGE_MIN} characters so we can help.`, { n: MESSAGE_MIN });
   }
 
   return errors;
@@ -138,7 +143,11 @@ const PANEL_STYLE = {
 /* Page                                                                        */
 /* -------------------------------------------------------------------------- */
 
+/** The reply line's English, the fallback while the Spanish loads (the form states the promise once, in English, inline). */
+const REPLY_LINE_EN = `We reply by email. ${SUPPORT_REPLY_PROMISE}`;
+
 const Support = () => {
+  const { lang } = useLanguage();
   // Same table api/share.ts serves pre-JS (src/lib/publicPageMeta.mjs).
   usePageMeta(PUBLIC_PAGE_META["/support"]);
 
@@ -276,9 +285,9 @@ const Support = () => {
           (error
             ? await functionErrorMessage(
                 error,
-                "We couldn't send that — please try again.",
+                wl("fd.sup.err.send", "We couldn't send that — please try again."),
               )
-            : "We couldn't send that — please try again."),
+            : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
       );
       return;
     }
@@ -305,7 +314,7 @@ const Support = () => {
     // the header above it and stopped growing past `sm`, instead of filling
     // the same column. The shell fixes both the gutter and the double-gap
     // bug at once.
-    <PublicHeaderPage phoneAppChrome title="Contact support" bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8">
       <section>
         <div className="page-measure mx-auto">
 
@@ -322,13 +331,13 @@ const Support = () => {
                   className="font-display font-bold text-ds-24 sm:text-ds-32 leading-tight"
                   style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
                 >
-                  Glad that helped
+                  {wl("fd.sup.gladTitle", "Glad that helped")}
                 </h3>
                 <p className="font-sans text-ds-13 sm:text-ds-15 leading-relaxed max-w-md" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-                  Nothing was sent to the team. If you still need us, you can write again any time.
+                  {wl("fd.sup.gladBody", "Nothing was sent to the team. If you still need us, you can write again any time.")}
                 </p>
                 <Button variant="outline" onClick={reset} className="mt-2">
-                  Ask something else
+                  {wl("fd.sup.askElse", "Ask something else")}
                 </Button>
               </div>
             ) : sent ? (
@@ -350,18 +359,17 @@ const Support = () => {
                     className="font-display font-bold text-ds-24 sm:text-ds-32 leading-tight"
                     style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
                   >
-                    Message sent
+                    {wl("fd.sup.sentTitle", "Message sent")}
                   </h3>
                   <p
                     className="font-sans text-ds-13 sm:text-ds-15 leading-relaxed max-w-md"
                     style={{ color: "hsl(var(--olivewood) / 0.85)" }}
                   >
-                    Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing
-                    else to do on your end.
+                    {lang === "es" ? wl("fd.sup.sentBody", `Our team will read it and reply by email. ${SUPPORT_REPLY_PROMISE} Nothing else to do on your end.`) : <>Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing else to do on your end.</>}
                   </p>
                 </div>
                 <Button variant="outline" onClick={reset} className="mt-2">
-                  Send another
+                  {wl("fd.sup.sendAnother", "Send another")}
                 </Button>
               </div>
             ) : (
@@ -375,7 +383,7 @@ const Support = () => {
                     deciding whether to write wants it up front. */}
                 {/* Area 08 L15 (design audit 11-18): the reply time is said once, under Send (F414); it was here too. */}
                 <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">
-                  A real person reads every message.
+                  {wl("fd.sup.realPerson", "A real person reads every message.")}
                 </p>
                 {/* Identity — asked of guests, shown read-only to signed-in users. */}
                 {identityPending ? (
@@ -383,7 +391,7 @@ const Support = () => {
                     className="font-sans text-ds-13"
                     style={{ color: "hsl(var(--olivewood) / 0.75)" }}
                   >
-                    Checking your session…
+                    {wl("fd.sup.checkingSession", "Checking your session…")}
                   </p>
                 ) : identified ? (
                   <div
@@ -397,13 +405,13 @@ const Support = () => {
                       className="font-sans text-ds-11 uppercase tracking-[0.14em]"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      Sending as
+                      {wl("fd.sup.sendingAs", "Sending as")}
                     </p>
                     <p
                       className="font-sans font-semibold text-ds-13 mt-1 truncate"
                       style={{ color: "hsl(var(--ink-deep))" }}
                     >
-                      {profile?.full_name?.trim() || "Your account"}
+                      {profile?.full_name?.trim() || wl("fd.sup.yourAccount", "Your account")}
                     </p>
                     {profile?.email && (
                       <p
@@ -418,7 +426,7 @@ const Support = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="support-name" className="text-ds-11">
-                        Your name *
+                        {wl("fd.sup.name", "Your name")} *
                       </Label>
                       <Input
                         id="support-name"
@@ -437,7 +445,7 @@ const Support = () => {
 
                     <div>
                       <Label htmlFor="support-email" className="text-ds-11">
-                        Your email *
+                        {wl("fd.sup.email", "Your email")} *
                       </Label>
                       <Input
                         id="support-email"
@@ -475,7 +483,7 @@ const Support = () => {
                 {/* Subject — REQUIRED (owner). */}
                 <div>
                   <Label htmlFor="support-subject" className="text-ds-11">
-                    Subject *
+                    {wl("fd.sup.subject", "Subject")} *
                   </Label>
                   <Input
                     id="support-subject"
@@ -500,7 +508,7 @@ const Support = () => {
                 <div>
                   <div className="flex items-baseline justify-between gap-3">
                     <Label htmlFor="support-message" className="text-ds-11">
-                      {selectedTopic ? `${selectedTopic.messageLabel} *` : "Your message *"}
+                      {selectedTopic ? `${topicWords(selectedTopic, "messageLabel")} *` : `${wl("fd.sup.message", "Your message")} *`}
                     </Label>
                     <span
                       className="font-sans text-ds-11 tabular-nums shrink-0"
@@ -517,7 +525,7 @@ const Support = () => {
                     onChange={(e) => set("message", e.target.value)}
                     onBlur={() => markTouched("message")}
                     placeholder={
-                      selectedTopic?.messagePlaceholder ?? "Tell us what happened."
+                      selectedTopic ? topicWords(selectedTopic, "messagePlaceholder") : wl("fd.sup.messagePh", "Tell us what happened.")
                     }
                     aria-invalid={!!showError("message")}
                     aria-describedby={showError("message") ? "support-message-error" : undefined}
@@ -543,12 +551,12 @@ const Support = () => {
                   {sending ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      {checking ? "Checking the help center…" : "Sending…"}
+                      {checking ? wl("fd.sup.checkingHelp", "Checking the help center…") : wl("fd.sup.sending", "Sending…")}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4 mr-2" />
-                      {selectedTopic?.submitLabel ?? "Send message"}
+                      {lang === "es" ? (selectedTopic ? topicWords(selectedTopic, "submitLabel") : wl("fd.sup.send", "Send message")) : selectedTopic?.submitLabel ?? "Send message"}
                     </>
                   )}
                 </Button>}
@@ -557,7 +565,7 @@ const Support = () => {
                     now also sits under the Send button. */}
                 {!suggestion && (
                   <p className="text-center font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-support-reply-promise="">
-                    We reply by email. {SUPPORT_REPLY_PROMISE}
+                    {lang === "es" ? wl("fd.sup.replyByEmail", REPLY_LINE_EN) : <>We reply by email. {SUPPORT_REPLY_PROMISE}</>}
                   </p>
                 )}
 

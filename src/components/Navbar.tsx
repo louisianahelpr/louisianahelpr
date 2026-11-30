@@ -254,7 +254,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 aria-current={navSection(location.pathname) === "guides" ? "page" : undefined}
                 data-testid="nav-gift-guides"
               >
-                Holiday gift guides
+                {wordInLang("landing.giftGuides.title", "Holiday gift guides")}
               </Link>
             </Button>
             {/* Owner 2026-11-18, on the phone landing: "Where am I suppose to find the holiday guides here? Shouldn't it be
@@ -277,8 +277,9 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 <Gift aria-hidden />
                 <span aria-hidden className={NAV_ICON_CURRENT_BAR} />
                 {/* Its name is "Gift guides", which holds the visible word from 480 (WCAG 2.5.3, labelInName.test.tsx). */}
-                <span className="sr-only">Gift guides</span>
-                <span aria-hidden className="max-[479px]:hidden">Guides</span>
+                {/* Audit 11-30 High #1: Spanish too ("Guías de regalos" / "Guías"); the name still holds the word shown. */}
+                <span className="sr-only">{wordInLang("pub.giftGuides", "Gift guides")}</span>
+                <span aria-hidden className="max-[479px]:hidden">{wordInLang("g.guidesShort", "Guides")}</span>
               </Link>
             </Button>
             {/* The divider between the public links and the auth actions, from sm up (on a phone the bar drops it and

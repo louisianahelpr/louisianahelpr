@@ -1,6 +1,9 @@
 import React, { useState, useMemo, useEffect, createContext, useContext, Children, isValidElement, cloneElement, type ReactNode } from "react";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { LEGAL_HEADS_ES } from "@/pages/info/legal/legalHeadsEs";
 
 // Shared search state — Legal page wraps the tab content in
 // <PolicySearchContext.Provider value={query}> so every PolicySection
@@ -220,6 +223,12 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
   const tabLabel = useContext(PolicyTabContext);
   const isSearching = !!query.trim();
   const [open, setOpen] = useState(defaultOpen);
+  // Audit 11-30 High #1: a Spanish reader sees the section heads in Spanish (legalHeadsEs.ts); the rows under them
+  // stay the English legal text. The full-text page (/terms/full, /privacy/full) stays English throughout.
+  const { lang } = useLanguage();
+  const headEs = lang === "es" && !fullText ? LEGAL_HEADS_ES[title] : undefined;
+  const shownTitle = headEs?.[0] ?? title;
+  const shownSubtitle = headEs?.[1] ?? subtitle;
 
   // Auto-open + scroll into view when the page URL hash targets this
   // section. We listen to hashchange so an in-page anchor link tap from
@@ -254,7 +263,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
     const props = child.props as Partial<PolicyRow>;
     return matches(query, rowHaystack(props));
   });
-  const sectionHit = matches(query, `${title} ${subtitle}`) || childMatches;
+  const sectionHit = matches(query, `${title} ${subtitle}${headEs ? ` ${headEs.join(" ")}` : ""}`) || childMatches;
 
   // While searching, a section that matches nothing (header or any row)
   // removes itself entirely so the results read as a tight list.
@@ -328,7 +337,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
               <span className="flex items-center gap-2 flex-wrap">
                 {/* Design audit r3 #48: semibold, not bold, so a long title reads as a row, not a headline. */}
                 <span className="block font-sans font-semibold text-foreground leading-tight text-ds-15">
-                  {isSearching ? highlight(title, query) : title}
+                  {isSearching ? highlight(shownTitle, query) : shownTitle}
                 </span>
                 {/* During a cross-tab search, mark which policy this section
                     lives under so results spanning all three tabs stay
@@ -346,12 +355,12 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
                     className="shrink-0 rounded-full border px-2 py-0.5 text-ds-11 font-sans font-semibold"
                     style={{ borderColor: "hsl(var(--bark) / 0.45)", color: "hsl(var(--sage-ink))" }}
                   >
-                    Read carefully
+                    {wordInLang("fd.legal.readCarefully", "Read carefully")}
                   </span>
                 )}
               </span>
               <span className="block text-ds-11 text-muted-foreground line-clamp-2 leading-snug">
-                {isSearching ? highlight(subtitle, query) : subtitle}
+                {isSearching ? highlight(shownSubtitle, query) : shownSubtitle}
               </span>
             </span>
           </span>

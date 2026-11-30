@@ -13,6 +13,9 @@ import {
   policyNodeText,
 } from "@/components/policy/CollapsedPolicy";
 import { HideOnSearch, TldrCard, PolicyFooter } from "./LegalChrome";
+import { PrivacySummaryEs } from "./PrivacySummaryEs";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_UPDATED } from "./legalSections";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
 import { PROFILE_NEVER_SHOWS, PROFILE_SHOWS } from "./profileVisibility";
@@ -66,6 +69,30 @@ const PrivacyShortVersion = () => {
         "Delete your account or download your data yourself, anytime, from the Download your data card in this policy. No waiting on support.",
       ]}
     />
+  );
+};
+
+/** Audit 11-30 High #1: the Spanish summary card (as the Terms tab has), open for a Spanish reader. */
+const PrivacySpanishSummary = () => {
+  const { lang } = useLanguage();
+  return <PrivacySummaryEs open={lang === "es"} idOn={useIdCheckOnForViewer()} />;
+};
+
+/** "We never sell your data." in the reader's language. */
+const NeverSellWords = () => {
+  useLanguage();
+  return (
+    <>
+      <p
+        className="font-display font-bold leading-tight text-ds-16"
+        style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
+      >
+        {wl("fd.legal.neverSell", "We never sell your data.")}
+      </p>
+      <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {wl("fd.legal.neverSellBody", "Other members see your first name and last initial, photo, area, profile, badges, reviews and job record, never your surname, contact details or address. Your ID images stay with Stripe; we keep only the result of the check.")}
+      </p>
+    </>
   );
 };
 
@@ -344,18 +371,12 @@ export const PrivacyContent = () => (
           <ShieldCheck className="w-4 h-4" />
         </div>
         <div className="min-w-0">
-          <p
-            className="font-display font-bold leading-tight text-ds-16"
-            style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
-          >
-            We never sell your data.
-          </p>
-          <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Other members see your first name and last initial, photo, area, profile, badges, reviews and job record, never your surname, contact details or address. Your ID images stay with Stripe; we keep only the result of the check.
-          </p>
+          <NeverSellWords />
         </div>
       </div>
     </HideOnSearch>
+
+    <PrivacySpanishSummary />
 
     <HideOnSearch>
       <PolicyFooter updated={LAST_UPDATED.privacy} />

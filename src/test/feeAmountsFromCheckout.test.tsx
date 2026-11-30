@@ -7,7 +7,7 @@
  * Owner 10-25 (no Jobs fee words or numbers) still holds: no Helpr fee rate appears.
  *
  * @mutate src/lib/declutter/money.ts | export const DECLUTTER_BUYER_FEE_FIXED_CENTS = BUYER_FEE_FIXED_CENTS; | export const DECLUTTER_BUYER_FEE_FIXED_CENTS = 75;
- * @mutate src/pages/info/HelpCenter.tsx |   const allSections = withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); |   const allSections = shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS;
+ * @mutate src/pages/info/HelpCenter.tsx | : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); | : shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS;
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Your first paid job also carries ${SETUP_FEE_PHRASE}, | Your first paid job also carries a small one-time account setup fee,
  * @mutate src/pages/info/legal/TermsSection.tsx | `One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account. | `One-time account setup fee, charged once per account.
  */

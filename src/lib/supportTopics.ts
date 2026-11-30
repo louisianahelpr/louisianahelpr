@@ -45,6 +45,8 @@
  * payloads keep validating.
  */
 
+import { wordInLang } from "@/lib/i18n/inLang";
+
 export type SupportTopicKey = "message" | "suggestion" | "report" | "other" | "declutter_order" | "job" | "payments" | "login" | "report_someone";
 
 /** F042: the topics added 11-09. An older contact-support (before its deploy) refuses them; the form then files the
@@ -164,6 +166,16 @@ export const SUPPORT_TOPICS: readonly SupportTopic[] = [
  * both support "Message sent" states make. Was "usually within one business day" (/support) and "soon" (Profile).
  */
 export const SUPPORT_REPLY_PROMISE = "We usually answer within a few hours.";
+
+/**
+ * A topic's words for the reader (audit 11-30 High #1: the /support topics stayed English in Spanish). The English is
+ * the topic's own field; a Spanish reader gets enFrontDoor/esFrontDoor's `fd.sup.t.<key>.<field>`. `reportLabel` is
+ * never translated: it is the admin-facing prefix on the ticket.
+ */
+const TOPIC_FIELD_KEY = { label: "label", description: "desc", messagePlaceholder: "ph", messageLabel: "field", submitLabel: "submit" } as const;
+export function topicWords(topic: SupportTopic, field: keyof typeof TOPIC_FIELD_KEY): string {
+  return wordInLang(`fd.sup.t.${topic.key}.${TOPIC_FIELD_KEY[field]}`, topic[field]);
+}
 
 export const findSupportTopic = (
   key: string | null | undefined,

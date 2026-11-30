@@ -8,6 +8,6 @@ export const esVerify: Record<keyof typeof enVerify, string> = {
   "verify.different": "Usar otro correo",
   "verify.whileWait": "Mientras espera",
   "verify.browseJobs": "Ver trabajos cerca de usted",
-  "verify.startPost": "Empezar a publicar un trabajo",
+  "verify.startPost": "Publicar un trabajo",
   "verify.browseDeclutter": "Ver Declutter",
 };

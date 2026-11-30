@@ -98,7 +98,7 @@ const KNOWN: Record<string, string> = {
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): long-press Posts quick filters (Needs You/Waiting/Scheduled/Done/Cancelled) and Messages recent chats sw==cw at 320 and 375 as poster-e2e",
   "src/components/mobileNav/NavQuickMenuItem.tsx:ListRow:{sub}":
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): recent-chat subtitles (\"Helper reply ...\") sw==cw 194/194 at 320 as poster-e2e",
-  "src/components/policy/CollapsedPolicy.tsx:CollapsibleTrigger:{isSearching ? highlight(subtitle, query) : subtitle}":
+  "src/components/policy/CollapsedPolicy.tsx:CollapsibleTrigger:{isSearching ? highlight(shownSubtitle, query) : shownSubtit":
     "MEASURED NOT CLIPPED 2026-09-26 (Q119): all 23 section subtitles on /legal, /terms, /privacy, /rules sh==ch at 320, 375 and 1440 (guest, local build on prod)",
   "src/pages/profile/petProfiles/PetCard.tsx:ListRow:{SPECIES_OPTIONS.find((s) => s.value === pet.species)?.label":
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): species line sw==cw 166/166 at 320 on the pets page as poster-e2e",

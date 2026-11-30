@@ -61,7 +61,7 @@ describe("audit 11-10: typed and old addresses forward (F471/F415/F234, F455)", 
 describe("audit 11-10: the 404 page (F419, F257)", () => {
   it("F419: a dead conversation link says so and opens the inbox", () => {
     render(<MemoryRouter initialEntries={["/messages/abc"]}><NotFound /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn't find that conversation");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn’t find that conversation");
     expect(screen.getByText("It may have been removed, or the link may be old.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Go to my messages" }).getAttribute("href")).toBe("/messages");
     expect(screen.queryByRole("link", { name: "Go home" })).toBeNull();

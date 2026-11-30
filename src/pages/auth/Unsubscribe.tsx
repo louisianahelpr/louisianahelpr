@@ -25,10 +25,10 @@ const COPY = {
   job_matches: {
     ask: "Turn off new-job emails?",
     askBody: (who: string) =>
-      `We'll stop emailing ${who} each time a new job is posted. New jobs still show in the app, and you'll still get email about your own jobs, messages and payments.`,
+      `We’ll stop emailing ${who} each time a new job is posted. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.`,
     confirm: "Turn Off New-Job Emails",
     done: "New-job emails are off",
-    doneBody: (who: string) => `We won't email ${who} about new jobs any more.`,
+    doneBody: (who: string) => `We won’t email ${who} about new jobs any more.`,
     undo: "Turn New-Job Emails Back On",
     back: "New-job emails are back on",
     backBody: (who: string) => `${who} will get an email again whenever a new job is posted.`,
@@ -37,10 +37,10 @@ const COPY = {
   gift_price_alerts: {
     ask: "Stop gift price alerts?",
     askBody: (who: string) =>
-      `We'll stop emailing ${who} when a gift you saved drops in price, and we won't send the reminder before Dec 15.`,
+      `We’ll stop emailing ${who} when a gift you saved drops in price, and we won’t send the reminder before Dec 15.`,
     confirm: "Stop Price Alerts",
     done: "Price alerts are off",
-    doneBody: (who: string) => `We won't email ${who} about saved gifts any more.`,
+    doneBody: (who: string) => `We won’t email ${who} about saved gifts any more.`,
     undo: "Turn Price Alerts Back On",
     back: "Price alerts are back on",
     backBody: (who: string) => `${who} will get an email again when a saved gift drops in price.`,
@@ -48,10 +48,10 @@ const COPY = {
   promotions: {
     ask: "Unsubscribe from promotional email?",
     askBody: (who: string) =>
-      `We'll stop sending Louisiana Helpr news and offers to ${who}. You'll still get email about your account: job updates, payments and payouts, and security notices.`,
+      `We’ll stop sending Louisiana Helpr news and offers to ${who}. You’ll still get email about your account: job updates, payments and payouts, and security notices.`,
     confirm: "Unsubscribe",
-    done: "You're unsubscribed",
-    doneBody: (who: string) => `We won't send promotional email to ${who} any more.`,
+    done: "You’re unsubscribed",
+    doneBody: (who: string) => `We won’t send promotional email to ${who} any more.`,
     undo: "Resubscribe",
     // Resubscribe undoes only what the unsubscribe turned off (owner, 2026-10-15,
     // Q2092): an address that never agreed to news and offers still does not get
@@ -62,10 +62,10 @@ const COPY = {
 } as const;
 
 const FAILURE: Record<Exclude<UnsubscribeOutcome, { ok: true }>["reason"], string> = {
-  invalid_link: "This link isn't valid. It may have been changed, or it's from an older email.",
-  unavailable: "We can't change email settings right now. Please try again in a few minutes.",
+  invalid_link: "This link isn’t valid. It may have been changed, or it’s from an older email.",
+  unavailable: "We can’t change email settings right now. Please try again in a few minutes.",
   failed: "That may not have saved. Please try again.",
-  network: "We couldn't reach Louisiana Helpr, so that may not have saved. Check your connection and try again.",
+  network: "We couldn’t reach Louisiana Helpr, so that may not have saved. Check your connection and try again.",
 };
 
 type Stage = "ask" | "unsubscribed" | "resubscribed";
@@ -122,10 +122,10 @@ const Unsubscribe = () => {
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-page-title leading-tight text-balance">{link ? heading : "This link isn't valid"}</h1>
+          <h1 className="text-page-title leading-tight text-balance">{link ? heading : "This link isn’t valid"}</h1>
           <p className="font-sans text-ds-13 [overflow-wrap:anywhere]" style={muted}>
             {/* F416 (audit 11-10): say what to do, not only what went wrong. */}
-            {link ? body : "It may have been changed, or it's from an older email. Open the newest email from us and tap Unsubscribe again, or log in below."}
+            {link ? body : "It may have been changed, or it’s from an older email. Open the newest email from us and tap Unsubscribe again, or log in below."}
           </p>
         </div>
 

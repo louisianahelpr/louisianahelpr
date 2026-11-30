@@ -312,7 +312,7 @@ describe("SignupPending", () => {
     it("says nothing about an ID check even while the switch is on", async () => {
       setIdentityCheckOn(true);
       renderWithRouterState(EMAIL);
-      await screen.findByText("You're in.");
+      await screen.findByText("You’re in.");
       expect(screen.queryByText(/\bID\b|identity/i)).toBeNull();
     });
   });

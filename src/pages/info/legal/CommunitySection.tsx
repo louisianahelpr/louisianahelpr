@@ -47,8 +47,8 @@ export const CommunityContent = () => (
       items={[
         // F239 (audit 11-10): the numbers a first-timer scans for are bold; the words are unchanged.
         <>Cancel free <strong className="font-semibold">24+ hours</strong> ahead. Inside 24h, part of the job goes to the Helpr for their time, and you see the amount before you confirm. A no-show is a final warning, then a 7-day restriction an admin reviews.</>,
-        <>Nothing is paid until the person who posted approves the work. If they haven't answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it's marked done, Helpr support steps in.</>,
-        <>If something's wrong, request a revision first → file a dispute → admin decides. Each step has a <strong className="font-semibold">72-hour</strong> window.</>,
+        <>Nothing is paid until the person who posted approves the work. If they haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, Helpr support steps in.</>,
+        <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a <strong className="font-semibold">72-hour</strong> window.</>,
         // WAS "Three strikes = ban." — false, and the single most consequential
         // sentence on the page, sitting in the TL;DR a restricted user reads
         // first. No ladder in the app bans anyone: all four call
@@ -61,8 +61,8 @@ export const CommunityContent = () => (
         // so; the TL;DR contradicted them. It survived the ladder guard because
         // that guard matches "Nth strike" + a consequence on one line, and this
         // sentence says neither.
-        "Strikes ladder up to a 7-day restriction while an admin reviews — a permanent ban is never automatic. Fraud, harassment, off-platform payments, and identity fraud skip the ladder and go straight to an admin.",
-        "Helprs are independent contractors — taxes are your responsibility. Stripe issues the 1099-K when federal thresholds are met.",
+        "Strikes ladder up to a 7-day restriction while an admin reviews. A permanent ban is never automatic. Fraud, harassment, off-platform payments, and identity fraud skip the ladder and go straight to an admin.",
+        "Helprs are independent contractors. Taxes are your responsibility. Stripe issues the 1099-K when federal thresholds are met.",
       ]}
     />
 
@@ -96,12 +96,12 @@ export const CommunityContent = () => (
     <PolicySection
       icon={Briefcase}
       title="Posting & accepting jobs"
-      subtitle="Setting up the work — limits, edits, and what's locked"
+      subtitle="Setting up the work: limits, edits, and what’s locked"
       anchorId="posting-accepting"
     >
       <PolicyRowItem
         icon={DollarSign}
-        title={`Job budget limits — ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)} minimum, ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)} maximum`}
+        title={`Job budget limits: ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)} minimum, ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)} maximum`}
         body={
           <>
             <p><strong className="text-foreground">Minimum: {formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}.</strong> Jobs below {formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)} cannot be posted.</p>
@@ -111,12 +111,12 @@ export const CommunityContent = () => (
       />
       <PolicyRowItem
         icon={CheckCircle}
-        title="Editing — before a Helpr is selected"
+        title="Editing: before a Helpr is selected"
         body={<p>Freely edit title, description, budget, date, and other details.</p>}
       />
       <PolicyRowItem
         icon={XCircle}
-        title="Editing — after a Helpr is selected"
+        title="Editing: after a Helpr is selected"
         body={<p>Jobs cannot be edited once a Helpr accepts. This protects Helprs from unexpected scope or budget changes. If adjustments are needed, cancel and repost.</p>}
       />
     </PolicySection>
@@ -130,23 +130,23 @@ export const CommunityContent = () => (
     >
       <PolicyRowItem
         icon={CheckCircle}
-        title="24+ hours before job — free cancellation"
+        title="24+ hours before job: free cancellation"
         body={<p>Nothing is charged and it isn&apos;t a strike. The Helpr can fill the slot.</p>}
       />
       <PolicyRowItem
         icon={AlertTriangle}
-        title="Less than 24 hours before — part goes to the Helpr"
+        title="Less than 24 hours before: part goes to the Helpr"
         body={<p><strong className="text-foreground">Part of the job goes to the Helpr</strong> for the time they set aside, and the rest comes back to you. The cancel screen shows the exact amount before you confirm. It also counts as a strike.</p>}
       />
       <PolicyRowItem
         icon={XCircle}
-        title="Less than 2 hours before — a larger part goes to the Helpr"
+        title="Less than 2 hours before: a larger part goes to the Helpr"
         body={<p><strong className="text-foreground">A larger part of the job goes to the Helpr</strong>, and the rest comes back to you. This is considered a very late cancellation.</p>}
         warning
       />
       <PolicyRowItem
         icon={Ban}
-        title="No-show — final warning, then admin review"
+        title="No-show: final warning, then admin review"
         body={
           <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. The person who posted the job gets most of their money back. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
         }
@@ -164,14 +164,14 @@ export const CommunityContent = () => (
     {/* ── 3. Getting paid ── */}
     <PolicySection
       icon={Wallet}
-      title="Getting paid — how your payout works"
+      title="Getting paid: how your payout works"
       subtitle="How completion turns into a payout"
       anchorId="escrow-release"
     >
       <PolicyRowItem
         icon={CheckCircle}
         title="Approval schedules the payout"
-        body={<p>Once the person who posted approves the work, the Helpr's payout is scheduled and sent {STANDARD_PAYOUT_PHRASE}. Both sides are told the date.</p>}
+        body={<p>Once the person who posted approves the work, the Helpr’s payout is scheduled and sent {STANDARD_PAYOUT_PHRASE}. Both sides are told the date.</p>}
       />
       <PolicyRowItem
         icon={Clock}
@@ -200,7 +200,7 @@ export const CommunityContent = () => (
         // element into unparseable JSX. The file failed `parsecheck --all`
         // while it sat in the tree. Never quote a cron step value inside a
         // block comment.
-        body={<p>When the Helpr marks the work done, the person who posted has {APPROVAL_WINDOW_HOURS} hours to approve it or request a revision. We send them a reminder about 12 hours in. If the person who posted approves first and the Helpr doesn't confirm, the job completes {APPROVAL_WINDOW_HOURS} hours after the approval.</p>}
+        body={<p>When the Helpr marks the work done, the person who posted has {APPROVAL_WINDOW_HOURS} hours to approve it or request a revision. We send them a reminder about 12 hours in. If the person who posted approves first and the Helpr doesn’t confirm, the job completes {APPROVAL_WINDOW_HOURS} hours after the approval.</p>}
       />
       <PolicyRowItem
         icon={CheckCircle}
@@ -226,7 +226,7 @@ export const CommunityContent = () => (
     >
       <PolicyRowItem
         icon={Clock}
-        title="Step 1 — Request a revision (72h)"
+        title="Step 1: Request a revision (72h)"
         body={
           <>
             <p>If unsatisfied, request a revision first. Include a clear note about what needs to change.</p>
@@ -234,14 +234,14 @@ export const CommunityContent = () => (
               <li>Helpr has <strong className="text-foreground">72h</strong> to address and mark fixed</li>
               <li>You then have <strong className="text-foreground">72h</strong> to accept or dispute</li>
               <li>No response in 72h → Helpr support steps in; the payment stays held</li>
-              <li>Helpr doesn't fix in 72h → mark complete or file dispute</li>
+              <li>Helpr doesn’t fix in 72h → mark complete or file dispute</li>
             </ul>
           </>
         }
       />
       <PolicyRowItem
         icon={Scale}
-        title="Step 2 — File a dispute"
+        title="Step 2: File a dispute"
         body={
           <>
             <p>If revision fails, file a formal dispute. Payment is held; <strong className="text-foreground">strict 72h window</strong> begins. Provide:</p>
@@ -256,7 +256,7 @@ export const CommunityContent = () => (
       />
       <PolicyRowItem
         icon={Shield}
-        title="Step 3 — Admin resolution (final)"
+        title="Step 3: Admin resolution (final)"
         body={<p>An admin reviews evidence from both parties and makes a final, binding decision: full release, partial refund, or a refund of most of what was paid.</p>}
       />
       <PolicyRowItem
@@ -280,7 +280,7 @@ export const CommunityContent = () => (
     {/* ── 5. When trust breaks ── */}
     <PolicySection
       icon={ShieldAlert}
-      title="When trust breaks — strikes & bans"
+      title="When trust breaks: strikes & bans"
       subtitle="Escalating consequences for bad behavior"
       warning
       anchorId="strikes-bans"
@@ -329,7 +329,7 @@ export const CommunityContent = () => (
             <li><strong className="text-foreground">Fraud.</strong> Fake profiles, falsified completion photos, payment manipulation.</li>
             <li><strong className="text-foreground">Harassment or threats.</strong> Abusive language or intimidation.</li>
             <li><strong className="text-foreground">Off-platform payments.</strong> Arranging payment outside Helpr.</li>
-            <li><strong className="text-foreground">Identity fraud.</strong> Using someone else's identity or fake ID.</li>
+            <li><strong className="text-foreground">Identity fraud.</strong> Using someone else’s identity or fake ID.</li>
             <li><strong className="text-foreground">Dispute abuse.</strong> Filing false disputes to avoid paying.</li>
           </ul>
         }
@@ -350,10 +350,10 @@ export const CommunityContent = () => (
              own types and only the last 7 days, so the rungs below are
              "within 7 days". */
           <ul className="list-disc pl-4 space-y-0.5">
-            <li><strong className="text-foreground">1st violation:</strong> Final warning — email + in-app, telling you another one within 7 days is a 7-day suspension.</li>
+            <li><strong className="text-foreground">1st violation:</strong> Final warning: email + in-app, telling you another one within 7 days is a 7-day suspension.</li>
             <li><strong className="text-foreground">2nd violation within 7 days:</strong> 7-day suspension.</li>
             <li><strong className="text-foreground">3rd violation within 7 days:</strong> 30-day suspension.</li>
-            <li><strong className="text-foreground">4th and beyond:</strong> Reviewed by a human for a permanent ban — it is never automatic.</li>
+            <li><strong className="text-foreground">4th and beyond:</strong> Reviewed by a human for a permanent ban. It is never automatic.</li>
             <li className="!list-none pl-0 pt-1 text-muted-foreground">Counts <em>confirmed violations</em> from the last 7 days, not reports made against you. Admin actions, cancellations with a Helpr assigned, off-platform flags, job denials and no-shows are handled separately and do not feed this ladder.</li>
           </ul>
         }
@@ -394,9 +394,9 @@ export const CommunityContent = () => (
         title="Helpr (the platform)"
         body={
           <>
-            <p><strong className="text-foreground">1099-K (2025 and later):</strong> Federal threshold is {form1099kGrossLabel()} AND {FORM_1099K_TRANSACTION_THRESHOLD}+ transactions — restored by the One Big Beautiful Bill, which repealed the planned $2,500 and $600 step-downs. Louisiana follows federal.</p>
+            <p><strong className="text-foreground">1099-K (2025 and later):</strong> Federal threshold is {form1099kGrossLabel()} AND {FORM_1099K_TRANSACTION_THRESHOLD}+ transactions, restored by the One Big Beautiful Bill, which repealed the planned $2,500 and $600 step-downs. Louisiana follows federal.</p>
             <p><strong className="text-foreground">1099-NEC (2026):</strong> Threshold raised from $600 to $2,000.</p>
-            <p><strong className="text-foreground">Marketplace facilitator:</strong> Above $100,000 LA gross revenue, Helpr collects and remits sales tax as the marketplace facilitator. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job's labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
+            <p><strong className="text-foreground">Marketplace facilitator:</strong> Above $100,000 LA gross revenue, Helpr collects and remits sales tax as the marketplace facilitator. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job’s labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
             <p><strong className="text-foreground">LDR e-filing mandate:</strong> All LA withholding and sales tax returns filed electronically as of Jan 1, 2026.</p>
             <p><strong className="text-foreground">Worker classification:</strong> Helprs qualify as independent contractors under the Economic Reality Test.</p>
           </>
@@ -408,7 +408,7 @@ export const CommunityContent = () => (
         body={
           <>
             <p><strong className="text-foreground">Sales tax:</strong> Helpr collects on your behalf and remits to the state.</p>
-            <p><strong className="text-foreground">No payroll obligations:</strong> Workers are independent contractors — no withholding required.</p>
+            <p><strong className="text-foreground">No payroll obligations:</strong> Workers are independent contractors. No withholding required.</p>
           </>
         }
       />

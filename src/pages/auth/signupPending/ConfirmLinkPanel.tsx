@@ -66,7 +66,7 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
         </Button>
         {state === "failed" && (
           <p role="alert" className="text-ds-13 font-sans" style={{ color: "hsl(var(--destructive-ink))" }}>
-            That didn't go through. Check your connection and tap again.
+            That didn’t go through. Check your connection and tap again.
           </p>
         )}
       </div>
@@ -79,7 +79,7 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
         This link has expired or was already used.
       </p>
       <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Already confirmed? Log in. If not, we'll send you a new link. Only the newest link works.
+        Already confirmed? Log in. If not, we’ll send you a new link. Only the newest link works.
       </p>
       <div className="space-y-2">
         <Label htmlFor="confirm-link-email" className="text-ds-13">Email</Label>

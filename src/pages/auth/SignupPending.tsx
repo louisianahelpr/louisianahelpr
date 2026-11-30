@@ -193,7 +193,7 @@ const SignupPending = () => {
       // Nothing was sent, and a refused security check says nothing about the
       // address, so it is named rather than shown as "sent".
       if (isCaptchaError(error.message)) {
-        toast.error(recognizedAuthError(error.message) ?? "The security check didn't finish. Try again.");
+        toast.error(recognizedAuthError(error.message) ?? "The security check didn’t finish. Try again.");
         return;
       }
       const msg = (error.message ?? "").toLowerCase();
@@ -295,7 +295,7 @@ const SignupPending = () => {
             the resend panel to look. Falls back to the generic sentence on
             a cold load, where router state carries no email. */}
         <p className="text-ds-14 font-sans text-center text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          We've sent a verification link to{" "}
+          We’ve sent a verification link to{" "}
           {prefillEmail
             ? <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{prefillEmail}</span>
             : "your email"}
@@ -313,7 +313,7 @@ const SignupPending = () => {
           <div className="flex items-start gap-3">
             {stepIcon(2)}
             <div>
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">Tap the link. We'll sign you in here.</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">Tap the link. We’ll sign you in here.</p>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 Opened it on another device? Log in below.
               </p>
@@ -353,7 +353,7 @@ const SignupPending = () => {
                   between "you're all set" and a promise we break later. */}
               {/* F030 (owner UI audit 11-09): the steps are short, and step 3 no longer says "you'll land straight in
                   the app", which confused someone signing up on the website. */}
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">You're in.</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">You’re in.</p>
               {/* Audit 11-20 night #20/#25 (owner 11-20): no ID talk on a sign-up screen. The check comes later
                   (a poster's first offer, a Helpr's first hire, a delivery) and is explained there. */}
             </div>
@@ -375,7 +375,7 @@ const SignupPending = () => {
         <div className="border-t pt-4 space-y-2 text-center" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           {prefillEmail && (
             <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Didn't get it?{" "}
+              Didn’t get it?{" "}
               <InlineTextButton
                 onClick={handleResend}
                 disabled={resending || resendCooldown > 0}
@@ -418,7 +418,7 @@ const SignupPending = () => {
           {/* F260a (audit 11-10): a person whose email never comes had no way on but waiting. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-support="">
             Still nothing after a few minutes?{" "}
-            <Link to={`/support?topic=login&subject=${encodeURIComponent("My confirmation email didn't arrive")}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+            <Link to={`/support?topic=login&subject=${encodeURIComponent("My confirmation email didn’t arrive")}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
               Contact support
             </Link>
           </p>

@@ -136,9 +136,16 @@ export function cleanSales(sales) {
   });
 }
 
+/**
+ * Feed codes the store no longer takes (cm-check-1130, keurig.com 2026-11-30: WINTERBREW is gone; its live code
+ * MERRY33 is in src/content/giftGuideCodes.json). Left out wherever the codes are read, until the feed drops them too.
+ */
+export const RETIRED_CODES = new Set(["WINTERBREW"]);
+
 /** The codes with each offer cleaned; a "Holiday code" takes its real offer, and a code with none is left out. */
 export function cleanCodes(codes) {
   return codes.flatMap((c) => {
+    if (RETIRED_CODES.has(c.code)) return [];
     const offer = CODE_OFFERS[c.code] ?? (c.offer === "Holiday code" ? null : cleanOffer(c.offer));
     const href = c.href ?? CODE_LINKS[c.code];
     return offer ? [{ ...c, store: cleanStore(c.store), offer, ...(href ? { href } : {}) }] : [];

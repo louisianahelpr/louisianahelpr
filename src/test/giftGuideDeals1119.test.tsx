@@ -116,7 +116,7 @@ describe("deals page: the data", () => {
     expect(SOURCE.deals.length).toBe(deals.length);
     for (const r of SOURCE.deals) {
       expect(r.source, r.brand).toBeTruthy();
-      expect(r.checked, r.brand).toMatch(/^2026-11-(19|2\d)$/);
+      expect(r.checked, r.brand).toMatch(/^2026-11-(19|2\d|30)$/);
       expect((r.seen ?? "").length, r.brand).toBeGreaterThan(10);
       // An Amazon deal is the brand's own Creator Connections campaign (Amazon's pages refuse automated reads).
       if (r.store === "Amazon") expect(r.source, r.brand).toMatch(/^Amazon Creator Connections campaign amzn1\.campaign\./);

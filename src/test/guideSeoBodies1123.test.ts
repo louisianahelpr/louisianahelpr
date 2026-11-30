@@ -72,7 +72,8 @@ const itemList = (doc: string) => jsonLd(doc).find((b) => b["@type"] === "ItemLi
 
 const DEAL_DAYS = DEAL_EVENTS.filter((e) => e.kind === "deals" && isLiveGuide(e.id)).map((e) => e.id);
 /** Floors measured 2026-11-29 on Cyber Monday's rows: 5 undated cards, 261 rows over the five days (the deals file moves, so floors). */
-const UNDATED_FLOOR = 3;
+// cm-fix-1130: Sephora and UGG got their real end day (Nov 30), so 2 undated Cyber Monday cards are left.
+const UNDATED_FLOOR = 1;
 const CHECKED_FLOOR = 200;
 
 describe("TS2: a deals day's ItemList drops a card the day the page does", () => {

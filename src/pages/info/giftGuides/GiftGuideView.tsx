@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import { amazonCartUrl } from "@/lib/retailerCart";
@@ -70,9 +71,13 @@ const MIN_PHOTO_WIDTH = 50;
 const photoFailed = (img: HTMLImageElement) => img.complete && img.naturalWidth < MIN_PHOTO_WIDTH;
 
 /** `eager`: load the photo at once (the quiz's short result list, owner 11-22: every pick shows its photo). */
-export function PickThumb({ pick, size = 52, eager }: { pick: CatalogPick; size?: number; eager?: boolean }) {
+export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; size?: number; eager?: boolean }) {
+  const size = sizeProp ?? 52;
   const [failed, setFailed] = useState(false);
+  const [raw, setRaw] = useState(false); // Speed 11-29 (Q2705): a cutout loads sized (guideThumbSrc.ts); on error, the original.
   if (pick.image && !failed) {
+    const sized = raw ? { src: pick.image } : guideThumbSrc(pick.image);
+    const fail = () => (sized.srcSet ? setRaw(true) : setFailed(true));
     // Owner 11-19 ("remove the white around these images"): the cream sits on the gg-photo box and the photo multiplies
     // onto it, so a white photo background blends into the card. A photo that already failed before React attached
     // onError (ref check), or that loads as a blank/tiny image (onLoad), draws the store tile instead.
@@ -80,10 +85,11 @@ export function PickThumb({ pick, size = 52, eager }: { pick: CatalogPick; size?
     return (
       <span className="gg-photo">
         <img
-          className="gg-thumb" loading={eager ? "eager" : "lazy"} decoding="async" src={pick.image} alt={G.photoAlt(pick.name)} aria-hidden="true" width={size} height={size} referrerPolicy="no-referrer-when-downgrade"
-          ref={(img) => { if (img?.currentSrc && photoFailed(img)) setFailed(true); }}
-          onLoad={(e) => { if (photoFailed(e.currentTarget)) setFailed(true); }}
-          onError={() => setFailed(true)}
+          className="gg-thumb" loading={eager ? "eager" : "lazy"} decoding="async" src={sized.src} alt={G.photoAlt(pick.name)} aria-hidden="true" width={size} height={size} referrerPolicy="no-referrer-when-downgrade"
+          {...(sized.srcSet ? { srcSet: sized.srcSet, sizes: sizeProp ? `${sizeProp}px` : GUIDE_THUMB_SIZES } : {})}
+          ref={(img) => { if (img?.currentSrc && photoFailed(img)) fail(); }}
+          onLoad={(e) => { if (photoFailed(e.currentTarget)) fail(); }}
+          onError={fail}
         />
       </span>
     );

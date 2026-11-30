@@ -24,6 +24,7 @@
  * @mutate src/pages/info/giftGuides/giftList.tsx | export const emptyWishList = () => write({ ...read(), picks: [] }); | export const emptyWishList = () => write(EMPTY);
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { guideThumbSrc } from "@/pages/info/giftGuides/guideThumbSrc";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
@@ -228,7 +229,7 @@ describe("a list's own sheet", () => {
     planActions.addIdea(id, { name: "zzqx typed idea" });
     mount();
     act(() => { openMyLists(id); });
-    await waitFor(() => expect(sheet()?.querySelector(`img[src="${pick.image}"]`)).not.toBeNull());
+    await waitFor(() => expect(sheet()?.querySelector(`img[src="${guideThumbSrc(pick.image ?? "").src}"]`)).not.toBeNull());
     expect(sheet()!.querySelectorAll("[data-list-gift-icon]")).toHaveLength(1);
   });
 

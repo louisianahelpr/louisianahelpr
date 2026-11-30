@@ -333,9 +333,9 @@ export const giftGuides = {
    * The left menu's links to the deals page's three day sections (owner 11-21). The ids are the section anchors of the
    * one deals page (src/content/giftGuideDeals.mjs DEAL_EVENTS on feat/guide-deals-bfcm-1121).
    */
+  // Owner 2026-11-29 ("Black Friday deals ... and small business Saturday are over. Remove that."): only Cyber Monday
+  // is left (giftGuideLive.mjs ENDED_PAGES_1129).
   sideDeals: [
-    { id: "black-friday", label: "Black Friday" },
-    { id: "small-business-saturday", label: "Small Business Saturday" },
     { id: "cyber-monday", label: "Cyber Monday" },
   ],
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */

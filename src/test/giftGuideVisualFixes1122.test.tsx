@@ -20,7 +20,6 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-deal-grid[data-gift-sales]{grid-template-columns:minmax(0,1fr)} | .gg-deal-grid[data-gift-sales]{}
  * @mutate src/pages/info/holidays/HolidayHire.tsx | className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link=""> | className="link-standard inline-flex min-h-11 items-center" data-holiday-hire-hub-link="">
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | .gg-deal .gg-heart-deal[aria-pressed="false"] path{fill:#fff} | .gg-deal .gg-heart-deal[aria-pressed="false"] path{}
- * @mutate src/pages/info/holidays/HolidayHub.tsx | <span className="whitespace-nowrap">{SHOP_SMALL_GO}&nbsp;›</span> | <span>{SHOP_SMALL_GO}</span>
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
@@ -102,15 +101,11 @@ describe("lead 11-22 night: a deal card's heart reads over a full-bleed store lo
 
 describe("visual audit 1122-night #7: the Hub's and Hire a Helpr's closing links look like links", () => {
   const OLIVE = "text-[hsl(var(--bark))]";
-  it("Holiday Hub: \"Get featured free ›\" olive and semibold, kept whole", () => {
+  // Owner 2026-11-29: Small Business Saturday is over, so the Hub's "Get featured free" link to it is gone
+  // (giftGuideLive.mjs ENDED_PAGES_1129; src/test/seasonalPagesOff1129.test.ts).
+  it("Holiday Hub: no Get featured free link to the ended Small Business Saturday page", () => {
     const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
-    const a = container.querySelector<HTMLAnchorElement>('[data-holiday-shop-small] a[href="/gift-guides/small-business-saturday#get-featured"]')!;
-    expect(a).not.toBeNull();
-    expect(a.className).toContain(OLIVE);
-    expect(a.className).toMatch(/\bfont-semibold\b/);
-    expect(a.className).toMatch(/\bmin-h-11\b/);
-    expect(a.textContent).toBe("Own a Louisiana small business?Get featured free ›");
-    expect(a.querySelector(".whitespace-nowrap")?.textContent).toBe("Get featured free ›");
+    expect(container.querySelector("[data-holiday-shop-small], a[href^='/gift-guides/small-business-saturday']")).toBeNull();
   });
   it("Hire a Helpr: \"Christmas lights and holiday events ›\" olive and semibold", () => {
     const { container } = render(<MemoryRouter initialEntries={["/holidays/hire-a-helpr"]}><HolidayHire /></MemoryRouter>);

@@ -285,7 +285,8 @@ export const PRINTABLES: Printable[] = [
     // with same-day pickup, and no 12 x 24, so the old "a 12 x 24 in print fits it" was wrong.
     blurb: "Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.",
     // Owner 2026-11-21: "add this to the free printables, it's a banner they can print at walgreens" (her Canva design).
-    ready: true,
+    // Owner 2026-11-29 11:35 PM ("Thanksgiving banner ... over. Remove that."): off; the files stay for next year.
+    ready: false,
     preview: "/printables/thanksgiving-banner/preview.webp",
     // Owner 2026-11-21: "Download the banner (free)" overflowed (guides polish 1122 #31: "(free)" repeats the page, "2:1" is jargon) its button at the card's width; the card's title says what it is.
     // The 12 x 18 copy is the design untouched on its own white, padded to 3:2 (scripts/printables-banner-12x18.py), so a

@@ -20,7 +20,7 @@ import { isLiveDupes, isLivePickChunk, liveCopy, onLiveUpdate } from "@/lib/live
 import { MERGED_INTO, isFoldedStore } from "@/content/giftGuideMerges.mjs";
 import { OLD_PEOPLE_SLUGS, RELATION_PAGES } from "@/content/giftGuidePeople.mjs";
 import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
-import { isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
+import { ENDED_PAGES_1129, isEndedPage, isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { RETIRED_TO_SEARCH_PAGE } from "@/content/retiredGuideForward";
 import { pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -559,6 +559,9 @@ const filled = (slug: string) => draftOf.has(slug) && isLiveGuide(slug) && !REMO
 
 /** Where an old or folded guide's link now goes (null: no such guide). */
 export const newSlugFor = (slug: string): string | null => {
+  // Owner 11-29 ("Black Friday deals ... and small business Saturday are over"): an ended deals page opens Cyber Monday,
+  // or the landing (null) for Small Business Saturday (giftGuideLive.mjs ENDED_PAGES_1129).
+  if (isEndedPage(slug)) return ENDED_PAGES_1129[slug] || null;
   const to = oldSlugTarget(slug);
   if (to) return to;
   // Lead 11-24: a retired guide with no page left but an honest search page match (stocking-stuffers, teachers,
@@ -582,7 +585,7 @@ const oldSlugTarget = (slug: string): string | null => {
 /** Every old slug the merges (1120) and the folded store pages retire: each answers a 301 (api/share.ts). */
 // Owner 11-21: so does every guide retired by the live list (src/content/giftGuideLive.mjs), the removed guides and every
 // store page: each opens the landing page.
-export const RETIRED_SLUGS = (): string[] => [...new Set([...Object.keys(RELATION_PAGES), ...Object.keys(MERGED_INTO).filter((s) => !RELATION_PAGES[s]), ...Object.keys(OLD_PEOPLE_SLUGS), ...GUIDE_INDEX.filter((g) => isFoldedStore(g.slug)).map((g) => g.slug),
+export const RETIRED_SLUGS = (): string[] => [...new Set([...Object.keys(ENDED_PAGES_1129), ...Object.keys(RELATION_PAGES), ...Object.keys(MERGED_INTO).filter((s) => !RELATION_PAGES[s]), ...Object.keys(OLD_PEOPLE_SLUGS), ...GUIDE_INDEX.filter((g) => isFoldedStore(g.slug)).map((g) => g.slug),
   ...[...GUIDE_INDEX.map((g) => g.slug), ...REMOVED_GUIDES, ...Object.keys(RESEARCHED_STORES)].filter((s) => !isLiveGuide(s) && !RELATION_PAGES[s])])];
 const parentOf = new Map(Object.entries(HUBS).flatMap(([hub, groups]) => groups.flatMap((x) => x.slugs.map((c) => [c, hub] as const))));
 

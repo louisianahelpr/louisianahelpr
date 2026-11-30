@@ -137,12 +137,12 @@ describe("the config", () => {
   });
 
   it("only switched-on printables with their files show; the rest wait hidden", () => {
-    expect(shownPrintables().map((p) => p.id)).toEqual(["gift-tags", "coloring-book", "thanksgiving-banner", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
+    expect(shownPrintables().map((p) => p.id)).toEqual(["gift-tags", "coloring-book", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
     expect(isShown(overlays.find((p) => p.id === "santa-letter")!)).toBe(false);
     // Only the final tags' pictures ship: no leftover design in public/printables/tags.
     expect(readdirSync(join(ROOT, "public/printables/tags")).sort()).toEqual(FINAL_TAGS.flatMap((id) => [`${id}.jpg`, `${id}.webp`]).sort());
     // Owner 2026-11-21: the coloring book is live (Boys book); every other download still waits hidden.
-    for (const p of downloads) expect(isShown(p), p.id).toBe(["coloring-book", "thanksgiving-banner", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"].includes(p.id));
+    for (const p of downloads) expect(isShown(p), p.id).toBe(["coloring-book", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"].includes(p.id));
     for (const p of downloads.filter(isShown)) for (const f of p.files) expect(existsSync(join(ROOT, "public", f.href)), f.href).toBe(true);
     const hidden = downloads.find((d) => !isShown(d))!;
     expect(isShown({ ...hidden, ready: true })).toBe(true);
@@ -240,7 +240,7 @@ describe("the maker and the page", () => {
     expect(document.getElementById("gift-tags")).toBeNull();
     act(() => cleanup());
     at("/gift-guides/printables/banners");
-    expect(cards()).toEqual(["thanksgiving-banner", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
+    expect(cards()).toEqual(["merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
     expect(document.getElementById("gift-tags")).toBeNull();
     act(() => cleanup());
     expect(printablesForGuide("gift-wrap-and-cards").map((p) => p.id)).toEqual(["gift-tags"]);
@@ -257,7 +257,7 @@ describe("the maker and the page", () => {
     expect(printablesRedirect("#gift-tags")).toBe("/gift-guides/printables/gift-tags#gift-tags");
     expect(printablesRedirect("#gift-planner-sheet")).toBe("/gift-guides/printables/gift-tags#gift-planner-sheet");
     render(<MemoryRouter initialEntries={["/gift-guides/printables#pr-banners"]}><Printables /></MemoryRouter>);
-    expect([...document.querySelectorAll("[data-printable-card]")].map((c) => c.getAttribute("data-printable-card"))).toEqual(["thanksgiving-banner", "merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
+    expect([...document.querySelectorAll("[data-printable-card]")].map((c) => c.getAttribute("data-printable-card"))).toEqual(["merry-christmas-red-stripe", "merry-christmas-green-stripe", "merry-christmas-plaid"]);
   });
 
   it("each printables page has its own head, and the old address keeps its own", () => {
@@ -281,7 +281,7 @@ describe("the maker and the page", () => {
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-img{flex:none;width:96px;height:auto;align-self:flex-start;border-radius:6px;border:1px solid var(--gg-line)} | .pr-card-img{flex:none;width:96px;height:auto;align-self:flex-start;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
  * @mutate src/content/printables.ts | title: "Boys coloring book", preview: "/printables/coloring-book/preview-boys.webp" | title: "Boys coloring book", preview: "/printables/coloring-book/preview-girls.webp"
  * @mutate src/content/printables.ts | christmas-coloring-book-boys.pdf", title: "Boys coloring book" | christmas-coloring-book-boys.pdf", title: "Boys book (free)"
- * @mutate src/content/printables.ts | { label: "Wide banner", href: "/printables/thanksgiving-banner/ | { label: "Original 2:1 (free)", href: "/printables/thanksgiving-banner/
+ * @mutate src/content/printables.ts | { label: "Wide banner", href: "/printables/merry-christmas-red-stripe/ | { label: "Original 2:1 (free)", href: "/printables/merry-christmas-red-stripe/
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-wide{flex-direction:column;grid-column:1/-1} | .pr-card-wide{flex-direction:column;max-width:420px;grid-column:1/-1}
  */
 // Page counts measured 2026-11-21 from the PDFs' own page trees (the test below re-reads them).
@@ -312,7 +312,7 @@ describe("printables audit 1121 area 5: previews, covers, page counts", () => {
 
   it("the banner buttons use plain words and the wide card has room (guides polish 1122 #31; owner 11-22: full row)", () => {
     render(<MemoryRouter initialEntries={["/gift-guides/printables/banners"]}><Printables /></MemoryRouter>);
-    const card = document.querySelector('[data-printable-card="thanksgiving-banner"]')!;
+    const card = document.querySelector('[data-printable-card="merry-christmas-red-stripe"]')!;
     expect([...card.querySelectorAll("[data-printable-download]")].map((b) => b.textContent)).toEqual(["12x18 print\u00a0›", "Wide banner\u00a0›"]);
     const css = [...document.querySelectorAll("style")].map((s) => s.textContent ?? "").join("\n");
     // Owner 11-22 ("make it wider like the others"): the card spans the row, no width cap (it was 640px).

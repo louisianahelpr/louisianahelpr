@@ -8,10 +8,10 @@
  *        "Pickup in town" for a local shop (was "Local").
  *   #149 Share menu: the phone's own share sheet ("More ways to share") is last.
  *   #151 No 1px grey rule under the cover.
+ * Owner 2026-11-29: Black Friday is over (giftGuideLive.mjs ENDED_PAGES_1129), so #96's row on the Black Friday page
+ *   is retired with that page (src/test/seasonalPagesOff1129.test.ts).
  * (#144, Popular searches with no separator: src/test/guideSearchLinksWrap1124.test.ts.)
  *
- * @mutate src/pages/info/giftGuides/SamsClubParts.tsx | <span aria-hidden="true">›</span> | <i aria-hidden="true">See the deals ›</i>
- * @mutate src/pages/info/giftGuides/SamsClubParts.tsx | justify-content:space-between;gap:12px;min-height:56px;margin:16px 0; | justify-content:space-between;gap:12px;min-height:56px;margin:4px 0;
  * @mutate src/pages/info/giftGuides/SamsClubParts.tsx | <p className="gg-sams-tip" data-gift-sams-join=""> | <p className="gg-sams-tip gg-pill" data-gift-sams-join="">
  * @mutate src/content/giftGuideSmallBiz.mjs | const strip = n === nameWords.length \|\| n >= 2 | const strip = false && n >= 2
  * @mutate src/content/giftGuideSmallBiz.mjs | local: "Pickup in town", | local: "Local",
@@ -23,8 +23,8 @@ import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import SMALL_BIZ from "@/content/giftGuideSmallBiz.json";
 import { SMALL_BIZ_WORDS, giftLine, type SmallBiz } from "@/content/giftGuideSmallBiz.mjs";
-import { SAMS_BF_SLUG, SAMS_BF_WORDS, SAMS_MEMBERSHIP } from "@/content/samsClubBlackFriday1125";
-import { SamsBlackFridayFeature, SamsJoinCard } from "@/pages/info/giftGuides/SamsClubParts";
+import { SAMS_MEMBERSHIP } from "@/content/samsClubBlackFriday1125";
+import { SamsJoinCard } from "@/pages/info/giftGuides/SamsClubParts";
 
 const src = (p: string) => readFileSync(p, "utf8");
 afterEach(() => cleanup());
@@ -43,16 +43,6 @@ describe("#92/#96 Sam's Club: one line at the guide's top, one row on the Black 
     // No heading, kicker or second pill button.
     expect(container.querySelector("h2, small")).toBeNull();
     expect(src("src/pages/info/giftGuides/SamsClubParts.tsx")).not.toMatch(/\.gg-sams-tip a\{[^}]*border-radius:999px/);
-  });
-
-  it("the Black Friday page's link is one 56px row: the title and a chevron, no photo, body line or pill", () => {
-    const { container } = render(<MemoryRouter><SamsBlackFridayFeature /></MemoryRouter>);
-    const row = container.querySelector<HTMLAnchorElement>(`a[data-gift-sams-feature][href="/gift-guides/${SAMS_BF_SLUG}"]`);
-    if (!row) return expect.fail("no Sam's Club row (the guide is not live?)");
-    expect(row.querySelector("img, i, b")).toBeNull();
-    expect(row.children.length).toBe(2);
-    expect(row.textContent).toBe(`${SAMS_BF_WORDS.featureTitle}›`);
-    expect(src("src/pages/info/giftGuides/SamsClubParts.tsx")).toContain(".gg-sams-feature{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:16px 0;");
   });
 });
 

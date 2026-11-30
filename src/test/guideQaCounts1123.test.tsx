@@ -25,8 +25,12 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { resolve } from "node:path";
 import DEALS from "@/content/giftGuideDeals.json";
-import SMALL_BIZ from "@/content/giftGuideSmallBiz.json";
 import { DEAL_EVENTS, type Deal } from "@/content/giftGuideDeals.mjs";
+import { isLiveGuide } from "@/content/giftGuideLive.mjs";
+
+/** Days Cyber Monday's page listed something across Nov 22 - Dec 3 (12), and days it named more than one part (12): measured 11-29. */
+const CHECKED_FLOOR = 10;
+const PARTS_FLOOR = 10;
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 import { dealDayCount } from "@/pages/info/giftGuides/railCounts";
 import { buildSeoData } from "@/prerender/seoData";
@@ -82,7 +86,9 @@ const named = (a: string) => {
 };
 
 describe("guide Q&A numbers agree with the page and the menu (train p 11-23)", () => {
-  it("Black Friday and Cyber Monday: total = the menu's number, parts = the page's sections, crawler = page, day by day", async () => {
+  // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129); Cyber
+  // Monday keeps the check, and Small Business Saturday's own answer check is retired with its page.
+  it("Cyber Monday: total = the menu's number, parts = the page's sections, crawler = page, day by day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     onTestFinished(() => void vi.useRealTimers());
     let checked = 0;
@@ -91,7 +97,7 @@ describe("guide Q&A numbers agree with the page and the menu (train p 11-23)", (
       const ymd = d <= 30 ? `2026-11-${d}` : `2026-12-0${d - 30}`;
       // Noon in Louisiana: the page, its Q&A (which reads the clock) and the crawler's copy all see this day.
       vi.setSystemTime(new Date(`${ymd}T18:00:00Z`));
-      for (const day of DEAL_EVENTS.filter((e) => e.kind === "deals")) {
+      for (const day of DEAL_EVENTS.filter((e) => e.kind === "deals" && isLiveGuide(e.id))) {
         const { container } = render(<MemoryRouter><GiftGuideDeals day={day} now={new Date(`${ymd}T18:00:00Z`)} /></MemoryRouter>);
         await waitFor(() => {
           expect(container.querySelector("[data-gift-deal-sections], [data-gift-deals-none]")).not.toBeNull();
@@ -118,18 +124,7 @@ describe("guide Q&A numbers agree with the page and the menu (train p 11-23)", (
         cleanup();
       }
     }
-    expect(checked).toBeGreaterThan(20);
-    expect(partsNamed).toBeGreaterThan(10);
+    expect(checked).toBeGreaterThan(CHECKED_FLOOR);
+    expect(partsNamed).toBeGreaterThan(PARTS_FLOOR);
   }, 120_000);
-
-  it("Small Business Saturday: the answer says its number counts the 25 Days sponsors", async () => {
-    const { qa } = await crawlerQa("gift-guides/small-business-saturday");
-    const a = qa.find((x) => x.q === "Which Louisiana small businesses are on this page?")?.a ?? "";
-    expect(SMALL_BIZ.length).toBeGreaterThan(10);
-    expect(a.startsWith(`The ${SMALL_BIZ.length} Louisiana businesses that sponsor 25 Days of Louisiana Giveaways, including `), a).toBe(true);
-    expect(a).toMatch(/Any Featured local businesses are listed after them\.$/);
-    // The other answers speak of the sponsors too, never "them" as the whole page.
-    expect(qa.find((x) => x.q === "Can I order from these shops online?")?.a).toMatch(/sponsor/);
-    expect(qa.find((x) => x.q === "What kinds of businesses are listed?")?.a).toMatch(/^By kind, the sponsors are /);
-  });
 });

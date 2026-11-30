@@ -16,7 +16,9 @@ import { resolve } from "node:path";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { buildSeoData } from "@/prerender/seoData";
 import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
-import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isDealTheme } from "@/content/giftGuideLive.mjs";
+import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124 as ALL_THEMES, THEME_GUIDE_NAMES_1124, isDealTheme, isEndedPage } from "@/content/giftGuideLive.mjs";
+/** Owner 2026-11-29: an ended page (the Sam's Club Black Friday guide; giftGuideLive.mjs ENDED_PAGES_1129) is not live, so not indexed. */
+const THEME_GUIDES_1124 = ALL_THEMES.filter((s) => !isEndedPage(s));
 import { giftKind, themeGuideSearch, THEME_DESCRIPTION_MAX, THEME_TITLE_MAX } from "@/content/themeGuideSearch.mjs";
 import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { catalogGuideQa, newestPriceDay } from "@/lib/guideQa.mjs";

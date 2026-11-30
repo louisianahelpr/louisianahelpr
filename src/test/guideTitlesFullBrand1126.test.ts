@@ -76,14 +76,14 @@ describe("gift guide titles carry the full brand (SEO 1126)", () => {
       const name = THEME_GUIDE_NAMES_1124[slug];
       expect(t, slug).toMatch(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} gifts 2026: (\\d+ )?(.+ )?toys & gift ideas \\| Louisiana Helpr$`));
     }
-    expect(titleOf(await page("gift-guides/black-friday"))).toBe("Black Friday deals 2026 + discount codes | Louisiana Helpr");
+    // Owner 2026-11-29: Black Friday is over (giftGuideLive.mjs ENDED_PAGES_1129); Cyber Monday keeps its searched title.
     expect(titleOf(await page("gift-guides/cyber-monday"))).toBe("Cyber Monday deals 2026 + discount codes | Louisiana Helpr");
     expect(titleOf(await page("gift-guides/bluey"))).toMatch(/^Bluey gifts 2026: \d+ Bluey toys & gift ideas \| Louisiana Helpr$/);
   });
 
   it("a guide's dateModified is exactly the Updated day its page shows", async () => {
     let checked = 0;
-    for (const slug of ["her", "him", "kids", "bluey", "monster-jam", "black-friday"]) {
+    for (const slug of ["her", "him", "kids", "bluey", "monster-jam", "cyber-monday"]) {
       const doc = await page(`gift-guides/${slug}`);
       const shown = doc.match(/Updated ([A-Z][a-z]{2}) (\d{1,2})/);
       const cp = ldBlocks(doc).find((b) => b["@type"] === "CollectionPage");
@@ -101,7 +101,7 @@ describe("gift guide titles carry the full brand (SEO 1126)", () => {
   });
 
   it("a deals day's crawler intro says what the page lists", async () => {
-    const doc = await page("gift-guides/black-friday");
-    expect(decode(doc)).toMatch(/<h1>Black Friday Deals<\/h1><p>[^<]+ This page lists \d+ deals?[^<]*a link straight to the store\.<\/p>/);
+    const doc = await page("gift-guides/cyber-monday"); // owner 11-29: Black Friday is over (ENDED_PAGES_1129)
+    expect(decode(doc)).toMatch(/<h1>Cyber Monday Deals<\/h1><p>[^<]+ This page lists \d+ deals?[^<]*a link straight to the store\.<\/p>/);
   });
 });

@@ -31,8 +31,8 @@
  * card. The left menu holds Her, Him, Kids, then Black Friday deals, Small Business Saturday, Cyber Monday (the deals
  * page's sections), Free printables, Louisiana Holiday Hub and 25 Days sponsors, then the fun tools.
  *
- * @mutate src/content/giftGuideLive.mjs | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"]; | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday", "teens"];
- * @mutate src/content/giftGuideLive.mjs | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"]; | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "cyber-monday"];
+ * @mutate src/content/giftGuideLive.mjs | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"].filter((s) => !isEndedPage(s)); | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday", "teens"].filter((s) => !isEndedPage(s));
+ * @mutate src/content/giftGuideLive.mjs | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday"].filter((s) => !isEndedPage(s)); | export const LIVE_GUIDES_1121 = ["her", "him", "kids", ...THEME_GUIDES_1124, "25-days-sponsors", "black-friday", "small-business-saturday"].filter((s) => !isEndedPage(s));
  * @mutate src/pages/info/GiftGuides.tsx |   if (slug === DEALS_SLUG) return <Navigate to={`/gift-guides/${oldDealsTarget(hash)}`} replace />; |   if (slug === DEALS_SLUG) return <Navigate to="/gift-guides/black-friday" replace />;
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   LIVE_GUIDES_1121.filter((slug) => !NOT_TILES.has(slug) && !isThemeGuide(slug)).flatMap((slug) => { |   LIVE_GUIDES_1121.flatMap((slug) => {
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   LIVE_GUIDES_1121.filter((slug) => !NOT_TILES.has(slug) && !isThemeGuide(slug)).flatMap((slug) => { |   LIVE_GUIDES_1121.filter((slug) => !NOT_TILES.has(slug)).flatMap((slug) => {
@@ -63,7 +63,7 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 
 import GiftGuides from "@/pages/info/GiftGuides";
-import { LIVE_GUIDES_1121, THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
+import { LIVE_GUIDES_1121, THEME_GUIDES_1124, isEndedPage, isLiveGuide } from "@/content/giftGuideLive.mjs";
 import { GUIDES, RETIRED_SLUGS, ROWS, guidesIn, loadAllGuidePicks, newSlugFor, searchGuides } from "@/content/giftGuideCatalog";
 import { SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
 import { RELATION_PAGES } from "@/content/giftGuidePeople.mjs";
@@ -77,7 +77,11 @@ import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 afterEach(cleanup);
 
 // Owner 2026-11-24: the themed kids guides (Monster Jam, Bluey ...) are live too, right after Kids.
-const LIVE = ["her", "him", "kids", ...THEME_GUIDES_1124];
+// Owner 2026-11-29: Black Friday, the Sam's Club Black Friday guide and Small Business Saturday are over
+// (giftGuideLive.mjs ENDED_PAGES_1129; src/test/seasonalPagesOff1129.test.ts); Cyber Monday is the one deals day left.
+const LIVE = ["her", "him", "kids", ...THEME_GUIDES_1124.filter((s) => !isEndedPage(s))];
+/** The deals days still live. */
+const LIVE_DAYS = DEAL_DAY_SLUGS.filter(isLiveGuide);
 const SPONSORS = "25-days-sponsors";
 /** The fun tools' pages the landing and the sidebar link (App.tsx routes), and the printables page. */
 const TOOLS = ["/gift-guides/swipe", "/gift-guides/draw-names", "/gift-guides/planner"];
@@ -101,7 +105,8 @@ const renderAt = (url: string) =>
 
 describe("only Her, Him and Kids are live (owner 11-21)", () => {
   it("the live list is exactly Her, Him, Kids, the 25 Days sponsors page and the three deals days; every other guide is a relationship view of Her or Him", () => {
-    expect([...LIVE_GUIDES_1121]).toEqual([...LIVE, SPONSORS, "black-friday", "small-business-saturday", "cyber-monday"]);
+    expect([...LIVE_GUIDES_1121]).toEqual([...LIVE, SPONSORS, "cyber-monday"]);
+    expect([...LIVE_DAYS]).toEqual(["cyber-monday"]);
     expect([...DEAL_DAY_SLUGS]).toEqual(["black-friday", "small-business-saturday", "cyber-monday"]);
     const own = GUIDES.filter((g) => !g.view).map((g) => g.slug).sort();
     expect(own).toEqual([...LIVE, SPONSORS].sort());
@@ -141,7 +146,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
 
   it("each deals day opens as its own page with its own banner title, its codes box collapsed, and the menu marks the deals (owner 11-21)", async () => {
     const titles: Record<string, string> = { "black-friday": "Black Friday Deals", "small-business-saturday": "Small Business Saturday", "cyber-monday": "Cyber Monday Deals" };
-    for (const slug of DEAL_DAY_SLUGS) {
+    for (const slug of LIVE_DAYS) {
       const { container } = renderAt(`/gift-guides/${slug}`);
       // A deals day loads its own chunk (lazy, off the guide pages' critical path): wait for it.
       await waitFor(() => expect(container.querySelector("[data-gift-deal-day-page]"), slug).not.toBeNull());
@@ -168,16 +173,18 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     }
   });
 
-  it("the old one-page deals address opens Black Friday, and each old #day anchor that day's page, before JS too", async () => {
+  // Owner 11-29: Black Friday and Small Business Saturday are over, so the old one-page address, any of its #day anchors
+  // and the Black Friday page itself open Cyber Monday; Small Business Saturday opens the landing.
+  it("the old one-page deals address and the ended days open Cyber Monday (Small Business Saturday the landing), before JS too", async () => {
     for (const [from, to] of [
-      [`/gift-guides/${DEALS_SLUG}`, "/gift-guides/black-friday"],
-      [`/gift-guides/${DEALS_SLUG}#black-friday`, "/gift-guides/black-friday"],
-      [`/gift-guides/${DEALS_SLUG}#small-business-saturday`, "/gift-guides/small-business-saturday"],
+      [`/gift-guides/${DEALS_SLUG}`, "/gift-guides/cyber-monday"],
+      [`/gift-guides/${DEALS_SLUG}#black-friday`, "/gift-guides/cyber-monday"],
+      [`/gift-guides/${DEALS_SLUG}#small-business-saturday`, "/gift-guides/cyber-monday"],
       [`/gift-guides/${DEALS_SLUG}#cyber-monday`, "/gift-guides/cyber-monday"],
-      // Guides audit 1122 #27: the server's 301 lands on Black Friday with the old #day still on the address.
       ["/gift-guides/black-friday#cyber-monday", "/gift-guides/cyber-monday"],
-      ["/gift-guides/black-friday#small-business-saturday", "/gift-guides/small-business-saturday"],
-      ["/gift-guides/black-friday#codes", "/gift-guides/black-friday"],
+      ["/gift-guides/black-friday#codes", "/gift-guides/cyber-monday"],
+      ["/gift-guides/sams-club-black-friday", "/gift-guides/cyber-monday"],
+      ["/gift-guides/small-business-saturday", "/gift-guides"],
     ]) {
       const { container } = renderAt(from);
       expect(container.querySelector("[data-test-where]")?.textContent, from).toBe(to);
@@ -188,8 +195,8 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     const handler = (await import(/* @vite-ignore */ sharePath)).default as { fetch: (r: Request) => Promise<Response> };
     const old = await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=page&_id=gift-guides/${DEALS_SLUG}`));
     expect(old.status).toBe(301);
-    expect(old.headers.get("location")).toBe("https://www.louisianahelpr.com/gift-guides/black-friday");
-    for (const slug of DEAL_DAY_SLUGS) {
+    expect(old.headers.get("location")).toBe("https://www.louisianahelpr.com/gift-guides/cyber-monday");
+    for (const slug of LIVE_DAYS) {
       const res = await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=page&_id=gift-guides/${slug}`));
       expect(res.status, slug).toBe(200);
       const html = await res.text();
@@ -241,11 +248,8 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     for (const ul of side.querySelectorAll("ul:not([data-gift-side-themes])")) expect(side.querySelector(`#${ul.getAttribute("aria-labelledby")}`), ul.outerHTML.slice(0, 40)).not.toBeNull();
     // A row's name, without its item count on the right (owner 11-22: "Number on the right"; giftGuideRailCounts1122).
     const group = (sel: string) => [...side.querySelectorAll(`${sel} a`)].map((a) => [a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""), a.getAttribute("href")]);
+    // Owner 11-29: Black Friday, Sam's Club Black Friday and Small Business Saturday are over; Cyber Monday is left.
     expect(group("[data-gift-side-deals-group]")).toEqual([
-      ["Black Friday", "/gift-guides/black-friday"],
-      // Owner 11-25: the Sam's Club Black Friday deals guide, right after Black Friday (samsClubBlackFriday1125).
-      ["Sam's Club Black Friday", "/gift-guides/sams-club-black-friday"],
-      ["Small Business Saturday", "/gift-guides/small-business-saturday"],
       ["Cyber Monday", "/gift-guides/cyber-monday"],
     ]);
     expect(group("[data-gift-side-printables-group]")).toEqual([
@@ -259,7 +263,8 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     // Merry Christmas banners), never the elf kit. The landing lists them by page (the three links above), never banner
     // by banner (lead 11-22: the new banners show only on the Banners page). Owner 11-22 later ("Put Thanksgiving
     // first"): the Thanksgiving banner leads the banners.
-    expect(shownPrintables().map((p) => p.title)).toEqual(["Gift tags with names", "Christmas coloring book", "Happy Thanksgiving banner", "Merry Christmas (red stripe)", "Merry Christmas (green stripe)", "Merry Christmas (plaid)"]);
+    // Owner 11-29: the Thanksgiving banner is over (off).
+    expect(shownPrintables().map((p) => p.title)).toEqual(["Gift tags with names", "Christmas coloring book", "Merry Christmas (red stripe)", "Merry Christmas (green stripe)", "Merry Christmas (plaid)"]);
     expect(side.querySelectorAll("[data-gift-side-printables-group] a")).toHaveLength(3);
     expect(container.textContent).not.toContain("Merry Christmas (");
     // Codes and sales live only on the deals page; the deleted Gift of the Day and the retired strips stay gone.
@@ -268,7 +273,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     const hrefs = [...container.querySelectorAll<HTMLAnchorElement>("a[href^='/gift-guides/']")].map((a) => a.getAttribute("href")!.slice("/gift-guides/".length).split(/[#?]/)[0]);
     expect(hrefs.length).toBeGreaterThan(2);
     // Owner 2026-11-21: each printable kind is its own page under /gift-guides/printables/.
-    const pages = ["my-list", ...DEAL_DAY_SLUGS, ...[...TOOLS, PRINTABLES, `${PRINTABLES}/gift-tags`, `${PRINTABLES}/coloring-books`, `${PRINTABLES}/banners`].map((t) => t.slice("/gift-guides/".length))];
+    const pages = ["my-list", ...LIVE_DAYS, ...[...TOOLS, PRINTABLES, `${PRINTABLES}/gift-tags`, `${PRINTABLES}/coloring-books`, `${PRINTABLES}/banners`].map((t) => t.slice("/gift-guides/".length))];
     for (const h of hrefs) expect([...LIVE, SPONSORS, ...pages], h).toContain(h);
     cleanup();
     // A guide's page has no divider and no deals box (owner 11-21: "Codes and deals shouldn't randomly show in sections").
@@ -307,14 +312,15 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
       for (const g of searchGuides(q)) expect([...LIVE, SPONSORS, ...Object.keys(RELATION_PAGES)], `${q}: ${g.slug}`).toContain(g.slug);
     }
     // Search pages (owner 11-23): filtered views of Her, Him and Kids, each checked in src/test/guideSearchPages1123.test.ts.
-    const allowed = new Set([...LIVE, SPONSORS, ...DEAL_DAY_SLUGS, ...Object.keys(RELATION_PAGES), ...SEARCH_PAGES.map((p) => p.slug)]);
+    const allowed = new Set([...LIVE, SPONSORS, ...LIVE_DAYS, ...Object.keys(RELATION_PAGES), ...SEARCH_PAGES.map((p) => p.slug)]);
     const sitemap = [...readFileSync("public/sitemap.xml", "utf8").matchAll(/\/gift-guides\/([a-z0-9-]+)</g)].map((m) => m[1]);
     const tools = new Set(["swipe", "planner", "draw-names", "printables"]);
     expect(sitemap.filter((s) => !tools.has(s)).length).toBeGreaterThan(3);
     for (const s of sitemap) if (!tools.has(s)) expect(allowed.has(s), `sitemap: ${s}`).toBe(true);
     for (const s of Object.keys(GIFT_GUIDE_SEO)) expect(allowed.has(s), `SEO: ${s}`).toBe(true);
-    // The three deals days are in the sitemap; the old one-page address (a redirect now) is not.
-    for (const slug of DEAL_DAY_SLUGS) expect(sitemap).toContain(slug);
+    // The live deals day is in the sitemap; the old one-page address and the ended days (redirects now) are not.
+    for (const slug of LIVE_DAYS) expect(sitemap).toContain(slug);
+    for (const slug of DEAL_DAY_SLUGS.filter((s) => !isLiveGuide(s))) expect(sitemap).not.toContain(slug);
     expect(sitemap).not.toContain(DEALS_SLUG);
     const index = JSON.parse(readFileSync("src/content/giftGuideSearchIndex.json", "utf8")) as [string, string][];
     expect(index.length).toBeGreaterThan(20);

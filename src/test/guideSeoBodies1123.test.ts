@@ -71,16 +71,20 @@ const jsonLd = (doc: string) =>
 const itemList = (doc: string) => jsonLd(doc).find((b) => b["@type"] === "ItemList") as { numberOfItems: number; itemListElement: { name?: string; url?: string; item?: { name: string; url: string } }[] } | undefined;
 
 const DEAL_DAYS = DEAL_EVENTS.filter((e) => e.kind === "deals" && isLiveGuide(e.id)).map((e) => e.id);
+/** Floors measured 2026-11-29 on Cyber Monday's rows: 5 undated cards, 261 rows over the five days (the deals file moves, so floors). */
+const UNDATED_FLOOR = 3;
+const CHECKED_FLOOR = 200;
 
 describe("TS2: a deals day's ItemList drops a card the day the page does", () => {
   it("an undated card is in the markup through Dec 1 and gone on Dec 2 (the page's dealShows rule)", () => {
     const rows = data.deals ?? [];
-    const undated = rows.filter((r) => r[2] === "" && r[3] === "black-friday");
-    // 13 undated Black Friday cards with no code (audit 11-23); a floor, not an exact count (the deals file moves).
-    expect(undated.length).toBeGreaterThan(5);
+    // Owner 2026-11-29: Black Friday is over (giftGuideLive.mjs ENDED_PAGES_1129), so the build keeps only Cyber Monday's rows.
+    const undated = rows.filter((r) => r[2] === "" && r[3] === "cyber-monday");
+    // A floor, not an exact count (the deals file moves).
+    expect(undated.length).toBeGreaterThan(UNDATED_FLOOR);
     const names = (ld: ReturnType<typeof dealsItemListLd>) => (ld?.itemListElement as { url: string }[] | undefined)?.map((x) => x.url) ?? [];
-    const dec1 = names(dealsItemListLd("Black Friday Deals", rows, "2026-12-01", "black-friday"));
-    const dec2 = names(dealsItemListLd("Black Friday Deals", rows, "2026-12-02", "black-friday"));
+    const dec1 = names(dealsItemListLd("Cyber Monday Deals", rows, "2026-12-01", "cyber-monday"));
+    const dec2 = names(dealsItemListLd("Cyber Monday Deals", rows, "2026-12-02", "cyber-monday"));
     for (const r of undated) {
       expect(dec1, r[0]).toContain(r[1]);
       expect(dec2, r[0]).not.toContain(r[1]);
@@ -100,7 +104,7 @@ describe("TS2: a deals day's ItemList drops a card the day the page does", () =>
 });
 
 describe("TS3: the deals days and /25days list what the page shows", () => {
-  it("Black Friday and Cyber Monday list Top deals, Discount codes and Sales with the page's counts, on several days", async () => {
+  it("the live deals days list Top deals, Discount codes and Sales with the page's counts, on several days", async () => {
     let checked = 0;
     for (const day of ["2026-11-23", "2026-11-27", "2026-11-30", "2026-12-02", "2026-12-20"]) {
       at(day);
@@ -123,8 +127,8 @@ describe("TS3: the deals days and /25days list what the page shows", () => {
         checked += parts.deals + parts.steals + parts.codes + parts.sales;
       }
     }
-    // 61 + 42 rows on 2026-11-23 alone (audit 11-23).
-    expect(checked).toBeGreaterThan(100);
+    // Cyber Monday's rows over the five days (Black Friday's 61 on 11-23 left with its page, owner 11-29).
+    expect(checked).toBeGreaterThan(CHECKED_FLOOR);
   });
 
   it("a no-code sale in Discount codes (Bruno Marc 25% off, code \"\", 2026-11-23) prints no empty code", async () => {
@@ -137,31 +141,18 @@ describe("TS3: the deals days and /25days list what the page shows", () => {
       expect(body, id).not.toContain("<code></code>");
       expect(body, id).not.toContain("(code )");
     }
-    expect(seoBody(await page("gift-guides/black-friday"))).toContain("no code needed");
+    expect(seoBody(await page("gift-guides/cyber-monday"))).toContain("no code needed");
   });
 
   it("every outbound deals link is marked sponsored", async () => {
     at("2026-11-23");
-    const body = seoBody(await page("gift-guides/black-friday"));
+    const body = seoBody(await page("gift-guides/cyber-monday"));
     const out = [...body.matchAll(/<a href="https:[^"]*"([^>]*)>/g)];
     expect(out.length).toBeGreaterThan(20);
     for (const m of out) expect(m[1]).toContain('rel="sponsored nofollow noopener"');
   });
 
-  it("Small Business Saturday lists every business, each linking where its card does", async () => {
-    at("2026-11-23");
-    const body = seoBody(await page("gift-guides/small-business-saturday"));
-    const shops = data.smallBiz ?? [];
-    expect(shops.length).toBeGreaterThan(20);
-    // The "Gift guides and deals" cross-links (seo 1123) are their own list after the businesses.
-    const bizList = body.split("<h2>Gift guides and deals</h2>")[0];
-    expect((bizList.match(/<li>/g) ?? []).length).toBe(shops.length);
-    for (const [name, , , , href] of shops) {
-      const label = name.replace(/&/g, "&amp;").replace(/'/g, "&#39;");
-      if (href) expect(body, name).toContain(`href="${href.replace(/&/g, "&amp;")}" rel="noopener noreferrer" target="_blank">${label}</a>`);
-      else expect(body, name).toContain(label);
-    }
-  });
+  // Owner 2026-11-29: Small Business Saturday is over (ENDED_PAGES_1129); its body check is retired with its page.
 
   it("/25days lists the undated lineup and links the sponsors' gift guide; no day and no way to enter", async () => {
     const body = seoBody(await page("25days"));
@@ -251,7 +242,8 @@ describe("Lows", () => {
     const config = JSON.parse(readFileSync(resolve(ROOT, "vercel.json"), "utf8")) as { redirects: { source: string; destination: string; permanent?: boolean }[] };
     const want: Record<string, string> = {
       "/25-days": "/25days", "/25-days-of-giveaways": "/25days", "/giveaway": "/25days", "/giveaways": "/25days",
-      "/black-friday": "/gift-guides/black-friday", "/cyber-monday": "/gift-guides/cyber-monday", "/small-business-saturday": "/gift-guides/small-business-saturday",
+      // Owner 2026-11-29: Black Friday and Small Business Saturday are over; their short URLs go straight to the page now.
+      "/black-friday": "/gift-guides/cyber-monday", "/cyber-monday": "/gift-guides/cyber-monday", "/small-business-saturday": "/gift-guides",
     };
     for (const [from, to] of Object.entries(want)) {
       const r = config.redirects.find((x) => x.source === from);

@@ -262,11 +262,12 @@ describe("6-7. Swipe end title, banners head, guide descriptions (I11, I6 / #6, 
     expect(s).toMatch(/else if \(keep\) \{\s*\n\s*if \(addToWishList\(/);
   });
 
-  it("Banners page title, description, og title and llms.txt name both kinds of banner", () => {
+  // Owner 2026-11-29: the Thanksgiving banner is over (off), so the lines name only the Merry Christmas banners.
+  it("Banners page title, description, og title and llms.txt name the banners shown (Merry Christmas, no Thanksgiving)", () => {
     const m = PUBLIC_PAGE_META["/gift-guides/printables/banners"];
     expect(m.title).toBe("Free printable holiday banners | Louisiana Helpr");
     for (const text of [m.description, m.ogTitle]) {
-      expect(text).toMatch(/Thanksgiving/);
+      expect(text).not.toMatch(/Thanksgiving/);
       expect(text).toMatch(/Merry Christmas/);
     }
     const llms = readFileSync(resolve(ROOT, "public/llms.txt"), "utf8");

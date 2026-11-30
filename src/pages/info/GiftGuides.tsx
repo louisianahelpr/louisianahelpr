@@ -370,7 +370,7 @@ export default function GiftGuides() {
   // Holiday audit 1121: a slug typed in capitals (/gift-guides/HER) opens its guide, not the landing.
   if (rawSlug && rawSlug !== rawSlug.toLowerCase()) return <Navigate to={`/gift-guides/${rawSlug.toLowerCase()}${hash}`} replace />;
   // The old "Deals & codes" anchor on the landing: the codes live on the deals days now (Black Friday first).
-  if (!slug && !shared && !myListPage && hash === "#gift-codes") return <Navigate to="/gift-guides/black-friday#gift-codes" replace />;
+  if (!slug && !shared && !myListPage && hash === "#gift-codes") return <Navigate to="/gift-guides/cyber-monday#gift-codes" replace />;
   if (!slug && !shared && !myListPage && fromHash) return <Navigate to={`/gift-guides/${fromHash}`} replace />;
   // For Her + For Him (owner 11-20): an old people section link (/gift-guides/her#wife, /gift-guides/mom#mother-in-law)
   // opens that relationship's page; a hash never reaches the server, so the page forwards it.

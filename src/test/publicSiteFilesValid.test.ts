@@ -122,7 +122,9 @@ describe("vercel.json redirects", () => {
   it("the gift-guides aliases are exact paths and leave /gift-card alone", () => {
     const giftAliases = config.redirects.filter((x) => !x.has && x.destination === "/gift-guides");
     expect(giftAliases.length).toBeGreaterThan(5);
-    for (const r of giftAliases) expect(r.source, `${r.source} must be a literal path`).toMatch(/^\/[a-z-]+$/);
+    // Owner 2026-11-29: the ended Small Business Saturday page's old addresses (/shop-small/..., its own sub-paths) land on
+    // the landing too: literal paths, at most a "/:path*" after a slash, none of which can match /gift-card.
+    for (const r of giftAliases) expect(r.source, `${r.source} must be a literal path`).toMatch(/^\/[a-z-]+(?:\/[a-z-]+)*(?:\/:path\*)?$/);
     expect(config.redirects.some((x) => x.source.startsWith("/gift-card"))).toBe(false);
   });
 

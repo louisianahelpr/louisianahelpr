@@ -73,7 +73,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx |           <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1>\n        </div> |           <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1>\n          <p className="gg-arch-foot">Louisiana Helpr</p>\n        </div>
  * @mutate src/content/giftGuideCodes.json | {"rank":1,"store":"Muck Boot","code":"TAKE25", | {"rank":8,"store":"Muck Boot US","code":"TAKE25",
  */
-import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isLiveGuide } from "@/content/giftGuideLive.mjs";
+import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isEndedPage, isLiveGuide } from "@/content/giftGuideLive.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -109,7 +109,8 @@ import { CHUNK_PICK_COUNTS, SECTION_ANCHORS } from "@/content/giftGuidePicks";
 import { DEAL_DAY_SLUGS, DEALS_SLUG } from "@/content/giftGuideDeals.mjs";
 // The fun pages (owner 2026-11-20: swipe, planner, the Secret Santa drawer) are own pages too: in the sitemap, no guide.
 // Owner 2026-11-21: the printables are three pages (the old /gift-guides/printables address forwards to them).
-const OWN_PAGES = [...DEAL_DAY_SLUGS, "swipe", "planner", "draw-names", "printables/gift-tags", "printables/coloring-books", "printables/banners"];
+// Owner 2026-11-29: an ended deals day (Black Friday, Small Business Saturday; giftGuideLive.mjs ENDED_PAGES_1129) has no page.
+const OWN_PAGES = [...DEAL_DAY_SLUGS.filter((s) => !isEndedPage(s)), "swipe", "planner", "draw-names", "printables/gift-tags", "printables/coloring-books", "printables/banners"];
 import { PUBLIC_PAGE_META, NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { giftGuidePageMeta, publicOrGiftGuidePageMetaFor } from "@/lib/giftGuidePageMeta.mjs";
 import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
@@ -722,7 +723,7 @@ describe("gift guides: public but not yet indexed or linked (owner 2026-11-17, p
       .filter((s) => !SEARCH_PAGES.some((p) => p.slug === s));
     expect(listed).toEqual(expect.arrayContaining(OWN_PAGES.map((s) => `/gift-guides/${s}`)));
     expect(listed).not.toContain(`/gift-guides/${DEALS_SLUG}`);
-    expect(guides.length).toBe(4 + THEME_GUIDES_1124.length); // owner 11-21: Her, Him, Kids and the sponsors page (11-24: + the themed guides); the relationship pages 301 and are out of the sitemap
+    expect(guides.length).toBe(4 + THEME_GUIDES_1124.filter((t) => !isEndedPage(t)).length); // owner 11-21: Her, Him, Kids and the sponsors page (11-24: + the themed guides); the relationship pages 301 and are out of the sitemap
     // Every listed guide opens, holds picks, and is no thin store page.
     for (const s of guides) {
       const g = guideBySlug(s);
@@ -755,7 +756,7 @@ describe("gift guides: public but not yet indexed or linked (owner 2026-11-17, p
     // A "gifts for the" / "gifts for a" guide reads as one phrase (batch 11-19: og:title was "Gifts for the: Coffee
     // Lover: holiday gift guide 2026"). No name puts a colon after a dangling article. Owner 11-21: no live guide is a
     // "Gifts for the ..." one (Coffee Lover, Family and the rest are retired), so only the rule over every name stays.
-    expect(Object.keys(GIFT_GUIDE_SEO).length).toBe(4 + THEME_GUIDES_1124.length); // + the themed guides (owner 11-24)
+    expect(Object.keys(GIFT_GUIDE_SEO).length).toBe(4 + THEME_GUIDES_1124.filter((t) => !isEndedPage(t)).length); // + the live themed guides (owner 11-24; 11-29 the Sam's Club one ended)
     for (const name of Object.values(GIFT_GUIDE_SEO)) expect(name).not.toMatch(/\b(the|a|an):/i);
     // Q178 (CI 11-18: /declutter/item/:id 418 -> 423 KB gz): the guides' name table stays out of publicPageMeta.mjs,
     // which Login, Signup, Index and the Declutter item page load cold; only GiftGuides.tsx and api/share.ts read it.

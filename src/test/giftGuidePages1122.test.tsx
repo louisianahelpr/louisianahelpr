@@ -103,8 +103,7 @@ const ROUTES: Record<string, [url: string, title: RegExp][]> = {
   "/gift-guides/printables/banners": [["/gift-guides/printables/banners", /^free printables Banners$/]],
   "/gift-guides/:slug": [
     ["/gift-guides/her", /Her$/],
-    ["/gift-guides/black-friday", /Black Friday/],
-    ["/gift-guides/small-business-saturday", /^shop small Small Business Saturday$/],
+    // Owner 2026-11-29: Black Friday and Small Business Saturday are over (redirects now; seasonalPagesOff1129).
     ["/gift-guides/cyber-monday", /Cyber Monday/],
     ["/gift-guides/25-days-sponsors", /25 Days Sponsors/],
     ["/gift-guides/my-list", /^your saved gifts My Wish List$/],
@@ -270,8 +269,8 @@ describe("#14 each coloring book in its own card", () => {
 describe("#15 the banner's downloads are plain links on one row with Print at Walgreens", () => {
   it("12x18 print ›  Wide banner ›  Print at Walgreens ›: one row, the shared link Button, 44px tall, no pill", async () => {
     const { container } = renderAt("/gift-guides/printables/banners");
-    await waitFor(() => expect(container.querySelector('[data-printable-card="thanksgiving-banner"]')).not.toBeNull());
-    const row = container.querySelector('[data-printable-links="thanksgiving-banner"]')!;
+    await waitFor(() => expect(container.querySelector('[data-printable-card="merry-christmas-red-stripe"]')).not.toBeNull());
+    const row = container.querySelector('[data-printable-links="merry-christmas-red-stripe"]')!;
     const links = [...row.children];
     expect(links.map((l) => l.textContent?.replace(" (opens in a new tab)", ""))).toEqual(["12x18 print\u00a0›", "Wide banner\u00a0›", "Print at Walgreens\u00a0›"]);
     for (const l of links) {

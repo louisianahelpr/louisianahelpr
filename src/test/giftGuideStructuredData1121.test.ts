@@ -119,7 +119,7 @@ describe("api/share's raw HTML for the live guides", () => {
   });
 
   it("puts an ItemList of the showing deals on each deals day page", async () => {
-    const list = await itemList("gift-guides/black-friday");
+    const list = await itemList("gift-guides/cyber-monday"); // owner 11-29: Black Friday is over (ENDED_PAGES_1129)
     expect(elements(list).length).toBeGreaterThan(5);
     expect(products(list)).toHaveLength(0);
   });

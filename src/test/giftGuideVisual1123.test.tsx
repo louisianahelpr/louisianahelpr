@@ -20,7 +20,7 @@
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg.gg-sheet-menu{display:flex;flex-direction:column;overflow:hidden} | .gg.gg-sheet-menu{display:flex;flex-direction:column}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-sheet-menu>.gg-sheet-menu-body{position:relative;flex:1 1 auto;min-height:0} | .gg-sheet-menu>.gg-sheet-menu-body{flex:1 1 auto;min-height:0}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-sheet-menu>.gg-sheet-menu-body{position:relative;flex:1 1 auto;min-height:0} | .gg-sheet-menu>.gg-sheet-menu-body{position:relative;flex:1 1 auto}
- * @mutate src/lib/publicPageMeta.mjs |     ogDescription: "Four free holiday banners, | ogDescription: "Print it at Walgreens or any photo counter, free from Louisiana Helpr.", x: "Four free holiday banners,
+ * @mutate src/lib/publicPageMeta.mjs |     ogDescription: "Three free Merry Christmas banners | ogDescription: "Print it at Walgreens or any photo counter, free from Louisiana Helpr.", x: "Three free Merry Christmas banners
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-card-sales>li[data-gift-sale]{position:relative;min-height:44px;padding:4px 0} | .gg-card-sales>li[data-gift-sale]{position:relative;padding:4px 0}
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-card-sale::after{content:"";position:absolute;inset:0} | .gg-card-sale::after{content:""}
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-card-line{font-size:14px} | .gg-card-line{font-size:12.5px}
@@ -191,10 +191,12 @@ describe("#5 phone card text: Small Business Saturday and the Holiday Hub", () =
   });
 });
 
-describe("lead 11-23: the banners page shares its four-banner line", () => {
+// Owner 2026-11-29: the Thanksgiving banner is over, so the line names the three Merry Christmas banners.
+describe("lead 11-23: the banners page shares its banner line", () => {
   it("og:description (and twitter:description, built from it) match the page description", () => {
     const m = (PUBLIC_PAGE_META as Record<string, { description: string; ogDescription?: string }>)["/gift-guides/printables/banners"];
-    expect(m.description).toMatch(/^Four free holiday banners, Happy Thanksgiving and three Merry Christmas designs/);
+    expect(m.description).toMatch(/^Three free Merry Christmas banners/);
+    expect(m.description).not.toMatch(/Thanksgiving/);
     expect(m.ogDescription).toBe(m.description);
     const share = src("api/share.ts");
     expect(share).toContain('setMetaContent(out, "property", "og:description", meta.ogDescription ?? meta.description)');

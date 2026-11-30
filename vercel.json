@@ -32,12 +32,42 @@
     },
     {
       "source": "/shop-small/:path*",
-      "destination": "/gift-guides/small-business-saturday",
+      "destination": "/gift-guides",
       "permanent": true
     },
     {
       "source": "/shop-small",
-      "destination": "/gift-guides/small-business-saturday",
+      "destination": "/gift-guides",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/black-friday",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/black-friday/:path*",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/sams-club-black-friday",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/black-friday-cyber-monday",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/small-business-saturday",
+      "destination": "/gift-guides",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/small-business-saturday/:path*",
+      "destination": "/gift-guides",
       "permanent": true
     },
     {
@@ -122,7 +152,7 @@
     },
     {
       "source": "/black-friday",
-      "destination": "/gift-guides/black-friday",
+      "destination": "/gift-guides/cyber-monday",
       "permanent": true
     },
     {
@@ -132,7 +162,7 @@
     },
     {
       "source": "/small-business-saturday",
-      "destination": "/gift-guides/small-business-saturday",
+      "destination": "/gift-guides",
       "permanent": true
     },
     {

@@ -73,6 +73,7 @@ def card(title_lines, line, images, out):
 card([("Christmas", False), ("coloring books", True)], ["Two 21-page books to print", "at home, free."],
      [("coloring-book/preview-girls.webp", 250, 330, 780, 320, 4), ("coloring-book/preview-boys.webp", 250, 330, 1010, 320, -4)],
      "og-coloring-books.jpg")
-card([("Happy", False), ("Thanksgiving", True), ("banner", True)], ["Print it at Walgreens or any", "photo counter, free."],
-     [("thanksgiving-banner/preview.webp", 520, 260, 900, 315, 0)],
+# Owner 2026-11-29: the Thanksgiving banner is over (src/content/printables.ts ready: false); the card shows Christmas.
+card([("Merry", False), ("Christmas", True), ("banners", True)], ["Print them at Walgreens or any", "photo counter, free."],
+     [("merry-christmas-plaid/preview.webp", 400, 200, 880, 200, 3), ("merry-christmas-red-stripe/preview.webp", 400, 200, 960, 420, -3)],
      "og-banners.jpg")

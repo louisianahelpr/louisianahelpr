@@ -1,1 +1,0 @@
-import{Vn as e}from"./app-shared-Va0MF3eG.js";import"./i18n-enPushAsk-BqR8XTW5.js";var t=[`posted`,`applied`,`listed`,`message`];function n(n){return!n||!t.includes(n)?null:{title:e(`pushAsk.${n}.title`),body:e(`pushAsk.${n}.body`)}}export{t as PUSH_ASK_CONTEXTS,n as pushAskWords};

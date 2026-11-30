@@ -79,6 +79,11 @@ const sample = (path: string) => path.replace(/:[A-Za-z]+/g, "x1");
 
 describe("signed-out pages wear the public frame and scroll the document (Q2784, Q2785)", () => {
   it("walks the route table: every guest-reachable route is framed, a redirect, or listed (floor + exact)", () => {
+    // Q2836 (owner 11-29): asked as the wide desktop browser, where the public frame is drawn; at phone width Legal,
+    // Help, Support and /browse are the app's locked shell on purpose (src/test/oneLookPhoneAndApp1129.test.tsx).
+    const realMatchMedia = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: /min-width:\s*900px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    try {
     const app = blankComments(readFileSync(resolve(__dirname, "../App.tsx"), "utf8"));
     const routes = [...app.matchAll(/<Route path="([^"]+)" element=\{([\s\S]*?)\} \/>/g)].map((m) => ({ path: m[1], el: m[2] }));
     expect(routes.length).toBeGreaterThan(60);
@@ -103,6 +108,9 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     expect(isGuestPublicFrameRoute("/jobs")).toBe(false);
     for (const p of ["/shops", "/shops/mine", "/shops/orders", "/shops/dashboard", "/book/"]) expect(isGuestPublicFrameRoute(p), p).toBe(false);
     expect(GUEST_PUBLIC_FRAME_ROUTES.length).toBe(9); // owner 11-20: /post-job (a guest starts a post)
+    } finally {
+      window.matchMedia = realMatchMedia;
+    }
   });
 
   it("guest: AppPage (item page, /helprs, /search) draws the public header and footer, not AppShell", () => {

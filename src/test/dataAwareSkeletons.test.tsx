@@ -20,6 +20,8 @@ import type { ReactNode } from "react";
 // section's Posted / Working loading frame, which carries the same cold-visit rule.
 import { JobsListLoadingFrame } from "@/components/JobsSectionSkeleton";
 import GuestBrowseSkeleton from "@/components/GuestBrowseSkeleton";
+const desk = vi.hoisted(() => ({ wide: false }));
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desk.wide }));
 import { NOTIFICATION_ROWS, ProfileTabBodyReserve, TAB_SHAPES } from "@/components/profile/ProfileTabFallback";
 import { ReviewsTab } from "@/components/profile/ReviewsTab";
 
@@ -83,13 +85,18 @@ describe("cold visits draw the zero state, warm visits the list", () => {
   // guest visit draws card shapes too, never the empty outline that would
   // flash before a full list.
   it("guest Browse: cold or cached, the chunk skeleton draws job cards, never the empty outline (Q1368)", () => {
-    const cold = withCache(() => {}, <GuestBrowseSkeleton />);
-    expect(cold.container.querySelectorAll('[class*="w-[88px]"]').length).toBe(0);
-    // Six JobCardSkeletons, counted by their row marker (Jobs audit 11-21, P10: the bone is the card's ROW form now;
-    // the bordered card's clip it used to count is gone with that card).
-    expect(cold.container.querySelectorAll("[data-feed-row-skeleton]").length).toBe(6);
-    expect(cold.container.textContent).not.toMatch(/Nothing today/);
-    cleanup();
+    // Q2836 (owner 11-29): the desktop browser's frame draws six rows; phone web and the app (one look) draw five.
+    for (const [wide, rows] of [[true, 6], [false, 5]] as const) {
+      desk.wide = wide;
+      const cold = withCache(() => {}, <GuestBrowseSkeleton />);
+      expect(cold.container.querySelectorAll('[class*="w-[88px]"]').length).toBe(0);
+      // JobCardSkeletons, counted by their row marker (Jobs audit 11-21, P10: the bone is the card's ROW form now;
+      // the bordered card's clip it used to count is gone with that card).
+      expect(cold.container.querySelectorAll("[data-feed-row-skeleton]").length, `wide=${wide}`).toBe(rows);
+      expect(cold.container.textContent).not.toMatch(/Nothing today/);
+      cleanup();
+    }
+    desk.wide = false;
     const warm = withCache((qc) => qc.setQueryData(["guestDashboardJobs"], [{ id: "j1" }]), <GuestBrowseSkeleton />);
     expect(warm.container.querySelectorAll('[class*="w-[88px]"]').length).toBe(0);
   });

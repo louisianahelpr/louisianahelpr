@@ -67,7 +67,8 @@ describe("the Jobs chips are the shared FilterChip, class for class the hand-mad
     const cj = readFileSync("src/components/schedule/ChangeJobSheet.tsx", "utf8");
     for (const s of [jf, rl]) expect(s).not.toMatch(/<button\b/);
     expect(cj).not.toMatch(/<button[^>]*aria-pressed/);
-    expect(jf.match(/<FilterChip\b/g)?.length).toBe(7);
+    // 9 since owner 11-29 (#29): the sub-category row under a group adds "All" and one chip per category.
+    expect(jf.match(/<FilterChip\b/g)?.length).toBe(9);
     expect(jf.match(/size="tight"/g)?.length).toBe(2);
     expect(rl.match(/<FilterChip\b/g)?.length).toBe(2);
     expect(cj).toMatch(/<FilterChip key=\{d\} size="tall" pressed=\{date === d\} className="shrink-0"/);

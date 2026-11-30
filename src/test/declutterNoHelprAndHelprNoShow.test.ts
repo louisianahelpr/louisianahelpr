@@ -98,7 +98,7 @@ describe("AUD31-24 part: the Terms and checkout say the buyer may cancel after n
   const src = (p: string) => readFileSync(p, "utf8");
   it("the Terms' Declutter line", () => {
     expect(src("src/pages/info/legal/TermsSection.tsx")).toContain(
-      "everything you paid for delivery comes back to you. Then you pick it up at the seller&apos;s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>");
+      "everything you paid for delivery comes back to you. Then you pick it up at the seller’s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>");
   });
   it("the checkout's Helpr delivery line", () => {
     expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain(

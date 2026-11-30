@@ -24,11 +24,11 @@
  * @mutate src/pages/info/legal/PrivacySection.tsx | <p>We do not hold ID documents: Stripe Identity keeps them, and we keep only the result of the check.</p> | <p>ID documents are stored in private, encrypted storage buckets accessible only to authorized verification personnel.</p>
  * @mutate src/pages/info/legal/PrivacySection.tsx |         title="Affiliate links" |         title="Partner links"
  * @mutate src/pages/info/legal/TermsSection.tsx | drops by the step its seller picked (5%, 10%, 15% or 20%) | drops 5%
- * @mutate src/pages/info/legal/TermsSection.tsx | You can change the ways on a live listing from Manage, then Edit. | It can&apos;t be changed after the item is listed.
+ * @mutate src/pages/info/legal/TermsSection.tsx | You can change the ways on a live listing from Manage, then Edit. | It can’t be changed after the item is listed.
  * @mutate src/pages/info/legal/TermsSection.tsx | <p><strong className="text-foreground">Trades.</strong> | <p><strong className="text-foreground">Swaps.</strong>
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "Can I trade on Declutter?", |         q: "Can I swap on Declutter?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | they pick it up from your porch. Nothing | they pick it up from your porch or at your door. Nothing
- * @mutate src/pages/info/legal/TermsSection.tsx | Some older listings may also be picked up at the seller&apos;s door. | Older listings and free items may also be picked up at the seller&apos;s door.
+ * @mutate src/pages/info/legal/TermsSection.tsx | Some older listings may also be picked up at the seller’s door. | Older listings and free items may also be picked up at the seller’s door.
  * @mutate src/pages/post-job/usePostJobForm.ts |   const cardHoldOn = cardHoldSwitch \|\| isGuest; |   const cardHoldOn = cardHoldSwitch;
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | words: "After you tap I got it, you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid." | words: "Tapping I got it finishes the sale and the seller is paid. You can still ask for a refund within 24 hours if something is wrong."
  */
@@ -87,7 +87,7 @@ describe("whole-app audit 11-23: legal and help copy say what the code does", ()
   });
 
   it("S-T2: porch follows settings and can be changed on a live listing", () => {
-    expect(terms).not.toMatch(/can&apos;t be changed after the item is listed/);
+    expect(terms).not.toMatch(/can’t be changed after the item is listed/);
     expect(terms).toContain("You can change the ways on a live listing from Manage, then Edit.");
   });
 
@@ -109,7 +109,7 @@ describe("whole-app audit 11-23: legal and help copy say what the code does", ()
     const give = help.find((x) => x.q === "Can I give things away on Declutter?");
     expect(give?.a).toContain('"Give away free"');
     expect(give?.a).not.toMatch(/at your door|tick the box/);
-    expect(terms).not.toMatch(/free items may also be picked up at the seller&apos;s door|choose porch pickup or pickup at the seller/i);
+    expect(terms).not.toMatch(/free items may also be picked up at the seller’s door|choose porch pickup or pickup at the seller/i);
     expect(helpText).not.toMatch(/tick the box to give it away/);
   });
 

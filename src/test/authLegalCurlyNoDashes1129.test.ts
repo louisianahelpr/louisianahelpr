@@ -11,6 +11,7 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | We connect people. We don’t do the work. | We connect people — we don’t do the work.
  * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Sentry</strong>: crash | <li><strong className="text-foreground">Sentry</strong> — crash
  * @mutate src/pages/auth/Unsubscribe.tsx | "You’re unsubscribed" | "You're unsubscribed"
+ * @mutate src/pages/info/legal/TermsSection.tsx | We don’t give tax advice; | We don&apos;t give tax advice;
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,7 +58,7 @@ describe("auth, 404 and Legal words: one apostrophe, no em dash between thoughts
   });
 
   it("no straight apostrophe inside a word", () => {
-    expect(COPY.filter(({ s }) => /[A-Za-z]'[A-Za-z]/.test(s)).map(({ f, s }) => `${f}: ${s.slice(0, 80)}`)).toEqual([]);
+    expect(COPY.filter(({ s }) => /[A-Za-z](?:'|&apos;)[A-Za-z]/.test(s)).map(({ f, s }) => `${f}: ${s.slice(0, 80)}`)).toEqual([]);
   });
 
   it("no spaced em dash in the words (a period, colon or comma instead)", () => {

@@ -10,7 +10,7 @@
  * src/test/pglite/jobPhotosShareable.pglite.mjs, S2-S12).
  *
  * @mutate src/lib/jobPhotosConsent.ts | export const SHARE_JOB_PHOTOS_LABEL = "Let Helpr share my job photos"; | export const SHARE_JOB_PHOTOS_LABEL = "Share photos";
- * @mutate src/pages/info/legal/TermsSection.tsx | <p>A job&apos;s photos are only used when BOTH the poster and the Helpr allow it.</p> | <p>A job&apos;s photos may be used.</p>
+ * @mutate src/pages/info/legal/TermsSection.tsx | <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p> | <p>A job’s photos may be used.</p>
  * @mutate src/pages/info/legal/PrivacySection.tsx | &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "} | &ldquo;photo sharing&rdquo; in{" "}
  * @mutate src/components/profile/SettingsTab.tsx |         await supabase.from("profiles").update({ share_job_photos: next }).eq("user_id", profile.user_id).select("user_id"), |         await supabase.from("profiles").update({ share_job_photos: true }).eq("user_id", profile.user_id).select("user_id"),
  */
@@ -34,8 +34,8 @@ describe("job photos clause, opt-out and server helper", () => {
       expect(src, f).toContain('to="/profile?tab=settings"');
     }
     const terms = read("src/pages/info/legal/TermsSection.tsx");
-    expect(terms).toContain("A job&apos;s photos are only used when BOTH the poster and the Helpr allow it.");
-    expect(terms).toContain("It stops future posts; it can&apos;t pull posts already shared.");
+    expect(terms).toContain("A job’s photos are only used when BOTH the poster and the Helpr allow it.");
+    expect(terms).toContain("It stops future posts; it can’t pull posts already shared.");
   });
 
   it("the setting shows the label and writes the member's own flag, checked", () => {

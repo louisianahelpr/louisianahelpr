@@ -70,7 +70,7 @@ const NeedsYouMount = optionalLazy(() => import("./components/NeedsYouMount"), "
 import { SidePanelProvider } from "./components/sidePanelOpen";
 import { LucideProvider } from "lucide-react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
-import { useLanguage } from "@/lib/i18n/language";
+import { SkipToContent } from "@/components/SkipToContent";
 // /quotes is retired (owner 2026-10-19): old hub links redirect to Posts, Jobs or My Jobs (src/lib/quotes/homes.ts).
 // A thin host: the dialog's chunk loads on the first ask or once the page settles (B86).
 const PermissionRationaleMount = optionalLazy(() => import("@/components/PermissionRationaleMount").then((m) => ({ default: m.PermissionRationaleMount })), "PermissionRationaleMount");
@@ -494,16 +494,6 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
   );
 });
 AnimatedRoutes.displayName = "AnimatedRoutes";
-
-/** The keyboard skip link, in the reader's language (audit 11-30 High #1: "Skip to content" stayed English). */
-function SkipToContent() {
-  const { t } = useLanguage();
-  return (
-    <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md" data-skip-link="">
-      {t("core.skipToContent")}
-    </a>
-  );
-}
 
 const App = () => (
   <ErrorBoundary>

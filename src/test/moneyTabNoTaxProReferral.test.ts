@@ -34,8 +34,12 @@ describe("the Money tab's tax note (JA-52)", () => {
     expect(note.length).toBeGreaterThan(100);
     expect(note).not.toContain("—");
     expect(note).toMatch(/>\s*Learn more\s*</);
-    // Under ~200 visible characters: two lines at the 11px size on a 390px phone, not eight.
-    expect(note.replace(/<[^>]+>|\{" "\}|className="[^"]*"|href="[^"]*"|target="[^"]*"|rel="[^"]*"/g, "").replace(/\s+/g, " ").length).toBeLessThan(260);
+    // The sentences between the bold label and the link: two lines at the 11px size on a 390px phone, not eight.
+    const sentences = note.slice(note.indexOf("</strong>") + "</strong>".length, note.indexOf('{" "}')).trim();
+    expect(sentences.length).toBeGreaterThan(60);
+    expect(sentences.length).toBeLessThan(220);
+    // Nothing follows the link (the old note had a sentence after it).
+    expect(note).toMatch(/Learn more\s*<\/a>\s*<\/span>\s*$/);
     const rows = src.slice(src.indexOf("<MoneyRecordRows"), src.indexOf("<Collapsible>"));
     expect(rows).not.toContain("<SectionRule");
     expect(src.match(/<ChevronRight\s+className="h-5 w-5 shrink-0/g)?.length).toBe(2);

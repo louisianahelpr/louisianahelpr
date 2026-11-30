@@ -10,6 +10,10 @@
  * @mutate src/lib/errorLogger.ts |   if (isEnvironmentNoiseMessage(describeUnknownError(err))) return; |
  * @mutate src/lib/clientNoise.ts |   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/, |
  * @mutate src/lib/clientNoise.ts |   /evaluating '[a-z]\.themes'/, |
+ * @mutate src/lib/clientNoise.ts |   /evaluating 'window\.webkit\.messageHandlers/, |
+ * @mutate src/lib/clientNoise.ts |   /Invalid call to runtime\.sendMessage\(\)\. Tab not found/, |
+ * @mutate src/lib/clientNoise.ts |   /^(?:Error: )?Script error\.?$/, |
+ * @mutate src/lib/clientNoise.ts |   /^(?:Error: )?Script error\.?$/, |   /Script error/,
  * @mutate src/lib/errorLogger.ts |   if (!isNetworkFailure(err)) return opts; |   return opts;
  * @mutate src/lib/errorLogger.ts |   if (now - lastTransportRowAt < TRANSPORT_BURST_MS) return null; |
  * @mutate src/lib/errorLogger.ts |   return { ...opts, severity, localOnly: true }; |   return { ...opts, severity };
@@ -41,7 +45,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("environment errors never reach error_logs or Sentry", () => {
   it("there are environment patterns at all (inventory floor)", () => {
-    expect(ENVIRONMENT_NOISE_COUNT).toBeGreaterThan(3);
+    expect(ENVIRONMENT_NOISE_COUNT).toBeGreaterThan(6);
   });
 
   it.each([
@@ -49,12 +53,25 @@ describe("environment errors never reach error_logs or Sentry", () => {
     ["Android in-app WebView", "Error invoking postMessage: Java object is gone"],
     ["refused service worker", "Failed to register a ServiceWorker for scope ('https://www.louisianahelpr.com/') with script ('https://www.louisianahelpr.com/sw.js'): A bad HTTP response code (403) was received when fetching the script."],
     ["injected Safari script", "null is not an object (evaluating 't.themes')"],
+    // Q2850/Q2851/Q2855 (2026-11-29): Facebook's and Threads' iOS in-app browsers' injected bridge scripts.
+    ["Facebook iOS in-app browser bridge", "undefined is not an object (evaluating 'window.webkit.messageHandlers')"],
+    ["Facebook iOS in-app browser logger", "undefined is not an object (evaluating 'window.webkit.messageHandlers.navigationPerformanceLoggerWithReply.postMessage')"],
+    // Q2826: a Safari web extension's own API, rejected into our handler.
+    ["Safari web extension", "Invalid call to runtime.sendMessage(). Tab not found."],
+    // Q2844: the redacted cross-origin error (no message, line or stack), from in-app WebViews.
+    ["redacted cross-origin script error", "Script error."],
   ])("%s is dropped", async (_what, message) => {
     report(new Error(message), { tags: { source: "unhandledrejection" } });
     report(new Error("a real bug"), { tags: { source: "floor" } });
     const rows = await loggedRows();
     expect(rows.map((r) => r.message)).toEqual(["a real bug"]);
     expect(sentrySpy.mock.calls.map((c) => (c[0] as Error).message)).toEqual(["a real bug"]);
+  });
+
+  it("only the BARE \"Script error.\" is noise: a real message that mentions it still logs", async () => {
+    report(new Error("Script error. while saving the draft"), { tags: { source: "floor" } });
+    const rows = await loggedRows();
+    expect(rows.map((r) => r.message)).toEqual(["Script error. while saving the draft"]);
   });
 });
 

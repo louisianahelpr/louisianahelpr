@@ -23,6 +23,10 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import type { MsgKey } from "@/lib/i18n/en";
+import { t as tNow, useLanguage } from "@/lib/i18n/language";
+// Audit 11-30 #7 (High): both sides' box, the decision, the toasts and the confirm in the reader's language ("dpr.*").
+import "@/lib/i18n/enDeclSell";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
@@ -35,12 +39,13 @@ export function ProblemPhotos({ paths }: { paths: string[] }) {
   });
   const srcs = urls.data ?? [];
   // Owner 11-13: a problem photo opens in the app's own viewer, never the signed URL in Safari.
-  const { open, viewer } = useInAppPhotoViewer(srcs, srcs.map((_, i) => `Problem photo ${i + 1}`));
+  const { t } = useLanguage();
+  const { open, viewer } = useInAppPhotoViewer(srcs, srcs.map((_, i) => t("dpr.photo", { n: i + 1 })));
   if (paths.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-2" data-problem-photos="">
       {(urls.data ?? []).map((u, i) => u
-        ? <PhotoOpenButton key={paths[i]} onClick={() => open(i)} aria-label={`Open problem photo ${i + 1}`} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><FallbackImg src={u} alt={`Problem photo ${i + 1}`} className="h-16 w-16 rounded-lg object-cover bg-photo-empty" /></PhotoOpenButton>
+        ? <PhotoOpenButton key={paths[i]} onClick={() => open(i)} aria-label={t("dpr.openPhoto", { n: i + 1 })} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><FallbackImg src={u} alt={t("dpr.photo", { n: i + 1 })} className="h-16 w-16 rounded-lg object-cover bg-photo-empty" /></PhotoOpenButton>
         : null)}
       {viewer}
     </div>
@@ -51,22 +56,41 @@ export function ProblemPhotos({ paths }: { paths: string[] }) {
  * Audit 1030 DB-12: what Louisiana Helpr decided, on the card itself (it said only "Handed over."). The same words as
  * the "Louisiana Helpr decided" notices (declutter_admin_decide_problem); a refund's amount stays in its own notice.
  */
-const DECIDED_WORDS: Record<NonNullable<OrderProblem["decision"]>, Record<"buyer" | "seller", string>> = {
-  pay_seller: { buyer: "The seller keeps the payment, and the sale is final.", seller: "You keep the payment." },
-  refund_buyer: { buyer: "We are refunding you. A separate notice says how much.", seller: "We are refunding the buyer." },
-  refund_part: { buyer: "We are refunding you part of the payment. A separate notice says how much.", seller: "We are refunding the buyer part of the payment." },
-  delivery_damage: { buyer: "It was damaged in delivery. A separate notice says what comes back to you.", seller: "It was damaged in delivery." },
+const DECIDED_WORDS: Record<NonNullable<OrderProblem["decision"]>, Record<"buyer" | "seller", MsgKey>> = {
+  pay_seller: { buyer: "dpr.dec.pay_seller.buyer", seller: "dpr.dec.pay_seller.seller" },
+  refund_buyer: { buyer: "dpr.dec.refund_buyer.buyer", seller: "dpr.dec.refund_buyer.seller" },
+  refund_part: { buyer: "dpr.dec.refund_part.buyer", seller: "dpr.dec.refund_part.seller" },
+  delivery_damage: { buyer: "dpr.dec.delivery_damage.buyer", seller: "dpr.dec.delivery_damage.seller" },
 };
 
 export function DeclutterProblemDecided({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
+  const { t } = useLanguage();
   const problem = useQuery({ queryKey: ["declutter", "problem", orderId], queryFn: () => fetchOrderProblem(orderId) });
   const p = problem.data;
   const words = p?.status === "decided" && p.decision ? DECIDED_WORDS[p.decision]?.[side] : undefined;
   if (!words) return null;
-  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">Louisiana Helpr decided:</span> {words}</p>;
+  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {t(words)}</p>;
+}
+
+/**
+ * Audit 11-30 #78 (chip-poster-e2e-Toanswer-375-3.png): a refund request sent on to us adds "[Refund request: <why>]" to
+ * the buyer's own words (declutter_refund_request_to_admin), and it showed inside their quote. The system note is split
+ * off and said on its own line, in the reader's language for the reasons the server writes.
+ */
+const REFUND_NOTE = /\s*\[Refund request: ([^\]]*)\]\s*$/;
+function splitRefundNote(note: string): { words: string; why: string | null } {
+  const m = REFUND_NOTE.exec(note);
+  return m ? { words: note.slice(0, m.index).trim(), why: m[1].trim() } : { words: note, why: null };
+}
+function refundWhyWords(why: string, t: typeof tNow): string {
+  if (why === "the seller did not answer in 24 hours") return t("dpr.why.noAnswer");
+  if (why === "the seller agreed to a full refund but did not confirm getting the item back within 3 days") return t("dpr.why.noReturn");
+  const offered = /^the seller offered (\$[\d.,]+) back and the buyer asked Louisiana Helpr to decide$/.exec(why);
+  return offered ? t("dpr.why.offered", { amount: offered[1] }) : why;
 }
 
 export function DeclutterProblemSides({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
+  const { t } = useLanguage();
   const qc = useQueryClient();
   const problem = useQuery({ queryKey: ["declutter", "problem", orderId], queryFn: () => fetchOrderProblem(orderId) });
   const [open, setOpen] = useState(false);
@@ -76,7 +100,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
     // Sent again, the server replaces the earlier words and photos: with no new photo the ones already sent stay.
     mutationFn: async (p: OrderProblem) => addProblemSide(p.id, note.trim(), photos.length ? await uploadProblemPhotos(orderId, photos) : (p.other_side_photo_paths ?? [])),
     onSuccess: () => {
-      toast("Sent. Louisiana Helpr reads both sides before it decides.");
+      toast(tNow("dpr.sentToast"));
       setOpen(false);
       setPhotos([]);
       void qc.invalidateQueries({ queryKey: ["declutter", "problem", orderId] });
@@ -88,7 +112,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
     mutationFn: (q: OrderProblem) => withdrawProblem(q.id),
     onSettled: () => setTakingBack(false),
     onSuccess: () => {
-      toast("Report taken back. Nothing is held for it now.");
+      toast(tNow("dpr.takenBackToast"));
       // The order card's hold, refund panel and steps all read from the order, so refresh every Declutter read.
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
@@ -99,45 +123,47 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
   const mine = p.reporter_side === side;
   // NIGHT-BUYINGopenpr-8: this box said "You reported a problem: It's damaged." under the note's "Damaged, reported by
   // you." The note (ProblemOpenNote) says what and who once; this box shows each side's own words and photos.
-  const whose = mine ? "Your" : p.reporter_side === "buyer" ? "The buyer's" : p.reporter_side === "seller" ? "The seller's" : p.reporter_side === "system" ? "Louisiana Helpr's" : "The Helpr's";
-  const other = side === "buyer" ? "The seller" : "The buyer";
+  const whose: MsgKey = mine ? "dpr.whose.you" : p.reporter_side === "buyer" ? "dpr.whose.buyer" : p.reporter_side === "seller" ? "dpr.whose.seller" : p.reporter_side === "system" ? "dpr.whose.system" : "dpr.whose.helpr";
+  const other = side === "buyer" ? "seller" : "buyer";
   // A buyer's no-show report: the seller's words are an answer to it.
   const noShow = p.reason === "no_show" && p.reporter_side === "buyer";
+  const reportNote = splitRefundNote(p.note ?? "");
   return (
     <section className="space-y-2 rounded-xl border border-border p-3" data-problem-sides="">
       <p className="text-sm">
-        <span className="font-semibold">{whose} report:</span> "{p.note}"
+        <span className="font-semibold">{t(whose)}</span> "{reportNote.words}"
       </p>
+      {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{t("dpr.refundWhy", { why: refundWhyWords(reportNote.why, t) })}</p>}
       <ProblemPhotos paths={p.photo_paths ?? []} />
       {p.other_side_note && (
         <div className="space-y-1" data-problem-other-side="">
-          <p className="text-sm"><span className="font-semibold">{noShow ? (mine ? `${other} answered:` : "You answered:") : mine ? `${other}'s side:` : "Your side:"}</span> "{p.other_side_note}"</p>
+          <p className="text-sm"><span className="font-semibold">{t(noShow ? (mine ? (`dpr.answered.${other}` as const) : "dpr.youAnswered") : mine ? (`dpr.otherSide.${other}` as const) : "dpr.yourSide")}</span> "{p.other_side_note}"</p>
           <ProblemPhotos paths={p.other_side_photo_paths ?? []} />
         </div>
       )}
       {mine && (p.reporter_side === "buyer" || p.reporter_side === "seller") && (
         <Button type="button" variant="outline" size="sm" disabled={takeBack.isPending} onClick={() => setTakingBack(true)}>
-          Take back my report
+          {t("dpr.takeBack")}
         </Button>
       )}
-      <ConfirmSheet open={takingBack} title="Take back your report?" confirmLabel="Take it back" cancelLabel="Keep my report"
+      <ConfirmSheet open={takingBack} title={t("dpr.takeBackTitle")} confirmLabel={t("dpr.takeBackConfirm")} cancelLabel={t("dpr.keepReport")}
         pending={takeBack.isPending} onConfirm={() => takeBack.mutate(p)} onClose={() => setTakingBack(false)} testId="take-back-report">
-        Louisiana Helpr stops looking at it and the money is no longer held for it. You can&apos;t report this sale again after taking it back.
+        {t("dpr.takeBackBody")}
       </ConfirmSheet>
       {!mine && !open && (
         <Button type="button" variant="outline" size="sm" onClick={() => { setNote(p.other_side_note ?? ""); setOpen(true); }}>
-          {p.other_side_note ? "Change your side" : "Add your side"}
+          {t(p.other_side_note ? "dpr.changeSide" : "dpr.addSide")}
         </Button>
       )}
       {!mine && open && (
         <div className="space-y-2">
-          <label htmlFor={`dcl-side-${orderId}`} className="block text-xs font-medium">Your side, for Louisiana Helpr</label>
+          <label htmlFor={`dcl-side-${orderId}`} className="block text-xs font-medium">{t("dpr.sideLabel")}</label>
           <Textarea id={`dcl-side-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={send.isPending} />
-          {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">New photos replace the ones you sent.</p>}
+          {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">{t("dpr.newPhotos")}</p>}
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>Not now</Button>
-            <Button type="button" variant="primary" size="sm" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>Send</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
+            <Button type="button" variant="primary" size="sm" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t("dpr.send")}</Button>
           </div>
         </div>
       )}

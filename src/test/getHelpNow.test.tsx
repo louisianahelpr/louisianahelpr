@@ -7,7 +7,7 @@
  * support "Message sent" states to the one shared promise.
  *
  * @mutate src/components/jobs/GetHelpNow.tsx | navigate(`/support?topic=message&subject=${encodeURIComponent(subject)}`) | navigate("/support")
- * @mutate src/components/jobs/GetHelpNow.tsx | <p className="text-ds-13 text-muted-foreground">{SUPPORT_REPLY_PROMISE}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
+ * @mutate src/components/jobs/GetHelpNow.tsx | {lang === "es" ? t("dpr.replyPromise") : SUPPORT_REPLY_PROMISE}</p> | {lang === "es" ? t("dpr.replyPromise") : "We'll get back to you."}</p>
  * CMP-3 on Declutter orders: the same one tap, only while the order needs help.
  * @mutate src/components/jobs/GetHelpNow.tsx |   if (!active) return null; |   void active;
  * @mutate src/components/jobs/GetHelpNow.tsx | (order.status === "paid" \|\| order.status === "handed_over") | order.status !== "refunded"

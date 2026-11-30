@@ -48,13 +48,17 @@ export function DeclutterResultsBar({ filterCount, onFilters, sorts, sort, onSor
   const [wantOpen, setWantOpen] = useState(false);
   useEffect(() => { void loadSortMenu(); }, []);
   return (
-    <div className="flex h-11 items-stretch divide-x divide-border border-y border-border" data-results-bar="">
+    // Audit 11-30 #79 (search-sort-zoom.png): `divide-x` drew the divider as the Sort pill's own left border, which
+    // bends into an arc on a rounded-full button (every button is a pill: buttonsArePills). The divider is its own
+    // straight 1px line between the two now.
+    <div className="flex h-11 items-stretch border-y border-border" data-results-bar="">
       <Button ref={filtersRef} type="button" variant="ghost" size="sm" className="flex-1 gap-2 font-semibold" onClick={onFilters}
         aria-label={filterCount > 0 ? `${t("decl.filters")} (${filterCount})` : t("decl.filters")} data-results-filter="">
         <SlidersHorizontal className="h-4 w-4" aria-hidden />
         {t("decl.filters")}
         {filterCount > 0 && <span aria-hidden className="rounded-full bg-primary px-1.5 text-ds-11 font-bold text-primary-foreground">{filterCount}</span>}
       </Button>
+      <span aria-hidden className="my-2 w-px shrink-0 bg-border" data-results-divider="" />
       {/* The menu's chunk is fetched as the bar mounts; until it is in, the same button stands in and a tap on it opens
           the menu once it arrives. */}
       <Suspense fallback={

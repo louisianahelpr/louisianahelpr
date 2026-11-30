@@ -28,6 +28,11 @@ export function oneItemTotalDollars(priceCents: number): string {
   return exactDollars(buyNowTotalCents(priceCents));
 }
 
+/** Audit 11-30 #38: the same one-item total in cents, for a range said in fee-included whole dollars (DeclutterOffersSection). */
+export function oneItemTotalCents(priceCents: number): number {
+  return buyNowTotalCents(priceCents);
+}
+
 /** The buyer's one price for an item: "$26.95" (fee included), or `free` ("Free", or the reader's word for it) at $0. */
 export function buyerPriceLabel(priceCents: number, free = "Free"): string {
   return priceCents > 0 ? oneItemTotalDollars(priceCents) : free;

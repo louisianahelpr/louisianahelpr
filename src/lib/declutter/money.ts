@@ -57,6 +57,23 @@ export function offerChipCents(currentPriceCents: number, percentOff: number): n
   return cents >= minOfferCents(currentPriceCents) && cents < currentPriceCents ? cents : null;
 }
 
+/**
+ * Audit 11-30 #6 (High): the buyer types an offer in the ONE price they see, fee included (owner 11-27, "One price, fee
+ * included"), and the offer sent is the item price under it: the largest item price whose one-item checkout total
+ * (buyNowTotalCents) is at most what they typed, so the buyer never pays more than the figure they entered. The
+ * inverse of buyNowTotalCents; 0 when the typed figure is under the fixed 70 cents. The server still checks the
+ * result against the price and the half-price floor (declutter_make_offer).
+ */
+export function offerCentsFromBuyerTotal(totalCents: number): number {
+  if (!Number.isFinite(totalCents) || totalCents < BUYER_FEE_FIXED_CENTS) return 0;
+  let p = Math.max(0, Math.floor((totalCents - BUYER_FEE_FIXED_CENTS) / (1 + BUYER_FEE_RATE)) + 2);
+  while (p > 0 && buyNowTotalCents(p) > totalCents) p--;
+  return p;
+}
+
+/** An item price as the fee-included figure for an amount box ("24.33"), the inverse of offerCentsFromBuyerTotal. */
+export const buyerTotalInputDollars = (priceCents: number) => centsToDollars(buyNowTotalCents(priceCents));
+
 /** Dollars as typed -> whole cents, or null. */
 export function dollarsToCents(v: string): number | null {
   const n = Number(v.replace(/[$,\s]/g, ""));

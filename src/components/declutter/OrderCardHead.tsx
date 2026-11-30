@@ -11,7 +11,8 @@
 import { useState } from "react";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
-import { itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { oneItemTotalDollars } from "./BuyerPrice";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { isTradeOrder, type PaidOrder } from "./paidOrders";
@@ -44,7 +45,17 @@ function OrderThumb({ path }: { path?: string }) {
   );
 }
 
-export function OrderCardHead({ order, userId }: { order: PaidOrder; userId: string }) {
+/**
+ * Audit 11-30 #38 (owner 11-27, "One price, fee included"): the buyer's card head said the pre-fee $35 over "You paid
+ * $37.45". The buyer's head is what they paid (the card charge, `paidCents`), or before that read answers, the items with
+ * the buyer fee in it (one seller's checkout shares one fee); the seller's head stays the item price they keep.
+ */
+function headPrice(order: PaidOrder, items: number, paidCents: number | null | undefined): string {
+  if (order.side !== "buyer" || items === 0) return itemPriceLabel(items);
+  return paidCents != null ? formatPrice(paidCents) : oneItemTotalDollars(items);
+}
+
+export function OrderCardHead({ order, userId, paidCents }: { order: PaidOrder; userId: string; paidCents?: number | null }) {
   useLanguage();
   const title = order.lines.map((l) => l.item_title).join(", ");
   const items = order.lines.reduce((sum, l) => sum + l.price_cents, 0);
@@ -62,7 +73,7 @@ export function OrderCardHead({ order, userId }: { order: PaidOrder; userId: str
         </p>
         {tradeGets && <p data-order-trade="" className="break-words text-ds-13 font-semibold text-foreground" title={tradeGets}>{t("dsl.yourTrade", { title: tradeGets })}</p>}
       </div>
-      <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--accent-ink))]">{trade ? t("dsl.trade") : itemPriceLabel(items)}</span>
+      <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--accent-ink))]">{trade ? t("dsl.trade") : headPrice(order, items, paidCents)}</span>
     </div>
   );
 }

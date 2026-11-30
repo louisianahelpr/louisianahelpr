@@ -6,9 +6,9 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/declutter/distance";
 import { requestSuggestedOffer } from "@/lib/declutter/aiReply";
 import { OFFER_CHIP_PERCENTS, offerChipCents } from "@/lib/declutter/money";
+import { oneItemTotalDollars } from "./BuyerPrice";
 
 /**
  * F118 (UI audit 11-09): a suggestion under the lowest quick chip (20% off) is not "a bit under the ask": the model's
@@ -16,11 +16,11 @@ import { OFFER_CHIP_PERCENTS, offerChipCents } from "@/lib/declutter/money";
  */
 function suggestionReason(offerCents: number, priceCents: number, reason: string): string {
   const lowestChip = offerChipCents(priceCents, Math.max(...OFFER_CHIP_PERCENTS));
-  if (lowestChip !== null && offerCents < lowestChip) return `${formatPrice(offerCents)} is a strong offer and may be declined.`;
+  if (lowestChip !== null && offerCents < lowestChip) return `${oneItemTotalDollars(offerCents)} is a strong offer and may be declined.`;
   return reason;
 }
 
-export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string; priceCents: number; onUse: (dollars: string) => void }) {
+export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string; priceCents: number; onUse: (offerCents: number) => void }) {
   const suggestion = useQuery({
     queryKey: ["declutter-offer-suggestion", itemId],
     queryFn: () => requestSuggestedOffer(itemId),
@@ -40,9 +40,10 @@ export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string;
         variant="outline"
         size="sm"
         className="rounded-full"
-        onClick={() => onUse(String(offerCents / 100))}
+        onClick={() => onUse(offerCents)}
       >
-        Suggested offer: {formatPrice(offerCents)}
+        {/* Audit 11-30 #6: the fee-included figure, as the box and its chips show it. */}
+        Suggested offer: {oneItemTotalDollars(offerCents)}
       </Button>
       {reason && <span className="text-xs text-muted-foreground">{reason}</span>}
     </div>

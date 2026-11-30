@@ -263,6 +263,14 @@ describe("F052: a guest sees the heart and count on every card; pressing it open
     expect(none.getByRole("link", { name: "Sign up to save Kinetic Sand SquishBlossom Set" })).toBeTruthy();
     none.unmount();
   });
+  // Audit 11-30 #89 (browse-out-375-1.png): the heart's name used the stored title while the card shows it in title
+  // case ("vintage duck lamp" vs "Vintage Duck Lamp"); a screen reader heard a different title than the card says.
+  // @mutate src/components/declutter/DeclutterItemCard.tsx | t("decl.card.signUpToSave", { title: displayTitle(item.title) }) | t("decl.card.signUpToSave", { title: item.title })
+  it("audit 11-30 #89: the heart names the title exactly as the card shows it", () => {
+    const r = render(<MemoryRouter><ItemCard item={card({ title: "vintage duck lamp" })} miles={null} approximate={false} saves={0} guestSaveTo="/signup" /></MemoryRouter>);
+    expect(r.container.querySelector("[data-card-title]")?.textContent).toBe("Vintage Duck Lamp");
+    expect(r.getByRole("link", { name: "Sign up to save Vintage Duck Lamp" })).toBeTruthy();
+  });
   it("sign-up says why: 'Sign up to save items.'", () => {
     expect(signupSubtitle(SAVE_ITEM_REASON, "/declutter")).toBe(SAVE_ITEM_SIGNUP_SUBTITLE);
     expect(SAVE_ITEM_SIGNUP_SUBTITLE).toMatch(/^Sign up to save items\./);

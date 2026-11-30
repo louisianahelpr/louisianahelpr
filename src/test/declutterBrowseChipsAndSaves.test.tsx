@@ -54,13 +54,13 @@ describe("Browse cards: condition and the heart's save count", () => {
     const save = { on: false, toggle: vi.fn() };
     const a = card({ save, saves: 3 });
     const heart = a.container.querySelector("[data-card-heart]") as HTMLElement;
-    expect(heart.getAttribute("aria-label")).toBe("Save Oak rocking chair, saved by 3");
+    expect(heart.getAttribute("aria-label")).toBe("Save Oak Rocking Chair, saved by 3");
     expect(heart.textContent).toBe("3");
     a.unmount();
     for (const saves of [0, null, undefined]) {
       const b = card({ save, saves });
       const h = b.container.querySelector("[data-card-heart]") as HTMLElement;
-      expect(h.getAttribute("aria-label")).toBe("Save Oak rocking chair");
+      expect(h.getAttribute("aria-label")).toBe("Save Oak Rocking Chair");
       expect(h.textContent).toBe("");
       b.unmount();
     }

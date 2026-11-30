@@ -263,6 +263,7 @@ vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title:
 import { CartView, FinishSalesView, OffersSection, StrikeCount, dollarsInputToCents } from "./DeclutterTradeViews";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import { afterCardReturnState } from "@/lib/declutter/afterCard";
+import { buyNowTotalCents, offerCentsFromBuyerTotal } from "@/lib/declutter/money";
 
 /** The router's history state, shown so a test can see OfferPanel clear it. */
 function RouterState() {
@@ -367,7 +368,7 @@ describe("Declutter slice 3 screens", () => {
       const area = box.closest("[data-offer-step-area]");
       expect(area).not.toBeNull();
       await waitFor(() => expect(scrolled).toContain(area));
-      fireEvent.change(box, { target: { value: "30" } });
+      fireEvent.change(box, { target: { value: "32.20" } });
       await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
       fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
       const step = await screen.findByText("To send your offer, add a card first.");
@@ -408,7 +409,7 @@ describe("Declutter slice 3 screens", () => {
     fireEvent.click(offer);
     const input = await screen.findByLabelText("Your offer");
     expect(screen.queryByText(/add a card first\./)).toBeNull();
-    fireEvent.change(input, { target: { value: "30" } });
+    fireEvent.change(input, { target: { value: "32.20" } });
     // What they would pay shows before any card is asked for.
     expect(document.querySelector("[data-offer-bill]")?.textContent).toMatch(/You pay if the seller says yes\$32\.20/);
     await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
@@ -423,17 +424,17 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getAllByText(/only charged/)).toHaveLength(1);
     // Nothing went to the server, the amount is still there, and "Add a card" is the one primary.
     expect(state.sent).toEqual([]);
-    expect(screen.getByLabelText("Your offer")).toHaveValue("30");
+    expect(screen.getByLabelText("Your offer")).toHaveValue("32.20");
     expect(document.querySelectorAll("[aria-label='Buy or make an offer'] button.btn-grad-primary:not([role=radio])").length).toBe(1);
     // Not now only closes the card step.
     fireEvent.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.queryByText(/add a card first\./)).toBeNull();
-    expect(screen.getByLabelText("Your offer")).toHaveValue("30");
+    expect(screen.getByLabelText("Your offer")).toHaveValue("32.20");
     // The trip to Stripe's page remembers the amount for the way back.
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     fireEvent.click(await screen.findByRole("button", { name: "Add a card" }));
     await waitFor(() => expect(state.opened).toHaveLength(1));
-    expect(JSON.parse(sessionStorage.getItem("declutter.afterCard") ?? "{}")).toMatchObject({ itemId: "i1", action: "offer", offerAmount: "30" });
+    expect(JSON.parse(sessionStorage.getItem("declutter.afterCard") ?? "{}")).toMatchObject({ itemId: "i1", action: "offer", offerAmount: "32.20" });
     expect(state.sent).toEqual([]);
   });
 
@@ -443,7 +444,7 @@ describe("Declutter slice 3 screens", () => {
     const offer = await screen.findByRole("button", { name: "Make offer" });
     await waitFor(() => expect(offer).toBeEnabled());
     fireEvent.click(offer);
-    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "30" } });
+    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "32.20" } });
     await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     fireEvent.click(await screen.findByRole("button", { name: "Add a card" }));
@@ -454,15 +455,15 @@ describe("Declutter slice 3 screens", () => {
     });
     // Never sent on its own: the member's own press sends it.
     expect(state.sent).toEqual([]);
-    expect(screen.getByLabelText("Your offer")).toHaveValue("30");
+    expect(screen.getByLabelText("Your offer")).toHaveValue("32.20");
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(state.sent).toEqual([{ itemId: "i1", cents: 3000 }]));
   });
 
   it("DA-11, back on the web with the typed amount: Send waits for the card read, then the box is ready", async () => {
-    show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "30" } });
+    show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "32.20" } });
     expect(await screen.findByText("Checking for your card…")).toBeInTheDocument();
-    expect(screen.getByLabelText("Your offer")).toHaveValue("30");
+    expect(screen.getByLabelText("Your offer")).toHaveValue("32.20");
     expect(screen.getByRole("button", { name: "Send offer" })).toBeDisabled();
     state.card = { brand: "visa", last4: "4242" };
     await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled(), { timeout: 4_000 });
@@ -510,12 +511,14 @@ describe("Declutter slice 3 screens", () => {
   it("board 67: the offer box shows what the buyer pays if the seller says yes, from the real fee rule (5% + 70c)", async () => {
     state.card = { brand: "visa", last4: "4242" };
     show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer" } });
-    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "30" } });
-    // $30 + round($30 x 5%) + 70c = $30 + $2.20 = $32.20 (checkoutAmounts, the rule declutter_start_checkout charges).
+    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "32.20" } });
+    // Audit 11-30 #6: the box takes the fee-included figure; $32.20 is a $30 item price + round($30 x 5%) + 70c
+    // (checkoutAmounts, the rule declutter_start_checkout charges), and the bill says the same $32.20.
     // @mutate src/components/declutter/DeclutterOfferPanel.tsx | <BuyerTotal priceCents={cents} /><span | {formatPrice(cents)}<span
     // @mutate src/components/declutter/DeclutterOfferPanel.tsx | data-offer-incl-fee="">{t("offer.inclFee")}</span> | data-offer-incl-fee=""></span>
     const bill = document.querySelector("[data-offer-bill]")!;
-    expect(bill.textContent).toMatch(/Your offer\$30/);
+    // No pre-fee "Your offer $30" row over a $32.20 box (one price, fee included).
+    expect(bill.textContent).not.toMatch(/\$30(?!\.)|\$30\.00/);
     // Owner 11-07 (Vinted review, Declutter only): the buyer's total says it includes the fee; no rate or fee figure.
     expect(bill.textContent).not.toMatch(/%|¢|\$2\.20/i);
     expect(bill.textContent).toMatch(/You pay if the seller says yes\$32\.20incl\. fee/);
@@ -600,7 +603,7 @@ describe("Declutter slice 3 screens", () => {
     show(<OfferPanel item={ITEM} userId="u1" />);
     expect(await screen.findByText("We couldn't check your saved card.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Make offer" }));
-    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "30" } });
+    fireEvent.change(await screen.findByLabelText("Your offer"), { target: { value: "32.20" } });
     await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(state.sent).toEqual([{ itemId: "i1", cents: 3000 }]));
@@ -613,7 +616,7 @@ describe("Declutter slice 3 screens", () => {
   // @mutate src/components/declutter/DeclutterOfferPanel.tsx |       note={cardCancelled === action ? t(CARD_NOT_SAVED) : undefined} |       note={undefined}
   // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (!cardCancelled \|\| cardCancelled === "buy") return; |     if (!cardCancelled) return;
   it("0-7: back from the card page with none saved, the offer's card step opens again and says so; a buy opens nothing", async () => {
-    show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: afterCardReturnState(false, { action: "offer", offerAmount: "30" }) });
+    show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: afterCardReturnState(false, { action: "offer", offerAmount: "32.20" }) });
     expect(await screen.findByText("No card was saved, so nothing happened yet.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a card" })).toBeInTheDocument();
     expect(state.sent).toEqual([]);
@@ -638,7 +641,7 @@ describe("Declutter slice 3 screens", () => {
     const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) { seen.push(this); });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "30" } });
+      show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "32.20" } });
       expect(await screen.findByText("Checking for your card…")).toBeInTheDocument();
       const panelEl = screen.getByRole("region", { name: "Buy or make an offer" });
       await waitFor(() => expect(seen).toContain(panelEl));
@@ -660,13 +663,13 @@ describe("Declutter slice 3 screens", () => {
     const seen: Element[] = [];
     const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) { seen.push(this); });
     try {
-      show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "30" } });
+      show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer", offerAmount: "32.20" } });
       expect(await screen.findByText("Checking for your card…")).toBeInTheDocument();
       expect(screen.queryByText("Card saved. Now send your offer.")).toBeNull();
       state.card = { brand: "visa", last4: "4242" };
       expect(await screen.findByText("Card saved. Now send your offer.", {}, { timeout: 4_000 })).toBeInTheDocument();
       expect(seen).toContain(screen.getByRole("region", { name: "Buy or make an offer" }));
-      expect(screen.getByLabelText("Your offer")).toHaveValue("30");
+      expect(screen.getByLabelText("Your offer")).toHaveValue("32.20");
       expect(state.sent).toEqual([]);
       fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
       await waitFor(() => expect(state.sent).toEqual([{ itemId: "i1", cents: 3000 }]));
@@ -700,12 +703,59 @@ describe("Declutter slice 3 screens", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Make offer" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Make offer" }));
     const input = screen.getByLabelText("Your offer");
-    fireEvent.change(input, { target: { value: "19.99" } });
-    expect(screen.getByText("Offers must be at least $20 (half the price).")).toBeInTheDocument();
+    // Audit 11-30 #6: the floor is said fee-included: half of $40 is a $20 item price, $21.70 with the fee.
+    fireEvent.change(input, { target: { value: "21.69" } });
+    expect(screen.getByText("Offers must be at least $21.70.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send offer" })).toBeDisabled();
-    fireEvent.change(input, { target: { value: "25" } });
+    fireEvent.change(input, { target: { value: "26.95" } });
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(state.sent).toEqual([{ itemId: "i1", cents: 2500 }]));
+  });
+
+  // Audit 11-30 #6 (High): on a $25 item the page shows $26.95 (fee included, owner 11-27), but the offer box took the
+  // pre-fee price: offers of 25 and 26.95 were refused as "not less than the price", the 10%-off tile showed $24.33 and
+  // filled 22.50, and the placeholder said "at least $12.50". Now the box, tiles, floor and errors are fee-included and
+  // the item price is worked out only when sending (offerCentsFromBuyerTotal, the inverse of the fee rule).
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |   const cents = typed === null ? null : offerCentsFromBuyerTotal(typed); |   const cents = typed;
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx | onClick={() => setAmount(buyerTotalInputDollars(chip))}> | onClick={() => setAmount(String(chip / 100))}>
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx | placeholder={t("offer.customPlaceholder", { min: oneItemTotalDollars(minCents) })} | placeholder={t("offer.customPlaceholder", { min: `$${(minCents / 100).toFixed(2)}` })}
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx | : cents < minCents ? t("offer.atLeast", { min: oneItemTotalDollars(minCents) }) | : cents < minCents ? t("offer.atLeast", { min: `$${minCents / 100}` })
+  it("audit 11-30 #6: the offer box works in the fee-included price the page shows ($25 item = $26.95)", async () => {
+    state.card = { brand: "visa", last4: "4242" };
+    show(<OfferPanel item={{ ...ITEM, price_cents: 2500, current_price_cents: 2500 }} userId="u1" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Make offer" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Make offer" }));
+    const input = screen.getByLabelText("Your offer") as HTMLInputElement;
+    // Half of $25 is a $12.50 item price: $12.50 + 63c + 70c = $13.83 with the fee.
+    expect(input.placeholder).toBe("Custom amount, at least $13.83");
+    // The 10% tile says $24.33 and fills $24.33 (a $22.50 offer).
+    fireEvent.click(screen.getByRole("radio", { name: /^10% off/ }));
+    expect(input.value).toBe("24.33");
+    expect(screen.getByRole("radio", { name: /^10% off/ })).toHaveAttribute("aria-checked", "true");
+    // The page's own price is not an offer.
+    fireEvent.change(input, { target: { value: "26.95" } });
+    expect(screen.getByText("Offer less than the price. To pay the price, tap Buy now.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send offer" })).toBeDisabled();
+    fireEvent.change(input, { target: { value: "13.82" } });
+    expect(screen.getByText("Offers must be at least $13.83.")).toBeInTheDocument();
+    // $25 fee-included is taken; the bill says the buyer pays $25.00, and a $23.14 item price is sent ($23.14 + $1.16 + 70c).
+    fireEvent.change(input, { target: { value: "25" } });
+    expect(document.querySelector("[data-offer-bill]")?.textContent).toMatch(/You pay if the seller says yes\$25incl/);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
+    await waitFor(() => expect(state.sent).toEqual([{ itemId: "i1", cents: 2314 }]));
+  });
+
+  it("audit 11-30 #6: offerCentsFromBuyerTotal is the inverse of the fee rule, never over what was typed", () => {
+    let checked = 0;
+    for (let total = 0; total <= 20_000; total += 7) {
+      const p = offerCentsFromBuyerTotal(total);
+      if (total >= 70) expect(buyNowTotalCents(p)).toBeLessThanOrEqual(total);
+      expect(buyNowTotalCents(p + 1)).toBeGreaterThan(total);
+      checked++;
+    }
+    for (const price of [100, 999, 2500, 4000, 12_345]) expect(offerCentsFromBuyerTotal(buyNowTotalCents(price))).toBe(price);
+    expect(checked).toBeGreaterThan(2000);
   });
 
   it("a reserved item says someone is buying it", async () => {
@@ -904,7 +954,19 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByText("their offer")).toBeInTheDocument();
     expect(screen.getByText("their counter")).toBeInTheDocument();
     const bill = document.querySelector("[data-offer-bill]")!;
-    expect(bill.textContent).toMatch(/Their price\$30/);
+    // Audit 11-30 #38: no pre-fee "Their price $30" row over the buyer's $32.20 (one price, fee included).
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx |           <div className="flex items-baseline justify-between gap-3"><dt className="font-bold"> |           <div className="flex justify-between gap-3"><dt>Their price</dt><dd>$30</dd></div><div className="flex items-baseline justify-between gap-3"><dt className="font-bold">
+    expect(bill.textContent).not.toMatch(/Their price|\$30(?!\.)/);
+    // The buyer's card says the seller's $30 counter as $32.20, the figure they would pay; "Listed at" the same way.
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx | {shownFor(o.my_side, o.amount_cents)}</p> | {formatPrice(o.amount_cents)}</p>
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx | { price: shownFor(o.my_side, o.current_price_cents) } | { price: formatPrice(o.current_price_cents) }
+    const lamp = screen.getByText("Lamp").closest("li")!;
+    expect(lamp.textContent).toContain("Listed at $42.70");
+    expect(lamp.textContent).toMatch(/\$32\.20their counter/);
+    // The seller's card keeps item prices (what the seller keeps).
+    const desk = screen.getByText("Desk").closest("li")!;
+    expect(desk.textContent).toContain("Listed at $22");
+    expect(desk.textContent).toMatch(/\$25their offer/);
     expect(bill.textContent).not.toMatch(/fee|%|¢|\$2\.20/i);
     expect(bill.textContent).toMatch(/You pay with pickup\$32\.20/);
   });
@@ -938,7 +1000,7 @@ describe("Declutter slice 3 screens", () => {
   // NIGHT-SELL-offers,sale-1 (audit 10-30 night, High): after a price drop to $40 a $48 offer's Accept asked "Sell it for
   // $48?" while the card said "you keep the whole $40"; declutter_respond_offer sells at least(offer, price now).
   // @mutate src/components/declutter/DeclutterOffersSection.tsx | t("dof.sellFor", { price: formatPrice(takeCents) }) | t("dof.sellFor", { price: formatPrice(o.amount_cents) })
-  // @mutate src/components/declutter/DeclutterOffersSection.tsx | t("dof.buyFor", { price: formatPrice(takeCents) }) | t("dof.buyFor", { price: formatPrice(o.amount_cents) })
+  // @mutate src/components/declutter/DeclutterOffersSection.tsx | t("dof.buyFor", { price: oneItemTotalDollars(takeCents) }) | t("dof.buyFor", { price: oneItemTotalDollars(o.amount_cents) })
   // @mutate src/components/declutter/DeclutterOffersSection.tsx | ${takeCents < o.amount_cents ? t("dof.aboveNow", { offer: formatPrice(o.amount_cents), price: formatPrice(takeCents) }) : ""} |
   it("NIGHT-SELL-offers,sale-1: Accept on an offer above a dropped price names the price it sells at", async () => {
     state.offers = [{ ...OFFER, amount_cents: 4800, current_price_cents: 4000, floor_price_cents: null }];
@@ -954,7 +1016,8 @@ describe("Declutter slice 3 screens", () => {
     const buyer = show(<OffersSection side="buyer" />);
     fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
     sheet = await screen.findByRole("dialog");
-    expect(sheet).toHaveTextContent("Buy it for $40?");
+    // Audit 11-30 #38: the buyer's sheet names the fee-included figure ($40 + $2 + 70c).
+    expect(sheet).toHaveTextContent("Buy it for $42.70?");
     buyer.unmount();
     // An offer under the price: as before, no extra words.
     state.offers = [{ ...OFFER, amount_cents: 2500, current_price_cents: 4000, floor_price_cents: null }];

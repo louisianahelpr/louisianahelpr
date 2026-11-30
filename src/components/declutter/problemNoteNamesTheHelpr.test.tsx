@@ -4,7 +4,7 @@
  * (The rest of that finding, three boxes that say nearly one thing and the tracker's place, is a layout call and
  * stays open.)
  *
- * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === "helpr" ? "the Helpr" : | false ? "the Helpr" :
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === "helpr" ? "helpr" : | false ? "helpr" :
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";

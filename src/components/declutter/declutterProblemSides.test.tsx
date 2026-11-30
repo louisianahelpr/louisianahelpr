@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterProblemSides.tsx | : (p.other_side_photo_paths ?? [])), | : []),
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       <ProblemPhotos paths={p.photo_paths ?? []} />\n | \n
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |   const words = p?.status === "decided" && p.decision ? DECIDED_WORDS[p.decision]?.[side] : undefined; |   const words = p?.decision ? DECIDED_WORDS[p.decision]?.buyer : undefined;
- * @mutate src/components/declutter/DeclutterProblemSides.tsx |   pay_seller: { buyer: "The seller keeps the payment, and the sale is final.", seller: "You keep the payment." }, |   pay_seller: { buyer: "Handed over.", seller: "Handed over." },
+ * @mutate src/components/declutter/DeclutterProblemSides.tsx |   pay_seller: { buyer: "dpr.dec.pay_seller.buyer", seller: "dpr.dec.pay_seller.seller" }, |   pay_seller: { buyer: "dho.done", seller: "dho.done" },
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && ( |       {(p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |         pending={takeBack.isPending} onConfirm={() => takeBack.mutate(p)} |         pending={takeBack.isPending} onConfirm={() => setTakingBack(false)}
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |         <Button type="button" variant="outline" size="sm" disabled={takeBack.isPending} onClick={() => setTakingBack(true)}> |         <Button type="button" variant="outline" size="sm" disabled={takeBack.isPending} onClick={() => takeBack.mutate(p)}>
@@ -59,6 +59,17 @@ describe("DeclutterProblemSides", () => {
     fireEvent.change(screen.getByLabelText("Your side, for Louisiana Helpr"), { target: { value: "  It left here in one piece.  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => expect(state.added).toEqual([["p1", "It left here in one piece.", []]]));
+  });
+
+  // Audit 11-30 #78 (chip-poster-e2e-Toanswer-375-3.png): "[Refund request: the seller did not answer in 24 hours]"
+  // (declutter_refund_request_to_admin appends it) showed inside the buyer's quote. Their words stay in the quote; the
+  // system note is its own line.
+  // @mutate src/components/declutter/DeclutterProblemSides.tsx |   const reportNote = splitRefundNote(p.note ?? ""); |   const reportNote = { words: p.note ?? "", why: null as string \| null };
+  it("audit 11-30 #78: a refund request's system note is its own line, not inside the buyer's quote", async () => {
+    show("seller", { ...OPEN, note: "The basket is cracked.\n\n[Refund request: the seller did not answer in 24 hours]" });
+    expect((await screen.findByText(/The buyer's report:/)).closest("p")?.textContent).toBe('The buyer\'s report: "The basket is cracked."');
+    expect(document.querySelector("[data-problem-refund-why]")?.textContent).toBe("Sent to us as a refund request: the seller did not answer in 24 hours.");
+    expect(document.body.textContent).not.toContain("[Refund request");
   });
 
   it("adding a side can carry photos, uploaded on Send and sent with the words", async () => {

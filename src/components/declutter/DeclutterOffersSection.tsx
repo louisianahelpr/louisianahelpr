@@ -16,7 +16,17 @@ import type { OrderBucket } from "./OrderSteps";
 import { closeWanted } from "@/lib/declutter/wanted";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { dollarsInputToCents } from "@/lib/declutter/money";
+import { dollarsInputToCents, offerCentsFromBuyerTotal } from "@/lib/declutter/money";
+import { oneItemTotalCents, oneItemTotalDollars } from "./BuyerPrice";
+
+/**
+ * Audit 11-30 #6/#38 (owner 11-27, "One price, fee included"): the BUYER sees every offer figure as the price they would
+ * pay with the fee in it ($25.90, not $24), and types a counter the same way; the seller keeps seeing item prices (what
+ * they keep). Display and typing only: the server gets an item price (offerCentsFromBuyerTotal), as before.
+ */
+const shownFor = (side: MyOffer["my_side"], cents: number) => (side === "buyer" ? oneItemTotalDollars(cents) : formatPrice(cents));
+/** The item price a typed counter sends: the buyer types the fee-included figure, the seller an item price. */
+const counterSendCents = (side: MyOffer["my_side"], typed: number | null) => (typed === null ? null : side === "buyer" ? offerCentsFromBuyerTotal(typed) : typed);
 import { BuyerTotal } from "./BuyerTotal";
 import { NoSellerOffers, SectionHeading } from "./DeclutterTabParts";
 import { ChevronDown } from "lucide-react";
@@ -66,7 +76,10 @@ function counterRange(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amou
  * "$32.01"). Display only: counterProblem still checks the exact range the server takes.
  */
 function shownRange(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amount_cents">): { min: string; max: string } {
-  const { min, max } = counterRange(o);
+  const range = counterRange(o);
+  // Audit 11-30 #38: the buyer's range is said in the fee-included figures they type.
+  const min = o.my_side === "buyer" ? oneItemTotalCents(range.min) : range.min;
+  const max = o.my_side === "buyer" ? oneItemTotalCents(range.max) : range.max;
   const minW = Math.ceil(min / 100) * 100;
   const maxW = Math.floor(max / 100) * 100;
   return minW <= maxW ? { min: formatPrice(minW), max: formatPrice(maxW) } : { min: formatPrice(min), max: formatPrice(max) };
@@ -74,10 +87,12 @@ function shownRange(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amount
 
 /** Why a typed counter can't be sent, in words; null when it can. */
 function counterProblem(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amount_cents">, cents: number | null): string | null {
-  if (!cents) return null;
+  if (cents === null) return null;
+  // lh-money-escrow note (11-30): a buyer's typed figure under the fixed 70c converts to a $0 item price; say the range.
+  if (cents === 0) return tr("dof.mustBeBetween", shownRange(o));
   const { min, max } = counterRange(o);
   if (o.my_side === "seller" && cents <= o.amount_cents && cents >= 100) return tr("dof.alreadyOffered", { amount: formatPrice(o.amount_cents) });
-  if (o.my_side === "buyer" && cents >= o.amount_cents && cents <= o.current_price_cents) return tr("dof.askingLess", { amount: formatPrice(o.amount_cents) });
+  if (o.my_side === "buyer" && cents >= o.amount_cents && cents <= o.current_price_cents) return tr("dof.askingLess", { amount: oneItemTotalDollars(o.amount_cents) });
   if (cents < min || cents > max) return tr("dof.mustBeBetween", shownRange(o));
   return null;
 }
@@ -146,7 +161,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
     if (!countering && !counter) setCounter(counterExample(o) ?? "");
     setCountering((v) => !v);
   };
-  const counterCents = dollarsInputToCents(counter);
+  const counterCents = counterSendCents(o.my_side, dollarsInputToCents(counter));
   const counterBad = counterProblem(o, counterCents);
   // Accept asks in the app, never window.confirm (lead 2026-10-28, DeclutterConfirmSheet).
   const [accepting, setAccepting] = useState(false);
@@ -204,11 +219,11 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           <Link to={`/declutter/item/${o.item_id}`} className="line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}>{o.item_title}</Link>
           {/* Audit 1110 F356 (owner 11-11): the seller sees who made the offer, first name + last initial only. */}
           {o.my_side === "seller" && o.buyer_display && <p className="text-ds-13 text-foreground" data-offer-buyer="">{t("dof.from", { name: o.buyer_display })}</p>}
-          <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: formatPrice(o.current_price_cents) })}</p>
+          <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: shownFor(o.my_side, o.current_price_cents) })}</p>
         </div>
         <div className="shrink-0 text-right">
           {/* Spec v2 §1.1: amounts wear the money ink. */}
-          <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(o.amount_cents)}</p>
+          <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{shownFor(o.my_side, o.amount_cents)}</p>
           <p className="text-ds-12 text-muted-foreground">
             {o.awaiting === o.my_side ? (o.my_side === "seller" ? t("dof.theirOffer") : wantedReply ? t("dof.theirPrice") : saverOffer ? t("dt5.so.cardTag") : t("dof.theirCounter")) : o.my_side === "buyer" ? t("dof.yourOffer") : t("dof.yourPrice")}
           </p>
@@ -247,8 +262,8 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       {myTurn && o.my_side === "buyer" && (
         // Board 70: what accepting the counter costs at checkout (pickup), from the same rule as Buy now.
         <dl className="space-y-1 rounded-xl border border-border p-3 text-ds-13" data-offer-bill="">
-          <div className="flex justify-between gap-3"><dt>{t("dof.billPrice")}</dt><dd className="font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(takeCents)}</dd></div>
-          <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1"><dt className="font-bold">{t("dof.youPay", { phrase: totalPhrase(noDeliveryWay(ways.data)) })}</dt><dd className="text-ds-16 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]"><BuyerTotal priceCents={takeCents} /></dd></div>
+          {/* Audit 11-30 #38: no pre-fee "Their price $32" row over the buyer's $34.30 (one price, fee included). */}
+          <div className="flex items-baseline justify-between gap-3"><dt className="font-bold">{t("dof.youPay", { phrase: totalPhrase(noDeliveryWay(ways.data)) })}</dt><dd className="text-ds-16 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]"><BuyerTotal priceCents={takeCents} /></dd></div>
           <p className="text-ds-12 text-muted-foreground">{t("dof.atMost")}</p>
         </dl>
       )}
@@ -324,7 +339,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       <ConfirmSheet open={accepting} pending={act.isPending} onConfirm={() => act.mutate({ action: "accept" })} onClose={() => setAccepting(false)}
         // NIGHT-SELL-offers,sale-1: accepting sells at the lower of the offer and today's price (declutter_respond_offer,
         // B28: least(amount, current_price)), so the title names that figure, never an offer above a dropped price.
-        title={o.my_side === "seller" ? t("dof.sellFor", { price: formatPrice(takeCents) }) : t("dof.buyFor", { price: formatPrice(takeCents) })}
+        title={o.my_side === "seller" ? t("dof.sellFor", { price: formatPrice(takeCents) }) : t("dof.buyFor", { price: oneItemTotalDollars(takeCents) })}
         confirmLabel={t("dof.accept")} cancelLabel={t("dof.notNow")} testId="accept-offer">
         {o.my_side === "seller"
           ? `${takeCents < o.amount_cents ? t("dof.aboveNow", { offer: formatPrice(o.amount_cents), price: formatPrice(takeCents) }) : ""}${t("dof.sellBody", { title: o.item_title })}`
@@ -332,7 +347,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       </ConfirmSheet>
       <ConfirmSheet open={withdrawing} pending={act.isPending} onConfirm={() => act.mutate({ action: "withdraw" })} onClose={() => setWithdrawing(false)}
         title={t("dof.wdTitle")} confirmLabel={t("dof.wdConfirm")} cancelLabel={t("dof.wdKeep")} testId="withdraw-offer">
-        {t("dof.wdBody", { title: o.item_title, amount: formatPrice(o.amount_cents) })}
+        {t("dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })}
       </ConfirmSheet>
       {wantedId && (
         <ConfirmSheet open={askClose} pending={close.isPending} onConfirm={() => close.mutate(wantedId)} onClose={() => setAskClose(false)}
@@ -341,7 +356,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
         </ConfirmSheet>
       )}
       <ConfirmSheet open={declining} pending={act.isPending} onConfirm={() => act.mutate({ action: "decline" })} onClose={() => setDeclining(false)}
-        title={t("dof.noTitle", { amount: formatPrice(o.amount_cents) })} confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="decline-offer">
+        title={t("dof.noTitle", { amount: shownFor(o.my_side, o.amount_cents) })} confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="decline-offer">
         {o.my_side === "seller"
           ? t("dof.noSeller", { title: o.item_title })
           : wantedReply

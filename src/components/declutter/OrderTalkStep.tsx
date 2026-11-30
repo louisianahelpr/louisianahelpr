@@ -19,7 +19,7 @@ import { fetchSellerDeliveryBooking } from "@/lib/declutter/sellerDelivery";
 import { useBuyingTracker } from "./BuyingOrders";
 import { deliveryStanding, standing, useMyHandover } from "./DeclutterPorchHandover";
 import { porchPhotoDay } from "./DeclutterPorchDay";
-import { PROBLEM_ON_HOLD } from "./DeclutterProblemOpen";
+import { problemOnHold } from "./DeclutterProblemOpen";
 import { orderStepAt, type OrderFacts } from "./OrderSteps";
 import { paidOrdersFromCart } from "./paidOrders";
 import { useOpenProblems } from "./useOpenProblems";
@@ -58,7 +58,7 @@ function SellerStep({ orderId }: { orderId: string }) {
   const free = order.lines.reduce((sum, l) => sum + l.price_cents, 0) === 0;
   const done = order.status === "handed_over";
   let step: NextStepValue | null = null;
-  if (problems.has(orderId) && !done) step = { who: "info", text: PROBLEM_ON_HOLD };
+  if (problems.has(orderId) && !done) step = { who: "info", text: problemOnHold() };
   else if (pickup && bookings.data && handover.data !== undefined) {
     const b = bookings.data.find((x) => x.order_id === orderId) ?? null;
     const kind = order.handover as "porch" | "pickup_home" | "meetup";

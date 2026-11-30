@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fitJobTitle } from "../scripts/lib/jobTextBounds.mjs";
 import { mintAdminSession, playwrightTransport, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
 import { pathsByJob, rowStillNames, withoutPaths, type ProofRow } from "./proofPhotoTeardown";
+import { srFetch } from "./serviceRoleFetch";
 import { photoAskName } from "./photoAskName";
 import { settleJobForward } from "../scripts/e2e/settleForward.mjs";
 
@@ -521,8 +522,9 @@ test.describe("full money loop against production", () => {
      orphan images is growth nothing would ever come back for.
 
      The row is DETACHED from each object before the object goes
-     (e2e/proofPhotoTeardown.ts): the helper rewrites the job's proof arrays
-     without this run's paths, and an object is deleted only once its row is
+     (e2e/proofPhotoTeardown.ts): the service role rewrites the job's proof
+     arrays without this run's paths (Q2839: a client may not shrink them once
+     the job is done), and an object is deleted only once its row is
      confirmed rewritten. A surviving row that still named a deleted object is
      what every later screen showing the job signed and got 400 for.
 
@@ -547,8 +549,10 @@ test.describe("full money loop against production", () => {
           continue;
         }
         if (rowStillNames(row, jobPaths)) {
-          const patched = await request.patch(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${jobId}&select=id,proof_before_urls,proof_after_urls`, {
-            headers: { ...rest(helper), Prefer: "return=representation" },
+          // Q2839: a client may no longer remove a proof path once the job is done or disputed (a passing run ends
+          // completed), so the detach runs with the service role, through node's fetch (never a traced request).
+          const patched = await srFetch(SERVICE_KEY!, "PATCH", `${SUPABASE_URL}/rest/v1/jobs?id=eq.${jobId}&select=id,proof_before_urls,proof_after_urls`, {
+            extra: { Prefer: "return=representation" },
             data: withoutPaths(row, jobPaths),
           });
           const after = patched.ok() ? ((await patched.json()) as ProofRow[]) : [];

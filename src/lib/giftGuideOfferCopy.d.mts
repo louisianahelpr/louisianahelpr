@@ -1,6 +1,7 @@
 export declare const OFFER_REWRITES: Record<string, string>;
 export declare const CODE_OFFERS: Record<string, string>;
 export declare const CODE_LINKS: Record<string, string>;
+export declare const RETIRED_CODES: Set<string>;
 export declare const STORE_SPELLING: Record<string, string>;
 export declare function cleanOffer(raw: string | null | undefined): string | null;
 export declare function cleanStore(store: string): string;

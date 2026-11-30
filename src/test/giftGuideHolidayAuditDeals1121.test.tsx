@@ -52,7 +52,9 @@ describe("deal cards never outlive their sale (holiday audit 1121, High)", () =>
       for (const [ymd, has] of [[expires, true], [plus(expires, 1), false]] as const) {
         const { container } = render(<MemoryRouter><GiftGuideDeals day={day} now={new Date(`${ymd}T18:00:00Z`)} /></MemoryRouter>);
         // Polish audit 1122 #12: a card has no "Shop" line now; wait for a card (or the all-ended line).
-        await waitFor(() => expect(container.querySelector("[data-gift-deal]") ?? screen.queryByText(/These deals have ended/)).toBeTruthy());
+        // cm-fix-1130: after every top deal has ended the page can still list codes and sales (no card, no all-ended
+        // line), so "loaded" is: a card, the all-ended line, or the deals no longer loading beside the codes or sales.
+        await waitFor(() => expect(container.querySelector("[data-gift-deal]") ?? screen.queryByText(/These deals have ended/) ?? (container.querySelector("[data-gift-deals-loading]") ? null : container.querySelector("[data-gift-codes], [data-gift-sales]"))).toBeTruthy());
         expect(!!container.querySelector(`[data-gift-deal-code="${d.code}"]`), `${d.brand} ${d.code} on ${ymd}`).toBe(has);
         cleanup();
       }

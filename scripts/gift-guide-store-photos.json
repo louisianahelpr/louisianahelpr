@@ -176,6 +176,13 @@
    "page": "https://www.keurig.com/",
    "note": "Owner 11-22 #10: the code covers K-Cup pods across the store and keurig.com blocks fetching, so the brand's clean logo (transparent, Wikimedia Commons SVG)."
   },
+  "Kiehl's": {
+   "file": "kiehls.webp",
+   "product": "Kiehl's Advent Calendar 2026",
+   "image": "https://static.shopmy.us/uploads/pretty-prod-1757523201093",
+   "page": "https://go.shopmy.us/p-107817767",
+   "note": "cm-fix-1130: ShopMy's copy of the kiehls.com product photo (kiehls.com returned 403), cut out with scripts/gift-guide-cutout.swift"
+  },
   "Kevin Murphy": {
    "file": "kevin-murphy.webp",
    "product": "KEVIN.MURPHY ANGEL.WASH shampoo",
@@ -301,6 +308,13 @@
    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Scheels_logo.svg",
    "page": "https://www.scheels.com/",
    "note": "Owner 11-22 #10: its sales are store-wide brand sales (Smartwool, adidas, Crocs, Jordan, Nike), so the brand's clean logo (transparent, Wikimedia Commons SVG)."
+  },
+  "Solid & Striped": {
+   "file": "solid-and-striped.webp",
+   "product": "Solid & Striped dress from the One Day Dress Event",
+   "image": "https://www.solidandstriped.com/cdn/shop/files/13_SU26-R3458VIS-SBD_001.jpg",
+   "page": "https://solidandstriped.com/collections/cyber-monday-dress-event",
+   "note": "cm-fix-1130: the store's own photo, cut out with scripts/gift-guide-cutout.swift"
   },
   "SharkNinja": {
    "file": "sharkninja.webp",

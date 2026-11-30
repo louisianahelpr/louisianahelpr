@@ -8,7 +8,7 @@
  * and then only Cyber Monday's.
  *
  * @mutate src/content/giftGuideCodes.json | "expires":"2026-11-30","embargo":true,"href":"https://go.shopmy.us/p-107283587" | "expires":"2026-11-30","href":"https://go.shopmy.us/p-107283587"
- * @mutate src/content/giftGuideCodes.json | "dates":"Nov 24 – 30","starts":"2026-11-24","expires":"2026-11-30","href":"https://clubrecess.com/collections/black-friday" | "dates":"Nov 24 – 30","starts":"2026-11-24","href":"https://clubrecess.com/collections/black-friday"
+ * @mutate src/content/giftGuideCodes.json | "dates":"Nov 24 – 30","starts":"2026-11-24","expires":"2026-11-30","href":"https://clubrecess.com/" | "dates":"Nov 24 – 30","starts":"2026-11-24","href":"https://clubrecess.com/"
  * @mutate src/content/giftGuideCodes.json | "code":"TAKE20","offer":"Cyber Monday: up to 50% off eligible styles" | "code":"TAKE 20","offer":"Cyber Monday: up to 50% off eligible styles"
  * @mutate src/content/giftGuideCodes.json | "offer":"Free gifts with purchase at $67, $107 and $147","expires":"2026-11-27" | "offer":"Free gifts with purchase at $67, $107 and $147"
  * @mutate src/content/giftGuideCodes.json | "expires":"2026-12-04","href":"https://go.shopmy.us/p-109784016" | "expires":"2026-12-04","href":"https://go.shopmy.us/p-109784375"
@@ -26,7 +26,7 @@ const ADDED: { store: string; code: string; offer: RegExp; expires: string; on?:
   { store: "Zappos", code: "", offer: /^Early Black Friday sale: up to 50% off/, expires: "2026-11-30" },
   { store: "Zappos", code: "", offer: /^30% off On Cloudtilt and Cloudsurfer 2$/, expires: "2026-12-01" },
   { store: "Zappos", code: "TAKE20", offer: /^Cyber Monday: up to 50% off/, expires: "2026-11-30" },
-  { store: "Club Recess", code: "", offer: /^Black Friday through Cyber Monday: .*LEXI5 stacks$/, expires: "2026-11-30" },
+  { store: "Club Recess", code: "", offer: /^Up to 45% off sitewide: .*LEXI5 stacks$/, expires: "2026-11-30" },
   // Second pass (lead 11-23: our ShopMy earning links made 1:46-2:12 PM, deals-queue-1123.md "LINKS MADE"); each
   // link is exactly the one made for that brand.
   { store: "Dream Pairs", code: "BLC521", offer: /^50% off plus free shipping$/, expires: "2026-12-10", href: "https://go.shopmy.us/p-109798166" },

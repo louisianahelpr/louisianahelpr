@@ -12,7 +12,7 @@ import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
 // silently understated every total whose fee carried cents.
 import { formatPriceExact } from "@/lib/format";
 import type { usePostJobForm } from "./usePostJobForm";
-import { PLACEHOLDER_BLOCK, detailsBlocker } from "./detailsBlocker";
+import { PLACEHOLDER_BLOCK, blockerWords, detailsBlocker } from "./detailsBlocker";
 import { focusFirstPlaceholder } from "./focusFirstPlaceholder";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { usePrefillOpensDetails } from "./usePrefillOpensDetails";
@@ -484,7 +484,7 @@ export function FormStep({ form }: FormStepProps) {
               size="lg"
               onClick={() => { setPage?.(backTo.page); if (backTo.label === PLACEHOLDER_BLOCK) refusePlaceholders(); }}
             >
-              <span className="min-w-0 whitespace-normal text-center leading-tight">{backTo.label}</span>
+              <span className="min-w-0 whitespace-normal text-center leading-tight">{blockerWords(backTo.label)}</span>
             </Button>
           ) : !lastPage ? (
             <Button
@@ -497,7 +497,7 @@ export function FormStep({ form }: FormStepProps) {
               aria-disabled={!pagePressable}
               onClick={goOn}
             >
-              <span className="min-w-0 whitespace-normal text-center leading-tight">{pageLabel}</span>
+              <span className="min-w-0 whitespace-normal text-center leading-tight">{blockerWords(pageLabel)}</span>
             </Button>
           ) : (
           <Button
@@ -514,7 +514,7 @@ export function FormStep({ form }: FormStepProps) {
                 Truncate the label and keep the budget chip un-shrunk so
                 it always stays readable. */}
             <span className="inline-flex items-center gap-2 min-w-0 max-w-full">
-              <span className="truncate min-w-0">{submitLabel}</span>
+              <span className="truncate min-w-0">{blockerWords(submitLabel)}</span>
               {/* The budget the poster typed, the same number as the field
                   and the "Use $X" chip. Owner, 2026-10-01: "Use 65, 55 went
                   in the box and like 61 was in the button. It all needs to be

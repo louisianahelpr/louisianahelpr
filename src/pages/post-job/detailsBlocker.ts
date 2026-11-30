@@ -1,4 +1,5 @@
 import { hasUnfilledPlaceholders } from "@/lib/postingTemplates";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { TITLE_MAX, DESCRIPTION_MAX } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
 
@@ -30,4 +31,21 @@ export function detailsBlocker(f: { title: string; description: string; category
   if (contactLeakFieldError(f.title, "job title") || contactLeakFieldError(f.description, "job description"))
     return "Remove contact details to continue";
   return null;
+}
+
+/**
+ * A blocker's words in the reader's language, for display only (audit 11-30 High #4: "Add a title to continue" stayed
+ * English under Español). The blockers stay English as data (FormStep compares PLACEHOLDER_BLOCK); English as written.
+ */
+const BLOCKER_KEYS: Record<string, string> = {
+  "Add a title to continue": "jh.pj.addTitle",
+  "Shorten the title to continue": "jh.pj.shortenTitle",
+  "Add a description to continue": "jh.pj.addDescription",
+  "Shorten the description to continue": "jh.pj.shortenDescription",
+  "Pick a category to continue": "jh.pj.pickCategory",
+  [PLACEHOLDER_BLOCK]: "jh.pj.placeholders",
+  "Remove contact details to continue": "jh.pj.removeContact",
+};
+export function blockerWords(label: string): string {
+  return BLOCKER_KEYS[label] ? wordInLang(BLOCKER_KEYS[label], label) : label;
 }

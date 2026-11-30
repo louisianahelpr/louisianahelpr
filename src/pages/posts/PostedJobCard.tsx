@@ -194,9 +194,7 @@ function PostedJobCardInner({
               jobId={job.id} title={job.title}
               category={job.category}
               photo={job.photos?.[0] ?? null}
-              // Audit 11-30 High #5: category · town · day · time on one line (JobFaceMeta), not the bare date; open, the meta row below says it.
-              when={isExpanded ? "" : face.words}
-              meta={isExpanded ? null : face.meta}
+              when={isExpanded ? "" : face.words} meta={isExpanded ? null : face.meta} // audit 11-30 High #5: JobFaceMeta's one line; open, the meta row says it
               // The poster sees their own budget, never the Helpr's take-home (board 14; 09-24 rule).
               money={`$${formatPrice(job.budget)}`}
               // Open, the strip stands down: the body below says all of it (collapsedStatusSentence).

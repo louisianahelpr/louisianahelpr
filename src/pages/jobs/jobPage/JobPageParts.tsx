@@ -4,6 +4,7 @@
  * Rust is money only (spec §1.1); every figure comes from the job row or the
  * real fee rule, or it is not shown (§1.5).
  */
+import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -326,15 +327,23 @@ export function RevisionAsk({ job, side, posterFirst }: { job: JobPageRow; side:
   if (job.status !== "revision_requested") return null;
   const note = (job.revision_note ?? "").trim();
   // Q2668: once the Helpr marked the fix done, no deadline is left to meet here (the step line says who checks it, by when).
-  const dueMs = job.revision_completed_at ? NaN : Date.parse(job.revision_deadline ?? "");
-  if (!note && Number.isNaN(dueMs)) return null;
-  const due = Number.isNaN(dueMs) ? null : new Date(dueMs).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  // Audit 11-30 Medium #23: "sent" is the tracker's own test (workIsBackWithHelper: a resubmission after the ask counts,
+  // not only revision_completed_at), so a sent fix says when it was sent, never "Fix it ... by Thu, Nov 12" 18 days on.
+  const sent = !!job.revision_requested_at && !workIsBackWithHelper(job);
+  const sentAt = sent ? (job.revision_completed_at ?? job.helper_completed_at ?? null) : null;
+  const dueMs = sent ? NaN : Date.parse(job.revision_deadline ?? "");
+  const stamp = (ms: number, withClock: boolean) => new Date(ms).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", ...(withClock ? { hour: "numeric", minute: "2-digit" } : {}) });
+  const sentLine = sentAt && !Number.isNaN(Date.parse(sentAt)) ? `${side === "poster" ? "The fix was sent on" : "You sent the fix on"} ${stamp(Date.parse(sentAt), false)}.` : null;
+  if (!note && Number.isNaN(dueMs) && !sentLine) return null;
+  const due = Number.isNaN(dueMs) ? null : stamp(dueMs, true);
+  const overdue = !Number.isNaN(dueMs) && dueMs < Date.now();
   const whose = side === "poster" ? "Your note" : posterFirst?.trim() ? `${posterFirst.trim()}'s note` : "Their note";
   return (
     <section aria-label="What to fix" data-revision-ask="" className={CARD}>
       <p className="text-ds-15 font-semibold">What to fix</p>
       {note && <p className="mt-1.5 whitespace-pre-line text-ds-14 [overflow-wrap:anywhere]"><span className="font-semibold">{whose}: </span>{note}</p>}
-      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{side === "poster" ? "The fix is due by" : "Fix it and mark it done by"} {due}.</p>}
+      {sentLine && <p data-revision-sent="" className="mt-1.5 text-ds-13 text-muted-foreground">{sentLine}</p>}
+      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it and mark it done by"} ${due}.`}</p>}
     </section>
   );
 }

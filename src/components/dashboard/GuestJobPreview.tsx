@@ -89,7 +89,8 @@ export function guestJobArea(location: string | null | undefined): string | null
   if (!town) return null;
   // Design audit areas 11-18 #5: "New Orleans" is Orleans Parish (parishForTown knows a parish's primary city).
   const parish = parishForTown(town);
-  return parish ? parishLabel(parish) : town;
+  // Audit 11-30 High #4: "Parroquia Orleans" for a Spanish reader.
+  return parish ? wordInLang("jh.g.parish", parishLabel(parish), { parish: parish.name }) : town;
 }
 
 /** Design audit areas 11-18 #1: a fact's label in the reader's language (the labels stay English as data). */
@@ -108,7 +109,7 @@ export const guestFactLabel = (label: string): string => (FACT_KEYS[label] ? wor
 /** The facts, in order, as label and value. Empty values are left out rather than guessed. */
 export function guestJobFacts(job: GuestJob, firstPayoutFeeDollars = 0): Array<{ label: string; value: string }> {
   const facts: Array<{ label: string; value: string }> = [];
-  if (job.category) facts.push({ label: "Category", value: categoryLabels[job.category] ?? formatCategory(job.category) });
+  if (job.category) facts.push({ label: "Category", value: wordInLang(`jc.${job.category}`, categoryLabels[job.category] ?? formatCategory(job.category)) });
   const town = job.location ? getCity(job.location).trim() : "";
   const area = guestJobArea(job.location);
   if (town && area && area !== town) facts.push({ label: "Town", value: town });

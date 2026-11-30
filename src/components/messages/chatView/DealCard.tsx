@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { jobStartTimeLabel } from "@/lib/jobDate";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import { jobDayLabelShort } from "@/lib/jobDateWindow";
 import { JobFaceMeta } from "@/components/job/JobFaceMeta";
 import { shortTime } from "@/components/job/JobMetaLine";
-import { getLang, t } from "@/lib/i18n/language";
+import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 import "@/lib/i18n/enMessages";
 
@@ -93,14 +94,6 @@ function hoursLeft(deadlineMs: number, now = Date.now()): string {
   const mins = Math.floor((deadlineMs - now) / 60_000);
   if (mins <= 0) return t("msg.dc.timesUp");
   return mins >= 60 ? t("msg.dc.hLeft", { n: Math.floor(mins / 60) }) : t("msg.dc.mLeft", { n: mins });
-}
-
-function clock(hhmm: string | null): string | null {
-  if (!hhmm) return null;
-  const [h, m] = hhmm.split(":").map(Number);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-  const d = new Date(2000, 0, 1, h, m);
-  return d.toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" });
 }
 
 function useDealCard(convo: Conversation, userId: string) {
@@ -268,16 +261,6 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
   });
   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue;
   const Icon = getCategoryIcon(job.category);
-  // Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line, not
-  // "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6).
-  const meta = (
-    <JobFaceMeta
-      category={job.category}
-      place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}
-      day={job.date_needed ? jobDayLabelShort(job) : null}
-      time={shortTime(clock(job.start_time))}
-    />
-  );
   const open = () =>
     navigate(
       viewerIsPoster
@@ -300,7 +283,16 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-sans font-semibold text-ds-14 leading-snug line-clamp-2 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--ink-deep))" }}>{job.title}</p>
-          <div className="mt-0.5 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">{meta}</div>
+          {/* Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line,
+              not "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6). */}
+          <div className="mt-0.5 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">
+            <JobFaceMeta
+              category={job.category}
+              place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}
+              day={job.date_needed ? jobDayLabelShort(job) : null}
+              time={shortTime(jobStartTimeLabel(job.start_time, null))}
+            />
+          </div>
         </div>
         {typeof job.budget === "number" && job.budget > 0 && !viewerIsPoster && (
           <HelprDealPrice job={{ ...job, budget: job.budget }} />

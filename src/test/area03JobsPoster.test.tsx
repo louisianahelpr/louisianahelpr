@@ -4,7 +4,7 @@
  * M12, the applicants list's empty words. English stays word for word.
  *
  * @mutate src/components/job-card/embeddedActivity.tsx |             allLabel={t("jp.all")}\n |
- * @mutate src/components/job-card/embeddedActivity.tsx | tab === "posted" ? postedGroupWords(t) : WORKING_CHIP_LABEL | tab === "posted" ? POSTED_GROUP_LABEL : WORKING_CHIP_LABEL
+ * @mutate src/components/job-card/embeddedActivity.tsx | tab === "posted" ? postedGroupWords(t) : Object.fromEntries | tab === "posted" ? POSTED_GROUP_LABEL : Object.fromEntries
  * @mutate src/components/job-card/ActivityBucketGroups.tsx | {all ? t("jp.showLess") : t("jp.seeAll", { n: list.length })} | {all ? "Show less" : `See all ${list.length}`}
  * @mutate src/lib/i18n/es.ts |   ...esJobPoster,\n |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | no Helpr has opened it yet. Share the link or boost it to reach more Helprs.` | no Helpr has opened it yet. Getting it in front of people is the first problem to solve.`

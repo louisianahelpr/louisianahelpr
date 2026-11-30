@@ -1,4 +1,5 @@
 import { hasPerk, tierDisplayName } from "@/lib/subscriptionTiers";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { usePaidTierBadge } from "@/hooks/usePaidTierBadge";
 import { TrustRow } from "@/components/TrustRow";
 import { PersonTile } from "@/components/PersonTile";
@@ -99,7 +100,7 @@ export function JobPosterCard({ job, repeatJobs, guest = false }: JobPosterCardP
       name={job.posterName?.trim() || POSTER_NAME_FALLBACK}
       avatarUrl={job.posterAvatarUrl}
       initials={posterInitials}
-      eyebrow="Posted by"
+      eyebrow={wordInLang("jh.postedBy", "Posted by")}
       rating={job.posterAvgRating}
       reviewCount={job.posterReviewCount}
       subline={

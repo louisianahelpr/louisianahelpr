@@ -523,6 +523,65 @@ describe("stripe-webhook edge function", () => {
       expect(typeof w.subscription_expires_at).toBe("string");
     });
 
+    // Q2865: a one-time checkout with metadata.tier but no billing_cycle is told apart from a permanent grant ONLY by
+    // its line item. When that lookup fails, granting would give a 30-day pass buyer a tier that never lapses (no
+    // subscription_expires_at, so expire-subscriptions never clears it). Fail closed: 500, so Stripe redelivers.
+    const tierOnlyPayment = (id: string) => ({
+      id,
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: `cs_${id}`,
+          mode: "payment",
+          customer: "cus_pass",
+          customer_email: "buyer@test.com",
+          client_reference_id: "user-1",
+          metadata: { tier: "pro", user_id: "user-1" },
+        },
+      },
+    });
+
+    it("Q2865: a failed line-item lookup on a tier-only one-time checkout grants nothing and asks Stripe to redeliver", async () => {
+      const fn = await loadConfigured();
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue(tierOnlyPayment("evt_pass_lookup_down"));
+      stripeMock.checkout.sessions.listLineItems.mockRejectedValue(new Error("stripe down"));
+
+      const res = await fn.fetch(webhookRequest(fn, "{}"));
+      expect(res.status).toBe(500);
+      expect(stripeMock.checkout.sessions.listLineItems).toHaveBeenCalled();
+      expect(profileWrite()).toBeUndefined();
+      expect(scenario.writes.find((w) => w.table === "stripe_webhook_events" && w.op === "delete")).toBeDefined();
+    });
+
+    it("Q2865: a pass marked billing_cycle one_time is still granted (with expiry) when the line-item lookup fails", async () => {
+      const fn = await loadConfigured();
+      const ev = tierOnlyPayment("evt_pass_cycle_lookup_down");
+      ev.data.object.metadata = { tier: "pro", user_id: "user-1", billing_cycle: "one_time" } as typeof ev.data.object.metadata;
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue(ev);
+      stripeMock.checkout.sessions.listLineItems.mockRejectedValue(new Error("stripe down"));
+
+      const res = await fn.fetch(webhookRequest(fn, "{}"));
+      expect(res.status).toBe(200);
+      expect(stripeMock.checkout.sessions.listLineItems).toHaveBeenCalled();
+      const w = profileWrite()!;
+      expect(w.subscription_tier).toBe("pro");
+      expect(w.subscription_billing_cycle).toBe("one_time");
+      expect(typeof w.subscription_expires_at).toBe("string");
+    });
+
+    it("Q2865: a tier-only one-time checkout whose line item is a pass product gets the 30-day expiry", async () => {
+      const fn = await loadConfigured();
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue(tierOnlyPayment("evt_pass_lookup_ok"));
+      stripeMock.checkout.sessions.listLineItems.mockResolvedValue({ data: [{ price: { product: "prod_U8rTPMHf6IQnGE" } }] });
+
+      const res = await fn.fetch(webhookRequest(fn, "{}"));
+      expect(res.status).toBe(200);
+      const w = profileWrite()!;
+      expect(w.subscription_tier).toBe("pro");
+      expect(w.subscription_billing_cycle).toBe("one_time");
+      expect(typeof w.subscription_expires_at).toBe("string");
+    });
+
     it("stores cancel_at_period_end so the card can say 'Ends' instead of 'Renews'", async () => {
       const fn = await loadConfigured();
       stripeMock.customers.retrieve.mockResolvedValue({ id: "cus_1", email: "buyer@test.com" });

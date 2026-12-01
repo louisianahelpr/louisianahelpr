@@ -14,7 +14,6 @@ import { EXTRAS_WORDS, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftGuideTop10 } from "./GiftGuideTop10";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { HOLIDAY_DEALS_ID, useHolidayDealsLive } from "./useHolidayDealsLive";
 
 /**
  * OWNER 11-21 ~5:05 PM ("put the top 10 items back when you open the guide"): the "Top 10 gifts" row sits right under
@@ -150,11 +149,8 @@ export function GiftGuideLanding() {
   const { search, hash } = useLocation();
   // Owner 11-21: "if I click find a gift in 3 steps the guides shouldn't be opened up here. only the section I click in
   // the left panel should be displayed, nothing else": the finder view is the finder alone.
-  const finder = finderAsked(search, hash);
+  if (finderAsked(search, hash)) return <FinderView />;
   const today = louisianaDay(new Date());
-  // Audit 12-1 #18: called before the finder's early return (hooks run in the same order); the finder view loads no count.
-  const holidayDeals = useHolidayDealsLive(today, !finder);
-  if (finder) return <FinderView />;
   const cm = dealDay("cyber-monday");
   const cyberMonday = cm && today <= cm.day ? cm : null;
   const giveawayDay = giveawayDayLine(today);
@@ -177,13 +173,6 @@ export function GiftGuideLanding() {
       {cyberMonday && (
         <Link to={`/gift-guides/${cyberMonday.id}`} className="gg-cm-row" data-gift-cm-row="">
           <span>{G.cyberMondayRow(today === cyberMonday.day)}</span><span aria-hidden="true">›</span>
-        </Link>
-      )}
-      {/* Audit 12-1 #18: from Dec 1, the same slim row to Holiday Deals while that page lists something
-          (useHolidayDealsLive; the count loads after the hub draws). */}
-      {!cyberMonday && holidayDeals && (
-        <Link to={`/gift-guides/${HOLIDAY_DEALS_ID}`} className="gg-cm-row" data-gift-holiday-deals-row="">
-          <span>{G.holidayDealsRow}</span><span aria-hidden="true">›</span>
         </Link>
       )}
       <GiftGuideTop10 />

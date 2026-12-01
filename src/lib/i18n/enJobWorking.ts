@@ -26,6 +26,15 @@ export const enJobWorking = {
   "jw.dayPassedNobody": "the person who posted this job",
   "jw.confirmBelow": "Confirm the job below to unlock the next step",
   "jw.jobDesc": "Job description",
+  "jw.page.apply": "Apply",
+  "jw.page.viewApp": "View application",
+  "jw.page.browse": "Browse jobs",
+  "jw.page.openInJobs": "Open in Jobs",
+  "jw.page.addrLater": "The street address is shared once you're offered the job.",
+  "jw.page.applyTitle": "Apply for this job",
+  "jw.share.copied": "Link copied to clipboard",
+  "jw.share.share": "Share this job",
+  "jw.share.copy": "Copy a link to this job",
 } as const;
 
 addEnglish(enJobWorking);

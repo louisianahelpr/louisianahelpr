@@ -36,6 +36,6 @@ describe("the Helpr's own page after they cancelled (Q2673)", () => {
     expect(page).toContain("((!party && !open) || cancelledByMe);");
     // closedToMe already hides the price, the money notes and the address line (Q2595).
     expect(page).toContain("const helprPrice = isPoster || closedToMe ? null :");
-    expect(page).toMatch(/!isPoster && !isHired && !closedToMe && !instantUntil && viewer\.action\.kind !== "see_offer" && <p[^>]*>The street address is shared/);
+    expect(page).toMatch(/!isPoster && !isHired && !closedToMe && !instantUntil && viewer\.action\.kind !== "see_offer" && <p[^>]*>\{t\("jw\.page\.addrLater"\)\}/);
   });
 });

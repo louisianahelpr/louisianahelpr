@@ -9,7 +9,7 @@
  * The fix: jobEyebrow (src/pages/jobs/jobPage/jobEyebrow.ts) prints the category alone when it already says the
  * group; otherwise "Home · Cleaning". This test walks EVERY category of every group, so a new one is checked too.
  *
- * @mutate src/pages/jobs/jobPage/jobEyebrow.ts | return [...stems(group)].some((w) => own.has(w)) ? label : `${group} · ${label}`; | return `${group} · ${label}`;
+ * @mutate src/pages/jobs/jobPage/jobEyebrow.ts | return [...stems(group)].some((w) => own.has(w)) ? word : `${wordInLang(`postJob.group.${id}`, group)} · ${word}`; | return `${wordInLang(`postJob.group.${id}`, group)} · ${word}`;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {eyebrow}</p> | {`Yard · ${eyebrow}`}</p>
  */
 import { readFileSync } from "node:fs";

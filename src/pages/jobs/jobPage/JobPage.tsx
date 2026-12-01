@@ -69,6 +69,7 @@ import { JobProofPhotos } from "@/components/jobs/JobProofPhotos";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobs";
 import "@/lib/i18n/enJobPoster";
+import "@/lib/i18n/enJobWorking";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { isSellForMeJob, SELL_FOR_ME_DONE_NOTE } from "@/lib/declutter/sellForMe";
@@ -83,7 +84,6 @@ import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 
 /** The hired Helpr's way to this job's card on the Jobs tab, one name everywhere (Q2598). */
-const OPEN_IN_JOBS = "Open in Jobs";
 
 const DisputeTimelineDialog = lazy(() => import("@/components/DisputeTimelineDialog").then((m) => ({ default: m.DisputeTimelineDialog })));
 const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ default: m.ReviewForm })));
@@ -289,7 +289,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     const msg: RowAction | null = job.customer_id && !job.is_group_job ? { key: "message", label: `Message ${posterFirst ?? "them"}`, go: messagePoster } : null;
     // Q2598 (Jobs audit 1102b row 12, JA-18 / A3-12): ONE name for this menu, "Open in Jobs", alone or in a pair
     // (it read "Open in Jobs" in a pair and "Open in working" in More options).
-    const work: RowAction = { key: "working", label: OPEN_IN_JOBS, go: openWorking };
+    const work: RowAction = { key: "working", label: t("jw.page.openInJobs"), go: openWorking };
     // JA-18: a face that opens the Working card ("See your crew steps") IS "Open in working": never both.
     // A continue day still ahead (Auditor 11, 11-01): the server refuses "done" until that day (continue_day_ahead),
     // so the row never leads with Mark job complete then; Message leads and the note under it says when.
@@ -341,17 +341,17 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     : instantUntil
       ? null
     : viewer.action.kind === "open_working"
-      ? { label: OPEN_IN_JOBS, go: openWorking }
+      ? { label: t("jw.page.openInJobs"), go: openWorking }
       // JA-17: an offer is answered on this page (PageOfferPanel below), never by leaving it for the Working card.
       : viewer.action.kind === "see_offer"
         ? null
         : viewer.action.kind === "view_application"
-          ? { label: "View application", go: () => navigate(highlight) }
+          ? { label: t("jw.page.viewApp"), go: () => navigate(highlight) }
           : viewer.action.kind === "apply" && canApply
             // The apply sheet opens over THIS page (F9), the flow Home runs (PageApplySheet).
-            ? { label: "Apply", go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") }
+            ? { label: t("jw.page.apply"), go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") }
             : closedToMe
-              ? { label: "Browse jobs", go: () => navigate("/browse") }
+              ? { label: t("jw.page.browse"), go: () => navigate("/browse") }
               : null;
 
   // JA-48 / JA-49: an offer or a booking out to one Helpr; the page waits on them, never on "more applicants".
@@ -569,7 +569,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{SELL_FOR_ME_DONE_NOTE}</p>
             )}
             {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
-            {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">The street address is shared once you're offered the job.</p>}
+            {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>
           {/* Helpr Guarantee (owner 2026-10-27), small, under the card (mockups 4 and 5). */}
           <div data-job-guarantee="" className="empty:hidden">

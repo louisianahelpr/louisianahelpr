@@ -9,6 +9,9 @@
  *       not the 48px authMain buttons of Log in. #101 the Contact support link pre-filled an English subject.
  *   #65 the gift-card email's claim link, opened signed out, said "Log in to see your profile" and never named the gift.
  * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE; |
+ *   #98 Finish your profile: "Public — shown…" kept an em dash and "you're in" a straight apostrophe.
+ *   #104 a missing job's deep link titled itself "Job" over a Spanish body.
+ * @mutate src/pages/jobs/JobDetail.tsx | job.title : w("jobPage.title", "Job"); | job.title : "Job";
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
@@ -36,6 +39,7 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 import Navbar from "@/components/Navbar";
 import { GIFT_CLAIM_NOTICE, gatedPageNotice, loginNotice, loginNoticeInLang } from "@/pages/auth/loginNotice";
 import { enPublic } from "@/lib/i18n/enPublic";
+import { enScreens } from "@/lib/i18n/enScreens";
 import { ConfirmLinkPanel } from "@/pages/auth/signupPending/ConfirmLinkPanel";
 import {
   AUTH_RATE_LIMIT_MESSAGE,
@@ -148,5 +152,17 @@ describe("walk 12-1 front door", () => {
     await ensureLangLoaded();
     expect(loginNoticeInLang(GIFT_CLAIM_NOTICE)).toBe(es["ln.p.giftClaim"]);
     expect(es["ln.p.giftClaim"]).toContain(es["authTabs.signup"]);
+  });
+
+  it("#98 the profile gate's words: no em dash, curly apostrophe", () => {
+    expect(enScreens["profileGate.photoPublic"]).toBe("Public: shown on your profile to anyone on Helpr.");
+    expect(enScreens["profileGate.consentIntro"]).toContain("you’re in");
+    expect(enScreens["profileGate.consentIntro"]).not.toContain("'");
+  });
+
+  it("#104 a job deep link with no job falls back to the dictionary's title, Trabajo in Spanish", () => {
+    const src = code("src/pages/jobs/JobDetail.tsx");
+    expect(src).toContain('job.title : w("jobPage.title", "Job");');
+    expect(es["jobPage.title"]).toBe("Trabajo");
   });
 });

@@ -134,12 +134,13 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       // Cancelling a request that never confirmed: no opt-out is recorded (the server writes one only for a
       // member who was opted in), so say what really happened.
       const cancellingRequest = !optIn && !optedIn;
-      // Q2870: say which language the consent box was shown in, so a Spanish opt-in is stamped with the Spanish
-      // consent version (sms-v2-es). Until migration 20261201083040 is live the 3-argument call is unknown
-      // (PGRST202): ask again the old way rather than fail the opt-in.
+      // Q2870: a Spanish opt-in says so (p_lang 'es'), so it is stamped with the Spanish consent version (sms-v2-es).
+      // Everything else is the 2-argument call, which the server answers as English ('sms-v2') both before and after
+      // migration 20261201083040; only a Spanish opt-in made before that migration is live gets an error (and can
+      // retry). No PGRST202 fallback: the repo reads PGRST202 only through isMissingRpcNamed
+      // (src/test/missingRpcIsNamed.test.ts), which rightly calls a known function's other signature a real failure.
       const args = { p_opt_in: optIn, p_phone: optIn ? phone : "" };
-      let res = await supabase.rpc("set_sms_consent", optIn ? { ...args, p_lang: getLang() } : args);
-      if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args);
+      const res = await supabase.rpc("set_sms_consent", optIn && getLang() === "es" ? { ...args, p_lang: "es" } : args);
       if (res.error) {
         toast.error(rpcErrorMessage("set_sms_consent", res.error) ?? t("np.sms.saveErr"));
         return;

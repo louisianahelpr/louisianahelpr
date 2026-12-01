@@ -534,7 +534,8 @@ describe("the photo-first Declutter item page", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Share this item" }));
     await waitFor(() => expect(shared).toHaveLength(1));
     expect(shared[0]).toMatchObject({ title: "Oak rocking chair", url: `https://www.louisianahelpr.com/declutter/item/${ID}` });
-    expect((shared[0] as { text: string }).text).toContain("$40");
+    // Audit 11-30 #42 (owner 11-30): the share text carries the buyer's ONE price, fee included ($42.70 for a $40 item).
+    expect((shared[0] as { text: string }).text).toContain("$42.70");
   });
 
   // Owner pick 1 (11-08): on a phone Make offer and Buy now ride in ONE bar fixed on the bottom edge, from the first

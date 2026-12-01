@@ -70,6 +70,7 @@ const STORE_DIRECTORY: Record<string, string> = {
   "src/content/giftGuideCoverSlugs.ts": "generated: the slugs of gift guides with a cover file, including the By store guides store-walmart and store-wayfair",
   "src/content/giftGuidePicks.ts": "the gift guides' researched store pages and their sales (generated: every store we hold an affiliate link for)",
   "src/content/giftGuides.ts": "the /gift-guides landing's By store card line (\"Target, Walmart & more\", calm landing 2026-11-20): the same By store directory",
+  "src/content/giftGuidesEs.ts": "the Spanish twin of that By store card line (\"Target, Walmart y más\", round 2 12-01): the same By store directory",
 };
 
 const isSource = (f: string) =>

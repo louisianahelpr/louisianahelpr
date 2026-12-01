@@ -150,6 +150,7 @@ describe("no read runs inside Vite's dynamic-import wrapper", () => {
       "src/components/admin/adminRailBadges.ts": 2, // m?.fetchX picks the queue fetcher; an empty module gives undefined and the query waits on untilReload(), so nothing is dropped (knip reads the member off the import here)
       "src/lib/celebrate.ts": 1, // confetti: a decoration, nothing is lost
       "src/lib/i18n/language.ts": 1, // resets `loading`: the next call loads Spanish
+      "src/content/giftGuidesLang.ts": 1, // round 2 (12-01): the guides' Spanish words; resets `loading` like language.ts, the guides stay English and the next call loads them
       "src/lib/lifecycleErrors.ts": 3, // Q1883: error-logger send for a lost admin-copy chunk; B48: the refusal words not loaded yet (rpcTable, lifecycleErrorMessage) answer null and send for them, so the next ask has them
       "src/lib/sentry.ts": 1, // Replay start
       "src/lib/signupSource.ts": 1, // the sign-up source report: not marked sent, so the next load sends it (Q2705 boot cut)

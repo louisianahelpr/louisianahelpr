@@ -60,7 +60,8 @@ describe("board 192: share after listing", () => {
     items.a = { ...LAMP, pickup_address: "1234 Example St" };
     renderListed("a", "live");
     const card = await screen.findByRole("group", { name: "Preview of the link" });
-    expect(card.textContent).toContain("Mid-century lamp · $40");
+    // Audit 11-30 #42 (owner 11-30): the buyer's ONE price, fee included ($42.70 for a $40 item).
+    expect(card.textContent).toContain("Mid-century lamp · $42.70");
     expect(card.textContent).toContain("Delcambre · on Louisiana Helpr");
     expect(card.textContent).not.toContain("Example St");
     fireEvent.click(within(screen.getByTestId("what-next-sheet")).getByRole("button", { name: "Copy link" }));

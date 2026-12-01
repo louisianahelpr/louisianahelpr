@@ -2178,7 +2178,7 @@
    "priceAt": "2026-11-24",
    "section": "Toys and playsets",
    "sectionId": "bluey-toys-and-playsets",
-   "age": "kids"
+   "age": "8+"
   },
   {
    "id": "BLT01",
@@ -2506,7 +2506,7 @@
    "priceAt": "2026-11-24",
    "section": "Plush",
    "sectionId": "bluey-plush",
-   "age": "all",
+   "age": "3+",
    "ownerAdd": true
   },
   {

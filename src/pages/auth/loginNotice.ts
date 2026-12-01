@@ -71,7 +71,7 @@ export function loginNotice(o: {
 const SESSION_LOST_NOTICE = "You were signed out on this browser. Log back in and we’ll take you right back to where you were.";
 const INACTIVITY_NOTICE = "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.";
 /** Audit 12-1 #65: a gift-card claim link opened signed out names the gift (one short line, polish 11-27 #4). */
-export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card.";
+const GIFT_CLAIM_NOTICE = "Log in to claim your gift card.";
 /** Polish audit 11-27 #4: one short line per page, the same "Log in to …" pattern everywhere. */
 const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 /** Log in from an open job a guest was reading (guestLogInUrl): it is public, so never "only visible to". */

@@ -205,6 +205,13 @@ export const enAccount = {
   "sec.seen.d": "{n}d ago",
   "sec.seen.signIns": "{n} sign-ins",
   // Audit 11-30 #96: the toast after a file download on the web (nativeShare.ts confirmDownloaded).
+  "dl.notPaid": "That job isn't paid yet, so it isn't on Posted. Open it to pay for it.",
+  "dl.notOnPosted": "That job is no longer in Posted.",
+  "dl.orderMissing": "We couldn't find that order. It may have been cancelled or belong to another account.",
+  "dl.noTeamMsg": "There's no message from the Louisiana Helpr Team yet.",
+  "dl.threadFailed": "Couldn't open that conversation — please try again.",
+  "dl.threadGone": "This conversation isn't available.",
+  "dl.linkGone": "This conversation link is no longer available.",
   "dl.title": "Downloaded",
   "dl.where": "{file} is in your browser's downloads.",
 } as const;

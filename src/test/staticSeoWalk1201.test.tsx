@@ -9,6 +9,10 @@
  *   #58 /holidays/hire-a-helpr: in Español only the site header was Spanish.
  * @mutate src/pages/info/holidays/HolidayHire.tsx | const helpTitle = (h: { title: string }, i: number) => wl(`pub.hol.help${i}Title`, h.title); | const helpTitle = (h: { title: string }, _i: number) => h.title;
  * @mutate src/pages/info/holidays/HolidayHire.tsx | {wl("pub.hol.postThis", "Post this job")} | Post this job
+ *   #59 "Skip to content" skipped nothing on the public frame: #main-content holds the header, so the next Tab was
+ *       "Helpr home" again. The skip link now moves focus to the page body under the header.
+ * @mutate src/components/marketing/PublicLayout.tsx |       e.preventDefault();\n      content.focus(); |       return;
+ * @mutate src/components/marketing/PublicLayout.tsx | <div ref={contentRef} tabIndex={-1} | <div ref={contentRef}
  * @mutate src/pages/info/HireTownPage.tsx |   // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.\n  useLanguage(); |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -29,6 +33,9 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 
 import HireTownPage from "@/pages/info/HireTownPage";
+import PublicLayout from "@/components/marketing/PublicLayout";
+import { SkipToContent } from "@/components/SkipToContent";
+import { fireEvent } from "@testing-library/react";
 import { TOWN_PAGE_SERVICES } from "@/lib/townPages.mjs";
 import HolidayHire from "@/pages/info/holidays/HolidayHire";
 import { HOLIDAY_HELP, HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
@@ -112,5 +119,24 @@ describe("walk 12-1 static pages in Spanish", () => {
     for (const english of ["The holidays are busy", "Find work", "What a Helpr can do", "Post this job", "Hang Christmas lights", "How it works", "Post what you need", "Christmas lights and holiday events"]) {
       expect(main, english).not.toContain(english);
     }
+  });
+
+  it("#59 on the public frame the skip link lands past the header, so the next Tab is the page's first control", () => {
+    render(
+      <MemoryRouter initialEntries={["/holidays"]}>
+        <SkipToContent />
+        <main id="main-content"><PublicLayout><button type="button">First in the page</button></PublicLayout></main>
+      </MemoryRouter>,
+    );
+    const skip = document.querySelector<HTMLAnchorElement>("[data-skip-link]")!;
+    expect(fireEvent.click(skip)).toBe(false); // the default jump to #main-content is replaced
+    const content = document.querySelector<HTMLElement>("[data-public-content]")!;
+    expect(document.activeElement).toBe(content);
+    expect(content.tabIndex).toBe(-1);
+    expect(content.contains(screen.getByRole("button", { name: "First in the page" }))).toBe(true);
+    // The header (with "Helpr home") sits before the content, outside it.
+    const home = document.querySelector('a[aria-label="Helpr home"]');
+    expect(home).toBeTruthy();
+    expect(content.contains(home)).toBe(false);
   });
 });

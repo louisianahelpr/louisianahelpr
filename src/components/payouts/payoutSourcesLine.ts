@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/i18n/language";
 import { useFeature } from "@/hooks/useFeature";
 
 /**
@@ -12,6 +13,12 @@ function payoutSourcesLine({ declutter, shops }: { declutter: boolean; shops: bo
   if (declutter) names.push("Declutter");
   if (shops) names.push("your shop");
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  // Audit 12-1 #45: Spanish names the same sections in its own words.
+  if (getLang() === "es") {
+    const esNames = names.map((n) => (n === "Jobs" ? "Trabajos" : n === "your shop" ? "su tienda" : n));
+    const esList = esNames.length === 1 ? esNames[0] : `${esNames.slice(0, -1).join(", ")} y ${esNames[esNames.length - 1]}`;
+    return `Agregue un banco una vez. Cada pago de ${esList} llega ahí.`;
+  }
   return `Add a bank once. Every payout from ${list} goes there.`;
 }
 

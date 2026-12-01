@@ -372,7 +372,7 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
 // @mutate src/components/payouts/payoutSourcesLine.ts |   if (shops) names.push("your shop"); |   names.push("your shop");
 // @mutate src/components/PayoutSetupForm.tsx |   const checking = !!status?.connected && !!status?.details_submitted && !status?.payouts_enabled && (status?.requirements?.length ?? 0) === 0; |   const checking = false;
 // @mutate src/components/PayoutSetupForm.tsx |   const didNotConnect = !!needsMoreInfo && !!status?.details_submitted; |   const didNotConnect = false;
-// @mutate src/components/PayoutSetupForm.tsx |                 Bank ending {payoutBank.last4}. |                 Bank ending.
+// @mutate src/components/PayoutSetupForm.tsx |                 {wordInLang("mny.ps.bankEnding", `Bank ending ${payoutBank.last4}.`, { last4: payoutBank.last4 })} |                 Bank ending.
 // @mutate src/components/PayoutSetupForm.tsx |       {!setupPaused && !isFullyOnboarded && !checking && ( |       {!setupPaused && !isFullyOnboarded && (
 describe("PayoutSetupForm, board 87's four states", () => {
   const text = () => (document.body.textContent ?? "").replace(/\s+/g, " ");

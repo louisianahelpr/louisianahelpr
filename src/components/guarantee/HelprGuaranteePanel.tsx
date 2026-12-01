@@ -53,7 +53,8 @@ function GuaranteeExplainer({ job }: { job: GuaranteeJob }) {
   const by = guaranteeClaimBy(job);
   return (
     <p data-guarantee-explainer="" className="text-ds-13 text-muted-foreground">
-      {by ? t("gu.tellBy", { when: laWhen(by) }) : t("gu.tellWithin")} {t("gu.explain")}
+      {/* Audit 12-1 #130: es-US times end in "a.m." / "p.m.", so the sentence ends once (endSentence), not "a.m..". */}
+      {by ? endSentence(t("gu.tellBy", { when: laWhen(by) })) : t("gu.tellWithin")} {t("gu.explain")}
     </p>
   );
 }

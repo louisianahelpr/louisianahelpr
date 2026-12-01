@@ -216,7 +216,9 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           {wantedReply && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-wanted-reply="">{t("dof.wantedReply")}</p>}
           {saverOffer && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-saver-offer-card="">{t("dt5.so.cardWhy")}</p>}
           {/* Audit 1110 F408: an offer title wraps to two lines instead of an ellipsis at 375 / Bigger text. */}
-          <Link to={`/declutter/item/${o.item_id}`} className="link-standard line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}>{o.item_title}</Link>
+          {/* Review of audit 12-1 #142: line-clamp's overflow clip sits on an inner span, never on the link-standard
+              link itself, or it would clip the link's own 44px ::before back to the text box. */}
+          <Link to={`/declutter/item/${o.item_id}`} className="link-standard block text-ds-15 font-semibold leading-snug" title={o.item_title}><span className="line-clamp-2 break-words">{o.item_title}</span></Link>
           {/* Audit 1110 F356 (owner 11-11): the seller sees who made the offer, first name + last initial only. */}
           {o.my_side === "seller" && o.buyer_display && <p className="text-ds-13 text-foreground" data-offer-buyer="">{t("dof.from", { name: o.buyer_display })}</p>}
           <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: shownFor(o.my_side, o.current_price_cents) })}</p>

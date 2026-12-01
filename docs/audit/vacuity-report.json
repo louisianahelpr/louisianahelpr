@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-01T07:16:51.247Z",
-  "guards": 4626,
-  "registered": 4623,
+  "generated": "2026-12-01T22:48:10.725Z",
+  "guards": 4671,
+  "registered": 4668,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -23,11 +23,13 @@
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
     "src/test/guideShell1130.test.ts",
+    "src/test/jobCardPartsInSpanish1201.test.tsx",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
     "src/test/jobsAudit1121Visual.test.tsx",
     "src/test/nextStepKeepsNameCapital1122.test.ts",
     "src/test/pinRollbackTellsTheInbox.test.ts",
     "src/test/postJobNoCardsInCards1127.test.ts",
+    "src/test/postJobWhenWhereInSpanish1201.test.tsx",
     "src/test/quoteInsertJobMirrorsJobsInsertPolicy.test.ts",
     "src/test/referralCopyOneRule.test.ts"
   ],
@@ -56,19 +58,15 @@
       "why": [
         "rows (literal declared in this file) is both input and oracle"
       ]
+    },
+    {
+      "file": "src/test/sponsorPastDays1201.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
+      ]
     }
   ],
   "classB_mountWiring": [
-    {
-      "module": "src/components/dashboard/JobFilters.tsx",
-      "tests": [
-        "src/test/area04JobsHelprSpanish.test.tsx",
-        "src/test/jobsCategoryChipsRow.test.tsx"
-      ],
-      "parents": [
-        "src/components/dashboard/filterSheet/jobFilterSections.tsx"
-      ]
-    },
     {
       "module": "src/components/MetaPixelRoutes.tsx",
       "tests": [

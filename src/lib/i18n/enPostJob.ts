@@ -198,6 +198,7 @@ export const enPostJob = {
   "postJob.pickStart": "Pick a start time to continue",
   "postJob.pickLater": "Pick a later start to continue",
   "postJob.review": "Review",
+  "postJob.ctaUrgent": "+ ${amount} urgent",
   "postJob.preview.head": "How your post will look",
   "postJob.preview.noTitle": "Your job title",
 } as const;

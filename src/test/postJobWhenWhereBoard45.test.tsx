@@ -26,7 +26,7 @@
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if ((f.addrState ?? "").toUpperCase() !== "LA") continue; |
  * @mutate src/pages/post-job/FormStep.tsx |             savedAddress={form.savedAddress} |             savedAddress={null}
  * GROW-4 (repeat posters): the poster's other places are more WHERE cards; a rebook at one of them shows it chosen.
- * @mutate src/components/postjob/LogisticsSection.tsx |               ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: `${p.city} · from an earlier job` })), |
+ * @mutate src/components/postjob/LogisticsSection.tsx |               ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: tr("postJob.w.fromEarlier", { city: p.city }) })), |
  * @mutate src/components/postjob/LogisticsSection.tsx |    const picked = v === "saved" ? savedAddress : /^saved-\d+$/.test(v) ? places[Number(v.slice(6))] : undefined; |    const picked = v === "saved" ? savedAddress : undefined;
  * @mutate src/components/postjob/LogisticsSection.tsx |   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES; |   const places = savedAddress ? [savedAddress] : NO_OTHER_PLACES;
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if (out.some((p) => samePlace(p, place))) continue; |

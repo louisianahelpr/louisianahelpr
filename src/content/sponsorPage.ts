@@ -384,6 +384,7 @@ export const sponsorPage = {
           { brand: "Birdwell's", prize: "$50 gift card" },
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -423,6 +424,7 @@ export const sponsorPage = {
           { brand: "Faulk's Game Call Co.", prize: "CA-11 Cane Duck Call" },
           { brand: "FELCO North America", prize: "FELCO 2 pruner + FELCO 910 holster" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -435,6 +437,7 @@ export const sponsorPage = {
           { brand: "IOKA Skin+Science", prize: "$50 gift card" },
           { brand: "Mind the Skin Labs", prize: "1 pack Signal + 1 pack Surge" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -448,6 +451,7 @@ export const sponsorPage = {
           { brand: "Candle Bloom Confections", prize: "Candle flower bouquet" },
           { brand: "God's Country RV Resort", prize: "One-night stay in a Conestoga Glamping Wagon at God's Country RV Resort, Shreveport (sleeps 4: king bed + twin bunks, climate control, mini fridge, microwave, Keurig; covered patio, private fire pit + grill; bathhouse nearby)" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -489,6 +493,7 @@ export const sponsorPage = {
           { brand: "Wanderlust by Abby", prize: "Private after-hours shopping party at Wanderlust by Abby (Baton Rouge): 6+ guests, 6:30-8:30 PM, 25% off the whole store, drinks + bites; winner 21+; winner texts Abby to set the date" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "aosu", prize: "Aosu IndoorCam P1 Pro" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -515,6 +520,7 @@ export const sponsorPage = {
           { brand: "Cajun Belle Studio", prize: "Alligator earrings" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "Wholy Matcha", prize: "$25 Wholy Matcha gift card (digital, emailed by the sponsor)" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -528,6 +534,7 @@ export const sponsorPage = {
           { brand: "Gently Radiant Skin", prize: "Soap & Bath Mitten Set: 1 Honey Fragrance Free SheaX bar + bath mitten 2-pack + bamboo soap dish" },
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -580,6 +587,7 @@ export const sponsorPage = {
           { brand: "Pixie Dust Biodegradable Glitter (New Orleans)", prize: "$15 store credit (online) + free 2-hour glitter artist party; New Orleans area party, travel fee may apply outside Orleans Parish" },
           { brand: "Camellia Point Public House", prize: "$25 Camellia Point Public House gift card" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {
@@ -618,6 +626,7 @@ export const sponsorPage = {
           { brand: "Sweet Bee Organics", prize: "Sweet Sleep Magnesium Butter, 120 ml (Organic Lavender)" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
       },
       {

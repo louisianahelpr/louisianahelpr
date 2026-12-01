@@ -7,10 +7,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { myItemsQuery } from "./myItemsQuery";
 import { listingsToSwitch, setOffersForAll } from "@/lib/declutter/offersForAll";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclutter";
 
-const listingsWord = (n: number) => `${n} ${n === 1 ? "listing" : "listings"}`;
+// Audit 12-1 #40: in the reader's language.
+const listingsWord = (n: number) => (n === 1 ? t("decl.ofa.one") : t("decl.ofa.many", { n }));
 
 export function OffersForAllListings({ userId }: { userId: string }) {
+  useLanguage();
   const qc = useQueryClient();
   const mine = useQuery(myItemsQuery(userId));
   const items = mine.data ?? [];
@@ -19,31 +23,31 @@ export function OffersForAllListings({ userId }: { userId: string }) {
   const run = useMutation({
     mutationFn: (on: boolean) => setOffersForAll(items, on),
     onSuccess: ({ changed, failed }, on) => {
-      const done = `Offers turned ${on ? "on" : "off"} for ${listingsWord(changed)}.`;
-      if (failed > 0) toast.error(`${changed > 0 ? `${done} ` : ""}${listingsWord(failed)} could not be changed. Try again.`);
+      const done = t(on ? "decl.ofa.doneOn" : "decl.ofa.doneOff", { listings: listingsWord(changed) });
+      if (failed > 0) toast.error(`${changed > 0 ? `${done} ` : ""}${t("decl.ofa.someFailed", { listings: listingsWord(failed) })}`);
       else toast(done);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: () => toast.error("We couldn't change your listings. Try again."),
+    onError: () => toast.error(t("decl.ofa.failed")),
   });
   if (mine.isLoading || mine.isError || (toOff === 0 && toOn === 0)) return null;
   // Audit 11-10 F345: one line says where offers stand across the listings up; the two buttons are short.
   const total = toOff + toOn;
   return (
     <div className="space-y-2 border-t border-border pt-4" role="group" aria-labelledby="offers-for-all" data-offers-for-all="">
-      <p id="offers-for-all" className="text-ds-14 font-semibold text-foreground">Listings already up</p>
+      <p id="offers-for-all" className="text-ds-14 font-semibold text-foreground">{t("decl.ofa.heading")}</p>
       <p className="text-ds-13 text-muted-foreground" data-offers-standing="">
-        Offers are on for {toOff} of {listingsWord(total)}.
+        {t("decl.ofa.standing", { on: toOff, total: listingsWord(total) })}
       </p>
       <div className="flex flex-wrap gap-2">
         {toOn > 0 && (
           <Button type="button" size="sm" variant="outline" disabled={run.isPending} onClick={() => run.mutate(true)}>
-            Turn all on
+            {t("decl.ofa.allOn")}
           </Button>
         )}
         {toOff > 0 && (
           <Button type="button" size="sm" variant="outline" disabled={run.isPending} onClick={() => run.mutate(false)}>
-            Turn all off
+            {t("decl.ofa.allOff")}
           </Button>
         )}
       </div>

@@ -84,6 +84,12 @@ export const enDeclBrowse = {
   "decl.sheet.condition": "Condition",
   "decl.sheet.show": "Show",
   "decl.sheet.more": "More filters",
+  // Audit 12-1 #41: the Filters sheet's title and its Show button in the reader's language.
+  "decl.sheet.title": "Filters",
+  "decl.sheet.showItems": "Show items",
+  "decl.sheet.noItems": "No items match",
+  "decl.sheet.showOne": "Show 1 item",
+  "decl.sheet.showN": "Show {n} items",
   "decl.sheet.dropsOnly": "Only items with nightly price drops",
   "decl.sort.closest": "Closest first",
   "decl.sort.newest": "Newest",

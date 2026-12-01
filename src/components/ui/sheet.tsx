@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { getLang, t } from "@/lib/i18n/language";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
   POPUP_DIALOG_CLS,
@@ -206,7 +207,8 @@ const SheetCloseButton = ({ top, right }: { top: string; right: string }) => (
     }}
   >
     <X className="h-[18px] w-[18px]" />
-    <span className="sr-only">Close</span>
+    {/* Audit 12-1 #40: the close button's name in the reader's language (es.ts carries forgot.close). */}
+    <span className="sr-only">{getLang() === "es" && t("forgot.close") !== "forgot.close" ? t("forgot.close") : "Close"}</span>
   </SheetPrimitive.Close>
 );
 

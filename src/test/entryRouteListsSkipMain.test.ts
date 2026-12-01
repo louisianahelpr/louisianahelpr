@@ -52,7 +52,7 @@ describe("the entry's route preload lists skip main's closure", () => {
     const cfg = code("vite.config.ts");
     expect(cfg).toMatch(/plugins:\s*\[\s*captureBundle\(\),/);
     expect(cfg).toMatch(/generateBundle:\s*\{\s*order:\s*"pre",/);
-    expect(cfg).toMatch(/hostType === "js" \? trimEntryRouteDeps\(builtBundle, hostId, filename, deps\) : deps/);
+    expect(cfg).toMatch(/hostType === "js" \? trimLoadedDeps\(builtBundle, hostId, filename, trimEntryRouteDeps\(builtBundle, hostId, filename, deps\)\) : deps/);
   });
 
   it("the entry imports main.tsx before it starts the route's chunks, so main's links are there first", () => {

@@ -21,7 +21,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
  * @mutate src/components/admin/dashboard/AppSignInsCard.tsx |   const w = (unwrap(res) ?? {}) as Partial<Week>; |   const w = (res.data ?? {}) as Partial<Week>;
  * @mutate src/lib/appSignIns.ts |   if (!isNativePlatform) return null; |   if (false) return null;
  * @mutate src/lib/appSignIns.ts |     if (!userId \|\| !nativeAppPlatform()) return; |     if (!nativeAppPlatform()) return;
- * @mutate src/components/SessionManager.tsx |   useRecordAppOpen(user?.id); |   void 0;
+ * @mutate src/components/AppOpenRecorder.tsx |   useRecordAppOpen(userId); |   void userId;
+ * @mutate src/components/SessionManager.tsx |       <Suspense fallback={null}><AppOpenRecorder userId={user?.id} /></Suspense>\n | 
  * @mutate src/pages/admin/Admin.tsx |           <AppSignInsCard /> |           {null}
  */
 
@@ -180,7 +181,11 @@ describe("record_app_open: the native app only", () => {
 
   it("SessionManager records it for the signed-in member, and the admin home mounts the card", () => {
     const sm = blankComments(readFileSync(resolve(process.cwd(), "src/components/SessionManager.tsx"), "utf8"));
-    expect(sm).toMatch(/\buseRecordAppOpen\(user\?\.id\);/);
+    // Home trim (12-01): mounted only in the native app, from its own chunk (appSignIns.ts is a no-op on the web).
+    expect(sm).toMatch(/lazy\(async \(\) => \(await loadModule\(\(\) => import\("@\/components\/AppOpenRecorder"\)\)\) \?\? untilReload\(\)\)/);
+    expect(sm).toMatch(/return isNativePlatform \? \([\s\S]*<Suspense fallback=\{null\}><AppOpenRecorder userId=\{user\?\.id\} \/><\/Suspense>[\s\S]*\) : null;/);
+    const recorder = blankComments(readFileSync(resolve(process.cwd(), "src/components/AppOpenRecorder.tsx"), "utf8"));
+    expect(recorder).toMatch(/^\s*useRecordAppOpen\(userId\);/m);
     const admin = blankComments(readFileSync(resolve(process.cwd(), "src/pages/admin/Admin.tsx"), "utf8"));
     expect(admin).toMatch(/<AppSignInsCard \/>/);
     const hook = blankComments(readFileSync(resolve(process.cwd(), "src/lib/appSignIns.ts"), "utf8"));

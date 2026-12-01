@@ -25,6 +25,34 @@ export function trimEntryRouteDeps(bundle, hostId, filename, deps) {
 }
 
 /**
+ * Every other import's preload list skips what is already loaded when that import can run (home trim, 2026-12-01).
+ *
+ * Vite writes a dynamic import's WHOLE static closure into the host chunk's __vite__mapDeps list, including chunks the
+ * host itself statically imports (always fetched before the host runs, since a module runs only after its static
+ * imports) and main.tsx's closure (preloaded by index.html and by the entry's `import("./main")` list before any other
+ * chunk can run). The preload helper adds no link for a URL it has seen or that already has one, so those names were
+ * only bytes: ~3 KB gz on /home's critical path (HomeDashboard's list named 69 files, 35 of them already loaded). The
+ * links the page gets, and their order, are the same. The entry's own lists stay trimEntryRouteDeps's (main's own
+ * list whole). Anything it cannot read (no bundle, no single entry importing main) drops only the host's closure, or
+ * nothing.
+ */
+export function trimLoadedDeps(bundle, hostId, filename, deps) {
+  const host = bundle?.[hostId];
+  if (!bundle || !host || host.isEntry) return deps;
+  const loaded = new Set();
+  const walk = (f) => {
+    if (loaded.has(f) || !bundle[f]) return;
+    loaded.add(f);
+    for (const imported of bundle[f].imports ?? []) walk(imported);
+  };
+  walk(hostId);
+  const entries = Object.keys(bundle).filter((f) => bundle[f]?.isEntry);
+  const mainFile = entries.length === 1 ? (bundle[entries[0]].dynamicImports ?? []).find((f) => MAIN_CHUNK_RE.test(f)) : undefined;
+  if (mainFile) walk(mainFile);
+  return deps.filter((d) => d === filename || !loaded.has(d));
+}
+
+/**
  * index.html's own preload list, plus main.tsx's static closure (Q2705, Builder 4, 2026-11-09).
  *
  * The entry reaches the app only through `import("./main")`, so main and the chunks it statically imports (React,

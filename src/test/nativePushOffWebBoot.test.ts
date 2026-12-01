@@ -10,7 +10,7 @@
  * @mutate src/lib/signupSource.ts | import { signupLeadSource } from "@/lib/signupLeadSource"; | import { signupLeadSource } from "@/lib/signupLead";
  * @mutate src/lib/authSignOut.ts | import { clearRememberedRoute } from "@/lib/lastRoute"; | import { clearRememberedRoute } from "@/lib/lastRoute"; import "@/lib/nativePush";
  * @mutate src/components/NativePushSetup.tsx |   useNativePushSetup(); |   void useNativePushSetup;
- * @mutate src/components/SessionManager.tsx | return isNativePlatform ? <Suspense fallback={null}><NativePushSetup /></Suspense> : null; | return null;
+ * @mutate src/components/SessionManager.tsx |       <Suspense fallback={null}><NativePushSetup /></Suspense>\n | 
  * @mutate src/lib/authSignOut.ts | if (userId && push) await push.unregisterPushOnSignOut(userId); | void push;
  */
 import { describe, it, expect } from "vitest";
@@ -46,7 +46,7 @@ describe("the web boot path skips native push and the sign-up capture (Q2705/Q27
     expect(read("src/components/NativePushSetup.tsx")).toMatch(/^\s*useNativePushSetup\(\);/m);
     const sm = read("src/components/SessionManager.tsx");
     expect(sm).toMatch(/lazy\(async \(\) => \(await loadModule\(\(\) => import\("@\/components\/NativePushSetup"\)\)\) \?\? untilReload\(\)\)/);
-    expect(sm).toContain("return isNativePlatform ? <Suspense fallback={null}><NativePushSetup /></Suspense> : null;");
+    expect(sm).toMatch(/return isNativePlatform \? \(\s*<>\s*<Suspense fallback=\{null\}><NativePushSetup \/><\/Suspense>/);
     const out = read("src/lib/authSignOut.ts");
     expect(out).toMatch(/loadModule\(\(\) => import\("@\/lib\/nativePush"\)\)/);
     expect(out).toContain("if (userId && push) await push.unregisterPushOnSignOut(userId);");

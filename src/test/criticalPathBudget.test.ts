@@ -22,7 +22,7 @@
  *      prefetch with its Save-Data / 2G exemption.
  */
 // @mutate index.html | <script type="module" src="/src/entry.ts"></script> | <script type="module" src="/src/main.tsx"></script>
-// @mutate vite.config.ts | hostType === "js" ? trimEntryRouteDeps(builtBundle, hostId, filename, deps) : deps, | [],
+// @mutate vite.config.ts | hostType === "js" ? trimLoadedDeps(builtBundle, hostId, filename, trimEntryRouteDeps(builtBundle, hostId, filename, deps)) : deps, | [],
 // @mutate src/boot/routePreload.ts | if (!before.has(link)) link.setAttribute(PAGE_PRELOAD_ATTR, ""); | void link;
 // @mutate index.html |           if (t.hasAttribute("data-lh-page-preload")) return;\n | 
 // @mutate src/boot/routePreload.ts | guest: [() => import("@/pages/info/Index")], | guest: [],
@@ -184,7 +184,7 @@ describe("the page's own chunk is started by the entry, beside the app", () => {
     // B48: the entry's route lists skip main's closure (scripts/perf/entryRouteDeps.mjs, entryRouteListsSkipMain.test.ts);
     // every other list is the whole closure. Q2705 (11-09): index.html's list adds main's static closure
     // (entryBootPreloads, src/test/indexHtmlPreloadsBootGraph.test.ts).
-    expect(cfg).toMatch(/resolveDependencies:\s*\(filename,\s*deps,\s*\{\s*hostId,\s*hostType\s*\}\)\s*=>\s*hostType === "html" \? entryBootPreloads\(builtBundle, filename, deps\) :\s*hostType === "js" \? trimEntryRouteDeps\(builtBundle, hostId, filename, deps\) : deps/);
+    expect(cfg).toMatch(/resolveDependencies:\s*\(filename,\s*deps,\s*\{\s*hostId,\s*hostType\s*\}\)\s*=>\s*hostType === "html" \? entryBootPreloads\(builtBundle, filename, deps\) :\s*hostType === "js" \? trimLoadedDeps\(builtBundle, hostId, filename, trimEntryRouteDeps\(builtBundle, hostId, filename, deps\)\) : deps/);
     expect(cfg).not.toMatch(/resolveDependencies:\s*\(\)\s*=>\s*\[\]/);
   });
 

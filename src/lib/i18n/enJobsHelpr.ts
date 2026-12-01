@@ -28,6 +28,7 @@ export const enJobsHelpr = {
   "jh.f.urgent": "Urgent jobs",
   "jh.f.urgentHint": "Pays a bonus on top of the price",
   "jh.f.urgentAria": "Show urgent jobs only",
+  "jh.f.guestSaveLine": "Sign up to save jobs, hours and searches.",
   "jh.f.myHours": "During my hours",
   "jh.f.myHoursOn": "Only jobs inside your saved hours",
   "jh.f.myHoursFirst": "Add your weekly hours first —",

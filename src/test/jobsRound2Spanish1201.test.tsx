@@ -4,7 +4,12 @@
  * on a language change; it now reads them through useLanguage(), which subscribes. Mounts the real page (desktop web,
  * where the title is the page's own h1), every read answering a fixed list (never prod).
  *
+ * Audit 11-30 #71's Spanish half: the signed-out filter sheet's one grey sign-up line was English only. (Its link half
+ * is not taken: polish audit 11-27 #5 chose one grey line and no sign-up links in the sheet, the header keeping the one
+ * sign-up action; FilterSheetRows.test.tsx.)
+ *
  * @mutate src/pages/home/DashboardGuest.tsx | reload. This subscribes.\n  useLanguage();\n | reload. This subscribes.\n
+ * @mutate src/components/dashboard/filterSheet/jobFilterSections.tsx | {t("jh.f.guestSaveLine")} | Sign up to save jobs, hours and searches.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -57,5 +62,24 @@ describe("audit 11-30 #33: signed-out /browse follows a language switch without 
     expect(screen.getByRole("heading", { level: 1, name: "Trabajos" })).toBeTruthy();
     expect(screen.getByText("3 trabajos abiertos")).toBeTruthy();
     expect(screen.queryByText("3 open jobs")).toBeNull();
+  });
+});
+
+describe("audit 11-30 #71 (Spanish half): the signed-out filter sheet's sign-up line", () => {
+  it("reads Spanish in Spanish, the same English in English", async () => {
+    const { buildJobFilterSections } = await import("@/components/dashboard/filterSheet/jobFilterSections");
+    const draw = () => {
+      const args = { selectedCategory: "all", setSelectedCategory: () => {}, sortBy: "newest", setSortBy: () => {}, expiresWithin: "any", setExpiresWithin: () => {},
+        boostedOnly: false, setBoostedOnly: () => {}, urgentOnly: false, setUrgentOnly: () => {}, signupHref: "/signup?redirect=/browse" } as unknown as Parameters<typeof buildJobFilterSections>[0];
+      const showOnly = buildJobFilterSections(args).find((s) => s.key === "show-only")!;
+      render(<MemoryRouter>{showOnly.content}</MemoryRouter>);
+      return document.querySelector("[data-filter-guest-signup-line]")!.textContent;
+    };
+    __resetLangForTests();
+    expect(draw()).toBe("Sign up to save jobs, hours and searches.");
+    cleanup();
+    setLang("es");
+    await ensureLangLoaded();
+    expect(draw()).toBe("Regístrese para guardar trabajos, horarios y búsquedas.");
   });
 });

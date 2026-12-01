@@ -91,7 +91,7 @@ describe("ViolationDialog", () => {
     expect(screen.getByText(/joe@example\.com/)).toBeInTheDocument();
     expect(screen.getByText(/venmo/i)).toBeInTheDocument();
     // AUD31-41: with two catches no explanation follows each bullet, so none may end in a dangling dash.
-    // @mutate src/components/richMessageInput/ViolationDialog.tsx | {unique.length === 1 ? <>{" — "}{wordInLang(`msg.vd.why.${v.type}`, EXPLANATION[v.type])}</> : null} | {" — "}{unique.length === 1 ? wordInLang(`msg.vd.why.${v.type}`, EXPLANATION[v.type]) : null}
+    // @mutate src/components/richMessageInput/ViolationDialog.tsx | {unique.length === 1 ? <>{" — "}{why(v.type)}</> : null} | {" — "}{unique.length === 1 ? why(v.type) : null}
     const items = screen.getAllByRole("listitem");
     expect(items.length).toBeGreaterThan(1);
     for (const li of items) expect(li.textContent ?? "").not.toMatch(/—\s*$/);

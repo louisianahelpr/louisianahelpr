@@ -16,8 +16,7 @@
  * catches in plain words ("Asking to pay outside Helpr", "Asking to call") and the callout drops "strike".
  * @mutate src/lib/messageScanner.ts | label: "Asking to pay outside Helpr" | label: "Off-platform language detected"
  * @mutate src/lib/messageScanner.ts | label: "Asking to call" | label: "Off-platform language detected"
- * @mutate src/components/richMessageInput/ViolationDialog.tsx | Nothing was sent and nothing counts against you | Nothing has been sent
-          and no strike has been recorded
+ * @mutate src/components/richMessageInput/ViolationDialog.tsx | send again. Nothing was sent and nothing counts against you | send again. Nothing has been sent and no strike has been recorded
  *
  * F275: the paid job page's header said "Finished Mon 12:28 PM" with no date while every other line on the page
  * carried one. The Done line now uses the house dated style, "Finished Mon, Nov 9 at 12:28 PM".

@@ -16,6 +16,8 @@
  * to the buyer under it (the buyer reads it only on a paid order). Names, never pronouns.
  */
 import { useEffect, useMemo, useState } from "react";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 import { useQuery } from "@tanstack/react-query";
 import {
   Sheet,
@@ -40,6 +42,18 @@ function Note({ children }: { children: React.ReactNode }) {
       {children}
     </p>
   );
+}
+
+
+/**
+ * Audit 12-1 #6: these sheets in the reader's language. `who` is a first name, or the English role word
+ * useOrderOtherPerson falls back to ("the seller" / "the buyer"), said here in the reader's words.
+ */
+function whoWords(who: string): string {
+  return who === "the seller" ? t("dhs.theSeller") : who === "the buyer" ? t("dhs.theBuyer") : who;
+}
+function WhoWords(who: string): string {
+  return who === "the seller" ? t("dhs.TheSeller") : who === "the buyer" ? t("dhs.TheBuyer") : who;
 }
 
 export function PutItOutSheet({
@@ -67,31 +81,31 @@ export function PutItOutSheet({
   return (
     <Sheet open={!!file} onOpenChange={(o) => { if (!o && !pending) onClose(); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-put-it-out="">
-        <SheetHero title="Put it out" />
-        <p className="text-ds-14">Take one photo of it where {who} will find it. That photo is the handover.</p>
+        <SheetHero title={t("dhs.putOut")} />
+        <p className="text-ds-14">{t("dhs.putOutBody", { who: whoWords(who) })}</p>
         {/* Only a local blob: preview is drawn. safeBlobUrl holds the reasoning; the inline startsWith stays on the
             <img> because that is the barrier CodeQL js/xss-through-dom recognises (the PhotoProof pattern). */}
         {preview && preview.startsWith("blob:") && (
           <div className="mt-3 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
-            <img src={preview} alt="Your porch photo" className="h-full w-full object-cover" />
+            <img src={preview} alt={t("dhs.porchAlt")} className="h-full w-full object-cover" />
           </div>
         )}
         <label htmlFor="porch-note" className="mt-3 block text-ds-15 font-semibold">
-          Where exactly? <span className="font-normal text-muted-foreground">(optional)</span>
+          {t("dhs.whereExactly")} <span className="font-normal text-muted-foreground">{t("dhs.optional")}</span>
         </label>
         <Input
           id="porch-note"
           className="mt-1 w-full min-w-0"
           maxLength={200}
           value={note}
-          placeholder="Left side of the porch, by the swing"
+          placeholder={t("dhs.wherePlaceholder")}
           onChange={(e) => setNote(e.target.value)}
         />
-        <p className="mt-2 text-ds-13 text-muted-foreground">{who === "the buyer" ? "The buyer" : who} sees this photo and your note, and is told it's out.</p>
+        <p className="mt-2 text-ds-13 text-muted-foreground">{t("dhs.seesPhoto", { Who: WhoWords(who) })}</p>
         <SheetFooter>
           <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file, note.trim())} disabled={pending || !file}>
-            {pending ? "Sending…" : "Send photo · it's out"}
+            {pending ? t("dhs.sending") : t("dhs.sendOut")}
           </SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
@@ -120,17 +134,17 @@ export function PickedUpPhotoSheet({ file, who, free, pending, onSend, onRetake,
   return (
     <Sheet open={!!file} onOpenChange={(o) => { if (!o && !pending) onClose(); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-picked-up-photo="">
-        <SheetHero title="Picked up?" />
+        <SheetHero title={t("dhs.pickedUpQ")} />
         {shown && shown.startsWith("blob:") && (
           <div className="mt-3 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
-            <img src={shown} alt="Your pickup photo" className="h-full w-full object-cover" />
+            <img src={shown} alt={t("dhs.pickupAlt")} className="h-full w-full object-cover" />
           </div>
         )}
-        <Note>{`This photo tells ${who} you have it${free ? "." : ". They're paid 24 hours later, unless you report a problem."}`}</Note>
+        <Note>{free ? t("dhs.photoTellsFree", { who: whoWords(who), Who: WhoWords(who) }) : t("dhs.photoTells", { who: whoWords(who), Who: WhoWords(who) })}</Note>
         <SheetFooter>
           <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file)} disabled={pending || !file}>
-            {pending ? "Sending…" : "Send photo · I have it"}
+            {pending ? t("dhs.sending") : t("dhs.sendHave")}
           </SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
@@ -168,10 +182,9 @@ function PorchPhotoThumb({ orderId }: { orderId: string }) {
 function PorchNoPhotoYet({ orderId, who }: { orderId: string; who: string }) {
   const h = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
   if (!h.data || h.data.set_out_at) return null;
-  const Who = who === "the seller" ? "The seller" : who;
   return (
     <p role="note" className="mt-3 text-ds-14 text-foreground" data-got-it-no-porch-photo="">
-      {Who} hasn't posted the porch photo yet. Tap I got it only if the item is in your hands.
+      {t("dhs.noPorchPhoto", { Who: WhoWords(who) })}
     </p>
   );
 }
@@ -202,17 +215,15 @@ export function GotItSheet({
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-got-it-sheet="">
-        <SheetHero title="Do you have it?" />
+        <SheetHero title={t("dhs.haveIt")} />
         {porch && <PorchPhotoThumb orderId={orderId} />}
         {porch && <PorchNoPhotoYet orderId={orderId} who={who} />}
         <div className="mt-3">
-          <Note>{free
-            ? `Tap I got it once you have it. If something is wrong, tap Something's not right first.`
-            : <>After you tap I got it, you still have 24 hours to ask {who} for a refund if something is wrong. Then the sale is final and {who} is paid.</>}</Note>
+          <Note>{free ? t("dhs.gotItFree") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
         </div>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onProblem} disabled={pending}>Something's not right</SheetSecondaryAction>
-          <SheetPrimaryAction onClick={onConfirm} disabled={pending}>I got it</SheetPrimaryAction>
+          <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.notRight")}</SheetSecondaryAction>
+          <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{t("dhs.gotIt")}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -226,7 +237,7 @@ export function PickedUpSheet({
   free = false,
   pending,
   onConfirm,
-  label = "Picked up",
+  label: labelIn,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -239,13 +250,15 @@ export function PickedUpSheet({
   /** Q2632: "Handed over" at a safe meeting spot; "Picked up" at the door. */
   label?: string;
 }) {
+  useLanguage();
+  const label = labelIn ?? t("dhs.pickedUp");
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} data-picked-up-sheet="">
-        <SheetHero title={`Did ${who} take it?`} />
-        <Note>{free ? `Tap ${label} once ${who} has it. That finishes the free pickup.` : "We ask the buyer to confirm. If they don't say anything, you're paid in about 48 hours."}</Note>
+        <SheetHero title={t("dhs.didTake", { who: whoWords(who) })} />
+        <Note>{free ? t("dhs.tapOnceFree", { label, who: whoWords(who) }) : t("dhs.weAskBuyer")}</Note>
         <SheetFooter>
-          <SheetSecondaryAction onClick={() => onOpenChange(false)} disabled={pending}>Not yet</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={() => onOpenChange(false)} disabled={pending}>{t("dhs.notYet")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{label}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
@@ -275,24 +288,25 @@ export function NoShowSheet({
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-no-show-sheet="">
-        <SheetHero title={side === "seller" ? `${who === "the buyer" ? "The buyer" : who} didn't pick up?` : `${who === "the seller" ? "The seller" : who} didn't show?`} />
+        <SheetHero title={side === "seller" ? t("dhs.didntPickUp", { Who: WhoWords(who) }) : t("dhs.didntShow", { Who: WhoWords(who) })} />
         {side === "seller" ? (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="seller">
-            <li>The first missed pickup: {who} can book one new time before the 7-day pickup deadline.</li>
-            <li>{free ? "A second miss cancels the claim, and your item goes back on sale." : <>A second miss cancels the sale. {who === "the buyer" ? "The buyer" : who} gets the item price back, and your item goes back on sale.</>}</li>
-            <li className="text-ds-13 text-muted-foreground">Missed pickups count against the buyer, not you.</li>
+            <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li>
+            <li>{free ? t("dhs.ns.secondFree") : t("dhs.ns.secondPaid", { Who: WhoWords(who) })}</li>
+            <li className="text-ds-13 text-muted-foreground">{t("dhs.ns.againstBuyer")}</li>
           </ul>
         ) : (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="buyer">
-            <li>We tell {who} now, and they have 24 hours to answer.</li>
-            <li>{free ? "If they don't, your claim is cancelled. Nothing was charged." : "If they don't, the sale is cancelled and you get everything back."}</li>
-            <li>If they say they were there, Louisiana Helpr looks at both sides{free ? "." : ", and your money stays held until then."}</li>
-            <li className="text-ds-13 text-muted-foreground">A no-show counts against the seller, not you.</li>
+            <li>{t("dhs.ns.weTell", { who: whoWords(who), Who: WhoWords(who) })}</li>
+            <li>{free ? t("dhs.ns.ifNotFree") : t("dhs.ns.ifNotPaid")}</li>
+            {/* Audit 12-1 #152 (Low): the "we" voice the rest of the problem copy uses (#34), not "Louisiana Helpr looks". */}
+            <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li>
+            <li className="text-ds-13 text-muted-foreground">{t("dhs.ns.againstSeller")}</li>
           </ul>
         )}
         <SheetFooter>
-          <SheetSecondaryAction onClick={() => onOpenChange(false)} disabled={pending}>Not now</SheetSecondaryAction>
-          <SheetPrimaryAction onClick={onConfirm} disabled={pending}>Report it</SheetPrimaryAction>
+          <SheetSecondaryAction onClick={() => onOpenChange(false)} disabled={pending}>{t("dhs.notNow")}</SheetSecondaryAction>
+          <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{t("dhs.reportIt")}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -307,8 +321,8 @@ export function NoShowSheet({
 export function GotItWaitsForPorchPhoto({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-1">
-      <Button type="button" size="sm" className="rounded-full" disabled aria-describedby={`dcl-got-it-wait-${orderId}`}>I got it</Button>
-      <p id={`dcl-got-it-wait-${orderId}`} className="text-sm text-muted-foreground" data-got-it-wait="">You can tap "I got it" once the seller posts the porch photo.</p>
+      <Button type="button" size="sm" className="rounded-full" disabled aria-describedby={`dcl-got-it-wait-${orderId}`}>{t("dhs.gotIt")}</Button>
+      <p id={`dcl-got-it-wait-${orderId}`} className="text-sm text-muted-foreground" data-got-it-wait="">{t("dhs.waitPorchPhoto")}</p>
     </div>
   );
 }

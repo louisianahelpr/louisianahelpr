@@ -12,6 +12,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 interface NavbarProps {
   /**
@@ -78,6 +79,10 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   // page (/legal, /) sees none of the signed-out "Jobs | Log in · Join free"
   // actions (see below).
   const { user } = useAuthReady();
+  // Walk 12-1 #23: every word here comes from wordInLang, which reads the language store but does not subscribe to
+  // it. Subscribing re-renders the bar when the Spanish dictionary arrives (or the language changes); before, it
+  // switched only if a parent happened to re-render, so "Join / Log in" could stay English over a Spanish page.
+  useLanguage();
   // On the wide desktop *website*, a signed-in visitor already has the
   // persistent RIGHT rail (DesktopSidebarNav) on app/marketing routes the rail
   // covers (e.g. /jobs, /browse). Showing this top marketing nav too would
@@ -176,7 +181,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
             — dropping the words must not drop the name. */}
         {/* The H logo on every bar, the landing's included (owner, 2026-10-20 08:30Z:
             never the "Helpr" wordmark). */}
-        <HelprMark to="/" size="md" emblemOnly className="shrink-0" />
+        <HelprMark to="/" size="md" emblemOnly className="shrink-0" label={wordInLang("fd.nav.helprHome", "Helpr home")} />
         {/* Smooth-scroll-to-top behavior on the marketing root used to
             live inline on this Link; HelprMark handles routing but if
             we want the same behavior in the future, replace with a

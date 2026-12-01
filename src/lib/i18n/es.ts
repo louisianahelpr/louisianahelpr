@@ -41,6 +41,9 @@ import { esGuest } from "./esGuest";
 import { esVerify } from "./esVerify";
 import { esPushAsk } from "./esPushAsk";
 import { esFrontDoor } from "./esFrontDoor";
+import { esIdentity } from "./esIdentity";
+import { esJobsSettings } from "./esJobsSettings";
+import { esJobWorking } from "./esJobWorking";
 import { esMoneyPages } from "./esMoneyPages";
 import { esAccount } from "./esAccount";
 import { esJobSteps } from "./esJobSteps";
@@ -100,6 +103,9 @@ export const es: Record<MsgKey, string> = {
   ...esVerify,
   ...esPushAsk,
   ...esFrontDoor,
+  ...esIdentity,
+  ...esJobsSettings,
+  ...esJobWorking,
   ...esMoneyPages,
   ...esAccount,
   ...esJobSteps,
@@ -347,6 +353,8 @@ export const es: Record<MsgKey, string> = {
   "profileGate.intro": "Necesitamos algunos datos antes de que pueda usar Helpr. Así la comunidad se mantiene segura.",
   "profileGate.consentTitle": "Un paso rápido.",
   "profileGate.consentIntro": "Acepte las reglas y confirme su edad, y listo.",
+  "profileGate.consentTitleTwo": "Dos pasos rápidos.",
+  "profileGate.consentIntroTwo": "Primero, acepte las reglas y confirme su edad. Luego unos datos y listo.",
   "profileGate.continue": "Continuar",
   "profileGate.wiped": "Por su seguridad, se borraron los datos que escribió antes de confirmar su correo electrónico. Por favor, agréguelos otra vez.",
 
@@ -473,6 +481,23 @@ export const es: Record<MsgKey, string> = {
   "postJob.hint.near": "La mayoría de los trabajos de {what} cerca de usted",
   "postJob.hint.state": "La mayoría de los trabajos de {what} en Helpr",
   "postJob.hint.typical": "Precio para empezar en {what}",
+  "postJob.w.when": "Cuándo",
+  "postJob.w.flexible": "Flexible",
+  "postJob.w.weekNote": "Cualquier día del {from} al {to}. Los Helprs dicen qué día les conviene, y al contratar a uno se reserva ese día.",
+  "postJob.w.today": "Hoy. Los Helprs cercanos que están disponibles ahora se enteran primero, y se cierra cuando empieza.",
+  "postJob.w.todayAt": "Hoy, a partir de las {time}. Los Helprs cercanos que están disponibles ahora se enteran primero, y se cierra cuando empieza.",
+  "postJob.w.soonest": "Hoy, desde las {time} como muy pronto. Los trabajos necesitan 2 horas de aviso.",
+  "postJob.w.where": "Dónde",
+  "postJob.w.fromLast": "{city} · de su último trabajo",
+  "postJob.w.fromEarlier": "{city} · de un trabajo anterior",
+  "postJob.w.elsewhere": "En otro lugar",
+  "postJob.w.addrBelow": "Dirección abajo",
+  "postJob.w.addAddr": "Agregar una dirección",
+  "postJob.w.access": "Notas de acceso y estacionamiento",
+  "postJob.w.accessPh": "Códigos de portón, dónde estacionar, qué puerta, mascotas en el lugar… (opcional)",
+  "postJob.ctaUrgent": "+ ${amount} urgente",
+  "postJob.preview.head": "Así se verá su publicación",
+  "postJob.preview.noTitle": "El título de su trabajo",
   "postJob.hint.typicalSource": "Un rango típico en Luisiana. Usted pone el precio.",
   "postJob.hint.realSource": "De {n} trabajos recientes publicados en Helpr.",
   "postJob.hint.below": "Está por debajo del rango usual",
@@ -503,10 +528,10 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.jobTitle": "Título del trabajo",
   "postJob.f.description": "Descripción",
   "postJob.f.tip": "Consejo: {tips}",
-  "postJob.f.whoCanApply": "¿Quién puede aplicar?",
+  "postJob.f.whoCanApply": "¿Quién puede postularse?",
   "postJob.f.whoCanApplyH": "Pida credenciales para trabajos de oficio con licencia.",
   "postJob.f.tier.open": "Abierto",
-  "postJob.f.tier.openSub": "Cualquiera puede aplicar",
+  "postJob.f.tier.openSub": "Cualquiera puede postularse",
   "postJob.f.tier.licensed": "Con licencia",
   "postJob.f.tier.licensedSub": "Solo profesionales con licencia",
   "postJob.f.tier.insured": "Con licencia y seguro",
@@ -630,7 +655,7 @@ export const es: Record<MsgKey, string> = {
   "jobCard.urgent": "Urgente",
   "jobCard.today": "Hoy",
   "jobCard.swipeNo": "No me interesa",
-  "jobCard.swipeApply": "Aplicar",
+  "jobCard.swipeApply": "Postularme",
   "jobPage.title": "Trabajo",
   "jobPage.loading": "Cargando el trabajo",
   "jobPage.loadFailed": "No pudimos cargar este trabajo.",

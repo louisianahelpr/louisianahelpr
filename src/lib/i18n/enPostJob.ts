@@ -198,6 +198,23 @@ export const enPostJob = {
   "postJob.pickStart": "Pick a start time to continue",
   "postJob.pickLater": "Pick a later start to continue",
   "postJob.review": "Review",
+  "postJob.w.when": "When",
+  "postJob.w.flexible": "Flexible",
+  "postJob.w.weekNote": "Any day from {from} through {to}. Helprs say which day suits them, and hiring one books that day.",
+  "postJob.w.today": "Today. Helprs nearby who are available now hear about it first, and it closes when it starts.",
+  "postJob.w.todayAt": "Today, starting {time}. Helprs nearby who are available now hear about it first, and it closes when it starts.",
+  "postJob.w.soonest": "Today, from {time} at the earliest. Jobs need 2 hours' notice.",
+  "postJob.w.where": "Where",
+  "postJob.w.fromLast": "{city} · from your last job",
+  "postJob.w.fromEarlier": "{city} · from an earlier job",
+  "postJob.w.elsewhere": "Somewhere else",
+  "postJob.w.addrBelow": "Address below",
+  "postJob.w.addAddr": "Add an address",
+  "postJob.w.access": "Access & parking notes",
+  "postJob.w.accessPh": "Gate codes, where to park, which door, pets on site… (optional)",
+  "postJob.ctaUrgent": "+ ${amount} urgent",
+  "postJob.preview.head": "How your post will look",
+  "postJob.preview.noTitle": "Your job title",
 } as const;
 
 addEnglish(enPostJob);

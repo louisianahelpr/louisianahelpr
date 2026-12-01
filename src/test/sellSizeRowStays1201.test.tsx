@@ -1,0 +1,76 @@
+/**
+ * Audit 12-1 #34 (Medium, declutter-seller): on /declutter/sell, tapping a Size chip hid the whole Size row, so the
+ * chosen size showed nowhere and a wrong tap could not be changed before posting. The row now stays after the seller's
+ * own pick, showing the size; it is left out only when the photo tool answered the size.
+ *
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && (sizePicked \|\| !sizeKnown) && ( | {!sizeKnown && !busy && (
+ */
+import { render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { SellSummaryCard } from "@/components/declutter/SellSummaryCard";
+import "@/lib/i18n/enDeclutter";
+
+/** Every table read answers empty; every RPC answers null. */
+vi.mock("@/integrations/supabase/client", () => {
+  const empty = { data: [], error: null, count: 0 };
+  const builder = (): unknown =>
+    new Proxy(() => {}, {
+      get: (_t, k) => (k === "then" ? (ok: (v: unknown) => unknown) => Promise.resolve(empty).then(ok) : () => builder()),
+      apply: () => builder(),
+    });
+  return {
+    supabase: {
+      from: () => builder(),
+      rpc: async () => ({ data: null, error: null }),
+      auth: { getSession: async () => ({ data: { session: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+    },
+  };
+});
+
+type Flow = Parameters<typeof SellSummaryCard>[0]["s"];
+
+const flow = (sizePicked: boolean, aiDone: boolean): Flow =>
+  ({
+    form: { title: "Oak chair", free: false, price: "20", category: "furniture", conditionStars: 4, description: "", deliverySize: "large" },
+    set: vi.fn(),
+    ai: { state: aiDone ? { status: "done", draft: null } : { status: "idle" } },
+    hintAt: null,
+    priceCents: 2000,
+    sizeKnown: sizePicked || aiDone,
+    sizePicked,
+    setSizePicked: vi.fn(),
+    tradesWanted: false,
+    setTradesWanted: vi.fn(),
+  }) as unknown as Flow;
+
+const mount = (sizePicked: boolean, aiDone: boolean) =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <SellSummaryCard s={flow(sizePicked, aiDone)} open={null} setOpen={() => {}} priceExtras={null} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+const sizeRow = (c: HTMLElement) => c.querySelector("#sell-row-size-title");
+
+describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
+  it("not picked yet: the row asks for the size", () => {
+    const { container } = mount(false, false);
+    expect(sizeRow(container)).not.toBeNull();
+  });
+
+  it("the seller picked Large: the row stays and shows it, so it can be changed", () => {
+    const { container } = mount(true, false);
+    expect(sizeRow(container)).not.toBeNull();
+    expect(container.textContent).toContain("Large: needs a truck");
+  });
+
+  it("the photo tool answered the size and the seller never picked: no row", () => {
+    const { container } = mount(false, true);
+    expect(container.querySelector("[data-sell-summary]")).not.toBeNull();
+    expect(sizeRow(container)).toBeNull();
+  });
+});

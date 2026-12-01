@@ -4,16 +4,27 @@ import { SettingsGroup } from "@/components/profile/profileLanding/SettingsSecti
 import { JOBS_SETTINGS_GROUPS } from "@/components/profile/profileLanding/jobsSettingsGroups";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useFeature } from "@/hooks/useFeature";
+import "@/lib/i18n/enJobsSettings";
+import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+
+/** The group heads' keys, in JOBS_SETTINGS_GROUPS order. */
+const GROUP_KEYS: MsgKey[] = ["jset.group.post", "jset.group.work"];
 
 /** /jobs/settings: the Jobs section's own settings (see jobsSettingsGroups.tsx). */
 export default function JobsSettings() {
-  usePageTitle("Jobs settings — Helpr");
+  // Audit 12-1 High #9: every head, row title and row line reads the member's language (enJobsSettings, by row key).
+  const { t } = useLanguage();
+  usePageTitle(t("jset.pageTitle"));
   const navigate = useNavigate();
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): no row for its settings.
   const instantBookOn = useFeature("instant_book");
-  const groups = JOBS_SETTINGS_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => instantBookOn || i.key !== "instant-book") }));
+  const groups = JOBS_SETTINGS_GROUPS.map((g, gi) => ({
+    title: t(GROUP_KEYS[gi]),
+    items: g.items.filter((i) => instantBookOn || i.key !== "instant-book").map((i) => ({ ...i, label: t(`jset.${i.key}.label` as MsgKey), desc: t(`jset.${i.key}.desc` as MsgKey) })),
+  }));
   return (
-    <AppPage title="Jobs settings" backTo="/jobs?tab=posted">
+    <AppPage title={t("jobs.settings")} backTo="/jobs?tab=posted">
       {/* Audit 11-21 (L35): at 1920 each row ran about 1600px with its chevron at the far right. A 768px reading column
           (max-w-3xl, as /search), left-aligned under the title. */}
       <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings">

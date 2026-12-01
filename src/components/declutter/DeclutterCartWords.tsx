@@ -8,6 +8,9 @@ import type { CartLine } from "@/lib/declutter/api";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
+import { itemPriceLabel } from "@/lib/declutter/distance";
+import { isTradeLine as isTrade } from "@/lib/declutter/tradeLine";
+import { buyerPriceLabel } from "./BuyerPrice";
 
 /** The cart section's title and its count words: "Claimed · 1 to choose a pickup" when every waiting line is free. */
 export function cartSectionWords(waiting: CartLine[]): { title: string; todoWords: string } {
@@ -20,6 +23,16 @@ export function cartSectionWords(waiting: CartLine[]): { title: string; todoWord
 
 /** Trades audit 11-08 #2: a trade line's price reads "Trade", never "Free" (src/lib/declutter/tradeLine.ts). */
 export { isTradeLine } from "@/lib/declutter/tradeLine";
+
+/**
+ * Audit 12-1 #43: a cart line's price. A one-item checkout shows the buyer's one price, fee included (the figure on
+ * the card, Buy now and Pay); with 2+ items the one service fee is charged once on the total, so each line is the
+ * item price and the breakdown below adds the fee. Display only: no amount charged changes.
+ */
+export function cartLinePriceLabel(l: Pick<CartLine, "price_cents" | "source">, lineCount: number, tradeWord: string, freeWord: string): string {
+  if (isTrade(l)) return tradeWord;
+  return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents);
+}
 
 /** One seller's card: its heading, and (2+ items) what the items share. */
 function checkoutCardWords(allFree: boolean, count: number, trade: boolean): { heading: string; shared: string } {

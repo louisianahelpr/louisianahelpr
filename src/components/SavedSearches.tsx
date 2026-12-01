@@ -22,6 +22,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { toast } from "sonner";
 import { hapticLight, hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { categoryFilterLabel } from "@/lib/jobCategoryGroups";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface SavedSearch {
   id: string;
@@ -349,7 +350,7 @@ export function SavedSearches({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Saved searches"
+            aria-label={wordInLang("jh.f.savedSearches", "Saved searches")}
             className="h-10 w-10 btn-press text-muted-foreground hover:text-foreground"
           >
             <Bookmark className="w-4 h-4" aria-hidden="true" />
@@ -364,7 +365,7 @@ export function SavedSearches({
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHero
-          title="Saved searches"
+          title={wordInLang("jh.f.savedSearches", "Saved searches")}
         />
 
         <div className="space-y-2.5">

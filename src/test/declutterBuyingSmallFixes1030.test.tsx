@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | origin: from ?? null, extras: saveExtras }} | origin: from ?? null }}
  * BUY-14: the Buying tab is called Buying, and a meetup isn't a pickup.
  * @mutate src/components/declutter/DeclutterPaySettling.tsx | the order moves to Buying once | the order moves to Purchases once
- * @mutate src/components/declutter/DeclutterBookingPanel.tsx | {booked && timeLine(order.handover === "meetup" ? "Meeting" : "Pickup")} | {booked && timeLine("Pickup")}
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx | {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))} | {booked && timeLine(t("dbk.pickup"))}
  * BUY-18: a free item has no payment, and a porch claim picks a day.
  * @mutate src/components/declutter/DeclutterBundleRow.tsx | {b.free ? "Get them together: one pickup." : b.pickup ? | {b.pickup ?
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {confirm.isPending ? t("free.confirming") : t("free.confirmPick")} | {confirm.isPending ? t("free.confirming") : chosen === "porch" ? "Confirm and pick a day" : t("free.confirmPick")}
@@ -26,7 +26,7 @@
  * BUY-48: the seller's handover photos use the shared button.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | <PhotoPickButton id={fileId} picked={photo} disabled={busy} onPick={setPhoto} /> | <input id={fileId} type="file" accept="image/*" disabled={busy} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
  * BUY-53: with Pause all on a row doesn't claim a channel, and deleting a search asks first.
- * @mutate src/lib/savedSearches.ts | const channel = paused ? "Paused" : !s.notify_enabled | const channel = !s.notify_enabled
+ * @mutate src/lib/savedSearches.ts | const channel = paused ? wordInLang("ss.paused", "Paused") : !s.notify_enabled | const channel = !s.notify_enabled
  * @mutate src/pages/profile/SavedSearchesTab.tsx | <SheetDestructiveAction onClick={() => setAsking(true)} disabled={busy}> | <SheetDestructiveAction onClick={() => remove.mutate()} disabled={busy}>
  */
 import { describe, expect, it } from "vitest";
@@ -51,7 +51,9 @@ describe("the buying audit's small findings", () => {
   it("BUY-14: the words name what's on screen", () => {
     expect(code(`${D}DeclutterPaySettling.tsx`)).toContain("the order moves to Buying once");
     expect(code(`${D}DeclutterPaySettling.tsx`)).not.toContain("Purchases");
-    expect(code(`${D}DeclutterBookingPanel.tsx`)).toContain('{booked && timeLine(order.handover === "meetup" ? "Meeting" : "Pickup")}');
+    // Audit 12-1 #6: the words are the dictionary's now (dbk.meeting / dbk.pickup); a meetup still says Meeting.
+    expect(code(`${D}DeclutterBookingPanel.tsx`)).toContain('const meet = order.handover === "meetup";');
+    expect(code(`${D}DeclutterBookingPanel.tsx`)).toContain('{booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}');
   });
 
   // LEAD-PLACE-TIMES (owner 2026-10-31): a porch claim now picks a time inside the place's hours, as a door claim does.

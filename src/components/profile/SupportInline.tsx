@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { storageExtFor } from "@/lib/storageExt";
@@ -242,7 +243,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     setSending(false);
     if (error) {
       hapticError();
-      toast.error(reportSubmitError(error, "We couldn't send that — please try again."));
+      toast.error(reportSubmitError(error, "We couldn’t send that. Please try again."));
     } else {
       setSent(true);
     }
@@ -508,9 +509,9 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         <BookOpen className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
-          Quick answer?{" "}
+          {wordInLang("acct.help.quick", "Quick answer?")}{" "}
           <span className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-            Browse the help center
+            {wordInLang("acct.help.browse", "Browse the help center")}
           </span>
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -528,7 +529,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         <Compass className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug font-semibold" style={{ color: "hsl(var(--bark))" }}>
-          Take the tour again
+          {wordInLang("acct.help.tour", "Take the tour again")}
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
       </Link>

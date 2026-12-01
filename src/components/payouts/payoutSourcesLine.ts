@@ -1,4 +1,14 @@
+import { getLang } from "@/lib/i18n/language";
 import { useFeature } from "@/hooks/useFeature";
+
+/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
+// Audit 12-1 #45: each line has its Spanish twin (enMoneyPages/esMoneyPages "mny.ps.pt*"). Lives here, beside the
+// card's other line, to keep PayoutSetupForm.tsx under the 600-line component ratchet.
+export const PAYOUT_START_POINTS = [
+  ["mny.ps.pt1", "Your bank login or routing and account number"],
+  ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
+  ["mny.ps.pt3", "Payouts go out on the regular payout schedule"],
+] as const;
 
 /**
  * "Add a bank once. Every payout from ... goes there." names only the sections
@@ -12,6 +22,12 @@ function payoutSourcesLine({ declutter, shops }: { declutter: boolean; shops: bo
   if (declutter) names.push("Declutter");
   if (shops) names.push("your shop");
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  // Audit 12-1 #45: Spanish names the same sections in its own words.
+  if (getLang() === "es") {
+    const esNames = names.map((n) => (n === "Jobs" ? "Trabajos" : n === "your shop" ? "su tienda" : n));
+    const esList = esNames.length === 1 ? esNames[0] : `${esNames.slice(0, -1).join(", ")} y ${esNames[esNames.length - 1]}`;
+    return `Agregue un banco una vez. Cada pago de ${esList} llega ahí.`;
+  }
   return `Add a bank once. Every payout from ${list} goes there.`;
 }
 

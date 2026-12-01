@@ -12,6 +12,8 @@ import type { SpendableGift } from "@/hooks/useSpendableGiftCards";
 import { formatPrice } from "@/lib/declutter/distance";
 import { formatShortDate } from "@/lib/format";
 import { RadioCardList } from "@/components/ui/RadioCardList";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 /** Stripe's smallest card charge (USD), the server's floor for what is left after a gift. */
 const CARD_MINIMUM_CENTS = 50;
@@ -77,13 +79,13 @@ export function giftPayErrorMessage(err: unknown): string | null {
 
 /** The split in one sentence, from the total the Pay button carries (null total: not complete yet). */
 export function giftSplitWords(split: GiftSplit | null): string {
-  if (!split) return "Your gift card pays first. What's left goes on your card.";
+  if (!split) return t("dbuy.gift.paysFirst");
   if (split.cardPartTooSmall) {
-    return `Your gift card covers all but ${formatPrice(split.onCardCents)}, and a card payment has to be at least ${formatPrice(CARD_MINIMUM_CENTS)}. Choose another gift card, or pay by card.`;
+    return t("dbuy.gift.tooSmall", { left: formatPrice(split.onCardCents), min: formatPrice(CARD_MINIMUM_CENTS) });
   }
-  const kept = split.leftOnGiftCents > 0 ? ` The ${formatPrice(split.leftOnGiftCents)} left on it stays yours.` : "";
-  if (split.onCardCents === 0) return `Your gift card covers it all.${kept}`;
-  return `${formatPrice(split.fromGiftCents)} from your gift card, ${formatPrice(split.onCardCents)} on your card.${kept}`;
+  const kept = split.leftOnGiftCents > 0 ? t("dbuy.gift.kept", { amount: formatPrice(split.leftOnGiftCents) }) : "";
+  if (split.onCardCents === 0) return `${t("dbuy.gift.coversAll")}${kept}`;
+  return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
 export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error }: {
@@ -99,22 +101,23 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   /** A refusal from the server (giftPayErrorMessage), shown under the choice. */
   error: string | null;
 }) {
+  useLanguage();
   if (gifts.length === 0 && !error) return null;
   const usable = gifts.filter((g) => !(g.id in refused));
   const retired = gifts.filter((g) => g.id in refused);
   // RadioCardList's values are strings: "" is "Pay by card only".
   const options = [
-    ...usable.map((g) => ({ value: g.id, label: `Use my ${formatPrice(g.amountCents)} gift card`,
-      sub: g.expiresAt ? `Use by ${formatShortDate(g.expiresAt)}` : undefined })),
-    { value: "", label: "Pay by card only" },
+    ...usable.map((g) => ({ value: g.id, label: t("dbuy.gift.useMy", { amount: formatPrice(g.amountCents) }),
+      sub: g.expiresAt ? t("dbuy.gift.useBy", { date: formatShortDate(g.expiresAt) }) : undefined })),
+    { value: "", label: t("dbuy.gift.cardOnly") },
   ];
   return (
     <div className="space-y-2" data-gift-picker="">
-      <p className="mb-2 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground" aria-hidden="true">Gift card</p>
-      <RadioCardList label="Gift card" options={options} value={value ?? ""} onChange={(v) => onChange(v === "" ? null : v)} />
+      <p className="mb-2 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground" aria-hidden="true">{t("dbuy.gift.heading")}</p>
+      <RadioCardList label={t("dbuy.gift.heading")} options={options} value={value ?? ""} onChange={(v) => onChange(v === "" ? null : v)} />
       {retired.map((g) => (
         <div key={g.id} aria-disabled="true" className="rounded-2xl border border-border px-4 py-3" data-gift-unavailable={g.id}>
-          <p className="text-ds-15 font-semibold text-muted-foreground">Your {formatPrice(g.amountCents)} gift card can't be used here</p>
+          <p className="text-ds-15 font-semibold text-muted-foreground">{t("dbuy.gift.cantUse", { amount: formatPrice(g.amountCents) })}</p>
           <p className="text-ds-13 text-muted-foreground">{refused[g.id]}</p>
         </div>
       ))}

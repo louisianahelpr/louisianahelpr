@@ -20,7 +20,7 @@
  * @mutate src/lib/i18n/enMoneyPages.ts |   "mny.r.week": "This week", |   "mny.r.week": "This Week",
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={confirmDiscard}>Discard Changes</DialogPrimaryAction>
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={save}>Save Changes</DialogPrimaryAction>
- * @mutate src/components/TermsReconsentDialog.tsx | "Saving…" : "I agree" | "Saving…" : "I Agree"
+ * @mutate src/components/TermsReconsentDialog.tsx | wl("fd.terms.agree", "I agree") | wl("fd.terms.agree", "I Agree")
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -77,6 +77,8 @@ function shown(body: string): string[] {
     if (/[A-Za-z]{2}/.test(t) && !/[=;()`"]|=>/.test(t)) out.push(t);
   }
   for (const m of body.matchAll(/(?:\?|:)\s*"([^"]{3,})"/g)) out.push(m[1]);
+  // Walk 12-1 #74: a label drawn as wl("key", "English") / wordInLang(…) is read by its English fallback.
+  for (const m of body.matchAll(/\b(?:wl|wordInLang)\(\s*"[\w.]+"\s*,\s*"([^"]{3,})"/g)) out.push(m[1]);
   return out;
 }
 
@@ -90,7 +92,8 @@ const TITLE_PROPS = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeader|A
 // "Find something in Browse" (B169 Q2569): Browse is the Declutter tab's name, written as on the tab row.
 // "Post a Wanted" (Sell chooser More ways, owner pick 5, 11-08): Wanted is the Declutter tab's name, as in "Your Wanted posts".
 // "Share your Book me link" (B99 UX-4): Book me is the profile button's name, written as on that button.
-const NAMES = new Set(["Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
+// "Join / Log in" (walk 12-1: read once wl() labels are read): two labels on one button, each sentence case.
+const NAMES = new Set(["Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
 
 function findings(): string[] {
   const bad: string[] = [];

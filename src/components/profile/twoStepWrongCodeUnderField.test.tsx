@@ -10,11 +10,11 @@
  * the right code says "Two-step is on."; the Turn off sheet names the code and
  * says "Keep it on", and its wrong code also lands under the field.
  *
- * @mutate src/components/profile/TwoFactorCard.tsx |       // AUD31-71: under the field, not a toast over "Verify and turn on" that outlives a right code.\n      setCodeError(WRONG_CODE); |       toast.error(WRONG_CODE);
- * @mutate src/components/profile/TwoFactorCard.tsx |             toast("Two-step is on."); |             void 0;
- * @mutate src/components/profile/TwoFactorCard.tsx |       setWorking(false);\n      setCodeError(WRONG_CODE); |       setWorking(false);\n      toast.error(WRONG_CODE);
- * @mutate src/components/profile/TwoFactorCard.tsx |           Enter the code from your authenticator app. |
- * @mutate src/components/profile/TwoFactorCard.tsx |             Keep it on | Keep It On
+ * @mutate src/components/profile/TwoFactorCard.tsx |       // AUD31-71: under the field, not a toast over "Verify and turn on" that outlives a right code.\n      setCodeError(t("sec.2fa.wrongCode")); |       toast.error(t("sec.2fa.wrongCode"));
+ * @mutate src/components/profile/TwoFactorCard.tsx |             toast(t("sec.2fa.onToast")); |             void 0;
+ * @mutate src/components/profile/TwoFactorCard.tsx |       setWorking(false);\n      setCodeError(t("sec.2fa.wrongCode")); |       setWorking(false);\n      toast.error(t("sec.2fa.wrongCode"));
+ * @mutate src/components/profile/TwoFactorCard.tsx |           {t("sec.2fa.enterCode")} |
+ * @mutate src/components/profile/TwoFactorCard.tsx |             {t("sec.2fa.keepOn")} |             Keep It On
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

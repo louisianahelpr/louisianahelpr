@@ -60,4 +60,4 @@ describe("JobCardMetaRow location chip at rest (VN-27)", () => {
 // utility slipped past `border$|border-\[`, and an inline background was not
 // looked at at all — both put the grey box back with every assertion green.
 // @mutate src/components/job-card/JobCardMetaRow.tsx | rounded-ds-sm hover:bg- | rounded-ds-sm border-2 border-olivewood hover:bg-
-// @mutate src/components/job-card/JobCardMetaRow.tsx | hold for the map`} | hold for the map`} style={{ background: "hsl(var(--olivewood) / 0.06)" }}
+// @mutate src/components/job-card/JobCardMetaRow.tsx | title={t("jw.holdTitle", { city })} | title={t("jw.holdTitle", { city })} style={{ background: "hsl(var(--olivewood) / 0.06)" }}

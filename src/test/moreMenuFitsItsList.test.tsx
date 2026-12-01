@@ -14,7 +14,7 @@
  *
  * Area 03 M11 (design audit 11-18): More is now the job page's bottom sheet ("More options", one outlined full-width
  * row per action), so the panel is a bottom sheet with the rows in one column; the order rule is unchanged.
- * @mutate src/components/job-card/JobActionRow.tsx | <SheetContent side="bottom" aria-label="More actions for this job" | <SheetContent side="right" aria-label="More actions for this job"
+ * @mutate src/components/job-card/JobActionRow.tsx | <SheetContent side="bottom" aria-label={t("jw.moreSheetAria")} | <SheetContent side="right" aria-label={t("jw.moreSheetAria")}
  * @mutate src/components/job-card/JobActionRow.tsx | <div data-job-step-overflow-list="" className="flex flex-col gap-2 pb-2" onClick | <div data-job-step-overflow-list="" className="grid grid-cols-3 gap-2 pb-2" onClick
  * @mutate src/components/job-card/JobStepCard.tsx | "report", "dispute", "cancel", "exit", "sos", | "sos", "report", "dispute", "cancel", "exit",
  * @mutate src/components/job-card/JobStepCard.tsx | "message", "directions", "photo", | "directions", "message", "photo",

@@ -3,7 +3,8 @@
  * (docs/specs/local-shops-prep.md; migration 20261017061155_shops_profiles).
  * Plain words only: no codes reach the member.
  */
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -182,39 +183,46 @@ export function OrderGroup({ title, count, empty, children }: { title: string; c
   );
 }
 
-/** The one title a shop link that leads nowhere wears (shops audit 11-10 F3). */
-export const SHOP_UNAVAILABLE_TITLE = "This shop isn't taking orders right now.";
-
 /**
+ * The one title a shop link that leads nowhere wears (shops audit 11-10 F3). Audit 12-1 #49: it said "isn't taking
+ * orders right now" even for a link that never existed (/shops/not-a-shop, a random uuid), as if the shop were real
+ * and only paused. shops_public_shop answers a paused shop by name (its own "is paused for now" title, S044); every
+ * other dead link (closed, hidden, never existed) reads as a link that isn't working ("shb.un.title"), in the
+ * member's language. The words live in enShopsBrowse/esShopsBrowse, which both screens that draw this card import
+ * (PublicShopView, ShopView); shopsUi itself does not, so Declutter's SellItForMe (categories only) never loads them.
+ *
  * A shop link that leads nowhere (paused, closed, no live item, never existed): the one
  * empty-state layout, not a warning box (spec v2 rebuild, audit 2026-10-21). Shops audit 11-10 F3 (lead): the
- * server's own "This shop isn't available." under a title that said the same is left out, and the way on is
- * "Browse shops" (a buyer or a signed-out visitor has no dashboard).
+ * server's own "This shop isn't available." under a title that said the same is left out. Audit 12-1 #49: "Browse
+ * shops" only while Shops is open to this viewer; otherwise /shops is "Coming soon", a loop, so a member gets Browse
+ * Declutter and Go home like a signed-out visitor.
  */
 export function ShopUnavailable({ body, title }: { body?: string; title?: string }) {
+  const { t: tr } = useLanguage();
   const sameAsTitle = !body || body === SHOPS_ERROR_COPY.shop_not_found;
   // Design audit areas 11-18 #11: Browse shops is behind sign-in while Shops is not open to guests, so a signed-out
-  // visitor met a login wall. They get Browse Declutter and Go home; a member keeps Browse shops.
+  // visitor met a login wall. They get Browse Declutter and Go home; a member with Shops open keeps Browse shops.
   const { user } = useAuthReady();
+  const shopsOpen = useFeature("shops");
   return (
     <div className="flex" role="alert">
       <EmptyState
         variant="inline"
         icon={Store}
-        title={title ?? SHOP_UNAVAILABLE_TITLE}
-        body={sameAsTitle ? "Check back later, or find another local shop." : body}
+        title={title ?? tr("shb.un.title")}
+        body={sameAsTitle ? tr("shb.un.body") : body}
         action={
-          user ? (
+          user && shopsOpen ? (
             <Button asChild variant="primary" size="lg" className="rounded-full px-8">
-              <Link to="/shops">Browse shops</Link>
+              <Link to="/shops">{tr("shb.un.browseShops")}</Link>
             </Button>
           ) : (
             <div className="flex flex-col items-center gap-3 w-full" data-shop-unavailable-guest="">
               <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
-                <Link to="/declutter">Browse Declutter</Link>
+                <Link to="/declutter">{tr("shb.un.browseDeclutter")}</Link>
               </Button>
               <Button asChild variant="outline" size="sm" className="rounded-full">
-                <Link to="/">Go home</Link>
+                <Link to="/">{tr("shb.un.goHome")}</Link>
               </Button>
             </div>
           )

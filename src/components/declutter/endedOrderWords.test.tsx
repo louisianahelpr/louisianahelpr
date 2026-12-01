@@ -49,8 +49,8 @@ describe("Ended on Buying: every kind of ended order says what happened (A2-4)",
     expect(buyerFault).not.toMatch(/Nothing was charged|\$|fee|to your card/);
   });
 
-  // @mutate src/components/declutter/BuyingOrders.tsx |     if (free) return sellerFault ? "The giver called it off." : "You didn't pick it up in time."; |
-  // @mutate src/components/declutter/BuyingOrders.tsx |     if (trade) return sellerFault ? "The other person called off the trade." : "A pickup wasn't chosen, so the trade closed."; |
+  // @mutate src/components/declutter/BuyingOrders.tsx |     if (free) return sellerFault ? t("dbuy.end.giverCalledOff") : t("dbuy.end.notPickedUp"); | 
+  // @mutate src/components/declutter/BuyingOrders.tsx |     if (trade) return sellerFault ? t("dbuy.end.tradeCalledOff") : t("dbuy.end.tradeNoPickup"); | 
   it("area 05 #17: a free claim or a trade that ended says what ended it, never \"Nothing was charged\"", () => {
     expect(words({ status: "missed", price_cents: 0 })).toBe("You didn't pick it up in time.");
     expect(words({ status: "cancelled_by_seller", price_cents: 0 })).toBe("The giver called it off.");

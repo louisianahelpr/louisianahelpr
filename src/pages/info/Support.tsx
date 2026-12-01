@@ -7,6 +7,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { suggestHelp } from "@/lib/helpSuggestions";
 import { FAQ_SECTIONS } from "./helpCenter/helpCenterContent";
+import { useSpanishHelpSections } from "./support/useSpanishHelpSections";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
@@ -180,7 +181,10 @@ const Support = () => {
   // The ticket is sent unless they say it was answered. Any AI failure just sends the ticket as before.
   const aiOn = useFeature("ai_support_answers");
   // F046: matches for a guest from the subject they type (static Help data; nothing is sent).
-  const guestSuggestions = useMemo(() => suggestHelp(draft.subject, FAQ_SECTIONS, 3), [draft.subject]);
+  // Walk 12-1 #160: Spanish questions for a Spanish reader. A Spanish section keeps its ENGLISH topic, so each link
+  // still opens the Help center's own anchor.
+  const esSections = useSpanishHelpSections(lang);
+  const guestSuggestions = useMemo(() => suggestHelp(draft.subject, esSections ?? FAQ_SECTIONS, 3), [draft.subject, esSections]);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [askedKey, setAskedKey] = useState<string | null>(null);
   const [answeredByAi, setAnsweredByAi] = useState(false);
@@ -285,9 +289,9 @@ const Support = () => {
           (error
             ? await functionErrorMessage(
                 error,
-                wl("fd.sup.err.send", "We couldn't send that — please try again."),
+                wl("fd.sup.err.send", "We couldn’t send that. Please try again."),
               )
-            : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
+            : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")),
       );
       return;
     }

@@ -203,7 +203,7 @@ export function CheckoutStep({
       {/* No "Review your job before paying" line or step rail (owner): the
           screen is already titled "Order summary". */}
 
-      <CheckoutGlanceCard {...{ title, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
+      <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
         scopeVideoUrl, specialRequirements }} visitCount={seriesDates.length} />
 

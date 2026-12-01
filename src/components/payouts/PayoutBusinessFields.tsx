@@ -6,6 +6,7 @@
  */
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function PayoutBusinessFields({ isBusiness, onIsBusiness, businessName, onBusinessName, disabled }: {
   isBusiness: boolean;
@@ -25,13 +26,13 @@ export function PayoutBusinessFields({ isBusiness, onIsBusiness, businessName, o
           className="mt-0.5"
         />
         <span className="font-sans text-ds-13 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>
-          This is a registered business (LLC or corporation)
+          {wordInLang("mny.ps.isBusiness", "This is a registered business (LLC or corporation)")}
         </span>
       </label>
       {isBusiness && (
         <div className="space-y-1">
           <label htmlFor="payout-business-name" className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Business legal name
+            {wordInLang("mny.ps.bizName", "Business legal name")}
           </label>
           <Input
             id="payout-business-name"
@@ -42,7 +43,7 @@ export function PayoutBusinessFields({ isBusiness, onIsBusiness, businessName, o
             disabled={disabled}
           />
           <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-            Stripe will ask for the business's tax ID (EIN) and for you as its owner.
+            {wordInLang("mny.ps.bizNote", "Stripe will ask for the business's tax ID (EIN) and for you as its owner.")}
           </p>
         </div>
       )}

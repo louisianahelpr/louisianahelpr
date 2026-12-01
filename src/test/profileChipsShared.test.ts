@@ -10,7 +10,7 @@
  * The per-file count in noNewHandMadeControls keeps hand-made ones from coming back; this pins which control.
  *
  * @mutate src/components/profile/earningsTab/ThresholdBanner.tsx | <Button type="button" variant="primary" size="sm" onClick={onOpenExport} | <Button type="button" onClick={onOpenExport}
- * @mutate src/components/profile/TwoFactorCard.tsx | aria-label={copied ? "Setup key copied" : "Copy the setup key"} | aria-label="key"
+ * @mutate src/components/profile/TwoFactorCard.tsx | aria-label={copied ? t("sec.2fa.keyCopied") : t("sec.2fa.copyKey")} | aria-label="key"
  * @mutate src/components/profile/TwoFactorCard.tsx | size="wrapSm"\n | size="sm"\n
  * @mutate src/pages/profile/strSettings/ConnectionCard.tsx | <Button\n          type="button"\n          size="sm"\n          variant="outline"\n          aria-label="Remove calendar connection" | <button\n          type="button"\n          aria-label="Remove calendar connection"
  * @mutate src/components/profile/ProfileEditForm.tsx | <ToggleChip\n                          key={value}\n                          pressed={active} | <ToggleChip\n                          key={value}\n                          pressed={false}
@@ -32,7 +32,7 @@ describe("profile chips are the shared Button (Q2709)", () => {
 
   it("the setup-key copy chip is a wrapping outline Button with a name", () => {
     const src = read("src/components/profile/TwoFactorCard.tsx");
-    expect(src).toMatch(/<Button\s+type="button"\s+variant="outline"\s+size="wrapSm"\s+aria-label=\{copied \? "Setup key copied" : "Copy the setup key"\}/);
+    expect(src).toMatch(/<Button\s+type="button"\s+variant="outline"\s+size="wrapSm"\s+aria-label=\{copied \? t\("sec\.2fa\.keyCopied"\) : t\("sec\.2fa\.copyKey"\)\}/);
     expect(src).not.toMatch(/<button\b/);
   });
 

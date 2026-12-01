@@ -28,10 +28,10 @@ const COPY = {
     ask: "Turn off new-job emails?",
     askBody: (who: string) =>
       `We’ll stop emailing ${who} each time a new job is posted. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.`,
-    confirm: "Turn Off New-Job Emails",
+    confirm: "Turn off new-job emails",
     done: "New-job emails are off",
     doneBody: (who: string) => `We won’t email ${who} about new jobs any more.`,
-    undo: "Turn New-Job Emails Back On",
+    undo: "Turn new-job emails back on",
     back: "New-job emails are back on",
     backBody: (who: string) => `${who} will get an email again whenever a new job is posted.`,
   },
@@ -40,10 +40,10 @@ const COPY = {
     ask: "Stop gift price alerts?",
     askBody: (who: string) =>
       `We’ll stop emailing ${who} when a gift you saved drops in price, and we won’t send the reminder before Dec 15.`,
-    confirm: "Stop Price Alerts",
+    confirm: "Stop price alerts",
     done: "Price alerts are off",
     doneBody: (who: string) => `We won’t email ${who} about saved gifts any more.`,
-    undo: "Turn Price Alerts Back On",
+    undo: "Turn price alerts back on",
     back: "Price alerts are back on",
     backBody: (who: string) => `${who} will get an email again when a saved gift drops in price.`,
   },
@@ -175,7 +175,7 @@ const Unsubscribe = () => {
               <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`}>{wl("fd.unsub.logInManage", "Log in to manage emails")}</Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="w-full">
-              <Link to={`/support?topic=message&subject=${encodeURIComponent("Please stop all emails")}`}>{wl("fd.unsub.askStop", "Ask us to stop all emails")}</Link>
+              <Link to={`/support?topic=message&subject=${encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails"))}`}>{wl("fd.unsub.askStop", "Ask us to stop all emails")}</Link>
             </Button>
           </div>
         )}

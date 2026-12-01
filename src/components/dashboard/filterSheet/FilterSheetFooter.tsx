@@ -23,6 +23,13 @@ function filterResultsLabel(
     if (resultCount === 1) return wordInLang("jh.f.showOne", "Show 1 job");
     return wordInLang("jh.f.showN", `Show ${resultCount} jobs`, { n: resultCount });
   }
+  // Audit 12-1 #41: Declutter's sheet ("items") too.
+  if (many === "items") {
+    if (resultCount === null || resultCount === undefined) return wordInLang("decl.sheet.showItems", "Show items");
+    if (resultCount === 0) return wordInLang("decl.sheet.noItems", "No items match");
+    if (resultCount === 1) return wordInLang("decl.sheet.showOne", "Show 1 item");
+    return wordInLang("decl.sheet.showN", `Show ${resultCount} items`, { n: resultCount });
+  }
   if (resultCount === null || resultCount === undefined) return `Show ${many}`;
   if (resultCount === 0) return `No ${many} match`;
   return `Show ${resultCount} ${resultCount === 1 ? one : many}`;

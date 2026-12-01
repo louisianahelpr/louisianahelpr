@@ -1,6 +1,11 @@
 // Maps raw Supabase auth error messages to warm, user-facing copy so we
 // never leak internal phrasing (e.g. "Invalid login credentials") into a
 // toast. Falls back to a generic line for anything unrecognised.
+//
+// Walk 12-1 #21: every line reads Spanish in Spanish (wordInLang: the English below for an English reader or before the
+// Spanish dictionary arrives; esFrontDoor.ts `fd.auth.*`, plus es.ts login.confirmEmailFirst / forgot.tooMany). The
+// exported constants stay the English, for the English reader and the tests that compare against them.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /**
  * The recognised copy for a Supabase auth error, or `null` when the message
@@ -24,17 +29,35 @@ export const EMAIL_NOT_CONFIRMED_MESSAGE = "Confirm your email first. The link i
 /** Area 11 L13 (11-18): ONE rate-limit sentence on every auth screen (login, sign-up resend, forgot password). */
 export const AUTH_RATE_LIMIT_MESSAGE = "Too many attempts just now. Give it a moment and try again.";
 
+/** The connection line for an auth screen, in the reader's language (the same English as CONNECTION_TROUBLE_COPY). */
+export function authConnectionTrouble(): string {
+  return wl("fd.auth.connection", "Connection trouble. Check your signal and try again.");
+}
+
+/**
+ * Walk 12-1 #22: the request never reached GoTrue (offline, dropped, timed out). auth-js returns these as
+ * AuthRetryableFetchError with status 0 (or a gateway 5xx); the message is the browser's own ("Failed to fetch",
+ * WebKit "Load failed"). Nothing was sent, and saying so gives away nothing about whether an account exists.
+ */
+export function isAuthNetworkFailure(err: { name?: unknown; status?: unknown; message?: unknown } | null | undefined): boolean {
+  if (!err) return false;
+  if (err.name === "AuthRetryableFetchError") return true;
+  if (err.status === 0) return true;
+  const msg = typeof err.message === "string" ? err.message.toLowerCase() : "";
+  return msg.includes("networkerror") || msg.includes("failed to fetch") || msg.includes("network request failed") || msg.includes("load failed");
+}
+
 export function recognizedAuthError(raw: string | undefined | null): string | null {
   const msg = (raw ?? "").toLowerCase();
 
   if (msg.includes("invalid login credentials")) {
-    return "That email or password doesn't match. Give it another try.";
+    return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try.");
   }
   if (msg.includes("email not confirmed")) {
-    return EMAIL_NOT_CONFIRMED_MESSAGE;
+    return wl("login.confirmEmailFirst", EMAIL_NOT_CONFIRMED_MESSAGE);
   }
   if (msg.includes("rate") && msg.includes("limit")) {
-    return AUTH_RATE_LIMIT_MESSAGE;
+    return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE);
   }
   // GoTrue's per-address email throttle. It is the same situation as the rate
   // limit above and it is far more common, but it is worded as a sentence that
@@ -43,7 +66,7 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
   // security accusation, and "for security purposes" is the backend's
   // vocabulary, not ours.
   if (msg.includes("for security purposes")) {
-    return AUTH_RATE_LIMIT_MESSAGE;
+    return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE);
   }
   // GoTrue's refusal when Turnstile is on and the token is missing, expired or
   // already spent (Q1314): "captcha protection: request disallowed
@@ -52,10 +75,10 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
   // one contains "timeout" and would otherwise read as "Connection trouble".
   // Not the user's fault and not a wrong password: ask them to finish it.
   if (msg.includes("captcha")) {
-    return "The security check didn't finish. Give it a second and try again.";
+    return wl("fd.auth.captcha", "The security check didn't finish. Give it a second and try again.");
   }
   if (msg.includes("network") || msg.includes("fetch") || msg.includes("timeout") || msg.includes("timed out")) {
-    return "Connection trouble. Check your signal and try again.";
+    return authConnectionTrouble();
   }
   // The SAME failure as the line above, on the platform this app actually
   // ships on. A rejected fetch surfaces as `AuthRetryableFetchError(<the
@@ -66,10 +89,10 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
   // failed" inside the WKWebView we ship — the Chromium-cannot-see-WebKit gap
   // CLAUDE.md describes, arriving as copy rather than as layout.
   if (msg.includes("load failed") || msg.includes("networkerror")) {
-    return "Connection trouble. Check your signal and try again.";
+    return authConnectionTrouble();
   }
   if (msg.includes("user already registered") || msg.includes("already registered")) {
-    return "An account already uses that email. Try signing in instead.";
+    return wl("fd.auth.exists", "An account already uses that email. Try signing in instead.");
   }
 
   return null;
@@ -86,7 +109,7 @@ export function isInvalidCredentials(err: { code?: string; message?: string } | 
 }
 
 export function friendlyAuthError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? "Couldn't sign you in — give it another try?";
+  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn't sign you in. Give it another try.");
 }
 
 /**
@@ -108,7 +131,7 @@ export function friendlyAuthError(raw: string | undefined | null): string {
  * everything else.
  */
 export function resetPasswordError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? "Couldn't update your password — give it another try?";
+  return recognizedAuthError(raw) ?? wl("fd.auth.resetFailed", "Couldn't update your password. Give it another try.");
 }
 
 /**
@@ -132,12 +155,13 @@ export function describeWeakPassword(raw: string | undefined | null): string {
   const msg = raw ?? "";
   const parts: string[] = [];
   const length = /at least (\d+) characters/i.exec(msg);
-  if (length) parts.push(`at least ${length[1]} characters`);
+  if (length) parts.push(wl("fd.auth.pwLength", `at least ${length[1]} characters`, { n: length[1] }));
   if (/one character of each/i.test(msg)) {
-    parts.push("an uppercase letter, a lowercase letter, a number and a symbol");
+    parts.push(wl("fd.auth.pwMix", "an uppercase letter, a lowercase letter, a number and a symbol"));
   }
   if (parts.length === 0) return msg;
-  return `Your password needs ${parts.join(", plus ")}.`;
+  const joined = parts.join(wl("fd.auth.pwPlus", ", plus "));
+  return wl("fd.auth.pwNeeds", `Your password needs ${joined}.`, { parts: joined });
 }
 
 /**
@@ -164,6 +188,6 @@ export function isWeakPasswordError(error: unknown): boolean {
 export function weakPasswordWords(error: unknown): string {
   const e = (error ?? {}) as { reasons?: unknown; message?: unknown };
   const reasons = Array.isArray(e.reasons) ? e.reasons : [];
-  if (reasons.includes("pwned")) return "That password has shown up in a data breach. Pick a different one.";
-  return describeWeakPassword(typeof e.message === "string" ? e.message : "") || "Pick a stronger password.";
+  if (reasons.includes("pwned")) return wl("fd.auth.pwned", "That password has shown up in a data breach. Pick a different one.");
+  return describeWeakPassword(typeof e.message === "string" ? e.message : "") || wl("fd.auth.stronger", "Pick a stronger password.");
 }

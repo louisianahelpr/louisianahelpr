@@ -32,14 +32,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
-import { usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
-
-/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
-const PAYOUT_START_POINTS = [
-  "Your bank login or routing and account number",
-  "Handled by our payments partner. Helpr never sees your login",
-  "Payouts go out on the regular payout schedule",
-] as const;
+import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
 
 export function PayoutSetupForm({ onSettled }: {
   /** Fires once the account status and the saved methods have both answered,
@@ -310,12 +303,12 @@ export function PayoutSetupForm({ onSettled }: {
                   <div>
                     <p className="text-ds-13 font-medium text-foreground">
                       {m.type === "bank_account"
-                        ? `${m.bank_name || "Bank"} ····${m.last4}`
-                        : `${m.brand || "Card"} ····${m.last4}`}
+                        ? `${m.bank_name || wordInLang("mny.ps.bank", "Bank")} ····${m.last4}`
+                        : `${m.brand || wordInLang("mny.ps.card", "Card")} ····${m.last4}`}
                     </p>
                     {m.default_for_currency && (
                       <span className="text-ds-11 text-primary font-medium flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" /> Default
+                        <CheckCircle className="w-3 h-3" /> {wordInLang("mny.ps.default", "Default")}
                       </span>
                     )}
                   </div>
@@ -378,7 +371,7 @@ export function PayoutSetupForm({ onSettled }: {
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
           <RefreshCw className={`w-3 h-3 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
-          {statusQuery.isFetching ? "Refreshing…" : "Refresh status"}
+          {statusQuery.isFetching ? wordInLang("mny.ps.refreshing", "Refreshing…") : wordInLang("mny.ps.refresh", "Refresh status")}
         </button>
       )}
       {setupPaused && !isFullyOnboarded && !checking && (
@@ -393,16 +386,16 @@ export function PayoutSetupForm({ onSettled }: {
               className="font-display font-bold leading-tight text-ds-16"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              Where should we send your money?
+              {wordInLang("mny.ps.whereTitle", "Where should we send your money?")}
             </p>
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {payoutSources}
             </p>
             <ul data-payout-start-list className="mt-2 space-y-1">
-              {PAYOUT_START_POINTS.map((t) => (
-                <li key={t} className="flex items-start gap-1.5 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {PAYOUT_START_POINTS.map(([key, english]) => (
+                <li key={key} className="flex items-start gap-1.5 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-                  {t}
+                  {wordInLang(key, english)}
                 </li>
               ))}
             </ul>
@@ -418,10 +411,10 @@ export function PayoutSetupForm({ onSettled }: {
               className="font-display font-bold leading-tight text-ds-16"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              Checking your bank
+              {wordInLang("mny.ps.checkingTitle", "Checking your bank")}
             </p>
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              This can take a minute. Money you earn meanwhile is kept for you.
+              {wordInLang("mny.ps.checkingBody", "This can take a minute. Money you earn meanwhile is kept for you.")}
             </p>
           </div>
         </div>
@@ -435,11 +428,11 @@ export function PayoutSetupForm({ onSettled }: {
               className="font-display font-bold leading-tight text-ds-16"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              Payouts are on
+              {wordInLang("mny.ps.onTitle", "Payouts are on")}
             </p>
             {payoutBank && (
               <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Bank ending {payoutBank.last4}.
+                {wordInLang("mny.ps.bankEnding", `Bank ending ${payoutBank.last4}.`, { last4: payoutBank.last4 })}
               </p>
             )}
           </div>
@@ -454,16 +447,16 @@ export function PayoutSetupForm({ onSettled }: {
               className="font-display font-bold leading-tight text-ds-16"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              {didNotConnect ? "That bank didn't connect" : "One more step"}
+              {didNotConnect ? wordInLang("mny.ps.noConnectTitle", "That bank didn't connect") : wordInLang("mny.ps.moreStepTitle", "One more step")}
             </p>
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {didNotConnect
-                ? "Nothing was charged and nothing is lost. Your earnings are safe while you try again."
-                : "Stripe needs a few more details before payouts can run. Pick up where you left off below."}
+                ? wordInLang("mny.ps.noConnectBody", "Nothing was charged and nothing is lost. Your earnings are safe while you try again.")
+                : wordInLang("mny.ps.moreStepBody", "Stripe needs a few more details before payouts can run. Pick up where you left off below.")}
             </p>
             {didNotConnect && (
               <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                Still stuck? Talk to a real person from You → Help.
+                {wordInLang("mny.ps.stillStuck", "Still stuck? Talk to a real person from You → Help.")}
               </p>
             )}
           </div>
@@ -487,24 +480,24 @@ export function PayoutSetupForm({ onSettled }: {
             className="w-full"
           >
             {onboarding ? (
-              <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Redirecting to Stripe…</>
+              <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {wordInLang("mny.ps.redirecting", "Redirecting to Stripe…")}</>
             ) : needsMoreInfo ? (
-              <><RefreshCw className="w-4 h-4 mr-2" /> Complete Stripe verification</>
+              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Complete Stripe verification")}</>
             ) : (
-              <><ExternalLink className="w-4 h-4 mr-2" /> Add your bank (with Stripe)</>
+              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.addBank", "Add your bank (with Stripe)")}</>
             )}
           </Button>
           {startError && (
             <div role="alert" data-testid="payout-start-error" className="rounded-ds-md px-3 py-2.5 text-ds-13 leading-snug" style={{ background: "hsl(var(--destructive) / 0.08)", color: "hsl(var(--ink-deep))" }}>
               <p className="font-semibold">{startError}</p>
               <p className="mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Nothing was changed. Try again, or talk to a real person from You → Help.
+                {wordInLang("mny.ps.nothingChanged", "Nothing was changed. Try again, or talk to a real person from You → Help.")}
               </p>
             </div>
           )}
           {status?.connected && (
             <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)} disabled={resetting} className="w-full text-ds-11 text-muted-foreground">
-              {resetting ? <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> Resetting…</> : "Having issues? Reset & start fresh"}
+              {resetting ? <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> {wordInLang("mny.ps.resetting", "Resetting…")}</> : wordInLang("mny.ps.resetLink", "Having issues? Reset & start fresh")}
             </Button>
           )}
         </>
@@ -531,12 +524,12 @@ export function PayoutSetupForm({ onSettled }: {
                 <div>
                   <p className="text-ds-13 font-medium text-foreground">
                     {m.type === "bank_account"
-                      ? `${m.bank_name || "Bank"} ····${m.last4}`
-                      : `${m.brand || "Card"} ····${m.last4}`}
+                      ? `${m.bank_name || wordInLang("mny.ps.bank", "Bank")} ····${m.last4}`
+                      : `${m.brand || wordInLang("mny.ps.card", "Card")} ····${m.last4}`}
                   </p>
                   {m.default_for_currency && (
                     <span className="text-ds-11 text-primary font-medium flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" /> Default
+                      <CheckCircle className="w-3 h-3" /> {wordInLang("mny.ps.default", "Default")}
                     </span>
                   )}
                 </div>
@@ -546,7 +539,7 @@ export function PayoutSetupForm({ onSettled }: {
                 size="sm"
                 onClick={() => handleDeleteMethod(m.id)}
                 disabled={deleting === m.id}
-                aria-label={`Remove payout method ending in ${m.last4}`}
+                aria-label={wordInLang("mny.ps.removeAria", `Remove payout method ending in ${m.last4}`, { last4: m.last4 })}
                 className="text-muted-foreground hover:text-destructive-ink"
               >
                 {deleting === m.id ? (
@@ -563,7 +556,7 @@ export function PayoutSetupForm({ onSettled }: {
       {isFullyOnboarded && (
         <>
           <Button variant="outline" onClick={handleManageDashboard} className="w-full">
-            <ExternalLink className="w-4 h-4 mr-2" /> Manage payouts on Stripe
+            <ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.manage", "Manage payouts on Stripe")}
           </Button>
           <div
             className="rounded-ds-md p-3"
@@ -576,7 +569,7 @@ export function PayoutSetupForm({ onSettled }: {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
               <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.
+                {wordInLang("mny.ps.autoRun", "Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.")}
               </p>
             </div>
           </div>
@@ -586,14 +579,14 @@ export function PayoutSetupForm({ onSettled }: {
       <BrandConfirmDialog
         open={confirmReset}
         onOpenChange={setConfirmReset}
-        title="Reset your payout account?"
-        description="This deletes your current payout account and starts a new one. You'll need to finish setting up again before payouts can run. Only do this if setup is stuck."
-        primaryLabel={resetting ? "Resetting…" : "Reset and start over"}
+        title={wordInLang("mny.ps.resetTitle", "Reset your payout account?")}
+        description={wordInLang("mny.ps.resetBody", "This deletes your current payout account and starts a new one. You'll need to finish setting up again before payouts can run. Only do this if setup is stuck.")}
+        primaryLabel={resetting ? wordInLang("mny.ps.resetting", "Resetting…") : wordInLang("mny.ps.resetGo", "Reset and start over")}
         primaryTone="sienna"
         primaryHaptic="warning"
         primaryDisabled={resetting}
         onPrimary={(e) => { e.preventDefault(); handleReset(); }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("mny.ps.cancel", "Cancel")}
       />
     </div>
   );

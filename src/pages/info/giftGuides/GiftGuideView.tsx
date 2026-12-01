@@ -68,8 +68,8 @@ const isShopMyCollection = (href: string) => /^https:\/\/shopmy\.us\/collections
 
 /** A loaded photo narrower than this is a blank pixel or a hotlink placeholder, not a product (owner 11-19: "no images?"). */
 const MIN_PHOTO_WIDTH = 50;
-/** True when a finished image is broken or too small to be a product photo. */
-const photoFailed = (img: HTMLImageElement) => img.complete && img.naturalWidth < MIN_PHOTO_WIDTH;
+/** Broken or too small to be a product photo; under a srcset naturalWidth reads at the box's density, so `box` caps the bar (audit 12-1 #56). */
+const photoFailed = (img: HTMLImageElement, box: number) => img.complete && img.naturalWidth < Math.min(box, MIN_PHOTO_WIDTH);
 
 /** `eager`: load the photo at once (the quiz's short result list, owner 11-22: every pick shows its photo). */
 export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; size?: number; eager?: boolean }) {
@@ -88,8 +88,8 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
         <img
           className="gg-thumb" loading={eager ? "eager" : "lazy"} decoding="async" src={sized.src} alt={G.photoAlt(pick.name)} aria-hidden="true" width={size} height={size} referrerPolicy="no-referrer-when-downgrade"
           {...(sized.srcSet ? { srcSet: sized.srcSet, sizes: sizeProp ? `${sizeProp}px` : GUIDE_THUMB_SIZES } : {})}
-          ref={(img) => { if (img?.currentSrc && photoFailed(img)) fail(); }}
-          onLoad={(e) => { if (photoFailed(e.currentTarget)) fail(); }}
+          ref={(img) => { if (img?.currentSrc && photoFailed(img, size)) fail(); }}
+          onLoad={(e) => { if (photoFailed(e.currentTarget, size)) fail(); }}
           onError={fail}
         />
       </span>

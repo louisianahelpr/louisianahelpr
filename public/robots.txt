@@ -1,28 +1,6 @@
 User-agent: *
 Allow: /
 
-# Authenticated-only and account-state surfaces. None of these has a server-
-# side noindex or a real redirect for a crawler that doesn't run JS — the
-# ProtectedRoute bounce and NotFound's noindex tag are both client-side
-# (React Router / useEffect) — so without this list every one of them was
-# crawlable and indexable as a real 200 page, byte-identical to the homepage.
-# lh-seo-web audit finding SW-003, 2026-09-02. Individual job pages
-# (/jobs/:id) went signed-in-only the same day and were added here too —
-# WRONG, fixed 2026-09-11: a path-level Disallow blocks the FETCH, which is
-# exactly what api/share.ts's link-preview card needs to succeed. Apple's
-# Messages/Safari share-sheet metadata fetcher carries no distinct bot token
-# (it reads as `User-agent: *`, same as Googlebot) and does honor robots.txt,
-# so `Disallow: /jobs/` silently defeated the whole point of api/share.ts:
-# tapping Share on a job showed the right title (that comes straight from the
-# JS `navigator.share()` call, not a fetch) but a generic placeholder icon,
-# because the OS never got past robots.txt to read the page's og:image /
-# favicon tags — despite every one of those assets returning a clean 200.
-# The no-index intent now lives where it belongs: `<meta name="robots"
-# content="noindex, follow">`, set server-side by api/share.ts for exactly
-# this route (see index.html's comment on the tag), which stops indexing
-# WITHOUT stopping the fetch. /jobs is now the signed-in Jobs tab and IS
-# listed below; its job pages share the prefix, so the Allow line for /jobs/ keeps them
-# fetchable (RFC 9309: the longest matching rule wins).
 Disallow: /admin
 Disallow: /home
 Disallow: /profile
@@ -48,17 +26,8 @@ Disallow: /signup-pending
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /user/
-# Shops (SH2b, 2026-10-19): /shops is the signed-in browse tab; a shop page
-# (/shops/<id>) is open to anyone with the link, so it stays FETCHABLE (the
-# link preview needs it, as with /jobs/ above) and is kept out of search by
-# noindex instead: the X-Robots-Tag header in vercel.json and the robots meta
-# api/share.ts writes, until the Shops switch opens to everyone.
 Disallow: /shops
 Allow: /shops/
-# Internal engineering utility (client-side-only Apple JWT signer, sends
-# nothing over the network) — already carries <meta name="robots" noindex">
-# but was still crawlable/reachable with no entry here at all, which reads
-# as phishing-shaped on the production brand domain to anyone who finds it.
 Disallow: /tools/
 
 Sitemap: https://www.louisianahelpr.com/sitemap.xml

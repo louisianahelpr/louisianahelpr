@@ -40,7 +40,13 @@ import { useLanguage } from "@/lib/i18n/language";
  * under-18 or test accounts). Ratings and jobs done come from the same
  * get_public_profile_stats the profile page reads, so the two never disagree.
  */
-const SKILL_CHIPS = JOB_CATEGORY_VALUES.filter((v) => v !== "other").map((v) => skillChipLabel(v));
+const SKILL_VALUES = JOB_CATEGORY_VALUES.filter((v) => v !== "other");
+const SKILL_CHIPS = SKILL_VALUES.map((v) => skillChipLabel(v));
+/** Walk 12-1 #163: a chip's words in the reader's language. The URL keeps the saved English label (?skill=Cleaning). */
+const chipText = (label: string) => {
+  const v = SKILL_VALUES.find((c) => skillChipLabel(c) === label);
+  return v ? w(`jc.${v}`, label) : label;
+};
 /** Audit 11-21 (S33): at 1440 all 25 skill chips wrapped to three rows. Desktop shows these first, then "More skills". */
 const SKILL_CHIPS_FIRST = 9;
 /** Audit 11-21 (S33): 30 cards (about 3600px) with no "more"; the list shows this many, then "Show more Helprs". */
@@ -125,13 +131,13 @@ export default function FindHelprs() {
     // Audit 11-21 (P23): mid-scroll the page collapsed to the title-only compact bar with no back arrow. The title row
     // (back + title) stays pinned instead, as on the Declutter item page (AppPage stickyHeader).
     <AppPage title={w("pub.helprs.title", "Find a Helpr")} stickyHeader onBack={() => (hasInAppHistory() ? navigate(-1) : navigate("/", { replace: true }))}
-      titleActions={townShown ? undefined : <SearchIconButton ref={townIconRef} label="Find a Helpr by town" data-helprs-search-icon="" onClick={() => { townFocus.current = "field"; setTownOpen(true); }} />}>
+      titleActions={townShown ? undefined : <SearchIconButton ref={townIconRef} label={w("pub.helprs.byTown", "Find a Helpr by town")} data-helprs-search-icon="" onClick={() => { townFocus.current = "field"; setTownOpen(true); }} />}>
       <div className="space-y-4 pb-6" data-testid="find-helprs">
         <p className="text-ds-14 text-muted-foreground">
-          Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.
+          {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")}
         </p>
 
-        {townShown && <form onSubmit={submitTown} className="flex max-w-xl items-end gap-2" role="search" aria-label="Find a Helpr by town" data-search-open=""
+        {townShown && <form onSubmit={submitTown} className="flex max-w-xl items-end gap-2" role="search" aria-label={w("pub.helprs.byTown", "Find a Helpr by town")} data-search-open=""
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !townDraft && !town) setTownOpen(false); }}>
           <div className="min-w-0 flex-1 space-y-1.5">
             <Label htmlFor="helpr-town">{townLabel}</Label>
@@ -145,7 +151,7 @@ export default function FindHelprs() {
           </Button>
           {/* md (48px) like the field and Search beside it, square (size icon is 56px: it stood 8px taller, its centre 4px off the
               field's; the press spec measures the centre). */}
-          <Button type="button" variant="ghost" size="md" aria-label="Close search" onClick={closeTown} className="ctl-exit w-12 shrink-0 px-0 text-muted-foreground hover:text-foreground">
+          <Button type="button" variant="ghost" size="md" aria-label={w("pub.helprs.closeSearch", "Close search")} onClick={closeTown} className="ctl-exit w-12 shrink-0 px-0 text-muted-foreground hover:text-foreground">
             <X className="h-5 w-5" aria-hidden />
           </Button>
         </form>}
@@ -159,7 +165,7 @@ export default function FindHelprs() {
               const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on;
               return (
                 <ChoicePill key={label || "any"} selected={on} onClick={() => setParam("skill", label)} className={`shrink-0 whitespace-nowrap${folded ? " lg:hidden" : ""}`} data-skill-folded={folded ? "" : undefined}>
-                  {label || w("pub.helprs.anySkill", "Any skill")}
+                  {label ? chipText(label) : w("pub.helprs.anySkill", "Any skill")}
                 </ChoicePill>
               );
             })}
@@ -182,15 +188,15 @@ export default function FindHelprs() {
           </p>
         ) : (
           // Audit 11-21 (P16): it said the generic "We couldn't load this."; it names what did not load, as /browse does.
-          <ErrorState variant="inline" title={w("pub.helprs.loadFailed", "We couldn't load Helprs.")} body={w("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} onRetry={() => { void q.refetch(); }} />
+          <ErrorState variant="inline" title={w("pub.helprs.loadFailed", "We couldn't load Helprs.")} body={w("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} retryLabel={w("core.tryAgain", "Try again")} onRetry={() => { void q.refetch(); }} />
         ))}
         {q.data?.notReady && (
           <p className="text-ds-14 text-muted-foreground" data-testid="find-helprs-not-ready">
-            Find a Helpr is still being switched on. Try again in a few minutes.
+            {w("pub.helprs.notReady", "Find a Helpr is still being switched on. Try again in a few minutes.")}
           </p>
         )}
         {phase === "offline-empty" && (
-          <OfflineEmptyState body="Helprs near you show up here once you're back online." onRetry={() => { void q.refetch(); }} />
+          <OfflineEmptyState body={w("pub.helprs.offline", "Helprs near you show up here once you're back online.")} onRetry={() => { void q.refetch(); }} />
         )}
         {phase === "ready" && q.data && !q.data.notReady && q.data.helprs.length === 0 && (
           <EmptyState
@@ -235,7 +241,7 @@ export default function FindHelprs() {
                         {f.jobsDone && <span>{f.jobsDone}</span>}
                       </p>
                       {f.skills.length > 0 && (
-                        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Skills">
+                        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {f.skills.map((s) => (
                             <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
                           ))}

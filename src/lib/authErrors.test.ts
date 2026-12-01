@@ -78,7 +78,7 @@ describe("recognizedAuthError", () => {
   it("friendlyAuthError adds the login-flavoured last line and nothing else", () => {
     expect(friendlyAuthError("Load failed")).toBe(recognizedAuthError("Load failed"));
     expect(friendlyAuthError("something we have never seen")).toBe(
-      "Couldn't sign you in — give it another try?",
+      "Couldn't sign you in. Give it another try.",
     );
   });
 });

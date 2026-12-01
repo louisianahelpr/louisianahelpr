@@ -1,6 +1,9 @@
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import { sentenceCaseLabel } from "@/lib/jobCategoryGroups";
 import { formatPriceExact } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
 
 interface Props {
   title: string;
@@ -19,9 +22,10 @@ interface Props {
  * never the Helpr's take-home (owner rule, checkoutNoHelperPayLine).
  */
 export function PostJobPreviewCard({ title, category, photo, budget }: Props) {
+  const { t } = useLanguage(); // audit 12-1 High #4: the preview reads the member's language
   return (
-    <section aria-label="How your post will look" className="space-y-2.5">
-      <h3 className="font-sans text-ds-12 font-semibold text-muted-foreground">How your post will look</h3>
+    <section aria-label={t("postJob.preview.head")} className="space-y-2.5">
+      <h3 className="font-sans text-ds-12 font-semibold text-muted-foreground">{t("postJob.preview.head")}</h3>
       <div className="overflow-hidden rounded-ds-lg bg-card">
         {/* A real photo or nothing, exactly like Browse (JobCardHeroBand), the quick view and the job page. */}
         {photo && (
@@ -32,9 +36,9 @@ export function PostJobPreviewCard({ title, category, photo, budget }: Props) {
         <div className="flex items-start justify-between gap-3 p-4">
           <div className="min-w-0 space-y-1">
             {category && (
-              <p className="font-sans text-ds-12 font-semibold text-primary">{sentenceCaseLabel(jobCategoryLabel(category))}</p>
+              <p className="font-sans text-ds-12 font-semibold text-primary">{wordInLang(`jc.${category}`, sentenceCaseLabel(jobCategoryLabel(category)))}</p>
             )}
-            <p className="line-clamp-2 font-sans text-ds-17 font-bold text-foreground">{title.trim() || "Your job title"}</p>
+            <p className="line-clamp-2 font-sans text-ds-17 font-bold text-foreground">{title.trim() || t("postJob.preview.noTitle")}</p>
           </div>
           {budget > 0 && (
             <span

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { BIGGER_TEXT_LABEL, BIGGER_TEXT_SUB } from "@/components/profile/biggerTextWords";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import type { Theme } from "@/hooks/useDarkMode";
@@ -73,11 +74,11 @@ export function AccessibilityTab({ seniorMode, onToggleSeniorMode, onBack }: Acc
               </span>
               <span className="block min-w-0">
                 {/* One name for the one setting (audit #34): Settings calls it the same. */}
-                <p className="text-ds-13 font-semibold text-foreground leading-tight">{BIGGER_TEXT_LABEL}</p>
-                <p className="text-ds-11 text-muted-foreground mt-0.5">{BIGGER_TEXT_SUB}</p>
+                <p className="text-ds-13 font-semibold text-foreground leading-tight">{wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p>
+                <p className="text-ds-11 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p>
               </span>
             </span>
-            <Switch id="a11y-bigger-text" checked={seniorMode} onCheckedChange={onToggleSeniorMode} aria-label={BIGGER_TEXT_LABEL} />
+            <Switch id="a11y-bigger-text" checked={seniorMode} onCheckedChange={onToggleSeniorMode} aria-label={wordInLang("acct.bigger", BIGGER_TEXT_LABEL)} />
           </label>
         </div>
       )}

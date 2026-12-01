@@ -1,3 +1,5 @@
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 import { ListRow } from "@/components/ui/ListRow";
 import { useCallback, useRef, type ReactNode } from "react";
 import { Calendar, Clock, MapPin, Timer } from "lucide-react";
@@ -157,6 +159,7 @@ export function JobCardMetaRow({
   showFullAddress = false,
   oneLine = false,
 }: JobCardMetaRowProps) {
+  const { t } = useLanguage(); // audit 12-1 High #10: the address row's hidden words and Maps link
   const mapHref = mapsSearchUrl(location);
   // Re-renders the countdown the moment its text changes (incl. at expiry).
   const expiryNow = useExpiryClock([expiresAt]);
@@ -372,13 +375,13 @@ export function JobCardMetaRow({
                points at the visible "Hold for map" hint, so the sighted and the
                non-sighted affordance are the same sentence. `title` gives the
                desktop pointer user the same line on hover. */
-            aria-label={`${fullAddress ? "Job address: " : ""}${city} — tap to open this job`}
-            title={`${city} — tap to open, hold for the map`}
+            aria-label={fullAddress ? t("jw.tapOpenAddr", { city }) : t("jw.tapOpen", { city })}
+            title={t("jw.holdTitle", { city })}
           >
             <MapPin className="w-3 h-3 shrink-0" />
             {/* The noun the deleted `JobAddressLine` used to carry. A street
                 address read aloud with no label is a string of digits. */}
-            {fullAddress && <span className="sr-only">Job address: </span>}
+            {fullAddress && <span className="sr-only">{`${t("jw.addrLabel")} `}</span>}
             <span className={wrapAddress ? "whitespace-normal break-words" : "truncate"}>{shown}</span>
           </ListRow>
           {/* THE ACCESSIBLE MAP ACTION, and the thing the hold actually clicks.
@@ -410,7 +413,7 @@ export function JobCardMetaRow({
             onClick={(e) => e.stopPropagation()}
             className="sr-only focus:not-sr-only focus:relative focus:z-20 focus:ml-1.5 focus:inline-flex focus:items-center focus:gap-1 focus:rounded-ds-sm focus:border focus:border-primary/40 focus:bg-background focus:px-1.5 focus:py-1 focus:text-ds-10 focus:whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-primary"
           >
-            Open {city} in Maps
+            {t("jw.openMaps", { city })}
           </a>
         </span>
       ) : (
@@ -435,7 +438,7 @@ export function JobCardMetaRow({
           className={`flex items-center gap-1.5 py-2 -my-2 hover:text-primary transition-colors min-w-0 ${cityFlex}`}
         >
           <MapPin className="w-3 h-3 shrink-0" />
-          {fullAddress && <span className="sr-only">Job address: </span>}
+          {fullAddress && <span className="sr-only">{`${t("jw.addrLabel")} `}</span>}
           <span title={city} className={wrapAddress ? "whitespace-normal break-words" : "truncate"}>{shown}</span>
         </a>
       ))}

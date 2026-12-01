@@ -64,7 +64,7 @@ export function DeclutterFilterSheet({
       open={open}
       onOpenChange={onOpenChange}
       anchorRef={anchorRef}
-      title="Filters"
+      title={t("decl.sheet.title")}
       sections={all}
       activeFilterCount={filterCount}
       onClearAll={onClearAll}

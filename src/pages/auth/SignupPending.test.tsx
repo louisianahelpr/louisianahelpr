@@ -170,6 +170,23 @@ describe("SignupPending", () => {
       });
     }
 
+    // Walk 12-1 #22: a request that never reached the server sent nothing. The page said "a new link is on its way"
+    // and locked the button for 60 s. A lost connection reveals nothing about the address, so it is named.
+    // @mutate src/pages/auth/SignupPending.tsx |       if (isAuthNetworkFailure(error)) { |       if (false) {
+    for (const error of [
+      { name: "AuthRetryableFetchError", message: "Failed to fetch", status: 0 },
+      { name: "AuthRetryableFetchError", message: "Load failed", status: 0 },
+    ]) {
+      it(`a dropped connection is the connection toast, never "on its way" (walk 12-1 #22: ${error.message})`, async () => {
+        resendMock.mockResolvedValue({ error });
+        renderWithRouterState(EMAIL);
+        fireEvent.click(await screen.findByRole("button", { name: /resend/i }));
+        await waitFor(() => expect(toastError).toHaveBeenCalledWith("Connection trouble. Check your signal and try again."));
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /^resend$/i })).toBeInTheDocument();
+      });
+    }
+
     it("hides every other failure — this screen is not an account oracle", async () => {
       // Supabase with enumeration protection OFF answers like this for an
       // address that has no account. Reporting it would let anyone test which

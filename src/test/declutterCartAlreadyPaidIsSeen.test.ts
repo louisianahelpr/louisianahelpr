@@ -5,7 +5,7 @@
  * the bare toast() callable (or error/warning).
  *
  * Read from source, comments blanked: the exact call site in DeclutterTradeViews.tsx.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |               toast("This order is already paid."); |               toast.success("This order is already paid.");
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |               toast(t("dbuy.co.alreadyPaid")); |               toast.success(t("dbuy.co.alreadyPaid"));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -22,7 +22,8 @@ describe("Cart Pay on an already-paid order says so where the buyer can see it",
   });
 
   it("the already-paid line goes through a toast channel that renders", () => {
-    const calls = [...src.matchAll(/\btoast(\.[a-z]+)?\(\s*"This order is already paid\."/g)];
+    // Audit 12-1 #6: the words are the dictionary's (dbuy.co.alreadyPaid = "This order is already paid.").
+    const calls = [...src.matchAll(/\btoast(\.[a-z]+)?\(\s*t\("dbuy\.co\.alreadyPaid"\)/g)];
     expect(calls.length).toBe(1);
     const channel = calls[0][1] ?? "";
     expect(["", ".error", ".warning"]).toContain(channel);

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
 import { Bell, BellOff, Clock } from "lucide-react";
@@ -78,7 +79,7 @@ export function MuteSheet({
               className="font-sans text-ds-12"
               style={{ color: "hsl(var(--olivewood) / 0.85)" }}
             >
-              {isForever ? "Muted until you turn it back on" : remaining ?? "Muted"}
+              {isForever ? wordInLang("msg.mt.foreverPill", "Muted until you turn it back on") : remaining ?? wordInLang("msg.mt.muted", "Muted")}
             </span>
           </div>
         )}
@@ -99,7 +100,7 @@ export function MuteSheet({
                 className="font-sans font-medium text-ds-15"
                 style={{ color: "hsl(var(--ink-deep))" }}
               >
-                {preset.label}
+                {wordInLang(`msg.mt.${preset.id}`, preset.label)}
               </span>
               {preset.id === "forever" ? (
                 <BellOff
@@ -130,7 +131,7 @@ export function MuteSheet({
                 className="font-sans font-medium text-ds-15"
                 style={{ color: "hsl(var(--bark))" }}
               >
-                Turn notifications back on
+                {wordInLang("msg.mt.unmute", "Turn notifications back on")}
               </span>
               <Bell
                 className="w-4 h-4 shrink-0"

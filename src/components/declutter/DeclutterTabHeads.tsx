@@ -55,7 +55,8 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
   const n = strikes.data ?? 0;
   if (n === 0) return null;
   if (pausedOnly && n < 3) return null;
-  const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
+  // Audit 12-1 #6: the strike line in the reader's language (#66 too; the same words as the full notice's title).
+  const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
   if (!full && n < 3) {
     return (
       <div data-strike-line="" className="rounded-xl border border-[hsl(var(--burnt-sienna)/0.3)] bg-[hsl(var(--burnt-sienna)/0.06)] px-3 py-2 text-ds-13 text-foreground">

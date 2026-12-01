@@ -13,7 +13,7 @@
  * @mutate src/lib/browseShellCards.mjs | <p class="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-xs leading-relaxed">Jobs and Declutter | <p class="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-sm leading-relaxed">Jobs and Declutter
  * @mutate src/lib/browseShellCards.mjs |   "min-h-screen page-warmth pb-[calc(var(--safe-area-bottom,0px)_+_var(--bottom-nav-h,96px))] relative flex flex-col overflow-x-clip"; |   "min-h-screen page-warmth relative flex flex-col overflow-x-clip";
  * @mutate src/lib/browseShellCards.mjs | " style="--bottom-nav-h:0px"><div aria-hidden | "><div aria-hidden
- * @mutate src/lib/browseShellCards.mjs |     `<div class="flex-1"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure | `<div><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure
+ * @mutate src/lib/browseShellCards.mjs |     `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure | `<div><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure
  * @mutate src/lib/browseShellCards.mjs |     .replace("© __YEAR__ ", `© <!-- -->${year}<!-- --> `) |     .replace("© __YEAR__ ", `© ${year} `)
  * @mutate src/lib/browseShellCards.mjs |     .replace("<footer ", '<footer aria-hidden="true" inert="" '); |     .replace("<footer ", "<footer ");
  */
@@ -51,12 +51,13 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
   it("the shell sits in PublicLayout's frame, footer last", () => {
     const layout = blankComments(fs.readFileSync("src/components/marketing/PublicLayout.tsx", "utf8"));
     expect(layout).toContain(`<div className={\`${SHELL_LAYOUT_CLASS}\${landing ? " landing-page" : ""}\`}>`);
-    expect(layout).toMatch(/<div className="flex-1">\{children\}<\/div>\s*\{footer && <Footer landing=\{landing\} \/>\}/);
+    // Walk 12-1 #59: Skip to content lands on the content wrapper (focusable, no ring); the shell mirrors its class.
+    expect(layout).toMatch(/<div ref=\{contentRef\} tabIndex=\{-1\} className="flex-1 outline-none" data-public-content="">\{children\}<\/div>\s*\{footer && <Footer landing=\{landing\} \/>\}/);
     const html = browseShellHtml([ROW], NOW, EMBLEM);
     expect(html).toContain(`<div class="${SHELL_LAYOUT_CLASS}" style="--bottom-nav-h:0px"><div aria-hidden="true" class="mesh-gradient-global"></div>`);
     // The body (header + cards) is one flex-1 block, and the footer follows it as the frame's last child.
     // F017: inside the one public container (max-w-[78rem] mx-auto), as PublicHeaderPage holds the app's.
-    expect(html).toMatch(/<div class="flex-1"><div class="max-w-\[78rem\] mx-auto"><div class="mx-auto page-measure[\s\S]*data-feed-card[\s\S]*<\/div><\/div><\/div><\/div><\/div><div class="hidden min-\[900px\]:block"><footer /);
+    expect(html).toMatch(/<div class="flex-1 outline-none"><div class="max-w-\[78rem\] mx-auto"><div class="mx-auto page-measure[\s\S]*data-feed-card[\s\S]*<\/div><\/div><\/div><\/div><\/div><div class="hidden min-\[900px\]:block"><footer /);
     expect(html.endsWith("</footer></div></div></div>")).toBe(true); // footer, its from-900px wrapper (browseShellPhoneLook1201), the frame
   });
 

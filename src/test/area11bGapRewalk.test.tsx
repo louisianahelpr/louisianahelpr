@@ -18,7 +18,7 @@ describe("Area 11b gap re-walk", () => {
     expect(src).not.toMatch(/text\/calendar|addToCalendar|buildIcs\(/);
     expect(src).toContain("C.thankYou.daysNote");
     expect(sponsorPage.thankYou.yourDays).toMatch(/requested/i);
-    expect(sponsorPage.thankYou.daysNote).toMatch(/confirm your final day before December 1/);
+    expect(sponsorPage.thankYou.daysNote).toMatch(/confirm your day/); // audit 12-1 #11: no passed "before December 1"
     expect("addToCalendar" in sponsorPage.thankYou).toBe(false);
   });
 
@@ -48,12 +48,13 @@ describe("Area 11b gap re-walk", () => {
     expect(code("src/pages/admin/preview/previewParts.tsx")).toContain('sayWouldHave(`open ${placeName(a.getAttribute("href"))}`)');
   });
 
-  // @mutate src/components/PayoutSetupForm.tsx | primaryLabel={resetting ? "Resetting…" : "Reset and start over"} | primaryLabel={resetting ? "Resetting…" : "Reset & Start Fresh"}
+  // @mutate src/components/PayoutSetupForm.tsx | wordInLang("mny.ps.resetGo", "Reset and start over") | wordInLang("mny.ps.resetGo", "Reset & Start Fresh")
   it("L13: the payout reset sheet is sentence case and says 'setup', not 'onboarding'", () => {
     const src = code("src/components/PayoutSetupForm.tsx");
     expect(src).toContain('"Reset and start over"');
     expect(src).not.toContain("Reset & Start Fresh");
-    const desc = src.match(/title="Reset your payout account\?"\s*description="([^"]*)"/);
+    // Audit 12-1 #45: the words go through wordInLang with the English as the fallback.
+    const desc = src.match(/title=\{wordInLang\("mny\.ps\.resetTitle", "Reset your payout account\?"\)\}\s*description=\{wordInLang\("mny\.ps\.resetBody", "([^"]*)"\)\}/);
     expect(desc).not.toBeNull();
     expect(desc![1]).not.toMatch(/onboarding|Stripe/i);
   });

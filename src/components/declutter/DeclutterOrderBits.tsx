@@ -8,6 +8,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { OrderTalkButton } from "@/components/declutter/DeclutterOrderTalk";
 import { PickupStatus } from "./DeclutterPorchHandover";
 import { isTradeOrder, type PaidOrder } from "./paidOrders";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 /**
  * The exact address is stored per ITEM, so a multi-item order can have more
@@ -21,7 +23,7 @@ export function PickupAddresses({ lines }: { lines: CartLine[] }) {
   });
   const failed = results.find((r) => r.isError);
   // An error with a retry (audit 2026-10-28: the pickup address failing was one line with no way to try again).
-  if (failed) return <ErrorState variant="inline" title="We couldn't load the pickup address." body={declutterErrorMessage(failed.error)} onRetry={() => void failed.refetch()} />;
+  if (failed) return <ErrorState variant="inline" title={t("dbk.addrFailed")} body={declutterErrorMessage(failed.error)} onRetry={() => void failed.refetch()} />;
   const byAddress = new Map<string, string[]>();
   results.forEach((r, i) => {
     const a = r.data?.pickup_address;
@@ -30,11 +32,11 @@ export function PickupAddresses({ lines }: { lines: CartLine[] }) {
   if (byAddress.size === 0) return null;
   if (byAddress.size === 1) {
     const [only] = byAddress.keys();
-    return <p className="text-sm">Pickup address: <span className="font-medium">{only}</span></p>;
+    return <p className="text-sm">{t("dbk.address")} <span className="font-medium">{only}</span></p>;
   }
   return (
     <div className="text-sm">
-      <p>These items are picked up at different addresses:</p>
+      <p>{t("dbk.differentAddresses")}</p>
       <ul className="mt-1 list-disc space-y-1 pl-5">
         {[...byAddress.entries()].map(([a, titles]) => (
           <li key={a}><span className="font-medium">{a}</span> ({titles.join(", ")})</li>
@@ -47,14 +49,15 @@ export function PickupAddresses({ lines }: { lines: CartLine[] }) {
 /** A pickup at the door (big items): short safety tips for both sides (owner 2026-10-18). Polish audit 11-27 #12:
  *  plain 14px lines on the card, not a bordered box inside it (owner rule: no cards in cards). */
 export function DoorPickupTips({ side }: { side: "buyer" | "seller" }) {
+  useLanguage();
   return (
     <div className="text-ds-14 text-muted-foreground" data-door-tips="">
-      <p className="font-medium text-foreground">Pickup at the door</p>
+      <p className="font-medium text-foreground">{t("dbk.door")}</p>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         {/* Night audit sold states #3: the buyer picks the slot; the seller is never told to. */}
-        {side === "buyer" && <li>Pick a daytime slot.</li>}
-        <li>{side === "seller" ? "Have someone home with you." : "Bring someone with you."}</li>
-        <li>Meet at the door; nobody needs to go inside.</li>
+        {side === "buyer" && <li>{t("dbk.daytime")}</li>}
+        <li>{side === "seller" ? t("dbk.someoneHome") : t("dbk.bringSomeone")}</li>
+        <li>{t("dbk.meetDoor")}</li>
         {/* Audit 11-10 F384: no "Add a Helpr below" promise here; the Add a Helpr panel carries its own heading when it applies. */}
       </ul>
     </div>

@@ -22,6 +22,8 @@ import { hapticSuccess, hapticError } from "@/lib/haptics";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { noteTermsDialogShown, settleTermsRequest, termsRequestPending } from "@/lib/termsGate";
 
 // The dialog's own Terms/Privacy links open these in a new tab, and the dialog
@@ -39,6 +41,7 @@ export const RECONSENT_EXEMPT_PATHS = ["/legal", "/terms", "/privacy", "/terms/f
  * refused at once when this build does not see the member as behind.
  */
 export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number } = {}) {
+  useLanguage(); // walk 12-1 #74: re-render when the Spanish dictionary arrives
   const { pathname } = useLocation();
   const { user, profile, refresh } = useCurrentUser();
   const qc = useQueryClient();
@@ -136,7 +139,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         {
           action: "record your acceptance of the updated terms",
           rejectedMessage:
-            "We couldn't record your acceptance. Please try again, or contact support if it keeps happening.",
+            wl("fd.terms.rejected", "We couldn't record your acceptance. Please try again, or contact support if it keeps happening."),
           context: { userId, termsVersion: LATEST_TERMS_VERSION },
         },
       );
@@ -170,7 +173,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
       // the user is not told "please try again" about a write that will keep
       // being refused.
       toast.error(
-        mutationErrorMessage(err, "Couldn't record your acceptance. Please try again."),
+        mutationErrorMessage(err, wl("fd.terms.failed", "Couldn't record your acceptance. Please try again.")),
       );
     } finally {
       setSubmitting(false);
@@ -185,7 +188,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
     <Dialog open={open}>
       <DialogContent role="alertdialog" closeDisabled>
         <DialogHero
-          title="Please take a moment to re-agree"
+          title={wl("fd.terms.title", "Please take a moment to re-agree")}
         />
         {/* The dialog has to SAY what is being agreed to. The 2026-07-25
             subtitle sweep stripped this text along with 41 decorative
@@ -197,11 +200,11 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
             the page BEHIND the scrim and leave the user reading a blur. */}
         <DialogBody>
           <p>
-            We&rsquo;ve made a material update to our{" "}
+            {wl("fd.terms.bodyLead", "We’ve made a material update to our")}{" "}
             <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-              Terms of Service
+              {wl("fd.terms.tos", "Terms of Service")}
             </a>
-            . Tap I agree to continue using Helpr.
+            {wl("fd.terms.bodyTail", ". Tap I agree to continue using Helpr.")}
           </p>
         </DialogBody>
         <DialogFooter>
@@ -214,7 +217,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
               void handleAccept();
             }}
           >
-            {submitting ? "Saving…" : "I agree"}
+            {submitting ? wl("fd.terms.saving", "Saving…") : wl("fd.terms.agree", "I agree")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

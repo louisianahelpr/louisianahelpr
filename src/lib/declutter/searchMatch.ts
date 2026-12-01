@@ -48,6 +48,22 @@ export function matchesSearch(
 }
 
 /**
+ * Audit 12-1 #50: "table" listed "Bathtub Caddy … Tablet Holder" and "Adjustable Roller Skates" first, because the
+ * match is a piece of a word (step 4, kept on purpose: "phone" finds "iPhone", "lam" finds "Lamp"). This only ORDERS
+ * the matches, it never drops one: 0 when every query word is a whole word of the text ("table", "tables"), 1 when
+ * each at least starts a word ("lam" -> "lamp"), 2 when some word is only inside another ("table" in "tablet"/
+ * "adjustable"). A stable sort on it keeps the newest-first order within each rank.
+ */
+export function searchWordRank(query: string, text: string): 0 | 1 | 2 {
+  const words = searchWords(query);
+  if (words.length === 0) return 0;
+  const itemWords = text.toLowerCase().split(SPLIT).filter(Boolean).map(stemWord);
+  if (words.every((w) => itemWords.includes(w))) return 0;
+  if (words.every((w) => itemWords.some((iw) => iw.startsWith(w)))) return 1;
+  return 2;
+}
+
+/**
  * The same rule as a PostgREST filter, for /search (SearchPage.tsx), which reads declutter_items straight from the
  * database: one `or=(and(or(title,description,category ilike word),...))` value, every word required. The database
  * sees the RAW text, so a word that ends in "y" drops it ("berry" must also find "berries", whose stem is "berry");

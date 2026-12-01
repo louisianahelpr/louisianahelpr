@@ -171,7 +171,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "2+"
   },
   {
    "id": "MVS007",
@@ -186,7 +186,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS023",
@@ -201,7 +201,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS024",
@@ -216,7 +216,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 4,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS027",
@@ -246,7 +246,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS032",
@@ -351,7 +351,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS059",
@@ -381,7 +381,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "4+"
   },
   {
    "id": "MVS063",
@@ -441,7 +441,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS079",
@@ -456,7 +456,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS082",
@@ -531,7 +531,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "marvel-stocking-stuffers-under-10",
    "commission": 9,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS091",
@@ -732,7 +732,7 @@
    "sectionId": "marvel-stocking-stuffers-under-10",
    "was": 12.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-12"
   },
   {
    "id": "MVH15",
@@ -1041,7 +1041,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "9+"
   },
   {
    "id": "MVS012",
@@ -1071,7 +1071,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "4+"
   },
   {
    "id": "MVS016",
@@ -1131,7 +1131,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS038",
@@ -1161,7 +1161,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS055",
@@ -1176,7 +1176,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS060",
@@ -1191,7 +1191,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS062",
@@ -1221,7 +1221,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS068",
@@ -1236,7 +1236,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "6+"
   },
   {
    "id": "MVS070",
@@ -1251,7 +1251,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS081",
@@ -1266,7 +1266,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS097",
@@ -1281,7 +1281,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS102",
@@ -1296,7 +1296,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS013",
@@ -1311,7 +1311,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "10+"
   },
   {
    "id": "MVJ10",
@@ -1373,7 +1373,8 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "was": 29.99,
-   "commission": 6
+   "commission": 6,
+   "age": "6+"
   },
   {
    "id": "MVL03",
@@ -1446,7 +1447,8 @@
    "priceAt": "2026-11-24",
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
-   "commission": 6
+   "commission": 6,
+   "age": "12+"
   },
   {
    "id": "MVL10",
@@ -1748,7 +1750,7 @@
    "section": "Toys and action figures",
    "sectionId": "marvel-toys-and-action-figures",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVB08",
@@ -1857,7 +1859,7 @@
    "sectionId": "marvel-toys-and-action-figures",
    "was": 29.97,
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVB10",
@@ -2087,7 +2089,7 @@
    "section": "Plush",
    "sectionId": "marvel-plush",
    "commission": 6,
-   "age": "kids"
+   "age": "2+"
   },
   {
    "id": "MVK25",
@@ -2905,7 +2907,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 21.99,
    "commission": 12,
-   "age": "kids"
+   "age": "6-20"
   },
   {
    "id": "MVH04",
@@ -2920,7 +2922,7 @@
    "section": "Clothes and pajamas",
    "sectionId": "marvel-clothes-and-pajamas",
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH05",
@@ -2936,7 +2938,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 21.99,
    "commission": 12,
-   "age": "kids"
+   "age": "6-20"
   },
   {
    "id": "MVH06",
@@ -2952,7 +2954,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 39.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH08",
@@ -2983,7 +2985,7 @@
    "section": "Clothes and pajamas",
    "sectionId": "marvel-clothes-and-pajamas",
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH12",
@@ -2999,7 +3001,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 26.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-8"
   },
   {
    "id": "MVH13",
@@ -3015,7 +3017,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 39.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH14",
@@ -3031,7 +3033,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 21.99,
    "commission": 12,
-   "age": "kids"
+   "age": "6-20"
   },
   {
    "id": "MVH17",
@@ -3078,7 +3080,7 @@
    "section": "Clothes and pajamas",
    "sectionId": "marvel-clothes-and-pajamas",
    "commission": 12,
-   "age": "kids"
+   "age": "7-16"
   },
   {
    "id": "MVH20",
@@ -3094,7 +3096,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 26.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-8"
   },
   {
    "id": "MVH22",
@@ -3110,7 +3112,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 26.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-8"
   },
   {
    "id": "MVH24",
@@ -3126,7 +3128,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 39.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH25",
@@ -3142,7 +3144,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 21.99,
    "commission": 12,
-   "age": "kids"
+   "age": "6-20"
   },
   {
    "id": "MVH26",
@@ -3158,7 +3160,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 39.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVH27",
@@ -3174,7 +3176,7 @@
    "sectionId": "marvel-clothes-and-pajamas",
    "was": 21.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MVM01",
@@ -3358,7 +3360,7 @@
    "section": "Room",
    "sectionId": "marvel-room",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS010",
@@ -3373,7 +3375,7 @@
    "section": "Room",
    "sectionId": "marvel-room",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS020",
@@ -3523,7 +3525,7 @@
    "section": "Room",
    "sectionId": "marvel-room",
    "commission": 9,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS108",
@@ -4088,7 +4090,7 @@
    "section": "Books and games",
    "sectionId": "marvel-books-and-games",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVM03",
@@ -4331,7 +4333,7 @@
    "section": "Big gifts",
    "sectionId": "marvel-big-gifts",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS019",
@@ -4361,7 +4363,7 @@
    "section": "Big gifts",
    "sectionId": "marvel-big-gifts",
    "commission": 6,
-   "age": "kids"
+   "age": "3-5"
   },
   {
    "id": "MVS043",
@@ -4466,7 +4468,7 @@
    "section": "Big gifts",
    "sectionId": "marvel-big-gifts",
    "commission": 6,
-   "age": "kids"
+   "age": "3+"
   },
   {
    "id": "MVS100",
@@ -4511,7 +4513,7 @@
    "section": "Big gifts",
    "sectionId": "marvel-big-gifts",
    "commission": 6,
-   "age": "kids"
+   "age": "5+"
   },
   {
    "id": "MVS112",
@@ -4526,7 +4528,7 @@
    "section": "Big gifts",
    "sectionId": "marvel-big-gifts",
    "commission": 6,
-   "age": "kids"
+   "age": "18m-36m"
   },
   {
    "id": "MVS001",

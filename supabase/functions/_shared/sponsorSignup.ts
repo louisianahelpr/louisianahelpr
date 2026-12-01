@@ -23,7 +23,7 @@ export const SPONSOR_LIMITS = {
 } as const;
 
 /*
- * Sign-ups never close (owner 2026-11-18): the page asks brands to sign up by Sunday, November 22 so they make the
+ * Sign-ups never close (owner 2026-11-18): the page asked brands to sign up by Sunday, November 22 so they made the
  * full lineup, but a later sign-up is still saved. There is no deadline constant and no closed answer here or in
  * sponsor-25days; src/test/sponsor25days.test.tsx keeps it that way.
  */
@@ -136,6 +136,18 @@ export function cleanDays(input: unknown): number[] | null {
     out.add(n);
   }
   return [...out].sort((a, b) => a - b);
+}
+
+/** The giveaway year (December 1-25); src/content/sponsorPage.ts event.year must match (sponsor25days test). */
+export const SPONSOR_EVENT_YEAR = 2026;
+
+/**
+ * Days that can no longer be picked (audit 12-1 #12): today and every earlier day, in Louisiana time. December is
+ * always Central Standard Time (UTC-6), so Dec N starts at 06:00 UTC. Today's giveaway is already announced, so a
+ * brand that signs up now can only join a day still to come. The page and sponsor-25days both use this one rule.
+ */
+export function closedGiveawayDays(days: readonly number[], nowMs: number): number[] {
+  return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs);
 }
 
 export function validateSponsorSignup(raw: Record<string, unknown>): SponsorValidation {

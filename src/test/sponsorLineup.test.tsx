@@ -20,7 +20,7 @@
  *  - the lineup carries brand names and prizes only, never an email or phone number;
  *  - a day the lineup lists never reads "Open" on the sign-up calendar.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -149,6 +149,10 @@ describe("the final lineup", () => {
     expect(tileCount(NO_DB, 5)).toBe(8); // Cure Hydration on (2026-11-26); 2026-11-30 final bundles
     expect(tileCount(NO_DB, 10)).toBe(9); // HOTWORX Kenner + two Haunted History cards on (2026-11-30)
     expect(tileCount({ dayCounts: { 2: 9 } }, 2)).toBe(9); // a higher sign-up count wins (Dec 2 lists 8 since the 2026-11-30 sync)
+    // Before the giveaways start, so no day is Done yet (audit 12-1 #12 closes today and earlier days).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.UTC(2026, 10, 30, 12));
+    onTestFinished(() => { vi.useRealTimers(); });
     render(<ClaimSection state={NO_DB} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
     const day4 = screen.getByRole("button", { name: /^December 4,/ });
     expect(day4.textContent).toContain("8 brands joined");
@@ -157,11 +161,11 @@ describe("the final lineup", () => {
 });
 
 describe("owner 2026-11-17: entry rules and the days-may-change note", () => {
-  const NOTE = "Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1.";
+  const NOTE = "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.";
 
   it("the sample post says no entry method (owner 2026-11-19: don't say exactly what the plan is)", () => {
     render(<MemoryRouter><PreviewCard /></MemoryRouter>);
-    expect(document.body.textContent).toContain("Entry details coming soon on our Facebook page.");
+    expect(document.body.textContent).toContain("Entry details are on our Facebook post.");
     expect(document.body.textContent).not.toMatch(/to enter:|share this post|tag 2/i);
     expect(document.body.textContent).not.toMatch(/favorite holiday tradition/);
   });

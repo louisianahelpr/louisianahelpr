@@ -11,6 +11,9 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeleteAccount } from "@/hooks/useDeleteAccount";
+import { useLanguage } from "@/lib/i18n/language";
+// Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.ban.*`); English inline.
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
 // deps are fetched only if the user actually opens it.
@@ -26,6 +29,7 @@ const AccountBanned = () => {
   const navigate = useNavigate();
   const { signingOut, signOut } = useSignOutAction();
   const { user, profile, isLoading } = useCurrentUser();
+  const { lang } = useLanguage(); // re-renders when the language (or its dictionary) changes
 
   // ACCOUNT DELETION LIVES HERE TOO, AND IT HAS TO.
   //
@@ -123,10 +127,10 @@ const AccountBanned = () => {
   const isTemp = banStatus === "temp_banned";
 
   const headline = isPermanent
-    ? "Account permanently banned"
+    ? wordInLang("fd.ban.permTitle", "Account permanently banned")
     : isTemp
-      ? "Account temporarily suspended"
-      : "Account suspended";
+      ? wordInLang("fd.ban.tempTitle", "Account temporarily suspended")
+      : wordInLang("fd.ban.suspTitle", "Account suspended");
 
   // When we have the real reason we show it verbatim in its own block below,
   // so the vague "due to a violation of our Platform Rules" tail is dropped —
@@ -134,14 +138,14 @@ const AccountBanned = () => {
   // one, which reads as two different explanations for the same ban.
   const subline = isPermanent
     ? banReason
-      ? "Your access to Helpr has been permanently revoked."
-      : "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules."
+      ? wordInLang("fd.ban.permBodyReason", "Your access to Helpr has been permanently revoked.")
+      : wordInLang("fd.ban.permBody", "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules.")
     : isTemp
-      ? "Your account has been temporarily suspended. You’ll regain access once the suspension period ends."
-      : "Your account has been suspended pending review.";
+      ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
+      : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
 
   const formattedUntil = suspendedUntil
-    ? new Date(suspendedUntil).toLocaleString("en-US", {
+    ? new Date(suspendedUntil).toLocaleString(lang === "es" ? "es-US" : "en-US", {
         weekday: "short",
         month: "short",
         day: "numeric",
@@ -184,17 +188,17 @@ const AccountBanned = () => {
             <Ban className="w-8 h-8" style={{ color: "hsl(var(--burnt-sienna))" }} />
           </div>
           <div className="space-y-2">
-            <h1 className="text-page-title leading-tight mt-2 text-balance">This account is restricted.</h1>
+            <h1 className="text-page-title leading-tight mt-2 text-balance">{wordInLang("fd.ban.guestTitle", "This account is restricted.")}</h1>
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Log in to see why and for how long, or write to our support team with your account email and we will review it.
+              {wordInLang("fd.ban.guestBody", "Log in to see why and for how long, or write to our support team with your account email and we will review it.")}
             </p>
           </div>
           <div className="space-y-2">
             <Button asChild variant="primary" className="w-full" size="lg">
-              <Link to="/support?topic=message&subject=Account%20restricted">Contact support</Link>
+              <Link to="/support?topic=message&subject=Account%20restricted">{wordInLang("fd.ban.contactSupport", "Contact support")}</Link>
             </Button>
             <Button asChild variant="ghost" className="w-full" size="sm">
-              <Link to="/login">Log in</Link>
+              <Link to="/login">{wordInLang("fd.ban.logIn", "Log in")}</Link>
             </Button>
           </div>
         </div>
@@ -247,7 +251,7 @@ const AccountBanned = () => {
               className="text-ds-11 font-sans uppercase tracking-[0.18em] mb-1"
               style={{ color: "hsl(var(--burnt-sienna))" }}
             >
-              Reason
+              {wordInLang("fd.ban.reason", "Reason")}
             </p>
             <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
               {banReason}
@@ -269,7 +273,7 @@ const AccountBanned = () => {
                 className="text-ds-11 font-sans uppercase tracking-[0.18em] mb-1"
                 style={{ color: "hsl(var(--burnt-sienna))" }}
               >
-                Suspended until
+                {wordInLang("fd.ban.until", "Suspended until")}
               </p>
               <p className="text-ds-13 font-sans font-medium" style={{ color: "hsl(var(--ink-deep))" }}>
                 {formattedUntil}
@@ -280,7 +284,7 @@ const AccountBanned = () => {
 
         <div className="border-t pt-6 space-y-3" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.
+            {wordInLang("fd.ban.appealLine", "If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.")}
           </p>
         </div>
 
@@ -297,11 +301,11 @@ const AccountBanned = () => {
           <Button asChild variant="primary" className="w-full" size="lg">
             <Link to="/support?topic=message&subject=Account%20suspension%20appeal">
               <Mail className="w-4 h-4 mr-2" />
-              Contact support
+              {wordInLang("fd.ban.contactSupport", "Contact support")}
             </Link>
           </Button>
           <Button asChild variant="ghost" className="w-full" size="sm">
-            <Link to="/rules">Review platform Rules</Link>
+            <Link to="/rules">{wordInLang("fd.ban.rules", "Review platform Rules")}</Link>
           </Button>
         </div>
       </div>
@@ -320,7 +324,7 @@ const AccountBanned = () => {
           disabled={signingOut}
           className="text-muted-foreground"
         >
-          <LogOut className="w-4 h-4 mr-1" /> {signingOut ? "Logging out…" : "Log out"}
+          <LogOut className="w-4 h-4 mr-1" /> {signingOut ? wordInLang("fd.ban.loggingOut", "Logging out…") : wordInLang("fd.ban.logOut", "Log out")}
         </Button>
         <Button
           variant="ghost"
@@ -328,7 +332,7 @@ const AccountBanned = () => {
           onClick={deleteAccount.requestDelete}
           className="text-destructive-ink hover:text-destructive-ink"
         >
-          <Trash2 className="w-4 h-4 mr-1" /> Delete account
+          <Trash2 className="w-4 h-4 mr-1" /> {wordInLang("fd.ban.delete", "Delete account")}
         </Button>
       </div>
 
@@ -347,8 +351,8 @@ const AccountBanned = () => {
             // delete button, is the route back in.
             extraKeptItems={[
               isPermanent
-                ? "This ban: it applies again if you sign up with this email"
-                : "This suspension: it applies again if you sign up with this email before it ends",
+                ? wordInLang("fd.ban.keptPerm", "This ban: it applies again if you sign up with this email")
+                : wordInLang("fd.ban.keptTemp", "This suspension: it applies again if you sign up with this email before it ends"),
             ]}
           />
         </Suspense>

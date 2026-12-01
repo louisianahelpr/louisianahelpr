@@ -5,6 +5,9 @@
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (!by) return null; |   if (!by && false) return null;
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |     onError: (err) => setFailed(declutterErrorMessage(err)), |     onError: () => {},
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx | disabled={answer.isPending \|\| !note.trim()} | disabled={answer.isPending}
+ * Audit 12-1 #6: both cards and the "They didn't show" button were English in Spanish mode.
+ * @mutate src/lib/i18n/esDeclPanels.ts |   "dns.answerBy": "Responda antes del {when}.", |   "dns.answerBy": "Answer by {when}.",
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |         {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })} |         You told us the seller didn't show. The seller has until {when(by)} to answer.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -24,6 +27,7 @@ vi.mock("@/lib/declutter/handover", () => ({
 }));
 
 import { NoShowAnswer } from "./DeclutterNoShowAnswer";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 const reported = { no_show_reported_at: "2026-10-30T10:00:00Z", no_show_answer_by: "2026-10-31T10:00:00Z" };
 function show(side: "buyer" | "seller", delivery = false, free = false) {
@@ -35,7 +39,7 @@ beforeEach(() => {
   state.answered = [];
   state.refuse = null;
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); __resetLangForTests(); });
 
 describe("a buyer's no-show report on the order card", () => {
   it("no report: nothing shows", async () => {
@@ -86,5 +90,25 @@ describe("a buyer's no-show report on the order card", () => {
     fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "Late" } });
     fireEvent.click(screen.getByRole("button", { name: "I was there" }));
     expect((await screen.findByRole("alert")).textContent).toContain("The 24 hours to answer are over.");
+  });
+});
+
+describe("audit 12-1 #6: the no-show cards in Spanish", () => {
+  it("the buyer's status and the seller's answer read in Spanish, with no English left", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    state.handover = reported;
+    show("buyer");
+    const told = await screen.findByRole("status");
+    expect(told.textContent).toMatch(/^Nos dijo que el vendedor no se presentó\. El vendedor tiene hasta el .+ para responder\. Si no responde, usted recibe todo de vuelta/);
+    expect(told.textContent).not.toMatch(/You told|If they|decides/);
+    cleanup();
+    show("seller", true);
+    const says = await screen.findByText("El comprador dice que no se entregó.");
+    const card = says.parentElement!;
+    expect(card.textContent).toMatch(/Responda antes del .+\. Si no responde, al comprador se le devuelve el dinero/);
+    expect(card.textContent).toContain("¿Qué pasó?");
+    expect(screen.getByRole("button", { name: "Lo entregué" })).toBeTruthy();
+    expect(card.textContent).not.toMatch(/Answer by|If you|What happened|I delivered/);
   });
 });

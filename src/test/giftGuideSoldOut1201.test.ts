@@ -44,10 +44,10 @@ const READ: [string, string, number, string][] = [
 ];
 
 describe("12-01 sweep: changed prices", () => {
-  it("lists every changed price on a live guide (316 links: 205 round 1 + 106 round 2 + 5 Walmart size swaps, each a real price)", () => {
+  it("lists every 12-01 price on a live guide (1430 links: 205 round 1 + 105 round 2 (the Anoumcy joggers moved to SWAPS_1201) + 5 Walmart size swaps + guides audit A1: 304 reads under the sweep's line and 811 same-price re-dates; each a real price)", () => {
     const n = Object.keys(PRICES_1201).length;
     expect(n).toBeGreaterThan(200);
-    expect(n).toBe(316);
+    expect(n).toBe(1430);
     for (const p of Object.values(PRICES_1201)) expect(p > 0 && p < 100000 && Math.abs(Math.round(p * 100) - p * 100) < 1e-6).toBe(true);
   });
 
@@ -96,7 +96,7 @@ describe("12-01 sweep: changed prices", () => {
 
 describe("12-01 sweep: same item, in-stock size (round 2)", () => {
   it("the Carhartt Marquette quarter zip is on its in-stock Small child at $54.99, in place of the sold-out Large", () => {
-    expect(Object.keys(SWAPS_1201)).toEqual(["https://www.amazon.com/dp/B0GXH48XN1?tag=louisianahelpr-20"]);
+    expect(Object.keys(SWAPS_1201)).toEqual(["https://www.amazon.com/dp/B0GXH48XN1?tag=louisianahelpr-20", "https://www.amazon.com/dp/B0FVFV7V1R?tag=louisianahelpr-20"]);
     for (const list of [chunk("him"), him1121Picks() as P[]]) {
       expect(list.some((p) => p.href.includes("B0GXH48XN1"))).toBe(false);
       const hits = list.filter((p) => p.href === "https://www.amazon.com/dp/B0GXGYPK83?tag=louisianahelpr-20");
@@ -157,9 +157,9 @@ describe("12-01 sweep: Walmart same item, in-stock size (covers-swaps-1201)", ()
 describe("12-01 sweep: sold-out picks hidden until back", () => {
   const hidden = Object.keys(SOLD_OUT_1201);
 
-  it("lists the sold-out owner picks of the live guides (102 hidden, all sold out: 95 + the 7 that were on covers until the 12-01 redraw; the 12 Walmart size swaps are back on new links)", () => {
+  it("lists the sold-out owner picks of the live guides (105 hidden, all sold out: 95 + the 7 that were on covers until the 12-01 redraw + 3 from the guides audit 12-01 A1-3; the 12 Walmart size swaps are back on new links)", () => {
     expect(hidden.length).toBeGreaterThan(70);
-    expect(hidden.length).toBe(102);
+    expect(hidden.length).toBe(105);
     expect(Object.values(SOLD_OUT_1201).filter((v) => v === "swap").length).toBe(0);
     // Sold out but drawn on a cover: stays listed until the cover is redrawn (a cover shows only its guide's products).
     // Every cover was redrawn 12-01 (covers-swaps-1201), so none is left waiting.

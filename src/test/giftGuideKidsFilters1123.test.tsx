@@ -30,7 +30,7 @@ import { loadAllGuidePicks } from "@/content/giftGuideCatalog";
 
 const TAGS = (tagFile as unknown as { tags: KidTags }).tags;
 const PICKS = (kidsChunk as { picks: { name: string; href: string; price?: number; priceAt?: string }[] }).picks;
-const TODAY = "2026-11-23";
+const TODAY = "2026-12-01"; // the page day since the guides audit re-reads of 12-01 (a price dated after "today" is not shown)
 const sel = (s: Partial<KidsSelection>): KidsSelection => ({ ages: [], prices: [], genders: [], ...s });
 
 describe("the Kids tag file covers every pick, and every age says where it came from", () => {
@@ -143,7 +143,7 @@ afterEach(() => {
 });
 const renderAt = async (url: string) => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
   let out!: ReturnType<typeof render>;
   await act(async () => {
     out = render(

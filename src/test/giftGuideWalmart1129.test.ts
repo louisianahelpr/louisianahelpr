@@ -14,6 +14,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
+import { recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
 import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
@@ -64,7 +65,7 @@ describe("Amazon -> Walmart switch 11-29", () => {
           expect(hits.length, `${slug}: ${r.href}`).toBe(1);
           const p = hits[0];
           const now = price1201(r.href);
-          expect([p.store, p.price, p.priceAt, p.commission], p.name).toEqual(["store-walmart", now ?? r.price, now === undefined ? WALMART_PRICE_AT_1129 : PRICES_AT_1201, r.commission]);
+          expect([p.store, p.price, p.priceAt, p.commission], p.name).toEqual(["store-walmart", now ?? r.price, now === undefined ? recheckedPriceAt(r.href, r.price, WALMART_PRICE_AT_1129) : PRICES_AT_1201, r.commission]); // or a later same-price re-check (12-01)
           expect(p.image, p.name).toBe(CUTOUT_BASE + r.file);
           const file = `public/gift-guides/cutouts/${r.file}`;
           expect(existsSync(file), file).toBe(true);

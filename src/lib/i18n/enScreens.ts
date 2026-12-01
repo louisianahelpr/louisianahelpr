@@ -215,6 +215,8 @@ export const enScreens = {
   "profileGate.intro": "We need a few details before you can use Helpr. This keeps the community safe.",
   "profileGate.consentTitle": "One quick step.",
   "profileGate.consentIntro": "Agree to the rules and confirm your age, then you’re in.",
+  "profileGate.consentTitleTwo": "Two quick steps.", // walk 12-1 #222: the details form comes next
+  "profileGate.consentIntroTwo": "First, agree to the rules and confirm your age. Then a few details and you’re in.",
   "profileGate.continue": "Continue",
   "profileGate.wiped": "For your security, details entered before your email was confirmed were cleared. Please add them again.",
 

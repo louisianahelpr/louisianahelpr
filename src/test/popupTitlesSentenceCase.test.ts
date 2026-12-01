@@ -206,7 +206,8 @@ describe("every pop-up title is sentence case", () => {
     // 245 (Holiday Hub filters 11-21): +1 "Filters" (the /holidays filter panel, the shared FilterSheet's title).
     // 246 (Jobs audit 11-21, G8): +1 "Accept ${dollars(priceCents)}?" (QuoteAnswerControls, Accept asks first as Decline does).
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
-    expect(all.length).toBe(247);
+    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
+    expect(all.length).toBe(246);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

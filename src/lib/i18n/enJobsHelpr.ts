@@ -9,6 +9,7 @@ export const enJobsHelpr = {
   // Filter jobs sheet
   "jh.f.title": "Filter jobs",
   "jh.f.view": "View",
+  "jh.f.savedSearches": "Saved searches",
   "jh.f.sort": "Sort",
   "jh.f.price": "Price",
   "jh.f.distance": "Distance",

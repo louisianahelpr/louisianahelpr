@@ -4,6 +4,7 @@ import type { enJobsHelpr } from "./enJobsHelpr";
 export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.title": "Filtrar trabajos",
   "jh.f.view": "Vista",
+  "jh.f.savedSearches": "Búsquedas guardadas",
   "jh.f.sort": "Ordenar",
   "jh.f.price": "Precio",
   "jh.f.distance": "Distancia",

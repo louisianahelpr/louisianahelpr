@@ -133,7 +133,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
     sponsors: "Ver los patrocinadores ›",
   },
   cyberMondayRow: (today: boolean) => (today ? "Ofertas y códigos de Cyber Monday, hoy" : "Ofertas y códigos de Cyber Monday"),
-  holidayDealsRow: "Ofertas y códigos navideños",
   helpr: {
     title: "¿No tiene tiempo para envolver?",
     body: "Contrate a un Helpr local para envolver sus regalos, armar juguetes o colgar las luces de Navidad.",

@@ -41,6 +41,8 @@ const known = vi.hoisted(() => ({ value: { posted: true, working: true, selling:
 const everyCountAnswered = () => ({ posted: true, working: true, selling: true, shopOrders: true, buying: true });
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => openAnswer.value }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "rentals" }));
+// Audit 12-1 #8: Working is counted from the applied read on the You page itself (youWorkingCountsBookedWork1201).
+vi.mock("@/hooks/useActivityData", () => ({ useActivityData: () => ({ appliedApps: [] }) }));
 vi.mock("@/pages/home/homeDashboard/useHomeSummary", () => ({
   useHomeSummary: () => ({ counts: { posted: 2, working: 0, selling: 1, shopOrders: 0, buying: 3 }, countsKnown: known.value }),
 }));

@@ -1,5 +1,6 @@
 /** The gift card form's Occasion chips (moved out of GiftCard.tsx, Q806; markup unchanged). */
 import { GIFT_OCCASIONS } from "./giftCardDesigns";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function OccasionChips({ occasionId, setOccasionId }: { occasionId: string; setOccasionId: (id: string) => void }) {
   return (
@@ -23,7 +24,7 @@ export function OccasionChips({ occasionId, setOccasionId }: { occasionId: strin
               className="font-sans text-ds-12 mb-2"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Occasion
+              {wordInLang("gc.occasion", "Occasion")}
             </p>
             <div role="group" aria-labelledby="gift-occasion-label" className="flex flex-wrap gap-2">
               {GIFT_OCCASIONS.map((o) => {
@@ -59,7 +60,7 @@ export function OccasionChips({ occasionId, setOccasionId }: { occasionId: strin
                           }
                     }
                   >
-                    {o.label}
+                    {wordInLang(`gc.occ.${o.id}`, o.label)}
                   </button>
                 );
               })}

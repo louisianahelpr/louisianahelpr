@@ -10,7 +10,7 @@
  * REPORT_BUG_TITLE there too.
  *
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx | { key: "legal", label: TAB_TITLES.legal, | { key: "legal", label: "Legal",
- * @mutate src/components/profile/SupportInline.tsx | title={profileTabTitle("support", searchParams.toString())} | title="Help & Support"
+ * @mutate src/components/profile/SupportInline.tsx | title={supportTabTitle(searchParams.toString())} | title="Help & Support"
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -75,9 +75,10 @@ describe("every Profile menu row is named what the screen it opens is titled", (
 
   it("the support screen opened as a bug report is titled like its row", () => {
     // One title function for every header renderer (profileTabTitleOneSource.test.tsx, Q1530).
-    expect(read("src/components/profile/SupportInline.tsx")).toMatch(
-      /title=\{profileTabTitle\("support", searchParams\.toString\(\)\)\}/,
-    );
+    // Review 12-1: the title goes through supportTabTitle, which asks profileTabTitle and only translates its answer.
+    const support = read("src/components/profile/SupportInline.tsx");
+    expect(support).toMatch(/title=\{supportTabTitle\(searchParams\.toString\(\)\)\}/);
+    expect(support).toMatch(/const en = profileTabTitle\("support", search\);/);
     expect(profileTabTitle("support", "?tab=support&topic=report")).toBe(REPORT_BUG_TITLE);
   });
 });

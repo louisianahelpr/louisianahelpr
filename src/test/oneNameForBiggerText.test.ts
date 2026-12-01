@@ -21,7 +21,7 @@ describe("bigger text has one name", () => {
   it("the Accessibility switch says Bigger text and buttons (the one switch since polish 11-27 #134)", () => {
     expect(BIGGER_TEXT_LABEL).toBe("Bigger text and buttons");
     const a = read("src/components/profile/AccessibilityTab.tsx");
-    expect(a).toContain(">{BIGGER_TEXT_LABEL}</p>");
+    expect(a).toContain('>{wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p>');
     expect(a).not.toMatch(/>Senior mode</);
     expect(read("src/components/profile/profileLanding/workMenuGroup.tsx")).not.toMatch(/Senior mode/);
   });

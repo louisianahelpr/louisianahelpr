@@ -19,7 +19,9 @@ import { esNotifications } from "@/lib/i18n/esNotifications";
 const view = blankComments(readFileSync("src/components/NotificationPanelView.tsx", "utf8")) +
   blankComments(readFileSync("src/components/notificationPanel/NotificationMessage.tsx", "utf8")) +
   // The foreground push toast's own words (New notification, View) are panel words too (F260q).
-  blankComments(readFileSync("src/lib/nativePush.ts", "utf8"));
+  blankComments(readFileSync("src/lib/nativePush.ts", "utf8")) +
+  // Audit 12-1 #47: the "N more on this job" fold under a row is a panel word too.
+  blankComments(readFileSync("src/components/notificationPanel/JobFoldToggle.tsx", "utf8"));
 
 describe("F260q: the notifications panel speaks the member's language", () => {
   const keys = Object.keys(enNotifications) as (keyof typeof enNotifications)[];

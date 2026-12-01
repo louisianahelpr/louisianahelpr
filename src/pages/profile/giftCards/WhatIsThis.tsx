@@ -1,11 +1,12 @@
 /** The gift card tab's "What is this?" card and its claiming banner (moved out of GiftCard.tsx, Q806; markup unchanged). */
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function WhatIsThis() {
   // Design audit r3 #34: was a 170 px grey "What is this?" box (a fill used nowhere else) before the form. Now one
   // muted line under the page title, the way other tabs open. Guard: src/test/auditR3Mediums.test.tsx.
   return (
     <p className="font-sans text-ds-14 leading-relaxed text-muted-foreground" data-gift-intro="">
-      Send credit toward any job on Helpr. Find them by name or email, pick an amount, and we&apos;ll send a link to claim it.
+      {wordInLang("gc.intro", "Send credit toward any job on Helpr. Find them by name or email, pick an amount, and we'll send a link to claim it.")}
     </p>
   );
 }
@@ -21,7 +22,7 @@ export function ClaimingBanner() {
         style={{ borderColor: "hsl(var(--bark))", borderTopColor: "transparent" }}
       />
       <p className="font-sans text-ds-13 text-foreground">
-        Claiming your gift card…
+        {wordInLang("gc.claimingBanner", "Claiming your gift card…")}
       </p>
     </div>
   );

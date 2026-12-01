@@ -1,9 +1,10 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { storageExtFor } from "@/lib/storageExt";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { profileTabTitle } from "@/pages/profile/types";
+import { profileTabTitle, REPORT_BUG_TITLE } from "@/pages/profile/types";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,9 +40,16 @@ import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import {
   SUPPORT_TOPICS,
   SUPPORT_REPLY_PROMISE,
+  topicWords,
   type SupportTopicKey as SupportCategory,
 } from "@/lib/supportTopics";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+
+/** The tab header ("Help" / "Report a bug"), in the reader's language (review 12-1). */
+function supportTabTitle(search: string): string {
+  const en = profileTabTitle("support", search);
+  return en === REPORT_BUG_TITLE ? wordInLang("acct.help.reportTitle", en) : wordInLang("acct.help.title", en);
+}
 
 // Topic copy (labels, descriptions, placeholders, submit labels, admin-facing
 // reportLabel) is SHARED with the public /support page via
@@ -148,7 +156,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
   // listed under the message before sending (Q1028).
   const bugContext = useBugReportContext(category === "report");
 
-  const messageError = !message.trim() ? "Tell us what's going on." : undefined;
+  const messageError = !message.trim() ? wordInLang("fd.sup.err.message", "Tell us what's going on.") : undefined;
   const showMessageError = messageTouched ? messageError : undefined;
 
   // Clear the screenshot if the user switches away from "Report Issue".
@@ -165,11 +173,11 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     e.target.value = ""; // allow re-picking the same file
     if (!file) return;
     if (!isAllowedUploadType(file, SUPPORT_SCREENSHOT_TYPES)) {
-      toast.error(unsupportedUploadCopy(file, "a JPG, PNG, WebP or HEIC image"));
+      toast.error(wordInLang("acct.help.shotType", unsupportedUploadCopy(file, "a JPG, PNG, WebP or HEIC image"), { name: file.name }));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Screenshot must be under 5 MB.");
+      toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB."));
       return;
     }
     if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
@@ -202,7 +210,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       // user-documents: policy "user-documents: owner or admin read").
       return path;
     } catch {
-      toast.error("Couldn't upload screenshot — sending without it.");
+      toast.error(wordInLang("acct.help.shotFailed", "Couldn't upload screenshot — sending without it."));
       return null;
     } finally {
       setUploadingScreenshot(false);
@@ -242,7 +250,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     setSending(false);
     if (error) {
       hapticError();
-      toast.error(reportSubmitError(error, "We couldn’t send that. Please try again."));
+      toast.error(reportSubmitError(error, wordInLang("acct.help.sendFailed", "We couldn’t send that. Please try again.")));
     } else {
       setSent(true);
     }
@@ -265,14 +273,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         </div>
         <div className="space-y-1">
           <h1 className="font-display font-bold leading-tight text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>
-            Message sent
+            {wordInLang("fd.sup.sentTitle", "Message sent")}
           </h1>
           <p className="font-sans max-w-sm" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Our team will read it and reply. {SUPPORT_REPLY_PROMISE}
+            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
           </p>
         </div>
         <Button variant="outline" onClick={reset}>
-          Send another
+          {wordInLang("fd.sup.sendAnother", "Send another")}
         </Button>
       </div>
     );
@@ -282,7 +290,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     <ProfileTabBody>
       {/* Opened from "Report a bug" (?topic=report), the screen is titled what the
           row said (owner, 2026-10-08: "header and tabs should match"). */}
-      <ProfileTabHeader title={profileTabTitle("support", searchParams.toString())} onBack={onBack} />
+      <ProfileTabHeader title={supportTabTitle(searchParams.toString())} onBack={onBack} />
 
       <form
         ref={formRef}
@@ -292,18 +300,18 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         {/* F235 (audit 11-10): say the reply time before the member writes, not only after. */}
         {/* Design audit area 09 L9: the title already says "Talk to a real person"; this line only adds the reply time. */}
-        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
+        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p>
         {/* Reason — the click-to-change control. Same three options the
             public /support <Select> renders, from the one shared list. */}
         {topicCollapsed ? (
           // Design audit area 09 M6: one line, "Topic: Something's not working · Change", with Change as a text link (a
           // ghost button beside the topic squeezed it onto two lines at 390).
           <p className="font-sans text-ds-14" data-support-topic-collapsed="">
-            <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>Topic: </span>
-            <span className="font-semibold">{selected.label}</span>
+            <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{wordInLang("acct.help.topic", "Topic: ")}</span>
+            <span className="font-semibold">{topicWords(selected, "label")}</span>
             <span aria-hidden className="text-muted-foreground"> · </span>
             <InlineTextButton className="font-semibold underline underline-offset-2 min-h-11" style={{ color: "hsl(var(--bark))" }} onClick={() => setTopicCollapsed(false)} data-support-change-topic="">
-              Change
+              {wordInLang("acct.help.change", "Change")}
             </InlineTextButton>
           </p>
         ) : (
@@ -313,7 +321,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               because the control used to be a radiogroup, which has no
               labelable form element to point at. */}
           <Label htmlFor="support-reason" className="text-ds-11">
-            What&apos;s this about?
+            {wordInLang("fd.sup.about", "What’s this about?")}
           </Label>
           {/* A DROPDOWN, not a chip row (owner, 2026-08-31: "just make it a
               drop down how the public help and support does").
@@ -334,7 +342,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             }}
           >
             <SelectTrigger id="support-reason" className="mt-2">
-              <SelectValue placeholder="Choose a topic" />
+              <SelectValue placeholder={wordInLang("pub.support.chooseTopic", "Choose a topic")} />
             </SelectTrigger>
             <SelectContent>
               {supportCategories.map((c) => (
@@ -371,7 +379,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
                     <span className="shrink-0" aria-hidden>
                       {c.icon}
                     </span>
-                    <span className="font-sans font-semibold">{c.label}</span>
+                    <span className="font-sans font-semibold">{topicWords(c, "label")}</span>
                   </span>
                 </SelectItem>
               ))}
@@ -383,14 +391,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             className="mt-2 font-sans text-ds-11 leading-snug"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            {selected.description}
+            {topicWords(selected, "description")}
           </p>
         </div>
         )}
 
         <div className="space-y-1.5">
           <Label htmlFor="support-subject" className="text-ds-11">
-            Subject <span className="font-normal text-muted-foreground">(optional)</span>
+            {wordInLang("fd.sup.subject", "Subject")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span>
           </Label>
           <Input
             id="support-subject"
@@ -405,14 +413,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           <Label htmlFor="support-message" className="text-ds-11">
             {/* Per-topic label ("Your idea", "What went wrong?"…) comes from
                 the shared topic config so /support shows the same wording. */}
-            {selected.messageLabel} *
+            {topicWords(selected, "messageLabel")} *
           </Label>
           <Textarea
             id="support-message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onBlur={() => setMessageTouched(true)}
-            placeholder={selected.messagePlaceholder}
+            placeholder={topicWords(selected, "messagePlaceholder")}
             aria-invalid={!!showMessageError}
             aria-describedby={showMessageError ? "support-message-error" : undefined}
             className="min-h-[160px] resize-none text-ds-13 leading-relaxed"
@@ -424,7 +432,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
 
         {selected.key === "report" && (
           <div className="space-y-1.5">
-            <Label className="text-ds-11">Screenshot <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Label className="text-ds-11">{wordInLang("acct.help.screenshot", "Screenshot")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span></Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -436,13 +444,13 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               <div className="relative inline-block rounded-ds-md overflow-hidden border border-border">
                 <img loading="lazy" decoding="async"
                   src={screenshotPreview}
-                  alt="Screenshot preview"
+                  alt={wordInLang("acct.help.shotPreview", "Screenshot preview")}
                   className="max-h-24 w-auto object-cover"
                 />
                 <button
                   type="button"
                   onClick={removeScreenshot}
-                  aria-label="Remove screenshot"
+                  aria-label={wordInLang("acct.help.removeShot", "Remove screenshot")}
                   className="absolute top-0 right-0 h-10 w-10 flex items-center justify-center active:scale-[0.95] transition-transform"
                 >
                   <span className="h-7 w-7 rounded-full bg-background/90 backdrop-blur flex items-center justify-center text-foreground shadow">
@@ -459,7 +467,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
                 className="w-full justify-center"
               >
                 <ImagePlus className="w-4 h-4 mr-2" />
-                Upload screenshot
+                {wordInLang("acct.help.upload", "Upload screenshot")}
               </Button>
             )}
           </div>
@@ -471,12 +479,12 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           {sending || uploadingScreenshot ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              {uploadingScreenshot ? "Uploading…" : "Sending…"}
+              {uploadingScreenshot ? wordInLang("acct.help.uploading", "Uploading…") : wordInLang("fd.sup.sending", "Sending…")}
             </>
           ) : (
             <>
               <Send className="w-4 h-4 mr-2" />
-              {selected.submitLabel}
+              {topicWords(selected, "submitLabel")}
             </>
           )}
         </Button>
@@ -508,9 +516,9 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         <BookOpen className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
-          Quick answer?{" "}
+          {wordInLang("acct.help.quick", "Quick answer?")}{" "}
           <span className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-            Browse the help center
+            {wordInLang("acct.help.browse", "Browse the help center")}
           </span>
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -528,7 +536,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         <Compass className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug font-semibold" style={{ color: "hsl(var(--bark))" }}>
-          Take the tour again
+          {wordInLang("acct.help.tour", "Take the tour again")}
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
       </Link>

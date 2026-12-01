@@ -15,21 +15,26 @@ export function OfflineEmptyState({
   body,
   onRetry,
   variant = "inline",
+  title = "You're offline.",
+  retryLabel = "Try again",
 }: {
   /** What will appear here once the connection is back. */
   body: string;
   onRetry: () => void;
   variant?: "dock" | "inline" | "bare";
+  /** Callers that read the dictionary pass these in the reader's language. */
+  title?: string;
+  retryLabel?: string;
 }) {
   return (
     <EmptyState
       variant={variant}
       icon={WifiOff}
-      title="You're offline."
+      title={title}
       body={body}
       action={
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Try again
+          {retryLabel}
         </Button>
       }
     />

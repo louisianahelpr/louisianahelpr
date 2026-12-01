@@ -203,7 +203,7 @@ export function useHomeSummary(user: SupaUser | null) {
       // You tab's activity tiles (board 18): real counts, 0 = no number shown.
       counts: {
         posted: postedLive.length,
-        working: appliedLive.length,
+        // Working is counted on the You page itself (bookedWork.ts, audit 12-1 #8), out of Home's boot chunk.
         selling: liveListingCount(items),
         shopOrders: myOrders.length,
         // F088 (owner UI audit 11-09): the You page's Buying tile says what is under way: items in the cart and paid

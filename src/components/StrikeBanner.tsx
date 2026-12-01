@@ -5,7 +5,7 @@ import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatTimestamp } from "@/lib/format";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, useLanguage } from "@/lib/i18n/language";
 
 /** Walk 12-1 #63: /account-banned explains the suspension itself; the banner's Details link there bounced back to it. */
 const NO_BANNER_PATHS = ["/", "/login", "/signup", "/account-banned"];
@@ -59,12 +59,13 @@ export default function StrikeBanner() {
   if (status.ban_status === "temp_banned" && status.auto_suspended_until) {
     const until = new Date(status.auto_suspended_until);
     if (until > new Date()) {
+      const untilWords = getLang() === "es" ? until.toLocaleDateString("es-US", { month: "short", day: "numeric", year: "numeric" }) : formatTimestamp(until);
       return (
         <div ref={contentRef} data-rail-inset className="strike-banner fixed left-0 right-0 z-[59] w-full bg-destructive text-destructive-foreground border-b border-destructive/40" style={{ top: `calc(var(--safe-area-top, 0px) + ${offlineOffset}px)` }}>
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span className="flex-1">
-              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.until", `until ${formatTimestamp(until)}. You cannot post or accept jobs.`, { when: formatTimestamp(until) })}
+              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.until", `until ${untilWords}. You cannot post or accept jobs.`, { when: untilWords })}
             </span>
             <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
           </div>

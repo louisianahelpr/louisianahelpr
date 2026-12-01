@@ -7,7 +7,7 @@
  * reviews, each side named, with a chip per side that has any. Shops reviews
  * are not built (Shops on hold), so there is no shop chip.
  *
- * @mutate src/components/profile/ReviewsTab.tsx |         title={TAB_TITLES.reviews} |         title="My Reviews"
+ * @mutate src/components/profile/ReviewsTab.tsx |         title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)} |         title="My Reviews"
  * @mutate src/pages/profile/types.ts |   reviews: "Reviews", |   reviews: "My Reviews",
  * @mutate src/components/profile/reviewsTab/reviewsAboutYou.tsx | r.reviewer_side === "buyer" ? "seller" : r.reviewer_side === "seller" ? "buyer" | r.reviewer_side === "buyer" ? "buyer" : r.reviewer_side === "seller" ? "seller"
  * @mutate src/components/profile/reviewsTab/reviewsAboutYou.tsx | .filter((c) => c.count > 0), | ,
@@ -26,7 +26,7 @@ describe("reviews about you, board 179 (first slice)", () => {
     // Area 04 #33 (11-18): "Reviews", one line at 390 ("Reviews about you" wrapped at 28px).
     expect(TAB_TITLES.reviews).toBe("Reviews");
     const tab = blankComments(fs.readFileSync(path.resolve(__dirname, "../components/profile/ReviewsTab.tsx"), "utf8"));
-    expect(tab).toContain("title={TAB_TITLES.reviews}");
+    expect(tab).toContain('title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)}');
     expect(tab).not.toContain("My Reviews");
   });
 });

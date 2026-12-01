@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { getMessageAttachmentSignedUrls, isImageMime } from "@/lib/messageAttachments";
 import { getMutedThreadMap, threadMuteKey } from "@/lib/threadMutes";
 import { fetchMessagingClosesAt } from "@/lib/messagingLockout";
@@ -79,7 +80,8 @@ export async function buildTeamThreadPlaceholder(
   uid: string,
   teamUser: string,
 ): Promise<Conversation | { problem: string }> {
-  if (teamUser === uid) return { problem: "There's no message from the Louisiana Helpr Team yet." };
+  // Audit 12-1 #66: a notification's dead thread link says so in the member's language.
+  if (teamUser === uid) return { problem: wordInLang("dl.noTeamMsg", "There's no message from the Louisiana Helpr Team yet.") };
   // Only staff can read another person's profile row (RLS), so "no row" here
   // means either a gone account or a caller who is not staff: say neither.
   // A direct profiles read, not get_safe_profiles: staff may need to reach a
@@ -92,9 +94,9 @@ export async function buildTeamThreadPlaceholder(
     .maybeSingle();
   if (res.error) {
     report(res.error, { severity: "warning", tags: { source: "buildTeamThreadPlaceholder" } });
-    return { problem: "Couldn't open that conversation — please try again." };
+    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
   }
-  if (!res.data) return { problem: "This conversation isn't available." };
+  if (!res.data) return { problem: wordInLang("dl.threadGone", "This conversation isn't available.") };
   const profile = indexProfiles([res.data]).get(teamUser);
   return teamConversation({ uid, teamUser, otherUserId: teamUser, staffSideProfile: profile, messages: [] });
 }
@@ -326,7 +328,8 @@ export async function fetchConversations(
     const anyResolved = [...uniqueThumbPaths].some((p) => thumbUrlMap[p]);
     if (!anyResolved) {
       thumbWarningShown.current = true;
-      toast.warning("Couldn't load image previews — your messages are intact.");
+      // Audit 12-1 #47: in the member's language (esChatParts "cp.thumbsFailed").
+      toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact."));
     }
   }
 
@@ -475,7 +478,7 @@ export async function buildDeepLinkPlaceholder(
       severity: "warning",
       tags: { source: "buildDeepLinkPlaceholder" },
     });
-    return { problem: "Couldn't open that conversation — please try again." };
+    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
   }
 
   // Guard: if neither the user profile nor the job record resolved,
@@ -489,7 +492,7 @@ export async function buildDeepLinkPlaceholder(
   const hiredUnseen = await fetchJobsIAmHiredOn(uid, jobFound || offerTargets.get(deepLinkJobId) === uid ? [] : [deepLinkJobId]);
   if (!profileFound && !jobFound) {
     console.warn("[Messages] deep-link resolved to a dead thread — no profile and no job found", { deepLinkUserId, deepLinkJobId });
-    return { problem: "This conversation link is no longer available." };
+    return { problem: wordInLang("dl.linkGone", "This conversation link is no longer available.") };
   }
 
   // Same one-record rule as the inbox: the placeholder's name and avatar come

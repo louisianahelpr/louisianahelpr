@@ -18,6 +18,9 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.turnOnPush": "Activar las notificaciones push",
   "notif.more": "Más",
   "notif.less": "Menos",
+  "notif.fold.hide": "Ocultar las otras novedades",
+  "notif.fold.more": "{n} más de este trabajo",
+  "notif.fold.moreUnread": "{n} más de este trabajo ({unread} sin leer)",
   "notif.toastNew": "Notificación nueva",
   "notif.view": "Ver",
 };

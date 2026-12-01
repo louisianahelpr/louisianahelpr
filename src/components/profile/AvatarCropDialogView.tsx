@@ -1,4 +1,6 @@
+import { useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import {
   Dialog,
@@ -40,6 +42,10 @@ export default function AvatarCropDialogView({
   onCancel: () => void;
   onSave: () => void;
 }) {
+  // Audit 12-1 #55: a file the browser cannot decode (a HEIC on desktop Chrome, a corrupt or renamed file) left an
+  // empty box and a "Use photo" greyed out forever, with no word why. The image's own error event says so here.
+  const [unreadable, setUnreadable] = useState(false);
+  const shown = error ?? (unreadable ? wordInLang("acct.photoUnreadable", "We couldn't open that photo. Try a JPG or PNG.") : null);
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onCancel()}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -58,6 +64,7 @@ export default function AvatarCropDialogView({
             onCropChange={onCropChange}
             onZoomChange={onZoomChange}
             onCropComplete={(_, pixels) => onArea(pixels)}
+            mediaProps={{ onError: () => setUnreadable(true) }}
           />
         </div>
         <p className="text-ds-12 text-muted-foreground text-center">Drag to move · pinch or slide to zoom</p>
@@ -75,16 +82,16 @@ export default function AvatarCropDialogView({
           />
           <ZoomIn className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden />
         </div>
-        {error && (
+        {shown && (
           <p role="alert" className="text-ds-12 text-[hsl(var(--destructive-ink))]">
-            {error}
+            {shown}
           </p>
         )}
         <DialogFooter>
           <DialogSecondaryAction onClick={onCancel} disabled={saving}>
             Cancel
           </DialogSecondaryAction>
-          <DialogPrimaryAction onClick={onSave} disabled={saving || !area}>
+          <DialogPrimaryAction onClick={onSave} disabled={saving || !area || unreadable}>
             {saving ? "Saving…" : "Use photo"}
           </DialogPrimaryAction>
         </DialogFooter>

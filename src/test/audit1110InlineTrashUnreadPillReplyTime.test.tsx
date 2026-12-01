@@ -13,7 +13,7 @@
  * Area 08 L15 (design audit 11-18): on /support the promise is said ONCE in the form (under Send), not twice.
  * @mutate src/pages/info/Support.tsx |                   {wl("fd.sup.realPerson", "A real person reads every message.")}\n |                   {wl("fd.sup.realPerson", "A real person reads every message.")} {SUPPORT_REPLY_PROMISE}\n
  * Design audit area 09 L9: the in-app form says only the reply time.
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p> | data-support-reply-time=""></p>
+ * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | data-support-reply-time=""></p>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -52,8 +52,9 @@ describe("F235: both support forms state the reply time before sending", () => {
     // /support: "A real person reads every message." heads the form (area 08 L15); the in-app form (titled "Talk to a
     // real person") says only the reply time (design audit area 09 L9).
     // Audit 11-30 High #1: /support's line goes through wl() for a Spanish reader, the English inline as before.
-    expect(form).toMatch(/data-support-reply-time="">\s*(A real person reads every message\.|\{SUPPORT_REPLY_PROMISE\}|\{wl\("fd\.sup\.realPerson", "A real person reads every message\."\)\})/);
+    expect(form).toMatch(/data-support-reply-time="">\s*(A real person reads every message\.|\{SUPPORT_REPLY_PROMISE\}|\{wordInLang\("acct\.help\.replyPromise", SUPPORT_REPLY_PROMISE\)\}|\{wl\("fd\.sup\.realPerson", "A real person reads every message\."\)\})/);
     // Area 08 L15: the reply-time promise is in the form exactly once (it was said twice on /support).
-    expect(form.split("{SUPPORT_REPLY_PROMISE}").length - 1).toBe(1);
+    // Review 12-1: the in-app tab reads it through the dictionary (acct.help.replyPromise), still exactly once.
+    expect((form.match(/\{SUPPORT_REPLY_PROMISE\}|\{wordInLang\("acct\.help\.replyPromise", SUPPORT_REPLY_PROMISE\)\}/g) ?? []).length).toBe(1);
   });
 });

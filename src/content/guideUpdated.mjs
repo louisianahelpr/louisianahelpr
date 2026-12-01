@@ -2,19 +2,19 @@
 export const GUIDE_UPDATED = {
   "her": {
     "day": "2026-12-01",
-    "hash": "d8f7595ee3230fe5"
+    "hash": "315ae960ca463f78"
   },
   "him": {
     "day": "2026-12-01",
-    "hash": "dad63931219669f5"
+    "hash": "0a4b9832be18dea5"
   },
   "kids": {
     "day": "2026-12-01",
-    "hash": "89842524d974839c"
+    "hash": "27c79fb6c9ce0ed1"
   },
   "25-days-sponsors": {
     "day": "2026-12-01",
-    "hash": "bed47bae330709ea"
+    "hash": "58bd3d8dd7374cc8"
   },
   "black-friday": {
     "day": "2026-11-28",

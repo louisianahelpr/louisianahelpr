@@ -72,7 +72,9 @@ import { asSharedList } from "@/lib/giftWishListApi";
 import { shownDollars } from "@/lib/pickPriceShown.mjs";
 
 const HER = JSON.parse(readFileSync(join(process.cwd(), "src/content/giftGuidePicks/her.json"), "utf8")) as { picks: { priceAt?: string }[] };
-const CHECK_DAY = HER.picks.find((p) => p.priceAt)?.priceAt ?? "2026-11-21";
+// The newest check day on For Her (the first pick's day was used until the 12-01 re-reads re-sorted the list: a price
+// dated after "today" is not shown).
+const CHECK_DAY = HER.picks.map((p) => p.priceAt).filter((d): d is string => typeof d === "string").sort().slice(-1)[0] ?? "2026-11-21";
 
 await loadAllGuidePicks();
 

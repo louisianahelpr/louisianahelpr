@@ -65,7 +65,7 @@ import smallBiz from "@/content/giftGuideSmallBiz.json";
 
 const ROOT = resolve(__dirname, "..", "..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
-const TODAY = "2026-11-23";
+const TODAY = "2026-12-01"; // the page day since the guides audit re-reads of 12-01 (a price dated after "today" is not shown)
 
 afterEach(() => {
   cleanup();

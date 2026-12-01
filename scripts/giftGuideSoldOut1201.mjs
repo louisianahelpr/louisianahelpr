@@ -228,6 +228,13 @@ export const SOLD_OUT_1201 = {
   "https://www.amazon.com/dp/B0FJ3S78NR?tag=louisianahelpr-20": "out",
   // kids#264 Meta Quest 3S VR Headset, 256GB (sold out; round 2): Fresh load: no buy box, See All Buying Options only
   "https://www.amazon.com/dp/B0G4SCX27Q?tag=louisianahelpr-20": "out",
+  // GUIDES AUDIT 12-01 (A1-3): three confirmed sold-out reads that never reached this list. None is drawn on a cover.
+  // kids#119 Crocs Jibbitz Super Hyper Me Bows, 5 Pack (sold out; round 2, confirmed-r2.json): shop.tiktok.com pdp 1731500414927410110 reads 'Product not available in this country or region' on 12-1 (another TikTok page loaded in the same session); crocs.com has no 5-pack of it
+  "https://www.anrdoezrs.net/click-101930553-17099898?url=https%3A%2F%2Fwww.tiktok.com%2Fview%2Fproduct%2F1731500414927410110%3Fchain_key%3D%257B%2522t%2522%253A1%252C%2522k%2522%253A%2522000000000000000007546326446206732045%2522%252C%2522sc%2522%253A%2522OPEN_API%2522%257D%26scene%3Dpdp%26utm_source%3Dopen_api%26trackParams%3D%257B%2522enter_from_info%2522%253A%2522product_share_outside%2522%252C%2522source_page_type%2522%253A%2522product_share%2522%252C%2522enable_shop_tab_popup%2522%253A1%257D%26share_app_id%3D1233&cjsku=1731500414927410110": "out",
+  // marvel#292 (MVS001) tonies Toniebox 2 Bundle with Spidey and His Amazing Friends (sold out): the link's item is 20971467733 (theme-guides-1124/walmart-links.json); walmart.com reads OUT OF STOCK, NOT AVAILABLE online (results-walmart.jsonl:901)
+  "https://walmrt.us/48HyqQU": "out",
+  // pokemon#47 (PK50) Hallmark Pokemon Pikachu on Poke Ball Christmas Ornament (sold out): the link's item is 20033307155 (theme-guides-1124/walmart-links.json); NOT AVAILABLE online, only a third-party reseller at $19.99 (results-walmart.jsonl:697). The same ornament stays on the page as her add PKX088 at Kohl's
+  "https://walmrt.us/4jaqWLc": "out",
 };
 
 /**

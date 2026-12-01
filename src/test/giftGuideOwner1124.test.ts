@@ -23,6 +23,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { CUTOUT_BASE } from "../../scripts/giftGuideCutouts1120.mjs";
@@ -281,7 +282,7 @@ describe("owner 11-24: higher-commission switches", () => {
         expect(rows.length, `${guide}: ${to}`).toBe(1);
         // A price that changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
         const now12 = price1201(rows[0].href);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price: now12 ?? price, priceAt: now12 === undefined ? "2026-11-24" : PRICES_AT_1201 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now12 ?? price, priceAt: now12 === undefined ? recheckedPriceAt(to, price, "2026-11-24") : PRICES_AT_1201 }); // or a later same-price re-check
         // Amazon's photo is allowed only on an Amazon link: every switched pick shows a store photo, cut out.
         expect(String(rows[0].image)).not.toMatch(/amazon/);
         expectCutout(rows[0]);
@@ -340,7 +341,7 @@ describe("owner 11-24: the Black Friday steals she ticked", () => {
         expect(rows.length, `${guide}: ${name}`).toBe(1);
         // A steal whose price changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
         const now = price1201(href);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price: now ?? price, priceAt: now === undefined ? "2026-11-24" : PRICES_AT_1201 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now ?? price, priceAt: now === undefined ? recheckedPriceAt(href, price, "2026-11-24") : PRICES_AT_1201 }); // or a later same-price re-check
         expectCutout(rows[0]);
         expect(RESEARCHED_STORES[store]?.hosts, store).toContain(new URL(href).hostname);
       }
@@ -356,7 +357,7 @@ describe("owner 11-24: the Black Friday steals she ticked", () => {
       for (const list of [chunk(guide), built[guide]]) {
         const rows = list.filter((p) => p.href === href);
         expect(rows.length, `${guide}: ${name}`).toBe(1);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: PRICE_AT_1126 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: recheckedPriceAt(href, price, PRICE_AT_1126) }); // or a later same-price re-check (12-01)
         expectCutout(rows[0]);
         expect(RESEARCHED_STORES[store]?.hosts, store).toContain(new URL(href).hostname);
       }

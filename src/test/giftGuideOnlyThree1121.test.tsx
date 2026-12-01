@@ -43,7 +43,7 @@
  * @mutate src/prerender/seoData.ts | else if (!to && !guides[old]) moved[old] = ""; | else if (!to && !guides[old] && old.startsWith("store-")) moved[old] = "";
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LiveGuides /> |       {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |         <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link></li> |         {null}
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   if (finderAsked(search, hash)) return | if (false) return
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   const finder = finderAsked(search, hash); |   const finder = false;
  * @mutate src/content/giftGuides.ts |     { id: "cyber-monday", label: "Holiday Deals" }, |
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LiveGuides /> |       <LiveGuides /><aside data-gift-holiday-hub="" />
  * @mutate src/pages/info/GiftGuides.tsx |   if (otherDay) return <Navigate to={`/gift-guides/${otherDay.id}`} replace />; |

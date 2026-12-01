@@ -347,6 +347,8 @@ export const es: Record<MsgKey, string> = {
   "profileGate.intro": "Necesitamos algunos datos antes de que pueda usar Helpr. Así la comunidad se mantiene segura.",
   "profileGate.consentTitle": "Un paso rápido.",
   "profileGate.consentIntro": "Acepte las reglas y confirme su edad, y listo.",
+  "profileGate.consentTitleTwo": "Dos pasos rápidos.",
+  "profileGate.consentIntroTwo": "Primero, acepte las reglas y confirme su edad. Luego unos datos y listo.",
   "profileGate.continue": "Continuar",
   "profileGate.wiped": "Por su seguridad, se borraron los datos que escribió antes de confirmar su correo electrónico. Por favor, agréguelos otra vez.",
 

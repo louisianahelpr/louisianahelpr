@@ -316,6 +316,9 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
           lang={lang}
           t={t}
           ageBoxShown={consentAgeBox}
+          // Walk 12-1 #222: on the way to a commitment (posting, applying) an unfinished profile gets the details form
+          // next, so this step does not promise "then you're in".
+          moreToCome={!isProfileComplete(profile, user) && isCommitmentPath(nextDestination)}
           initiallyAgreed={!!(profile.accepted_terms_at || profile.terms_accepted_at)}
           initiallyAdult={!!profile.age_attested_at}
           onSave={async () => {

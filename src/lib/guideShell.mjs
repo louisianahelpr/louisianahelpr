@@ -64,16 +64,27 @@ export function trimGuideMarkup(doc, themeRow = null) {
   for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
   // No ids in the overlay: the app's page draws the same ones, and a #link must find the app's.
   for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
+  // Audit 12-1 #26: the overlay is live (it scrolls, and a gift opens its store: its links are plain links), but its
+  // buttons (heart, search, Share, the menu) have no app behind them yet, so they say so: disabled until the page's own.
+  for (const b of [...root.querySelectorAll("button")]) {
+    b.setAttribute("disabled", "");
+    b.setAttribute("aria-disabled", "true");
+  }
   return { html: root.innerHTML, preloads };
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The overlay: fixed over the boot loader, inert (a tap waits for the real page), phones only, its own rules inside. */
+/**
+ * The overlay: fixed over the boot loader, phones only, its own rules inside. Audit 12-1 #26: it was inert with
+ * overflow:hidden, so for the 4-5 s until the app's list drew (Slow 4G) the page did not scroll and a gift did not
+ * open. Now it scrolls on its own (src/boot/guideShellDrop.ts carries the scroll over to the page) and its links work;
+ * its buttons are disabled and drawn dimmed until the page's own replace them.
+ */
 export function guideShellOverlay(markup, css) {
   return (
-    `<div id="${GUIDE_SHELL_ID}" inert aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#fff;text-align:left">` +
-    `<style>${css}@media (min-width:768px){#${GUIDE_SHELL_ID}{display:none!important}}@media (max-width:767px){#boot-loader>.boot-stack,#boot-loader>.boot-foot{display:none}}</style>${markup}</div>`
+    `<div id="${GUIDE_SHELL_ID}" style="position:fixed;inset:0;z-index:2147483000;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;text-align:left">` +
+    `<style>${css}#${GUIDE_SHELL_ID} button[disabled]{opacity:.55;cursor:progress}@media (min-width:768px){#${GUIDE_SHELL_ID}{display:none!important}}@media (max-width:767px){#boot-loader>.boot-stack,#boot-loader>.boot-foot{display:none}}</style>${markup}</div>`
   );
 }
 

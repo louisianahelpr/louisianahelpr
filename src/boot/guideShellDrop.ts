@@ -8,7 +8,14 @@
  */
 const GUIDE_SHELL_ID = "lh-guide-shell";
 
-/** Removes the overlay (the page's own first screen is drawn). Safe to call on every render. */
+/**
+ * Removes the overlay (the page's own first screen is drawn). Safe to call on every render. Audit 12-1 #26: the overlay
+ * scrolls on its own, so a visitor who scrolled it lands at the same place on the page (the two draw the same top).
+ */
 export function dropGuideShell(doc: Document = document): void {
-  doc.getElementById(GUIDE_SHELL_ID)?.remove();
+  const el = doc.getElementById(GUIDE_SHELL_ID);
+  if (!el) return;
+  const y = el.scrollTop;
+  el.remove();
+  if (y > 0) doc.defaultView?.scrollTo(0, y);
 }

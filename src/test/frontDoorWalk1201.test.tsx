@@ -7,6 +7,8 @@
  *       name "Helpr home" was English.
  *   #24 / #100 Check your email and its expired-link panel had no English / Español line; the panel's buttons were
  *       not the 48px authMain buttons of Log in. #101 the Contact support link pre-filled an English subject.
+ *   #65 the gift-card email's claim link, opened signed out, said "Log in to see your profile" and never named the gift.
+ * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE; |
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
@@ -32,6 +34,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { verifyOtp
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
 import Navbar from "@/components/Navbar";
+import { GIFT_CLAIM_NOTICE, gatedPageNotice, loginNotice, loginNoticeInLang } from "@/pages/auth/loginNotice";
+import { enPublic } from "@/lib/i18n/enPublic";
 import { ConfirmLinkPanel } from "@/pages/auth/signupPending/ConfirmLinkPanel";
 import {
   AUTH_RATE_LIMIT_MESSAGE,
@@ -131,5 +135,18 @@ describe("walk 12-1 front door", () => {
     expect(src.match(/<LanguageToggle \/>/g)?.length).toBe(2);
     expect(src).toContain('encodeURIComponent(wl("fd.pend.supportSubject"');
     expect(es["fd.pend.supportSubject"]).not.toBe(enFrontDoor["fd.pend.supportSubject"]);
+  });
+
+  it("#65 a signed-out gift-card claim link names the gift and the way in for someone new, in both languages", async () => {
+    const redirect = "/profile?tab=gift_card&claim=abc123";
+    expect(gatedPageNotice(redirect)).toBe(GIFT_CLAIM_NOTICE);
+    expect(gatedPageNotice("/profile?tab=gift_card")).toBe("Log in to see your profile.");
+    const { notice } = loginNotice({ oauthError: null, connect: null, signedOutForInactivity: false, arrivedFromSignup: false, bouncedFromGatedRoute: true, redirect });
+    expect(notice).toBe(GIFT_CLAIM_NOTICE);
+    expect(enPublic["ln.p.giftClaim"]).toBe(GIFT_CLAIM_NOTICE);
+    setLang("es");
+    await ensureLangLoaded();
+    expect(loginNoticeInLang(GIFT_CLAIM_NOTICE)).toBe(es["ln.p.giftClaim"]);
+    expect(es["ln.p.giftClaim"]).toContain(es["authTabs.signup"]);
   });
 });

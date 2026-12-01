@@ -83,7 +83,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterBundleRequests.tsx` | checkbox/switch/radio×2 |  |  | bundle-ask-title |
 | `src/components/declutter/DeclutterNoHelpr.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/DeclutterPickupWindows.tsx` | input×1, date/calendar×1 | datetime-local |  | declutter-no-pickup-slots · declutter-slot-picker · Pickup day · helpr-same-pickup-slot |
-| `src/components/declutter/DeclutterProblemForm.tsx` | textarea×1 |  | 1000 | What |
+| `src/components/declutter/DeclutterProblemForm.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/DeclutterWantedReplies.tsx` | input×1 | text |  | Photos · wanted-reply-pick · wanted-reply-price · wanted-near-title |
 | `src/components/declutter/DeclutterWantedViews.tsx` | input×2 | text | 60 | wanted-what · wanted-what-problem · wanted-category · wanted-category-problem · wanted-max · wanted-max-fee · wanted-max-problem · wanted-within |
 | `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  |  |
@@ -102,7 +102,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/declutter/DeclutterFilterPanel.tsx` | input×1 | text |  |  |
 | `src/components/declutter/DeclutterFoldedTime.tsx` | input×1, date/calendar×1 | datetime-local |  |  |
-| `src/components/declutter/DeclutterHandoverSheets.tsx` | input×1 | text | 200 | porch-note · Left side of the porch, by the swing |
+| `src/components/declutter/DeclutterHandoverSheets.tsx` | input×1 | text | 200 | porch-note |
 | `src/components/declutter/DeclutterNoShowAnswer.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/DeclutterOffersSection.tsx` | input×1 | text |  |  |
 | `src/components/declutter/DeclutterProblemSides.tsx` | textarea×1 |  | 1000 |  |

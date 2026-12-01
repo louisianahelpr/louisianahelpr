@@ -290,6 +290,15 @@ export const enFrontDoor = {
   "fd.sms.phoneTitle": "Add your phone so you don't miss updates",
   "fd.sms.line": "We'll text you when a job or a Declutter sale needs you and you haven't seen it in the app.",
   "fd.sms.notNow": "Not now",
+  // Walk 12-1 #63: the suspension / final-warning banner (StrikeBanner) and the banned page's legal links.
+  "fd.strike.suspended": "Account suspended",
+  "fd.strike.until": "until {when}. You cannot post or accept jobs.",
+  "fd.strike.details": "Details",
+  "fd.strike.final": "Final warning:",
+  "fd.strike.finalBody": "One more violation will result in a 7-day suspension.",
+  "fd.strike.review": "Review",
+  "fd.ban.terms": "Terms",
+  "fd.ban.privacy": "Privacy",
   // Walk 12-1 #74: Apple/Google refusals on /login (loginNotice.oauthNoticeInLang; English built in oauthRedirectError.ts).
   "fd.oauth.w.says": "Your sign-in provider",
   "fd.oauth.w.withP": "your sign-in provider",

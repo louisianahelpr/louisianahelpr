@@ -9,7 +9,8 @@
  *  - `priceRank`, the cheapest-first place the main guides' price sort reads (scripts/giftGuidePriceRank1121.mjs rankByPrice
  *    on the row's own price), and the chunk is written in that order;
  *  - `ownerAdd: true` on a row the owner sent herself (guides audit 1126), so the page leads each price section with hers;
- *  - `ageMin` / `ageMax` (years) from the research's own age ("3+", "4-12", "18-36m", "12m-5T", "toddler"), for the
+ *  - `ageMin` / `ageMax` (years) from the research's own age ("3+", "4-12", "18-36m", "12m-5T", "2T-5T", "toddler",
+ *    "baby/toddler", "toddler-little kid"), for the
  *    Filter's Age chips. An age the research did not state as a number or a toddler ("kids", "all", "adult sizes") gives
  *    none, so that pick stays out of every Age chip, as an untagged Kids pick does (never a guess).
  * Guard: src/test/giftGuideThemeLayout1124.test.tsx.
@@ -28,14 +29,18 @@ export function themeAge(age) {
   const a = String(age ?? "").trim().toLowerCase();
   let m = a.match(new RegExp(`^${num}(m)?\\+$`));
   if (m) return { ageMin: years(m[1], m[2]) };
-  m = a.match(new RegExp(`^${num}(m)?-${num}(m|t)?$`));
+  m = a.match(new RegExp(`^${num}(m|t)?-${num}(m|t)?$`));
   if (m) {
-    // "18-36m": the unit after the second number covers both; "18m-12": months, then years.
+    // "18-36m": the unit after the second number covers both; "18m-12": months, then years; "2T-5T", "2T-7": toddler
+    // sizes, in years (guides audit 12-01 C3).
     const firstUnit = m[2] ?? (m[4] === "m" ? "m" : "");
     return { ageMin: years(m[1], firstUnit), ageMax: years(m[3], m[4]) };
   }
-  // A toddler is 1 to 3 years old.
+  // A toddler is 1 to 3 years old; a baby, 0 to 2 (Kids' Baby chip); "little kid" clothing sizes run 4 to 7.
   if (a === "toddler") return { ageMin: 1, ageMax: 3 };
+  if (a === "baby") return { ageMin: 0, ageMax: 2 };
+  if (a === "baby/toddler" || a === "baby-toddler") return { ageMin: 0, ageMax: 3 };
+  if (a === "toddler-little kid") return { ageMin: 1, ageMax: 7 };
   if (a === "teens") return { ageMin: 13, ageMax: 17 };
   if (a === "teen-adult") return { ageMin: 13 };
   return {};

@@ -850,7 +850,7 @@
    "section": "Toys and dolls",
    "sectionId": "kpop-demon-hunters-toys-and-dolls",
    "commission": 6,
-   "age": "kids",
+   "age": "6+",
    "ownerAdd": true
   },
   {
@@ -1789,7 +1789,7 @@
    "section": "Clothes and pajamas",
    "sectionId": "kpop-demon-hunters-clothes-and-pajamas",
    "commission": 12,
-   "age": "kids"
+   "age": "7-16"
   },
   {
    "id": "KPK04",

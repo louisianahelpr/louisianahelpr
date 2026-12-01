@@ -7,14 +7,16 @@
  *    its Walmart Creator rate, and a transparent cut-out of Walmart's photo (never the Amazon photo);
  *  - its Amazon link is on no live guide chunk any more, and the derived files (dupes, Kids filter tags) follow it;
  *  - the guide stays cheapest first (lead 11-29: a switched pick moves to its Walmart price's spot).
- * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(rows.map(walmartRow1129).map(withReread1124) |   rankByPrice(rows.map(withReread1124)
- * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(rows.map(walmartRow1129).map( |   const ranked = rankByPrice(rows.map(
+ * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withReread1124) |   rankByPrice(onSale1201(rows).map(withReread1124)
+ * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129)).map( |   const ranked = rankByPrice(onSale1201(rows).map(
  * @mutate scripts/giftGuideWalmart1129.mjs |   return w ? { ...row, ...w, sortPrice: w.price } : row; |   return w ? { ...row, ...w, store: "store-amazon", sortPrice: w.price } : row;
  */
 import { existsSync, readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { themePicks1124 } from "../../scripts/giftGuideThemes1124.mjs";
@@ -53,9 +55,16 @@ describe("Amazon -> Walmart switch 11-29", () => {
       for (const list of [chunk(slug), built[slug]()]) {
         for (const r of rows) {
           const hits = list.filter((p) => p.href === r.href);
+          // 12-01 sweep: a pick sold out is hidden until back, and a price that changed shows that read and day
+          // (scripts/giftGuideSoldOut1201.mjs, scripts/giftGuidePrices1201.mjs).
+          if (soldOut1201(r.href)) {
+            expect(hits.length, `${slug}: ${r.href}`).toBe(0);
+            continue;
+          }
           expect(hits.length, `${slug}: ${r.href}`).toBe(1);
           const p = hits[0];
-          expect([p.store, p.price, p.priceAt, p.commission], p.name).toEqual(["store-walmart", r.price, WALMART_PRICE_AT_1129, r.commission]);
+          const now = price1201(r.href);
+          expect([p.store, p.price, p.priceAt, p.commission], p.name).toEqual(["store-walmart", now ?? r.price, now === undefined ? WALMART_PRICE_AT_1129 : PRICES_AT_1201, r.commission]);
           expect(p.image, p.name).toBe(CUTOUT_BASE + r.file);
           const file = `public/gift-guides/cutouts/${r.file}`;
           expect(existsSync(file), file).toBe(true);

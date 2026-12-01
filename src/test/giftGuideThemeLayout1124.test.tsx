@@ -39,6 +39,7 @@ import { breaksStyleRule } from "../../scripts/theme-guide-import.mjs";
 import { PRICE_SECTIONS, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { themeAge, themeChunkPicks } from "../../scripts/giftGuideThemePicks.mjs";
 import { themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 import { walmartRow1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 
@@ -46,7 +47,7 @@ await loadAllGuidePicks();
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 // The newest price-read day (guides audit 1126 re-read prices on 11-26); a row priced after "today" shows "price soon".
-const TODAY = "2026-11-29"; // the newest price-read day (the Walmart switch, scripts/giftGuideWalmart1129.mjs)
+const TODAY = "2026-12-01"; // the newest price-read day (the 12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-29, the Walmart switch, scripts/giftGuideWalmart1129.mjs)
 const renderAt = async (url: string) => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(`${TODAY}T18:00:00Z`));
@@ -183,7 +184,8 @@ describe("an item the owner sent herself goes on (owner-decides-guide-items)", (
     let n = 0;
     for (const slug of THEME_GUIDES_1124) {
       const hrefs = new Set(chunkOf(slug).map((p) => p.href));
-      for (const r of themeRows1124(slug).filter((x) => x.ownerAdd)) {
+      // A pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
+      for (const r of themeRows1124(slug).filter((x) => x.ownerAdd && !soldOut1201(x.href))) {
         n++;
         expect(hrefs.has(r.href), `${slug} ${r.id}`).toBe(true);
       }

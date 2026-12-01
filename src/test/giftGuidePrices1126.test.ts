@@ -6,7 +6,7 @@
  *     from the audit's reads, not from the module, so the check is two-way.
  *  2. Owner picks first in each price section on a themed guide: the chunk keeps the research's `ownerAdd`, and the page
  *     (src/content/giftGuideOwnerOrder.ts ownerAddsFirst, applied in GiftGuideView) puts those rows first inside each section, in the order they had.
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows.map(walmartRow1129)).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1201)).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuidePrices1126.mjs |   B0HJ9ZJ8KM: 10.99, |   B0HJ9ZJ8KM: 6.99,
  * @mutate src/content/giftGuideOwnerOrder.ts |     out.push(...run.filter((p) => p.ownerAdd), ...run.filter((p) => !p.ownerAdd)); |     out.push(...run);
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const picks = sortable ? ownerAddsFirst(ordered) : ordered; |   const picks = ordered;
@@ -21,6 +21,8 @@ import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
 import { KIDS_THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 import { WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { PRICES_1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 
 type P = { name: string; href: string; price?: number; priceAt?: string; ownerAdd?: true };
 const chunk = (slug: string): P[] => JSON.parse(readFileSync(`src/content/giftGuidePicks/${slug}.json`, "utf8")).picks;
@@ -69,7 +71,12 @@ describe("11-26 price changes on Her, Him and Kids", () => {
   it("the 11-26 re-reads that moved to Walmart 11-29 are exactly HEYDUDE, Jack Black and Primal Hatch", () => {
     expect(READ.filter(([, key]) => movedToWalmart(key)).map(([, , , name]) => name).sort()).toEqual(["HEYDUDE Austin Lift", "Jack Black Intense Therapy", "Primal Hatch Megalodon"]);
   });
-  it.each(READ.filter(([, key]) => !movedToWalmart(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
+  // A pick re-read again 12-01 with a new price shows that one (scripts/giftGuidePrices1201.mjs; its own guard): only the Loritta scarf.
+  const reread1201 = (key: string) => Object.keys(PRICES_1201).some((h) => h.includes(key));
+  it("the 11-26 re-reads that moved again 12-01 are exactly the Loritta scarf", () => {
+    expect(READ.filter(([, key]) => reread1201(key)).map(([, , , name]) => name)).toEqual(["Loritta Long Plaid Winter Scarf"]);
+  });
+  it.each(READ.filter(([, key]) => !movedToWalmart(key) && !reread1201(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
     for (const list of [chunk(g), built[g]]) {
       const hits = list.filter((p) => p.href.includes(key));
       expect(hits.length, name).toBe(1);
@@ -96,7 +103,8 @@ describe("owner picks first in each price section (themed guides)", () => {
   });
   it.each([...KIDS_THEME_GUIDES_1124])("%s: the chunk marks the owner's own rows ownerAdd, and only those", (slug) => {
     const { rows } = JSON.parse(readFileSync(`scripts/gift-guide-themes/${slug}.json`, "utf8")) as { rows: (P & { ownerAdd?: boolean })[] };
-    const mine = new Set(rows.filter((r) => r.ownerAdd).map((r) => r.href));
+    // A pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
+    const mine = new Set(rows.filter((r) => r.ownerAdd && !soldOut1201(r.href)).map((r) => r.href));
     const c = chunk(slug);
     expect(c.filter((p) => p.ownerAdd).map((p) => p.href).sort()).toEqual([...mine].sort());
     expect(c).toEqual(JSON.parse(JSON.stringify(themeChunkPicks(slug, rows as never))));

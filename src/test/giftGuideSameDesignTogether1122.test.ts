@@ -9,7 +9,7 @@
  *
  * @mutate scripts/giftGuidePriceRank1121.mjs |     ordered.push(...(indexed[i].known ? designTogether(indexed.slice(i, j), (x) => ({ name: x.row.name, brand: x.row.brand, price: x.row.sortPrice })) : indexed.slice(i, j))); |     ordered.push(...indexed.slice(i, j));
  * @mutate src/content/giftGuideDesign.mjs |   return new Set(name.slice(brand.length, -2).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w))); |   return new Set(name.slice(brand.length, -2));
- * @mutate src/content/giftGuidePicks/him.json | "Smathers & Branson Wood Duck Decoy Bottle Opener" | "Smathers & Branson Wood Duck Decoy Bottle Opener "
+ * @mutate src/content/giftGuidePicks/him.json | "Smathers & Branson Redfish Key Fob" | "Smathers & Branson Redfish Key Fob "
  * @mutate src/content/giftGuideEarnOrder.ts |     out.push(...designTogether([...hot, ...run.filter((p) => !ranked(ranks[p.href]))], (p) => p)); |     out.push(...hot, ...run.filter((p) => !ranked(ranks[p.href])));
  * @mutate src/content/giftGuideDesign.mjs |         if (placed.has(b) \|\| !brands[b] \|\| brands[b] !== brands[m] \|\| rows[b].price !== rows[m].price) continue; |         if (placed.has(b) \|\| !brands[b] \|\| brands[b] !== brands[m]) continue;
  *
@@ -26,6 +26,9 @@ import { earnFirstInGroups } from "@/content/giftGuideEarnOrder";
 import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
+
+const DUCK_OPENER_HREF = "https://go.shopmy.us/p-108628348";
 
 type Pick = { name: string; href: string; brand?: string; price?: number; priceRank?: number | null };
 const ROOT = join(__dirname, "..", "..");
@@ -79,11 +82,14 @@ describe("same brand, same design, same price: next to each other (owner 2026-11
     expect(out.map((o) => o.priceRank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("For Him: the duck, redfish and upland Smathers & Branson pairs are next to each other, cheapest first intact", () => {
+  // 12-01: the Wood Duck Decoy Bottle Opener is sold out and hidden until back (scripts/giftGuideSoldOut1201.mjs), so the
+  // live duck pair is off the page; the fixture above still proves the duck pairing.
+  it("For Him: the redfish and upland Smathers & Branson pairs are next to each other, cheapest first intact", () => {
+    expect(soldOut1201(DUCK_OPENER_HREF)).toBe(true);
     for (const rows of [him1121Picks() as Pick[], page("him")]) {
       const names = rows.map((p) => p.name);
+      expect(names).not.toContain("Smathers & Branson Wood Duck Decoy Bottle Opener");
       for (const [a, b] of [
-        ["Smathers & Branson Duck Decoys Needlepoint Key Fob", "Smathers & Branson Wood Duck Decoy Bottle Opener"],
         ["Smathers & Branson Redfish Bottle Opener", "Smathers & Branson Redfish Key Fob"],
         ["Smathers & Branson Upland Shoot Key Fob", "Smathers & Branson Upland Shoot Can Cooler"],
       ]) {
@@ -96,7 +102,6 @@ describe("same brand, same design, same price: next to each other (owner 2026-11
   });
 
   const PAIRS: [string, string][] = [
-    ["Smathers & Branson Duck Decoys Needlepoint Key Fob", "Smathers & Branson Wood Duck Decoy Bottle Opener"],
     ["Smathers & Branson Redfish Bottle Opener", "Smathers & Branson Redfish Key Fob"],
     ["Smathers & Branson Upland Shoot Key Fob", "Smathers & Branson Upland Shoot Can Cooler"],
   ];
@@ -105,7 +110,7 @@ describe("same brand, same design, same price: next to each other (owner 2026-11
 
   it("Price: high to low (the reverse) keeps every pair together", () => {
     const high = sortByPrice(page("him"), "high");
-    expect(adjacent(high)).toEqual([1, 1, 1]);
+    expect(adjacent(high)).toEqual([1, 1]);
   });
 
   it("Recommended with click data: a much-clicked opener brings its same-design partner up with it (fixture click file)", () => {
@@ -113,15 +118,13 @@ describe("same brand, same design, same price: next to each other (owner 2026-11
     const href = (name: string) => him.find((p) => p.name === name)!.href;
     // A click file that ranks one of each pair above everything else in the $25-$50 section.
     const ranks = {
-      [href("Smathers & Branson Wood Duck Decoy Bottle Opener")]: 1,
-      [href("Smathers & Branson Redfish Key Fob")]: 2,
-      [href("Smathers & Branson Upland Shoot Can Cooler")]: 3,
+      [href("Smathers & Branson Redfish Key Fob")]: 1,
+      [href("Smathers & Branson Upland Shoot Can Cooler")]: 2,
     };
     const out = earnFirstInGroups(him, ranks, band);
-    expect(adjacent(out)).toEqual([1, 1, 1]);
+    expect(adjacent(out)).toEqual([1, 1]);
     const section = out.filter((p) => band(p) === "25-to-50").map((p) => p.name);
-    expect(section.slice(0, 6)).toEqual([
-      "Smathers & Branson Wood Duck Decoy Bottle Opener", "Smathers & Branson Duck Decoys Needlepoint Key Fob",
+    expect(section.slice(0, 4)).toEqual([
       "Smathers & Branson Redfish Key Fob", "Smathers & Branson Redfish Bottle Opener",
       "Smathers & Branson Upland Shoot Can Cooler", "Smathers & Branson Upland Shoot Key Fob",
     ]);
@@ -131,7 +134,7 @@ describe("same brand, same design, same price: next to each other (owner 2026-11
     expect(earnFirstInGroups(him, {}, band)).toEqual(him);
     // A same-design item at another price is not pulled (only the price's own pair moves): the $49.50 Upland tumbler stays.
     const tumbler = (rows: Pick[]) => rows.findIndex((p) => p.name === "Smathers & Branson Upland Shoot Tervis Tumbler");
-    expect(out.filter((p) => band(p) === "25-to-50")[6]?.name).not.toBe("Smathers & Branson Upland Shoot Tervis Tumbler");
+    expect(out.filter((p) => band(p) === "25-to-50")[4]?.name).not.toBe("Smathers & Branson Upland Shoot Tervis Tumbler");
     expect(tumbler(out)).toBeGreaterThan(0);
   });
 

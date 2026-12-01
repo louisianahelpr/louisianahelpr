@@ -255,7 +255,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
               {kept.data?.bunch
                 ? <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
-                : <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr("sf.moreWays")}</Link>}
+                : <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>}
             </Button>
           )}
         </section>

@@ -157,6 +157,8 @@ interface SocialAuthButtonProps {
 
 function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonProps) {
   const [loading, setLoading] = useState(false);
+  // Prod 12-01: Apple's error 1000 (no Apple Account on this iPhone) stays on screen, not only in a toast.
+  const [unavailable, setUnavailable] = useState(false);
   const navigate = useNavigate();
   const { t } = useLanguage();
 
@@ -168,6 +170,7 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
 
   const handleClick = async () => {
     setLoading(true);
+    setUnavailable(false);
     const result: SocialSignInResult = await signInWithProvider(provider, { redirectTo });
 
     switch (result.kind) {
@@ -202,45 +205,58 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
         return;
       case "error":
         hapticError();
-        toast.error(userFacingError(result, t("auth.socialFailed", { provider: providerName })), { id: `social-auth-${provider}` });
+        if (result.errorCode === "apple_1000") {
+          // Trying again fails the same way on this phone, so say what to check, in the member's language.
+          setUnavailable(true);
+          toast.error(t("auth.appleUnavailable"), { id: `social-auth-${provider}` });
+        } else {
+          toast.error(userFacingError(result, t("auth.socialFailed", { provider: providerName })), { id: `social-auth-${provider}` });
+        }
         setLoading(false);
         return;
     }
   };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="lg"
-      // w-full in its own row. h-12 keeps the 44pt minimum
-      // target with room to spare.
-      className={`w-full h-12 rounded-full gap-2 ${provider === "apple" ? "border-transparent" : "border-border/70 hover:bg-muted/40"}`}
-      // Board 37/55 (owner, 2026-10-20): Apple is the solid button (ink fill,
-      // white mark and text; it inverts to a light fill in dark mode, as
-      // Apple's own black/white button pair does). Google stays outline.
-      style={provider === "apple" ? { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" } : undefined}
-      data-provider={provider}
-      onClick={handleClick}
-      disabled={loading}
-      // The visible label is the accessible name; only the spinner, which
-      // has no text, needs an aria-label.
-      aria-label={loading ? t("auth.connecting") : undefined}
-    >
-      {loading ? (
-        <Loader2 className="w-5 h-5 animate-spin" />
-      ) : (
-        <>
-          {provider === "apple" ? <AppleMark /> : <GoogleMark />}
-          {/* The visible label. Its absence is the whole reason this block was
-              stacked into full-width rows — an unlabelled icon in a box wide
-              enough for text reads as a rendering failure. */}
-          <span className="font-sans font-semibold text-ds-15">
-            {label}
-          </span>
-        </>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        // w-full in its own row. h-12 keeps the 44pt minimum
+        // target with room to spare.
+        className={`w-full h-12 rounded-full gap-2 ${provider === "apple" ? "border-transparent" : "border-border/70 hover:bg-muted/40"}`}
+        // Board 37/55 (owner, 2026-10-20): Apple is the solid button (ink fill,
+        // white mark and text; it inverts to a light fill in dark mode, as
+        // Apple's own black/white button pair does). Google stays outline.
+        style={provider === "apple" ? { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" } : undefined}
+        data-provider={provider}
+        onClick={handleClick}
+        disabled={loading}
+        // The visible label is the accessible name; only the spinner, which
+        // has no text, needs an aria-label.
+        aria-label={loading ? t("auth.connecting") : undefined}
+      >
+        {loading ? (
+          <Loader2 className="w-5 h-5 animate-spin" />
+        ) : (
+          <>
+            {provider === "apple" ? <AppleMark /> : <GoogleMark />}
+            {/* The visible label. Its absence is the whole reason this block was
+                stacked into full-width rows — an unlabelled icon in a box wide
+                enough for text reads as a rendering failure. */}
+            <span className="font-sans font-semibold text-ds-15">
+              {label}
+            </span>
+          </>
+        )}
+      </Button>
+      {unavailable && (
+        <p role="alert" data-apple-unavailable="" className="-mt-2 text-center text-ds-13 font-sans text-destructive">
+          {t("auth.appleUnavailable")}
+        </p>
       )}
-    </Button>
+    </>
   );
 }
 

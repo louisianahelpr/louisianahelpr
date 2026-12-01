@@ -50,7 +50,7 @@ export function giftGuideDescription(name, topNames, count) {
 export const GUIDE_LEAD_PICKS = {
   her: ["Therabody Theragun Mini", "Lola Blankets Original Throw Blanket", "Ember Mug 2, Brown"],
   him: ["YETI Rambler 20 oz Tumbler", "XTRATUF Ankle Deck Boot", "BURLEBO Cap"],
-  kids: ["Nintendo Switch 2", "Tickle Me Elmo Giggle Max", "Toniebox 2, Sky Blue"],
+  kids: ["Nintendo Switch 2", "Tickle Me Elmo Giggle Max", "Stickerbox Sticker Printer"], // Toniebox 2 sold out 12-01 (hidden until back; off the Kids cover)
 };
 
 export function giftGuidePageMeta(slug, fallbackTitle = "", topNames = [], count = 0, themePicks = null, today = louisianaDay(new Date())) {

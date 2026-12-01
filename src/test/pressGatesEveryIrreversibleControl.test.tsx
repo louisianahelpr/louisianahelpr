@@ -114,7 +114,10 @@ function propValue(el: string, name: string): string | null {
 function commitLabels(raw: string): string[] {
   const out: string[] = [];
   // A label from the dictionary (Spanish option, 2026-10-29) is judged by its English words.
-  const value = raw.replace(/\bt\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m));
+  const value = raw
+    .replace(/\bt\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
+    // wordInLang as wl("key", "English"): the English is inline, so judge it (round 2, 12-01).
+    .replace(/\bwl\(\s*"[\w.]+"\s*,\s*("[^"]*")[^)]*\)/g, "$1");
   for (const m of value.matchAll(/"([^"]*)"|`([^`]*)`|'([^']*)'/g)) {
     const before = value.slice(0, m.index).trimEnd();
     if (/[=!]==$/.test(before)) continue;

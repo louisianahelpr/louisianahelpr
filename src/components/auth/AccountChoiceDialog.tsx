@@ -12,11 +12,14 @@ import { toast } from "sonner";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { hapticError } from "@/lib/haptics";
 import { continueAsNewAccount, type AccountChoice } from "@/lib/socialAuth";
+import { useLanguage } from "@/lib/i18n/language";
+// Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.choice.*`); English inline.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 function providerName(choice: AccountChoice): string {
   if (choice.provider === "apple") return "Apple";
   if (choice.provider === "google") return "Google";
-  return "Apple or Google";
+  return wl("fd.choice.either", "Apple or Google");
 }
 
 /** Where "I already have an account" goes: log in, then Profile > Security. */
@@ -43,6 +46,7 @@ export function AccountChoiceDialog({
 }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  useLanguage(); // re-render when the language (or its dictionary) changes
   if (!choice) return null;
   const name = providerName(choice);
 
@@ -62,7 +66,7 @@ export function AccountChoiceDialog({
       case "marked":
         setBusy(false);
         onDone();
-        toast(`Got it. Tap ${name} again to create your account.`, { id: "account-choice" });
+        toast(wl("fd.choice.marked", `Got it. Tap ${name} again to create your account.`, { name }), { id: "account-choice" });
         return;
       case "choose":
         setBusy(false);
@@ -76,7 +80,7 @@ export function AccountChoiceDialog({
         hapticError();
         setBusy(false);
         onDone();
-        toast.error(userFacingError(result.message, "We couldn't finish that sign-in. Tap Apple or Google again to retry."), { id: "account-choice" });
+        toast.error(userFacingError(result.message, wl("fd.choice.error", "We couldn't finish that sign-in. Tap Apple or Google again to retry.")), { id: "account-choice" });
         return;
     }
   };
@@ -87,21 +91,21 @@ export function AccountChoiceDialog({
       onOpenChange={(open) => {
         if (!open && !busy) onDone();
       }}
-      title="Is this your first time here?"
+      title={wl("fd.choice.title", "Is this your first time here?")}
       description={
         <>
-          We didn&apos;t find a Louisiana Helpr account for this {name} sign-in, so we haven&apos;t made one.
+          {wl("fd.choice.noAccount", `We didn't find a Louisiana Helpr account for this ${name} sign-in, so we haven't made one.`, { name })}
           {choice.relay
-            ? " You chose Hide My Email, so Apple shared a private address that can't match an account you made with your own email."
+            ? ` ${wl("fd.choice.relay", "You chose Hide My Email, so Apple shared a private address that can't match an account you made with your own email.")}`
             : ""}{" "}
-          If you already have an account, log in to it and connect {name}, so you keep one account with everything in it.
+          {wl("fd.choice.haveOne", `If you already have an account, log in to it and connect ${name}, so you keep one account with everything in it.`, { name })}
         </>
       }
-      primaryLabel={busy ? "Creating…" : "I'm new here"}
+      primaryLabel={busy ? wl("fd.choice.creating", "Creating…") : wl("fd.choice.new", "I'm new here")}
       primaryDisabled={busy}
       primaryHaptic="none"
       onPrimary={startNew}
-      secondaryLabel="I already have an account"
+      secondaryLabel={wl("fd.choice.existing", "I already have an account")}
       onSecondary={() => {
         if (busy) return;
         onDone();

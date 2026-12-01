@@ -2,6 +2,9 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { RefreshCw } from "lucide-react";
 import { loadTurnstile, turnstileSiteKey, type TurnstileApi } from "@/lib/turnstile";
+import { useLanguage } from "@/lib/i18n/language";
+// Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.turnstile.*`).
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /**
  * Cloudflare Turnstile, Managed mode, `interaction-only`: invisible for most
@@ -51,6 +54,7 @@ export const TurnstileField = forwardRef<TurnstileHandle, { action: string; clas
     const [attempt, setAttempt] = useState(0);
     // A `waitForCheckbox` ask is waiting on the visible box: say what to do.
     const [prompting, setPrompting] = useState(false);
+    useLanguage(); // re-render when the language (or its dictionary) changes
 
     const setStatus = useCallback((s: Status) => {
       statusRef.current = s;
@@ -177,12 +181,12 @@ export const TurnstileField = forwardRef<TurnstileHandle, { action: string; clas
         <div ref={hostRef} />
         {prompting && status === "interactive" && (
           <p role="status" className="mt-1 text-ds-12 text-muted-foreground">
-            Tick the box to finish.
+            {wl("fd.turnstile.tick", "Tick the box to finish.")}
           </p>
         )}
         {status === "error" && (
           <p role="status" className="flex flex-wrap items-center gap-x-2 text-ds-12 text-muted-foreground">
-            <span>The security check didn't load.</span>
+            <span>{wl("fd.turnstile.failed", "The security check didn’t load.")}</span>
             <InlineTextButton
               onClick={() => {
                 if (apiRef.current && widgetRef.current) apiRef.current.remove(widgetRef.current);
@@ -193,7 +197,7 @@ export const TurnstileField = forwardRef<TurnstileHandle, { action: string; clas
               style={{ color: "hsl(var(--bark))" }}
             >
               <RefreshCw className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />
-              Retry
+              {wl("fd.turnstile.retry", "Retry")}
             </InlineTextButton>
           </p>
         )}

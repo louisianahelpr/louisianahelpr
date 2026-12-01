@@ -167,7 +167,7 @@ describe("one account per person: a no-match social sign-in never silently creat
     // Both "I'm new here" and "I already have an account" are offered.
     const dialog = code("src/components/auth/AccountChoiceDialog.tsx");
     expect(dialog).toMatch(/continueAsNewAccount\(/);
-    expect(dialog).toMatch(/secondaryLabel="I already have an account"/);
+    expect(dialog).toMatch(/secondaryLabel=\{wl\("fd\.choice\.existing", "I already have an account"\)\}/);
   });
 
   it("server: the newest hook refuses apple and google creation with the client's prefix", () => {

@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
+// ShopUnavailable's words (audit 12-1 #49).
+import "@/lib/i18n/enShopsBrowse";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl } from "@/lib/shops/api";
 import { fetchShopItems } from "@/lib/shops/items";

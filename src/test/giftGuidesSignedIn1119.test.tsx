@@ -11,6 +11,7 @@
  *  - /gift-guides and /gift-guides/<slug> are open routes: no MarketingRedirect, SignedInRedirect or ProtectedRoute
  *    wraps them, and a signed-in member who opens a guide stays on it (it is not sent to /home).
  *
+ * @mutate src/lib/i18n/navLabels.ts |   "/gift-guides": "nav.giftGuides",\n | \n
  * @mutate src/components/DesktopSidebarNav.tsx |     { path: "/gift-guides", icon: Gift, label: "Holiday gift guides", nested: true }, |
  * @mutate src/components/DesktopSidebarNav.tsx | (sec.key === "jobs" \|\| sec.key === "declutter" ? i + 1 : at) | (at)
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |             to="/gift-guides"\n            data-testid="you-gift-guides" |             to="/profile"\n            data-testid="you-gift-guides"
@@ -54,6 +55,7 @@ import DesktopSidebarNav from "@/components/DesktopSidebarNav";
 import { YouMenu } from "@/components/profile/profileLanding/YouMenu";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { GUIDES } from "@/content/giftGuideCatalog";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 afterEach(cleanup);
 
@@ -66,6 +68,21 @@ const wrap = (ui: ReactNode, path: string) => {
 const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "..", p), "utf8"));
 
 describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", () => {
+  // Round 2 (12-01, audit 11-30 #8 rest): in Spanish the rail row and the desktop photo menu item read Spanish.
+  it("in Spanish the rail row reads Guías de regalos navideños, and the photo menu item goes through the dictionary", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      wrap(<DesktopSidebarNav />, "/home");
+      const row = document.querySelector('[data-sidebar-item="/gift-guides"]') as HTMLAnchorElement;
+      expect(row).toHaveAccessibleName("Guías de regalos navideños");
+      expect(src("components/DesktopTopNav.tsx")).toContain('wordInLang("landing.giftGuides.title", "Holiday gift guides")');
+      expect(src("components/DesktopTopNav.tsx")).not.toMatch(/aria-hidden \/> Holiday gift guides/);
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
   it("the desktop rail has a Holiday gift guides row: the gift icon, a real link, current on a guide", () => {
     const slug = GUIDES[0].slug;
     wrap(<DesktopSidebarNav />, `/gift-guides/${slug}`);

@@ -27,6 +27,7 @@ export const enCore = {
   "nav.goHome": "Go to Home",
   // F146 (owner UI audit 11-09): the phone dock reads "Home · Jobs · Declutter · Messages · You".
   "nav.dockHome": "Home",
+  "nav.giftGuides": "Holiday gift guides",
   "nav.posts": "Posts",
   "nav.jobs": "Jobs",
   "nav.messages": "Messages",

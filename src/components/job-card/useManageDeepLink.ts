@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { jobIsUnfundedDraft } from "./activityFilters";
 
@@ -17,8 +18,8 @@ export function applicantsLinkJobId(params: URLSearchParams, tab: string): strin
 /** What a job-page link to a job not on Posted says, instead of landing silently. */
 export function notOnPostedCopy(job: { payment_status?: string | null } | undefined): string {
   return job && jobIsUnfundedDraft(job)
-    ? "That job isn't paid yet, so it isn't on Posted. Open it to pay for it."
-    : "That job is no longer in Posted.";
+    ? wordInLang("dl.notPaid", "That job isn't paid yet, so it isn't on Posted. Open it to pay for it.")
+    : wordInLang("dl.notOnPosted", "That job is no longer in Posted.");
 }
 
 /**

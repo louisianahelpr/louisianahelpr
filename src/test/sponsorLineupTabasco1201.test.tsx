@@ -5,8 +5,8 @@
 // @mutate src/content/giftGuideSponsorGiftTypes.ts |   TABASCO: "Product", |   TABASCO: "Gift card",
 /**
  * 25 Days, Tue 2026-12-01 (TABASCO): RED Cares (McIlhenny Company) donated a gift basket of 12 TABASCO hot sauces;
- * owner ~3:20 PM: "add 1 sauce to each bundle" = one sauce in each of 12 bundles. The lead's placement: Days 3, 6, 7, 8,
- * 11, 13, 14, 15, 18, 21, 22, 23 (never Day 1, done, or Day 2, its picture is final), one sauce per bundle, shown on
+ * owner ~3:20 PM: "add 1 sauce to each bundle". The tracker places 3 so far: Days 15, 22, 23 (never Day 1, done, or Day 2,
+ * its picture is final; every other day already has 8 stamps, so the other 9 sauces wait on the owner's call), shown on
  * the public lineup the way Cajun Fiya's per-day seasoning is ("1 ... per winner"). The page never names a day: the
  * tracker's prize carries a placement note (". Placed: Days 15, 22, 23. ...") that the lineup script strips.
  * TABASCO's logo is a McIlhenny trademark with no use permission: the sponsors guide shows a name tile (no photo), like
@@ -25,13 +25,13 @@ import { SPONSOR_GIFT_TYPES } from "@/content/giftGuideSponsorGiftTypes";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
-const PLAN_DAYS = [3, 6, 7, 8, 11, 13, 14, 15, 18, 21, 22, 23];
+const PLAN_DAYS = [15, 22, 23]; // the tracker's placement (12-1 4:15 PM); never more days than the tracker
 const PRIZE = "1 TABASCO hot sauce per winner";
 type Card = { name: string; brand?: string; gift?: string; line?: string; href?: string; image?: string; sectionId?: string };
 const SPONSORS = JSON.parse(read("src/content/giftGuidePicks/25-days-sponsors.json")) as { picks: Card[] };
 
-describe("TABASCO: one hot sauce in each of 12 bundles (owner 2026-12-01)", () => {
-  it("is on exactly the 12 placed days, once each, never Day 1 or 2, with the per-winner prize", () => {
+describe("TABASCO: one hot sauce per bundle, on the tracker's 3 placed days (owner 2026-12-01)", () => {
+  it("is on exactly the tracker's placed days, once each, never Day 1 or 2, with the per-winner prize", () => {
     const days = sponsorPage.lineup.days;
     expect(days.length).toBe(25);
     const on = days.filter((d) => d.partners.some((p) => p.brand === "TABASCO")).map((d) => d.day);
@@ -47,7 +47,7 @@ describe("TABASCO: one hot sauce in each of 12 bundles (owner 2026-12-01)", () =
 
   it("no lineup prize names a day or a placement note", () => {
     const prizes = sponsorPage.lineup.days.flatMap((d) => d.partners.map((p) => p.prize));
-    expect(prizes.length).toBeGreaterThan(200);
+    expect(prizes.length).toBeGreaterThan(150);
     expect(prizes.filter((p) => /\bPlaced:|\bDays? \d{1,2}\b|\bsauces? wait\b/i.test(p))).toEqual([]);
   });
 

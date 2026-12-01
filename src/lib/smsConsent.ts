@@ -10,6 +10,13 @@
  */
 export const SMS_CONSENT_TEXT_VERSION = "sms-v2";
 
+/**
+ * Q2870: the version the server stamps on an opt-in made from the SPANISH sentence below
+ * (SMS_CONSENT_TEXT_BEFORE_LINKS_ES). The client sends set_sms_consent's p_lang ('es' or 'en'); the server
+ * (migration 20261201083040) maps it to this name, so the record says which words the member agreed to.
+ */
+export const SMS_CONSENT_TEXT_VERSION_ES = "sms-v2-es";
+
 /** The consent sentence, split so the two legal links can be real links. */
 export const SMS_CONSENT_TEXT_BEFORE_LINKS =
   "Text me alerts from Louisiana Helpr about my jobs, offers and new messages at this number. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel, HELP for help. Consent is not a condition of using Louisiana Helpr. See our";
@@ -19,7 +26,7 @@ export const SMS_CONSENT_TEXT_BEFORE_LINKS =
  * Notifications only; the public /sms-opt-in page Twilio reviewed keeps the English). Every legal element is kept:
  * who sends, what about, to this number, frequency varies, msg & data rates, the carrier keywords STOP and HELP
  * (left in English, the words the carriers act on), consent not a condition of use, and the Terms and Privacy links.
- * src/test/smsConsentSpanish.test.ts holds each element. The server stamps the same SMS_CONSENT_TEXT_VERSION.
+ * src/test/smsConsentSpanish.test.ts holds each element. The server stamps SMS_CONSENT_TEXT_VERSION_ES on it (Q2870).
  */
 export const SMS_CONSENT_TEXT_BEFORE_LINKS_ES =
   "Envíenme alertas por texto de Louisiana Helpr sobre mis trabajos, ofertas y mensajes nuevos a este número. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar, HELP para obtener ayuda. El consentimiento no es una condición para usar Louisiana Helpr. Consulte nuestros";

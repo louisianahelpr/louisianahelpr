@@ -15700,6 +15700,7 @@ export type Database = {
           opt_out_source: string | null
           opted_in_at: string | null
           opted_out_at: string | null
+          pending_consent_version: string | null
           pending_phone: string | null
           pending_since: string | null
           phone_e164: string | null
@@ -15719,6 +15720,7 @@ export type Database = {
           opt_out_source?: string | null
           opted_in_at?: string | null
           opted_out_at?: string | null
+          pending_consent_version?: string | null
           pending_phone?: string | null
           pending_since?: string | null
           phone_e164?: string | null
@@ -15738,6 +15740,7 @@ export type Database = {
           opt_out_source?: string | null
           opted_in_at?: string | null
           opted_out_at?: string | null
+          pending_consent_version?: string | null
           pending_phone?: string | null
           pending_since?: string | null
           phone_e164?: string | null
@@ -23503,7 +23506,7 @@ export type Database = {
       session_email_unconfirmed: { Args: never; Returns: boolean }
       set_available_now: { Args: { p_hours?: number }; Returns: string }
       set_sms_consent: {
-        Args: { p_opt_in: boolean; p_phone: string }
+        Args: { p_lang?: string; p_opt_in: boolean; p_phone: string }
         Returns: Json
       }
       set_sms_job_match_texts: { Args: { p_on: boolean }; Returns: Json }

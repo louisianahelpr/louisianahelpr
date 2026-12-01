@@ -251,7 +251,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
   // gave no amount. It now has no step bar and says what came back and when.
   // @mutate src/components/declutter/BuyingOrders.tsx |       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />} |       {<OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
   // @mutate src/components/declutter/BuyingOrders.tsx |       next: facts.cancelled ? cancelledStep(back, o.lines[0]?.closed_at ?? null) : noShow ?? buyerNextStep( |       next: noShow ?? buyerNextStep(
-  // @mutate src/components/declutter/BuyingOrders.tsx | return { who: "info", text: `Cancelled${day ? ` on ${day}` : ""}. Your payment is refunded to your card.${when}` }; | return { who: "info", text: "Cancelled and refunded to your card." };
+  // @mutate src/components/declutter/BuyingOrders.tsx | return { who: "info", text: `${day ? t("dbuy.cx.paymentOn", { day }) : t("dbuy.cx.payment")}${when}` }; | return { who: "info", text: "Cancelled and refunded to your card." };
   it("Q2630: a refunded order has no step bar and says the amount refunded and the day", async () => {
     const closed = new Date(NOW - 5 * 3_600_000);
     load([{ id: "refunded", line: { order_status: "refunded", closed_at: closed.toISOString() }, step: 0, bucket: "cancelled", action: null },

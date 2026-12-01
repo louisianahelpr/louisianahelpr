@@ -217,7 +217,7 @@ describe("photo-first selling, one screen", () => {
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
   // @mutate src/components/declutter/DeclutterSellView.tsx |   if (!itemId) return <SellOneScreen />; |   void SellOneScreen;
   // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : "Continue"}
-  // @mutate src/components/declutter/SellSummaryCard.tsx |           <Row {...row("size")} title={t("sell.size")} value="" empty> | <Row {...row("size")} title={t("sell.size")} value="" empty field="title">
+  // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={sizePicked | <Row {...row("size")} field="title" title={t("sell.size")} value={sizePicked
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
     expect(await screen.findByRole("heading", { name: "Show it off" })).toBeInTheDocument();
@@ -915,9 +915,9 @@ describe("photo-first selling, one screen", () => {
   // Audit DC-1: the one-screen form still said "these go up when you save on step 4" and "change anything on the
   // next steps" (there are no steps). The class: nothing on the one screen talks about steps.
   // @mutate src/components/declutter/SellOneScreen.tsx | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} /> | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} free={form.free} />
-  // @mutate src/components/declutter/DeclutterSellPhotos.tsx | {count} of {MAX_PHOTOS} photos{ | {count} of {MAX_PHOTOS} photos · these go up when you save on step 4{
+  // @mutate src/lib/i18n/enSellForm.ts | "sf.photoCount": "{n} of {max} photos", | "sf.photoCount": "{n} of {max} photos · these go up when you save on step 4",
   // Area 06 L13 (11-18): "2 of 12 photos. Hold and drag to reorder."
-  // @mutate src/components/declutter/DeclutterSellPhotos.tsx | {onReorderHeld && !heldFailed && held.length > 1 ? ". Hold and drag to reorder." : ""} | {onReorderHeld && !heldFailed && held.length > 1 ? ". Hold and drag to reorder on step 2." : ""}
+  // @mutate src/lib/i18n/enSellForm.ts | "sf.dragReorder": ". Hold and drag to reorder.", | "sf.dragReorder": ". Hold and drag to reorder on step 2.",
   it("the one screen never talks about steps (DC-1)", async () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });

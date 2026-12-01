@@ -30,7 +30,7 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | they pick it up from your porch. Nothing | they pick it up from your porch or at your door. Nothing
  * @mutate src/pages/info/legal/TermsSection.tsx | Some older listings may also be picked up at the seller’s door. | Older listings and free items may also be picked up at the seller’s door.
  * @mutate src/pages/post-job/usePostJobForm.ts |   const cardHoldOn = cardHoldSwitch \|\| isGuest; |   const cardHoldOn = cardHoldSwitch;
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx | words: "After you tap I got it, you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid." | words: "Tapping I got it finishes the sale and the seller is paid. You can still ask for a refund within 24 hours if something is wrong."
+ * @mutate src/lib/i18n/enDeclBuy.ts | "dsd.gotItWords": "After you tap I got it, you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid.", | "dsd.gotItWords": "Tapping I got it finishes the sale and the seller is paid. You can still ask for a refund within 24 hours if something is wrong.",
  */
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
@@ -131,6 +131,6 @@ describe("whole-app audit 11-23: legal and help copy say what the code does", ()
     // Audit 12-1 #6: the porch sheet's words moved to the dictionary (dhs.gotItPaid), the same promise in both languages.
     expect(porch).toContain('t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })');
     expect(enDeclBuy["dhs.gotItPaid"]).toContain("you still have 24 hours to ask {who} for a refund if something is wrong. Then the sale is final and {who} is paid.");
-    expect(esDeclPanels["dhs.gotItPaid"]).toMatch(/24 horas para pedir un reembolso.*la venta es final y \{who\} recibe el pago/);
+    expect(esDeclPanels["dhs.gotItPaid"]).toMatch(/24 horas para pedir que \{who\} le devuelva el dinero.*la venta es final y \{who\} recibe el pago/);
   });
 });

@@ -64,6 +64,7 @@ import { DeclutterEditListing } from "./DeclutterEditListing";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 import { focusSheetItself } from "./focusSheetItself";
+import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
 
 type View = "menu" | "price" | "sold" | "delete" | "edit";
 
@@ -489,6 +490,8 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
           coverUrl={coverUrl}
           open
           startOn={open}
+          // Audit 12-1 #38: the same Auto-offer row as from Selling's chevron (live priced listings, as DeclutterHomeView gates it).
+          autoOffer={item.status === "live" && item.current_price_cents >= 200 ? <ItemPageAutoLikerOfferRow item={item} /> : undefined}
           onDeleted={onDeleted}
           onOpenChange={(o) => {
             if (!o) setOpen(null);

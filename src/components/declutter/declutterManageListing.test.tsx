@@ -26,6 +26,8 @@
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const on = acceptsOffers !== false; |   const on = true;
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const auto = priv.data?.auto_offers === true; |   const auto = false;
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | onClick={() => saveFloor.mutate(suggestion.floorCents)} | onClick={() => saveFloor.mutate(floorCents ?? 0)}
+ * Audit 12-1 #38: Manage listing opened from the item page has the same Auto-offer new savers row as from Selling.
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | autoOffer={item.status === "live" && item.current_price_cents >= 200 ? <ItemPageAutoLikerOfferRow item={item} /> : undefined} | autoOffer={undefined}
  * F260q (owner 11-11 "Spanish EVERYTHING now"): Manage listing and the seller's panel read enListingParts lp.m.*.
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <SheetHero title={t(view === "edit" ? "lp.m.tEdit" : view === "price" ? "lp.m.tPrice" : view === "sold" ? "lp.m.tSold" : view === "delete" ? "lp.m.tDelete" : "lp.m.tMenu")} /> | <SheetHero title="Manage listing" />
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <ManageGroup title={t("lp.m.gWays")}> | <ManageGroup title="How it gets to buyers">
@@ -80,6 +82,8 @@ vi.mock("@/lib/declutter/api", () => ({
   setOfferRules: async (...a: unknown[]) => { calls.push(["offer_rules", ...a]); },
   editListing: async (...a: unknown[]) => { calls.push(["edit", ...a]); return "live"; },
   fetchItemHandovers: async () => ["porch"],
+  // Audit 12-1 #38: the item page's sheet reads the seller's auto-offer row (10% on for i1).
+  fetchSaverOfferState: async () => ({ saves: null, sends: new Map(), auto: new Map([["i1", 10]]) }),
 }));
 // The edit form's porch-day chips read the seller's own setting; they have their own test (sellPorchDays.test.tsx).
 vi.mock("./SellPorchDays", () => ({ SellPorchDays: () => null }));
@@ -434,6 +438,16 @@ describe("Paused card (board 158)", () => {
     expect(document.querySelector("[data-seller-panel-line]")?.textContent).toBe("Pause it or take it down.");
     expect(document.body.textContent).not.toMatch(/price|drops|for sale/i);
     expect(document.body.textContent).toMatch(/The link shows its photo and town, and that it's free\./);
+  });
+
+  it("audit 12-1 #38: Manage listing from the item page has the Auto-offer new savers row, with the seller's saved %", async () => {
+    wrap(<SellerListingPanel item={item() as never} coverUrl={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Manage listing" }));
+    await waitFor(() => expect(document.querySelector('[data-manage-auto-offer] [data-auto-liker-offer="10"]')).not.toBeNull());
+    cleanup();
+    // A paused listing has no auto offers (Selling gates the row the same way).
+    wrap(<SellerListingPanel item={item({ status: "paused" }) as never} coverUrl={null} />);
+    expect(document.querySelector("[data-manage-auto-offer]")).toBeNull();
   });
 
   it("a live listing gets one Manage listing button", () => {

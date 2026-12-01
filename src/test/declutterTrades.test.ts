@@ -22,8 +22,16 @@ const FNS = [
   "declutter_offer_swap", "declutter_respond_swap", "declutter_swap_sweep",
 ];
 
+/**
+ * Measured 2026-12-01: replaying every migration takes ~1.7 s locally and ~5.6 s on a loaded CI runner; running it once per
+ * body() call put the 3-call test over the 20 s timeout (run 46752880179, shard 4). Migrations do not change while
+ * the file runs, so one replay serves every test.
+ */
+let defsMemo: ReturnType<typeof effectiveDefs> | undefined;
+const defs = () => (defsMemo ??= effectiveDefs(DIR));
+
 const body = (name: string): string => {
-  const def = effectiveDefs(DIR).get(name);
+  const def = defs().get(name);
   expect(def, `${name} is gone`).toBeTruthy();
   return blankSqlComments(def!.stmt);
 };
@@ -33,8 +41,7 @@ const allSql = (): string => migrationFiles(DIR).map((f) => blankSqlComments(rea
 
 describe("Declutter trades (slice 1, server)", () => {
   it("all seven functions exist", () => {
-    const defs = effectiveDefs(DIR);
-    expect(FNS.filter((f) => defs.has(f)).length).toBeGreaterThan(6);
+    expect(FNS.filter((f) => defs().has(f)).length).toBeGreaterThan(6);
   });
 
   it("an offer needs the seller's switch on and the buyer's own live listing (owner 2026-11-20: no ID check)", () => {

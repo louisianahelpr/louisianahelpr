@@ -23,6 +23,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.urgent": "Trabajos urgentes",
   "jh.f.urgentHint": "Paga un extra además del precio",
   "jh.f.urgentAria": "Mostrar solo trabajos urgentes",
+  "jh.f.guestSaveLine": "Regístrese para guardar trabajos, horarios y búsquedas.",
   "jh.f.myHours": "En mis horas",
   "jh.f.myHoursOn": "Solo trabajos dentro de sus horas guardadas",
   "jh.f.myHoursFirst": "Primero agregue sus horas de la semana —",

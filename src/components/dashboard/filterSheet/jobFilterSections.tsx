@@ -234,7 +234,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
           {savedSearchesButton}
           {signupHref && (
             <p className="text-ds-13 text-muted-foreground" data-filter-guest-signup-line="">
-              Sign up to save jobs, hours and searches.
+              {t("jh.f.guestSaveLine")}
             </p>
           )}
         </div>

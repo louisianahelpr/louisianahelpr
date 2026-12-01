@@ -40,3 +40,12 @@ export const isGuestPublicFrameRoute = (pathname: string): boolean =>
  * than an AppShell paint that swaps to it a moment later.
  */
 export const isGuestViewer = (user: unknown, isReady: boolean): boolean => (isReady ? !user : definitelyGuest());
+
+/**
+ * Owner 11-21 ("needs a back button to the left of browse jobs"), restored 12-01 (audit 11-30 round 2): the signed-out
+ * Jobs board's back arrow to Home. The web has a Home to go back to (the landing); the app does not: Index.tsx sends a
+ * native guest from "/" straight back to /browse (NativeRedirect), so an arrow there would loop. A capability, not a
+ * look: the bar itself is the same AppTopBar on phone web and in the app (Q2836). Guard:
+ * src/test/browsePhoneBackArrow1201.test.tsx.
+ */
+export const guestHasLandingPage = (): boolean => !isNativePlatform;

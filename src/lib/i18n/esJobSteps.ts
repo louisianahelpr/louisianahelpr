@@ -44,4 +44,5 @@ export const esJobSteps: Record<keyof typeof enJobSteps, string> = {
   "js.w.underReview": "En revisión",
   "js.w.filled": "Ocupado",
   "js.w.notPicked": "No elegido",
+  "js.tipWaiting": "{step}: qué espera este paso",
 };

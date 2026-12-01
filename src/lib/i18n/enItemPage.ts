@@ -31,6 +31,9 @@ export const enItemPage = {
   "ip.badge.onTime": "On-time handovers",
   "ip.badge.active": "Active today",
   // Owner 11-20 (item page polish #6): "Member since Mar 2025" on the seller card (member and guest).
+  "ip.starsFrom": "stars from",
+  "ip.reviewOne": "1 review",
+  "ip.reviewMany": "{n} reviews",
   "ip.memberSince": "Member since {date}",
   // Owner 11-20 (item page polish #5): the one meta row under the condition chip.
   "ip.buyerProtection": "Buyer protection",

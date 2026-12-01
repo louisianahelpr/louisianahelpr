@@ -68,6 +68,7 @@ export const enPublic = {
   "pub.logIn": "Log in",
   "pub.job.notOpenTitle": "This job isn’t open anymore",
   "pub.job.notOpenBody": "It may have been filled, expired or removed. If you posted it or you’re doing it, log in to see it.",
+  "pub.job.fallbackTitle": "Job",
   "pub.job.seeOpen": "See open jobs",
   "pub.job.postedOrWorking": "Posted it or working it? Log in",
   "pub.job.unavailable": "This job isn’t available",

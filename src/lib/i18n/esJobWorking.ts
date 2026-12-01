@@ -36,4 +36,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.share.copied": "Enlace copiado",
   "jw.share.share": "Compartir este trabajo",
   "jw.share.copy": "Copiar un enlace a este trabajo",
+  "jw.message": "Mensaje",
+  "jw.messageAria": "Enviar un mensaje a quien publicó este trabajo",
+  "jw.messageThem": "Enviarles un mensaje",
+  "jw.messageName": "Enviar mensaje a {name}",
+  "jw.messagePoster": "Enviar mensaje a quien lo publicó",
 };

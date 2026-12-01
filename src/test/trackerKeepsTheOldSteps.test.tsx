@@ -37,7 +37,7 @@
  * on"), never the drawn "Arr., Ar-rived"; the drawn words are aria-hidden and the button carries no aria-label.
  * @mutate src/components/tracker/JobProgress.tsx | const named = problemWord ? `${problemWord}, ${stepName(i)}` : stepName(i); | const named = problemWord ? `${problemWord}, ${stepName(i)}` : stepDrawn(i);
  * @mutate src/components/tracker/JobProgress.tsx | <span aria-hidden="true" className="block">{body}</span> | <span className="block">{body}</span>
- * @mutate src/components/tracker/JobProgress.tsx | <span className="sr-only">{ts ? `${named} — ${tipText}` : `${named}: what this step is waiting on`}</span> | <span className="sr-only" aria-label={named}>{ts ? `${named} — ${tipText}` : `${named}: what this step is waiting on`}</span>
+ * @mutate src/components/tracker/JobProgress.tsx | <span className="sr-only">{ts ? `${named} — ${tipText}` : t("js.tipWaiting", { step: named })}</span> | <span className="sr-only" aria-label={named}>{ts ? `${named} — ${tipText}` : t("js.tipWaiting", { step: named })}</span>
  */
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";

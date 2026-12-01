@@ -3,6 +3,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { helperCancelCallout, helperCancelToast } from "./helperCancelCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { MessageSquare, CalendarX2, CalendarClock, Clock } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
@@ -127,7 +128,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
       /* NOTHING TO CONFIRM YET (owner, 2026-10-21, lead ruling the same day): before the day-before window
          the primary is what this stage needs, talking to the poster, never a greyed "Confirm you'll be at
          the job". The confirm claims this slot the moment the window opens (JobConfirmation). */
-      primary={<JobStepPrimaryButton icon={MessageSquare} label={posterFirst ? `Message ${posterFirst}` : "Message the person who posted it"} onClick={messagePoster} />}
+      primary={<JobStepPrimaryButton icon={MessageSquare} label={posterFirst ? wordInLang("jw.messageName", `Message ${posterFirst}`, { name: posterFirst }) : wordInLang("jw.messagePoster", "Message the person who posted it")} onClick={messagePoster} />}
       primaryChipKey="message"
       notice={
         <>
@@ -187,8 +188,8 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
         <JobActionChip
           key="message"
           icon={MessageSquare}
-          label="Message"
-          ariaLabel="Message the person who posted this job"
+          label={wordInLang("jw.message", "Message")}
+          ariaLabel={wordInLang("jw.messageAria", "Message the person who posted this job")}
           tone="message"
           onClick={messagePoster}
         />,

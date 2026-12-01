@@ -4,7 +4,7 @@
  * (DeclutterOffersSection) wrap to two lines (line-clamp-2, break-words) instead of a one-line ellipsis (truncate).
  *
  * @mutate src/components/declutter/OrderCardHead.tsx |         <p className="line-clamp-2 break-words text-ds-15 font-semibold leading-snug" title={title}>{title}</p> |         <p className="truncate text-ds-15 font-semibold" title={title}>{title}</p>
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | className="line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}> | className="text-ds-15 font-semibold truncate block" title={o.item_title}>
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | className="link-standard line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}> | className="text-ds-15 font-semibold truncate block" title={o.item_title}>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

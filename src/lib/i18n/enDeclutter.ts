@@ -244,6 +244,11 @@ export const enDeclutter = {
   "decl.share.tipBody": "Neighbors look in their town's buy and sell groups first. Here's a post you can paste:",
   "decl.share.copyPost": "Copy this post",
   "decl.share.postCopied": "Post copied. Paste it in your group.",
+  // Audit 11-30 #42: the post to paste and the share-sheet line, with the buyer's fee-included price (owner 11-30).
+  "decl.share.postWhere": " in {town}",
+  "decl.share.postPaid": "Selling my {what} for {price}{where}. Message me here: {url}",
+  "decl.share.postFree": "Giving away my {what}{where}, free to a good home. Grab it here: {url}",
+  "decl.share.text": "{title} · {price} on Louisiana Helpr",
   // The item page's owner lines and view count (11-18 train, Q178): here, not in enDeclSell, so a cold public item page
   // does not fetch the whole seller dictionary (+3.3 KB gz on /declutter/item/:id) for four words.
   "dsl.view": "{n} view",

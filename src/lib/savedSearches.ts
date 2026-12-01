@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * Saved searches for every section (Q2275, board 91). One table,
  * public.saved_searches (migration 20261021042132): a `section`, the filters
@@ -123,16 +124,16 @@ function starWords(c: number[]): string {
 /** The filters in plain words: `Within 25 mi · under $100 · Furniture · free · porch pickup`. */
 export function filterWords(s: { section: string; category: string | null; min_budget: number | null; max_budget: number | null; radius_miles: number | null } & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions">>, withCategory = true): string[] {
   const out: string[] = [];
-  if (s.radius_miles) out.push(`within ${s.radius_miles} mi`);
-  if (s.min_budget && s.max_budget) out.push(`$${s.min_budget} to $${s.max_budget}`);
-  else if (s.max_budget) out.push(`under $${s.max_budget}`);
-  else if (s.min_budget) out.push(`$${s.min_budget} and up`);
+  if (s.radius_miles) out.push(wordInLang("ss.within", `within ${s.radius_miles} mi`, { n: s.radius_miles }));
+  if (s.min_budget && s.max_budget) out.push(wordInLang("ss.range", `$${s.min_budget} to $${s.max_budget}`, { min: s.min_budget, max: s.max_budget }));
+  else if (s.max_budget) out.push(wordInLang("ss.under", `under $${s.max_budget}`, { max: s.max_budget }));
+  else if (s.min_budget) out.push(wordInLang("ss.andUp", `$${s.min_budget} and up`, { min: s.min_budget }));
   if (withCategory && s.category) out.push(categoryWord(s.section, s.category));
   // BUY-13: the Declutter filters the search keeps, so the row says what it alerts on.
   const e = rowExtras(s);
-  if (e.freeOnly) out.push("free");
-  if (e.porchOnly) out.push("porch pickup");
-  if (e.dropsOnly) out.push("price drops");
+  if (e.freeOnly) out.push(wordInLang("ss.free", "free"));
+  if (e.porchOnly) out.push(wordInLang("ss.porch", "porch pickup"));
+  if (e.dropsOnly) out.push(wordInLang("ss.drops", "price drops"));
   if (e.conditions.length > 0) out.push(starWords(e.conditions));
   return out;
 }
@@ -160,7 +161,8 @@ export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category"
 /** A saved row's line under its name: `Email · within 25 mi · under $100`. */
 export function rowSummary(s: SavedSearch, paused = false): string {
   // "Pause all alerts" stops every search's alerts, so a row never claims a channel then.
-  const channel = paused ? "Paused" : !s.notify_enabled ? "Alerts off" : s.notify_email ? "Email" : "App only";
+  // Audit 12-1 #46: the row's words follow the member's language (enAccount "ss.*").
+  const channel = paused ? wordInLang("ss.paused", "Paused") : !s.notify_enabled ? wordInLang("ss.alertsOff", "Alerts off") : s.notify_email ? wordInLang("ss.email", "Email") : wordInLang("ss.appOnly", "App only");
   // The name already says the category when it was named after it.
   const named = !s.query?.trim() && !!s.category;
   return [channel, ...filterWords(s, !named)].join(" · ");

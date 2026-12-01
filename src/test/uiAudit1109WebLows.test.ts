@@ -8,7 +8,7 @@
  * @mutate src/pages/info/NotFound.tsx | <Link to="/declutter" className= | <Link to="/" className=
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutter", | { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutterx",
  * @mutate src/pages/profile/HelperAnalytics.tsx |         body="Your earnings and payouts are on the Money page." |         body="Your earnings and payouts are all on the Earnings tab."
- * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |           Back to You\n |           \n
+ * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |           {wordInLang("acct.mb.back", "Back to You")}\n |           \n
  * @mutate src/components/profile/ProfileEditForm.tsx | Looks good · {bio.trim().length} characters | Looks good
  */
 import { describe, expect, it } from "vitest";
@@ -62,7 +62,7 @@ describe("owner UI audit 11-09: web LOWs", () => {
 
   it("F094/F097/F098: Money page words, a way back from Membership, a plain bio count with no cap", () => {
     expect(read("src/pages/profile/HelperAnalytics.tsx")).toContain('body="Your earnings and payouts are on the Money page."');
-    expect(read("src/components/profile/subscriptionTab/MembershipFootnotes.tsx")).toMatch(/onClick=\{onBack\}[^>]*>\s*Back to You\s*</);
+    expect(read("src/components/profile/subscriptionTab/MembershipFootnotes.tsx")).toMatch(/onClick=\{onBack\}[^>]*>\s*\{wordInLang\("acct\.mb\.back", "Back to You"\)\}\s*</);
     const edit = read("src/components/profile/ProfileEditForm.tsx");
     expect(edit).toContain("Looks good · {bio.trim().length} characters");
     const bioBox = edit.slice(edit.indexOf('id="bio"'), edit.indexOf("/>", edit.indexOf('id="bio"')));

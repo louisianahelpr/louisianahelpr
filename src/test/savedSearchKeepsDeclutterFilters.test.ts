@@ -15,7 +15,7 @@
  * @mutate src/lib/savedSearches.ts |     && a.freeOnly === b.freeOnly && a.porchOnly | && a.porchOnly
  * @mutate src/lib/savedSearches.ts |     ...(d.section === "declutter" && hasExtras(d.extras) ? extrasAsColumns(d.extras) : {}), |     ...{},
  * @mutate src/lib/savedSearches.ts |   if (res.error?.code === "42703") res = await read(COLUMNS); |   if (res.error?.code === "PGRST000") res = await read(COLUMNS);
- * @mutate src/lib/savedSearches.ts |   if (e.freeOnly) out.push("free"); |   if (e.freeOnly) out.push("");
+ * @mutate src/lib/savedSearches.ts |   if (e.freeOnly) out.push(wordInLang("ss.free", "free")); |   if (e.freeOnly) out.push("");
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -6,6 +6,9 @@
  * @mutate src/pages/info/HireTownPage.tsx |   return wordInLang("pub.town.svcIn", `${name} in ${townName}`, { service: name, town: townName }); |   return `${name} in ${townName}`;
  * @mutate src/pages/info/HireTownPage.tsx |               {wordInLang("pub.town.seeHelprs", `See Helprs in ${town.name}`, { town: town.name })} |               See Helprs in {town.name}
  * @mutate src/pages/info/HireTownPage.tsx | {wordInLang(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)} | {s.title}
+ *   #58 /holidays/hire-a-helpr: in Español only the site header was Spanish.
+ * @mutate src/pages/info/holidays/HolidayHire.tsx | const helpTitle = (h: { title: string }, i: number) => wl(`pub.hol.help${i}Title`, h.title); | const helpTitle = (h: { title: string }, _i: number) => h.title;
+ * @mutate src/pages/info/holidays/HolidayHire.tsx | {wl("pub.hol.postThis", "Post this job")} | Post this job
  * @mutate src/pages/info/HireTownPage.tsx |   // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.\n  useLanguage(); |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +21,8 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 vi.mock("@/hooks/useAgeGate", () => ({
   useAgeGate: () => ({ underAge: false, explain: () => {}, gate: () => () => {}, gatedProps: () => ({}) }),
 }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
+vi.mock("@/pages/info/holidays/holidayParts", () => ({ HUB_COLUMN: "", HUB_HEADER_COLUMN: "", useHolidayPageView: () => {} }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main>,
@@ -25,6 +30,8 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 
 import HireTownPage from "@/pages/info/HireTownPage";
 import { TOWN_PAGE_SERVICES } from "@/lib/townPages.mjs";
+import HolidayHire from "@/pages/info/holidays/HolidayHire";
+import { HOLIDAY_HELP, HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
 
 afterEach(() => {
   cleanup();
@@ -72,6 +79,37 @@ describe("walk 12-1 static pages in Spanish", () => {
     expect(screen.getByRole("link", { name: "Arreglos en Lafayette" })).toBeTruthy();
     const main = document.querySelector("main")?.textContent ?? "";
     for (const english of ["Moving help in", "See Helprs", "Post a job", "How it works", "Post what you need", "Handyman in"]) {
+      expect(main, english).not.toContain(english);
+    }
+  });
+
+  it("#58 the holiday jobs' English keys match HOLIDAY_HELP in order, and each has Spanish", () => {
+    const en = enPublic as Record<string, string>;
+    const esd = es as Record<string, string>;
+    expect(HOLIDAY_HELP.length).toBeGreaterThan(5);
+    expect(en["pub.hol.title"]).toBe(HOLIDAY_WORDS.hireTitle);
+    HOLIDAY_HELP.forEach((h, i) => {
+      expect(en[`pub.hol.help${i}Title`]).toBe(h.title);
+      expect(en[`pub.hol.help${i}Body`]).toBe(h.body);
+      expect(esd[`pub.hol.help${i}Title`]).not.toBe(h.title);
+      expect(esd[`pub.hol.help${i}Body`]).toBeTruthy();
+    });
+    expect(en[`pub.hol.help${HOLIDAY_HELP.length}Title`]).toBeUndefined();
+  });
+
+  it("#58 /holidays/hire-a-helpr in Español: title, intro, buttons, every job card and How it works are Spanish", async () => {
+    render(<MemoryRouter><HolidayHire /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1, name: HOLIDAY_WORDS.hireTitle })).toBeTruthy();
+    await act(async () => {
+      setLang("es");
+      await ensureLangLoaded();
+    });
+    expect(screen.getByRole("heading", { level: 1, name: es["pub.hol.title"] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: es["pub.hol.findWork"] })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: es["pub.hol.help0Title"] })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: new RegExp(`^${es["pub.hol.postThis"]}:`) }).length).toBe(HOLIDAY_HELP.length);
+    const main = document.querySelector("main")?.textContent ?? "";
+    for (const english of ["The holidays are busy", "Find work", "What a Helpr can do", "Post this job", "Hang Christmas lights", "How it works", "Post what you need", "Christmas lights and holiday events"]) {
       expect(main, english).not.toContain(english);
     }
   });

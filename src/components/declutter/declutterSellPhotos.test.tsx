@@ -11,6 +11,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx |           <SellPhotos\n |           <span hidden />{false && <SellPhotos\n
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |             ) : uploaded.length === 0 && i === 0 && <CoverChip />} |             ) : <CoverChip />}
  */
+import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -735,6 +736,7 @@ describe("photo-first selling, one screen", () => {
   });
 
   // Audit posting 1030 #18: no preview before posting.
+  // @mutate src/components/declutter/BuyerPreviewCard.tsx | {buyerPriceLabel(cents, t("sf.buyersSeeFree"))} | {cents === 0 ? "Free" : `$${cents / 100}`}
   // @mutate src/components/declutter/SellOneScreen.tsx |         <BuyerPreview s={s} />\n |         {null}\n
   it("a preview as a buyer sits above Post, once there is a photo and a title", async () => {
     open();
@@ -744,7 +746,9 @@ describe("photo-first selling, one screen", () => {
     await screen.findByText("We wrote your listing. Check it before you post");
     const preview = document.querySelector("[data-sell-preview]")!;
     expect(preview.textContent).toContain(DRAFT.title);
-    expect(preview.textContent).toContain("$45");
+    // Audit 12-1 #35: the buyer's one price, fee included ($45 item), never the seller's "$45".
+    expect(preview.textContent).toContain(buyerPriceLabel(4500));
+    expect(preview.textContent).not.toMatch(/\$45(?![.\d])/);
     // F328 (owner 11-11): the sell form shows "You get $Y" only, so the preview carries no buyers-pay
     // ("incl. fee") figure (it replaced audit 1110 F333's line). The form's "You get" line waits for the setup-fee
     // answer, so it is proven in src/test/sellYouGetIsThePayout.test.tsx, not here.

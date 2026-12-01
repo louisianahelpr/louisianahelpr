@@ -1,4 +1,4 @@
-import { Wallet, RefreshCw, Loader2, Banknote, Zap } from "lucide-react";
+import { Wallet, RefreshCw, Clock, Banknote, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCents } from "./earningsTabHelpers";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
@@ -8,6 +8,9 @@ import {
   INSTANT_PAYOUT_MIN_CENTS,
 } from "@/lib/instantPayoutFee";
 import type { StripePayoutData } from "./types";
+import { getLang } from "@/lib/i18n/currentLang";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * A3-89 (lead 11-01): with no instant cash-out the Wallet said "$40.00 ready to pay out" with no button and no date.
@@ -17,7 +20,7 @@ import type { StripePayoutData } from "./types";
  *   - otherwise: "usually by" two business days from today (Stripe's standard US arrival for a daily payout).
  * "ready to pay out" stays only where something can be tapped (the instant tile is drawn).
  */
-const dayWords = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const dayWords = (d: Date) => d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 export function twoBusinessDaysFrom(now: Date): Date {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let left = 2;
@@ -28,13 +31,13 @@ export function twoBusinessDaysFrom(now: Date): Date {
   return d;
 }
 export function availableLine(stripeData: StripePayoutData, instantTileShown: boolean, now: Date = new Date()): string {
-  if (instantTileShown) return "ready to pay out";
-  if (!stripeData.payouts_enabled) return "goes to your bank once payout setup is done";
+  if (instantTileShown) return tr("mny.w.ready");
+  if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup");
   const onWay = stripeData.payouts
     .filter((p) => p.status === "pending" || p.status === "in_transit")
     .sort((a, b) => a.arrival_date - b.arrival_date)[0];
-  if (onWay) return `on its way · reaches your bank ${dayWords(new Date(onWay.arrival_date * 1000))}`;
-  return `goes to your bank on its own · usually by ${dayWords(twoBusinessDaysFrom(now))}`;
+  if (onWay) return tr("mny.w.onWay", { day: dayWords(new Date(onWay.arrival_date * 1000)) });
+  return tr("mny.w.usually", { day: dayWords(twoBusinessDaysFrom(now)) });
 }
 
 // EarningsTab only mounts this card once Stripe is connected and loaded —
@@ -71,6 +74,7 @@ export function WalletCard({
 }: WalletCardProps) {
   // The instant tile below draws only with memberships on and an instant balance; the Available line says what
   // happens without it (A3-89).
+  const { t } = useLanguage();
   const instantTileShown = instantOffered && (stripeData.instant_available ?? []).reduce((t, b) => t + b.amount, 0) > 0;
   return (
     <div className="rounded-2xl liquid-glass p-card">
@@ -81,7 +85,7 @@ export function WalletCard({
           </div>
           <div className="flex items-center gap-2">
             <h2 className="font-display font-bold leading-tight text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
-              Wallet
+              {t("mny.w.title")}
             </h2>
           </div>
         </div>
@@ -92,7 +96,7 @@ export function WalletCard({
           onClick={onRefresh}
           disabled={refreshing}
           className="text-muted-foreground hover:text-foreground"
-          aria-label="Refresh"
+          aria-label={t("mny.w.refresh")}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
         </Button>
@@ -104,7 +108,7 @@ export function WalletCard({
             {/* Owner removed the small-caps eyebrow; kept sr-only so the money
                 figure still announces which balance it is. Sighted users get
                 it from the icon + the "ready to pay out" line below. */}
-            <span className="sr-only">Available</span>
+            <span className="sr-only">{t("mny.w.available")}</span>
           </div>
           <p className="font-sans font-bold tabular-nums leading-none text-ds-28" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>
             {formatCents(Math.max(0, availableTotal))}
@@ -120,10 +124,10 @@ export function WalletCard({
               it away silently would leave the next payment mysteriously light. */}
           {availableTotal < 0 ? (
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--burnt-sienna))" }}>
-              {formatCents(Math.abs(availableTotal))} owed from your last instant
-              payout&apos;s fee — it comes out of your next payment
+              {t("mny.w.owed", { amount: formatCents(Math.abs(availableTotal)) })}
             </p>
-          ) : (
+          ) : availableTotal === 0 && !instantTileShown ? null : (
+            // Audit 11-30 #93: at $0 there is nothing to send, so no payout day is promised for it.
             <p className="font-sans mt-1 text-ds-12" data-testid="wallet-available-line" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {availableLine(stripeData, instantTileShown)}
             </p>
@@ -131,15 +135,16 @@ export function WalletCard({
         </div>
         <div className="border-l border-border/40 pl-4">
           <div className="flex items-center gap-1.5 mb-1">
-            <Loader2 className="w-3 h-3" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
+            {/* Audit 11-30 #93: a clock, not a spinner (Loader2 read as "still loading"). */}
+            <Clock className="w-3 h-3" style={{ color: "hsl(var(--olivewood) / 0.8)" }} aria-hidden />
             {/* See the "Available" note above — sr-only for the same reason. */}
-            <span className="sr-only">Pending</span>
+            <span className="sr-only">{t("mny.w.pending")}</span>
           </div>
           <p className="font-sans font-bold tabular-nums leading-none text-ds-28" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>
             {formatCents(Math.max(0, pendingTotal))}
           </p>
           <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            clearing soon
+            {t("mny.w.clearing")}
           </p>
         </div>
       </div>
@@ -171,9 +176,9 @@ export function WalletCard({
         // threshold. Mirrors the server-side gate in instant-payout/index.ts.
         const belowMin = canUseInstantPayout && instantAvailable < INSTANT_PAYOUT_MIN_CENTS;
         const subCopy = !canUseInstantPayout
-          ? "Subscribe to unlock instant payouts"
+          ? t("mny.w.subscribe")
           : belowMin
-          ? `Instant unlocks at ${instantPayoutMinLabel()} — smaller balances pay out free on the standard schedule`
+          ? t("mny.w.belowMin", { min: instantPayoutMinLabel() })
           : `~30 min · ${instantPayoutFeeLabel()}`;
         return (
           <div className="mt-3 rounded-ds-md border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-3 flex items-center justify-between gap-3">
@@ -185,7 +190,7 @@ export function WalletCard({
                   chip moves to its own line instead. */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Zap className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="text-ds-11 font-semibold text-foreground whitespace-nowrap">Instant cash out</span>
+                <span className="text-ds-11 font-semibold text-foreground whitespace-nowrap">{t("mny.w.instant")}</span>
                 {!canUseInstantPayout && (
                   <span
                     className="text-ds-9 font-bold uppercase tracking-wider px-1 py-0.5 rounded-full"
@@ -215,7 +220,7 @@ export function WalletCard({
               }}
               className="h-8 text-ds-11 gap-1.5 shrink-0"
             >
-              <Zap className="w-3.5 h-3.5" /> Cash out
+              <Zap className="w-3.5 h-3.5" /> {t("mny.w.cashOut")}
             </Button>
           </div>
         );
@@ -223,7 +228,7 @@ export function WalletCard({
 
       {!stripeData.payouts_enabled && (
         <p className="mt-2 text-ds-11 text-[hsl(var(--destructive-ink))]">
-          Payouts not yet enabled — finish setup to start receiving funds.
+          {t("mny.w.notEnabled")}
         </p>
       )}
     </div>

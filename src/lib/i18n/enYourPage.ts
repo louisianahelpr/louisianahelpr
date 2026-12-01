@@ -60,6 +60,16 @@ export const enYourPage = {
   "yp.you.count.shopOrders": "{n} open",
   "yp.you.count.buying": "{n} in progress",
   "yp.you.count.none": "None yet",
+  // Audit 11-30 High #8: the You page's payout status row (PayoutStatusRow.tsx).
+  "yp.payout.setupLead": "Finish setting up",
+  "yp.payout.setupRest": "— add your payout account so you can get paid.",
+  "yp.payout.errLead": "We couldn't check your payout account.",
+  "yp.payout.errRest": "Check it before you count on getting paid.",
+  "yp.payout.setUp": "Set up",
+  "yp.payout.retry": "Retry",
+  // Audit 11-30 High #8: the gift guides way in on Home and You (GiftGuidesPromo, YouMenu). The guides page itself is English.
+  "yp.giftGuides": "Holiday gift guides",
+  "yp.giftGuidesLine": "Gifts, deals and codes",
 } as const;
 
 addEnglish(enYourPage);

@@ -10,7 +10,7 @@
  * @mutate src/lib/declutter/salePayouts.ts |     } else if (r.status === "settled_by_hand" && typeof r.settled_by_hand_cents === "number" && r.settled_by_hand_cents > 0) { |     } else if (false) {
  * @mutate src/lib/declutter/salePayouts.ts |     .filter((p) => p.status !== "nothing_due") |     .filter(() => true)
  * @mutate src/lib/declutter/salePayouts.ts |       const title = t.length === 0 ? "Declutter sale" : t.length === 1 ? t[0] : `${t[0]} and ${t.length - 1} more`; |       const title = "Declutter sale";
- * @mutate src/lib/declutter/salePayouts.ts |   if (r.status === "failed") return "Didn't go through"; |
+ * @mutate src/lib/declutter/salePayouts.ts |   if (r.status === "failed") return tr("mny.saleFailed"); |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 

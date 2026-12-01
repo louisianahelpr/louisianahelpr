@@ -1,5 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { earnedRangeLabel, formatCents } from "./earningsTabHelpers";
+import { formatCents } from "./earningsTabHelpers";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 import { EarningsRangeToggle, type EarningsRange } from "./EarningsRangeToggle";
 
 /**
@@ -64,11 +66,15 @@ export function EarningsSummaryCard({
   tipCount,
   inProgressCount,
 }: EarningsSummaryCardProps) {
+  const { t } = useLanguage();
+  // Audit 11-30 High #8: the range caption and counts in the member's language (earnedRangeLabel's English, en.ts).
+  const rangeLabel = t(range === "lifetime" ? "mny.e.lifetime" : range === "week" ? "mny.e.week" : range === "month" ? "mny.e.month" : "mny.e.year");
+  const jobs = (n: number) => (n === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n }));
   return (
     <div className="rounded-2xl liquid-glass p-card">
       {/* Design audit r3 #29: the Earned | Spent tab right above already says "Earned", so the card's own icon +
           "Earned" heading said it twice. The heading stays for screen readers only. */}
-      <h2 className="sr-only">Earned</h2>
+      <h2 className="sr-only">{t("mny.earned")}</h2>
 
       {/* Own row rather than sharing the header line: four options plus a
           title do not fit at 320px, and a toggle that wraps mid-control is
@@ -93,7 +99,7 @@ export function EarningsSummaryCard({
             <div className="flex items-center gap-1.5 mb-1">
               {/* Sighted readers get the label from the caption under the
                   figure; the eyebrow pattern was removed app-wide. */}
-              <span className="sr-only">{earnedRangeLabel(range)}</span>
+              <span className="sr-only">{rangeLabel}</span>
             </div>
             {/* `formatCents`, the SAME formatter <WalletCard /> uses 8px below
                 this card — never `formatPriceExact`. Both are exact to the cent
@@ -112,14 +118,14 @@ export function EarningsSummaryCard({
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {/* Area 06b M8 (design audit 11-18): "· 0 sales" told every non-seller about Declutter; the count shows once there is one. */}
-              {earnedRangeLabel(range)} · {jobCount} job{jobCount === 1 ? "" : "s"}{saleCount > 0 ? <> · {saleCount} sale{saleCount === 1 ? "" : "s"}</> : null}
+              {rangeLabel} · {jobs(jobCount)}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
             </p>
           </div>
           <div className="border-l border-border/40 pl-4">
             {/* Design audit r3 #30: no lone gift icon here (the left column has none, so the two amounts sat at
                 different heights). Same empty eyebrow row as the left column. */}
             <div className="flex items-center gap-1.5 mb-1">
-              <span className="sr-only">Tips</span>
+              <span className="sr-only">{t("mny.tips")}</span>
             </div>
             <p
               className="font-sans font-bold tabular-nums leading-none text-ds-28"
@@ -128,7 +134,7 @@ export function EarningsSummaryCard({
               {formatCents(Math.round(tipsDollars * 100))}
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              in tips · {tipCount} tip{tipCount === 1 ? "" : "s"}
+              {tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}
             </p>
           </div>
         </div>
@@ -144,13 +150,13 @@ export function EarningsSummaryCard({
           style={{ background: "hsl(var(--bark) / 0.07)" }}
         >
           <span className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
-            In progress right now
+            {t("mny.inProgress")}
           </span>
           <span
             className="font-sans font-bold tabular-nums text-ds-15 shrink-0"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            {inProgressCount} job{inProgressCount === 1 ? "" : "s"}
+            {jobs(inProgressCount)}
           </span>
         </div>
       )}

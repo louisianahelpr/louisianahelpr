@@ -3,6 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { TAB_TITLES } from "@/pages/profile/types";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { JOBS_ONLY_PAYOUT_LINE } from "@/components/payouts/payoutSourcesLine";
 import { PAYOUT_SETUP_NEEDS_HIRE_COPY } from "@/lib/payoutSetupPaused";
@@ -40,7 +41,7 @@ export function EarningsPageSkeleton({ withHeader = true }: { withHeader?: boole
         <>
           {/* The REAL header (68px), not a 44px bone row: the bone read 44
               against 68 loaded, a +20px jump on prod at 375 (2026-10-01). */}
-          <ProfileTabHeader title={TAB_TITLES.earnings} />
+          <ProfileTabHeader title={wordInLang("mny.title", TAB_TITLES.earnings)} />
         </>
       )}
       {/* The money tile's loading frame (HomeMoneyTiles), the first thing EarningsTab draws under the header. */}

@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface ShareContent {
   title?: string;
@@ -265,8 +266,10 @@ export async function shareNative(content: ShareContent): Promise<ShareOutcome> 
  */
 function confirmDownloaded(fileName: string, suppress?: boolean): void {
   if (suppress) return;
-  toast(`${fileName} downloaded`, {
-    description: "It's in your browser's downloads.",
+  // Audit 11-30 #96: the raw file name as the title wrapped to two lines; a short title, and the name (still the thing
+  // to search the downloads folder for) in the line under it, in the member's language.
+  toast(wordInLang("dl.title", "Downloaded"), {
+    description: wordInLang("dl.where", `${fileName} is in your browser's downloads.`, { file: fileName }),
   });
 }
 

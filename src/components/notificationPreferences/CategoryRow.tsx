@@ -2,6 +2,11 @@ import { Label } from "@/components/ui/label";
 import { notifPrefDescription, notifPrefLabel } from "@/lib/i18n/notifPrefWords";
 import { SwitchSlot } from "./SwitchSlot";
 import type { Prefs, Row } from "./types";
+import "@/lib/i18n/enNotifPrefs";
+import { t } from "@/lib/i18n/language";
+
+/** constants.tsx's NO_EMAIL words; a row that carries them reads np.noEmail in the member's language. */
+const NO_EMAIL_EN = "In the app only, no email for this";
 
 /**
  * One category row on the Notifications screen: label, App switch, Email
@@ -65,11 +70,11 @@ export function CategoryRow({
                 master is off, so flipping the master back on brings the user's
                 own choices back rather than a row of `true`s. */}
             {item.noEmailSwitch ? (
-              <div className="w-[51px] flex justify-center" title={item.noEmailSwitch}>
+              <div className="w-[51px] flex justify-center" title={item.noEmailSwitch === NO_EMAIL_EN ? t("np.noEmail") : item.noEmailSwitch}>
                 <span className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden>
                   —
                 </span>
-                <span className="sr-only">{`${item.label}: ${item.noEmailSwitch}`}</span>
+                <span className="sr-only">{item.noEmailSwitch === NO_EMAIL_EN ? t("np.noEmailFor", { label: notifPrefLabel(item.key, item.label) }) : `${item.label}: ${item.noEmailSwitch}`}</span>
               </div>
             ) : (
             <SwitchSlot

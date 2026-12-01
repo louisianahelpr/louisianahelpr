@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/supabaseResult";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import {
@@ -339,10 +340,10 @@ export function PayoutSetupForm({ onSettled }: {
             className="font-display font-bold leading-tight text-ds-16"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
-            We couldn't check your payout status
+            {wordInLang("mny.ps.failed", "We couldn't check your payout status")}
           </p>
           <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Your account may be fine — we just couldn't reach Stripe. Try again in a moment.
+            {wordInLang("mny.ps.failedBody", "Your account may be fine — we just couldn't reach Stripe. Try again in a moment.")}
           </p>
           <Button
             variant="outline"
@@ -352,7 +353,7 @@ export function PayoutSetupForm({ onSettled }: {
             disabled={statusQuery.isFetching}
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {wordInLang("mny.retry", "Retry")}
           </Button>
         </div>
       </div>

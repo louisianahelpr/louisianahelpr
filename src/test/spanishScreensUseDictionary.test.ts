@@ -149,11 +149,27 @@ const CONVERTED = [
   "src/components/shops/ShopCustomOrdersPicker.tsx",
   "src/components/shops/ShopCancelPolicyPicker.tsx",
   "src/components/shops/shopSettingsUi.tsx",
+  // Audit 11-30 High #8: You › Money (enMoneyPages.ts), Account and security's cards (sec.* in enAccount.ts) and the
+  // Notifications rows (np.* in enNotifPrefs.ts). homeAccountInSpanish1130.test.tsx renders them in Spanish.
+  "src/components/profile/earningsTab/MoneyViewSwitcher.tsx",
+  "src/components/profile/earningsTab/EarningsRangeToggle.tsx",
+  "src/components/profile/earningsTab/MoneyRecordRows.tsx",
+  "src/components/profile/earningsTab/EarningsSummaryCard.tsx",
+  "src/components/profile/earningsTab/DeclutterSalesEarned.tsx",
+  "src/components/profile/earningsTab/WalletCard.tsx",
+  "src/components/money/MoneyHelp.tsx",
+  "src/components/profile/PasswordResetCard.tsx",
+  "src/components/notificationPreferences/MessagePreviewRow.tsx",
+  "src/components/notificationPreferences/SavedHelprNudgeCard.tsx",
+  "src/components/notificationPreferences/QuoteRemindersRow.tsx",
+  "src/components/notificationPreferences/DeclutterNotificationGroup.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.
+  "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
   // Area 07 H1: the share sheet's cancel error name (DOMException), never shown.
   // "Shops" is the section's header, which ShopsPage's loading frame draws word for word (sectionLoadingHeaderIsSettled);
   // both move to t() together, in a follow-up (the dock already says "Tiendas").

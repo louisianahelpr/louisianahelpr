@@ -7,11 +7,13 @@ import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { formatShortDate } from "@/lib/format";
 import { refundedReceiptNote, setupFeeReceiptNote, spentRows, spentTotalCents, type SpentRow } from "@/lib/posterSpend";
 import { usePosterSpendData, type SpentJobRow } from "./usePosterSpendData";
 import { EarningsRangeToggle, type EarningsRange } from "./EarningsRangeToggle";
 import { formatCents } from "./earningsTabHelpers";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
+import { moneyNote, moneyShortDate } from "./moneyWords";
 
 /** When a posted job counts as spent: the poster's confirmation, falling back
  *  to the helper's, then `created_at` for older rows that predate both. */
@@ -96,6 +98,7 @@ export function SpentSection() {
   const spentCount = rows.length;
   const boughtCount = bought.length;
   const listed = [...rows].sort((a, b) => rowMs(b) - rowMs(a));
+  const { t, lang } = useLanguage();
 
   return (
     <section className="space-y-3">
@@ -109,17 +112,17 @@ export function SpentSection() {
           </div>
           <div className="min-w-0">
             <h2 className="font-display font-bold leading-tight text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
-              Spent
+              {t("mny.spent")}
             </h2>
             <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              on jobs you posted and Declutter
+              {t("mny.s.sub")}
             </p>
           </div>
         </div>
         {/* The SAME range row as the Earned card: one row that scrolls
             sideways (owner, 2026-10-04), the same four options. */}
         <div className="mb-4">
-          <EarningsRangeToggle value={scope} onChange={setScope} ariaLabel="Spend date range" />
+          <EarningsRangeToggle value={scope} onChange={setScope} ariaLabel={t("mny.r.spendAria")} />
         </div>
         {/* A failed read is NOT "$0 spent" (lh-money-escrow review of Q1177):
             on this half the figure is the whole subject, so it says it could
@@ -127,8 +130,8 @@ export function SpentSection() {
         {isError ? (
           <ErrorState
             variant="inline"
-            title="We couldn't load what you've spent."
-            body="Nothing is wrong with your money; the page just couldn't reach it. Tap Try again."
+            title={t("mny.s.failed")}
+            body={t("mny.s.failedBody")}
             onRetry={() => { void refetch(); }}
             retryDisabled={isFetching}
           />
@@ -141,7 +144,7 @@ export function SpentSection() {
         ) : (
           <div>
             <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Total spent
+              {t("mny.s.total")}
             </p>
             <AnimatedCounter
               value={totalSpent}
@@ -150,7 +153,10 @@ export function SpentSection() {
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
             />
             <p className="font-sans mt-1 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {spentCount === 0 && boughtCount === 0 ? "no jobs yet"
+              {lang === "es"
+                ? spentCount === 0 && boughtCount === 0 ? t("mny.s.none")
+                  : `${spentCount === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n: spentCount })}${boughtCount > 0 ? ` · ${boughtCount === 1 ? t("mny.s.purchasesOne") : t("mny.s.purchasesN", { n: boughtCount })}` : ""}`
+                : spentCount === 0 && boughtCount === 0 ? "no jobs yet"
                 : `${spentCount} job${spentCount === 1 ? "" : "s"}${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""}`}
             </p>
           </div>
@@ -160,21 +166,21 @@ export function SpentSection() {
       {!isLoading && !isError && listed.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-display font-bold leading-tight text-ds-17 pt-1" style={{ color: "hsl(var(--ink-deep))" }}>
-            Jobs you paid for
+            {t("mny.s.jobsPaid")}
           </h3>
           {listed.map((r) => {
             const href = spentRowHref(r);
             const body = (<>
               <div className="flex-1 min-w-0">
                 <h4 className="font-display font-bold leading-tight truncate text-ds-15" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {r.job ? r.job.title ?? "Job" : "Tip"}
+                  {r.job ? r.job.title ?? t("mny.s.job") : t("mny.s.tip")}
                 </h4>
                 <p className="font-sans text-ds-12 mt-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {formatShortDate(new Date(rowMs(r)))}
-                  {spentStatusWord(r)}
-                  {refundedReceiptNote(r)}
-                  {r.job && r.tipGivenCents > 0 ? ` · includes ${formatCents(r.tipGivenCents)} tip` : ""}
-                  {r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : ""}
+                  {moneyShortDate(new Date(rowMs(r)), lang)}
+                  {moneyNote(spentStatusWord(r), lang)}
+                  {moneyNote(refundedReceiptNote(r), lang)}
+                  {moneyNote(r.job && r.tipGivenCents > 0 ? ` · includes ${formatCents(r.tipGivenCents)} tip` : "", lang)}
+                  {moneyNote(r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : "", lang)}
                 </p>
               </div>
               <p className="font-sans font-bold tabular-nums text-ds-16 shrink-0" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -197,16 +203,16 @@ export function SpentSection() {
       {!isLoading && !isError && bought.length > 0 && (
         <div className="space-y-3" data-spent-purchases="">
           <h3 className="font-display font-bold leading-tight text-ds-17 pt-1" style={{ color: "hsl(var(--ink-deep))" }}>
-            Declutter purchases
+            {t("mny.s.purchases")}
           </h3>
           {bought.map((p) => (
             <Link key={p.id} to="/declutter?view=cart" data-spent-purchase="" className="rounded-ds-md liquid-glass p-3.5 flex items-start justify-between gap-3 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex-1 min-w-0">
-                <h4 className="font-display font-bold leading-tight truncate text-ds-15" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }} title={`Bought: ${p.title}`}>
-                  Bought: {p.title}
+                <h4 className="font-display font-bold leading-tight truncate text-ds-15" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }} title={t("mny.s.bought", { title: p.title })}>
+                  {t("mny.s.bought", { title: p.title })}
                 </h4>
                 <p className="font-sans text-ds-12 mt-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {formatShortDate(new Date(p.ms))}{p.note}
+                  {moneyShortDate(new Date(p.ms), lang)}{moneyNote(p.note, lang)}
                 </p>
               </div>
               <p className="font-sans font-bold tabular-nums text-ds-16 shrink-0" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -220,7 +226,7 @@ export function SpentSection() {
       <div className="rounded-ds-md flex items-start gap-2.5 px-3 py-2.5" style={{ background: "hsl(var(--ivory-sand) / 0.4)" }}>
         <CreditCard className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
         <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Payment methods are managed securely through Stripe at checkout.
+          {t("mny.s.cards")}
         </p>
       </div>
     </section>

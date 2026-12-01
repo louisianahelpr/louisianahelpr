@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useFeature } from "@/hooks/useFeature";
 import { declutterRows } from "./constants";
 import type { Row } from "./types";
+import "@/lib/i18n/enNotifPrefs";
+import { t } from "@/lib/i18n/language";
 
 /**
  * The "Declutter" group on the Notifications screen (owner 2026-10-28, via the
@@ -67,10 +69,10 @@ export function DeclutterNotificationGroup({ renderRow }: { renderRow: (row: Row
         data-testid="declutter-notification-group"
       >
         <h2 className="font-sans font-semibold text-ds-13 mb-0" style={{ color: "hsl(var(--ink-deep))" }}>
-          Declutter
+          {t("np.dc.title")}
         </h2>
         <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Buying and selling your things. Everything still shows in your notifications.
+          {t("np.dc.body")}
         </p>
       </div>
       {declutterRows.map((r) => renderRow(r))}

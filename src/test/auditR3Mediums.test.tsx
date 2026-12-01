@@ -2,8 +2,8 @@
  * Design audit round 3 (11-18), the Mediums and Lows fixed on design/audit-r3-fixes-1118. Findings and shots:
  * ~/.lh-shots/design-audit-r3/FINDINGS.md. Each sentence fails if its fix is undone.
  *
- * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |       <h2 className="sr-only">Earned</h2> |       <h2 className="font-display font-bold text-ds-17">Earned</h2>
- * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |             <div className="flex items-center gap-1.5 mb-1">\n              <span className="sr-only">Tips</span> |             <div className="flex items-center gap-1.5 mb-1">\n              <Gift className="w-3 h-3 text-primary" />\n              <span className="sr-only">Tips</span>
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |       <h2 className="sr-only">{t("mny.earned")}</h2> |       <h2 className="font-display font-bold text-ds-17">{t("mny.earned")}</h2>
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |             <div className="flex items-center gap-1.5 mb-1">\n              <span className="sr-only">{t("mny.tips")}</span> |             <div className="flex items-center gap-1.5 mb-1">\n              <Gift className="w-3 h-3 text-primary" />\n              <span className="sr-only">Tips</span>
  * @mutate src/pages/profile/giftCards/WhatIsThis.tsx |     <p className="font-sans text-ds-14 leading-relaxed text-muted-foreground" data-gift-intro=""> |     <p className="rounded-[20px] bg-muted p-5" data-gift-intro="">
  * @mutate src/pages/posts/EditJobDialog.tsx |         <DialogHero title="Edit job" /> |         <DialogHero title={title ? `"${title}"` : "Edit job"} />
  * @mutate src/pages/posts/EditJobDialog.tsx |       <DialogContent keepClose> |       <DialogContent>
@@ -35,7 +35,8 @@ const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")
 describe("design audit round 3 fixes", () => {
   it("#29/#30 Money: no second 'Earned' heading on screen and no lone gift icon over the tips", () => {
     const card = code("src/components/profile/earningsTab/EarningsSummaryCard.tsx");
-    expect(card).toMatch(/<h2 className="sr-only">Earned<\/h2>/);
+    // Audit 11-30 High #8: the word comes from the dictionary ("Earned" / "Ganado").
+    expect(card).toMatch(/<h2 className="sr-only">\{t\("mny\.earned"\)\}<\/h2>/);
     expect(card).not.toMatch(/<Gift\b/);
     expect(card).not.toMatch(/<TrendingUp\b/);
   });

@@ -45,6 +45,9 @@ import { TAB_TITLES } from "@/pages/profile/types";
 import { sessionSeenWords } from "@/components/profile/sessionSeenWords";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { sessionSeenInLang } from "@/components/profile/sessionSeenWords";
 
 /**
  * Short display labels for the "Lock again" segmented control, keyed by the
@@ -63,10 +66,10 @@ import { t, useLanguage } from "@/lib/i18n/language";
  * value, and anything without an entry falls back to the canonical label, so a
  * future option cannot render blank.
  */
-const GRACE_SHORT_LABELS: Record<number, string> = {
-  0: "Now",
-  60_000: "1 min",
-  300_000: "5 min",
+const GRACE_SHORT_LABELS: Record<number, MsgKey> = {
+  0: "sec.graceNow",
+  60_000: "sec.grace1",
+  300_000: "sec.grace5",
 };
 
 interface SecurityTabProps {
@@ -75,7 +78,7 @@ interface SecurityTabProps {
 }
 
 export function SecurityTab({ email, onBack }: SecurityTabProps) {
-  useLanguage();
+  const { lang } = useLanguage();
   const { sessionGroups, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
   const { isLoading: factorLoading } = useVerifiedFactor();
   const securityReady = useArrivalGate(!sessionsLoading, !factorLoading);
@@ -130,15 +133,15 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
   const handleEmailChange = async () => {
     const trimmed = newEmail.trim();
     if (!trimmed) {
-      setEmailError("Add your new email address.");
+      setEmailError(t("sec.emailMissing"));
       return;
     }
     if (!validateEmail(trimmed)) {
-      setEmailError("That doesn't look like a valid email — check the address and try again.");
+      setEmailError(t("sec.emailInvalid"));
       return;
     }
     if (email && trimmed.toLowerCase() === email.trim().toLowerCase()) {
-      setEmailError("That's already your email.");
+      setEmailError(t("sec.emailSame"));
       return;
     }
     setEmailError("");
@@ -149,7 +152,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
     );
     if (error) {
       setSubmitting(false);
-      toast.error(userFacingError(error, "Couldn't update your security settings — try again?"));
+      toast.error(userFacingError(error, t("sec.saveFailed")));
       return;
     }
     // Notify the OLD address so the account owner hears about the change
@@ -170,7 +173,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
     setSentTo(trimmed);
     // The dialog just closes on success — without this the user has no cue
     // that a confirmation email is now sitting in the NEW inbox.
-    confirmConsequential(`Check ${trimmed} to confirm your new address.`);
+    confirmConsequential(t("sec.checkInbox", { email: trimmed }));
   };
 
   const [appLockOn, setAppLockOn] = useState(() => isAppLockEnabled());
@@ -229,7 +232,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader
-        title={TAB_TITLES.security}
+        title={wordInLang("settings.security", TAB_TITLES.security)}
         onBack={onBack}
         wrapTitle
       />
@@ -352,17 +355,17 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-                Email address
+                {t("sec.email")}
               </h2>
               <Button
                 size="sm"
                 variant="link"
                 data-security-email-change=""
                 className="shrink-0 px-0 text-ds-15 font-semibold text-[hsl(var(--bark))]"
-                aria-label="Change email address"
+                aria-label={t("sec.changeAria")}
                 onClick={handleOpenEmailDialog}
               >
-                Change
+                {t("sec.change")}
               </Button>
             </div>
             {email && (
@@ -405,16 +408,16 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-                Require Face ID to open
+                {t("sec.faceTitle")}
               </h2>
               <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Ask for Face ID or Touch ID when you open Helpr.
+                {t("sec.faceBody")}
               </p>
             </div>
             <Switch
               checked={appLockOn}
               onCheckedChange={handleAppLockToggle}
-              aria-label="Require Face ID to open Helpr"
+              aria-label={t("sec.faceAria")}
             />
           </div>
 
@@ -445,7 +448,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                 className="text-ds-11 font-sans"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                Lock again
+                {t("sec.lockAgain")}
               </p>
               {/* max-w caps the track on desktop. Without it the three cells
                   stretched to 405px each at 1440 — a 1215px-wide segmented
@@ -454,7 +457,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                   at 393pt), so it changes nothing on the device the control is
                   actually for. */}
               <SegmentedControl
-                ariaLabel="Lock again after"
+                ariaLabel={t("sec.lockAfter")}
                 layout="grid"
                 gridClassName="grid-cols-3"
                 className="max-w-[280px]"
@@ -463,7 +466,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                    accessible name is not. */
                 options={APP_LOCK_GRACE_OPTIONS.map((o) => ({
                   value: o.ms as number,
-                  label: GRACE_SHORT_LABELS[o.ms] ?? o.label,
+                  label: GRACE_SHORT_LABELS[o.ms] ? t(GRACE_SHORT_LABELS[o.ms]) : o.label,
                   ariaLabel: o.label,
                 }))}
                 value={graceMs}
@@ -474,8 +477,8 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
                 {graceMs === 0
-                  ? "Every switch back to Helpr asks again."
-                  : "Quick trips to another app won't ask again. Closing and reopening Helpr always does."}
+                  ? t("sec.grace0Body")
+                  : t("sec.graceBody")}
               </p>
             </div>
           )}
@@ -490,10 +493,10 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-              Active sessions
+              {t("sec.sessions")}
             </h2>
             <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Recent sign-ins, grouped by device.
+              {t("sec.sessionsBody")}
             </p>
           </div>
         </div>
@@ -507,10 +510,10 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
         ) : sessionGroups.length === 0 ? (
           <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {sessionsOffline
-              ? "You're offline. Recent sign-ins will load when you're back online."
+              ? t("sec.offline")
               : sessionsFetchFailed
-                ? "Couldn't load session history — try again?"
-                : "No recent sessions on record yet."}
+                ? t("sec.sessionsFailed")
+                : t("sec.sessionsNone")}
           </p>
         ) : (
           <div className="space-y-2">
@@ -559,7 +562,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                             color: "hsl(var(--bark))",
                           }}
                         >
-                          This device
+                          {t("sec.thisDevice")}
                         </span>
                       )}
                     </p>
@@ -567,7 +570,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                       className="text-ds-11 font-sans mt-0.5"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      {sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress, count: group.count })}
+                      {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress, count: group.count }), lang)}
                     </p>
                   </div>
                 </div>

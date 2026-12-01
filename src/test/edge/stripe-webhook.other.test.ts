@@ -553,6 +553,35 @@ describe("stripe-webhook edge function", () => {
       expect(scenario.writes.find((w) => w.table === "stripe_webhook_events" && w.op === "delete")).toBeDefined();
     });
 
+    // Lane-2 review 11-30: no metadata.tier and a failed first line-item lookup cannot throw (job checkouts share it),
+    // so a session with no job / tip / kind marker pages ops; a job checkout with the same failure does not.
+    // @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts |         if (!meta.job_id && !meta.type && !meta.kind) { |         if (false) {
+    it("a tier-less one-time checkout whose line-item lookup fails pages ops (no tier, no silent 200)", async () => {
+      const fn = await loadConfigured();
+      const ev = tierOnlyPayment("evt_no_tier_lookup_down");
+      ev.data.object.metadata = { user_id: "user-1" } as unknown as typeof ev.data.object.metadata;
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue(ev);
+      stripeMock.checkout.sessions.listLineItems.mockRejectedValue(new Error("stripe down"));
+
+      const res = await fn.fetch(webhookRequest(fn, "{}"));
+      expect(res.status).toBe(200);
+      expect(profileWrite()).toBeUndefined();
+      const alert = slackAlerts.find((a) => JSON.stringify(a).includes("membership check failed"));
+      expect(alert).toBeDefined();
+      expect(JSON.stringify(alert)).toContain("cs_evt_no_tier_lookup_down");
+    });
+
+    it("a job checkout with the same failed lookup does not page the membership alert", async () => {
+      const fn = await loadConfigured();
+      const ev = tierOnlyPayment("evt_job_lookup_down");
+      ev.data.object.metadata = { job_id: "job-1", user_id: "user-1" } as unknown as typeof ev.data.object.metadata;
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue(ev);
+      stripeMock.checkout.sessions.listLineItems.mockRejectedValue(new Error("stripe down"));
+
+      await fn.fetch(webhookRequest(fn, "{}"));
+      expect(slackAlerts.some((a) => JSON.stringify(a).includes("membership check failed"))).toBe(false);
+    });
+
     it("Q2865: a pass marked billing_cycle one_time is still granted (with expiry) when the line-item lookup fails", async () => {
       const fn = await loadConfigured();
       const ev = tierOnlyPayment("evt_pass_cycle_lookup_down");

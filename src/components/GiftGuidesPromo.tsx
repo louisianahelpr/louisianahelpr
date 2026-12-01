@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { ChevronRight, Gift, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GIFT_PROMO_KEY, giftPromoClosedBefore, giftPromoOver } from "./giftGuidesPromoGate";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 
 /** The promo's words (owner 11-21: "remove picked by a Louisiana nurse"). */
-const GIFT_PROMO_TITLE = "Holiday gift guides";
-const GIFT_PROMO_LINE = "Gifts, deals and codes";
+const GIFT_PROMO_TITLE_EN = "Holiday gift guides";
+const GIFT_PROMO_LINE_EN = "Gifts, deals and codes";
 /** Home's strip height: two short lines on a phone, one line from sm (Home holds the same slot while it loads). */
 const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
 
@@ -23,6 +24,9 @@ const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
  */
 export default function GiftGuidesPromo({ where, now = new Date() }: { where: "home" | "declutter"; now?: Date }) {
   const [closed, setClosed] = useState(giftPromoClosedBefore);
+  // Audit 11-30 High #8: the tile in the member's language (the guides page it opens is English).
+  const GIFT_PROMO_TITLE = wordInLang("yp.giftGuides", GIFT_PROMO_TITLE_EN);
+  const GIFT_PROMO_LINE = wordInLang("yp.giftGuidesLine", GIFT_PROMO_LINE_EN);
   if (closed || giftPromoOver(now)) return null;
   const close = () => {
     setClosed(true);

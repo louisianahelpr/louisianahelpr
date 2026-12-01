@@ -68,11 +68,7 @@ const isShopMyCollection = (href: string) => /^https:\/\/shopmy\.us\/collections
 
 /** A loaded photo narrower than this is a blank pixel or a hotlink placeholder, not a product (owner 11-19: "no images?"). */
 const MIN_PHOTO_WIDTH = 50;
-/**
- * True when a finished image is broken or too small to be a product photo. `box` is the drawn size: with a srcset, the
- * browser reports naturalWidth at the box's density (a 128w copy in a 40 px box reads 40), so a box under 50 px holds
- * the bar to its own width (audit 12-1 #56: every planner photo at 40 px failed this and showed a store tile).
- */
+/** Broken or too small to be a product photo; under a srcset naturalWidth reads at the box's density, so `box` caps the bar (audit 12-1 #56). */
 const photoFailed = (img: HTMLImageElement, box: number) => img.complete && img.naturalWidth < Math.min(box, MIN_PHOTO_WIDTH);
 
 /** `eager`: load the photo at once (the quiz's short result list, owner 11-22: every pick shows its photo). */

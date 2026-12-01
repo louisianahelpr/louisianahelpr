@@ -32,7 +32,7 @@ import { ShipToMe } from "./ShipToMe";
 import { wayAllowed, waysEveryLineAllows } from "@/lib/declutter/handovers";
 import { NoWayWorks } from "./DeclutterHandoverTalk";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice } from "@/lib/declutter/distance";
 import { fetchDeliveryQuote, type DeliveryQuote } from "@/lib/declutter/delivery";
 import { fetchMyLastDropoff } from "@/lib/declutter/lastDropoff";
 import { fetchSellerDeliveryOffer, sellerDeliveryAmounts, type DeliveryHandoff, type SellerDeliveryOffer } from "@/lib/declutter/sellerDelivery";
@@ -62,7 +62,8 @@ import { RemoveFromCart } from "./DeclutterCartRemove";
 import { invalidateTrades } from "./declutterLightActions";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { trackFunnel } from "@/lib/declutter/funnel";
-import { cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
+import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
+export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { fetchItemPickupWindows } from "@/lib/declutter/handover";
@@ -74,7 +75,6 @@ import { fetchCheckoutSize } from "@/lib/declutter/checkoutSize";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
 import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, refusalRetiresGift } from "./DeclutterGiftPicker";
 import { NativeRadio } from "@/components/ui/NativeRadio";
-import { buyerPriceLabel } from "./BuyerPrice";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 
@@ -510,16 +510,6 @@ function CartThumb({ path }: { path?: string }) {
       {path && stage !== "failed" && <img loading="lazy" src={stage === "thumb" ? squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path) : photoPublicUrl(path)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" decoding="async" onError={() => setStage((s) => (s === "thumb" ? "full" : "failed"))} className="h-full w-full object-cover" />}
     </span>
   );
-}
-
-/**
- * Audit 12-1 #43: a cart line's price. A one-item checkout shows the buyer's one price, fee included (the figure on
- * the card, Buy now and Pay); with 2+ items the one service fee is charged once on the total, so each line is the
- * item price and the breakdown below adds the fee. Display only: no amount charged changes.
- */
-export function cartLinePriceLabel(l: Pick<CartLine, "price_cents" | "source">, lineCount: number, tradeWord: string, freeWord: string): string {
-  if (isTradeLine(l)) return tradeWord;
-  return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents);
 }
 
 /** The buyer's cart (rows 13, 20-22, 24, 38, 59): one checkout per seller. */

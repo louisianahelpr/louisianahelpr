@@ -1,6 +1,15 @@
 import { getLang } from "@/lib/i18n/language";
 import { useFeature } from "@/hooks/useFeature";
 
+/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
+// Audit 12-1 #45: each line has its Spanish twin (enMoneyPages/esMoneyPages "mny.ps.pt*"). Lives here, beside the
+// card's other line, to keep PayoutSetupForm.tsx under the 600-line component ratchet.
+export const PAYOUT_START_POINTS = [
+  ["mny.ps.pt1", "Your bank login or routing and account number"],
+  ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
+  ["mny.ps.pt3", "Payouts go out on the regular payout schedule"],
+] as const;
+
 /**
  * "Add a bank once. Every payout from ... goes there." names only the sections
  * that pay THIS viewer (audit 2026-10-28 P4-1): the line used to name Jobs,

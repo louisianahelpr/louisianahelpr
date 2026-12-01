@@ -84,7 +84,7 @@ describe("Declutter settings and the Filters sheet follow the member's language 
     expect(bar).toContain('title={t("decl.sheet.title")}');
     expect(bar).not.toContain('title="Filters"');
     const sheet = blankComments(readFileSync("src/components/ui/sheet.tsx", "utf8"));
-    expect(sheet).toMatch(/getLang\(\) === "es"[^}]*t\("forgot\.close"\)/);
+    expect(sheet).toContain('wordInLang("forgot.close", "Close")');
     expect(es["forgot.close"]).toBe("Cerrar");
   });
 });

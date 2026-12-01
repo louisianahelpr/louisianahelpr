@@ -32,15 +32,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
-import { usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
-
-/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
-// Audit 12-1 #45: each line has its Spanish twin (enMoneyPages/esMoneyPages "mny.ps.pt*").
-const PAYOUT_START_POINTS = [
-  ["mny.ps.pt1", "Your bank login or routing and account number"],
-  ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
-  ["mny.ps.pt3", "Payouts go out on the regular payout schedule"],
-] as const;
+import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
 
 export function PayoutSetupForm({ onSettled }: {
   /** Fires once the account status and the saved methods have both answered,

@@ -10,7 +10,8 @@
  * @mutate src/components/ReportDialog.tsx |                 {t("rep.cancel")} |                 Cancel
  * @mutate src/components/ReportDialog.tsx |                   t("rep.send")\n |                   "Send report"\n
  * @mutate src/components/ReportDialog.tsx |               {t("rep.privacy")} |               The Louisiana Helpr team reviews every report.
- * @mutate src/components/ReportDialog.tsx | placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : t("rep.ph")} | placeholder={t("rep.ph")}
+ * @mutate src/components/ReportDialog.tsx | placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")} | placeholder={t("rep.ph")}
+ * @mutate src/components/ReportDialog.tsx | reportedType === "job" ? t("rep.phJob") : t("rep.ph")} | t("rep.ph")}
  * @mutate src/components/ReportDialog.tsx |                   {t("rep.count", { len: description.length, max: MAX_LENGTH })} |                   {charsLeft}
  * @mutate src/lib/i18n/es.ts |   ...esReport,\n |
  */
@@ -68,6 +69,15 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
   it("a person's report keeps the 'when it happened' placeholder", () => {
     render(<ReportDialog open onClose={vi.fn()} reportedType="user" reportedId="u1" />);
     expect(screen.getByPlaceholderText("Start with when it happened…")).toBeTruthy();
+  });
+
+  it("audit 12-1 Low #121: a job report asks what's wrong with the job, in both languages", async () => {
+    render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
+    expect(screen.getByPlaceholderText("What's wrong with this job?")).toBeTruthy();
+    cleanup();
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
+    expect(screen.getByPlaceholderText("¿Cuál es el problema con este trabajo?")).toBeTruthy();
   });
 
   it("in Español the listing report has no English left", async () => {

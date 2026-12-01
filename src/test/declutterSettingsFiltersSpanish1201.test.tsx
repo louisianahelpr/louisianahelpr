@@ -1,7 +1,7 @@
 /**
  * Audit 12-1 #40 (Medium, declutter-seller): /declutter/settings in Español kept the bundle discount row and note,
  * "Listings already up" and "Turn all on / off" in English, and the sheets' close button was named "Close".
- * Audit 12-1 #41 (Medium, declutter-buyer): the Browse Filters sheet said "Filters" and "Show 21 items" in Spanish.
+ * Audit 12-1 #41 (Medium, declutter-buyer): the Browse Filters sheet said "Filters" and "Show N items" in Spanish.
  *
  * @mutate src/components/declutter/BundleDiscountCard.tsx | {t("decl.bundle.note")} | When a buyer takes 2 or more of your items in one checkout, each one is this much off.
  * @mutate src/components/declutter/DeclutterOffersForAll.tsx | {t("decl.ofa.allOff")} | Turn all off

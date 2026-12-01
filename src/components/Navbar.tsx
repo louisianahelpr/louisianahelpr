@@ -12,6 +12,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { usePublicHeaderSkipLink } from "@/components/navbar/usePublicHeaderSkipLink";
 
 interface NavbarProps {
   /**
@@ -115,6 +116,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, []);
+  usePublicHeaderSkipLink();
 
   if (railOwnsNav) return null;
 

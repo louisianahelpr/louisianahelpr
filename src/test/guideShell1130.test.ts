@@ -7,7 +7,7 @@
  *
  * @mutate src/lib/guideShell.mjs |   for (const li of rows.slice(GUIDE_SHELL_ROWS)) li.remove(); |   void rows;
  * @mutate src/lib/guideShell.mjs |   for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove(); |   void page;
- * @mutate src/lib/guideShell.mjs |   const overlaid = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`); |   const overlaid = html;
+ * @mutate src/lib/guideShell.mjs |   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`); |   const page = html;
  * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| signedIn \|\| !plain) { |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| !plain) {
  * @mutate src/boot/guideShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
  * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => el.remove(), SHELL_MAX_MS); |   void SHELL_MAX_MS;

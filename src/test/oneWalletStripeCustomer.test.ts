@@ -205,17 +205,20 @@ describe("one wallet: no screen promises a saved card is never charged automatic
 
   // Q2143: Jobs' save-card switch says the saved card is the wallet card automatic charges use, on both of its
   // lines (one-time post, and the repeating job that forces the save), and the forced save shows on and locked.
-  // @mutate src/components/postjob/CheckoutStep.tsx | "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges." | "Stripe stores it securely so you can one-tap next time you post."
-  // @mutate src/components/postjob/CheckoutStep.tsx | It's also charged automatically where you turned on automatic charges." | "
+  // @mutate src/lib/i18n/enPostJob.ts | "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges." | "Stripe stores it securely so you can one-tap next time you post."
+  // @mutate src/lib/i18n/enPostJob.ts | It's also charged automatically where you turned on automatic charges.", | ",
   // @mutate src/components/postjob/CheckoutStep.tsx | checked={!!saveCardForFuture \|\| isRecurring} | checked={!!saveCardForFuture}
   it("Jobs' save-card switch says the card is the wallet card for automatic charges, on both lines (Q2143)", () => {
     const src = blankComments(readFileSync(join(REPO, "src/components/postjob/CheckoutStep.tsx"), "utf8"));
     const at = src.indexOf('id="save-card"');
     expect(at).toBeGreaterThan(0);
     const block = src.slice(Math.max(0, at - 1500), at + 300);
-    const recurring = block.match(/isRecurring\s*\?\s*"([^"]*)"\s*:\s*"([^"]*)"/);
+    // Audit 12-1 High #4: the two lines are postJob.m.* keys (Spanish twins in es.ts); read their English.
+    const recurring = block.match(/isRecurring\s*\?\s*tr\("([^"]+)"\)\s*:\s*tr\("([^"]+)"\)/);
     expect(recurring, "the switch's line must branch on isRecurring").not.toBeNull();
-    const [, repeating, once] = recurring!;
+    const dict = readFileSync(join(REPO, "src/lib/i18n/enPostJob.ts"), "utf8");
+    const english = (key: string) => dict.match(new RegExp(`"${key.replace(/\./g, "\\.")}": "((?:[^"\\\\]|\\\\.)*)"`))?.[1] ?? "";
+    const [repeating, once] = [english(recurring![1]), english(recurring![2])];
     for (const line of [repeating, once]) expect(line).toMatch(/automatically where you turned on automatic charges/);
     expect(repeating).toMatch(/repeating job saves your card/);
     expect(block).toMatch(/checked=\{!!saveCardForFuture \|\| isRecurring\}/);

@@ -44,7 +44,7 @@ export function isAuthNetworkFailure(err: { name?: unknown; status?: unknown; me
   if (err.name === "AuthRetryableFetchError") return true;
   if (err.status === 0) return true;
   const msg = typeof err.message === "string" ? err.message.toLowerCase() : "";
-  return msg.includes("failed to fetch") || msg.includes("load failed") || msg.includes("networkerror") || msg.includes("network request failed");
+  return msg.includes("networkerror") || msg.includes("failed to fetch") || msg.includes("network request failed") || msg.includes("load failed");
 }
 
 export function recognizedAuthError(raw: string | undefined | null): string | null {

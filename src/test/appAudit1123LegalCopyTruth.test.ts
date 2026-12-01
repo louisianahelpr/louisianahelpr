@@ -125,7 +125,9 @@ describe("whole-app audit 11-23: legal and help copy say what the code does", ()
     const sd = code("src/components/declutter/SellerDeliveryOrder.tsx");
     const porch = code("src/components/declutter/DeclutterHandoverSheets.tsx");
     expect(sd).not.toMatch(/finishes the sale and the seller is paid/);
-    expect(sd).toContain("you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid.");
+    // Audit 12-1 #6: the seller-delivery sheet's words are the dictionary's (dsd.gotItWords), the same promise.
+    expect(sd).toContain('words: t("dsd.gotItWords")');
+    expect(enDeclBuy["dsd.gotItWords"]).toContain("you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid.");
     // Audit 12-1 #6: the porch sheet's words moved to the dictionary (dhs.gotItPaid), the same promise in both languages.
     expect(porch).toContain('t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })');
     expect(enDeclBuy["dhs.gotItPaid"]).toContain("you still have 24 hours to ask {who} for a refund if something is wrong. Then the sale is final and {who} is paid.");

@@ -21,8 +21,9 @@ describe("F251: a signed-out visitor to /account-banned sees a short restricted-
     const guest = src.slice(start, src.indexOf("  return (\n    <AuthShell", start));
     expect(guest).toContain('data-account-banned-guest=""');
     expect(guest).toMatch(/This account is restricted\./);
-    expect(guest).toContain('<Link to="/support?topic=message&subject=Account%20restricted">Contact support</Link>');
-    expect(guest).toContain('<Link to="/login">Log in</Link>');
+    // Round 2 (12-01): the words come through wordInLang (Spanish in Spanish mode), the English unchanged.
+    expect(guest).toContain('<Link to="/support?topic=message&subject=Account%20restricted">{wordInLang("fd.ban.contactSupport", "Contact support")}</Link>');
+    expect(guest).toContain('<Link to="/login">{wordInLang("fd.ban.logIn", "Log in")}</Link>');
     // The signed-in branch still bounces a no-longer-banned member home.
     expect(src).toMatch(/navigate\("\/home", \{ replace: true \}\)/);
   });

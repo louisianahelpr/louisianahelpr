@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 456,
+      "literal": 454,
       "template": 98,
-      "dynamic": 769,
+      "dynamic": 771,
       "jsx": 0
     }
   },
@@ -9992,54 +9992,139 @@
       "line": 130,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Text alerts are on."
+        "form": "dynamic",
+        "text": "t(\"np.sms.onToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 139,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"set_sms_consent\", res.error) ?? \"We couldn't save that. Try again.\""
+        "text": "rpcErrorMessage(\"set_sms_consent\", res.error) ?? t(\"np.sms.saveErr\")"
       },
       "renders": true
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 147,
+      "line": 152,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "We couldn't save that. Try again."
+        "form": "dynamic",
+        "text": "t(\"np.sms.saveErr\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/notificationPreferences/SmsAlertsCard.tsx",
-      "line": 154,
+      "line": 159,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "optIn ? \"Check your phone: reply YES and the 4-digit code in the text we just sent.\" : cancellingRequest ? \"Request cancelled. Text alerts stay off.\" : \"Text alerts are off.\"",
+        "text": "optIn ? t(\"np.sms.checkPhone\") : cancellingRequest ? t(\"np.sms.cancelled\") : t(\"np.sms.offToast\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Check your phone: reply YES and the 4-digit code in the text we just sent."
+            "form": "dynamic",
+            "text": "t(\"np.sms.checkPhone\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "cancellingRequest ? \"Request cancelled. Text alerts stay off.\" : \"Text alerts are off.\"",
+            "text": "cancellingRequest ? t(\"np.sms.cancelled\") : t(\"np.sms.offToast\")",
             "branches": [
               {
-                "form": "literal",
-                "text": "Request cancelled. Text alerts stay off."
+                "form": "dynamic",
+                "text": "t(\"np.sms.cancelled\")",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "Text alerts are off."
+                "form": "dynamic",
+                "text": "t(\"np.sms.offToast\")",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

@@ -19,7 +19,7 @@
  * The menu loads none of the pick data (CHUNK_PICK_COUNTS, printables.ts and a lazy chunk only): the critical-path budget
  * (scripts/perf/critical-path.mjs) holds that.
  *
- * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {g.title}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /> | {g.title}<N n={CHUNK_PICK_COUNTS[g.slug] + 1} noun="gifts" />
+ * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {G.guideTitle(g.title)}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /> | {G.guideTitle(g.title)}<N n={CHUNK_PICK_COUNTS[g.slug] + 1} noun="gifts" />
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {G.sideSponsorsLabel}<N n={CHUNK_PICK_COUNTS[SPONSORS_SLUG]} noun="gifts" /> | {G.sideSponsorsLabel}
  * @mutate src/content/printables.ts | n + (p.kind === "overlay" ? pickerDesigns(p).length : booksOf(p)?.length ?? 1) | n + (p.kind === "overlay" ? p.designs.length : booksOf(p)?.length ?? 1)
  * @mutate src/content/giftGuideDealCounts.ts | codes: codesOn(on, today).filter((c) => !codeOnACard(shown, c)), | codes: codesOn(on, today),

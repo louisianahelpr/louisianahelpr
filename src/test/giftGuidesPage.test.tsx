@@ -63,7 +63,7 @@
  * @mutate src/content/giftGuides.ts | codes.filter((c) => (!c.expires \|\| c.expires >= today) && | codes.filter((c) => (today === today) &&
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {!guide.children && guide.picks.length === 0 && ( | {false && (
  * @mutate src/content/giftGuideCatalog.ts | export const REMOVED_GUIDES = ["last-minute-gifts", | export const REMOVED_GUIDES = ["nothing",
- * @mutate src/pages/info/GiftGuides.tsx | : guide.lead, title: guide.title, tint: guide.tint | : guide.lead, title: guide.slug, tint: guide.tint
+ * @mutate src/pages/info/GiftGuides.tsx | : G.guideLead(guide.lead), title: G.guideTitle(guide.title), tint: guide.tint | : G.guideLead(guide.lead), title: guide.slug, tint: guide.tint
  * @mutate src/pages/info/Index.tsx |       <SectionsShowcase />\n |       <SectionsShowcase />\n      <GiftGuidesBand />\n
  * @mutate src/components/Footer.tsx |               <Link to="/safety" className={FOOTER_LINK}> |               <Link to="/gift-guides" className={FOOTER_LINK}>
  * @mutate src/components/sponsor/Sections.tsx |         <Link to={C.links.privacy}>{C.footer.privacyLink}</Link>\n |         <Link to={C.links.privacy}>{C.footer.privacyLink}</Link>\n        <Link to={C.links.giftGuides}>{C.footer.giftGuidesLink}</Link>\n
@@ -365,7 +365,7 @@ describe("gift guides: the landing opens to the guides", () => {
     const wordsOf = (path: string) => [...(renderAt(path).container.querySelector("[data-gift-words]")?.children ?? [])].map((c) => c.textContent);
     // A guide's header is its cover's look as a short banner (owner 11-18 PM): gingham in the guide's palette, a cream
     // arch holding the lead and the title (real text, no image; owner 11-21: "remove louisiana helpr from the [banner]").
-    // @mutate src/pages/info/GiftGuides.tsx | title: guide.title, tint: guide.tint, sub: false } | title: guide.title, tint: "green" as const, sub: false }
+    // @mutate src/pages/info/GiftGuides.tsx | title: G.guideTitle(guide.title), tint: guide.tint, sub: false } | title: G.guideTitle(guide.title), tint: "green" as const, sub: false }
     // The tool row carries no text: an empty My list shows no "0" badge (pre-launch audit 11-18 PM).
     // @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {n > 0 && <span className="gg-icon-count" |       {true && <span className="gg-icon-count"
     // Owner 11-21: the tool row moved up beside the shipping pill, so the banner holds only its arch.

@@ -353,6 +353,7 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-more-groups ul{display:flex;flex-wrap:wrap;gap:0 18px;list-style:none;margin:0;padding:0}
 .gg-gated{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
 .gg-item:hover .gg-nm-name,.gg-item:focus-visible .gg-nm-name{text-decoration:underline;text-underline-offset:3px}
+.gg-item-plain:hover .gg-nm-name{text-decoration:none}
 .gg-price{font-size:13px;font-weight:700;color:var(--gg-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gg-price-note{margin:8px 0 0;font-size:12px;color:var(--gg-muted)}
 /* Guide visual audit 1123b #15: the Prime line's tap was 42px tall; 44px now (min-height, the text centred). */

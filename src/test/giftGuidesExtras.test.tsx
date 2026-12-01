@@ -147,7 +147,11 @@ describe("gift guides: the researched picks (scripts/gift-guide-picks.mjs -> src
     const out = [...container.querySelectorAll("[data-gift-list] a:not(.gg-cart)")];
     // The Amazon cart icon (11-21) is its own link beside an Amazon card, counted apart. One link per pick (owner 11-21: "remove the shop at button, when they click the title of the image it will go
     // there"): the photo and name together; the count follows the data.
-    expect(out.length).toBe(guideBySlug("25-days-sponsors")!.picks.length);
+    // Walk 12-1 #170 (owner 11-24: the website does not link to /25days): a sponsor whose only link was our own 25 Days
+    // page is a plain row, so it draws no link.
+    const ours = guideBySlug("25-days-sponsors")!.picks.filter((p) => /^https:\/\/www\.louisianahelpr\.com\/25days(?:[/?#]|$)/.test(p.href)).length;
+    expect(ours).toBeGreaterThan(0);
+    expect(out.length).toBe(guideBySlug("25-days-sponsors")!.picks.length - ours);
     expect(out.length).toBeGreaterThan(10); // one guide per product (owner 11-19)
     for (const a of out) expect(a.getAttribute("rel")).toBe("sponsored noopener");
   });

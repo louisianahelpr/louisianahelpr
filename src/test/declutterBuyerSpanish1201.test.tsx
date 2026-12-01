@@ -64,7 +64,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
   });
 
   it("every new dbuy.co/rm/gift/rf/cx/end word has its Spanish twin, and es.ts carries it", () => {
-    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf|dhs|dbk|dsd)\./.test(k));
+    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf|dhs|dbk|dsd|dso|dns)\./.test(k));
     expect(keys.length).toBeGreaterThan(70);
     for (const k of keys) {
       expect(es[k], k).toBe(esDeclPanels[k]);
@@ -193,5 +193,20 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     expect(src).toContain("const askWords = (ask:");
     expect(enDeclBuy["dsd.notDeliveredWords"]).toMatch(/we look at both sides\.$/);
     expect(es["dsd.notDeliveredQ"]).toBe("¿No se lo entregaron?");
+  });
+
+  // Audit 12-1 #6 (round 2): the rest of the seller-delivery panel, its toasts and NewTimePicker read the dictionary;
+  // the photo's time is formatted in the reader's language (orderWhen), never a fixed en-US formatter.
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx | toast(r === "booked" ? t("dso.booked") : t("dso.asked")); | toast(r === "booked" ? "Delivery booked." : t("dso.asked"));
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx | {t(current.status === "needs_time" && current.side === "buyer" ? "dso.bookThis" : "dso.askThis")} | {current.status === "needs_time" && current.side === "buyer" ? "Book this time" : "Ask for this time"}
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx | {t("dso.ph.taken", { label, when: orderWhen(at) })} | {label}, taken {new Intl.DateTimeFormat("en-US").format(new Date(at))}
+  it("round 2: the seller-delivery panel, its toasts and the new-time picker have no English left in the source", () => {
+    const src = blankComments(readFileSync("src/components/declutter/SellerDeliveryOrder.tsx", "utf8"));
+    for (const w of ["Delivery booked.", "Handover done.", "Book this time", "Ask for this time", "Accept the new time", "Keep the current time",
+      "When the seller arrives", "Deliver to:", "Loading open times", "New delivery day", "the order is cancelled", ", taken ", "en-US"]) {
+      expect(src, w).not.toContain(w);
+    }
+    expect(es["dso.bookThis"]).toBe("Reservar esta hora");
+    expect(es["dns.theyDidntShow"]).toBe("No se presentó");
   });
 });

@@ -16,6 +16,8 @@
  */
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+// Audit 12-1 #6: "Sat, Oct 25, 2:05 PM" in Louisiana time, in the reader's language (was an en-US formatter).
+import { orderWhen } from "@/lib/declutter/timeLeft";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -54,8 +56,6 @@ import { OrderTalkButton } from "./DeclutterOrderTalk";
 /** The Louisiana calendar day of an instant, "2026-11-01" (sorts as text). */
 const LA_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
 const laDay = (ms: number) => LA_DAY.format(new Date(ms));
-/** "Sat, Oct 25, 2:05 PM" in Louisiana time (when the delivery photo was taken). */
-const LA_WHEN = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Which buttons a side gets right now (pure, so the rules are tested apart from the screen). */
 /** A card button that opens its sheet at once; `n` counts the taps, so a second tap after closing opens it again. */
@@ -122,21 +122,21 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
     return markDelivered(orderId, photo ? await uploadHandoverPhoto(userId, orderId, photo) : "", where);
   },
     // LEAD-DOOR-PAYLINE: "paid when the buyer confirms" was a day early (the buyer's 24 hours to ask for a refund follow).
-    b?.handoff === "hand" ? "Marked handed over. We asked the buyer to confirm." : "Marked delivered. We asked the buyer to confirm."));
+    b?.handoff === "hand" ? t("dso.markedHanded") : t("dso.markedDelivered")));
   // Deep audit 11-22 #15: the card's "I got it" / "It wasn't delivered" opens its sheet here, never a second button to find.
   const cardAsk = askFor && b && !problemOpen ? askFor : null;
   const canNow = b ? sellerDeliveryActions(b) : null;
   const askNow = cardAsk && canNow && (cardAsk.what === "gotIt" ? canNow.gotIt : canNow.notDelivered && !noShowWaiting) ? cardAsk : null;
   useEffect(() => { if (askNow) setAsk(askNow.what); }, [askNow?.what, askNow?.n]);
-  const gotIt = useMutation(act(async () => { const r = await confirmHandover(orderId); markReviewPrompt(orderId); return r; }, "Handover done. Enjoy your item."));
-  const notDelivered = useMutation(act(async () => { await reportNotDelivered(orderId); void qc.invalidateQueries({ queryKey: ["declutter", "handover", orderId] }); }, "We told the seller. They have 24 hours to answer."));
-  const handoff = useMutation(act((h: DeliveryHandoff) => setDeliveryHandoff(orderId, h), "Saved. The seller is told."));
+  const gotIt = useMutation(act(async () => { const r = await confirmHandover(orderId); markReviewPrompt(orderId); return r; }, () => t("dso.handoverDone")));
+  const notDelivered = useMutation(act(async () => { await reportNotDelivered(orderId); void qc.invalidateQueries({ queryKey: ["declutter", "handover", orderId] }); }, () => t("dso.toldSeller")));
+  const handoff = useMutation(act((h: DeliveryHandoff) => setDeliveryHandoff(orderId, h), () => t("dso.handoffSaved")));
   const answer = useMutation(act((accept: boolean) => answerDeliveryTime(orderId, accept),
-    (r) => (r === "moved" ? "Delivery time changed." : r === "slot_taken" ? "That time was just taken, so the delivery keeps its time." : "The delivery keeps its time.")));
-  if (booking.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading the delivery…</p>;
+    (r) => (r === "moved" ? t("dso.timeChanged") : r === "slot_taken" ? t("dso.slotTaken") : t("dso.keepsTime"))));
+  if (booking.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dso.loading")}</p>;
   // A failed read is an error with a retry, like every Declutter list (audit 2026-10-28: it was a grey line with no way to try again).
   if (booking.isError || !b) {
-    return <ErrorState variant="inline" title="We couldn't load this delivery." body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} />;
+    return <ErrorState variant="inline" title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} />;
   }
   const can = sellerDeliveryActions(b);
   // AUD31-2: late = the buyer may say it wasn't delivered (past not_delivered_from, never marked delivered).
@@ -149,30 +149,30 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
     <div className="space-y-3" data-seller-delivery-order="">
       <div className="rounded-xl bg-muted/50 px-3 py-2 text-sm space-y-1">
         <p className="font-semibold">
-          {b.status === "needs_time" ? "Pick a new delivery time"
-            : b.slot_start ? `Delivery ${slotLabel(b.slot_start)}` : "Delivery"}
+          {b.status === "needs_time" ? t("dso.pickNew")
+            : b.slot_start ? t("dso.deliveryAt", { when: slotLabel(b.slot_start) }) : t("dso.delivery")}
         </p>
         {/* A3-72 (lead 11-01 5:34 PM + 9:05 PM): what happens at book_by, on both sides. */}
         {b.status === "needs_time" && bookBy && b.order_status === "paid" && (
           <p data-delivery-book-by="">{b.side === "buyer"
-            ? `If no time is picked ${bookByWords(bookBy)}, the order is cancelled and your full payment is refunded.`
-            : `If the buyer picks no time ${bookByWords(bookBy)}, the order is cancelled and they get a full refund.`}</p>
+            ? t("dso.bookByBuyer", { by: bookByWords(bookBy) })
+            : t("dso.bookBySeller", { by: bookByWords(bookBy) })}</p>
         )}
-        {!handoffChips && <p className="text-muted-foreground">{HANDOFF_WORDS[b.handoff].title}{b.side === "seller" ? " (the buyer's choice)" : ""}</p>}
-        {b.side === "seller" && b.dropoff_address && <p>Deliver to: {b.dropoff_address}</p>}
+        {!handoffChips && <p className="text-muted-foreground">{HANDOFF_WORDS[b.handoff].title}{b.side === "seller" ? t("dso.buyersChoice") : ""}</p>}
+        {b.side === "seller" && b.dropoff_address && <p>{t("dso.deliverTo", { address: b.dropoff_address })}</p>}
         {/* Area 06 M13 (11-18): the seller was never told when "Delivered" can be tapped. */}
         {b.side === "seller" && b.order_status === "paid" && b.status === "booked" && !b.delivered_at && !can.markDelivered && (
-          <p data-delivered-later="">You can tap {b.handoff === "hand" ? "Handed over" : "Delivered"} from the delivery time.</p>
+          <p data-delivered-later="">{t(b.handoff === "hand" ? "dso.tapHandedLater" : "dso.tapDeliveredLater")}</p>
         )}
         {b.side === "buyer" && !can.gotIt && !problemOpen && b.order_status === "paid" && b.status === "booked" && !b.delivered_at && (
-          <p data-got-it-later="">You can confirm you got it from the delivery day.</p>
+          <p data-got-it-later="">{t("dso.gotItLater")}</p>
         )}
-        {b.delivered_at && <p>{b.handoff === "hand" ? "Handed over" : "Left at the door"}.{problemOpen ? null : b.side === "buyer" ? " Tap \"I got it\". Something wrong? You have 24 hours to report a problem." : " We asked the buyer to confirm. If they say nothing, you're paid in about 48 hours."}</p>}
+        {b.delivered_at && <p>{t(b.handoff === "hand" ? "dso.wasHanded" : "dso.wasLeft")}{problemOpen ? null : b.side === "buyer" ? ` ${t("dso.afterBuyer")}` : ` ${t("dso.afterSeller")}`}</p>}
       </div>
       {b.delivered_at && b.delivered_photo_path && <DeliveredPhoto path={b.delivered_photo_path} hand={b.handoff === "hand"} at={b.delivered_at} mine={b.side === "seller"} />}
       {handoffChips && (
         <div role="radiogroup" aria-labelledby={`sd-handoff-${orderId}`} className="flex flex-wrap items-center gap-2">
-          <p id={`sd-handoff-${orderId}`} className="w-full text-sm font-medium">When the seller arrives</p>
+          <p id={`sd-handoff-${orderId}`} className="w-full text-sm font-medium">{t("dso.whenArrives")}</p>
           {(["leave", "hand"] as const).map((h) => (
             <ChoicePill key={h} selected={b.handoff === h} disabled={busy} onClick={() => b.handoff !== h && handoff.mutate(h)}>{HANDOFF_WORDS[h].title}</ChoicePill>
           ))}
@@ -180,21 +180,21 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
       )}
       {b.proposed_start && (
         <div className="rounded-xl border border-border px-3 py-2 text-sm space-y-2" role="status">
-          <p>{b.proposed_by === b.side ? `You asked to move it to ${slotLabel(b.proposed_start)}.` : `The ${b.proposed_by} asked to move it to ${slotLabel(b.proposed_start)}.`}</p>
+          <p>{t(b.proposed_by === b.side ? "dso.youAsked" : b.proposed_by === "seller" ? "dso.sellerAsked" : "dso.buyerAsked", { when: slotLabel(b.proposed_start) })}</p>
           <div className="flex flex-wrap gap-2">
-            {can.answerProposal && !noShowWaiting && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => answer.mutate(true)}>Accept the new time</Button>}
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => answer.mutate(false)}>{can.withdrawProposal ? "Take back my request" : "Keep the current time"}</Button>
+            {can.answerProposal && !noShowWaiting && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => answer.mutate(true)}>{t("dso.accept")}</Button>}
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => answer.mutate(false)}>{t(can.withdrawProposal ? "dso.takeBack" : "dso.keepCurrent")}</Button>
           </div>
         </div>
       )}
       {can.markDelivered && !noShowWaiting && (
         <div className="space-y-2">
           <label htmlFor={fileId} className="block text-xs font-medium">
-            {b.handoff === "leave" ? "Photo of the items at the buyer's door (needed, taken there)" : "Photo of the handover (optional, taken at the buyer's address)"}
+            {t(b.handoff === "leave" ? "dso.photoLeave" : "dso.photoHand")}
           </label>
           <PhotoPickButton id={fileId} picked={photo} disabled={busy} onPick={setPhoto} />
           <Button type="button" variant="primary" size="sm" disabled={busy || (b.handoff === "leave" && !photo)} onClick={() => delivered.mutate(undefined)}>
-            {b.handoff === "hand" ? "Handed over" : "Delivered"}
+            {t(b.handoff === "hand" ? "dso.handedBtn" : "dso.deliveredBtn")}
           </Button>
         </div>
       )}
@@ -232,15 +232,15 @@ function DeliveredPhoto({ path, hand, at, mine }: { path: string; hand: boolean;
   const url = useQuery({ queryKey: ["declutter", "handover-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
   // AUD31-5: the seller's own card says "Your photo"; the buyer's names the seller.
   const label = mine
-    ? hand ? "Your photo of the handover" : "Your photo of where you left it"
-    : hand ? "The seller's photo of the handover" : "The seller's photo of where it was left";
+    ? t(hand ? "dso.ph.mineHand" : "dso.ph.mineLeft")
+    : t(hand ? "dso.ph.theirsHand" : "dso.ph.theirsLeft");
   return (
     <figure className="space-y-1.5" data-delivered-photo="">
       <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
         {url.data && <FallbackImg src={url.data} alt={label} className="h-full w-full object-cover" />}
       </div>
-      {url.isSuccess && !url.data && <p className="text-xs" role="alert">The photo couldn't load. Try again in a minute.</p>}
-      <figcaption className="text-ds-13 text-muted-foreground">{label}, taken {LA_WHEN.format(new Date(at))}</figcaption>
+      {url.isSuccess && !url.data && <p className="text-xs" role="alert">{t("dso.ph.failed")}</p>}
+      <figcaption className="text-ds-13 text-muted-foreground">{t("dso.ph.taken", { label, when: orderWhen(at) })}</figcaption>
     </figure>
   );
 }
@@ -253,31 +253,31 @@ function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: s
   const shown = days.find((d) => d.day === day) ?? days[0];
   const propose = useMutation({
     mutationFn: () => proposeDeliveryTime(orderId, slot!),
-    onSuccess: (r) => { toast(r === "booked" ? "Delivery booked." : "Asked. The other side accepts or keeps the current time."); onDone(); },
+    onSuccess: (r) => { toast(r === "booked" ? t("dso.booked") : t("dso.asked")); onDone(); },
     onError: (err) => toast.error(sellerDeliveryErrorMessage(err)),
   });
-  if (times.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading open times…</p>;
-  if (times.isError) return <ErrorState variant="inline" title="We couldn't load the open times." body={sellerDeliveryErrorMessage(times.error)} onRetry={() => void times.refetch()} />;
+  if (times.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dso.loadingTimes")}</p>;
+  if (times.isError) return <ErrorState variant="inline" title={t("dso.timesFailed")} body={sellerDeliveryErrorMessage(times.error)} onRetry={() => void times.refetch()} />;
   // A3-72: a buyer who must pick a time and finds none is told what to do (Report a problem stays on the panel).
   if (!shown && current.status === "needs_time" && current.side === "buyer") {
     return (
       <div className="space-y-2" role="status" data-no-open-times="">
-        <p className="text-sm">The seller has no open delivery times right now. Message them to ask for one, or report a problem.</p>
+        <p className="text-sm">{t("dso.noTimesBuyer")}</p>
         <OrderTalkButton orderId={orderId} side="buyer" trade={trade} />
       </div>
     );
   }
-  if (!shown) return <p className="text-sm text-muted-foreground" role="status">No other delivery times are open in the next two weeks.</p>;
+  if (!shown) return <p className="text-sm text-muted-foreground" role="status">{t("dso.noOtherTimes")}</p>;
   return (
     <div className="space-y-2 rounded-xl border border-border p-3">
-      <div role="radiogroup" aria-label="New delivery day" className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={t("dso.newDay")} className="flex flex-wrap gap-2">
         {days.map((d) => <ChoicePill key={d.day} selected={d.day === shown.day} onClick={() => { setDay(d.day); setSlot(null); }}>{d.label}</ChoicePill>)}
       </div>
-      <div role="radiogroup" aria-label="New delivery time" className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={t("dso.newTime")} className="flex flex-wrap gap-2">
         {shown.slots.map((s) => <ChoicePill key={s} selected={sameSlot(s, slot)} onClick={() => setSlot(s)}>{slotTimeLabel(s, times.data?.slot_minutes)}</ChoicePill>)}
       </div>
       <Button type="button" variant="primary" size="sm" disabled={!slot || propose.isPending} onClick={() => propose.mutate()}>
-        {current.status === "needs_time" && current.side === "buyer" ? "Book this time" : "Ask for this time"}
+        {t(current.status === "needs_time" && current.side === "buyer" ? "dso.bookThis" : "dso.askThis")}
       </Button>
     </div>
   );

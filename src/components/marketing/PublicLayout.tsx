@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar, { navSection } from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -70,6 +70,21 @@ const PublicLayout = ({
   const isWebDesktop = useIsWebDesktop();
   const { user } = useAuthReady();
   const notFoundPath = useNotFoundPathname(); // L8: the 404 keeps the dock, so it keeps the clearance
+  const contentRef = useRef<HTMLDivElement>(null);
+  // Walk 12-1 #59: App.tsx's "Skip to content" points at #main-content, a <main> that holds this page's Navbar too, and
+  // has no tabindex, so the next Tab landed on the header's "Helpr home" again. On the marketing frame the skip link
+  // moves focus to the page body under the header instead. Kept here (a lazy page chunk), not in App.tsx's boot code.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const content = contentRef.current;
+      if (!content || !target?.closest("[data-skip-link]")) return;
+      e.preventDefault();
+      content.focus();
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   // TWO VERSIONS OF EVERY SHARED PAGE — public and signed-in (owner,
   // 2026-08-30: "there should be a public and signed in version of help and
@@ -182,7 +197,7 @@ const PublicLayout = ({
           back affordance that does not exist. The now-unused
           `hideHomeLink` prop was removed with it. */}
 
-      <div className="flex-1">{children}</div>
+      <div ref={contentRef} tabIndex={-1} className="flex-1 outline-none" data-public-content="">{children}</div>
 
       {footer && <Footer landing={landing} />}
     </div>

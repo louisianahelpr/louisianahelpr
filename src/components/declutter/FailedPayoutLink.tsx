@@ -26,7 +26,7 @@ function PayoutSetupLink({ line }: { line: string }) {
   const paused = usePayoutSetupBlock() === "paused";
   useLanguage();
   if (paused || !payoutLineWaitsOnSetup(line)) return null;
-  return <>{" "}<Link to="/profile?tab=payment" className="underline font-semibold" data-payout-setup-link="">{t("dpo.setUp")}</Link></>;
+  return <>{" "}<Link to="/profile?tab=payment" className="link-standard underline font-semibold" data-payout-setup-link="">{t("dpo.setUp")}</Link></>;
 }
 
 /** The seller's payout line, with the payout settings link when the line waits on setup. */

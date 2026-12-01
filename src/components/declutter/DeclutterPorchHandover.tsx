@@ -236,7 +236,7 @@ function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolea
   // While payout setup is not offered (usePayoutSetupPaused), the line never sends the seller to set it up.
   if (!payoutReady) return setupPaused
     ? <>{strongAmount(t("dsl.getOnceReady", { amount: formatPrice(cents), parts }), formatPrice(cents))}</>
-    : <>{strongAmount(t("dsl.getOnceSetup", { amount: formatPrice(cents), parts }), formatPrice(cents))}{" "}<Link to="/profile?tab=payment" className="underline font-semibold" data-payout-setup-link="">{t("dsl.setUpPayouts")}</Link></>;
+    : <>{strongAmount(t("dsl.getOnceSetup", { amount: formatPrice(cents), parts }), formatPrice(cents))}{" "}<Link to="/profile?tab=payment" className="link-standard underline font-semibold" data-payout-setup-link="">{t("dsl.setUpPayouts")}</Link></>;
   const ends = checkWindowEnds(handedOverAt);
   return ends
     ? <>{strongAmount(t("dsl.getPaidOn", { amount: formatPrice(cents), parts, day: payoutDayAfterWindow(ends) }), formatPrice(cents))}</>

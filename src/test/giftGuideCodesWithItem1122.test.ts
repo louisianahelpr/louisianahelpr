@@ -23,8 +23,9 @@ const GUIDES = ["her", "him", "kids"] as const;
 const chunk = (slug: string) => (JSON.parse(readFileSync(`src/content/giftGuidePicks/${slug}.json`, "utf8")) as { picks: Pick[] }).picks;
 const storeName = (p: Pick) => RESEARCHED_STORES[p.store]?.name ?? "";
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-// The day the pages were built (codes that ended before it are already gone from the data).
-const TODAY = "2026-11-22";
+// The day the pages were last built (codes that ended before it are already gone from the data). Guides audit 12-01 B4:
+// the 12-01 rows (XT25 and TAKE25 had ended; CYBER20 and CYBER run to Dec 6).
+const TODAY = "2026-12-01";
 
 describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => {
   const picks = GUIDES.flatMap((g) => chunk(g).map((p) => ({ ...p, guide: g })));
@@ -53,7 +54,7 @@ describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => 
     }
   });
 
-  it("Camp Snap's LEXILOMBAS7 is on her Camp Snap pick (no end date), and XT25 on the xtratuf.com boots until Nov 29", () => {
+  it("Camp Snap's LEXILOMBAS7 is on her Camp Snap pick (no end date), and XTRATUF's running CYBER20 on the xtratuf.com boots through Dec 6 (XT25 ended Nov 29; guides audit 12-01 B4)", () => {
     const her = chunk("her");
     const camp = her.find((p) => p.store === "store-camp-snap");
     expect(camp?.code).toBe("LEXILOMBAS7");
@@ -63,10 +64,10 @@ describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => 
     expect(HER_ADDS_1122.find((p) => p.store === "store-camp-snap")?.code).toBe("LEXILOMBAS7");
     const boots = chunk("him").filter((p) => p.store === "store-xtratuf");
     expect(boots.length).toBe(2);
-    for (const b of boots) expect([b.code, b.codeEnds]).toEqual(["XT25", "2026-11-29"]);
+    for (const b of boots) expect([b.code, b.codeEnds]).toEqual(["CYBER20", "2026-12-06"]);
     // A MUCK pick on Amazon gets no code (Muck Boot's codes do not work there); the Arctic Pro at muckbootcompany.com (since
-    // the 11-24 switch, scripts/giftGuideOwner1124.mjs) carries Muck Boot's TAKE25.
-    for (const p of chunk("him").filter((x) => /muck/i.test(x.name))) expect(p.code).toBe(p.store === "store-muck-boot" ? "TAKE25" : undefined);
+    // the 11-24 switch, scripts/giftGuideOwner1124.mjs) carries Muck Boot's running code (CYBER since TAKE25 ended Nov 28).
+    for (const p of chunk("him").filter((x) => /muck/i.test(x.name))) expect(p.code).toBe(p.store === "store-muck-boot" ? "CYBER" : undefined);
     expect(chunk("him").filter((x) => x.store === "store-muck-boot").length).toBe(1);
   });
 

@@ -10,6 +10,8 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents); | return itemPriceLabel(l.price_cents);
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx | { value: "", label: t("dbuy.gift.cardOnly") }, | { value: "", label: "Pay by card only" },
  * @mutate src/components/declutter/DeclutterCartRemove.tsx | {t("dbuy.rm.remove")} | Remove
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <SheetHero title={t("dhs.haveIt")} /> | <SheetHero title="Do you have it?" />
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li> | <li>If they say they were there, Louisiana Helpr looks at both sides.</li>
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={reasons.map(([r, words]) => ({ value: r, label: words }))} />
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t("dpf.send")}</Button> | onClick={() => send.mutate()}>Send</Button>
@@ -31,6 +33,7 @@ import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import type { CartLine } from "@/lib/declutter/api";
 import { ProblemForm } from "@/components/declutter/DeclutterProblemForm";
 import { PROBLEM_REASONS } from "@/components/declutter/problemReasons";
+import { GotItSheet, NoShowSheet, PickedUpSheet } from "@/components/declutter/DeclutterHandoverSheets";
 
 const line: CartLine = {
   line_id: "l1", item_id: null, item_title: "Picture frame set", my_side: "buyer", seller_id: "s1", price_cents: 2000,
@@ -129,5 +132,34 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     expect(src).toContain('const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });');
     expect(src).not.toMatch(/of 3 strikes/);
     expect(es["dsl.sw.strikesNow"]).toBe("Tiene {n} de 3 faltas.");
+  });
+
+  it("the handover sheets (Do you have it?, didn't show, picked up) follow the language; role words too", async () => {
+    const sheets = () => render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GotItSheet open onOpenChange={() => {}} orderId="o1" porch={false} who="the seller" pending={false} onConfirm={() => {}} onProblem={() => {}} />
+        <NoShowSheet open onOpenChange={() => {}} side="buyer" who="the seller" pending={false} onConfirm={() => {}} />
+        <NoShowSheet open onOpenChange={() => {}} side="seller" who="Hallie" pending={false} onConfirm={() => {}} />
+        <PickedUpSheet open onOpenChange={() => {}} who="the buyer" pending={false} onConfirm={() => {}} />
+      </QueryClientProvider>,
+    );
+    const english = ["Do you have it?", "ask the seller for a refund", "Something's not right", "I got it", "The seller didn't show?", "Hallie didn't pick up?",
+      "we look at both sides", "Report it", "Did the buyer take it?", "Not yet", "Picked up"];
+    sheets();
+    let text = document.body.textContent ?? "";
+    for (const w of english) expect(text, w).toContain(w);
+    // #152: the "we" voice, never "Louisiana Helpr looks at both sides".
+    expect(text).not.toContain("Louisiana Helpr looks");
+    cleanup();
+    setLang("es");
+    await ensureLangLoaded();
+    sheets();
+    text = document.body.textContent ?? "";
+    for (const w of english) expect(text, w).not.toContain(w);
+    for (const w of ["¿Lo tiene?", "pedir un reembolso si algo está mal. Luego la venta es final y el vendedor recibe el pago", "Algo no está bien", "Lo recibí", "¿El vendedor no llegó?", "¿Hallie no lo recogió?", "revisamos las dos versiones", "Reportarlo", "¿Se lo llevó el comprador?"]) {
+      expect(text, w).toContain(w);
+    }
+    // A role word never lands after "a" or "de" as "a el" / "de el".
+    expect(text).not.toMatch(/\b(a|de) el (vendedor|comprador)\b/);
   });
 });

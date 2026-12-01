@@ -5,7 +5,7 @@
  * @mutate src/App.tsx |       <Route path="/hire/:service/:town" element={<RouteErrorBoundary>{routeEl(<PageTransition><HireTownPage /></PageTransition>)}</RouteErrorBoundary>} /> |
  * F063: the 760px column and the chips.
  * @mutate src/pages/info/HireTownPage.tsx | const TOWN_COLUMN = NARROW_COLUMN; | const TOWN_COLUMN = "page-measure";
- * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{service.pageLabel ?? service.label} in {t.name}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)}>{service.pageLabel ?? service.label} in {t.name}</Link></li>
+ * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></li>
  * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={`/browse?cat=${category}`} />; |   if (category) return <NotFound />;
  * @mutate src/pages/info/HireTownPage.tsx |   return (JOB_CATEGORY_VALUES as readonly string[]).includes(value) ? value : null; |   return value \|\| null;
  * @mutate src/pages/info/HireTownPage.tsx |   if (!page) return <NotFound />; |   if (!page) return <TownPage service={TOWN_PAGE_SERVICES[0]} town={TOWN_PAGE_TOWNS[0]} />;

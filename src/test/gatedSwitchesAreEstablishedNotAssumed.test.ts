@@ -47,7 +47,10 @@ function gatedChildLabels(): string[] {
   // Each SwitchRow spans from its `disabled={…}` to its `ariaLabel="…"`.
   // Home & account 11-30: a label may come from the dictionary (ariaLabel={t("np.sh.aria")}); read its English.
   const enWord = (key: string) => {
-    const hit = prefsWords.match(new RegExp(`"${key.replace(/\./g, "\\.")}":\\s*"([^"]+)"`));
+    // Plain string search for the key (no RegExp built from it), then the quoted value after it.
+    const at = prefsWords.indexOf(`"${key}":`);
+    expect(at, `${key} has no English in enNotifPrefs.ts`).toBeGreaterThan(-1);
+    const hit = prefsWords.slice(at + key.length + 3).match(/^\s*"([^"]+)"/);
     expect(hit, `${key} has no English in enNotifPrefs.ts`).not.toBeNull();
     return hit![1];
   };

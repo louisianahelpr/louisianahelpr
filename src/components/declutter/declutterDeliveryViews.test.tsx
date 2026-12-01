@@ -372,7 +372,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   });
 
   // Audit 3 (A3-2): with location off, "Nearest first" said "...confirm you're at the pickup address".
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | "Turn on location to see the nearest deliveries first." | declutterErrorMessage(err)
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | err.message === "location_required" ? tr("ddv.locErr") : declutterErrorMessage(err)), | err.message === "location_required" ? declutterErrorMessage(err) : declutterErrorMessage(err)),
   it("Nearest first with location off asks for location to sort, not about a pickup address", async () => {
     position.off = true;
     const { toast } = await import("sonner");

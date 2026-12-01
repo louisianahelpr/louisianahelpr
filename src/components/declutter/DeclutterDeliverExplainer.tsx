@@ -10,6 +10,8 @@ import { ChevronDown, Truck } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { deliveryPriceCents, helprTakeHomeCents } from "@/lib/declutter/delivery";
 import { formatPrice } from "@/lib/declutter/distance";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 /** The example trip the card prices: 5 road miles. */
 export const EXAMPLE_MILES = 5;
@@ -18,9 +20,11 @@ export const EXAMPLE_MILES = 5;
  * `collapsed` (audit DD D1): once the Helpr has a car saved, the card folds to its title, a button that opens it again.
  */
 export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean }) {
+  // Audit 11-30 #41: in the member's language (enDeclSell ddv.*).
+  const { t } = useLanguage();
   const [opened, setOpened] = useState<boolean | null>(null);
   const open = opened ?? !collapsed;
-  const title = "Deliver Declutter items and get paid";
+  const title = t("ddv.title");
   const small = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"]));
   const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"]));
   return (
@@ -41,27 +45,20 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
       <CollapsibleContent className="space-y-2">
       {/* Design audit 11-17 #18: three dense paragraphs (~110 words) opened the tab. Two short lines now; the steps and
           the rules sit behind "How deliveries work". */}
-      <p className="text-sm text-muted-foreground" data-deliver-what="">Pick up from a neighbor, drop at the buyer&apos;s door.</p>
+      <p className="text-sm text-muted-foreground" data-deliver-what="">{t("ddv.what")}</p>
       <p className="text-sm text-foreground" data-deliver-pay="">
-        A {EXAMPLE_MILES}-mile trip pays you <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, or{" "}
-        <span className="font-semibold tabular-nums">{formatPrice(large)}</span> for a large item. Tips are all yours.
+        {t("ddv.payA", { miles: EXAMPLE_MILES })} <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, {t("ddv.payOr")}{" "}
+        <span className="font-semibold tabular-nums">{formatPrice(large)}</span> {t("ddv.payLarge")}
       </p>
       <details className="group" data-deliver-how="">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
-          How deliveries work
+          {t("ddv.how")}
           <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <div className="space-y-2 pb-1">
-          <p className="text-sm text-muted-foreground">
-            When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the
-            seller&apos;s, take a photo there, and leave it at the buyer&apos;s door with a photo. You need a car, and a
-            truck for large items. Every delivery shows your pay before you take it.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("ddv.howBody")}</p>
           {/* BUY-45: the rules helpr_task_accept and helpr_task_sweep apply (20261031102758, 20261031014011). */}
-          <p className="text-sm text-muted-foreground" data-deliver-rules="">
-            You can have 2 deliveries taken and not yet picked up at a time. If you don&apos;t pick it up within 2 hours of the
-            pickup time, it goes to another Helpr and you get a delivery strike.
-          </p>
+          <p className="text-sm text-muted-foreground" data-deliver-rules="">{t("ddv.rules")}</p>
         </div>
       </details>
       </CollapsibleContent>

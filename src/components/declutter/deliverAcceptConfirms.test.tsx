@@ -9,7 +9,7 @@
  *
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] }); |
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx | queryFn: () => fetchTaskPickupWindows(taskId), enabled } | queryFn: () => fetchTaskPickupWindows(taskId) }
- * @mutate src/components/declutter/DeliverVehicleForm.tsx |       {save.isSuccess && <p className="text-sm font-medium" role="status">Vehicle saved.</p>} |
+ * @mutate src/components/declutter/DeliverVehicleForm.tsx |       {save.isSuccess && <p className="text-sm font-medium" role="status">{t("ddv.v.saved")}</p>} |
  * @mutate src/components/declutter/DeliverVehicleForm.tsx | onCheckedChange={(v) => { save.reset(); setCar(v === true); }} /> | onCheckedChange={(v) => { setCar(v === true); }} />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,7 +95,7 @@ describe("Deliver: accepting confirms, and asks nothing more of the taken task (
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
     // The list re-read after the accept says so (wait for that, then the absence: waitForEmptyIsVacuous).
     // Q2577 (audit 1102a): the empty list wears Selling's empty card (icon, dashed edge), not a bare grey line.
-    // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeclutterEmptyCard icon={Truck} title="No deliveries to take right now" data-deliver-open-empty=""> | <DeclutterEmptyCardX icon={Truck} title="No deliveries to take right now" data-deliver-open-empty="">
+    // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty=""> | <DeclutterEmptyCardX icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">
     const empty = await screen.findByText("No deliveries to take right now");
     expect(empty.closest("[data-empty-card]")).not.toBeNull();
     expect(screen.queryByText("Blue mug")).toBeNull();

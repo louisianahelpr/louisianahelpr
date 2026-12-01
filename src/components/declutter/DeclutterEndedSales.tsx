@@ -11,7 +11,7 @@ import { PackageX } from "lucide-react";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import "@/lib/i18n/enDeclutter";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 
 /** The seller's ended sales: the same read and key as the Selling counts, so this adds no request. */
 export function useEndedSales(): CartLine[] {
@@ -27,7 +27,7 @@ export function endedOnPrefix(closedAt: string | null | undefined): string {
   if (!closedAt) return "";
   const day = new Date(closedAt);
   if (Number.isNaN(day.getTime())) return "";
-  return `${day.toLocaleDateString([], { month: "short", day: "numeric" }).replace(/ /g, "\u00a0")} · `;
+  return `${day.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }).replace(/ /g, "\u00a0")} · `;
 }
 
 /** What happened to an ended sale, from the seller's side. No amounts (the notices carry them); no fee words. */

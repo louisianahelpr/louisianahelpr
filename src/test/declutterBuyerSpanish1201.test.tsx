@@ -1,0 +1,99 @@
+/**
+ * Audit 12-1 #6 (High, declutter-buyer): the buyer's money path (checkout card, Remove, the gift card picker, the order
+ * cards' refund / cancelled / ended lines) stayed English in Español. And #42 / #43 (Medium): the Ended row and a
+ * one-item checkout line printed the seller's pre-fee price ($25) beside the buyer's one price ($26.95, owner 11-27
+ * "one price, fee included"). These render each piece in Spanish and fail on the old English, and pin the prices.
+ *
+ * @mutate src/components/declutter/BuyingOrders.tsx | case "declined": return t("dbuy.rf.declined"); | case "declined": return "Handed over. The seller said no to your refund.";
+ * @mutate src/components/declutter/BuyingOrders.tsx | return line.status === "missed" ? t("dbuy.end.ranOut") : t("dbuy.end.sellerCalledOff"); | return line.status === "missed" ? "The time to check out ran out. Nothing was charged." : t("dbuy.end.sellerCalledOff");
+ * @mutate src/components/declutter/BuyingOrders.tsx | {buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | {itemPriceLabel(line.price_cents)}</span>}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents); | return itemPriceLabel(l.price_cents);
+ * @mutate src/components/declutter/DeclutterGiftPicker.tsx | { value: "", label: t("dbuy.gift.cardOnly") }, | { value: "", label: "Pay by card only" },
+ * @mutate src/components/declutter/DeclutterCartRemove.tsx | {t("dbuy.rm.remove")} | Remove
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { es } from "@/lib/i18n/es";
+import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { EndedLine, refundStanding } from "@/components/declutter/BuyingOrders";
+import { DeclutterGiftPicker, giftSplitWords } from "@/components/declutter/DeclutterGiftPicker";
+import { RemoveFromCart } from "@/components/declutter/DeclutterCartRemove";
+import { cartLinePriceLabel } from "@/components/declutter/DeclutterTradeViews";
+import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
+import type { CartLine } from "@/lib/declutter/api";
+
+const line: CartLine = {
+  line_id: "l1", item_id: null, item_title: "Picture frame set", my_side: "buyer", seller_id: "s1", price_cents: 2000,
+  status: "missed", checkout_by: "2026-11-14T00:00:00Z", order_id: null, order_status: null, handover: null,
+  premium_cents: null, total_cents: null, porch_ok: false, closed_at: "2026-11-15T17:00:00Z",
+};
+
+const show = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ul><EndedLine line={line} /><EndedLine line={{ ...line, line_id: "l2", source: "swap" }} /></ul>
+      <RemoveFromCart line={{ line_id: "l1", item_title: "Oak chair" }} />
+      <DeclutterGiftPicker gifts={[{ id: "g1", amountCents: 1000, expiresAt: null } as never]} value={null} onChange={() => {}} split={null} error={null} />
+    </QueryClientProvider>,
+  );
+
+const ENGLISH = ["The time to check out ran out", "A pickup wasn't chosen", "Trade offer", "Remove", "Use my $10 gift card", "Pay by card only", "Gift card"];
+
+describe("the buyer's checkout and order cards follow the member's language, at the one buyer price (audit 12-1 #6, #42, #43)", () => {
+  afterEach(() => {
+    cleanup();
+    __resetLangForTests();
+  });
+
+  it("every new dbuy.co/rm/gift/rf/cx/end word has its Spanish twin, and es.ts carries it", () => {
+    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^dbuy\.(co|rm|gift|rf|cx|end)\./.test(k));
+    expect(keys.length).toBeGreaterThan(70);
+    for (const k of keys) {
+      expect(es[k], k).toBe(esDeclPanels[k]);
+      // "Pago {n}" etc. differ; only a word identical in both languages would be suspect.
+      expect(esDeclPanels[k], `${k} still English`).not.toBe(enDeclBuy[k]);
+    }
+  });
+
+  it("#42: the Ended row shows the buyer's fee-included price, not the seller's $20", () => {
+    const { container } = render(<ul><EndedLine line={line} /></ul>);
+    const text = container.textContent ?? "";
+    expect(buyerPriceLabel(2000)).not.toBe("$20");
+    expect(text).toContain(buyerPriceLabel(2000));
+    expect(text).not.toMatch(/\$20(?![.\d])/);
+  });
+
+  it("#43: a one-item checkout line is the fee-included price; 2+ items keep the item price (one fee on the total)", () => {
+    expect(cartLinePriceLabel({ price_cents: 2500, source: "buy" } as never, 1, "Trade", "Free")).toBe(buyerPriceLabel(2500));
+    expect(cartLinePriceLabel({ price_cents: 2500, source: "buy" } as never, 1, "Trade", "Free")).not.toBe("$25");
+    expect(cartLinePriceLabel({ price_cents: 2500, source: "buy" } as never, 2, "Trade", "Free")).toBe("$25");
+    expect(cartLinePriceLabel({ price_cents: 0, source: "swap" } as never, 1, "Intercambio", "Gratis")).toBe("Intercambio");
+    expect(cartLinePriceLabel({ price_cents: 0, source: "buy" } as never, 1, "Trade", "Gratis")).toBe("Gratis");
+  });
+
+  it("English: the old words", () => {
+    const { container } = show();
+    for (const w of ENGLISH) expect(container.textContent, w).toContain(w);
+    expect(refundStanding("declined")).toBe("Handed over. The seller said no to your refund.");
+    expect(giftSplitWords(null)).toBe("Your gift card pays first. What's left goes on your card.");
+  });
+
+  it("Spanish: no English line is left", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = show();
+    const text = container.textContent ?? "";
+    for (const w of ENGLISH) expect(text, w).not.toContain(w);
+    for (const w of ["Se acabó el tiempo para pagar", "No se eligió una recogida", "Oferta de intercambio", "Quitar", "Usar mi tarjeta de regalo de $10", "Pagar solo con tarjeta", "Tarjeta de regalo"]) {
+      expect(text, w).toContain(w);
+    }
+    // Dates in Spanish ("15 nov"), not "Nov 15".
+    expect(text).not.toMatch(/Nov\s15/);
+    expect(refundStanding("declined")).toBe("Entregado. El vendedor rechazó su reembolso.");
+    expect(refundStanding("agreed", false, { refund_cents: 2000, refund_status: "succeeded" } as never)).toBe("Reembolso parcial: $20 de vuelta a su tarjeta.");
+    expect(giftSplitWords(null)).toBe("Su tarjeta de regalo paga primero. Lo que falte va a su tarjeta.");
+  });
+});

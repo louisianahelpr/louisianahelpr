@@ -1,3 +1,5 @@
+import { wordInLang } from "@/lib/i18n/inLang";
+
 /**
  * Board 186 (wallet pay), owner decision 2026-10-21: no embedded wallet buttons before launch; the pay
  * button says, in one line, how the next (Stripe-hosted) page lets the poster pay, naming ONLY the wallets
@@ -16,4 +18,10 @@ export const LIVE_WALLETS: readonly string[] = ["Apple Pay", "Google Pay"];
 export function payNextLine(wallets: readonly string[] = LIVE_WALLETS): string {
   const ways = ["card", ...wallets];
   return `Next: pay by ${ways.join(", ")} or bank on a secure page.`;
+}
+
+/** payNextLine in the reader's language (audit 12-1 High #4): English word for word; Spanish names "tarjeta". */
+export function payNextInLang(wallets: readonly string[] = LIVE_WALLETS): string {
+  const card = wordInLang("postJob.m.card", "card");
+  return wordInLang("postJob.m.payNext", payNextLine(wallets), { ways: [card, ...wallets].join(", ") });
 }

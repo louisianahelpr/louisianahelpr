@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { hapticLight } from "@/lib/haptics";
 import { taxKindsFor } from "@/lib/salesTax";
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
 
 export type JobTaxKind = "item_repair" | "fabric_cleaning" | "clothes_cleaning" | "clothing_alterations";
 
@@ -40,6 +42,7 @@ export function TaxKindQuestion({
   taxKind: JobTaxKind | null;
   setTaxKind: (next: JobTaxKind | null) => void;
 }) {
+  const { t } = useLanguage();
   const offered = taxKindsFor(category);
   const options = OPTIONS.filter((o) => o.value === null || offered.includes(o.value));
   // Jobs audit 11-21 (G12): the five large cards took about a phone screen on every cleaning or handyman post, where
@@ -52,13 +55,13 @@ export function TaxKindQuestion({
       // Polish audit 11-27 #10: a flat row under a hairline, not a bordered box. Guard: src/test/postJobNoCardsInCards1127.test.ts.
       <div className="flex items-center justify-between gap-3 border-t border-border pt-3" data-flat-row="" data-tax-kind-question="" data-tax-kind-collapsed="">
         <p className="min-w-0 text-ds-14">
-          <span className="font-semibold">Sales tax:</span> none of these jobs
+          <span className="font-semibold">{t("postJob.tax.row")}</span> {t("postJob.tax.none")}
           <span className="block text-ds-11 font-sans leading-snug" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            Taxed only if it fixes an item, cleans carpet, furniture or clothes, or alters clothes.
+            {t("postJob.tax.rowNote")}
           </span>
         </p>
         <Button type="button" variant="link" size="sm" className="shrink-0 px-0 text-ds-14 font-semibold" onClick={() => setOpen(true)} data-tax-kind-change="">
-          Change
+          {t("postJob.tax.change")}
         </Button>
       </div>
     );

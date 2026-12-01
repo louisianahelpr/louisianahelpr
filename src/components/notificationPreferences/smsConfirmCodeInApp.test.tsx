@@ -6,7 +6,7 @@
  *
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | const res = await supabase.rpc("confirm_sms_code", { p_code: code.trim() }); | const res = await supabase.rpc("confirm_sms_code", { p_code: "" });
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |         if (next.sms_opt_in) queryClient.setQueryData(smsConsentQueryKey(user.id), next); |         void next;
- * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |           : "That code didn't work. Check the newest text from us and try again.", |           : "",
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |           : t("np.sms.badCode"), |           : "",
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

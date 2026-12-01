@@ -2,11 +2,12 @@
  * Q2870 (audit 11-30 High #8 follow-up): a text-alerts opt-in made from the SPANISH consent box must be recorded
  * under the Spanish consent version. The card tells set_sms_consent which language the box was shown in
  * (p_lang); the server maps 'es' to 'sms-v2-es' (migration 20261201083040, PGlite proof
- * src/test/pglite/smsConsentSpanishVersion.pglite.mjs). Until that migration is live the 3-argument call answers
- * PGRST202, and the card asks again the old way rather than failing the opt-in.
+ * src/test/pglite/smsConsentSpanishVersion.pglite.mjs). An English opt-in keeps the 2-argument call (the server's
+ * default is 'en'), so it works before and after that migration; only a Spanish one sends p_lang (lander, train 12-01:
+ * no PGRST202 fallback, src/test/missingRpcIsNamed.test.ts).
  *
- * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | optIn ? { ...args, p_lang: getLang() } : args | args
- * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |       if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args); |       void 0;
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | optIn && getLang() === "es" ? { ...args, p_lang: "es" } : args | args
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | optIn && getLang() === "es" ? { ...args, p_lang: "es" } : args | optIn ? { ...args, p_lang: getLang() } : args
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | font-semibold">{t("np.sms.codeLabel")}</Label> | font-semibold">Code from the text</Label>
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -73,16 +74,16 @@ describe("Q2870: the text-alerts opt-in says which language its consent was show
     expect(screen.queryByText(/We texted|Code from the text|Cancel this request/)).toBeNull();
   });
 
-  it("English box: p_lang 'en'", async () => {
+  it("English box: the 2-argument call (the server's default is English), the one older and newer servers both take", async () => {
     await optIn();
     await waitFor(() => expect(setCalls()).toHaveLength(1));
-    expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123", p_lang: "en" });
+    expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123" });
   });
 
-  it("before the migration is live (PGRST202), it asks again without p_lang and the request still goes in", async () => {
+  it("an English opt-in still goes in while the 3-argument form is not live yet (one call, no retry)", async () => {
     threeArgMissing = true;
     await optIn();
-    await waitFor(() => expect(setCalls()).toHaveLength(2));
-    expect(setCalls()[1][1]).toEqual({ p_opt_in: true, p_phone: "3375550123" });
+    await waitFor(() => expect(setCalls()).toHaveLength(1));
+    expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123" });
   });
 });

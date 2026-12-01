@@ -115,6 +115,8 @@ describe("a confirmed YES is never undone by a stale Waiting card", () => {
   it("re-reads while waiting, and Cancel keeps alerts on when the YES already landed", () => {
     const card = read("src/components/notificationPreferences/SmsAlertsCard.tsx");
     expect(card).toContain("refetchInterval: (q) => (smsConfirmWaitingFresh(q.state.data) ? 3000 : false),");
-    expect(card).toMatch(/if \(!optIn && pendingPhone && !optedIn\) \{ const fresh = \(await refetch\(\)\)\.data; if \(fresh\?\.sms_opt_in\) \{ toast\.success\("Text alerts are on\."\); return; \} \}/);
+    // Round 2 (12-01, audit 11-30 #8 rest): the toast's words come from the dictionary (np.sms.onToast, English unchanged).
+    expect(card).toMatch(/if \(!optIn && pendingPhone && !optedIn\) \{ const fresh = \(await refetch\(\)\)\.data; if \(fresh\?\.sms_opt_in\) \{ toast\.success\(t\("np\.sms\.onToast"\)\); return; \} \}/);
+    expect(read("src/lib/i18n/enNotifPrefs.ts")).toContain('"np.sms.onToast": "Text alerts are on.",');
   });
 });

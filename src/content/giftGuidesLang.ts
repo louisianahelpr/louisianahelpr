@@ -13,6 +13,7 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { getLang } from "@/lib/i18n/currentLang";
+import { loadModule } from "@/lib/loadModule";
 
 type Node = Record<string, unknown>;
 
@@ -26,13 +27,16 @@ function emit() {
   for (const l of listeners) l();
 }
 
+/** The Spanish words' chunk, loaded alone (src/test/dynamicImportThenDoesNoWork.test.ts); null on a prevented preload. */
+const spanishWords = () => loadModule(() => import("./giftGuidesEs"));
+
 /** Fetch the Spanish words (once). Resolves when they are in, or quietly stays English if the chunk fails. */
 function loadGuideSpanish(): Promise<void> {
   if (es) return Promise.resolve();
   if (!loading) {
-    loading = import("./giftGuidesEs").then(
+    loading = spanishWords().then(
       (m) => {
-        // A prevented preload (recovery reload under way) resolves undefined: stay English, retry next time.
+        // A prevented preload (recovery reload under way) resolves null: stay English, retry next time.
         if (!m?.giftGuidesEs) {
           loading = null;
           return;

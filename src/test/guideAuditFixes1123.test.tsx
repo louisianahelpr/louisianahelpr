@@ -316,7 +316,8 @@ describe("8. Lows (#17, I3, I4)", () => {
 
   it("Escape on Sort and Filter focuses their button; the tip's Close focuses the menu button", () => {
     const share = src("src/pages/info/giftGuides/GiftGuideShare.tsx");
-    expect(share.split('wrap.current?.querySelector<HTMLElement>("button")?.focus();').length - 1).toBe(2);
+    // Escape on Sort, Escape on Filter, and (audit 11-30 #58, round 2) the Kids panel's "Show N gifts", which closes it.
+    expect(share.split('wrap.current?.querySelector<HTMLElement>("button")?.focus();').length - 1).toBe(3);
     expect(src("src/pages/info/giftGuides/GiftGuideMenuHint.tsx")).toContain('document.querySelector<HTMLElement>("[data-gift-head-menu]")?.focus()');
   });
 });

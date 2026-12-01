@@ -159,8 +159,8 @@ export const HIM_AMAZON_MORE_1121 = [
   ["B002OSXDTG", 129.95, "31k8tX0z0KL", "LaCrosse Burly Air Grip 18 in. Boots", "LaCrosse", "boots", 4, "Tall rubber boots built for the marsh."],
   ["B00AQG9MGG", 88.92, "31ZTfBVeDRL", "MUCK Chore Cool Tall Boot", "MUCK", "boots", 4, "Tall, breathable work boots for the yard and barn."],
   // RATE SWITCH 11-21 night (Commission-rates-search-1121-night.md): was Amazon B0998FYXLS at 4% ($93.75); the same Mossy Oak Bottomland boot (xmabmob)
-  // at xtratuf.com through CJ at 15%, $125 list, $93.75 with XT25 (through Nov 29), the Amazon price.
-  { name: "XTRATUF Mossy Oak Bottomland Ankle Deck Boot", brand: "XTRATUF", line: "Deck boots in Mossy Oak Bottomland camo.", href: "https://www.anrdoezrs.net/click-101930553-15735628?url=https%3A%2F%2Fxtratuf.com%2Fproducts%2Fxmabmob", image: "https://cdn.shopify.com/s/files/1/0676/1385/1803/files/XMABMOB_gray_main_720x720_d16b4d27-7fc1-4833-a83f-06939c86fdb4.jpg", store: "store-xtratuf", sortPrice: 125, price: 125, commission: 15, type: "boots", code: "XT25", codeEnds: "2026-11-29" },
+  // at xtratuf.com through CJ at 15%, $125 list (XT25, which made it the Amazon price, ended Nov 29; CYBER20, 20% off sitewide, runs Nov 30 - Dec 6).
+  { name: "XTRATUF Mossy Oak Bottomland Ankle Deck Boot", brand: "XTRATUF", line: "Deck boots in Mossy Oak Bottomland camo.", href: "https://www.anrdoezrs.net/click-101930553-15735628?url=https%3A%2F%2Fxtratuf.com%2Fproducts%2Fxmabmob", image: "https://cdn.shopify.com/s/files/1/0676/1385/1803/files/XMABMOB_gray_main_720x720_d16b4d27-7fc1-4833-a83f-06939c86fdb4.jpg", store: "store-xtratuf", sortPrice: 125, price: 125, commission: 15, type: "boots", code: "CYBER20", codeEnds: "2026-12-06" },
   ["B0FY9LPSCW", 30, "31i+57DEsXL", "Columbia Ratchet Strap Snapback Hat", "Columbia", "hat", 4, "An easy snapback for every day."],
   // RATE SWITCH 11-21 night (Commission-rates-search-1121-night.md): was Amazon B0DQF73JH4 at 4% ($30); the same TNF Black beanie (NF0A8CHE 001) at
   // JD Sports at 15% (p-109003932), $35. Photo: JD Sports' own product shot.
@@ -282,9 +282,9 @@ export const HIM_1121 = [
   // SWITCHED 11-21 (owner, via lead: "xtratuf in the guide"; the Him guide and cover use XTRATUF from xtratuf.com, not
   // Amazon): was Amazon B08Q1RN656 at 4% ($93.75, Duck Camo). Owner ~10:15 PM: "do a different color for the boot because
   // the cup is the same print": the classic Chocolate/Tan Men's Ankle Deck Boot (style 22734) at xtratuf.com through CJ
-  // at 15%, $115 on xtratuf.com 2026-11-21 (products/22734.json), with code XT25 (25% off, through Nov 29). The code
-  // rides on this card only (owner: "you can put the code with the item"); the chip hides after codeEnds.
-  { name: "XTRATUF Ankle Deck Boot", brand: "XTRATUF", line: "Waterproof deck boots for the boat and the yard.", href: "https://www.anrdoezrs.net/click-101930553-15735628?url=https%3A%2F%2Fxtratuf.com%2Fproducts%2F22734", image: "https://cdn.shopify.com/s/files/1/0676/1385/1803/files/22734_gray_main_720x720_4234e2d7-b576-4907-bb67-594af369ef72.jpg", store: "store-xtratuf", sortPrice: 115, price: 115, commission: 15, type: "boots", code: "XT25", codeEnds: "2026-11-29" },
+  // at 15%, $115 on xtratuf.com 2026-11-21 (products/22734.json), with code XT25 (25% off, ended Nov 29); since
+  // Nov 30 XTRATUF's CYBER20 (20% off sitewide, through Dec 6, src/content/giftGuideCodes.json). The code rides on this card only (owner: "you can put the code with the item"); the chip hides after codeEnds.
+  { name: "XTRATUF Ankle Deck Boot", brand: "XTRATUF", line: "Waterproof deck boots for the boat and the yard.", href: "https://www.anrdoezrs.net/click-101930553-15735628?url=https%3A%2F%2Fxtratuf.com%2Fproducts%2F22734", image: "https://cdn.shopify.com/s/files/1/0676/1385/1803/files/22734_gray_main_720x720_4234e2d7-b576-4907-bb67-594af369ef72.jpg", store: "store-xtratuf", sortPrice: 115, price: 115, commission: 15, type: "boots", code: "CYBER20", codeEnds: "2026-12-06" },
   // COMMISSION SWITCH 11-21: was Amazon B001DPHF4U at 4%; the same OD green Grange 18", same $99.95, at Dillard's at 8%.
   { name: "LaCrosse Grange Rubber Boot", brand: "LaCrosse", line: "Tall rubber boots made for mud and marsh.", href: shopmy("p-108736038"), image: "https://dimg.dillards.com/is/image/DillardsZoom/zoom/lacrosse-mens-grange-18-tall-waterproof-rubber-hunting-work-boots/00000000_zi_ac01ed80-ad36-4d40-8cca-066a3f05fcbd.jpg", store: "store-dillards", sortPrice: 99.95, price: 99.95, commission: 8, type: "boots" },
   // COMMISSION SWITCH 11-21: was Amazon B0FKCJNHWB at 1%; the same Theragun Prime 6th Gen in black, same $189.99, at
@@ -382,7 +382,7 @@ export const KIDS_PLAY_1122 = [
   // owner 11-22 kids picks 2 (builder-guide-kids2): prices read from the store pages 11-22. Step2 water table is a ShopMy-created Target link (4%), logged in ShopMy-links-created-1122.md.
   ["109218761", 84.99, "https://target.scene7.com/is/image/Target/GUEST_e24e9f30-ae18-4fd5-b2c0-e0bee49629b0", "Step2 Rain Showers Splash Pond Water Table", "Step2", "store-target", "backyard-play", 4, "A splash-pond water table with a rain shower to play under."],
   ["107902887", 54.95, "https://static.shopmy.us/uploads/pretty-prod-1764597442673", "Burt's Bees Baby Little Ducks Bath Time Gift Set", "Burt's Bees Baby", "store-burts-bees-baby", "baby-clothes", 12, "A duck-print bath time set for baby, packed in its own tote."],
-  ["108100673", 21.6, "https://static.shopmy.us/pins/zoom-108100673-1795144222288-WXZdEMYzF3p1mC184cAVhLxQo.jpg", "Angel Dear American Ducks Short Sleeve Loungewear Set", "Angel Dear", "store-maisonette", "kids-pajamas", 16, "Snug-fit duck-print pajamas with teal cuffs, on sale at Maisonette."],
+  ["108100673", 21.6, "https://static.shopmy.us/pins/zoom-108100673-1795144222288-WXZdEMYzF3p1mC184cAVhLxQo.jpg", "Angel Dear American Ducks Short Sleeve Loungewear Set", "Angel Dear", "store-maisonette", "kids-pajamas", 16, "Snug-fit duck-print pajamas with teal cuffs."],
   ["107895388", 19.99, "https://static.shopmy.us/pins/zoom-107895388-1795118461682-6165186", "Duck Commander Build Your Own Starter Call", "Duck Commander", "store-tractor-supply", "duck-call", 8, "A build-your-own duck call kit for a little hunter."],
 ].map((r) => ({ ...shop(r), priceAt: "2026-11-22" }));
 

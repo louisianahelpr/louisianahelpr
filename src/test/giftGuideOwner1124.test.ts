@@ -232,7 +232,7 @@ const STEALS: [string, string, string, number, number, string][] = [
   ["kids", sm("110137252"), "store-crocs", 10, 25, "Crocs Kids' Classic Cozzzy Slipper"],
   ["her", sm("110137387"), "store-lululemon", 12, 9, "lululemon Mini Everywhere Belt Bag Keychain"],
   ["her", sm("110137457"), "store-lululemon", 12, 9, "lululemon Logo Bead Hair Ties, 3 Pack"],
-  ["her", sm("110137572"), "store-kate-spade-new-york", 16, 29, "Kate Spade Lucy Wristlet, Black"],
+  ["her", sm("110137572"), "store-kate-spade-outlet", 16, 29, "Kate Spade Lucy Wristlet, Black"],
   ["her", "https://mavely.app.link/wb8BXrxck8b", "store-jcpenney", 10.5, 7.99, "North Pole Trading Co. Holiday Velvet Plush Throw, Trees"],
   ["her", "https://mavely.app.link/vRv8iAthk8b", "store-kohls", 10.5, 1.99, "SHINE Women's Holiday Crew Socks, Santa"],
   ["her", "https://mavely.app.link/n2955rKik8b", "store-jcpenney", 10.5, 29.99, "Beautyrest Ultrasoft Plush Heated Throw, Gray Fairisle"],];
@@ -290,8 +290,8 @@ describe("owner 11-24: higher-commission switches", () => {
     }
   });
 
-  it("the Muck Arctic Pro carries Muck Boot's TAKE25 code, and the measured no-switch picks keep their links", () => {
-    for (const list of [chunk("him"), built.him]) expect(list.find((p) => p.href === sm("110119003")), "Muck").toMatchObject({ code: "TAKE25", codeEnds: "2026-11-28" });
+  it("the Muck Arctic Pro carries Muck Boot's running code (CYBER through Dec 6; TAKE25 ended Nov 28), and the measured no-switch picks keep their links", () => {
+    for (const list of [chunk("him"), built.him]) expect(list.find((p) => p.href === sm("110119003")), "Muck").toMatchObject({ code: "CYBER", codeEnds: "2026-12-06" });
     // A kept pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
     for (const [guide, href] of KEPT) expect(chunk(guide).filter((p) => p.href === href).length, `${guide}: ${href}`).toBe(soldOut1201(href) ? 0 : 1);
     expect(RESEARCHED_STORES["store-elf"]?.name).toBe("e.l.f. Cosmetics");

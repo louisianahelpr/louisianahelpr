@@ -23,6 +23,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 // @mutate src/components/ui/sonner.tsx | 0px) + var(--bottom-nav-h, 96px), var(${STICKY_ACTION_H_VAR}, 0px)) + 12px)`; | 0px) + 96px, var(${STICKY_ACTION_H_VAR}, 0px)) + 12px)`;
 // @mutate src/pages/jobs/JobDetail.tsx | bottomPaddingClassName="pb-safe-nav" | bottomPaddingClassName="pb-[calc(var(--safe-area-bottom,0px)_+_96px_+_1rem)]"
 // @mutate src/components/mobileNav/DockCurtain.tsx | const CURTAIN_BAND = "(var(--safe-area-bottom, 0px) + 96px + 24px)"; | const CURTAIN_BAND = "(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 24px)";
+// @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | var(--bottom-nav-h, 96px));display:inline-flex | var(--bottom-nav-h, 0px));display:inline-flex
 // @mutate src/components/ui/PageScaffold.tsx | import type { CSSProperties, ReactNode } from "react"; | const __q265 = "calc(var(--safe-area-bottom, 0px) + 96px)"; import type { CSSProperties, ReactNode } from "react";
 
 const ROOT = resolve(__dirname, "..", "..");
@@ -57,5 +58,25 @@ describe("dock clearance is not typed out per screen (Q265)", () => {
       expect(found[f] ?? 0, `stale dock-clearance baseline entry ${f} — lower it to ${found[f] ?? 0}`).toBe(n);
     }
     expect(found, "a new hand-typed dock clearance: use pb-safe-nav / var(--bottom-nav-h) instead").toEqual(BASELINE);
+  });
+
+  // Audit 12-1 #25: `--bottom-nav-h` is set only to 0 (no dock, desktop); where the dock shows it is UNSET, so its
+  // fallback is the dock's height. A `0px` fallback (the guides' My lists pill) drew the pill under the signed-in
+  // dock, where a tap opened Jobs.
+  it("every var(--bottom-nav-h) falls back to the dock's 96px, never 0", () => {
+    let uses = 0;
+    const zero: Record<string, number> = {};
+    for (const f of FILES) {
+      const src = readFileSync(resolve(ROOT, f), "utf8");
+      const code = f.endsWith(".css") ? src : blankComments(src);
+      for (const m of code.matchAll(/var\(--bottom-nav-h(?:,\s*([^)]*))?\)/g)) {
+        uses++;
+        if (m[1] !== undefined && /^0(px|rem)?$/.test(m[1].trim())) zero[f] = (zero[f] ?? 0) + 1;
+      }
+    }
+    expect(uses).toBeGreaterThan(3);
+    // Exact, two-way: these two scroll paddings inside Declutter sheets predate this guard and were not judged
+    // in audit 12-1 (reported, not changed); nothing new may join them.
+    expect(zero).toEqual({ "src/components/declutter/DeclutterQuestions.tsx": 2, "src/components/ui/TwoStepCategoryPicker.tsx": 1 });
   });
 });

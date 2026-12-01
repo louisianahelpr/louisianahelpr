@@ -32,6 +32,7 @@ export const enJobWorking = {
   "jw.page.openInJobs": "Open in Jobs",
   "jw.page.addrLater": "The street address is shared once you're offered the job.",
   "jw.page.applyTitle": "Apply for this job",
+  "jw.page.sos": "SOS — call 911 or share where you are",
   "jw.share.copied": "Link copied to clipboard",
   "jw.share.share": "Share this job",
   "jw.share.copy": "Copy a link to this job",

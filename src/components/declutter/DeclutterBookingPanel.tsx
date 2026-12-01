@@ -14,8 +14,11 @@ import { BookedTimeLine, usePorchWindowWords } from "./DeclutterBookedTimeLine";
 import { FoldedTimePicker } from "./DeclutterFoldedTime";
 import { PickupSlotPicker } from "./DeclutterPickupWindows";
 import { invalidate, localInputToIso, type PaidOrder } from "./paidOrders";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 export function BookingPanel({ order, booking, frozen = false, noTimes = null }: { order: PaidOrder; booking: MyBooking | null; frozen?: boolean; noTimes?: ReactNode }) {
+  useLanguage();
   const qc = useQueryClient();
   const [value, setValue] = useState("");
   // Deep audit #2: the buyer picks from the seller's own times (day + time chips); the seller's one move stays free.
@@ -24,7 +27,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   const book = useMutation({
     mutationFn: (iso: string) => bookPickup(order.orderId, iso),
     onSuccess: (r) => {
-      toast(r.result === "booked" ? "Pickup booked." : "Pickup time changed.");
+      toast(r.result === "booked" ? t("dbk.booked") : t("dbk.changed"));
       setValue("");
       setSlot(null);
       setMoving(false);
@@ -40,7 +43,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   const porch = order.handover === "porch";
   const windowWords = usePorchWindowWords(order, booked);
   // Q2632 (audit 1102c R7): a safe-spot meeting is a meeting in its buttons too, as its tracker and time line say.
-  const what = order.handover === "meetup" ? "meeting" : "pickup";
+  const meet = order.handover === "meetup";
   const timeLine = (label: string) => <BookedTimeLine order={order} booked={booked!} label={label} windowWords={windowWords} />;
   // A3-49: the seller's wait is said once, by the card's next-step line ("Waiting on Ann to pick a pickup time · by …").
   if (!booked && order.side === "seller") return null;
@@ -48,40 +51,40 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   const buttons = (
     <div className="flex flex-wrap gap-2">
       <Button type="button" variant={booked ? "outline" : "primary"} size="sm" disabled={book.isPending || !(slot ?? localInputToIso(value))}
-        onClick={() => { const iso = slot ?? localInputToIso(value); if (iso) book.mutate(iso); }}>{booked ? "Move" : "Book"}</Button>
-      {booked && <Button type="button" variant="outline" size="sm" onClick={() => { setMoving(false); setSlot(null); }}>Cancel</Button>}
+        onClick={() => { const iso = slot ?? localInputToIso(value); if (iso) book.mutate(iso); }}>{booked ? t("dbk.move") : t("dbk.book")}</Button>
+      {booked && <Button type="button" variant="outline" size="sm" onClick={() => { setMoving(false); setSlot(null); }}>{t("dbk.cancel")}</Button>}
     </div>
   );
-  if (frozen) return booked ? timeLine("Pickup") : null;
+  if (frozen) return booked ? timeLine(t("dbk.pickup")) : null;
   // Q2432: the no-show rule (declutter_report_no_show) where the buyer books, plus the reminder. Q2635 (audit 1102c
   // R10): before a time is booked the picker comes first, and the rule follows it once a time is chosen.
   const noShowRule = order.side === "buyer" && <p className="text-xs text-muted-foreground" data-testid="declutter-no-show-warning">
-    We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time, and a second miss cancels the sale with a strike.</p>;
+    {t("dbk.remind")}</p>;
   return (
     <div className="space-y-2">
-      {booked && timeLine(order.handover === "meetup" ? "Meeting" : "Pickup")}
+      {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}
       {booked && noShowRule}
       {/* Each side moves a booked time once (deep audit #25: "Move it" was still offered after the move was used). */}
       {movedAlready ? (
-        <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{`You've already moved this ${what} once. Message the other side if the time doesn't work.`}</p>
+        <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
       ) : booked && order.side === "seller" ? (
         // Night audit sold states #3: once the booked time has started the seller's next step is "Picked up" or
         // "They didn't show", so "Move the pickup" goes.
         // Deep audit #32: folded behind one button, so a booked card is not two full pickers deep at 390.
-        Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker id={id} openLabel={`Move the ${what}`} title="Move it (you can do this once)" fieldLabel={`New ${what} time`}
-          confirmLabel="Move" pending={book.isPending} onConfirm={(iso) => book.mutate(iso)} />
+        Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker id={id} openLabel={meet ? t("dbk.moveMeet") : t("dbk.movePickup")} title={t("dbk.moveOnce")} fieldLabel={meet ? t("dbk.newMeetTime") : t("dbk.newPickupTime")}
+          confirmLabel={t("dbk.move")} pending={book.isPending} onConfirm={(iso) => book.mutate(iso)} />
       ) : booked && !moving ? (
         // The buyer's move folds the same way (#32), and opens the seller's own times (#2).
-        <Button type="button" variant="outline" size="sm" aria-expanded={false} disabled={book.isPending} onClick={() => setMoving(true)}>{`Move the ${what}`}</Button>
+        <Button type="button" variant="outline" size="sm" aria-expanded={false} disabled={book.isPending} onClick={() => setMoving(true)}>{meet ? t("dbk.moveMeet") : t("dbk.movePickup")}</Button>
       ) : (
       <>
-      <label htmlFor={id} className="block text-xs font-medium">{booked ? "Move it (you can do this once)" : "Pick a pickup time"}</label>
+      <label htmlFor={id} className="block text-xs font-medium">{booked ? t("dbk.moveOnce") : t("dbk.pickTime")}</label>
       {/* Area 05 #20: the card's "Book a pickup time" scrolls here (goToOrderControl). */}
       <div className="scroll-mt-3 space-y-2" tabIndex={-1} data-booking-picker="">
         {/* Deep audit 11-22 #48: a first booking's Book rides in the picker's `actions`, so no dead "Book" shows when no
             times are open. A move keeps its row outside: its Cancel is the way out of the picker even with no times. */}
         <PickupSlotPicker orderId={order.orderId} value={slot} onPick={setSlot} noTimes={booked ? null : noTimes} porch={porch}
-          fallback={<DateTimeField id={id} label={booked ? "New pickup time" : "Pickup time"} value={value} onChange={setValue} />}
+          fallback={<DateTimeField id={id} label={booked ? t("dbk.newPickupTime") : t("dbk.pickupTime")} value={value} onChange={setValue} />}
           actions={booked ? null : buttons} />
         {booked && buttons}
         {!booked && !!(slot ?? localInputToIso(value)) && noShowRule}

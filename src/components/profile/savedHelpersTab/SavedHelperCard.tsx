@@ -3,7 +3,8 @@ import { Briefcase, Heart, Send, StickyNote, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/UserAvatar";
 import { formatName } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { jobsTogetherLine, lastJobLine } from "./lastJobLine";
 import type { SavedHelper } from "./types";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Textarea } from "@/components/ui/textarea";
@@ -143,7 +144,7 @@ export function SavedHelperCard({
                 // Audit 11-21 (L36): a star read as a rating; a briefcase is jobs.
                 <span className="flex items-center gap-1 text-primary">
                   <Briefcase className="w-3 h-3" aria-hidden />
-                  {h.completed_jobs_together} job{h.completed_jobs_together === 1 ? "" : "s"} together
+                  {jobsTogetherLine(h.completed_jobs_together)}
                 </span>
               )}
               {/* The separator below has no colour of its own — same fix as
@@ -164,7 +165,7 @@ export function SavedHelperCard({
               {h.last_job_at && (
                 <span className="whitespace-nowrap">
                   {h.completed_jobs_together > 0 && <span aria-hidden="true">·{"\u00a0"}</span>}
-                  Last job {formatDistanceToNow(new Date(h.last_job_at), { addSuffix: true })}
+                  {lastJobLine(h.last_job_at)}
                 </span>
               )}
             </div>
@@ -217,7 +218,7 @@ export function SavedHelperCard({
               placeholder="e.g. great with painting, prefers Tuesdays"
               rows={2}
               maxLength={500}
-              aria-label="Private note about this Helpr"
+              aria-label={wordInLang("sh.noteLabel", "Private note about this Helpr")}
               className="w-full rounded-ds-sm border border-border/40 bg-card px-2 py-1.5 text-ds-13 font-sans resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-0"
             />
             <div className="flex items-center justify-end gap-2">
@@ -237,7 +238,7 @@ export function SavedHelperCard({
                 onClick={() => void saveNote(h.helper_id)}
                 disabled={savingNote}
               >
-                <Check className="w-3.5 h-3.5" /> {savingNote ? "Saving…" : "Save"}
+                <Check className="w-3.5 h-3.5" /> {savingNote ? wordInLang("sh.saving", "Saving…") : wordInLang("sh.save", "Save")}
               </Button>
             </div>
           </div>
@@ -292,7 +293,7 @@ export function SavedHelperCard({
           className="flex-1 md:flex-none md:!px-4 !px-2.5"
         >
           <Send className="w-3.5 h-3.5 mr-1.5 hidden min-[360px]:inline-block" />
-          Offer a job
+          {wordInLang("sh.offer", "Offer a job")}
         </Button>
         {/* The note affordance — what used to own a whole row of its own. It
             is a per-card tertiary action, so it belongs beside the other two
@@ -321,8 +322,8 @@ export function SavedHelperCard({
             variant="ghost"
             onClick={() => openNoteEditor(h.helper_id, hasNote ? h.private_note : null)}
             className="shrink-0 !w-11 !px-0"
-            aria-label={hasNote ? "Edit private note" : "Add a private note"}
-            title={hasNote ? "Edit private note" : "Add a private note"}
+            aria-label={hasNote ? wordInLang("sh.editNote", "Edit private note") : wordInLang("sh.addNote", "Add a private note")}
+            title={hasNote ? wordInLang("sh.editNote", "Edit private note") : wordInLang("sh.addNote", "Add a private note")}
           >
             <StickyNote className="w-3.5 h-3.5" style={{ color: "hsl(var(--bark))" }} />
           </Button>
@@ -332,7 +333,7 @@ export function SavedHelperCard({
           variant="ghost"
           onClick={() => handleRemove(h.helper_id)}
           className="shrink-0 !w-11 !px-0"
-          aria-label="Remove from saved"
+          aria-label={wordInLang("sh.remove", "Remove from saved")}
         >
           {/* Olive, not rust: rust is for money only (audit #43, 2026-10-21). */}
           <Heart className="w-3.5 h-3.5" style={{ color: "hsl(var(--bark))", fill: "hsl(var(--bark))" }} />

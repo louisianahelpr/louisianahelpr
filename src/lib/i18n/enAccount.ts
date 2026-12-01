@@ -254,6 +254,27 @@ export const enAccount = {
   "gc.pill.refunded": "Refunded",
   "gc.pill.unclaimed": "Claim it",
   "gc.pill.unknown": "Unavailable",
+  // Audit 12-1 #66 (rest): the Reviews tab title and the /25days loader.
+  "acct.reviewsTitle": "Reviews",
+  "acct.sponsorLoading": "Loading…",
+  // Audit 12-1 #46 (rest): a Saved Helprs row (lastJobLine.ts) and its buttons.
+  "sh.together1": "1 job together",
+  "sh.togetherN": "{n} jobs together",
+  "sh.lastJob": "Last job {when}",
+  "sh.ago.today": "today",
+  "sh.ago.day1": "1 day ago",
+  "sh.ago.days": "{n} days ago",
+  "sh.ago.month1": "1 month ago",
+  "sh.ago.months": "{n} months ago",
+  "sh.ago.year1": "1 year ago",
+  "sh.ago.years": "{n} years ago",
+  "sh.offer": "Offer a job",
+  "sh.save": "Save",
+  "sh.saving": "Saving…",
+  "sh.noteLabel": "Private note about this Helpr",
+  "sh.editNote": "Edit private note",
+  "sh.addNote": "Add a private note",
+  "sh.remove": "Remove from saved",
 } as const;
 
 addEnglish(enAccount);

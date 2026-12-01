@@ -65,7 +65,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx | <label htmlFor={noteId} className="block text-ds-12 font-semibold text-foreground">Private note: only you see this</label> | <span />
  *
  * L36 (poster): Saved Helprs used a star for "jobs together" and said "Last 3 hours ago".
- * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |                   Last job {formatDistanceToNow( |                   Last {formatDistanceToNow(
+ * @mutate src/components/profile/savedHelpersTab/lastJobLine.ts | return `Last job ${formatDistanceToNow( | return `Last ${formatDistanceToNow(
  *
  * L30 (poster): /payment-success at 1440 sat on grey blobs (AuthShell's ambient wash); the app is white.
  * @mutate src/components/LoginRouteSkeleton.tsx |     {/* No desktop wash: AuthShell draws none | <div style={{ background: "radial-gradient(60% 55% at 12% 22%, red 0%, transparent 60%)" }} />{/* x
@@ -319,7 +319,7 @@ describe("L25 / L27 / L36: poster-side controls", () => {
   it("Saved Helprs: a briefcase for jobs together, and 'Last job'", () => {
     const s = src("src/components/profile/savedHelpersTab/SavedHelperCard.tsx");
     expect(s).toContain('<Briefcase className="w-3 h-3" aria-hidden />');
-    expect(s).toContain("Last job {formatDistanceToNow(");
+    expect(src("src/components/profile/savedHelpersTab/lastJobLine.ts")).toContain("`Last job ${formatDistanceToNow(");
     expect(s).not.toMatch(/<Star className="w-3 h-3 fill-primary" \/>/);
   });
 });

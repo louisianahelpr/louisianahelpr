@@ -11,8 +11,8 @@
  * @mutate src/pages/info/holidays/HolidayHire.tsx | {wl("pub.hol.postThis", "Post this job")} | Post this job
  *   #59 "Skip to content" skipped nothing on the public frame: #main-content holds the header, so the next Tab was
  *       "Helpr home" again. The skip link now moves focus to the page body under the header.
- * @mutate src/components/marketing/PublicLayout.tsx |       e.preventDefault();\n      content.focus(); |       return;
- * @mutate src/components/marketing/PublicLayout.tsx | <div ref={contentRef} tabIndex={-1} | <div ref={contentRef}
+ * @mutate src/components/marketing/PublicLayout.tsx |       e.preventDefault();\n      content.tabIndex = -1;\n      content.style.outline = "none";\n      content.focus(); |       return;
+ * @mutate src/components/marketing/PublicLayout.tsx |       content.tabIndex = -1; |
  *   #173 the /support send-failure toast read "We couldn't send that — please try again." (an em dash).
  * @mutate src/pages/info/Support.tsx |             : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")), |             : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
  *   #165 /about, /privacy-policy, /terms-of-service, /faq, /deals, /holiday-deals answered 404; each is a permanent
@@ -138,7 +138,8 @@ describe("walk 12-1 static pages in Spanish", () => {
     );
     const skip = document.querySelector<HTMLAnchorElement>("[data-skip-link]")!;
     expect(fireEvent.click(skip)).toBe(false); // the default jump to #main-content is replaced
-    const content = document.querySelector<HTMLElement>("[data-public-content]")!;
+    const content = screen.getByRole("button", { name: "First in the page" }).parentElement!;
+    expect(content.className).toBe("flex-1");
     expect(document.activeElement).toBe(content);
     expect(content.tabIndex).toBe(-1);
     expect(content.contains(screen.getByRole("button", { name: "First in the page" }))).toBe(true);

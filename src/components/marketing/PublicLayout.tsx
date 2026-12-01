@@ -70,16 +70,20 @@ const PublicLayout = ({
   const isWebDesktop = useIsWebDesktop();
   const { user } = useAuthReady();
   const notFoundPath = useNotFoundPathname(); // L8: the 404 keeps the dock, so it keeps the clearance
-  const contentRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   // Walk 12-1 #59: App.tsx's "Skip to content" points at #main-content, a <main> that holds this page's Navbar too, and
   // has no tabindex, so the next Tab landed on the header's "Helpr home" again. On the marketing frame the skip link
   // moves focus to the page body under the header instead. Kept here (a lazy page chunk), not in App.tsx's boot code.
+  // The body div stays a bare `flex-1` in the markup (index.html's landing shell and /browse's raw HTML copy it byte for
+  // byte: landingShellMatchesHero, browseShellFooter), so it becomes focusable only when the skip link is used.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = e.target instanceof Element ? e.target : null;
-      const content = contentRef.current;
+      const content = rootRef.current?.querySelector<HTMLElement>(":scope > .flex-1");
       if (!content || !target?.closest("[data-skip-link]")) return;
       e.preventDefault();
+      content.tabIndex = -1;
+      content.style.outline = "none";
       content.focus();
     };
     document.addEventListener("click", onClick);
@@ -155,7 +159,7 @@ const PublicLayout = ({
        Still expressed in terms of `--bottom-nav-h` rather than hardcoded to
        zero: if a PublicLayout route ever does show the dock, the footer must
        not slide underneath it. */
-    <div className={`min-h-screen page-warmth pb-[calc(var(--safe-area-bottom,0px)_+_var(--bottom-nav-h,96px))] relative flex flex-col overflow-x-clip${landing ? " landing-page" : ""}`}>
+    <div className={`min-h-screen page-warmth pb-[calc(var(--safe-area-bottom,0px)_+_var(--bottom-nav-h,96px))] relative flex flex-col overflow-x-clip${landing ? " landing-page" : ""}`} ref={rootRef}>
       {/* Global mesh behind every section — matches the landing surface. */}
       <div aria-hidden className="mesh-gradient-global" />
 
@@ -197,7 +201,7 @@ const PublicLayout = ({
           back affordance that does not exist. The now-unused
           `hideHomeLink` prop was removed with it. */}
 
-      <div ref={contentRef} tabIndex={-1} className="flex-1 outline-none" data-public-content="">{children}</div>
+      <div className="flex-1">{children}</div>
 
       {footer && <Footer landing={landing} />}
     </div>

@@ -201,7 +201,8 @@ export function usePosterFaceAction(a: {
     viewDispute: () => a.onViewDispute(job),
     // shareNative confirms a copy itself (the bare toast the toast policy leaves alive) and reports a failure.
     share: () => void shareNative(jobShareContent(job)),
-    shareLabel: opensSheet ? "Share job" : "Copy job link",
+    // Audit 12-1 #10: the Posted card's share words read the member's language.
+    shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"),
   });
   return { faceAction, completionRequest, revisionRequest };
 }

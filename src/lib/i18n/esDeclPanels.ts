@@ -429,4 +429,10 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.someoneHome": "Tenga a alguien en casa con usted.",
   "dbk.bringSomeone": "Lleve a alguien con usted.",
   "dbk.meetDoor": "Encuéntrense en la puerta; nadie necesita entrar.",
+  "dsd.gotItWords": "Después de tocar Lo recibí, todavía tiene 24 horas para pedirle un reembolso al vendedor si algo está mal. Luego la venta es final y se le paga al vendedor.",
+  "dsd.notDeliveredQ": "¿No se lo entregaron?",
+  "dsd.notDelivered": "No me lo entregaron",
+  "dsd.notDeliveredWords": "Le avisamos al vendedor ahora, y tiene 24 horas para responder. Si no responde, usted recibe todo de vuelta, incluida la entrega. Si dice que lo entregó, revisamos las dos versiones.",
+  "dsd.pickTime": "Elegir una hora",
+  "dsd.askNewTime": "Pedir otra hora",
 };

@@ -318,6 +318,13 @@ export const enDeclBuy = {
   "dbk.someoneHome": "Have someone home with you.",
   "dbk.bringSomeone": "Bring someone with you.",
   "dbk.meetDoor": "Meet at the door; nobody needs to go inside.",
+  // Audit 12-1 #6 / #152: the seller-delivery buyer sheet and buttons.
+  "dsd.gotItWords": "After you tap I got it, you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid.",
+  "dsd.notDeliveredQ": "It wasn't delivered?",
+  "dsd.notDelivered": "It wasn't delivered",
+  "dsd.notDeliveredWords": "We tell the seller now, and they have 24 hours to answer. If they don't, you get everything back, delivery included. If they say they delivered it, we look at both sides.",
+  "dsd.pickTime": "Pick a time",
+  "dsd.askNewTime": "Ask for a new time",
 } as const;
 
 addEnglish(enDeclBuy);

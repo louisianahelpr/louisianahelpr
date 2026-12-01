@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { giftGuides as G } from "@/content/giftGuides";
-import { dropGuideShell } from "@/boot/guideShellHandoff";
+import { dropGuideShell } from "@/boot/guideShellDrop";
 
 /**
  * A gift guides data file that did not load (holiday audit 1121: a guide opened offline, or a failed picks / deals /

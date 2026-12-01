@@ -77,6 +77,7 @@ export function ConsentStep({
   lang,
   t,
   ageBoxShown,
+  moreToCome = false,
   initiallyAgreed,
   initiallyAdult,
   onSave,
@@ -87,6 +88,8 @@ export function ConsentStep({
   lang: string;
   t: T;
   ageBoxShown: boolean;
+  /** Walk 12-1 #222: the details form follows this step, so it is the first of two. */
+  moreToCome?: boolean;
   initiallyAgreed: boolean;
   initiallyAdult: boolean;
   /** Writes the consent and goes on; throws on failure. */
@@ -127,7 +130,7 @@ export function ConsentStep({
           480px (.auth-card), and English / Español under it. The two boxes stay (owner 10-14 18+ box). */}
       <div className="pb-12" data-testid="complete-profile-consent-step">
         <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5">
-          <AuthCardHead title={t("profileGate.consentTitle")} sub={t("profileGate.consentIntro")} />
+          <AuthCardHead title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")} sub={t(moreToCome ? "profileGate.consentIntroTwo" : "profileGate.consentIntro")} />
           <label htmlFor="accept-policies" className="flex min-h-11 items-start gap-2.5 text-ds-13 cursor-pointer" style={{ color: "hsl(var(--olivewood))" }}>
             <Checkbox id="accept-policies" aria-labelledby="accept-policies-label" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-px shrink-0" />
             <span id="accept-policies-label" className="leading-relaxed">

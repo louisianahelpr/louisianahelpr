@@ -8,7 +8,7 @@
  * @mutate src/lib/guideShell.mjs |   for (const li of rows.slice(GUIDE_SHELL_ROWS)) li.remove(); |   void rows;
  * @mutate src/lib/guideShell.mjs |   for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove(); |   void page;
  * @mutate src/lib/guideShell.mjs |   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`); |   const page = html;
- * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| signedIn \|\| !plain) { |   if (!/^\/gift-guides\/[^/]+$/.test(path) \|\| !plain) {
+ * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| signedIn \|\| !plain) { |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| !plain) {
  * @mutate src/boot/guideShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
  * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => el.remove(), SHELL_MAX_MS); |   void SHELL_MAX_MS;
  * @mutate src/pages/info/GiftGuides.tsx |     if (!guideSlug \|\| listDrawn) dropGuideShell(); |     if (!guideSlug) dropGuideShell();
@@ -96,7 +96,7 @@ describe("the guide's first screen in the HTML (audit 11-30 #9)", () => {
     expect(el()).not.toBeNull();
     vi.advanceTimersByTime(SHELL_MAX_MS);
     expect(el()).toBeNull();
-    for (const [path, signedIn, search, hash] of [["/gift-guides/her", true, "", ""], ["/gift-guides/her", false, "?q=1", ""], ["/gift-guides/her", false, "", "#25-to-50"], ["/gift-guides", false, "", ""], ["/browse", false, "", ""]] as const) {
+    for (const [path, signedIn, search, hash] of [["/gift-guides/her", true, "", ""], ["/gift-guides/her", false, "?q=1", ""], ["/gift-guides/her", false, "", "#25-to-50"], ["/gift-guides", true, "", ""], ["/gift-guides/her/x", false, "", ""], ["/browse", false, "", ""]] as const) {
       page();
       adoptGuideShell(path, signedIn, document, search, hash);
       expect(el(), `${path} ${signedIn} ${search}${hash}`).toBeNull();
@@ -110,7 +110,7 @@ describe("the guide's first screen in the HTML (audit 11-30 #9)", () => {
   it("the guide drops it once its own list (or its error) is drawn, and when the page is not that guide", () => {
     const page = src("src/pages/info/GiftGuides.tsx");
     expect(page).toContain("const listDrawn = guideSlug ? picksReady(guideSlug) : false;");
-    expect(page).toMatch(/if \(!guideSlug \|\| listDrawn\) dropGuideShell\(\);\s*return \(\) => dropGuideShell\(\);\s*\}, \[guideSlug, listDrawn\]\);/);
+    expect(page).toMatch(/if \(!guideSlug \|\| listDrawn\) dropGuideShell\(\);\s*return \(\) => dropGuideShell\(\);\s*\}, \[guideSlug, listDrawn, hubWaits\]\);/);
     // The page re-renders when the picks land, so the drop runs right after the list is drawn.
     expect(page).toContain("useSyncExternalStore(subscribeGuidePicks, guidePicksVersion);");
     expect(src("src/pages/info/giftGuides/GiftGuideLoadError.tsx")).toContain("dropGuideShell();");

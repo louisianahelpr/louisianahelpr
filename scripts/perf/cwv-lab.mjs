@@ -659,7 +659,8 @@ async function guideShellPages(distDir) {
   const html = readFileSync(join(distDir, "index.html"), "utf8");
   for (const [slug, shell] of Object.entries(shells.pages)) {
     const raw = Buffer.from(withGuideShell(html, shell, shells.css));
-    out.set(`/gift-guides/${slug}`, { raw, gz: gzipSync(raw, { level: 9 }), br: brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }) });
+    // Audit 12-1 #27: the hub's shell is kept under HUB_SHELL_KEY ("_hub").
+    out.set(slug === "_hub" ? "/gift-guides" : `/gift-guides/${slug}`, { raw, gz: gzipSync(raw, { level: 9 }), br: brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11 } }) });
   }
   return out;
 }

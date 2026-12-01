@@ -34,7 +34,7 @@ export interface SeoData {
   /** Search pages (owner 11-23, guideSearchPages.mjs): each page's matching picks, in the guide rows' shape. */
   searchPages?: Record<string, SeoGuide["picks"]>;
   /** Each guide's first screen for a phone (audit 11-30 #9, src/lib/guideShell.mjs): its trimmed markup, photo preloads, and the rules they use. */
-  guideShells?: { css: string; pages: Record<string, { html: string; preloads: { href: string; srcset: string; sizes: string }[] }> };
+  guideShells?: { css: string; pages: Record<string, { html: string; preloads: { href: string; srcset: string; sizes: string }[]; css?: string }> };
 }
 export interface SeoDealLists {
   codes: [store: string, code: string, offer: string, runs: string, href: string][];

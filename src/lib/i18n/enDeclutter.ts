@@ -287,6 +287,23 @@ export const enDeclutter = {
   "decl.taxFree.3": "I don't do this as a business.",
   "decl.taxFree.4": "I'll keep it until it's picked up.",
   "decl.taxFree.tick": "All of this is true",
+  // Audit 12-1 #40: Declutter settings' bundle discount and "Listings already up" in the reader's language.
+  "decl.bundle.label": "Bundle discount",
+  "decl.bundle.off": "Off",
+  "decl.bundle.pct": "Buy 2+, {p}% off",
+  "decl.bundle.applies": "Applies to all your listings",
+  "decl.bundle.note": "When a buyer takes 2 or more of your items in one checkout, each one is this much off. Never below the lowest price you set for an item.",
+  "decl.bundle.loadFailed": "We couldn't load your bundle discount.",
+  "decl.ofa.heading": "Listings already up",
+  "decl.ofa.one": "1 listing",
+  "decl.ofa.many": "{n} listings",
+  "decl.ofa.standing": "Offers are on for {on} of {total}.",
+  "decl.ofa.allOn": "Turn all on",
+  "decl.ofa.allOff": "Turn all off",
+  "decl.ofa.doneOn": "Offers turned on for {listings}.",
+  "decl.ofa.doneOff": "Offers turned off for {listings}.",
+  "decl.ofa.someFailed": "{listings} could not be changed. Try again.",
+  "decl.ofa.failed": "We couldn't change your listings. Try again.",
 } as const;
 
 addEnglish(enDeclutter);

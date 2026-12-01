@@ -264,13 +264,10 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           // Polish audit 11-27 #129: in Select mode a tickable row shows only its checkbox, photo, title and price (the
           // bulk bar acts on it); its own Manage chevron, haul actions and saver-offer line wait until Done.
           const picking = bulk.selecting && bulkPickable(item);
-          // Audit 12-1 #54: a free listing's "Requests (n)" pill sat beside the title and squeezed it to "S…"; on a
-          // one-control row it now has its own line under the title, so the title keeps the row's width.
+          // Audit 12-1 #54: a free listing's "Requests (n)" pill squeezed the title to "S…"; one-control rows give it its own line.
           const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;
           const requestsPill = asks > 0 ? (
-            <Button asChild variant="outline" size="sm">
-              <Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link>
-            </Button>
+            <Button asChild variant="outline" size="sm"><Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link></Button>
           ) : null;
           return (
           <li key={item.id} className="space-y-2 px-4 py-3" data-listing-row="">
@@ -284,8 +281,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               >
                 <ListingThumb row path={thumb} category={item.category} />
                 <div className="min-w-0 flex-1">
-                  {/* Audit 12-1 #39: the title wraps to two lines (it was cut at ~13 characters at 375, so two similar
-                      listings could not be told apart); the status line under it stays one line. */}
+                  {/* Audit 12-1 #39: the title wraps to two lines (cut at ~13 characters at 375, similar listings looked alike). */}
                   <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}>{item.title}</p>
                   {/* Polish audit 11-27 #11: a live or paused row's status and views share ONE line (the status ends in an
                       ellipsis, its full words stay on title); a row that asks the seller to act keeps two lines. */}

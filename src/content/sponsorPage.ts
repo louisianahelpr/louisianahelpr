@@ -353,7 +353,7 @@ export const sponsorPage = {
         day: 1,
         partners: [
           { brand: "Olivia Grace Photography", prize: "One-hour photo session, up to 2 outfits, 30+ edited images" },
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "CMI Entertainment: A Christmas Carol", prize: "Family four-pack to A Christmas Carol, Strand Theatre Shreveport, Dec 6" },
           { brand: "Rip Van Winkle Gardens", prize: "Gift certificate: 2 house tours + $50 café gift certificate" },
           { brand: "Paddlewheeler Creole Queen (New Orleans)", prize: "Dinner Jazz Cruise for a party of two" },
@@ -377,7 +377,7 @@ export const sponsorPage = {
         day: 3,
         partners: [
           { brand: "Tevin Lewis, District 2 Alderman", prize: "$25 Shucks gift card" },
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Crabtrap Functional Fitness", prize: "Free month membership" },
           { brand: "Bake & Brush", prize: "Bake & Brush gift card" },
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
@@ -390,7 +390,7 @@ export const sponsorPage = {
       {
         day: 4,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Monarch Books (Baton Rouge)", prize: "Book bundle + 2 coffee mugs with stickers and bookmarks" },
           { brand: "Kate McLeod", prize: "One Daily Stone (body moisturizer)" },
           { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
@@ -443,7 +443,7 @@ export const sponsorPage = {
       {
         day: 8,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Timeless Skin Care", prize: "Skincare package" },
           { brand: "Written on the River", prize: "Louisiana tumbler + some stickers" },
           { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
@@ -457,7 +457,7 @@ export const sponsorPage = {
       {
         day: 9,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Let's Create LLC", prize: "Permanent jewelry stainless steel bracelet" },
           { brand: "CHIC by dmo", prize: "Deep Cleanse Scalp Scrub + Hand and Body Wash" },
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
@@ -470,7 +470,7 @@ export const sponsorPage = {
       {
         day: 10,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "GentleStyle Brush (CLM Creations)", prize: "GentleStyle Brush" },
           { brand: "Restore Hyper Wellness Mandeville", prize: "10 wellness sessions (cryo, infrared sauna, red light, compression)" },
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
@@ -484,7 +484,7 @@ export const sponsorPage = {
       {
         day: 11,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "aosu", prize: "Aosu IndoorCam P1 Pro" },
           { brand: "Beaver's Abundance", prize: "$50 gift card (plants only)" },
           { brand: "Celebration Station (Baton Rouge)", prize: "Family Four Fun Pack: unlimited attractions for four people" },
@@ -512,7 +512,7 @@ export const sponsorPage = {
       {
         day: 13,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "The Crab Man Plus", prize: "Seasoning + tumbler" },
           { brand: "Hello Darlin'", prize: "Sweet Hello Package: free 2-hr vintage audio guest book rental ($125)" },
           { brand: "Luminous Advanced Aesthetics", prize: "$200 Luminous Advanced Aesthetics gift card (facials; Baton Rouge studio)" },
@@ -540,7 +540,7 @@ export const sponsorPage = {
       {
         day: 15,
         partners: [
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Zydeco Chop Chop", prize: "Seasoning gift basket" },
           { brand: "Sky & Sol", prize: "1 full-size tube of sunscreen" },
           { brand: "Cat Lady / CatLadyBox", prize: "$60 digital gift card (Cat Lady Box or catlady.com items)" },
@@ -594,7 +594,7 @@ export const sponsorPage = {
         day: 19,
         partners: [
           { brand: "Ty's Boutique Shop", prize: "Women's two-piece set, winner's choice ($30)" },
-          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Hannahbelle Photography", prize: "Free 20-minute photoshoot" },
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
           { brand: "Tushbaby", prize: "2-in-1 Convertible Carrier (winner picks color)" },

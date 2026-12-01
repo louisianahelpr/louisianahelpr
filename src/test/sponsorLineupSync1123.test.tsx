@@ -1,12 +1,12 @@
-// @mutate src/content/sponsorPage.ts |           { brand: "Texas Beard Company", prize: "Beard Oil + Balm, winner's choice of scents" }, |           { brand: "Texas Beard Company", prize: "Beard Oil + Balm, winner's choice of scents" },\n          { brand: "RYSE", prize: "2 cases of RYSE Fuel (two 12-packs)" },
+// @mutate src/content/sponsorPage.ts |           { brand: "Texas Beard Company", prize: "Beard Oil + Balm, winner's choice of scents" }, |           { brand: "Texas Beard Company", prize: "Beard Oil + Balm, winner's choice of scents" },\n          { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
 // @mutate src/content/sponsorPage.ts | { brand: "Teleflora", prize: | { brand: "Teleflora Inc", prize:
 // @mutate src/content/sponsorPublicOff.mjs | "Sprinkle in Time Too", "Popsy Clothing"] | "Sprinkle in Time Too"]
 // @mutate src/content/giftGuideSponsorLogos.json | {"name":"Kart Ranch","slug":"kart-ranch" | {"name":"Kart Ranch LLC","slug":"kart-ranch"
 /**
  * 25 Days lineup sync, Mon 2026-11-23 (Desktop tracker ~/Desktop/Louisiana Helpr Tracker/data/sponsors.js and
  * Placements-1123.md Rounds 1-4). Owner rule nothing-stale: the public lineup matches the tracker.
- *  - RYSE: "2 cases of RYSE Fuel (two 12-packs)" per winner on exactly 10 days (Dec 1, 3, 4, 8, 9, 10, 11, 13, 15, 19),
- *    owner ~6:15 PM via lead. lineup.days is INTERNAL (sign-up tile counts); the public list stays undated.
+ *  - RYSE: one 12-pack per winner (one flavor, winner's choice; owner Tue 2026-12-01 ~5:55 PM, replacing the Nov 23
+ *    "2 cases (two 12-packs)") on exactly 10 days (Dec 1, 3, 4, 8, 9, 10, 11, 13, 15, 19), owner Nov 23 ~6:15 PM via lead. lineup.days is INTERNAL (sign-up tile counts); the public list stays undated.
  *  - Seven new sponsors are in the lineup, on the gift-guides logo row (no logo file yet: initials) and on the 25 Days
  *    sponsors guide as a logo card with a gift-type label (spec: scripts/gift-guide-holiday-b-1120.json sponsorLogoCards),
  *    Adagio Teas is on the owner's guide blocklist; owner 2026-12-01 ~3:10 PM (guides audit S1): it gets its card on the
@@ -23,11 +23,11 @@ import { SPONSOR_GIFT_TYPES } from "@/content/giftGuideSponsorGiftTypes";
 
 const ROOT = resolve(__dirname, "../..");
 const RYSE_DAYS = [1, 3, 4, 8, 9, 10, 11, 13, 15, 19];
-const RYSE_PRIZE = "2 cases of RYSE Fuel (two 12-packs)";
+const RYSE_PRIZE = "A 12-pack of RYSE Fuel (one flavor, winner's choice)";
 const NEW = ["Artivism Dance Theatre", "Victoria Nicole Fine Art Portraits", "Kart Ranch", "Adagio Teas", "Adage Pilates Centre", "SEEN", "Teleflora"];
 
 describe("25 Days lineup matches the tracker after the 2026-11-23 changes", () => {
-  it("RYSE is on exactly its 10 days, each with the 2-case prize", () => {
+  it("RYSE is on exactly its 10 days, each with the one-12-pack prize", () => {
     const days = sponsorPage.lineup.days;
     expect(days.length).toBe(25);
     const ryse = days.flatMap((d) => d.partners.filter((p) => p.brand === "RYSE").map((p) => ({ day: d.day, prize: p.prize })));

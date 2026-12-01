@@ -275,6 +275,16 @@ export const enAccount = {
   "sh.editNote": "Edit private note",
   "sh.addNote": "Add a private note",
   "sh.remove": "Remove from saved",
+  // Audit 12-1 #46 (rest): the signed-in Help tab's topic picker and form (SupportInline).
+  "acct.help.topic": "Topic: ",
+  "acct.help.change": "Change",
+  "acct.help.optional": "(optional)",
+  "acct.help.screenshot": "Screenshot",
+  "acct.help.upload": "Upload screenshot",
+  "acct.help.uploading": "Uploading…",
+  "acct.help.removeShot": "Remove screenshot",
+  "acct.help.shotPreview": "Screenshot preview",
+  "acct.help.willReply": "Our team will read it and reply.",
 } as const;
 
 addEnglish(enAccount);

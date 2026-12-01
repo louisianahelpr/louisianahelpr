@@ -39,7 +39,7 @@ import type { DetectedViolation } from "@/lib/messageScanner";
  */
 
 /** One sentence per rule: what was found, and what to do instead. */
-const EXPLANATION: Record<DetectedViolation["type"], string> = {
+const CHAT_EXPLANATION: Record<DetectedViolation["type"], string> = {
   phone_number:
     "Phone numbers can't be sent through Helpr chat. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
   email:
@@ -69,15 +69,23 @@ interface ViolationDialogProps {
    */
   violations: DetectedViolation[] | null;
   onOpenChange: (open: boolean) => void;
+  /** Audit 12-1 Low #120: in an application (Apply sheet), contact details "can't go in your application", not "chat". */
+  where?: "chat" | "application";
 }
+
+/** Audit 12-1 Low #120: the same sentences for an application, where contact details "can't go in your application". */
+const APPLICATION_EXPLANATION = Object.fromEntries(
+  Object.entries(CHAT_EXPLANATION).map(([k, v]) => [k, v.replace(" can't be sent through Helpr chat.", " can't go in your application.")]),
+) as Record<DetectedViolation["type"], string>;
 
 /** A long match is quoted, not dumped — 60 chars is enough to locate it. */
 const excerpt = (match: string) =>
   match.length > 60 ? `${match.slice(0, 60)}…` : match;
 
 export const ViolationDialog = ({
-  violations, onOpenChange,
+  violations, onOpenChange, where = "chat",
 }: ViolationDialogProps) => {
+  const EXPLANATION = where === "application" ? APPLICATION_EXPLANATION : CHAT_EXPLANATION;
   const list = violations ?? [];
   // De-duplicate by rule + matched text: "504-555-0100" typed twice is one
   // thing to fix, not two identical rows.

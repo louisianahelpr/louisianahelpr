@@ -285,7 +285,7 @@ export function ApplyBody({
 
   return (
     <div className="min-w-0 flex flex-col gap-3.5">
-      <ViolationDialog violations={pendingViolations} onOpenChange={(o) => { if (!o) setPendingViolations(null); }} />
+      <ViolationDialog violations={pendingViolations} where="application" onOpenChange={(o) => { if (!o) setPendingViolations(null); }} />
       {!confirmApplyJob && (
         <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
           Are you sure you want to proceed?

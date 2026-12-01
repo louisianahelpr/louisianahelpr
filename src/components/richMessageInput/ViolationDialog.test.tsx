@@ -23,6 +23,21 @@ import { scanMessage } from "@/lib/messageScanner";
 const scanned = (text: string) => scanMessage(text);
 
 describe("ViolationDialog", () => {
+  // Audit 12-1 Low #120: from the Apply sheet the person is writing an application, not a chat message.
+  // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | violations={pendingViolations} where="application" | violations={pendingViolations}
+  it("in an application the contact line says 'in your application', in chat it still says chat", async () => {
+    const violations = scanned("Give me a ring on 504-555-0100 when you're close");
+    expect(violations).toHaveLength(1);
+    const { unmount } = render(<ViolationDialog where="application" violations={violations} onOpenChange={vi.fn()} />);
+    expect(screen.getByText(/Phone numbers can't go in your application\./)).toBeInTheDocument();
+    expect(screen.queryByText(/through Helpr chat/)).toBeNull();
+    unmount();
+    render(<ViolationDialog violations={violations} onOpenChange={vi.fn()} />);
+    expect(screen.getByText(/Phone numbers can't be sent through Helpr chat\./)).toBeInTheDocument();
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx", "utf8")).toContain('violations={pendingViolations} where="application"');
+  });
+
   it("names the exact text that tripped the rule, not just that something did", () => {
     const violations = scanned("Give me a ring on 504-555-0100 when you're close");
     // Guard the guard: if the scanner stops matching this, the assertions

@@ -115,7 +115,7 @@ const choose = (label: string) => {
 describe("Her's default order puts the clicked picks first in their own section", () => {
   it("Recommended (the default) leads each section with its ranked picks; low to high stays pure price", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-24T18:00:00Z")); // the newest check day (11-24 daily re-check, scripts/giftGuidePriceRecheck.mjs; was 11-23)
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-24, the daily re-check)
     await act(async () => { await loadGuidePicks("her"); });
     const { container } = renderAt("/gift-guides/her");
     openPriceSections(container);

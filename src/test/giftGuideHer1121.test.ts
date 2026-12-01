@@ -7,7 +7,7 @@
  *
  * @mutate scripts/giftGuideCutouts1120.mjs |   B0D9PX9RBD: "https | B0D9PX9RBX: "https
  * @mutate scripts/giftGuideHer1121.mjs | image: cutoutPhoto(AMAZON_BRAND_PHOTOS_1122.B0F5N7S36V), | image: amzImg("91HJeXmiufL"),
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201).map((r) => ({ row: r, priceRank: null })).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201).map((r) => ({ row: r, priceRank: null })).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuideHer1121.mjs |     const shown = isAmazon(r) ? r.sortPrice : price; |     const shown = isAmazon(r) ? r.sortPrice + 1 : price;
  * @mutate scripts/giftGuideHer1121.mjs |     const p = { ...rest, image: isAmazon(r) ? r.image : cutoutPhoto(r.image), ownerPick: true, from: HER_GUIDE, priceRank }; |     const p = { ...rest, image: r.image, ownerPick: true, from: HER_GUIDE, priceRank };
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {!isOwnerList(guide.slug) && <PeopleChips guide={guide} />} |       <PeopleChips guide={guide} />
@@ -196,8 +196,8 @@ describe("For Her = the owner's saves (11-21)", () => {
     // links, not the count.
     expect(AMAZON_BEAUTY_1124_ASINS.length).toBe(48);
     expect(SAVED.size).toBe(259);
-    expect(SAVED.size - ON_SALE.size).toBe(8);
-    expect(page.length).toBe(259 - 8);
+    expect(SAVED.size - ON_SALE.size).toBe(34); // 8 hidden in the sweep's round 1, 26 in round 2 (2026-12-01)
+    expect(page.length).toBe(259 - 34);
     for (const gone of Object.keys(SWITCHED_1124)) expect(page.some((p) => p.href === gone), gone).toBe(false);
     // The 12 Her picks moved Amazon -> Walmart 11-29 left their Amazon links (the count is unchanged).
     expect(WALMART_SWITCH_1129.filter((r) => r.guide === "her").length).toBe(12);
@@ -245,7 +245,7 @@ describe("For Her = the owner's saves (11-21)", () => {
   it("an Amazon pick carries the price captured from her saved list and keeps Amazon's own photo; a ShopMy pick shows its checked price and a cutout", () => {
     const amazon = page.filter(isAmazon);
     const shopmy = page.filter((p) => !isAmazon(p));
-    expect(amazon.length).toBe(130); // 142 - the 12 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs); + the medicube pads (trending adds 11-26); 93 before her 48 Amazon beauty picks of 11-24 (AMAZON_BEAUTY_1124_ASINS); 80 + her 20 Amazon second keeps of 11-23 (Capri Blue included), minus the 7 moved off Amazon 11-24 (SWITCHED_1124, the YETI Daytrip the 7th; 2026-11-24)
+    expect(amazon.length).toBe(104); // - her 26 Amazon picks sold out and hidden 12-01 (round 2, scripts/giftGuideSoldOut1201.mjs); 130 before: 142 - the 12 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs); + the medicube pads (trending adds 11-26); 93 before her 48 Amazon beauty picks of 11-24 (AMAZON_BEAUTY_1124_ASINS); 80 + her 20 Amazon second keeps of 11-23 (Capri Blue included), minus the 7 moved off Amazon 11-24 (SWITCHED_1124, the YETI Daytrip the 7th; 2026-11-24)
     expect(shopmy.length).toBe(121); // - her 8 sold-out picks hidden 12-01 (scripts/giftGuideSoldOut1201.mjs); 129 before: + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
     const captured = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     for (const p of amazon) {

@@ -31,7 +31,7 @@ import { HER_KEEPS_1123_ROWS, HER_LINKS_1123_ROWS, KEEPS_PRICE_AT } from "./gift
 import { HER_ADDS_1124, STORES_1124, rateSwitch1124 } from "./giftGuideOwner1124.mjs";
 import { HER_AMAZON_BEAUTY_1124 } from "./giftGuideAmazonBeauty1124.mjs";
 import { walmartRow1129 } from "./giftGuideWalmart1129.mjs";
-import { withPrice1201 } from "./giftGuidePrices1201.mjs";
+import { swapRow1201, withPrice1201 } from "./giftGuidePrices1201.mjs";
 import { onSale1201 } from "./giftGuideSoldOut1201.mjs";
 
 export const HER_GUIDE = "her";
@@ -243,7 +243,7 @@ export function her1121Picks(rows = HER_ROWS) {
   // Owner 11-29: an exact-match Amazon pick moves to its Walmart link and price first (scripts/giftGuideWalmart1129.mjs).
   // 12-01 sweep: a price that changed replaces the row's (scripts/giftGuidePrices1201.mjs), and a sold-out pick is hidden
   // until it is back (owner 12-01 "Hide until back", scripts/giftGuideSoldOut1201.mjs; the row stays here).
-  return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => {
+  return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => {
     const { sortPrice: _sp, price, price1126: _p1126, ...rest } = r;
     const p = { ...rest, image: isAmazon(r) ? r.image : cutoutPhoto(r.image), ownerPick: true, from: HER_GUIDE, priceRank };
     // AMAZON PRICES ON (owner 2026-11-21 ~12:05 PM: "each item also needs a price"; warned in a pop-up that Amazon only

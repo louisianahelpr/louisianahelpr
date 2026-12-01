@@ -23,8 +23,9 @@ import { AMAZON_PRICES_AT_1124, amazonPrice1124 } from "../../scripts/giftGuideA
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { WALMART_SWITCH_1129, walmartRow1129 } from "../../scripts/giftGuideWalmart1129.mjs";
-import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { PRICES_AT_1201, price1201, swapRow1201 } from "../../scripts/giftGuidePrices1201.mjs";
 import { onSale1201, soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
+import { shown1201 } from "./helpers/sweep1201";
 
 type Pick = { name: string; brand?: string; href: string; image: string; store: string; type?: string; price?: unknown; priceAt?: unknown; sortPrice?: unknown; rels?: string[] };
 /**
@@ -227,8 +228,8 @@ const most = (xs: string[]) => Math.max(0, ...Object.values(xs.reduce<Record<str
 describe.each([
   // Each row as the builder ranks it: an 11-29 Walmart switch on its Walmart link and price (scripts/giftGuideWalmart1129.mjs);
   // a pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
-  ["him", [...HIM_1121, ...HIM_ADDS_1122, ...HIM_POPULAR_1122, ...HIM_KEEPS_1123, ...HIM_LINKS_1123, ...HIM_WALMART_1123, ...HIM_ADDS_1124].map(walmartRow1129).filter((r) => !soldOut1201(r.href)), him1121Picks() as Pick[]],
-  ["kids", [...KIDS_1121, ...KIDS_ADDS_1122, ...KIDS_POPULAR_1122, ...KIDS_KEEPS_1123, ...KIDS_LINKS_1123, ...KIDS_ADDS_1124].filter((r) => !MOVED_TO_THEME.has(r.href)).map(walmartRow1129).filter((r) => !soldOut1201(r.href)), kids1121Picks() as Pick[]],
+  ["him", [...HIM_1121, ...HIM_ADDS_1122, ...HIM_POPULAR_1122, ...HIM_KEEPS_1123, ...HIM_LINKS_1123, ...HIM_WALMART_1123, ...HIM_ADDS_1124].map(walmartRow1129).map(swapRow1201).filter((r) => !soldOut1201(r.href)), him1121Picks() as Pick[]],
+  ["kids", [...KIDS_1121, ...KIDS_ADDS_1122, ...KIDS_POPULAR_1122, ...KIDS_KEEPS_1123, ...KIDS_LINKS_1123, ...KIDS_ADDS_1124].filter((r) => !MOVED_TO_THEME.has(r.href)).map(walmartRow1129).map(swapRow1201).filter((r) => !soldOut1201(r.href)), kids1121Picks() as Pick[]],
 ])("For %s is the owner's Amazon and ShopMy saves (11-21)", (slug, rows, built) => {
   const page = chunk(slug);
 
@@ -255,7 +256,7 @@ describe.each([
       // Kids Black Friday sweep 11-24: a price re-read on Amazon that changed replaces the captured one, dated that day.
       // Guides audit 1126: a price that changed on 11-26 wins over both (scripts/giftGuidePrices1126.mjs).
       // The 12-01 price sweep wins over all three (scripts/giftGuidePrices1201.mjs).
-      const now1201 = price1201(p.href);
+      const now1201 = shown1201(p.href);
       const now1126 = price1126(p.href);
       const reread = amazonPrice1124(p.href);
       expect(p.price, p.name).toBe(now1201 ?? now1126 ?? reread ?? captured.get(p.href));
@@ -290,7 +291,7 @@ describe.each([
   it("is cheapest first", () => {
     // Kids BF sweep 11-24: an Amazon price re-read that day ranks at the re-read price.
     // Guides audit 1126: a price that changed on 11-26 ranks at that price (scripts/giftGuidePrices1126.mjs).
-    const at = (r: { href: string; sortPrice: number }) => price1201(r.href) ?? price1126(r.href) ?? amazonPrice1124(r.href) ?? r.sortPrice;
+    const at = (r: { href: string; sortPrice: number }) => shown1201(r.href) ?? price1126(r.href) ?? amazonPrice1124(r.href) ?? r.sortPrice;
     const sorted = [...rows].sort((a, b) => at(a) - at(b));
     // Owner 2026-11-22 ("put the ducks designs together ..."): only ties may move, a same-brand same-design row next to
     // its group (src/test/giftGuideSameDesignTogether1122.test.ts); the prices in order and the rows are exactly these.
@@ -318,7 +319,7 @@ describe("her ShopMy saves for Him and Kids (11-21)", () => {
       for (const r of rows) {
         if (TO_AMAZON_1124[r.href]) {
           expect(page.some((x) => x.href === r.href), r.name).toBe(false);
-          expect(page.find((x) => x.href === TO_AMAZON_1124[r.href]), r.name).toMatchObject({ name: r.name, price: r.price, store: "store-amazon", commission: 30 });
+          expect(page.find((x) => x.href === TO_AMAZON_1124[r.href]), r.name).toMatchObject({ name: r.name, price: shown1201(TO_AMAZON_1124[r.href]) ?? r.price, store: "store-amazon", commission: 30 });
           continue;
         }
         // A save that moved to its themed guide 11-24 (the seven Melissa & Doug picks) is off Kids; its theme page shows it
@@ -383,7 +384,7 @@ describe("For Him holds every one of her men's saves (owner 11-21)", () => {
     const amazon = chunk("him").filter((p) => p.store === "store-amazon").map((p) => /\/dp\/([A-Z0-9]{10})/.exec(p.href)![1]).filter((a) => a !== "B089F9YDFC" && a !== "B0GWXJ3PYM" && a !== "B0H51ZX6SB" && a !== "B00IPWN1LK" && a !== "B00P4WVQNE" && !LOUISIANA_1122_ASINS.him.includes(a));
     for (const gone of SWITCHED_AWAY_1124) expect(chunk("him").some((p) => p.href.includes(gone)), gone).toBe(false);
     // The 2 Clinique For Men picks that moved from ShopMy to Amazon 11-24 (TO_AMAZON_1124) are not from her saved Amazon list.
-    expect(amazon.length).toBe(102); // 118 until 16 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs). 120 until the Columbia hat and fleece moved to columbia.com 11-24 (SWITCHED_1124). 120 = 97 + the 14 Amazon keeps of 11-23 and the 9 of her second keeps (scripts/giftGuideOwnerKeeps1123.mjs). 97 = 91, minus the 2 dupe removals (GoBox Collection, RAK tool), plus 3 owner-approved adds (Banded handwarmer, Klola mat, and the MVP PRO men's 2-pack B0D9PX9RBD: the brown listing was women's), plus the 5 popular adds of 11-22 (AirPods, AirTags, Bose, Garmin, Gozney)
+    expect(amazon.length).toBe(99); // - 3 sold out and hidden 12-01 (round 2, scripts/giftGuideSoldOut1201.mjs); 102 before: 118 until 16 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs). 120 until the Columbia hat and fleece moved to columbia.com 11-24 (SWITCHED_1124). 120 = 97 + the 14 Amazon keeps of 11-23 and the 9 of her second keeps (scripts/giftGuideOwnerKeeps1123.mjs). 97 = 91, minus the 2 dupe removals (GoBox Collection, RAK tool), plus 3 owner-approved adds (Banded handwarmer, Klola mat, and the MVP PRO men's 2-pack B0D9PX9RBD: the brown listing was women's), plus the 5 popular adds of 11-22 (AirPods, AirTags, Bose, Garmin, Gozney)
     expect(chunk("him").filter((p) => p.href.includes("B089F9YDFC")).length).toBe(1);
     expect(chunk("him").filter((p) => p.href.includes("B0GWXJ3PYM")).length).toBe(1);
     for (const asin of ["B001DPHF4U", "B0FKCJNHWB", "B08Q1RN656", "B0F2JHSGCJ", "B0F22HTHMJ", "B0D1RJZCWZ", "B0H7CRMDKS", "B0DVM13SRM", "B0DVM24NF8", "B0B64CJZQQ", "B0D9QXT97F", "B0DHHK1YP7", "B0D9QX9F67", "B0H7CNPH2S", "B0H7DRWL2T", "B0FDYG11V3", "B0FDYD1C2N", "B0FDY7G84C", "B0002A7GMS", "B07M9LRQ4J", "B0FDXLSNN1", "B09ZYT939N", "B0998FYXLS", "B082JHQP7N", "B0GV4BKM4W", "B0DQF73JH4", "B0FT97QYYZ", "B08P2C446P", "B0CQ4QM7Q2", "B0732FCCL4", "B09R5TGLFR"]) expect(amazon, asin).not.toContain(asin);
@@ -394,7 +395,7 @@ describe("For Him holds every one of her men's saves (owner 11-21)", () => {
 describe("For Kids holds every one of her kids' Amazon saves (owner 11-21)", () => {
   it("54 of the 58 Amazon rows in Kids-saved-amazon-1121.md are on the page (Segway S2 is at Tractor Supply; 11-22 the Switch with Joy-Con, the C2 Lite and C2 Pro, the Amazon S2 and the mini CreateOn tiles went as duplicates, and Paint by Sticker came off; the Quest 3S, iPad and JLab kids headphones were added)", () => {
     const amazon = chunk("kids").filter((p) => p.store === "store-amazon");
-    expect(amazon.length).toBe(61); // 77 until 16 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs). 78 until the Nex Playground moved to Walmart 11-26 (6% vs 1%). 81 until the LEGO Snowman Ornaments, Gingerbread House and Lava Land Roller Coaster moved to the LEGO guide 11-25 (Target, Kohl's and Amazon there). 82 until the Colgate Minecraft toothbrush moved to Minecraft (owner 11-24 ~10:45 PM). 83 until the Cloud Pink Toniebox starter set moved to Kohl's (Amazon page dead; owner 11-24 ~10:10 PM). 85 until the Bluey figure 4-pack and the Spider-Man fishing kit moved to their themed guides (on Walmart there) 11-24. 86 until the My Mario playset moved to Walmart 11-24 (2026-11-24). 86 = 70 + the 16 Amazon keeps of 11-23 (scripts/giftGuideOwnerKeeps1123.mjs). 70 = 54 after the duplicate removals and Paint by Sticker + the 9 popular adds of 11-22 + the 7 Louisiana books, plush and team gear (owner 11-22 PM)
+    expect(amazon.length).toBe(58); // - 3 sold out and hidden 12-01 (round 2, scripts/giftGuideSoldOut1201.mjs); 61 before: 77 until 16 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs). 78 until the Nex Playground moved to Walmart 11-26 (6% vs 1%). 81 until the LEGO Snowman Ornaments, Gingerbread House and Lava Land Roller Coaster moved to the LEGO guide 11-25 (Target, Kohl's and Amazon there). 82 until the Colgate Minecraft toothbrush moved to Minecraft (owner 11-24 ~10:45 PM). 83 until the Cloud Pink Toniebox starter set moved to Kohl's (Amazon page dead; owner 11-24 ~10:10 PM). 85 until the Bluey figure 4-pack and the Spider-Man fishing kit moved to their themed guides (on Walmart there) 11-24. 86 until the My Mario playset moved to Walmart 11-24 (2026-11-24). 86 = 70 + the 16 Amazon keeps of 11-23 (scripts/giftGuideOwnerKeeps1123.mjs). 70 = 54 after the duplicate removals and Paint by Sticker + the 9 popular adds of 11-22 + the 7 Louisiana books, plush and team gear (owner 11-22 PM)
     // Owner 2026-11-22 8:58 PM ("take it off"): Paint by Sticker Kids: Christmas had no Buy Box and no other listing.
     expect(amazon.some((p) => p.href.includes("152350675X"))).toBe(false);
     for (const asin of ["B0F3GWXLTS", "B0D6RMZ3D1", "B0DDLZV8YM"]) expect(amazon.some((p) => p.href.includes(asin)), asin).toBe(true);
@@ -407,8 +408,8 @@ describe("the generator sets Him and Kids last", () => {
     const pages: Record<string, unknown[]> = { him: [{ name: "old" }], kids: [], her: [{ name: "keep" }] };
     const stores: Record<string, { name: string; hosts: string[] }> = { "store-dillards": { name: "Dillard's", hosts: ["www.dillards.com"] } };
     const out = applyHimKids1121(pages, stores);
-    expect(out.him).toEqual({ before: 1, after: HIM_1121.length + HIM_ADDS_1122.length + HIM_POPULAR_1122.length + HIM_KEEPS_1123.length + HIM_LINKS_1123.length + HIM_WALMART_1123.length + HIM_ADDS_1124.length - 6 }); // - his 6 sold-out picks hidden 12-01 (scripts/giftGuideSoldOut1201.mjs)
-    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 11); // - 11 sold-out Kids picks hidden 12-01
+    expect(out.him).toEqual({ before: 1, after: HIM_1121.length + HIM_ADDS_1122.length + HIM_POPULAR_1122.length + HIM_KEEPS_1123.length + HIM_LINKS_1123.length + HIM_WALMART_1123.length + HIM_ADDS_1124.length - 9 }); // - his 9 sold-out picks hidden 12-01 (6 round 1, 3 round 2) (scripts/giftGuideSoldOut1201.mjs)
+    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 14); // - 14 sold-out Kids picks hidden 12-01 (11 round 1, 3 round 2)
     expect(pages.her).toEqual([{ name: "keep" }]);
     expect(stores["store-dillards"]).toEqual({ name: "Dillard's", hosts: ["go.shopmy.us", "www.dillards.com"] });
     expect(stores["store-exclusive-beauty-club"]).toEqual({ name: "Exclusive Beauty Club", hosts: ["go.shopmy.us"] });

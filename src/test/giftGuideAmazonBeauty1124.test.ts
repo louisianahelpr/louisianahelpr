@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { HER_AMAZON_BEAUTY_1124_ROWS } from "../../scripts/giftGuideAmazonBeauty1124.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
+import { asinSwept1201 } from "./helpers/sweep1201";
 
 type Pick = { name: string; brand: string; href: string; image?: string; store?: string; price?: number; priceAt?: string; commission?: number | null; campaignEnds?: string; ownerPick?: true; type?: string };
 const her = (JSON.parse(readFileSync("src/content/giftGuidePicks/her.json", "utf8")) as { picks: Pick[] }).picks;
@@ -50,8 +51,10 @@ describe("Her: the owner's 48 Amazon beauty picks (11-24)", () => {
 
   // Both the generated page and what the module builds now (so a module edit fails here before anyone regenerates).
   it.each([["her.json", her], ["her1121Picks()", her1121Picks() as Pick[]]] as const)("each is on For Her once (%s): owner pick, tagged Amazon link, campaign rate and last day, 11-24 price, Amazon's photo, no model year", (_label, list) => {
-    expect(list.length).toBeGreaterThan(240); // 246 measured 2026-11-24
+    expect(list.length).toBeGreaterThan(200); // 246 measured 2026-11-24; 225 on 2026-12-01 after the sweep hid sold-out picks
     for (const [asin, price, brand] of PAGE) {
+      // Re-priced, swapped or hidden by the 12-01 sweep: its own guard checks it (src/test/giftGuideSoldOut1201.test.ts).
+      if (asinSwept1201(asin)) continue;
       const rows = list.filter((p) => p.href.includes(`/dp/${asin}`));
       expect(rows.length, asin).toBe(1);
       const p = rows[0];

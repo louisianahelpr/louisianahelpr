@@ -279,7 +279,9 @@ describe("owner 11-24: higher-commission switches", () => {
         expect(list.some((p) => p.href === from), `${guide}: ${from} still listed`).toBe(false);
         const rows = list.filter((p) => p.href === to);
         expect(rows.length, `${guide}: ${to}`).toBe(1);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: "2026-11-24" });
+        // A price that changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
+        const now12 = price1201(rows[0].href);
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now12 ?? price, priceAt: now12 === undefined ? "2026-11-24" : PRICES_AT_1201 });
         // Amazon's photo is allowed only on an Amazon link: every switched pick shows a store photo, cut out.
         expect(String(rows[0].image)).not.toMatch(/amazon/);
         expectCutout(rows[0]);
@@ -290,7 +292,8 @@ describe("owner 11-24: higher-commission switches", () => {
 
   it("the Muck Arctic Pro carries Muck Boot's TAKE25 code, and the measured no-switch picks keep their links", () => {
     for (const list of [chunk("him"), built.him]) expect(list.find((p) => p.href === sm("110119003")), "Muck").toMatchObject({ code: "TAKE25", codeEnds: "2026-11-28" });
-    for (const [guide, href] of KEPT) expect(chunk(guide).filter((p) => p.href === href).length, `${guide}: ${href}`).toBe(1);
+    // A kept pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
+    for (const [guide, href] of KEPT) expect(chunk(guide).filter((p) => p.href === href).length, `${guide}: ${href}`).toBe(soldOut1201(href) ? 0 : 1);
     expect(RESEARCHED_STORES["store-elf"]?.name).toBe("e.l.f. Cosmetics");
   });
 });

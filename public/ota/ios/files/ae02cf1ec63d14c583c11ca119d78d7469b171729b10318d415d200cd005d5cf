@@ -1,1 +1,0 @@
-var e=`lh-guide-shell`;function t(t,n,r=document,i=``,a=``){let o=r.getElementById(e);if(!o)return;let s=t.length>1?t.replace(/\/+$/,``):t,c=(i===``||i===`?`)&&(a===``||a===`#`);!/^\/gift-guides\/[^/]+$/.test(s)||n||!c?o.remove():(r.body.appendChild(o),setTimeout(()=>o.remove(),1e4))}function n(t=document){t.getElementById(e)?.remove()}export{n,t};

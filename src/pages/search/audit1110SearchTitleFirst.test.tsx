@@ -3,7 +3,7 @@
  * description), so results looked random. Declutter hits whose title has every word now come first, newest first
  * within each group.
  *
- * @mutate src/pages/search/SearchPage.tsx | const rows = [...byTitle, ...all.filter((it) => !seen.has(it.id) && matchesSearch(q, it))] | const rows = all.filter((it) => matchesSearch(q, it))
+ * @mutate src/pages/search/SearchPage.tsx |       const rows = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort( |       const rows = [...all.filter((it) => matchesSearch(q, it)), ...[].sort(
  * @mutate src/pages/search/SearchPage.tsx | ItemHit[]).filter((it) => matchesSearch(q, { title: it.title })); | ItemHit[]).filter((it) => matchesSearch(q, it));
  */
 import { describe, it, expect, vi } from "vitest";

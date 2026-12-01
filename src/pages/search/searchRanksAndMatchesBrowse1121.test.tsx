@@ -11,6 +11,8 @@
  * @mutate src/pages/search/SearchPage.tsx |   const jobsFirst = titleHits(jobs.data?.rows) > 0 \|\| |   const jobsFirst = false \|\|
  * @mutate src/pages/search/SearchPage.tsx | style={{ color: priceInk ? "hsl(var(--ink-deep))" : "hsl(var(--burnt-sienna))" }} | style={{ color: "hsl(var(--burnt-sienna))" }}
  * @mutate src/pages/search/SearchPage.tsx |   const town = getCity(j.location ?? ""); |   const town = "";
+ * @mutate src/pages/search/SearchPage.tsx | [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), | [...byTitle,
+ * @mutate src/lib/declutter/searchMatch.ts |   if (words.every((w) => itemWords.includes(w))) return 0; |
  * @mutate src/pages/search/SearchPage.tsx | style={{ background: tint.background }} aria-hidden data-search-job-tile=""> | aria-hidden data-search-job-tile="">
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -57,11 +59,11 @@ import SearchPage from "./SearchPage";
 const item = (id: string, title: string, description: string | null) => ({ id, title, description, category: "home", current_price_cents: null, price_cents: 1000, area_label: null });
 const job = (id: string, title: string) => ({ id, title, category: "cleaning", budget: 100, pricing_mode: "fixed", parish: "Iberia", location: "New Iberia, LA", date_needed: null, urgent_fee: 0, is_group_job: false, helpers_needed: 1, customer_id: "u1" });
 
-function open() {
+function open(q = "clean") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={["/search?q=clean"]}>
+      <MemoryRouter initialEntries={[`/search?q=${q}`]}>
         <SearchPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -124,5 +126,39 @@ describe("audit 11-21 P15: search ranks title hits and draws jobs like Browse", 
     expect(row.textContent).not.toContain("Iberia Parish");
     const price = Array.from(row.querySelectorAll("span")).find((s) => /^\$\d/.test(s.textContent ?? "")) as HTMLElement;
     expect(price.style.color).toBe("hsl(var(--ink-deep))");
+  });
+});
+
+describe("audit 12-1 #50: a whole-word title hit leads a piece-of-a-word one", () => {
+  it("'table' lists the tables before the tablet holder and the adjustable skates", async () => {
+    state.jobs = [];
+    state.titled = [
+      item("t1", "Metal Bathtub Caddy Rack with Book and Tablet Holder", null),
+      item("t2", "Zoobliss Kids Adjustable Roller Skates", null),
+      item("t3", "Table lamp", null),
+      item("t4", "Oak side tables", null),
+    ];
+    state.wide = state.titled;
+    state.wideCount = 4;
+    open("table");
+    const group = await screen.findByRole("region", { name: "Declutter" });
+    const names = within(group).getAllByRole("link").map((a) => a.textContent ?? "");
+    // The All view shows the first 3 (PER_SECTION): both real tables, then the word-start hit; the "inside a word"
+    // skates come last.
+    expect(names.length).toBe(3);
+    expect(names[0]).toMatch(/Table lamp/);
+    expect(names[1]).toMatch(/Oak side tables/);
+    expect(names[2]).toMatch(/Tablet Holder/);
+  });
+
+  it("the rank never drops a match: piece-of-a-word hits still show, and a half word ranks as a word start", async () => {
+    const { searchWordRank, matchesSearch } = await import("@/lib/declutter/searchMatch");
+    expect(searchWordRank("table", "Table lamp")).toBe(0);
+    expect(searchWordRank("lam", "Table lamp")).toBe(1);
+    expect(searchWordRank("table", "Tablet holder")).toBe(1);
+    expect(searchWordRank("table", "Adjustable skates")).toBe(2);
+    expect(searchWordRank("lamp", "Two lamps")).toBe(0);
+    expect(matchesSearch("table", { title: "Adjustable skates" })).toBe(true);
+    expect(matchesSearch("phone", { title: "iPhone case" })).toBe(true);
   });
 });

@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1266,
+    "calls": 1267,
     "files": 370,
-    "rendering": 1188,
+    "rendering": 1189,
     "suppressedByPolicy": 78,
     "byKind": {
       "confirmConsequential": 33,
       "errorToast": 14,
       "successToast": 8,
       "toast": 257,
-      "toast.error": 841,
+      "toast.error": 842,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 84,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 452,
       "template": 97,
-      "dynamic": 774,
+      "dynamic": 775,
       "jsx": 0
     }
   },
@@ -1227,11 +1227,11 @@
     },
     {
       "file": "src/components/TermsReconsentDialog.tsx",
-      "line": 172,
+      "line": 175,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't record your acceptance. Please try again.\")"
+        "text": "mutationErrorMessage(err, wl(\"fd.terms.failed\", \"Couldn't record your acceptance. Please try again.\"))"
       },
       "renders": true
     },
@@ -11019,7 +11019,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "reportSubmitError(error, \"We couldn't send that — please try again.\")"
+        "text": "reportSubmitError(error, \"We couldn’t send that. Please try again.\")"
       },
       "renders": true
     },
@@ -14922,7 +14922,7 @@
     },
     {
       "file": "src/pages/auth/ForgotPassword.tsx",
-      "line": 102,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14932,7 +14932,7 @@
     },
     {
       "file": "src/pages/auth/ForgotPassword.tsx",
-      "line": 109,
+      "line": 110,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14942,7 +14942,7 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 261,
+      "line": 263,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14952,11 +14952,49 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 295,
+      "line": 299,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "t(\"login.mfaWrongCode\")"
+        "text": "isAuthNetworkFailure(error) ? authConnectionTrouble() : t(\"login.mfaWrongCode\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "authConnectionTrouble()",
+            "from": "src/lib/authErrors.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wl(\"fd.auth.connection\", \"Connection trouble. Check your signal and try again.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"login.mfaWrongCode\")"
+          }
+        ]
       },
       "renders": true
     },
@@ -14982,7 +15020,45 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 199,
+      "line": 200,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "authConnectionTrouble()",
+        "from": "src/lib/authErrors.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "wl(\"fd.auth.connection\", \"Connection trouble. Check your signal and try again.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/auth/SignupPending.tsx",
+      "line": 206,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14992,11 +15068,32 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 207,
+      "line": 214,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "AUTH_RATE_LIMIT_MESSAGE"
+        "text": "wl(\"forgot.tooMany\", AUTH_RATE_LIMIT_MESSAGE)",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15012,7 +15109,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 106,
+      "line": 109,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15022,7 +15119,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 107,
+      "line": 110,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15032,7 +15129,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 114,
+      "line": 117,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15294,11 +15391,11 @@
     },
     {
       "file": "src/pages/info/Support.tsx",
-      "line": 283,
+      "line": 305,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"))"
+        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"))"
       },
       "renders": true
     },

@@ -303,7 +303,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/helprs/FindHelprs.tsx` | input×1 | search | 60 | find-helprs · Find a Helpr by town · helpr-town · e.g. Lafayette · Close search · helpr-skill-label · find-helprs-loading · find-helprs-refused |
+| `src/pages/helprs/FindHelprs.tsx` | input×1 | search | 60 | find-helprs · helpr-town · e.g. Lafayette · helpr-skill-label · find-helprs-loading · find-helprs-refused · find-helprs-not-ready · find-helprs-list |
 
 ## /holidays
 

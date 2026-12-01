@@ -21,16 +21,16 @@ reports coverage against THIS file, not against the route list.
 | Overlay surfaces | **instance** | 261 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1266 (across 370 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 57 |
+| Multi-step flows — confirmed | flow | 58 |
 | Multi-step flows — probable | flow | 38 |
 | Back/next navigation only | flow | 71 |
-| Forms (submittable) | form | 148 |
+| Forms (submittable) | form | 149 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 194 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **919** |
+| **Navigable surfaces** (places a person can stand) | mixed | **921** |
 | **Copy surfaces** (strings a person may read) | mixed | **1326** |
-| **Total auditable surface** | mixed | **2245** |
+| **Total auditable surface** | mixed | **2247** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -71,8 +71,8 @@ they differ, the reason is understood:
 | Redirect-only routes | 5 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 261 | 130 | agree within method (script counts every menu instance) |
-| Forms | 148 | ~38 | agree |
-| Confirmed multi-step flows | 57 | 9 | agree; the agent excluded section routers this script still counts |
+| Forms | 149 | ~38 | agree |
+| Confirmed multi-step flows | 58 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -523,6 +523,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/pages/info/giftGuides/GiftGuideFinder.tsx` | compare, nav-handler |
 | `src/pages/info/giftGuides/SmallBizLocal.tsx` | compare, nav-handler, union-state |
 | `src/pages/info/helpCenter/helpCenterContent.ts` | step-array |
+| `src/pages/info/helpCenter/helpCenterContentEs.ts` | step-array |
 | `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` | switch, union-state |
 | `src/pages/jobs/appliedJobCard/CrewMemberSection.tsx` | compare |
 | `src/pages/jobs/appliedJobCard/steps/HelperPhotoAsk.tsx` | compare |
@@ -787,6 +788,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/pages/auth/ForgotPassword.tsx` (form tag)
 - [ ] `src/pages/auth/Login.tsx` (form tag)
 - [ ] `src/pages/auth/ResetPassword.tsx` (form tag)
+- [ ] `src/pages/auth/signup/SignupStep1.tsx` (form tag)
 - [ ] `src/pages/helprs/FindHelprs.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/AnyStoreAdd.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/fun/GiftPlanner.tsx` (form tag)

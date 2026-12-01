@@ -1,7 +1,7 @@
 {
-  "generated": "2026-11-30T21:54:19.767Z",
-  "guards": 4610,
-  "registered": 4607,
+  "generated": "2026-12-01T01:44:55.310Z",
+  "guards": 4625,
+  "registered": 4622,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -22,6 +22,7 @@
     "src/test/giftGuideBudgetCaps1120.test.ts",
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
+    "src/test/guideShell1130.test.ts",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
     "src/test/jobsAudit1121Visual.test.tsx",
     "src/test/nextStepKeepsNameCapital1122.test.ts",

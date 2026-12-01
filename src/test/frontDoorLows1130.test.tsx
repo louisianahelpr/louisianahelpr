@@ -85,8 +85,8 @@ describe("front door Lows (audit 11-30)", () => {
   it("Medium #15 the Terms + 18+ step is the Log in card with a solid 48px Continue", () => {
     const src = code("src/pages/auth/completeProfile/ConsentStep.tsx");
     expect(src).toContain('<form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5">');
-    // Walk 12-1 #222: the head reads "Two quick steps" when the details form follows, else the one-step title.
-    expect(src).toMatch(/<AuthCardHead title=\{t\((?:moreToCome \? "profileGate\.consentTitleTwo" : )?"profileGate\.consentTitle"\)\}/);
+    // Walk 12-1 #222 (consentStepTwoSteps1201): the head says "two steps" when the phone step follows; still the Log in card head.
+    expect(src).toContain('<AuthCardHead title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")}');
     expect(src).toMatch(/<LanguageToggle \/>/);
     expect(src).toContain('size="authMain"');
     expect(src).toContain(': "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"}');

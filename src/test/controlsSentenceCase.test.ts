@@ -20,6 +20,7 @@
  * @mutate src/lib/i18n/enMoneyPages.ts |   "mny.r.week": "This week", |   "mny.r.week": "This Week",
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={confirmDiscard}>Discard Changes</DialogPrimaryAction>
  * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={save}>Save Changes</DialogPrimaryAction>
+ * @mutate src/components/TermsReconsentDialog.tsx | wl("fd.terms.agree", "I agree") | wl("fd.terms.agree", "I Agree")
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

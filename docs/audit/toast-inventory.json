@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 445,
-      "template": 96,
-      "dynamic": 783,
+      "literal": 446,
+      "template": 97,
+      "dynamic": 780,
       "jsx": 0
     }
   },
@@ -11136,16 +11136,30 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 170,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "unsupportedUploadCopy(file, \"a JPG, PNG, WebP or HEIC image\")",
-        "from": "src/lib/uploadTypes.ts",
+        "text": "wordInLang(\"acct.help.shotType\", unsupportedUploadCopy(file, \"a JPG, PNG, WebP or HEIC image\"), { name: file.name })",
+        "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
-            "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
           }
         ]
       },
@@ -11153,31 +11167,73 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 174,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Screenshot must be under 5 MB."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 207,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't upload screenshot — sending without it."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 247,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "reportSubmitError(error, \"We couldn’t send that. Please try again.\")"
+        "text": "wordInLang(\"acct.help.shotTooBig\", \"Screenshot must be under 5 MB.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/SupportInline.tsx",
+      "line": 213,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotFailed\", \"Couldn't upload screenshot — sending without it.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/SupportInline.tsx",
+      "line": 253,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "reportSubmitError(error, wordInLang(\"acct.help.sendFailed\", \"We couldn't send that — please try again.\"))"
       },
       "renders": true
     },
@@ -17662,12 +17718,33 @@
       "line": 224,
       "kind": "errorToast",
       "title": {
-        "form": "literal",
-        "text": "Couldn't send gift card"
+        "form": "dynamic",
+        "text": "wordInLang(\"gc.sendFailed\", \"Couldn't send gift card\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Please try again.\")"
+        "text": "userFacingError(e, wordInLang(\"gc.pleaseTryAgain\", \"Please try again.\"))"
       },
       "renders": true
     },

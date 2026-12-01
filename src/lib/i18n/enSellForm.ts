@@ -189,6 +189,9 @@ export const enSellForm = {
   "sf.sifm.loadFailed": "We couldn't load businesses.",
   "sf.sifm.loading": "Loading businesses",
   "sf.sifm.quote": "Request a quote",
+  // Audit 12-1 #35: the sell form's buyer preview card.
+  "sf.buyersSee": "What buyers see",
+  "sf.buyersSeeFree": "Free",
 } as const;
 
 addEnglish(enSellForm);

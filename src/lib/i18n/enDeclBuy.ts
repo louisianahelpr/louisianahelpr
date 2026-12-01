@@ -325,6 +325,23 @@ export const enDeclBuy = {
   "dsd.notDeliveredWords": "We tell the seller now, and they have 24 hours to answer. If they don't, you get everything back, delivery included. If they say they delivered it, we look at both sides.",
   "dsd.pickTime": "Pick a time",
   "dsd.askNewTime": "Ask for a new time",
+  // Audit 12-1 #6: the no-show report's status and the seller's answer (DeclutterNoShowAnswer.tsx), in Spanish too.
+  "dns.toldNotDelivered": "You told us it wasn't delivered. The seller has until {when} to answer.",
+  "dns.toldNoShow": "You told us the seller didn't show. The seller has until {when} to answer.",
+  "dns.buyerIfFree": "If they don't, this pickup is cancelled and they get a strike.",
+  "dns.buyerIfPaid": "If they don't, you get everything back and they get a strike.",
+  "dns.buyerOtherwise": "If they say otherwise, Louisiana Helpr decides.",
+  "dns.saysNotDelivered": "The buyer says it wasn't delivered.",
+  "dns.saysNoShow": "The buyer says you didn't show.",
+  "dns.answerBy": "Answer by {when}.",
+  "dns.sellerIfFree": "If you don't, this pickup is cancelled and you get a strike.",
+  "dns.sellerIfPaid": "If you don't, the buyer is refunded and you get a strike.",
+  "dns.reviewFree": "If you answer, Louisiana Helpr looks at both sides. No one gets a strike until they decide.",
+  "dns.reviewPaid": "If you answer, Louisiana Helpr looks at both sides. The money stays held, and no one gets a strike until they decide.",
+  "dns.whatHappened": "What happened?",
+  "dns.delivered": "I delivered it",
+  "dns.wasThere": "I was there",
+  "dns.theyDidntShow": "They didn't show",
 } as const;
 
 addEnglish(enDeclBuy);

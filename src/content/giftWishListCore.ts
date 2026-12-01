@@ -4,7 +4,9 @@
  * spreads this in) is only for screens that load on demand, so no guide page downloads it (lander3, train 1121i:
  * /gift-guides/:slug was over its critical-path budget).
  */
-export const WISH_CORE = {
+import { inGuideLang } from "./giftGuidesLang";
+
+const WISH_CORE_EN = {
   title: "My Wish List",
   loading: "Loading your list…",
   /** Above the list's name on a shared list: the name is the sender's own words, never ours (security review #4). */
@@ -22,9 +24,11 @@ export const WISH_CORE = {
   /** The same, on a narrow screen (verify audit H1: one line at 320). */
   listFullShort: "List full (100)",
 } as const;
+/** Audit 11-30 #55: in the reader's language (Spanish twin: giftGuidesEs.ts "wish"). */
+export const WISH_CORE: typeof WISH_CORE_EN = inGuideLang(WISH_CORE_EN, "wish");
 
 /** The how-to hints (dismissible, shown once). */
-export const HINTS = {
+const HINTS_EN = {
   // Holiday audit 1121 (#12): the same words on a phone and a desktop ("Saved ♥ View list" vs "Saved to your wish
   // list. See my list"); only a very narrow screen (340 and under) takes the short form; the link says "View list" as the Done toast does.
   firstHeart: "Saved to your wish list",
@@ -33,3 +37,7 @@ export const HINTS = {
   seeList: "View list",
   share: "Send your list by text, Messenger or a link. They don't need to sign in.",
 } as const;
+/** Audit 11-30 #55: in the reader's language (Spanish twin: giftGuidesEs.ts "hints"). */
+export const HINTS: typeof HINTS_EN = inGuideLang(HINTS_EN, "hints");
+export type WishCoreWords = typeof WISH_CORE_EN;
+export type HintWords = typeof HINTS_EN;

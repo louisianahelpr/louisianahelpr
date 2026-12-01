@@ -18,6 +18,7 @@
  * The data (lights.mjs, events.mjs) is imported here only, so it ships in this page's own lazy chunk.
  * Guard: src/test/holidayHub.test.tsx.
  */
+import { useGuideWords } from "../giftGuides/useGuideWords";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -90,6 +91,7 @@ function ChipChoice({ label, options, value, onChange, attr }: {
 }
 
 export default function HolidayHub() {
+  useGuideWords();
   usePageMeta(PUBLIC_PAGE_META["/holidays"]);
   useHolidayPageView("holidays");
   const [initialParams] = useSearchParams();

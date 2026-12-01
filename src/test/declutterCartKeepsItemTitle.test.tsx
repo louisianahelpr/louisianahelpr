@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   BEFORE INSERT OR UPDATE OF item_id, status ON public.declutter_cart_items |   BEFORE UPDATE OF item_id ON public.declutter_cart_items
  * @mutate supabase/migrations/20261112054500_declutter_my_cart_photo_path.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
  * @mutate src/components/declutter/BuyingOrders.tsx | {endedOnPrefix(line.closed_at)}{endedWords(line)} | {endedWords(line)}
- * @mutate src/components/declutter/BuyingOrders.tsx | text-muted-foreground">{itemPriceLabel(line.price_cents)}</span>} | text-muted-foreground"></span>}
+ * @mutate src/components/declutter/BuyingOrders.tsx | text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | text-muted-foreground"></span>}
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | {endedOnPrefix(l.closed_at)}{endedSaleWords(l)} | {endedSaleWords(l)}
  */
 import { readFileSync } from "node:fs";
@@ -24,6 +24,7 @@ import { newestFunction } from "./helpers/parityReaders";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { EndedLine } from "@/components/declutter/BuyingOrders";
 import type { CartLine } from "@/lib/declutter/api";
+import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 
 const MIG = "supabase/migrations";
 
@@ -76,7 +77,8 @@ describe("a Declutter sale keeps its item's title (DC-18 + DB-19)", () => {
     const text = container.textContent ?? "";
     unmount();
     expect(text).toContain("Oak chair");
-    expect(text).toContain("$40");
+    // Audit 12-1 #42: the buyer's one price, fee included ($40 item -> the same figure as the cards).
+    expect(text).toContain(buyerPriceLabel(4000));
     expect(text).toContain(`${day} · The seller called off the sale.`);
   });
 

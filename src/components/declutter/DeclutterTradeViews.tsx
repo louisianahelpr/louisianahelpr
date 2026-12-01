@@ -74,6 +74,9 @@ import { fetchCheckoutSize } from "@/lib/declutter/checkoutSize";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
 import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, refusalRetiresGift } from "./DeclutterGiftPicker";
 import { NativeRadio } from "@/components/ui/NativeRadio";
+import { buyerPriceLabel } from "./BuyerPrice";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 export { dollarsInputToCents } from "@/lib/declutter/money";
 export { PaidOrders, SectionHeading, useDeclutterTodo } from "./DeclutterTabParts";
@@ -121,6 +124,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   /** Board 161: how many items this one checkout covers (one service fee for all of them; owner 11-07 shows it as a line). */
   itemCount?: number;
 }) {
+  const { t } = useLanguage();
   const qc = useQueryClient();
   const deliveryOpen = useFeature("declutter");
   // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch).
@@ -243,13 +247,13 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   // BUY-8 (audit 10-30): Pay was grey with nothing saying why, and at 375 the choice it waited on was far above it,
   // past the bill. The first thing it waits on, in the buyer's words, right above it.
   const payWaitsOn =
-    tradeFirst ? `First choose how you'll get your trade (${tradeFirst}) below, then pay here.`
-    : needsPlace && !placeReady && porchPlaces.places.length > 0 ? "Choose a pickup place above to pay."
-      : delivering && !liveQuote ? "Get the delivery price above to pay."
-        : shipping && !shipQuote ? "Get shipping prices above to pay."
-        : sellerDelivering && sdState === "pick" && !sdReady ? "Finish the delivery choices above to pay."
-          : !meetupReady ? "Choose a meeting spot above to pay."
-            : !pickupTimeReady ? (chosen === "porch" ? "Choose a pickup day and time above to pay." : meetingUp ? "Choose when you'll meet above to pay." : "Choose a pickup day and time above to pay.")
+    tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
+    : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
+      : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
+        : shipping && !shipQuote ? t("dbuy.co.waitShip")
+        : sellerDelivering && sdState === "pick" && !sdReady ? t("dbuy.co.waitSd")
+          : !meetupReady ? t("dbuy.co.waitSpot")
+            : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
               : null;
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
@@ -270,7 +274,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {/* Board 30: "How you'll get it" as radio cards; each price from the real rule (pickups are free; delivery is
           the server's quote, or "Get a price" until there is one). */}
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-semibold">How you'll get it</legend>
+        <legend className="mb-2 text-sm font-semibold">{t("dbuy.co.howGet")}</legend>
         {offered.map((h) => (
           <div key={h} className="space-y-2" data-handover-option={h}>
           <label
@@ -283,12 +287,12 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               <span className="block text-ds-13 text-muted-foreground">{handoverWords(h)}</span>
             </span>
             <span className="shrink-0 text-ds-15 font-bold text-[hsl(var(--accent-ink))]">
-              {h === "delivery" ? (liveQuote ? formatPrice(liveQuote.delivery_cents) : <span className="font-medium text-muted-foreground">Get a price</span>)
-                : h === "ship" ? (shipQuote ? formatPrice(shipQuote.rate_cents) : <span className="font-semibold text-muted-foreground">Get a price</span>)
+              {h === "delivery" ? (liveQuote ? formatPrice(liveQuote.delivery_cents) : <span className="font-medium text-muted-foreground">{t("dbuy.co.getAPrice")}</span>)
+                : h === "ship" ? (shipQuote ? formatPrice(shipQuote.rate_cents) : <span className="font-semibold text-muted-foreground">{t("dbuy.co.getAPrice")}</span>)
                 : h === "seller_delivery" ? (sdState === "no_times"
                   ? <span className="font-semibold text-muted-foreground">{sellerDeliveryPriceWords(sdOffer.data, sdState)}</span>
                   : sellerDeliveryPriceWords(sdOffer.data, sdState))
-                : <span className="rounded-full bg-[hsl(var(--primary)/0.12)] px-2.5 py-0.5 text-ds-13 font-bold text-primary" data-way-free="">Free</span>}
+                : <span className="rounded-full bg-[hsl(var(--primary)/0.12)] px-2.5 py-0.5 text-ds-13 font-bold text-primary" data-way-free="">{t("dbuy.co.free")}</span>}
             </span>
           </label>
           {/* Owner 2026-11-01: the seller's pickup places sit UNDER the way that uses them (porch pickup, the default,
@@ -321,11 +325,11 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
                     onPicked={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); if (placeReady) priceIt.mutate(a); }} />
                   <Button type="button" variant="outline" size="sm" className="rounded-full"
                     disabled={priceIt.isPending || address.trim().length < 5 || !placeReady} onClick={() => priceIt.mutate(undefined)}>
-                    {priceIt.isPending ? "Pricing…" : "Get price"}
+                    {priceIt.isPending ? t("dbuy.co.pricing") : t("dbuy.co.getPrice")}
                   </Button>
                   {/* Owner 2026-11-01: the price by size up front, this checkout's size marked, then the total once priced. */}
                   <DeliveryPriceList quote={liveQuote} size={checkoutSize.data ?? null} />
-                  <p className="text-xs text-muted-foreground">If no Helpr takes it within 48 hours, what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund.</p>
+                  <p className="text-xs text-muted-foreground">{t("dbuy.co.noHelprRefund")}</p>
                 </div>
               )}
             </div>
@@ -333,7 +337,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           </div>
         ))}
         {!porchOk && ways === null && (
-          <p className="text-xs text-muted-foreground">The seller asked buyers to meet at their home for this order, so porch pickup isn't available.</p>
+          <p className="text-xs text-muted-foreground">{t("dbuy.co.noPorch")}</p>
         )}
         {offered.length === 0 && <NoWayWorks sellerId={sellerId} />}
       </fieldset>
@@ -362,14 +366,14 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {/* Q2633 (audit 1102c R8): the seller's payout promise is information, not a warning: neutral ink, no rust box. */}
       <p className="text-ds-13 text-muted-foreground" data-checkout-note="">
         {/* Area 05 #7 (11-18): plainer words, the same rule (copy only); the no-tap case stays, as the money review asked. */}
-        The seller gets the full {formatPrice(netItemsCents)}{sdRate ? ` and the ${formatPrice(sdRate)} delivery` : ""}.{" "}
+        {sdRate ? t("dbuy.co.sellerGetsSd", { amount: formatPrice(netItemsCents), rate: formatPrice(sdRate) }) : t("dbuy.co.sellerGets", { amount: formatPrice(netItemsCents) })}{" "}
         {delivering
-          ? "It's paid to the seller once the delivery is done."
+          ? t("dbuy.co.paidOnDelivery")
           // Shipping S5 (20261102013630): the sale is final, and paid out, 48 hours after the carrier's delivered scan.
-          : shipping ? "It's paid to the seller about 48 hours after the carrier delivers it, unless you report a problem."
+          : shipping ? t("dbuy.co.paidOnShip")
           : sellerDelivering
-            ? "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered."
-            : "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it."}
+            ? t("dbuy.co.paidSd")
+            : t("dbuy.co.paidPickup")}
       </p>
       {/* Owner 11-07 (Vinted review): ONE Pay button; on a phone it stays in reach at the bottom of the screen while the
           buyer scrolls the choices, above the floating dock (AppShell's own bottom clearance; measured 11-07: a bottom-3
@@ -385,7 +389,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               {" "}
               <InlineTextButton data-go-to-trade=""
                 onClick={() => document.querySelector(`[data-checkout-seller="${sellerId}"][data-checkout-kind="trade"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                Go to my trade
+                {t("dbuy.co.goToTrade")}
               </InlineTextButton>
             </>
           )}
@@ -409,13 +413,13 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             // The gift's balance moved (spent, or a leftover split off): the picker reads it again.
             if (gift) void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
             if (res.paid && res.giftCents > 0) {
-              toast("Paid with your gift card.");
+              toast(t("dbuy.co.paidGift"));
               invalidateTrades(qc);
               setOpening(false);
               return;
             }
             if (res.paid) {
-              toast("This order is already paid.");
+              toast(t("dbuy.co.alreadyPaid"));
               invalidateTrades(qc);
               setOpening(false);
               return;
@@ -468,9 +472,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       >
         {/* Area 05 #19 (11-18): with the delivery or postage not priced yet, the figure would leave it out; the button
             names the step instead (it is disabled until then: payWaitsOn). */}
-        {held ? "Confirming your payment…" : opening ? "Opening…" : delivering && !liveQuote ? "Get the delivery price first"
-          : shipping && !shipQuote ? "Get shipping prices first"
-          : split?.onCardCents === 0 ? "Pay with gift card" : `Pay ${formatPrice(split ? split.onCardCents : payCents)}`}
+        {held ? t("dbuy.co.confirming") : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst")
+          : shipping && !shipQuote ? t("dbuy.co.shipFirst")
+          : split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) })}
       </Button>
       </div>
       {/* Q2633 (owner rule: no line under the buttons): Pay is the last thing in the bill. The secure-page line went, and
@@ -483,10 +487,11 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
 
 /** Row 62 (B44): the switch is off for this member, but they agreed a sale: finish it here. */
 export function FinishSalesView() {
+  const { t } = useLanguage();
   return (
     <AppPage title="Declutter">
-      <DeclutterNotice title="Declutter is closed for now.">
-        You can still pay for, hand over or cancel the sales you already agreed to. Nothing new can start.
+      <DeclutterNotice title={t("dbuy.co.closedTitle")}>
+        {t("dbuy.co.closedBody")}
       </DeclutterNotice>
       <CartView />
       <PaidOrders side="buyer" />
@@ -507,8 +512,19 @@ function CartThumb({ path }: { path?: string }) {
   );
 }
 
+/**
+ * Audit 12-1 #43: a cart line's price. A one-item checkout shows the buyer's one price, fee included (the figure on
+ * the card, Buy now and Pay); with 2+ items the one service fee is charged once on the total, so each line is the
+ * item price and the breakdown below adds the fee. Display only: no amount charged changes.
+ */
+export function cartLinePriceLabel(l: Pick<CartLine, "price_cents" | "source">, lineCount: number, tradeWord: string, freeWord: string): string {
+  if (isTradeLine(l)) return tradeWord;
+  return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents);
+}
+
 /** The buyer's cart (rows 13, 20-22, 24, 38, 59): one checkout per seller. */
 export function CartView() {
+  const { t } = useLanguage();
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   // B-1: back from the payment page, the cart is read again until the paid checkout leaves it; its Pay is off meanwhile.
   const settling = usePaySettling();
@@ -518,9 +534,9 @@ export function CartView() {
   const photos = useQuery({ queryKey: ["declutter", "photos", lineItemIds.join(",")], queryFn: () => fetchPhotos(lineItemIds), enabled: lineItemIds.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
   if (cart.isError) {
-    return <ErrorState variant="inline" title="We couldn't load your cart." body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
+    return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
-  if (cart.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading your cart…</p>;
+  if (cart.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dbuy.co.cartLoading")}</p>;
   const mine = (cart.data ?? []).filter((l) => l.my_side === "buyer");
   // Only lines still inside their hold: checkout drops expired ones (money review #10).
   const now = Date.now();
@@ -540,7 +556,7 @@ export function CartView() {
       <SectionHeading title={cartSectionWords(waiting).title} todo={waiting.length} todoWords={cartSectionWords(waiting).todoWords} />
       <PaySettlingNotice s={settling} />
       {waiting.length === 0 ? (
-        <DeclutterNotice title="Your cart is empty.">When a seller accepts your offer, or you tap Buy, the item comes here. Buy now holds it 30 minutes; an accepted offer gives you 24 hours to check out.</DeclutterNotice>
+        <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>
       ) : (
         [...bySeller.entries()].map(([key, lines], i) => {
           const sellerId = key.split(":")[0];
@@ -552,7 +568,7 @@ export function CartView() {
           // The Free section (20261027170717): an all-free group never reaches a payment page.
           const allFree = lines.every((l) => l.price_cents === 0);
           return (
-            <section key={key} className="rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4" aria-label={`Checkout ${i + 1}`} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
+            <section key={key} className="rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4" aria-label={t("dbuy.co.checkoutN", { n: i + 1 })} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
               {/* Board 161: several items from one seller are one checkout, one pickup and ONE buyer fee on the total. */}
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}
@@ -568,7 +584,10 @@ export function CartView() {
                     ) : (
                       <span className="line-clamp-2 min-w-0 break-words" title={l.item_title}>{l.item_title}</span>
                     )}
-                    <span className="ml-auto shrink-0 font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{isTradeLine(l) ? "Trade" : itemPriceLabel(l.price_cents)}</span>
+                    {/* Audit 12-1 #43: a one-item checkout's line is the buyer's one price, fee included, the same figure as Buy now and
+                        Pay. With 2+ items the one service fee is charged once on the total, so each line stays the item price and
+                        the breakdown below adds the fee. */}
+                    <span className="ml-auto shrink-0 font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{cartLinePriceLabel(l, lines.length, t("dbuy.co.trade"), t("dbuy.co.free"))}</span>
                     <RemoveFromCart line={l} />
                   </li>
                 ))}

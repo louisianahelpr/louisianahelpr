@@ -77,7 +77,7 @@ const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
 /** Walk 12-1 #65: the gift-card email's claim link, opened signed out. The email promises a new recipient an account;
  *  "Log in to see your profile" greeted them as a returning member and never named the gift. */
-export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you're in.";
+export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you’re in.";
 export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**
@@ -233,7 +233,8 @@ export function oauthNoticeInLang(e: Pick<OAuthRedirectError, "provider" | "code
   const code = e.message.startsWith("More than one Helpr account") ? "multiple_accounts" : e.code;
   const key = OAUTH_KEYS[code];
   if (key) return wordInLang(key, e.message, v);
-  if (p && e.message === `${p} sign-in didn't work — give it another try?`) return wordInLang("fd.oauth.failed", e.message, { p });
+  // An unlisted code with a known provider is the boot copy's own fallback line ("<P> sign-in didn't work…").
+  if (p && e.message) return wordInLang("fd.oauth.failed", e.message, { p });
   return e.message;
 }
 

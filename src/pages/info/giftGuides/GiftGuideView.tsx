@@ -41,6 +41,7 @@ import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
 import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
+import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -101,8 +102,6 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
 
 const SPONSORS_PAGE = "25-days-sponsors";
 const SPONSORS_PAGE_HIDDEN_BADGES: readonly string[] = ["sponsor", "shop-louisiana"];
-/** Our own 25 Days page, where a sponsor with no site or page of its own links. */
-const OUR_25_DAYS_PAGE = /^https:\/\/www\.louisianahelpr\.com\/25days(?:[/?#]|$)/;
 
 /** A pick's photo-and-name block: the outbound link, or (`plain`, a sponsor with no page of its own) the same block with no link. */
 function PickLink({ href, plain, children }: { href: string; plain: boolean; children: ReactNode }) {
@@ -136,7 +135,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // Walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor with no page of its own
   // keeps its row (photo, name, gift type, heart) but the row is not a link. It used to open our 25 Days page in a new
   // tab marked rel="sponsored" (consistency audit 1122 #10).
-  const toOurPage = OUR_25_DAYS_PAGE.test(pick.href);
+  const toOurPage = isOur25DaysPage(pick.href);
   return (
     // A guide row carries its own #link (pickAnchor), the one a search result opens (guide audit 1123 I2).
     <li data-gift-pick="" id={guide && rank === undefined ? pickAnchor(pick.name) : undefined}>

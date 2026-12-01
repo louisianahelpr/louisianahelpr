@@ -14,8 +14,8 @@
  *     black corners) are cutouts: their corners are clear.
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined; | const giftType = !showsPrice(pick) ? pick.giftType : undefined;
  * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "The Fois": "Product", // a Fois Christmas sweater or the wooden Fois roux spoon |   "The Fois ": "Product",
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const toOurPage = OUR_25_DAYS_PAGE.test(pick.href); | const toOurPage = false;
- * @mutate src/lib/seoBodies.mjs |       const link = OUR_25_DAYS_PAGE.test(String(href ?? "")) ? null : safeHref(href); |       const link = safeHref(href);
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const toOurPage = isOur25DaysPage(pick.href); | const toOurPage = false;
+ * @mutate src/lib/seoBodies.mjs |       const link = isOur25DaysPage(href) ? null : safeHref(href); |       const link = safeHref(href);
  * @mutate src/content/giftGuideSmallBiz.json | "logo":"/gift-guides/sponsors/monarch-books.webp", | "logo":"/gift-guides/small-biz/monarch-books.png",
  */
 import { existsSync, readFileSync } from "node:fs";

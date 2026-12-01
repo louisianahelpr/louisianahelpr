@@ -18,7 +18,7 @@
  * @mutate src/components/GroupJobHelpers.tsx | <div className="flex w-full min-w-0 basis-full items-center gap-2 [&>[data-job-action-chip]]:min-w-0 [&>[data-job-action-chip]]:flex-1" data-crew-actions=""> | <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2" data-crew-actions="">
  * @mutate src/pages/user/UserProfileMasthead.tsx | payoutsSetUp={isOwnProfile && (profile | payoutsSetUp={(profile
  * @mutate src/pages/post-job/EntryChoice.tsx | <CategoryIcon category={sample.category} aria-hidden className="h-4 w-4" /> | {sample.icon}
- * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | {by ? t("gu.tellBy", { when: laWhen(by) }) : t("gu.tellWithin")} {t("gu.explain")} | Not done right? Tell us within 48 hours of the job being done.
+ * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | {by ? endSentence(t("gu.tellBy", { when: laWhen(by) })) : t("gu.tellWithin")} {t("gu.explain")} | Not done right? Tell us within 48 hours of the job being done.
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |   return <p className="flex items-center gap-2 text-ds-15 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden />{t("gu.title")}</p>; |   return <p className="flex items-center gap-2 text-ds-15 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden />Helpr Guarantee</p>;
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | <DeclutterSellerCard sellerId={helprId} noun="Helpr" seeLabel={t("jobPage.seeHelpr")} /> | <DeclutterSellerCard sellerId={helprId} noun="Helpr" />
  */
@@ -129,6 +129,23 @@ describe("Area 03 pass 2 (design audit 11-18)", () => {
     expect(text).toContain("Garantía Helpr");
     expect(text).toContain("¿No quedó bien?");
     expect(text).not.toMatch(/Helpr Guarantee|Not done right/);
+  });
+
+  // Audit 12-1 #130: "Avísenos antes del mié, 2 de dic, 5:12 a.m.." ended with two periods.
+  // @mutate src/components/guarantee/HelprGuaranteePanel.tsx | {by ? endSentence(t("gu.tellBy", { when: laWhen(by) })) : | {by ? t("gu.tellBy", { when: laWhen(by) }) :
+  it("#130: the Spanish tell-us-by line ends with one period after a.m.", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const done = "2026-11-30T11:12:00Z";
+    const { container } = render(
+      <QueryClientProvider client={qc()}>
+        <HelprGuaranteePanel job={{ id: "j1", customer_id: "me", helper_id: "h1", status: "completed", payment_status: "released", is_group_job: false, helper_completed_at: done, poster_completed_at: done } as never} userId="me" side="poster" />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(container.querySelector("[data-guarantee-explainer]")).not.toBeNull());
+    const line = container.querySelector("[data-guarantee-explainer]")?.textContent ?? "";
+    expect(line).toMatch(/Avísenos antes del .*[ap]\.\s?m\./);
+    expect(line).not.toMatch(/\.\./);
   });
 
   it("H4: the job page's person cards are named in the reader's language", () => {

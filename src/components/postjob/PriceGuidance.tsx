@@ -7,6 +7,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enPostJob";
 
 /**
@@ -64,7 +65,8 @@ const MONEY = { color: "hsl(var(--burnt-sienna))" } as const;
 function PriceGuidanceView({ g, category, budget, onUse }: { g: FairPriceHint; category: string; budget: number; onUse: (dollars: number) => void }) {
   const { t } = useLanguage();
   const [kept, setKept] = useState<number | null>(null);
-  const what = jobCategoryLabel(category).toLowerCase();
+  // Audit 12-1 High #4: "Precio para empezar en limpieza", not "... en cleaning".
+  const what = wordInLang(`jc.${category}`, jobCategoryLabel(category)).toLowerCase();
   const range = `$${g.low}–$${g.high}`;
   const headline = t(g.scope === "near" ? "postJob.hint.near" : g.scope === "state" ? "postJob.hint.state" : "postJob.hint.typical", { what });
   const source = g.scope === "typical" ? t("postJob.hint.typicalSource") : t("postJob.hint.realSource", { n: g.band ?? "5+" });

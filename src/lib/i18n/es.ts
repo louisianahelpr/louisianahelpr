@@ -481,6 +481,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.hint.near": "La mayoría de los trabajos de {what} cerca de usted",
   "postJob.hint.state": "La mayoría de los trabajos de {what} en Helpr",
   "postJob.hint.typical": "Precio para empezar en {what}",
+  "postJob.preview.head": "Así se verá su publicación",
+  "postJob.preview.noTitle": "El título de su trabajo",
   "postJob.hint.typicalSource": "Un rango típico en Luisiana. Usted pone el precio.",
   "postJob.hint.realSource": "De {n} trabajos recientes publicados en Helpr.",
   "postJob.hint.below": "Está por debajo del rango usual",

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enPostJob";
 import type { MsgKey } from "@/lib/i18n/en";
 import { Search, X } from "lucide-react";
@@ -150,7 +151,8 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
     );
   };
   const categoryTile = (it: { value: string; label: string }) =>
-    tile(it.value, getCategoryIcon(it.value), it.label, () => pick(it.value), { pressed: category === it.value });
+    // Audit 12-1 High #4: a kind tile's name is the jc.* word in Spanish ("Plomería"), its English label otherwise.
+    tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), () => pick(it.value), { pressed: category === it.value });
 
   const open = group ? JOB_CATEGORY_GROUPS.find((g) => g.id === group) : null;
   // ONE category-picker element (A0-L1): useJobSubmit's scrollToField("category-picker") finds it in either view.

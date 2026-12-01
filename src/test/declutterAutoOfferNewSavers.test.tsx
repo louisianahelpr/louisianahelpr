@@ -10,6 +10,8 @@
  * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql | (o.status = 'open' OR o.auto_liker) | o.status = 'open'
  * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   IF public.are_users_blocked(NEW.user_id, v_item.seller_id)\n | IF false\n
  * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
+ * Audit 12-1 #36: both sheets' "They see" line is the buyer's fee-included price for the offer and the listing.
+ * @mutate src/components/declutter/SaverOffer.tsx | t("dt5.so.theySee", { price: buyerPriceLabel(offer), was: buyerPriceLabel(priceCents) }) | t("dt5.so.theySee", { price: formatPrice(offer), was: formatPrice(priceCents) })
  * @mutate src/components/declutter/DeclutterHomeView.tsx |           autoOffer={managing.status === "live" && managing.current_price_cents >= 200 |           autoOffer={false && managing.current_price_cents >= 200
  * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |      OR public.declutter_seller_out(v_item.seller_id)\n |
  * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   EXCEPTION WHEN OTHERS THEN | EXCEPTION WHEN division_by_zero THEN
@@ -27,7 +29,8 @@ vi.mock("@/lib/declutter/sellerTools", async (orig) => ({
   setAutoLikerOffer: async (id: string, pct: number | null) => { calls.push([id, pct]); return pct === null ? null : { percent_off: pct, amount_cents: 1800 }; },
 }));
 
-import { AutoLikerOfferRow, SaverOfferLine } from "@/components/declutter/SaverOffer";
+import { AutoLikerOfferRow, SaverOfferLine, saverOfferPriceLine } from "@/components/declutter/SaverOffer";
+import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { blankComments } from "./helpers/blankNonCode";
 
 const FILE = "supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql";
@@ -103,7 +106,9 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
     expect(document.querySelectorAll("[data-auto-liker-offer]").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     const sheet = (await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='declutter-auto-liker-offer']"); expect(el).not.toBeNull(); return el as HTMLElement; }));
-    expect(sheet.textContent).toMatch(/They see \$18(\.00)? /);
+    // Audit 12-1 #36: savers see fee-included prices, so the sheet names those (and what the seller gets).
+    expect(sheet.textContent).toContain(saverOfferPriceLine(ITEM.current_price_cents, 10));
+    expect(sheet.textContent).not.toMatch(/They see \$18(\.00)? /);
     fireEvent.click(sheet.querySelector("[data-auto-liker-offer-pct='15']") as HTMLElement);
     const confirm = Array.from(sheet.querySelectorAll("button")).find((b) => b.textContent === "Turn on") as HTMLElement;
     fireEvent.click(confirm);
@@ -128,5 +133,13 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
     expect(home).toMatch(/autoOffer=\{managing\.status === "live" && managing\.current_price_cents >= 200\s*\?\s*<AutoLikerOfferRow item=\{managing\}/);
     const sheet = blankComments(readFileSync("src/components/declutter/DeclutterManageListing.tsx", "utf8"));
     expect(sheet).toContain('{autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}');
+  });
+});
+
+describe("audit 12-1 #36: the saver-offer sheets name the buyer's one price", () => {
+  it("They see the fee-included offer and listing price; You get the offer price", () => {
+    const line = saverOfferPriceLine(2500, 10);
+    expect(line).toBe(`They see ${buyerPriceLabel(2250)} (was ${buyerPriceLabel(2500)}). You get $22.50.`);
+    expect(buyerPriceLabel(2250)).not.toBe("$22.50");
   });
 });

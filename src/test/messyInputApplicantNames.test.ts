@@ -30,6 +30,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
+import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import {
   APPLICANT_MORE_BUTTON,
   APPLICANTS_PRIMARY,
@@ -70,12 +71,16 @@ describe("the applicant sweeps' names match what the app renders", () => {
   }
 
   it("the More trigger and its popover match MORE_BUTTON / MORE_PANEL", () => {
-    const trigger = row.match(/aria-label=\{`(More — [^`]*)`\}/);
+    // Audit 12-1 High #3/#10: both names moved to the dictionary (enJobWorking); resolve the keys the source reads.
+    const words = enJobWorking as Record<string, string>;
+    const trigger = row.match(/aria-label=\{count === 1 \? t\("([^"]+)"\) : t\("([^"]+)", \{ n: count \}\)\}/);
     expect(trigger, "JobStepOverflowChip's trigger aria-label moved").not.toBeNull();
-    expect(fill(trigger![1], "4")).toMatch(MORE_BUTTON);
-    const panel = row.match(/<SheetContent[\s\S]*?aria-label="([^"]+)"/);
+    expect(words[trigger![2]], `no English for ${trigger![2]}`).toBeTruthy();
+    expect(words[trigger![2]].replace("{n}", "4")).toMatch(MORE_BUTTON);
+    expect(words[trigger![1]]).toMatch(MORE_BUTTON);
+    const panel = row.match(/<SheetContent[^>]*?aria-label=\{t\("([^"]+)"\)\}/);
     expect(panel, "JobStepOverflowChip's SheetContent lost its aria-label").not.toBeNull();
-    expect(panel![1]).toMatch(MORE_PANEL);
+    expect(words[panel![1]]).toMatch(MORE_PANEL);
   });
 
   it("an open job's primary is Applicants", () => {

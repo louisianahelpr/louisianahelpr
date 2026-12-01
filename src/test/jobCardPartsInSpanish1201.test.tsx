@@ -44,7 +44,7 @@ const pending = (): PendingProps => ({
 
 const meta = () => (
   <MemoryRouter>
-    <JobCardMetaRow dateNeeded={null} startTime={null} isFlexibleSchedule location="12 Oak St, Lafayette, LA" expiresAt={null} locationPressToMap showFullAddress />
+    <JobCardMetaRow dateNeeded="" startTime={null} isFlexibleSchedule location="12 Oak St, Lafayette, LA" expiresAt={null} locationPressToMap showFullAddress />
   </MemoryRouter>
 );
 

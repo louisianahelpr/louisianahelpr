@@ -116,8 +116,9 @@ function commitLabels(raw: string): string[] {
   // A label from the dictionary (Spanish option, 2026-10-29) is judged by its English words.
   const value = raw
     .replace(/\bt\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
-    // wordInLang as wl("key", "English"): the English is inline, so judge it (round 2, 12-01).
-    .replace(/\bwl\(\s*"[\w.]+"\s*,\s*("[^"]*")[^)]*\)/g, "$1");
+    // wordInLang (or its wl alias)("key", "English"): the English is inline, so judge it (round 2, 12-01;
+    // PayoutSetupForm calls it unaliased since audit 12-1 #45).
+    .replace(/\b(?:wl|wordInLang)\(\s*"[\w.]+"\s*,\s*("[^"]*")[^)]*\)/g, "$1");
   for (const m of value.matchAll(/"([^"]*)"|`([^`]*)`|'([^']*)'/g)) {
     const before = value.slice(0, m.index).trimEnd();
     if (/[=!]==$/.test(before)) continue;

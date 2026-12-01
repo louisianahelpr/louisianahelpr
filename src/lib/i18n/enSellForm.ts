@@ -168,6 +168,27 @@ export const enSellForm = {
   "sf.gu.aiNote": "Fill in the details yourself for now. Once you have an account, we can write them from your photos.",
   "sf.gu.back": "Your listing is here, ready to post.",
   "sf.continueBunch": "Continue your Sell a bunch items",
+  // Audit 12-1 #5: the photo tile, the photo tip, Sell it for me and the sales-tax promises in the member's language.
+  "sf.addPhotosTile": "Add photos",
+  "sf.addingN": "Adding {n}…",
+  "sf.photoCount": "{n} of {max} photos",
+  "sf.photoCountMin": "{n} of {max} photos, at least {min}",
+  "sf.dragReorder": ". Hold and drag to reorder.",
+  "sf.coverPicked": "We picked the best photo for the cover.",
+  "sf.undo": "Undo",
+  "sf.tipSell": "Photos that sell",
+  "sf.tipFree": "Good photos",
+  "sf.tipBody": "Daylight, a plain background, and one close-up of any wear. Take your own. Location data is removed from every photo before it’s uploaded.",
+  "sf.sifm.title": "Sell it for me",
+  "sf.sifm.sub": "Too busy? Get help photographing and listing your stuff",
+  "sf.sifm.pick": "Pick who helps. It's your choice.",
+  "sf.sifm.hire": "Hire a local Helpr",
+  "sf.sifm.hireBody": "They come over, take the photos and write the listings with you. You post them from your account. You set the price.",
+  "sf.sifm.orBusiness": "Or ask a local business",
+  "sf.sifm.orBusinessBody": "Consignment, estate sale and cleanout businesses near you.",
+  "sf.sifm.loadFailed": "We couldn't load businesses.",
+  "sf.sifm.loading": "Loading businesses",
+  "sf.sifm.quote": "Request a quote",
 } as const;
 
 addEnglish(enSellForm);

@@ -1,1 +1,0 @@
-import{a as e}from"./shopsUi-CMjeUtsR.js";import{t}from"./ShopDashboardView-D0VzPb6s.js";import{t as n}from"./AppPage-GoXfM7H-.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r();function a(){return(0,i.jsx)(e,{title:`Shop`,backTo:`/shops`,children:(0,i.jsx)(n,{title:`Shop`,backTo:`/shops`,children:(0,i.jsx)(t,{embedded:!0})})})}export{a as default};

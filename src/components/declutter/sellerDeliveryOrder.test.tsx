@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>} | onClick={() => notDelivered.mutate(undefined)}>{t("dsd.notDelivered")}</Button>}
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const late = can.notDelivered && !noShowWaiting; |   const late = false;
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>{t("dhs.gotIt")}</Button>} | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => gotIt.mutate(undefined)}>{t("dhs.gotIt")}</Button>}
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx | title="We couldn't load this delivery." body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} /> | title="We couldn't load this delivery." body={sellerDeliveryErrorMessage(booking.error)} />
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} /> | title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} />
  * Deep audit 11-22 #15: the card's own button opens its sheet at once, only when that button would show here.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   useEffect(() => { if (askNow) setAsk(askNow.what); }, [askNow?.what, askNow?.n]); |   useEffect(() => {}, [askNow?.what, askNow?.n]);
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | (cardAsk.what === "gotIt" ? canNow.gotIt : canNow.notDelivered && !noShowWaiting) | true

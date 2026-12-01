@@ -304,6 +304,8 @@ export const enDeclutter = {
   "decl.ofa.doneOff": "Offers turned off for {listings}.",
   "decl.ofa.someFailed": "{listings} could not be changed. Try again.",
   "decl.ofa.failed": "We couldn't change your listings. Try again.",
+  "decl.ofa.someOnSomeFailed": "Offers turned on for {listings}. {failed} could not be changed. Try again.",
+  "decl.ofa.someOffSomeFailed": "Offers turned off for {listings}. {failed} could not be changed. Try again.",
 } as const;
 
 addEnglish(enDeclutter);

@@ -24,7 +24,8 @@ export function OffersForAllListings({ userId }: { userId: string }) {
     mutationFn: (on: boolean) => setOffersForAll(items, on),
     onSuccess: ({ changed, failed }, on) => {
       const done = t(on ? "decl.ofa.doneOn" : "decl.ofa.doneOff", { listings: listingsWord(changed) });
-      if (failed > 0) toast.error(`${changed > 0 ? `${done} ` : ""}${t("decl.ofa.someFailed", { listings: listingsWord(failed) })}`);
+      const notChanged = t("decl.ofa.someFailed", { listings: listingsWord(failed) });
+      if (failed > 0) toast.error(changed > 0 ? t(on ? "decl.ofa.someOnSomeFailed" : "decl.ofa.someOffSomeFailed", { listings: listingsWord(changed), failed: listingsWord(failed) }) : notChanged);
       else toast(done);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },

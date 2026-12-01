@@ -14,7 +14,7 @@
  * Red on main: the change saved at once, with no Save.
  *
  * @mutate src/components/declutter/BundleDiscountCard.tsx |           onChange={(e) => onPick(e.target.value === "off" ? null : Number(e.target.value))} |           onChange={(e) => onPick(Number(e.target.value))}
- * @mutate src/components/declutter/BundleDiscountCard.tsx | {BUNDLE_APPLIES_LINE}. | Applies to your next listing.
+ * @mutate src/components/declutter/BundleDiscountCard.tsx | {t("decl.bundle.applies")}. | Applies to your next listing.
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const unsaved = !same(draft, base) \|\| bundleDirty; |   const unsaved = !same(draft, base);
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (done && bundleDirty) { |       if (false) {
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (bundleError !== undefined) { |       if (false) {

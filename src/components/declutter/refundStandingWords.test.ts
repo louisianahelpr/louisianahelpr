@@ -5,8 +5,8 @@
  * seller said no to your refund.", and the open one carries the seller's answer-by day. Not done: the asked-for amount
  * (declutter_refund_requests has no asked-cents column; refund_cents is the paid-back amount).
  *
- * @mutate src/components/declutter/BuyingOrders.tsx | case "declined": return "Handed over. The seller said no to your refund."; |
- * @mutate src/components/declutter/BuyingOrders.tsx | return request.refund_status === "succeeded" ? `Partly refunded: ${back} back to your card.` : `Partly refunded: ${back} is on its way back to your card.`; | return `Partly refunded: ${back} back to your card.`;
+ * @mutate src/components/declutter/BuyingOrders.tsx | case "declined": return t("dbuy.rf.declined"); | 
+ * @mutate src/components/declutter/BuyingOrders.tsx | return request.refund_status === "succeeded" ? t("dbuy.rf.partGot", { amount: back }) : t("dbuy.rf.partOnWay", { amount: back }); | return t("dbuy.rf.partGot", { amount: back });
  * @mutate src/components/declutter/BuyingOrders.tsx | if (status === "agreed" && !inFull && request?.refund_cents) { | if (false) {
  * @mutate src/components/declutter/BuyingOrders.tsx | case "open": return request?.answer_by | case "open": return null && request?.answer_by
  */

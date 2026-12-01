@@ -20,7 +20,9 @@ import { shownDollars } from "@/lib/pickPriceShown.mjs";
 import { GiftWishShare } from "./GiftWishShare";
 import { AmazonCartForList } from "./AmazonCartButton";
 import { AnyStoreAdd } from "./AnyStoreAdd";
-import { MY_LIST_SLUG, emptyWishList, pickId, putBackInWishList, removeFromWishList, useGiftList } from "./giftList";
+import { MY_LIST_SLUG, emptyWishList, listRefs, pickId, putBackInWishList, removeFromWishList, useGiftList } from "./giftList";
+import { useWishItems } from "./wishListItems";
+import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { budgetStatus, listTotal, shareListOf } from "./saveForPeople";
 
 /**
@@ -52,8 +54,9 @@ function useCatalogPick(href: string | undefined) {
   return useMemo(() => (href && version >= 0 ? livePicks().find((p) => p.href === href) : undefined), [href, version]);
 }
 
-function ItemThumb({ name, href, image }: { name: string; href?: string; image?: string }) {
-  const pick = useCatalogPick(image ? undefined : href);
+function ItemThumb({ name, href, image, known }: { name: string; href?: string; image?: string; known?: CatalogPick }) {
+  const found = useCatalogPick(image || known ? undefined : href);
+  const pick = known ?? found;
   // A saved gift's link can be on any store (or pasted): storeForLink never throws (live bug 11-22, the My lists pill).
   if (image) return <PickThumb pick={{ name, href: href ?? "", store: storeForLink(href), image }} size={40} />;
   if (pick) return <PickThumb pick={pick} size={40} />;
@@ -88,8 +91,9 @@ export function useMeTotal(picks: readonly { href: string }[]): { gifts: number;
 }
 
 /** A My Wish List gift's price, as its guide card shows it (the wish list keeps only names and links). */
-function MePrice({ href }: { href: string }) {
-  const pick = useCatalogPick(href);
+function MePrice({ href, known }: { href: string; known?: CatalogPick }) {
+  const found = useCatalogPick(known ? undefined : href);
+  const pick = known ?? found;
   return pick && showsPrice(pick) ? <span className="gg-mylists-price"><PickPrice pick={pick} /></span> : null;
 }
 
@@ -225,6 +229,10 @@ export function PersonList({ p, ready }: { p: PlanPerson; ready: boolean }) {
 export function MyWishList({ onLeave }: { onLeave: () => void }) {
   const list = useGiftList();
   const [confirming, setConfirming] = useState(false);
+  // Audit 12-1 #20: a theme-guide pick or a Holiday Deals card resolves from the guide it was saved on (the same lookup
+  // as /gift-guides/my-list), so it shows its photo and price here too, not only Her/Him/Kids picks.
+  const { items } = useWishItems(listRefs(list));
+  const known = (href: string) => items.find((w) => w.href === href);
   const remove = (index: number) => {
     const pick = list.picks[index];
     removeFromWishList(pickId(pick));
@@ -238,9 +246,9 @@ export function MyWishList({ onLeave }: { onLeave: () => void }) {
         <ul className="gg-mylists-items">
           {list.picks.map((s, k) => (
             <li key={pickId(s)} data-mylists-me-item={pickId(s)}>
-              <ItemThumb name={s.name} href={s.href} />
+              <ItemThumb name={s.name} href={s.href} image={known(s.href)?.pick ? undefined : known(s.href)?.image} known={known(s.href)?.pick} />
               <span className="gg-mylists-name">{s.name}</span>
-              <MePrice href={s.href} />
+              <MePrice href={s.href} known={known(s.href)?.pick} />
               <RoundIconButton className="gg-fun-x" aria-label={WISH.removeLabel(s.name)} onClick={() => remove(k)} data-mylists-me-remove={pickId(s)}>
                 <span aria-hidden="true">×</span>
               </RoundIconButton>

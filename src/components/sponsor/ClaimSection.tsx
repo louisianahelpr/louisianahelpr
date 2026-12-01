@@ -9,7 +9,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { daysLabel } from "@/lib/sponsor/dates";
 import type { SponsorPublicState, SponsorSignupPayload, SponsorSubmitResult } from "@/lib/sponsor/types";
-import { checkLogo, validateSponsorSignup } from "../../../supabase/functions/_shared/sponsorSignup";
+import { checkLogo, closedGiveawayDays, validateSponsorSignup } from "../../../supabase/functions/_shared/sponsorSignup";
 import { Icon, StarRule } from "./Decor";
 import { lineupCount } from "./Sections";
 import { Button } from "@/components/ui/button";
@@ -148,8 +148,11 @@ export function ClaimSection({
     return s;
   }, [state, extraFull]);
 
+  // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
+  const closedDays = useMemo(() => new Set(closedGiveawayDays(DAYS, Date.now())), []);
+
   const toggleDay = (d: number) => {
-    if (fullDays.has(d)) return;
+    if (fullDays.has(d) || closedDays.has(d)) return;
     const on = !form.days.includes(d);
     const days = on ? [...form.days, d].sort((a, b) => a - b) : form.days.filter((x) => x !== d);
     setForm((f) => ({ ...f, days, anyDay: days.length > 0 ? false : f.anyDay }));
@@ -243,7 +246,7 @@ export function ClaimSection({
     );
   }
 
-  // Sign-ups never close (owner 2026-11-18): the form always shows; the deadline line only asks for Nov 22.
+  // Sign-ups never close (owner 2026-11-18): the form always shows; the deadline line only welcomes late brands (audit 12-1 #11).
   const err = (k: FieldKey) => errors[k] ?? null;
   const describe = (id: string, k: FieldKey, hint?: boolean) => (errors[k] ? `${id}-error` : hint ? `${id}-hint` : undefined);
 
@@ -268,8 +271,10 @@ export function ClaimSection({
         {DAYS.map((d) => {
           const atCap = dayTileLabel(state.dayCounts[d] ?? 0, state.maxPerDay).full;
           const { label } = dayTileLabel(tileCount(state, d), null);
-          const full = atCap || fullDays.has(d);
+          const closed = closedDays.has(d);
+          const full = atCap || fullDays.has(d) || closed;
           const selected = form.days.includes(d);
+          const shown = closed ? C.claim.done : full ? C.claim.full : label;
           return (
             <ToggleChip
               key={d}
@@ -277,12 +282,12 @@ export function ClaimSection({
               pressed={selected}
               disabled={full}
               onClick={() => toggleDay(d)}
-              aria-label={`December ${d}, ${full ? C.claim.full : label}${selected ? ", picked" : ""}`}
+              aria-label={`December ${d}, ${shown}${selected ? ", picked" : ""}`}
             >
               {/* The space keeps the visible text "1 4 brands joined" inside the accessible name "December 1, 4 brands
                   joined" (axe label-content-name-mismatch read "14 brands joined"); a flex column draws no space. */}
               <span className="lh25-tile-day">{d}</span>{" "}
-              <span className="lh25-tile-count">{full ? C.claim.full : label}</span>
+              <span className="lh25-tile-count">{shown}</span>
               {selected ? <span className="lh25-tile-check" aria-hidden="true"><Icon name="check" size={14} /></span> : null}
             </ToggleChip>
           );

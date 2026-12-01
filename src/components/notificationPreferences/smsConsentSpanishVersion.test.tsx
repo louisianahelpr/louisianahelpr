@@ -1,0 +1,82 @@
+/**
+ * Q2870 (audit 11-30 High #8 follow-up): a text-alerts opt-in made from the SPANISH consent box must be recorded
+ * under the Spanish consent version. The card tells set_sms_consent which language the box was shown in
+ * (p_lang); the server maps 'es' to 'sms-v2-es' (migration 20261201083040, PGlite proof
+ * src/test/pglite/smsConsentSpanishVersion.pglite.mjs). Until that migration is live the 3-argument call answers
+ * PGRST202, and the card asks again the old way rather than failing the opt-in.
+ *
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | optIn ? { ...args, p_lang: getLang() } : args | args
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |       if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args); |       void 0;
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const rpc = vi.fn();
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, ready: true }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+
+import SmsAlertsCard from "./SmsAlertsCard";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import type { SmsConsent } from "@/lib/smsConsent";
+
+const OFF: SmsConsent = { phone_e164: null, sms_opt_in: false, opted_in_at: null, opted_out_at: null, opt_out_source: null, pending_phone: null, pending_since: null };
+const WAITING: SmsConsent = { ...OFF, pending_phone: "+13375550123", pending_since: new Date().toISOString() };
+const setCalls = () => rpc.mock.calls.filter((c) => c[0] === "set_sms_consent");
+
+let threeArgMissing = false;
+beforeEach(() => {
+  threeArgMissing = false;
+  rpc.mockReset();
+  rpc.mockImplementation((name: string, args?: Record<string, unknown>) => {
+    if (name === "get_my_sms_consent") return Promise.resolve({ data: OFF, error: null });
+    if (name === "set_sms_consent") {
+      if (threeArgMissing && args && "p_lang" in args) return Promise.resolve({ data: null, error: { code: "PGRST202", message: "not found" } });
+      return Promise.resolve({ data: WAITING, error: null });
+    }
+    return Promise.resolve({ data: null, error: null });
+  });
+});
+afterEach(() => __resetLangForTests());
+
+async function optIn() {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <SmsAlertsCard />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const phone = await screen.findByPlaceholderText("(225) 555-0123");
+  fireEvent.change(phone, { target: { value: "3375550123" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  const turnOn = screen.getAllByRole("button").find((b) => !(b as HTMLButtonElement).disabled && /w-full/.test(b.className));
+  expect(turnOn).toBeTruthy();
+  fireEvent.click(turnOn!);
+}
+
+describe("Q2870: the text-alerts opt-in says which language its consent was shown in", () => {
+  it("Spanish box: set_sms_consent is called with p_lang 'es'", async () => {
+    await ensureLangLoaded("es");
+    setLang("es");
+    await optIn();
+    await waitFor(() => expect(setCalls()).toHaveLength(1));
+    expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123", p_lang: "es" });
+  });
+
+  it("English box: p_lang 'en'", async () => {
+    await optIn();
+    await waitFor(() => expect(setCalls()).toHaveLength(1));
+    expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123", p_lang: "en" });
+  });
+
+  it("before the migration is live (PGRST202), it asks again without p_lang and the request still goes in", async () => {
+    threeArgMissing = true;
+    await optIn();
+    await waitFor(() => expect(setCalls()).toHaveLength(2));
+    expect(setCalls()[1][1]).toEqual({ p_opt_in: true, p_phone: "3375550123" });
+  });
+});

@@ -745,7 +745,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 179,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -755,7 +755,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 186,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -765,7 +765,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 209,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -775,7 +775,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 242,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15549,7 +15549,7 @@
     },
     {
       "file": "src/pages/info/Support.tsx",
-      "line": 305,
+      "line": 287,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

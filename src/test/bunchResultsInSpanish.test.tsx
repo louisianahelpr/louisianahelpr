@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | {t("lp.rs.stays")}{" "} | It's still on the list.{" "}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -21,7 +21,8 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 
 vi.mock("@/lib/declutter/moves", () => ({
-  fetchMyMoveItems: vi.fn(async () => []),
+  // Audit 12-1 #202: "Haul away what's left" shows only with a listed, unsold sale item to haul.
+  fetchMyMoveItems: vi.fn(async () => [{ id: "m1", status: "live", title: "Oak desk", current_price_cents: 4000, area_label: "Baker" }]),
   fetchMyMoveOutDate: vi.fn(async () => null),
   formatMoveDate: (d: string) => d,
   moveDateProblem: () => null,
@@ -63,8 +64,9 @@ describe("Sell a bunch's moving sale, fee gate and results follow the member's l
     }
   });
 
-  it("English: the old words", () => {
+  it("English: the old words", async () => {
     const { container } = show();
+    await screen.findByText("Haul away what's left");
     for (const w of ["Your move", "Move-out date", "Hire a Helpr for moving day", "Haul away what's left", "What happened", "wasn't listed:", "It's still on the list.", "1 for sale, 1 being checked.", "(being checked)", "List more", "See your listings"]) {
       expect(container.textContent, w).toContain(w);
     }
@@ -75,6 +77,7 @@ describe("Sell a bunch's moving sale, fee gate and results follow the member's l
     setLang("es");
     await ensureLangLoaded();
     const { container } = show();
+    await screen.findByText("Llevarse lo que quede");
     for (const w of ["Su mudanza", "Fecha de mudanza", "Contratar a un Helpr para el día de la mudanza", "Llevarse lo que quede", "Qué pasó", "no se publicó:", "Sigue en la lista.", "1 a la venta, 1 en revisión.", "(en revisión)", "Publicar más", "Ver sus publicaciones"]) {
       expect(container.textContent, w).toContain(w);
     }

@@ -8,7 +8,7 @@
  *  - D4-14: going offline mid-post said "Something went wrong. Please try again."
  *
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |               <Link to={movingDayPostJobPath(current ?? date)}>{t("lp.mv.hire")}</Link> |               <Link to="/post-job">{t("lp.mv.hire")}</Link>
- * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <Link to={haulIds.length > 0 ? haulAwayPostJobPath(haulIds) : movingDayPostJobPath(current ?? date)}>{t("lp.mv.haul")}</Link> | <Link to="/post-job">{t("lp.mv.haul")}</Link>
+ * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <Link to={haulAwayPostJobPath(haulIds)}>{t("lp.mv.haul")}</Link> | <Link to="/post-job">{t("lp.mv.haul")}</Link>
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, MOVING_DAY_PARAM, "rebook"] as const;
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, "haulAway", "rebook"] as const;
  * @mutate src/pages/post-job/usePostJobForm.ts | searchParams.get(MATCHMAKER_PARAM) \|\| searchParams.get(MOVING_DAY_PARAM)); | searchParams.get(MATCHMAKER_PARAM));

@@ -41,6 +41,46 @@
       "permanent": true
     },
     {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/help",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/deals",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/holiday-deals",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
+      "source": "/gift-guides/holiday-deals",
+      "destination": "/gift-guides/cyber-monday",
+      "permanent": true
+    },
+    {
       "source": "/gift-guides/black-friday",
       "destination": "/gift-guides/cyber-monday",
       "permanent": true

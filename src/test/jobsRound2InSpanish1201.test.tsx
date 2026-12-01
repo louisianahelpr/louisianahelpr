@@ -10,7 +10,7 @@
  * @mutate src/components/job-card/jobStatusLine.ts | const helprNoReply = (): string => inLang("cl.helprNoReply", HELPR_NO_REPLY); | const helprNoReply = (): string => HELPR_NO_REPLY;
  * @mutate src/components/declutter/DeclutterSellerCard.tsx | {reviews === 1 ? wordInLang("ip.reviewOne", "1 review") : wordInLang("ip.reviewMany", `${reviews} reviews`, { n: reviews })} | {reviews} review{reviews === 1 ? "" : "s"}
  * @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx |           label={wordInLang("jw.message", "Message")} |           label="Message"
- * @mutate src/pages/jobs/JobDetail.tsx | w("pub.job.fallbackTitle", "Job") | "Job"
+ * @mutate src/pages/jobs/JobDetail.tsx | w("jobPage.title", "Job") | "Job"
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -95,11 +95,11 @@ describe("audit 12-1 round 2: the Helpr's Jobs words in Spanish", () => {
       expect(src).toContain('label={wordInLang("jw.message", "Message")}');
       expect(src).not.toMatch(/label="Message"/);
     }
-    expect(code("src/pages/jobs/JobDetail.tsx")).toContain('w("pub.job.fallbackTitle", "Job")');
+    expect(code("src/pages/jobs/JobDetail.tsx")).toContain('w("jobPage.title", "Job")');
     await spanish();
     const { wordInLang } = await import("@/lib/i18n/inLang");
     expect(wordInLang("jw.message", "Message")).toBe("Mensaje");
     expect(wordInLang("jw.messageName", "Message Ann", { name: "Ann" })).toBe("Enviar mensaje a Ann");
-    expect(wordInLang("pub.job.fallbackTitle", "Job")).toBe("Trabajo");
+    expect(wordInLang("jobPage.title", "Job")).toBe("Trabajo");
   });
 });

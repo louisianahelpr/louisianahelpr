@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterShareCard.tsx | const sharePrice = (cents: number) => buyerPriceLabel(cents, t("decl.chip.free")); | const sharePrice = (cents: number) => (cents ? `$${cents / 100}` : t("decl.chip.free"));
  * @mutate src/components/declutter/DeclutterShareCard.tsx |       {lead ? <p className="text-ds-13 text-muted-foreground" data-share-lead="">{lead}</p> : null} |
  * Moved here 11-07 from declutterShareCard.test.ts (vacuity: that SQL/edge guard never renders the panel):
- * @mutate src/components/declutter/DeclutterManageListing.tsx |             <ShareListingRow item={item} /> |
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |             <ShareListingRow item={item} lead={<>{t("lp.m.fb")} {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</>} /> |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

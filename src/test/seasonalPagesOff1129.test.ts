@@ -9,7 +9,7 @@
  *
  * @mutate src/content/giftGuideLive.mjs | "cyber-monday"].filter((s) => !isEndedPage(s)); | "cyber-monday"];
  * @mutate src/content/giftGuideCatalog.ts | if (isEndedPage(slug)) return ENDED_PAGES_1129[slug] \|\| null; | if (isEndedPage(slug)) return null;
- * @mutate src/content/giftGuides.ts | { id: "cyber-monday", label: "Cyber Monday" }, | { id: "black-friday", label: "Black Friday" }, { id: "cyber-monday", label: "Cyber Monday" },
+ * @mutate src/content/giftGuides.ts | { id: "cyber-monday", label: "Holiday Deals" }, | { id: "black-friday", label: "Black Friday" }, { id: "cyber-monday", label: "Holiday Deals" },
  * @mutate src/content/printables.ts | off; the files stay for next year.\n    ready: false, | off; the files stay for next year.\n    ready: true,
  */
 import { readFileSync } from "node:fs";

@@ -45,7 +45,7 @@ export const GUIDE_SEARCH = {
 /** The deals days' <title>s (the phrase people search, "Black Friday deals 2026", first). Their banner and og:title stay their pageTitle. */
 export const DEAL_DAY_SEARCH_TITLES = {
   "black-friday": "Black Friday deals 2026 + discount codes | Louisiana Helpr",
-  "cyber-monday": "Cyber Monday deals 2026 + discount codes | Louisiana Helpr",
+  "cyber-monday": "Holiday deals 2026 + discount codes | Louisiana Helpr",
   "small-business-saturday": "Small Business Saturday 2026: Louisiana shops | Louisiana Helpr",
 };
 
@@ -56,7 +56,7 @@ export const GUIDE_CROSS_LINKS = [
   ["kids", "Gifts for Kids"],
   ["black-friday", "Black Friday Deals"],
   ["small-business-saturday", "Small Business Saturday"],
-  ["cyber-monday", "Cyber Monday Deals"],
+  ["cyber-monday", "Holiday Deals"],
 ];
 
 /** The longest description Google shows before cutting it. */

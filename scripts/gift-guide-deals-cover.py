@@ -1,9 +1,10 @@
-"""The Black Friday & Cyber Monday deals guide's cover (owner 2026-11-19), in the gift guide covers' own pin style.
+"""The Holiday Deals guide's cover (owner 2026-11-19; renamed from "Black Friday & Cyber Monday Deals" by the owner's
+pop-up 2026-11-30, "Rename to Holiday Deals"), in the gift guide covers' own pin style.
 
-Draws public/gift-guides/deals/black-friday-cyber-monday.webp (480 px, at most 20 KB like every cover) and its share card
-public/gift-guides/deals/black-friday-cyber-monday.jpg (600 px, at most 45 KB) with scripts/gift-guide-photo-covers.py's
-own render() (gingham, cream arch, script lead, serif name, LOUISIANA HELPR footer, six product cutouts), from the deals
-in src/content/giftGuideDeals.json: the first deal of each category in turn (the generator's order, our commission
+Draws public/gift-guides/deals/holiday-deals.webp (480 px, at most 20 KB like every cover) and its share card
+public/gift-guides/deals/holiday-deals.jpg (600 px, at most 45 KB) with scripts/gift-guide-photo-covers.py's
+own render() (gingham, cream arch, script lead, serif name, LOUISIANA HELPR footer, six product cutouts), from the
+Holiday Deals page's cards in src/content/giftGuideDeals.json (event cyber-monday, the generator's order: our commission
 high to low), one per brand, skipping a photo that will not cut out cleanly. It never touches another guide's cover or
 the covers manifest (the deals guide is no catalog guide, so it is outside public/gift-guides/covers).
 
@@ -14,7 +15,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SLUG = "black-friday-cyber-monday"
+SLUG = "holiday-deals"
 OUT = os.path.join(ROOT, "public", "gift-guides", "deals")
 
 spec = importlib.util.spec_from_file_location("covers", os.path.join(ROOT, "scripts", "gift-guide-photo-covers.py"))
@@ -23,33 +24,28 @@ spec.loader.exec_module(covers)
 from PIL import Image  # noqa: E402 - after the covers module, which sets up the generator's path
 
 # Red: the classic Christmas family (hunter green / oxblood / cream; owner 11-09), and "For kids" maps to red in TINT.
-ROW = {"group": "For kids", "slug": SLUG, "lead": "Black Friday &", "title": "Cyber Monday Deals"}
+ROW = {"group": "For kids", "slug": SLUG, "lead": "the best", "title": "Holiday Deals"}
 # Looked at 2026-11-19: the Hatch Restore cuts out as a plain beige dome that reads as no product on the checks.
 SKIP = {"Hatch"}
 
 
 def products(need=6):
     deals = json.load(open(os.path.join(ROOT, "src", "content", "giftGuideDeals.json"), encoding="utf8"))
-    by_cat = {}
-    for d in deals:
-        by_cat.setdefault(d["category"], []).append(d)
-    order = []
-    while any(by_cat.values()):
-        for cat in list(by_cat):
-            if by_cat[cat]:
-                order.append(by_cat[cat].pop(0))
+    order = [d for d in deals if d.get("event") == "cyber-monday"]
     out, brands = [], set()
     for d in order:
         if len(out) >= need:
             break
         if d["brand"] in brands or d["brand"] in SKIP or not d.get("image"):
             continue
-        data = covers.fetch(d["image"])
+        # A photo the site hosts itself ("/gift-guides/cutouts/...") is read from public/ by covers.fetch.
+        img = d["image"] if d["image"].startswith("http") else "https://www.louisianahelpr.com" + d["image"]
+        data = covers.fetch(img)
         cut = covers.cutout(data) if data else None
         if cut is None:
             print(f"  skip {d['brand']}: {covers.CUT_WHY.get('last', 'no photo')}")
             continue
-        print(f"  use  {d['brand']} ({d['category']})")
+        print(f"  use  {d['brand']}")
         brands.add(d["brand"])
         out.append(cut)
     return out

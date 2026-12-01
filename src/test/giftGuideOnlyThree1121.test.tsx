@@ -44,7 +44,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LiveGuides /> |       {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |         <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link></li> |         {null}
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   if (finderAsked(search, hash)) return | if (false) return
- * @mutate src/content/giftGuides.ts |     { id: "cyber-monday", label: "Cyber Monday" }, |
+ * @mutate src/content/giftGuides.ts |     { id: "cyber-monday", label: "Holiday Deals" }, |
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LiveGuides /> |       <LiveGuides /><aside data-gift-holiday-hub="" />
  * @mutate src/pages/info/GiftGuides.tsx |   if (otherDay) return <Navigate to={`/gift-guides/${otherDay.id}`} replace />; |
  * @mutate api/share.ts |     if (slug === DEALS_SLUG) return { kind: "moved", |     if (false) return { kind: "moved",
@@ -145,7 +145,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
   });
 
   it("each deals day opens as its own page with its own banner title, its codes box collapsed, and the menu marks the deals (owner 11-21)", async () => {
-    const titles: Record<string, string> = { "black-friday": "Black Friday Deals", "small-business-saturday": "Small Business Saturday", "cyber-monday": "Cyber Monday Deals" };
+    const titles: Record<string, string> = { "black-friday": "Black Friday Deals", "small-business-saturday": "Small Business Saturday", "cyber-monday": "Holiday Deals" };
     for (const slug of LIVE_DAYS) {
       const { container } = renderAt(`/gift-guides/${slug}`);
       // A deals day loads its own chunk (lazy, off the guide pages' critical path): wait for it.
@@ -251,7 +251,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     const group = (sel: string) => [...side.querySelectorAll(`${sel} a`)].map((a) => [a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""), a.getAttribute("href")]);
     // Owner 11-29: Black Friday, Sam's Club Black Friday and Small Business Saturday are over; Cyber Monday is left.
     expect(group("[data-gift-side-deals-group]")).toEqual([
-      ["Cyber Monday", "/gift-guides/cyber-monday"],
+      ["Holiday Deals", "/gift-guides/cyber-monday"],
     ]);
     expect(group("[data-gift-side-printables-group]")).toEqual([
       ["Gift tags", `${PRINTABLES}/gift-tags`], ["Coloring books", `${PRINTABLES}/coloring-books`], ["Banners", `${PRINTABLES}/banners`],

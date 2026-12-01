@@ -18,7 +18,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const when = W.runs(deal.starts, ends); |   const when = W.runs(undefined, ends);
  * @mutate src/content/giftGuideDeals.mjs |   return [...open, ...past]; |   return DEAL_EVENTS.slice();
  * @mutate src/content/giftGuideDeals.mjs |   return today >= FEATURE_FROM && today <= FEATURE_TO; |   return today <= FEATURE_TO;
- * @mutate src/content/giftGuideDeals.mjs |   return today > RETITLE_AFTER ? DEALS_WORDS.laterTitle : DEALS_WORDS.title; |   return DEALS_WORDS.title;
+ * @mutate src/content/giftGuideDeals.mjs |   return today >= HOLIDAY_DEALS_FROM ? DEALS_WORDS.laterTitle : DEALS_WORDS.title; |   return DEALS_WORDS.title;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const list = deals ? dealsIn(liveDeals(deals, today, STORE_CODES), day.id) : []; |   const list = deals ? liveDeals(deals, today, STORE_CODES) : [];
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const list = deals ? dealsIn(liveDeals(deals, today, STORE_CODES), day.id) : []; |   const list = deals ? dealsIn(deals, day.id) : [];
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |           day={codesDay(day, today)} |           day={today}
@@ -204,14 +204,15 @@ describe("deals page: dates", () => {
     expect(eventOrder("2026-12-02").map((e) => e.id)).toEqual(["black-friday", "small-business-saturday", "cyber-monday"]);
     const bf = DEAL_EVENTS[0];
     expect([eventPhase(bf, "2026-11-26"), eventPhase(bf, "2026-11-27"), eventPhase(bf, "2026-11-28")]).toEqual(["before", "on", "after"]);
-    expect(DEAL_EVENTS.map((e) => [e.title, e.day])).toEqual([["Black Friday", "2026-11-27"], ["Small Business Saturday", "2026-11-28"], ["Cyber Monday", "2026-11-30"]]);
+    expect(DEAL_EVENTS.map((e) => [e.title, e.day])).toEqual([["Black Friday", "2026-11-27"], ["Small Business Saturday", "2026-11-28"], ["Holiday", "2026-11-30"]]);
   });
 });
 
 describe("deals days: one page per day (owner 11-21)", () => {
   it("three day pages, slugs and banner titles in calendar order; the old address and its anchors open the matching day", () => {
     expect([...DEAL_DAY_SLUGS]).toEqual(["black-friday", "small-business-saturday", "cyber-monday"]);
-    expect(DEAL_EVENTS.map((e) => e.pageTitle)).toEqual(["Black Friday Deals", "Small Business Saturday", "Cyber Monday Deals"]);
+    // Owner pop-up 11-30 ("Rename to Holiday Deals"): the Cyber Monday address is Holiday Deals from Dec 1.
+    expect(DEAL_EVENTS.map((e) => e.pageTitle)).toEqual(["Black Friday Deals", "Small Business Saturday", "Holiday Deals"]);
     expect(dealDay(DEALS_SLUG)).toBeNull();
     // Owner 2026-11-29: Black Friday and Small Business Saturday are over (giftGuideLive.mjs ENDED_PAGES_1129), so the
     // old address and every anchor open Cyber Monday (src/test/seasonalPagesOff1129.test.ts).
@@ -437,11 +438,12 @@ describe("deals page: the landing's featured slot and the retitle", () => {
     expect(feature(noon("2026-12-02"))).toBeNull();
   });
 
-  it("the slot is Black Friday & Cyber Monday Deals through Dec 1, then Holiday Deals", () => {
+  it("the slot is Black Friday & Cyber Monday Deals through Nov 30, then Holiday Deals (owner pop-up 11-30)", () => {
     expect(dealsTitle("2026-11-19")).toBe("Black Friday & Cyber Monday Deals");
-    expect(dealsTitle("2026-12-01")).toBe("Black Friday & Cyber Monday Deals");
+    expect(dealsTitle("2026-11-30")).toBe("Black Friday & Cyber Monday Deals");
+    expect(dealsTitle("2026-12-01")).toBe("Holiday Deals");
     expect(dealsTitle("2026-12-02")).toBe("Holiday Deals");
-    expect(feature(noon("2026-12-01"))!.textContent).toContain("Black Friday & Cyber Monday Deals");
+    expect(feature(noon("2026-12-01"))!.textContent).toContain("Holiday Deals");
     expect(feature(noon("2026-11-30"))!.textContent).toContain("Black Friday & Cyber Monday Deals");
   });
 });

@@ -9,6 +9,9 @@
  *   - Added: XTRATUF CYBER20 (to Dec 6, a code IS needed), Durango doorbusters beside TAKE30, Georgia Boot 30% (Nov 30
  *     only), Hatch 25% (to Nov 30), Kiehl's HOLIDAY35 (to Dec 2), Solid & Striped dress event (Nov 30 only), Camp Snap's
  *     last sale day.
+ * Holiday Deals 2026-12-01 (owner pop-up 11-30, "Rename to Holiday Deals"; holiday-deals-1201): the cards that ended
+ * Nov 30 (ELEMIS, Summer Fridays, HEYDUDE, Sephora, UGG, Hatch, Monica Vinader, Revision Skincare and the rest) are gone
+ * from the deals file; their Nov 30 checks are now that they are gone (src/test/holidayDealsRename1201.test.tsx).
  * Reads the shipped data the page draws (giftGuideDeals.json through dealsIn/liveDeals, the codes through codesOn).
  *
  * @mutate src/content/giftGuideDealCounts.ts | shown.has(`${c.store.toLowerCase()}\|${c.code.toUpperCase()}`) | [...shown].some((k) => k.endsWith(`\|${c.code.toUpperCase()}`))
@@ -17,7 +20,7 @@
 import { describe, expect, it } from "vitest";
 import dealsJson from "@/content/giftGuideDeals.json";
 import { dealsIn, liveDeals, type Deal } from "@/content/giftGuideDeals.mjs";
-import { codesOn, dealDayLists } from "@/content/giftGuideDealCounts";
+import { codeOnACard, codesOn, dealDayLists } from "@/content/giftGuideDealCounts";
 
 const DAY = "2026-11-30";
 const cards = dealsIn(liveDeals(dealsJson as Deal[], DAY), "cyber-monday");
@@ -27,7 +30,7 @@ const codesOf = (store: string) => codes.filter((c) => c.store === store);
 
 describe("Cyber Monday fixes 11-30", () => {
   it("the page still has its cards and codes (inventory floor)", () => {
-    expect(cards.length).toBeGreaterThan(25);
+    expect(cards.length).toBeGreaterThan(10);
     expect(codes.length).toBeGreaterThan(20);
   });
 
@@ -42,12 +45,9 @@ describe("Cyber Monday fixes 11-30", () => {
     expect(codesOf("Keurig").find((c) => c.code === "MERRY33")?.expires).toBe("2026-12-02");
   });
 
-  it("cards that end tonight end on Nov 30, with the right words", () => {
-    for (const b of ["ELEMIS", "Summer Fridays", "HEYDUDE", "Sephora", "UGG", "Hatch"]) expect(card(b)?.ends, b).toBe(DAY);
-    expect(card("ELEMIS")?.deal).toMatch(/^35% off/);
-    expect(card("Sonos")?.deal).toMatch(/up to 30% off/i);
+  it("the cards that ended Nov 30 are gone (Holiday Deals, Dec 1); the codes that ended keep their Nov 30 end", () => {
+    for (const b of ["ELEMIS", "Summer Fridays", "HEYDUDE", "Sephora", "UGG", "Hatch", "Sonos", "Monica Vinader", "Revision Skincare"]) expect(card(b), b).toBeUndefined();
     expect(card("Olive & June")?.deal).toMatch(/5 free gifts/);
-    expect(card("Sephora")?.deal).toMatch(/today only/);
     expect(codesOf("DSW").find((c) => c.code === "CYBERDEAL")?.expires).toBe(DAY);
     expect(codesOf("Club Recess").some((c) => /45% off sitewide/.test(c.offer))).toBe(true);
   });
@@ -60,7 +60,6 @@ describe("Cyber Monday fixes 11-30", () => {
     expect(codesOf("Kiehl's").find((c) => c.code === "HOLIDAY35")?.expires).toBe("2026-12-02");
     expect(codesOf("Solid & Striped").some((c) => /Dress Event/.test(c.offer) && c.expires === DAY)).toBe(true);
     expect(codesOf("Camp Snap").some((c) => /Last day/.test(c.offer) && c.expires === DAY)).toBe(true);
-    expect(card("Hatch")?.deal).toMatch(/25% off Restore 3/);
   });
 
   it("Brooklinen's Cyber Monday card (lead 11-30) stays up after tonight, through Dec 2", () => {
@@ -71,7 +70,7 @@ describe("Cyber Monday fixes 11-30", () => {
 
   it("Ring Concierge, Monica Vinader and Divi (lead 11-30) carry their site's offer, end day and our ShopMy pin", () => {
     expect(card("Ring Concierge")).toMatchObject({ deal: "30% off everything", ends: "2026-12-01", href: "https://go.shopmy.us/p-113839210" });
-    expect(card("Monica Vinader")).toMatchObject({ ends: DAY, href: "https://go.shopmy.us/p-113839703" });
+    expect(card("Monica Vinader")).toBeUndefined(); // ended Nov 30 (its site's timer), gone from the file Dec 1
     expect(card("Divi")).toMatchObject({ deal: "Up to 40% off sitewide", ends: "2026-12-04", href: "https://go.shopmy.us/p-113839931" });
     const dec2 = dealsIn(liveDeals(dealsJson as Deal[], "2026-12-02"), "cyber-monday").map((d) => d.brand);
     expect(dec2).toContain("Divi");
@@ -81,7 +80,8 @@ describe("Cyber Monday fixes 11-30", () => {
   it("XTRATUF's CYBER20 card is listed although Revision's deal card shows a CYBER20 of its own (codes are per store)", () => {
     const listed = dealDayLists("cyber-monday", dealsJson as Deal[], DAY).codes;
     expect(listed.some((c) => c.store === "XTRATUF" && c.code === "CYBER20")).toBe(true);
-    expect(cards.some((d) => d.brand === "Revision Skincare" && d.code === "CYBER20")).toBe(true);
+    // Revision Skincare's CYBER20 card ended Nov 30; the per-store rule still holds for any card that shows a CYBER20.
+    expect(codeOnACard(new Set(["revision skincare|CYBER20"]), { store: "XTRATUF", code: "CYBER20" } as never)).toBe(false);
     expect(listed.some((c) => c.store === "Muck Boot" && c.code === "CYBER")).toBe(false); // on Muck Boot's own card
   });
 });

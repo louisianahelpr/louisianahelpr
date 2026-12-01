@@ -10,7 +10,7 @@
  * @mutate src/content/giftGuideDeals.mjs | start ? (start > today ? `Starts ${shortDay(start)}` : "") | start ? `Starts ${shortDay(start)}`
  * @mutate src/lib/guideQa.mjs | ${possessive(d.brand)} ends | ${d.brand}'s ends
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx |     if (g) g.codes.push(c); |     if (false) g.codes.push(c);
- * @mutate scripts/generate-llms-txt.mjs | (for her, for him, for kids), a Cyber Monday deals page, | (for her, for him, for kids), Black Friday, Small Business Saturday and Cyber Monday deal pages,
+ * @mutate scripts/generate-llms-txt.mjs | (for her, for him, for kids), a Holiday Deals page, | (for her, for him, for kids), Black Friday, Small Business Saturday and Cyber Monday deal pages,
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,6 +21,7 @@ import { possessive } from "@/lib/guideQa.mjs";
 import { CodeCards } from "@/pages/info/giftGuides/GiftGuideDealCards";
 import CODES from "@/content/giftGuideCodes.json";
 import { blankComments } from "./helpers/blankNonCode";
+import { buildLlmsTxt } from "../../scripts/generate-llms-txt.mjs";
 
 type Code = { store: string; code: string; offer: string; href?: string; starts?: string; expires?: string };
 const codesOf = (store: string) => ((CODES as unknown as { codes: Code[] }).codes).filter((c) => c.store === store);
@@ -64,8 +65,11 @@ describe("/llms.txt names no removed page (audit 11-30 #102)", () => {
   it("no Black Friday or Small Business Saturday", () => {
     const txt = readFileSync("public/llms.txt", "utf8");
     expect(txt.length).toBeGreaterThan(500);
-    expect(txt).toContain("Cyber Monday");
+    expect(txt).toContain("Holiday Deals"); // owner pop-up 11-30: the Cyber Monday page is Holiday Deals
     expect(txt).not.toMatch(/Black Friday|Small Business Saturday/);
+    // The generator's own words too (its summary line is code, not read from the sitemap), and no Cyber Monday left.
+    const built = buildLlmsTxt(readFileSync("public/sitemap.xml", "utf8"));
+    expect(built).not.toMatch(/Black Friday|Small Business Saturday|Cyber Monday/);
   });
 });
 

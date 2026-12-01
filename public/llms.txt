@@ -1,6 +1,6 @@
 # Louisiana Helpr
 
-> Louisiana Helpr is a website and app for Louisiana: people hire local help for everyday jobs, find work, and buy and sell used things (Declutter). For the 2026 holidays it also publishes gift guides (for her, for him, for kids), a Cyber Monday deals page, a Holiday Hub of Christmas lights and events across Louisiana, and 25 Days of Louisiana Giveaways (December 1 to 25, 2026).
+> Louisiana Helpr is a website and app for Louisiana: people hire local help for everyday jobs, find work, and buy and sell used things (Declutter). For the 2026 holidays it also publishes gift guides (for her, for him, for kids), a Holiday Deals page, a Holiday Hub of Christmas lights and events across Louisiana, and 25 Days of Louisiana Giveaways (December 1 to 25, 2026).
 
 Every gift guide pick links to the store that sells it and shows a recently checked price, rounded to the dollar. The Louisiana Helpr team picks every gift. Each guide page ends with common questions answered from its own list and the day it was last updated.
 
@@ -16,7 +16,7 @@ Every gift guide pick links to the store that sells it and shows a recently chec
 - [Bluey gifts 2026: 308 Bluey toys & gift ideas | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/bluey): 308 Bluey Christmas gift ideas for kids, from $1 stocking stuffers to $171, with prices from Walmart, Kohl's, Target and more.
 - [Pixar Cars gifts 2026: 172 toys & gift ideas | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/cars): 172 Pixar Cars Christmas gift ideas for kids, from $3 stocking stuffers to $420, with prices from Walmart, Kohl's, Target and more.
 - [Cozy gifts for her 2026: blankets, pajamas & candles | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/cozy-gifts-for-her): Cozy Christmas gifts for her: throw blankets, pajamas, candles and warm drinks from our Gifts for Her guide, each with its price.
-- [Cyber Monday deals 2026 + discount codes | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/cyber-monday): Cyber Monday Deals 2026: Cyber Monday and Cyber Week sales and codes from brands you already love, picked by Louisiana Helpr.
+- [Holiday deals 2026 + discount codes | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/cyber-monday): Holiday Deals 2026: holiday sales and discount codes from brands you already love, picked by Louisiana Helpr.
 - [Fishing gifts for men 2026: tackle & gear ideas | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/fishing-gifts-for-men): Fishing gifts for the fisherman: tackle, lures and gear from our Gifts for Him guide, each with its price and a store link.
 - [Gifts for coworkers under $15: Christmas 2026 | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/gifts-for-coworkers-under-15): Small Christmas gifts for coworkers under $15, from our Gifts for Her and Gifts for Him guides, each with its price and store link.
 - [Gifts for her under $100: Christmas 2026 ideas | Louisiana Helpr](https://www.louisianahelpr.com/gift-guides/gifts-for-her-under-100): Christmas gifts for her under $100: bags, beauty, cozy picks and Louisiana gifts, each with its price and a link to the store.

@@ -21,15 +21,17 @@
  */
 export const DEALS_SLUG = "black-friday-cyber-monday";
 /** The deals pages' share image (moved here from GiftGuideDeals.tsx 2026-11-21 so the guide route need not load that page). */
-export const DEALS_COVER = "/gift-guides/deals/black-friday-cyber-monday.webp";
+export const DEALS_COVER = "/gift-guides/deals/holiday-deals.webp";
 /** The Black Friday and Cyber Monday pages' colour: their gingham banner (GiftGuides.tsx) and their section bands (GiftGuideDeals.tsx). */
 export const DEALS_TINT = "red";
 
 /** The landing features the guide at its top from this day through FEATURE_TO (owner brief 2026-11-19). */
 export const FEATURE_FROM = "2026-11-23";
 export const FEATURE_TO = "2026-12-01";
-/** After this day the guide is "Holiday Deals" (Cyber Monday is Nov 30; the brief keeps the name through Dec 1). */
+/** A deal with no published end day shows through this day (dealShows), the day after Cyber Monday (holiday audit 1121). */
 export const RETITLE_AFTER = "2026-12-01";
+/** From this day the guide is "Holiday Deals" (owner pop-up 2026-11-30: "Rename to Holiday Deals"). */
+export const HOLIDAY_DEALS_FROM = "2026-12-01";
 
 /**
  * The three day pages, in calendar order; `id` is the page's slug. `kind`: "deals" (cards from giftGuideDeals.json
@@ -54,13 +56,19 @@ export const DEAL_EVENTS = [
     on: "Today, Sat, Nov 28. Shop Louisiana: these local businesses are all sponsors of our 25 Days of Giveaways.",
     after: "Small Business Saturday was Nov 28. These Louisiana businesses, all 25 Days sponsors, are open all season.",
   },
+  // Owner pop-up 2026-11-30 ("Rename to Holiday Deals"): from Dec 1 this page is "Holiday Deals" everywhere it shows
+  // (banner, <title>, og/twitter, the guides menu, search, llms.txt), at the SAME address /gift-guides/cyber-monday
+  // (pins and posts link there). `day` stays Nov 30 (its codes and sales still read from it, codesDay); `alsoNames`
+  // is never shown: an offer line naming it still belongs to this page (giftGuideDealCounts.ts namesOtherDay), as it
+  // did before the rename. `holiday`: no single day, so the page's questions never ask "When is ... 2026?".
+  // Guard: src/test/holidayDealsRename1201.test.tsx.
   {
-    id: "cyber-monday", kind: "deals", day: "2026-11-30", title: "Cyber Monday",
-    pageTitle: "Cyber Monday Deals", lead: "the best",
-    description: "Cyber Monday Deals 2026: Cyber Monday and Cyber Week sales and codes from brands you already love, picked by Louisiana Helpr.",
-    before: "Mon, Nov 30. Cyber Week sales, and deals that run through Cyber Monday.",
-    on: "Today, Mon, Nov 30. Last call on Cyber Week sales.",
-    after: "Cyber Monday was Nov 30. Some of these sales run a little longer.",
+    id: "cyber-monday", kind: "deals", day: "2026-11-30", title: "Holiday", holiday: true, alsoNames: ["Cyber Monday"],
+    pageTitle: "Holiday Deals", lead: "the best",
+    description: "Holiday Deals 2026: holiday sales and discount codes from brands you already love, picked by Louisiana Helpr.",
+    before: "Holiday sales and discount codes from brands you already love.",
+    on: "Holiday sales and discount codes from brands you already love.",
+    after: "Holiday sales and discount codes from brands you already love.",
   },
 ];
 
@@ -231,9 +239,9 @@ export function dealsFeatured(today) {
   return today >= FEATURE_FROM && today <= FEATURE_TO;
 }
 
-/** The guide's title on `today`: "Black Friday & Cyber Monday Deals", then "Holiday Deals" after Dec 1. */
+/** The guide's title on `today`: "Black Friday & Cyber Monday Deals", then "Holiday Deals" from Dec 1 (owner 11-30). */
 export function dealsTitle(today) {
-  return today > RETITLE_AFTER ? DEALS_WORDS.laterTitle : DEALS_WORDS.title;
+  return today >= HOLIDAY_DEALS_FROM ? DEALS_WORDS.laterTitle : DEALS_WORDS.title;
 }
 
 /**

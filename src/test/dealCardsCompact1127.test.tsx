@@ -17,7 +17,7 @@
  * @mutate scripts/gift-guide-deals.mjs | if (text.replace(BRAND_NAMED_REWARDS, "").toLowerCase().includes(String(r.brand).toLowerCase())) return | if (false) return
  * @mutate scripts/gift-guide-deals.mjs | if (problem) throw new Error | if (false) throw new Error
  * @mutate src/content/giftGuideDeals.json | "deal":"Up to 50% off on Amazon" | "deal":"Up to 50% off Lancôme on Amazon"
- * @mutate src/content/giftGuideDeals.json | "deal":"35% off on Amazon" | "deal":"Black Friday through Cyber Monday on Amazon: 35% off ELEMIS"
+ * @mutate src/content/giftGuideDeals.json | "deal":"Up to 40% off sitewide","href":"https://go.shopmy.us/p-113839931" | "deal":"Black Friday through Cyber Monday: up to 40% off Divi","href":"https://go.shopmy.us/p-113839931"
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | line-height:1.35;color:var(--gg-ink);overflow-wrap:anywhere} | line-height:1.35;color:var(--gg-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | justify-content:center;height:120px;flex:none; | justify-content:center;aspect-ratio:1/1;
  * @mutate src/lib/giftGuideOfferCopy.mjs | const t = raw.replace(DAY_PAREN, "").replace(DAY_LEAD, "") | const t = raw

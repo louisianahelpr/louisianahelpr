@@ -39,6 +39,10 @@ export interface DealEvent {
   before: string;
   on: string;
   after: string;
+  /** No single day (Holiday Deals): the page's questions never ask when it is. */
+  holiday?: boolean;
+  /** Names an offer line may use and still belong to this page (never shown). */
+  alsoNames?: readonly string[];
 }
 export const DEALS_SLUG: string;
 export const DEALS_COVER: string;
@@ -46,6 +50,7 @@ export const DEALS_TINT: "red";
 export const FEATURE_FROM: string;
 export const FEATURE_TO: string;
 export const RETITLE_AFTER: string;
+export const HOLIDAY_DEALS_FROM: string;
 export const DEAL_EVENTS: readonly DealEvent[];
 export const DEAL_DAY_SLUGS: readonly string[];
 export function dealDay(slug: string | undefined): DealEvent | null;

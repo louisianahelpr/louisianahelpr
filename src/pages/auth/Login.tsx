@@ -5,7 +5,7 @@ import { loginNotice, loginNoticeInLang, takeOneShotFlag } from "./loginNotice";
 import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { postAuthDestination, rememberSignupRedirect, signupUrlFor } from "@/lib/jobIntent";
 import { rememberReferralFromUrl } from "@/lib/pendingReferral";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AuthCardMarkRow } from "@/components/auth/AuthCardHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,7 +115,9 @@ const Login = () => {
   usePageMeta(NOINDEX_PAGE_META["/login"]);
   // Q2705 A: index.html draws this page first (#lh-login-shell); take it away once this one is painted.
   useEffect(() => removeShellOncePainted("lh-login-shell"), []);
-  const [email, setEmail] = useState("");
+  // Walk 12-1 #103: Sign up's tab (AuthModeTabs) carries the typed email in router state; Log in starts with it.
+  const carried = (useLocation().state as { email?: unknown } | null)?.email;
+  const [email, setEmail] = useState(() => (typeof carried === "string" ? carried : ""));
   const [password, setPassword] = useState("");
   // F028 (owner UI audit 11-09): a wrong email or password said so only in a toast in the corner that went away,
   // while the email field still wore its green check. The words now sit above Log in until either field changes.

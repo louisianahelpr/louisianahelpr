@@ -197,3 +197,16 @@ describe("CLASS: a join / sign up / create account / get started control never r
     expect(gate.slice(gate.lastIndexOf("<Button", create), create)).toMatch(/navigate\("\/signup"\)/);
   });
 });
+
+/**
+ * Walk 12-1 #103: Sign up's "Log in" tab carried the typed email in router state, but Log in opened with an empty
+ * Email field (Log in already prefilled Forgot password the same way).
+ * @mutate src/pages/auth/Login.tsx |   const [email, setEmail] = useState(() => (typeof carried === "string" ? carried : "")); |   const [email, setEmail] = useState("");
+ */
+describe("walk 12-1 #103: the tab switch keeps the typed email", () => {
+  it("Log in opens with the email Sign up carried", () => {
+    localStorage.clear();
+    const { container } = render(wrap(<Routes><Route path="/login" element={<Login />} /></Routes>, { pathname: "/login", state: { email: "charles@example.com" } }));
+    expect((container.querySelector("#email") as HTMLInputElement).value).toBe("charles@example.com");
+  });
+});

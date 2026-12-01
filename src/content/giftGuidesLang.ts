@@ -27,7 +27,7 @@ function emit() {
 }
 
 /** Fetch the Spanish words (once). Resolves when they are in, or quietly stays English if the chunk fails. */
-export function loadGuideSpanish(): Promise<void> {
+function loadGuideSpanish(): Promise<void> {
   if (es) return Promise.resolve();
   if (!loading) {
     loading = import("./giftGuidesEs").then(

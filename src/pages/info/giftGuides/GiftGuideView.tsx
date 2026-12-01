@@ -39,6 +39,7 @@ import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
 import { DupeLink } from "./DupeLink";
+import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 
 /**
@@ -573,15 +574,9 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {guide.slug === SHOP_SMALL_GUIDE && <SmallBizLink />}
       {/* Owner 2026-11-20: the free printables this guide links to (gift tags on Gift Wrap & Cards), once each is ready. */}
       <PrintablesLink slug={guide.slug} />
-      {/* Holistic review 11-18 L3: how many gifts the guide holds, once its list is in. */}
-      {/* A phone draws the count on its own row under the banner, with the pill and the icons (GiftGuides countRow). */}
+      {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}
       {!hideCount && picksReady(guide.slug) && guide.picks.length > 0 && (
-        <p className="gg-itemcount" data-gift-item-count="">
-          {/* Audit 11-30 #58: with a Kids chip on, how many of the guide's gifts show ("134 of 278 gifts"). */}
-          {filter?.kids && kidsSelectionCount(filter.kids.sel) > 0
-            ? G.filterShown(filterKids(guide.picks, filter.kids.sel, filter.kids.tags, louisianaToday(new Date())).length, guide.picks.length)
-            : G.itemCount(guide.picks.length)}
-        </p>
+        <p className="gg-itemcount" data-gift-item-count="">{guideItemCountLabel(guide.picks, filter?.kids)}</p>
       )}
       {guide.children?.map((group) => (
         <section key={group.label} aria-label={group.label} data-gift-hub-group={group.label}>

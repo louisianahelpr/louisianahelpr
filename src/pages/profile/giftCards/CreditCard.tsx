@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { StatusPill } from "./StatusPill";
 import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { GiftCardRow } from "./types";
@@ -109,7 +110,7 @@ export function CreditCard({
           className="font-sans text-ds-12 mb-2"
           style={{ color: isExpired ? "hsl(var(--alert-ink))" : "hsl(var(--muted-foreground))" }}
         >
-          {expiresAt === null ? "Never expires" : `${isExpired ? "Expired" : "Expires"} ${formatShortDate(expiresAt)}`}
+          {expiresAt === null ? wordInLang("gc.neverExpires", "Never expires") : `${isExpired ? "Expired" : "Expires"} ${formatShortDate(expiresAt)}`}
         </p>
       )}
 
@@ -129,7 +130,7 @@ export function CreditCard({
           variant="primary"
           className="w-full rounded-full font-sans font-semibold text-ds-13"
         >
-          Use this gift
+          {wordInLang("gc.use", "Use this gift")}
         </Button>
       )}
 
@@ -141,7 +142,7 @@ export function CreditCard({
           variant="primary"
           className="w-full rounded-full font-sans font-semibold text-ds-13"
         >
-          {claiming ? "Claiming…" : "Claim this gift"}
+          {claiming ? wordInLang("gc.claiming", "Claiming…") : wordInLang("gc.claim", "Claim this gift")}
         </Button>
       )}
     </div>

@@ -15,6 +15,7 @@
  * server-side with its service-role client.
  */
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState } from "react";
 import { Search, X as XIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -154,7 +155,7 @@ export function RecipientPicker({
   return (
     <div>
       <p className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Who's this for?
+        {wordInLang("gc.whoFor", "Who's this for?")}
       </p>
 
       {selected ? (

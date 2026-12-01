@@ -6079,7 +6079,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoShowAnswer.tsx",
-      "line": 72,
+      "line": 75,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8404,15 +8404,49 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "r === \"booked\" ? \"Delivery booked.\" : \"Asked. The other side accepts or keeps the current time.\"",
+        "text": "r === \"booked\" ? t(\"dso.booked\") : t(\"dso.asked\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Delivery booked."
+            "form": "dynamic",
+            "text": "t(\"dso.booked\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Asked. The other side accepts or keeps the current time."
+            "form": "dynamic",
+            "text": "t(\"dso.asked\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

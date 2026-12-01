@@ -14,6 +14,7 @@ import { NoShowSheet } from "./DeclutterHandoverSheets";
 import { invalidate, type PaidOrder } from "./paidOrders";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 
 const when = orderWhen; // F367: date and Central time

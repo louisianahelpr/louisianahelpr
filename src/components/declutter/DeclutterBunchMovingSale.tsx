@@ -109,9 +109,13 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
         <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
           <Link to={movingDayPostJobPath(current ?? date)}>{t("lp.mv.hire")}</Link>
         </Button>
-        <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
-          <Link to={haulIds.length > 0 ? haulAwayPostJobPath(haulIds) : movingDayPostJobPath(current ?? date)}>{t("lp.mv.haul")}</Link>
-        </Button>
+        {/* Audit 12-1 #202: with nothing listed there is nothing left to haul, and the button opened the same moving-day
+            job as the one beside it; it shows only when it pre-fills a haul-away of the sale's items. */}
+        {haulIds.length > 0 && (
+          <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
+            <Link to={haulAwayPostJobPath(haulIds)}>{t("lp.mv.haul")}</Link>
+          </Button>
+        )}
       </div>
     </section>
   );

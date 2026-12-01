@@ -266,8 +266,8 @@ export function ActiveJobSection({
       <JobActionChip
         key="message"
         icon={MessageSquare}
-        label="Message"
-        ariaLabel="Message the person who posted this job"
+        label={wordInLang("jw.message", "Message")}
+        ariaLabel={wordInLang("jw.messageAria", "Message the person who posted this job")}
         tone="message"
         onClick={() => navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages")}
       />

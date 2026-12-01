@@ -49,6 +49,7 @@ export const enJobSteps = {
   "js.w.underReview": "Under review",
   "js.w.filled": "Filled",
   "js.w.notPicked": "Not picked",
+  "js.tipWaiting": "{step}: what this step is waiting on",
 } as const;
 
 addEnglish(enJobSteps);

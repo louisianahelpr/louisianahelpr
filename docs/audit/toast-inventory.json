@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 454,
-      "template": 98,
-      "dynamic": 771,
+      "literal": 452,
+      "template": 97,
+      "dynamic": 774,
       "jsx": 0
     }
   },
@@ -4477,21 +4477,42 @@
     },
     {
       "file": "src/components/auth/AccountChoiceDialog.tsx",
-      "line": 65,
+      "line": 69,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Got it. Tap ${name} again to create your account."
+        "form": "dynamic",
+        "text": "wl(\"fd.choice.marked\", `Got it. Tap ${name} again to create your account.`, { name })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/auth/AccountChoiceDialog.tsx",
-      "line": 79,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(result.message, \"We couldn't finish that sign-in. Tap Apple or Google again to retry.\")"
+        "text": "userFacingError(result.message, wl(\"fd.choice.error\", \"We couldn't finish that sign-in. Tap Apple or Google again to retry.\"))"
       },
       "renders": true
     },
@@ -4584,12 +4605,54 @@
       "line": 263,
       "kind": "errorToast",
       "title": {
-        "form": "literal",
-        "text": "You're offline"
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.ap.offline\", \"You're offline\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "We saved your message. Try again once you're back online."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.ap.offlineBody\", \"We saved your message. Try again once you're back online.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },

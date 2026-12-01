@@ -403,4 +403,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.ofa.doneOff": "Ofertas desactivadas en {listings}.",
   "decl.ofa.someFailed": "No se pudieron cambiar {listings}. Inténtelo de nuevo.",
   "decl.ofa.failed": "No pudimos cambiar sus publicaciones. Inténtelo de nuevo.",
+  "decl.ofa.someOnSomeFailed": "Ofertas activadas en {listings}. No se pudieron cambiar {failed}. Inténtelo de nuevo.",
+  "decl.ofa.someOffSomeFailed": "Ofertas desactivadas en {listings}. No se pudieron cambiar {failed}. Inténtelo de nuevo.",
 };

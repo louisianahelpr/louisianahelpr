@@ -161,7 +161,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     sheets();
     text = document.body.textContent ?? "";
     for (const w of english) expect(text, w).not.toContain(w);
-    for (const w of ["¿Lo tiene?", "pedir un reembolso si algo está mal. Luego la venta es final y el vendedor recibe el pago", "Algo no está bien", "Lo recibí", "¿El vendedor no llegó?", "¿Hallie no lo recogió?", "revisamos las dos versiones", "Reportarlo", "¿Se lo llevó el comprador?"]) {
+    for (const w of ["¿Lo tiene?", "pedir que el vendedor le devuelva el dinero si algo está mal. Luego la venta es final y el vendedor recibe el pago", "Algo no está bien", "Lo recibí", "¿El vendedor no llegó?", "¿Hallie no lo recogió?", "revisamos las dos versiones", "Reportarlo", "¿Se lo llevó el comprador?"]) {
       expect(text, w).toContain(w);
     }
     // A role word never lands after "a" or "de" as "a el" / "de el".

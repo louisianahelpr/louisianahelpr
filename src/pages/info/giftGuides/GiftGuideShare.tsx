@@ -2,6 +2,7 @@ import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -88,8 +89,11 @@ function GiftGuideFilter({ filter }: { filter: ToolsFilter }) {
     const el = panel.current;
     if (!open || !el) return;
     el.style.right = "";
-    const left = el.getBoundingClientRect().left;
-    if (left < 16) el.style.right = `${left - 16}px`;
+    const box = el.getBoundingClientRect();
+    if (box.left < 16) el.style.right = `${box.left - 16}px`;
+    // Audit 11-30 #58: the Kids panel (sort + three chip groups) ran past the bottom of a 375x812 phone with its count
+    // and Clear out of sight. It now ends 16px above the screen's bottom edge and scrolls inside; its foot stays pinned.
+    if (el.hasAttribute("data-gift-filter-capped")) el.style.maxHeight = `${Math.max(240, Math.floor(window.innerHeight - box.top - 16))}px`;
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -129,7 +133,7 @@ function GiftGuideFilter({ filter }: { filter: ToolsFilter }) {
       {open && (
         // A menu like the sort menu beside it (its items the shared InlineTextButton): sections jump, a price choice is
         // a radio item (aria-checked), not a hand-rolled dialog of hand-made buttons (popupShellInventory, OWN-SHARED).
-        <span ref={panel} className={filter.groups ? "gg-share-menu gg-filter-panel gg-filter-chips-panel" : "gg-share-menu gg-filter-panel"} role="menu" aria-label={G.filterLabel} data-gift-filter-panel="">
+        <span ref={panel} className={filter.groups ? "gg-share-menu gg-filter-panel gg-filter-chips-panel" : "gg-share-menu gg-filter-panel"} role="menu" aria-label={G.filterLabel} data-gift-filter-panel="" {...(filter.groups ? { "data-gift-filter-capped": "" } : {})}>
           {filter.sort && (
             <span role="group" aria-label={G.sortLabel} className="gg-filter-group" data-gift-filter-sort="">
               <span className="gg-filter-h" aria-hidden="true">{G.sortLabel}</span>
@@ -159,14 +163,6 @@ function GiftGuideFilter({ filter }: { filter: ToolsFilter }) {
               </span>
             </span>
           ))}
-          {filter.groups && filter.shown && (
-            <span role="none" className="gg-filter-foot" data-gift-filter-foot="">
-              <span className="gg-filter-count" aria-hidden="true" data-gift-filter-shown={filter.shown.count}>{G.filterShown(filter.shown.count, filter.shown.total)}</span>
-              {chipsOn > 0 && filter.onClear && (
-                <InlineTextButton role="menuitem" className="gg-filter-clear" onClick={filter.onClear} data-gift-filter-clear="">{G.filterClear}</InlineTextButton>
-              )}
-            </span>
-          )}
           {filter.sections.length > 1 && (
             <span role="group" aria-label={G.sectionNavLabel} className="gg-filter-group">
               <span className="gg-filter-h" aria-hidden="true">{G.sectionNavLabel}</span>
@@ -183,6 +179,17 @@ function GiftGuideFilter({ filter }: { filter: ToolsFilter }) {
                   <span className="gg-sort-check" aria-hidden="true">{filter.budget === b ? "✓" : ""}</span>{b ? G.budgetUnder(b) : G.budgetAll}
                 </InlineTextButton>
               ))}
+            </span>
+          )}
+          {/* Audit 11-30 #58: the foot is the panel's last child, pinned to its bottom (sticky), with the live count, Clear
+              and "Show N gifts", which closes the panel onto the filtered list. */}
+          {filter.groups && filter.shown && (
+            <span role="none" className="gg-filter-foot" data-gift-filter-foot="">
+              <span className="gg-filter-count" aria-hidden="true" data-gift-filter-shown={filter.shown.count}>{G.filterShown(filter.shown.count, filter.shown.total)}</span>
+              {chipsOn > 0 && filter.onClear && (
+                <InlineTextButton role="menuitem" className="gg-filter-clear" onClick={filter.onClear} data-gift-filter-clear="">{G.filterClear}</InlineTextButton>
+              )}
+              <Button type="button" role="menuitem" variant="primary" size="sm" className="gg-filter-show" onClick={() => { setOpen(false); wrap.current?.querySelector<HTMLElement>("button")?.focus(); }} data-gift-filter-show="">{G.filterShow(filter.shown.count)}</Button>
             </span>
           )}
         </span>

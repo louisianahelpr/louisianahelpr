@@ -7,6 +7,8 @@
  * she chose "Show Amazon prices anyway"): every Her, Him and Kids pick, Amazon ones included, carries the price captured
  * from her saved lists, and the page shows it like any other. An Amazon price anywhere else is still refused.
  *
+ * @mutate src/components/giftGuides/PickPrice.tsx | {G.pricesAsOf(days[0], days[days.length - 1])} | {G.pricesAsOf(days[0], days[0])}
+ * @mutate src/content/giftGuides.ts |     return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`; |     return `${md(first)}–${md(last)}`;
  * @mutate scripts/giftGuidePrice.mjs |   if (store === "store-amazon" \|\| hosts.some(isAmazonHost)) return undefined; |   if (store === "store-amazon") return undefined;
  * @mutate scripts/giftGuidePrice.mjs |   if ([p.store, p.retailer, p.brand].some((x) => typeof x === "string" && /^amazon\b/i.test(x.trim()))) return undefined; |   if (false) return undefined;
  * @mutate scripts/giftGuidePrice.mjs |   if (now - at > PRICE_MAX_AGE_DAYS * DAY_MS \|\| at - now > DAY_MS / 24) return undefined; |   if (at - now > DAY_MS / 24) return undefined;
@@ -34,6 +36,7 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 import GiftGuides from "@/pages/info/GiftGuides";
 import { PickRow } from "@/pages/info/giftGuides/GiftGuideView";
 import { PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { checkedDays } from "@/content/giftGuides";
 import { verifiedPrice } from "../../scripts/giftGuidePrice.mjs";
 import { PRICE_RECHECKS } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { AMAZON_PRICES_AT_1124, amazonPrice1124 } from "../../scripts/giftGuideAmazonPrices1124.mjs";
@@ -161,14 +164,21 @@ describe("gift-guide prices: the page", () => {
     const unpriced: CatalogPick = { ...amazon, price: undefined };
     expect(row(unpriced).querySelector("[data-gift-price]")).toBeNull();
   });
-  it("a price older than 30 days on the day the page opens is hidden; one note per list, with the oldest day", () => {
+  it("audit 11-30 #106: the note's span reads Nov 21–29, Nov 21 or Nov 29–Dec 1 (Spanish 21–29 nov)", () => {
+    expect(checkedDays("2026-11-21", "2026-11-29", "en-US")).toBe("Nov 21–29");
+    expect(checkedDays("2026-11-21", "2026-11-21", "en-US")).toBe("Nov 21");
+    expect(checkedDays("2026-11-29", "2026-12-01", "en-US")).toBe("Nov 29–Dec 1");
+    expect(checkedDays("2026-11-21", "2026-11-29", "es-US")).toBe("21–29 nov");
+    expect(checkedDays("2026-11-29", "2026-12-01", "es-US")).toBe("29 nov–1 dic");
+  });
+  it("a price older than 30 days on the day the page opens is hidden; one note per list, the span of its days", () => {
     expect(showsPrice({ ...walmart, priceAt: ago(31) })).toBe(false);
     expect(showsPrice({ ...walmart, priceAt: ago(29) })).toBe(true);
     expect(showsPrice({ ...walmart, priceAt: ago(4) })).toBe(true);
-    const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     const { container } = render(<PricesAsOf picks={[walmart, { ...walmart, name: "b", priceAt: ago(1) }, amazon, { ...walmart, name: "c", priceAt: ago(40) }]} />);
     expect(container.querySelectorAll("[data-gift-prices-as-of]").length).toBe(1);
-    expect(container.textContent).toBe(`Prices as of ${day(ago(1))}, may change`);
+    // Audit 11-30 #106: the span of the shown prices' check days (the 40-day-old one is hidden), not only the oldest.
+    expect(container.textContent).toBe(`Prices checked ${checkedDays(ago(1), today, "en-US")}, may change`);
     cleanup();
     expect(render(<PricesAsOf picks={[{ ...amazon, priceAt: ago(35) }]} />).container.textContent).toBe("");
   });

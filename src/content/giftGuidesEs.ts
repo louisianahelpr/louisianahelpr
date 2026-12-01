@@ -4,7 +4,7 @@
  * stays English. Product names, store names, brand names and the owner's pick lines are never translated.
  * Voice: usted, like the rest of the app's Spanish (esFrontDoor.ts).
  */
-import type { GiftGuidesWords } from "./giftGuides";
+import { checkedDays, type GiftGuidesWords } from "./giftGuides";
 import type { HintWords, WishCoreWords } from "./giftWishListCore";
 
 type Twin<T> = T extends string ? string : T extends (...a: never[]) => unknown ? T : T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Twin<T[K]> } : T;
@@ -117,7 +117,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   badges: { trending: "Popular", tiktok: "Popular en TikTok", preorder: "Preventa", "louisiana-made": "Hecho en Luisiana", sponsor: "Patrocinador de 25 Días", "ships-fast": "Envío rápido", "local-pickup": "Recogida local", "shop-louisiana": "Compre en Luisiana" },
   alsoSponsoringTitle: "También patrocinan",
   priceFrom: (dollars: number) => `desde $${dollars}`,
-  pricesAsOf: (when: string) => `Precios al ${when}, pueden cambiar`,
+  pricesAsOf: (first: string, last: string) => `Precios revisados ${checkedDays(first, last, "es-US")}, pueden cambiar`,
   topTitle: "Los 10 mejores de la semana",
   holidayHub: {
     title: "Centro navideño de Luisiana",
@@ -198,6 +198,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   kidsForLabel: "Para",
   filterShown: (n: number, total: number) => `${n} de ${total} ${total === 1 ? "regalo" : "regalos"}`,
   filterClear: "Borrar",
+  filterShow: (n: number) => `Ver ${n} ${n === 1 ? "regalo" : "regalos"}`,
   kidsMatch: (n: number) => `${n} ${n === 1 ? "regalo coincide" : "regalos coinciden"} con sus filtros.`,
   kidsNone: "Ningún regalo coincide con estos filtros.",
   kidsClear: "Borrar filtros",

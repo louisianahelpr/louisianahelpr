@@ -443,6 +443,8 @@ const giftGuidesEnglish = {
   },
   /** Audit 11-30 #56: the hub's one row to the Cyber Monday deals, through Cyber Monday. */
   cyberMondayRow: (today: boolean) => (today ? "Cyber Monday deals and codes, today" : "Cyber Monday deals and codes"),
+  /** Audit 12-1 #18: the hub's row to Holiday Deals, from Dec 1 while that page lists something. */
+  holidayDealsRow: "Holiday deals and codes",
   helpr: {
     title: "No time to wrap?",
     body: "Hire a local Helpr to wrap your gifts, assemble toys or hang the Christmas lights.",

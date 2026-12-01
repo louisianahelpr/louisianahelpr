@@ -425,7 +425,9 @@ export function useBuyingTracker(): BuyingTracker {
         o.handover === "delivery" ? task?.status ?? null : null,
         orderTimeWords(orderTimes, o.handover, slot), shipRows[shipOrders.indexOf(o)]?.data ?? null, checkUntil),
       // #6: a free item never reads like a paid order ("You paid $0").
-      money: facts.free ? t("dbuy.order.free") : total != null && !facts.cancelled ? t("dbuy.order.paid", { amount: formatPrice(total) }) : null,
+      // Audit 12-1 #151: the card head already shows what was paid (paidCents, the card charge), so no second
+      // "You paid $X." line repeats the same figure under the status.
+      money: facts.free ? t("dbuy.order.free") : null,
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });

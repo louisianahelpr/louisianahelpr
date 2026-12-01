@@ -65,6 +65,8 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
           <p className="text-ds-13">
             {pickup && s.slot_start && s.slot_end
               ? <>Pick up {day(s.slot_start)}, {clock(s.slot_start)} to {clock(s.slot_end)}</>
+              // Audit 12-1 #204: a pickup with no window (already handed over) never reads as a drop-off.
+              : pickup ? <>Pick up any time now</>
               : <>Drop off about {clock(s.arrive_at)}, any time after the pickup</>}
             {/* D3-9: whole miles rounded up, the same as the delivery's own "about N miles" (declutter_road_miles). */}
             {s.leg_miles > 0 && <span className="text-muted-foreground"> · about {Math.ceil(s.leg_miles)} mi from {s.seq === 1 ? "you" : "the last stop"}</span>}
@@ -127,7 +129,7 @@ export function DeliveryRoute({ userId, where }: { userId: string; where: { lat:
           <p className="text-ds-12 text-muted-foreground">
             For spoken turn-by-turn. {maps.left_out > 0
               ? `Opens the next ${maps.count} ${maps.count === 1 ? "stop" : "stops"}; the rest join once those are done.`
-              : maps.count === 1 ? "Opens the stop." : `Opens all ${maps.count} stops in this order.`}
+              : maps.count === 1 ? "Opens the stop." : maps.count === 2 ? "Opens both stops in this order." : `Opens all ${maps.count} stops in this order.`}
             {stops.some((s) => s.kind === "dropoff" && !s.address) && " A drop-off joins once its address shows, 2 hours before its pickup."}
           </p>
         </div>

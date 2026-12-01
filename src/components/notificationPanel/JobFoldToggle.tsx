@@ -1,6 +1,8 @@
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Notification } from "@/components/notificationPanel/types";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enNotifications";
 
 /**
  * Q2037: the "N more on this job" control under a notification that has
@@ -10,11 +12,15 @@ import type { Notification } from "@/components/notificationPanel/types";
  * the row's job (the row's own tap does that).
  */
 export function JobFoldToggle({ more, open, onToggle }: { more: Notification[]; open: boolean; onToggle: () => void }) {
+  // Audit 12-1 #47: the words follow the member's language ("1 más de este trabajo (1 sin leer)").
+  const { t } = useLanguage();
   if (more.length === 0) return null;
   const unread = more.filter((m) => !m.read).length;
   const label = open
-    ? "Hide the other updates"
-    : `${more.length} more on this job${unread > 0 ? ` (${unread} unread)` : ""}`;
+    ? t("notif.fold.hide")
+    : unread > 0
+      ? t("notif.fold.moreUnread", { n: more.length, unread })
+      : t("notif.fold.more", { n: more.length });
   return (
     <Button
       type="button"

@@ -93,7 +93,7 @@ import {
 } from "../src/lib/seoBodies.mjs";
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
-import { withGuideShell } from "../src/lib/guideShell.mjs";
+import { HUB_SHELL_KEY, withGuideShell } from "../src/lib/guideShell.mjs";
 import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
 import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
@@ -1816,8 +1816,9 @@ export default {
  */
 function withGuideShellFor(page: string, url: URL): string {
   const route = resolveRoute(url);
-  if (!route || route.kind !== "page" || !route.id.startsWith("gift-guides/")) return page;
-  const slug = giftGuideSlug(route.id);
+  if (!route || route.kind !== "page" || !(route.id === "gift-guides" || route.id.startsWith("gift-guides/"))) return page;
+  // Audit 12-1 #27: the hub has its own first screen too (trimHubMarkup).
+  const slug = route.id === "gift-guides" ? HUB_SHELL_KEY : giftGuideSlug(route.id);
   const shells = seoData()?.guideShells;
   if (!slug || !shells || !hasOwn(shells.pages, slug)) return page;
   return withGuideShell(page, shells.pages[slug], shells.css);

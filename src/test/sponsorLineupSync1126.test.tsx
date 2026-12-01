@@ -1,4 +1,4 @@
-// @mutate src/content/sponsorPage.ts | { brand: "Cure Hydration", prize: "Cure Hydration gift pack" }, | { brand: "Cure", prize: "Cure Hydration gift pack" },
+// @mutate src/content/sponsorPage.ts | { brand: "Cure Hydration", prize: "Cure Hydration Kids Variety Pack" }, | { brand: "Cure", prize: "Cure Hydration Kids Variety Pack" },
 // @mutate src/content/sponsorPage.ts | prize: "Escape room experience for 4 players (New Orleans): $205.70 digital gift card" | prize: "Escape room experience for 4 players (New Orleans, 1152 Camp St): $205.70 digital gift card"
 // @mutate src/content/sponsorPage.ts | prize: "Louisiana tumbler + some stickers" | prize: "Louisiana tumbler + some stickers. Earlier: mug or tile"
 // @mutate src/content/giftGuideSponsorLogos.json | {"name":"Fleurish Forever","slug":"fleurish-forever","group":"la","logo":"/gift-guides/sponsors/fleurish-forever.webp", | {"name":"Fleurish Forever","slug":"fleurish-forever","group":"la",

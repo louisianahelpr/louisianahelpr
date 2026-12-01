@@ -225,6 +225,26 @@ export const enDeclBuy = {
   "dbuy.end.saleCancelledBy": "The seller cancelled this sale. Your refund is on its way.",
   "dbuy.end.saleCancelled": "This sale was cancelled. Your refund is on its way.",
   "dbuy.end.tradeOffer": "Trade offer",
+  // Audit 12-1 #6: the order card's Report a problem form (reasons by ProblemReason, wants by ProblemWants).
+  "dpf.report": "Report a problem",
+  "dpf.reported": "Reported. Nobody is paid until we decide.",
+  "dpf.whatWrong": "What went wrong?",
+  "dpf.makeRight": "What would make it right?",
+  "dpf.tellUs": "Tell us what happened",
+  "dpf.placeholder": "What's wrong, and what would make it right?",
+  "dpf.more": "{n} more characters, please, so we can help.",
+  "dpf.pick": "Pick what went wrong.",
+  "dpf.after": "Once you send it, nobody is paid until we look at it and decide.",
+  "dpf.send": "Send",
+  "dpf.notNow": "Not now",
+  "dpf.r.not_received": "I didn't get it",
+  "dpf.r.safety": "I felt unsafe",
+  "dpf.r.other": "Something else",
+  "dpf.r.not_as_described": "It isn't as described",
+  "dpf.r.damaged": "It's damaged",
+  "dpf.r.no_show": "The buyer didn't come",
+  "dpf.w.refund": "Refund me",
+  "dpf.w.swap_fix": "Swap / fix it",
 } as const;
 
 addEnglish(enDeclBuy);

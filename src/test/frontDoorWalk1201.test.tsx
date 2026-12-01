@@ -12,6 +12,12 @@
  *   #98 Finish your profile: "Public — shown…" kept an em dash and "you're in" a straight apostrophe.
  *   #104 a missing job's deep link titled itself "Job" over a Spanish body.
  * @mutate src/pages/jobs/JobDetail.tsx | job.title : w("jobPage.title", "Job"); | job.title : "Job";
+ *   #233 the two-step screen was topped by "You were signed out on this browser"; #234 a failed Verify request read
+ *   "That code didn't match" (source checks: Login has no render harness).
+ * @mutate src/pages/auth/Login.tsx |       {notice && !mfaChallenge && ( |       {notice && (
+ * @mutate src/pages/auth/Login.tsx | toast.error(isAuthNetworkFailure(error) ? authConnectionTrouble() : t("login.mfaWrongCode")); | toast.error(t("login.mfaWrongCode"));
+ *   #224 the unsubscribe buttons were Title Case ("Turn Off New-Job Emails").
+ * @mutate src/pages/auth/Unsubscribe.tsx |     confirm: "Turn off new-job emails", |     confirm: "Turn Off New-Job Emails",
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
@@ -164,5 +170,23 @@ describe("walk 12-1 front door", () => {
     const src = code("src/pages/jobs/JobDetail.tsx");
     expect(src).toContain('job.title : w("jobPage.title", "Job");');
     expect(es["jobPage.title"]).toBe("Trabajo");
+  });
+
+  it("#233 / #234 the two-step screen: no signed-out notice over it, and a dropped Verify is the connection line", () => {
+    const src = code("src/pages/auth/Login.tsx");
+    expect(src).toContain("{notice && !mfaChallenge && (");
+    expect(src.match(/\{notice && /g)?.length).toBe(1);
+    const verify = src.slice(src.indexOf("const handleVerifyMfa"), src.indexOf("const cancelMfa"));
+    expect(verify).toContain('toast.error(isAuthNetworkFailure(error) ? authConnectionTrouble() : t("login.mfaWrongCode"));');
+  });
+
+  it("#224 the unsubscribe buttons are sentence case, in the page and the English dictionary", () => {
+    const src = code("src/pages/auth/Unsubscribe.tsx");
+    const labels = [...src.matchAll(/(?:confirm|undo): "([^"]+)"/g)].map((m) => m[1]);
+    expect(labels.length).toBeGreaterThan(4);
+    const en = enFrontDoor as Record<string, string>;
+    for (const l of [...labels, ...Object.keys(en).filter((k) => /^fd\.unsub\.\w+\.(confirm|undo)$/.test(k)).map((k) => en[k])]) {
+      expect(l.split(" ").slice(1).filter((w) => /^[A-Z]/.test(w)), l).toEqual([]);
+    }
   });
 });

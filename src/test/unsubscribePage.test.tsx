@@ -111,12 +111,12 @@ describe("the /unsubscribe page", () => {
     expect(supabaseCalls(), "opening the page must send nothing").toHaveLength(0);
     expect(window.location.search, "the signed link is dropped from the address bar").toBe("");
 
-    fireEvent.click(screen.getByRole("button", { name: "Turn Off New-Job Emails" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn off new-job emails" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "New-job emails are off" })).toBeTruthy());
     expect(supabaseCalls()).toHaveLength(1);
     expect((supabaseCalls()[0][1] as RequestInit).body).toBe(`action=unsubscribe&e=${E}&sig=s1&list=job_matches`);
 
-    fireEvent.click(screen.getByRole("button", { name: "Turn New-Job Emails Back On" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn new-job emails back on" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "New-job emails are back on" })).toBeTruthy());
     expect((supabaseCalls()[1][1] as RequestInit).body).toBe(`action=resubscribe&e=${E}&sig=s1&list=job_matches`);
   });

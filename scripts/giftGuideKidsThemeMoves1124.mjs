@@ -39,7 +39,7 @@ export const KIDS_THEME_MOVES_1124 = [
   // "bluey", the one dupe a theme page shows (src/content/giftGuideCatalog.ts loadGuidePicks).
   ["https://go.shopmy.us/p-109156399", "Yoto Player 4th Gen + Bluey Adventure Bundle", "bluey", "BL74"],
   ["https://www.amazon.com/dp/B0BRTCTT6X?tag=louisianahelpr-20", "Shakespeare Spider-Man Kids Fishing Kit", "marvel", "MV74"],
-  ["https://walmrt.us/4AQxuWv", "KPop Demon Hunters Girls Slippers", "kpop-demon-hunters", "KP01"],
+  ["https://walmrt.us/3Xjzyru", "KPop Demon Hunters Girls Slippers", "kpop-demon-hunters", "KP01"],
   // Not imported yet (research waits on Walmart links): applies when Minecraft is imported.
   ["https://go.shopmy.us/p-110125837", "LEGO Minecraft Woodland Mansion Fighting Ring", "minecraft", "MC20"],
   // LEGO (owner 11-24 ~11:05 PM): her four Kids LEGO picks live on the LEGO page. Sunflowers moves from ShopMy Target

@@ -642,6 +642,18 @@ export const PRICES_1201 = {
   "https://www.amazon.com/dp/B0GZ4ZZ4QS?tag=louisianahelpr-20": 20.09,
   // lego#324 LEGO City Lava Land Roller Coaster Park (was 174.98; round 2): Fresh load: $99.95, sold by Amazon
   "https://www.amazon.com/dp/B0G2T1VN17?tag=louisianahelpr-20": 99.95,
+  // WALMART SIZE SWAPS (covers-swaps-1201): the linked size sold out, so the row moved to a new walmrt.us link for the same
+  // item in an in-stock size (made in Walmart Creator, header-checked to its walmart.com/ip id); the size in stock reads:
+  // monster-jam#26 Monster Jam Toddler Boys Graphic Crewneck Sweatshirt (was 6): collegiate green 2T walmart.com/ip/20438854311 $13.98
+  "https://walmrt.us/4tvUbwJ": 13.98,
+  // monster-jam#59 Monster Jam Boys Long Sleeve Pajama Set (was 10): orange XS 4/5 walmart.com/ip/20411507840 $8.00
+  "https://walmrt.us/3XCgDs0": 8,
+  // monster-jam#82 Monster Jam Toddler Boys Tee and Shortalls Set (was 12): jet black 18M walmart.com/ip/19464300155 $12.59
+  "https://walmrt.us/4f3WjWv": 12.59,
+  // monster-jam#92 Monster Jam Boys Sweatshirt and Joggers Set (was 14): sycamore S 6-7 walmart.com/ip/20199274504 $22.98
+  "https://walmrt.us/4B07NTf": 22.98,
+  // kpop-demon-hunters#36 KPop Demon Hunters Girls Slippers (was 8): white 2/3 little kid walmart.com/ip/20233415982 $5.00
+  "https://walmrt.us/3Xjzyru": 5,
 };
 
 /**

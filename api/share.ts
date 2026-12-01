@@ -1374,7 +1374,7 @@ function withRootBody(html: string, body: string): string {
  * folders), so no image folder is bundled into this function. The slug is the rewrite's single path segment, re-checked here.
  * Guard: src/test/giftGuideSharePreview.test.ts.
  */
-const GIFT_GUIDES_LANDING_OG = "/gift-guides/og/landing.jpg?v=5";
+const GIFT_GUIDES_LANDING_OG = "/gift-guides/og/landing.jpg?v=6";
 
 /**
  * Owner 2026-11-22 ("Fix the preview on these links": her Facebook post of /gift-guides/her came out as a SMALL square

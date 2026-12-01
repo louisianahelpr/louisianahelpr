@@ -27,7 +27,7 @@ describe("LEAD-WANTED-POST-BUTTON: Wanted's post button is Selling's Sell an ite
     expect(layout(wanted![1])).toEqual(layout(selling![1]));
     expect(wanted![1].split(/\s+/)).toContain("flex");
     const raw = readFileSync(join(process.cwd(), "src/components/declutter/DeclutterWantedViews.tsx"), "utf8");
-    expect(raw).toMatch(/onClick=\{\(\) => setPosting\(true\)\}>Post what you're looking for<\/Button>/);
+    expect(raw).toMatch(/onClick=\{\(\) => setPosting\(true\)\}>\{t\("dsl\.wh\.post"\)\}<\/Button>/);
     expect(raw).not.toMatch(/<BarkPillButton[^>]*>Post what you're looking for/);
   });
 });

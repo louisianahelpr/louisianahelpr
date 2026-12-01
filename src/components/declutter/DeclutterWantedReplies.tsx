@@ -28,6 +28,8 @@ import { focusSheetItself } from "./focusSheetItself";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { MapPin } from "lucide-react";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -205,6 +207,8 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
 }
 
 export function WantedNearSection({ at, userId }: { at: { lat: number; lng: number }; userId: string }) {
+  // Audit 11-30 #41: the section's head, loading, error and empty card in the member's language (enDeclSell dsl.wh.*).
+  const { t: tr } = useLanguage();
   const near = useQuery({ queryKey: ["declutter", "wanted-near", at.lat, at.lng], queryFn: () => fetchWantedNear(at) });
   const [replying, setReplying] = useState<WantedNear | null>(null);
   // Audit 10-30 #5: the seller's alert opens I have this on that post, with their listing picked.
@@ -236,13 +240,13 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
   // The Wanted tab is a hub (owner 2026-10-30): this section always stands, with its own empty state and error.
   return (
     <section className="space-y-2" aria-labelledby="wanted-near-title" data-wanted-near="">
-      <h2 id="wanted-near-title" className="text-base font-semibold">Wanted near you</h2>
+      <h2 id="wanted-near-title" className="text-base font-semibold">{tr("dsl.wh.near")}</h2>
       {near.isError ? (
-        <ErrorState variant="inline" title="We couldn't load posts near you." body={declutterErrorMessage(near.error)} onRetry={() => void near.refetch()} />
+        <ErrorState variant="inline" title={tr("dsl.wh.nearErr")} body={declutterErrorMessage(near.error)} onRetry={() => void near.refetch()} />
       ) : near.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">Looking near you…</p>
+        <p className="text-sm text-muted-foreground" role="status">{tr("dsl.wh.nearLoading")}</p>
       ) : (near.data ?? []).length === 0 ? (
-        <DeclutterEmptyCard icon={MapPin} title="No one near you has posted a Wanted yet" data-wanted-near-empty="">When someone does, you can answer it with one of your listings.</DeclutterEmptyCard>
+        <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard>
       ) : (
       <ul className="space-y-2">
         {(near.data ?? []).map((w) => (

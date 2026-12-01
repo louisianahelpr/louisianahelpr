@@ -1,4 +1,4 @@
-// @mutate src/components/declutter/DeliverVehicleForm.tsx |   const saveHint = vehicle.isLoading ? null : !hasCar && !savedCar ? "Tick car or truck to save." : needsTruckPhoto ? "Add a photo of your truck to save." : null; |   const saveHint = null as string \| null;
+// @mutate src/components/declutter/DeliverVehicleForm.tsx |   const saveHint = vehicle.isLoading ? null : !hasCar && !savedCar ? t("ddv.v.hintTick") : needsTruckPhoto ? t("ddv.v.hintPhoto") : null; |   const saveHint = null as string \| null;
 /**
  * F129 (UI audit 11-09): Deliver's "Your vehicle" Save was greyed with no hint why. Nothing ticked says "Tick car or
  * truck to save."; a truck with no photo says to add one; once it can save, no hint.

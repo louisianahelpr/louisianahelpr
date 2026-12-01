@@ -223,3 +223,39 @@ describe("the Kids page: the For chips name their counts (B5)", () => {
     expect(c.querySelector("[data-gift-filter-chip='for:boys']")?.textContent).toBe(`Boys (${n})`);
   });
 });
+
+// Audit 11-30 #58 (round 2): the toolbar said 278 while 134 matched, the panel ran off a 375x812 phone and had no Show
+// button. Now: the count reads "N of 278 gifts" while a chip is on, the panel is capped to the screen (data-gift-filter-
+// capped; its maxHeight set from the viewport) with its foot last and pinned (sticky), and "Show N gifts" closes it.
+// @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {filter?.kids && kidsSelectionCount(filter.kids.sel) > 0 |           {false
+// @mutate src/pages/info/giftGuides/GiftGuideShare.tsx | onClick={() => { setOpen(false); wrap.current?.querySelector<HTMLElement>("button")?.focus(); }} data-gift-filter-show=""> | onClick={() => undefined} data-gift-filter-show="">
+// @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |     if (el.hasAttribute("data-gift-filter-capped")) el.style.maxHeight = |     if (false) el.style.maxHeight =
+// @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-filter-chips-panel .gg-filter-foot{position:sticky; | .gg-filter-chips-panel .gg-filter-foot{
+describe("the Kids filter panel (audit 11-30 #58)", () => {
+  it("the count says N of total while a chip is on; the panel is capped, its foot last and pinned; Show N gifts closes it", async () => {
+    const c = await renderAt("/gift-guides/kids");
+    const count = () => c.querySelector("[data-gift-item-count]")?.textContent;
+    expect(count()).toBe(`${PICKS.length} gifts`);
+    const button = c.querySelector<HTMLButtonElement>("[data-gift-quick] [data-gift-filter-button]")!;
+    act(() => { fireEvent.click(button); });
+    await waitFor(() => expect(c.querySelector("[data-gift-filter-group='price']")).not.toBeNull());
+    const panel = c.querySelector<HTMLElement>("[data-gift-filter-panel]")!;
+    expect(panel.hasAttribute("data-gift-filter-capped")).toBe(true);
+    expect(panel.style.maxHeight).toMatch(/^\d+px$/);
+    expect(panel.lastElementChild?.hasAttribute("data-gift-filter-foot")).toBe(true);
+    act(() => { fireEvent.click(c.querySelector<HTMLButtonElement>("[data-gift-filter-chip='price:under-10']")!); });
+    const n = filterKids(PICKS, sel({ prices: ["under-10"] }), TAGS, TODAY).length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(PICKS.length);
+    expect(count()).toBe(`${n} of ${PICKS.length} gifts`);
+    const show = c.querySelector<HTMLButtonElement>("[data-gift-filter-show]")!;
+    expect(show.textContent).toBe(`Show ${n} gifts`);
+    act(() => { fireEvent.click(show); });
+    expect(c.querySelector("[data-gift-filter-panel]")).toBeNull();
+    expect(rows(c)).toBe(n);
+  });
+  it("the foot is pinned to the panel's bottom (sticky) in the shipped CSS", async () => {
+    const { GIFT_GUIDES_CSS } = await import("@/pages/info/giftGuides/giftGuidesStyles");
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-filter-chips-panel \.gg-filter-foot\{position:sticky;bottom:-4px/);
+  });
+});

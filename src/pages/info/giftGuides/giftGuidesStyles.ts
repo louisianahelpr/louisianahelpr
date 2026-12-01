@@ -569,6 +569,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-filter-chips-panel{width:min(300px,calc(100vw - 32px));min-width:0;white-space:normal}
 .gg-fchips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}
 .gg-filter-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--gg-line);margin-top:4px;padding:4px 0 0 12px}
+.gg-filter-chips-panel .gg-filter-foot{position:sticky;bottom:-4px;z-index:1;flex-wrap:wrap;row-gap:4px;background:hsl(var(--background));margin:4px -4px -4px;padding:8px 8px 8px 16px}
+.gg-filter-show{min-height:44px;margin-left:auto}
 .gg-filter-count{font-size:13px;font-weight:600;color:var(--gg-muted)}
 .gg-share-menu .gg-filter-clear{color:var(--gg-ink);text-decoration:underline}
 /* Owner 11-21 (guide and deal-day banners): "the arches and letters are just small and squished together" and "add like

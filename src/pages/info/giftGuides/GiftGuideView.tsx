@@ -576,7 +576,12 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* Holistic review 11-18 L3: how many gifts the guide holds, once its list is in. */}
       {/* A phone draws the count on its own row under the banner, with the pill and the icons (GiftGuides countRow). */}
       {!hideCount && picksReady(guide.slug) && guide.picks.length > 0 && (
-        <p className="gg-itemcount" data-gift-item-count="">{G.itemCount(guide.picks.length)}</p>
+        <p className="gg-itemcount" data-gift-item-count="">
+          {/* Audit 11-30 #58: with a Kids chip on, how many of the guide's gifts show ("134 of 278 gifts"). */}
+          {filter?.kids && kidsSelectionCount(filter.kids.sel) > 0
+            ? G.filterShown(filterKids(guide.picks, filter.kids.sel, filter.kids.tags, louisianaToday(new Date())).length, guide.picks.length)
+            : G.itemCount(guide.picks.length)}
+        </p>
       )}
       {guide.children?.map((group) => (
         <section key={group.label} aria-label={group.label} data-gift-hub-group={group.label}>

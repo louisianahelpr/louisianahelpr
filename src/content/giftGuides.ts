@@ -260,6 +260,21 @@ export const codesByStore = (codes: DiscountCode[]) => {
 };
 
 /** A guides sub-page's banner words and gingham colour (the guides' own three: CatalogGuide["tint"]). */
+/**
+ * Audit 11-30 #106: two YYYY-MM-DD check days as one short span in `locale`: "Nov 21" (same day), "Nov 21–29" (same
+ * month), "Nov 29–Dec 1"; in Spanish "21 nov", "21–29 nov", "29 nov–1 dic".
+ */
+export function checkedDays(first: string, last: string, locale: "en-US" | "es-US"): string {
+  const at = (ymd: string, o: Intl.DateTimeFormatOptions) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(locale, { ...o, timeZone: "UTC" });
+  const md = (ymd: string) => at(ymd, { month: "short", day: "numeric" }).replace(/\.$/, "");
+  if (first === last) return md(first);
+  if (first.slice(0, 7) === last.slice(0, 7)) {
+    const d = (ymd: string) => at(ymd, { day: "numeric" });
+    return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`;
+  }
+  return `${md(first)}–${md(last)}`;
+}
+
 export interface PageBanner { lead: string; title: string; tint: "red" | "green" | "oat" }
 
 const giftGuidesEnglish = {
@@ -397,8 +412,12 @@ const giftGuidesEnglish = {
   priceApprox: (dollars: number) => `~$${dollars}`,
   /** A ticket, gift card or membership's lowest listed amount (holiday audit 1121 #63). */
   priceFrom: (dollars: number) => `from $${dollars}`,
-  /** One note per page under a list that shows prices: the oldest check date, "Nov 18". */
-  pricesAsOf: (day: string) => `Prices as of ${day}, may change`,
+  /**
+   * One note per page under a list that shows prices. Audit 11-30 #106: it named only the OLDEST check day ("Prices as
+   * of Nov 21") after the Walmart picks were re-priced Nov 29; it now names the span of the shown prices' check days,
+   * "Prices checked Nov 21–29, may change" (one day: "Prices checked Nov 21, may change"). Days are YYYY-MM-DD.
+   */
+  pricesAsOf: (first: string, last: string) => `Prices checked ${checkedDays(first, last, "en-US")}, may change`,
   /** The landing's photo-card strip of the picks the most guides list, after the first guide rows (owner 11-18 PM). */
   topTitle: "Top 10 This Week",
   /** A sponsor tile with no guide spot links to the 25 Days sponsors page (GiftGuideSponsorRow.tsx SponsorTile). */
@@ -518,6 +537,8 @@ const giftGuidesEnglish = {
   kidsForLabel: "For",
   filterShown: (n: number, total: number) => `${n} of ${total} ${total === 1 ? "gift" : "gifts"}`,
   filterClear: "Clear",
+  /** Audit 11-30 #58: the Kids panel's pinned foot button, which closes it onto the list. */
+  filterShow: (n: number) => `Show ${n} ${n === 1 ? "gift" : "gifts"}`,
   kidsMatch: (n: number) => `${n} ${n === 1 ? "gift matches" : "gifts match"} your filters.`,
   kidsNone: "No gifts match these filters.",
   kidsClear: "Clear filters",

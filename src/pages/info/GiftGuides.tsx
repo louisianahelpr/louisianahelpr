@@ -307,6 +307,8 @@ export default function GiftGuides() {
     if (guide) setKidsPick((cur) => ({ slug: guide.slug, sel: f(cur.slug === guide.slug ? cur.sel : NO_KIDS_SELECTION) }));
   };
   const clearKids = () => setKidsSel(() => NO_KIDS_SELECTION);
+  // Audit 11-30 #58: with a Kids chip on, the count row says how many of the guide's gifts show ("134 of 278 gifts").
+  const kidsChipsOn = kidsSel.ages.length + kidsSel.prices.length + kidsSel.genders.length > 0;
   const needsTags = kidsPage || Boolean(sm && search && sm.searchNeedsTags(search));
   useEffect(() => {
     if (!needsTags || kidTags) return;
@@ -469,7 +471,7 @@ export default function GiftGuides() {
               {countRow && guide && (
                 <div className="gg-countrow" data-gift-countrow="">
                   <div className="gg-countrow-left">
-                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{G.itemCount(guide.picks.length)}</p>}
+                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{kidsTools && kidsChipsOn ? G.filterShown(kidsTools.shown.count, kidsTools.shown.total) : G.itemCount(guide.picks.length)}</p>}
                   </div>
                   {tools}
                 </div>

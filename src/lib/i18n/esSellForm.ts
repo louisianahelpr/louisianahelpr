@@ -180,4 +180,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.sifm.loadFailed": "No pudimos cargar los negocios.",
   "sf.sifm.loading": "Cargando negocios",
   "sf.sifm.quote": "Pedir un presupuesto",
+  "sf.buyersSee": "Lo que ven los compradores",
+  "sf.buyersSeeFree": "Gratis",
 };

@@ -76,7 +76,9 @@ function titles(src: string): string[] {
     const raw0 = titleValue(attrs);
     if (!raw0) continue;
     // A title from the dictionary (Spanish option, 2026-10-29) is judged by its English words.
-    const v = raw0.replace(/\b(?:t|tr)\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
+    // Walk 12-1 #74: wordInLang("key", "English", …) / wl(…) is judged by the English it falls back to.
+    const v = raw0.replace(/\b(?:wl|wordInLang)\(\s*"[\w.]+"\s*,\s*("[^"]*"|`[^`]*`)[^)]*\)/g, "$1")
+      .replace(/\b(?:t|tr)\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
       // t(cond ? "a.key" : "b.key"): each key in the choice is judged by its English words too.
       .replace(/"([a-z][\w]*\.[\w.]+)"/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m));
     const lit = /^"([^"]*)"$/.exec(v) ?? /^\{"([^"]*)"\}$/.exec(v) ?? /^\{`([^`]*)`\}$/.exec(v);
@@ -206,7 +208,9 @@ describe("every pop-up title is sentence case", () => {
     // 245 (Holiday Hub filters 11-21): +1 "Filters" (the /holidays filter panel, the shared FilterSheet's title).
     // 246 (Jobs audit 11-21, G8): +1 "Accept ${dollars(priceCents)}?" (QuoteAnswerControls, Accept asks first as Decline does).
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
-    expect(all.length).toBe(247);
+    // 248 (walk 12-1 #74): titles drawn as wl("key", "English") are read by their English now; the Terms, birthday
+    // and phone-prompt titles moved to wl() stay counted, and one wl() title elsewhere is counted for the first time.
+    expect(all.length).toBe(248);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

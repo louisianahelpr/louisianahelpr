@@ -28,7 +28,6 @@ const REPO = resolve(__dirname, "..", "..");
 /** Files that print a live item's bare list price where no buyer is reading a card price. Exact both ways. */
 const NOT_A_BUYER_PRICE: Record<string, string> = {
   "src/components/declutter/DeclutterTakenDown.tsx": "the seller's own taken-down notice",
-  "src/components/declutter/DeclutterShareCard.tsx": "share text and the seller's share card (the link opens the item page, which shows the buyer price)",
   "src/components/declutter/DeclutterManageListing.tsx": "the seller's own listing tools",
   "src/components/declutter/DeclutterWantedReplies.tsx": "a seller picking one of their own listings to answer a Wanted post",
   "src/components/declutter/DeclutterTradeOffers.tsx": "a trade: both items are $0 lines, no fee is charged",

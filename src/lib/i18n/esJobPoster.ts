@@ -34,5 +34,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.arriveYes": "Sí, ya llegó",
   "jp.arriveNo": "Todavía no",
   "jp.noApplicantsBody": "Nadie se ha postulado todavía. Comparta el enlace o promuévalo para llegar a más Helprs.",
+  "jp.shareJob": "Compartir trabajo",
+  "jp.copyJobLink": "Copiar enlace del trabajo",
   "jp.idAtOffer": "Verifique su identidad con Stripe antes de enviar una oferta. Toma unos 2 minutos, una sola vez. Luego envíela de nuevo.",
 };

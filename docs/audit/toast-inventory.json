@@ -5002,7 +5002,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 121,
+      "line": 123,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -5012,7 +5012,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 125,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5022,7 +5022,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 253,
+      "line": 255,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -5032,7 +5032,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 260,
+      "line": 262,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5042,7 +5042,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 361,
+      "line": 363,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5052,15 +5052,15 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 498,
+      "line": 503,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "err instanceof Error && err.message === \"location_required\" ? \"Turn on location to see the nearest deliveries first.\" : declutterErrorMessage(err)",
+        "text": "err instanceof Error && err.message === \"location_required\" ? tr(\"ddv.locErr\") : declutterErrorMessage(err)",
         "branches": [
           {
-            "form": "literal",
-            "text": "Turn on location to see the nearest deliveries first."
+            "form": "dynamic",
+            "text": "tr(\"ddv.locErr\")"
           },
           {
             "form": "dynamic",
@@ -6602,7 +6602,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterShareCard.tsx",
-      "line": 52,
+      "line": 53,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6629,7 +6629,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterShareCard.tsx",
-      "line": 97,
+      "line": 108,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6944,7 +6944,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 49,
+      "line": 51,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -6954,7 +6954,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 54,
+      "line": 56,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6964,7 +6964,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 96,
+      "line": 98,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -6974,7 +6974,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 101,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6984,7 +6984,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 226,
+      "line": 230,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -6994,7 +6994,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 228,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7279,7 +7279,7 @@
     },
     {
       "file": "src/components/declutter/DeliverVehicleForm.tsx",
-      "line": 48,
+      "line": 52,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

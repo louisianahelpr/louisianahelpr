@@ -16,7 +16,9 @@ import { SEARCH_GUIDE_NAMES, searchPageBySlug, type SearchPage } from "@/content
  * or one of these Louisiana companies, or a Louisiana place, team or word in its name. Never a guess from the store.
  */
 const LOUISIANA_BRANDS = ["Mignon Faget", "Toups and Co", "Haydel's Bakery", "Junior League of Lafayette", "Pelican Publishing"];
-const LOUISIANA_WORDS = /\b(louisiana|lsu|saints|new orleans|nola|cajun|creole|fleur de lis|crawfish|pelican)\b/i;
+// Café Du Monde and beignets are New Orleans by name (guides audit 12-01 B10: her approved Louisiana candidate, the Match
+// South x Café Du Monde Warm Beignets Candle, was missing). "Match South" stays off LOUISIANA_BRANDS: most of its candles are not Louisiana.
+const LOUISIANA_WORDS = /\b(louisiana|lsu|saints|new orleans|nola|cajun|creole|fleur de lis|crawfish|pelican|caf[eé] du monde|beignets?)\b/i;
 const isLouisianaPick = (p: Pick<CatalogPick, "name" | "brand">): boolean =>
   Boolean(p.brand && (LOUISIANA_MADE_BRANDS.includes(p.brand) || LOUISIANA_BRANDS.includes(p.brand))) || LOUISIANA_WORDS.test(p.name);
 

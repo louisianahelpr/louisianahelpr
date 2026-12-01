@@ -20,6 +20,7 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Cher Bebe Embroidery": "Gift set",
   "Wicks NOLA Candle Company": "Product",
   "Bake & Brush": "Gift card",
+  "Let's Create LLC": "Product", // a permanent jewelry stainless steel bracelet (confirmed 11-22; guides audit 12-01 B15)
   "Birdwell's": "Gift card",
   "Monarch Books": "Gift set",
   "Tays Sweet Shop": "Gift card",

@@ -168,6 +168,23 @@ export const enJobsHelpr = {
   "jh.pj.pickCategory": "Pick a category to continue",
   "jh.pj.placeholders": "Replace the [placeholders] to continue",
   "jh.pj.removeContact": "Remove contact details to continue",
+  "jh.ss.upTo": "Up to ${max}",
+  "jh.ss.within": "Within {miles} mi",
+  "jh.ss.category": "Category: {category}",
+  "jh.ss.anyJob": "Any Job",
+  "jh.ss.saveCurrent": "Save current filters",
+  "jh.ss.namePh": "e.g. Lawn care under $200",
+  "jh.ss.saveSet": "Save filter set",
+  "jh.ss.active": "Active filters:",
+  "jh.ss.noneYet": "None — set filters first",
+  "jh.ss.tryAgain": "Try again",
+  "jh.ss.empty": "No saved searches yet.",
+  "jh.ss.emptyHint": "Set a filter combo above and save it — we'll ping you when fresh jobs match.",
+  "jh.ss.mute": "Mute notifications",
+  "jh.ss.unmute": "Enable notifications",
+  "jh.ss.on": "Notifications on",
+  "jh.ss.off": "Notifications off",
+  "jh.ss.delete": "Delete saved search",
 } as const;
 
 addEnglish(enJobsHelpr);

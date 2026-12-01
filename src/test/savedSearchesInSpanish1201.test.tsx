@@ -27,3 +27,25 @@ describe("audit 12-1 #126: Saved searches is named in the member's language", ()
     expect(es["jh.f.savedSearches"]).toBe("Búsquedas guardadas");
   });
 });
+
+/**
+ * Round 2 (audit 12-1 #126 rest): the dialog's body reads jh.ss.* too ("Save current filters", "Active filters:",
+ * "No saved searches yet.", the bell and delete names, "Within 25 mi", "Up to $150").
+ * @mutate src/components/SavedSearches.tsx | {wordInLang("jh.ss.empty", "No saved searches yet.")} | No saved searches yet.
+ * @mutate src/components/SavedSearches.tsx | {wordInLang("jh.ss.saveCurrent", "Save current filters")} | Save current filters
+ */
+describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
+  it("every visible word goes through jh.ss.*, with a Spanish twin", () => {
+    const dialog = read("src/components/SavedSearches.tsx");
+    for (const english of ["Save current filters", "Active filters:", "No saved searches yet.", "Try again", "Delete saved search", "Mute notifications", "Notifications on", "None — set filters first", "e.g. Lawn care under $200"]) {
+      expect(dialog, english).not.toMatch(new RegExp(`(>|label=|title=|placeholder=|\\|\\| )\\s*"?${english.replace(/[.$]/g, "\\$&")}"?\\s*(<|$)`, "m"));
+    }
+    const keys = Object.keys(en).filter((k) => k.startsWith("jh.ss."));
+    expect(keys.length).toBeGreaterThan(15);
+    for (const k of keys) {
+      expect(dialog, k).toContain(`"${k}"`);
+      expect((es as Record<string, string>)[k], k).toBeTruthy();
+      expect((es as Record<string, string>)[k], k).not.toBe((en as Record<string, string>)[k]);
+    }
+  });
+});

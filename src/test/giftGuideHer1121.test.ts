@@ -20,7 +20,7 @@ import { HER_ROWS, her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { PRICES_AT_1126, price1126, withPrice1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { AMAZON_BRAND_PHOTOS_1122, CUTOUT_BASE, cutoutPhoto } from "../../scripts/giftGuideCutouts1120.mjs";
 import { WALMART_SWITCH_1129, walmartRow1129 } from "../../scripts/giftGuideWalmart1129.mjs";
-import { PRICES_AT_1201, price1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { PRICES_AT_1201, SWAPS_1201, price1201, swapRow1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
 import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { PEOPLE_GUIDES, isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { blankComments } from "./helpers/blankNonCode";
@@ -174,7 +174,8 @@ const AMAZON_BEAUTY_1124_ASINS = ["B0HFQ324TF", "B0GQ14CTW7", "B0CS4LRHHS", "B09
 const WALMART_HREF_1129 = new Map(WALMART_SWITCH_1129.map((r) => [r.amazonHref, r.href]));
 const SAVED = new Set(([...[...[...KEEPS_1123_ASINS, ...LOUISIANA_1122_ASINS, ...HER4_1122_ASINS, ...AMAZON_ASINS, ...CART_ASINS, ...ADDS_1122_ASINS, ...SCREENS_1122_ASINS, ...POPULAR_1122_ASINS].map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`), ...[...SHOPMY_PINS, ...SWITCHED_PINS, ...ADDS_1122_PINS, ...SCREENS_1122_PINS, ...PR_PINS, ...LOUISIANA_1122_PINS, ...LINKS_1123_PINS].map((p) => `https://go.shopmy.us/${p}`), ...SCREENS_1122_CJ].map((h) => SWITCHED_1124[h] ?? h), ...MACYS_1124_PINS.map((p) => `https://go.shopmy.us/${p}`), ...STEALS_1124, ...OWNER_1125, ...OWNER_1126, ...TIKTOK_1126, ...TRENDING_1126, ...AMAZON_BEAUTY_1124_ASINS.map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`)] as string[]).map((h) => WALMART_HREF_1129.get(h) ?? h));
 // 12-01 sweep: her sold-out picks are hidden until back (owner 12-01 "Hide until back", scripts/giftGuideSoldOut1201.mjs).
-const ON_SALE = new Set([...SAVED].filter((h) => !soldOut1201(h)));
+// A pick moved to its in-stock child (SWAPS_1201: the Anoumcy joggers to the leopard child, guides audit 12-01 A1-4) is on its new link.
+const ON_SALE = new Set([...SAVED].map((h) => SWAPS_1201[h]?.href ?? h).filter((h) => !soldOut1201(h)));
 const SCREENS_1122 = new Set(SCREENS_1122_ASINS.map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`));
 const isAmazon = (p: Pick) => p.store === "store-amazon" || /^https:\/\/(www\.)?amazon\.com\//.test(p.href);
 
@@ -221,17 +222,19 @@ describe("For Her = the owner's saves (11-21)", () => {
       expect(p.band, p.name).toBeUndefined();
     }
     // A price that changed on 11-26 (guides audit 1126) is the one the shopper sees: scripts/giftGuidePrices1126.mjs.
-    const seen = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
+    const seen = new Map(HER_ROWS.map(walmartRow1129).map(swapRow1201).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     const prices = page.map((p) => seen.get(p.href) as number);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
-    // The cheapest is the Kohl's steal S43 (SHINE holiday crew socks, $1.99, 11-24), then two of her Ulta keeps of 11-23 at
-    // Ulta's sale prices, the TONYMOLY sheet mask ($2.62) and the method mini body wash ($2.80), then the Sally Hansen polish
-    // ($3.17) and the Peach Slices spot dots ($3.24).
-    expect(page[0].name).toMatch(/^SHINE Women's Holiday Crew Socks/);
-    expect(page[1].name).toMatch(/^TONYMOLY/);
+    // The cheapest is her Ulta keep of 11-23, the TONYMOLY sheet mask ($2.62), then the Gold Bond hand cream (Amazon $2.79,
+    // read 12-01), the method mini body wash ($2.80), the Sally Hansen polish ($3.17) and the Peach Slices spot dots ($3.24).
+    // The Kohl's steal S43 (SHINE holiday crew socks) led at $1.99 until its Black Friday price ended: Kohl's read $3.99 on
+    // 12-01 (guides audit 12-01 A1-2).
+    expect(page[0].name).toMatch(/^TONYMOLY/);
+    expect(page[1].name).toMatch(/^Gold Bond Healing Hand Cream/);
     expect(page[2].name).toMatch(/^method Mini Body Wash/);
     expect(page[3].name).toMatch(/^Sally Hansen/);
     expect(page[4].name).toMatch(/^Peach Slices/);
+    expect(page[5].name).toMatch(/^SHINE Women's Holiday Crew Socks/);
     expect(page[page.length - 1].name).toMatch(/currentbody/i);
     // The module sorts by itself: fed in reverse, it still lists cheapest first.
     const again = her1121Picks([...HER_ROWS].reverse()).map((p) => seen.get(p.href) as number);
@@ -247,12 +250,12 @@ describe("For Her = the owner's saves (11-21)", () => {
     const shopmy = page.filter((p) => !isAmazon(p));
     expect(amazon.length).toBe(104); // - her 26 Amazon picks sold out and hidden 12-01 (round 2, scripts/giftGuideSoldOut1201.mjs); 130 before: 142 - the 12 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs); + the medicube pads (trending adds 11-26); 93 before her 48 Amazon beauty picks of 11-24 (AMAZON_BEAUTY_1124_ASINS); 80 + her 20 Amazon second keeps of 11-23 (Capri Blue included), minus the 7 moved off Amazon 11-24 (SWITCHED_1124, the YETI Daytrip the 7th; 2026-11-24)
     expect(shopmy.length).toBe(122); // - her 7 sold-out picks hidden 12-01 (8, less the Crocs Cozzzy back on its in-stock Walmart size) (scripts/giftGuideSoldOut1201.mjs); 129 before: + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
-    const captured = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
+    const captured = new Map(HER_ROWS.map(walmartRow1129).map(swapRow1201).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     for (const p of amazon) {
       expect(p.price, p.name).toBe(captured.get(p.href));
       expect(p.price, p.name).toBeGreaterThan(0);
       // Re-read 12-01 by the price sweep (scripts/giftGuidePrices1201.mjs): dated that day.
-      if (price1201(p.href) !== undefined) {
+      if (price1201(p.href) !== undefined || Object.values(SWAPS_1201).some((w) => w.href === p.href)) {
         expect(p.priceAt, p.name).toBe(PRICES_AT_1201);
         expectAmazonPickPhoto(p);
         continue;

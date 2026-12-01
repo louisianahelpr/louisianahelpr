@@ -342,7 +342,8 @@ describe("her ShopMy saves for Him and Kids (11-21)", () => {
         expect(p, r.name).toBeDefined();
         // A price that changed on 11-26 (guides audit 1126) shows that read and day.
         if (price1126(r.href) !== undefined) {
-          expect([p?.price, p?.priceAt], r.name).toEqual([price1126(r.href), PRICES_AT_1126]);
+          // A later same-price re-check (12-01 sweep) moves only the day.
+          expect([p?.price, p?.priceAt], r.name).toEqual([price1126(r.href), recheckedPriceAt(r.href, price1126(r.href), PRICES_AT_1126)]);
           expect(HIM_KIDS_STORES[r.store], r.store).toBeTruthy();
           continue;
         }
@@ -409,7 +410,7 @@ describe("the generator sets Him and Kids last", () => {
     const stores: Record<string, { name: string; hosts: string[] }> = { "store-dillards": { name: "Dillard's", hosts: ["www.dillards.com"] } };
     const out = applyHimKids1121(pages, stores);
     expect(out.him).toEqual({ before: 1, after: HIM_1121.length + HIM_ADDS_1122.length + HIM_POPULAR_1122.length + HIM_KEEPS_1123.length + HIM_LINKS_1123.length + HIM_WALMART_1123.length + HIM_ADDS_1124.length - 9 }); // - his 9 sold-out picks hidden 12-01 (6 round 1, 3 round 2) (scripts/giftGuideSoldOut1201.mjs)
-    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 13); // - 13 sold-out Kids picks hidden 12-01 (8 round 1 after the 3 Walmart size swaps came back, 3 round 2, and the Quest and Toniebox once off the Kids cover)
+    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 14); // - 14 sold-out Kids picks hidden 12-01 (8 round 1 after the 3 Walmart size swaps came back, 3 round 2, the Quest and Toniebox once off the Kids cover, and the Crocs Jibbitz bows from the guides audit 12-01 A1-3)
     expect(pages.her).toEqual([{ name: "keep" }]);
     expect(stores["store-dillards"]).toEqual({ name: "Dillard's", hosts: ["go.shopmy.us", "www.dillards.com"] });
     expect(stores["store-exclusive-beauty-club"]).toEqual({ name: "Exclusive Beauty Club", hosts: ["go.shopmy.us"] });

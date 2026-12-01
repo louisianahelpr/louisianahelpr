@@ -2,13 +2,14 @@
  * Audit 12-1 Medium #74 (dialogs half): in Español the Terms re-consent gate ("Please take a moment to re-agree",
  * "I agree", its failure toasts), the birthday card ("Happy birthday, Hallie", "Thank you") and the text-alerts ask
  * ("Turn on texts so you don't miss updates", its line, "Not now") were English. Each reads enFrontDoor/esFrontDoor
- * ("fd.rc.*", "fd.bday.*", "fd.sms.*") through wordInLang; English members read the old words.
+ * ("fd.terms.*", "fd.bday.*", "fd.sms.*") through wordInLang; English members read the old words. (Train walk2 12-1
+ * keeps the front-door fd.terms.* keys that landed first; this file reads them.)
  * Not in this change: socialAuthErrorCopy's Google/Apple refusals on /login (boot path; oauthRedirectError runs in
  * main.tsx). AccountChoiceDialog is Spanish on main already (round-2 train).
  *
- * @mutate src/components/BirthdayPopup.tsx | wordInLang("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) | `Happy birthday, ${firstName}`
- * @mutate src/components/TermsReconsentDialog.tsx |           title={wordInLang("fd.rc.title", "Please take a moment to re-agree")} |           title="Please take a moment to re-agree"
- * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | wordInLang("fd.sms.notNow", "Not now") | "Not now"
+ * @mutate src/components/BirthdayPopup.tsx | wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) | `Happy birthday, ${firstName}`
+ * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Please take a moment to re-agree")} |           title="Please take a moment to re-agree"
+ * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | wl("fd.sms.notNow", "Not now") | "Not now"
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -36,7 +37,7 @@ describe("audit 12-1 #74: one-time dialogs in Spanish", () => {
   });
 
   it("every new word has a Spanish twin with the same blanks", () => {
-    const keys = Object.keys(enFrontDoor).filter((k) => /^fd\.(rc|bday|sms)\./.test(k));
+    const keys = Object.keys(enFrontDoor).filter((k) => /^fd\.(terms|bday|sms)\./.test(k));
     expect(keys.length).toBeGreaterThan(15);
     for (const k of keys) {
       const w = (esFrontDoor as Record<string, string>)[k];
@@ -62,9 +63,9 @@ describe("audit 12-1 #74: one-time dialogs in Spanish", () => {
 
   it("the Terms gate and the text-alerts ask go through the dictionary", () => {
     const terms = src("src/components/TermsReconsentDialog.tsx");
-    for (const k of ["fd.rc.title", "fd.rc.before", "fd.rc.terms", "fd.rc.after", "fd.rc.agree", "fd.rc.saving", "fd.rc.failed", "fd.rc.refused"]) expect(terms, k).toContain(`wordInLang("${k}"`);
+    for (const k of ["fd.terms.title", "fd.terms.bodyLead", "fd.terms.tos", "fd.terms.bodyTail", "fd.terms.agree", "fd.terms.saving", "fd.terms.failed", "fd.terms.rejected"]) expect(terms, k).toContain(`wl("${k}"`);
     expect(terms).not.toMatch(/title="Please take a moment/);
     const sms = src("src/components/notificationPreferences/SmsPhonePromptDialog.tsx");
-    for (const k of ["fd.sms.allSet", "fd.sms.textsTitle", "fd.sms.phoneTitle", "fd.sms.line", "fd.sms.close", "fd.sms.notNow"]) expect(sms, k).toContain(`wordInLang("${k}"`);
+    for (const k of ["fd.sms.allSet", "fd.sms.textsTitle", "fd.sms.phoneTitle", "fd.sms.line", "fd.bday.close", "fd.sms.notNow"]) expect(sms, k).toContain(`wl("${k}"`);
   });
 });

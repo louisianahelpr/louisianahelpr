@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ViolationDialog, violationTitle } from "./ViolationDialog";
 import { scanMessage } from "@/lib/messageScanner";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { enMessages } from "@/lib/i18n/enMessages";
+import { esMessages } from "@/lib/i18n/esMessages";
 
 /**
  * THE FAILURE THESE PREVENT
@@ -36,6 +39,47 @@ describe("ViolationDialog", () => {
     expect(screen.getByText(/Phone numbers can't be sent through Helpr chat\./)).toBeInTheDocument();
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx", "utf8")).toContain('violations={pendingViolations} where="application"');
+  });
+
+  // Walk2 review of #120: every line of the Apply-sheet variant, not just the first clause of one sentence.
+  // @mutate src/components/richMessageInput/ViolationDialog.tsx |   const app = where === "application"; |   const app = false;
+  it("in an application with a phone number AND an email, no line says chat, thread or message (English and Spanish)", async () => {
+    const both = scanned("Call 504-555-0100 or write ann@example.com");
+    expect(new Set(both.map((v) => v.type))).toEqual(new Set(["phone_number", "email"]));
+    const one = scanned("write me at ann@example.com");
+    expect(one.map((v) => v.type)).toEqual(["email"]);
+    const dialogText = () => document.body.textContent ?? "";
+    for (const v of [both, one]) {
+      const { unmount } = render(<ViolationDialog where="application" violations={v} onOpenChange={vi.fn()} />);
+      const text = dialogText();
+      expect(text).toMatch(/Your application wasn't sent/);
+      expect(text).toMatch(/Edit application/);
+      expect(text).not.toMatch(/\bchat\b|\bthread\b|\bmessage\b/i);
+      unmount();
+    }
+    // The chat dialog keeps its own words.
+    const { unmount } = render(<ViolationDialog violations={both} onOpenChange={vi.fn()} />);
+    expect(dialogText()).toMatch(/can't be sent through Helpr chat/);
+    expect(dialogText()).toMatch(/Edit message/);
+    unmount();
+    // Every application line has a Spanish twin, and the Spanish says solicitud, never chat/hilo/mensaje.
+    const appKeys = Object.keys(enMessages).filter((k) => k.startsWith("msg.vd.app."));
+    expect(appKeys.length).toBeGreaterThan(6);
+    for (const k of appKeys) expect((esMessages as Record<string, string>)[k], k).toBeTruthy();
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      for (const v of [both, one]) {
+        const r = render(<ViolationDialog where="application" violations={v} onOpenChange={vi.fn()} />);
+        const text = dialogText();
+        expect(text).toMatch(/Su solicitud no se envió/);
+        expect(text).toMatch(/Editar la solicitud/);
+        expect(text).not.toMatch(/\bchat\b|\bhilo\b|\bmensaje\b|\bmessage\b/i);
+        r.unmount();
+      }
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("names the exact text that tripped the rule, not just that something did", () => {

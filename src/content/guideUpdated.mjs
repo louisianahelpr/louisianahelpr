@@ -14,7 +14,7 @@ export const GUIDE_UPDATED = {
   },
   "25-days-sponsors": {
     "day": "2026-12-01",
-    "hash": "fba7ea24cae253be"
+    "hash": "4f129fc8b54acc72"
   },
   "black-friday": {
     "day": "2026-11-28",

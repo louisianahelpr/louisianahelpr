@@ -27,10 +27,7 @@
  * @mutate supabase/functions/_shared/legalVersions.ts | export const LEGAL_TERMS_VERSION = "Oct 2026"; | export const LEGAL_TERMS_VERSION = "Jun 2026";
  * @mutate scripts/audit/prod-seed.mjs | terms_version_accepted: latestConsentVersions().terms, | terms_version_accepted: "Jun 2026",
  * @mutate src/components/TermsReconsentDialog.tsx | privacy_version: LATEST_PRIVACY_VERSION, | privacy_version: LATEST_TERMS_VERSION,
- * @mutate src/components/TermsReconsentDialog.tsx | wordInLang("fd.rc.agree", "I agree") | wordInLang("fd.rc.agree", "I Agree")
- *   (moved from controlsSentenceCase, audit 12-1 #74: that scan reads literal labels, and the button now reads
- *   wordInLang; this file presses the button by its exact name "I agree".)
- * @mutate src/components/TermsReconsentDialog.tsx | {wordInLang("fd.rc.terms", "Terms of Service")}\n            </a> | {wordInLang("fd.rc.terms", "Terms of Service")}\n            </a> and Privacy Policy
+ * @mutate src/components/TermsReconsentDialog.tsx | "Terms of Service")}\n            </a>\n            {wl( | "Terms of Service")}\n            </a> and Privacy Policy\n            {wl(
  * @mutate src/components/TermsReconsentDialog.tsx | await supabase.from("legal_acceptances").insert({ | await Promise.resolve({ error: null }) && ({
  * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, LATEST_TERMS_VERSION); | const isStale = false;
  * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, LATEST_TERMS_VERSION); | const isStale = loaded && acceptedVersion !== LATEST_TERMS_VERSION;

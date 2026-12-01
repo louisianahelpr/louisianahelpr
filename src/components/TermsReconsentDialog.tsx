@@ -1,4 +1,3 @@
-import { wordInLang } from "@/lib/i18n/inLang";
 // TermsReconsentDialog — fires when the current user's row has an outdated
 // `terms_version_accepted`. A material Terms change bumps LATEST_TERMS_VERSION
 // in src/lib/consent.ts and supabase/functions/_shared/legalVersions.ts,
@@ -140,7 +139,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         {
           action: "record your acceptance of the updated terms",
           rejectedMessage:
-            wordInLang("fd.rc.refused", "We couldn't record your acceptance. Please try again, or contact support if it keeps happening."),
+            wl("fd.terms.rejected", "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening."),
           context: { userId, termsVersion: LATEST_TERMS_VERSION },
         },
       );
@@ -174,7 +173,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
       // the user is not told "please try again" about a write that will keep
       // being refused.
       toast.error(
-        mutationErrorMessage(err, wordInLang("fd.rc.failed", "Couldn't record your acceptance. Please try again.")),
+        mutationErrorMessage(err, wl("fd.terms.failed", "Couldn’t record your acceptance. Please try again.")),
       );
     } finally {
       setSubmitting(false);
@@ -189,7 +188,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
     <Dialog open={open}>
       <DialogContent role="alertdialog" closeDisabled>
         <DialogHero
-          title={wordInLang("fd.rc.title", "Please take a moment to re-agree")}
+          title={wl("fd.terms.title", "Please take a moment to re-agree")}
         />
         {/* The dialog has to SAY what is being agreed to. The 2026-07-25
             subtitle sweep stripped this text along with 41 decorative
@@ -201,11 +200,11 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
             the page BEHIND the scrim and leave the user reading a blur. */}
         <DialogBody>
           <p>
-            {wordInLang("fd.rc.before", "We’ve made a material update to our")}{" "}
+            {wl("fd.terms.bodyLead", "We’ve made a material update to our")}{" "}
             <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-              {wordInLang("fd.rc.terms", "Terms of Service")}
+              {wl("fd.terms.tos", "Terms of Service")}
             </a>
-            {wordInLang("fd.rc.after", ". Tap I agree to continue using Helpr.")}
+            {wl("fd.terms.bodyTail", ". Tap I agree to continue using Helpr.")}
           </p>
         </DialogBody>
         <DialogFooter>
@@ -218,7 +217,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
               void handleAccept();
             }}
           >
-            {submitting ? wordInLang("fd.rc.saving", "Saving…") : wordInLang("fd.rc.agree", "I agree")}
+            {submitting ? wl("fd.terms.saving", "Saving…") : wl("fd.terms.agree", "I agree")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

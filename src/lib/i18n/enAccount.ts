@@ -325,7 +325,7 @@ export const enAccount = {
   "acct.help.shotType": "\"{name}\" isn't a supported file type. Use a JPG, PNG, WebP or HEIC image.",
   "acct.help.shotTooBig": "Screenshot must be under 5 MB.",
   "acct.help.shotFailed": "Couldn't upload screenshot — sending without it.",
-  "acct.help.sendFailed": "We couldn't send that — please try again.",
+  "acct.help.sendFailed": "We couldn’t send that. Please try again.",
   "acct.help.reportTitle": "Report a bug",
   "acct.help.title": "Help",
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).

@@ -1,4 +1,3 @@
-import { wordInLang } from "@/lib/i18n/inLang";
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,14 +60,14 @@ export default function SmsPhonePromptDialog({ moment }: { moment: SmsPromptMome
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent keepClose onOpenAutoFocus={(e) => e.preventDefault()} data-sms-phone-prompt={moment}>
-        <DialogHero title={allSet ? wordInLang("fd.sms.allSet", "You're all set") : moment === "has_phone" ? wordInLang("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wordInLang("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} />
+        <DialogHero title={allSet ? wl("fd.sms.allSet", "You’re all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} />
         <DialogBody>
           {/* Every section (Q2646): texts also go for Declutter checkout, pickup and offer deadlines (sms_kind_for). */}
-          {!allSet && <p>{wordInLang("fd.sms.line", SMS_PROMPT_LINE)}</p>}
+          {!allSet && <p>{wl("fd.sms.line", SMS_PROMPT_LINE)}</p>}
           <SmsAlertsCard inPrompt onAllSet={onAllSet} prefillPhone={prefillPhone} />
         </DialogBody>
         <DialogFooter>
-          <DialogSecondaryAction onClick={close}>{allSet ? wordInLang("fd.sms.close", "Close") : wordInLang("fd.sms.notNow", "Not now")}</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={close}>{allSet ? wl("fd.bday.close", "Close") : wl("fd.sms.notNow", "Not now")}</DialogSecondaryAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>

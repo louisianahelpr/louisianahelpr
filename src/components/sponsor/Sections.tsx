@@ -147,12 +147,13 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
         </h1>
         <p className="lh25-eyebrow">{C.hero.eyebrow}</p>
         <p className="lh25-subhead">{E.subhead}</p>
-        <p className="lh25-rules-note" data-testid="rules-on-facebook">{E.rulesOnFacebook}</p>
+        <p className="lh25-rules-note" data-testid="enter-on-facebook">{E.enterOnFacebook}</p>
         <div className="lh25-hero-ctas">
           <a className="lh25-btn lh25-btn-primary" href={enterUrl} target="_blank" rel="noopener noreferrer" data-testid="giveaway-enter">{E.enterCta}</a>
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-outline" onClick={() => scrollToId("lineup")}>{E.sponsorsCta}</Button>
         </div>
         <Countdown />
+        <p className="lh25-fb-note" data-testid="not-facebook">{E.notFacebook}</p>
       </div>
     </header>
   );

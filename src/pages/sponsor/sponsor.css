@@ -241,6 +241,7 @@ a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44p
 
 /* /25days: the one line that the entry method and rules are on Facebook (owner 2026-11-21; Sections.tsx EntrantHero),
    and the one line for businesses (BusinessAsk). */
+.lh25-fb-note { font-size: 13px; color: var(--on-green); margin: 18px auto 0; max-width: 520px; line-height: 1.4; }
 .lh25-rules-note { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -12px auto 22px; max-width: 520px; line-height: 1.45; }
 .lh25-business-ask { margin: 40px auto 8px; padding: 0 16px; font-size: 16px; color: var(--muted); }
 .lh25-business-ask a { color: var(--ox); font-weight: 700; white-space: nowrap; }

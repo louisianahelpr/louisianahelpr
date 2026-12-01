@@ -74,8 +74,7 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
     <Text className="e-text" style={textStyle}>
       1. Lexi will be in touch within 48 hours to confirm your day and the prize details.
       <br />
-      2. We design your graphics, write and publish your post, tag and link your brand, run the entries and pick a
-      winner at random.
+      2. We design your graphics, write and publish your post, tag and link your brand, run the entries and pick the winners.
       <br />
       3. A Louisiana neighbor wins your prize, and local families see your brand.
     </Text>

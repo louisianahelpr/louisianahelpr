@@ -6,7 +6,7 @@
  * Class check over the VALUES (never the source text, so comments cannot trip it): every info page's rendered SEO body,
  * every public / legal / landing / noindex page meta entry, and every string of the /25days + /sponsor copy
  * (sponsorPage) carry no "owner 20NN".
- * @mutate src/lib/seoBodies.mjs | the official rules are on the Louisiana Helpr Facebook post.", | the official rules are on the Louisiana Helpr Facebook post (owner 2026-11-21: all the rules are on Facebook, not the website).",
+ * @mutate src/lib/seoBodies.mjs | This giveaway isn't sponsored or run by Facebook.", | This giveaway isn't sponsored or run by Facebook (owner 2026-12-01: the rules are off Facebook too).",
  */
 import { describe, expect, it } from "vitest";
 import { INFO_BODY_PATHS, infoPageBody } from "@/lib/seoBodies.mjs";

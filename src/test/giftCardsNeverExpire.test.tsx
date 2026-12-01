@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261123090716_gift_cards_never_expire.sql | CREATE TRIGGER trg_gift_cards_never_expire | CREATE TRIGGER trg_gift_cards_never_expire_off
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const showExpiry = isFunded && credit.status !== "redeemed"; |   const showExpiry = expiresAt !== null && isFunded && credit.status !== "redeemed";
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const showExpiry = isFunded && credit.status !== "redeemed"; |   const showExpiry = credit.status !== "redeemed";
- * @mutate src/pages/profile/GiftCard.tsx |  per gift card. Never expires.{" "} |  per gift card.{" "}
+ * @mutate src/pages/profile/GiftCard.tsx |  per gift card. Never expires.`, { min | per gift card.`, { min
  * @mutate supabase/functions/_shared/email-templates/gift-card.tsx | : "Your credit never expires."} | : null}
  * @mutate src/pages/info/legal/termsGiftCards.tsx | Gift cards never expire.</strong> | Gift cards last 90 days.</strong>
  * @mutate src/pages/info/legal/TermsSection.tsx |         body={GIFT_CARDS_TERMS_BODY} |         body={null}

@@ -1112,7 +1112,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 196,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1122,7 +1122,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 206,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1132,7 +1132,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1142,7 +1142,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 259,
+      "line": 260,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1152,7 +1152,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 261,
+      "line": 262,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1173,7 +1173,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 298,
+      "line": 299,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1183,7 +1183,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 334,
+      "line": 335,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1193,7 +1193,7 @@
     },
     {
       "file": "src/components/SosShareButton.tsx",
-      "line": 254,
+      "line": 252,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -9132,7 +9132,7 @@
     },
     {
       "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
-      "line": 85,
+      "line": 86,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -9142,7 +9142,7 @@
     },
     {
       "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
-      "line": 89,
+      "line": 90,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9182,7 +9182,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 168,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9192,11 +9192,11 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 205,
+      "line": 190,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"We couldn't start the ID check. Try again in a moment.\")"
+        "text": "userFacingError(e, t(\"idv.err.start\"))"
       },
       "renders": true
     },

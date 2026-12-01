@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 // TermsReconsentDialog — fires when the current user's row has an outdated
 // `terms_version_accepted`. A material Terms change bumps LATEST_TERMS_VERSION
 // in src/lib/consent.ts and supabase/functions/_shared/legalVersions.ts,
@@ -136,7 +137,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         {
           action: "record your acceptance of the updated terms",
           rejectedMessage:
-            "We couldn't record your acceptance. Please try again, or contact support if it keeps happening.",
+            wordInLang("fd.rc.refused", "We couldn't record your acceptance. Please try again, or contact support if it keeps happening."),
           context: { userId, termsVersion: LATEST_TERMS_VERSION },
         },
       );
@@ -170,7 +171,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
       // the user is not told "please try again" about a write that will keep
       // being refused.
       toast.error(
-        mutationErrorMessage(err, "Couldn't record your acceptance. Please try again."),
+        mutationErrorMessage(err, wordInLang("fd.rc.failed", "Couldn't record your acceptance. Please try again.")),
       );
     } finally {
       setSubmitting(false);
@@ -185,7 +186,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
     <Dialog open={open}>
       <DialogContent role="alertdialog" closeDisabled>
         <DialogHero
-          title="Please take a moment to re-agree"
+          title={wordInLang("fd.rc.title", "Please take a moment to re-agree")}
         />
         {/* The dialog has to SAY what is being agreed to. The 2026-07-25
             subtitle sweep stripped this text along with 41 decorative
@@ -197,11 +198,11 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
             the page BEHIND the scrim and leave the user reading a blur. */}
         <DialogBody>
           <p>
-            We&rsquo;ve made a material update to our{" "}
+            {wordInLang("fd.rc.before", "We’ve made a material update to our")}{" "}
             <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-              Terms of Service
+              {wordInLang("fd.rc.terms", "Terms of Service")}
             </a>
-            . Tap I agree to continue using Helpr.
+            {wordInLang("fd.rc.after", ". Tap I agree to continue using Helpr.")}
           </p>
         </DialogBody>
         <DialogFooter>
@@ -214,7 +215,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
               void handleAccept();
             }}
           >
-            {submitting ? "Saving…" : "I agree"}
+            {submitting ? wordInLang("fd.rc.saving", "Saving…") : wordInLang("fd.rc.agree", "I agree")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

@@ -5,7 +5,7 @@
  * daily) into the same overlay, api/share.ts serves it (withGuideShellFor), the boot hand-off keeps it
  * (adoptGuideShell matches /gift-guides/<slug>) and GiftGuides drops it on its first render, which draws the same top.
  *
- * Measured (local `node scripts/prerender-static-pages.mjs` against the 12-1 14:29 build's CSS): before, the shells
+ * Measured (local `node scripts/prerender-static-pages.mjs` on 2026-12-01 against that day's 14:29 build CSS): before, the shells
  * held 15 pages and no cyber-monday; after, cyber-monday 14,178 B gz with its own rules (Holiday Deals banner h1 + "Loading deals…"); the guide shells unchanged (Her 18,846, Kids 19,030 B gz).
  *
  * @mutate src/prerender/guideShells.tsx | LIVE_GUIDES_1121.filter((s) => dealDay(s) !== null) | LIVE_GUIDES_1121.filter((s) => dealDay(s) === "x")

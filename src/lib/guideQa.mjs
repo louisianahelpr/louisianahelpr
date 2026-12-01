@@ -286,8 +286,10 @@ export function dealsDayQa(slug, deals, today, listed) {
   const total = live.length + steals + codes + sales;
   // Holiday Deals (owner 11-30): no single day, so no "When is ... 2026?" question.
   const qa = day.holiday ? [] : [{ q: `When is ${day.title} 2026?`, a: `${day.title} is ${longDate(day.day)}.` }];
+  // Audit 12-1 #86: "Holiday" is a common word mid-sentence ("What holiday deals ..."), not a day's name.
+  const name = day.holiday ? day.title.toLowerCase() : day.title;
   if (total === 0) {
-    qa.push({ q: `What ${day.title} deals are on this page?`, a: `The ${day.title} deals on this page have ended.` });
+    qa.push({ q: `What ${name} deals are on this page?`, a: `The ${name} deals on this page have ended.` });
     return qa;
   }
   const parts = [
@@ -299,7 +301,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   const lines = live.slice(0, NAMED).map((d) => (dealWords(d.deal) ? `${d.brand} (${dealWords(d.deal)})` : d.brand));
   const top = live.length === 0 ? "" : live.length === 1 ? ` The top deal is ${lines[0]}.` : ` The top deals ${live.length > NAMED ? "include" : "are"} ${list(lines)}.`;
   qa.push({
-    q: `What ${day.title} deals are on this page?`,
+    q: `What ${name} deals are on this page?`,
     a: `${parts.length > 1 ? `${total} right now: ${list(parts)}.` : `${parts[0]} right now.`}${top}`,
   });
   if (live.length === 0) return qa;
@@ -310,7 +312,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   // The no-end-date line only while such a deal can still show (dealShows: through RETITLE_AFTER).
   const noEnd = today <= RETITLE_AFTER;
   qa.push({
-    q: `When do the ${day.title} top deals end?`,
+    q: `When do the ${name} top deals end?`,
     a: ending.length
       ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}.${noEnd ? ` A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.` : ""}`
       : `None of these stores gave an end date, so each deal stays listed through ${monthDay(RETITLE_AFTER)}.`,

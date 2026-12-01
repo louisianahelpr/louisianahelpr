@@ -104,7 +104,7 @@ describe("guide Q&A numbers agree with the page and the menu (train p 11-23)", (
           expect(container.querySelector("[data-guide-qa] [data-guide-qa-item]")).not.toBeNull();
         });
         const qa = pageQa(container);
-        const onPage = qa.find((x) => x.q === `What ${day.title} deals are on this page?`);
+        const onPage = qa.find((x) => x.q === `What ${day.holiday ? day.title.toLowerCase() : day.title} deals are on this page?`);
         expect(onPage, `${day.id} on ${ymd}: no "on this page" question`).toBeTruthy();
         const page = { deals: sectionCount(container, "deals"), steals: stealsCount(container), codes: sectionCount(container, "codes"), sales: sectionCount(container, "sales") };
         const menu = dealDayCount(day.id, DEALS as Deal[], ymd);

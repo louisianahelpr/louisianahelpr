@@ -13,6 +13,9 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { userFacingError } from "@/lib/userFacingError";
 import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure";
 import { report } from "@/lib/errorLogger";
+import "@/lib/i18n/enIdentity";
+import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import {
   closeIdentityCheck,
   identityReviewIsStale,
@@ -24,51 +27,31 @@ import {
   type IdentityView,
 } from "@/lib/identityCheck";
 
-/** Why it is asked now: the first sentence of the start view, per entry point. */
-const LEAD: Record<IdentityCheckReason, string> = {
-  start: "Before you head out on a job, Stripe checks a photo ID and a selfie.",
-  post: "Before you send an offer, Stripe checks a photo ID and a selfie.",
-  accept: "Before your first job is booked, Stripe checks a photo ID and a selfie.",
-  shop_buy: "Before your first order from a shop, Stripe checks a photo ID and a selfie.",
-  shop_list: "Before your first shop item goes live, Stripe checks a photo ID and a selfie.",
-  deliver: "Before you take a delivery, Stripe checks a photo ID and a selfie.",
-  general: "Stripe checks a photo ID and a selfie once: before you send an offer, head out on a job, or take your first delivery.",
+/** Why it is asked now: the first sentence of the start view, per entry point (enIdentity "idv.lead.*"). */
+const LEAD: Record<IdentityCheckReason, MsgKey> = {
+  start: "idv.lead.start",
+  post: "idv.lead.post",
+  accept: "idv.lead.accept",
+  shop_buy: "idv.lead.shop_buy",
+  shop_list: "idv.lead.shop_list",
+  deliver: "idv.lead.deliver",
+  general: "idv.lead.general",
 };
 
-const COPY: Record<Exclude<IdentityView, "start">, { title: string; body: string }> = {
-  continue: {
-    title: "Finish your ID check",
-    body: "You started an ID check with Stripe. Pick up where you left off; it takes about 2 minutes.",
-  },
-  checking: {
-    title: "Stripe is checking your ID",
-    body: "This usually takes a few minutes. We'll let you know as soon as it's done.",
-  },
-  with_team: {
-    title: "Your ID check is with our team",
-    body: "Stripe couldn't confirm it on its own, so a person on our team is looking at it. We'll let you know when it's done, usually within 24 hours. You can also start a fresh check with Stripe now.",
-  },
-  failed: {
-    title: "We couldn't verify this ID",
-    body: "Get in touch and we'll help you sort it out.",
-  },
-  verified: {
-    title: "Your ID is verified",
-    body: "Thanks. You're all set, and you won't be asked again.",
-  },
+type Words = { title: MsgKey; body: MsgKey };
+const COPY: Record<Exclude<IdentityView, "start">, Words> = {
+  continue: { title: "idv.continue.title", body: "idv.continue.body" },
+  checking: { title: "idv.checking.title", body: "idv.checking.body" },
+  with_team: { title: "idv.with_team.title", body: "idv.with_team.body" },
+  failed: { title: "idv.failed.title", body: "idv.failed.body" },
+  verified: { title: "idv.verified.title", body: "idv.verified.body" },
 };
 
 /** "With our team" for over 48 hours with no decision: lead with a fresh check. */
-const STALE_REVIEW = {
-  title: "Try your ID check again",
-  body: "Your last check has waited on our team longer than it should. Start a fresh one with Stripe now. It takes about 2 minutes.",
-};
+const STALE_REVIEW: Words = { title: "idv.stale.title", body: "idv.stale.body" };
 
 /** The server will not start a fresh check (Stripe is still on it, or a person has to finish it). */
-const REVIEW_ONLY = {
-  title: "Your ID check is with our team",
-  body: "A person on our team needs to finish this one. We'll let you know as soon as it's done.",
-};
+const REVIEW_ONLY: Words = { title: "idv.reviewOnly.title", body: "idv.reviewOnly.body" };
 
 /**
  * THE Identity sheet (spec v2 §3: a bottom sheet on phone, a centred 480px
@@ -88,6 +71,8 @@ export function IdentityCheckHost() {
   const { user, profile, refresh } = useCurrentUser();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  // Audit 12-1 High #2: every word through t(), subscribed so a language switch redraws the sheet.
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   // The server's own answer when it differs from the profile we hold (the
   // manual-review refusal arrives before the profile refetch does).
@@ -185,14 +170,14 @@ export function IdentityCheckHost() {
           void refresh();
           return;
         }
-        throw new Error(await functionErrorMessage(error, "We couldn't start the ID check"));
+        throw new Error(await functionErrorMessage(error, t("idv.err.startShort")));
       }
       if (data?.alreadyVerified) {
         setOverride("verified");
         void refresh();
         return;
       }
-      if (!data?.url) throw new Error("We couldn't start the ID check. Try again in a moment.");
+      if (!data?.url) throw new Error(t("idv.err.start"));
       // Go first, close after (AwardGateDialog's lesson): on the web the page
       // leaves; in the app Stripe opens over the sheet and we refetch on return.
       await openExternalUrl(data.url, () => {
@@ -202,17 +187,17 @@ export function IdentityCheckHost() {
       if (isNativePlatform) closeIdentityCheck();
     } catch (e: unknown) {
       report(e, { severity: "warning", tags: { area: "identity", op: "stripe-idv-start" } });
-      toast.error(userFacingError(e, "We couldn't start the ID check. Try again in a moment."));
+      toast.error(userFacingError(e, t("idv.err.start")));
     } finally {
       setLoading(false);
     }
   };
 
   const primary =
-    view === "start" ? { label: "Verify my ID", onClick: start }
-    : view === "continue" ? { label: "Continue with Stripe", onClick: start }
-    : view === "failed" ? { label: "Contact support", onClick: () => { closeIdentityCheck(); navigate("/support"); } }
-    : { label: view === "verified" ? "Done" : "Got it", onClick: closeIdentityCheck };
+    view === "start" ? { label: t("idv.btn.verify"), onClick: start }
+    : view === "continue" ? { label: t("idv.btn.continue"), onClick: start }
+    : view === "failed" ? { label: t("idv.btn.support"), onClick: () => { closeIdentityCheck(); navigate("/support"); } }
+    : { label: view === "verified" ? t("idv.btn.done") : t("idv.btn.gotIt"), onClick: closeIdentityCheck };
   /** A state with nothing to do has ONE labelled way out (it also drops the corner x, popupDismiss.tsx); a state with a step has Not now. */
   const nothingToDo = view === "checking" || (view === "with_team" && !canRestart) || view === "verified";
 
@@ -221,16 +206,16 @@ export function IdentityCheckHost() {
     <>
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : closeIdentityCheck())}>
       <SheetContent side="bottom" data-testid="identity-check-sheet" data-view={view}>
-        <SheetHero title={view === "start" ? "Verify your ID" : copy!.title} />
+        <SheetHero title={view === "start" ? t("idv.startTitle") : t(copy!.title)} />
         {view === "start" ? (
           <div className="space-y-4">
             <p className="text-ds-15 text-foreground">
-              {LEAD[reason]} It takes about 2 minutes, and you only do it once.
+              {t(LEAD[reason])} {t("idv.startTail")}
             </p>
-            <ul className="space-y-3" aria-label="What you'll need">
-              <Step icon={<IdCard className="w-4 h-4" />} text="A photo ID: driver's license, passport or ID card" />
-              <Step icon={<Camera className="w-4 h-4" />} text="A quick selfie, to match it to you" />
-              <Step icon={<ShieldCheck className="w-4 h-4" />} text="Stripe runs the check." />
+            <ul className="space-y-3" aria-label={t("idv.needAria")}>
+              <Step icon={<IdCard className="w-4 h-4" />} text={t("idv.needId")} />
+              <Step icon={<Camera className="w-4 h-4" />} text={t("idv.needSelfie")} />
+              <Step icon={<ShieldCheck className="w-4 h-4" />} text={t("idv.needStripe")} />
             </ul>
           </div>
         ) : (
@@ -238,7 +223,7 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">{copy!.body}</p>
+            <p className="text-ds-15 text-foreground">{t(copy!.body)}</p>
           </div>
         )}
         {canRestart && !staleReview ? (
@@ -246,21 +231,21 @@ export function IdentityCheckHost() {
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={start} disabled={loading} data-testid="identity-check-restart">
               {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden />}
-              Try again with Stripe
+              {t("idv.btn.retry")}
             </SheetSecondaryAction>
             <SheetPrimaryAction onClick={closeIdentityCheck} disabled={loading} data-testid="identity-check-primary">
-              Got it
+              {t("idv.btn.gotIt")}
             </SheetPrimaryAction>
           </SheetFooter>
         ) : canRestart ? (
           // Stale (over 48 h, no decision): the fresh check leads.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={closeIdentityCheck} disabled={loading}>
-              Not now
+              {t("idv.btn.notNow")}
             </SheetSecondaryAction>
             <SheetPrimaryAction onClick={start} disabled={loading} data-testid="identity-check-restart">
               {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden />}
-              Try again with Stripe
+              {t("idv.btn.retry")}
             </SheetPrimaryAction>
           </SheetFooter>
         ) : (
@@ -272,7 +257,7 @@ export function IdentityCheckHost() {
             disabled={!nothingToDo && loading}
             data-testid={nothingToDo ? "identity-check-primary" : undefined}
           >
-            {nothingToDo ? primary.label : "Not now"}
+            {nothingToDo ? primary.label : t("idv.btn.notNow")}
           </SheetSecondaryAction>
           {!nothingToDo && (
             <SheetPrimaryAction onClick={primary.onClick} disabled={loading} data-testid="identity-check-primary">

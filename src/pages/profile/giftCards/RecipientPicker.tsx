@@ -136,7 +136,7 @@ export function RecipientPicker({
           setResults([]);
           // The name search is rate limited server-side; say which limit
           // rather than "couldn't search", which reads like an outage.
-          setSearchFailed(rpcErrorMessage("search_profiles_by_name", e) ?? SEARCH_FAILED_COPY);
+          setSearchFailed(rpcErrorMessage("search_profiles_by_name", e) ?? wordInLang("gc.rp.searchFailed", SEARCH_FAILED_COPY));
         } finally {
           if (requestSeqRef.current === mySeq) setSearching(false);
         }
@@ -188,7 +188,7 @@ export function RecipientPicker({
           </p>
           <button
             type="button"
-            aria-label="Clear selected recipient"
+            aria-label={wordInLang("gc.rp.clear", "Clear selected recipient")}
             onClick={handleClear}
             className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full"
             style={{ color: "hsl(var(--olivewood))" }}
@@ -207,8 +207,8 @@ export function RecipientPicker({
             inputMode="email"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Name or email address…"
-            aria-label="Recipient — name or email"
+            placeholder={wordInLang("gc.rp.placeholder", "Name or email address…")}
+            aria-label={wordInLang("gc.rp.aria", "Recipient — name or email")}
             // min-h-11 is the 44px HIG tap target. The global floor in
             // index.css only covers <button>/[role=button], so this field
             // measured 37px tall — the one control on the screen under the
@@ -230,12 +230,12 @@ export function RecipientPicker({
             <>
               {trimmed && !emailValid && (
                 <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--burnt-sienna))" }}>
-                  Enter a valid email address.
+                  {wordInLang("gc.rp.badEmail", "Enter a valid email address.")}
                 </p>
               )}
               {isSelfGiftEmail && (
                 <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--burnt-sienna))" }}>
-                  You can't send a gift to yourself.
+                  {wordInLang("gc.rp.self", "You can't send a gift to yourself.")}
                 </p>
               )}
             </>
@@ -243,7 +243,7 @@ export function RecipientPicker({
             <>
               {trimmed.length > 0 && trimmed.length < MIN_QUERY_LEN && (
                 <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  Keep typing — at least {MIN_QUERY_LEN} characters, or type a full email address.
+                  {wordInLang("gc.rp.keepTyping", `Keep typing — at least ${MIN_QUERY_LEN} characters, or type a full email address.`, { n: MIN_QUERY_LEN })}
                 </p>
               )}
               {searchFailed && (
@@ -258,11 +258,11 @@ export function RecipientPicker({
                 >
                   {searching ? (
                     <div className="py-3 px-3 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                      Searching…
+                      {wordInLang("gc.rp.searching", "Searching…")}
                     </div>
                   ) : results.length === 0 ? (
                     <div className="py-3 px-3 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                      No one found. Try a different spelling, or type their email address instead.
+                      {wordInLang("gc.rp.none", "No one found. Try a different spelling, or type their email address instead.")}
                     </div>
                   ) : (
                     results.map((r) => (

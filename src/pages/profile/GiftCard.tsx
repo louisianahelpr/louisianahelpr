@@ -193,16 +193,16 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // ── Donate mutation — launches Stripe Checkout, never writes the row ───────
   const donateMutation = useMutation({
     mutationFn: async () => {
-      if (!user?.id) throw new Error("Please sign in to send a gift card.");
+      if (!user?.id) throw new Error(wordInLang("gc.err.signIn", "Please sign in to send a gift card."));
       const amt = effectiveAmount;
-      if (!amt || isNaN(amt) || amt < MIN_GIFT) throw new Error(`The smallest gift card is $${MIN_GIFT}.`);
-      if (amt > MAX_GIFT) throw new Error(`The largest single gift card is $${MAX_GIFT}.`);
+      if (!amt || isNaN(amt) || amt < MIN_GIFT) throw new Error(wordInLang("gc.tooSmall", `The smallest gift card is $${MIN_GIFT}.`, { min: MIN_GIFT }));
+      if (amt > MAX_GIFT) throw new Error(wordInLang("gc.tooLarge", `The largest single gift card is $${MAX_GIFT}.`, { max: MAX_GIFT }));
       if (recipientMode === "email") {
-        if (!emailValid) throw new Error("Enter a valid email for the person you're gifting.");
-        if (isSelfGiftEmail) throw new Error("You can't send a gift card to yourself.");
+        if (!emailValid) throw new Error(wordInLang("gc.err.email", "Enter a valid email for the person you're gifting."));
+        if (isSelfGiftEmail) throw new Error(wordInLang("gc.err.self", "You can't send a gift card to yourself."));
       } else {
-        if (!selectedRecipient) throw new Error("Search for and select who this gift is for.");
-        if (isSelfGiftSelected) throw new Error("You can't send a gift card to yourself.");
+        if (!selectedRecipient) throw new Error(wordInLang("gc.err.pick", "Search for and select who this gift is for."));
+        if (isSelfGiftSelected) throw new Error(wordInLang("gc.err.self", "You can't send a gift card to yourself."));
       }
 
       const page = await giftCheckoutPage(await supabase.functions.invoke("create-gift-card-checkout", {
@@ -221,8 +221,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     },
     onError: (e) => {
       report(e, { tags: { source: "GiftCard.donate" } });
-      errorToast("Couldn't send gift card", {
-        description: userFacingError(e, "Please try again."),
+      errorToast(wordInLang("gc.sendFailed", "Couldn't send gift card"), {
+        description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Please try again.")),
       });
     },
   });
@@ -480,7 +480,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   id="gift-note"
                   value={note}
                   onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
-                  placeholder={occasion.notePlaceholder}
+                  placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
                   rows={2}
                   maxLength={MAX_NOTE_LENGTH}
                   className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed"
@@ -525,6 +525,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               ) : receivedOffline ? (
                 <div className="flex">
                   <OfflineEmptyState
+                    title={wordInLang("gc.offlineTitle", "You're offline.")}
+                    retryLabel={wordInLang("core.tryAgain", "Try again")}
                     body={wordInLang("gc.receivedOffline", "Gift cards sent to you will load here as soon as you're back online.")}
                     onRetry={() => void refetchReceived()}
                   />
@@ -536,6 +538,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     title={wordInLang("gc.receivedFailedTitle", "We couldn't load your gift cards.")}
                     body={wordInLang("gc.receivedFailedBody", "Any gift card sent to you is still yours — we just couldn't reach it right now. Tap Try again.")}
                     onRetry={() => void refetchReceived()}
+                    retryLabel={wordInLang("core.tryAgain", "Try again")}
                     retryDisabled={receivedFetching}
                   />
                 </div>
@@ -568,6 +571,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               ) : donatedOffline ? (
                 <div className="flex">
                   <OfflineEmptyState
+                    title={wordInLang("gc.offlineTitle", "You're offline.")}
+                    retryLabel={wordInLang("core.tryAgain", "Try again")}
                     body={wordInLang("gc.sentOffline", "Gift cards you've sent will load here as soon as you're back online.")}
                     onRetry={() => void refetchDonated()}
                   />
@@ -579,6 +584,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     title={wordInLang("gc.sentFailedTitle", "We couldn't load the gift cards you've sent.")}
                     body={wordInLang("gc.sentFailedBody", "Nothing was lost — we just couldn't reach your gift history. Tap Try again.")}
                     onRetry={() => void refetchDonated()}
+                    retryLabel={wordInLang("core.tryAgain", "Try again")}
                     retryDisabled={donatedFetching}
                   />
                 </div>

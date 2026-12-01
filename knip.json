@@ -6,7 +6,8 @@
     "scripts/**/*.mjs",
     "supabase/functions/*/index.ts",
     "src/vendorStubs/*.ts",
-    "api/*.ts"
+    "api/*.ts",
+    "src/prerender/*.{ts,tsx}"
   ],
   "project": [
     "src/**/*.{ts,tsx}",

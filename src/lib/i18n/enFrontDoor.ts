@@ -236,6 +236,27 @@ export const enFrontDoor = {
   "fd.unsub.askStop": "Ask us to stop all emails",
   "fd.unsub.manageLead": "Manage every kind of email under Notifications in your",
   "fd.unsub.profile": "profile",
+  // Restricted account (/account-banned, AccountBanned.tsx)
+  "fd.ban.permTitle": "Account permanently banned",
+  "fd.ban.tempTitle": "Account temporarily suspended",
+  "fd.ban.suspTitle": "Account suspended",
+  "fd.ban.permBodyReason": "Your access to Helpr has been permanently revoked.",
+  "fd.ban.permBody": "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules.",
+  "fd.ban.tempBody": "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.",
+  "fd.ban.suspBody": "Your account has been suspended pending review.",
+  "fd.ban.reason": "Reason",
+  "fd.ban.until": "Suspended until",
+  "fd.ban.appealLine": "If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.",
+  "fd.ban.contactSupport": "Contact support",
+  "fd.ban.rules": "Review platform Rules",
+  "fd.ban.loggingOut": "Logging out…",
+  "fd.ban.logOut": "Log out",
+  "fd.ban.delete": "Delete account",
+  "fd.ban.keptPerm": "This ban: it applies again if you sign up with this email",
+  "fd.ban.keptTemp": "This suspension: it applies again if you sign up with this email before it ends",
+  "fd.ban.guestTitle": "This account is restricted.",
+  "fd.ban.guestBody": "Log in to see why and for how long, or write to our support team with your account email and we will review it.",
+  "fd.ban.logIn": "Log in",
 } as const;
 
 addEnglish(enFrontDoor);

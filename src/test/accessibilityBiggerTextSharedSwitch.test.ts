@@ -21,7 +21,7 @@ describe("Accessibility's Bigger text row is the shared Switch (Q2709)", () => {
     expect(sw.length).toBe(1);
     expect(sw[0]).toMatch(/checked=\{seniorMode\}/);
     expect(sw[0]).toMatch(/onCheckedChange=\{onToggleSeniorMode\}/);
-    expect(sw[0]).toMatch(/aria-label=\{BIGGER_TEXT_LABEL\}/);
+    expect(sw[0]).toMatch(/aria-label=\{wordInLang\("acct\.bigger", BIGGER_TEXT_LABEL\)\}/);
     const id = /\bid="([\w-]+)"/.exec(sw[0] ?? "")?.[1];
     expect(id, "the Switch has no id for the row label").toBeTruthy();
     expect(src).toContain(`htmlFor="${id ?? "(none)"}"`);

@@ -3,7 +3,7 @@ import { defaultName, resultsPath, rowSummary, type SavedSearch } from "./savedS
 import { browseStateFromParams } from "./declutter/browseFilters";
 
 // Swapping the channel words must turn the row-summary test red.
-// @mutate src/lib/savedSearches.ts | s.notify_email ? "Email" : "App only" | s.notify_email ? "App only" : "Email"
+// @mutate src/lib/savedSearches.ts | s.notify_email ? wordInLang("ss.email", "Email") : wordInLang("ss.appOnly", "App only") | s.notify_email ? wordInLang("ss.appOnly", "App only") : wordInLang("ss.email", "Email")
 
 const base: SavedSearch = {
   id: "s1", name: "", section: "declutter", query: "chair", category: null, min_budget: null, max_budget: 100,

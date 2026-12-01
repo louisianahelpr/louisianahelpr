@@ -7,7 +7,7 @@
  * onToggleSeniorMode in JSX) must show BIGGER_TEXT_LABEL and BIGGER_TEXT_SUB, and no file keeps its own words.
  * Polish audit 11-27 #134: the switch is drawn in ONE place now (Color and text); Settings lost its copy.
  */
-// @mutate src/components/profile/AccessibilityTab.tsx | <p className="text-ds-11 text-muted-foreground mt-0.5">{BIGGER_TEXT_SUB}</p> | <p className="text-ds-11 text-muted-foreground mt-0.5">Larger text and bigger tap targets</p>
+// @mutate src/components/profile/AccessibilityTab.tsx | <p className="text-ds-11 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p> | <p className="text-ds-11 text-muted-foreground mt-0.5">Larger text and bigger tap targets</p>
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { readdirSync } from "@/test/helpers/trackedFiles";
@@ -27,8 +27,9 @@ describe("Bigger text and buttons: one description (Q2657)", () => {
     expect(drawers.length).toBeGreaterThan(0);
   });
   it.each(drawers.map((d) => [d.f, d.src] as const))("%s shows the shared label and description, and no words of its own", (_f, src) => {
-    expect(src).toMatch(/\{BIGGER_TEXT_SUB\}/);
-    expect(src).toMatch(/\{BIGGER_TEXT_LABEL\}/);
+    // Audit 12-1 #46: through wordInLang, with the shared English as the fallback (Spanish twins acct.bigger*).
+    expect(src).toMatch(/\{wordInLang\("acct\.biggerSub", BIGGER_TEXT_SUB\)\}/);
+    expect(src).toMatch(/\{wordInLang\("acct\.bigger", BIGGER_TEXT_LABEL\)\}/);
     expect(src).not.toMatch(/Easier reading everywhere|Larger text and bigger tap targets/);
     expect(src).not.toMatch(/>\s*Bigger text and buttons\s*</);
   });

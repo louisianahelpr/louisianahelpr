@@ -1,8 +1,6 @@
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Signpost } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { report } from "@/lib/errorLogger";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import PublicLayout from "@/components/marketing/PublicLayout";
@@ -25,8 +23,8 @@ import { useLanguage } from "@/lib/i18n/language";
  * public route with bespoke chrome, so a wrong URL made the site look like
  * it had changed identity at the worst possible moment for trust.
  *
- * The body is the shared EmptyState (spec v2, 2026-10-21): "Go home" is the
- * one primary button, "Go back" a text link under it.
+ * The body is a plain heading, one line, one "Go home" button and a link row
+ * (walk 12-1 #97/#171: no card frame, no circled icon).
  *
  * On NATIVE, PublicLayout renders AppShell instead of the marketing chrome
  * (no App Store footer inside the app), so the in-app 404 is unaffected.
@@ -138,41 +136,31 @@ const NotFound = () => {
     // already paints both, and stacking a second mesh over the first doubled
     // the gradient's opacity.
     //
-    // Spec v2 rebuild (audit 2026-10-21, old-design list): the 404 is the ONE
-    // empty-state layout (shared EmptyState: circle + olive line icon, title,
-    // one muted sentence, one primary button), not a bespoke "Helpr · LA"
-    // wordmark over a giant "404" with two Title Case buttons. "Go back" is a
-    // plain text link under the one primary button. The title says "Page not
-    // found" in the body so e2e/errorScreens.ts's 404 pattern sees the screen.
-    <PublicLayout>
+    // Not a bespoke "Helpr · LA" wordmark over a giant "404" (audit 2026-10-21), and since walk 12-1 #97/#171 not the
+    // EmptyState card either: plain words and one way home.
+    <PublicLayout phoneAppChrome>
       <div className="flex justify-center px-5 py-12 sm:py-20" data-testid="not-found">
-        <div className="w-full max-w-[440px] flex">
-          {/* The page's one h1 for assistive tech; EmptyState's title is a <p>.
-              F257 (audit 11-10): it said "Error 404", a code, so a screen reader heard the number first. */}
-          <h1 className="sr-only">{copy.title}</h1>
-          <EmptyState
-            variant="inline"
-            icon={Signpost}
-            title={copy.title}
-            body={copy.body}
-            action={
-              <div className="flex flex-col items-center gap-3 w-full">
-                {/* Audit 11-30 Low #61: one 48px "Go home", then one quiet link row, no "Go back" (five actions read as
-                    a menu). F032 (owner UI audit 11-09) still holds: Jobs and Declutter are one tap away, and the guides
-                    too (audit 1123 LA-7). */}
-                <Button asChild variant="primary" size="authMain" className="w-full max-w-[280px] rounded-full">
-                  <Link to={copy.primaryTo}>{copy.primary}</Link>
-                </Button>
-                <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
-                  <Link to="/browse" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
-                  <span aria-hidden className="text-muted-foreground">·</span>
-                  <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
-                  <span aria-hidden className="text-muted-foreground">·</span>
-                  <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
-                </nav>
-              </div>
-            }
-          />
+        {/* Walk 12-1 #97 / #171 (11-30 #61's fix, finished): no card frame and no circled icon. A plain heading, one line,
+            one 48px "Go home" and one quiet link row. The heading is the page's one h1 and says "Page not found", so
+            e2e/errorScreens.ts's 404 pattern still sees the screen. */}
+        <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body="">
+          <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-section" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
+          <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{copy.body}</p>
+          <div className="mt-6 flex flex-col items-center gap-3 w-full">
+            {/* Audit 11-30 Low #61: one 48px "Go home", then one quiet link row, no "Go back" (five actions read as
+                a menu). F032 (owner UI audit 11-09) still holds: Jobs and Declutter are one tap away, and the guides
+                too (audit 1123 LA-7). */}
+            <Button asChild variant="primary" size="authMain" className="w-full max-w-[280px] rounded-full">
+              <Link to={copy.primaryTo}>{copy.primary}</Link>
+            </Button>
+            <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
+              <Link to="/browse" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
+              <span aria-hidden className="text-muted-foreground">·</span>
+              <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
+              <span aria-hidden className="text-muted-foreground">·</span>
+              <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
+            </nav>
+          </div>
         </div>
       </div>
     </PublicLayout>

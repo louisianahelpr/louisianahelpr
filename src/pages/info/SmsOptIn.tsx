@@ -12,7 +12,7 @@ import { SMS_OPT_IN_TITLE, SmsOptInBody } from "./SmsOptInBody";
 export default function SmsOptIn() {
   usePageMeta(PUBLIC_PAGE_META["/sms-opt-in"]);
   return (
-    <PublicHeaderPage title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8">
       <SmsOptInBody />
     </PublicHeaderPage>
   );

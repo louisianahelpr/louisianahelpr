@@ -99,8 +99,8 @@ describe("25 Days sponsors guide: no row links our own /25days (walk 12-1 #170, 
 
   it("the server HTML lists those sponsors by name with no /25days link", async () => {
     const { giftGuideBody } = await import("@/lib/seoBodies.mjs");
-    const picks = CHUNK.picks.map((p) => [p.name, "a 25 Days sponsor", p.href]);
-    const html = giftGuideBody("25-days-sponsors", { name: "25 Days Sponsors", picks, count: picks.length }, "2026-12-01") as string;
+    const picks = CHUNK.picks.map((p): [string, string, string] => [p.name, "a 25 Days sponsor", p.href]);
+    const html = giftGuideBody("25-days-sponsors", { name: "25 Days Sponsors", indexed: false, picks, count: picks.length }, "2026-12-01") as string;
     const list = html.slice(html.indexOf("<ol>"), html.indexOf("</ol>"));
     expect(list).not.toMatch(/href="https:\/\/www\.louisianahelpr\.com\/25days/);
     expect(list).toContain("<li>Bake &amp; Brush <span>");

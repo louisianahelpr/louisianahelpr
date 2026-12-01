@@ -5,7 +5,8 @@
  * /account-banned, the page links Terms and Privacy, and the banner reads Spanish (Spanish date too).
  * Not done here: the full app chrome on /support and /legal while suspended (3), the tab title (4).
  *
- * @mutate src/components/StrikeBanner.tsx |   ["/", "/login", "/signup", "/account-banned"].includes(p) |   ["/", "/login", "/signup"].includes(p)
+ * @mutate src/components/StrikeBanner.tsx | const NO_BANNER_PATHS = ["/", "/login", "/signup", "/account-banned"]; | const NO_BANNER_PATHS = ["/", "/login", "/signup"];
+ * (Train walk2 12-1: the banner keeps the front-door fd.strike.* keys and NO_BANNER_PATHS that landed first.)
  * @mutate src/pages/auth/AccountBanned.tsx |             <Link to="/terms" |             <Link to="/rules"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -62,7 +63,7 @@ describe("audit 12-1 #63: the suspension banner and the banned page", () => {
   });
 
   it("every new word has a Spanish twin with the same blanks", () => {
-    const keys = Object.keys(enFrontDoor).filter((k) => /^sb\.|^fd\.ban\.(terms|privacy)$/.test(k));
+    const keys = Object.keys(enFrontDoor).filter((k) => /^fd\.strike\.|^fd\.ban\.(terms|privacy)$/.test(k));
     expect(keys.length).toBeGreaterThan(7);
     const ph = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
     for (const k of keys) {

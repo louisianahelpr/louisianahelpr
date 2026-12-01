@@ -33,7 +33,7 @@
  * @mutate src/components/declutter/DeclutterManageListing.tsx | {t("lp.m.now", { price: itemPriceLabel(item.current_price_cents) })} | Now {itemPriceLabel(item.current_price_cents)}
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <RowText title={t("lp.m.soldElsewhere")}>{t("lp.m.soldBody")}</RowText> | <RowText title="Mark sold elsewhere">Takes it down and keeps it in your history; no fees</RowText>
  * @mutate src/components/declutter/DeclutterManageListing.tsx | {t(paused ? "lp.m.paused" : free ? "lp.m.freeUp" : "lp.m.forSale")} | {paused ? "Paused" : free ? "Your free item is up" : "Your listing is for sale"}
- * @mutate src/components/declutter/DeclutterManageListing.tsx | text-muted-foreground">{t("lp.m.fb")} {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</p> | text-muted-foreground">Post it in your local Facebook groups. {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</p>
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | lead={<>{t("lp.m.fb")} {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</>} | lead={<>Post it in your local Facebook groups. {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</>}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";

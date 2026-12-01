@@ -7,12 +7,16 @@
  *  - shareToFacebookPath: which way one tap on "Share to Facebook" goes. On a phone (the app, or a touch browser with
  *    the share sheet) it is the share sheet, where Facebook, Messenger and the groups are; on a computer it is
  *    Facebook's own share dialog in a new tab. A blocked pop-up falls back to copying the link (the component).
- *  - groupPostText: the suggested words for a local buy/sell group post. Short and plain; no affiliate wording.
+ *  - groupPostText: the suggested words for a local buy/sell group post. Short and plain; no affiliate wording. The
+ *    price is the buyer's ONE price, fee included ("$26.95" for $25), the same figure the link card and the item page
+ *    show (owner 11-30, audit 11-30 #42; shareCardPrice.mjs). In Spanish when the app is in Spanish.
  *  - trackShareClick: the share-click event. Only the method and the screen it came from: no item id, title, price,
  *    town, name or link (the row's user_id is analytics.ts's usual one, nothing added here).
  */
 import { track } from "@/lib/analytics";
-import { itemPriceLabel } from "./distance";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclutter";
+import { shareCardPriceLabel } from "./shareCardPrice.mjs";
 
 export type ShareMethod = "facebook" | "native" | "copy";
 /** Where the tap was: the item page, the sheet right after listing, or a row in Selling's list. */
@@ -65,12 +69,13 @@ export interface GroupPostListing {
   area_label?: string | null;
 }
 
-/** The suggested group post: "Selling my oak rocking chair for $85 in Delcambre. Message me here: <link>". */
+/** The suggested group post: "Selling my oak rocking chair for $89.95 in Delcambre. Message me here: <link>" ($85 item). */
 export function groupPostText(it: GroupPostListing, url: string): string {
   const what = it.title.trim();
-  const where = it.area_label?.trim() ? ` in ${it.area_label.trim()}` : "";
-  if (it.current_price_cents === 0) return `Giving away my ${what}${where}, free to a good home. Grab it here: ${url}`;
-  return `Selling my ${what} for ${itemPriceLabel(it.current_price_cents)}${where}. Message me here: ${url}`;
+  const town = it.area_label?.trim();
+  const where = town ? t("decl.share.postWhere", { town }) : "";
+  if (it.current_price_cents === 0) return t("decl.share.postFree", { what, where, url });
+  return t("decl.share.postPaid", { what, price: shareCardPriceLabel(it.current_price_cents), where, url });
 }
 
 export function trackShareClick(method: ShareMethod, surface: ShareSurface): void {

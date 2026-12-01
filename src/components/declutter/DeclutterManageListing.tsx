@@ -473,9 +473,9 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
         </StickyActionBar>
         {/* Q2426: share only a listing buyers can open now, never a paused one. */}
         {!paused && (
-          <div className="border-t border-border pt-3 space-y-2">
-            <p className="text-ds-13 text-muted-foreground">{t("lp.m.fb")} {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</p>
-            <ShareListingRow item={item} />
+          // Audit 11-30 #42: the Facebook line rides inside the share card (one block, not two).
+          <div className="border-t border-border pt-3">
+            <ShareListingRow item={item} lead={<>{t("lp.m.fb")} {free ? t("lp.m.fbFree") : t("lp.m.fbPaid")}</>} />
           </div>
         )}
       </div>

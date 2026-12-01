@@ -181,8 +181,8 @@ interface Meta {
    */
   singleImage?: boolean;
   /**
-   * Owner 11-20 (site polish E): a Declutter item's price as Open Graph product tags (product:price:amount "85.00",
-   * product:price:currency "USD"), the seller's price. Added right before </head> (the shell has no such anchors).
+   * Owner 11-20 (site polish E): a Declutter item's price as Open Graph product tags (product:price:amount "89.95",
+   * product:price:currency "USD"), the buyer's fee-included price (owner 11-30, #42). Added right before </head> (the shell has no such anchors).
    */
   productPrice?: { amount: string; currency: "USD" };
 }
@@ -636,8 +636,8 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
   // Owner 11-20 (site polish E): the title in the item page's smart title case ("Vintage Duck Touch Lamp").
   const title = clean(titleCase(item.title), 80);
   if (!title) return unavailableItemMeta(url);
-  // Owner 11-20 (site polish E, reverses 11-09 F076): the SELLER's price ("$85"), not the fee-inclusive total. "Free"
-  // for $0.
+  // Owner 11-30 (audit 11-30 #42, supersedes the 11-20 seller's-price choice): the buyer's ONE price, fee included
+  // ("$26.95" for a $25 item), as the item page shows it. "Free" for $0.
   const price = shareCardPriceLabel(item.price_cents);
   const amount = shareCardPriceAmount(item.price_cents);
   const town = clean(item.area_label, 80);

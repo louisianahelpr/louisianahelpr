@@ -19,6 +19,7 @@ import { useWishItems, type WishItem } from "./wishListItems";
 import { retryWishListSync, useSyncProblem } from "./wishListSync";
 import { giftNameProblem } from "@/lib/giftNameClean";
 import { PickPrice, showsPrice } from "@/components/giftGuides/PickPrice";
+import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 
 /**
  * /gift-guides/my-list (owner 2026-11-18 "My list"; 2026-11-20 "My Wish List": "add something that they can add to
@@ -48,12 +49,20 @@ function PlainOut({ href, className, children }: { href: string; className?: str
   return <a href={href} target="_blank" rel="noopener noreferrer" className={className} data-gift-sb-out="">{children}</a>;
 }
 
+/** A gift with no link to open (a 25 Days sponsor with no page of its own): the same block, not a link. */
+function NoLink({ className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  return <span className={`${className ?? ""} gg-item-plain`} data-gift-no-link="">{children}</span>;
+}
+
 /**
  * One gift on a wish list: photo and name as ONE link (owner 11-21: "remove the shop at button, when they click the
  * title of the image it will go there to the link"), where, and, on the owner's own list, the heart (outside the link).
  */
 export function WishRow({ item, heart }: { item: WishItem; heart?: { saved: boolean; onToggle: () => void } }) {
-  const Out = item.out === "plain" ? PlainOut : GiftOut;
+  // Walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a hearted 25 Days sponsor with
+  // no page of its own carries our /25days page as its href; on My Wish List and a shared list it is a row, not a link.
+  const noLink = isOur25DaysPage(item.href);
+  const Out = noLink ? NoLink : item.out === "plain" ? PlainOut : GiftOut;
   return (
     <li className={heart ? "gg-wish-row gg-wish-mine" : "gg-wish-row"} data-gift-wish-item={item.id} {...(heart && !heart.saved ? { "data-gift-wish-removed": "" } : {})}>
       <Out href={item.href} className="gg-item">
@@ -64,7 +73,7 @@ export function WishRow({ item, heart }: { item: WishItem; heart?: { saved: bool
           {item.store && <small className="gg-nm-meta"><span>{item.out === "plain" ? item.store : G.onStore(item.store)}</span>{item.pick && showsPrice(item.pick) ? <> · <PickPrice pick={item.pick} /></>
             : item.out === "affiliate" && <> · <span data-gift-wish-no-price="">{LISTS.priceAtStore}</span></>}</small>}
         </span>
-        <span className="sr-only"> ({G.newTab})</span>
+        {!noLink && <span className="sr-only"> ({G.newTab})</span>}
       </Out>
       {heart && (
         <Heart saved={heart.saved} label={heart.saved ? WISH.removeLabel(item.name) : WISH.saveLabel(item.name)} onToggle={heart.onToggle} className="gg-heart-pick gg-heart-wish"

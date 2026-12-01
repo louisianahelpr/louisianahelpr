@@ -16,7 +16,7 @@ import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { signOutOtherDevices } from "@/lib/authSignOut";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { describeWeakPassword, isWeakPasswordError, resetPasswordError } from "@/lib/authErrors";
+import { isWeakPasswordError, resetPasswordError, weakPasswordWords } from "@/lib/authErrors";
 import {
   passwordProblem,
   unmetPasswordRules,
@@ -196,7 +196,8 @@ const ResetPassword = () => {
         // otherwise hand over Supabase's own sentence verbatim rather than
         // replacing a specific reason with a vague one — an unexplained
         // refusal on the account-recovery path is a locked-out user.
-        fail(passwordProblem(password) ?? describeWeakPassword(error.message));
+        // Walk 12-1 #223: a breached ("pwned") password read GoTrue's raw sentence; weakPasswordWords names it.
+        fail(passwordProblem(password) ?? weakPasswordWords(error));
       } else {
         fail(resetPasswordError(error.message));
       }
@@ -215,6 +216,8 @@ const ResetPassword = () => {
       setOthersSignedOut(await signOutOtherDevices());
       window.history.replaceState(null, "", window.location.pathname);
       setSubmitError(null);
+      // Walk 12-1 #223: the last try's red toast stayed up over "Password updated."
+      toast.dismiss(ERROR_TOAST_ID);
       setDone(true);
       redirectTidRef.current = window.setTimeout(() => navigate("/home", { replace: true }), 2200);
     }
@@ -362,7 +365,8 @@ const ResetPassword = () => {
                   status line so the reason for the disabled submit is
                   unambiguous. */}
               {confirm.length > 0 && (
-                confirm === password ? (
+                // Walk 12-1 #223: "Passwords match" only once the password itself passes the rules.
+                confirm === password ? (passwordProblem(password) ? null :
                   <p
                     className="inline-flex items-center gap-1 text-ds-11"
                     style={{ color: "hsl(var(--primary))" }}

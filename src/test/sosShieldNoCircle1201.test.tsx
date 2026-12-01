@@ -3,7 +3,7 @@
  * header icon (owner rule: no circles on header icons; headerIconsNoCircle.test.ts only reads the Browse toolbar). The
  * mounted shield has no border, no resting background and no ring class at rest; a hover tint and the focus ring only.
  *
- * @mutate src/components/SosShareButton.tsx | style={{ color: SOS_TINT.color }} | style={{ border: "1.5px solid hsl(var(--destructive))", background: "hsl(var(--card))", color: SOS_TINT.color }}
+ * @mutate src/components/SosShareButton.tsx | ring-offset-background"\n        style={{ color: SOS_TINT.color }} | ring-offset-background"\n        style={{ border: "1.5px solid hsl(var(--destructive))", background: "hsl(var(--card))", color: SOS_TINT.color }}
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

@@ -44,7 +44,7 @@ const pending = (): PendingProps => ({
 
 const meta = () => (
   <MemoryRouter>
-    <JobCardMetaRow dateNeeded="" startTime={null} isFlexibleSchedule location="12 Oak St, Lafayette, LA" expiresAt={null} locationPressToMap showFullAddress />
+    <JobCardMetaRow dateNeeded={null as unknown as string} startTime={null} isFlexibleSchedule location="12 Oak St, Lafayette, LA" expiresAt={null} locationPressToMap showFullAddress />
   </MemoryRouter>
 );
 
@@ -54,8 +54,8 @@ function moreSheet(): string {
   const label = `${chip.getAttribute("aria-label")} ${chip.textContent}`;
   fireEvent.click(chip);
   const panel = document.querySelector("[data-job-step-overflow-panel]") as HTMLElement;
-  // The shared sheet's sr-only close word (src/components/ui/sheet.tsx, "Close" / "Cerrar" since audit 12-1 #40) is
-  // every sheet's, not this card's: left out.
+  // The shared sheet's sr-only close word (src/components/ui/sheet.tsx) is every sheet's, not this card's: left out.
+  // It reads "Cerrar" in Spanish since audit 12-1 #40 (declutter lane), so both words are the shared close.
   const own = panel.cloneNode(true) as HTMLElement;
   own.querySelectorAll("button").forEach((b) => { if (b.textContent === "Close" || b.textContent === "Cerrar") b.remove(); });
   return `${label} ${panel.getAttribute("aria-label")} ${own.textContent}`;

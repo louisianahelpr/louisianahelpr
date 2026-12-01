@@ -299,7 +299,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sub.restricted": "Cuenta restringida",
   "fd.sub.appeal": "Apelación de la suspensión de mi cuenta",
   "fd.strike.suspended": "Cuenta suspendida",
-  "fd.strike.until": "hasta {when}. No puede publicar ni aceptar trabajos.",
+  "fd.strike.until": "hasta el {when}. No puede publicar ni aceptar trabajos.",
   "fd.strike.details": "Detalles",
   "fd.strike.final": "Última advertencia:",
   "fd.strike.finalBody": "Una infracción más causará una suspensión de 7 días.",

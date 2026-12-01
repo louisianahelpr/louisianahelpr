@@ -210,11 +210,12 @@ describe("every pop-up title is sentence case", () => {
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
     // 248 (walk 12-1 #74): titles drawn as wl("key", "English") are read by their English now; the Terms, birthday
     // and phone-prompt titles moved to wl() stay counted, and one wl() title elsewhere is counted for the first time.
-    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
-    // 243 (walk2 jobs merges fix/walk2-account-shops-1201): -3, its titles drawn as wordInLang("key", "English") are not read
-    // by this parser ("Reset your payout account?", "Please take a moment to re-agree", "Membership"-style headers). The
-    // front-static lane's parser change (#74) reads them again; recount when the two land together.
-    expect(all.length).toBe(243);
+    // 248 (walk2 train 12-1, measured): with the front-static parser the #126 "Saved searches" title, now
+    // wordInLang("jh.f.savedSearches", "Saved searches"), is read by its English again, so it stays counted.
+    // 247 (walk2 train 12-1, measured after the declutter merge): DeclutterHandoverSheets' titles read the dictionary
+    // now (t("dhs.…")); "Did ${who} take it?" became t("dhs.didTake", { who: whoWords(who) }), whose nested call this
+    // parser does not resolve, so it is not counted; "{Who} didn't pick up?" / "{Who} didn't show?" still are.
+    expect(all.length).toBe(247);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

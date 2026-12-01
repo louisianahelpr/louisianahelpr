@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 445,
-      "template": 97,
-      "dynamic": 781,
+      "literal": 438,
+      "template": 96,
+      "dynamic": 790,
       "jsx": 0
     }
   },
@@ -11351,7 +11351,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "reportSubmitError(error, wordInLang(\"acct.help.sendFailed\", \"We couldn't send that — please try again.\"))"
+        "text": "reportSubmitError(error, wordInLang(\"acct.help.sendFailed\", \"We couldn’t send that. Please try again.\"))"
       },
       "renders": true
     },

@@ -8,9 +8,9 @@
  * @mutate src/lib/guideShell.mjs |   for (const li of rows.slice(GUIDE_SHELL_ROWS)) li.remove(); |   void rows;
  * @mutate src/lib/guideShell.mjs |   for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove(); |   void page;
  * @mutate src/lib/guideShell.mjs |   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`); |   const page = html;
- * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| signedIn \|\| !plain) { |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| !plain) {
+ * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| signedIn \|\| !plain \|\| startsSpanish(doc)) { |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| !plain \|\| startsSpanish(doc)) {
  * @mutate src/boot/guideShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
- * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => el.remove(), SHELL_MAX_MS); |   void SHELL_MAX_MS;
+ * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => {\n    // Audit 12-1: a visitor who scrolled |   void (() => {\n    // Audit 12-1: a visitor who scrolled
  * @mutate src/pages/info/GiftGuides.tsx |     if (!guideSlug \|\| listDrawn) dropGuideShell(); |     if (!guideSlug) dropGuideShell();
  * @mutate src/lib/routePrefetch.ts |   if (!signedIn && GUEST_NO_WARM_PAGE.test(currentPath)) return () => {}; |   void GUEST_NO_WARM_PAGE;
  * @mutate api/share.ts |       return respond(withGuideShellFor(page, url), meta.cdnCache, 200, meta.noindexHeader === true); |       return respond(page, meta.cdnCache, 200, meta.noindexHeader === true);

@@ -227,7 +227,7 @@ describe("the Kids page: the For chips name their counts (B5)", () => {
 // Audit 11-30 #58 (round 2): the toolbar said 278 while 134 matched, the panel ran off a 375x812 phone and had no Show
 // button. Now: the count reads "N of 278 gifts" while a chip is on, the panel is capped to the screen (data-gift-filter-
 // capped; its maxHeight set from the viewport) with its foot last and pinned (sticky), and "Show N gifts" closes it.
-// @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {filter?.kids && kidsSelectionCount(filter.kids.sel) > 0 |           {false
+// @mutate src/pages/info/giftGuides/guideItemCount.ts |   if (kids && kidsSelectionCount(kids.sel) > 0) { |   if (false) {
 // @mutate src/pages/info/GiftGuides.tsx | {kidsTools && kidsChipsOn ? G.filterShown | {false ? G.filterShown
 // @mutate src/pages/info/giftGuides/GiftGuideShare.tsx | onClick={() => { setOpen(false); wrap.current?.querySelector<HTMLElement>("button")?.focus(); }} data-gift-filter-show=""> | onClick={() => undefined} data-gift-filter-show="">
 // @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |     if (el.hasAttribute("data-gift-filter-capped")) el.style.maxHeight = |     if (false) el.style.maxHeight =

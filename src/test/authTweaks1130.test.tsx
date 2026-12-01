@@ -14,6 +14,7 @@
  * @mutate src/pages/auth/Login.tsx |             <p className="text-ds-14 text-muted-foreground">{t("login.welcome")}</p>\n | \n
  * @mutate src/pages/auth/signup/SignupStep1.tsx |         <p className="text-ds-14 text-muted-foreground">{subtitle ?? t("signup.subtitle")}</p>\n | \n
  * @mutate src/components/auth/PasswordRuleList.tsx | const unmet = PASSWORD_RULES.filter((r) => !r.test(password)); | const unmet = PASSWORD_RULES.filter((r) => r.test(password) \|\| !r.test(password));
+ * @mutate src/components/auth/PasswordRuleList.tsx |       <div data-password-rules="" aria-live="polite" className="col-start-1 row-start-1"> |       <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "col-start-1 row-start-1" : "sr-only"}>
  * @mutate src/components/auth/PasswordRuleList.tsx |     <div data-password-rules="" aria-live="polite" | <div data-password-rules=""
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -93,13 +94,16 @@ describe.each([
     expect(items().join(" ")).not.toContain(words["pw.needLower"]);
     expect(items().join(" ")).not.toContain(words["pw.needNumber"]);
     expect(container.querySelectorAll("[data-password-rules] [data-rule-met='true']")).toHaveLength(0);
-    // All met: no visible list, the live region stays and says so.
+    // All met: no list; the live region stays and says so. Walk 12-1 #102: the line is VISIBLE in the reserved space
+    // (it was sr-only, which left a ~70px blank hole above the strength meter), with a check.
     act(() => { fireEvent.change(pw, { target: { value: "Abcdefghij1!x" } }); });
     expect(items()).toHaveLength(0);
     const region = container.querySelector("[data-password-rules]")!;
     expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.className).toContain("sr-only");
+    expect(region.className).not.toContain("sr-only");
+    expect(region.className).toContain("row-start-1");
     expect(region.textContent).toBe(words["signup.passwordRulesAllMet"]);
+    expect(region.querySelector("[data-password-rules-all-met] svg")).not.toBeNull();
   });
 });
 

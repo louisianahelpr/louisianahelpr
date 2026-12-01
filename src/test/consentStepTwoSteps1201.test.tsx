@@ -24,7 +24,7 @@ afterEach(cleanup);
 const renderStep = (moreToCome?: boolean) =>
   render(
     <MemoryRouter>
-      <ConsentStep lang="en" t={t} ageBoxShown moreToCome={moreToCome} initiallyAgreed={false} initiallyAdult={false} onSave={async () => {}} onSignOut={() => {}} signingOut={false} />
+      <ConsentStep lang="en" t={t} ageBoxShown moreToCome={moreToCome} initiallyAgreed={false} initiallyAdult={false} onSave={async () => {}} onSignOut={() => {}} signingOut={false} footer={null} />
     </MemoryRouter>,
   );
 

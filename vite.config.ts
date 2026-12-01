@@ -1577,9 +1577,11 @@ export default defineConfig(({ mode, command }) => ({
             // 11-21 (holiday batch 6 sales copy; the phone guide header's width check), both reached from the guide pages.
             // The live guide data loader (src/lib/liveGuideData.ts + giftGuideLiveDataShared.mjs, owner 2026-11-23; imports only
             // errorLogger, a boot module) joined 11-23: in signed-in-deep it put /gift-guides/<slug> at 611 KB gz (budget 306).
+            // src/lib/our25DaysPage.mjs (no imports; the guide row, My Wish List and seoBodies read it, walk 12-1 #170) joined
+            // 12-1 (walk2 train): bootReach calls it signed-in-only, so no signed-in group may take it off the guide pages.
             {
               name: "public-page-reads",
-              test: /[\\/]src[\\/](lib[\\/](giftGuideFunApi|giftWishListApi|giftNameClean|retailerCart|wishLinks)|content[\\/](giftGuideFun1120|giftGuideConstants))\.ts$|[\\/]src[\\/]lib[\\/]giftGuideCoverVersions\.mjs$|[\\/]src[\\/]lib[\\/]pickPriceShown\.mjs$|[\\/]src[\\/]lib[\\/]giftGuideOfferCopy\.mjs$|[\\/]src[\\/]hooks[\\/]use-mobile\.tsx$|[\\/]src[\\/]lib[\\/](liveGuideData\.ts|giftGuideLiveDataShared\.mjs)$/,
+              test: /[\\/]src[\\/](lib[\\/](giftGuideFunApi|giftWishListApi|giftNameClean|retailerCart|wishLinks)|content[\\/](giftGuideFun1120|giftGuideConstants))\.ts$|[\\/]src[\\/]lib[\\/]giftGuideCoverVersions\.mjs$|[\\/]src[\\/]lib[\\/]pickPriceShown\.mjs$|[\\/]src[\\/]lib[\\/]giftGuideOfferCopy\.mjs$|[\\/]src[\\/]hooks[\\/]use-mobile\.tsx$|[\\/]src[\\/]lib[\\/]our25DaysPage\.mjs$|[\\/]src[\\/]lib[\\/](liveGuideData\.ts|giftGuideLiveDataShared\.mjs)$/,
               priority: 16.7,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as signed-in-chrome */,

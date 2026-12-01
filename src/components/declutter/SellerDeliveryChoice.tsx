@@ -24,7 +24,7 @@
  */
 
 /** The door choice's words (owner 2026-10-22). */
-export const HANDOFF_WORDS: Record<DeliveryHandoff, { title: string; words: string }> = {
+const HANDOFF_WORDS: Record<DeliveryHandoff, { title: string; words: string }> = {
   leave: { title: "Leave it at my door", words: "The seller leaves it and takes a photo. You don't need to be home." },
   hand: { title: "Hand it to me", words: "The seller hands it to you at the door, so be home at that time." },
 };

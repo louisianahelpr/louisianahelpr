@@ -121,7 +121,6 @@ export const enAccount = {
   "acct.photoUnreadable": "We couldn't open that photo. Try a JPG or PNG.",
   "ss.paused": "Paused",
   "ss.alertsOff": "Alerts off",
-  "ss.email": "Email",
   "ss.appOnly": "App only",
   "ss.within": "within {n} mi",
   "ss.range": "${min} to ${max}",

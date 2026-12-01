@@ -20,9 +20,7 @@ export const SHELL_MAX_MS = 10_000;
 /** The app's saved language key (src/lib/i18n/language.ts LANG_KEY; guideShellLive1201.test.ts pins the two equal). */
 const LANG_KEY = "helpr_lang";
 /** Set on #root while the shell covers it (so the drop clears only what the hand-off set). */
-export const SHELL_COVERED_ATTR = "data-lh-shell-covers";
-/** Audit 12-1: the shell's gift opens, logged by GiftGuides once the app is up (flushShellGiftOuts, guideShellDrop.ts). */
-export const SHELL_OUTS_KEY = "__lhShellOut";
+const SHELL_COVERED_ATTR = "data-lh-shell-covers";
 
 /** The app starts in Spanish (saved choice, else the browser's language): the same rule as language.ts initialLang. */
 function startsSpanish(doc: Document): boolean {

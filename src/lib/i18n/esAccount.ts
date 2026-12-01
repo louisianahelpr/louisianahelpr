@@ -105,7 +105,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.photoUnreadable": "No pudimos abrir esa foto. Pruebe con un JPG o PNG.",
   "ss.paused": "En pausa",
   "ss.alertsOff": "Alertas apagadas",
-  "ss.email": "Correo",
   "ss.appOnly": "Solo en la app",
   "ss.within": "a menos de {n} mi",
   "ss.range": "de ${min} a ${max}",

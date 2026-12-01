@@ -358,10 +358,10 @@ export function LogisticsSection({
               <p className="text-ds-12 text-muted-foreground leading-snug">{TODAY_CLOSED_COPY}</p>
             ) : isToday ? (
               <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="need-it-today-note">
-                {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) }) : tr("postJob.w.today")}
+                {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) ?? startTime.trim() }) : tr("postJob.w.today")}
               </p>
             ) : (
-              <p className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.w.soonest", { time: jobStartTimeLabel(sameDayStart) })}</p>
+              <p className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.w.soonest", { time: jobStartTimeLabel(sameDayStart) ?? sameDayStart })}</p>
             )}
           </div>
         )}

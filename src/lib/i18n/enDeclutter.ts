@@ -276,6 +276,17 @@ export const enDeclutter = {
   "dsl.qa.title": "Questions to answer",
   "dsl.qa.toAnswer": "to answer",
   "dsl.qa.answer": "Answer",
+  // Audit 12-1 #5: the sales-tax promises on every sell form, in the member's language (declutterUi TaxStatementsCheck).
+  "decl.tax.1": "I bought this item for my own personal or household use.",
+  "decl.tax.2": "I'm not in the business of selling items like this.",
+  "decl.tax.3": "I don't sell things often. This is an occasional sale.",
+  "decl.tax.4": "I'll keep the item until I hand it over to the buyer.",
+  "decl.tax.tick": "All of this is true for what I'm listing",
+  "decl.taxFree.1": "I own this.",
+  "decl.taxFree.2": "It's from my own household.",
+  "decl.taxFree.3": "I don't do this as a business.",
+  "decl.taxFree.4": "I'll keep it until it's picked up.",
+  "decl.taxFree.tick": "All of this is true",
 } as const;
 
 addEnglish(enDeclutter);

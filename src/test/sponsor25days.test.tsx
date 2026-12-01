@@ -173,7 +173,8 @@ describe("hidden until filled", () => {
     expect(container.querySelector(".lh25-founder-photo")).toBeNull();
     // Owner 2026-11-21 ("All the rules will be on Facebook not our website."): the entry FAQ points at the Facebook post
     // (was "Who can enter the giveaways? Louisiana residents 18 and older.", owner 2026-11-19).
-    expect(text).toContain("How do people enter the giveaways?How to enter and the official rules are on our Facebook post.");
+    // Owner 2026-12-01: the rules came off Facebook too; the FAQ only says where to enter.
+    expect(text).toContain("How do people enter the giveaways?How to enter is on our Facebook post.");
     expect(text).toContain("Is this really free?");
     // Reach: no stats filled -> no section.
     expect(text).not.toContain(sponsorPage.reach.title);

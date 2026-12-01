@@ -4,10 +4,12 @@
  * to change.
  *
  * NO RULES ON THE WEBSITE (owner 2026-11-21: "All the rules will be on Facebook
- * not our website."). How to enter and the official rules live only on the
- * Facebook post; /25days says so in one line and /25days/rules redirects to
- * /25days (vercel.json + src/App.tsx). Never add an entry method or a rule here
- * (src/test/twentyFiveDaysRulesOnFacebook.test.tsx).
+ * not our website."; owner 2026-12-01 ~4:20 PM: "remove any of the rules
+ * wherever they are posted", and she chooses the winners herself). How to enter
+ * lives only on the Facebook post; /25days says so in one line, keeps the one
+ * line "This giveaway isn't sponsored or run by Facebook.", and /25days/rules
+ * redirects to /25days (vercel.json + src/App.tsx). Never add an entry method,
+ * a rule or a random draw here (src/test/twentyFiveDaysRulesOnFacebook.test.tsx).
  *
  * PLACEHOLDERS: any text inside [square brackets] is a placeholder the owner
  * must fill in. The page never shows a placeholder to visitors: the card, line,
@@ -83,8 +85,10 @@ export const sponsorPage = {
     subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.",
     enterCta: "Entry details on our Facebook page",
     sponsorsCta: "See the sponsors",
-    /** The one line about entering (owner 2026-11-21): the entry method and the rules are on the Facebook post only. */
-    rulesOnFacebook: "How to enter and the official rules are on our Facebook post.",
+    /** The one line about entering (owner 2026-11-21): the entry method is on the Facebook post only. No rules (12-01). */
+    enterOnFacebook: "How to enter is on our Facebook post.",
+    /** Owner 2026-12-01: the only line kept from the old rules, word for word. */
+    notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     businessAsk: "Are you a Louisiana business?",
     businessLink: "Become a sponsor →",
   },
@@ -139,7 +143,7 @@ export const sponsorPage = {
     steps: [
       { icon: "calendar", title: "Pick a day", body: "Choose any day (or days!) from December 1–25. Brands share days, and each brand's prize gets its own winner." },
       { icon: "gift", title: "Tell us your prize", body: "Donate anything you'd like: a product, a gift card, a service or a bundle." },
-      { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick a winner at random." },
+      { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick the winners." },
       { icon: "chart", title: "Your brand shines", body: "A Louisiana neighbor wins your prize, and local families see your brand." },
     ],
   },
@@ -748,13 +752,14 @@ export const sponsorPage = {
     title: "Questions? We've got answers",
     items: [
       { q: "Is this really free?", a: "Yes. There's no fee to join; all we ask is a prize to give away." },
-      { q: "How do people enter the giveaways?", a: "How to enter and the official rules are on our Facebook post." },
-      { q: "How is the winner picked?", a: "At random from eligible entries, and announced publicly on our Facebook page and group." },
+      { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post." },
+      // Owner 2026-12-01 ~4:20 PM: she chooses the winners herself (no random draw); they go on the Page's winners post.
+      { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },
       { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of the drawing, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
       { q: "Can I sponsor more than one day?", a: "Absolutely! Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1." },
       { q: "Can more than one brand be on the same day?", a: "Yes. Some days have two or three brands, and each brand's prize has its own winner. Every partner is featured and tagged on our socials." },
       { q: "What if I have more questions?", a: "Email us at admin@louisianahelpr.com. A real person replies." },
-      { q: "Is this affiliated with Facebook?", a: "No. This giveaway is in no way sponsored, endorsed or administered by, or associated with, Facebook/Meta." },
+      { q: "Is this affiliated with Facebook?", a: "No. This giveaway isn't sponsored or run by Facebook." },
     ],
   },
 

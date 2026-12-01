@@ -78,7 +78,12 @@ export function storeForLink(href: string | undefined): GiftStore {
     // visitor's data, not a failure to report, and the gift still shows by name.
     return "";
   }
-  return (Object.keys(STORES) as GiftStore[]).find((s) => STORES[s].hosts.includes(host)) ?? "";
+  const fixed = (Object.keys(FIXED_STORES) as FixedStore[]).find((s) => FIXED_STORES[s].hosts.includes(host));
+  if (fixed) return fixed;
+  // Audit 12-1 #56: a researched store counts only when the host is its alone. A shared affiliate host (go.shopmy.us,
+  // mavely.app.link) sits on many store pages, and the first one named every saved gift ("Adidas", "831 Stories").
+  const hits = Object.keys(RESEARCHED_STORES).filter((s) => RESEARCHED_STORES[s].hosts.includes(host));
+  return hits.length === 1 ? hits[0] : "";
 }
 
 /** The fixed store a pick's link goes to, read from its host. A host on no fixed store is a content error, so it throws. */

@@ -7,6 +7,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
 import { when, type PaidOrder } from "./paidOrders";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 export function usePorchWindowWords(order: PaidOrder, booked: string | null | undefined): string | null {
   const porch = order.handover === "porch";
@@ -23,6 +25,6 @@ export function usePorchWindowWords(order: PaidOrder, booked: string | null | un
 
 export function BookedTimeLine({ order, booked, label, windowWords }: { order: PaidOrder; booked: string; label: string; windowWords: string | null }) {
   return windowWords
-    ? <p className="text-sm" data-testid="declutter-porch-window">{order.side === "seller" ? "Leave it out" : "Pickup"}: <span className="font-medium">{windowWords}</span></p>
-    : <p className="text-sm">{label}: <span className="font-medium">{when(booked)}</span> (30 minutes)</p>;
+    ? <p className="text-sm" data-testid="declutter-porch-window">{order.side === "seller" ? t("dbk.leaveOut") : t("dbk.pickup")}: <span className="font-medium">{windowWords}</span></p>
+    : <p className="text-sm">{label}: <span className="font-medium">{when(booked)}</span> {t("dbk.thirtyMin")}</p>;
 }

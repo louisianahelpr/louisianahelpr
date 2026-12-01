@@ -12,6 +12,8 @@
  * @mutate src/components/declutter/DeclutterCartRemove.tsx | {t("dbuy.rm.remove")} | Remove
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <SheetHero title={t("dhs.haveIt")} /> | <SheetHero title="Do you have it?" />
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li> | <li>If they say they were there, Louisiana Helpr looks at both sides.</li>
+ * @mutate src/components/declutter/DeclutterOrderBits.tsx | <p className="font-medium text-foreground">{t("dbk.door")}</p> | <p className="font-medium text-foreground">Pickup at the door</p>
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx |     {t("dbk.remind")}</p>; |     We'll remind you 1 hour before.</p>;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={reasons.map(([r, words]) => ({ value: r, label: words }))} />
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t("dpf.send")}</Button> | onClick={() => send.mutate()}>Send</Button>
@@ -21,7 +23,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { setLang, ensureLangLoaded, __resetLangForTests, t } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
@@ -34,6 +36,8 @@ import type { CartLine } from "@/lib/declutter/api";
 import { ProblemForm } from "@/components/declutter/DeclutterProblemForm";
 import { PROBLEM_REASONS } from "@/components/declutter/problemReasons";
 import { GotItSheet, NoShowSheet, PickedUpSheet } from "@/components/declutter/DeclutterHandoverSheets";
+import { DoorPickupTips } from "@/components/declutter/DeclutterOrderBits";
+import { BookedTimeLine } from "@/components/declutter/DeclutterBookedTimeLine";
 
 const line: CartLine = {
   line_id: "l1", item_id: null, item_title: "Picture frame set", my_side: "buyer", seller_id: "s1", price_cents: 2000,
@@ -59,7 +63,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
   });
 
   it("every new dbuy.co/rm/gift/rf/cx/end word has its Spanish twin, and es.ts carries it", () => {
-    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf)\./.test(k));
+    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf|dhs|dbk)\./.test(k));
     expect(keys.length).toBeGreaterThan(70);
     for (const k of keys) {
       expect(es[k], k).toBe(esDeclPanels[k]);
@@ -161,5 +165,23 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     }
     // A role word never lands after "a" or "de" as "a el" / "de el".
     expect(text).not.toMatch(/\b(a|de) el (vendedor|comprador)\b/);
+  });
+
+  it("Details: door tips, the booked time line and the booking panel's words follow the language", async () => {
+    const order = { orderId: "o1", side: "buyer", handover: "pickup_home" } as never;
+    const bits = () => render(<><DoorPickupTips side="buyer" /><BookedTimeLine order={order} booked="2026-11-11T18:00:00Z" label={t("dbk.pickup")} windowWords={null} /></>);
+    const english = ["Pickup at the door", "Pick a daytime slot.", "Bring someone with you.", "Meet at the door", "(30 minutes)", "Pickup:"];
+    let text = bits().container.textContent ?? "";
+    for (const w of english) expect(text, w).toContain(w);
+    cleanup();
+    setLang("es");
+    await ensureLangLoaded();
+    text = bits().container.textContent ?? "";
+    for (const w of english) expect(text, w).not.toContain(w);
+    for (const w of ["Recogida en la puerta", "Elija un horario de día.", "Lleve a alguien con usted.", "(30 minutos)", "Recogida:"]) expect(text, w).toContain(w);
+    // The booking panel's reminder and buttons read the dictionary (the panel needs a live booking to render).
+    const panel = blankComments(readFileSync("src/components/declutter/DeclutterBookingPanel.tsx", "utf8"));
+    expect(panel).not.toMatch(/We'll remind you|"Move the |`Move the |"Pick a pickup time"|"Pickup booked\."/);
+    expect(es["dbk.remind"]).toMatch(/^Le recordaremos 1 hora antes/);
   });
 });

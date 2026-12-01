@@ -410,6 +410,28 @@ const SHELL_BACK_HTML =
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left w-5 h-5" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="m12 19-7-7 7-7"></path><path vector-effect="non-scaling-stroke" d="M19 12H5"></path></svg>` +
   `</span></div>`;
 
+/**
+ * The desktop browser starts at 900px (useIsWebDesktop's WEB_DESKTOP_QUERY), where /browse wears the site frame; below
+ * it the page is the app's guest screen (Q2836). The shell's desktop-only pieces carry this.
+ */
+export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
+
+/**
+ * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
+ * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8).
+ * Below 900px only.
+ */
+function shellPhoneTopHtml(emblem) {
+  const h = emblem
+    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto select-none" draggable="false">`
+    : "";
+  return (
+    `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +
+    `<div class="app-top-bar flex items-center gap-1 pt-2 pb-0.5">${SHELL_BACK_HTML.replace(' aria-hidden="true"', "")}` +
+    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
+  );
+}
+
 /** The id main.tsx and DashboardGuest look for (src/boot/browseShellHandoff.ts holds the same string). */
 export const BROWSE_SHELL_ID = "lh-browse-shell";
 
@@ -438,13 +460,18 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     // (html.no-bottom-nav) as soon as the app runs; unset, PublicLayout's padding falls back to 96px and the footer
     // stood 96px higher than the app's (lab 11-01: emblem at y 430 against the app's 526).
     `<div class="${SHELL_LAYOUT_CLASS}" style="--bottom-nav-h:0px"><div aria-hidden="true" class="mesh-gradient-global"></div>` +
-    `<div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 glass-nav" style="padding-top:max(var(--safe-area-top, 0px), 0.25rem)"><div class="w-full flex items-center justify-between h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${SHELL_PUBLIC_CONTAINER}">${mark}</div></div>` +
-    `<div aria-hidden="true" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
-    `<div class="flex-1"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
+    // Audit 11-30 round 2 (lead queue, from #5078): below 900px the page is the app's guest screen (Q2836), so the
+    // desktop pieces (the site bar, its spacer, the big "Jobs" title row and the footer) are drawn only from 900px
+    // (SHELL_DESKTOP_ONLY), and a phone gets the app bar's own first row instead (SHELL_PHONE_TOP_HTML: the back
+    // arrow to Home, then the H). Before, a phone saw the desktop shape for the moment before the app replaced it.
+    `<div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 glass-nav ${SHELL_DESKTOP_ONLY}" style="padding-top:max(var(--safe-area-top, 0px), 0.25rem)"><div class="w-full flex items-center justify-between h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${SHELL_PUBLIC_CONTAINER}">${mark}</div></div>` +
+    `<div aria-hidden="true" class="${SHELL_DESKTOP_ONLY}" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
+    shellPhoneTopHtml(emblem) +
+    `<div class="flex-1"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
     `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">` +
     (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4">${jobs.map(cardHtml).join("")}</div>`) +
     `</div></div></div></div>` +
-    (emblem ? shellFooterHtml(emblem, now) : "") +
+    (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") +
     `</div></div>`
   );
 }

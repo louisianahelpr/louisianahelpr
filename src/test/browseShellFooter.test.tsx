@@ -9,7 +9,7 @@
  *      the footer stands where the app's does (pinned to the bottom of a short page);
  *   3. the drawn copy carries the page's own emblem file, this year, and is inert + aria-hidden (a picture only).
  *
- * @mutate src/lib/browseShellCards.mjs |     (emblem ? shellFooterHtml(emblem, now) : "") + |     "" +
+ * @mutate src/lib/browseShellCards.mjs |     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") + |     "" +
  * @mutate src/lib/browseShellCards.mjs | <p class="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-xs leading-relaxed">Jobs and Declutter | <p class="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-sm leading-relaxed">Jobs and Declutter
  * @mutate src/lib/browseShellCards.mjs |   "min-h-screen page-warmth pb-[calc(var(--safe-area-bottom,0px)_+_var(--bottom-nav-h,96px))] relative flex flex-col overflow-x-clip"; |   "min-h-screen page-warmth relative flex flex-col overflow-x-clip";
  * @mutate src/lib/browseShellCards.mjs | " style="--bottom-nav-h:0px"><div aria-hidden | "><div aria-hidden
@@ -56,8 +56,8 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
     expect(html).toContain(`<div class="${SHELL_LAYOUT_CLASS}" style="--bottom-nav-h:0px"><div aria-hidden="true" class="mesh-gradient-global"></div>`);
     // The body (header + cards) is one flex-1 block, and the footer follows it as the frame's last child.
     // F017: inside the one public container (max-w-[78rem] mx-auto), as PublicHeaderPage holds the app's.
-    expect(html).toMatch(/<div class="flex-1"><div class="max-w-\[78rem\] mx-auto"><div class="mx-auto page-measure[\s\S]*data-feed-card[\s\S]*<\/div><\/div><\/div><\/div><\/div><footer /);
-    expect(html.endsWith("</footer></div></div>")).toBe(true);
+    expect(html).toMatch(/<div class="flex-1"><div class="max-w-\[78rem\] mx-auto"><div class="mx-auto page-measure[\s\S]*data-feed-card[\s\S]*<\/div><\/div><\/div><\/div><\/div><div class="hidden min-\[900px\]:block"><footer /);
+    expect(html.endsWith("</footer></div></div></div>")).toBe(true); // footer, its from-900px wrapper (browseShellPhoneLook1201), the frame
   });
 
   it("the drawn copy wears the page's emblem file and this year, as a picture only", () => {

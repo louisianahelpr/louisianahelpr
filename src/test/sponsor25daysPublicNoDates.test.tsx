@@ -9,7 +9,7 @@
  *
  * @mutate src/components/sponsor/Sections.tsx |             {p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)} |             <span className="lh25-lineup-date">Dec {lineupCount(1)}</span>{p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)}
  * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Entry details are on our Facebook post. | a Louisiana favorite. To enter: share this post and tag 2 friends.
- * @mutate src/content/sponsorPage.ts |     rulesOnFacebook: "How to enter and the official rules are on our Facebook post.", |     rulesOnFacebook: "Like the post. Limit one entry per person per day.",
+ * @mutate src/content/sponsorPage.ts |     enterOnFacebook: "How to enter is on our Facebook post.", |     enterOnFacebook: "Like the post. Limit one entry per person per day.",
  * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize)); |       const prize = prizeWithoutBrand(p.brand, p.prize);
  * @mutate src/components/sponsor/Sections.tsx | (cocktails?\|wines?\| | (wines?\|
  * @mutate src/components/sponsor/Sections.tsx | \b(?!\s+(honey\|vanilla\| | \b(?!\s+(vanilla\|
@@ -124,7 +124,7 @@ describe("/25days is the page for people entering; the rules are on Facebook", (
     expect(text.length).toBeGreaterThan(1000);
     expect(text).not.toMatch(/sign up by|nov(ember)? 22/i);
     expect(text).not.toMatch(ENTRY_STEPS);
-    expect(text).toContain("How to enter and the official rules are on our Facebook post.");
+    expect(text).toContain("How to enter is on our Facebook post.");
     expect(text).not.toContain("Each person can win once.");
     // Holiday audit D H1 (salvaged 11-23): a prize with alcohol says 21+ with ID on its own lineup line; a flavour
     // (Basic Bee's bourbon honey) does not.

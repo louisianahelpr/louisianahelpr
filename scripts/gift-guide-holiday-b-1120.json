@@ -1800,7 +1800,7 @@
    "gift": "Candle flower bouquet"
   },
   "Active Beauty": {
-   "gift": "Marine collagen + electrolyte drink"
+   "gift": "An Active Beauty gift"
   },
   "Botanical Nail and Skin Studio": {
    "gift": "Gift card toward any service"
@@ -2044,10 +2044,9 @@
    "href": "https://www.facebook.com/Dansko",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/dansko.webp"
   },
-  "Adagio Teas": {
-   "gift": "Frosty's Faves Sampler Set",
-   "href": "https://www.facebook.com/adagioteas",
-   "image": "https://www.louisianahelpr.com/gift-guides/sponsor-picks/adagio-teas-logo-ink.webp"
+  "TABASCO": {
+   "gift": "Hot sauce",
+   "href": "https://www.tabasco.com/"
   }
  },
  "sponsorsPageOnly": [

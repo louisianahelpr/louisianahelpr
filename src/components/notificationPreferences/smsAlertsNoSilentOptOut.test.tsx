@@ -3,7 +3,7 @@
  * "clicked out the box because there was no other option": the card's only button after the confirm was a
  * full-width "Turn off text alerts", and it turned her texts off (sms_consent opt_out_source 'settings') without a
  * word. Rules:
- *  - right after the phone confirms, the card says "You're all set" and offers a primary "Done" that KEEPS texts on;
+ *  - right after the phone confirms, the card says "You’re all set" and offers a primary "Done" that KEEPS texts on;
  *  - "Turn off text alerts" is a small link that asks first ("Stop text alerts? ..." Stop / Keep them), and only Stop
  *    writes the opt-out;
  *  - "Cancel" while a confirmation text is waiting cancels only that request and says so ("Request cancelled").
@@ -59,19 +59,19 @@ const mount = (qc = new QueryClient({ defaultOptions: { queries: { retry: false 
 };
 
 describe("Settings' text alerts never turn off from a tap meant to close", () => {
-  it("after the phone confirms: You're all set + a primary Done that keeps texts on", async () => {
+  it("after the phone confirms: You’re all set + a primary Done that keeps texts on", async () => {
     consent = WAITING;
     const qc = mount();
     expect(await screen.findByText(/We texted/)).toBeTruthy();
     consent = ON;
     await act(async () => { qc.setQueryData(["sms-consent", "u1"], ON); });
-    expect(await screen.findByText(/You're all set/)).toBeTruthy();
+    expect(await screen.findByText(/You’re all set/)).toBeTruthy();
     const done = screen.getByRole("button", { name: "Done" });
     // No full-width Turn off button competing with Done.
     expect(screen.queryByRole("button", { name: "Turn off text alerts" })).toBeNull();
     fireEvent.click(done);
     await waitFor(() => {
-      expect(screen.queryByText(/You're all set/)).toBeNull();
+      expect(screen.queryByText(/You’re all set/)).toBeNull();
       expect(screen.getByText(/Texts go to/)).toBeInTheDocument();
     });
     expect(setCalls()).toHaveLength(0);

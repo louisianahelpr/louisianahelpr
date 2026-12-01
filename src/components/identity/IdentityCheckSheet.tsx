@@ -38,13 +38,27 @@ const LEAD: Record<IdentityCheckReason, MsgKey> = {
   general: "idv.lead.general",
 };
 
-type Words = { title: MsgKey; body: MsgKey };
-const COPY: Record<Exclude<IdentityView, "start">, Words> = {
-  continue: { title: "idv.continue.title", body: "idv.continue.body" },
-  checking: { title: "idv.checking.title", body: "idv.checking.body" },
-  with_team: { title: "idv.with_team.title", body: "idv.with_team.body" },
-  failed: { title: "idv.failed.title", body: "idv.failed.body" },
-  verified: { title: "idv.verified.title", body: "idv.verified.body" },
+const COPY: Record<Exclude<IdentityView, "start">, { title: string; body: string }> = {
+  continue: {
+    title: "Finish your ID check",
+    body: "You started an ID check with Stripe. Pick up where you left off; it takes about 2 minutes.",
+  },
+  checking: {
+    title: "Stripe is checking your ID",
+    body: "This usually takes a few minutes. We'll let you know as soon as it's done.",
+  },
+  with_team: {
+    title: "Your ID check is with our team",
+    body: "Stripe couldn't confirm it on its own, so a person on our team is looking at it. We'll let you know when it's done, usually within 24 hours. You can also start a fresh check with Stripe now.",
+  },
+  failed: {
+    title: "We couldn't verify this ID",
+    body: "Get in touch and we'll help you sort it out.",
+  },
+  verified: {
+    title: "Your ID is verified",
+    body: "Thanks. You’re all set, and you won't be asked again.",
+  },
 };
 
 /** "With our team" for over 48 hours with no decision: lead with a fresh check. */

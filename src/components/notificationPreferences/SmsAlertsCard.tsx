@@ -42,7 +42,7 @@ import { fetchSmsConsent, smsConsentLoadErrorMessage, smsConsentQueryKey } from 
  * narrowed later.
  *
  * `inPrompt` (owner, 2026-10-31, LEAD-PHONE-PROMPT-DONE): inside the one-time
- * "Add your phone" prompt, a confirmed phone reads "You're all set" and offers
+ * "Add your phone" prompt, a confirmed phone reads "You’re all set" and offers
  * no "Turn off" (that is Settings' job); `onAllSet` fires once texts are on,
  * with `alreadyOn` true when they were on from the first read.
  */
@@ -98,7 +98,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
   const pendingPhone = consent?.pending_phone ?? null;
   // NO SILENT OPT-OUT (owner bug, 2026-11-01): she confirmed her phone here at 10:03 PM and at 10:04 tapped the
   // card's only button, a full-width "Turn off text alerts", to close it; texts went off. Now a confirm seen on
-  // this screen shows "You're all set" with a primary Done that keeps texts on, and Turn off is a small link
+  // this screen shows "You’re all set" with a primary Done that keeps texts on, and Turn off is a small link
   // that asks first. src/components/notificationPreferences/smsAlertsNoSilentOptOut.test.tsx.
   const [justConfirmed, setJustConfirmed] = useState(false);
   const [askStop, setAskStop] = useState(false);

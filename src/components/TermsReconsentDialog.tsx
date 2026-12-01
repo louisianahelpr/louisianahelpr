@@ -139,7 +139,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         {
           action: "record your acceptance of the updated terms",
           rejectedMessage:
-            wl("fd.terms.rejected", "We couldn't record your acceptance. Please try again, or contact support if it keeps happening."),
+            wl("fd.terms.rejected", "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening."),
           context: { userId, termsVersion: LATEST_TERMS_VERSION },
         },
       );
@@ -173,7 +173,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
       // the user is not told "please try again" about a write that will keep
       // being refused.
       toast.error(
-        mutationErrorMessage(err, wl("fd.terms.failed", "Couldn't record your acceptance. Please try again.")),
+        mutationErrorMessage(err, wl("fd.terms.failed", "Couldn’t record your acceptance. Please try again.")),
       );
     } finally {
       setSubmitting(false);

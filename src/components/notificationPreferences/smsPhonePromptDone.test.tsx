@@ -1,8 +1,8 @@
 /**
  * DONE MEANS GONE (owner, 2026-10-31, LEAD-PHONE-PROMPT-DONE). She added and confirmed her phone inside the
- * "Add your phone so you don't miss updates" prompt, came back, and the SAME prompt was open, reading "Text alerts:
+ * "Add your phone so you don’t miss updates" prompt, came back, and the SAME prompt was open, reading "Text alerts:
  * On, texts go to (337)..." with only "Turn off text alerts" and "Not now". Rule: after a confirm the prompt says
- * "You're all set, texts go to ..." for about 2 s and closes itself; it never offers Turn off (that is Settings');
+ * "You’re all set, texts go to ..." for about 2 s and closes itself; it never offers Turn off (that is Settings');
  * it never comes back (a remount this session, or a reload, where the server answers not due).
  *
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx |     const t = setTimeout(close, SMS_PROMPT_ALL_SET_MS); |     const t = setTimeout(() => {}, SMS_PROMPT_ALL_SET_MS);
@@ -53,30 +53,30 @@ const mount = (qc: QueryClient) =>
 const fresh = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 describe("the phone prompt closes itself once texts are on, and never comes back", () => {
-  it("confirm inside the prompt: You're all set with the number, no Turn off, closed after ~2 s, dismissed", async () => {
+  it("confirm inside the prompt: You’re all set with the number, no Turn off, closed after ~2 s, dismissed", async () => {
     const qc = fresh();
     const view = mount(qc);
-    expect(await screen.findByText("Add your phone so you don't miss updates")).toBeTruthy();
+    expect(await screen.findByText("Add your phone so you don’t miss updates")).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Turn on text alerts" })).toBeTruthy();
 
     // The phone's YES lands (the card's poll / a refetch brings the stored state back).
     consent = ON;
     await act(async () => { qc.setQueryData(["sms-consent", "u1"], ON); });
-    expect(await screen.findByText(/You're all set, texts go to/)).toBeTruthy();
+    expect(await screen.findByText(/You’re all set, texts go to/)).toBeTruthy();
     expect(screen.getByText("(337) 555-0123")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Turn off text alerts/ })).toBeNull();
     expect(screen.queryByText("Not now")).toBeNull();
 
     // Removed, not merely absent: the all-set line was on screen just above.
-    await waitForElementToBeRemoved(() => screen.queryAllByText(/You're all set/), { timeout: SMS_PROMPT_ALL_SET_MS + 2000 });
+    await waitForElementToBeRemoved(() => screen.queryAllByText(/You’re all set/), { timeout: SMS_PROMPT_ALL_SET_MS + 2000 });
     expect(rpc).toHaveBeenCalledWith("dismiss_sms_phone_prompt");
 
     // Coming back this session (a remount on the same cache): nothing.
     view.unmount();
     mount(qc);
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
-    expect(screen.queryByText("Add your phone so you don't miss updates")).toBeNull();
-    expect(screen.queryByText(/You're all set/)).toBeNull();
+    expect(screen.queryByText("Add your phone so you don’t miss updates")).toBeNull();
+    expect(screen.queryByText(/You’re all set/)).toBeNull();
   }, 10_000);
 
   it("a reload after confirming: the server says not due, so it never opens", async () => {

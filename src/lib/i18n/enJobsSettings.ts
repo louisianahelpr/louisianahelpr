@@ -1,0 +1,35 @@
+/**
+ * /jobs/settings in English (audit 12-1 High #9): the two group heads and every row's title and line, keyed by the row
+ * key in jobsSettingsGroups.tsx ("jset.<key>.label" / "jset.<key>.desc"). Its own chunk (vite.config.ts
+ * I18N_SCREEN_DICTS), registered on import by JobsSettings.tsx. Spanish: esJobsSettings.ts. The English matches
+ * jobsSettingsGroups.tsx word for word (jobsSettingsInSpanish1201.test.tsx checks it).
+ */
+import { addEnglish } from "./enRegistry";
+
+export const enJobsSettings = {
+  "jset.pageTitle": "Jobs settings — Helpr",
+  "jset.group.post": "When you post",
+  "jset.group.work": "When you work",
+  "jset.saved_helpers.label": "Saved Helprs",
+  "jset.saved_helpers.desc": "Rebook favorites with a direct offer",
+  "jset.auto-tip.label": "After a job",
+  "jset.auto-tip.desc": "Automatic tips & instant payment release",
+  "jset.str-settings.label": "Host automation",
+  "jset.str-settings.desc": "Auto-post cleanings on Airbnb / VRBO checkout",
+  "jset.pets.label": "My pets",
+  "jset.pets.desc": "Pet profiles & vet notes",
+  "jset.home-history.label": "Home history",
+  "jset.home-history.desc": "Your home's permanent maintenance record",
+  "jset.schedule.label": "Schedule",
+  "jset.schedule.desc": "Your calendar & upcoming jobs",
+  "jset.availability.label": "Availability",
+  "jset.availability.desc": "Weekly hours & the available-now signal",
+  "jset.instant-book.label": "Instant book",
+  "jset.instant-book.desc": "Let people book you now, at your lowest price (private)",
+  "jset.credentials.label": "Licenses & insurance",
+  "jset.credentials.desc": "Show them for jobs that need a license",
+  "jset.work-record.label": "Work record",
+  "jset.work-record.desc": "Shareable verified earnings document",
+} as const;
+
+addEnglish(enJobsSettings);

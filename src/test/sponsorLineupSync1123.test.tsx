@@ -9,7 +9,8 @@
  *    owner ~6:15 PM via lead. lineup.days is INTERNAL (sign-up tile counts); the public list stays undated.
  *  - Seven new sponsors are in the lineup, on the gift-guides logo row (no logo file yet: initials) and on the 25 Days
  *    sponsors guide as a logo card with a gift-type label (spec: scripts/gift-guide-holiday-b-1120.json sponsorLogoCards),
- *    except Adagio Teas, which is on the owner's guide blocklist (no guide card).
+ *    Adagio Teas is on the owner's guide blocklist; owner 2026-12-01 ~3:10 PM (guides audit S1): it gets its card on the
+ *    sponsors guide only (spec `sponsorsPageOnly`) and stays blocked from every other guide.
  *  - Popsy Clothing's sign-up form said "NOT OK on the wall": it is in src/content/sponsorPublicOff.mjs like Helping
  *    Hands and Sprinkle, so no public surface names it (lineup data, links, logo row).
  */
@@ -43,11 +44,6 @@ describe("25 Days lineup matches the tracker after the 2026-11-23 changes", () =
       expect(brands.has(n), n).toBe(true);
       expect(rows.some((r) => r.name === n), n).toBe(true);
       const card = picks.find((p) => p.name === n);
-      if (n === "Adagio Teas") {
-        // On the owner's guide blocklist since 11-19 (scripts/giftGuideBlocklist.mjs): no guide card, lineup only.
-        expect(card, n).toBeUndefined();
-        continue;
-      }
       expect(card?.sponsor, n).toBe(true);
       expect(card?.href ?? "", n).toMatch(/^https:\/\//);
       expect(SPONSOR_GIFT_TYPES[n], n).toBeTruthy();

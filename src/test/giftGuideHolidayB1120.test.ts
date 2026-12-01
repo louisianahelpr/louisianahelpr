@@ -68,12 +68,15 @@ describe("gift guides holiday audit B", () => {
     const short = (n: string) => n.split(/\s*[:(·]\s*/)[0].replace(/\s*\/.*$/, "").trim();
     const dropped = (n: string) => SPEC.droppedSponsors.some((d: { brand: string }) => fold(n).startsWith(fold(d.brand)));
     // Owner 11-21: a sponsor whose prize, value or delivery is not confirmed is off the sponsors guide until it is.
-    // A brand on the owner's guide blocklist (Adagio Teas, a 25 Days sponsor since 2026-11-23) is on no guide at all.
+    // A brand on the owner's guide blocklist is on no guide at all, except one the spec lists in `sponsorsPageOnly` (Adagio
+    // Teas, owner 2026-12-01 ~3:10 PM, guides audit S1): that one has its card on this sponsors guide only.
     const lineup = [...new Set([...src.matchAll(/\{ brand: "([^"]+)", prize:/g)].map((m) => short(m[1])))].filter((b) => b !== "Louisiana Helpr" && !dropped(b) && !NOT_CONFIRMED.has(b) && !blockedBrand({ brand: b }));
     expect(lineup).not.toContain("Adagio Teas");
     // 103 brands on the lineup on 2026-11-20, one dropped by the owner; 92 confirmed on 2026-11-21 (16 not confirmed yet).
     expect(lineup.length).toBeGreaterThanOrEqual(92);
     const sg = CHUNKS.get("25-days-sponsors")?.picks ?? [];
+    expect(SPEC.sponsorsPageOnly).toEqual(["Adagio Teas"]);
+    expect(sg.filter((p) => p.brand === "Adagio Teas").length).toBe(1);
     // Owner 11-22: every sponsor once named only is a logo card, so the sponsors guide names nobody.
     expect(NAME_ONLY["25-days-sponsors"]).toBeUndefined();
     const named: string[] = [];

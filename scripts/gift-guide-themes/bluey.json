@@ -2014,23 +2014,6 @@
    "ownerAdd": true
   },
   {
-   "id": "BLO190",
-   "name": "tonies Bluey Imagination and Creative Play 3-Figure Set",
-   "brand": "Bluey",
-   "line": "Toys and playsets for a Bluey fan.",
-   "href": "https://go.shopmy.us/p-110721576",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/tonies-bluey-imagination-and-creative-play-3-figure-set-macys-d776f4.webp",
-   "store": "store-macys",
-   "price": 49.99,
-   "priceAt": "2026-11-24",
-   "section": "Toys and playsets",
-   "sectionId": "bluey-toys-and-playsets",
-   "was": 59.99,
-   "commission": 16,
-   "age": "3+",
-   "ownerAdd": true
-  },
-  {
    "id": "BLO191",
    "name": "Bluey Blind Box 24-Piece Holiday Advent Calendar",
    "brand": "Bluey",
@@ -5058,6 +5041,13 @@
     "JCPenney links on this guide are Mavely links this lane cannot make (no other store link found)",
     "no link",
     "no photo"
+   ]
+  },
+  {
+   "id": "BLO190",
+   "name": "tonies Bluey Imagination and Creative Play 3-Figure Set",
+   "why": [
+    "duplicate: same item as BLO04 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
    ]
   }
  ]

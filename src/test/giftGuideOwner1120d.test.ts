@@ -36,6 +36,11 @@ type Pick = { name: string; brand?: string; href: string; image?: string; line?:
 const DIR = "src/content/giftGuidePicks";
 const CHUNKS = new Map<string, Pick[]>(readdirSync(DIR).filter((f) => f.endsWith(".json")).map((f) => [f.slice(0, -5), (JSON.parse(readFileSync(`${DIR}/${f}`, "utf8")) as { picks: Pick[] }).picks]));
 const GUIDES = [...CHUNKS.entries()].filter(([slug]) => !slug.startsWith("store-"));
+// Owner 2026-12-01 ~3:10 PM (guides audit S1): a blocked brand the sponsors spec lists in `sponsorsPageOnly` (Adagio Teas, a
+// Dec 25 sponsor) has ONE sponsor card on /gift-guides/25-days-sponsors and stays blocked on every other page. The list itself is
+// pinned to ["Adagio Teas"] in src/test/guidesAuditOwnerAnswers1201.test.ts.
+const SPONSORS_PAGE_ONLY: string[] = JSON.parse(readFileSync("scripts/gift-guide-holiday-b-1120.json", "utf8")).sponsorsPageOnly;
+const sponsorsPageOnly = (slug: string, p: { brand?: string; sponsor?: boolean; store?: string }) => slug === "25-days-sponsors" && p.sponsor === true && p.store === "sponsor" && SPONSORS_PAGE_ONLY.includes(p.brand ?? "");
 const NAMED = [/heydude austin lift/i, /bombas sunday slipper|^sunday slipper$/i, /surf terry shep/i, /sandy cove/i, /michael kors logo small nylon crossbody/i, /yeti x ten thousand/i, /\brainscape\b/i, /wicked good moccasin/i, /lill?y pulitzer/i, /vineyard vines/i];
 
 describe("gift guides: owner 11-20 removals and style rules", () => {
@@ -46,7 +51,7 @@ describe("gift guides: owner 11-20 removals and style rules", () => {
     // Her HEYDUDE moved to its Walmart link 11-29 (scripts/giftGuideWalmart1129.mjs): still her own kept pick.
     const ownerKept = (slug: string, p: Pick) => slug === "her" && HER_1121.some((r) => r.href === p.href || walmartSwitch1129(r)?.href === p.href);
     expect(CHUNKS.get("her")?.filter((p) => /austin lift/i.test(p.name)).length).toBe(1);
-    const hits = [...CHUNKS.entries()].flatMap(([slug, picks]) => picks.filter((p) => !ownerKept(slug, p)).filter((p) => NAMED.some((re) => re.test(`${p.brand ?? ""} ${p.name}`)) || /p-107836771\b/.test(p.href) || OWNER_REMOVED(p) || blockedBrand(p)).map((p) => `${slug}: ${p.name}`));
+    const hits = [...CHUNKS.entries()].flatMap(([slug, picks]) => picks.filter((p) => !ownerKept(slug, p)).filter((p) => NAMED.some((re) => re.test(`${p.brand ?? ""} ${p.name}`)) || /p-107836771\b/.test(p.href) || OWNER_REMOVED(p) || (blockedBrand(p) && !sponsorsPageOnly(slug, p))).map((p) => `${slug}: ${p.name}`));
     expect(hits).toEqual([]);
   });
 

@@ -1,6 +1,12 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## Guides audit 12-1 calls (2026-12-01 ~3:10 PM, owner pop-up)
+- 2026-12-01 ~3:10 PM (owner, pop-up): the 9 gift-guide picks that only resellers sell on Walmart now (X1) are HIDDEN until Walmart sells them again, never deleted: the ORARAER gun safe (Him), the Barbie Skipper stroller set and Stroll & Play Pups (Kids), the Snoopy 1:64 truck (Monster Jam), LEGO Bluey Beach & Family Car Trip (Bluey, LEGO), the Pillow Pets Bluey and the Bluey toddler blanket set (Bluey), the Rumi 6-inch figure (KPop Demon Hunters) and the DK Festive Calendar (Pokémon). The KPop Demon Hunters and Bluey covers are redrawn without them. Hide list scripts/giftGuideSoldOut1201.mjs. Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
+- 2026-12-01 ~3:10 PM (owner, pop-up): For Her (H1) drops the Kitsch Cherry Blossom Dermaplaners and the Glow Recipe Fruit Babies kit; the Kitsch bonnet, the LANEIGE mask and the medicube pads stay. Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
+- 2026-12-01 ~3:10 PM (owner, pop-up): a product listed twice on a theme guide (T1, T2, T4, T5, T7) is one card at the cheapest store; the extra cards are held in the guide's rows file under `skipped` (Monster Jam, Cars, Bluey, Melissa & Doug). Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
+- 2026-12-01 ~3:10 PM (owner, pop-up): Adagio Teas (S1, Frosty's Faves Sampler, a Dec 25 sponsor) gets a card on /gift-guides/25-days-sponsors ONLY and stays on the guide blocklist for Her, Him, Kids and every other guide (spec `sponsorsPageOnly` in scripts/gift-guide-holiday-b-1120.json). Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
+
 ## Walk 12-1 calls (2026-12-01 ~1:58 PM, owner pop-up)
 - 2026-12-01 ~1:58 PM (owner, pop-up): the Jobs filter keeps no sign-up link (unchanged).
 - 2026-12-01 ~1:58 PM (owner, pop-up): the Post a job step stays named "Budget" (unchanged).

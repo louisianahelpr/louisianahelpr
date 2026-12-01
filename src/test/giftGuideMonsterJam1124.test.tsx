@@ -111,7 +111,10 @@ describe("the Monster Jam gift guide's data (owner 2026-11-24)", () => {
     // sweep rows MJS65 + MJS66 (pajama cap, owner 11-20) and MJS132 (site jigsaw cap, owner 11-19) are held too.
     // Guides audit 1126: four duplicates held (MJ91 = MJO36, MJS155 = MJJ16). Lander 11-26 (owner rule: no owner pick is ever
     // removed): her JCPenney MJJ37 and MJJ32 stay, and their Macy's twins MJS156 and MJS153 are the copies held.
-    expect(ROWS_FILE.skipped.map((s) => s.id).sort()).toEqual(["MJ66", "MJ91", "MJS132", "MJS153", "MJS155", "MJS156", "MJS65", "MJS66"]);
+    // Owner 12-01 ~3:10 PM (guides audit answers T1, T2: "one card each at the cheapest store"): the two extra cards of
+    // the 5-truck Hot Wheels set (MJO30, her JCPenney MJJ32) and of the LEGO Fire and Ice set (MJS89, MJL01) are held too.
+    // Her own answer overrides the 11-26 "no owner pick is ever removed" note for MJJ32. Guard: guidesAuditOwnerAnswers1201.
+    expect(ROWS_FILE.skipped.map((s) => s.id).sort()).toEqual(["MJ66", "MJ91", "MJJ32", "MJL01", "MJO30", "MJS132", "MJS153", "MJS155", "MJS156", "MJS65", "MJS66", "MJS89"]);
     // Owner 12-01 ("Hide until back", scripts/giftGuideSoldOut1201.mjs): the boys pajama set, sold out in every size, keeps
     // its row here and leaves the page until it is back.
     expect(MONSTER_JAM_ROWS_1124.some((r) => r.href === "https://walmrt.us/4j3ikWo")).toBe(true);

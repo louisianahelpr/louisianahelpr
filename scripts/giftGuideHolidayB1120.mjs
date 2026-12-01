@@ -162,13 +162,16 @@ export function applyHolidayB1120(pageList, deals, spec, ctx) {
     const image = g.image ?? row?.logo;
     return { name, brand: name, line: `${g.gift}.`, gift: g.gift, href, ...(image ? { image } : {}), store: "sponsor", sponsor: true };
   };
+  const sponsorsPageOnly = (brand) => (spec.sponsorsPageOnly ?? []).some((b) => fold(brand).startsWith(fold(b)));
   const cards = [];
   const sgList = page(SG);
   for (const brand of ctx.lineup ?? []) {
     if (dropped(brand)) continue;
     // A brand on the owner's guide blocklist (scripts/giftGuideBlocklist.mjs) gets no card or name on any guide, even as
-    // a 25 Days sponsor (Adagio Teas: blocked 11-19, a Dec 25 sponsor since 2026-11-23). The /25days lineup still lists it.
-    if (ctx.blockedBrand?.({ brand })) continue;
+    // a 25 Days sponsor. The /25days lineup still lists it. Owner 2026-12-01 ~3:10 PM (guides audit S1): a blocked
+    // brand the spec lists in `sponsorsPageOnly` (Adagio Teas: blocked 11-19, a Dec 25 sponsor since 2026-11-23) gets
+    // its one card here, on the sponsors guide only; the blocklist still keeps it off every other guide.
+    if (ctx.blockedBrand?.({ brand }) && !sponsorsPageOnly(brand)) continue;
     const mine = sgList.filter(sponsorOf(brand, spec.lineupAlias));
     let pick = mine[0];
     // A sponsor in `sponsorNameOnly` is named here, never carded twice (Hilma's probiotic keeps its one guide spot).

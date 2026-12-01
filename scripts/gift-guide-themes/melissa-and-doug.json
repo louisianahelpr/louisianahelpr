@@ -255,22 +255,6 @@
    "age": "3+"
   },
   {
-   "id": "MK098",
-   "name": "Melissa & Doug Sticker WOW! Activity Pad & Stamper",
-   "brand": "Melissa & Doug",
-   "line": "A little Melissa & Doug gift for the stocking.",
-   "href": "https://go.shopmy.us/p-110720143",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/melissa-doug-sticker-wow-activity-pad-stamper-kohls-1e354f.webp",
-   "store": "store-kohls",
-   "price": 9.09,
-   "priceAt": "2026-11-24",
-   "section": "Stocking stuffers under $10",
-   "sectionId": "melissa-and-doug-stocking-stuffers-under-10",
-   "was": 12.99,
-   "commission": 12,
-   "age": "3+"
-  },
-  {
    "id": "MDT03",
    "name": "Melissa & Doug Poke-a-Dot: The Night Before Christmas Board Book",
    "brand": "Melissa & Doug",
@@ -4677,6 +4661,13 @@
     "Kohl's price unverified (Kohl's blocks reads) and no product photo; the review flagged it",
     "no link",
     "no photo"
+   ]
+  },
+  {
+   "id": "MK098",
+   "name": "Melissa & Doug Sticker WOW! Activity Pad & Stamper",
+   "why": [
+    "duplicate: same item as MS068 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
    ]
   }
  ]

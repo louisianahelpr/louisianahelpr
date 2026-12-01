@@ -307,10 +307,10 @@ const AccountBanned = () => {
           <Button asChild variant="ghost" className="w-full" size="sm">
             <Link to="/rules">{wordInLang("fd.ban.rules", "Review platform Rules")}</Link>
           </Button>
-          {/* Walk 12-1 #63: the legal pages a suspended member may need, next to Rules (all public, no sign-in). */}
-          <p className="flex justify-center gap-4 text-ds-13" data-banned-legal="">
-            <Link to="/terms" className="link-standard">{wordInLang("fd.ban.terms", "Terms")}</Link>
-            <Link to="/privacy" className="link-standard">{wordInLang("fd.ban.privacy", "Privacy")}</Link>
+          {/* Audit 12-1 #63: the Terms and Privacy too, both public routes a suspended account can open. */}
+          <p className="flex justify-center gap-4 text-ds-12" data-banned-legal="">
+            <Link to="/terms" className="underline underline-offset-2 inline-flex min-h-11 items-center" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>{wordInLang("fd.ban.terms", "Terms")}</Link>
+            <Link to="/privacy" className="underline underline-offset-2 inline-flex min-h-11 items-center" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>{wordInLang("fd.ban.privacy", "Privacy")}</Link>
           </p>
         </div>
       </div>

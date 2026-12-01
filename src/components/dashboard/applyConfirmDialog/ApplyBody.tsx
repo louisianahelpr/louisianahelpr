@@ -260,8 +260,8 @@ export function ApplyBody({
     // pitch and keep the step up with a clear retry affordance instead.
     if (!online) {
       if (applyMessage && draftKey) safeStorage.setItem(draftKey, applyMessage);
-      errorToast("You're offline", {
-        description: "We saved your message. Try again once you're back online.",
+      errorToast(wordInLang("jh.ap.offline", "You're offline"), {
+        description: wordInLang("jh.ap.offlineBody", "We saved your message. Try again once you're back online."),
         critical: true,
         id: OFFLINE_TOAST_ID,
         onRetry: () => {
@@ -535,7 +535,7 @@ export function ApplyBody({
           className="flex-1 min-w-0 h-14 px-4 group disabled:opacity-60"
         >
           <span>
-            {applyLoading ? "Applying…" : !online ? "Try again" : applyLabel}
+            {applyLoading ? wordInLang("jh.ap.applying", "Applying…") : !online ? wordInLang("jh.ap.tryAgain", "Try again") : applyLabel}
           </span>
         </Button>
       </div>

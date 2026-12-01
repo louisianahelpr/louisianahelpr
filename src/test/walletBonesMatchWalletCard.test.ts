@@ -60,10 +60,15 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
     expect(ghosts.length).toBeGreaterThan(4);
     expect(ghosts).toContain("Wallet");
     expect(ghosts).toContain("clearing soon");
+    // Home & account 11-30: WalletCard reads its words from enMoneyPages; the bones carry those English words.
     const wallet = read("components/profile/earningsTab/WalletCard.tsx");
-    expect(wallet).toMatch(/>\s*Wallet\s*</);
-    expect(wallet).toMatch(/>\s*clearing soon\s*</);
-    expect(wallet).toContain("return `on its way · reaches your bank ${dayWords(");
+    const words = readFileSync(resolve(__dirname, "..", "lib/i18n/enMoneyPages.ts"), "utf8");
+    expect(wallet).toMatch(/>\s*\{t\("mny\.w\.title"\)\}\s*</);
+    expect(words).toContain('"mny.w.title": "Wallet",');
+    expect(wallet).toMatch(/>\s*\{t\("mny\.w\.clearing"\)\}\s*</);
+    expect(words).toContain('"mny.w.clearing": "clearing soon",');
+    expect(wallet).toContain('if (onWay) return tr("mny.w.onWay", { day: dayWords(');
+    expect(words).toContain('"mny.w.onWay": "on its way · reaches your bank {day}",');
     expect(ghosts.some((g) => /^on its way · reaches your bank [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(g))).toBe(true);
   });
 

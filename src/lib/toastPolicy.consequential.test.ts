@@ -76,8 +76,9 @@ describe("the consequential call sites still use it", () => {
   // the confirmations the audit found silently suppressed; if one is quietly
   // reverted to `toast.success`, it goes dark again with no other test noticing.
   const SITES: Array<[string, string]> = [
-    ["src/components/profile/PasswordResetCard.tsx", "Reset link sent to"],
-    ["src/components/profile/SecurityTab.tsx", "to confirm your new address"],
+    // Home & account 11-30: these two read their words from enAccount (sec.pwSent "Reset link sent to …", sec.checkInbox "… to confirm your new address").
+    ["src/components/profile/PasswordResetCard.tsx", 't("sec.pwSent"'],
+    ["src/components/profile/SecurityTab.tsx", 't("sec.checkInbox"'],
     ["src/components/profile/SubscriptionTab.tsx", "Membership status refreshed."],
     ["src/pages/posts/postedJobCard/PostedJobActions.tsx", "Dispute resolved — payment released"],
     ["src/pages/jobs/appliedJobCard/DisputedSection.tsx", "the payment is off hold"],

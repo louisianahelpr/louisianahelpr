@@ -78,7 +78,8 @@ describe("design audit area 09: the account screens follow the member's language
     expect(keys.length).toBeGreaterThan(40);
     for (const k of keys) {
       expect(esAccount[k], k).toBeTruthy();
-      if (!/^acct\.(profile)$/.test(k)) expect(esAccount[k], k).not.toBe(enAccount[k]);
+      // Home & account 11-30: the Face ID lock wait choices "1 min" / "5 min" are the same abbreviation in Spanish.
+      if (!/^(acct\.(profile)|sec\.grace(1|5))$/.test(k)) expect(esAccount[k], k).not.toBe(enAccount[k]);
     }
   });
 

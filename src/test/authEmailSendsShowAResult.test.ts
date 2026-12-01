@@ -39,9 +39,10 @@ const VISIBLE_RESULT: Record<string, { marker: string; test: string; proof: stri
     proof: "a successful send shows Check your inbox",
   },
   "src/components/profile/PasswordResetCard.tsx": {
-    marker: "confirmConsequential(`Reset link sent to",
+    // Home & account 11-30: the words come through t(); en "sec.pwSent" is "Reset link sent to {email}.".
+    marker: 'confirmConsequential(t("sec.pwSent"',
     test: "src/lib/toastPolicy.consequential.test.ts",
-    proof: "Reset link sent to",
+    proof: 't("sec.pwSent"',
   },
   // A3-I5 (batch 3): the delete-account "is it really you?" code. The send is in the helper; the dialog step shows it.
   "src/lib/deleteAccountReauth.ts": {

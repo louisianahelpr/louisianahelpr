@@ -51,7 +51,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.payoutHistorySub": "Cada pago a su banco y lo que incluyó",
   "mny.receipts": "Recibos",
   "mny.receiptsSub": "Lo que pagó, montos que debe y formularios de impuestos",
-  "mny.sales": "Ventas de Declutter",
+  "mny.sales": "Vendidos en Declutter",
   "mny.salesFailed": "No pudimos cargar sus ventas de Declutter.",
   "mny.sold": "Vendido: {title}",
   "mny.salePaidOn": "Pagado el {date}",

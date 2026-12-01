@@ -58,7 +58,7 @@ function credentialCategoryPhraseEs(): string {
   const names = JOB_CATEGORY_VALUES
     .filter((value) => CREDENTIAL_TIER_CATEGORIES.has(value))
     .map((value) => {
-      const es = wordInLang(`jc.${value}`, JOB_CATEGORY_LABELS[value]);
+      const es = wordInLang(`jc.${value}`, JOB_CATEGORY_LABELS[value] ?? value);
       return /^[A-Z0-9]+$/.test(es) ? es : es.toLowerCase();
     });
   if (names.length <= 1) return names[0] ?? "";

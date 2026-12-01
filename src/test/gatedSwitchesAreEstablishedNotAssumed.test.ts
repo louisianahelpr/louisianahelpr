@@ -36,6 +36,7 @@ const JOURNEYS = join(root, "e2e/journeys");
 
 // The Quiet hours card moved to its own file (Q806); its switches are still the tab's.
 const prefsSrc = readFileSync(PREFS, "utf8") + "\n" + readFileSync(join(root, "src/components/notificationPreferences/QuietHoursCard.tsx"), "utf8") + "\n" + readFileSync(join(root, "src/components/notificationPreferences/SavedHelprNudgeCard.tsx"), "utf8");
+const prefsWords = readFileSync(join(root, "src/lib/i18n/enNotifPrefs.ts"), "utf8");
 
 /**
  * Child switches, derived from the component rather than hand-listed: any
@@ -44,9 +45,15 @@ const prefsSrc = readFileSync(PREFS, "utf8") + "\n" + readFileSync(join(root, "s
 function gatedChildLabels(): string[] {
   const out: string[] = [];
   // Each SwitchRow spans from its `disabled={…}` to its `ariaLabel="…"`.
-  for (const m of prefsSrc.matchAll(/disabled=\{([^}]*)\}\s*\n\s*ariaLabel="([^"]+)"/g)) {
+  // Home & account 11-30: a label may come from the dictionary (ariaLabel={t("np.sh.aria")}); read its English.
+  const enWord = (key: string) => {
+    const hit = prefsWords.match(new RegExp(`"${key.replace(/\./g, "\\.")}":\\s*"([^"]+)"`));
+    expect(hit, `${key} has no English in enNotifPrefs.ts`).not.toBeNull();
+    return hit![1];
+  };
+  for (const m of prefsSrc.matchAll(/disabled=\{([^}]*)\}\s*\n\s*ariaLabel=(?:"([^"]+)"|\{t\("([^"]+)"\)\})/g)) {
     const cond = m[1];
-    if (/prefs\.\w+/.test(cond)) out.push(m[2]);
+    if (/prefs\.\w+/.test(cond)) out.push(m[2] ?? enWord(m[3]));
   }
   return out;
 }

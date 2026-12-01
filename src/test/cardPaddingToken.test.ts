@@ -38,6 +38,7 @@ const AUTH_CARD = "AuthShell centred card: its own p-5 sm:p-6 lg:p-10 scale, not
 // @two-way src/test/cardPaddingToken.test.ts:stale baseline entry ${f}
 const ALLOWED: Record<string, { n: number; why: string }> = {
   "src/components/LoginRouteSkeleton.tsx": { n: 1, why: AUTH_CARD },
+  "src/pages/auth/completeProfile/ConsentStep.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/ForgotPassword.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/Login.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/ResetPassword.tsx": { n: 1, why: AUTH_CARD },

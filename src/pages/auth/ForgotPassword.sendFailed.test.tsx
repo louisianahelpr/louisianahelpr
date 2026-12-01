@@ -49,12 +49,12 @@ describe("ForgotPassword: a send that never reached the server says so", () => {
     it(`${label}: inline error, no "Check your inbox"`, async () => {
       resetMock.mockResolvedValue({ error: err });
       submit();
-      expect(await screen.findByText(/couldn't send it\. check your connection and try again/i)).toBeInTheDocument();
+      expect(await screen.findByText(/couldn[’']t send it\. check your connection and try again/i)).toBeInTheDocument();
       expect(screen.queryByText(/check your inbox/i)).toBeNull();
       expect(events()).toEqual(["password_reset_requested", "password_reset_failed:transport"]);
       // Typing again clears the error.
       fireEvent.change(screen.getByLabelText(/email/i), { target: { value: EMAIL + "x" } });
-      expect(screen.queryByText(/couldn't send it/i)).toBeNull();
+      expect(screen.queryByText(/couldn[’']t send it/i)).toBeNull();
     });
   }
 
@@ -62,14 +62,14 @@ describe("ForgotPassword: a send that never reached the server says so", () => {
     resetMock.mockResolvedValue({ error: Object.assign(new Error("User not found"), { name: "AuthApiError", status: 400 }) });
     submit();
     expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
-    expect(screen.queryByText(/couldn't send it/i)).toBeNull();
+    expect(screen.queryByText(/couldn[’']t send it/i)).toBeNull();
   });
 
   it("success shows the sent screen and no error", async () => {
     resetMock.mockResolvedValue({ error: null });
     submit();
     expect(await screen.findByText(/check your inbox/i)).toBeInTheDocument();
-    expect(screen.queryByText(/couldn't send it/i)).toBeNull();
+    expect(screen.queryByText(/couldn[’']t send it/i)).toBeNull();
     expect(events()).toEqual(["password_reset_requested", "password_reset_sent"]);
     expect(JSON.stringify(track.mock.calls)).not.toContain(EMAIL);
   });

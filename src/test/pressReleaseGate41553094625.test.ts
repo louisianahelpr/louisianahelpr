@@ -164,7 +164,9 @@ describe("4. a11y-prod excuses the earnings error only when it aborted stripe-pa
     expect(code("src/pages/profile/PayoutHistory.tsx")).toMatch(/useEarningsData\(/);
     expect(code("src/components/profile/earningsTab/useEarningsData.ts")).toMatch(/functions\.invoke<StripePayoutData>\("stripe-payouts"/);
     // And the copy excused is the copy the screen shows.
-    expect(code("src/pages/profile/PayoutHistory.tsx")).toMatch(/title="We couldn't load your payouts\."/);
+    // Home & account 11-30: the title reads mny.ph.failed, whose English is that copy.
+    expect(code("src/pages/profile/PayoutHistory.tsx")).toMatch(/title=\{t\("mny\.ph\.failed"\)\}/);
+    expect(code("src/lib/i18n/enMoneyPages.ts")).toMatch(/"mny\.ph\.failed": "We couldn't load your payouts\."/);
   });
 
   it("removes only that copy: another error on the same screen still fails", () => {

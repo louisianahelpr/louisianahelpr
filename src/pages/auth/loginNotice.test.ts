@@ -31,7 +31,7 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
   it("names each page in the same pattern, with no Create an account sentence", () => {
     const cases: [string, string][] = [
       ["/home", "Log in to see your Home."],
-      ["/profile?tab=settings", "Log in to see your profile."],
+      ["/profile?tab=settings", "Log in to see your settings."], // home 11-30 #97: a You tab names the tab
       ["/jobs?tab=posted", "Log in to see your jobs."],
       ["/post-job?category=cleaning", "Log in to post a job."],
       ["/shops", "Log in to see Shops."],

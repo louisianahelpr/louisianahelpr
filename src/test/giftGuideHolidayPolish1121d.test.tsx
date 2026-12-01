@@ -222,8 +222,9 @@ describe("owner 11-21: a deals day in subsections by type", () => {
     const { container } = render(<MemoryRouter><GiftGuideDeals day={day} now={new Date("2026-11-21T18:00:00Z")} /></MemoryRouter>);
     await waitFor(() => expect(container.querySelector("[data-gift-deal]")).not.toBeNull());
     // Polish audit 1122 #12: a code a Top deal card already shows gets no second card here.
-    const onDeals = new Set([...container.querySelectorAll("[data-gift-deal-list] [data-gift-code-copy]")].map((c) => c.getAttribute("data-gift-code-copy")!.toUpperCase()));
-    const codes = codesOn(day.day).filter((c) => !onDeals.has(c.code.toUpperCase()));
+    // cm-fix-1130: keyed by the card's store AND code, so one store's CYBER20 never hides another store's CYBER20.
+    const onDeals = new Set([...container.querySelectorAll("[data-gift-deal-list] [data-gift-code-copy]")].map((c) => `${c.closest("[data-gift-deal]")!.getAttribute("data-gift-deal")!.toLowerCase()}|${c.getAttribute("data-gift-code-copy")!.toUpperCase()}`));
+    const codes = codesOn(day.day).filter((c) => !onDeals.has(`${c.store.toLowerCase()}|${c.code.toUpperCase()}`));
     const sub = container.querySelector("section[data-gift-deal-sub='codes']");
     if (codes.length === 0) expect(sub).toBeNull();
     else {

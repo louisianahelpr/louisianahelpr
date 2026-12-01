@@ -7,6 +7,7 @@
  *
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | optIn ? { ...args, p_lang: getLang() } : args | args
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |       if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args); |       void 0;
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | font-semibold">{t("np.sms.codeLabel")}</Label> | font-semibold">Code from the text</Label>
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -65,6 +66,11 @@ describe("Q2870: the text-alerts opt-in says which language its consent was show
     await optIn();
     await waitFor(() => expect(setCalls()).toHaveLength(1));
     expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123", p_lang: "es" });
+    // Round 2 (audit 11-30 #8 rest): the waiting step reads Spanish too, carrier keyword YES kept.
+    expect(await screen.findByText(/Le enviamos un texto al/)).toBeTruthy();
+    expect(screen.getByText("Código del texto")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancelar esta solicitud" })).toBeTruthy();
+    expect(screen.queryByText(/We texted|Code from the text|Cancel this request/)).toBeNull();
   });
 
   it("English box: p_lang 'en'", async () => {

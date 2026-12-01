@@ -10,7 +10,7 @@
  *
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |             onClick={() => setAskStop(true)} |             onClick={() => { void save(false); }}
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |     if (wasWaiting.current && optedIn) setJustConfirmed(true); |     void 0;
- * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | : cancellingRequest ? "Request cancelled. Text alerts stay off." : "Text alerts are off.", | : "Text alerts are off.",
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | : cancellingRequest ? t("np.sms.cancelled") : t("np.sms.offToast"), | : t("np.sms.offToast"),
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";

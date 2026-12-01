@@ -326,7 +326,9 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Princess FreeSip $25 to $50; the Nex Playground ($209, now Walmart) stays $100 and up.
       // 12-01 sweep: 41 Kids prices moved (JCPenney, Macy's, Walmart reads) and 11 sold-out Kids picks are hidden until back.
       // 12-01 round 2: more Kids prices moved and 3 more hidden (the Meta Quest and Toniebox stay for the Kids cover).
-      kids: { "Stocking stuffers under $10": 42, "Under $25": 102, "$25–$50": 53, "$50–$75": 26, "$75–$100": 10, "$100+": 31 },
+      // covers-swaps-1201: the Grinch pajamas and the two robes ($5.40, $6.30, $6.30) are back on in-stock sizes (Stocking
+      // stuffers +3); the Meta Quest ($382.49) and Toniebox ($99.97 shows $100) hide once off the Kids cover ($100 and up -2).
+      kids: { "Stocking stuffers under $10": 45, "Under $25": 102, "$25–$50": 53, "$50–$75": 26, "$75–$100": 10, "$100+": 29 },
       // Batch 2c: Her + Good Molecules ($18), BISSELL Little Green Mini, Drowsy, Diptyque ($80-$90), Madewell, Oura ($158, $399).
       // 11-22 (owner 11-22 screenshot list, builder-guide-adds-2): Her + Pilot G2, the L'Oreal mask, the Mom book, Loop,
       // Mrs. Meyer's, Downy, Scrub Mommy, the croc makeup bag, Anker, the Stanley food jar, Dae, Touchland and the LUSH bar
@@ -376,7 +378,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // the $13.23 medicube pads, $17.60 Kitsch bonnet and $18 LANEIGE mask Under $25.
       // 12-01 sweep: 14 Her prices moved (the Loritta scarf $8.96 -> $12.99 leaves Stocking stuffers) and her 8 sold-out picks are hidden until back.
       // 12-01 round 2: more Her prices moved and 26 more hidden (Kiehl's, Lancome and others sold out on Amazon).
-      her: { "Stocking stuffers under $10": 25, "Under $25": 69, "$25–$50": 54, "$50–$75": 24, "$75–$100": 18, "$100+": 35 },
+      // covers-swaps-1201: the $25 pink Crocs Cozzzy is back on an in-stock size ($25 to $50 +1).
+      her: { "Stocking stuffers under $10": 25, "Under $25": 69, "$25–$50": 55, "$50–$75": 24, "$75–$100": 18, "$100+": 35 },
     };
     expect(Object.fromEntries(low.map((x) => [x.title, x.dollars.length])), slug).toEqual(COUNTS[slug]);
   });

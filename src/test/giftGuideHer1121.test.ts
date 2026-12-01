@@ -164,7 +164,7 @@ const STEALS_1124 = ["https://go.shopmy.us/p-110125767", "https://go.shopmy.us/p
 /** Her owner pick 11-25 (owner via the lead ~4:15 PM): the Festive Factory puzzle, her own Later link, our first Later sale. */
 const OWNER_1125 = ["https://mavely.app.link/Etc8x0jLk8b"];
 /** Her owner picks 11-26 (owner via the lead ~1:35 AM and ~2:10 AM): the six women's items in her Walmart Black Friday carousel screenshots and the RetroAudio record player from her Walmart Creator screenshots, Walmart Creator links. */
-const OWNER_1126 = ["https://walmrt.us/4zFKs8B", "https://walmrt.us/4fsKWaE", "https://walmrt.us/49hvnz1", "https://walmrt.us/4f01xT8", "https://walmrt.us/4jgbfSw", "https://walmrt.us/4zHKVqA", "https://walmrt.us/4j3rR1c"];
+const OWNER_1126 = ["https://walmrt.us/4zFKs8B", "https://walmrt.us/4fsKWaE", "https://walmrt.us/49hvnz1", "https://walmrt.us/4joeVlg", "https://walmrt.us/4jgbfSw", "https://walmrt.us/4zHKVqA", "https://walmrt.us/4j3rR1c"];
 /** TikTok Shop via CJ 11-26 (HER_OWNER_1126_ROWS, tiktok-adds-1126): the Glow Recipe Fruit Babies Glow & Soothe Kit, TikTok product 1729978049055265593. */
 const TIKTOK_1126 = ["https://www.anrdoezrs.net/click-101930553-17099898?url=https%3A%2F%2Fwww.tiktok.com%2Fview%2Fproduct%2F1729978049055265593%3Fchain_key%3D%257B%2522t%2522%253A1%252C%2522k%2522%253A%2522000000000000000007528530629727586062%2522%252C%2522sc%2522%253A%2522OPEN_API%2522%257D%26scene%3Dpdp%26utm_source%3Dopen_api%26trackParams%3D%257B%2522enter_from_info%2522%253A%2522product_share_outside%2522%252C%2522source_page_type%2522%253A%2522product_share%2522%252C%2522enable_shop_tab_popup%2522%253A1%257D%26share_app_id%3D1233&cjsku=1729978049055265593"];
 /** Trending adds 11-26 (HER_TRENDING_1126_ROWS, trending-adds2-1126): medicube pads (Amazon), LANEIGE Lip Sleeping Mask (Kohl's) and the two Kitsch cherry items (mykitsch.com). */
@@ -196,8 +196,8 @@ describe("For Her = the owner's saves (11-21)", () => {
     // links, not the count.
     expect(AMAZON_BEAUTY_1124_ASINS.length).toBe(48);
     expect(SAVED.size).toBe(259);
-    expect(SAVED.size - ON_SALE.size).toBe(34); // 8 hidden in the sweep's round 1, 26 in round 2 (2026-12-01)
-    expect(page.length).toBe(259 - 34);
+    expect(SAVED.size - ON_SALE.size).toBe(33); // 7 hidden in the sweep's round 1 (8, less the Crocs Cozzzy back on its in-stock Walmart size 12-01), 26 in round 2 (2026-12-01)
+    expect(page.length).toBe(259 - 33);
     for (const gone of Object.keys(SWITCHED_1124)) expect(page.some((p) => p.href === gone), gone).toBe(false);
     // The 12 Her picks moved Amazon -> Walmart 11-29 left their Amazon links (the count is unchanged).
     expect(WALMART_SWITCH_1129.filter((r) => r.guide === "her").length).toBe(12);
@@ -246,7 +246,7 @@ describe("For Her = the owner's saves (11-21)", () => {
     const amazon = page.filter(isAmazon);
     const shopmy = page.filter((p) => !isAmazon(p));
     expect(amazon.length).toBe(104); // - her 26 Amazon picks sold out and hidden 12-01 (round 2, scripts/giftGuideSoldOut1201.mjs); 130 before: 142 - the 12 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs); + the medicube pads (trending adds 11-26); 93 before her 48 Amazon beauty picks of 11-24 (AMAZON_BEAUTY_1124_ASINS); 80 + her 20 Amazon second keeps of 11-23 (Capri Blue included), minus the 7 moved off Amazon 11-24 (SWITCHED_1124, the YETI Daytrip the 7th; 2026-11-24)
-    expect(shopmy.length).toBe(121); // - her 8 sold-out picks hidden 12-01 (scripts/giftGuideSoldOut1201.mjs); 129 before: + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
+    expect(shopmy.length).toBe(122); // - her 7 sold-out picks hidden 12-01 (8, less the Crocs Cozzzy back on its in-stock Walmart size) (scripts/giftGuideSoldOut1201.mjs); 129 before: + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
     const captured = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     for (const p of amazon) {
       expect(p.price, p.name).toBe(captured.get(p.href));

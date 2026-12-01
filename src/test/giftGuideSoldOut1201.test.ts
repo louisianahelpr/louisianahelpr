@@ -44,10 +44,10 @@ const READ: [string, string, number, string][] = [
 ];
 
 describe("12-01 sweep: changed prices", () => {
-  it("lists every changed price on a live guide (311 links: 205 round 1 + 106 round 2, each a real price)", () => {
+  it("lists every changed price on a live guide (316 links: 205 round 1 + 106 round 2 + 5 Walmart size swaps, each a real price)", () => {
     const n = Object.keys(PRICES_1201).length;
     expect(n).toBeGreaterThan(200);
-    expect(n).toBe(311);
+    expect(n).toBe(316);
     for (const p of Object.values(PRICES_1201)) expect(p > 0 && p < 100000 && Math.abs(Math.round(p * 100) - p * 100) < 1e-6).toBe(true);
   });
 
@@ -106,16 +106,66 @@ describe("12-01 sweep: same item, in-stock size (round 2)", () => {
   });
 });
 
+// The 12 Walmart size swaps (covers-swaps-1201): [guide, old link (sold-out size), new walmrt.us link (in-stock size,
+// made in Walmart Creator, header-checked to its walmart.com/ip id), price read 12-01, name start]. Copied from
+// ~/.lh-shots/covers-swaps-1201/links.txt and OWNER-SOLD-OUT.md, not from the module, so the check is two-way.
+const WALMART_SWAPS: [string, string, string, number, string][] = [
+  ["her", "4f01xT8", "4joeVlg", 25, "Crocs Classic Cozzzy Slippers"],
+  ["kids", "4zETfHG", "4A4P08M", 5.4, "Grinch Toddler Pajama Set"],
+  ["kids", "4jaUUPc", "4ABtEAZ", 6.3, "Strawberry Shortcake Toddler Fleece Robe"],
+  ["kids", "4jb5vcF", "4CyYTxQ", 6.3, "Minnie Mouse Toddler Fleece Robe"],
+  ["monster-jam", "4jcFSs7", "4f1OyjW", 3.98, "Monster Jam Toddler Boys Button-Down Work Shirt"],
+  ["monster-jam", "4eTKGkR", "4tvUbwJ", 13.98, "Monster Jam Toddler Boys Graphic Crewneck Sweatshirt"],
+  ["monster-jam", "4AQqOHY", "4CAz3ti", 6, "Monster Jam Toddler Pajama Set"],
+  ["monster-jam", "4jb9tSG", "4zWR3vp", 9, "Monster Jam Kids Slip-On Sneakers"],
+  ["monster-jam", "4iUloWc", "3XCgDs0", 8, "Monster Jam Boys Long Sleeve Pajama Set"],
+  ["monster-jam", "48DrEvG", "4f3WjWv", 12.59, "Monster Jam Toddler Boys Tee and Shortalls Set"],
+  ["monster-jam", "4jBKeKI", "4B07NTf", 22.98, "Monster Jam Boys Sweatshirt and Joggers Set"],
+  ["kpop-demon-hunters", "4AQxuWv", "3Xjzyru", 5, "KPop Demon Hunters Girls Slippers"],
+];
+
+describe("12-01 sweep: Walmart same item, in-stock size (covers-swaps-1201)", () => {
+  it("no source file, chunk or hidden list keeps a sold-out size's old link", () => {
+    const w = "https://walmrt.us/";
+    const files = ["scripts/giftGuideSteals1124.mjs", "scripts/giftGuideKidsThemeMoves1124.mjs", "scripts/gift-guide-themes/monster-jam.json", "scripts/gift-guide-themes/kpop-demon-hunters.json", "src/content/giftGuideKidsTags.json", ...LIVE.map((g) => `src/content/giftGuidePicks/${g}.json`)];
+    for (const [, o] of WALMART_SWAPS) {
+      expect(soldOut1201(w + o), o).toBe(false);
+      for (const file of files) expect(readFileSync(file, "utf8").includes(`walmrt.us/${o}"`), `${file} still has ${o}`).toBe(false);
+    }
+  });
+
+  it.each(WALMART_SWAPS)("%s: %s -> %s is back on its new link at the in-stock size's price, and the sold-out link is gone", (slug, o, n, price, name) => {
+    const w = "https://walmrt.us/";
+    expect(soldOut1201(w + o)).toBe(false);
+    for (const list of [chunk(slug), BUILT[slug]()]) {
+      expect(list.some((p) => p.href === w + o)).toBe(false);
+      const hits = list.filter((p) => p.href === w + n);
+      expect(hits.length).toBe(1);
+      expect(hits[0].name.startsWith(name), hits[0].name).toBe(true);
+      expect(hits[0].price, hits[0].name).toBe(price);
+      // A price that moved with the size is the 12-01 read, dated that day.
+      if (PRICES_1201[w + n] !== undefined) expect(hits[0].priceAt).toBe(PRICES_AT_1201);
+    }
+  });
+
+  it("each swapped Kids pick keeps its Kids filter tags on the new link", () => {
+    const tags = (JSON.parse(readFileSync("src/content/giftGuideKidsTags.json", "utf8")) as { tags: Record<string, unknown> }).tags;
+    for (const [slug, , n] of WALMART_SWAPS) if (slug === "kids" || n === "3Xjzyru") expect(tags[`walmrt.us/${n}`], n).toBeTruthy();
+  });
+});
+
 describe("12-01 sweep: sold-out picks hidden until back", () => {
   const hidden = Object.keys(SOLD_OUT_1201);
 
-  it("lists the sold-out owner picks of the live guides (106 hidden: 95 sold out, 11 waiting on a Walmart link; 8 more stay for their covers)", () => {
+  it("lists the sold-out owner picks of the live guides (102 hidden, all sold out: 95 + the 7 that were on covers until the 12-01 redraw; the 12 Walmart size swaps are back on new links)", () => {
     expect(hidden.length).toBeGreaterThan(70);
-    expect(hidden.length).toBe(106);
-    expect(Object.values(SOLD_OUT_1201).filter((v) => v === "swap").length).toBe(11);
+    expect(hidden.length).toBe(102);
+    expect(Object.values(SOLD_OUT_1201).filter((v) => v === "swap").length).toBe(0);
     // Sold out but drawn on a cover: stays listed until the cover is redrawn (a cover shows only its guide's products).
+    // Every cover was redrawn 12-01 (covers-swaps-1201), so none is left waiting.
     const onCover = Object.keys(SOLD_OUT_ON_COVER_1201);
-    expect(onCover.length).toBe(8);
+    expect(onCover.length).toBe(0);
+    for (const h of ["https://walmrt.us/4CcMa3A", "https://walmrt.us/4kzyQjC", "https://walmrt.us/4zCOhLt", "https://go.shopmy.us/p-110918497", "https://go.shopmy.us/p-110916346", "https://www.amazon.com/dp/B0FJ3S78NR?tag=louisianahelpr-20", "https://www.amazon.com/dp/B0G4SCX27Q?tag=louisianahelpr-20"]) expect(soldOut1201(h), h).toBe(true);
     expect(onCover.filter((h) => soldOut1201(h))).toEqual([]);
     for (const h of onCover) expect(LIVE.some((slug) => chunk(slug).some((p) => p.href === h)), h).toBe(true);
     // A link is either re-priced or hidden, never both.

@@ -285,9 +285,9 @@ const Support = () => {
           (error
             ? await functionErrorMessage(
                 error,
-                wl("fd.sup.err.send", "We couldn't send that — please try again."),
+                wl("fd.sup.err.send", "We couldn’t send that. Please try again."),
               )
-            : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
+            : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")),
       );
       return;
     }

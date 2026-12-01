@@ -112,7 +112,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   photoAlt: (name: string) => `Idea de regalo: ${name}`,
   addToAmazonCart: (name: string) => `Agregar ${name} a su carrito de Amazon (se abre en una pestaña nueva)`,
   onStore: (store: string) => `En ${store}`,
-  onOur25DaysPage: "En nuestra página de sorteos de 25 Días",
   collectionOnShopMy: "Colección en ShopMy",
   badges: { trending: "Popular", tiktok: "Popular en TikTok", preorder: "Preventa", "louisiana-made": "Hecho en Luisiana", sponsor: "Patrocinador de 25 Días", "ships-fast": "Envío rápido", "local-pickup": "Recogida local", "shop-louisiana": "Compre en Luisiana" },
   alsoSponsoringTitle: "También patrocinan",

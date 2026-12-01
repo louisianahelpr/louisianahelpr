@@ -13,7 +13,7 @@
 // @mutate src/lib/i18n/enMoneyTiles.ts | "mt.pf.update": "Update payout method", | "mt.pf.update": "Fix bank",
 // @mutate src/content/sponsorPage.ts | your sign-up wasn't saved. | your sign-up was NOT saved.
 // @mutate src/pages/profile/Receipts.tsx | "Card cost owed after a ruling on one of your jobs" | "Amount owed from a job you were ruled at fault on"
-// @mutate src/pages/auth/SignupPending.tsx | toast.error(AUTH_RATE_LIMIT_MESSAGE); | toast.error("Too many requests — try again in a minute.");
+// @mutate src/pages/auth/SignupPending.tsx | toast.error(wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE)); | toast.error("Too many requests — try again in a minute.");
 // @mutate src/lib/i18n/enJobLines.ts | "jl.approveLeft": "{left} left to approve or ask for a change, then Helpr support steps in", | "jl.approveLeft": "{left} left, then Helpr support steps in",
 // @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `Paid. Your Helpr's pay goes out ${payoutWhen(at)}.` | `Paid and released to your Helpr. Their pay goes out ${payoutWhen(at)}.`
 import { describe, expect, it } from "vitest";
@@ -64,7 +64,7 @@ describe("area 11 gap-closer copy", () => {
     expect(recognizedAuthError("Email rate limit exceeded")).toBe(AUTH_RATE_LIMIT_MESSAGE);
     expect(recognizedAuthError("For security purposes, you can only request this after 40 seconds")).toBe(AUTH_RATE_LIMIT_MESSAGE);
     expect(enScreens["forgot.tooMany"]).toBe(AUTH_RATE_LIMIT_MESSAGE);
-    expect(files.pending).toContain("toast.error(AUTH_RATE_LIMIT_MESSAGE);");
+    expect(files.pending).toContain("toast.error(wl(\"forgot.tooMany\", AUTH_RATE_LIMIT_MESSAGE));");
     expect(files.pending).not.toMatch(/Too many requests/);
   });
   it("M10: the approve window says it is for approving or asking for a change", () => {

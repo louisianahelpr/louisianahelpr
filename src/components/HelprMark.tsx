@@ -16,6 +16,8 @@ interface HelprMarkProps {
    *  footer where the emblem would double up with the nav. */
   hideEmblem?: boolean;
   className?: string;
+  /** The link's accessible name; the caller passes it in the reader's language (walk 12-1 #23). Default "Helpr home". */
+  label?: string;
 }
 
 const sizeMap = {
@@ -37,7 +39,7 @@ const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
  * via webp at the right resolution per size. No surrounding frosted-glass
  * tile — the wrought iron is detailed enough to hold its own.
  */
-export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, hideEmblem = false, className = "" }: HelprMarkProps) => {
+export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, hideEmblem = false, className = "", label = "Helpr home" }: HelprMarkProps) => {
   const s = sizeMap[size];
   const logoClass = emblemOnly ? emblemSizeMap[size] : s.logo;
   const inner = (
@@ -133,7 +135,7 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
     // than adding to it, so the wordmark variants stop reading "Helpr Helpr
     // · LA" too. One label covers every consumer: `to` is only ever "/" or
     // "/home", both of which are home.
-    <Link to={to} aria-label="Helpr home" className={`${cls} min-h-11`}>
+    <Link to={to} aria-label={label} className={`${cls} min-h-11`}>
       {inner}
     </Link>
   );

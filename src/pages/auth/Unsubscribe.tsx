@@ -4,6 +4,8 @@ import { Mail, MailX, MailCheck, MailQuestionMark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthShell from "@/components/auth/AuthShell";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import {
   addressFromLink,
@@ -83,7 +85,8 @@ const Unsubscribe = () => {
   useEffect(() => {
     if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname);
   }, []);
-  const who = (link && addressFromLink(link.e)) || "this address";
+  useLanguage(); // re-render when the language (or its dictionary) changes
+  const who = (link && addressFromLink(link.e)) || wl("fd.unsub.thisAddress", "this address");
   const [stage, setStage] = useState<Stage>("ask");
   const [busy, setBusy] = useState(false);
   // A missing link is said once, by the heading and its line below; `problem`
@@ -91,7 +94,21 @@ const Unsubscribe = () => {
   // repeated the same sentence).
   const [problem, setProblem] = useState<string | null>(null);
 
-  const copy = COPY[link?.list ?? "promotions"];
+  const list = link?.list ?? "promotions";
+  const base = COPY[list];
+  // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.unsub.<list>.<field>`);
+  // the English is COPY's own words.
+  const say = (field: keyof typeof base, english: string) => wl(`fd.unsub.${list}.${field}`, english, { who });
+  const copy = {
+    ask: say("ask", base.ask),
+    askBody: say("askBody", base.askBody(who)),
+    confirm: say("confirm", base.confirm),
+    done: say("done", base.done),
+    doneBody: say("doneBody", base.doneBody(who)),
+    undo: say("undo", base.undo),
+    back: say("back", base.back),
+    backBody: say("backBody", base.backBody(who)),
+  };
 
   const choose = async (action: "unsubscribe" | "resubscribe") => {
     if (!link || busy) return;
@@ -100,11 +117,11 @@ const Unsubscribe = () => {
     const outcome = await sendUnsubscribeChoice(import.meta.env.VITE_SUPABASE_URL ?? "", link, action);
     setBusy(false);
     if (outcome.ok) setStage(outcome.status);
-    else setProblem(FAILURE[outcome.reason]);
+    else setProblem(wl(`fd.unsub.fail.${outcome.reason}`, FAILURE[outcome.reason]));
   };
 
   const heading = stage === "ask" ? copy.ask : stage === "unsubscribed" ? copy.done : copy.back;
-  const body = stage === "ask" ? copy.askBody(who) : stage === "unsubscribed" ? copy.doneBody(who) : copy.backBody(who);
+  const body = stage === "ask" ? copy.askBody : stage === "unsubscribed" ? copy.doneBody : copy.backBody;
   // The icon says the state: a plain envelope while asking (a check mark
   // there read as "already done"), a crossed one once off, a checked one once
   // back on, a question for a link that isn't valid.
@@ -122,10 +139,10 @@ const Unsubscribe = () => {
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-page-title leading-tight text-balance">{link ? heading : "This link isn’t valid"}</h1>
+          <h1 className="text-page-title leading-tight text-balance">{link ? heading : wl("fd.unsub.badTitle", "This link isn’t valid")}</h1>
           <p className="font-sans text-ds-13 [overflow-wrap:anywhere]" style={muted}>
             {/* F416 (audit 11-10): say what to do, not only what went wrong. */}
-            {link ? body : "It may have been changed, or it’s from an older email. Open the newest email from us and tap Unsubscribe again, or log in below."}
+            {link ? body : wl("fd.unsub.badBody", "It may have been changed, or it’s from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.")}
           </p>
         </div>
 
@@ -139,12 +156,12 @@ const Unsubscribe = () => {
           <div className="space-y-3">
             {stage === "ask" && (
               <Button variant="primary" type="button" size="lg" className="w-full" disabled={busy} onClick={() => choose("unsubscribe")}>
-                {busy ? "Saving…" : copy.confirm}
+                {busy ? wl("fd.unsub.saving", "Saving…") : copy.confirm}
               </Button>
             )}
             {stage === "unsubscribed" && (
               <Button variant="outline" type="button" size="lg" className="w-full" disabled={busy} onClick={() => choose("resubscribe")}>
-                {busy ? "Saving…" : copy.undo}
+                {busy ? wl("fd.unsub.saving", "Saving…") : copy.undo}
               </Button>
             )}
           </div>
@@ -155,18 +172,18 @@ const Unsubscribe = () => {
         {!link && (
           <div className="space-y-3" data-unsubscribe-bad-link-actions="">
             <Button asChild variant="primary" size="lg" className="w-full">
-              <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`}>Log in to manage emails</Link>
+              <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`}>{wl("fd.unsub.logInManage", "Log in to manage emails")}</Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="w-full">
-              <Link to={`/support?topic=message&subject=${encodeURIComponent("Please stop all emails")}`}>Ask us to stop all emails</Link>
+              <Link to={`/support?topic=message&subject=${encodeURIComponent("Please stop all emails")}`}>{wl("fd.unsub.askStop", "Ask us to stop all emails")}</Link>
             </Button>
           </div>
         )}
 
         <p className="font-sans text-ds-11" style={muted}>
-          Manage every kind of email under Notifications in your{" "}
+          {wl("fd.unsub.manageLead", "Manage every kind of email under Notifications in your")}{" "}
           <Link to="/profile?tab=notifications" className="tap-44 underline underline-offset-2" data-unsub-profile-link="">
-            profile
+            {wl("fd.unsub.profile", "profile")}
           </Link>
           .
         </p>

@@ -12,6 +12,7 @@
  * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx | {wl("fd.confirm.expired", "This link has expired or was already used.")} | This link has expired or was already used.
  * @mutate src/components/auth/Under13Blocked.tsx | {wl("fd.u13.title", UNDER_13_MESSAGE)} | {UNDER_13_MESSAGE}
  * @mutate src/components/auth/AccountChoiceDialog.tsx | title={wl("fd.choice.title", "Is this your first time here?")} | title="Is this your first time here?"
+ * @mutate src/pages/auth/Unsubscribe.tsx |   const say = (field: keyof typeof base, english: string) => wl(`fd.unsub.${list}.${field}`, english, { who }); |   const say = (_field: keyof typeof base, english: string) => english;
  * @mutate src/components/auth/TurnstileField.tsx | {wl("fd.turnstile.failed", "The security check didn’t load.")} | The security check didn’t load.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,11 +32,15 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { verifyOtp
 vi.mock("@/hooks/useSignOutAction", () => ({ useSignOutAction: () => ({ signingOut: false, signOut: vi.fn() }) }));
 vi.mock("@/components/auth/AuthShell", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/lib/socialAuth", () => ({ continueAsNewAccount: vi.fn() }));
+vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 
 import { ConfirmLinkPanel } from "@/pages/auth/signupPending/ConfirmLinkPanel";
 import { Under13Blocked } from "@/components/auth/Under13Blocked";
 import { AccountChoiceDialog } from "@/components/auth/AccountChoiceDialog";
 import type { AccountChoice } from "@/lib/socialAuth";
+import Unsubscribe from "@/pages/auth/Unsubscribe";
+
+const UNSUB_LISTS = ["promotions", "job_matches", "gift_price_alerts"] as const;
 
 const ROOT = resolve(__dirname, "../..");
 const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));
@@ -50,8 +55,8 @@ afterEach(() => setLang("en"));
 
 describe("front door in Spanish, round 2 (12-01)", () => {
   it("every new front-door key has its own Spanish", () => {
-    const keys = Object.keys(enFrontDoor).filter((k) => /^fd\.(confirm|turnstile|u13|choice)\./.test(k)) as (keyof typeof enFrontDoor)[];
-    expect(keys.length).toBeGreaterThan(25);
+    const keys = Object.keys(enFrontDoor).filter((k) => /^fd\.(confirm|turnstile|u13|choice|unsub)\./.test(k)) as (keyof typeof enFrontDoor)[];
+    expect(keys.length).toBeGreaterThan(60);
     for (const k of keys) {
       expect(es[k], k).toBeTruthy();
       if (k !== "fd.confirm.email") expect(es[k], `${k} stayed English`).not.toBe(enFrontDoor[k]);
@@ -90,6 +95,24 @@ describe("front door in Spanish, round 2 (12-01)", () => {
     for (const english of ["first time here", "We didn't find", "Hide My Email, so", "I'm new here", "I already have an account"]) {
       expect(text, english).not.toContain(english);
     }
+  });
+
+  it("Unsubscribe (an email's link, signed out) is Spanish: a good link for each list, and a bad link", () => {
+    expect(UNSUB_LISTS.length).toBeGreaterThan(2);
+    for (const list of UNSUB_LISTS) {
+      const { container, unmount } = render(<MemoryRouter initialEntries={[`/unsubscribe?e=${btoa("a@b.co")}&sig=s&list=${list}`]}><Unsubscribe /></MemoryRouter>);
+      const text = container.textContent ?? "";
+      expect(container.querySelector("h1")?.textContent, list).toBe(es[`fd.unsub.${list}.ask` as keyof typeof es]);
+      expect(text, list).toContain(es[`fd.unsub.${list}.askBody` as keyof typeof es].replace("{who}", "a@b.co"));
+      expect(text, list).toContain(es[`fd.unsub.${list}.confirm` as keyof typeof es]);
+      expect(text, list).toContain(es["fd.unsub.manageLead"]);
+      for (const english of ["We’ll stop", "Manage every kind", "Turn Off", "Stop Price Alerts", "Unsubscribe from"]) expect(text, `${list}: ${english}`).not.toContain(english);
+      unmount();
+    }
+    const bad = at(<Unsubscribe />);
+    const text = bad.container.textContent ?? "";
+    for (const k of ["fd.unsub.badTitle", "fd.unsub.badBody", "fd.unsub.logInManage", "fd.unsub.askStop"] as const) expect(text, k).toContain(es[k]);
+    for (const english of ["This link isn’t valid", "Log in to manage", "Ask us to stop"]) expect(text, english).not.toContain(english);
   });
 
   it("the security check's words come from the dictionary (code, not comments)", () => {

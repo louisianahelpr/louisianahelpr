@@ -285,6 +285,26 @@ export const enAccount = {
   "acct.help.removeShot": "Remove screenshot",
   "acct.help.shotPreview": "Screenshot preview",
   "acct.help.willReply": "Our team will read it and reply.",
+  // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
+  "ref.ruleA": "When a friend joins with your code, ",
+  "ref.ruleB": "you each get $5",
+  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.",
+  "ref.yourCode": "Your referral code",
+  "ref.share": "Share",
+  "ref.text": "Text",
+  "ref.copy": "Copy",
+  "ref.copied": "Copied",
+  "ref.signedUp": "Signed up",
+  "ref.earned": "Earned",
+  "ref.toCashOut": "To cash out",
+  "ref.cashOutTitle": "Cash out credits",
+  "ref.toStripe": "${amount} → Stripe payout account",
+  "ref.connect": "Connect Stripe to cash out",
+  "ref.cashingOut": "Cashing out",
+  "ref.step1": "Share your code with friends",
+  "ref.step2": "They enter it at sign-up, or within 7 days of joining",
+  "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
+  "ref.step4": "Cash out directly to your Stripe account",
 } as const;
 
 addEnglish(enAccount);

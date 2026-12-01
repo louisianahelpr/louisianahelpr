@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * BUY-30 (2026-10-31): a notice about one order opens that order. The writer
  * (declutter_notify_strict, migration 20261031111949) adds &order=<id> to the
@@ -107,7 +108,7 @@ export function useLinkedOrderOutcome(side: "buyer" | "seller", lines: readonly 
       setParams((p) => { const n = new URLSearchParams(p); n.set("tab", other.my_side === "buyer" ? "buying" : "selling"); return n; }, { replace: true });
       return;
     }
-    toast(LINKED_ORDER_MISSING);
+    toast(wordInLang("dl.orderMissing", LINKED_ORDER_MISSING));
   }, [raw, lines, side, setParams]);
 }
 

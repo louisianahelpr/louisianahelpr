@@ -18,11 +18,16 @@ import { giftGuides as G } from "@/content/giftGuides";
  * Guard: src/test/giftGuidesHeadRowEverywhere1122.test.tsx, src/test/giftGuidePhoneHead1122.test.tsx.
  */
 const HOLIDAY = "Holiday ";
-const name = G.headerTitle.startsWith(HOLIDAY)
-  ? <><span className="gg-head-holiday">{HOLIDAY}</span>{G.headerTitle.slice(HOLIDAY.length)}</>
-  : G.headerTitle;
+// Audit 11-30 #55: in Spanish the adjective comes last ("Guías de regalos navideños"), so the phone hides the last word.
+const ES_HOLIDAY = " navideños";
+function headName(title: string): ReactNode {
+  if (title.startsWith(HOLIDAY)) return <><span className="gg-head-holiday">{HOLIDAY}</span>{title.slice(HOLIDAY.length)}</>;
+  if (title.endsWith(ES_HOLIDAY)) return <>{title.slice(0, -ES_HOLIDAY.length)}<span className="gg-head-holiday">{ES_HOLIDAY}</span></>;
+  return title;
+}
 
 export function GuidesHeadRow({ backTo, titleIsH1 = false, phone, children }: { backTo: string; titleIsH1?: boolean; phone?: ReactNode; children?: ReactNode }) {
+  const name = headName(G.headerTitle);
   return (
     <div className="gg-headrow" data-gift-headrow="">
       <div className="gg-head-title" data-gift-head-title="">

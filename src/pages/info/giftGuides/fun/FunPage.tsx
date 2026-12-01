@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import { useGuideWords } from "../useGuideWords";
 import type { PrintablePagePath } from "@/content/printables";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -57,6 +58,7 @@ export function FunBody({ title, path, noindex, banner = G.pageBanners[path], to
  * everywhere", took it off every guides page).
  */
 export function GuidesFrame({ title, path, banner, tools = "all", children }: { title: string; path: string; banner: PageBanner; tools?: FrameTools; children: ReactNode }) {
+  useGuideWords();
   const frame = useRef<HTMLDivElement>(null);
   return (
     <div className="gg w-full" data-gift-fun-frame="" ref={frame}>

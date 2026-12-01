@@ -20,6 +20,7 @@
  *     Associates Operating Agreement requires. It sits at the BOTTOM of the page as one small plain line (owner
  *     2026-11-18; one line 2026-11-22).
  */
+import { inGuideLang } from "./giftGuidesLang";
 import codesFile from "@/content/giftGuideCodes.json";
 
 export interface GiftLink {
@@ -261,7 +262,7 @@ export const codesByStore = (codes: DiscountCode[]) => {
 /** A guides sub-page's banner words and gingham colour (the guides' own three: CatalogGuide["tint"]). */
 export interface PageBanner { lead: string; title: string; tint: "red" | "green" | "oat" }
 
-export const giftGuides = {
+const giftGuidesEnglish = {
   /** The header title on every gift guides page, by the back arrow (owner 11-21: "add holiday to gift guides where it is by the back arrow"). */
   headerTitle: "Holiday gift guides",
   title: "Holiday gift guides",
@@ -527,6 +528,15 @@ export const giftGuides = {
   sortTop: "Recommended",
   sortLowHigh: "Price: low to high",
   sortHighLow: "Price: high to low",
+  /**
+   * Audit 11-30 #55: words that live in other tables (a guide's banner lead and title, the Kids filter chips, the menu's
+   * tool rows), passed through here so a Spanish reader gets giftGuidesEs.ts's twin. English: the table's own words.
+   * Brand and theme names (Monster Jam, Bluey...) are never translated.
+   */
+  guideLead: (lead: string) => lead,
+  guideTitle: (title: string) => title,
+  kidLabel: (_id: string, english: string) => english,
+  menuTool: (_to: string, english: string) => english,
   sections: [
     {
       id: "for-her",
@@ -660,3 +670,12 @@ export const giftGuides = {
     },
   ] satisfies GiftSection[],
 };
+
+/** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */
+export type GiftGuidesWords = typeof giftGuidesEnglish;
+
+/**
+ * The guides' words, in the reader's language (audit 11-30 #55): Spanish twins from giftGuidesEs.ts for a Spanish
+ * reader (read at access time, giftGuidesLang.ts), the English above for everyone else.
+ */
+export const giftGuides: GiftGuidesWords = inGuideLang(giftGuidesEnglish);

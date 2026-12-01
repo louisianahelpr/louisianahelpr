@@ -24,7 +24,7 @@
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
  * @mutate src/lib/authErrors.ts |   return wl("fd.auth.connection", "Connection trouble. Check your signal and try again."); |   return "Connection trouble. Check your signal and try again.";
- * @mutate src/lib/authErrors.ts |     return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE); | return AUTH_RATE_LIMIT_MESSAGE;
+ * @mutate src/lib/authErrors.ts |   if (msg.includes("rate") && msg.includes("limit")) {\n    return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE); |   if (msg.includes("rate") && msg.includes("limit")) {\n    return AUTH_RATE_LIMIT_MESSAGE;
  * @mutate src/components/Navbar.tsx |   useLanguage();\n |
  * @mutate src/components/Navbar.tsx |  label={wordInLang("fd.nav.helprHome", "Helpr home")} /> |  />
  * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx |       <Button asChild variant="outline" size="authMain" className="w-full rounded-full"> |       <Button asChild variant="outline" className="w-full rounded-full">

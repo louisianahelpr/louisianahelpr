@@ -19,12 +19,13 @@
  */
 // @mutate src/lib/smsConsent.ts |   const e = d.length === 10 ? `+1${d}` : d.length === 11 && d.startsWith("1") ? `+${d}` : null; |   const e = d.length >= 10 ? `+1${d.slice(-10)}` : null;
 // @mutate src/lib/smsConsent.ts | export const SMS_CONSENT_TEXT_VERSION = "sms-v2"; | export const SMS_CONSENT_TEXT_VERSION = "sms-v3";
+// @mutate supabase/migrations/20261201083040_sms_consent_spanish_version.sql | v_version text := CASE WHEN p_lang = 'es' THEN 'sms-v2-es' ELSE 'sms-v2' END; | v_version text := 'sms-v2';
 // @mutate supabase/functions/send-sms-notification/index.ts | jobId: claim.job_id, | jobId: claim.job_id, title: (claim as { title?: string }).title,
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
-import { SMS_CONSENT_TEXT_BEFORE_LINKS, SMS_CONSENT_TEXT_VERSION, normalizeUsPhone } from "@/lib/smsConsent";
+import { SMS_CONSENT_TEXT_BEFORE_LINKS, SMS_CONSENT_TEXT_VERSION, SMS_CONSENT_TEXT_VERSION_ES, normalizeUsPhone } from "@/lib/smsConsent";
 import { SMS_KIND_PHRASES } from "../../supabase/functions/_shared/smsPolicy";
 
 const ROOT = resolve(__dirname, "../..");
@@ -36,7 +37,10 @@ function newestFunctionBody(fn: string): string {
   let body = "";
   const re = new RegExp(`CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?AS\\s+(\\$[A-Za-z_]*\\$)([\\s\\S]*?)\\1`, "gi");
   for (const f of files) {
-    const sql = blankSqlComments(readFileSync(resolve(MIG_DIR, f), "utf8"));
+    const raw = readFileSync(resolve(MIG_DIR, f), "utf8");
+    // Only files that name the function can (re)define it: skip the rest before the slow comment blanking.
+    if (!raw.toLowerCase().includes(`public.${fn.toLowerCase()}`)) continue;
+    const sql = blankSqlComments(raw);
     for (const m of sql.matchAll(re)) body = m[2];
   }
   return body;
@@ -56,13 +60,16 @@ function newestTrigger(name: string): string {
 
 describe("SMS alerts source rules", () => {
   it("the client's consent wording version is the one the server stamps", () => {
-    // Stamped on the request (set_sms_consent) and on the confirming YES
-    // (sms_inbound_keyword).
-    const body = newestFunctionBody("set_sms_consent") + newestFunctionBody("sms_inbound_keyword");
+    // Stamped on the request (set_sms_consent), on the confirming YES
+    // (sms_inbound_keyword) and on the in-app code (confirm_sms_code). Q2870:
+    // the Spanish box has its own version, picked by set_sms_consent from p_lang.
+    const body = newestFunctionBody("set_sms_consent") + newestFunctionBody("sms_inbound_keyword") + newestFunctionBody("confirm_sms_code");
     expect(body.length).toBeGreaterThan(400);
-    const stamped = [...body.matchAll(/consent_text_version\s*=\s*'([^']+)'|'(sms-v\d+)'/g)].map((m) => m[1] ?? m[2]);
+    const stamped = [...body.matchAll(/consent_text_version\s*=\s*'([^']+)'|'(sms-v\d+(?:-[a-z]+)?)'/g)].map((m) => m[1] ?? m[2]);
     expect(stamped.length).toBeGreaterThan(1);
-    expect(new Set(stamped)).toEqual(new Set([SMS_CONSENT_TEXT_VERSION]));
+    expect(new Set(stamped)).toEqual(new Set([SMS_CONSENT_TEXT_VERSION, SMS_CONSENT_TEXT_VERSION_ES]));
+    // The Spanish version is chosen ONLY for p_lang = 'es'.
+    expect(newestFunctionBody("set_sms_consent")).toMatch(new RegExp(`WHEN\\s+p_lang\\s*=\\s*'es'\\s+THEN\\s+'${SMS_CONSENT_TEXT_VERSION_ES}'`));
   });
 
   it("send-sms-notification never reads a notification title or message", () => {
@@ -142,7 +149,7 @@ describe("SMS alerts source rules", () => {
 
   // @mutate supabase/migrations/20261130033223_export_my_data_one_pass.sql |         CASE WHEN t.kind = 'confirm' THEN jsonb_build_object('id', t.id, 'kind', t.kind, 'category', t.category, 'created_at', t.created_at) |         CASE WHEN false THEN jsonb_build_object('id', t.id, 'kind', t.kind, 'category', t.category, 'created_at', t.created_at)
   // @mutate supabase/migrations/20261130033223_export_my_data_one_pass.sql | jsonb_agg(to_jsonb(t) - 'confirm_code' - 'confirm_phone' - 'confirm_sent_at' - 'updated_at') | jsonb_agg(to_jsonb(t))
-  // @mutate supabase/migrations/20261102084156_sms_confirm_code_in_app.sql |        WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code = p_code\n         AND confirm_sent_at > now() - interval '24 hours';\n    END IF; |        WHERE pending_phone = v_phone\n         AND confirm_sent_at > now() - interval '24 hours';\n    END IF;
+  // @mutate supabase/migrations/20261201083040_sms_consent_spanish_version.sql |        WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code = p_code\n         AND confirm_sent_at > now() - interval '24 hours';\n    END IF; |        WHERE pending_phone = v_phone\n         AND confirm_sent_at > now() - interval '24 hours';\n    END IF;
   it("Download My Data never says whether a number is used on another account (lh-authz-rls review)", () => {
     const ex = newestFunctionBody("export_my_data").replace(/\s+/g, " ");
     expect(ex.length).toBeGreaterThan(5000);
@@ -159,9 +166,9 @@ describe("SMS alerts source rules", () => {
   // YES confirms only when exactly ONE account holds a live confirmation for that number; the member can type the
   // code in the app instead (confirm_sms_code, for auth.uid() only, 5 misses a day). Behaviour proven in
   // src/test/pglite/smsConfirmCodeInApp.pglite.mjs (the measured attack opts in nobody).
-  // @mutate supabase/migrations/20261102084156_sms_confirm_code_in_app.sql |             WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code IS NOT NULL\n               AND confirm_sent_at > now() - interval '24 hours') = 1 |             WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code IS NOT NULL\n               AND confirm_sent_at > now() - interval '24 hours') >= 1
-  // @mutate supabase/migrations/20261102084156_sms_confirm_code_in_app.sql |   SELECT * INTO c FROM public.sms_consent WHERE user_id = v_uid FOR UPDATE; |   SELECT * INTO c FROM public.sms_consent WHERE confirm_code = btrim(p_code) LIMIT 1 FOR UPDATE;
-  // @mutate supabase/migrations/20261102084156_sms_confirm_code_in_app.sql |   IF v_tries >= 5 THEN |   IF v_tries >= 50 THEN
+  // @mutate supabase/migrations/20261201083040_sms_consent_spanish_version.sql |             WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code IS NOT NULL\n               AND confirm_sent_at > now() - interval '24 hours') = 1 |             WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code IS NOT NULL\n               AND confirm_sent_at > now() - interval '24 hours') >= 1
+  // @mutate supabase/migrations/20261201083040_sms_consent_spanish_version.sql |   SELECT * INTO c FROM public.sms_consent WHERE user_id = v_uid FOR UPDATE; |   SELECT * INTO c FROM public.sms_consent WHERE confirm_code = btrim(p_code) LIMIT 1 FOR UPDATE;
+  // @mutate supabase/migrations/20261201083040_sms_consent_spanish_version.sql |   IF v_tries >= 5 THEN |   IF v_tries >= 50 THEN
   it("a YES confirms only the one live confirmation for a number; the app takes the code for the caller only (Q2337)", () => {
     const yes = newestFunctionBody("sms_inbound_keyword").replace(/\s+/g, " ");
     expect(yes).toContain("WHERE pending_phone = v_phone AND confirm_phone = v_phone AND confirm_code IS NOT NULL AND confirm_sent_at > now() - interval '24 hours') = 1");

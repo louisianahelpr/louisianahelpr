@@ -1,7 +1,7 @@
 /**
  * Audit 12-1 #27: the gift guides hub (/gift-guides, where pins and posts send people) had no server-drawn first
  * screen: on Slow 4G the boot loader until about 3 s, a blank white 'Loading...' screen at about 4.5 s, content at
- * about 6 s. Now the build draws its top (header, greeting, the three guide tiles, the first Top 10 rows with their
+ * about 6 s. Now the build draws its top (header, greeting, the three guide tiles, the first Top Ten rows (HUB_SHELL_ROWS) with their
  * photos preloaded) with its own rules, api/share.ts serves it for /gift-guides, the boot hand-off keeps it for a
  * signed-out plain visit, and GiftGuides keeps it until its own Top 10 is drawn.
  *

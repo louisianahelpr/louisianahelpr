@@ -35,6 +35,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return sellerWaiting > 0 && buyerWaiting === 0 ? "selling" : "buying"; |   return "buying";
  * @mutate src/lib/declutter/tabs.ts |     selling: sellerOffers + salesOpen, |     selling: sellerOffers,
  * @mutate src/components/declutter/DeclutterHomeView.tsx |     if (!fromView \|\| !tabsReady) return; |     return;
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -694,6 +695,10 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2");
     expect(screen.queryByRole("link", { name: /^Requests \(0\)/ })).toBeNull();
     expect(document.querySelectorAll("[data-free-request-count]").length).toBe(1);
+    // Audit 12-1 #54: the pill has its own line under the title, never in the row's right-hand actions beside it.
+    const pill = document.querySelector("[data-free-request-count]") as HTMLElement;
+    expect(pill.closest("[data-free-request-line]")).not.toBeNull();
+    expect(pill.closest("[data-listing-actions]")).toBeNull();
   });
 
   // Owner 2026-10-28: "buyers and sellers need a very organized way to keep track of all their purchases". Buying is an

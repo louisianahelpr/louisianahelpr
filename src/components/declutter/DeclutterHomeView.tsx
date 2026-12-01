@@ -264,6 +264,14 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           // Polish audit 11-27 #129: in Select mode a tickable row shows only its checkbox, photo, title and price (the
           // bulk bar acts on it); its own Manage chevron, haul actions and saver-offer line wait until Done.
           const picking = bulk.selecting && bulkPickable(item);
+          // Audit 12-1 #54: a free listing's "Requests (n)" pill sat beside the title and squeezed it to "S…"; on a
+          // one-control row it now has its own line under the title, so the title keeps the row's width.
+          const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;
+          const requestsPill = asks > 0 ? (
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link>
+            </Button>
+          ) : null;
           return (
           <li key={item.id} className="space-y-2 px-4 py-3" data-listing-row="">
             <div className={oneControl ? "flex items-center gap-2" : "flex flex-col gap-3 sm:flex-row sm:items-center"}>
@@ -276,7 +284,9 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               >
                 <ListingThumb row path={thumb} category={item.category} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-ds-15 font-semibold" title={item.title}>{item.title}</p>
+                  {/* Audit 12-1 #39: the title wraps to two lines (it was cut at ~13 characters at 375, so two similar
+                      listings could not be told apart); the status line under it stays one line. */}
+                  <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}>{item.title}</p>
                   {/* Polish audit 11-27 #11: a live or paused row's status and views share ONE line (the status ends in an
                       ellipsis, its full words stay on title); a row that asks the seller to act keeps two lines. */}
                   <div className={oneControl ? "flex min-w-0 items-center gap-2" : undefined} data-listing-meta="">
@@ -298,11 +308,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                   <Button type="button" size="sm" aria-label={t("decl.sl.finishAria", { title: item.title })} onClick={() => navigate(`/declutter/sell?item=${item.id}`)}>
                     {t("decl.sl.finish")}
                   </Button>
-                ) : item.status === "live" && item.current_price_cents === 0 && freeAsks.data && (freeAsks.data.get(item.id) ?? 0) > 0 ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: freeAsks.data.get(item.id) ?? 0 })}</Link>
-                  </Button>
-                ) : null}
+                ) : !oneControl ? requestsPill : null}
                 {/* Polish audit 11-27 #11: one control per live or paused row, a chevron that opens Manage; Preview and
                     Share (owner request 11-05) are rows inside it, not two more icon buttons on every row. */}
                 {/* A listing in review has no Manage sheet, so it keeps its own Preview (LEAD-ONE-PREVIEW). */}
@@ -340,6 +346,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               </div>
               )}
             </div>
+            {oneControl && !picking && requestsPill && <div className="pl-[68px]" data-free-request-line="">{requestsPill}</div>}
             {haulOn && !picking && <HaulAwayItemLine row={haulById.get(item.id)} itemStatus={item.status} optedIn={!!haul.data?.optedIn.has(item.id)} />}
             {!picking && <SaverOfferLine item={item} saves={saverOffers.saves?.get(item.id) ?? 0} lastSend={saverOffers.sends?.get(item.id)} />}
           </li>

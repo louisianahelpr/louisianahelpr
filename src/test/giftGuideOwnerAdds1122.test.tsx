@@ -26,6 +26,8 @@ import { PickRow } from "@/pages/info/giftGuides/GiftGuideView";
 import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 /** Owner 11-29: picks moved Amazon -> Walmart (scripts/giftGuideWalmart1129.mjs), by ASIN. */
 const WALMART_1129 = new Map(WALMART_SWITCH_1129.map((r) => [/\/dp\/([A-Z0-9]{10})/.exec(r.amazonHref)![1], r]));
 /** Kids picks that moved to their themed guide 11-24 (scripts/giftGuideKidsThemeMoves1124.mjs; that move's own guard is
@@ -166,10 +168,21 @@ describe("the owner's launch-day picks (11-22)", () => {
     }
     for (const [p, slug, store, price] of SENT) {
       if (slug === "kids" && MOVED_TO_THEME.has(pin(p))) continue;
+      // Sold out on 12-01: hidden until back (scripts/giftGuideSoldOut1201.mjs).
+      if (soldOut1201(pin(p))) {
+        expect(chunk(slug).some((x) => x.href === pin(p)), p).toBe(false);
+        continue;
+      }
       const rows = chunk(slug).filter((x) => x.href === pin(p));
       expect(rows.length, `${slug}: ${p}`).toBe(1);
       const [row] = rows;
       expect(row.store, p).toBe(store);
+      // A price that changed on 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
+      if (price1201(row.href) !== undefined) {
+        expect([row.price, row.priceAt], p).toEqual([price1201(row.href), PRICES_AT_1201]);
+        expect(row.ownerPick, p).toBe(true);
+        continue;
+      }
       expect(row.price, p).toBe(price);
       // A daily re-check at this exact price moves the day forward (scripts/giftGuidePriceRecheck.mjs); nothing else does.
       expect(row.priceAt, p).toBe(recheckedPriceAt(row.href, price, SWITCHED_1124_PINS.has(p) ? "2026-11-24" : ADDS_PRICE_AT));
@@ -202,7 +215,8 @@ describe("the owner's launch-day picks (11-22)", () => {
       if (sw) {
         const w = chunk(slug).filter((x) => x.href === sw.href);
         expect(w.length, `${slug}: ${asin}`).toBe(1);
-        expect([w[0].store, w[0].price, w[0].priceAt], asin).toEqual(["store-walmart", sw.price, WALMART_PRICE_AT_1129]);
+        const now = price1201(sw.href); // a price that changed on 12-01 (scripts/giftGuidePrices1201.mjs)
+        expect([w[0].store, w[0].price, w[0].priceAt], asin).toEqual(["store-walmart", now ?? sw.price, now === undefined ? WALMART_PRICE_AT_1129 : PRICES_AT_1201]);
         continue;
       }
       const rows = chunk(slug).filter((x) => x.href === `https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);
@@ -227,8 +241,9 @@ describe("the owner's launch-day picks (11-22)", () => {
     expect(HER_ADDS_1122.length + KIDS_ADDS_1122.length).toBeGreaterThan(10);
     // An add moved to Walmart 11-29 is on its page under its Walmart link (scripts/giftGuideWalmart1129.mjs).
     const live = (href: string) => WALMART_SWITCH_1129.find((w) => w.amazonHref === href)?.href ?? href;
-    for (const r of HER_ADDS_1122) expect(herBuilt.has(live(r.href)), r.name).toBe(true);
-    for (const r of KIDS_ADDS_1122) expect(kidsBuilt.has(live(r.href)) || MOVED_TO_THEME.has(r.href), r.name).toBe(true);
+    // A pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs); it stays in these rows.
+    for (const r of HER_ADDS_1122) expect(herBuilt.has(live(r.href)) || soldOut1201(live(r.href)), r.name).toBe(true);
+    for (const r of KIDS_ADDS_1122) expect(kidsBuilt.has(live(r.href)) || MOVED_TO_THEME.has(r.href) || soldOut1201(live(r.href)), r.name).toBe(true);
   });
 
   it("the Swank Camp Snap pins are not used; every Camp Snap row carries her code LEXILOMBAS7", () => {
@@ -263,8 +278,13 @@ describe("\"Back Dec 1\" on the sold-out Sleep Crown (owner 11-22)", () => {
     await loadAllGuidePicks();
     const picks = guideBySlug("her")?.picks ?? [];
     expect(picks.length).toBeGreaterThan(40);
-    const sleep = picks.find((p: CatalogPick) => p.href === pin("p-109143437"));
-    expect(sleep?.backOn).toBe("2026-12-01");
+    // Still sold out on 12-01 (the sweep), the Sleep Crown is hidden until back (owner 12-01, scripts/giftGuideSoldOut1201.mjs);
+    // its row keeps the date, and the chip is checked on that row's date over another of her picks.
+    expect(picks.some((p: CatalogPick) => p.href === pin("p-109143437"))).toBe(false);
+    expect(soldOut1201(pin("p-109143437"))).toBe(true);
+    const row = HER_ADDS_1122.find((r) => r.href === pin("p-109143437")) as { backOn?: string } | undefined;
+    expect(row?.backOn).toBe("2026-12-01");
+    const sleep = { ...(picks.find((p: CatalogPick) => p.href === pin("p-109143698")) as CatalogPick), backOn: row?.backOn };
     const at = (iso: string, p: CatalogPick) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date(iso));

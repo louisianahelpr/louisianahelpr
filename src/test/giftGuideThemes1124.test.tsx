@@ -47,6 +47,7 @@ vi.mock("@/content/giftGuideDupes.json", async () => {
 });
 
 import { THEME_ROWS_FILES_1124, isAmazonRow, themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
+import { onSale1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { LIVE_GUIDES_1121, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isEndedPage, isThemeGuide, themeTitle } from "@/content/giftGuideLive.mjs";
 
@@ -81,7 +82,7 @@ const MANIFEST = JSON.parse(readFileSync("scripts/gift-guide-cover-items.json", 
 
 const renderAt = async (url: string) => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-29T18:00:00Z")); // the newest price-read day (the Walmart switch, 11-29: scripts/giftGuideWalmart1129.mjs)
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest price-read day (the 12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-29, the Walmart switch, 11-29: scripts/giftGuideWalmart1129.mjs)
   let out!: ReturnType<typeof render>;
   await act(async () => {
     out = render(
@@ -120,7 +121,8 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
 
   it("its chunk is exactly its rows' picks, and the counts, chunk list and glob agree", () => {
     expect(chunk).toEqual(JSON.parse(JSON.stringify(themePicks1124(slug))));
-    expect(chunk.length).toBe(rows.length);
+    // A pick sold out on 12-01 is hidden until back; its row stays in the rows file (scripts/giftGuideSoldOut1201.mjs).
+    expect(chunk.length).toBe(onSale1201(rows).length);
     expect(chunk.length).toBeGreaterThan(5);
     expect(CHUNK_PICK_COUNTS[slug]).toBe(chunk.length);
     expect(CHUNK_SLUGS).toContain(slug);
@@ -164,7 +166,7 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
     expect(toggles.map((t) => t.getAttribute("data-gift-section-toggle"))).toEqual([...new Set(chunk.map((p) => priceSectionId(p.price)))]);
     expect(c.querySelector("[data-gift-section-nav]")).toBeNull();
     for (const t of toggles) expect(t.getAttribute("aria-expanded"), t.textContent ?? "").toBe("true");
-    expect([...c.querySelectorAll("li[data-gift-pick]")].some((li) => li.textContent?.includes(rows[0].name))).toBe(true);
+    expect([...c.querySelectorAll("li[data-gift-pick]")].some((li) => li.textContent?.includes(onSale1201(rows)[0].name))).toBe(true); // a sold-out first row is hidden (12-01)
     expect(c.querySelectorAll("[data-gift-dupe]").length).toBe(0);
   });
 

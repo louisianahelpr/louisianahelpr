@@ -27,6 +27,7 @@ import { dupesFor, type DupeEntry, type GuideDupe } from "@/content/giftGuideDup
 import DUPES_FILE from "@/content/giftGuideDupes.json";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { openPriceSections } from "./helpers/openPriceSections";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
@@ -68,6 +69,11 @@ describe("dupes data: plain Amazon tag links with a checked price, each on one o
     const owner = OWNER_GUIDES.flatMap((g) => CHUNKS[g].map((p) => ({ ...p, guide: g })));
     for (const r of RECORDS) {
       const hits = owner.filter((p) => p.guide === r.guide && dupesFor(p, [r]).length > 0);
+      // A record whose pick is sold out and hidden until back (12-01, scripts/giftGuideSoldOut1201.mjs) waits for it.
+      if ("href" in r.for && soldOut1201(r.for.href)) {
+        expect(hits, r.original).toEqual([]);
+        continue;
+      }
       expect(hits.map((p) => p.name), r.original).toHaveLength(1);
       for (const d of r.dupes) expect(d.price, d.name).toBeLessThan(hits[0].price ?? Infinity);
     }
@@ -118,7 +124,7 @@ const guideRowShape = (d: GuideDupe) => {
 describe("the card's plain 'dupe' word", () => {
   it("sits right before the cart on an Amazon pick, in the cart's place on a pick with no cart, and nowhere without a dupe", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-23)
     const a = row({ ...amazonPick, dupes });
     const word = a.querySelector<HTMLButtonElement>("[data-gift-dupe]")!;
     // The visible words are "shop similar" (owner 11-23 ~3:25 PM; the count is screen-reader only), and they start the
@@ -167,7 +173,7 @@ describe("the card's plain 'dupe' word", () => {
 
   it("opens the panel on tap (desktop popover): the dupe as the guide's own row (photo, name, ~price, cart, tag link); Escape closes it, focus returns", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-23)
     const expected = guideRowShape(dupe);
     const c = row({ ...amazonPick, dupes });
     expect(document.querySelector("[data-gift-dupe-panel]")).toBeNull();
@@ -224,7 +230,7 @@ describe("the card's plain 'dupe' word", () => {
 describe("several dupes on one gift", () => {
   it("the word counts them, and the panel lists one guide row per dupe, side by side on a computer", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-23)
     const shapes = three.map(guideRowShape);
     const c = row({ ...shopmyPick, dupes: three });
     const word = c.querySelector<HTMLButtonElement>("[data-gift-dupe]")!;
@@ -272,7 +278,7 @@ describe("a real guide page: dupes ride their picks, never the list", () => {
   it("For Her: every row is a pick from the chunk (no dupe rows, same count), and each pick with a dupe shows the word", async () => {
     await loadAllGuidePicks();
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-23)
     const her = guideBySlug("her")!;
     const withDupe = her.picks.filter((p) => p.dupes?.length);
     expect(withDupe.length).toBeGreaterThan(15);
@@ -321,7 +327,7 @@ describe("shop similar (owner 11-23 ~3:25 PM)", () => {
 
   it("a card shows 'shop similar' whatever the kinds, and the panel is 'Shop similar' for all", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-23T18:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-23)
     for (const list of [[similar], [dupe], [similar, { ...dupe, name: "True Twin", href: "https://www.amazon.com/dp/B000000008?tag=louisianahelpr-20" }]]) {
       const c = row({ ...amazonPick, dupes: list });
       const word = c.querySelector<HTMLButtonElement>("[data-gift-dupe]")!;

@@ -26,6 +26,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { PickChunk } from "@/content/giftGuidePicks";
 import { TOP_PICKS } from "@/content/giftGuidePicks";
 import { loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
 
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
@@ -133,7 +134,9 @@ describe("gift-guide prices: the generated chunks", () => {
       const reread = (p: { href: string; price?: number; priceAt?: string }) => amazonPrice1124(p.href) === p.price && p.priceAt === AMAZON_PRICES_AT_1124;
       // Owner 11-29: a pick moved Amazon -> Walmart shows the Walmart price read that day (scripts/giftGuideWalmart1129.mjs).
       const walmart1129 = (p: { href: string; price?: number; priceAt?: string }) => p.priceAt === WALMART_PRICE_AT_1129 && WALMART_SWITCH_1129.some((w) => w.href === p.href && w.price === p.price);
-      expect(CHUNKS[slug].filter((p) => !(typeof p.price === "number" && p.price > 0 && (p.priceAt === "2026-11-21" || p.priceAt === "2026-11-22" || (p.priceAt === KEEPS_PRICE_AT && KEEP_HREFS.has(p.href)) || (p.priceAt === OWNER_1124_PRICE_AT && OWNER_1124_HREFS.has(p.href)) || (p.priceAt === "2026-11-25" && OWNER_1125_HREFS.has(p.href)) || (p.priceAt === "2026-11-26" && OWNER_1126_HREFS.has(p.href)) || (p.priceAt === PRICE_AT_1126 && PRICED_1126_HREFS.has(p.href)) || (p.priceAt === PRICES_AT_1126 && price1126(p.href) === p.price) || rechecked(p) || reread(p) || walmart1129(p)))).map((p) => p.name), slug).toEqual([]);
+      // The 12-01 price sweep: a price that changed shows the read of that day (scripts/giftGuidePrices1201.mjs).
+      const at1201 = (p: { href: string; price?: number; priceAt?: string }) => p.priceAt === PRICES_AT_1201 && price1201(p.href) === p.price;
+      expect(CHUNKS[slug].filter((p) => !(typeof p.price === "number" && p.price > 0 && (p.priceAt === "2026-11-21" || p.priceAt === "2026-11-22" || (p.priceAt === KEEPS_PRICE_AT && KEEP_HREFS.has(p.href)) || (p.priceAt === OWNER_1124_PRICE_AT && OWNER_1124_HREFS.has(p.href)) || (p.priceAt === "2026-11-25" && OWNER_1125_HREFS.has(p.href)) || (p.priceAt === "2026-11-26" && OWNER_1126_HREFS.has(p.href)) || (p.priceAt === PRICE_AT_1126 && PRICED_1126_HREFS.has(p.href)) || (p.priceAt === PRICES_AT_1126 && price1126(p.href) === p.price) || rechecked(p) || reread(p) || walmart1129(p) || at1201(p)))).map((p) => p.name), slug).toEqual([]);
     }
     expect(amazonPriced).toBeGreaterThan(90);
     expect(AMAZON_BEAUTY_1124_PRICE_AT).toBe(OWNER_1124_PRICE_AT);
@@ -229,7 +232,7 @@ describe("gift-guide prices: a real guide page", () => {
   it("For Him (owner 11-21, all Amazon but two): every row shows its price, in the order low to high", async () => {
     await loadAllGuidePicks();
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-29T18:00:00Z")); // the newest check day (11-29: the Amazon -> Walmart switch, scripts/giftGuideWalmart1129.mjs; was 11-26: her Creator power bank, HIM_OWNER_1126_ROWS; was 11-24, the switches and Macy's adds, scripts/giftGuideOwner1124.mjs)
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01: the price sweep, scripts/giftGuidePrices1201.mjs; was 11-29: the Amazon -> Walmart switch, scripts/giftGuideWalmart1129.mjs; was 11-26: her Creator power bank, HIM_OWNER_1126_ROWS; was 11-24, the switches and Macy's adds, scripts/giftGuideOwner1124.mjs)
     const { container } = render(
       <MemoryRouter initialEntries={["/gift-guides/him"]}>
         <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>

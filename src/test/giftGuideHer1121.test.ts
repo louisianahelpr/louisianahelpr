@@ -7,7 +7,7 @@
  *
  * @mutate scripts/giftGuideCutouts1120.mjs |   B0D9PX9RBD: "https | B0D9PX9RBX: "https
  * @mutate scripts/giftGuideHer1121.mjs | image: cutoutPhoto(AMAZON_BRAND_PHOTOS_1122.B0F5N7S36V), | image: amzImg("91HJeXmiufL"),
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => { |   return rows.map(walmartRow1129).map(withPrice1126).map((r) => ({ row: r, priceRank: null })).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201).map((r) => ({ row: r, priceRank: null })).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuideHer1121.mjs |     const shown = isAmazon(r) ? r.sortPrice : price; |     const shown = isAmazon(r) ? r.sortPrice + 1 : price;
  * @mutate scripts/giftGuideHer1121.mjs |     const p = { ...rest, image: isAmazon(r) ? r.image : cutoutPhoto(r.image), ownerPick: true, from: HER_GUIDE, priceRank }; |     const p = { ...rest, image: r.image, ownerPick: true, from: HER_GUIDE, priceRank };
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {!isOwnerList(guide.slug) && <PeopleChips guide={guide} />} |       <PeopleChips guide={guide} />
@@ -20,6 +20,8 @@ import { HER_ROWS, her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { PRICES_AT_1126, price1126, withPrice1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { AMAZON_BRAND_PHOTOS_1122, CUTOUT_BASE, cutoutPhoto } from "../../scripts/giftGuideCutouts1120.mjs";
 import { WALMART_SWITCH_1129, walmartRow1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { PRICES_AT_1201, price1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { PEOPLE_GUIDES, isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 
@@ -171,6 +173,8 @@ const AMAZON_BEAUTY_1124_ASINS = ["B0HFQ324TF", "B0GQ14CTW7", "B0CS4LRHHS", "B09
 /** Owner 11-29 Amazon -> Walmart switch (scripts/giftGuideWalmart1129.mjs): Amazon link -> its Walmart link. */
 const WALMART_HREF_1129 = new Map(WALMART_SWITCH_1129.map((r) => [r.amazonHref, r.href]));
 const SAVED = new Set(([...[...[...KEEPS_1123_ASINS, ...LOUISIANA_1122_ASINS, ...HER4_1122_ASINS, ...AMAZON_ASINS, ...CART_ASINS, ...ADDS_1122_ASINS, ...SCREENS_1122_ASINS, ...POPULAR_1122_ASINS].map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`), ...[...SHOPMY_PINS, ...SWITCHED_PINS, ...ADDS_1122_PINS, ...SCREENS_1122_PINS, ...PR_PINS, ...LOUISIANA_1122_PINS, ...LINKS_1123_PINS].map((p) => `https://go.shopmy.us/${p}`), ...SCREENS_1122_CJ].map((h) => SWITCHED_1124[h] ?? h), ...MACYS_1124_PINS.map((p) => `https://go.shopmy.us/${p}`), ...STEALS_1124, ...OWNER_1125, ...OWNER_1126, ...TIKTOK_1126, ...TRENDING_1126, ...AMAZON_BEAUTY_1124_ASINS.map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`)] as string[]).map((h) => WALMART_HREF_1129.get(h) ?? h));
+// 12-01 sweep: her sold-out picks are hidden until back (owner 12-01 "Hide until back", scripts/giftGuideSoldOut1201.mjs).
+const ON_SALE = new Set([...SAVED].filter((h) => !soldOut1201(h)));
 const SCREENS_1122 = new Set(SCREENS_1122_ASINS.map((a) => `https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`));
 const isAmazon = (p: Pick) => p.store === "store-amazon" || /^https:\/\/(www\.)?amazon\.com\//.test(p.href);
 
@@ -192,12 +196,13 @@ describe("For Her = the owner's saves (11-21)", () => {
     // links, not the count.
     expect(AMAZON_BEAUTY_1124_ASINS.length).toBe(48);
     expect(SAVED.size).toBe(259);
-    expect(page.length).toBe(259);
+    expect(SAVED.size - ON_SALE.size).toBe(8);
+    expect(page.length).toBe(259 - 8);
     for (const gone of Object.keys(SWITCHED_1124)) expect(page.some((p) => p.href === gone), gone).toBe(false);
     // The 12 Her picks moved Amazon -> Walmart 11-29 left their Amazon links (the count is unchanged).
     expect(WALMART_SWITCH_1129.filter((r) => r.guide === "her").length).toBe(12);
     for (const r of WALMART_SWITCH_1129) expect(page.some((p) => p.href === r.amazonHref), r.amazonHref).toBe(false);
-    expect(new Set(page.map((p) => p.href))).toEqual(SAVED);
+    expect(new Set(page.map((p) => p.href))).toEqual(ON_SALE);
     // Owner 11-22, "Keep only Oura": the Ultrahuman ring is not on the page.
     expect(page.some((p) => p.href.includes("B0H1N3TWP1"))).toBe(false);
     // No link the audit found unbuyable comes back (links audit 1122 night #4).
@@ -216,7 +221,7 @@ describe("For Her = the owner's saves (11-21)", () => {
       expect(p.band, p.name).toBeUndefined();
     }
     // A price that changed on 11-26 (guides audit 1126) is the one the shopper sees: scripts/giftGuidePrices1126.mjs.
-    const seen = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map((r) => [r.href, r.sortPrice]));
+    const seen = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     const prices = page.map((p) => seen.get(p.href) as number);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
     // The cheapest is the Kohl's steal S43 (SHINE holiday crew socks, $1.99, 11-24), then two of her Ulta keeps of 11-23 at
@@ -241,11 +246,17 @@ describe("For Her = the owner's saves (11-21)", () => {
     const amazon = page.filter(isAmazon);
     const shopmy = page.filter((p) => !isAmazon(p));
     expect(amazon.length).toBe(130); // 142 - the 12 moved to Walmart 11-29 (scripts/giftGuideWalmart1129.mjs); + the medicube pads (trending adds 11-26); 93 before her 48 Amazon beauty picks of 11-24 (AMAZON_BEAUTY_1124_ASINS); 80 + her 20 Amazon second keeps of 11-23 (Capri Blue included), minus the 7 moved off Amazon 11-24 (SWITCHED_1124, the YETI Daytrip the 7th; 2026-11-24)
-    expect(shopmy.length).toBe(129); // + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
-    const captured = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map((r) => [r.href, r.sortPrice]));
+    expect(shopmy.length).toBe(121); // - her 8 sold-out picks hidden 12-01 (scripts/giftGuideSoldOut1201.mjs); 129 before: + the 12 moved to Walmart 11-29; + the LANEIGE mask and 2 Kitsch items (trending adds 11-26) + the TikTok Shop Glow Recipe kit (11-26) + 79 + her 6 Ulta keeps of 11-23 + the 6 moved off Amazon 11-24 + her 4 Macy's adds and 9 steals of 11-24 + the YETI Daytrip to SCHEELS (2026-11-24) + her Festive Factory puzzle (Later, 11-25) + her 7 Walmart picks (11-26)
+    const captured = new Map(HER_ROWS.map(walmartRow1129).map(withPrice1126).map(withPrice1201).map((r) => [r.href, r.sortPrice]));
     for (const p of amazon) {
       expect(p.price, p.name).toBe(captured.get(p.href));
       expect(p.price, p.name).toBeGreaterThan(0);
+      // Re-read 12-01 by the price sweep (scripts/giftGuidePrices1201.mjs): dated that day.
+      if (price1201(p.href) !== undefined) {
+        expect(p.priceAt, p.name).toBe(PRICES_AT_1201);
+        expectAmazonPickPhoto(p);
+        continue;
+      }
       // Re-read 11-26 with a new price (guides audit 1126): dated that day.
       if (price1126(p.href) !== undefined) {
         expect(p.priceAt, p.name).toBe(PRICES_AT_1126);

@@ -50,6 +50,7 @@ import { WIDE_OG_VERSIONS } from "@/lib/giftGuideWideOg.mjs";
 import { COVER_SLUGS } from "@/content/giftGuideCoverSlugs";
 import { loadAllGuidePicks } from "@/content/giftGuideCatalog";
 import { priceSectionId } from "@/lib/pickPriceShown.mjs";
+import { onSale1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 
 await loadAllGuidePicks();
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -59,7 +60,7 @@ const chunk = (JSON.parse(readFileSync("src/content/giftGuidePicks/monster-jam.j
 
 const renderAt = async (url: string) => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-26T18:00:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01 price sweep, scripts/giftGuidePrices1201.mjs; was 11-26)
   let out!: ReturnType<typeof render>;
   await act(async () => {
     out = render(
@@ -78,7 +79,7 @@ describe("the Monster Jam gift guide's data (owner 2026-11-24)", () => {
   it("the page's chunk is exactly the rows file's picks, and the counts agree", () => {
     expect(MONSTER_JAM_GUIDE).toBe("monster-jam");
     expect(chunk).toEqual(JSON.parse(JSON.stringify(monsterJamPicks1124())));
-    expect(chunk.length).toBe(MONSTER_JAM_ROWS_1124.length);
+    expect(chunk.length).toBe(onSale1201(MONSTER_JAM_ROWS_1124).length); // sold out 12-01: hidden until back (scripts/giftGuideSoldOut1201.mjs)
     expect(CHUNK_PICK_COUNTS["monster-jam"]).toBe(chunk.length);
     expect(CHUNK_SLUGS).toContain("monster-jam");
     // Inventory floor: the owner asked for every Monster Jam item we could find.
@@ -102,7 +103,7 @@ describe("the Monster Jam gift guide's data (owner 2026-11-24)", () => {
 
   // Owner 11-24 ~9:30 PM: "No leave the sold out stuff on." Her own pick MJO42 (sold out at Walmart) and the research's
   // sold-out rows are on the page; the importer skips a row only for no price, link, photo or a style rule.
-  it("sold-out items stay on the page (her pick MJO42 included)", () => {
+  it("sold-out items stay in the rows file (her pick MJO42 included); one sold out on 12-01 is hidden until back", () => {
     expect(ROWS_FILE.skipped.filter((s) => s.why.includes("out of stock"))).toEqual([]);
     const ids = new Set(MONSTER_JAM_ROWS_1124.map((r) => r.id));
     for (const id of ["MJO42", "MJ60", "MJ62", "MJ67"]) expect(ids.has(id), id).toBe(true);
@@ -111,7 +112,10 @@ describe("the Monster Jam gift guide's data (owner 2026-11-24)", () => {
     // Guides audit 1126: four duplicates held (MJ91 = MJO36, MJS155 = MJJ16). Lander 11-26 (owner rule: no owner pick is ever
     // removed): her JCPenney MJJ37 and MJJ32 stay, and their Macy's twins MJS156 and MJS153 are the copies held.
     expect(ROWS_FILE.skipped.map((s) => s.id).sort()).toEqual(["MJ66", "MJ91", "MJS132", "MJS153", "MJS155", "MJS156", "MJS65", "MJS66"]);
-    expect(chunk.some((p) => p.href === "https://walmrt.us/4j3ikWo")).toBe(true);
+    // Owner 12-01 ("Hide until back", scripts/giftGuideSoldOut1201.mjs): the boys pajama set, sold out in every size, keeps
+    // its row here and leaves the page until it is back.
+    expect(MONSTER_JAM_ROWS_1124.some((r) => r.href === "https://walmrt.us/4j3ikWo")).toBe(true);
+    expect(chunk.some((p) => p.href === "https://walmrt.us/4j3ikWo")).toBe(false);
   });
 
   it("the picks run cheapest first, so Stocking stuffers under $10 opens the page", () => {

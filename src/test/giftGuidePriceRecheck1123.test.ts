@@ -16,6 +16,8 @@ import { describe, expect, it } from "vitest";
 import { PRICE_RECHECKS, recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 
 type Pick = { name: string; href: string; price?: number; priceAt?: string };
 const LISTS = ["her", "him", "kids"] as const;
@@ -30,8 +32,14 @@ describe("daily price re-checks (price-refresh-1123)", () => {
       expect(r.priceAt, href).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(href, href).not.toMatch(/amazon\.com|amzn\.|a\.co\//);
       const hits = LISTS.flatMap((slug) => page(slug).filter((p) => p.href === href));
+      // 12-01 sweep: a pick sold out is hidden until back, and a newer read replaces this one
+      // (scripts/giftGuideSoldOut1201.mjs, scripts/giftGuidePrices1201.mjs; each has its own guard).
+      if (soldOut1201(href)) {
+        expect(hits.length, href).toBe(0);
+        continue;
+      }
       expect(hits.length, `${href} is on no owner list`).toBeGreaterThan(0);
-      for (const p of hits) expect(p.price, `${p.name}: the re-check read ${r.price}`).toBe(r.price);
+      for (const p of hits) expect(p.price, `${p.name}: the re-check read ${r.price}`).toBe(price1201(href) ?? r.price);
     }
   });
 
@@ -42,7 +50,7 @@ describe("daily price re-checks (price-refresh-1123)", () => {
         for (const p of list) {
           const r = PRICE_RECHECKS[p.href];
           if (!r) continue;
-          expect(p.priceAt, `${slug}: ${p.name}`).toBe(r.priceAt);
+          expect(p.priceAt, `${slug}: ${p.name}`).toBe(price1201(p.href) === undefined ? r.priceAt : PRICES_AT_1201);
           moved++;
         }
       }

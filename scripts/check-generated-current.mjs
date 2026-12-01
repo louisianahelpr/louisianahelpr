@@ -304,6 +304,14 @@ export const EVIDENCE = [
     checkedBy: "src/test/giftGuideKidsThemeRow1124.test.tsx (the Kids chunk equals kids1121Picks(); every live move off Kids and on its theme page)",
   },
   {
+    id: "gift-guide-sweep-1201",
+    script: "scripts/gift-guide-sweep-1201.mjs",
+    outputs: ["src/content/giftGuidePicks/her.json", "src/content/giftGuidePicks/him.json", "src/content/giftGuidePicks/25-days-sponsors.json"],
+    refresh: "node scripts/gift-guide-sweep-1201.mjs (after editing scripts/giftGuidePrices1201.mjs or scripts/giftGuideSoldOut1201.mjs: a price read, or a sold-out pick back in stock); rewrites Her, Him, Kids, every theme chunk and the 25 Days sponsors prices",
+    refreshedBy: "by the committer when a price or sold-out line changes (content, not a count)",
+    checkedBy: "src/test/giftGuideSoldOut1201.test.ts (every listed price on every live chunk and builder; no hidden link on any live chunk; each hidden row still in its builder's rows)",
+  },
+  {
     id: "gift-guide-standard-1120",
     script: "scripts/gift-guide-standard-1120-build.mjs",
     outputs: ["scripts/gift-guide-standard-1120.json"],

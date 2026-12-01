@@ -31,6 +31,8 @@ import { HER_STEALS_1124_ROWS, HIM_STEALS_1124_ROWS, KIDS_OWNER_1126_ROWS, KIDS_
 import { RESEARCHED_STORES } from "@/content/giftGuidePicks";
 import { tagKey } from "@/content/giftGuideKidsFilter";
 import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 /** Kids picks that moved to their themed guide 11-24 (scripts/giftGuideKidsThemeMoves1124.mjs; that move's own guard is
  *  src/test/giftGuideKidsThemeRow1124.test.tsx): off Kids by design, so not expected here. */
 const MOVED_TO_THEME = new Set(kidsThemeMovesLive1124().map((m: { href: string }) => m.href));
@@ -327,8 +329,15 @@ describe("owner 11-24: the Black Friday steals she ticked", () => {
       if (guide === "kids" && MOVED_TO_THEME.has(href)) continue;
       for (const list of [chunk(guide), built[guide]]) {
         const rows = list.filter((p) => p.href === href);
+        // Sold out on 12-01: hidden until back (scripts/giftGuideSoldOut1201.mjs).
+        if (soldOut1201(href)) {
+          expect(rows.length, `${guide}: ${name}`).toBe(0);
+          continue;
+        }
         expect(rows.length, `${guide}: ${name}`).toBe(1);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: "2026-11-24" });
+        // A steal whose price changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
+        const now = price1201(href);
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now ?? price, priceAt: now === undefined ? "2026-11-24" : PRICES_AT_1201 });
         expectCutout(rows[0]);
         expect(RESEARCHED_STORES[store]?.hosts, store).toContain(new URL(href).hostname);
       }

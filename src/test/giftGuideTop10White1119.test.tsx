@@ -42,6 +42,11 @@ const slugs = Object.keys(sectionChunks());
 const guides = slugs.filter((s) => !s.startsWith("store-") && s !== "25-days-sponsors");
 // The owner's own picks (ownerPick) are exempt from every rule (owner 11-19).
 // Jigsaw puzzles past the site-wide cap of 3, owner-sent rows (ownerPick) not counted.
+// Owner 2026-12-01 ~3:10 PM (guides audit S1): a blocked brand the sponsors spec lists in `sponsorsPageOnly` (Adagio Teas, a
+// Dec 25 sponsor) has ONE sponsor card on /gift-guides/25-days-sponsors and stays blocked on every other page. The list itself is
+// pinned to ["Adagio Teas"] in src/test/guidesAuditOwnerAnswers1201.test.ts.
+const SPONSORS_PAGE_ONLY: string[] = JSON.parse(readFileSync("scripts/gift-guide-holiday-b-1120.json", "utf8")).sponsorsPageOnly;
+const sponsorsPageOnly = (slug: string, p: { brand?: string; sponsor?: boolean; store?: string }) => slug === "25-days-sponsors" && p.sponsor === true && p.store === "sponsor" && SPONSORS_PAGE_ONLY.includes(p.brand ?? "");
 const jigsawOverCap = (picks: Pick[]) => {
   const counted = picks.filter((p) => !p.ownerPick && JIGSAW.test(p.name)).map((p) => p.name);
   return counted.length > 3 ? counted : [];
@@ -137,7 +142,7 @@ describe("gift guides 11-19: the owner's content rules hold on every guide", () 
   it("bans Ying Mart, Brooklyn Delhi, eCreamery, AimHave, Minteefy and Mosaic Weighted Blankets everywhere, store pages included", () => {
     for (const brand of ["Ying Mart", "YingMart", "Brooklyn Delhi", "eCreamery", "AimHave", "Minteefy", "Mosaic Weighted Blankets", "Dragontree", "Deme by Gabriella", "CHORD", "Life is Good", "The Jacket Maker", "Diamond Art Club", "Lubiwood", "nixplay", "onn.", "Mainstays", "Hyper Tough", "Holiday Time", "Great Value", "Time and Tru", "George"]) expect(blockedBrand({ brand }), brand).toBe(true);
     expect(blockedBrand({ name: "x", href: "https://www.awin1.com/cread.php?ued=https%3A%2F%2Fx.com", brand: "TangMosaic" })).toBe(false);
-    const hits = slugs.flatMap((s) => chunk(s).filter((p) => blockedBrand(p)).map((p) => `${s}: ${p.name}`));
+    const hits = slugs.flatMap((s) => chunk(s).filter((p) => blockedBrand(p) && !sponsorsPageOnly(s, p as { brand?: string; sponsor?: boolean; store?: string })).map((p) => `${s}: ${p.name}`));
     expect(hits).toEqual([]);
     expect(slugs.flatMap((s) => chunk(s).filter((p) => /brooklyn ?delhi/i.test(`${p.brand ?? ""} ${p.name}`) || /brooklyndelhi/i.test(p.href)).map((p) => `${s}: ${p.name}`))).toEqual([]);
     // Photo books, custom photo products and digital frames: at most 2 site-wide (owner 2026-11-19).

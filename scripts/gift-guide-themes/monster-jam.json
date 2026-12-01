@@ -1893,22 +1893,6 @@
    "age": "7+"
   },
   {
-   "id": "MJS89",
-   "name": "LEGO Technic Monster Jam Sparkle Smash 42220",
-   "brand": "Monster Jam",
-   "line": "A Monster Jam game or build.",
-   "href": "https://go.shopmy.us/p-110702509",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/lego-technic-monster-jam-sparkle-smash-42220-kohls-abab81.webp",
-   "store": "store-kohls",
-   "price": 33.24,
-   "priceAt": "2026-11-24",
-   "section": "Games and building sets",
-   "sectionId": "mj-games-and-building-sets",
-   "was": 34.99,
-   "commission": 12,
-   "age": "7+"
-  },
-  {
    "id": "MJJ12",
    "name": "Eurographics Monster Jam El Toro Loco 100-Piece Puzzle and Lunch Box",
    "brand": "Monster Jam",
@@ -1954,20 +1938,6 @@
    "sectionId": "mj-games-and-building-sets",
    "commission": 12,
    "age": "4+"
-  },
-  {
-   "id": "MJL01",
-   "name": "LEGO Technic Monster Jam Grave Digger Fire and Ice",
-   "brand": "Monster Jam",
-   "line": "A Monster Jam game or build.",
-   "href": "https://mavely.app.link/bUi2LnACl8b",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/lego-technic-monster-jam-grave-digger-fire-and-ice-kohls-111b50.webp",
-   "store": "store-kohls",
-   "price": 33.24,
-   "priceAt": "2026-11-24",
-   "section": "Games and building sets",
-   "sectionId": "mj-games-and-building-sets",
-   "commission": 10.5
   },
   {
    "id": "MJL02",
@@ -2346,21 +2316,6 @@
    "section": "Clothing and pajamas",
    "sectionId": "mj-clothing-and-pajamas",
    "was": 39.99,
-   "ownerAdd": true
-  },
-  {
-   "id": "MJO30",
-   "name": "Monster Jam Grave Digger, El Toro Loco and Megalodon Tee and Jogger Set",
-   "brand": "Monster Jam",
-   "line": "Monster Jam clothes for a truck fan.",
-   "href": "https://walmrt.us/4jyPXAW",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/monster-jam-grave-digger-el-toro-loco-and-megalodon-tee-and-walmart-e62b79.webp",
-   "store": "store-walmart",
-   "price": 28.99,
-   "priceAt": "2026-11-24",
-   "section": "Clothing and pajamas",
-   "sectionId": "mj-clothing-and-pajamas",
-   "was": 33.74,
    "ownerAdd": true
   },
   {
@@ -2907,23 +2862,6 @@
    "section": "Clothing and pajamas",
    "sectionId": "mj-clothing-and-pajamas",
    "was": 41.99,
-   "commission": 10.5,
-   "age": "kids",
-   "ownerAdd": true
-  },
-  {
-   "id": "MJJ32",
-   "name": "Monster Jam Boys' 2-Piece Tee and Pants Set",
-   "brand": "Monster Jam",
-   "line": "Monster Jam clothes for a truck fan.",
-   "href": "https://mavely.app.link/gxEj4a9Cl8b",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/monster-jam-boys-2-piece-tee-and-pants-set-jcpenney-1c0ef4.webp",
-   "store": "store-jcpenney",
-   "price": 33.74,
-   "priceAt": "2026-11-24",
-   "section": "Clothing and pajamas",
-   "sectionId": "mj-clothing-and-pajamas",
-   "was": 60.99,
    "commission": 10.5,
    "age": "kids",
    "ownerAdd": true
@@ -4499,6 +4437,34 @@
    "name": "Monster Jam Toddler Boys' 2-Piece Tee and Pants Set",
    "why": [
     "guides audit 1126 (lander, owner-pick rule): same item as MJJ32, the owner's own pick, which stays"
+   ]
+  },
+  {
+   "id": "MJO30",
+   "name": "Monster Jam Grave Digger, El Toro Loco and Megalodon Tee and Jogger Set",
+   "why": [
+    "duplicate: same item as MJ63 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
+   ]
+  },
+  {
+   "id": "MJJ32",
+   "name": "Monster Jam Boys' 2-Piece Tee and Pants Set",
+   "why": [
+    "duplicate: same item as MJ63 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
+   ]
+  },
+  {
+   "id": "MJS89",
+   "name": "LEGO Technic Monster Jam Sparkle Smash 42220",
+   "why": [
+    "duplicate: same item as MJL02 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
+   ]
+  },
+  {
+   "id": "MJL01",
+   "name": "LEGO Technic Monster Jam Grave Digger Fire and Ice",
+   "why": [
+    "duplicate: same item as MJS84 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
    ]
   }
  ]

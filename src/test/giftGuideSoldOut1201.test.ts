@@ -44,10 +44,10 @@ const READ: [string, string, number, string][] = [
 ];
 
 describe("12-01 sweep: changed prices", () => {
-  it("lists every 12-01 price on a live guide (1430 links: 205 round 1 + 105 round 2 (the Anoumcy joggers moved to SWAPS_1201) + 5 Walmart size swaps + guides audit A1: 304 reads under the sweep's line and 811 same-price re-dates; each a real price)", () => {
+  it("lists every 12-01 price on a live guide (1418 links: 205 round 1 + 105 round 2 (the Anoumcy joggers moved to SWAPS_1201) + 5 Walmart size swaps + guides audit A1: 304 reads under the sweep's line and 811 same-price re-dates = 1430, less the owner's 12-01 ~3:10 PM answers: 9 reseller-only picks hidden (X1) and 3 dropped cards (H1 Dermaplaners, T1 JCPenney set, T5 Macy's tonies); each a real price)", () => {
     const n = Object.keys(PRICES_1201).length;
     expect(n).toBeGreaterThan(200);
-    expect(n).toBe(1430);
+    expect(n).toBe(1418);
     for (const p of Object.values(PRICES_1201)) expect(p > 0 && p < 100000 && Math.abs(Math.round(p * 100) - p * 100) < 1e-6).toBe(true);
   });
 
@@ -157,9 +157,9 @@ describe("12-01 sweep: Walmart same item, in-stock size (covers-swaps-1201)", ()
 describe("12-01 sweep: sold-out picks hidden until back", () => {
   const hidden = Object.keys(SOLD_OUT_1201);
 
-  it("lists the sold-out owner picks of the live guides (105 hidden, all sold out: 95 + the 7 that were on covers until the 12-01 redraw + 3 from the guides audit 12-01 A1-3; the 12 Walmart size swaps are back on new links)", () => {
+  it("lists the sold-out owner picks of the live guides (114 hidden: 95 sold out + the 7 that were on covers until the 12-01 redraw + 3 from the guides audit 12-01 A1-3 + the 9 reseller-only picks of owner answer X1, 12-01 ~3:10 PM; the 12 Walmart size swaps are back on new links)", () => {
     expect(hidden.length).toBeGreaterThan(70);
-    expect(hidden.length).toBe(105);
+    expect(hidden.length).toBe(114);
     expect(Object.values(SOLD_OUT_1201).filter((v) => v === "swap").length).toBe(0);
     // Sold out but drawn on a cover: stays listed until the cover is redrawn (a cover shows only its guide's products).
     // Every cover was redrawn 12-01 (covers-swaps-1201), so none is left waiting.

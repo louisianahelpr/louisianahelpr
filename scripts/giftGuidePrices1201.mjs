@@ -64,11 +64,9 @@ export const PRICES_1201 = {
   // him#139 Duck Commander Phil Robertson Pro Series Duck Call (was 64.99): duckcommander.com/products/phil-robertson-pro-series-oak-duck-call: $73.99, available (Black Acrylic version is $79.99)
   "https://go.shopmy.us/p-107895312": 73.99,
   // him#171 ORARAER Biometric Gun Safe (was 120.02): walmart.com/ip/19462711518 (Red) IN_STOCK $139.99, seller Oraraer. llc (3P).
-  "https://walmrt.us/4zTzVGO": 139.99,
   // him#206 Solo Stove Bonfire Fire Pit with Stand (was 299.99): solostove.com/us/en-us/p/bonfire-plus-stand: Bonfire 19.5in + Stand Bundle, Stainless, sale $249.99 (original $299.99), Add to Cart shown. Likely a holiday sale price
   "https://go.shopmy.us/p-107850277": 249.99,
   // kids#52 Barbie Skipper Babysitters Inc. Stroller Playset (was 10): walmart.com/ip/17797505706 IN_STOCK $24.90, buy box 3P 'Click and Easy'.
-  "https://walmrt.us/48FzF3e": 24.9,
   // kids#53 Barbie Skipper Babysitters Inc. Bathtub Playset (was 10): walmart.com/ip/17797655278 IN_STOCK $21.88 sold by Walmart.com.
   "https://walmrt.us/4kBxapN": 21.88,
   // kids#54 Barbie Dream Besties Weekend Getaway Teresa Doll (was 10): walmart.com/ip/18959412579 IN_STOCK $21.88 sold by Walmart.com.
@@ -84,7 +82,6 @@ export const PRICES_1201 = {
   // kids#59 Barbie A Touch of Magic Malibu Doll with 2 Fantasy Pets (was 10): walmart.com/ip/5309881409 IN_STOCK $21.88, now sold by Walmart.com (lane saw $32.26 DeepDiscount) on two fresh loads.
   "https://walmrt.us/4zGSMVq": 21.88,
   // kids#62 Barbie Stroll & Play Pups Playset (was 10): walmart.com/ip/815252947 IN_STOCK $21.88, seller RGT GROUP (3P).
-  "https://walmrt.us/4tjylwp": 21.88,
   // kids#72 Toy Story Jessie Toddler Girls Beanie and Gloves Set (was 11.98): walmart.com/ip/20187555500 IN_STOCK $7.00 sold by Walmart.com (cheaper).
   "https://walmrt.us/4jhFZmp": 7,
   // kids#73 Toy Story Toddler Girls Beanie and Gloves Set (was 11.98): walmart.com/ip/20122651246 IN_STOCK $7.00 sold by Walmart.com (cheaper).
@@ -164,7 +161,6 @@ export const PRICES_1201 = {
   // monster-jam#220 Monster Jam Grave Digger Fleece Zip-Up Hoodie (was 32.99): walmart.com/ip/18241356356 (size 5) IN_STOCK $29.41, seller imagikids; diff $3.58 just over the $3.30 threshold.
   "https://walmrt.us/4jhuFqp": 29.41,
   // monster-jam#240 Monster Jam Peanuts Snoopy Halloween Edition 1:64 Truck (Limited Editi (was 39.99): walmart.com/ip/21232118767 IN_STOCK $48.99, seller Beantothebag (3P).
-  "https://walmrt.us/4l8Iaej": 48.99,
   // bluey#14 Tattle Tales Bluey Board Book (Walmart exclusive) (was 5): walmart.com/ip/15993024479 IN_STOCK $8.97 sold by Walmart.com.
   "https://walmrt.us/4A5gWKa": 8.97,
   // bluey#34 Bluey Girls Underwear, 7-Pack (4-8) (was 6): walmart.com/ip/915047154 (size 6) IN_STOCK $9.98 sold by Walmart.com.
@@ -176,7 +172,6 @@ export const PRICES_1201 = {
   // bluey#101 Bluey Sleepover Figure 5-Piece Set (was 10.29): Target A-94988124 'Bluey Figure 4pk : The Sleepover' $13.59, in stock (pickup + ship). This is the same listing we link, but Target calls it a 4pk and our name says 5-pie...
   "https://go.shopmy.us/p-110935766": 13.59,
   // bluey#156, lego#59 LEGO Bluey Beach & Family Car Trip (was 15): walmart.com/ip/13998857261 IN_STOCK $29.99, seller T.Superstore (3P reseller).
-  "https://walmrt.us/4ePsSYe": 29.99,
   // bluey#158 Bluey Toddler Girls' Sparkle Nightgown (was 15.2): jcpenney.com/p/x/ppr5008714629: $22.80 orig 38.0, in stock, code JCPTREAT $15.96
   "https://mavely.app.link/7PFT0wtGl8b": 22.8,
   // bluey#159 Crayola Scribble Scrubbie Bluey Poolside Playset (was 15.59): Target A-94878234 $9.35 reg $15.59, banner says '$6.24 off ends today', so it may go back to $15.59 tomorrow; ships (checked 12-01 ~1:45 AM CST)
@@ -206,7 +201,6 @@ export const PRICES_1201 = {
   // bluey#210 Bluey Toddler Girls' 3-Piece Legging Set with Faux Fur Vest (was 20.99): jcpenney.com/p/x/ppr5008792644: $36.99 orig 54.0, in stock, code JCPTREAT $25.89
   "https://mavely.app.link/xv9lZhsGl8b": 36.99,
   // bluey#217 Pillow Pets Bluey Plush (was 22.39): walmart.com/ip/1977517179 IN_STOCK $31.99, seller CW Marketing (3P).
-  "https://walmrt.us/4Ct4WEe": 31.99,
   // bluey#218 Bluey Cuddle and Care Baby Bluey Plush (was 22.49): Macy's ID 23307124: live $17.99 (sale; reg $29.99), in stock, re-checked 12-01 ~2:05 AM CST
   "https://go.shopmy.us/p-110712527": 17.99,
   // bluey#232 Bluey and Bingo Toddler Girls' Light-Up Sneakers (was 24.99): jcpenney.com/p/x/ppr5008479822: $34.99 orig 45.0, in stock, code JCPTREAT $24.49
@@ -228,7 +222,6 @@ export const PRICES_1201 = {
   // bluey#275 Build-A-Bear Micro Mini Beans Bluey Plush 6-Pack (was 36.99): walmart.com/ip/17967012605 now IN_STOCK $15.76 sold by Walmart.com (lane saw OOS; cheaper than ours).
   "https://walmrt.us/4jAMMZt": 15.76,
   // bluey#278 Bluey 4-Piece Toddler Bed Blanket Set (was 39.74): walmart.com/ip/5247598811 IN_STOCK $52.96, seller Brand Store Direct LLC (3P).
-  "https://walmrt.us/4ChNUJ7": 52.96,
   // bluey#281 Bluey Interactive Get Well Plush (Target exclusive) (was 39.99): Target A-94988119 $27.99 sale, reg $39.99; ships (out of stock only at the Lafayette store) (checked 12-01 ~1:45 AM CST)
   "https://go.shopmy.us/p-110935171": 27.99,
   // bluey#285 Bluey Fly Wheels 15 in Cruiser (was 41.99): Macy's ID 25854209: live $35.99 (sale; reg $59.99), in stock, re-checked 12-01 ~2:05 AM CST
@@ -290,7 +283,6 @@ export const PRICES_1201 = {
   // kpop-demon-hunters#98 KPop Demon Hunters Girls' Coat-Top Pajama Set (Black) (was 16.8): jcpenney.com/p/x/ppr5008745523: $25.20 orig 42.0, in stock, code JCPTREAT $17.64
   "https://mavely.app.link/KzrBimDGl8b": 25.2,
   // kpop-demon-hunters#116 KPop Demon Hunters Rumi 6-inch Action Figure (was 19.97): walmart.com/ip/19611262873 IN_STOCK $49.99, seller Lifelivedwell (3P reseller).
-  "https://walmrt.us/3XsOBz4": 49.99,
   // kpop-demon-hunters#125 HUNTR/X Girls' Star Fleece Sweatshirt (Pink) (was 19.99): jcpenney.com/p/x/ppr5008803084: $29.99 orig 40.0, in stock, code JCPTREAT $20.99
   "https://mavely.app.link/biHU0sAGl8b": 29.99,
   // kpop-demon-hunters#126 KPop Demon Hunters Girls' Sketch Fleece Sweatshirt (Pink) (was 19.99): jcpenney.com/p/x/ppr5008672400: $29.99 orig 40.0, in stock, code JCPTREAT $20.99
@@ -310,7 +302,6 @@ export const PRICES_1201 = {
   // pokemon#106 Pikachu Boys' Fleece Hoodie (Beige) (was 19.99): jcpenney.com/p/x/ppr5008708261: $29.99 orig 40.0, in stock, code JCPTREAT $20.99
   "https://mavely.app.link/LGR2w0EGl8b": 29.99,
   // pokemon#131 Pokémon Festive Calendar (DK advent book) (was 29.99): walmart.com/ip/3202744959 IN_STOCK $38.73, seller RAREWAVES-USA (3P).
-  "https://walmrt.us/48IvPpX": 38.73,
   // pokemon#173 LEGO Pokémon SMART Play: Charizard vs. Jolteon Ultimate Battle (was 120): walmart.com/ip/18658969592 IN_STOCK $96.00 sold by Walmart.com (cheaper).
   "https://walmrt.us/3VLH8e4": 96,
   // minecraft#47 Minecraft Boys' Creeper Hooded Layered Tee (was 9.99): jcpenney.com/p/x/ppr5008681365: $14.99 orig 24.0, in stock, code JCPTREAT $10.49
@@ -779,7 +770,6 @@ export const PRICES_1201 = {
   // her#5 Gold Bond Healing Hand Cream, 3 oz (was 3.98; A1-2, read 12-01, amazon): title: Gold Bond Healing Hand Cream, 3 Oz., With Aloe
   "https://www.amazon.com/dp/B00A8S6HM4?tag=louisianahelpr-20": 2.79,
   // her#13 Kitsch Cherry Blossom Dermaplaners, 6 Pack (was 6.3; A1-2, read 12-01, shopmyA): mykitsch.com Cherry Blossom Dermaplaners 6pc $9 (sale ended)
-  "https://go.shopmy.us/p-111498299": 9,
   // her#14 YUDSUD High Waisted Leggings (was 6.64; A1-2, read 12-01, amazon): title: High Waisted Leggings for Women - Tummy Control Yoga Pants for Workout Running Athletic Wo
   "https://www.amazon.com/dp/B0D3L9BYFZ?tag=louisianahelpr-20": 7.99,
   // her#16 Joyspun Women's Velour Sleep Pants (was 7; A1-2, read 12-01, walmart): Walmart Creator productLookup; sold by Walmart
@@ -1513,7 +1503,6 @@ export const PRICES_1201 = {
   // bluey#281 tonies Bluey Tonies 3-Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4zGOnBY": 49.94,
   // bluey#282 tonies Bluey Imagination and Creative Play 3-Figure Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 27115183
-  "https://go.shopmy.us/p-110721576": 49.99,
   // bluey#285 Bluey B is for Balloon Slumber Bag (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8145898 search card: $54.99 price
   "https://go.shopmy.us/p-110722653": 54.99,
   // bluey#287 Bluey and Bingo Toddler Bedding Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-6361042 search card: $79.99 Reg; $47.99 with code SHOP40 at checkout
@@ -2715,7 +2704,6 @@ export const PRICES_1201 = {
   // monster-jam#198 Monster Jam Boys' Zip-Up Hooded Windbreaker Jacket (same price, was dated 2026-11-24; other): JCPenney ppm6100099800 (id) SALE reg 62.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/VJbgVSaDl8b": 29.98,
   // monster-jam#214 Monster Jam Boys' 2-Piece Tee and Pants Set (same price, was dated 2026-11-24; other): JCPenney ppm6100035235 (id) SALE reg 60.99; atp=True; Online Only / Available for Shipping
-  "https://mavely.app.link/gxEj4a9Cl8b": 33.74,
   // monster-jam#222 Monster Jam Boys' Long Sleeve Rash Guard and Swim Trunks Set (same price, was dated 2026-11-24; other): JCPenney ppm6100099876 (id) SALE reg 74.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/mF67yh4Cl8b": 36.49,
   // monster-jam#228 Monster Jam JCB Digatron RC Truck with Lights, 1:15 (Walmart exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14762369340; sold by Walmart

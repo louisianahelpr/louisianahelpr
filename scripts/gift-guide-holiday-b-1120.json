@@ -1495,7 +1495,8 @@
     "Cure Hydration",
     "21 Collective",
     "Gently Radiant Skin",
-    "Dansko"
+    "Dansko",
+    "Adagio Teas"
    ]
   }
  },
@@ -2042,6 +2043,14 @@
    "gift": "Dansko gift certificate",
    "href": "https://www.facebook.com/Dansko",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/dansko.webp"
+  },
+  "Adagio Teas": {
+   "gift": "Frosty's Faves Sampler Set",
+   "href": "https://www.facebook.com/adagioteas",
+   "image": "https://www.louisianahelpr.com/gift-guides/sponsor-picks/adagio-teas-logo-ink.webp"
   }
- }
+ },
+ "sponsorsPageOnly": [
+  "Adagio Teas"
+ ]
 }

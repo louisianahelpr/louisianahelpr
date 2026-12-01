@@ -34,6 +34,7 @@ import { SamsJoinCard } from "./giftGuides/SamsClubParts";
 import { KIDS_FILTER_GUIDE, KID_AGES, KID_GENDERS, KID_PRICES, NO_KIDS_SELECTION, filterKids, kidsGenderCounts, loadKidTags, toggleIn, type KidAge, type KidGender, type KidPrice, type KidTags, type KidsSelection } from "@/content/giftGuideKidsFilter";
 import { louisianaToday } from "@/content/giftGuideExtras1120";
 import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
+import { useGuideWords } from "./giftGuides/useGuideWords";
 
 /**
  * /gift-guides and /gift-guides/<slug> (owner 2026-11-16, public 2026-11-18; rebuilt 2026-11-18 to the owner's final
@@ -249,6 +250,8 @@ export default function GiftGuides() {
   const myListPage = rawSlug === MY_LIST_SLUG;
   const slug = myListPage ? undefined : rawSlug;
   const shared = code !== undefined;
+  // Audit 11-30 #55: the guides' words follow the reader's language (giftGuidesLang.ts).
+  useGuideWords();
   // Signed in, the wish list is kept on the account too.
   useWishListSync();
   const { hash } = useLocation();
@@ -326,12 +329,12 @@ export default function GiftGuides() {
     sort,
     groups: [
       // Age and For read the tag file; until it is in, only Price shows (never a chip that would empty the list).
-      ...(kidTags ? [{ id: "age", label: G.kidsAgeLabel, choices: KID_AGES.map((a) => ({ value: a.id, label: a.label })), selected: kidsSel.ages,
+      ...(kidTags ? [{ id: "age", label: G.kidsAgeLabel, choices: KID_AGES.map((a) => ({ value: a.id, label: G.kidLabel(a.id, a.label) })), selected: kidsSel.ages,
         onToggle: (v: string) => setKidsSel((s) => ({ ...s, ages: toggleIn(s.ages, v as KidAge) })) }] : []),
-      { id: "price", label: G.kidsPriceLabel, choices: KID_PRICES.map((p) => ({ value: p.id, label: p.label })), selected: kidsSel.prices,
+      { id: "price", label: G.kidsPriceLabel, choices: KID_PRICES.map((p) => ({ value: p.id, label: G.kidLabel(p.id, p.label) })), selected: kidsSel.prices,
         onToggle: (v: string) => setKidsSel((s) => ({ ...s, prices: toggleIn(s.prices, v as KidPrice) })) },
       // B5 (flow audit 11-23): each For chip names its count, so Girls showing every gift reads as true, not broken.
-      ...(kidTags ? [{ id: "for", label: G.kidsForLabel, choices: ((n) => KID_GENDERS.map((g) => ({ value: g.id, label: `${g.label} (${n[g.id]})` })))(kidsGenderCounts(guide.picks, kidsSel, kidTags, louisianaToday(new Date()))), selected: kidsSel.genders,
+      ...(kidTags ? [{ id: "for", label: G.kidsForLabel, choices: ((n) => KID_GENDERS.map((g) => ({ value: g.id, label: `${G.kidLabel(g.id, g.label)} (${n[g.id]})` })))(kidsGenderCounts(guide.picks, kidsSel, kidTags, louisianaToday(new Date()))), selected: kidsSel.genders,
         onToggle: (v: string) => setKidsSel((s) => ({ ...s, genders: toggleIn(s.genders, v as KidGender) })) }] : []),
     ],
     shown: { count: filterKids(guide.picks, kidsSel, kidTags ?? {}, louisianaToday(new Date())).length, total: guide.picks.length },
@@ -412,7 +415,7 @@ export default function GiftGuides() {
   // Every page but the landing opens on its gingham banner (its own h1; owner 11-22 #13: the wish lists and Find a gift
   // too, as the guides and the deals days); the landing's h1 is the head row's title.
   const banner: GuidesBanner | null = deals ? { lead: deals.lead, title: deals.pageTitle, tint: deals.kind === "small-biz" ? "green" : DEALS_TINT, sub: false }
-    : guide ? { lead: guide.age ? `${guide.lead}, ${guide.age}` : guide.lead, title: guide.title, tint: guide.tint, sub: false }
+    : guide ? { lead: guide.age ? `${G.guideLead(guide.lead)}, ${guide.age}` : G.guideLead(guide.lead), title: G.guideTitle(guide.title), tint: guide.tint, sub: false }
     : myList ? G.pageBanners.myList
     : shared ? G.pageBanners.shared
     : sidePage === "finder" ? G.pageBanners.finder

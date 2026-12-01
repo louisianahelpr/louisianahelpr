@@ -1231,7 +1231,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wl(\"fd.terms.failed\", \"Couldn't record your acceptance. Please try again.\"))"
+        "text": "mutationErrorMessage(err, wl(\"fd.terms.failed\", \"Couldn’t record your acceptance. Please try again.\"))"
       },
       "renders": true
     },

@@ -7,3 +7,4 @@ export interface GuideShell { html: string; preloads: GuideShellPreload[] }
 export function trimGuideMarkup(doc: Document, themeRow?: string | null): GuideShell | null;
 export function guideShellOverlay(markup: string, css: string): string;
 export function withGuideShell(html: string, shell: GuideShell | null | undefined, css: string | null | undefined): string;
+export function seoBodyHeadingAsH2(html: string): string;

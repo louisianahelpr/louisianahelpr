@@ -78,13 +78,29 @@ export function guideShellOverlay(markup, css) {
 }
 
 /**
+ * Audit 12-1 #169: the shell draws the guide's own <h1> (its banner title), and the pre-JS body (#seo-page,
+ * src/lib/seoBodies.mjs) drew a second one, so the served HTML held two. With a shell on the page, the body's first
+ * <h1> becomes an <h2>: one H1 per guide page. A page with no shell keeps the body's H1 (its only one).
+ */
+export function seoBodyHeadingAsH2(html) {
+  const start = html.indexOf('<main id="seo-page"');
+  if (start < 0) return html;
+  const open = html.indexOf("<h1>", start);
+  const close = open < 0 ? -1 : html.indexOf("</h1>", open);
+  const end = html.indexOf("</main>", start);
+  if (open < 0 || close < 0 || (end >= 0 && close > end)) return html;
+  return `${html.slice(0, open)}<h2>${html.slice(open + 4, close)}</h2>${html.slice(close + 5)}`;
+}
+
+/**
  * `html` (the page api/share.ts serves) with the guide's overlay first inside #boot-loader and its first photos
  * preloaded from <head>. No shell, no CSS, or no boot loader: the page as it was.
  */
 export function withGuideShell(html, shell, css) {
   if (!shell || typeof shell.html !== "string" || !shell.html || typeof css !== "string" || !css) return html;
   if (!/<div\s+id="boot-loader"[^>]*>/.test(html)) return html;
-  const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`);
+  const overlaid = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`);
+  const page = /<h1[\s>]/.test(shell.html) ? seoBodyHeadingAsH2(overlaid) : overlaid;
   const links = (shell.preloads ?? [])
     .filter((p) => p && p.href)
     .map((p) => `<link rel="preload" as="image" href="${esc(p.href)}"${p.srcset ? ` imagesrcset="${esc(p.srcset)}"` : ""}${p.sizes ? ` imagesizes="${esc(p.sizes)}"` : ""} fetchpriority="high" data-lh-page-preload="">`)

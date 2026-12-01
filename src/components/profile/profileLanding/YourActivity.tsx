@@ -9,6 +9,8 @@ import "@/lib/i18n/enYourPage";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { navKey } from "@/lib/i18n/navLabels";
+import { useActivityData } from "@/hooks/useActivityData";
+import { bookedWorkCount } from "@/components/job-card/bookedWork";
 
 /** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids. */
 const TILE_KEY: Record<string, MsgKey> = {
@@ -75,6 +77,10 @@ export function YourActivity() {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const summary = useHomeSummary(user);
+  // Audit 12-1 #8: Working counts every booked job, under way ones included (the same lean read Home's summary makes,
+  // so one cached request, no second fetch).
+  const applied = useActivityData(user, "applied", { lean: true });
+  const counts = { ...summary.counts, working: bookedWorkCount(applied.appliedApps ?? []) };
   const { visible } = useSectionPrefs();
   const live = useSectionTabs();
   const { t: tr } = useLanguage();
@@ -95,7 +101,7 @@ export function YourActivity() {
       <div className="grid grid-cols-2 auto-rows-fr gap-2.5">
         {open.flatMap((s) =>
           ACTIVITY_TILES[s.key].map((t) => {
-            const n = t.count ? summary.counts[t.count] ?? 0 : 0;
+            const n = t.count ? counts[t.count] ?? 0 : 0;
             const word = t.count ? COUNT_WORD[t.count] : "";
             const label = TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
             const countLine = t.count ? tr(COUNT_KEY[t.count], { n }) : `${n} ${word}`;

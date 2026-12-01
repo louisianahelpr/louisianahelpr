@@ -1,10 +1,11 @@
-import { STANDARD_PAYOUT_PHRASE } from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../../../../supabase/functions/_shared/escrowTiming";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { useApplyTakeHome } from "./applyTakeHome";
 // formatPriceExact: this component IS the arithmetic — budget, fee, urgent
 // bonus, take-home. Whole-dollar rounding is right for a headline price and
 // wrong for the lines that justify it, where the column has to add up.
-import { formatPriceFloor } from "@/lib/format";
+import { formatPriceExact, formatPriceFloor } from "@/lib/format";
 import { setupFeeWords } from "@/lib/takeHomeFeeWords";
 
 /**
@@ -56,13 +57,14 @@ export function ApplyEarningsBreakdown({
 
       {firstPayoutFee > 0 && (
         <p className="mt-1.5 font-sans text-ds-11 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-testid="apply-setup-fee-line">
-          {setupFeeWords(firstPayoutFee)}
+          {/* Audit 11-30 #4 (money part): the reader's language; English byte for byte as before. */}
+          {wordInLang("jh.ap.setupFee", setupFeeWords(firstPayoutFee), { fee: formatPriceExact(firstPayoutFee) })}
         </p>
       )}
 
       {/* When the pay comes (polish audit 11-27 #45): one 13px grey line under the figure, no shield or dashed rule. */}
       <p className="mt-1.5 font-sans text-ds-13 leading-snug text-muted-foreground" data-apply-paid-when="">
-        Paid {STANDARD_PAYOUT_PHRASE}.
+        {wordInLang("jh.ap.paidWhen", `Paid ${STANDARD_PAYOUT_PHRASE}.`, { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL })}
       </p>
     </div>
   );

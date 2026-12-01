@@ -58,7 +58,9 @@ import { blankComments } from "./helpers/blankNonCode";
  * then Tue 2026-12-01: TABASCO's hot sauce in its 3 tracker bundles (Days 15, 22, 23; owner ~3:20 PM, the other 9
  * sauces wait on her call), Britt Creates off Day 15, Ethan's Closet to Day 21 and Ripley's Crawfish to Day 22, 200;
  * then the tracker of Tue 2026-12-01 4:56 PM: the other 9 TABASCO sauces placed (owner: "caption and squeeze in a
- * stamp"), one bundle on each of Days 3, 6, 7, 8, 11, 13, 14, 18, 21, 209.
+ * stamp"), one bundle on each of Days 3, 6, 7, 8, 11, 13, 14, 18, 21, 209;
+ * then the tracker of Tue 2026-12-01 5:48 PM: RYSE is one 12-pack per winner, one flavor of the winner's choice (owner
+ * ~5:55 PM, replacing the Nov 23 "2 cases"), on the same 10 days, still 209.
  * (owner rule 2026-11-18: nothing stale anywhere). Drift check against the tracker
  * itself: `node scripts/check-25days-lineup.mjs` (manual; the tracker lives on the owner's Desktop, not in CI).
  */

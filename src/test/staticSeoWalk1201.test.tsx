@@ -13,6 +13,8 @@
  *       "Helpr home" again. The skip link now moves focus to the page body under the header.
  * @mutate src/components/marketing/PublicLayout.tsx |       e.preventDefault();\n      content.focus(); |       return;
  * @mutate src/components/marketing/PublicLayout.tsx | <div ref={contentRef} tabIndex={-1} | <div ref={contentRef}
+ *   #173 the /support send-failure toast read "We couldn't send that — please try again." (an em dash).
+ * @mutate src/pages/info/Support.tsx |             : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")), |             : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
  * @mutate src/pages/info/HireTownPage.tsx |   // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.\n  useLanguage(); |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,6 +38,9 @@ import HireTownPage from "@/pages/info/HireTownPage";
 import PublicLayout from "@/components/marketing/PublicLayout";
 import { SkipToContent } from "@/components/SkipToContent";
 import { fireEvent } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { enFrontDoor } from "@/lib/i18n/enFrontDoor";
+import { blankComments } from "./helpers/blankNonCode";
 import { TOWN_PAGE_SERVICES } from "@/lib/townPages.mjs";
 import HolidayHire from "@/pages/info/holidays/HolidayHire";
 import { HOLIDAY_HELP, HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
@@ -138,5 +143,13 @@ describe("walk 12-1 static pages in Spanish", () => {
     const home = document.querySelector('a[aria-label="Helpr home"]');
     expect(home).toBeTruthy();
     expect(content.contains(home)).toBe(false);
+  });
+
+  it("#173 the support send-failure toast has no em dash, and its English matches the dictionary", () => {
+    for (const f of ["src/pages/info/Support.tsx", "src/components/profile/SupportInline.tsx"]) {
+      const src = blankComments(readFileSync(f, "utf8"));
+      expect(src, f).toContain(enFrontDoor["fd.sup.err.send"]);
+      expect(src, f).not.toMatch(/send that —/);
+    }
   });
 });

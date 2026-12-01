@@ -17,13 +17,14 @@
  * right after listing ("Share your listing"). Every tap records
  * declutter_share_click with its method only (listingShare.ts).
  */
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Copy, Link2, Share2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { fetchPhotos, photoPublicUrl } from "@/lib/declutter/api";
-import { itemPriceLabel } from "@/lib/declutter/distance";
+import { buyerPriceLabel } from "./BuyerPrice";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { copyToClipboard, shareNative } from "@/lib/nativeShare";
 import { getPublicOrigin } from "@/lib/authRedirects";
@@ -55,8 +56,11 @@ async function copyListingLink(it: ShareItem, surface: ShareSurface = "listed"):
   await shareNative({ title: it.title, text: shareText(it), url });
 }
 
+/** Audit 11-30 #42 (owner 11-30): the buyer's ONE price, fee included ("$26.95" for $25), as the link card shows it. */
+const sharePrice = (cents: number) => buyerPriceLabel(cents, t("decl.chip.free"));
+
 const shareText = (it: Pick<ShareableListing, "title" | "current_price_cents">) =>
-  `${it.title} · ${itemPriceLabel(it.current_price_cents)} on Louisiana Helpr`;
+  t("decl.share.text", { title: it.title, price: sharePrice(it.current_price_cents) });
 
 type ShareItem = Pick<ShareableListing, "id" | "title" | "current_price_cents"> & { area_label?: string | null };
 
@@ -87,8 +91,15 @@ function shareListingToFacebook(it: ShareItem, surface: ShareSurface): void {
   if (!win) void shareNative({ text: url, url });
 }
 
-/** "Share to your local groups": a short post to paste, with its own Copy button. */
-function GroupPostTip({ item, surface }: { item: ShareItem; surface: ShareSurface }) {
+/**
+ * The seller's own live listing (Q2426; selling boost, owner 11-20): "Share to Facebook" (one tap: the phone's share
+ * sheet, or Facebook's share dialog on a computer), "Copy link", and the post to paste with its own Copy button.
+ *
+ * Audit 11-30 #42: ONE block. The Facebook line, the two buttons and the "Share to your local groups" post used to sit in
+ * two boxes that both talked about Facebook groups; now the heading, the caller's `lead` line, the buttons and the post
+ * share one card.
+ */
+export function ShareListingRow({ item, surface = "item", lead }: { item: ShareItem; surface?: ShareSurface; lead?: ReactNode }) {
   const { t: tr } = useLanguage();
   const post = groupPostText(item, listingLink(item.id));
   const copyPost = async () => {
@@ -100,40 +111,28 @@ function GroupPostTip({ item, surface }: { item: ShareItem; surface: ShareSurfac
     await shareNative({ text: post });
   };
   return (
-    <div className="space-y-2 rounded-2xl border border-border bg-muted/40 p-3" data-group-post-tip="">
+    <div className="space-y-2 rounded-2xl border border-border bg-muted/40 p-3" data-share-row="" data-group-post-tip="">
       <p className="flex items-center gap-1.5 text-ds-14 font-semibold">
         <Users className="h-4 w-4 shrink-0" aria-hidden />
         {tr("decl.share.tipTitle")}
       </p>
-      <p className="text-ds-13 text-muted-foreground">{tr("decl.share.tipBody")}</p>
+      {lead ? <p className="text-ds-13 text-muted-foreground" data-share-lead="">{lead}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => shareListingToFacebook(item, surface)}>
+          <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
+          {tr("decl.share.facebook")}
+        </Button>
+        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void copyListingLink(item, surface)}>
+          <Link2 className="mr-1.5 h-4 w-4" aria-hidden />
+          {tr("decl.share.copy")}
+        </Button>
+      </div>
+      <p className="pt-1 text-ds-13 text-muted-foreground">{tr("decl.share.tipBody")}</p>
       <p className="rounded-xl bg-card px-3 py-2 text-ds-13 [overflow-wrap:anywhere]" data-group-post-text="">{post}</p>
       <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void copyPost()}>
         <Copy className="mr-1.5 h-4 w-4" aria-hidden />
         {tr("decl.share.copyPost")}
       </Button>
-    </div>
-  );
-}
-
-/**
- * The seller's own live listing (Q2426; selling boost, owner 11-20): "Share to Facebook" (one tap: the phone's share
- * sheet, or Facebook's share dialog on a computer), "Copy link", and the group-post tip.
- */
-export function ShareListingRow({ item, surface = "item" }: { item: ShareItem; surface?: ShareSurface }) {
-  const { t: tr } = useLanguage();
-  return (
-    <div className="space-y-3" data-share-row="">
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={() => shareListingToFacebook(item, surface)}>
-          <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
-          {tr("decl.share.facebook")}
-        </Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => void copyListingLink(item, surface)}>
-          <Link2 className="mr-1.5 h-4 w-4" aria-hidden />
-          {tr("decl.share.copy")}
-        </Button>
-      </div>
-      <GroupPostTip item={item} surface={surface} />
     </div>
   );
 }
@@ -154,7 +153,7 @@ export function ListingLinkCard({ item }: { item: ShareableListing }) {
       </div>
       <div className="min-w-0">
         <p className="truncate text-ds-14 font-semibold" title={item.title}>
-          {item.title} · <span className="tabular-nums">{itemPriceLabel(item.current_price_cents)}</span>
+          {item.title} · <span className="tabular-nums">{sharePrice(item.current_price_cents)}</span>
         </p>
         <p className="truncate text-ds-13 text-muted-foreground">{item.area_label} · on Louisiana Helpr</p>
       </div>

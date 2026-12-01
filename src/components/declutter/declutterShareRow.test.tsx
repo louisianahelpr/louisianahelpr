@@ -3,7 +3,11 @@
  * item's own link to the phone's share sheet (where Facebook and the groups are) on a touch screen, and opens
  * Facebook's share page for that link in a new tab on a computer. The link is /declutter/item/<id>, whose card api/share.ts builds.
  *
- * @mutate src/components/declutter/DeclutterShareCard.tsx | itemPriceLabel(it.current_price_cents)} on Louisiana Helpr | itemPriceLabel(it.current_price_cents)}
+ * @mutate src/components/declutter/DeclutterShareCard.tsx |   t("decl.share.text", { title: it.title, price: sharePrice(it.current_price_cents) }); |   it.title;
+ * Audit 11-30 #42 (owner 11-30): the share line, the link preview and the post carry the buyer's fee-included price, and
+ * the Facebook buttons and the post sit in ONE card.
+ * @mutate src/components/declutter/DeclutterShareCard.tsx | const sharePrice = (cents: number) => buyerPriceLabel(cents, t("decl.chip.free")); | const sharePrice = (cents: number) => (cents ? `$${cents / 100}` : t("decl.chip.free"));
+ * @mutate src/components/declutter/DeclutterShareCard.tsx |       {lead ? <p className="text-ds-13 text-muted-foreground" data-share-lead="">{lead}</p> : null} |
  * Moved here 11-07 from declutterShareCard.test.ts (vacuity: that SQL/edge guard never renders the panel):
  * @mutate src/components/declutter/DeclutterManageListing.tsx |             <ShareListingRow item={item} /> |
  */
@@ -60,6 +64,47 @@ describe("ShareListingRow", () => {
     render(<ShareListingRow item={ITEM} />);
     fireEvent.click(screen.getByRole("button", { name: "Share to Facebook" }));
     expect(shareNative).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("audit 11-30 #42: fee-included price, one block", () => {
+  const PAID = { ...ITEM, current_price_cents: 2500, area_label: "Lafayette" };
+  it("the share sheet line and the post say the buyer's price ($26.95 for a $25 item), never the bare $25", async () => {
+    Object.defineProperty(navigator, "share", { configurable: true, writable: true, value: vi.fn() });
+    const mm = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false, onchange: null })) as typeof window.matchMedia;
+    try {
+      const { ShareListingRow } = await import("./DeclutterShareCard");
+      const { container } = render(<ShareListingRow item={PAID} lead="Post it in your local Facebook groups." />);
+      fireEvent.click(screen.getByRole("button", { name: "Share to Facebook" }));
+      const arg = shareNative.mock.calls[0][0] as unknown as { text: string };
+      expect(arg.text).toBe("Oak rocking chair · $26.95 on Louisiana Helpr");
+      const post = container.querySelector("[data-group-post-text]")?.textContent ?? "";
+      expect(post).toMatch(/^Selling my Oak rocking chair for \$26\.95 in Lafayette\./);
+      expect(container.textContent).not.toMatch(/\$25(?!\.)/);
+      // One card: the lead line, both Facebook buttons and the post share the same box.
+      const boxes = container.querySelectorAll("[data-share-row]");
+      expect(boxes.length).toBe(1);
+      const box = boxes[0];
+      expect(box.querySelector("[data-share-lead]")?.textContent).toBe("Post it in your local Facebook groups.");
+      expect(box.contains(screen.getByRole("button", { name: "Copy link" }))).toBe(true);
+      expect(box.contains(screen.getByRole("button", { name: "Copy this post" }))).toBe(true);
+    } finally {
+      window.matchMedia = mm;
+      Object.defineProperty(navigator, "share", { configurable: true, writable: true, value: undefined });
+    }
+  });
+
+  it("the link preview shows the fee-included price", async () => {
+    const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+    const { ListingLinkCard } = await import("./DeclutterShareCard");
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+    const { container } = render(
+      <QueryClientProvider client={qc}>
+        <ListingLinkCard item={{ ...PAID, category: "furniture", status: "live", area_label: "Lafayette" }} />
+      </QueryClientProvider>,
+    );
+    expect(container.textContent).toContain("Oak rocking chair · $26.95");
   });
 });
 

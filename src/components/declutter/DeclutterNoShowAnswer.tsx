@@ -13,11 +13,13 @@ import { toast } from "sonner";
 import { NoShowSheet } from "./DeclutterHandoverSheets";
 import { invalidate, type PaidOrder } from "./paidOrders";
 import { Textarea } from "@/components/ui/textarea";
+import { t, useLanguage } from "@/lib/i18n/language";
 
 
 const when = orderWhen; // F367: date and Central time
 
 export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: string; side: "buyer" | "seller"; delivery: boolean; free: boolean }) {
+  useLanguage();
   const qc = useQueryClient();
   const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
   const [note, setNote] = useState("");
@@ -33,29 +35,28 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   });
   const by = handover.data?.no_show_answer_by;
   if (!by) return null;
-  const what = delivery ? "it wasn't delivered" : "you didn't show";
   if (side === "buyer") {
     return (
       <p role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" data-no-show-told="">
-        You told us {delivery ? "it wasn't delivered" : "the seller didn't show"}. The seller has until {when(by)} to answer.
-        {" "}{free ? "If they don't, this pickup is cancelled and they get a strike." : "If they don't, you get everything back and they get a strike."}
-        {" "}If they say otherwise, Louisiana Helpr decides.
+        {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })}
+        {" "}{t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
+        {" "}{t("dns.buyerOtherwise")}
       </p>
     );
   }
   const noteId = `no-show-answer-${orderId}`;
   return (
     <div className="space-y-2 rounded-xl border border-border px-3 py-2" data-no-show-answer="">
-      <p className="text-ds-14 font-semibold">The buyer says {what}.</p>
+      <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : "dns.saysNoShow")}</p>
       <p className="text-ds-13 text-muted-foreground">
-        Answer by {when(by)}. {free ? "If you don't, this pickup is cancelled and you get a strike." : "If you don't, the buyer is refunded and you get a strike."}
-        {" "}If you answer, Louisiana Helpr looks at both sides. {free ? "" : "The money stays held, and "}{free ? "N" : "n"}o one gets a strike until they decide.
+        {t("dns.answerBy", { when: when(by) })} {t(free ? "dns.sellerIfFree" : "dns.sellerIfPaid")}
+        {" "}{t(free ? "dns.reviewFree" : "dns.reviewPaid")}
       </p>
-      <label htmlFor={noteId} className="block text-xs font-medium">What happened?</label>
+      <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
       <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
-        {delivery ? "I delivered it" : "I was there"}
+        {t(delivery ? "dns.delivered" : "dns.wasThere")}
       </Button>
     </div>
   );
@@ -63,6 +64,7 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */
 export function NoShowButton({ order, slotStart, who, quiet = false }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean }) {
+  useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
   const report = useMutation({
@@ -79,7 +81,7 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
-        They didn't show
+        {t("dns.theyDidntShow")}
       </Button>
       <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
     </div>

@@ -10,8 +10,13 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents); | return itemPriceLabel(l.price_cents);
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx | { value: "", label: t("dbuy.gift.cardOnly") }, | { value: "", label: "Pay by card only" },
  * @mutate src/components/declutter/DeclutterCartRemove.tsx | {t("dbuy.rm.remove")} | Remove
+ * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
+ * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={reasons.map(([r, words]) => ({ value: r, label: words }))} />
+ * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t("dpf.send")}</Button> | onClick={() => send.mutate()}>Send</Button>
  */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { blankComments } from "./helpers/blankNonCode";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -24,6 +29,8 @@ import { RemoveFromCart } from "@/components/declutter/DeclutterCartRemove";
 import { cartLinePriceLabel } from "@/components/declutter/DeclutterTradeViews";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import type { CartLine } from "@/lib/declutter/api";
+import { ProblemForm } from "@/components/declutter/DeclutterProblemForm";
+import { PROBLEM_REASONS } from "@/components/declutter/problemReasons";
 
 const line: CartLine = {
   line_id: "l1", item_id: null, item_title: "Picture frame set", my_side: "buyer", seller_id: "s1", price_cents: 2000,
@@ -49,7 +56,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
   });
 
   it("every new dbuy.co/rm/gift/rf/cx/end word has its Spanish twin, and es.ts carries it", () => {
-    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^dbuy\.(co|rm|gift|rf|cx|end)\./.test(k));
+    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf)\./.test(k));
     expect(keys.length).toBeGreaterThan(70);
     for (const k of keys) {
       expect(es[k], k).toBe(esDeclPanels[k]);
@@ -95,5 +102,32 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     expect(refundStanding("declined")).toBe("Entregado. El vendedor rechazó su reembolso.");
     expect(refundStanding("agreed", false, { refund_cents: 2000, refund_status: "succeeded" } as never)).toBe("Reembolso parcial: $20 de vuelta a su tarjeta.");
     expect(giftSplitWords(null)).toBe("Su tarjeta de regalo paga primero. Lo que falte va a su tarjeta.");
+  });
+
+  it("the Report a problem form: English keeps PROBLEM_REASONS' words; Spanish has none of them", async () => {
+    const form = () => render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ProblemForm orderId="o1" side="buyer" stage="delivery" open />
+        <ProblemForm orderId="o2" side="seller" stage="waiting" open />
+      </QueryClientProvider>,
+    );
+    const words = [...new Set([...PROBLEM_REASONS.buyer.delivery, ...PROBLEM_REASONS.seller.waiting].map(([, w]) => w))];
+    expect(words.length).toBeGreaterThan(5);
+    const english = [...words, "What went wrong?", "Tell us what happened", "Send", "Not now", "Pick what went wrong."];
+    let text = form().container.textContent ?? "";
+    for (const w of english) expect(text, w).toContain(w);
+    cleanup();
+    setLang("es");
+    await ensureLangLoaded();
+    text = form().container.textContent ?? "";
+    for (const w of english) expect(text, w).not.toContain(w);
+    for (const w of ["¿Qué salió mal?", "No lo recibí", "El comprador no llegó", "Cuéntenos qué pasó", "Enviar", "Ahora no"]) expect(text, w).toContain(w);
+  });
+
+  it("the one-line strike count reads the dictionary (dsl.sw.strikesNow has its Spanish twin)", () => {
+    const src = blankComments(readFileSync("src/components/declutter/DeclutterTabHeads.tsx", "utf8"));
+    expect(src).toContain('const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });');
+    expect(src).not.toMatch(/of 3 strikes/);
+    expect(es["dsl.sw.strikesNow"]).toBe("Tiene {n} de 3 faltas.");
   });
 });

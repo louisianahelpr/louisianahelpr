@@ -4,6 +4,8 @@
  *
  * @mutate src/components/profile/savedHelpersTab/lastJobLine.ts |   return wordInLang("sh.lastJob", `Last job ${when}`, { when }); |   return `Last job ${when}`;
  * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           {wordInLang("sh.offer", "Offer a job")} |           Offer a job
+ * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx | <X className="w-3.5 h-3.5" /> {wordInLang("sh.cancel", "Cancel")} | <X className="w-3.5 h-3.5" /> Cancel
+ * @mutate src/lib/i18n/esAccount.ts |   "sh.offer": "Dar trabajo", |   "sh.offer": "Ofrecer un trabajo",
  * @mutate src/components/profile/ReviewsTab.tsx |         title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)} |         title={TAB_TITLES.reviews}
  * @mutate src/pages/sponsor/SponsorPage.tsx |  {wordInLang("acct.sponsorLoading", "Loading…")}</div> |  Loading…</div>
  */
@@ -36,6 +38,12 @@ describe("audit 12-1 #46 / #66: Saved Helprs rows, Reviews title, /25days loader
     }
   });
 
+  it("the Offer button's Spanish label fits the same width budget as English (nowrap row, 12 chars max)", () => {
+    // SavedHelperCard's comment budgets the nowrap CTA from the 11-char English label; "Ofrecer un trabajo"
+    // (18) overflowed its box at 320 and 375 (review 12-1).
+    expect((esAccount as Record<string, string>)["sh.offer"].length).toBeLessThanOrEqual(12);
+  });
+
   it("English keeps its words", () => {
     expect(jobsTogetherLine(180)).toBe("180 jobs together");
     expect(jobsTogetherLine(1)).toBe("1 job together");
@@ -56,7 +64,8 @@ describe("audit 12-1 #46 / #66: Saved Helprs rows, Reviews title, /25days loader
 
   it("the card, the Reviews title and the /25days loader go through the dictionary", () => {
     const card = src("src/components/profile/savedHelpersTab/SavedHelperCard.tsx");
-    for (const k of ["sh.offer", "sh.remove", "sh.noteLabel", "sh.addNote"]) expect(card, k).toContain(`wordInLang("${k}"`);
+    for (const k of ["sh.offer", "sh.remove", "sh.noteLabel", "sh.addNote", "sh.cancel", "sh.notePlaceholder", "sh.save"]) expect(card, k).toContain(`wordInLang("${k}"`);
+    expect(card).not.toMatch(/\/>\s*Cancel\b|placeholder="e\.g\./);
     expect(card).toContain("lastJobLine(h.last_job_at)");
     expect(card).toContain("jobsTogetherLine(h.completed_jobs_together)");
     expect(src("src/components/profile/ReviewsTab.tsx")).toContain('wordInLang("acct.reviewsTitle"');

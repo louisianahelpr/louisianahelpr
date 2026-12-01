@@ -1,4 +1,5 @@
 import { formatPriceExact } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { GiftCardDesign } from "./giftCardDesigns";
 
 /**
@@ -126,7 +127,7 @@ export function GiftCardPreview({
           >
             {/* F467 (audit 11-10): "$—" read as a broken amount; the slot says what to do instead. */}
             {/* Deep audit 1122 #4: a custom amount keeps its cents ($10.56, never $11), the amount Stripe charges. */}
-            {hasAmount ? `$${formatPriceExact(amount!)}` : "Pick an amount"}
+            {hasAmount ? `$${formatPriceExact(amount!)}` : wordInLang("gc.pickAmount", "Pick an amount")}
           </span>
 
           {/* ── What they wrote, and who signed it ──────────────────────── */}
@@ -146,7 +147,7 @@ export function GiftCardPreview({
                 className={`font-sans leading-snug ${compact ? "text-ds-9" : "text-ds-10"}`}
                 style={{ color: design.ink, opacity: 0.7 }}
               >
-                Good toward any job on Helpr.
+                {wordInLang("gc.goodToward", "Good toward any job on Helpr.")}
               </p>
             )}
             {senderName && (

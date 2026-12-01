@@ -22,7 +22,7 @@
  * the top-right icon every back-arrow screen already carries (PageHeader's HelpEntry). Declutter orders keep the button.
  * @mutate src/components/PageHeader.tsx |               {titleActions}\n              <HelpEntry /> |               {titleActions}
  * @mutate src/pages/info/Support.tsx | Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing | Our team will read it and reply by email, usually within one business day. Nothing
- * @mutate src/components/profile/SupportInline.tsx | "Our team will read it and reply.")} {SUPPORT_REPLY_PROMISE} | "Our team will review and get back to you soon.")}
+ * @mutate src/components/profile/SupportInline.tsx | "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)} | "Our team will review and get back to you soon.")}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -113,6 +113,6 @@ describe("Get help now (Q2478 part 3)", () => {
     const support = read("src/pages/info/Support.tsx");
     expect(support).toContain("Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing else to do on your end.");
     expect(support).not.toMatch(/business day/);
-    expect(read("src/components/profile/SupportInline.tsx")).toContain('"Our team will read it and reply.")} {SUPPORT_REPLY_PROMISE}');
+    expect(read("src/components/profile/SupportInline.tsx")).toContain('"Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}');
   });
 });

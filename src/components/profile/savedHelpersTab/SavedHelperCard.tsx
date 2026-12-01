@@ -215,7 +215,7 @@ export function SavedHelperCard({
             <Textarea
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
-              placeholder="e.g. great with painting, prefers Tuesdays"
+              placeholder={wordInLang("sh.notePlaceholder", "e.g. great with painting, prefers Tuesdays")}
               rows={2}
               maxLength={500}
               aria-label={wordInLang("sh.noteLabel", "Private note about this Helpr")}
@@ -229,7 +229,7 @@ export function SavedHelperCard({
                 onClick={cancelNoteEditor}
                 disabled={savingNote}
               >
-                <X className="w-3.5 h-3.5" /> Cancel
+                <X className="w-3.5 h-3.5" /> {wordInLang("sh.cancel", "Cancel")}
               </Button>
               <Button
                 type="button"

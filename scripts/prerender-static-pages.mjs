@@ -21,7 +21,7 @@ import { gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 import postcss from "postcss";
 import { shellCriticalCss } from "./inline-shell-css.mjs";
-import { MAX_GUIDE_SHELL_GZ, guideShellOverlay, trimGuideMarkup } from "../src/lib/guideShell.mjs";
+import { MAX_GUIDE_SHELL_GZ, guideShellOverlay, trimDealsMarkup, trimGuideMarkup } from "../src/lib/guideShell.mjs";
 
 // Audit 11-30 #9 (src/lib/guideShell.mjs): the guide shells render the real GiftGuides page on the server, and its
 // stores read through useSyncExternalStore (several with no server snapshot: a browser-only page). The shell is the
@@ -139,6 +139,17 @@ async function renderGuideShells(viteServer) {
         else console.warn(`prerender-static-pages: guide shell ${slug}: the page drew no gift row`);
       } catch (e) {
         console.warn(`prerender-static-pages: guide shell ${slug} failed: ${e?.message ?? e}`);
+      }
+    }
+    // Audit 12-1 #16: the deals days get their top (trimDealsMarkup: no cards, they change daily).
+    for (const slug of mod.DEALS_SHELL_SLUGS) {
+      try {
+        const doc = new JSDOM(`<!doctype html><html><body>${mod.renderDealsPage(slug)}</body></html>`).window.document;
+        const trimmed = trimDealsMarkup(doc);
+        if (trimmed) pages[slug] = trimmed;
+        else console.warn(`prerender-static-pages: deals shell ${slug}: the page drew no deals page`);
+      } catch (e) {
+        console.warn(`prerender-static-pages: deals shell ${slug} failed: ${e?.message ?? e}`);
       }
     }
     if (Object.keys(pages).length === 0) return null;

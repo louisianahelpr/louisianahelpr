@@ -43,7 +43,6 @@ import {
   type SellerDeliveryBooking,
 } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
-import { HANDOFF_WORDS } from "./SellerDeliveryChoice";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { FallbackImg } from "./FallbackImg";
@@ -56,6 +55,8 @@ import { OrderTalkButton } from "./DeclutterOrderTalk";
 /** The Louisiana calendar day of an instant, "2026-11-01" (sorts as text). */
 const LA_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
 const laDay = (ms: number) => LA_DAY.format(new Date(ms));
+/** Audit 12-1 #6 (round 2): the door choice in the viewer's language (the checkout's HANDOFF_WORDS is English). */
+const HANDOFF_TITLE = { leave: "dso.handoffLeave", hand: "dso.handoffHand" } as const satisfies Record<DeliveryHandoff, string>;
 
 /** Which buttons a side gets right now (pure, so the rules are tested apart from the screen). */
 /** A card button that opens its sheet at once; `n` counts the taps, so a second tap after closing opens it again. */
@@ -158,7 +159,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
             ? t("dso.bookByBuyer", { by: bookByWords(bookBy) })
             : t("dso.bookBySeller", { by: bookByWords(bookBy) })}</p>
         )}
-        {!handoffChips && <p className="text-muted-foreground">{HANDOFF_WORDS[b.handoff].title}{b.side === "seller" ? t("dso.buyersChoice") : ""}</p>}
+        {!handoffChips && <p className="text-muted-foreground">{t(HANDOFF_TITLE[b.handoff])}{b.side === "seller" ? t("dso.buyersChoice") : ""}</p>}
         {b.side === "seller" && b.dropoff_address && <p>{t("dso.deliverTo", { address: b.dropoff_address })}</p>}
         {/* Area 06 M13 (11-18): the seller was never told when "Delivered" can be tapped. */}
         {b.side === "seller" && b.order_status === "paid" && b.status === "booked" && !b.delivered_at && !can.markDelivered && (
@@ -174,7 +175,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
         <div role="radiogroup" aria-labelledby={`sd-handoff-${orderId}`} className="flex flex-wrap items-center gap-2">
           <p id={`sd-handoff-${orderId}`} className="w-full text-sm font-medium">{t("dso.whenArrives")}</p>
           {(["leave", "hand"] as const).map((h) => (
-            <ChoicePill key={h} selected={b.handoff === h} disabled={busy} onClick={() => b.handoff !== h && handoff.mutate(h)}>{HANDOFF_WORDS[h].title}</ChoicePill>
+            <ChoicePill key={h} selected={b.handoff === h} disabled={busy} onClick={() => b.handoff !== h && handoff.mutate(h)}>{t(HANDOFF_TITLE[h])}</ChoicePill>
           ))}
         </div>
       )}

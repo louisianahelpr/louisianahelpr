@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {b.side === "buyer" && !can.gotIt && !problemOpen && b.order_status === "paid" |         {false && b.order_status === "paid"
  * AUD31-38: after "It wasn't delivered", and once the delivery's hour has passed, the buyer is not offered Leave it at my door / Hand it to me.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const handoffChips = can.changeHandoff && !noShowWaiting; |   const handoffChips = can.changeHandoff;
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {!handoffChips && <p className="text-muted-foreground">{HANDOFF_WORDS | {true && <p className="text-muted-foreground">{HANDOFF_WORDS
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {!handoffChips && <p className="text-muted-foreground">{t(HANDOFF_TITLE | {true && <p className="text-muted-foreground">{t(HANDOFF_TITLE
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | (b.status === "needs_time" \|\| (b.status === "booked" && !slotOver)), | (b.status === "needs_time" \|\| b.status === "booked"),
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const slotOver = booked && now >= Date.parse(b.slot_end ?? b.slot_start!); |   const slotOver = booked && now >= Date.parse(b.not_delivered_from ?? b.slot_start!) + 24 * 3_600_000;
  */

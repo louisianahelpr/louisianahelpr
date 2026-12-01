@@ -12,7 +12,7 @@
  *
  * Area 03 M11 (design audit 11-18): the panel is now the job page's bottom sheet (SheetContent side="bottom"), which
  * spans the screen by construction and cannot run off it or overlap the next card; the rows stay one column.
- * @mutate src/components/job-card/JobActionRow.tsx | <SheetContent side="bottom" aria-label="More actions for this job" | <SheetContent side="left" aria-label="More actions for this job"
+ * @mutate src/components/job-card/JobActionRow.tsx | <SheetContent side="bottom" aria-label={t("jw.moreSheetAria")} | <SheetContent side="left" aria-label={t("jw.moreSheetAria")}
  * @mutate src/components/job-card/JobActionRow.tsx | <div data-job-step-overflow-list="" className="flex flex-col gap-2 pb-2" onClick | <div data-job-step-overflow-list="" className="grid grid-cols-2 gap-2 pb-2" onClick
  */
 import { readFileSync } from "node:fs";

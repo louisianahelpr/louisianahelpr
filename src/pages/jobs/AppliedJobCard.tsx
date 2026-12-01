@@ -1,3 +1,5 @@
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 import { memo, useRef, useState } from "react";
 import { BackoutBanner } from "@/components/job-card/BackoutBanner";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -87,6 +89,7 @@ function AppliedJobCardInner({
   handleAddAttachment,
   handleRemoveAttachment,
 }: AppliedJobCardProps) {
+  const { t } = useLanguage(); // audit 12-1 High #3: the hidden description head
   const navigate = useNavigate();
   const cardRef = useRef<HTMLDivElement>(null);
   /* The before & after pictures are a BUTTON on the action row now, not a
@@ -376,7 +379,7 @@ function AppliedJobCardInner({
                 that for a screen-reader user while fixing nothing visible. */}
             {showDescription && (
               <section aria-labelledby={`job-desc-${app.job_id}`} className="space-y-1">
-                <h4 id={`job-desc-${app.job_id}`} className="sr-only">Job description</h4>
+                <h4 id={`job-desc-${app.job_id}`} className="sr-only">{t("jw.jobDesc")}</h4>
                 <p className="text-ds-11 text-muted-foreground leading-relaxed">{job.description}</p>
               </section>
             )}

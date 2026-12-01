@@ -1,3 +1,5 @@
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 import { Eye, Pencil, XCircle } from "lucide-react";
 import { JobActionRow, JobActionChip } from "../../../components/job-card/JobActionRow";
 import { formatShortDate } from "@/lib/format";
@@ -10,6 +12,7 @@ export function HelperPendingActions({
 }: Pick<AppliedJobCardProps, "app" | "editingMessageAppId" | "toggleExpandedJobId" | "setEditingMessageAppId" | "setEditMessageText" | "withdrawingAppId" | "setWithdrawTarget"> & {
   job: Job; viewedApp: AppliedApp & ApplicationViewFields; isMinimalCard: boolean; isPending: boolean; isExpanded: boolean;
 }) {
+  const { t } = useLanguage(); // audit 12-1 High #3: Edit / Withdraw read the member's language
   return (
     <>
           {/* Pending actions — Edit alongside Withdraw, in the same
@@ -75,8 +78,8 @@ export function HelperPendingActions({
               <JobActionRow columns={2}>
                 <JobActionChip
                   icon={Pencil}
-                  label="Edit application"
-                  ariaLabel="Edit your application"
+                  label={t("jw.editApp")}
+                  ariaLabel={t("jw.editAppAria")}
                   tone="quiet"
                   onClick={() => {
                     if (!isExpanded) toggleExpandedJobId(app.job_id);
@@ -86,8 +89,8 @@ export function HelperPendingActions({
                 />
                 <JobActionChip
                   icon={XCircle}
-                  label={withdrawingAppId === app.id ? "Withdrawing…" : "Withdraw"}
-                  ariaLabel="Withdraw application"
+                  label={withdrawingAppId === app.id ? t("jw.withdrawing") : t("jw.withdraw")}
+                  ariaLabel={t("jw.withdrawAria")}
                   tone="quietDanger"
                   disabled={withdrawingAppId === app.id}
                   onClick={() => setWithdrawTarget({ appId: app.id, jobTitle: job.title || "a job", jobId: job.id ?? null })}

@@ -1,0 +1,31 @@
+/**
+ * The job card's expanded parts in English (audit 12-1 High #3 / #10): the More button and its More options sheet,
+ * the address row's hidden labels and Maps link, the expanded Applied card's Edit / Withdraw pair, the tracker's
+ * confirm note and the card's hidden description head. Its own chunk (vite.config.ts I18N_SCREEN_DICTS), registered
+ * on import by the components that draw these words (none is on Home's first screen). Spanish: esJobWorking.ts.
+ */
+import { addEnglish } from "./enRegistry";
+
+export const enJobWorking = {
+  "jw.more": "More",
+  "jw.moreAria1": "More — 1 more action for this job",
+  "jw.moreAriaN": "More — {n} more actions for this job",
+  "jw.moreSheetAria": "More actions for this job",
+  "jw.moreTitle": "More options",
+  "jw.addrLabel": "Job address:",
+  "jw.tapOpen": "{city} — tap to open this job",
+  "jw.tapOpenAddr": "Job address: {city} — tap to open this job",
+  "jw.holdTitle": "{city} — tap to open, hold for the map",
+  "jw.openMaps": "Open {city} in Maps",
+  "jw.editApp": "Edit application",
+  "jw.editAppAria": "Edit your application",
+  "jw.withdraw": "Withdraw",
+  "jw.withdrawing": "Withdrawing…",
+  "jw.withdrawAria": "Withdraw application",
+  "jw.dayPassed": "The day passed without a confirm. Message {name} or cancel the job.",
+  "jw.dayPassedNobody": "the person who posted this job",
+  "jw.confirmBelow": "Confirm the job below to unlock the next step",
+  "jw.jobDesc": "Job description",
+} as const;
+
+addEnglish(enJobWorking);

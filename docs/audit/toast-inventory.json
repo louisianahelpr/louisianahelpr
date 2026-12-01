@@ -15401,7 +15401,7 @@
     },
     {
       "file": "src/pages/info/giftGuides/ManageList.tsx",
-      "line": 176,
+      "line": 180,
       "kind": "successToast",
       "title": {
         "form": "dynamic",
@@ -15411,7 +15411,7 @@
     },
     {
       "file": "src/pages/info/giftGuides/ManageList.tsx",
-      "line": 231,
+      "line": 239,
       "kind": "successToast",
       "title": {
         "form": "dynamic",

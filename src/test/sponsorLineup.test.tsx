@@ -20,7 +20,7 @@
  *  - the lineup carries brand names and prizes only, never an email or phone number;
  *  - a day the lineup lists never reads "Open" on the sign-up calendar.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -71,7 +71,7 @@ const FINAL: Record<number, string[]> = {
   10: ["RYSE", "GentleStyle Brush (CLM Creations)", "Restore Hyper Wellness Mandeville", "Everyday Dose", "RoseMae Eimear Creations", "Artivism Dance Theatre", "HOTWORX Kenner (Chateau Blvd)", "Haunted History Tours (New Orleans)", "Haunted History Tours (New Orleans)"],
   11: ["RYSE", "aosu", "Beaver's Abundance", "Celebration Station (Baton Rouge)", "Ripley's Crawfish", "Suzi Marques Photography", "Wanderlust by Abby", "HOTWORX Kenner (Chateau Blvd)", "aosu"],
   12: ["Criquet Shirts", "Oyu Botanica", "Tree Frogs Adventure Park", "Tays Sweet Shop", "IDRA Wellness", "Suzi Marques Photography", "Wicks NOLA Candle Company", "HOTWORX Kenner (Chateau Blvd)"],
-  13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya"],
+  13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya", "Wholy Matcha"],
   14: ["Crew Dog", "Aeva Beauty", "The Sculpt Society", "Rock Bottom Golf", "Wildcat Brothers Distilling", "Gently Radiant Skin", "Everyday Dose", "Cajun Fiya"],
   15: ["RYSE", "Zydeco Chop Chop", "Sky & Sol", "Cat Lady / CatLadyBox", "Whimsies from Within", "Britt Creates", "Tufted Artworks", "Miss Claudia's Vintage Clothing & Costumes"],
   16: ["GoodWolf Power Yoga", "Handmade By Hayli", "Tays Sweet Shop", "3 Redneck Tenors", "Forgiven Hearts", "Fleurish Forever", "Suzi Marques Photography", "The Charmed Page Bookstore"],
@@ -97,9 +97,9 @@ describe("the final lineup", () => {
     const got = Object.fromEntries(days.map((d) => [d.day, d.partners.map((p) => p.brand)]));
     expect(got).toEqual(FINAL);
     for (const d of days) for (const p of d.partners) expect(p.prize.trim().length, `Dec ${d.day} ${p.brand} prize`).toBeGreaterThan(2);
-    // 197 cards (2026-11-30 ~6 PM sync, see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
+    // 198 cards (audit 12-1 #13: Wholy Matcha, Day 13, tracker Nov 30 10:08 PM); 197 at the 2026-11-30 ~6 PM sync (see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
     // full sponsor list), and no brand twice on one day (each partner's row is keyed by its brand).
-    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(197);
+    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(198);
     // The exceptions, from the final tracker (2026-11-30 5:50 PM): a sponsor with a prize in two bundles on one day
     // (two winners), e.g. Haunted History Tours' two gift cards on Dec 10. Listed once per repeat.
     const TWICE: Record<number, string[]> = {
@@ -149,6 +149,10 @@ describe("the final lineup", () => {
     expect(tileCount(NO_DB, 5)).toBe(8); // Cure Hydration on (2026-11-26); 2026-11-30 final bundles
     expect(tileCount(NO_DB, 10)).toBe(9); // HOTWORX Kenner + two Haunted History cards on (2026-11-30)
     expect(tileCount({ dayCounts: { 2: 9 } }, 2)).toBe(9); // a higher sign-up count wins (Dec 2 lists 8 since the 2026-11-30 sync)
+    // Before the giveaways start, so no day is Done yet (audit 12-1 #12 closes today and earlier days).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.UTC(2026, 10, 30, 12));
+    onTestFinished(() => { vi.useRealTimers(); });
     render(<ClaimSection state={NO_DB} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
     const day4 = screen.getByRole("button", { name: /^December 4,/ });
     expect(day4.textContent).toContain("8 brands joined");
@@ -157,11 +161,11 @@ describe("the final lineup", () => {
 });
 
 describe("owner 2026-11-17: entry rules and the days-may-change note", () => {
-  const NOTE = "Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1.";
+  const NOTE = "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.";
 
   it("the sample post says no entry method (owner 2026-11-19: don't say exactly what the plan is)", () => {
     render(<MemoryRouter><PreviewCard /></MemoryRouter>);
-    expect(document.body.textContent).toContain("Entry details coming soon on our Facebook page.");
+    expect(document.body.textContent).toContain("Entry details are on our Facebook post.");
     expect(document.body.textContent).not.toMatch(/to enter:|share this post|tag 2/i);
     expect(document.body.textContent).not.toMatch(/favorite holiday tradition/);
   });

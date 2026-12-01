@@ -374,6 +374,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-also-list li{display:inline;white-space:nowrap}
 .gg-also-list li+li::before{content:"·";margin:0 8px;color:var(--gg-muted)}
 .gg-helpr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0;padding:14px 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020}
+/* Audit 12-1 #64: these cards stay light in dark mode, so their olive stays the light theme's (dark --bark is 2.1:1 on cream). */
+.gg-helpr,.gg-rank{--bark:70 20% 33%;--gg-olive:hsl(70 20% 33%)}
 .gg-helpr b{display:block;font-size:15px}
 .gg-helpr span{font-size:13px;color:#55554a}
 .gg-helpr .gg-helpr-when{display:block;margin-top:4px;font-weight:700;color:#2f3020}

@@ -8,7 +8,7 @@
  *    except the three sponsors the owner chose to show by name (2026-11-19, NAMED_SPONSORS).
  *
  * @mutate src/components/sponsor/Sections.tsx |             {p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)} |             <span className="lh25-lineup-date">Dec {lineupCount(1)}</span>{p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)}
- * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Entry details coming soon on our Facebook page. | a Louisiana favorite. To enter: share this post and tag 2 friends.
+ * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Entry details are on our Facebook post. | a Louisiana favorite. To enter: share this post and tag 2 friends.
  * @mutate src/content/sponsorPage.ts |     rulesOnFacebook: "How to enter and the official rules are on our Facebook post.", |     rulesOnFacebook: "Like the post. Limit one entry per person per day.",
  * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize)); |       const prize = prizeWithoutBrand(p.brand, p.prize);
  * @mutate src/components/sponsor/Sections.tsx | (cocktails?\|wines?\| | (wines?\|
@@ -106,7 +106,7 @@ describe("/25days is the page for people entering; the rules are on Facebook", (
 
   it("the /25days branch renders only entrant sections: no brand pitch, sign-up form, deadline or rules", () => {
     const src = blankComments(fs.readFileSync(path.join(ROOT, "src/pages/sponsor/SponsorPage.tsx"), "utf8"));
-    const start = src.indexOf('if (pathname === "/25days") {');
+    const start = src.indexOf('if (pathname.toLowerCase().replace(/\\/+$/, "") === "/25days") {');
     expect(start).toBeGreaterThan(0);
     const block = src.slice(start, src.indexOf("\n  }\n", start));
     for (const want of ["<EntrantHero enterUrl={enterUrl} />", "<Lineup />", "<BusinessAsk />", "<Head25days />"]) expect(block, want).toContain(want);

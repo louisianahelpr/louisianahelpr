@@ -60,10 +60,10 @@ export const sponsorPage = {
     countdownLabel: "Giveaways start in",
     countdownLive: "The giveaways are live! Day {day} of 25",
     /**
-     * Under the countdown (short: the hero has little room). Owner 2026-11-18: sign-ups never close; we only ask
-     * brands to sign up by Sunday, November 22 so they make the full lineup.
+     * Under the countdown (short: the hero has little room). Owner 2026-11-18: sign-ups never close. The Nov 22 ask
+     * ended once the giveaways went live (audit 12-1 #11), so it now only welcomes late brands.
      */
-    deadline: "Sign up by Sunday, Nov 22. Late sponsors welcome!",
+    deadline: "Late sponsors welcome! Pick any day still to come.",
     countdownUnits: { days: "days", hours: "hours", minutes: "min", seconds: "sec" },
   },
 
@@ -183,7 +183,7 @@ export const sponsorPage = {
     cardSponsorLine: "Featuring: YOUR BRAND HERE!",
     logoPlaceholder: "Your logo",
     caption:
-      "🎁 GIVEAWAY TIME! Today's giveaway features YOUR BRAND HERE, a Louisiana favorite. Entry details coming soon on our Facebook page. Good luck, y'all! ⚜️",
+      "🎁 GIVEAWAY TIME! Today's giveaway features YOUR BRAND HERE, a Louisiana favorite. Entry details are on our Facebook post. Good luck, y'all! ⚜️",
   },
 
   sponsorWall: {
@@ -204,7 +204,7 @@ export const sponsorPage = {
     title: "This year's sponsors",
     intro: "The Louisiana businesses and brands giving away prizes this December. Tap a name to visit their page.",
     // Owner 2026-11-17: shown under the intro and by the sign-up day picker (claim.daysNote), and in the FAQ.
-    daysNote: "Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1.",
+    daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     /** Phone only: the list opens with its first few sponsors and this button. */
     showAll: "Show all {n} sponsors",
     /**
@@ -328,6 +328,8 @@ export const sponsorPage = {
       "Luminous Advanced Aesthetics": "https://www.facebook.com/109016033904081",
       "Miss Claudia's Vintage Clothing & Costumes": "https://www.facebook.com/missclaudiasvintage",
       "Camellia Point Public House": "https://www.facebook.com/647288261796572",
+      // 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30; the tracker has only its Instagram (socials.ig).
+      "Wholy Matcha": "https://www.instagram.com/wholymatcha/",
       "Jubilant Soapsetions": "https://www.facebook.com/jubilantsoapsetions",
       // 2026-11-30 sync (lineup-1130): the tracker's socials (fb). HOTWORX Kenner (Chateau Blvd) has none in the tracker yet, so no link.
       "Perfectly Planned Events": "https://www.facebook.com/profile.php?id=61591326282102",
@@ -509,6 +511,7 @@ export const sponsorPage = {
           { brand: "Perfectly Planned Events", prize: "A custom event invitation + a decor shopping list for your budget" },
           { brand: "Cajun Belle Studio", prize: "Alligator earrings" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Wholy Matcha", prize: "$25 Wholy Matcha gift card (digital, emailed by the sponsor)" },
         ],
       },
       {
@@ -678,9 +681,11 @@ export const sponsorPage = {
     intro: "Pick one day or as many as you like. Brands share days, and every partner is featured and tagged on our socials.",
     dayCount: { one: "{n} brand joined", many: "{n} brands joined", none: "Open" },
     full: "Full",
+    /** A day that is today or already past (audit 12-1 #12): its giveaway is announced, so it can't be picked. */
+    done: "Done",
     /** The sign-up section has room for the full ask (owner 2026-11-18: sign-ups never close). */
-    deadline: "Please sign up by Sunday, November 22 so we can include you in the full lineup. Late sponsors are always welcome.",
-    daysNote: "Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1.",
+    deadline: "Late sponsors are always welcome. Pick any day still to come.",
+    daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     anyDay: "Any day is fine",
     selectedNone: "Pick at least one day, or tick the any-day box.",
     form: {
@@ -736,7 +741,7 @@ export const sponsorPage = {
     body: "We'll be in touch within 48 hours.",
     yourDays: "Your requested day(s):",
     /** Area 11b M10: days are not final until we confirm them (owner rule 11-17). */
-    daysNote: "We'll confirm your final day before December 1.",
+    daysNote: "We'll email you to confirm your day.",
     shipTo: "Where to ship:",
     anyDay: "Any day — we'll pick one together.",
     calendarEventTitle: "25 Days of Louisiana Giveaways — {brand}'s giveaway day",
@@ -751,7 +756,7 @@ export const sponsorPage = {
       { q: "How do people enter the giveaways?", a: "How to enter and the official rules are on our Facebook post." },
       { q: "How is the winner picked?", a: "At random from eligible entries, and announced publicly on our Facebook page and group." },
       { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of the drawing, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
-      { q: "Can I sponsor more than one day?", a: "Absolutely! Days may still change as the calendar fills up. We'll confirm each brand's final day before December 1." },
+      { q: "Can I sponsor more than one day?", a: "Absolutely! Days may still change as the calendar fills up. We'll confirm your day by email before it goes live." },
       { q: "Can more than one brand be on the same day?", a: "Yes. Some days have two or three brands, and each brand's prize has its own winner. Every partner is featured and tagged on our socials." },
       { q: "What if I have more questions?", a: "Email us at admin@louisianahelpr.com. A real person replies." },
       { q: "Is this affiliated with Facebook?", a: "No. This giveaway is in no way sponsored, endorsed or administered by, or associated with, Facebook/Meta." },

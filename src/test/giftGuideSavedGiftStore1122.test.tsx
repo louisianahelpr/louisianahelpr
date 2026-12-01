@@ -12,8 +12,8 @@
  * store; and no render path calls storeOf() (the content check that rightly throws at load time).
  *
  * @mutate src/pages/info/giftGuides/ManageList.tsx | store: storeForLink(href), image }} | store: href ? storeOf(href) : "", image }}
- * @mutate src/content/giftGuideCatalog.ts |     return "";\n  }\n  return (Object.keys(STORES) |     throw new Error("bad link");\n  }\n  return (Object.keys(STORES)
- * @mutate src/content/giftGuideCatalog.ts |   return (Object.keys(STORES) as GiftStore[]).find((s) => STORES[s].hosts.includes(host)) ?? ""; |   return (Object.keys(STORES) as GiftStore[]).find((s) => STORES[s].hosts.includes(host)) ?? storeOf(href);
+ * @mutate src/content/giftGuideCatalog.ts |     return "";\n  }\n  const fixed = |     throw new Error("bad link");\n  }\n  const fixed =
+ * @mutate src/content/giftGuideCatalog.ts |   return hits.length === 1 ? hits[0] : ""; |   return hits.length === 1 ? hits[0] : storeOf(href);
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   : STORES[pick.store]?.name ?? pick.brand ?? ""; |   : STORES[pick.store].name;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,9 +45,14 @@ describe("a saved gift's store never throws (live bug 11-22: the My lists pill c
     expect(storeForLink("not a link")).toBe("");
     expect(storeForLink(undefined)).toBe("");
     expect(storeForLink("https://www.amazon.com/dp/B000S5VEA2")).toBe("amazon");
-    // A researched store is found by its own hosts too.
-    const [slug, st] = Object.entries(STORES).find(([s, v]) => s.startsWith("store-") && v.hosts.length > 0)!;
-    expect(storeForLink(`https://${st.hosts[0]}/x`)).toBe(slug);
+    // A researched store is found by a host that is its alone (audit 12-1 #56: a host shared by several store pages,
+    // go.shopmy.us or mavely.app.link, names none of them).
+    const researched = Object.entries(STORES).filter(([s]) => s.startsWith("store-"));
+    const own = researched.flatMap(([s, v]) => v.hosts.filter((h) => researched.filter(([, w]) => w.hosts.includes(h)).length === 1).map((h) => [s, h] as const));
+    expect(own.length).toBeGreaterThan(0);
+    // A fixed store's host (www.amazon.com) names the fixed store first.
+    const isFixed = (h: string) => { try { storeOf(`https://${h}/x`); return true; } catch { return false; } };
+    for (const [slug, host] of own) expect(storeForLink(`https://${host}/x`), host).toBe(isFixed(host) ? storeOf(`https://${host}/x`) : slug);
   });
 
   it("the fallback tile's label never indexes a missing store", () => {

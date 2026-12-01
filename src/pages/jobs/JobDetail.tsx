@@ -119,7 +119,7 @@ const JobDetail = () => {
   // early return. See the h1 note further down for why every branch needs a
   // heading; the document title is simply that heading.
   const headingText =
-    !authLoading && !isLoading && !isError && job?.title ? job.title : "Job";
+    !authLoading && !isLoading && !isError && job?.title ? job.title : w("jobPage.title", "Job"); // walk 12-1 #104: "Trabajo" in Spanish
 
   // This is the share-link landing page — the thing pasted into a text or a
   // Facebook group. A tab reading "Job Details — Helpr" for every shared link

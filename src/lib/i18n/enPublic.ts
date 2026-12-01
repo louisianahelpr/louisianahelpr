@@ -175,7 +175,7 @@ export const enPublic = {
   "ln.d.selling": "Log in to see your Declutter listings.",
   "ln.d.any": "Log in to use Declutter.",
   "ln.pageNeeds": "Log in to see that page.",
-  "ln.p.giftClaim": "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you're in.", // walk 12-1 #65
+  "ln.p.giftClaim": "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you’re in.", // walk 12-1 #65
   "ln.sessionLost": "You were signed out on this browser. Log back in and we'll take you right back to where you were.",
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",

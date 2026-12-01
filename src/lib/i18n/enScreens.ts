@@ -196,7 +196,7 @@ export const enScreens = {
   "profileGate.photoUpload": "Upload profile picture",
   "profileGate.photoTapChange": "Tap to change · JPG, PNG, WebP (5MB max)",
   "profileGate.photoTapAdd": "Profile photo (optional) · tap to add",
-  "profileGate.photoPublic": "Public — shown on your profile to anyone on Helpr.",
+  "profileGate.photoPublic": "Public: shown on your profile to anyone on Helpr.", // walk 12-1 #98: no em dash (es "Pública: …")
   "profileGate.bioPlaceholder": "A short intro neighbors will see on your profile.",
   "profileGate.bioLater": "You can always add this later from your profile.",
   "profileGate.ageConfirm": "I confirm I am 18 years of age or older.",
@@ -214,7 +214,7 @@ export const enScreens = {
   "profileGate.contactSupport": "Contact support",
   "profileGate.intro": "We need a few details before you can use Helpr. This keeps the community safe.",
   "profileGate.consentTitle": "One quick step.",
-  "profileGate.consentIntro": "Agree to the rules and confirm your age, then you're in.",
+  "profileGate.consentIntro": "Agree to the rules and confirm your age, then you’re in.",
   "profileGate.continue": "Continue",
   "profileGate.wiped": "For your security, details entered before your email was confirmed were cleared. Please add them again.",
 

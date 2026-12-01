@@ -66,6 +66,16 @@ export function SaverOfferLine({ item, saves, lastSend }: { item: DeclutterItem;
  * once (declutter_set_auto_liker_offer + the server's save trigger, 20261126002822). Polish audit 11-27 #11: drawn in
  * the Manage sheet (ManageListingSheet's autoOffer), not on every Selling row. Live priced listings only.
  */
+/**
+ * Audit 12-1 #38: the item page's Manage listing sheet reads the seller's auto row itself, so the sheet carries
+ * "Auto-offer new savers" from both entries (Selling's chevron passes the pct it already read). Rendered only while
+ * the sheet is open, so the read runs only then.
+ */
+export function ItemPageAutoLikerOfferRow({ item }: { item: DeclutterItem }) {
+  const data = useSaverOfferData(item.seller_id, [item]);
+  return <AutoLikerOfferRow item={item} pct={data.auto?.get(item.id) ?? null} />;
+}
+
 export function AutoLikerOfferRow({ item, pct }: { item: DeclutterItem; pct: number | null }) {
   const [open, setOpen] = useState(false);
   return (

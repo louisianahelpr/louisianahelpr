@@ -297,7 +297,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     const posted = stats?.jobsPosted ?? 0;
     const earned = stats?.totalEarned ?? 0;
     const parts: string[] = [];
-    if (helped > 0) parts.push(`helped ${helped} neighbor${helped !== 1 ? "s" : ""}`);
+    // Audit 12-1 #75: jobsCompleted counts JOBS, not people (180 jobs for one poster read "180 neighbors").
+    if (helped > 0) parts.push(`finished ${helped} job${helped !== 1 ? "s" : ""}`);
     if (posted > 0) parts.push(`posted ${posted} job${posted !== 1 ? "s" : ""}`);
     // `formatPriceFloor`, the SAME formatter the "earned" tile uses. This was
     // `earned.toLocaleString()`, which prints the raw take-home: a $382.50 year
@@ -355,7 +356,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (jobsDone > 0) {
       statCards.push({
         value: String(jobsDone),
-        label: jobsDone === 1 ? "neighbor helped" : "neighbors helped",
+        // Audit 12-1 #75: a count of jobs, not of people ("people worked with" is the people count).
+        label: jobsDone === 1 ? "job done" : "jobs done",
       });
     }
     if (stats.totalEarned > 0) {

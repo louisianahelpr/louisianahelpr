@@ -99,7 +99,9 @@ describe("audit 12-1 round 2: the Helpr's Jobs words in Spanish", () => {
     await spanish();
     const { wordInLang } = await import("@/lib/i18n/inLang");
     expect(wordInLang("jw.message", "Message")).toBe("Mensaje");
-    expect(wordInLang("jw.messageName", "Message Ann", { name: "Ann" })).toBe("Enviar mensaje a Ann");
+    expect(wordInLang("jw.messageName", "Message Ann", { name: "Ann" })).toBe("Escribir a Ann");
+    // Walk2 review: the short, natural "Escribir a", so the Confirmed card's primary stays near the English length at 375.
+    expect(wordInLang("jw.messagePoster", "Message the person who posted it")).toBe("Escribir a quien lo publicó");
     expect(wordInLang("jobPage.title", "Job")).toBe("Trabajo");
   });
 });

@@ -29,6 +29,7 @@ export const enFrontDoor = {
   "fd.pend.startOver": "Start over",
   "fd.pend.stillNothing": "Still nothing after a few minutes?",
   "fd.pend.contactSupport": "Contact support",
+  "fd.pend.supportSubject": "My confirmation email didn’t arrive",
   "fd.pend.verified": "Verified?",
   "fd.pend.captchaFailed": "The security check didn’t finish. Try again.",
 
@@ -257,6 +258,21 @@ export const enFrontDoor = {
   "fd.ban.guestTitle": "This account is restricted.",
   "fd.ban.guestBody": "Log in to see why and for how long, or write to our support team with your account email and we will review it.",
   "fd.ban.logIn": "Log in",
+  // Walk 12-1 #21: the auth error lines (src/lib/authErrors.ts) in Spanish
+  "fd.auth.mismatch": "That email or password doesn't match. Give it another try.",
+  "fd.auth.captcha": "The security check didn't finish. Give it a second and try again.",
+  "fd.auth.connection": "Connection trouble. Check your signal and try again.",
+  "fd.auth.exists": "An account already uses that email. Try signing in instead.",
+  "fd.auth.signInFailed": "Couldn't sign you in. Give it another try.",
+  "fd.auth.resetFailed": "Couldn't update your password. Give it another try.",
+  "fd.auth.pwLength": "at least {n} characters",
+  "fd.auth.pwMix": "an uppercase letter, a lowercase letter, a number and a symbol",
+  "fd.auth.pwPlus": ", plus ",
+  "fd.auth.pwNeeds": "Your password needs {parts}.",
+  "fd.auth.pwned": "That password has shown up in a data breach. Pick a different one.",
+  "fd.auth.stronger": "Pick a stronger password.",
+  // Walk 12-1 #23: the public header's logo link
+  "fd.nav.helprHome": "Helpr home",
 } as const;
 
 addEnglish(enFrontDoor);

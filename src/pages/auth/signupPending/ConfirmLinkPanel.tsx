@@ -89,14 +89,15 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
         <Label htmlFor="confirm-link-email" className="text-ds-13">{wl("fd.confirm.email", "Email")}</Label>
         <Input id="confirm-link-email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
-      <Button type="button" variant="primary" className="w-full rounded-full" onClick={onResend} disabled={!email.trim() || resending || resendCooldown > 0}>
+      {/* Walk 12-1 #24: the one auth layout, as on Log in: authMain (48px) buttons. */}
+      <Button type="button" variant="primary" size="authMain" className="w-full rounded-full" onClick={onResend} disabled={!email.trim() || resending || resendCooldown > 0}>
         {resending
           ? wl("fd.confirm.sending", "Sending…")
           : resendCooldown > 0
             ? wl("fd.confirm.sendNewIn", `Send a new link (${resendCooldown}s)`, { s: resendCooldown })
             : wl("fd.confirm.sendNew", "Send a new link")}
       </Button>
-      <Button asChild variant="outline" className="w-full rounded-full">
+      <Button asChild variant="outline" size="authMain" className="w-full rounded-full">
         <Link to="/login">{wl("fd.confirm.logIn", "Log in")}</Link>
       </Button>
     </div>

@@ -4,11 +4,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import AuthShell from "@/components/auth/AuthShell";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { TurnstileField, type TurnstileHandle } from "@/components/auth/TurnstileField";
 import { isCaptchaError } from "@/lib/turnstile";
 import { runWithCaptcha } from "@/hooks/useCaptcha";
-import { AUTH_RATE_LIMIT_MESSAGE, recognizedAuthError } from "@/lib/authErrors";
+import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, recognizedAuthError } from "@/lib/authErrors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
@@ -193,6 +194,12 @@ const SignupPending = () => {
     }));
     setResending(false);
     if (error) {
+      // Walk 12-1 #22: the request never reached the server (offline, dropped). Nothing was sent, and a lost
+      // connection says nothing about the address, so say so and keep the button: no "on its way", no cooldown.
+      if (isAuthNetworkFailure(error)) {
+        toast.error(authConnectionTrouble());
+        return;
+      }
       // Nothing was sent, and a refused security check says nothing about the
       // address, so it is named rather than shown as "sent".
       if (isCaptchaError(error.message)) {
@@ -204,7 +211,7 @@ const SignupPending = () => {
       // seconds" matched none of these and fell through to "Resent". The status says it, whatever the words.
       const limited = (error as { status?: number }).status === 429 || msg.includes("only request this after");
       if (limited || msg.includes("rate") || msg.includes("limit") || msg.includes("too many")) {
-        toast.error(AUTH_RATE_LIMIT_MESSAGE);
+        toast.error(wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE));
         return;
       }
       // Fall through: this screen must not reveal whether an address has an
@@ -278,6 +285,10 @@ const SignupPending = () => {
             resendCooldown={resendCooldown}
           />
         </div>
+      {/* Walk 12-1 #24/#100: English / Español under the card, as on Log in, Sign up, Forgot and Reset. */}
+      <div className="flex justify-center pt-3" data-pending-language="">
+        <LanguageToggle />
+      </div>
       </AuthShell>
     );
   }
@@ -422,7 +433,7 @@ const SignupPending = () => {
           {/* F260a (audit 11-10): a person whose email never comes had no way on but waiting. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-support="">
             {wl("fd.pend.stillNothing", "Still nothing after a few minutes?")}{" "}
-            <Link to={`/support?topic=login&subject=${encodeURIComponent("My confirmation email didn’t arrive")}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+            <Link to={`/support?topic=login&subject=${encodeURIComponent(wl("fd.pend.supportSubject", "My confirmation email didn’t arrive"))}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.pend.contactSupport", "Contact support")}
             </Link>
           </p>
@@ -434,6 +445,10 @@ const SignupPending = () => {
           </p>
         </div>
         <TurnstileField ref={turnstileRef} action="signup_resend" className="mt-3" />
+      </div>
+      {/* Walk 12-1 #24/#100: English / Español under the card, as on Log in, Sign up, Forgot and Reset. */}
+      <div className="flex justify-center pt-3" data-pending-language="">
+        <LanguageToggle />
       </div>
     </AuthShell>
   );

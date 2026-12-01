@@ -404,7 +404,7 @@ export const sponsorPage = {
           { brand: "AllWays Lounge & Cabaret (New Orleans)", prize: "Gift certificate: 2 show tickets + 2 free cocktails" },
           { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
           { brand: "SEEN", prize: "Travel Trio Kit (2 oz Shampoo, Conditioner and Blow-Out Creme)" },
-          { brand: "Cure Hydration", prize: "Cure Hydration gift pack" },
+          { brand: "Cure Hydration", prize: "Cure Hydration Kids Variety Pack" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],

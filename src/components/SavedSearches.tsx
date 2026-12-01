@@ -57,13 +57,13 @@ interface SavedSearch {
 function describeBudget(min: number | null, max: number | null): string | null {
   if (min && max) return `$${min} – $${max}`;
   if (min) return `$${min}+`;
-  if (max) return `Up to $${max}`;
+  if (max) return wordInLang("jh.ss.upTo", `Up to $${max}`, { max });
   return null;
 }
 
 /** "Within 25 mi" — never the `nearby:25` token the filter state carries. */
 function describeRadius(miles: number | null): string | null {
-  return miles ? `Within ${miles} mi` : null;
+  return miles ? wordInLang("jh.ss.within", `Within ${miles} mi`, { miles }) : null;
 }
 
 interface Props {
@@ -108,7 +108,7 @@ function savedSearchSummary(s: SavedSearch): string {
   return (
     [
       s.query && `“${s.query}”`,
-      s.category && `Category: ${categoryFilterLabel(s.category)}`,
+      s.category && wordInLang("jh.ss.category", `Category: ${categoryFilterLabel(s.category)}`, { category: categoryFilterLabel(s.category) }),
       // Describes the real range. Was `Max $X`, which printed
       // nothing at all for a min-only search ("$300+") and
       // understated a banded one.
@@ -117,7 +117,7 @@ function savedSearchSummary(s: SavedSearch): string {
       s.location_keyword && `Loc: ${s.location_keyword}`,
     ]
       .filter(Boolean)
-      .join(" · ") || "Any Job"
+      .join(" · ") || wordInLang("jh.ss.anyJob", "Any Job")
   );
 }
 
@@ -373,12 +373,12 @@ export function SavedSearches({
             htmlFor="search-name"
             className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
           >
-            Save current filters
+            {wordInLang("jh.ss.saveCurrent", "Save current filters")}
           </Label>
           <div className="flex gap-2">
             <Input
               id="search-name"
-              placeholder="e.g. Lawn care under $200"
+              placeholder={wordInLang("jh.ss.namePh", "e.g. Lawn care under $200")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={60}
@@ -389,7 +389,7 @@ export function SavedSearches({
               onClick={handleSave}
               disabled={saving}
               className="h-11 w-11 p-0 shrink-0"
-              aria-label="Save filter set"
+              aria-label={wordInLang("jh.ss.saveSet", "Save filter set")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             </Button>
@@ -398,11 +398,11 @@ export function SavedSearches({
             className="text-ds-11 font-sans"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            Active filters:{" "}
+            {wordInLang("jh.ss.active", "Active filters:")}{" "}
             {[
               currentFilters.searchQuery.trim() && `“${currentFilters.searchQuery.trim()}”`,
               currentFilters.selectedCategory &&
-                `Category: ${categoryFilterLabel(currentFilters.selectedCategory)}`,
+                wordInLang("jh.ss.category", `Category: ${categoryFilterLabel(currentFilters.selectedCategory)}`, { category: categoryFilterLabel(currentFilters.selectedCategory) }),
               // The whole band, in the same words the saved rows use below.
               // This printed only the max, so a "$50 – $150" band previewed as
               // "Max $150" — wider than what was about to be saved.
@@ -415,7 +415,7 @@ export function SavedSearches({
               describeRadius(parseNearbyFilter(currentFilters.locationFilter)),
             ]
               .filter(Boolean)
-              .join(" · ") || "None — set filters first"}
+              .join(" · ") || wordInLang("jh.ss.noneYet", "None — set filters first")}
           </p>
         </div>
 
@@ -472,7 +472,7 @@ export function SavedSearches({
                 className="mt-1 gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Try again
+                {wordInLang("jh.ss.tryAgain", "Try again")}
               </Button>
             </div>
           ) : searches.length === 0 ? (
@@ -494,13 +494,13 @@ export function SavedSearches({
                 className="font-sans font-semibold text-ds-15"
                 style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
               >
-                No saved searches yet.
+                {wordInLang("jh.ss.empty", "No saved searches yet.")}
               </p>
               <p
                 className="font-sans text-ds-12 leading-snug max-w-[280px]"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                Set a filter combo above and save it — we'll ping you when fresh jobs match.
+                {wordInLang("jh.ss.emptyHint", "Set a filter combo above and save it — we'll ping you when fresh jobs match.")}
               </p>
             </div>
           ) : (
@@ -540,9 +540,9 @@ export function SavedSearches({
                   onClick={() => toggleNotify(s)}
                   disabled={togglingId === s.id}
                   className="shrink-0 [&_svg]:size-4 disabled:cursor-wait"
-                  aria-label={s.notify_enabled ? "Mute notifications" : "Enable notifications"}
+                  aria-label={s.notify_enabled ? wordInLang("jh.ss.mute", "Mute notifications") : wordInLang("jh.ss.unmute", "Enable notifications")}
                   aria-busy={togglingId === s.id}
-                  title={s.notify_enabled ? "Notifications on" : "Notifications off"}
+                  title={s.notify_enabled ? wordInLang("jh.ss.on", "Notifications on") : wordInLang("jh.ss.off", "Notifications off")}
                 >
                   {togglingId === s.id ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" aria-hidden="true" />
@@ -559,7 +559,7 @@ export function SavedSearches({
                   onClick={() => remove(s.id)}
                   disabled={removingId === s.id}
                   className="shrink-0 [&_svg]:size-4 disabled:cursor-wait"
-                  aria-label="Delete saved search"
+                  aria-label={wordInLang("jh.ss.delete", "Delete saved search")}
                   aria-busy={removingId === s.id}
                 >
                   {removingId === s.id ? (

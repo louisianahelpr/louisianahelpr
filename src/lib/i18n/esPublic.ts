@@ -94,6 +94,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.support.mightHelp": "Estas respuestas pueden ayudarle",
   "ln.jobApply": "Inicie sesión para solicitar este trabajo.",
   "ln.jobLink": "Este trabajo solo lo ven la persona que lo publicó y la persona que lo hace. Inicie sesión y le llevamos directo de vuelta.",
+  "ln.p.giftClaim": "Inicie sesión para reclamar su tarjeta de regalo.",
   "ln.g.postJob": "Inicie sesión para publicar un trabajo.",
   "ln.g.shops": "Inicie sesión para ver Shops.",
   "ln.g.jobs": "Inicie sesión para ver sus trabajos.",

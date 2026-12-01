@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -146,7 +147,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                   onClick={dismiss}
                   className="absolute top-1 right-1 ctl-exit active:opacity-70 [&_svg]:size-4"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                  aria-label="Close"
+                  aria-label={wordInLang("fd.bday.close", "Close")}
                 >
                   <X />
                 </Button>
@@ -189,7 +190,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                       (docs/PLATFORM_CONVENTIONS.md:15). This was the only
                       Sentence-case-plus-period title outside the four that
                       have since been fixed. */}
-                  <DialogHero title={`Happy birthday, ${firstName}`} />
+                  <DialogHero title={wordInLang("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName })} />
                 </div>
                 {/* The shared glossy primary. This was a hand-rolled 40px
                     (`h-10`, under the 44px tap-target floor) button painting a
@@ -197,7 +198,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                     the same flat-primary rule break as the other six, in the
                     one dialog nobody opens twice. */}
                 <Button variant="primary" onClick={dismiss} className="mt-4">
-                  Thank you
+                  {wordInLang("fd.bday.thanks", "Thank you")}
                 </Button>
               </motion.div>
             </DialogPrimitive.Content>

@@ -70,6 +70,8 @@ export function loginNotice(o: {
 
 const SESSION_LOST_NOTICE = "You were signed out on this browser. Log back in and we’ll take you right back to where you were.";
 const INACTIVITY_NOTICE = "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.";
+/** Audit 12-1 #65: a gift-card claim link opened signed out names the gift (one short line, polish 11-27 #4). */
+const GIFT_CLAIM_NOTICE = "Log in to claim your gift card.";
 /** Polish audit 11-27 #4: one short line per page, the same "Log in to …" pattern everywhere. */
 const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 /** Log in from an open job a guest was reading (guestLogInUrl): it is public, so never "only visible to". */
@@ -134,7 +136,11 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
   if (returning) return returning;
   // Audit 11-30 #97: a You tab names itself ("Log in to see your Money."), not "your profile".
   if (first === "/profile") {
-    const tab = new URL(redirect, "https://x.invalid").searchParams.get("tab");
+    const params = new URL(redirect, "https://x.invalid").searchParams;
+    // Audit 12-1 #65: the gift-card email's claim link greeted a brand-new recipient with "Log in to see your
+    // profile." and nothing about the gift, though the email says the link helps them create an account.
+    if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE;
+    const tab = params.get("tab");
     const tabLine = tab ? PROFILE_TAB_LINES[tab] : undefined;
     if (tabLine) return tabLine;
   }
@@ -174,6 +180,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see Shops.", "ln.g.shops"],
   ["Log in to see your jobs.", "ln.g.jobs"],
   ["Log in to see your profile.", "ln.g.profile"],
+  ["Log in to claim your gift card.", "ln.p.giftClaim"],
   ["Log in to see your Money page.", "ln.p.money"],
   ["Log in to see your receipts.", "ln.p.receipts"],
   ["Log in to see your payout history.", "ln.p.payouts"],

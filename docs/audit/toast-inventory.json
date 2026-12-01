@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 452,
+      "literal": 449,
       "template": 97,
-      "dynamic": 774,
+      "dynamic": 777,
       "jsx": 0
     }
   },
@@ -825,7 +825,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 72,
+      "line": 73,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -835,7 +835,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 144,
+      "line": 145,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -845,7 +845,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1227,11 +1227,11 @@
     },
     {
       "file": "src/components/TermsReconsentDialog.tsx",
-      "line": 172,
+      "line": 173,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't record your acceptance. Please try again.\")"
+        "text": "mutationErrorMessage(err, wordInLang(\"fd.rc.failed\", \"Couldn't record your acceptance. Please try again.\"))"
       },
       "renders": true
     },
@@ -8749,11 +8749,32 @@
     },
     {
       "file": "src/components/declutter/useLinkedOrder.ts",
-      "line": 110,
+      "line": 111,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "LINKED_ORDER_MISSING"
+        "text": "wordInLang(\"dl.orderMissing\", LINKED_ORDER_MISSING)",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -9231,15 +9252,57 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "job && jobIsUnfundedDraft(job) ? \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\" : \"That job is no longer in Posted.\"",
+            "text": "job && jobIsUnfundedDraft(job) ? wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\") : wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
             "branches": [
               {
-                "form": "literal",
-                "text": "That job isn't paid yet, so it isn't on Posted. Open it to pay for it."
+                "form": "dynamic",
+                "text": "wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "That job is no longer in Posted."
+                "form": "dynamic",
+                "text": "wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -10978,7 +11041,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 168,
+      "line": 170,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10995,7 +11058,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 172,
+      "line": 174,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11005,7 +11068,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 205,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11015,7 +11078,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 245,
+      "line": 247,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11028,18 +11091,18 @@
       "line": 178,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Two-step is on."
+        "form": "dynamic",
+        "text": "t(\"sec.2fa.onToast\")"
       },
       "renders": true
     },
     {
       "file": "src/components/profile/TwoFactorCard.tsx",
-      "line": 418,
+      "line": 420,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't turn off two-step verification — try again?"
+        "form": "dynamic",
+        "text": "t(\"sec.2fa.offFailed\")"
       },
       "renders": true
     },
@@ -13763,7 +13826,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 87,
+      "line": 89,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13773,7 +13836,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 92,
+      "line": 94,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13793,7 +13856,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 95,
+      "line": 97,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13803,7 +13866,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 199,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16116,11 +16179,32 @@
     },
     {
       "file": "src/pages/messages/messagesData/loadConversations.ts",
-      "line": 329,
+      "line": 332,
       "kind": "toast.warning",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load image previews — your messages are intact."
+        "form": "dynamic",
+        "text": "wordInLang(\"cp.thumbsFailed\", \"Couldn't load image previews — your messages are intact.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },

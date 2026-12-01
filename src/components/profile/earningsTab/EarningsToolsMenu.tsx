@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Settings, FileText, FileSpreadsheet, ChevronRight, Printer } from "lucide-react";
 import { canPrintDocument } from "@/lib/fileExport";
+import { useRef } from "react";
 
 interface EarningsToolsMenuProps {
   onExportPdf: () => void;
@@ -17,6 +18,11 @@ interface EarningsToolsMenuProps {
 }
 
 export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment }: EarningsToolsMenuProps) {
+  /* Audit 12-1 #7: "Payout settings" scrolled while the menu was still closing,
+     then Radix put focus back on the gear button and the browser pulled the page
+     back up (it moved ~57px; the payout card stayed below the fold). The scroll
+     now waits for the close and keeps focus off the gear, so nothing undoes it. */
+  const payoutPicked = useRef(false);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -30,7 +36,16 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
           <Settings className="w-5 h-5" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent
+        align="end"
+        className="w-56"
+        onCloseAutoFocus={(e) => {
+          if (!payoutPicked.current) return;
+          payoutPicked.current = false;
+          e.preventDefault();
+          onNavigatePayment();
+        }}
+      >
         <DropdownMenuLabel className="text-ds-11">Money tools</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onExportPdf}>
@@ -61,7 +76,7 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
             ExternalLink icon and no "Stripe Dashboard" name, both of which
             promised leaving the app (the ↗ affordance is reserved for
             actions that actually do). */}
-        <DropdownMenuItem onSelect={onNavigatePayment}>
+        <DropdownMenuItem onSelect={() => { payoutPicked.current = true; }}>
           <ChevronRight className="w-4 h-4 mr-2" /> Payout settings
         </DropdownMenuItem>
       </DropdownMenuContent>

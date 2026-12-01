@@ -56,4 +56,5 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.sending": "Enviando\u2026",
   "cp.ot.date": "Fecha: {day}",
   "cp.safetyLabel": "Seguridad",
+  "cp.thumbsFailed": "No pudimos cargar las vistas previas de las imágenes; sus mensajes están intactos.",
 };

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -201,10 +202,10 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               by running the live trigger in PGlite: the referrer topped out at
               $25 across 5 credits and the 6th was silently suppressed. The
               enforced ceiling is the dollar figure, so that is what we state. */}
-          When a friend joins with your code, <span className="font-semibold not-italic" style={{ color: "hsl(var(--ink-deep))" }}>you each get $5</span> once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.
+          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-semibold not-italic" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
         </p>
         <p className="text-ds-13 font-sans text-muted-foreground">
-          Your referral code
+          {wordInLang("ref.yourCode", "Your referral code")}
         </p>
         <p className="font-sans font-bold tabular-nums leading-none text-ds-40 text-foreground" style={{ letterSpacing: "0.18em" }}>
           {referralCode}
@@ -221,7 +222,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             onClick={shareReferral}
           >
             <Share2 className="w-4 h-4" />
-            Share
+            {wordInLang("ref.share", "Share")}
           </Button>
           {/* SMS shortcut — pre-fills the Messages app body with the
               code + signup URL so the user only picks recipients.
@@ -243,12 +244,12 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             onClick={shareViaSMS}
           >
             <MessageSquare className="w-4 h-4" />
-            Text
+            {wordInLang("ref.text", "Text")}
           </Button>
           )}
           <Button variant="outline" size="sm" className="h-11 rounded-full" onClick={copyCode}>
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copy", "Copy")}
           </Button>
         </div>
       </div>
@@ -265,15 +266,15 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         {[
           // Polish audit 11-27 #73: plain labels, no small icon on each tile; "Earned" (not "Total earned") so no label
           // wraps at 375. Guard: src/test/referralTilesPlain1127.test.ts.
-          { label: "Signed up", value: String(referralCount), money: false },
+          { label: wordInLang("ref.signedUp", "Signed up"), value: String(referralCount), money: false },
           // formatPriceExact, NOT raw interpolation. `$${totalCredits}` printed
           // the JS number verbatim, so a $12.50 balance rendered "$12.5" in this
           // tile while the cash-out button beside it (which already used
           // formatPriceExact) rendered "$12.50" and the rank card below it used
           // formatPrice and rendered "$13". Three spellings of one balance on
           // one screen. Credits are money: they use the exact formatter.
-          { label: "Earned", value: `$${formatPriceExact(totalCredits)}`, money: true },
-          { label: "To cash out", value: `$${formatPriceExact(unredeemedCredits)}`, money: true },
+          { label: wordInLang("ref.earned", "Earned"), value: `$${formatPriceExact(totalCredits)}`, money: true },
+          { label: wordInLang("ref.toCashOut", "To cash out"), value: `$${formatPriceExact(unredeemedCredits)}`, money: true },
         ].map(({ label, value, money }) => (
           <div key={label} className="rounded-[20px] liquid-glass p-3 text-center">
             <div className="flex items-center justify-center gap-1 mb-1 min-h-[1.5rem]">
@@ -318,15 +319,15 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         <div className="rounded-[20px] liquid-glass p-card flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-sans font-bold leading-tight text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
-              Cash out credits
+              {wordInLang("ref.cashOutTitle", "Cash out credits")}
             </p>
             <p className="font-sans leading-snug truncate text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {hasStripeAccount ? `$${formatPriceExact(unredeemedCredits)} → Stripe payout account` : "Connect Stripe to cash out"}
+              {hasStripeAccount ? wordInLang("ref.toStripe", `$${formatPriceExact(unredeemedCredits)} → Stripe payout account`, { amount: formatPriceExact(unredeemedCredits) }) : wordInLang("ref.connect", "Connect Stripe to cash out")}
             </p>
           </div>
           <Button onClick={handleCashOut} disabled={cashingOut || !hasStripeAccount} size="sm" className="h-11 rounded-full shrink-0">
             {cashingOut ? (
-              <><Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> Cashing out</>
+              <><Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> {wordInLang("ref.cashingOut", "Cashing out")}</>
             ) : (
               <><Banknote className="w-4 h-4 mr-1.5" /> ${formatPriceExact(unredeemedCredits)}</>
             )}
@@ -345,10 +346,10 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       <div className="rounded-[20px] liquid-glass p-card">
         <div className="space-y-3">
           {[
-            "Share your code with friends",
-            "They enter it at sign-up, or within 7 days of joining",
-            "You each get $5 once you have both finished a job or a Declutter sale or purchase",
-            "Cash out directly to your Stripe account",
+            wordInLang("ref.step1", "Share your code with friends"),
+            wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
+            wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase"),
+            wordInLang("ref.step4", "Cash out directly to your Stripe account"),
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-sans font-bold text-ds-12">

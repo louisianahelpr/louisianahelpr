@@ -107,6 +107,7 @@ export const enPublic = {
   // Design audit areas 11-18 #1: the Log in page's notices (loginNotice.ts, loginNoticeInLang).
   "ln.jobApply": "Log in to apply for this job.",
   "ln.jobLink": "This job is only visible to the person who posted it and the person doing it. Log in and we'll take you straight back to it.",
+  "ln.p.giftClaim": "Log in to claim your gift card.",
   "ln.g.postJob": "Log in to post a job.",
   "ln.g.shops": "Log in to see Shops.",
   "ln.g.jobs": "Log in to see your jobs.",

@@ -2,7 +2,7 @@
 // @mutate scripts/audit/press-every-control.mjs |         if (isStripeWriteRequest(req.url(), req.postData()) && (await stripeMode()).mode !== "test") { |         if (false) {
 // @mutate scripts/audit/pressProdSafety.mjs |   "stripe-connect", |   "stripe-connectX",
 // @mutate scripts/audit/pressProdSafety.mjs |reset & start fresh\| |
-// @mutate src/components/PayoutSetupForm.tsx |                 aria-label={`Remove payout method ending in ${m.last4}`}\n | \n
+// @mutate src/components/PayoutSetupForm.tsx |                 aria-label={wordInLang("mny.ps.removeAria", `Remove payout method ending in ${m.last4}`, { last4: m.last4 })}\n | \n
 // @mutate scripts/audit/pressProdSafety.mjs |         method: "GET", headers: { Authorization: `Bearer ${secret}` }, |         method: "POST", headers: { Authorization: `Bearer ${secret}` },
 // @mutate scripts/audit/pressProdSafety.mjs |     if (!secret) return (cached = { mode: "unknown", |     if (!secret) return (cached = { mode: "test",
 // @mutate scripts/audit/pressProdSafety.mjs |       cached = { mode: m === "live" \|\| m === "test" ? m : "unknown", |       cached = { mode: "test",
@@ -78,7 +78,8 @@ describe("press never writes to Stripe while Stripe is live", () => {
     // The aria-label must sit on the same <Button> that renders the Trash2 icon.
     const btn = /<Button\b(?:(?!<\/Button>)[\s\S])*?<Trash2\b/.exec(src)?.[0] ?? "";
     expect(btn, "the Trash2 button exists").not.toBe("");
-    expect(btn).toMatch(/aria-label=\{`Remove payout method\b/);
+    // Audit 12-1 #45: English (what the presser reads) stays "Remove payout method …", through wordInLang.
+    expect(btn).toMatch(/aria-label=\{wordInLang\("mny\.ps\.removeAria", `Remove payout method\b/);
   });
 
   it("read-only payout controls stay pressable (the fix does not shrink the inventory)", () => {

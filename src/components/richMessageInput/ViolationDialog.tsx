@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import {
   Dialog,
   DialogPrimaryAction,
@@ -39,7 +40,7 @@ import type { DetectedViolation } from "@/lib/messageScanner";
  */
 
 /** One sentence per rule: what was found, and what to do instead. */
-const CHAT_EXPLANATION: Record<DetectedViolation["type"], string> = {
+const EXPLANATION: Record<DetectedViolation["type"], string> = {
   phone_number:
     "Phone numbers can't be sent through Helpr chat. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
   email:
@@ -57,9 +58,9 @@ const CHAT_EXPLANATION: Record<DetectedViolation["type"], string> = {
  * job stage, so nothing here promises numbers "unlock" later.
  */
 export function violationTitle(types: readonly DetectedViolation["type"][]): string {
-  if (types.some((t) => t === "phone_number" || t === "email")) return "Kept private for now";
-  if (types.includes("payment_app")) return "Let's keep payment on Helpr";
-  return "Let's keep it on Helpr";
+  if (types.some((t) => t === "phone_number" || t === "email")) return wordInLang("msg.vd.titlePrivate", "Kept private for now");
+  if (types.includes("payment_app")) return wordInLang("msg.vd.titlePay", "Let's keep payment on Helpr");
+  return wordInLang("msg.vd.titleOn", "Let's keep it on Helpr");
 }
 
 interface ViolationDialogProps {
@@ -69,14 +70,34 @@ interface ViolationDialogProps {
    */
   violations: DetectedViolation[] | null;
   onOpenChange: (open: boolean) => void;
-  /** Audit 12-1 Low #120: in an application (Apply sheet), contact details "can't go in your application", not "chat". */
+  /** Audit 12-1 Low #120: in the Apply sheet the person is writing an application, so no line may say chat, thread or message. */
   where?: "chat" | "application";
 }
 
-/** Audit 12-1 Low #120: the same sentences for an application, where contact details "can't go in your application". */
-const APPLICATION_EXPLANATION = Object.fromEntries(
-  Object.entries(CHAT_EXPLANATION).map(([k, v]) => [k, v.replace(" can't be sent through Helpr chat.", " can't go in your application.")]),
-) as Record<DetectedViolation["type"], string>;
+/**
+ * Audit 12-1 Low #120 (walk2 review): the Apply sheet's own words, each a real key with a Spanish twin
+ * (enMessages / esMessages "msg.vd.app.*"). Only the lines that talk about chat, the thread or the message
+ * differ; the payment lines and the titles say nothing about where the text was typed, so they are shared.
+ */
+const APPLICATION_WHY: Partial<Record<DetectedViolation["type"], { key: string; en: string }>> = {
+  phone_number: {
+    key: "msg.vd.app.why.phone_number",
+    en: "Phone numbers can't go in your application. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
+  },
+  email: {
+    key: "msg.vd.app.why.email",
+    en: "Email addresses can't go in your application. Keep everything on Helpr so the whole job stays on one record.",
+  },
+};
+
+/** Audit 12-1 #53: messageScanner's English labels, each with its Spanish twin (enMessages "msg.vd.l.*"). */
+const VIOLATION_LABEL_KEYS: Readonly<Record<string, string>> = {
+  "Phone number detected": "msg.vd.l.phone",
+  "Email address detected": "msg.vd.l.email",
+  "Payment app mentioned": "msg.vd.l.payApp",
+  "Asking to pay outside Helpr": "msg.vd.l.directPay",
+  "Asking to call": "msg.vd.l.call",
+};
 
 /** A long match is quoted, not dumped — 60 chars is enough to locate it. */
 const excerpt = (match: string) =>
@@ -85,7 +106,11 @@ const excerpt = (match: string) =>
 export const ViolationDialog = ({
   violations, onOpenChange, where = "chat",
 }: ViolationDialogProps) => {
-  const EXPLANATION = where === "application" ? APPLICATION_EXPLANATION : CHAT_EXPLANATION;
+  const app = where === "application";
+  const why = (type: DetectedViolation["type"]) => {
+    const a = app ? APPLICATION_WHY[type] : undefined;
+    return a ? wordInLang(a.key, a.en) : wordInLang(`msg.vd.why.${type}`, EXPLANATION[type]);
+  };
   const list = violations ?? [];
   // De-duplicate by rule + matched text: "504-555-0100" typed twice is one
   // thing to fix, not two identical rows.
@@ -103,13 +128,17 @@ export const ViolationDialog = ({
         <DialogBody>
           <p>
             {unique.length === 1
-              ? "This message wasn't sent. Here's the part that stopped it:"
-              : "This message wasn't sent. Here are the parts that stopped it:"}
+              ? (app
+                ? wordInLang("msg.vd.app.one", "Your application wasn't sent. Here's the part that stopped it:")
+                : wordInLang("msg.vd.one", "This message wasn't sent. Here's the part that stopped it:"))
+              : (app
+                ? wordInLang("msg.vd.app.many", "Your application wasn't sent. Here are the parts that stopped it:")
+                : wordInLang("msg.vd.many", "This message wasn't sent. Here are the parts that stopped it:"))}
           </p>
           <ul className="list-disc pl-5 space-y-1">
             {unique.map((v) => (
               <li key={`${v.type}:${v.match}`}>
-                <span className="font-semibold">{v.label}: </span>
+                <span className="font-semibold">{VIOLATION_LABEL_KEYS[v.label] ? wordInLang(VIOLATION_LABEL_KEYS[v.label], v.label) : v.label}: </span>
                 <span
                   className="not-italic font-semibold"
                   style={{ color: "hsl(var(--ink-deep))" }}
@@ -117,23 +146,23 @@ export const ViolationDialog = ({
                   “{excerpt(v.match)}”
                 </span>
                 {/* AUD31-41: with two or more catches no explanation follows, so no dash either. */}
-                {unique.length === 1 ? <>{" — "}{EXPLANATION[v.type]}</> : null}
+                {unique.length === 1 ? <>{" — "}{why(v.type)}</> : null}
               </li>
             ))}
           </ul>
           {unique.length > 1 && (
             <p>
-              Contact details and off-platform payment arrangements can't be
-              sent through Helpr chat. Keeping the job here is what makes the
-              work covered, the payment held safely, and a dispute
-              answerable.
+              {app
+                ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.")
+                : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.")}
             </p>
           )}
         </DialogBody>
 
         <DialogCallout>
-          Remove or reword the quoted text and send again. Nothing was sent and nothing counts against you — the message is still in your box
-          exactly as you typed it.
+          {app
+            ? wordInLang("msg.vd.app.callout", "Remove or reword the quoted text, then apply again. Nothing was sent and nothing counts against you — your note is still in the box exactly as you typed it.")
+            : wordInLang("msg.vd.callout", "Remove or reword the quoted text and send again. Nothing was sent and nothing counts against you — the message is still in your box exactly as you typed it.")}
         </DialogCallout>
 
         {/* Single CTA on purpose. A "Send Anyway" action here was a trap:
@@ -143,7 +172,7 @@ export const ViolationDialog = ({
             remains the true gate. */}
         <DialogFooter>
           <DialogPrimaryAction onClick={() => onOpenChange(false)}>
-            Edit message
+            {app ? wordInLang("msg.vd.app.edit", "Edit application") : wordInLang("msg.vd.edit", "Edit message")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

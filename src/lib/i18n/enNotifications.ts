@@ -23,6 +23,9 @@ export const enNotifications = {
   "notif.turnOnPush": "Turn on push notifications",
   "notif.more": "More",
   "notif.less": "Less",
+  "notif.fold.hide": "Hide the other updates",
+  "notif.fold.more": "{n} more on this job",
+  "notif.fold.moreUnread": "{n} more on this job ({unread} unread)",
   "notif.toastNew": "New notification",
   "notif.view": "View",
 } as const;

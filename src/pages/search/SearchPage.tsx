@@ -29,7 +29,7 @@ import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { fetchPhotos, photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
-import { matchesSearch, searchOrFilter } from "@/lib/declutter/searchMatch";
+import { matchesSearch, searchOrFilter, searchWordRank } from "@/lib/declutter/searchMatch";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
 import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
 import { getCity } from "@/lib/locationUtils";
@@ -127,7 +127,10 @@ function useItemHits(q: string, on: boolean) {
       // Items whose TITLE has every word come first (the title read, re-checked), then the rest; newest first in each.
       const byTitle = ((unwrap(titled) ?? []) as ItemHit[]).filter((it) => matchesSearch(q, { title: it.title }));
       const seen = new Set(byTitle.map((it) => it.id));
-      const rows = [...byTitle, ...all.filter((it) => !seen.has(it.id) && matchesSearch(q, it))].slice(0, MAX_ROWS);
+      // Audit 12-1 #50: whole-word title hits ("Side table") before piece-of-a-word ones ("Tablet holder"); stable.
+      const titleRank = (it: ItemHit) => searchWordRank(q, it.title);
+      const rest = all.filter((it) => !seen.has(it.id) && matchesSearch(q, it));
+      const rows = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort((a, b) => searchWordRank(q, `${a.title} ${a.description ?? ""}`) - searchWordRank(q, `${b.title} ${b.description ?? ""}`))].slice(0, MAX_ROWS);
       const total = res.count ?? 0;
       return { rows, count: total <= all.length ? rows.length : total };
     },

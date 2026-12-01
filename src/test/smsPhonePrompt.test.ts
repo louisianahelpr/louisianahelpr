@@ -16,7 +16,7 @@
  * @mutate src/pages/home/HomeDashboard.tsx | {!tourActive && !customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /> | {!customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" />
  * @mutate src/pages/home/HomeDashboard.tsx | useState(() => new URLSearchParams(window.location.search).get("tour") === "1"); | useState(false);
  * @mutate src/pages/home/HomeDashboard.tsx | <TourReplayHost userId={user?.id} onActiveChange={setTourActive} /> | <TourReplayHost userId={user?.id} />
- * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | title={allSet ? "You're all set" : moment === "has_phone" ? SMS_TEXTS_PROMPT_TITLE : SMS_PHONE_PROMPT_TITLE} | title={allSet ? "You're all set" : SMS_PHONE_PROMPT_TITLE}
+ * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | moment === "has_phone" ? wordInLang("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : | moment === "has_phone" ? wordInLang("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE) :
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx |           <SmsAlertsCard inPrompt onAllSet={onAllSet} prefillPhone={prefillPhone} /> |           <p>Text alerts</p>
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx |     void supabase.rpc("dismiss_sms_phone_prompt") |     void Promise.resolve({ data: 1, error: null })
  * @mutate src/pages/post-job/PaymentSuccess.tsx | <SmsPhonePrompt moment="first_job" /> | <span />
@@ -69,7 +69,8 @@ describe("the one-time add-your-phone prompt", () => {
     expect(prompt).toContain('const enabled = useFeature("sms_alerts");');
     expect(prompt).toContain('void supabase.rpc("dismiss_sms_phone_prompt")');
     expect(prompt).toContain('<Dialog open onOpenChange={(o) => { if (!o) close(); }}>');
-    expect(prompt).toContain('<DialogSecondaryAction onClick={close}>{allSet ? "Close" : "Not now"}</DialogSecondaryAction>');
+    // Audit 12-1 #74: the words read Spanish through wordInLang; English is unchanged.
+    expect(prompt).toContain('<DialogSecondaryAction onClick={close}>{allSet ? wordInLang("fd.sms.close", "Close") : wordInLang("fd.sms.notNow", "Not now")}</DialogSecondaryAction>');
   });
 
   it("on Home for members who already gave a phone: worded as turning texts on, never over the Help tour", () => {
@@ -78,7 +79,7 @@ describe("the one-time add-your-phone prompt", () => {
     expect(home).toContain("<TourReplayHost userId={user?.id} onActiveChange={setTourActive} />");
     expect(home).toContain('const [tourActive, setTourActive] = useState(() => new URLSearchParams(window.location.search).get("tour") === "1");');
     const prompt = readPrompt();
-    expect(prompt).toContain('title={allSet ? "You\'re all set" : moment === "has_phone" ? SMS_TEXTS_PROMPT_TITLE : SMS_PHONE_PROMPT_TITLE}');
+    expect(prompt).toContain('title={allSet ? wordInLang("fd.sms.allSet", "You\'re all set") : moment === "has_phone" ? wordInLang("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wordInLang("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)}');
     expect(prompt).toContain('export const SMS_TEXTS_PROMPT_TITLE = "Turn on texts so you don\'t miss updates";');
   });
 

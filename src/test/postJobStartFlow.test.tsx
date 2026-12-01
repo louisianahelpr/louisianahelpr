@@ -10,7 +10,7 @@
  * @mutate src/components/mobileNav/mobileNavHelpers.ts | "/post-job", "/declutter/sell"]; | "/post-job"];
  * @mutate src/components/mobileNav/mobileNavHelpers.ts | "/admin", "/post-job", "/declutter/sell"]; | "/admin", "/declutter/sell"];
  * @mutate src/pages/post-job/usePostJobForm.ts |     if (step === "entry" && entryPanel) { |     if (false) {
- * @mutate src/components/postjob/JobCategoryGroups.tsx | tile(it.value, getCategoryIcon(it.value), it.label, | tile(it.value, getCategoryIcon("other"), it.label,
+ * @mutate src/components/postjob/JobCategoryGroups.tsx | tile(it.value, getCategoryIcon(it.value), wordInLang( | tile(it.value, getCategoryIcon("other"), wordInLang(
  * F113 (owner UI audit 11-09, owner decision 11-09, superseding the 10-21 emoji): line icons, not emoji.
  * @mutate src/components/postjob/JobCategoryGroups.tsx |         <Icon className="h-5 w-5" aria-hidden data-tile-glyph="" /> |         <span data-tile-glyph="">🧹</span>
  * @mutate src/pages/post-job/EntryChoice.tsx |       <Icon aria-hidden data-entry-glyph="" className="h-5 w-5 shrink-0" /> |       <span aria-hidden data-entry-glyph="">✏️</span>

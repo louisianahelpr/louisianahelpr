@@ -1,6 +1,13 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## Walk 12-1 calls (2026-12-01 ~1:58 PM, owner pop-up)
+- 2026-12-01 ~1:58 PM (owner, pop-up): the Jobs filter keeps no sign-up link (unchanged).
+- 2026-12-01 ~1:58 PM (owner, pop-up): the Post a job step stays named "Budget" (unchanged).
+- 2026-12-01 ~1:58 PM (owner, pop-up): the Jobs button stays "No-show" (unchanged).
+- 2026-12-01 ~1:58 PM (owner, pop-up): Spanish Browse keeps "Ver todo" (unchanged; guard src/test/jobsTabsInSpanish.test.tsx).
+- 2026-12-01 ~1:58 PM (owner, pop-up): Q2869 YES. The signed-out Fees, Safety, SMS opt-in, Contact support and 404 pages wear the in-app look on phone web, the same as the app, as Q2836 did for Legal, Help, Support and /browse; the wide desktop browser keeps the marketing header and footer. The gift guides and Holiday Hub were not part of this call and keep their current shell. Guard src/test/oneLookPhoneAndApp1129.test.tsx.
+
 ## iOS 1.0.6 App Store submit (2026-11-30, owner pop-ups)
 - 2026-11-29 ~11:45 PM (owner, pop-up): "We will need to submit a new apple build also" — 1.0.6 goes to App Review with the approved What's New text; released automatically on approval (standing rule).
 - 2026-11-30 ~4:35 AM (owner, pop-up): "Waive for 1.0.6" — the four red robot checks (e2e-real-backend, journeys, press-every-control, a11y-prod) are waived for version 1.0.6 only (scripts/release-gate.mjs OWNER_WAIVERS["1.0.6"]); test and write-contract stay enforced; later versions are gated again.

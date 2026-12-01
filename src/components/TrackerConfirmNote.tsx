@@ -1,3 +1,6 @@
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
+
 /**
  * The tracker's line under its steps while the Helpr has not confirmed and the confirm window is open (JobTrackingView
  * decides when). Normally it points at JobConfirmation's button below. #31 (deep audit 11-22): once the job day is
@@ -5,12 +8,14 @@
  * "Confirm the job below" pointed at nothing; the line says what the Helpr CAN do instead.
  */
 export function TrackerConfirmNote({ dayPassed, posterName }: { dayPassed: boolean; posterName?: string | null }) {
+  // Audit 12-1 High #3: both lines read the member's language.
+  const { t } = useLanguage();
   if (dayPassed) {
-    const posterFirst = (posterName ?? "").trim().split(/\s+/)[0] || "the person who posted this job";
+    const posterFirst = (posterName ?? "").trim().split(/\s+/)[0] || t("jw.dayPassedNobody");
     return (
       <div className="pt-2 border-t border-border">
         <p className="text-ds-11 text-muted-foreground text-center" data-confirm-day-passed="">
-          The day passed without a confirm. Message {posterFirst} or cancel the job.
+          {t("jw.dayPassed", { name: posterFirst })}
         </p>
       </div>
     );
@@ -18,7 +23,7 @@ export function TrackerConfirmNote({ dayPassed, posterName }: { dayPassed: boole
   return (
     <div className="pt-2 border-t border-border">
       <p className="text-ds-11 text-muted-foreground text-center">
-        Confirm the job below to unlock the next step
+        {t("jw.confirmBelow")}
       </p>
     </div>
   );

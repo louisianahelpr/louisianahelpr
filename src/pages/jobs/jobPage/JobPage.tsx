@@ -33,6 +33,7 @@ import { seriesSummary } from "@/lib/format";
 import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk } from "./JobPageParts";
 import { OnTheWayNow, showsNow } from "./OnTheWayNow";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
+import { useHelprSos } from "./useHelprSos";
 import { ReportJobControl } from "./ReportJobControl";
 import { useExpiredRepost } from "./ExpiredRepost";
 import { StickyActionSpacer } from "@/components/ui/StickyActionBar";
@@ -148,11 +149,11 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const [reviewOpen, setReviewOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [caseOpen, setCaseOpen] = useState(false);
-  // The top bar's "..." slot (owner pick 11-08, JP2): the action bar's menu button is drawn into it.
-  const [menuHost, setMenuHost] = useState<HTMLElement | null>(null);
+  const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const sos = useHelprSos(q.data?.job, !isPoster); // audit 12-1 #71: its action joins the hired Helpr's row only
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null);
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
@@ -300,7 +301,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
     // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112).
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };
@@ -577,9 +578,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           </div>
         </aside>
       </div>
-      {/* The room the phone's sticky action bar covers, once, at the page's end (not inside the side card). */}
-      <StickyActionSpacer className="sm:hidden" />
-      {!isPoster && <PageApplySheet apply={apply} />}
+      <StickyActionSpacer className="sm:hidden" />{/* the room the phone's sticky bar covers, once, at the page's end */}
+      {!isPoster && <PageApplySheet apply={apply} />}{sos.sheet}
       {reviewOpen && job.customer_id && (
         <Suspense fallback={null}>
           {/* The Working card's own review of the poster (ActivityDialogs' helper mount). */}

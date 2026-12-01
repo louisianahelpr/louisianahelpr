@@ -1900,9 +1900,29 @@ describe("one row of buttons at every stage (B93)", () => {
     expect(list.queryByText("Open in working")).toBeNull();
   });
 
+  // Audit 12-1 #71: the poster's page had SOS in More options; the hired Helpr's page for the same arrived job did not.
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, sos.action] | waitingApproval ? null : work]
+  it("the hired Helpr on site has SOS in More options, which opens Are you safe?; none before arriving", async () => {
+    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: "2026-10-28T12:30:00Z" });
+    state.party = true;
+    const { unmount } = renderPage();
+    await waitFor(() => expect(rowLabels()).toContain("More options"));
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    const list = within(document.querySelector("[data-row-options]") as HTMLElement);
+    fireEvent.click(await list.findByRole("button", { name: "SOS — call 911 or share where you are" }));
+    expect(await screen.findByText("Are you safe?")).toBeTruthy();
+    unmount();
+    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: null });
+    renderPage();
+    await waitFor(() => expect(rowLabels().length).toBeGreaterThan(0));
+    const more = screen.queryByRole("button", { name: "More options" });
+    if (more) fireEvent.click(more);
+    expect(screen.queryByRole("button", { name: /^SOS/ })).toBeNull();
+  });
+
   // F287 (audit 11-10): a paid job's Helpr page said only "Approved and paid out to you." beside Message and an
   // "Open in Jobs" that only went back to the list. Now it names what was sent and when, and drops Open in Jobs.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work] | job.status === "cancelled" ? null : work]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | job.status === "cancelled" ? null : work, sos.action]
   // @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} /> |       {paid && false ? <PaidOutLine jobId={job.id} fallback={paid} />
   it("F287: a paid job says 'Paid out $X on <when>' and offers no Open in Jobs", async () => {
     state.paidOut = { cents: 8340, at: "2026-11-09T20:10:00Z" };
@@ -1934,7 +1954,7 @@ describe("one row of buttons at every stage (B93)", () => {
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |  && job.direct_offer_status !== "pending"; | ;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work]
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action]
  */
 describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
   const LONG = "Mow and weed eat an empty lot in New Iberia. The edge of the bank near the water has become overgrown and needs to be weed eaten.";

@@ -4,6 +4,7 @@
  * Plain words only: no codes reach the member.
  */
 import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";

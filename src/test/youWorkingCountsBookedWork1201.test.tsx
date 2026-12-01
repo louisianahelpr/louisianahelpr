@@ -1,5 +1,5 @@
 /**
- * Audit 12-1 #8 (account-money, 375): a Helpr with 13 jobs under way read "Working · None yet" on You > Your
+ * Audit 12-1 #8 (account-money, 375, walked 2026-12-01): a Helpr with 13 jobs under way read "Working · None yet" on You > Your
  * activity while Money said "In progress right now · 13 jobs". The tile counted only the Scheduled bucket, so every
  * hired job already under way (Needs you or Waiting) was missing. Working now counts every booked job that is live.
  *

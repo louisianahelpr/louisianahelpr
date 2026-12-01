@@ -20,7 +20,8 @@ import { report } from "@/lib/errorLogger";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { MY_LIST_SLUG } from "./giftGuides/giftList";
 import { GiftGuideTools } from "./giftGuides/GiftGuideShare";
-import { dropGuideShell } from "@/boot/guideShellDrop";
+import { dropGuideShell, flushShellGiftOuts } from "@/boot/guideShellDrop";
+import { track } from "@/lib/analytics";
 import type { GuideOrder } from "@/content/giftGuideEarnOrder";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { BUDGETS, BUDGET_MIN_PICKS, GiftGuideView, sectionLabel, sectionNav } from "./giftGuides/GiftGuideView";
@@ -277,6 +278,8 @@ export default function GiftGuides() {
   // Audit 12-1 #27: the hub's server-drawn screen ends on its Top 10, so the hub keeps it until its own Top 10 is drawn.
   const hubWaits = !rawSlug && code === undefined && !TOP10_GUIDES.every((s) => picksReady(s));
   useEffect(() => {
+    // Audit 12-1: gifts opened from the shell before the app was up count like GiftOut's own opens.
+    flushShellGiftOuts((href) => track("gift_out_click", { href }));
     if (hubWaits) return () => dropGuideShell();
     if (!guideSlug || listDrawn) dropGuideShell();
     return () => dropGuideShell();

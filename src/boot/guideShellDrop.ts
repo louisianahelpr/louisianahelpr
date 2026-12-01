@@ -17,5 +17,22 @@ export function dropGuideShell(doc: Document = document): void {
   if (!el) return;
   const y = el.scrollTop;
   el.remove();
+  // Audit 12-1: the hand-off hid the page under the live shell from screen readers and Tab (guideShellHandoff.ts).
+  const root = doc.getElementById("root");
+  if (root?.hasAttribute("data-lh-shell-covers")) {
+    root.removeAttribute("inert");
+    root.removeAttribute("aria-hidden");
+    root.removeAttribute("data-lh-shell-covers");
+  }
   if (y > 0) doc.defaultView?.scrollTo(0, y);
+}
+
+/**
+ * Audit 12-1: gifts opened from the shell before the app was up (the hand-off notes their links in window.__lhShellOut)
+ * are logged now, each once, through `send` (GiftGuides passes GiftOut's gift_out_click).
+ */
+export function flushShellGiftOuts(send: (href: string) => void, doc: Document = document): void {
+  const outs = (doc.defaultView as (Window & { __lhShellOut?: string[] }) | null)?.__lhShellOut;
+  if (!outs) return;
+  for (const href of outs.splice(0)) send(href);
 }

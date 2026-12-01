@@ -36,9 +36,7 @@ export function trimGuideMarkup(doc, themeRow = null) {
     wait.insertAdjacentHTML("afterend", themeRow);
     wait.remove();
   }
-  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
-  // The public header (a phone hides it: max-[767px]:hidden) and anything else a phone does not draw.
-  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+  stripForShell(root);
   const page = root.querySelector("[data-gift-guides]");
   const main = page?.querySelector(".gg-main");
   if (!page || !main) return null;
@@ -60,6 +58,22 @@ export function trimGuideMarkup(doc, themeRow = null) {
     img.setAttribute("fetchpriority", "high");
     preloads.push({ href: img.getAttribute("src"), srcset: img.getAttribute("srcset") ?? "", sizes: img.getAttribute("sizes") ?? "" });
   }
+  finishShell(root);
+  return { html: root.innerHTML, preloads };
+}
+
+/**
+ * The first half of every shell's trim (guide, deals day, hub; audit 12-1: one place, so a fix to the shared steps is
+ * made once): no <style> (the overlay carries the kept rules), scripts or footer, and no public header or anything
+ * else a phone does not draw (max-[767px]:hidden).
+ */
+function stripForShell(root) {
+  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
+  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+}
+
+/** The last half of every shell's trim (see stripForShell). */
+function finishShell(root) {
   // A dev-server asset path never reaches a visitor (the build's own files are hashed): drop such an image.
   for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
   // No ids in the overlay: the app's page draws the same ones, and a #link must find the app's.
@@ -67,7 +81,6 @@ export function trimGuideMarkup(doc, themeRow = null) {
   // Audit 12-1 #26: the overlay is live (it scrolls, and a gift opens its store: its links are plain links), but its
   // buttons (heart, search, Share, the menu) have no app behind them yet, so they say so: disabled until the page's own.
   disableButtons(root);
-  return { html: root.innerHTML, preloads };
 }
 
 /** Audit 12-1 #26: a shell's buttons have no app behind them yet; they are disabled (drawn dimmed) until the page's own. */
@@ -126,15 +139,12 @@ export function withGuideShell(html, shell, sharedCss) {
  */
 export function trimDealsMarkup(doc) {
   const root = doc.body;
-  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
-  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+  stripForShell(root);
   const page = root.querySelector("[data-gift-guides]");
   const main = page?.querySelector(".gg-main");
   if (!page || !main || !main.querySelector("[data-gift-deals-loading]")) return null;
   dropMenuColumn(page);
-  for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
-  for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
-  disableButtons(root);
+  finishShell(root);
   return { html: root.innerHTML, preloads: [] };
 }
 
@@ -154,8 +164,7 @@ export const HUB_SHELL_PRELOADS = 3;
  */
 export function trimHubMarkup(doc) {
   const root = doc.body;
-  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
-  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+  stripForShell(root);
   const page = root.querySelector("[data-gift-guides]");
   const landing = page?.querySelector("[data-gift-landing]");
   const top = landing?.querySelector("[data-gift-top10]");
@@ -176,8 +185,6 @@ export function trimHubMarkup(doc) {
     img.setAttribute("fetchpriority", "high");
     preloads.push({ href: img.getAttribute("src"), srcset: img.getAttribute("srcset") ?? "", sizes: img.getAttribute("sizes") ?? "" });
   }
-  for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
-  for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
-  disableButtons(root);
+  finishShell(root);
   return { html: root.innerHTML, preloads };
 }

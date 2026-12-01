@@ -210,7 +210,9 @@ describe("every pop-up title is sentence case", () => {
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
     // 248 (walk 12-1 #74): titles drawn as wl("key", "English") are read by their English now; the Terms, birthday
     // and phone-prompt titles moved to wl() stay counted, and one wl() title elsewhere is counted for the first time.
-    expect(all.length).toBe(248);
+    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
+    // 247 (walk-train 12-1): 248 from #74 less the #126 Saved searches title.
+    expect(all.length).toBe(247);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

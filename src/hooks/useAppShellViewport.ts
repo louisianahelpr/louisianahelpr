@@ -128,8 +128,10 @@ const DOCUMENT_SCROLL_ROUTES = [
 // that is not the wide desktop browser, native included (PHONE_APP_SHELL_ROUTES). The pages left in the native-only list
 // still split on the flag; Q?public-shell-rest tracks them.
 // Guards: src/test/publicHeaderPagesNativeLocked.test.ts, src/test/oneLookPhoneAndApp1129.test.tsx.
-const PHONE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support"];
-const NATIVE_APP_SHELL_ROUTES = ["/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"];
+// Q2869 (owner pop-up 2026-12-01 ~1:58 PM, yes): /fees, /safety and /sms-opt-in join them (and the 404, through
+// PublicLayout); the gift guides and Holiday Hub keep the native-only lock.
+const PHONE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support", "/fees", "/safety", "/sms-opt-in"];
+const NATIVE_APP_SHELL_ROUTES = ["/gift-guides", "/holidays"];
 const onRoute = (list: string[], pathname: string) => list.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 /** The wide desktop browser (the `web-desktop` gate: never native, min-width 900px), read synchronously. */
 const isWideDesktopBrowser = () =>

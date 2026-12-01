@@ -20,8 +20,8 @@
  * everywhere but the wide desktop browser (native included), so a route counts as locked on native when it is on
  * either list. Width behaviour: src/test/oneLookPhoneAndApp1129.test.tsx.
  *
- * @mutate src/hooks/useAppShellViewport.ts | "/rules", "/browse", "/help", "/support"]; | "/rules", "/browse"];
- * @mutate src/hooks/useAppShellViewport.ts | ["/sms-opt-in", "/fees", "/safety", "/gift-guides", "/holidays"]; | ["/sms-opt-in", "/fees", "/safety", "/holidays"];
+ * @mutate src/hooks/useAppShellViewport.ts | "/rules", "/browse", "/help", "/support", "/fees", "/safety", "/sms-opt-in"]; | "/rules", "/browse", "/fees", "/safety", "/sms-opt-in"];
+ * @mutate src/hooks/useAppShellViewport.ts | const NATIVE_APP_SHELL_ROUTES = ["/gift-guides", "/holidays"]; | const NATIVE_APP_SHELL_ROUTES = ["/holidays"];
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

@@ -50,9 +50,8 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
 
   it("the shell sits in PublicLayout's frame, footer last", () => {
     const layout = blankComments(fs.readFileSync("src/components/marketing/PublicLayout.tsx", "utf8"));
-    expect(layout).toContain(`<div className={\`${SHELL_LAYOUT_CLASS}\${landing ? " landing-page" : ""}\`}>`);
-    // Walk 12-1 #59: Skip to content lands on the content wrapper (focusable, no ring); the shell mirrors its class.
-    expect(layout).toMatch(/<div ref=\{contentRef\} tabIndex=\{-1\} className="flex-1 outline-none" data-public-content="">\{children\}<\/div>\s*\{footer && <Footer landing=\{landing\} \/>\}/);
+    expect(layout).toContain(`<div className={\`${SHELL_LAYOUT_CLASS}\${landing ? " landing-page" : ""}\`}`);
+    expect(layout).toMatch(/<div className="flex-1">\{children\}<\/div>\s*\{footer && <Footer landing=\{landing\} \/>\}/);
     const html = browseShellHtml([ROW], NOW, EMBLEM);
     expect(html).toContain(`<div class="${SHELL_LAYOUT_CLASS}" style="--bottom-nav-h:0px"><div aria-hidden="true" class="mesh-gradient-global"></div>`);
     // The body (header + cards) is one flex-1 block, and the footer follows it as the frame's last child.

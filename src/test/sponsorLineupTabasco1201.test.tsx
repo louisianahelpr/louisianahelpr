@@ -1,14 +1,16 @@
 // @mutate src/content/sponsorPage.ts |           { brand: "Le Petit Theatre (New Orleans)", prize: "One pair of tickets to THE SECRET GARDEN (runs Dec 3–27, 2026)" }, |           { brand: "Le Petit Theatre (New Orleans)", prize: "One pair of tickets to THE SECRET GARDEN (runs Dec 3–27, 2026)" },\n          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
-// @mutate scripts/check-25days-lineup.mjs |   /\.\s*Placed:.*$/gi, |   /\.\s*Placed-never:.*$/gi,
+// @mutate scripts/check-25days-lineup.mjs |   /\.\s*(?:all \d+ )?placed:.*$/gi, |   /\.\s*Placed-never:.*$/gi,
+// @mutate src/content/sponsorPage.ts |           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },\n        ],\n      },\n      {\n        day: 4, |         ],\n      },\n      {\n        day: 4,
 // @mutate src/content/giftGuidePicks/25-days-sponsors.json | "line":"An Active Beauty gift.","gift":"An Active Beauty gift" | "line":"Marine collagen + electrolyte drink.","gift":"Marine collagen + electrolyte drink"
 // @mutate src/content/giftGuides.ts | "www.adagepilatescentre.com", "www.tabasco.com"] as const; | "www.adagepilatescentre.com"] as const;
 // @mutate src/content/giftGuideSponsorGiftTypes.ts |   TABASCO: "Product", |   TABASCO: "Gift card",
 /**
  * 25 Days, Tue 2026-12-01 (TABASCO): RED Cares (McIlhenny Company) donated a gift basket of 12 TABASCO hot sauces;
- * owner ~3:20 PM: "add 1 sauce to each bundle". The tracker places 3 so far: Days 15, 22, 23 (never Day 1, done, or Day 2,
- * its picture is final; every other day already has 8 stamps, so the other 9 sauces wait on the owner's call), shown on
- * the public lineup the way Cajun Fiya's per-day seasoning is ("1 ... per winner"). The page never names a day: the
- * tracker's prize carries a placement note (". Placed: Days 15, 22, 23. ...") that the lineup script strips.
+ * owner ~3:20 PM: "add 1 sauce to each bundle". The tracker placed 3 first (Days 15, 22, 23); then the owner said "caption
+ * and squeeze in a stamp" (a 9th stamp on days that had 8), so all 12 are placed, one bundle on each of Days 3, 6, 7, 8,
+ * 11, 13, 14, 15, 18, 21, 22, 23 (never Day 1, done, or Day 2, its picture is final), shown on the public lineup the way
+ * Cajun Fiya's per-day seasoning is ("1 ... per winner"). The page never names a day: the tracker's prize carries a
+ * placement note (". Placed: Days 15, 22, 23. ..." then ". ALL 12 placed: Days 3, 6, ...") that the lineup script strips.
  * TABASCO's logo is a McIlhenny trademark with no use permission: the sponsors guide shows a name tile (no photo), like
  * Victoria Nicole, and the logo row its initials.
  * Same day: Active Beauty's Day 8 product ("marine collagen") was never confirmed, so it reads "an Active Beauty gift"
@@ -25,12 +27,12 @@ import { SPONSOR_GIFT_TYPES } from "@/content/giftGuideSponsorGiftTypes";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
-const PLAN_DAYS = [15, 22, 23]; // the tracker's placement (12-1 4:15 PM); never more days than the tracker
+const PLAN_DAYS = [3, 6, 7, 8, 11, 13, 14, 15, 18, 21, 22, 23]; // the tracker's placement (12-1 4:56 PM, tab9-1201); never more days than the tracker
 const PRIZE = "1 TABASCO hot sauce per winner";
 type Card = { name: string; brand?: string; gift?: string; line?: string; href?: string; image?: string; sectionId?: string };
 const SPONSORS = JSON.parse(read("src/content/giftGuidePicks/25-days-sponsors.json")) as { picks: Card[] };
 
-describe("TABASCO: one hot sauce per bundle, on the tracker's 3 placed days (owner 2026-12-01)", () => {
+describe("TABASCO: one hot sauce per bundle, on the tracker's 12 placed days (owner 2026-12-01)", () => {
   it("is on exactly the tracker's placed days, once each, never Day 1 or 2, with the per-winner prize", () => {
     const days = sponsorPage.lineup.days;
     expect(days.length).toBe(25);
@@ -69,6 +71,15 @@ describe("TABASCO: one hot sauce per bundle, on the tracker's 3 placed days (own
       const out = execFileSync(process.execPath, [join(ROOT, "scripts/check-25days-lineup.mjs"), "--print", "--tracker", file], { encoding: "utf8" });
       expect(out).toContain(`{ brand: "TABASCO", prize: "${PRIZE}" },`);
       expect(out).not.toMatch(/Placed|in hand|3 days|sauces wait/);
+      // The tracker's 4:56 PM wording (tab9-1201): "... ALL 12 placed: Days 3, 6, ... (one bundle on each day)."
+      tracker.sponsors.tabasco = {
+        name: "TABASCO (12 days)",
+        prize: "1 TABASCO hot sauce per winner (12 sauces in hand from the RED Cares gift basket; owner 12-1 ~3:20 PM: one per bundle). ALL 12 placed: Days 3, 6, 7, 8, 11, 13, 14, 15, 18, 21, 22, 23 (one bundle on each day).",
+      };
+      writeFileSync(file, `window.LH_SPONSORS = ${JSON.stringify(tracker)};\n`);
+      const out12 = execFileSync(process.execPath, [join(ROOT, "scripts/check-25days-lineup.mjs"), "--print", "--tracker", file], { encoding: "utf8" });
+      expect(out12).toContain(`{ brand: "TABASCO", prize: "${PRIZE}" },`);
+      expect(out12).not.toMatch(/placed|in hand|12 days|Days \d|bundle on each/i);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

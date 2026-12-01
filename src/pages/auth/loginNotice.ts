@@ -74,6 +74,9 @@ const INACTIVITY_NOTICE = "You were signed out after 30 minutes of inactivity. L
 const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 /** Log in from an open job a guest was reading (guestLogInUrl): it is public, so never "only visible to". */
 export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
+/** Walk 12-1 #65: the gift-card email's claim link, opened signed out. The email promises a new recipient an account;
+ *  "Log in to see your profile" greeted them as a returning member and never named the gift. */
+export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you're in.";
 export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**
@@ -134,7 +137,9 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
   if (returning) return returning;
   // Audit 11-30 #97: a You tab names itself ("Log in to see your Money."), not "your profile".
   if (first === "/profile") {
-    const tab = new URL(redirect, "https://x.invalid").searchParams.get("tab");
+    const params = new URL(redirect, "https://x.invalid").searchParams;
+    if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE;
+    const tab = params.get("tab");
     const tabLine = tab ? PROFILE_TAB_LINES[tab] : undefined;
     if (tabLine) return tabLine;
   }
@@ -180,6 +185,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see your settings.", "ln.p.settings"],
   ["Log in to see your notification settings.", "ln.p.notifications"],
   ["Log in to see your account and security.", "ln.p.security"],
+  [GIFT_CLAIM_NOTICE, "ln.p.giftClaim"],
   ["Log in to see your Home.", "ln.g.home"],
   ["Log in to see your posts.", "ln.g.posts"],
   ["Log in to see your payment.", "ln.r.payment"],

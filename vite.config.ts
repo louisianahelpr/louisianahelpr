@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
-import { entryBootPreloads, trimEntryRouteDeps, type EntryRouteBundle } from "./scripts/perf/entryRouteDeps.mjs";
+import { entryBootPreloads, trimEntryRouteDeps, trimLoadedDeps, type EntryRouteBundle } from "./scripts/perf/entryRouteDeps.mjs";
 import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
 import { buildLiveData } from "./scripts/lib/giftGuideLiveData.mjs";
@@ -799,12 +799,13 @@ export default defineConfig(({ mode, command }) => ({
     // Measured: withholding the list instead (a plain import()) cost the
     // landing +232 ms (2662 -> 2894 ms), its page-only deps walking 4 rounds.
     modulePreload: {
-      // The entry's route lists skip main's closure (trimEntryRouteDeps above); every other list is whole.
+      // The entry's route lists skip main's closure (trimEntryRouteDeps above); every other list skips what is already
+      // loaded when its import can run: the host's static closure and main's (trimLoadedDeps, home trim 12-01).
       // Q2705 (11-09): index.html's own list adds main's static closure, so the boot graph downloads in the entry's
       // round instead of one round trip after it (entryBootPreloads; main's closure only, never a lazy page's).
       resolveDependencies: (filename, deps, { hostId, hostType }) =>
         hostType === "html" ? entryBootPreloads(builtBundle, filename, deps) :
-        hostType === "js" ? trimEntryRouteDeps(builtBundle, hostId, filename, deps) : deps,
+        hostType === "js" ? trimLoadedDeps(builtBundle, hostId, filename, trimEntryRouteDeps(builtBundle, hostId, filename, deps)) : deps,
     },
     // "hidden" = .map files are still emitted (so Sentry / DevTools can
     // symbolicate uploaded stacks) but no `//# sourceMappingURL=` comment

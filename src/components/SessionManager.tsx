@@ -6,7 +6,6 @@ import { useDynamicTypeSync, OS_LARGE_TEXT_THRESHOLD } from "@/lib/accessibility
 import { seniorModeMetadataPatch, sessionSeniorFlag, syncSeniorMode } from "@/lib/simpleMode";
 import { useCppVariantRouter } from "@/lib/cppRouting";
 import { useSignupSourceReport } from "@/lib/signupSource";
-import { useRecordAppOpen } from "@/lib/appSignIns";
 import { useAppShellViewport } from "@/hooks/useAppShellViewport";
 import { useStatusBarStyle } from "@/hooks/useStatusBarStyle";
 import { useAppLifecycle } from "@/lib/appLifecycle";
@@ -22,6 +21,9 @@ const supabaseClient = () => loadModule(() => import("@/integrations/supabase/cl
 // Native push + deep links: only the native app mounts them, from their own chunk, so the web boot path does
 // not carry nativePush.ts (a no-op on the web). Q2705/Q2706 boot cut, 11-04.
 const NativePushSetup = lazy(async () => (await loadModule(() => import("@/components/NativePushSetup"))) ?? untilReload());
+// App sign-ins (owner 2026-11-20): who signs in on the native app, for the admin card. A no-op on the web, so it loads
+// only in the native app, from its own chunk (home trim, 12-01: appSignIns.ts left the boot path).
+const AppOpenRecorder = lazy(async () => (await loadModule(() => import("@/components/AppOpenRecorder"))) ?? untilReload());
 
 // App-wide boot hooks with no UI, mounted once inside <BrowserRouter> by App.tsx.
 // Moved verbatim out of App.tsx (component-size ratchet, Q806); App.tsx still
@@ -84,8 +86,6 @@ export const SessionManager = () => {
   useWebPushBootSync(user?.id);
   // OPS-5: where this member came from (two short words, no personal data), sent once per new account.
   useSignupSourceReport(user?.id, user?.created_at);
-  // App sign-ins (owner 2026-11-20): who signs in on the native app, for the admin card. A no-op on the web.
-  useRecordAppOpen(user?.id);
   useWebPushAskAfterJobAction();
   // Sign-out loads nativePush.ts for its push cleanup (authSignOut.ts, inside a 2 s cap); warm it once a
   // signed-in page has settled so a slow link never spends that cap on the download.
@@ -122,5 +122,10 @@ export const SessionManager = () => {
   }, [profile, user]);
 
 
-  return isNativePlatform ? <Suspense fallback={null}><NativePushSetup /></Suspense> : null;
+  return isNativePlatform ? (
+    <>
+      <Suspense fallback={null}><NativePushSetup /></Suspense>
+      <Suspense fallback={null}><AppOpenRecorder userId={user?.id} /></Suspense>
+    </>
+  ) : null;
 };

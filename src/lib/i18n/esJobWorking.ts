@@ -39,6 +39,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.message": "Mensaje",
   "jw.messageAria": "Enviar un mensaje a quien publicó este trabajo",
   "jw.messageThem": "Enviarles un mensaje",
-  "jw.messageName": "Enviar mensaje a {name}",
-  "jw.messagePoster": "Enviar mensaje a quien lo publicó",
+  "jw.messageName": "Escribir a {name}",
+  "jw.messagePoster": "Escribir a quien lo publicó",
 };

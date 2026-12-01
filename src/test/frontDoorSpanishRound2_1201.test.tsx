@@ -111,7 +111,7 @@ describe("front door in Spanish, round 2 (12-01)", () => {
       expect(text, list).toContain(es[`fd.unsub.${list}.askBody` as keyof typeof es].replace("{who}", "a@b.co"));
       expect(text, list).toContain(es[`fd.unsub.${list}.confirm` as keyof typeof es]);
       expect(text, list).toContain(es["fd.unsub.manageLead"]);
-      for (const english of ["We’ll stop", "Manage every kind", "Turn Off", "Stop Price Alerts", "Unsubscribe from"]) expect(text, `${list}: ${english}`).not.toContain(english);
+      for (const english of ["We’ll stop", "Manage every kind", "Turn off", "Stop price alerts", "Unsubscribe from"]) expect(text, `${list}: ${english}`).not.toContain(english);
       unmount();
     }
     const bad = at(<Unsubscribe />);

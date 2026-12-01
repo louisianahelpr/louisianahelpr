@@ -27,7 +27,7 @@ import { useCaptcha } from "@/hooks/useCaptcha";
 import { signInWithTimeout, isTransportFailure } from "@/lib/loginTransport";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { queryKeys } from "@/lib/queryKeys";
-import { EMAIL_NOT_CONFIRMED_MESSAGE, friendlyAuthError, isInvalidCredentials } from "@/lib/authErrors";
+import { EMAIL_NOT_CONFIRMED_MESSAGE, authConnectionTrouble, friendlyAuthError, isAuthNetworkFailure, isInvalidCredentials } from "@/lib/authErrors";
 import { isExpectedSocialRefusal, takeOAuthRedirectError } from "@/lib/oauthRedirectError";
 import { report } from "@/lib/errorLogger";
 import {
@@ -292,7 +292,9 @@ const Login = () => {
     setMfaVerifying(false);
     if (error) {
       hapticError();
-      toast.error(t("login.mfaWrongCode"));
+      // Walk 12-1 #234: a request that never reached the server is not a wrong code; the person would retype a right
+      // code forever.
+      toast.error(isAuthNetworkFailure(error) ? authConnectionTrouble() : t("login.mfaWrongCode"));
       return;
     }
     setMfaChallenge(null);
@@ -312,7 +314,9 @@ const Login = () => {
           predictable parent; history-back is never used (arriving from
           /forgot-password must not bounce back into password reset). */}
       {/* Polish audit 11-27 #4: the notice is one 14px grey line, no box, icon or link (the tabs cover sign-up). */}
-      {notice && (
+      {/* Walk 12-1 #233: the two-step screen follows a fresh password sign-in; the stored aal1 session made the notice
+          read "You were signed out on this browser" over it. No notice while the code is asked for. */}
+      {notice && !mfaChallenge && (
         <p className={`text-ds-14 leading-snug mb-4 text-center ${oauthError ? "text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} role="status" data-login-notice="" data-login-notice-kind={oauthError ? "error" : timedOut ? "timed-out" : "info"}>
           {loginNoticeInLang(notice)}
         </p>

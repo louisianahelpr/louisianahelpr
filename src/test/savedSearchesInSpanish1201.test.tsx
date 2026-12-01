@@ -49,3 +49,24 @@ describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
     }
   });
 });
+
+/**
+ * Walk2 review (audit 12-1 #126 rest): the saved row's "Loc:", every toast, the two refresh notes and the load-error
+ * title still printed English in Español. Each reads jh.ss.* now.
+ * @mutate src/components/SavedSearches.tsx | toast.error(wordInLang("jh.ss.nameIt", "Name your search to save it.")); | toast.error("Name your search to save it.");
+ * @mutate src/components/SavedSearches.tsx | title={wordInLang("jh.ss.loadTitle", "We couldn't load your saved searches.")} | title="We couldn't load your saved searches."
+ */
+describe("audit 12-1 #126 rest (walk2): the dialog's toasts, Loc: and error title", () => {
+  it("no English sentence is handed straight to a toast, a refresh note or the error screen", () => {
+    const dialog = read("src/components/SavedSearches.tsx");
+    const bare = dialog.match(/(toast\.error\(|rejectedMessage:\s*|title=|savedSearchSaveError\(err,\s*|mutationErrorMessage\(err,\s*)"[A-Z][^"]*"/g) ?? [];
+    expect(bare).toEqual([]);
+    expect(dialog).not.toMatch(/&& `Loc: /);
+    const english = ["Loc: {place}", "Name your search to save it.", "We couldn't load your saved searches."];
+    const keys = Object.keys(en).filter((k) => k.startsWith("jh.ss.") && english.includes((en as Record<string, string>)[k]));
+    expect(keys.length).toBe(3);
+    const wrapped = dialog.match(/wordInLang\("jh\.ss\.(loc|loadErr|nameIt|needFilter|upgrading|saveErr|goneRefresh|updateErr|alreadyGone|deleteErr|loadTitle)"/g) ?? [];
+    expect(wrapped.length).toBeGreaterThan(10);
+    expect((es as Record<string, string>)["jh.ss.loc"]).toBe("Lugar: {place}");
+  });
+});

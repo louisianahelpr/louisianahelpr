@@ -114,7 +114,7 @@ function savedSearchSummary(s: SavedSearch): string {
       // understated a banded one.
       describeBudget(s.min_budget, s.max_budget),
       describeRadius(s.radius_miles),
-      s.location_keyword && `Loc: ${s.location_keyword}`,
+      s.location_keyword && wordInLang("jh.ss.loc", `Loc: ${s.location_keyword}`, { place: s.location_keyword }),
     ]
       .filter(Boolean)
       .join(" · ") || wordInLang("jh.ss.anyJob", "Any Job")
@@ -194,7 +194,7 @@ export function SavedSearches({
       report(err, { tags: { source: "SavedSearches.load" } });
       setLoadError(true);
       hapticError();
-      toast.error("We couldn't load your saved searches — please try again.");
+      toast.error(wordInLang("jh.ss.loadErr", "We couldn't load your saved searches — please try again."));
     } finally {
       setLoading(false);
     }
@@ -204,7 +204,7 @@ export function SavedSearches({
     const trimmed = name.trim();
     if (!trimmed) {
       hapticError();
-      toast.error("Name your search to save it.");
+      toast.error(wordInLang("jh.ss.nameIt", "Name your search to save it."));
       return;
     }
     if (
@@ -215,7 +215,7 @@ export function SavedSearches({
       !currentFilters.searchQuery.trim()
     ) {
       hapticError();
-      toast.error("Set at least one filter so the search has something to match on.");
+      toast.error(wordInLang("jh.ss.needFilter", "Set at least one filter so the search has something to match on."));
       return;
     }
     hapticMedium();
@@ -257,9 +257,9 @@ export function SavedSearches({
         // The columns land with the migration, which deploys on merge. During
         // that window say something the user can act on rather than "try
         // again" for a thing that cannot yet work.
-        toast.error("Saved searches are being upgraded right now — try again in a few minutes.");
+        toast.error(wordInLang("jh.ss.upgrading", "Saved searches are being upgraded right now — try again in a few minutes."));
       } else {
-        toast.error(savedSearchSaveError(err, "We couldn't save your search — please try again."));
+        toast.error(savedSearchSaveError(err, wordInLang("jh.ss.saveErr", "We couldn't save your search — please try again.")));
       }
       return;
     }
@@ -289,14 +289,14 @@ export function SavedSearches({
           .select("id"),
         {
           action: "update this alert",
-          rejectedMessage: "That saved search is no longer there — refreshing the list.",
+          rejectedMessage: wordInLang("jh.ss.goneRefresh", "That saved search is no longer there — refreshing the list."),
         },
       );
     } catch (err) {
       setTogglingId(null);
       report(err, { tags: { source: "SavedSearches.toggleNotify" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't update that alert — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.updateErr", "We couldn't update that alert — please try again.")));
       // Re-read rather than leave the row showing a state the server rejected.
       load();
       return;
@@ -325,14 +325,14 @@ export function SavedSearches({
           .select("id"),
         {
           action: "delete this search",
-          rejectedMessage: "That saved search was already gone — refreshing the list.",
+          rejectedMessage: wordInLang("jh.ss.alreadyGone", "That saved search was already gone — refreshing the list."),
         },
       );
     } catch (err) {
       setRemovingId(null);
       report(err, { tags: { source: "SavedSearches.remove" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't delete that search — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.deleteErr", "We couldn't delete that search — please try again.")));
       load();
       return;
     }
@@ -442,7 +442,7 @@ export function SavedSearches({
             // Failed fetch reads as recoverable instead of the misleading
             // "No saved searches yet." empty state.
             <div className="flex flex-col items-center text-center px-6 py-6 gap-2">
-              <ReportErrorScreen source="SavedSearches" title="We couldn't load your saved searches." />
+              <ReportErrorScreen source="SavedSearches" title={wordInLang("jh.ss.loadTitle", "We couldn't load your saved searches.")} />
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center"
                 style={{

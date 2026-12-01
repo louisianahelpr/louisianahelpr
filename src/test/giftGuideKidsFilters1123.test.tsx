@@ -203,7 +203,7 @@ describe("the Kids page: the chips in its Filter", () => {
 
 // Flow audit 11-23 (B5): "Girls" showed 140 of 140 and looked broken. The tag file has no Boys-only picks, so Girls
 // honestly hides nothing; each For chip now names its count so the shopper sees that up front.
-// @mutate src/pages/info/GiftGuides.tsx | label: `${g.label} (${n[g.id]})` | label: g.label
+// @mutate src/pages/info/GiftGuides.tsx | label: `${G.kidLabel(g.id, g.label)} (${n[g.id]})` | label: G.kidLabel(g.id, g.label)
 describe("the Kids page: the For chips name their counts (B5)", () => {
   it("Girls / Boys / Everyone each show how many gifts they would list, matching the filter", async () => {
     const c = await renderAt("/gift-guides/kids");

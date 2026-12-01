@@ -134,7 +134,12 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       // Cancelling a request that never confirmed: no opt-out is recorded (the server writes one only for a
       // member who was opted in), so say what really happened.
       const cancellingRequest = !optIn && !optedIn;
-      const res = await supabase.rpc("set_sms_consent", { p_opt_in: optIn, p_phone: optIn ? phone : "" });
+      // Q2870: say which language the consent box was shown in, so a Spanish opt-in is stamped with the Spanish
+      // consent version (sms-v2-es). Until migration 20261201083040 is live the 3-argument call is unknown
+      // (PGRST202): ask again the old way rather than fail the opt-in.
+      const args = { p_opt_in: optIn, p_phone: optIn ? phone : "" };
+      let res = await supabase.rpc("set_sms_consent", optIn ? { ...args, p_lang: getLang() } : args);
+      if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args);
       if (res.error) {
         toast.error(rpcErrorMessage("set_sms_consent", res.error) ?? "We couldn't save that. Try again.");
         return;

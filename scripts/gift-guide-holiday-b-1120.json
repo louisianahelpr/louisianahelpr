@@ -1799,7 +1799,7 @@
    "gift": "Candle flower bouquet"
   },
   "Active Beauty": {
-   "gift": "Marine collagen + electrolyte drink"
+   "gift": "An Active Beauty gift"
   },
   "Botanical Nail and Skin Studio": {
    "gift": "Gift card toward any service"
@@ -2042,6 +2042,10 @@
    "gift": "Dansko gift certificate",
    "href": "https://www.facebook.com/Dansko",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/dansko.webp"
+  },
+  "TABASCO": {
+   "gift": "Hot sauce",
+   "href": "https://www.tabasco.com/"
   }
  }
 }

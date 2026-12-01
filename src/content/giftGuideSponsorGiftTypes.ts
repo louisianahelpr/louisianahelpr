@@ -114,6 +114,8 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "21 Collective": "Product",
   "Gently Radiant Skin": "Gift set",
   Dansko: "Gift card",
+  // 25 Days 2026-12-01 (owner: one TABASCO hot sauce in each of 12 bundles; days never shown)
+  TABASCO: "Product",
 };
 
 /** The sponsors guide's label for a row with no price shown, or undefined (a row with a price, or any other guide). */

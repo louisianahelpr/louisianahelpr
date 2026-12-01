@@ -26,8 +26,9 @@ const SITE = "https://www.louisianahelpr.com";
 describe("25 Days sponsor cards: a photo and the sponsor's own link", () => {
   it("only the sponsors with no logo found have no photo", () => {
     expect(CHUNK.picks.length).toBeGreaterThan(80);
+    // 2026-12-01: TABASCO is a name tile (its logo is a McIlhenny trademark with no use permission; text badge only).
     expect(CHUNK.picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(
-      ["Bake & Brush", "Summar T. Photography", "Victoria Nicole Fine Art Portraits"],
+      ["Bake & Brush", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"],
     );
   });
 

@@ -53,7 +53,7 @@ import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { feedPhase } from "@/lib/feedPhase";
 import { fetchGuestJobs, useBrowseShellHandoff } from "./fetchGuestJobs";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
-import { t as tr } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import { useGuestPosterEnrichment } from "./useGuestPosterEnrichment";
 import { useGuestSessionCheck } from "./useGuestSessionCheck";
 import { useGuestJobSheet } from "./useGuestJobSheet";
@@ -133,6 +133,9 @@ const FEED_GRID_CLASS = GUEST_FEED_GRID_CLASS;
 
 const DashboardGuest = () => {
   const navigate = useNavigate();
+  // Audit 11-30 #33: the page's words (its title, the open-jobs count, the empty and error lines) follow a language
+  // switch at once; before, the page never re-rendered on one and stayed English until a reload. This subscribes.
+  useLanguage();
   // Title/description/canonical/og come from the table api/share.ts also
   // serves pre-JS (src/lib/publicPageMeta.mjs), so the two cannot drift.
   usePageMeta({

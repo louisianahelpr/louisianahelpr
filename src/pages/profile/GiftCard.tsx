@@ -221,9 +221,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     },
     onError: (e) => {
       report(e, { tags: { source: "GiftCard.donate" } });
-      errorToast(wordInLang("gc.sendFailed", "Couldn't send gift card"), {
-        description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Please try again.")),
-      });
+      errorToast(wordInLang("gc.sendFailed", "Couldn't send gift card"), { description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Please try again.")) });
     },
   });
 
@@ -347,11 +345,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   typing in the custom field clears the preset, and
                   `effectiveAmount` still resolves the same way. */}
               <div>
-                <p
-                  id="gift-amount-label"
-                  className="font-sans text-ds-12 mb-2"
-                  style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                >
+                <p id="gift-amount-label" className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   {wordInLang("gc.amount", "Amount")}
                 </p>
                 <div role="group" aria-labelledby="gift-amount-label" className="grid grid-cols-3 gap-2">

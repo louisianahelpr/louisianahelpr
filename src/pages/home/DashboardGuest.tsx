@@ -48,7 +48,7 @@ import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { guestHasLandingPage } from "@/lib/guestPublicFrame";
+import { guestHasLandingPage } from "@/lib/guestHasLandingPage";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { feedPhase } from "@/lib/feedPhase";
 import { fetchGuestJobs, useBrowseShellHandoff } from "./fetchGuestJobs";

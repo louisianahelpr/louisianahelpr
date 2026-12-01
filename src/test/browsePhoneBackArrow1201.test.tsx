@@ -7,7 +7,7 @@
  * "/" back to /browse), so the app draws no arrow. Mounts the real page with every read answering a fixed list.
  *
  * @mutate src/pages/home/DashboardGuest.tsx | desktopGap={false} backHome={guestHasLandingPage()} | desktopGap={false}
- * @mutate src/lib/guestPublicFrame.ts | export const guestHasLandingPage = (): boolean => !isNativePlatform; | export const guestHasLandingPage = (): boolean => true;
+ * @mutate src/lib/guestHasLandingPage.ts | export const guestHasLandingPage = (): boolean => !isNativePlatform; | export const guestHasLandingPage = (): boolean => true;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

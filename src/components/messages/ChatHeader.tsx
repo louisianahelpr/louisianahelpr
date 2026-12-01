@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMessages";
 import { ListRow } from "@/components/ui/ListRow";
 import { t } from "@/lib/i18n/language";
@@ -303,11 +304,11 @@ export function ChatHeader({
               already muted, this collapses to a fast unmute. */}
           {activeConvo.isMuted ? (
             <DropdownMenuItem onClick={() => onToggleMute(activeConvo)}>
-              <Bell className="w-4 h-4 mr-2" /> Unmute notifications
+              <Bell className="w-4 h-4 mr-2" /> {wordInLang("msg.mt.unmuteItem", "Unmute notifications")}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onClick={onOpenMuteSheet}>
-              <BellOff className="w-4 h-4 mr-2" /> Mute notifications…
+              <BellOff className="w-4 h-4 mr-2" /> {wordInLang("msg.mt.muteItem", "Mute notifications…")}
             </DropdownMenuItem>
           )}
           <div role="separator" className="my-1 h-px bg-border" />
@@ -323,7 +324,7 @@ export function ChatHeader({
             </span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onBlockUser} data-chat-block-user="" className="text-[hsl(var(--destructive-ink))] focus:text-[hsl(var(--destructive-ink))]">
-            <Ban className="w-4 h-4 mr-2" /> Block user
+            <Ban className="w-4 h-4 mr-2" /> {wordInLang("msg.blockUser", "Block user")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

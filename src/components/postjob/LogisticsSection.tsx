@@ -313,7 +313,7 @@ export function LogisticsSection({
           no column can say "any day this week", so storing it would print one
           specific day on every card, reminder and day-of check. */}
       <div className="space-y-3">
-        <Label id="when-label">When</Label>
+        <Label id="when-label">{tr("postJob.w.when")}</Label>
         <div id="flexible" role="radiogroup" aria-labelledby="when-label" className="flex flex-wrap gap-2">
           {/* Q2615 (Jobs audit 1102b row 29): one filled chip for "when". While Need it today is on, neither of
               these reads selected (both used to be filled with it); tapping one leaves today for tomorrow. */}
@@ -321,11 +321,11 @@ export function LogisticsSection({
           {windowOk && setDateWindowEnd && (
             <ChoicePill selected={!isToday && weekWindow} onClick={chooseWeek}>{tr("postJob.f.anyWeek")}</ChoicePill>
           )}
-          <ChoicePill selected={!isToday && isFlexibleSchedule && !weekWindow} onClick={() => chooseWhen(true)}>Flexible</ChoicePill>
+          <ChoicePill selected={!isToday && isFlexibleSchedule && !weekWindow} onClick={() => chooseWhen(true)}>{tr("postJob.w.flexible")}</ChoicePill>
         </div>
         {weekWindow && dateNeeded && (
           <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="week-window-note">
-            Any day from {formatJobDate(dateNeeded)} through {formatJobDate(dateWindowEnd!)}. Helprs say which day suits them, and hiring one books that day.
+            {tr("postJob.w.weekNote", { from: formatJobDate(dateNeeded), to: formatJobDate(dateWindowEnd!) })}
           </p>
         )}
         {isFlexibleSchedule && !weekWindow && (
@@ -358,10 +358,10 @@ export function LogisticsSection({
               <p className="text-ds-12 text-muted-foreground leading-snug">{TODAY_CLOSED_COPY}</p>
             ) : isToday ? (
               <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="need-it-today-note">
-                Today{startTime.trim() ? `, starting ${jobStartTimeLabel(startTime)}` : ""}. Helprs nearby who are available now hear about it first, and it closes when it starts.
+                {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) }) : tr("postJob.w.today")}
               </p>
             ) : (
-              <p className="text-ds-12 text-muted-foreground leading-snug">Today, from {jobStartTimeLabel(sameDayStart)} at the earliest. Jobs need 2 hours' notice.</p>
+              <p className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.w.soonest", { time: jobStartTimeLabel(sameDayStart) })}</p>
             )}
           </div>
         )}
@@ -471,14 +471,14 @@ export function LogisticsSection({
       {/* WHERE (board 45): the saved address or "Somewhere else" (the existing
           address entry). No saved address: the entry alone, as before. */}
       <div className="space-y-3">
-        <Label id="where-label">Where</Label>
+        <Label id="where-label">{tr("postJob.w.where")}</Label>
         {savedAddress && (
           <RadioCardList
-            label="Where"
+            label={tr("postJob.w.where")}
             options={[
-              { value: "saved", label: savedAddress.streetAddress, sub: `${savedAddress.city} · from your last job` },
-              ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: `${p.city} · from an earlier job` })),
-              { value: "else", label: "Somewhere else", sub: !onSaved && streetAddress.trim() ? "Address below" : "Add an address" },
+              { value: "saved", label: savedAddress.streetAddress, sub: tr("postJob.w.fromLast", { city: savedAddress.city }) },
+              ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: tr("postJob.w.fromEarlier", { city: p.city }) })),
+              { value: "else", label: tr("postJob.w.elsewhere"), sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") },
             ]}
             value={placeIndex === 0 ? "saved" : placeIndex > 0 ? `saved-${placeIndex}` : "else"}
             onChange={(v) => chooseWhere(v)}
@@ -582,8 +582,8 @@ export function LogisticsSection({
       )}
 
       <div className="space-y-2.5">
-        <Label htmlFor="requirements">Access &amp; parking notes</Label>
-        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder="Gate codes, where to park, which door, pets on site… (optional)" rows={2} maxLength={500} autoCapitalize="sentences" />
+        <Label htmlFor="requirements">{tr("postJob.w.access")}</Label>
+        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" />
       </div>
 
       {materialsToggleRelevant && setIncludeMaterials && (

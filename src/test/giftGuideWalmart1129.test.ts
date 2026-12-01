@@ -7,8 +7,8 @@
  *    its Walmart Creator rate, and a transparent cut-out of Walmart's photo (never the Amazon photo);
  *  - its Amazon link is on no live guide chunk any more, and the derived files (dupes, Kids filter tags) follow it;
  *  - the guide stays cheapest first (lead 11-29: a switched pick moves to its Walmart price's spot).
- * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withReread1124) |   rankByPrice(onSale1201(rows).map(withReread1124)
- * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129)).map( |   const ranked = rankByPrice(onSale1201(rows).map(
+ * @mutate scripts/giftGuideHimKids1121.mjs |   rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withReread1124) |   rankByPrice(onSale1201(rows.map(swapRow1201)).map(withReread1124)
+ * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map( |   const ranked = rankByPrice(onSale1201(rows.map(swapRow1201)).map(
  * @mutate scripts/giftGuideWalmart1129.mjs |   return w ? { ...row, ...w, sortPrice: w.price } : row; |   return w ? { ...row, ...w, store: "store-amazon", sortPrice: w.price } : row;
  */
 import { existsSync, readFileSync } from "node:fs";

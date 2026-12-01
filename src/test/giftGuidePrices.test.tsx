@@ -26,7 +26,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { PickChunk } from "@/content/giftGuidePicks";
 import { TOP_PICKS } from "@/content/giftGuidePicks";
 import { loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
-import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { PRICES_AT_1201 } from "../../scripts/giftGuidePrices1201.mjs";
 
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
@@ -52,6 +52,7 @@ const OWNER_1126_HREFS = new Set([...HER_OWNER_1126_ROWS, ...HIM_OWNER_1126_ROWS
 import { openPriceSections } from "./helpers/openPriceSections";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { shown1201 } from "./helpers/sweep1201";
 
 afterEach(cleanup);
 
@@ -135,7 +136,7 @@ describe("gift-guide prices: the generated chunks", () => {
       // Owner 11-29: a pick moved Amazon -> Walmart shows the Walmart price read that day (scripts/giftGuideWalmart1129.mjs).
       const walmart1129 = (p: { href: string; price?: number; priceAt?: string }) => p.priceAt === WALMART_PRICE_AT_1129 && WALMART_SWITCH_1129.some((w) => w.href === p.href && w.price === p.price);
       // The 12-01 price sweep: a price that changed shows the read of that day (scripts/giftGuidePrices1201.mjs).
-      const at1201 = (p: { href: string; price?: number; priceAt?: string }) => p.priceAt === PRICES_AT_1201 && price1201(p.href) === p.price;
+      const at1201 = (p: { href: string; price?: number; priceAt?: string }) => p.priceAt === PRICES_AT_1201 && shown1201(p.href) === p.price;
       expect(CHUNKS[slug].filter((p) => !(typeof p.price === "number" && p.price > 0 && (p.priceAt === "2026-11-21" || p.priceAt === "2026-11-22" || (p.priceAt === KEEPS_PRICE_AT && KEEP_HREFS.has(p.href)) || (p.priceAt === OWNER_1124_PRICE_AT && OWNER_1124_HREFS.has(p.href)) || (p.priceAt === "2026-11-25" && OWNER_1125_HREFS.has(p.href)) || (p.priceAt === "2026-11-26" && OWNER_1126_HREFS.has(p.href)) || (p.priceAt === PRICE_AT_1126 && PRICED_1126_HREFS.has(p.href)) || (p.priceAt === PRICES_AT_1126 && price1126(p.href) === p.price) || rechecked(p) || reread(p) || walmart1129(p) || at1201(p)))).map((p) => p.name), slug).toEqual([]);
     }
     expect(amazonPriced).toBeGreaterThan(90);

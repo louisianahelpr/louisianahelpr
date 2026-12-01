@@ -44,6 +44,7 @@ import kids from "@/content/giftGuidePicks/kids.json";
 import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
+import { asinSwept1201 } from "./helpers/sweep1201";
 /** Owner 11-29: the keeps moved Amazon -> Walmart (scripts/giftGuideWalmart1129.mjs), by ASIN. */
 const WALMART_1129 = new Map(WALMART_SWITCH_1129.map((r) => [/\/dp\/([A-Z0-9]{10})/.exec(r.amazonHref)![1], r]));
 /** A keep that moved to Walmart 11-29: once on its guide, on its Walmart link, store, price and day. */
@@ -137,6 +138,8 @@ describe("the owner's 11-23 Amazon keeps are on their guides", () => {
       for (const a of asins) {
         if (name === "kids" && MOVED_TO_THEME.has(`https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`)) continue;
         if (WALMART_1129.has(a)) { expectWalmart1129(list as { href: string }[], a); continue; }
+        // Re-priced, swapped or hidden by the 12-01 sweep: its own guard checks it (src/test/giftGuideSoldOut1201.test.ts).
+        if (asinSwept1201(a)) continue;
         const rows = (list as { href: string; price: number; priceAt: string; image: string }[]).filter((p) => p.href.includes(`/dp/${a}`));
         expect(rows.length, a).toBe(1);
         expect(rows[0].href).toBe(`https://www.amazon.com/dp/${a}?tag=louisianahelpr-20`);
@@ -193,6 +196,8 @@ describe("the owner's second 11-23 keeps are on Her and Him", () => {
       expect(keeps.length).toBeGreaterThan(8);
       for (const [asin, price, img, title] of keeps) {
         if (WALMART_1129.has(asin)) { expectWalmart1129(list as { href: string }[], asin); continue; }
+        // Re-priced, swapped or hidden by the 12-01 sweep: its own guard checks it (src/test/giftGuideSoldOut1201.test.ts).
+        if (asinSwept1201(asin)) continue;
         const rows = (list as { name: string; href: string; price: number; priceAt: string; image: string }[]).filter((p) => p.href.includes(`/dp/${asin}`));
         expect(rows.length, asin).toBe(1);
         expect(rows[0].href).toBe(`https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);

@@ -220,13 +220,20 @@ describe("the owner's launch-day picks (11-22)", () => {
         continue;
       }
       const rows = chunk(slug).filter((x) => x.href === `https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);
+      // Sold out on 12-01: hidden until back (scripts/giftGuideSoldOut1201.mjs).
+      if (soldOut1201(`https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`)) {
+        expect(rows.length, `${slug}: ${asin}`).toBe(0);
+        continue;
+      }
       expect(rows.length, `${slug}: ${asin}`).toBe(1);
       expect(rows[0].store, asin).toBe("store-amazon");
       expect(rows[0].image, asin).toMatch(/^https:\/\/m\.media-amazon\.com\/images\/I\//);
       // A price that changed on 11-26 (guides audit 1126, scripts/giftGuidePrices1126.mjs) shows that read and day.
+      // A price that changed again 12-01 (scripts/giftGuidePrices1201.mjs) wins.
+      const now12 = price1201(rows[0].href);
       const now = price1126(rows[0].href);
-      expect(rows[0].price, asin).toBe(now ?? price);
-      expect(rows[0].priceAt, asin).toBe(now !== undefined ? PRICES_AT_1126 : recheckedPriceAt(rows[0].href, price, ADDS_PRICE_AT));
+      expect(rows[0].price, asin).toBe(now12 ?? now ?? price);
+      expect(rows[0].priceAt, asin).toBe(now12 !== undefined ? PRICES_AT_1201 : now !== undefined ? PRICES_AT_1126 : recheckedPriceAt(rows[0].href, price, ADDS_PRICE_AT));
     }
   });
 

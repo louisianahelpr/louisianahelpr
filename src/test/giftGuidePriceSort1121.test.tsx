@@ -259,7 +259,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Him owner pick 11-26 (HIM_OWNER_1126_ROWS): the $19.99 power bank from her Walmart Creator screenshots, Under $25.
       // Walmart switch 11-29 (scripts/giftGuideWalmart1129.mjs): the Callaway Supersoft balls ($24.99 -> $22.50) move from $25 to $50 to Under $25, and the Rush Creek rod rack ($49.29 -> $49.99, reads ~$50) from $25 to $50 to $50 to $75.
       // 12-01 sweep (scripts/giftGuidePrices1201.mjs, scripts/giftGuideSoldOut1201.mjs): 5 Him prices moved and his 6 sold-out picks are hidden until back.
-      him: { "Stocking stuffers under $10": 23, "Under $25": 48, "$25–$50": 49, "$50–$75": 27, "$75–$100": 11, "$100+": 47 },
+      // 12-01 round 2 (mostly Amazon reads): more Him prices moved, 3 more hidden, the Carhartt quarter zip on its Small child.
+      him: { "Stocking stuffers under $10": 20, "Under $25": 45, "$25–$50": 50, "$50–$75": 25, "$75–$100": 12, "$100+": 50 },
       // 11-22 (owner adds, scripts/giftGuideOwnerAdds1122.mjs): Kids gained the two Camp Snap 2 colors ($60); Her gained
       // EADEM ($24), Crown Affair and Camp Snap 2 ($59, $60), CS-Pro, Serta and Aera ($79, from $85, $98), CS-8, Coravin
       // and Sleep Crown ($159, $199, $289). Batch 2: Her + 3 STIL under $25, Lemme, Nest, STIL binder and Emi Jay ($25-$50),
@@ -324,7 +325,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Trending adds 11-26 (KIDS_TRENDING_1126_ROWS, trending-adds2-1126): the $15 Grinch Tonie Under $25, the $28 Owala Disney
       // Princess FreeSip $25 to $50; the Nex Playground ($209, now Walmart) stays $100 and up.
       // 12-01 sweep: 41 Kids prices moved (JCPenney, Macy's, Walmart reads) and 11 sold-out Kids picks are hidden until back.
-      kids: { "Stocking stuffers under $10": 42, "Under $25": 107, "$25–$50": 55, "$50–$75": 22, "$75–$100": 10, "$100+": 31 },
+      // 12-01 round 2: more Kids prices moved and 3 more hidden (the Meta Quest and Toniebox stay for the Kids cover).
+      kids: { "Stocking stuffers under $10": 42, "Under $25": 102, "$25–$50": 53, "$50–$75": 26, "$75–$100": 10, "$100+": 31 },
       // Batch 2c: Her + Good Molecules ($18), BISSELL Little Green Mini, Drowsy, Diptyque ($80-$90), Madewell, Oura ($158, $399).
       // 11-22 (owner 11-22 screenshot list, builder-guide-adds-2): Her + Pilot G2, the L'Oreal mask, the Mom book, Loop,
       // Mrs. Meyer's, Downy, Scrub Mommy, the croc makeup bag, Anker, the Stanley food jar, Dae, Touchland and the LUSH bar
@@ -373,7 +375,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Trending adds 11-26 (HER_TRENDING_1126_ROWS, trending-adds2-1126): the $6.30 Kitsch dermaplaners are a stocking stuffer;
       // the $13.23 medicube pads, $17.60 Kitsch bonnet and $18 LANEIGE mask Under $25.
       // 12-01 sweep: 14 Her prices moved (the Loritta scarf $8.96 -> $12.99 leaves Stocking stuffers) and her 8 sold-out picks are hidden until back.
-      her: { "Stocking stuffers under $10": 25, "Under $25": 81, "$25–$50": 68, "$50–$75": 25, "$75–$100": 17, "$100+": 35 },
+      // 12-01 round 2: more Her prices moved and 26 more hidden (Kiehl's, Lancome and others sold out on Amazon).
+      her: { "Stocking stuffers under $10": 25, "Under $25": 69, "$25–$50": 54, "$50–$75": 24, "$75–$100": 18, "$100+": 35 },
     };
     expect(Object.fromEntries(low.map((x) => [x.title, x.dollars.length])), slug).toEqual(COUNTS[slug]);
   });

@@ -38,6 +38,7 @@ import {
 import her from "@/content/giftGuidePicks/her.json";
 import him from "@/content/giftGuidePicks/him.json";
 import kids from "@/content/giftGuidePicks/kids.json";
+import { HER_ROWS } from "../../scripts/giftGuideHer1121.mjs";
 
 afterEach(() => {
   cleanup();
@@ -70,7 +71,8 @@ describe("each result clearly belongs to its chip (tag pass by eye, 11-21 PM)", 
       if (p.type === "bottle-opener") expect(t, p.name).not.toContain("fitness");
       if (p.type === "massager") expect(t, p.name).not.toContain("beauty");
     }
-    const zdeer = POOL.her.find((p) => /ZDEER/.test(p.name))!;
+    // Sold out 12-01 and hidden until back (scripts/giftGuideSoldOut1201.mjs): its builder row is tagged the same way.
+    const zdeer = (POOL.her.find((p) => /ZDEER/.test(p.name)) ?? HER_ROWS.find((r: { name: string }) => /ZDEER/.test(r.name)))!;
     expect(quizTags(zdeer, "her")).not.toContain("cozy");
     const cozy = giftQuiz(POOL.her, { who: "her", budget: "25-50", into: "cozy" }).picks;
     for (const p of cozy) expect(BEAUTY_TYPES.test(p.type ?? ""), p.name).toBe(false);

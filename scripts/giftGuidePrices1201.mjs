@@ -429,7 +429,237 @@ export const PRICES_1201 = {
   "https://crew-dog.com/products/lsu-landscape-embroidered-crewneck": 76.5,
   // 25-days-sponsors#99 Manta PRO Sleep Mask (was 72): mantasleep.com/products/manta-sleep-mask-pro .js: Classic/Carbon Black $85, Pink Spark $89, all available, no compare-at
   "https://mantasleep.com/": 85,
+  // ROUND 2 (~/.lh-shots/price-sweep-1201/FIXES-r2.md, confirmed-r2.json; mostly amazon.com/dp/<ASIN> pages, read 12-01).
+  // her#33 Maybelline Mascara Holiday Gift Set (was 10.99; round 2): Fresh load 12-1: $14.99 (list $20.00), In Stock, ships and sold by Amazon
+  "https://www.amazon.com/dp/B0HJ9ZJ8KM?tag=louisianahelpr-20": 14.99,
+  // her#50 Candle Warmer Lamp with Timer and Dimmer, Amber (was 14.99; round 2): Fresh load: $18.99, 01 Amber, In Stock, Funistree-US/FBA
+  "https://www.amazon.com/dp/B0DWMNVVQV?tag=louisianahelpr-20": 18.99,
+  // her#51 Kitsch Satin Pillowcase With Zipper (was 15.19; round 2): Linked child (Standard/Queen 1 Pack, Champagne) loaded with th=1: $19.59, Kitsch LLC/FBA
+  "https://www.amazon.com/dp/B0CCWSGSCT?tag=louisianahelpr-20": 19.59,
+  // her#52 Scrub Mommy Dual-Sided Sponges, 5 Count (was 15.19; round 2): Fresh load: $19.99, 5 Count, buy box present
+  "https://www.amazon.com/dp/B0DN245D58?tag=louisianahelpr-20": 19.99,
+  // her#69 Hobo Bag, Small Everyday Purse (was 18.56; round 2): Fresh load: $21.84, Compact 28cm Chocolate Brown, In Stock
+  "https://www.amazon.com/dp/B0G6CR9TGW?tag=louisianahelpr-20": 21.84,
+  // her#72 Estée Lauder Bronze Goddess Eau de Parfum, 0.34 oz (was 19.20; round 2): Fresh load: $22.40 (list $27), 0.34 oz, sold by Amazon
+  "https://www.amazon.com/dp/B0FTHLKL42?tag=louisianahelpr-20": 22.4,
+  // her#75 Too Faced Pillow Balm Lip Treatment (was 19.60; round 2): Fresh load: $15.68 (list $28), In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B083PXLPHC?tag=louisianahelpr-20": 15.68,
+  // her#79 Anua Salmon DNA PDRN Glow Essential Starter Kit (was 20.00; round 2): Fresh load: $25.00, In Stock, Anua/FBA
+  "https://www.amazon.com/dp/B0FSJQ3KJT?tag=louisianahelpr-20": 25,
+  // her#86, him#60 Anker Nano Power Bank, 5,000mAh, 22.5W (was 21.99; round 2): Fresh load: $29.98, Black, In Stock, AnkerDirect/FBA
+  "https://www.amazon.com/dp/B0C6XK77HJ?tag=louisianahelpr-20": 29.98,
+  // her#93 She's Birdie Personal Safety Alarm (was 22.46; round 2): Fresh load: $29.94, Charcoal Black, In Stock, sold by She's Birdie
+  "https://www.amazon.com/dp/B0F5K3B4Q7?tag=louisianahelpr-20": 29.94,
+  // her#99 Lancôme Idôle Peach 'N Roses Eau de Parfum, 0.34 oz (was 23.80; round 2): Fresh load: $34.00, 0.34 oz, In Stock, Lancôme/FBA
+  "https://www.amazon.com/dp/B0G319B1CR?tag=louisianahelpr-20": 34,
+  // her#100 Clinique Happy Eau de Parfum, 0.34 oz (was 23.80; round 2): Fresh load: $19.04 (list $34), sold by Amazon
+  "https://www.amazon.com/dp/B00PWVIQKI?tag=louisianahelpr-20": 19.04,
+  // her#104 Dae Cactus Fruit 3-in-1 Styling Cream (was 24.00; round 2): Fresh load: $29.70, 5 oz, In Stock, Dae Hair/FBA
+  "https://www.amazon.com/dp/B0BLWTQ7JC?tag=louisianahelpr-20": 29.7,
+  // her#107 Magnolia Table, Volume 1 (Joanna Gaines) (was 24.98; round 2): Fresh load: $21.58, In Stock, sold by Amazon (diff $3.40 > $3)
+  "https://www.amazon.com/dp/006282015X?tag=louisianahelpr-20": 21.58,
+  // her#108 HydroJug Everyday Tumbler 14 oz, Brown Leopard (was 24.99; round 2): Fresh load: $21.24, 14 oz Brown Leopard, HydroJug/FBA
+  "https://www.amazon.com/dp/B0FXYGCYK6?tag=louisianahelpr-20": 21.24,
+  // her#109 OCOOPA Dual-Sided Rechargeable Hand Warmers, 2-Pack, Black (was 24.99; round 2): Linked child loads as color 'Green Pine Boughs' at $29.99 In Stock; no Black option found in the variation list, so the name's color may need updating too
+  "https://www.amazon.com/dp/B0FHHG23TP?tag=louisianahelpr-20": 29.99,
+  // her#114 Lancôme La Vie Est Belle L'Elixir Eau de Parfum (was 25.20; round 2): Fresh load: $36.00, Lancôme/FBA
+  "https://www.amazon.com/dp/B0DBVZX9YH?tag=louisianahelpr-20": 36,
+  // her#119 JEIBKOUY Oversized Camo Hoodie, Maple Leaf (was 26.39; round 2): Linked child (Large, Light Grey; title 'Y2k Maple' camo hoodie) $32.99, In stock, sold by CHICILY
+  "https://www.amazon.com/dp/B0FFMJMB6K?tag=louisianahelpr-20": 32.99,
+  // her#135 Estée Lauder Youth-Dew Eau de Parfum (was 31.50; round 2): Fresh load: $45.00, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B0012RSTIA?tag=louisianahelpr-20": 45,
+  // her#139 Bedsure Bubble Faux Fur Christmas Throw Blanket (was 32.48; round 2): Linked child (Non-Heated 50x60) $37.99 (list $39.99), Bedsure/FBA
+  "https://www.amazon.com/dp/B0F5N7S36V?tag=louisianahelpr-20": 37.99,
+  // her#142 Anoumcy Leopard Barrel Joggers (was 33.14; round 2): Linked child $38.99 (loads as Khaki Green-camo); leopard variant B0HPNN1XMS (Medium Leopard Brown Black) also $38.99, in stock
+  "https://www.amazon.com/dp/B0FVFV7V1R?tag=louisianahelpr-20": 38.99,
+  // her#145 Kiehl's Richly Whipped Body Butter (was 34.30; round 2): Fresh load: $49.00, In Stock, sold by Kiehl's
+  "https://www.amazon.com/dp/B0H9ZVR21B?tag=louisianahelpr-20": 49,
+  // her#158 HydroJug Traveler 32 oz Water Bottle, French Vanilla (was 39.99; round 2): Linked child loads as 32 oz 'American Honey' at $23.99 (list $39.99), HydroJug/FBA; no French Vanilla in the variation list, so the color name may need updating
+  "https://www.amazon.com/dp/B0H2FQ5FV1?tag=louisianahelpr-20": 23.99,
+  // her#161 Summer Fridays Jet Lag Duo Gift Set (was 40.00; round 2): Fresh load: $50.00, In Stock, Summer Fridays
+  "https://www.amazon.com/dp/B0HB6Z65TX?tag=louisianahelpr-20": 50,
+  // her#165 Lancôme La Vie Est Belle Scented Body Lotion, 6.7 oz (was 43.40; round 2): Fresh load: $62.00, In Stock, Lancôme/FBA
+  "https://www.amazon.com/dp/B06X9DFBNK?tag=louisianahelpr-20": 62,
+  // her#175 Estée Lauder White Linen Eau de Parfum, 2 oz (was 51.00; round 2): Fresh load: $59.50 (list $85), sold by Amazon
+  "https://www.amazon.com/dp/B00IMU2IPA?tag=louisianahelpr-20": 59.5,
+  // her#178 Pura 4 Smart Fragrance Diffuser Starter Set (was 54.58; round 2): Fresh load: $77.97, In Stock, Pattern/FBA
+  "https://www.amazon.com/dp/B0CSV71DJV?tag=louisianahelpr-20": 77.97,
+  // her#181 Summer Fridays Vanilla Lip Trio Gift Set (was 56.10; round 2): Fresh load: $66.00, In Stock, Summer Fridays
+  "https://www.amazon.com/dp/B0HB6KB3BW?tag=louisianahelpr-20": 66,
+  // her#189 Estée Lauder Pleasures Eau de Parfum (was 63.00; round 2): Two fresh loads 12-1: $90.00 (no discount), In Stock, sold by Amazon. The flagger saw $50.40, which looks like an expired sale; it differs from ours either way
+  "https://www.amazon.com/dp/B005IQ866G?tag=louisianahelpr-20": 90,
+  // her#198 Downoop Hot Towel Dispenser Warmer, White (was 73.94; round 2): Fresh load: $86.99, White, Downoop/FBA
+  "https://www.amazon.com/dp/B0H69TGK2F?tag=louisianahelpr-20": 86.99,
+  // her#210 Littmann Classic III Stethoscope, Chocolate and Copper (was 91.82; round 2): Fresh load: $112.38 (list $125.70), Chocolate, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B00PCQW4P6?tag=louisianahelpr-20": 112.38,
+  // her#212 Lancôme La Vie Est Belle Rose Extraordinaire Eau de Parfum, 1.7 oz (was 95.90; round 2): Fresh load: $137.00, 1.7 oz, In Stock, Lancôme/FBA
+  "https://www.amazon.com/dp/B0CS4LRHHS?tag=louisianahelpr-20": 137,
+  // her#219 Marc Jacobs Daisy Love Eau de Toilette, 1.7 oz (was 112.00; round 2): Fresh load: $97.00 (list $112), 1.7 oz, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B07CDF1RVV?tag=louisianahelpr-20": 97,
+  // her#225 Kindle Paperwhite 16GB, Black (was 129.99; round 2): Rendered page: Kindle Paperwhite 16GB (2024) Black, $195.99 (list $199.99), ships and sold by Amazon, 'Without Kindle+' option. Not a bundle. Page notes a newer model exi...
+  "https://www.amazon.com/dp/B0CFPJYX7P?tag=louisianahelpr-20": 195.99,
+  // her#239 HOKA Bondi 9 Sneakers (was 175; round 2): hoka.com search 'bondi 9': Women's and Men's Bondi 9 $175 crossed out, now $140 (20% off), 26 colors
+  "https://go.shopmy.us/p-107887741": 140,
+  // him#6 HME 3-Color Camo Face Paint Stick (was 4.66; round 2): Fresh load: $7.99, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B06XFQNM8J?tag=louisianahelpr-20": 7.99,
+  // him#10 Gerber Shard 7-in-1 Keychain Tool, Black (was 5.59; round 2): Fresh load: $9.49, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B002ZK45IQ?tag=louisianahelpr-20": 9.49,
+  // him#13 Super Universal Socket Tool (was 6.64; round 2): Fresh load: $12.99, In Stock, Vistopia/FBA
+  "https://www.amazon.com/dp/B087G6TGJL?tag=louisianahelpr-20": 12.99,
+  // him#22 COOFANDY Men's V-Neck Tee (was 9.49; round 2): Linked child (XL Khaki) $16.99 (list $19.99), In Stock
+  "https://www.amazon.com/dp/B0G72KN8BL?tag=louisianahelpr-20": 16.99,
+  // him#33 PLUSINNO Wall Mount Rod Holder (was 14.21; round 2): Fresh load: $20.59, In Stock, Rotex US/FBA
+  "https://www.amazon.com/dp/B09P176CP2?tag=louisianahelpr-20": 20.59,
+  // him#39 Ontel Battery Daddy Organizer with Tester (was 15.99; round 2): Fresh load: $19.99, sold by Amazon
+  "https://www.amazon.com/dp/B089F9YDFC?tag=louisianahelpr-20": 19.99,
+  // him#44 Hanes Men's Undershirt Pack (was 17.98; round 2): Linked child (Large, Black/Grey/Blue) $23.98, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B086KY66PH?tag=louisianahelpr-20": 23.98,
+  // him#52 Amazon Fire TV Stick 4K (newest model) (was 19.99; round 2): Two fresh loads: $58.79 (list $59.99), In Stock, sold by Amazon, title 'Amazon Fire TV Stick 4K (newest model)'. No bundle selected
+  "https://www.amazon.com/dp/B0G4XRP464?tag=louisianahelpr-20": 58.79,
+  // him#57 Fishing Lures Gift Box (was 21.24; round 2): Fresh load: $29.43, In Stock
+  "https://www.amazon.com/dp/B0DJ2MRZTT?tag=louisianahelpr-20": 29.43,
+  // him#58 Telescoping Magnetic Pickup Tool Set (was 21.42; round 2): Fresh load: $27.99, In Stock, KOOPOOL/FBA
+  "https://www.amazon.com/dp/B0C2C28CVL?tag=louisianahelpr-20": 27.99,
+  // him#62 Wrangler Authentics Fleece Quarter Zip (was 22.18; round 2): Linked child (XL Light Heather Gray) $28.36, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B01L0KQTIK?tag=louisianahelpr-20": 28.36,
+  // him#65 UUP Heavy Duty Roll Up Tool Bag (was 22.78; round 2): Fresh load: $28.99, In Stock
+  "https://www.amazon.com/dp/B0C1HKXK3D?tag=louisianahelpr-20": 28.99,
+  // him#69 KastKing Polarized Sunglasses (was 23.99; round 2): Fresh load: $28.49 (list $29.99), KastKing/FBA
+  "https://www.amazon.com/dp/B09NVWQJTR?tag=louisianahelpr-20": 28.49,
+  // him#76 Wood Phone Docking Station (was 26.79; round 2): Fresh load: $30.21, In Stock, TESLYAR/FBA
+  "https://www.amazon.com/dp/B09PNKKS78?tag=louisianahelpr-20": 30.21,
+  // him#77 Palmetto Wood Shop Engraved Pocket Knife (was 26.95; round 2): Fresh load: $23.47, In Stock
+  "https://www.amazon.com/dp/B06VX42986?tag=louisianahelpr-20": 23.47,
+  // him#79 Burlebo Go To Performance Tee (was 27.20; round 2): Linked child (Large Classic Deer Camo) $32.00
+  "https://www.amazon.com/dp/B0FZN2ZCFL?tag=louisianahelpr-20": 32,
+  // him#80 FINICO Rechargeable LED Headlamp (was 27.69; round 2): Fresh load: $35.99, In Stock
+  "https://www.amazon.com/dp/B0DLGSQJYN?tag=louisianahelpr-20": 35.99,
+  // him#84 Legendary Whitetails Buck Camp Flannel (was 28.58; round 2): Linked child (Army) $36.99, sold by Amazon
+  "https://www.amazon.com/dp/B01KTULYO6?tag=louisianahelpr-20": 36.99,
+  // him#85 Clinique For Men Oil-Free Moisturizer (was 29.40; round 2): Fresh load: $23.52 (list $42), In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B00IPWN1LK?tag=louisianahelpr-20": 23.52,
+  // him#93 Rest EZ BBQ Meat Resting Blanket (was 34.99; round 2): Fresh load: $28.45, Tan, Only 3 left in stock
+  "https://www.amazon.com/dp/B0CVNMW9MX?tag=louisianahelpr-20": 28.45,
+  // him#104 '47 New Orleans Saints Clean Up Hat (was 37.99; round 2): Fresh load: $33.99 (list $39.99), In Stock
+  "https://www.amazon.com/dp/B0HG3RLK77?tag=louisianahelpr-20": 33.99,
+  // him#110 Wontolf Car Wash Kit with Foam Gun (was 40.79; round 2): Fresh load: $45.99 (list $50.99), In Stock, FBA
+  "https://www.amazon.com/dp/B0FKN7JH1D?tag=louisianahelpr-20": 45.99,
+  // him#114 HEYDUDE Wally (was 44.99; round 2): Link is the parent; it defaults to size 7 at $120.19 (third-party seller). Canvas Brown sizes 8 (B0F2KGS5DX) and 9 (B0F2K99Y7H) are $49.86 in stock; size 12 is $112.37
+  "https://www.amazon.com/dp/B0F2K9B696?tag=louisianahelpr-20": 49.86,
+  // him#118 10x42 Binoculars (was 47.49; round 2): Fresh load: $54.99 (list $59.99), In Stock
+  "https://www.amazon.com/dp/B0F8VBPLN7?tag=louisianahelpr-20": 54.99,
+  // him#119 Catch Co Mystery Tackle Box, Catch All (was 47.99; round 2): Fresh load: $59.99, In Stock, Catch Co/FBA
+  "https://www.amazon.com/dp/B08HSH1ZCZ?tag=louisianahelpr-20": 59.99,
+  // him#124 HOTO EdgeFlow Electric Box Cutter (was 49.99; round 2): Fresh load: $54.99 (list $69.99), In Stock (diff $5.00, just over the 10% line)
+  "https://www.amazon.com/dp/B0FN3P492D?tag=louisianahelpr-20": 54.99,
+  // him#130 Plano Weekend Tackle Bag (was 54.99; round 2): Fresh load: $48.95 (list $54.99), Moss, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B0D1DWQ54L?tag=louisianahelpr-20": 48.95,
+  // him#132 MANSCAPED The Handyman Face Shaver (was 55.99; round 2): Fresh load: $79.99, In Stock, Manscaped/FBA
+  "https://www.amazon.com/dp/B0C9LKH31T?tag=louisianahelpr-20": 79.99,
+  // him#133 Hunting Range Finder, 1700 Yards (was 56.99; round 2): Fresh load: $89.99, In Stock
+  "https://www.amazon.com/dp/B0FYVZYD6F?tag=louisianahelpr-20": 89.99,
+  // him#136 Heated Vest with Battery Pack (was 62.99; round 2): Linked child (Large Black) $69.99 (list $91.99), In Stock
+  "https://www.amazon.com/dp/B08GPQGY76?tag=louisianahelpr-20": 69.99,
+  // him#140 Underwater Fishing Light, 100W (was 67.98; round 2): Fresh load: $75.98, In Stock
+  "https://www.amazon.com/dp/B0DFM99JMJ?tag=louisianahelpr-20": 75.98,
+  // him#141 Backyard Golf Net, 10 x 7 ft (was 68.39; round 2): Fresh load: $85.49, In Stock
+  "https://www.amazon.com/dp/B0GM83DQ33?tag=louisianahelpr-20": 85.49,
+  // him#148 MANSCAPED The Lawn Mower 5.0 (was 76.99; round 2): Fresh load: $109.99, In Stock, Manscaped/FBA
+  "https://www.amazon.com/dp/B0CDNQ62ML?tag=louisianahelpr-20": 109.99,
+  // him#150 ThermoMaven Wireless Meat Thermometer (was 79.99; round 2): Fresh load: $99.99, In Stock
+  "https://www.amazon.com/dp/B0D1TMFTPN?tag=louisianahelpr-20": 99.99,
+  // him#154 OLIGHT ArkPro Flashlight (was 87.99; round 2): Fresh load: $108.99, In Stock, Olight Direct
+  "https://www.amazon.com/dp/B0H6SC835C?tag=louisianahelpr-20": 108.99,
+  // him#165 WOZEL Spotting Scope with Tripod (was 116.99; round 2): Fresh load: $149.99, In Stock
+  "https://www.amazon.com/dp/B0CJJCZ7T9?tag=louisianahelpr-20": 149.99,
+  // him#174 Apple AirPods Pro 3 (was 149.00; round 2): Second fresh load: $179.00 (list $249), sold by Amazon
+  "https://www.amazon.com/dp/B0FQFB8FMG?tag=louisianahelpr-20": 179,
+  // kids#68 YOOLIFE Sling Bag (was 13.76; round 2): Fresh load: $17.99, In Stock
+  "https://www.amazon.com/dp/B0H4V6PMJH?tag=louisianahelpr-20": 17.99,
+  // kids#86 Amazmic Kids Karaoke Microphone (was 16.24; round 2): Fresh load: $19.99, In Stock
+  "https://www.amazon.com/dp/B08GJP4HHB?tag=louisianahelpr-20": 19.99,
+  // kids#91 YEEHAO Kids Digital Camera (was 17.79; round 2): Fresh load: $23.99, In Stock
+  "https://www.amazon.com/dp/B0D6RMZ3D1?tag=louisianahelpr-20": 23.99,
+  // kids#126 GUI GUI Mega Slime Haul (was 20.99; round 2): Back in stock on fresh load: $27.43 (list $29.99), sold by Amazon
+  "https://www.amazon.com/dp/B0G497FGT6?tag=louisianahelpr-20": 27.43,
+  // kids#131 Angel Dear American Ducks Short Sleeve Loungewear Set (was 21.6; round 2): angeldear.com American Ducks - Short Sleeve Loungewear Set $32.40 (compare $36), available. Our $21.60 equals the American Ducks Long Sleeve Bodysuit price, so it may be ...
+  "https://go.shopmy.us/p-108100673": 32.4,
+  // kids#149 Kids Smart Watch, Ages 5-12 (was 24.68; round 2): Fresh load: $31.99, In Stock
+  "https://www.amazon.com/dp/B0BP7JJWHC?tag=louisianahelpr-20": 31.99,
+  // kids#163 Colored Organics Truck Bath Toys (was 25.5; round 2): coloredorganics.com /products/truck-bath-toys $30.00, available, not on sale
+  "https://go.shopmy.us/p-108632257": 30,
+  // kids#166 Baby's 1st Christmas Toy & Gifting Tote (was 27; round 2): shopbitsandbows.com (bitsandbows.com redirects there) Baby's 1st Christmas Toy & Gifting Tote $36.00, available
+  "https://go.shopmy.us/p-108632481": 36,
+  // kids#167 Tender Leaf Toys Rocket Construction (was 27.99; round 2): tenderleaftoys.com /products/rocket-construction $31.99, available
+  "https://go.shopmy.us/p-108632392": 31.99,
+  // kids#171 TOSY Light Up Flying Disc (was 29.99; round 2): Fresh load: $33.24 (list $39.99), In Stock
+  "https://www.amazon.com/dp/B0C9JLBY6V?tag=louisianahelpr-20": 33.24,
+  // kids#172 PlanToys Dancing Alligator Pull Toy (was 29.99; round 2): plantoys.com /products/dancing-alligator $35.99, available
+  "https://go.shopmy.us/p-108632104": 35.99,
+  // kids#184 Bitzee Disney Digital Pet (was 32.95; round 2): Fresh load: $36.26, In Stock, sold by Amazon (diff $3.31, just over the line)
+  "https://www.amazon.com/dp/B0CSJQHF6W?tag=louisianahelpr-20": 36.26,
+  // kids#185 Kids Instant Print Camera (was 33.99; round 2): Fresh load: $39.99, In Stock
+  "https://www.amazon.com/dp/B0C6DXY5KC?tag=louisianahelpr-20": 39.99,
+  // kids#186 MAGNA-TILES Classic 32 Piece Set (was 34.99; round 2): Fresh load: $49.99, Only 2 left, third-party seller
+  "https://www.amazon.com/dp/B000CBSNKQ?tag=louisianahelpr-20": 49.99,
+  // kids#191 Light Up Dance Mat (was 37.99; round 2): Fresh load: $49.99, In Stock
+  "https://www.amazon.com/dp/B0B4JXZJYY?tag=louisianahelpr-20": 49.99,
+  // kids#192 Outerstuff New Orleans Saints Youth Game Day Jersey (was 37.99; round 2): $26.59 for every size checked (8, 10-12, 14-16, 18-20), list $44.99, In Stock
+  "https://www.amazon.com/dp/B0CCBMLJM5?tag=louisianahelpr-20": 26.59,
+  // kids#195 Kids Sensory Spinning Chair (was 42.49; round 2): Fresh load: $49.99, sold by Amazon
+  "https://www.amazon.com/dp/B0DTQ6TQ66?tag=louisianahelpr-20": 49.99,
+  // kids#201 Karaoke Machine with 2 Wireless Mics (was 45.89; round 2): Fresh load: $54.14, 2 Mics, In Stock
+  "https://www.amazon.com/dp/B0D1VJMSQG?tag=louisianahelpr-20": 54.14,
+  // kids#206 Kids Hammock Chair with Cup Holder (was 49.99; round 2): Fresh load: $59.99 (list $69.99), In Stock
+  "https://www.amazon.com/dp/B0F1N2MPND?tag=louisianahelpr-20": 59.99,
+  // monster-jam#76 Monster Truck Glow-in-the-Dark Throw Blanket (was 13.59; round 2): Fresh load: $16.99, size 40x50 in (a blanket; the title is keyword-stuffed 'Boys Truck Car Toys'), In Stock
+  "https://www.amazon.com/dp/B0CS669R3H?tag=louisianahelpr-20": 16.99,
+  // monster-jam#78 Monster Jam Break Out Pop-Up Hamper (Grave Digger + Megalodon) (was 14.00; round 2): Fresh load: $17.95, In Stock, Jay Franco hamper
+  "https://www.amazon.com/dp/B08S7SS4XZ?tag=louisianahelpr-20": 17.95,
+  // monster-jam#97 Get Trend Monster Jam Trucks Fleece Throw, 51x59 (was 16.67; round 2): Fresh load: $23.95, In Stock, GetTrend/FBA
+  "https://www.amazon.com/dp/B0H9RSPVHQ?tag=louisianahelpr-20": 23.95,
+  // monster-jam#114 Jay Franco Monster Jam Grave Digger Plush Throw, 46x60 (was 19.54; round 2): Fresh load: $25.91, 46x60, buy box present
+  "https://www.amazon.com/dp/B07T2NVV99?tag=louisianahelpr-20": 25.91,
+  // monster-jam#116, marvel#153 Monster Jam Marvel Spider-Man vs. Black Panther 1:64 2-Pack (was 19.96; round 2): Fresh load: $24.70, buy box present
+  "https://www.amazon.com/dp/B0D9KVG4H9?tag=louisianahelpr-20": 24.7,
+  // monster-jam#141 Monster Jam All-Over Print Backpack 16 in (Grave Digger, Zombie, Dragon, Megalodon) (was 22.92; round 2): Fresh load: $37.45 (list $44.95), In Stock. Title is 'INTIMO Monster Jam Trucks Dragon...' (INTIMO licensed all-over-print backpack); the photo was not compared
+  "https://www.amazon.com/dp/B09BDJDGVX?tag=louisianahelpr-20": 37.45,
+  // monster-jam#172 Jay Franco Monster Jam Kids Sheet Set (was 26.58; round 2): Fresh load: $31.91, 4 Piece Full, In Stock
+  "https://www.amazon.com/dp/B08MV9CJ5R?tag=louisianahelpr-20": 31.91,
+  // monster-jam#201 Monster Jam Ultimate Arena Playmat, 2 Trucks + 20 Accessories, 1:64 (Amazon exclusive) (was 31.49; round 2): Fresh load: $48.11, sold by Amazon
+  "https://www.amazon.com/dp/B09NLD198Z?tag=louisianahelpr-20": 48.11,
+  // monster-jam#203 Monster Jam Megalodon Plush Pillow Buddy, 16 in (was 31.99; round 2): Fresh load: $35.88, Blue Megalodon, In Stock
+  "https://www.amazon.com/dp/B092DVC9X3?tag=louisianahelpr-20": 35.88,
+  // monster-jam#221 Hot Wheels City Ultimate Dual Dragon Transporter + 2 Cars (was 38.49; round 2): Fresh load: $68.99, In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B0DQY6WXQK?tag=louisianahelpr-20": 68.99,
+  // monster-jam#246 Monster Jam Full Comforter Set, 5-Piece (Black) (was 54.98; round 2): Fresh load: $72.31, Full Black, In Stock
+  "https://www.amazon.com/dp/B08MV9LFT6?tag=louisianahelpr-20": 72.31,
+  // bluey#161 Bluey Toddler Girls' Ruffle Top and Legging Set (was 15.99; round 2): Fresh load of jcpenney.com/p/bluey/ppr5008676040 on 12-1: 'Toddler Girls Knit 2-pc. Bluey Legging Set' (sweatshirt with ruffled hem plus flared leggings, the same product...
+  "https://mavely.app.link/ykT738rGl8b": 27.99,
+  // minecraft#29 Minecraft Boys' Slipper Socks (was 8; round 2): Fresh load of jcpenney.com/p/minecraft/ppr5008749878 on 12-1: 'Boys 1 Pair Minecraft Slipper Socks' is $12 on sale (40% off $20). With code JCPTREAT it is $8.40, so our $...
+  "https://mavely.app.link/4BIPIzpHl8b": 12,
+  // minecraft#34 Slimygloop Gelli Gels Minecraft Creeper Squishy (was 8.99; round 2): Fresh load: $20.09 (list $21.99), In Stock, sold by Amazon
+  "https://www.amazon.com/dp/B0GZ4ZZ4QS?tag=louisianahelpr-20": 20.09,
+  // lego#324 LEGO City Lava Land Roller Coaster Park (was 174.98; round 2): Fresh load: $99.95, sold by Amazon
+  "https://www.amazon.com/dp/B0G2T1VN17?tag=louisianahelpr-20": 99.95,
 };
+
+/**
+ * SAME ITEM, IN-STOCK SIZE (round 2): a pick whose linked size or color is sold out moves to the same product's in-stock
+ * child on the same store, at the price read 12-01. Only Amazon children: the link is the store's plain product page
+ * with our Associates tag, the established form of every Amazon pick (no link-maker needed). Name, line, type, photo
+ * (same color) and ownerPick stay. old link -> { new link, price }.
+ */
+export const SWAPS_1201 = {
+  // him#129 Carhartt Marquette Quarter Zip (round 2): Linked page (Large Night Fatigue): no buy box. Same color, size Small child B0GXGYPK83 is in stock at $54.99, matching our price
+  "https://www.amazon.com/dp/B0GXH48XN1?tag=louisianahelpr-20": { href: "https://www.amazon.com/dp/B0GXGYPK83?tag=louisianahelpr-20", price: 54.99 },
+};
+
+/** A builder row on its in-stock child's link and 12-01 price (sortPrice too, for the rank), else the row itself. */
+export function swapRow1201(r) {
+  const w = Object.prototype.hasOwnProperty.call(SWAPS_1201, String(r?.href)) ? SWAPS_1201[r.href] : undefined;
+  return w === undefined ? r : { ...r, href: w.href, sortPrice: w.price, ...(r.price === undefined ? {} : { price: w.price }), priceAt: PRICES_AT_1201 };
+}
 
 /** The 12-01 price of a link, or undefined when it did not change. */
 export const price1201 = (href) => (Object.prototype.hasOwnProperty.call(PRICES_1201, String(href)) ? PRICES_1201[String(href)] : undefined);
@@ -445,6 +675,9 @@ export function withPrice1201(r) {
 
 /** A finished pick that carries a price, at its 12-01 price and day (no sortPrice); else the pick itself. */
 export function pickAt1201(pick) {
+  // A swapped pick (SWAPS_1201) takes its in-stock child's link, price and day; every other field and its place stay.
+  const w = Object.prototype.hasOwnProperty.call(SWAPS_1201, String(pick?.href)) ? SWAPS_1201[pick.href] : undefined;
+  if (w !== undefined) return { ...pick, href: w.href, ...(pick.price === undefined ? {} : { price: w.price, priceAt: PRICES_AT_1201 }) };
   const p = price1201(pick?.href);
   return p === undefined || pick.price === undefined ? pick : { ...pick, price: p, priceAt: PRICES_AT_1201 };
 }

@@ -7,13 +7,13 @@
  *  2. Sold-out picks hidden until back (owner 12-01 pop-up "Hide until back"; scripts/giftGuideSoldOut1201.mjs): no live
  *     chunk shows a listed link, and each one is still in its builder's rows (hidden, never deleted), so deleting its
  *     line brings it back.
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => {
- * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1201).map((r) => ({ ...r, sortPrice: Number(r.price) }))); |   const ranked = rankByPrice(rows.map(walmartRow1129).map((r) => ({ ...r, sortPrice: Number(r.price) })));
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201).map((r) => ({ ...r, sortPrice: Number(r.price) }))); |   const ranked = rankByPrice(rows.map(walmartRow1129).map((r) => ({ ...r, sortPrice: Number(r.price) })));
  * @mutate scripts/giftGuidePrices1201.mjs |   "https://go.shopmy.us/p-111497791": 22, |   "https://go.shopmy.us/p-111497791": 17.6,
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PRICES_1201, PRICES_AT_1201, pickAt1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { PRICES_1201, PRICES_AT_1201, SWAPS_1201, pickAt1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
 import { SOLD_OUT_1201, SOLD_OUT_ON_COVER_1201, onSale1201, soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { HER_ROWS, her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { HIM_1121, HIM_KEEPS_1123, HIM_LINKS_1123, HIM_POPULAR_1122, HIM_WALMART_1123, KIDS_1121, KIDS_KEEPS_1123, KIDS_LINKS_1123, KIDS_POPULAR_1122, him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
@@ -44,10 +44,10 @@ const READ: [string, string, number, string][] = [
 ];
 
 describe("12-01 sweep: changed prices", () => {
-  it("lists every changed price on a live guide (205 links, each a real price)", () => {
+  it("lists every changed price on a live guide (311 links: 205 round 1 + 106 round 2, each a real price)", () => {
     const n = Object.keys(PRICES_1201).length;
     expect(n).toBeGreaterThan(200);
-    expect(n).toBe(205);
+    expect(n).toBe(311);
     for (const p of Object.values(PRICES_1201)) expect(p > 0 && p < 100000 && Math.abs(Math.round(p * 100) - p * 100) < 1e-6).toBe(true);
   });
 
@@ -94,16 +94,28 @@ describe("12-01 sweep: changed prices", () => {
   });
 });
 
+describe("12-01 sweep: same item, in-stock size (round 2)", () => {
+  it("the Carhartt Marquette quarter zip is on its in-stock Small child at $54.99, in place of the sold-out Large", () => {
+    expect(Object.keys(SWAPS_1201)).toEqual(["https://www.amazon.com/dp/B0GXH48XN1?tag=louisianahelpr-20"]);
+    for (const list of [chunk("him"), him1121Picks() as P[]]) {
+      expect(list.some((p) => p.href.includes("B0GXH48XN1"))).toBe(false);
+      const hits = list.filter((p) => p.href === "https://www.amazon.com/dp/B0GXGYPK83?tag=louisianahelpr-20");
+      expect(hits.length).toBe(1);
+      expect([hits[0].name, hits[0].price, hits[0].priceAt]).toEqual(["Carhartt Marquette Quarter Zip", 54.99, PRICES_AT_1201]);
+    }
+  });
+});
+
 describe("12-01 sweep: sold-out picks hidden until back", () => {
   const hidden = Object.keys(SOLD_OUT_1201);
 
-  it("lists the sold-out owner picks of the live guides (74 hidden: 63 sold out, 11 waiting on a Walmart link; 6 more stay for their covers)", () => {
+  it("lists the sold-out owner picks of the live guides (106 hidden: 95 sold out, 11 waiting on a Walmart link; 8 more stay for their covers)", () => {
     expect(hidden.length).toBeGreaterThan(70);
-    expect(hidden.length).toBe(74);
+    expect(hidden.length).toBe(106);
     expect(Object.values(SOLD_OUT_1201).filter((v) => v === "swap").length).toBe(11);
     // Sold out but drawn on a cover: stays listed until the cover is redrawn (a cover shows only its guide's products).
     const onCover = Object.keys(SOLD_OUT_ON_COVER_1201);
-    expect(onCover.length).toBe(6);
+    expect(onCover.length).toBe(8);
     expect(onCover.filter((h) => soldOut1201(h))).toEqual([]);
     for (const h of onCover) expect(LIVE.some((slug) => chunk(slug).some((p) => p.href === h)), h).toBe(true);
     // A link is either re-priced or hidden, never both.

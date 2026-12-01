@@ -169,6 +169,71 @@ export const SOLD_OUT_1201 = {
   "https://go.shopmy.us/p-110865330": "out",
   // lego#79 LEGO Creator 3-in-1 Retro Gaming Console (sold out): jcpenney.com/p/x/ppr5008701769: inventory atp=false, sku-offering NotAvailable; price 19.99
   "https://mavely.app.link/KdUQBFPHl8b": "out",
+  // ROUND 2 (~/.lh-shots/price-sweep-1201/FIXES-r2.md, confirmed-r2.json; read 12-01).
+  // her#44 Kitsch Hair Perfume, Warm Sugar (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0DXWP12C8?tag=louisianahelpr-20": "out",
+  // her#53 Kiehl's Ultimate Strength Hand Salve, 2.5 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B00EKT4MCY?tag=louisianahelpr-20": "out",
+  // her#60 Kiehl's Buttermask for Lips (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B07V5X4KDZ?tag=louisianahelpr-20": "out",
+  // her#63 Lancôme Juicy Tubes Lip Gloss (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B08LHFXTX7?tag=louisianahelpr-20": "out",
+  // her#68 Kiehl's Ultra Facial Cream, 0.95 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B016Z69QF2?tag=louisianahelpr-20": "out",
+  // her#73 Kitsch XL Microfiber Hair Towel Wrap (sold out; round 2): Linked page: no buy box, 'Currently unavailable/No featured offers'. Only other color in stock found: Blush Checkered B0DT1H4XTW at $30.37 (not our color/price)
+  "https://www.amazon.com/dp/B0CDF7GJ4Y?tag=louisianahelpr-20": "out",
+  // her#82 Lancôme Les Ô Juicy Hair and Body Mist, 3 oz (sold out; round 2): Fresh load: no buy box, only 'See All Buying Options' / no featured offers
+  "https://www.amazon.com/dp/B0GQJPHLK7?tag=louisianahelpr-20": "out",
+  // her#92 Lancôme Lip Idôle Butterglow Lip Balm (sold out; round 2): Fresh load: no buy box, only 'See All Buying Options'
+  "https://www.amazon.com/dp/B0CTL1F8LW?tag=louisianahelpr-20": "out",
+  // her#95 TULA Spresso Energizing Eye Balm (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0C7LTPXBV?tag=louisianahelpr-20": "out",
+  // her#98 Lancôme Idôle Eau de Parfum, 0.35 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B092W4P1N9?tag=louisianahelpr-20": "out",
+  // her#106 Talk About Good! Cookbook (sold out; round 2): Fresh load: no add-to-cart for new; only a single used copy ('Only 1 left')
+  "https://www.amazon.com/dp/0935032029?tag=louisianahelpr-20": "out",
+  // her#115 Lancôme La Vie Est Belle Very Cherry Eau de Parfum, 0.34 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0GQJRMLG4?tag=louisianahelpr-20": "out",
+  // her#116 Lancôme La Vie Est Belle La Vie Vanille Nude Eau de Parfum, 0.34 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0F22N1MNV?tag=louisianahelpr-20": "out",
+  // her#122 Sol de Janeiro Cheirosa Sol & Go Mini Perfume Mist (sold out; round 2): Rendered page 12-1: 'Currently unavailable. We don't know when or if this item will be back in stock.' (first fetch showed $36 with 'Only 2 left', which has since sold ou...
+  "https://www.amazon.com/dp/B0H42QZ8BW?tag=louisianahelpr-20": "out",
+  // her#125 Kiehl's Avocado Eye Treatment, 0.5 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B000S97MAY?tag=louisianahelpr-20": "out",
+  // her#126 nodpod Weighted Sleep Mask (sold out; round 2): Two fresh loads: no price, no add-to-cart/buy box
+  "https://www.amazon.com/dp/B0B1RWJ4QJ?tag=louisianahelpr-20": "out",
+  // her#136 Kiehl's Creme de Corps Dry Body Oil, 5.9 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B077Y7CTR8?tag=louisianahelpr-20": "out",
+  // her#137 Matador Global Travel Adapter (sold out; round 2): Two fresh loads: no price, no buy box
+  "https://www.amazon.com/dp/B0F41DGFXT?tag=louisianahelpr-20": "out",
+  // her#140 Lancôme Génifique Ultimate Recovery Serum (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0DM3S16NM?tag=louisianahelpr-20": "out",
+  // her#156 ZDEER GS5 Heated Gua Sha Tool (sold out; round 2): Two fresh loads: no price, no buy box
+  "https://www.amazon.com/dp/B0FPCH9S11?tag=louisianahelpr-20": "out",
+  // her#159 HydroJug Sport 32 oz Water Bottle, Mocha Tortoise (sold out; round 2): Linked 32 oz Mocha Tortoise child: no buy box. Only 20 oz siblings are in stock ($20.99-$25.49)
+  "https://www.amazon.com/dp/B0HKYH5TF2?tag=louisianahelpr-20": "out",
+  // her#162 Kiehl's Ultra Facial Moisturizer, 4.2 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B002LK0GAQ?tag=louisianahelpr-20": "out",
+  // her#163 TRUFF Chef Starter Kit, Set of 3 (sold out; round 2): Two fresh loads: no price, no buy box
+  "https://www.amazon.com/dp/B0BGQT41ZZ?tag=louisianahelpr-20": "out",
+  // her#166 Kiehl's Midnight Recovery Cloud Cream, 1.7 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0BJBT1WQJ?tag=louisianahelpr-20": "out",
+  // her#213 Kiehl's Midnight Recovery Concentrate, 3.4 oz (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B00E1HJLEY?tag=louisianahelpr-20": "out",
+  // her#246 Skylight Calendar 2, 15 in., White (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0G618GK4S?tag=louisianahelpr-20": "out",
+  // him#5 CRAFTSMAN Keychain Tape Measure, 6 ft (sold out; round 2): Fresh load: 'Currently unavailable', no featured offers, no buy box
+  "https://www.amazon.com/dp/B0BM5XZFWM?tag=louisianahelpr-20": "out",
+  // him#112 SITKA Mid Pro Trucker Hat (sold out; round 2): Linked child (Oak, One Size): no buy box, See All Buying Options only. None of the first 6 other colors had a buy box either
+  "https://www.amazon.com/dp/B0CSJ4TC52?tag=louisianahelpr-20": "out",
+  // him#131 Catch Co Mystery Tackle Box, Bass (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B09ZK1VTWG?tag=louisianahelpr-20": "out",
+  // kids#94 Polly Pocket Dream Treat Unicorn Compact (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0G441FJ3G?tag=louisianahelpr-20": "out",
+  // kids#119 Owala FreeSip Kids Water Bottle, 16 oz (sold out; round 2): Linked 16 oz child: no buy box. The only in-stock options found are 32/40 oz adult bottles, which are not the same product
+  "https://www.amazon.com/dp/B0CRC73JTS?tag=louisianahelpr-20": "out",
+  // kids#143 Skillmatics Aqua Puffs Christmas Ornaments (sold out; round 2): Rendered page for the Christmas Ornaments child: 'Currently unavailable'. The $19.37 the flagger saw is the Animals variant
+  "https://www.amazon.com/dp/B0HGX9TVW6?tag=louisianahelpr-20": "out",
 };
 
 /**
@@ -189,6 +254,11 @@ export const SOLD_OUT_ON_COVER_1201 = {
   "https://go.shopmy.us/p-110918497": "out",
   // minecraft#165 Minecraft My Pet Creeper Interactive Toy (sold out): Macy's ID 27877954: re-checked 12-01 ~2:05 AM CST (available=false); unavailable
   "https://go.shopmy.us/p-110916346": "out",
+  // ROUND 2: on the Kids cover.
+  // kids#236 Toniebox 2, Sky Blue (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0FJ3S78NR?tag=louisianahelpr-20": "out",
+  // kids#264 Meta Quest 3S VR Headset, 256GB (sold out; round 2): Fresh load: no buy box, See All Buying Options only
+  "https://www.amazon.com/dp/B0G4SCX27Q?tag=louisianahelpr-20": "out",
 };
 
 /** Whether a pick's link is sold out and hidden until it is back. */

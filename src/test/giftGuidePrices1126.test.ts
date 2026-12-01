@@ -6,7 +6,7 @@
  *     from the audit's reads, not from the module, so the check is two-way.
  *  2. Owner picks first in each price section on a themed guide: the chunk keeps the research's `ownerAdd`, and the page
  *     (src/content/giftGuideOwnerOrder.ts ownerAddsFirst, applied in GiftGuideView) puts those rows first inside each section, in the order they had.
- * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(onSale1201(rows.map(walmartRow1129)).map(withPrice1201)).map(({ row: r, priceRank }) => {
+ * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201)).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuidePrices1126.mjs |   B0HJ9ZJ8KM: 10.99, |   B0HJ9ZJ8KM: 6.99,
  * @mutate src/content/giftGuideOwnerOrder.ts |     out.push(...run.filter((p) => p.ownerAdd), ...run.filter((p) => !p.ownerAdd)); |     out.push(...run);
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const picks = sortable ? ownerAddsFirst(ordered) : ordered; |   const picks = ordered;
@@ -22,7 +22,7 @@ import { KIDS_THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 import { WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 import { PRICES_1201 } from "../../scripts/giftGuidePrices1201.mjs";
-import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
+import { SOLD_OUT_1201, soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 
 type P = { name: string; href: string; price?: number; priceAt?: string; ownerAdd?: true };
 const chunk = (slug: string): P[] => JSON.parse(readFileSync(`src/content/giftGuidePicks/${slug}.json`, "utf8")).picks;
@@ -72,11 +72,14 @@ describe("11-26 price changes on Her, Him and Kids", () => {
     expect(READ.filter(([, key]) => movedToWalmart(key)).map(([, , , name]) => name).sort()).toEqual(["HEYDUDE Austin Lift", "Jack Black Intense Therapy", "Primal Hatch Megalodon"]);
   });
   // A pick re-read again 12-01 with a new price shows that one (scripts/giftGuidePrices1201.mjs; its own guard): only the Loritta scarf.
+  // ... or one sold out and hidden until back (scripts/giftGuideSoldOut1201.mjs).
   const reread1201 = (key: string) => Object.keys(PRICES_1201).some((h) => h.includes(key));
-  it("the 11-26 re-reads that moved again 12-01 are exactly the Loritta scarf", () => {
-    expect(READ.filter(([, key]) => reread1201(key)).map(([, , , name]) => name)).toEqual(["Loritta Long Plaid Winter Scarf"]);
+  const hidden1201 = (key: string) => Object.keys(SOLD_OUT_1201).some((h) => h.includes(key));
+  it("the 11-26 re-reads that moved again 12-01, or sold out, are exactly these", () => {
+    expect(READ.filter(([, key]) => reread1201(key)).map(([, , , name]) => name).sort()).toEqual(["Apple AirPods Pro 3", "Gerber Shard", "Hanes Men's Undershirt", "JEIBKOUY Oversized Camo Hoodie", "Loritta Long Plaid Winter Scarf", "Maybelline Mascara Holiday Gift Set", "Ontel Battery Daddy", "Palmetto Wood Shop", "She's Birdie"]);
+    expect(READ.filter(([, key]) => hidden1201(key)).map(([, , , name]) => name).sort()).toEqual(["Matador Global Travel Adapter", "Sol de Janeiro"]);
   });
-  it.each(READ.filter(([, key]) => !movedToWalmart(key) && !reread1201(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
+  it.each(READ.filter(([, key]) => !movedToWalmart(key) && !reread1201(key) && !hidden1201(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
     for (const list of [chunk(g), built[g]]) {
       const hits = list.filter((p) => p.href.includes(key));
       expect(hits.length, name).toBe(1);

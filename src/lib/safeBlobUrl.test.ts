@@ -23,6 +23,7 @@ describe("safeBlobUrl", () => {
   it("the porch preview <img> draws only what safeBlobUrl let through", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterHandoverSheets.tsx"), "utf8"));
     expect(src).toContain("const preview = safeBlobUrl(url);");
-    expect(src).toMatch(/<img src=\{preview\} alt="Your porch photo"/);
+    // Audit 12-1 #6: the alt is translated (dhs.porchAlt); the src is still only the checked preview.
+    expect(src).toMatch(/<img src=\{preview\} alt=\{t\("dhs\.porchAlt"\)\}/);
   });
 });

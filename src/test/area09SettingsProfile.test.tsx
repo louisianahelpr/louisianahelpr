@@ -20,7 +20,7 @@
  * @mutate src/pages/admin/AdminFrame.tsx |         title="Log out?" |         title="Sign out?"
  * @mutate src/lib/i18n/enScreens.ts | "profileGate.signOut": "Log out" | "profileGate.signOut": "Sign out"
  * @mutate src/components/help/HelpEntry.tsx |   if (onHelpScreen(pathname, search)) return null; |
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>
+ * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   return <WhatHappensList lines={WHAT_HAPPENS} extra={<DownloadFirst />} />; |   return <WhatHappensList lines={[...WHAT_HAPPENS, DOWNLOAD_LINE]} />;
  * @mutate src/components/profile/ProfileEditForm.tsx |             Neighbors read this on your public profile. | People read this when deciding who to hire.
  * @mutate src/components/profile/SettingsTab.tsx | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5 truncate" | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5"

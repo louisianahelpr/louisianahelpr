@@ -5,15 +5,17 @@
  *     ("Gift card", "Experience", "Session", "Gift set", "Product") in the price slot, in the price's own style
  *     (src/content/giftGuideSponsorGiftTypes.ts); a row with a price keeps its price; no grey gift line; no other guide
  *     shows a label; the map names exactly the rows with no price (both ways).
- *   - #10: a row whose link is our own 25 Days page says so ("On our 25 Days giveaway page"), never "On <sponsor>";
- *     Wanderlust by Abby links her public Facebook page.
+ *   - #10, superseded by walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor
+ *     whose href is our own 25 Days page keeps its row but the row is not a link (no new tab, no rel="sponsored"), on
+ *     the rendered page and in the server HTML; Wanderlust by Abby links her public Facebook page.
  *   - #7: the Small Business Saturday cards that showed a name box (Monarch Books, Hair Fashion and Spa, Tiffany Morton,
  *     Phyllis Guy) and Mystic Forests show the same image file as the sponsors guide.
  *   - #8: the cleaned logos (Birdwell's border, Perfectly Planned's grey well, Bayou Grace's cream box, Tiffany Morton's
  *     black corners) are cutouts: their corners are clear.
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined; | const giftType = !showsPrice(pick) ? pick.giftType : undefined;
  * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "The Fois": "Product", // a Fois Christmas sweater or the wooden Fois roux spoon |   "The Fois ": "Product",
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const toOurPage = OUR_25_DAYS_PAGE.test(pick.href); | const toOurPage = false;
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const toOurPage = isOur25DaysPage(pick.href); | const toOurPage = false;
+ * @mutate src/lib/seoBodies.mjs |       const link = isOur25DaysPage(href) ? null : safeHref(href); |       const link = safeHref(href);
  * @mutate src/content/giftGuideSmallBiz.json | "logo":"/gift-guides/sponsors/monarch-books.webp", | "logo":"/gift-guides/small-biz/monarch-books.png",
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -73,20 +75,36 @@ describe("25 Days sponsors guide: the gift type in the price slot (owner 11-22)"
   });
 });
 
-describe("25 Days sponsors guide: links say where they go (audit #10)", () => {
-  it("a row that opens our 25 Days page says so, never 'On <sponsor>'; Wanderlust by Abby opens her Facebook page", async () => {
+describe("25 Days sponsors guide: no row links our own /25days (walk 12-1 #170, owner 11-24)", () => {
+  it("a sponsor with no page of its own is a plain row: no link, no new tab, no rel=sponsored; Wanderlust by Abby opens her Facebook page", async () => {
     await loadGuidePicks("25-days-sponsors");
     const ours = CHUNK.picks.filter((p) => p.href === OUR_PAGE);
-    // Bake & Brush, Breads and Sweets by Babs, Bayou Grace Outfitters, Summar T. Photography (no page found 11-22).
-    expect(ours.length).toBeGreaterThan(0);
+    // Bake & Brush, Breads and Sweets by Babs, Bayou Grace Outfitters, Summar T. Photography, Victoria Nicole, HOTWORX
+    // Kenner (6, measured 2026-12-01).
+    expect(ours.length).toBeGreaterThan(3);
     expect(CHUNK.picks.find((p) => p.name === "Wanderlust by Abby")?.href).toBe("https://www.facebook.com/wanderlustbyabby");
     const c = renderSponsors();
+    expect(c.querySelectorAll('a[href*="/25days"]').length).toBe(0);
     for (const p of ours) {
-      const a = [...c.querySelectorAll<HTMLAnchorElement>(`a[href="${OUR_PAGE}"]`)].find((x) => x.querySelector(".gg-nm-name")?.textContent === p.name)!;
-      expect(a, p.name).toBeTruthy();
-      expect(a.textContent, p.name).toContain("On our 25 Days giveaway page");
-      expect(a.textContent, p.name).not.toContain(`On ${p.name}`);
+      const row = [...c.querySelectorAll<HTMLElement>("[data-gift-title-link]")].find((x) => x.querySelector(".gg-nm-name")?.textContent === p.name)!;
+      expect(row, p.name).toBeTruthy();
+      expect(row.tagName, p.name).toBe("DIV");
+      expect(row.closest("a"), p.name).toBeNull();
+      expect(row.textContent, p.name).not.toMatch(/new tab|25 Days giveaway page|On /);
     }
+    // Every other row is still its store link.
+    const links = c.querySelectorAll<HTMLAnchorElement>("a[data-gift-title-link]");
+    expect(links.length).toBe(CHUNK.picks.length - ours.length);
+  });
+
+  it("the server HTML lists those sponsors by name with no /25days link", async () => {
+    const { giftGuideBody } = await import("@/lib/seoBodies.mjs");
+    const picks = CHUNK.picks.map((p): [string, string, string] => [p.name, "a 25 Days sponsor", p.href]);
+    const html = giftGuideBody("25-days-sponsors", { name: "25 Days Sponsors", indexed: false, picks, count: picks.length }, "2026-12-01") as string;
+    const list = html.slice(html.indexOf("<ol>"), html.indexOf("</ol>"));
+    expect(list).not.toMatch(/href="https:\/\/www\.louisianahelpr\.com\/25days/);
+    expect(list).toContain("<li>Bake &amp; Brush <span>");
+    expect(list).toContain('href="https://www.facebook.com/wanderlustbyabby"');
   });
 });
 

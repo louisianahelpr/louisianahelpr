@@ -394,7 +394,8 @@ describe("holiday audit 1121 #66 / #63: the 25 Days sponsors page's photos and p
     // used. EXACT both ways: Summar T. and Bake & Brush have none found. (Sprinkle in Time Too, the old third, said No to
     // being shown at all and is off the page: src/content/sponsorPublicOff.mjs.)
     // 2026-11-23: the six sponsors placed that day had no logo file; 2026-11-24 five got their logo (sponsorCardsPhotoLink1124).
-    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Summar T. Photography", "Victoria Nicole Fine Art Portraits"]);
+    // 2026-12-01: TABASCO is a name tile like Victoria Nicole (its logo is a McIlhenny trademark with no use permission).
+    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"]);
     for (const p of picks.filter((x) => !x.image)) expect(p.gift, p.name).toBeTruthy();
     for (const p of picks.filter((x) => x.image)) {
       expect(p.image, p.name).toMatch(p.gift ? /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/(sponsors|sponsor-picks)\/[a-z0-9-]+\.webp$/ : /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/sponsor-picks\/[a-z0-9-]+\.webp$/);

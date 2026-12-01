@@ -56,6 +56,9 @@ const NOTE_PARENS = [
   /\s*\([^)]*\b\d+ days\)/gi,
   /\s*;\s*owner \d{1,2}-\d{1,2}\b.*$/gi,
   /\.\s*Earlier:.*$/gi,
+  // 2026-12-01 (TABASCO): ". Placed: Days 15, 22, 23. The other 9 sauces wait on ..." is a placement note naming days
+  // (the page never says which day a brand is on), never the prize.
+  /\.\s*Placed:.*$/gi,
   // A street address inside a parenthetical ("(New Orleans, 1152 Camp St)" -> "(New Orleans)"): the town is enough.
   /,\s*\d+ [A-Z][\w.]*(?: [A-Z][\w.]*)*(?=\))/g,
 ];

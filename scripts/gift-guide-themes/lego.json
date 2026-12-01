@@ -1792,7 +1792,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 9.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG109",
@@ -1841,7 +1842,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 21,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "7+"
   },
   {
    "id": "LG112",
@@ -1920,7 +1922,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "7+"
   },
   {
    "id": "LG117",
@@ -1936,7 +1939,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 19.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "4+"
   },
   {
    "id": "LG119",
@@ -1969,7 +1973,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 14.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG121",
@@ -2000,7 +2005,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "7+"
   },
   {
    "id": "LG123",
@@ -2114,7 +2120,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 19.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "7+"
   },
   {
    "id": "LG130",
@@ -2310,7 +2317,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 22.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG142",
@@ -2358,7 +2366,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 22.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG145",
@@ -2517,7 +2526,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 34.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "4+"
   },
   {
    "id": "LG155",
@@ -2567,7 +2577,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 26.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG158",
@@ -2583,7 +2594,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 27.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG159",
@@ -2632,7 +2644,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 27.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG162",
@@ -2648,7 +2661,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 27.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG163",
@@ -2681,7 +2695,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 29,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG165",
@@ -2713,7 +2728,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 29.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "8+"
   },
   {
    "id": "LG167",
@@ -2729,7 +2745,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 29.97,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "18+"
   },
   {
    "id": "LG168",
@@ -2778,7 +2795,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 29.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG171",
@@ -2946,7 +2964,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 29.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG182",
@@ -2993,7 +3012,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "8+"
   },
   {
    "id": "LG185",
@@ -3219,7 +3239,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "8+"
   },
   {
    "id": "LG199",
@@ -3443,7 +3464,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 49.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "8+"
   },
   {
    "id": "LG214",
@@ -3958,7 +3980,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 59.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "8+"
   },
   {
    "id": "LG249",
@@ -4057,7 +4080,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 69.96,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "18+"
   },
   {
    "id": "LG255",
@@ -4234,7 +4258,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 74.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "18+"
   },
   {
    "id": "LG266",
@@ -4362,7 +4387,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "10+"
   },
   {
    "id": "LG275",
@@ -4425,7 +4451,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "6+"
   },
   {
    "id": "LG281",
@@ -4506,7 +4533,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 99.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "9+"
   },
   {
    "id": "LG286",
@@ -4554,7 +4582,8 @@
    "sectionId": "lego-more-lego-sets",
    "was": 99.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "10+"
   },
   {
    "id": "LG289",
@@ -4732,7 +4761,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "12+"
   },
   {
    "id": "LG300",
@@ -5059,7 +5089,8 @@
    "section": "More LEGO sets",
    "sectionId": "lego-more-lego-sets",
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "10+"
   },
   {
    "id": "LG321",

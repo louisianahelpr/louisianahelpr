@@ -256,7 +256,7 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock }: Re
               <Textarea
                 id={detailsId}
                 aria-describedby={detailsHintId}
-                placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : t("rep.ph")}
+                placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, MAX_LENGTH))}
                 rows={3}

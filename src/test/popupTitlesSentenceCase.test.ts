@@ -150,7 +150,7 @@ describe("every pop-up title is sentence case", () => {
     // 191: +1 BUY-5 "Picked up?" (PickedUpPhotoSheet, the buyer's porch pickup photo preview).
     // 190: +2 batch 3: "Take this post down?" (WantedReportPanel) and "Is it still available?" (DeclutterStillAvailable).
     // 195: +1 JobConfirmation's "Commit to this job?" is now two by role, "Confirm the job is still on" / "Confirm you'll be there" (d86a0f910e).
-    // 194: +1 "You're all set" (SmsPhonePrompt, the phone prompt closes itself once texts are on, 8372dffb4d).
+    // 194: +1 "You’re all set" (SmsPhonePrompt, the phone prompt closes itself once texts are on, 8372dffb4d).
     // 193: +2 train l50 (2026-10-31): "Cash out didn't finish" (InstantPayoutDialog's failed cash-out screen) and
     // "Decline ${dollars(priceCents)}?" (QuoteAnswerControls, Decline asks before it ends a quote).
     // 196: +1 the order chat after the order closes: "Your chat with the ${other}" (DeclutterOrderTalk, b3 train #3892).
@@ -208,10 +208,14 @@ describe("every pop-up title is sentence case", () => {
     // 245 (Holiday Hub filters 11-21): +1 "Filters" (the /holidays filter panel, the shared FilterSheet's title).
     // 246 (Jobs audit 11-21, G8): +1 "Accept ${dollars(priceCents)}?" (QuoteAnswerControls, Accept asks first as Decline does).
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
+    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
     // 248 (walk 12-1 #74): titles drawn as wl("key", "English") are read by their English now; the Terms, birthday
     // and phone-prompt titles moved to wl() stay counted, and one wl() title elsewhere is counted for the first time.
-    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
-    // 247 (walk-train 12-1): 248 from #74 less the #126 Saved searches title.
+    // 248 (walk2 train 12-1, measured): with the front-static parser the #126 "Saved searches" title, now
+    // wordInLang("jh.f.savedSearches", "Saved searches"), is read by its English again, so it stays counted.
+    // 247 (walk2 train 12-1, measured after the declutter merge): DeclutterHandoverSheets' titles read the dictionary
+    // now (t("dhs.…")); "Did ${who} take it?" became t("dhs.didTake", { who: whoWords(who) }), whose nested call this
+    // parser does not resolve, so it is not counted; "{Who} didn't pick up?" / "{Who} didn't show?" still are.
     expect(all.length).toBe(247);
   });
 

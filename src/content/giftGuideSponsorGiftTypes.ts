@@ -20,6 +20,7 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Cher Bebe Embroidery": "Gift set",
   "Wicks NOLA Candle Company": "Product",
   "Bake & Brush": "Gift card",
+  "Let's Create LLC": "Product", // a permanent jewelry stainless steel bracelet (confirmed 11-22; guides audit 12-01 B15)
   "Birdwell's": "Gift card",
   "Monarch Books": "Gift set",
   "Tays Sweet Shop": "Gift card",
@@ -115,6 +116,8 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   Dansko: "Gift card",
   // Walk 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30 (a $25 digital gift card)
   "Wholy Matcha": "Gift card",
+  // 25 Days 2026-12-01 (owner: one TABASCO hot sauce in each of 12 bundles; days never shown)
+  TABASCO: "Product",
 };
 
 /** The sponsors guide's label for a row with no price shown, or undefined (a row with a price, or any other guide). */

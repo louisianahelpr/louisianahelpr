@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
 import { CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -291,8 +292,8 @@ export function CrewMemberSection({
     <JobActionChip
       key="message"
       icon={MessageSquare}
-      label="Message"
-      ariaLabel="Message the person who posted this job"
+      label={wordInLang("jw.message", "Message")}
+      ariaLabel={wordInLang("jw.messageAria", "Message the person who posted this job")}
       tone="message"
       onClick={() => navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages")}
     />

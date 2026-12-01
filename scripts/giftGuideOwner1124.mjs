@@ -115,9 +115,9 @@ export const RATE_SWITCHES_1124 = {
     was: "Amazon 3% ($99.99, Cloud Pink; Amazon page dead 11-24)", now: "Kohl's via Later 10.5% ($99.99, reg. $149.99, Sunset Red; store pickup only; $10.50 a sale vs $3)",
   },
   [shopmy("p-107881822")]: {
-    // Muck Boot's TAKE25 (25% off everything through Nov 28, src/content/giftGuideCodes.json) rides on the card, as it did at
-    // The Warming Store's code before.
-    href: shopmy("p-110119003"), store: "store-muck-boot", commission: 16, price: 195, code: "TAKE25", codeEnds: "2026-11-28", image: "https://cdn.shopify.com/s/files/1/0918/9123/7146/files/muck_men_arcticpro_acpoct_profile_32393.jpg",
+    // Muck Boot's sitewide code rides on the card, as The Warming Store's code did before: TAKE25 (25% off) ended Nov 28;
+    // since Nov 29 it is CYBER (20% off sitewide through Dec 6, src/content/giftGuideCodes.json; guides audit 12-01 B4).
+    href: shopmy("p-110119003"), store: "store-muck-boot", commission: 16, price: 195, code: "CYBER", codeEnds: "2026-12-06", image: "https://cdn.shopify.com/s/files/1/0918/9123/7146/files/muck_men_arcticpro_acpoct_profile_32393.jpg",
     was: "The Warming Store via ShopMy 8% ($195)", now: "muckbootcompany.com via ShopMy 16% ($195, Mossy Oak Country DNA, 5 of 11 sizes in stock)",
   },
   // Lead 11-24 ~4:20 AM (owner rule, no ask): SCHEELS's Black Friday YETI sale (Later promotion "up to $100 off YETI", to Nov 30;
@@ -231,4 +231,4 @@ export const CUTOUTS_1124 = [
 ];
 
 /** Stores the 11-24 rows go to that the store list may not hold yet (key -> shown name). */
-export const STORES_1124 = { "store-elf": "e.l.f. Cosmetics", "store-muck-boot": "Muck Boot", "store-bissell": "BISSELL", "store-kohls": "Kohl's", "store-scheels": "SCHEELS", "store-jcpenney": "JCPenney", "store-tonies": "tonies" };
+export const STORES_1124 = { "store-elf": "e.l.f. Cosmetics", "store-muck-boot": "Muck Boot", "store-bissell": "BISSELL", "store-kohls": "Kohl's", "store-scheels": "SCHEELS", "store-jcpenney": "JCPenney", "store-tonies": "tonies", "store-kate-spade-outlet": "Kate Spade Outlet" };

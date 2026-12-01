@@ -15,6 +15,7 @@
 
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, townPagePath } from "./townPages.mjs";
 import { pickPriceShown, shownDollars } from "./pickPriceShown.mjs";
+import { isOur25DaysPage } from "./our25DaysPage.mjs";
 import { DEALS_WORDS, STEAL_CATEGORIES, STEAL_KIND, dealName, dealShows } from "../content/giftGuideDeals.mjs";
 import { SMALL_BIZ_WORDS, smallBizSections } from "../content/giftGuideSmallBiz.mjs";
 import { GUIDE_CROSS_LINKS, GUIDE_SEARCH } from "../content/guideSearch.mjs";
@@ -152,11 +153,15 @@ export function giftGuideBody(slug, guide, today) {
   );
 }
 
-/** Picks as list items: each name a plain link to the shop (an affiliate link, so rel="sponsored nofollow") and its store. */
+/**
+ * Picks as list items: each name a plain link to the shop (an affiliate link, so rel="sponsored nofollow") and its store.
+ * Walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor whose href is our own
+ * 25 Days page is a plain name with no link, as on the rendered page.
+ */
 function pickItems(picks) {
   return picks
     .map(([name, store, href]) => {
-      const link = safeHref(href);
+      const link = isOur25DaysPage(href) ? null : safeHref(href);
       const label = escapeHtml(name);
       const where = store ? ` <span>on ${escapeHtml(store)}</span>` : "";
       return `<li>${link ? `<a href="${escapeHtml(link)}" rel="sponsored nofollow noopener" target="_blank">${label}</a>` : label}${where}</li>`;

@@ -119,7 +119,7 @@ export type Database = {
           event: string
           id: string
           platform: string
-          properties: Json
+          properties: NonNullable<Json>
           referrer: string | null
           url: string | null
           user_id: string | null
@@ -129,7 +129,7 @@ export type Database = {
           event: string
           id?: string
           platform?: string
-          properties?: Json
+          properties?: NonNullable<Json>
           referrer?: string | null
           url?: string | null
           user_id?: string | null
@@ -139,7 +139,7 @@ export type Database = {
           event?: string
           id?: string
           platform?: string
-          properties?: Json
+          properties?: NonNullable<Json>
           referrer?: string | null
           url?: string | null
           user_id?: string | null
@@ -446,7 +446,7 @@ export type Database = {
           decided_by: string | null
           deferred_at: string | null
           deferred_ban_status: string | null
-          deferred_rungs: Json
+          deferred_rungs: NonNullable<Json>
           deferred_suspended_until: string | null
           id: string
           matched_on: string
@@ -462,7 +462,7 @@ export type Database = {
           decided_by?: string | null
           deferred_at?: string | null
           deferred_ban_status?: string | null
-          deferred_rungs?: Json
+          deferred_rungs?: NonNullable<Json>
           deferred_suspended_until?: string | null
           id?: string
           matched_on: string
@@ -478,7 +478,7 @@ export type Database = {
           decided_by?: string | null
           deferred_at?: string | null
           deferred_ban_status?: string | null
-          deferred_rungs?: Json
+          deferred_rungs?: NonNullable<Json>
           deferred_suspended_until?: string | null
           id?: string
           matched_on?: string
@@ -1132,7 +1132,7 @@ export type Database = {
       }
       cron_run_log: {
         Row: {
-          body: Json
+          body: NonNullable<Json>
           created_at: string
           id: number
           jobname: string
@@ -1141,7 +1141,7 @@ export type Database = {
           status_code: number | null
         }
         Insert: {
-          body?: Json
+          body?: NonNullable<Json>
           created_at?: string
           id?: never
           jobname: string
@@ -1150,7 +1150,7 @@ export type Database = {
           status_code?: number | null
         }
         Update: {
-          body?: Json
+          body?: NonNullable<Json>
           created_at?: string
           id?: never
           jobname?: string
@@ -1267,21 +1267,21 @@ export type Database = {
       }
       db_saturation_state: {
         Row: {
-          app_stats: Json
+          app_stats: NonNullable<Json>
           id: number
           sampled_at: string
           total_calls: number
           total_ms: number
         }
         Insert: {
-          app_stats?: Json
+          app_stats?: NonNullable<Json>
           id?: number
           sampled_at: string
           total_calls: number
           total_ms: number
         }
         Update: {
-          app_stats?: Json
+          app_stats?: NonNullable<Json>
           id?: number
           sampled_at?: string
           total_calls?: number
@@ -3344,17 +3344,17 @@ export type Database = {
       }
       gift_planner_plans: {
         Row: {
-          plan: Json
+          plan: NonNullable<Json>
           updated_at: string
           user_id: string
         }
         Insert: {
-          plan: Json
+          plan: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          plan?: Json
+          plan?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -3385,7 +3385,7 @@ export type Database = {
           email: string
           id: string
           is_seed: boolean
-          items: Json
+          items: NonNullable<Json>
           last_alert_at: string | null
           reminder_sent_at: string | null
           send_claimed_at: string | null
@@ -3398,7 +3398,7 @@ export type Database = {
           email: string
           id?: string
           is_seed?: boolean
-          items: Json
+          items: NonNullable<Json>
           last_alert_at?: string | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
@@ -3411,7 +3411,7 @@ export type Database = {
           email?: string
           id?: string
           is_seed?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           last_alert_at?: string | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
@@ -4088,22 +4088,9 @@ export type Database = {
       }
       declutter_refund_requests: {
         Row: {
-          photo_paths: string[]
           answer_by: string
           created_at: string
           declined_at: string | null
-          return_agreed_at: string | null
-          return_by: string | null
-          returned_at: string | null
-          return_address: string | null
-          return_at: string | null
-          return_day: string | null
-          return_dropped_off_at: string | null
-          return_lat: number | null
-          return_lng: number | null
-          return_photo_path: string | null
-          return_way: string | null
-          returned_photo_path: string | null
           id: string
           is_seed: boolean
           note: string
@@ -4111,33 +4098,34 @@ export type Database = {
           offer_cents: number | null
           offered_at: string | null
           order_id: string
+          photo_paths: string[]
           problem_id: string | null
           reason: string
           refund_id: string | null
-          settled_at: string | null
-          status: string
-          updated_at: string
+          return_address: string | null
+          return_agreed_at: string | null
+          return_at: string | null
+          return_by: string | null
+          return_day: string | null
+          return_dropped_off_at: string | null
+          return_lat: number | null
+          return_lng: number | null
+          return_photo_path: string | null
+          return_way: string | null
+          returned_at: string | null
+          returned_photo_path: string | null
           seller_note: string | null
           seller_photo_paths: string[]
           seller_side_at: string | null
+          settled_at: string | null
+          status: string
+          updated_at: string
+          declutter_return_backstop_at: string | null
         }
         Insert: {
-          photo_paths?: string[]
           answer_by: string
           created_at?: string
           declined_at?: string | null
-          return_agreed_at?: string | null
-          return_by?: string | null
-          returned_at?: string | null
-          return_address?: string | null
-          return_at?: string | null
-          return_day?: string | null
-          return_dropped_off_at?: string | null
-          return_lat?: number | null
-          return_lng?: number | null
-          return_photo_path?: string | null
-          return_way?: string | null
-          returned_photo_path?: string | null
           id?: string
           is_seed?: boolean
           note: string
@@ -4145,33 +4133,33 @@ export type Database = {
           offer_cents?: number | null
           offered_at?: string | null
           order_id: string
+          photo_paths?: string[]
           problem_id?: string | null
           reason: string
           refund_id?: string | null
-          settled_at?: string | null
-          status?: string
-          updated_at?: string
-          seller_note?: string | null
-          seller_photo_paths?: string[]
-          seller_side_at?: string | null
-        }
-        Update: {
-          photo_paths?: string[]
-          answer_by?: string
-          created_at?: string
-          declined_at?: string | null
-          return_agreed_at?: string | null
-          return_by?: string | null
-          returned_at?: string | null
           return_address?: string | null
+          return_agreed_at?: string | null
           return_at?: string | null
+          return_by?: string | null
           return_day?: string | null
           return_dropped_off_at?: string | null
           return_lat?: number | null
           return_lng?: number | null
           return_photo_path?: string | null
           return_way?: string | null
+          returned_at?: string | null
           returned_photo_path?: string | null
+          seller_note?: string | null
+          seller_photo_paths?: string[]
+          seller_side_at?: string | null
+          settled_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          answer_by?: string
+          created_at?: string
+          declined_at?: string | null
           id?: string
           is_seed?: boolean
           note?: string
@@ -4179,15 +4167,28 @@ export type Database = {
           offer_cents?: number | null
           offered_at?: string | null
           order_id?: string
+          photo_paths?: string[]
           problem_id?: string | null
           reason?: string
           refund_id?: string | null
-          settled_at?: string | null
-          status?: string
-          updated_at?: string
+          return_address?: string | null
+          return_agreed_at?: string | null
+          return_at?: string | null
+          return_by?: string | null
+          return_day?: string | null
+          return_dropped_off_at?: string | null
+          return_lat?: number | null
+          return_lng?: number | null
+          return_photo_path?: string | null
+          return_way?: string | null
+          returned_at?: string | null
+          returned_photo_path?: string | null
           seller_note?: string | null
           seller_photo_paths?: string[]
           seller_side_at?: string | null
+          settled_at?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -5422,37 +5423,37 @@ export type Database = {
       }
       error_logs: {
         Row: {
-          context: Json
+          context: NonNullable<Json>
           created_at: string
           id: string
           message: string
           severity: string
           stack: string | null
-          tags: Json
+          tags: NonNullable<Json>
           url: string | null
           user_agent: string | null
           user_id: string | null
         }
         Insert: {
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           id?: string
           message: string
           severity?: string
           stack?: string | null
-          tags?: Json
+          tags?: NonNullable<Json>
           url?: string | null
           user_agent?: string | null
           user_id?: string | null
         }
         Update: {
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           id?: string
           message?: string
           severity?: string
           stack?: string | null
-          tags?: Json
+          tags?: NonNullable<Json>
           url?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -5885,7 +5886,7 @@ export type Database = {
           code: string
           created_at: string
           is_seed: boolean
-          items: Json
+          items: NonNullable<Json>
           lists: Json | null
           name: string
           updated_at: string
@@ -5895,7 +5896,7 @@ export type Database = {
           code: string
           created_at?: string
           is_seed?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           lists?: Json | null
           name?: string
           updated_at?: string
@@ -5905,7 +5906,7 @@ export type Database = {
           code?: string
           created_at?: string
           is_seed?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           lists?: Json | null
           name?: string
           updated_at?: string
@@ -7216,7 +7217,7 @@ export type Database = {
           created_at: string
           failure_code: string | null
           failure_message: string | null
-          intent_metadata: Json
+          intent_metadata: NonNullable<Json>
           job_id: string
           notified_state: string | null
           onboarding_fee_cents: number
@@ -7238,7 +7239,7 @@ export type Database = {
           created_at?: string
           failure_code?: string | null
           failure_message?: string | null
-          intent_metadata?: Json
+          intent_metadata?: NonNullable<Json>
           job_id: string
           notified_state?: string | null
           onboarding_fee_cents?: number
@@ -7260,7 +7261,7 @@ export type Database = {
           created_at?: string
           failure_code?: string | null
           failure_message?: string | null
-          intent_metadata?: Json
+          intent_metadata?: NonNullable<Json>
           job_id?: string
           notified_state?: string | null
           onboarding_fee_cents?: number
@@ -7973,21 +7974,21 @@ export type Database = {
       }
       job_post_drafts: {
         Row: {
-          draft: Json
+          draft: NonNullable<Json>
           reminded_at: string | null
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
-          draft: Json
+          draft: NonNullable<Json>
           reminded_at?: string | null
           title?: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          draft?: Json
+          draft?: NonNullable<Json>
           reminded_at?: string | null
           title?: string
           updated_at?: string
@@ -8562,7 +8563,7 @@ export type Database = {
           actor_id: string | null
           continue_id: string | null
           created_at: string
-          detail: Json
+          detail: NonNullable<Json>
           id: string
           job_id: string
         }
@@ -8571,7 +8572,7 @@ export type Database = {
           actor_id?: string | null
           continue_id?: string | null
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           job_id: string
         }
@@ -8580,7 +8581,7 @@ export type Database = {
           actor_id?: string | null
           continue_id?: string | null
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           job_id?: string
         }
@@ -9463,7 +9464,7 @@ export type Database = {
       marketing_settings: {
         Row: {
           auto_publish_enabled: boolean
-          channels_enabled: Json
+          channels_enabled: NonNullable<Json>
           daily_post_cap: number
           id: boolean
           updated_at: string
@@ -9471,7 +9472,7 @@ export type Database = {
         }
         Insert: {
           auto_publish_enabled?: boolean
-          channels_enabled?: Json
+          channels_enabled?: NonNullable<Json>
           daily_post_cap?: number
           id?: boolean
           updated_at?: string
@@ -9479,7 +9480,7 @@ export type Database = {
         }
         Update: {
           auto_publish_enabled?: boolean
-          channels_enabled?: Json
+          channels_enabled?: NonNullable<Json>
           daily_post_cap?: number
           id?: boolean
           updated_at?: string
@@ -10240,7 +10241,7 @@ export type Database = {
           last_seen: string
           reopen_count: number
           sample: string | null
-          sample_ref: Json
+          sample_ref: NonNullable<Json>
           severity: string
           source: string
           source_kind: string
@@ -10262,7 +10263,7 @@ export type Database = {
           last_seen?: string
           reopen_count?: number
           sample?: string | null
-          sample_ref?: Json
+          sample_ref?: NonNullable<Json>
           severity: string
           source: string
           source_kind: string
@@ -10284,7 +10285,7 @@ export type Database = {
           last_seen?: string
           reopen_count?: number
           sample?: string | null
-          sample_ref?: Json
+          sample_ref?: NonNullable<Json>
           severity?: string
           source?: string
           source_kind?: string
@@ -10483,7 +10484,7 @@ export type Database = {
           initiated_by_user_id: string | null
           is_partial: boolean
           job_id: string | null
-          metadata: Json
+          metadata: NonNullable<Json>
           reason: string | null
           source: string
           stripe_payment_intent_id: string | null
@@ -10498,7 +10499,7 @@ export type Database = {
           initiated_by_user_id?: string | null
           is_partial?: boolean
           job_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           reason?: string | null
           source: string
           stripe_payment_intent_id?: string | null
@@ -10513,7 +10514,7 @@ export type Database = {
           initiated_by_user_id?: string | null
           is_partial?: boolean
           job_id?: string | null
-          metadata?: Json
+          metadata?: NonNullable<Json>
           reason?: string | null
           source?: string
           stripe_payment_intent_id?: string | null
@@ -10808,7 +10809,7 @@ export type Database = {
           initiated_by: string
           initiated_by_user_id: string | null
           job_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           paid_at: string | null
           platform_fee_cents: number
           reversed_at: string | null
@@ -10828,7 +10829,7 @@ export type Database = {
           initiated_by?: string
           initiated_by_user_id?: string | null
           job_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           paid_at?: string | null
           platform_fee_cents?: number
           reversed_at?: string | null
@@ -10848,7 +10849,7 @@ export type Database = {
           initiated_by?: string
           initiated_by_user_id?: string | null
           job_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           paid_at?: string | null
           platform_fee_cents?: number
           reversed_at?: string | null
@@ -10886,7 +10887,7 @@ export type Database = {
           error: string | null
           event_id: string
           event_type: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           received_at: string
           resource_id: string | null
@@ -10897,7 +10898,7 @@ export type Database = {
           error?: string | null
           event_id: string
           event_type: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           received_at?: string
           resource_id?: string | null
@@ -10908,7 +10909,7 @@ export type Database = {
           error?: string | null
           event_id?: string
           event_type?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           received_at?: string
           resource_id?: string | null
@@ -11006,7 +11007,7 @@ export type Database = {
           application_cap_per_minute: number | null
           customer_fee_percent: number
           daily_application_cap: number | null
-          feature_flags: Json
+          feature_flags: NonNullable<Json>
           helper_fee_percent: number
           homes_sale_listing_fee_cents: number
           hybrid_idv_enabled: boolean
@@ -11025,7 +11026,7 @@ export type Database = {
           application_cap_per_minute?: number | null
           customer_fee_percent?: number
           daily_application_cap?: number | null
-          feature_flags?: Json
+          feature_flags?: NonNullable<Json>
           helper_fee_percent?: number
           homes_sale_listing_fee_cents?: number
           hybrid_idv_enabled?: boolean
@@ -11044,7 +11045,7 @@ export type Database = {
           application_cap_per_minute?: number | null
           customer_fee_percent?: number
           daily_application_cap?: number | null
-          feature_flags?: Json
+          feature_flags?: NonNullable<Json>
           helper_fee_percent?: number
           homes_sale_listing_fee_cents?: number
           hybrid_idv_enabled?: boolean
@@ -11064,7 +11065,7 @@ export type Database = {
         Row: {
           error: string | null
           id: string
-          objects: Json
+          objects: NonNullable<Json>
           storage_done_at: string | null
           user_id: string
           wiped_at: string
@@ -11072,7 +11073,7 @@ export type Database = {
         Insert: {
           error?: string | null
           id?: string
-          objects?: Json
+          objects?: NonNullable<Json>
           storage_done_at?: string | null
           user_id: string
           wiped_at?: string
@@ -11080,7 +11081,7 @@ export type Database = {
         Update: {
           error?: string | null
           id?: string
-          objects?: Json
+          objects?: NonNullable<Json>
           storage_done_at?: string | null
           user_id?: string
           wiped_at?: string
@@ -11256,7 +11257,7 @@ export type Database = {
           portfolio_urls: string[] | null
           preferred_helper_id: string | null
           promotions_before_unsubscribe: Json | null
-          saved_helper_seen: Json
+          saved_helper_seen: NonNullable<Json>
           senior_mode: boolean
           share_job_photos: boolean
           show_in_search: boolean
@@ -11369,7 +11370,7 @@ export type Database = {
           portfolio_urls?: string[] | null
           preferred_helper_id?: string | null
           promotions_before_unsubscribe?: Json | null
-          saved_helper_seen?: Json
+          saved_helper_seen?: NonNullable<Json>
           senior_mode?: boolean
           share_job_photos?: boolean
           show_in_search?: boolean
@@ -11482,7 +11483,7 @@ export type Database = {
           portfolio_urls?: string[] | null
           preferred_helper_id?: string | null
           promotions_before_unsubscribe?: Json | null
-          saved_helper_seen?: Json
+          saved_helper_seen?: NonNullable<Json>
           senior_mode?: boolean
           share_job_photos?: boolean
           show_in_search?: boolean
@@ -12156,7 +12157,7 @@ export type Database = {
           address_shared_noticed_at: string | null
           amount_cents: number | null
           created_at: string
-          deductions: Json
+          deductions: NonNullable<Json>
           forwarding_address: string | null
           received_on: string | null
           reminded_stage: number
@@ -12170,7 +12171,7 @@ export type Database = {
           address_shared_noticed_at?: string | null
           amount_cents?: number | null
           created_at?: string
-          deductions?: Json
+          deductions?: NonNullable<Json>
           forwarding_address?: string | null
           received_on?: string | null
           reminded_stage?: number
@@ -12184,7 +12185,7 @@ export type Database = {
           address_shared_noticed_at?: string | null
           amount_cents?: number | null
           created_at?: string
-          deductions?: Json
+          deductions?: NonNullable<Json>
           forwarding_address?: string | null
           received_on?: string | null
           reminded_stage?: number
@@ -12210,7 +12211,7 @@ export type Database = {
           body_sha256: string | null
           change_request: string | null
           created_at: string
-          fields: Json
+          fields: NonNullable<Json>
           home_label: string | null
           id: string
           landlord_consent_at: string | null
@@ -12234,7 +12235,7 @@ export type Database = {
           body_sha256?: string | null
           change_request?: string | null
           created_at?: string
-          fields?: Json
+          fields?: NonNullable<Json>
           home_label?: string | null
           id?: string
           landlord_consent_at?: string | null
@@ -12258,7 +12259,7 @@ export type Database = {
           body_sha256?: string | null
           change_request?: string | null
           created_at?: string
-          fields?: Json
+          fields?: NonNullable<Json>
           home_label?: string | null
           id?: string
           landlord_consent_at?: string | null
@@ -12598,7 +12599,7 @@ export type Database = {
       rental_rent_payments: {
         Row: {
           amount_cents: number
-          corrections: Json
+          corrections: NonNullable<Json>
           created_at: string
           decided_at: string | null
           decline_reason: string | null
@@ -12608,11 +12609,11 @@ export type Database = {
           reported_by: string
           status: string
           tenancy_id: string
-          tenant_disputes: Json
+          tenant_disputes: NonNullable<Json>
         }
         Insert: {
           amount_cents: number
-          corrections?: Json
+          corrections?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           decline_reason?: string | null
@@ -12622,11 +12623,11 @@ export type Database = {
           reported_by: string
           status?: string
           tenancy_id: string
-          tenant_disputes?: Json
+          tenant_disputes?: NonNullable<Json>
         }
         Update: {
           amount_cents?: number
-          corrections?: Json
+          corrections?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           decline_reason?: string | null
@@ -12636,7 +12637,7 @@ export type Database = {
           reported_by?: string
           status?: string
           tenancy_id?: string
-          tenant_disputes?: Json
+          tenant_disputes?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -12697,17 +12698,17 @@ export type Database = {
       }
       rental_rent_sweep_skips: {
         Row: {
-          periods: Json
+          periods: NonNullable<Json>
           tenancy_id: string
           updated_at: string
         }
         Insert: {
-          periods?: Json
+          periods?: NonNullable<Json>
           tenancy_id: string
           updated_at?: string
         }
         Update: {
-          periods?: Json
+          periods?: NonNullable<Json>
           tenancy_id?: string
           updated_at?: string
         }
@@ -13485,19 +13486,19 @@ export type Database = {
           dry_run: boolean
           id: number
           ran_at: string
-          result: Json
+          result: NonNullable<Json>
         }
         Insert: {
           dry_run: boolean
           id?: number
           ran_at?: string
-          result: Json
+          result: NonNullable<Json>
         }
         Update: {
           dry_run?: boolean
           id?: number
           ran_at?: string
-          result?: Json
+          result?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -13617,8 +13618,8 @@ export type Database = {
       shipments: {
         Row: {
           accepted_at: string | null
-          buyer_id: string | null
           attempts: number
+          buyer_id: string | null
           created_at: string
           declutter_order_id: string | null
           delivered_at: string | null
@@ -13627,28 +13628,28 @@ export type Database = {
           idempotency_key: string
           is_seed: boolean
           label_cost_cents: number | null
-          label_path: string | null
-          last_error: string | null
           label_mode: string
-          next_attempt_at: string
-          parcel: Json
+          label_path: string | null
           label_provider: string
+          label_state: string
+          last_error: string | null
+          next_attempt_at: string
+          packed_at: string | null
+          parcel: NonNullable<Json>
           provider_rate_id: string | null
           provider_shipment_id: string | null
           quoted_cents: number
           service: string
-          ship_to: Json
+          ship_to: NonNullable<Json>
           shop_order_id: string | null
-          label_state: string
-          packed_at: string | null
           tracking_code: string | null
           tracking_status: string | null
           updated_at: string
         }
         Insert: {
           accepted_at?: string | null
-          buyer_id?: string | null
           attempts?: number
+          buyer_id?: string | null
           created_at?: string
           declutter_order_id?: string | null
           delivered_at?: string | null
@@ -13657,28 +13658,28 @@ export type Database = {
           idempotency_key: string
           is_seed?: boolean
           label_cost_cents?: number | null
-          label_path?: string | null
-          last_error?: string | null
           label_mode: string
-          next_attempt_at?: string
-          parcel: Json
+          label_path?: string | null
           label_provider?: string
+          label_state?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          packed_at?: string | null
+          parcel: NonNullable<Json>
           provider_rate_id?: string | null
           provider_shipment_id?: string | null
           quoted_cents: number
           service: string
-          ship_to: Json
+          ship_to: NonNullable<Json>
           shop_order_id?: string | null
-          label_state?: string
-          packed_at?: string | null
           tracking_code?: string | null
           tracking_status?: string | null
           updated_at?: string
         }
         Update: {
           accepted_at?: string | null
-          buyer_id?: string | null
           attempts?: number
+          buyer_id?: string | null
           created_at?: string
           declutter_order_id?: string | null
           delivered_at?: string | null
@@ -13687,20 +13688,20 @@ export type Database = {
           idempotency_key?: string
           is_seed?: boolean
           label_cost_cents?: number | null
-          label_path?: string | null
-          last_error?: string | null
           label_mode?: string
-          next_attempt_at?: string
-          parcel?: Json
+          label_path?: string | null
           label_provider?: string
+          label_state?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          packed_at?: string | null
+          parcel?: NonNullable<Json>
           provider_rate_id?: string | null
           provider_shipment_id?: string | null
           quoted_cents?: number
           service?: string
-          ship_to?: Json
+          ship_to?: NonNullable<Json>
           shop_order_id?: string | null
-          label_state?: string
-          packed_at?: string | null
           tracking_code?: string | null
           tracking_status?: string | null
           updated_at?: string
@@ -13786,14 +13787,14 @@ export type Database = {
           id: string
           is_seed: boolean
           label_mode: string
-          parcel: Json
+          parcel: NonNullable<Json>
           preselected: boolean
           provider_rate_id: string
           provider_shipment_id: string
           rate_cents: number
           seller_id: string
           service: string
-          ship_to: Json
+          ship_to: NonNullable<Json>
         }
         Insert: {
           buyer_id: string
@@ -13804,14 +13805,14 @@ export type Database = {
           id?: string
           is_seed?: boolean
           label_mode: string
-          parcel: Json
+          parcel: NonNullable<Json>
           preselected?: boolean
           provider_rate_id: string
           provider_shipment_id: string
           rate_cents: number
           seller_id: string
           service: string
-          ship_to: Json
+          ship_to: NonNullable<Json>
         }
         Update: {
           buyer_id?: string
@@ -13822,14 +13823,14 @@ export type Database = {
           id?: string
           is_seed?: boolean
           label_mode?: string
-          parcel?: Json
+          parcel?: NonNullable<Json>
           preselected?: boolean
           provider_rate_id?: string
           provider_shipment_id?: string
           rate_cents?: number
           seller_id?: string
           service?: string
-          ship_to?: Json
+          ship_to?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -14814,10 +14815,10 @@ export type Database = {
           balance_card_fee_cents: number | null
           balance_cents: number | null
           balance_checkout_session_id: string | null
-          balance_failed_at: string | null
           balance_customer_id: string | null
-          balance_last_error: string | null
+          balance_failed_at: string | null
           balance_lapsed_at: string | null
+          balance_last_error: string | null
           balance_payment_intent_id: string | null
           balance_payment_method_id: string | null
           buyer_id: string | null
@@ -14831,9 +14832,10 @@ export type Database = {
           closed_at: string | null
           created_at: string
           decline_reason: string | null
-          deposit_cents: number | null
           delivery_cents: number
           delivery_miles: number | null
+          deposit_cents: number | null
+          digital_access_revoked_at: string | null
           fulfillment: string
           gift_card_id: string | null
           gift_cents: number
@@ -14845,7 +14847,6 @@ export type Database = {
           hold_release_last_error: string | null
           hold_released_at: string | null
           id: string
-          digital_access_revoked_at: string | null
           is_digital: boolean
           is_seed: boolean
           items_cents: number
@@ -14867,6 +14868,10 @@ export type Database = {
           stripe_payment_intent_id: string | null
           tax_cents: number
           total_cents: number
+          shop_order_balance_open: boolean | null
+          shop_order_deposit_shop_cents: number | null
+          shop_order_shop_cents: number | null
+          shop_order_two_charges: boolean | null
         }
         Insert: {
           accept_by?: string | null
@@ -14876,10 +14881,10 @@ export type Database = {
           balance_card_fee_cents?: number | null
           balance_cents?: number | null
           balance_checkout_session_id?: string | null
-          balance_failed_at?: string | null
           balance_customer_id?: string | null
-          balance_last_error?: string | null
+          balance_failed_at?: string | null
           balance_lapsed_at?: string | null
+          balance_last_error?: string | null
           balance_payment_intent_id?: string | null
           balance_payment_method_id?: string | null
           buyer_id?: string | null
@@ -14893,9 +14898,10 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           decline_reason?: string | null
-          deposit_cents?: number | null
           delivery_cents?: number
           delivery_miles?: number | null
+          deposit_cents?: number | null
+          digital_access_revoked_at?: string | null
           fulfillment?: string
           gift_card_id?: string | null
           gift_cents?: number
@@ -14907,7 +14913,6 @@ export type Database = {
           hold_release_last_error?: string | null
           hold_released_at?: string | null
           id?: string
-          digital_access_revoked_at?: string | null
           is_digital?: boolean
           is_seed?: boolean
           items_cents: number
@@ -14938,10 +14943,10 @@ export type Database = {
           balance_card_fee_cents?: number | null
           balance_cents?: number | null
           balance_checkout_session_id?: string | null
-          balance_failed_at?: string | null
           balance_customer_id?: string | null
-          balance_last_error?: string | null
+          balance_failed_at?: string | null
           balance_lapsed_at?: string | null
+          balance_last_error?: string | null
           balance_payment_intent_id?: string | null
           balance_payment_method_id?: string | null
           buyer_id?: string | null
@@ -14955,9 +14960,10 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           decline_reason?: string | null
-          deposit_cents?: number | null
           delivery_cents?: number
           delivery_miles?: number | null
+          deposit_cents?: number | null
+          digital_access_revoked_at?: string | null
           fulfillment?: string
           gift_card_id?: string | null
           gift_cents?: number
@@ -14969,7 +14975,6 @@ export type Database = {
           hold_release_last_error?: string | null
           hold_released_at?: string | null
           id?: string
-          digital_access_revoked_at?: string | null
           is_digital?: boolean
           is_seed?: boolean
           items_cents?: number

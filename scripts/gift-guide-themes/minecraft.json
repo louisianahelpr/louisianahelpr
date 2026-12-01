@@ -140,7 +140,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "minecraft-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids",
+   "age": "6+",
    "ownerAdd": true
   },
   {
@@ -156,7 +156,7 @@
    "section": "Stocking stuffers under $10",
    "sectionId": "minecraft-stocking-stuffers-under-10",
    "commission": 6,
-   "age": "kids",
+   "age": "6+",
    "ownerAdd": true
   },
   {
@@ -513,7 +513,7 @@
    "sectionId": "minecraft-stocking-stuffers-under-10",
    "was": 12.99,
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MCK15",
@@ -545,7 +545,7 @@
    "sectionId": "minecraft-stocking-stuffers-under-10",
    "was": 12.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-12"
   },
   {
    "id": "MCM04",
@@ -921,7 +921,7 @@
    "section": "Toys and role play",
    "sectionId": "minecraft-toys-and-role-play",
    "commission": 6,
-   "age": "kids",
+   "age": "8+",
    "ownerAdd": true
   },
   {
@@ -1348,7 +1348,7 @@
    "sectionId": "minecraft-lego",
    "was": 19.99,
    "commission": 16,
-   "age": "kids",
+   "age": "7+",
    "ownerAdd": true
   },
   {
@@ -1364,7 +1364,7 @@
    "section": "LEGO",
    "sectionId": "minecraft-lego",
    "commission": 6,
-   "age": "kids",
+   "age": "7+",
    "ownerAdd": true
   },
   {
@@ -1380,7 +1380,7 @@
    "section": "LEGO",
    "sectionId": "minecraft-lego",
    "commission": 6,
-   "age": "kids",
+   "age": "8+",
    "ownerAdd": true
   },
   {
@@ -1397,7 +1397,7 @@
    "sectionId": "minecraft-lego",
    "was": 29.99,
    "commission": 10.5,
-   "age": "kids",
+   "age": "9+",
    "ownerAdd": true
   },
   {
@@ -1414,7 +1414,7 @@
    "sectionId": "minecraft-lego",
    "was": 39.99,
    "commission": 16,
-   "age": "kids",
+   "age": "10+",
    "ownerAdd": true
   },
   {
@@ -1430,7 +1430,7 @@
    "section": "LEGO",
    "sectionId": "minecraft-lego",
    "commission": 6,
-   "age": "kids",
+   "age": "12+",
    "ownerAdd": true
   },
   {
@@ -1446,7 +1446,7 @@
    "section": "LEGO",
    "sectionId": "minecraft-lego",
    "commission": 6,
-   "age": "kids",
+   "age": "10+",
    "ownerAdd": true
   },
   {
@@ -1463,7 +1463,7 @@
    "sectionId": "minecraft-lego",
    "was": 49.99,
    "commission": 6,
-   "age": "kids",
+   "age": "8+",
    "ownerAdd": true
   },
   {
@@ -1480,7 +1480,7 @@
    "sectionId": "minecraft-lego",
    "was": 15.99,
    "commission": 4,
-   "age": "kids",
+   "age": "7+",
    "ownerAdd": true
   },
   {
@@ -1543,7 +1543,8 @@
    "section": "LEGO",
    "sectionId": "minecraft-lego",
    "was": 29.99,
-   "commission": 6
+   "commission": 6,
+   "age": "8+"
   },
   {
    "id": "MCL03",
@@ -1557,7 +1558,8 @@
    "priceAt": "2026-11-24",
    "section": "LEGO",
    "sectionId": "minecraft-lego",
-   "commission": 6
+   "commission": 6,
+   "age": "8+"
   },
   {
    "id": "MCL04",
@@ -2758,7 +2760,7 @@
    "sectionId": "minecraft-clothes-and-slippers",
    "was": 34.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-20"
   },
   {
    "id": "MCK03",
@@ -2788,7 +2790,7 @@
    "section": "Clothes and slippers",
    "sectionId": "minecraft-clothes-and-slippers",
    "commission": 12,
-   "age": "kids"
+   "age": "6-20"
   },
   {
    "id": "MCK07",
@@ -2804,7 +2806,7 @@
    "sectionId": "minecraft-clothes-and-slippers",
    "was": 18.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-12"
   },
   {
    "id": "MCK08",
@@ -2819,7 +2821,7 @@
    "section": "Clothes and slippers",
    "sectionId": "minecraft-clothes-and-slippers",
    "commission": 12,
-   "age": "kids"
+   "age": "4-12"
   },
   {
    "id": "MCK11",
@@ -2866,7 +2868,7 @@
    "sectionId": "minecraft-clothes-and-slippers",
    "was": 42,
    "commission": 12,
-   "age": "kids"
+   "age": "6-12"
   },
   {
    "id": "MCK16",
@@ -2914,7 +2916,7 @@
    "sectionId": "minecraft-clothes-and-slippers",
    "was": 18.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-12"
   },
   {
    "id": "MCK25",
@@ -2945,7 +2947,7 @@
    "section": "Clothes and slippers",
    "sectionId": "minecraft-clothes-and-slippers",
    "commission": 12,
-   "age": "kids"
+   "age": "8-20"
   },
   {
    "id": "MCK29",
@@ -2977,7 +2979,7 @@
    "sectionId": "minecraft-clothes-and-slippers",
    "was": 49.99,
    "commission": 12,
-   "age": "kids"
+   "age": "4-20"
   },
   {
    "id": "MCM02",
@@ -3617,7 +3619,7 @@
    "section": "Big gifts",
    "sectionId": "minecraft-big-gifts",
    "commission": 6,
-   "age": "kids",
+   "age": "6-9",
    "ownerAdd": true
   },
   {

@@ -542,8 +542,10 @@ describe("gift guides: one guide at /gift-guides/<slug>", () => {
       // is pinned by giftGuidePrices1126 and giftGuidePriceSort1121.
       const unused = new Set(g.picks.map((_, k) => k));
       rows.forEach((li) => {
-        const a = li.querySelector("a")!;
-        const i = [...unused].find((k) => g.picks[k].href === a.getAttribute("href") && (a.textContent ?? "").includes(g.picks[k].name));
+        // Walk 12-1 #170 (2026-12-01): a sponsor whose only link is our own /25days page is a plain (unlinked) row; it matches by name.
+        const a = li.querySelector<HTMLElement>("[data-gift-title-link]")!;
+        const hrefOf = (k: number) => (a.hasAttribute("data-gift-no-link") ? null : g.picks[k].href);
+        const i = [...unused].find((k) => hrefOf(k) === a.getAttribute("href") && (a.textContent ?? "").includes(g.picks[k].name));
         expect(i, `${g.slug}: ${a.getAttribute("href")}`).toBeDefined();
         unused.delete(i!);
         const img = a.querySelector("img.gg-thumb");

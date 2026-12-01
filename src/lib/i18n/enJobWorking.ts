@@ -41,6 +41,11 @@ export const enJobWorking = {
   "jw.share.copied": "Link copied to clipboard",
   "jw.share.share": "Share this job",
   "jw.share.copy": "Copy a link to this job",
+  "jw.message": "Message",
+  "jw.messageAria": "Message the person who posted this job",
+  "jw.messageThem": "Message them",
+  "jw.messageName": "Message {name}",
+  "jw.messagePoster": "Message the person who posted it",
 } as const;
 
 addEnglish(enJobWorking);

@@ -342,7 +342,8 @@ describe("her ShopMy saves for Him and Kids (11-21)", () => {
         expect(p, r.name).toBeDefined();
         // A price that changed on 11-26 (guides audit 1126) shows that read and day.
         if (price1126(r.href) !== undefined) {
-          expect([p?.price, p?.priceAt], r.name).toEqual([price1126(r.href), PRICES_AT_1126]);
+          // A later same-price re-check (12-01 sweep) moves only the day.
+          expect([p?.price, p?.priceAt], r.name).toEqual([price1126(r.href), recheckedPriceAt(r.href, price1126(r.href), PRICES_AT_1126)]);
           expect(HIM_KIDS_STORES[r.store], r.store).toBeTruthy();
           continue;
         }
@@ -409,7 +410,7 @@ describe("the generator sets Him and Kids last", () => {
     const stores: Record<string, { name: string; hosts: string[] }> = { "store-dillards": { name: "Dillard's", hosts: ["www.dillards.com"] } };
     const out = applyHimKids1121(pages, stores);
     expect(out.him).toEqual({ before: 1, after: HIM_1121.length + HIM_ADDS_1122.length + HIM_POPULAR_1122.length + HIM_KEEPS_1123.length + HIM_LINKS_1123.length + HIM_WALMART_1123.length + HIM_ADDS_1124.length - 9 }); // - his 9 sold-out picks hidden 12-01 (6 round 1, 3 round 2) (scripts/giftGuideSoldOut1201.mjs)
-    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 13); // - 13 sold-out Kids picks hidden 12-01 (8 round 1 after the 3 Walmart size swaps came back, 3 round 2, and the Quest and Toniebox once off the Kids cover)
+    expect(pages.kids.length).toBe(KIDS_1121.length + KIDS_ADDS_1122.length + KIDS_POPULAR_1122.length + KIDS_KEEPS_1123.length + KIDS_LINKS_1123.length + KIDS_ADDS_1124.length - MOVED_TO_THEME.size - 14); // - 14 sold-out Kids picks hidden 12-01 (8 round 1 after the 3 Walmart size swaps came back, 3 round 2, the Quest and Toniebox once off the Kids cover, and the Crocs Jibbitz bows from the guides audit 12-01 A1-3)
     expect(pages.her).toEqual([{ name: "keep" }]);
     expect(stores["store-dillards"]).toEqual({ name: "Dillard's", hosts: ["go.shopmy.us", "www.dillards.com"] });
     expect(stores["store-exclusive-beauty-club"]).toEqual({ name: "Exclusive Beauty Club", hosts: ["go.shopmy.us"] });
@@ -435,20 +436,21 @@ describe("the generator sets Him and Kids last", () => {
  * A code rides WITH its item (owner 2026-11-21 ~10 PM, via lead: "you can put the code with the item but no we dont need
  * a long list of codes on each guide only if we have a code should you put it with the items"): the XTRATUF Ankle Deck
  * Boots at xtratuf.com (the Chocolate/Tan Ankle Deck Boot, and since the 11-21 night rate switches the Mossy Oak Bottomland,
- * Wheelhouse and Fleece Lined boots) carry XT25 with its last day (the card hides the chip after Nov 29); no other Him
+ * Wheelhouse and Fleece Lined boots) carry XTRATUF's running code with its last day (XT25 to Nov 29; since guides audit 12-01
+ * B4, CYBER20 to Dec 6; the card hides the chip after codeEnds); no other Him
  * pick carries a code, and on Kids only the two Camp Snap 2 rows (11-22) carry her Camp Snap code LEXILOMBAS7.
- * @mutate scripts/giftGuideHimKids1121.mjs | sortPrice: 115, price: 115, commission: 15, type: "boots", code: "XT25", codeEnds: "2026-11-29" } | sortPrice: 115, price: 115, commission: 15, type: "boots" }
+ * @mutate scripts/giftGuideHimKids1121.mjs | sortPrice: 115, price: 115, commission: 15, type: "boots", code: "CYBER20", codeEnds: "2026-12-06" } | sortPrice: 115, price: 115, commission: 15, type: "boots" }
  */
 describe("the XTRATUF code chip on For Him (owner 11-21)", () => {
-  it("every xtratuf.com boot carries XT25, ending Nov 29, on the page and in the module, and nothing else does but the Muck Arctic Pro's TAKE25", () => {
+  it("every xtratuf.com boot carries CYBER20, ending Dec 6, on the page and in the module, and nothing else does but the Muck Arctic Pro's CYBER", () => {
     type Coded = Pick & { code?: string; codeEnds?: string };
     for (const list of [chunk("him") as Coded[], him1121Picks() as Coded[]]) {
       const coded = list.filter((p) => p.code);
       expect(coded.map((p) => [p.name, p.store, p.code, p.codeEnds, p.price]).sort()).toEqual([
-        ["XTRATUF Ankle Deck Boot", "store-xtratuf", "XT25", "2026-11-29", 115],
-        ["XTRATUF Mossy Oak Bottomland Ankle Deck Boot", "store-xtratuf", "XT25", "2026-11-29", 125],
-        // 11-24: the Arctic Pro moved to muckbootcompany.com (scripts/giftGuideOwner1124.mjs), where Muck Boot's TAKE25 works.
-        ["Muck Arctic Pro Boot", "store-muck-boot", "TAKE25", "2026-11-28", 195],
+        ["XTRATUF Ankle Deck Boot", "store-xtratuf", "CYBER20", "2026-12-06", 115],
+        ["XTRATUF Mossy Oak Bottomland Ankle Deck Boot", "store-xtratuf", "CYBER20", "2026-12-06", 125],
+        // 11-24: the Arctic Pro moved to muckbootcompany.com (scripts/giftGuideOwner1124.mjs), where Muck Boot's sitewide code works (CYBER since TAKE25 ended Nov 28).
+        ["Muck Arctic Pro Boot", "store-muck-boot", "CYBER", "2026-12-06", 195],
       ].sort());
       expect(list.filter((p) => p.store === "store-xtratuf").length).toBe(coded.filter((p) => p.store === "store-xtratuf").length);
       for (const p of coded.filter((x) => x.store === "store-xtratuf")) {
@@ -457,7 +459,7 @@ describe("the XTRATUF code chip on For Him (owner 11-21)", () => {
       }
     }
     // Kids: the two Camp Snap 2 colors (11-22, campsnapphoto.com), with her Camp Snap code (no end date), and since the
-    // owner's Louisiana adds (11-22 PM) the Big Kids Ankle Deck Boot at xtratuf.com ($44.99, cheaper so first) with XT25.
-    expect((chunk("kids") as Coded[]).filter((p) => p.code).map((p) => [p.store, p.code, p.codeEnds])).toEqual([["store-xtratuf", "XT25", "2026-11-29"], ["store-camp-snap", "LEXILOMBAS7", undefined], ["store-camp-snap", "LEXILOMBAS7", undefined]]);
+    // owner's Louisiana adds (11-22 PM) the Big Kids Ankle Deck Boot at xtratuf.com ($44.99, cheaper so first) with XTRATUF's running code (CYBER20 since 12-01).
+    expect((chunk("kids") as Coded[]).filter((p) => p.code).map((p) => [p.store, p.code, p.codeEnds])).toEqual([["store-xtratuf", "CYBER20", "2026-12-06"], ["store-camp-snap", "LEXILOMBAS7", undefined], ["store-camp-snap", "LEXILOMBAS7", undefined]]);
   });
 });

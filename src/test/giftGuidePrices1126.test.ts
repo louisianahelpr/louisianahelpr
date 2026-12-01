@@ -14,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PRICES_1126, PRICES_AT_1126 } from "../../scripts/giftGuidePrices1126.mjs";
+import { recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { themeChunkPicks } from "../../scripts/giftGuideThemePicks.mjs";
@@ -76,15 +77,16 @@ describe("11-26 price changes on Her, Him and Kids", () => {
   const reread1201 = (key: string) => Object.keys(PRICES_1201).some((h) => h.includes(key));
   const hidden1201 = (key: string) => Object.keys(SOLD_OUT_1201).some((h) => h.includes(key));
   it("the 11-26 re-reads that moved again 12-01, or sold out, are exactly these", () => {
-    expect(READ.filter(([, key]) => reread1201(key)).map(([, , , name]) => name).sort()).toEqual(["Apple AirPods Pro 3", "Gerber Shard", "Hanes Men's Undershirt", "JEIBKOUY Oversized Camo Hoodie", "Loritta Long Plaid Winter Scarf", "Maybelline Mascara Holiday Gift Set", "Ontel Battery Daddy", "Palmetto Wood Shop", "She's Birdie"]);
+    expect(READ.filter(([, key]) => reread1201(key)).map(([, , , name]) => name).sort()).toEqual(["Apple AirPods Pro 3", "Bear Paws", "Gerber Shard", "Gun Cleaning Patches", "HOOEY", "Hanes Men's Undershirt", "JEIBKOUY Oversized Camo Hoodie", "Klola", "Little King LSU Tigers", "Loritta Long Plaid Winter Scarf", "Maybelline Mascara Holiday Gift Set", "Ontel Battery Daddy", "Oversized Mockneck Striped Sweatshirt", "Palmetto Wood Shop", "Personalized Striped Monogram Makeup Pouch", "Piggy Bank ATM", "Pilot G2", "ReachMe Womens Sherpa", "She's Birdie", "Taba Squishies", "Talk About Good II", "Too Faced Born This Way"]); // + 13 read again 12-01 by the guides audit A1 (a new price, or the same price re-dated)
     expect(READ.filter(([, key]) => hidden1201(key)).map(([, , , name]) => name).sort()).toEqual(["Matador Global Travel Adapter", "Sol de Janeiro"]);
   });
-  it.each(READ.filter(([, key]) => !movedToWalmart(key) && !reread1201(key) && !hidden1201(key)))("%s %s shows %d dated 11-26 (chunk and builder)", (g, key, price, name) => {
+  it.each(READ.filter(([, key]) => !movedToWalmart(key) && !reread1201(key) && !hidden1201(key)))("%s %s shows %d dated 11-26, or a later same-price re-check (chunk and builder)", (g, key, price, name) => {
     for (const list of [chunk(g), built[g]]) {
       const hits = list.filter((p) => p.href.includes(key));
       expect(hits.length, name).toBe(1);
       expect(hits[0].name.startsWith(name), hits[0].name).toBe(true);
-      expect([hits[0].price, hits[0].priceAt]).toEqual([price, PRICES_AT_1126]);
+      // A same-price re-check on 12-01 (scripts/giftGuidePriceRecheck.mjs) moves only the day.
+      expect([hits[0].price, hits[0].priceAt]).toEqual([price, recheckedPriceAt(hits[0].href, price, PRICES_AT_1126)]);
     }
   });
   it("the committed chunks are what the builders write", () => {

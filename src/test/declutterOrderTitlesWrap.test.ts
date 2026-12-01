@@ -4,7 +4,7 @@
  * (DeclutterOffersSection) wrap to two lines (line-clamp-2, break-words) instead of a one-line ellipsis (truncate).
  *
  * @mutate src/components/declutter/OrderCardHead.tsx |         <p className="line-clamp-2 break-words text-ds-15 font-semibold leading-snug" title={title}>{title}</p> |         <p className="truncate text-ds-15 font-semibold" title={title}>{title}</p>
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | className="line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}> | className="text-ds-15 font-semibold truncate block" title={o.item_title}>
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | title={o.item_title}><span className="line-clamp-2 break-words">{o.item_title}</span></Link> | title={o.item_title}><span className="truncate block">{o.item_title}</span></Link>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,9 +23,10 @@ describe("F408: Declutter order and offer titles wrap to two lines, never an ell
     expect(cls).not.toContain("truncate");
   });
 
-  it("the offer row's title link is line-clamp-2 break-words, not truncate", () => {
+  // Review of audit 12-1 #142: the clamp sits on the link's inner span (a clamp on the link-standard link clips its 44px ::before).
+  it("the offer row's title (the link's inner span) is line-clamp-2 break-words, not truncate", () => {
     const src = read("src/components/declutter/DeclutterOffersSection.tsx");
-    const m = src.match(/<Link to=\{`\/declutter\/item\/\$\{o\.item_id\}`\} className="([^"]*)" title=\{o\.item_title\}>/);
+    const m = src.match(/<Link to=\{`\/declutter\/item\/\$\{o\.item_id\}`\} className="[^"]*" title=\{o\.item_title\}><span className="([^"]*)">\{o\.item_title\}<\/span><\/Link>/);
     expect(m, "offer title link").not.toBeNull();
     const cls = m![1].split(/\s+/);
     expect(cls).toContain("line-clamp-2");

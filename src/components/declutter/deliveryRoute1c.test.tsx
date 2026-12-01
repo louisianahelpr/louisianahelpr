@@ -7,7 +7,10 @@
  *        the photo step only on the stop card.
  *
  * @mutate src/lib/declutter/route.ts |   const unique = addressed.filter((a, i) => i === 0 \|\| !same(a, addressed[i - 1])); |   const unique = addressed;
- * @mutate src/components/declutter/DeliveryRoute.tsx |               : maps.count === 1 ? "Opens the stop." : `Opens all ${maps.count} stops in this order.`} |               : `Opens all ${maps.count} ${maps.count === 1 ? "stop" : "stops"} in this order.`}
+ * @mutate src/components/declutter/DeliveryRoute.tsx | : maps.count === 1 ? "Opens the stop." : maps.count === 2 | : maps.count === 0 ? "Opens the stop." : maps.count === 2
+ * Audit 12-1 #204: a pickup with no window said "Drop off about …, any time after the pickup"; 2 stops said "Opens all 2".
+ * @mutate src/components/declutter/DeliveryRoute.tsx |               : pickup ? <>Pick up any time now</> |               : false ? <>Pick up any time now</>
+ * @mutate src/components/declutter/DeliveryRoute.tsx | maps.count === 2 ? "Opens both stops in this order." : | maps.count === -2 ? "Opens both stops in this order." :
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |       map.current.showItems(pins, fitOptions(mk)); |       map.current.showItems(pins);
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |   const pinned = useMemo(() => routeVisits(stops).map((v) => v[0]).filter((s) => s.lat !== null && s.lng !== null), [stops]); |   const pinned = useMemo(() => stops.filter((s) => s.lat !== null && s.lng !== null), [stops]);
  * @mutate src/components/declutter/DeliveryRoute.tsx |   const visits = routeVisits(stops); |   const visits = stops.map((s) => [s]);
@@ -132,5 +135,16 @@ describe("My route (audit 1c D3-2, D3-9)", () => {
     expect(screen.getAllByLabelText(/Picked up: a photo of the item/)).toHaveLength(1);
     const list = screen.getByRole("list", { name: "Stops in order" });
     expect(within(list).getByLabelText(/Picked up: a photo of the item/)).toBeInTheDocument();
+  });
+
+  it("audit 12-1 #204: a pickup with no window says 'Pick up any time now', never drop-off words; 2 stops say 'both'", async () => {
+    state.route = { miles: 3.3, drive_minutes: 20, finish_at: null, stops: [
+      stop({ seq: 1, task_id: "t1", slot_start: null, slot_end: null }),
+      stop({ seq: 2, task_id: "t1", kind: "dropoff", address: "22 Buyer Ln", lat: 30.5, lng: -91.1, place: "door" }),
+    ] };
+    show();
+    expect(await screen.findByText(/Pick up any time now/)).toBeInTheDocument();
+    expect(screen.getAllByText(/any time after the pickup/)).toHaveLength(1);
+    expect(screen.getByText(/Opens both stops in this order\./)).toBeInTheDocument();
   });
 });

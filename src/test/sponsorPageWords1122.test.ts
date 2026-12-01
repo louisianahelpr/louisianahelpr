@@ -1,4 +1,4 @@
-// @mutate src/content/sponsorPage.ts | prize: "B.Skin Tight marine collagen + electrolyte drink" | prize: "Active Beauty product"
+// @mutate src/content/sponsorPage.ts | brand: "Active Beauty", prize: "Active Beauty gift" | brand: "Active Beauty", prize: "B.Skin Tight marine collagen + electrolyte drink"
 // @mutate src/content/sponsorPage.ts | showAll: "Show all {n} sponsors" | showAll: "Show all {n} partners"
 // @mutate src/pages/sponsor/sponsor.css | a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44px; } | a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 26px; }
 // @mutate src/pages/sponsor/sponsor.css | .lh25-business-ask a { color: var(--ox); font-weight: 700; white-space: nowrap; } | .lh25-business-ask a { color: var(--ox); font-weight: 700; }
@@ -22,8 +22,9 @@ describe("/25days words and tap targets (audit 1122 #24)", () => {
     expect(css).toMatch(/\.lh25-business-ask \{[^}]*padding: 0 16px;/);
     expect(css).toMatch(/\.lh25-business-ask a \{[^}]*white-space: nowrap;/);
   });
-  it("Active Beauty's prize is the real one from the tracker", () => {
-    expect(copy).toContain('brand: "Active Beauty", prize: "B.Skin Tight marine collagen + electrolyte drink"');
+  it("Active Beauty's prize is the tracker's, never a product they did not confirm (readiness 12-1)", () => {
+    expect(copy).toContain('brand: "Active Beauty", prize: "Active Beauty gift"');
+    expect(copy).not.toContain("B.Skin Tight");
   });
   it("a linked sponsor name is 44px tall", () => {
     expect(css).toMatch(/a\.lh25-lineup-brand \{[^}]*min-height: 44px;/);

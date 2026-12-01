@@ -2,7 +2,7 @@
  * Signup-confusion 11-19 (a real visitor, owner report): "tried creating an account on our website and it wouldn't let
  * him; it kept going back to the same page." Prod auth logs, 11-20 02:16-02:17 UTC, one phone: three POST /token
  * grant_type=password -> 400 "Invalid login credentials", then POST /recover, and NO /signup. He was on Log in
- * believing it was sign-up. After each miss Log in said "That email or password doesn't match. Give it another try."
+ * believing it was sign-up. After each miss Log in said "That email or password doesn’t match. Give it another try."
  * and offered only a big "Forgot your password?" button, which is exactly where he went; the one way to sign-up was a
  * small line at the bottom, under the Apple and Google buttons.
  *

@@ -6,7 +6,7 @@
  *
  * @mutate supabase/migrations/20260924061853_reports_per_reporter_rate_limit.sql | IF v_hour >= 10 OR v_day >= 30 THEN  -- TS-012 cap | IF false THEN  -- TS-012 cap
  * @mutate src/components/ReportDialog.tsx | toast.error(reportSubmitError(error, t("rep.failed"))); | toast.error(t("rep.failed"));
- * @mutate src/components/profile/SupportInline.tsx | toast.error(reportSubmitError(error, "We couldn’t send that. Please try again.")); | toast.error("We couldn’t send that. Please try again.");
+ * @mutate src/components/profile/SupportInline.tsx | toast.error(reportSubmitError(error, wordInLang("acct.help.sendFailed", "We couldn’t send that. Please try again."))); | toast.error(wordInLang("acct.help.sendFailed", "We couldn’t send that. Please try again."));
  * @mutate src/lib/reportErrors.ts | if (error?.message?.includes("report_rate_limited")) { | if (false) {
  */
 import { readFileSync, statSync } from "node:fs";

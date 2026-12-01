@@ -2654,14 +2654,16 @@ for (const slug of Object.keys(pageList)) {
  *     slugs fold into one page (STORE_MERGES); Amazon and Walmart keep their first STORE_CAP picks; REI lists no hiking gear;
  *   - _owner-excludes.json names leave every page; _owner-picks.json leads each guide it names, exempt from every rule.
  */
+// Guides audit 12-01 B9: Kate Spade Outlet is its own store (its links, prices and stock are the outlet's, not
+// katespade.com's), so it no longer folds into Kate Spade New York.
 export const STORE_MERGES = { "store-anker-us": "store-anker", "store-barefootdreams": "store-barefoot-dreams", "store-erincondren": "store-erin-condren",
   "store-elysebreannedesign": "store-elyse-breanne-design", "store-flauntcases": "store-flaunt", "store-glowrecipe": "store-glow-recipe", "store-rhodeskin": "store-rhode-skin",
   "store-rebeccaillustrated": "store-rebecca-illustrated", "store-mykitsch": "store-kitsch", "store-shopfavoritedaughter": "store-favorite-daughter",
-  "store-katespadeoutlet": "store-kate-spade-new-york", "store-american-eagle": "store-ae",
+  "store-american-eagle": "store-ae",
   // 1530 train (lead 11-19: "merge duplicate store slugs into one canonical page"), found by comparing every store slug
   // with its punctuation, "saint"/"st" and "and" removed; each old slug redirects (MERGED_GUIDES in giftGuideCatalog.ts).
   "store-casemate": "store-case-mate", "store-parachutehome": "store-parachute-home", "store-melissaanddoug": "store-melissa-and-doug",
-  "store-peakdesign": "store-peak-design", "store-kate-spade-outlet": "store-kate-spade-new-york", "store-warbyparker": "store-warby-parker",
+  "store-peakdesign": "store-peak-design", "store-warbyparker": "store-warby-parker",
   "store-southerntide": "store-southern-tide", "store-saint-bernard": "store-st-bernard", "store-stbernard": "store-st-bernard",
   "store-papersourcecom": "store-paper-source", "store-lillypulitzer": "store-lilly-pulitzer", "store-llbean": "store-ll-bean",
   "store-riflepaperco": "store-rifle-paper-co", "store-soldejaneiro": "store-sol-de-janeiro", "store-rmsbeauty": "store-rms-beauty",

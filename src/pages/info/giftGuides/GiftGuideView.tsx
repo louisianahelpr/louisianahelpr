@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
@@ -41,6 +41,7 @@ import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
 import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
+import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -101,8 +102,12 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
 
 const SPONSORS_PAGE = "25-days-sponsors";
 const SPONSORS_PAGE_HIDDEN_BADGES: readonly string[] = ["sponsor", "shop-louisiana"];
-/** Our own 25 Days page, where a sponsor with no site or page of its own links. */
-const OUR_25_DAYS_PAGE = /^https:\/\/www\.louisianahelpr\.com\/25days(?:[/?#]|$)/;
+
+/** A pick's photo-and-name block: the outbound link, or (`plain`, a sponsor with no page of its own) the same block with no link. */
+function PickLink({ href, plain, children }: { href: string; plain: boolean; children: ReactNode }) {
+  if (plain) return <div className="gg-item gg-item-plain" data-gift-title-link="" data-gift-no-link="">{children}</div>;
+  return <GiftOut href={href} className="gg-item" data-gift-title-link="">{children}</GiftOut>;
+}
 
 /** `rank` (the landing's Top 10, owner 11-21 evening "number the top 10 gifts"): a numeral badge on the photo's corner and "1." in the link's name. */
 /** `similar` false (the landing's Top 10 and Swipe's saved grid): no "shop similar" (owner 2026-11-24 10:36 AM: "Shop
@@ -127,15 +132,17 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // Owner 11-22 (consistency audit #9, "Show the gift type"): a sponsors-page row with no price shows its gift type
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
-  // Consistency audit 1122 #10: a sponsor with no page of its own links our 25 Days page, and the row says so.
-  const toOurPage = OUR_25_DAYS_PAGE.test(pick.href);
+  // Walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor with no page of its own
+  // keeps its row (photo, name, gift type, heart) but the row is not a link. It used to open our 25 Days page in a new
+  // tab marked rel="sponsored" (consistency audit 1122 #10).
+  const toOurPage = isOur25DaysPage(pick.href);
   return (
     // A guide row carries its own #link (pickAnchor), the one a search result opens (guide audit 1123 I2).
     <li data-gift-pick="" id={guide && rank === undefined ? pickAnchor(pick.name) : undefined}>
       {/* Owner 2026-11-21: "remove the shop at button, when they click the title of the image it will go there to the
           link". ONE link holds the photo and the name (calm: underlined on hover and focus only); the heart stays its
           own 44px button outside it. A screen reader hears "<name> (On <store>) ~$24 (opens in a new tab)". */}
-      <GiftOut href={pick.href} className="gg-item" data-gift-title-link="">
+      <PickLink href={pick.href} plain={toOurPage}>
         {rank !== undefined && <span className="gg-rank" aria-hidden="true" data-gift-rank={rank}>{rank}</span>}
         <PickThumb pick={pick} eager={eager} />
         {/* Owner 2026-11-21 ("how can we polish the listings so they aren't so busy looking? maybe remove the subtitle
@@ -143,7 +150,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
             the price alone. No why-line and no "On <store>"; the store is still said to screen readers (sr-only). */}
         <span className="gg-nm">
           <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{pick.name}</span>
-          {toOurPage ? <span className="sr-only">{` (${G.onOur25DaysPage})`}</span> : <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
+          {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
@@ -154,8 +161,8 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
             </span>
           )}
         </span>
-        <span className="sr-only"> ({G.newTab})</span>
-      </GiftOut>
+        {!toOurPage && <span className="sr-only"> ({G.newTab})</span>}
+      </PickLink>
       <Heart saved={saved} label={WISH.saveForLabel(pick.name)} onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped(togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) })); }} className="gg-heart-pick" />
       {/* Owner 2026-11-21 (Amazon Buy Now): an Amazon item gets a small cart icon that puts it straight in the shopper's
           Amazon cart, credited to our tag (src/lib/retailerCart.ts). Its own 44px link, outside the card link, like the

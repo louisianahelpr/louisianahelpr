@@ -23,6 +23,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { CUTOUT_BASE } from "../../scripts/giftGuideCutouts1120.mjs";
@@ -232,7 +233,7 @@ const STEALS: [string, string, string, number, number, string][] = [
   ["kids", sm("110137252"), "store-crocs", 10, 25, "Crocs Kids' Classic Cozzzy Slipper"],
   ["her", sm("110137387"), "store-lululemon", 12, 9, "lululemon Mini Everywhere Belt Bag Keychain"],
   ["her", sm("110137457"), "store-lululemon", 12, 9, "lululemon Logo Bead Hair Ties, 3 Pack"],
-  ["her", sm("110137572"), "store-kate-spade-new-york", 16, 29, "Kate Spade Lucy Wristlet, Black"],
+  ["her", sm("110137572"), "store-kate-spade-outlet", 16, 29, "Kate Spade Lucy Wristlet, Black"],
   ["her", "https://mavely.app.link/wb8BXrxck8b", "store-jcpenney", 10.5, 7.99, "North Pole Trading Co. Holiday Velvet Plush Throw, Trees"],
   ["her", "https://mavely.app.link/vRv8iAthk8b", "store-kohls", 10.5, 1.99, "SHINE Women's Holiday Crew Socks, Santa"],
   ["her", "https://mavely.app.link/n2955rKik8b", "store-jcpenney", 10.5, 29.99, "Beautyrest Ultrasoft Plush Heated Throw, Gray Fairisle"],];
@@ -281,7 +282,7 @@ describe("owner 11-24: higher-commission switches", () => {
         expect(rows.length, `${guide}: ${to}`).toBe(1);
         // A price that changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
         const now12 = price1201(rows[0].href);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price: now12 ?? price, priceAt: now12 === undefined ? "2026-11-24" : PRICES_AT_1201 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now12 ?? price, priceAt: now12 === undefined ? recheckedPriceAt(to, price, "2026-11-24") : PRICES_AT_1201 }); // or a later same-price re-check
         // Amazon's photo is allowed only on an Amazon link: every switched pick shows a store photo, cut out.
         expect(String(rows[0].image)).not.toMatch(/amazon/);
         expectCutout(rows[0]);
@@ -290,8 +291,8 @@ describe("owner 11-24: higher-commission switches", () => {
     }
   });
 
-  it("the Muck Arctic Pro carries Muck Boot's TAKE25 code, and the measured no-switch picks keep their links", () => {
-    for (const list of [chunk("him"), built.him]) expect(list.find((p) => p.href === sm("110119003")), "Muck").toMatchObject({ code: "TAKE25", codeEnds: "2026-11-28" });
+  it("the Muck Arctic Pro carries Muck Boot's running code (CYBER through Dec 6; TAKE25 ended Nov 28), and the measured no-switch picks keep their links", () => {
+    for (const list of [chunk("him"), built.him]) expect(list.find((p) => p.href === sm("110119003")), "Muck").toMatchObject({ code: "CYBER", codeEnds: "2026-12-06" });
     // A kept pick sold out on 12-01 is hidden until back (scripts/giftGuideSoldOut1201.mjs).
     for (const [guide, href] of KEPT) expect(chunk(guide).filter((p) => p.href === href).length, `${guide}: ${href}`).toBe(soldOut1201(href) ? 0 : 1);
     expect(RESEARCHED_STORES["store-elf"]?.name).toBe("e.l.f. Cosmetics");
@@ -340,7 +341,7 @@ describe("owner 11-24: the Black Friday steals she ticked", () => {
         expect(rows.length, `${guide}: ${name}`).toBe(1);
         // A steal whose price changed again 12-01 shows that read and day (scripts/giftGuidePrices1201.mjs).
         const now = price1201(href);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price: now ?? price, priceAt: now === undefined ? "2026-11-24" : PRICES_AT_1201 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price: now ?? price, priceAt: now === undefined ? recheckedPriceAt(href, price, "2026-11-24") : PRICES_AT_1201 }); // or a later same-price re-check
         expectCutout(rows[0]);
         expect(RESEARCHED_STORES[store]?.hosts, store).toContain(new URL(href).hostname);
       }
@@ -356,7 +357,7 @@ describe("owner 11-24: the Black Friday steals she ticked", () => {
       for (const list of [chunk(guide), built[guide]]) {
         const rows = list.filter((p) => p.href === href);
         expect(rows.length, `${guide}: ${name}`).toBe(1);
-        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: PRICE_AT_1126 });
+        expect(rows[0], name).toMatchObject({ name, store, commission, price, priceAt: recheckedPriceAt(href, price, PRICE_AT_1126) }); // or a later same-price re-check (12-01)
         expectCutout(rows[0]);
         expect(RESEARCHED_STORES[store]?.hosts, store).toContain(new URL(href).hostname);
       }

@@ -139,6 +139,8 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
   // Audit 11-30 #97: a You tab names itself ("Log in to see your Money."), not "your profile".
   if (first === "/profile") {
     const params = new URL(redirect, "https://x.invalid").searchParams;
+    // Audit 12-1 #65: the gift-card email's claim link greeted a brand-new recipient with "Log in to see your
+    // profile." and nothing about the gift, though the email says the link helps them create an account.
     if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE;
     const tab = params.get("tab");
     const tabLine = tab ? PROFILE_TAB_LINES[tab] : undefined;

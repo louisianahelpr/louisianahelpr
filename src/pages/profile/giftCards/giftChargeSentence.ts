@@ -1,4 +1,5 @@
 import { formatPriceExact } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The one sentence that tells a gift-card donor what their card will be
@@ -15,6 +16,7 @@ import { formatPriceExact } from "@/lib/format";
  * setup fee).
  */
 export function giftChargeSentence(totalCents: number | null): string {
-  if (totalCents == null) return "Your total is shown before you pay.";
-  return `You'll be charged $${formatPriceExact(totalCents / 100)} in total.`;
+  if (totalCents == null) return wordInLang("gc.totalLater", "Your total is shown before you pay.");
+  const amount = `$${formatPriceExact(totalCents / 100)}`;
+  return wordInLang("gc.chargedTotal", `You'll be charged ${amount} in total.`, { amount });
 }

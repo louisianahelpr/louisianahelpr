@@ -1,4 +1,5 @@
 // ─── Status pill ──────────────────────────────────────────────────────────────
+import { wordInLang } from "@/lib/i18n/inLang";
 //
 // The five values of `gift_cards.status`, plus a sixth derived one.
 //
@@ -41,7 +42,7 @@ export function StatusPill({ status }: { status: string }) {
       className="shrink-0 text-ds-11 font-sans font-semibold px-2 py-0.5 rounded-full"
       style={{ color: s.color, background: s.bg }}
     >
-      {s.label}
+      {wordInLang(`gc.pill.${MAP[status] ? status : "unknown"}`, s.label)}
     </span>
   );
 }

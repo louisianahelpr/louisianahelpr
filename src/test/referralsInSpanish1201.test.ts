@@ -1,0 +1,49 @@
+/**
+ * Audit 12-1 #46 (rest): Referrals was 100% English in Spanish (the $5 rule, "Your referral code", Share/Text/Copy,
+ * the tiles, the cash-out card, How it works). Wording only: the $5 amount, the $25 cap, the cash-out call and its
+ * biometric gate are unchanged; the Spanish states the same numbers as the English.
+ *
+ * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.yourCode", "Your referral code")} |           Your referral code
+ * @mutate src/components/ReferralSection.tsx |             wordInLang("ref.step4", "Cash out directly to your Stripe account"), |             "Cash out directly to your Stripe account",
+ * @mutate src/components/ReferralSection.tsx |         <div className="grid grid-cols-2 gap-2" data-referral-share-row> |         <div className={canSms ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"} data-referral-share-row>
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "@/test/helpers/blankNonCode";
+import { es } from "@/lib/i18n/es";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+
+const money = (s: string) => [...s.matchAll(/\$\d+|\{\w+\}|\b\d+\b/g)].map((m) => m[0]).sort();
+
+describe("audit 12-1 #46: Referrals in Spanish", () => {
+  it("every Referrals word has a Spanish twin stating the same amounts and blanks", () => {
+    const keys = Object.keys(enAccount).filter((k) => k.startsWith("ref."));
+    expect(keys.length).toBeGreaterThan(17);
+    for (const k of keys) {
+      const en = (enAccount as Record<string, string>)[k];
+      const w = (esAccount as Record<string, string>)[k];
+      expect((es as Record<string, string>)[k], k).toBe(w);
+      expect(w, `${k} still English`).not.toBe(en);
+      expect(money(w), k).toEqual(money(en));
+    }
+  });
+
+  it("the page draws every visible line through the dictionary", () => {
+    const s = blankComments(readFileSync(resolve(__dirname, "..", "..", "src/components/ReferralSection.tsx"), "utf8"));
+    for (const k of Object.keys(enAccount).filter((x) => x.startsWith("ref."))) expect(s, k).toContain(`wordInLang("${k}"`);
+    expect(s).not.toMatch(/^\s+Your referral code\s*$/m);
+    expect(s).not.toMatch(/^\s+"Cash out directly to your Stripe account",$/m);
+  });
+
+  it("review 12-1: the Share/Text/Copy row never squeezes three labels into 71px columns at 320", () => {
+    // "Compartir" / "Mensaje" + icon need ~100-125px; three columns at 320 were 71px each (prod-audit sw74/cw71).
+    const code = blankComments(readFileSync(resolve(__dirname, "..", "components", "ReferralSection.tsx"), "utf8"));
+    const row = code.slice(code.indexOf("data-referral-share-row") - 80, code.indexOf("onClick={copyCode}") + 400);
+    expect(row).toContain("data-referral-share-row");
+    expect(row).not.toMatch(/grid-cols-3/);
+    expect(row).toMatch(/canSms \? "h-11 rounded-full col-span-2"/);
+    expect((row.match(/hidden min-\[360px\]:inline-block/g) ?? []).length).toBeGreaterThan(2);
+  });
+});

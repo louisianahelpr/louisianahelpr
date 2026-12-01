@@ -82,7 +82,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
   return (
     <ProfileTabBody>
       <ProfileTabHeader
-        title={TAB_TITLES.reviews}
+        title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)}
         onBack={onBack}
       />
 

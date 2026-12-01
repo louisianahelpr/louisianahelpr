@@ -1799,7 +1799,7 @@
    "gift": "Candle flower bouquet"
   },
   "Active Beauty": {
-   "gift": "Marine collagen + electrolyte drink"
+   "gift": "An Active Beauty gift"
   },
   "Botanical Nail and Skin Studio": {
    "gift": "Gift card toward any service"
@@ -1810,6 +1810,10 @@
   "Bake & Brush": {
    "gift": "Gift card",
    "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Let's Create LLC": {
+   "gift": "Permanent jewelry stainless steel bracelet",
+   "href": "https://www.facebook.com/letscreatellc"
   },
   "Beaver's Abundance": {
    "gift": "Plant gift card"
@@ -2043,6 +2047,10 @@
    "gift": "Wholy Matcha digital gift card",
    "href": "https://www.instagram.com/wholymatcha/",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/wholy-matcha.webp"
+  },
+  "TABASCO": {
+   "gift": "Hot sauce",
+   "href": "https://www.tabasco.com/"
   }
  }
 }

@@ -13,7 +13,7 @@
  * @mutate src/App.tsx |       <Route path="/profile/security" element={<Navigate to="/profile?tab=security" replace />} />\n |
  * @mutate src/pages/info/NotFound.tsx |   if (/^\/messages\/[^/]+/.test(pathname)) { |   if (false) {
  * @mutate src/pages/info/NotFound.tsx |       primaryTo: "/messages", |       primaryTo: "/",
- * @mutate src/pages/info/NotFound.tsx |           <h1 className="sr-only">{copy.title}</h1> |           <h1 className="sr-only">Error 404</h1>
+ * @mutate src/pages/info/NotFound.tsx | letterSpacing: "-0.015em" }}>{copy.title}</h1> | letterSpacing: "-0.015em" }}>Error 404</h1>
  * @mutate src/lib/requireOnline.ts |   toast.error(offlineMessage); |   toast.error(OFFLINE_MESSAGE);
  * @mutate src/pages/messages/messagesData/sendHandlers.ts |     if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return false; |     if (!requireOnline()) return false;
  * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.cta", "Get alerts on this phone") | wordInLang("np.push.cta", "Turn on app notifications")

@@ -32,6 +32,7 @@ import {
 } from "@/components/sponsor/Sections";
 import "./sponsor.css";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const NotFound = lazy(() => import("@/pages/info/NotFound"));
 
@@ -121,7 +122,7 @@ export default function SponsorPage() {
     return (
       <div className="lh25 min-h-screen bg-premium-page">
         <SponsorChrome />
-        <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> Loading…</div>
+        <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> {wordInLang("acct.sponsorLoading", "Loading…")}</div>
       </div>
     );
   }
@@ -144,7 +145,9 @@ export default function SponsorPage() {
     return <Suspense fallback={null}><NotFound /></Suspense>;
   }
   const state = stateQ.data;
-  if (pathname === "/25days") {
+  // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
+  // draw the entrant page, not the brand one.
+  if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") {
     return (
       <>
         <Head25days />

@@ -90,8 +90,7 @@ export function PayoutSetupForm({ onSettled }: {
     if (formSettled) onSettled?.();
   }, [formSettled, onSettled]);
   const loadData = () => {
-    // One prefix-match invalidate covers both the status and methods queries —
-    // both live under the ["payout-setup"] domain prefix.
+    // One prefix-match invalidate covers both the status and methods queries (both under ["payout-setup"]).
     qc.invalidateQueries({ queryKey: queryKeys.payoutSetup.all });
   };
 

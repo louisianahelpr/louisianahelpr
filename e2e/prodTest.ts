@@ -26,10 +26,24 @@
  */
 import { test as base } from "@playwright/test";
 import { RequestMeter, ceilingFor } from "./requestMeter.mjs";
+import { realStorageImagesFromEnv, stubStorageImagesOnBrowser, unstubStorageImages } from "./storageImageStub";
 
 export * from "@playwright/test";
 
-export const test = base.extend<{ _requestMeterTest: void }, { _requestMeter: RequestMeter }>({
+export const test = base.extend<
+  { _requestMeterTest: void; realStorageImages: boolean },
+  { _requestMeter: RequestMeter }
+>({
+  // Photos from PROD Storage are answered with a 1x1 PNG in every context this
+  // worker's browser creates (e2e/storageImageStub.ts: CI's image renders
+  // filled the pooler and 429'd a real visitor's Declutter photos, 2026-11-30).
+  // A spec that judges the photo itself sets test.use({ realStorageImages: true }).
+  realStorageImages: [false, { option: true }],
+  // (`provide`, not `use`: rules-of-hooks reads `use` as a hook call; see `request` below.)
+  context: async ({ context, realStorageImages }, provide) => {
+    if (realStorageImages) await unstubStorageImages(context);
+    await provide(context);
+  },
   _requestMeter: [
     async ({ browser }, use, workerInfo) => {
       // REQUEST_BUDGET_LABEL: a workflow that runs a slice of a project under
@@ -37,6 +51,7 @@ export const test = base.extend<{ _requestMeterTest: void }, { _requestMeter: Re
       const label = process.env.REQUEST_BUDGET_LABEL || workerInfo.project.name || "default";
       const meter = new RequestMeter(label);
       meter.attachBrowser(browser);
+      stubStorageImagesOnBrowser(browser, { real: realStorageImagesFromEnv() });
       // followSiblings: the worker's share grows as the run's other workers
       // finish, slot by slot (parallelIndex: a worker restarted after a
       // failure takes its predecessor's slot, never a second share;

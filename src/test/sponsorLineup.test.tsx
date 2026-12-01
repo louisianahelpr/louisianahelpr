@@ -54,7 +54,9 @@ import { blankComments } from "./helpers/blankNonCode";
  * then the Desktop tracker of Mon 2026-11-30 (final bundles; snapshot src/test/fixtures/25days-tracker-snapshot.json, guard
  * src/test/sponsorLineupSync1130.test.tsx): K18, Hilma and Arey off (owner 11-30: her own ShopMy gifts, not sponsors),
  * HOTWORX Kenner on 12 days, Haunted History Tours (two cards on Dec 10), 21 Collective, Gently Radiant Skin, Dansko and
- * Blue Bayou Waterpark placed, and days moved to match the final bundles (final tracker of 5:50 PM), 197.
+ * Blue Bayou Waterpark placed, and days moved to match the final bundles (final tracker of 5:50 PM), 197;
+ * then Tue 2026-12-01: TABASCO's hot sauce in its 3 tracker bundles (Days 15, 22, 23; owner ~3:20 PM, the other 9
+ * sauces wait on her call), Britt Creates off Day 15, Ethan's Closet to Day 21 and Ripley's Crawfish to Day 22, 200.
  * (owner rule 2026-11-18: nothing stale anywhere). Drift check against the tracker
  * itself: `node scripts/check-25days-lineup.mjs` (manual; the tracker lives on the owner's Desktop, not in CI).
  */
@@ -73,15 +75,15 @@ const FINAL: Record<number, string[]> = {
   12: ["Criquet Shirts", "Oyu Botanica", "Tree Frogs Adventure Park", "Tays Sweet Shop", "IDRA Wellness", "Suzi Marques Photography", "Wicks NOLA Candle Company", "HOTWORX Kenner (Chateau Blvd)"],
   13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya", "Wholy Matcha"],
   14: ["Crew Dog", "Aeva Beauty", "The Sculpt Society", "Rock Bottom Golf", "Wildcat Brothers Distilling", "Gently Radiant Skin", "Everyday Dose", "Cajun Fiya"],
-  15: ["RYSE", "Zydeco Chop Chop", "Sky & Sol", "Cat Lady / CatLadyBox", "Whimsies from Within", "Britt Creates", "Tufted Artworks", "Miss Claudia's Vintage Clothing & Costumes"],
+  15: ["RYSE", "Zydeco Chop Chop", "Sky & Sol", "Cat Lady / CatLadyBox", "Whimsies from Within", "Tufted Artworks", "Miss Claudia's Vintage Clothing & Costumes", "TABASCO"],
   16: ["GoodWolf Power Yoga", "Handmade By Hayli", "Tays Sweet Shop", "3 Redneck Tenors", "Forgiven Hearts", "Fleurish Forever", "Suzi Marques Photography", "The Charmed Page Bookstore"],
   17: ["Dolly's Boutique", "LMNT", "Bayou Grace Outfitters", "Wicks NOLA Candle Company", "Accesorios Para Niñas", "Jessica Lanham Photography", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
   18: ["Boston Mints", "Basic Bee", "Saranoni", "Megan Benoit's Closet", "BIME Beauty", "Pixie Dust Biodegradable Glitter (New Orleans)", "Camellia Point Public House", "HOTWORX Kenner (Chateau Blvd)"],
   19: ["Ty's Boutique Shop", "RYSE", "Hannahbelle Photography", "Everyday Dose", "Tushbaby", "Manta Sleep", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
   20: ["Proof & Pour Wax Co.", "Tiffany Morton Cosmetic Tattooing", "Krazy Bull Kreations", "Salty Cat", "Tays Sweet Shop", "Jubilant Soapsetions", "Escape My Room"],
-  21: ["The Soft Life Collective", "David Rabalais", "Phyllis Guy Dance Center", "Ripley's Crawfish", "Wanderlust by Abby", "Sweet Bee Organics", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
-  22: ["LMNT", "Bashi", "Barclell Photography", "Ripley's Crawfish", "Wicks NOLA Candle Company", "Chattanooga Beard Co.", "Ethan's Closet Children's Boutique & Little Feet", "Ripley's Crawfish", "Cajun Fiya"],
-  23: ["Bashi", "Mary Kay", "Victoria Nicole Fine Art Portraits", "Jaboom Baits", "SRI Labs", "Deming Delights", "Cajun Fiya"],
+  21: ["The Soft Life Collective", "David Rabalais", "Phyllis Guy Dance Center", "Ethan's Closet Children's Boutique & Little Feet", "Wanderlust by Abby", "Sweet Bee Organics", "HOTWORX Kenner (Chateau Blvd)", "Cajun Fiya"],
+  22: ["LMNT", "Bashi", "Barclell Photography", "Ripley's Crawfish", "Wicks NOLA Candle Company", "Chattanooga Beard Co.", "Ripley's Crawfish", "Ripley's Crawfish", "Cajun Fiya", "TABASCO"],
+  23: ["Bashi", "Mary Kay", "Victoria Nicole Fine Art Portraits", "Jaboom Baits", "SRI Labs", "Deming Delights", "Cajun Fiya", "TABASCO"],
   24: ["LMNT", "Tays Sweet Shop", "Bashi", "Playtopia Lafayette", "Summar T. Photography", "HOTWORX Kenner (Chateau Blvd)", "Kart Ranch", "Blue Bayou Waterpark (Baton Rouge)"],
   25: ["Proof & Pour Wax Co.", "Bashi", "Mind the Skin Labs", "HOTWORX Denham Springs", "Grand Kyiv Ballet: Swan Lake (Symphony of Lights)", "Adagio Teas", "Teleflora", "Haylie Rudisill · Custom wreath sashes"],
 };
@@ -97,16 +99,16 @@ describe("the final lineup", () => {
     const got = Object.fromEntries(days.map((d) => [d.day, d.partners.map((p) => p.brand)]));
     expect(got).toEqual(FINAL);
     for (const d of days) for (const p of d.partners) expect(p.prize.trim().length, `Dec ${d.day} ${p.brand} prize`).toBeGreaterThan(2);
-    // 198 cards (audit 12-1 #13: Wholy Matcha, Day 13, tracker Nov 30 10:08 PM); 197 at the 2026-11-30 ~6 PM sync (see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
+    // 200 cards (2026-12-01: TABASCO on Days 15, 22, 23; Britt Creates off Day 15); 198 cards (audit 12-1 #13: Wholy Matcha, Day 13, tracker Nov 30 10:08 PM); 197 at the 2026-11-30 ~6 PM sync (see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
     // full sponsor list), and no brand twice on one day (each partner's row is keyed by its brand).
-    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(198);
+    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(200);
     // The exceptions, from the final tracker (2026-11-30 5:50 PM): a sponsor with a prize in two bundles on one day
     // (two winners), e.g. Haunted History Tours' two gift cards on Dec 10. Listed once per repeat.
     const TWICE: Record<number, string[]> = {
       7: ["Mind the Skin Labs"],
       10: ["Haunted History Tours (New Orleans)"],
       11: ["aosu"],
-      22: ["Ripley's Crawfish"],
+      22: ["Ripley's Crawfish", "Ripley's Crawfish"], // 3 Ripley's rows after the 12-1 Ethan's/Ripley's swap (tracker 4:31 PM)
     };
     for (const d of days) {
       const brands = d.partners.map((p) => p.brand);

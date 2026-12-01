@@ -17,6 +17,7 @@ import { fetchSellerCard, fetchSellerPickupCount, fetchSellerRating, fetchSeller
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { formatName } from "@/lib/utils";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 
 /** `noun`: who the card is about, for its accessible name (the job page reuses this card for the poster). */
@@ -85,8 +86,8 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
                 <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
                 <span className="font-semibold">{(stats.data?.avg ?? 0).toFixed(1)}</span>
                 <span className="text-muted-foreground">
-                  <span className="sr-only"> stars from </span>
-                  <span aria-hidden>·</span> {reviews} review{reviews === 1 ? "" : "s"}
+                  <span className="sr-only"> {wordInLang("ip.starsFrom", "stars from")} </span>
+                  <span aria-hidden>·</span> {reviews === 1 ? wordInLang("ip.reviewOne", "1 review") : wordInLang("ip.reviewMany", `${reviews} reviews`, { n: reviews })}
                 </span>
               </span>
             )}

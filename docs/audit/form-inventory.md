@@ -86,7 +86,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterProblemForm.tsx` | textarea×1 |  | 1000 | What |
 | `src/components/declutter/DeclutterWantedReplies.tsx` | input×1 | text |  | Photos · wanted-reply-pick · wanted-reply-price · wanted-near-title |
 | `src/components/declutter/DeclutterWantedViews.tsx` | input×2 | text | 60 | wanted-what · wanted-what-problem · wanted-category · wanted-category-problem · wanted-max · wanted-max-fee · wanted-max-problem · wanted-within |
-| `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  | Your vehicle |
+| `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  |  |
 | `src/components/declutter/DeliveryCantFinish.tsx` | textarea×4 |  | 1000 |  |
 | `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  | Raise the pay |
 | `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 | Messages |

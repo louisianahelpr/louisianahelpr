@@ -53,6 +53,8 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { currentPosition } from "@/lib/declutter/position";
 import { BusyAreasCard } from "@/components/busyAreas/BusyAreasCard";
 import { DeliverExplainer } from "./DeclutterDeliverExplainer";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
@@ -251,7 +253,7 @@ function OpenTaskRow({ t }: { t: OpenTask }) {
       setTaken(true);
       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] });
       toast.success("Delivery accepted. The seller and the buyer are told your pickup time.", {
-        action: { label: "See it", onClick: () => document.querySelector('[aria-label="Your deliveries"]')?.scrollIntoView({ block: "start" }) },
+        action: { label: "See it", onClick: () => document.querySelector("[data-your-deliveries]")?.scrollIntoView({ block: "start" }) },
       });
       setChosen(null);
       invalidateTasks(qc);
@@ -460,22 +462,25 @@ export function deliverNotYet(err: unknown): DeliverNotYet | null {
 
 function DeliverNotYetNotice({ code }: { code: DeliverNotYet }) {
   const setupPaused = usePayoutSetupPaused();
+  const { t: tr } = useLanguage();
   if (code === "payout_setup_incomplete") {
     if (setupPaused) return <PayoutSetupPausedNotice />;
     return (
-      <DeclutterNotice title="Set up payouts to deliver.">
-        We pay you for each delivery through your payout account.{" "}
-        <Link to="/profile?tab=payment" className="underline font-semibold">Set up payouts</Link>
+      <DeclutterNotice title={tr("ddv.ny.payTitle")}>
+        {tr("ddv.ny.payBody")}{" "}
+        <Link to="/profile?tab=payment" className="underline font-semibold">{tr("ddv.ny.payLink")}</Link>
       </DeclutterNotice>
     );
   }
-  if (code === "under_18") return <DeclutterNotice title="You must be 18 or older to deliver." />;
-  return <DeclutterNotice title="Deliveries aren't open to you right now.">{declutterErrorMessage({ message: code })}</DeclutterNotice>;
+  if (code === "under_18") return <DeclutterNotice title={tr("ddv.ny.under18")} />;
+  return <DeclutterNotice title={tr("ddv.ny.closed")}>{declutterErrorMessage({ message: code })}</DeclutterNotice>;
 }
 
 /** /declutter?view=deliver: a Helpr's vehicle, deliveries to take, and their own deliveries. */
 export function DeliverView() {
   const { user } = useCurrentUser();
+  // Audit 11-30 #41: the tab's words in the member's language (enDeclSell ddv.*). `tr`: `t` names a task below.
+  const { t: tr } = useLanguage();
   const userId = user?.id ?? "";
   const [where, setWhere] = useState<{ lat: number; lng: number } | null>(null);
   const mine = useQuery({ queryKey: ["helpr-tasks", "mine"], queryFn: fetchMyTasks, enabled: !!userId });
@@ -495,7 +500,7 @@ export function DeliverView() {
     onSuccess: (p) => setWhere(p),
     // Audit 3 (A3-2): the shared location_required words talk about a pickup address; sorting the list is not that.
     onError: (err) =>
-      toast.error(err instanceof Error && err.message === "location_required" ? "Turn on location to see the nearest deliveries first." : declutterErrorMessage(err)),
+      toast.error(err instanceof Error && err.message === "location_required" ? tr("ddv.locErr") : declutterErrorMessage(err)),
   });
   if (!userId) return null;
   const myList = mine.data ?? [];
@@ -524,38 +529,38 @@ export function DeliverView() {
       {/* Audit 1122 #145: the switch that brings deliveries to you sits above both lists (under a just-saved first car, which never moves). */}
       {setUp && <GoOnlineCard userId={userId} where={where} />}
       {myList.some((t) => t.status === "accepted" || t.status === "picked_up") && <DeliveryRoute userId={userId} where={where} />}
-      <section className="space-y-3" aria-label="Deliveries near you">
+      <section className="space-y-3" aria-label={tr("ddv.nearAria")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Deliveries you can take</h2>
+          <h2 className="text-base font-semibold">{tr("ddv.canTake")}</h2>
           {setUp && (
             <Button type="button" variant="outline" size="sm" disabled={locate.isPending} onClick={() => locate.mutate()}>
-              {where ? "Update my location" : "Nearest first"}
+              {where ? tr("ddv.updateLoc") : tr("ddv.nearest")}
             </Button>
           )}
         </div>
         {noCar && waiting > 0 && (
-          <p className="text-sm font-semibold" data-open-count="">{waiting === 1 ? "1 delivery is waiting." : `${waiting} deliveries are waiting.`}</p>
+          <p className="text-sm font-semibold" data-open-count="">{waiting === 1 ? tr("ddv.waiting1") : tr("ddv.waitingN", { n: waiting })}</p>
         )}
         {noCar ? (
-          <p className="text-sm text-muted-foreground" role="status">Add your car under Your vehicle to take deliveries.</p>
+          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.addCar")}</p>
         ) : open.isError ? (
-          <ErrorState variant="inline" title="We couldn't load deliveries." body={declutterErrorMessage(open.error)} onRetry={() => void open.refetch()} />
+          <ErrorState variant="inline" title={tr("ddv.loadErr")} body={declutterErrorMessage(open.error)} onRetry={() => void open.refetch()} />
         ) : open.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">Loading deliveries…</p>
+          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.loading")}</p>
         ) : openList.length === 0 ? (
-          <DeclutterEmptyCard icon={Truck} title="No deliveries to take right now" data-deliver-open-empty="">{vehicle.data?.has_truck ? "New ones show here as buyers book them." : "New ones show here as buyers book them. Large items only show once you add a truck."}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")}</DeclutterEmptyCard>
         ) : (
           <ul className="space-y-3">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
         )}
       </section>
-      <section className="space-y-3" aria-label="Your deliveries">
-        <h2 className="text-base font-semibold">Your deliveries</h2>
+      <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
+        <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
         {mine.isError ? (
-          <ErrorState variant="inline" title="We couldn't load your deliveries." body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
+          <ErrorState variant="inline" title={tr("ddv.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
         ) : mine.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">Loading your deliveries…</p>
+          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.mineLoading")}</p>
         ) : myList.length === 0 ? (
-          <DeclutterEmptyCard icon={PackageCheck} title="You haven't taken a delivery yet" data-deliver-mine-empty="">Deliveries you take show here.</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={PackageCheck} title={tr("ddv.mineNone")} data-deliver-mine-empty="">{tr("ddv.mineNoneBody")}</DeclutterEmptyCard>
         ) : (
           <>
             <DeliveryPayoutHeld tasks={myList} />

@@ -50,6 +50,7 @@ const ROOT = resolve(__dirname, "..", "..");
 /** Screens (and shared pieces of them) whose words all go through t(). */
 const CONVERTED = [
   "src/components/LanguageToggle.tsx",
+  "src/components/notificationPreferences/SmsAlertsCard.tsx",
   "src/components/auth/OrRule.tsx",
   "src/pages/auth/Login.tsx",
   "src/pages/auth/Signup.tsx",
@@ -168,6 +169,8 @@ const CONVERTED = [
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).
+  "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.
   "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
   // Area 07 H1: the share sheet's cancel error name (DOMException), never shown.

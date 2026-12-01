@@ -169,6 +169,7 @@ export const es: Record<MsgKey, string> = {
   "nav.home": "Inicio",
   "nav.goHome": "Ir a Inicio",
   "nav.dockHome": "Inicio",
+  "nav.giftGuides": "Guías de regalos navideños",
   "nav.posts": "Publicaciones",
   "nav.jobs": "Trabajos",
   "nav.messages": "Mensajes",

@@ -118,7 +118,7 @@ const DesktopTopNav = () => {
               </DropdownMenuItem>
               {/* Owner 2026-11-18: signed-in members need a way to the Holiday gift guides too. */}
               <DropdownMenuItem onSelect={() => navigate("/gift-guides")} data-testid="desktop-top-gift-guides">
-                <Gift className="w-4 h-4 mr-2" aria-hidden /> Holiday gift guides
+                <Gift className="w-4 h-4 mr-2" aria-hidden /> {wordInLang("landing.giftGuides.title", "Holiday gift guides")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setLogoutOpen(true)}>

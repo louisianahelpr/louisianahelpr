@@ -21,7 +21,7 @@ import { gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 import postcss from "postcss";
 import { shellCriticalCss } from "./inline-shell-css.mjs";
-import { MAX_GUIDE_SHELL_GZ, guideShellOverlay, trimDealsMarkup, trimGuideMarkup } from "../src/lib/guideShell.mjs";
+import { HUB_SHELL_KEY, MAX_GUIDE_SHELL_GZ, guideShellOverlay, trimDealsMarkup, trimGuideMarkup, trimHubMarkup } from "../src/lib/guideShell.mjs";
 
 // Audit 11-30 #9 (src/lib/guideShell.mjs): the guide shells render the real GiftGuides page on the server, and its
 // stores read through useSyncExternalStore (several with no server snapshot: a browser-only page). The shell is the
@@ -141,21 +141,36 @@ async function renderGuideShells(viteServer) {
         console.warn(`prerender-static-pages: guide shell ${slug} failed: ${e?.message ?? e}`);
       }
     }
+    // Audit 12-1 #16 / #27: the deals days and the hub carry their OWN rules (shell.css), so the guides' shared sheet
+    // (and every guide shell's size) stays as it was. Measured 12-1: in the shared sheet the hub's rules pushed Kids to
+    // 20,003 B gz, over MAX_GUIDE_SHELL_GZ.
+    const own = {};
     // Audit 12-1 #16: the deals days get their top (trimDealsMarkup: no cards, they change daily).
     for (const slug of mod.DEALS_SHELL_SLUGS) {
       try {
         const doc = new JSDOM(`<!doctype html><html><body>${mod.renderDealsPage(slug)}</body></html>`).window.document;
         const trimmed = trimDealsMarkup(doc);
-        if (trimmed) pages[slug] = trimmed;
+        if (trimmed) own[slug] = trimmed;
         else console.warn(`prerender-static-pages: deals shell ${slug}: the page drew no deals page`);
       } catch (e) {
         console.warn(`prerender-static-pages: deals shell ${slug} failed: ${e?.message ?? e}`);
       }
     }
-    if (Object.keys(pages).length === 0) return null;
+    // Audit 12-1 #27: the hub (/gift-guides): its header, tiles and first Top 10 rows.
+    try {
+      const doc = new JSDOM(`<!doctype html><html><body>${await mod.renderHubPage()}</body></html>`).window.document;
+      const hub = trimHubMarkup(doc);
+      if (hub) own[HUB_SHELL_KEY] = hub;
+      else console.warn("prerender-static-pages: hub shell: the page drew no Top 10 row");
+    } catch (e) {
+      console.warn(`prerender-static-pages: hub shell failed: ${e?.message ?? e}`);
+    }
+    for (const p of Object.values(own)) p.css = phoneFirstFrameCss(shellCriticalCss([{ html: p.html, htmlAttr: "" }], appCss + "\n" + mod.GUIDE_PAGE_CSS));
+    if (Object.keys(pages).length === 0 && Object.keys(own).length === 0) return null;
     const css = phoneFirstFrameCss(shellCriticalCss(Object.values(pages).map((p) => ({ html: p.html, htmlAttr: "" })), appCss + "\n" + mod.GUIDE_PAGE_CSS));
+    Object.assign(pages, own);
     for (const [slug, p] of Object.entries(pages)) {
-      const gz = gzipSync(guideShellOverlay(p.html, css)).length;
+      const gz = gzipSync(guideShellOverlay(p.html, p.css ?? css)).length;
       if (gz > MAX_GUIDE_SHELL_GZ) {
         console.warn(`prerender-static-pages: guide shell ${slug} is ${gz} B gz, over ${MAX_GUIDE_SHELL_GZ}: left out`);
         delete pages[slug];

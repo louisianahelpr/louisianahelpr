@@ -6,7 +6,7 @@
  * (adoptGuideShell matches /gift-guides/<slug>) and GiftGuides drops it on its first render, which draws the same top.
  *
  * Measured (local `node scripts/prerender-static-pages.mjs` against the 12-1 14:29 build's CSS): before, the shells
- * held 15 pages and no cyber-monday; after, cyber-monday 16,756 B gz (Holiday Deals banner h1 + "Loading deals…").
+ * held 15 pages and no cyber-monday; after, cyber-monday 14,178 B gz with its own rules (Holiday Deals banner h1 + "Loading deals…"); the guide shells unchanged (Her 18,846, Kids 19,030 B gz).
  *
  * @mutate src/prerender/guideShells.tsx | LIVE_GUIDES_1121.filter((s) => dealDay(s) !== null) | LIVE_GUIDES_1121.filter((s) => dealDay(s) === "x")
  * @mutate src/lib/guideShell.mjs |   if (!page \|\| !main \|\| !main.querySelector("[data-gift-deals-loading]")) return null; |   return null;

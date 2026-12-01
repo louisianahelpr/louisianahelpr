@@ -8,7 +8,7 @@
  * it (dropGuideShell, src/boot/guideShellDrop.ts: a separate module so this one stays in main's chunk) once its list, its error or any other page is on screen. Removing a fixed overlay is not a
  * layout shift.
  *
- * Kept only for a signed-out visit to a guide's own address with no #section or ?query (those open somewhere the
+ * Kept only for a signed-out visit to a guide's own address or the hub's (audit 12-1 #27) with no #section or ?query (those open somewhere the
  * shell's top does not show), and never longer than SHELL_MAX_MS.
  *
  * Guard: src/test/guideShell1130.test.ts.
@@ -22,7 +22,7 @@ export function adoptGuideShell(pathname: string, signedIn: boolean, doc: Docume
   if (!el) return;
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const plain = (search === "" || search === "?") && (hash === "" || hash === "#");
-  if (!/^\/gift-guides\/[^/]+$/.test(path) || signedIn || !plain) {
+  if (!/^\/gift-guides(\/[^/]+)?$/.test(path) || signedIn || !plain) {
     el.remove();
     return;
   }

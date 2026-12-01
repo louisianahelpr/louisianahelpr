@@ -66,11 +66,21 @@ export function trimGuideMarkup(doc, themeRow = null) {
   for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
   // Audit 12-1 #26: the overlay is live (it scrolls, and a gift opens its store: its links are plain links), but its
   // buttons (heart, search, Share, the menu) have no app behind them yet, so they say so: disabled until the page's own.
+  disableButtons(root);
+  return { html: root.innerHTML, preloads };
+}
+
+/** Audit 12-1 #26: a shell's buttons have no app behind them yet; they are disabled (drawn dimmed) until the page's own. */
+function disableButtons(root) {
   for (const b of [...root.querySelectorAll("button")]) {
     b.setAttribute("disabled", "");
     b.setAttribute("aria-disabled", "true");
   }
-  return { html: root.innerHTML, preloads };
+}
+
+/** The page's menu column and disclosures (everything in the layout beside the page column), as trimGuideMarkup drops them. */
+function dropMenuColumn(page) {
+  for (const el of [...page.querySelectorAll(".gg-layout > *")]) if (!el.classList.contains("gg-main")) el.remove();
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -92,7 +102,9 @@ export function guideShellOverlay(markup, css) {
  * `html` (the page api/share.ts serves) with the guide's overlay first inside #boot-loader and its first photos
  * preloaded from <head>. No shell, no CSS, or no boot loader: the page as it was.
  */
-export function withGuideShell(html, shell, css) {
+export function withGuideShell(html, shell, sharedCss) {
+  // Audit 12-1 #27: a page with its own rules (the hub) carries them; the guides share one sheet.
+  const css = shell && typeof shell.css === "string" && shell.css ? shell.css : sharedCss;
   if (!shell || typeof shell.html !== "string" || !shell.html || typeof css !== "string" || !css) return html;
   if (!/<div\s+id="boot-loader"[^>]*>/.test(html)) return html;
   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`);
@@ -119,12 +131,53 @@ export function trimDealsMarkup(doc) {
   const page = root.querySelector("[data-gift-guides]");
   const main = page?.querySelector(".gg-main");
   if (!page || !main || !main.querySelector("[data-gift-deals-loading]")) return null;
-  for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove();
+  dropMenuColumn(page);
   for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
   for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
-  for (const b of [...root.querySelectorAll("button")]) {
-    b.setAttribute("disabled", "");
-    b.setAttribute("aria-disabled", "true");
-  }
+  disableButtons(root);
   return { html: root.innerHTML, preloads: [] };
+}
+
+/** The hub's key in the build's shell pages (no guide has this slug: slugs are lowercase words and dashes). */
+export const HUB_SHELL_KEY = "_hub";
+/** Top 10 rows kept in the hub's shell: a 375x812 phone shows the tiles and about three under them; six cover a taller one. */
+export const HUB_SHELL_ROWS = 6;
+/** Top 10 photos preloaded from the HTML head (the tile covers are already eager in the markup). */
+export const HUB_SHELL_PRELOADS = 3;
+
+/**
+ * Audit 12-1 #27: the hub's first screen (/gift-guides, where pins and posts send people). Measured before (www, Slow
+ * 4G + 4x CPU, 375): the boot loader until about 3 s, a blank white 'Loading...' screen at about 4.5 s, content at
+ * about 6 s. The same trim as a guide's, down to the header, the greeting, the three guide tiles and the first
+ * HUB_SHELL_ROWS of the Top 10 (their first photos eager and preloaded); everything after the Top 10 goes.
+ * GiftGuides drops it once its own Top 10 is drawn. Returns null when the page drew no Top 10 row.
+ */
+export function trimHubMarkup(doc) {
+  const root = doc.body;
+  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
+  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+  const page = root.querySelector("[data-gift-guides]");
+  const landing = page?.querySelector("[data-gift-landing]");
+  const top = landing?.querySelector("[data-gift-top10]");
+  const rows = top ? [...top.querySelectorAll("[data-gift-pick]")] : [];
+  if (!page || !landing || !top || rows.length === 0) return null;
+  dropMenuColumn(page);
+  // Everything after the Top 10 in the page column goes.
+  let cut = false;
+  for (const el of [...page.querySelectorAll("*")]) {
+    if (!el.isConnected) continue;
+    if (el === top) { cut = true; continue; }
+    if (cut && !top.contains(el) && !el.contains(top)) el.remove();
+  }
+  for (const li of rows.slice(HUB_SHELL_ROWS)) li.remove();
+  const preloads = [];
+  for (const img of [...top.querySelectorAll("[data-gift-pick] img")].slice(0, HUB_SHELL_PRELOADS)) {
+    img.setAttribute("loading", "eager");
+    img.setAttribute("fetchpriority", "high");
+    preloads.push({ href: img.getAttribute("src"), srcset: img.getAttribute("srcset") ?? "", sizes: img.getAttribute("sizes") ?? "" });
+  }
+  for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
+  for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
+  disableButtons(root);
+  return { html: root.innerHTML, preloads };
 }

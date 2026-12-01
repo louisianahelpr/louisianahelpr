@@ -26,7 +26,7 @@
  * BUY-48: the seller's handover photos use the shared button.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | <PhotoPickButton id={fileId} picked={photo} disabled={busy} onPick={setPhoto} /> | <input id={fileId} type="file" accept="image/*" disabled={busy} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
  * BUY-53: with Pause all on a row doesn't claim a channel, and deleting a search asks first.
- * @mutate src/lib/savedSearches.ts | const channel = paused ? "Paused" : !s.notify_enabled | const channel = !s.notify_enabled
+ * @mutate src/lib/savedSearches.ts | const channel = paused ? wordInLang("ss.paused", "Paused") : !s.notify_enabled | const channel = !s.notify_enabled
  * @mutate src/pages/profile/SavedSearchesTab.tsx | <SheetDestructiveAction onClick={() => setAsking(true)} disabled={busy}> | <SheetDestructiveAction onClick={() => remove.mutate()} disabled={busy}>
  */
 import { describe, expect, it } from "vitest";

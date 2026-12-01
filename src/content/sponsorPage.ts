@@ -328,6 +328,8 @@ export const sponsorPage = {
       "Luminous Advanced Aesthetics": "https://www.facebook.com/109016033904081",
       "Miss Claudia's Vintage Clothing & Costumes": "https://www.facebook.com/missclaudiasvintage",
       "Camellia Point Public House": "https://www.facebook.com/647288261796572",
+      // 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30; the tracker has only its Instagram (socials.ig).
+      "Wholy Matcha": "https://www.instagram.com/wholymatcha/",
       "Jubilant Soapsetions": "https://www.facebook.com/jubilantsoapsetions",
       // 2026-11-30 sync (lineup-1130): the tracker's socials (fb). HOTWORX Kenner (Chateau Blvd) has none in the tracker yet, so no link.
       "Perfectly Planned Events": "https://www.facebook.com/profile.php?id=61591326282102",
@@ -509,6 +511,7 @@ export const sponsorPage = {
           { brand: "Perfectly Planned Events", prize: "A custom event invitation + a decor shopping list for your budget" },
           { brand: "Cajun Belle Studio", prize: "Alligator earrings" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Wholy Matcha", prize: "$25 Wholy Matcha gift card (digital, emailed by the sponsor)" },
         ],
       },
       {

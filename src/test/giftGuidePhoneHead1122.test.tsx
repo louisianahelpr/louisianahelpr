@@ -19,7 +19,7 @@
  * jsdom reads no @media, so the phone-only rules are read from the shipped CSS and the DOM is checked for the parts.
  *
  * @mutate src/pages/info/giftGuides/GuidesTop.tsx | phone={<GuidesMenuButton active={nav.active} myList={nav.myList} page={nav.page} />}> | phone={<><a className="gg-icon" href="/gift-guides/my-list" data-gift-head-heart="">x</a><GuidesMenuButton active={nav.active} myList={nav.myList} page={nav.page} /></>}>
- * @mutate src/pages/info/giftGuides/GuidesHeadRow.tsx | <><span className="gg-head-holiday">{HOLIDAY}</span>{G.headerTitle.slice(HOLIDAY.length)}</> | G.headerTitle
+ * @mutate src/pages/info/giftGuides/GuidesHeadRow.tsx | <><span className="gg-head-holiday">{HOLIDAY}</span>{title.slice(HOLIDAY.length)}</> | title
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-headrow>.gg-tools{display:none} | .gg-headrow>.gg-tools{}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-head-holiday{display:none} | .gg-head-holiday{}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-head-phone{display:none} | .gg-head-phone{}

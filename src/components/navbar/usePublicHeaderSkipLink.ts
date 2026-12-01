@@ -8,7 +8,7 @@ import { useEffect } from "react";
  * Lives with the Navbar, not SkipToContent, so the boot chunk (App.tsx) gains nothing. Guard:
  * src/test/skipLinkPastPublicHeader1201.test.tsx.
  */
-export function skipPastPublicHeader(e: MouseEvent): void {
+function skipPastPublicHeader(e: MouseEvent): void {
   if (!(e.target instanceof Element) || !e.target.closest("a[data-skip-link]")) return;
   const nav = document.getElementById("main-content")?.querySelector('nav[aria-label="Primary"]');
   if (!nav) return;

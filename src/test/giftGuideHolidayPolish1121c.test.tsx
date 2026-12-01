@@ -83,7 +83,7 @@ describe("holiday audit 1121 #36: no product photo with a scene behind it", () =
 
 describe("holiday audit 1121 #7: a budget search lists the gifts under it", () => {
   const items = SEARCH_INDEX as SearchItem[];
-  const today = "2026-11-22";
+  const today = "2026-12-01"; // the page day since the guides audit re-reads of 12-01 (a price dated after "today" is not shown)
 
   it("the search index carries each priced pick's price and check day", () => {
     const priced = items.filter((r) => typeof r[2] === "number" && typeof r[3] === "string");

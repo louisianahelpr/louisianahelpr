@@ -45,6 +45,8 @@ import { kidsThemeMovesLive1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { PRICES_AT_1126, price1126 } from "../../scripts/giftGuidePrices1126.mjs";
 import { WALMART_PRICE_AT_1129, WALMART_SWITCH_1129 } from "../../scripts/giftGuideWalmart1129.mjs";
 import { asinSwept1201 } from "./helpers/sweep1201";
+import { PRICES_AT_1201, price1201 } from "../../scripts/giftGuidePrices1201.mjs";
+import { recheckedPriceAt } from "../../scripts/giftGuidePriceRecheck.mjs";
 /** Owner 11-29: the keeps moved Amazon -> Walmart (scripts/giftGuideWalmart1129.mjs), by ASIN. */
 const WALMART_1129 = new Map(WALMART_SWITCH_1129.map((r) => [/\/dp\/([A-Z0-9]{10})/.exec(r.amazonHref)![1], r]));
 /** A keep that moved to Walmart 11-29: once on its guide, on its Walmart link, store, price and day. */
@@ -53,15 +55,18 @@ const expectWalmart1129 = (list: readonly { href: string; store?: string; price?
   const rows = list.filter((p) => p.href === sw.href);
   expect(rows.length, asin).toBe(1);
   expect(rows[0].store, asin).toBe("store-walmart");
-  expect(rows[0].price, asin).toBe(sw.price);
-  expect(rows[0].priceAt, asin).toBe(WALMART_PRICE_AT_1129);
+  // A 12-01 read: a new price and its day, or the same price re-checked that day (giftGuidePrices1201 / PriceRecheck).
+  expect(rows[0].price, asin).toBe(price1201(sw.href) ?? sw.price);
+  expect(rows[0].priceAt, asin).toBe(price1201(sw.href) !== undefined ? PRICES_AT_1201 : recheckedPriceAt(sw.href, sw.price, WALMART_PRICE_AT_1129));
   expect(list.some((p) => p.href.includes(`/dp/${asin}`)), asin).toBe(false);
 };
 /** Kids picks that moved to their themed guide 11-24 (scripts/giftGuideKidsThemeMoves1124.mjs; that move's own guard is
  *  src/test/giftGuideKidsThemeRow1124.test.tsx): off Kids by design, so not expected here. */
 const MOVED_TO_THEME = new Set(kidsThemeMovesLive1124().map((m: { href: string }) => m.href));
 
-const TODAY = "2026-11-23";
+// The page day: 12-01, the day of the guides audit re-reads (a price dated after "today" is not shown, so a frozen 11-23
+// would hide every 12-01 read and empty the stocking-stuffer sections).
+const TODAY = "2026-12-01";
 const GUIDES = ["her", "him", "kids"] as const;
 
 beforeEach(() => {
@@ -98,7 +103,7 @@ describe("Her, Him and Kids open with Stocking stuffers under $10", () => {
   for (const slug of GUIDES) {
     it(`${slug}: the first section is the stocking stuffers, exactly the picks under $10, cheapest first, open`, async () => {
       const want = await expectedStocking(slug);
-      expect(want.length, slug).toBeGreaterThan(2); // kids 3 at this test's frozen 11-23 once the Ms. Rachel phone took its Walmart price dated 11-29 (scripts/giftGuideWalmart1129.mjs); her 19, him 23, kids 5 on 2026-11-23 (after the held links); kids 4 from 2026-11-24 ~10:45 PM (owner moved the Minecraft toothbrush to Minecraft)
+      expect(want.length, slug).toBeGreaterThan(2); // page day 12-01 since the guides audit re-reads; kids 3 at the old frozen 11-23 once the Ms. Rachel phone took its Walmart price dated 11-29 (scripts/giftGuideWalmart1129.mjs); her 19, him 23, kids 5 on 2026-11-23 (after the held links); kids 4 from 2026-11-24 ~10:45 PM (owner moved the Minecraft toothbrush to Minecraft)
       const { container } = render(
         <MemoryRouter initialEntries={[`/gift-guides/${slug}`]}>
           <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
@@ -289,7 +294,8 @@ describe("the owner's held-link keeps are on Her, Him and Kids", () => {
   it("the Braun on For Her is the Silk-expert Pro 5 IPL alone at $279.99 (owner 11-23 ~12:52 PM \"Switch only the Braun\")", () => {
     const braun = PAGES.her.filter((p) => /Braun/.test(p.name));
     expect(braun.map((p) => [p.name, p.href, p.price, p.priceAt, p.image])).toEqual([
-      ["Braun Silk-expert Pro 5 IPL", "https://www.amazon.com/dp/B07WYY6KKC?tag=louisianahelpr-20", 279.99, "2026-11-23", "https://m.media-amazon.com/images/I/71TXJv2ot-L._SL500_.jpg"],
+      // $279.99 on 11-23; Amazon read $299.99 on 12-01 (guides audit 12-01 A1-2, scripts/giftGuidePrices1201.mjs).
+      ["Braun Silk-expert Pro 5 IPL", "https://www.amazon.com/dp/B07WYY6KKC?tag=louisianahelpr-20", 299.99, PRICES_AT_1201, "https://m.media-amazon.com/images/I/71TXJv2ot-L._SL500_.jpg"],
     ]);
   });
   it("the Ulta stocking stuffers land in Stocking stuffers under $10", () => {

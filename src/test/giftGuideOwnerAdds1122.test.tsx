@@ -163,7 +163,7 @@ describe("the owner's launch-day picks (11-22)", () => {
     for (const [href, slug, store, price] of MOVED_1124) {
       const rows = chunk(slug).filter((x) => x.href === href);
       expect(rows.length, `${slug}: ${href}`).toBe(1);
-      expect(rows[0], href).toMatchObject({ store, price, priceAt: "2026-11-24", ownerPick: true });
+      expect(rows[0], href).toMatchObject({ store, price, priceAt: recheckedPriceAt(href, price, "2026-11-24"), ownerPick: true }); // or a later same-price re-check (12-01)
       expect(rows[0].image?.startsWith(CUTOUT_BASE), href).toBe(true);
     }
     for (const [p, slug, store, price] of SENT) {
@@ -216,7 +216,7 @@ describe("the owner's launch-day picks (11-22)", () => {
         const w = chunk(slug).filter((x) => x.href === sw.href);
         expect(w.length, `${slug}: ${asin}`).toBe(1);
         const now = price1201(sw.href); // a price that changed on 12-01 (scripts/giftGuidePrices1201.mjs)
-        expect([w[0].store, w[0].price, w[0].priceAt], asin).toEqual(["store-walmart", now ?? sw.price, now === undefined ? WALMART_PRICE_AT_1129 : PRICES_AT_1201]);
+        expect([w[0].store, w[0].price, w[0].priceAt], asin).toEqual(["store-walmart", now ?? sw.price, now === undefined ? recheckedPriceAt(sw.href, sw.price, WALMART_PRICE_AT_1129) : PRICES_AT_1201]);
         continue;
       }
       const rows = chunk(slug).filter((x) => x.href === `https://www.amazon.com/dp/${asin}?tag=louisianahelpr-20`);

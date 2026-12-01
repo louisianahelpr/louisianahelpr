@@ -242,7 +242,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     setSending(false);
     if (error) {
       hapticError();
-      toast.error(reportSubmitError(error, "We couldn't send that — please try again."));
+      toast.error(reportSubmitError(error, "We couldn’t send that. Please try again."));
     } else {
       setSent(true);
     }

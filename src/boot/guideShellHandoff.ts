@@ -5,7 +5,7 @@
  * api/share.ts puts the overlay (#lh-guide-shell) first inside #boot-loader. React's first commit removes #boot-loader
  * with everything in it, and the guide's own list draws a moment later (its picks chunk), so before createRoot
  * main.tsx calls adoptGuideShell(), which moves the overlay to <body>, where React never touches it. GiftGuides drops
- * it (dropGuideShell) once its list, its error or any other page is on screen. Removing a fixed overlay is not a
+ * it (dropGuideShell, src/boot/guideShellDrop.ts: a separate module so this one stays in main's chunk) once its list, its error or any other page is on screen. Removing a fixed overlay is not a
  * layout shift.
  *
  * Kept only for a signed-out visit to a guide's own address with no #section or ?query (those open somewhere the
@@ -28,9 +28,4 @@ export function adoptGuideShell(pathname: string, signedIn: boolean, doc: Docume
   }
   doc.body.appendChild(el);
   setTimeout(() => el.remove(), SHELL_MAX_MS);
-}
-
-/** Removes the overlay (the page's own first screen is drawn). Safe to call on every render. */
-export function dropGuideShell(doc: Document = document): void {
-  doc.getElementById(GUIDE_SHELL_ELEMENT_ID)?.remove();
 }

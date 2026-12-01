@@ -21,7 +21,8 @@ import { readFileSync } from "node:fs";
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 import { blankComments } from "./helpers/blankNonCode";
 import { GUIDE_SHELL_ID, GUIDE_SHELL_PRELOADS, GUIDE_SHELL_ROWS, trimGuideMarkup, withGuideShell } from "@/lib/guideShell.mjs";
-import { GUIDE_SHELL_ELEMENT_ID, SHELL_MAX_MS, adoptGuideShell, dropGuideShell } from "@/boot/guideShellHandoff";
+import { GUIDE_SHELL_ELEMENT_ID, SHELL_MAX_MS, adoptGuideShell } from "@/boot/guideShellHandoff";
+import { dropGuideShell } from "@/boot/guideShellDrop";
 import { GUEST_NO_WARM_PAGE } from "@/lib/routePrefetch";
 
 const src = (f: string) => blankComments(readFileSync(f, "utf8"));

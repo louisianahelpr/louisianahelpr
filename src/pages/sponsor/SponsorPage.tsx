@@ -32,6 +32,7 @@ import {
 } from "@/components/sponsor/Sections";
 import "./sponsor.css";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const NotFound = lazy(() => import("@/pages/info/NotFound"));
 
@@ -121,7 +122,7 @@ export default function SponsorPage() {
     return (
       <div className="lh25 min-h-screen bg-premium-page">
         <SponsorChrome />
-        <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> Loading…</div>
+        <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> {wordInLang("acct.sponsorLoading", "Loading…")}</div>
       </div>
     );
   }

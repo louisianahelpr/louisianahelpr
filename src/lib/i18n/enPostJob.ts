@@ -215,6 +215,23 @@ export const enPostJob = {
   "postJob.ctaUrgent": "+ ${amount} urgent",
   "postJob.preview.head": "How your post will look",
   "postJob.preview.noTitle": "Your job title",
+  "postJob.m.postPromise": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until the job is done.",
+  "postJob.m.chargedAtPost": "You're charged when you post. The money is held until the job is done.",
+  "postJob.m.checkJob": "Check your job. {rest}",
+  "postJob.m.checkChargedAtPost": "Check your job. You're charged when you post, and the money is held until the job is done.",
+  "postJob.m.checkQuotes": "Check your job, then ask for quotes. Nothing is charged until you book one.",
+  "postJob.m.checkThenPost": "Check your job, then post it.",
+  "postJob.m.heldApprove": "Held safely until you approve the work.",
+  "postJob.m.heldDone": "Held safely until the job's done.",
+  "postJob.m.saveCard": "Save card for next time",
+  "postJob.m.saveCardStripe": "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges.",
+  "postJob.m.saveCardRepeat": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also charged automatically where you turned on automatic charges.",
+  "postJob.m.payNext": "Next: pay by {ways} or bank on a secure page.",
+  "postJob.m.card": "card",
+  "postJob.tax.row": "Sales tax:",
+  "postJob.tax.none": "none",
+  "postJob.tax.rowNote": "Most jobs have no sales tax. Change it if this job fixes an item, cleans carpet, furniture or clothes, or alters clothes.",
+  "postJob.tax.change": "Change",
 } as const;
 
 addEnglish(enPostJob);

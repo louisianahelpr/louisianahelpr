@@ -8,7 +8,7 @@
 // @mutate src/components/postjob/CheckoutBudgetLine.tsx |   if (!(budgetNum > 0 && (hasGift \|\| Math.round(totalWithTax * 100) !== Math.round(budgetNum * 100)))) return crewLine; |   if (!(budgetNum > 0)) return crewLine;
 // @mutate src/components/postjob/CheckoutStep.tsx |       <CheckoutGlanceCard {...{ | <span>Total ${formatPriceExact(totalWithTax)}</span><CheckoutGlanceCard {...{
 // @mutate src/components/postjob/CheckoutStep.tsx | I've checked the details above, and they're right. | I understand the Helpr's payout will be released after both parties confirm job completion.
-// @mutate src/components/postjob/CheckoutStep.tsx | <span className="font-semibold block">Save card for next time</span> | <span className="font-semibold block">Save Card for Next Time</span>
+// @mutate src/lib/i18n/enPostJob.ts | "postJob.m.saveCard": "Save card for next time", | "postJob.m.saveCard": "Save Card for Next Time",
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CheckoutStepView } from "./CheckoutStepView";

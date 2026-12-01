@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * threadMutes — per-user mute toggle (and time-bound snooze) for message
  * threads.
@@ -317,11 +318,12 @@ export function snoozeRemainingLabel(until: string | null): string | null {
   const ms = Date.parse(until) - Date.now();
   if (!Number.isFinite(ms) || ms <= 0) return null;
   const mins = Math.round(ms / 60_000);
-  if (mins < 60) return `Muted for ${mins}m`;
+  // Audit 12-1 #53: in the member's language (enMessages "msg.mt.for*").
+  if (mins < 60) return wordInLang("msg.mt.forM", `Muted for ${mins}m`, { n: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `Muted for ${hours}h`;
+  if (hours < 24) return wordInLang("msg.mt.forH", `Muted for ${hours}h`, { n: hours });
   const days = Math.round(hours / 24);
-  return `Muted for ${days}d`;
+  return wordInLang("msg.mt.forD", `Muted for ${days}d`, { n: days });
 }
 
 /**

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
@@ -43,12 +44,12 @@ function InboxViewItems({ canSelect, onSelect, onPinned, onRecentlyDeleted }: In
       {canSelect && (
         <DropdownMenuItem onClick={onSelect}>
           <CheckSquare className="w-4 h-4 mr-2" />
-          Select messages
+          {wordInLang("msg.selectMessages", "Select messages")}
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onClick={onPinned}>
         <Pin className="w-4 h-4 mr-2" />
-        Pinned
+        {wordInLang("msg.pinned", "Pinned")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onRecentlyDeleted}>
         <Archive className="w-4 h-4 mr-2" />
@@ -126,7 +127,7 @@ export function MessagesMoreMenu({
         {showTabs && INBOX_TAB_ORDER.map((key) => (
           <DropdownMenuItem key={key} role="menuitemradio" aria-checked={inboxTab === key} onClick={() => onTab(key)}>
             <Check className={`w-4 h-4 mr-2 ${inboxTab === key ? "" : "invisible"}`} aria-hidden />
-            {INBOX_TAB_LABEL[key]}
+            {wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])}
           </DropdownMenuItem>
         ))}
         {showTabs && <DropdownMenuSeparator />}

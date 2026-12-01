@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enMessages";
 import type { Dispatch, SetStateAction } from "react";
@@ -49,7 +50,7 @@ export function InboxFilterTabs({ isWebDesktop, activeThreads, allTabConversatio
          the answer — a list checked against itself. */
       tabs={INBOX_TAB_ORDER.map((key) => ({
         key,
-        label: INBOX_TAB_LABEL[key],
+        label: wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key]),
         count: key === "active" ? activeThreads : allTabConversations.length,
       }))}
       value={inboxTab}

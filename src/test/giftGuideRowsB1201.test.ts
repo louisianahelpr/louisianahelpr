@@ -50,7 +50,7 @@ describe("guides audit 12-01 packet B: Her, Him, Kids and 25 Days rows", () => {
       }
     }
     expect(checked).toBeGreaterThan(1000);
-    // The 25 live pajama rows (and the 3 hidden ones in the module) say what they are for instead.
+    // The pajama rows (25 in the kids chunk and 25 from the module, measured 2026-12-01) say what they are for instead.
     const pj = MODULES.kids().filter((p) => / pajamas for Christmas morning\.$/.test(p.line ?? ""));
     expect(pj.length).toBeGreaterThan(20);
     expect(chunk("kids").find((p) => /^Angel Dear American Ducks/.test(p.name))?.line).toBe("Snug-fit duck-print pajamas with teal cuffs.");

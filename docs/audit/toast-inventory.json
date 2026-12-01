@@ -17,9 +17,9 @@
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 458,
+      "literal": 456,
       "template": 98,
-      "dynamic": 767,
+      "dynamic": 769,
       "jsx": 0
     }
   },
@@ -4571,7 +4571,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 295,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4581,7 +4581,7 @@
     },
     {
       "file": "src/components/dashboard/applyConfirmDialog/ApplyBody.tsx",
-      "line": 262,
+      "line": 263,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -5908,7 +5908,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 86,
+      "line": 85,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5918,7 +5918,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 241,
+      "line": 245,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5928,7 +5928,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 254,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6035,7 +6035,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 164,
+      "line": 179,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6045,7 +6045,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 165,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6055,7 +6055,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 173,
+      "line": 188,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6105,7 +6105,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 182,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6185,17 +6185,17 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemForm.tsx",
-      "line": 58,
+      "line": 59,
       "kind": "toast",
       "title": {
         "form": "literal",
-        "text": "Reported. Nobody is paid until Louisiana Helpr decides."
+        "text": "Reported. Nobody is paid until we decide."
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemForm.tsx",
-      "line": 64,
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6205,17 +6205,34 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 79,
+      "line": 103,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Sent. Louisiana Helpr reads both sides before it decides."
+        "form": "dynamic",
+        "text": "tNow(\"dpr.sentToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 84,
+      "line": 108,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6225,17 +6242,34 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 91,
+      "line": 115,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Report taken back. Nothing is held for it now."
+        "form": "dynamic",
+        "text": "tNow(\"dpr.takenBackToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 95,
+      "line": 119,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14710,7 +14744,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14720,7 +14754,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 228,
+      "line": 229,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14730,7 +14764,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 258,
+      "line": 259,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14780,7 +14814,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 166,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14800,17 +14834,17 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 196,
+      "line": 199,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "recognizedAuthError(error.message) ?? \"The security check didn’t finish. Try again.\""
+        "text": "recognizedAuthError(error.message) ?? wl(\"fd.pend.captchaFailed\", \"The security check didn’t finish. Try again.\")"
       },
       "renders": true
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 204,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14830,7 +14864,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 104,
+      "line": 106,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14840,7 +14874,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 105,
+      "line": 107,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14850,7 +14884,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 112,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15112,11 +15146,11 @@
     },
     {
       "file": "src/pages/info/Support.tsx",
-      "line": 274,
+      "line": 283,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "data?.error || (error ? await functionErrorMessage( error, \"We couldn't send that — please try again.\", ) : \"We couldn't send that — please try again.\")"
+        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn't send that — please try again.\"))"
       },
       "renders": true
     },

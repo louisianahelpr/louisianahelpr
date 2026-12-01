@@ -104,7 +104,8 @@ describe("Area 08 H2/H3: chat, inbox and bell words follow the member's language
       expect(es[k], k).toBe(esNotifPrefs[k]);
       // "App" is the same word in Spanish (the column header over the push switches); "Declutter" is the area's name,
       // kept in Spanish as the nav and settings keep it (nav.declutter, settings.declutter).
-      if (k !== "np.h.app" && k !== "np.g.Declutter") expect(esNotifPrefs[k], `${k} still English`).not.toBe(enNotifPrefs[k]);
+      // Home & account 11-30: np.dc.title is the Declutter group head, the same area name.
+      if (k !== "np.h.app" && k !== "np.g.Declutter" && k !== "np.dc.title") expect(esNotifPrefs[k], `${k} still English`).not.toBe(enNotifPrefs[k]);
     }
     setLang("es");
     await ensureLangLoaded();

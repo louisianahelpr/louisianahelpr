@@ -68,6 +68,8 @@ export const SOURCE_EXEMPT: Record<string, string> = {
     "Owner 2026-11-29 Amazon -> Walmart switch: names our own hosted cutout photos (public/gift-guides/cutouts/*) as https image URLs the builders write into the picks; it has no fetch and never requests the site.",
   "scripts/giftGuideHimKids1121.mjs":
     "Owner 2026-11-21 Him/Kids store switches (train 1121j): names our own hosted cutout photos (public/gift-guides/cutouts/*) as https image URLs the importer writes into the picks; it has no fetch and never requests the site.",
+  "scripts/prerender-static-pages.mjs":
+    "Guide shells 11-30: gives the build-time JSDOM a www.louisianahelpr.com/gift-guides document URL so the page renders as it would there; JSDOM loads no resources and the script never requests the site.",
   "scripts/generate-sitemap.mjs": "Writes the domain into sitemap.xml <loc> entries as text; never fetches it.",
   "scripts/generate-llms-txt.mjs":
     "AI search (owner 11-22): writes the domain into public/llms.txt links as text, built from public/sitemap.xml on disk; never fetches it.",

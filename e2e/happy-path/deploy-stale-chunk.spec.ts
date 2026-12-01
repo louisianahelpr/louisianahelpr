@@ -27,7 +27,7 @@ import { CHUNK_RELOAD_MAX_ATTEMPTS } from "../../src/lib/chunkReload";
 
 const DIST = path.resolve("dist");
 const ERROR_SCREEN = /Helpr couldn't load\.|This page hit a problem\./;
-const SUPPORT_PAGE = /Contact support[\s\S]*What's this about\?/;
+const SUPPORT_PAGE = /Contact support[\s\S]*What[’']s this about\?/;
 const LEGAL_PAGE = /Legal[\s\S]*Terms[\s\S]*Privacy[\s\S]*The short version/;
 
 let dirB = "";

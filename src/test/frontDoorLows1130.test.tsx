@@ -25,7 +25,7 @@
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5"> | <form onSubmit={submit} className="rounded-2xl border border-border/60 bg-card p-6 space-y-5">
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"} | : "w-full rounded-full"}
  * @mutate src/pages/auth/CompleteProfile.tsx |  && profile.terms_version_accepted === LATEST_TERMS_VERSION && | &&
- * @mutate src/pages/auth/CompleteProfile.tsx |               data-profile-log-out="" |               data-profile-log-out="" size="lg"
+ * @mutate src/pages/auth/CompleteProfile.tsx |               size="sm"\n              onClick={() => { void signOut( |               size="lg"\n              onClick={() => { void signOut(
  * @mutate src/pages/admin/preview/OnboardingPreviewPage.tsx | <div key={stage} data-preview-view={stage}> | <div data-preview-view={stage}>
  */
 import { describe, expect, it } from "vitest";

@@ -35,7 +35,9 @@ describe("money and safety components are mounted (boards 143, 156)", () => {
     const s = src("src/components/profile/EarningsTab.tsx");
     const line = s.indexOf("<FeesOwedLine />");
     expect(line).toBeGreaterThan(-1);
-    expect(line).toBeLessThan(s.indexOf("less: the one-time payout setup fee."));
+    // Home & account 11-30: the setup-fee line reads mny.feeDue ("… less: the one-time payout setup fee.").
+    expect(s.indexOf('t("mny.feeDue"')).toBeGreaterThan(-1);
+    expect(line).toBeLessThan(s.indexOf('t("mny.feeDue"'));
     expect(line).toBeGreaterThan(s.indexOf("<EarningsSummaryCard"));
   });
 

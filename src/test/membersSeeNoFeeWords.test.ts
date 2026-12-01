@@ -180,6 +180,11 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   "src/lib/i18n/enJobLines.ts::Card processing cost isn't refunded.": "owner decision 2026-11-09 (UI audit F089, via the lead): the same plain no-number line as refundWords' CARD_COST_NOT_REFUNDED, drawn by the job tracker's cancelled line from its dictionary (Spanish 14, F260q)",
   "src/lib/refundWords.ts::Card processing cost isn't refunded.": "owner decision 2026-11-09 (UI audit F089, via the lead): an expired, never-hired job keeps the card fee, and Receipts may say so in these plain words, no number",
   "src/lib/refundWords.ts::If no one is hired, you get your money back, less the small card processing cost if your card was already charged.": "owner decision 2026-11-09 (UI audit F089/F105, via the lead): Help's cancel answer says the card processing cost is kept when nobody is hired, no number",
+  // Home & account 11-30 (audit High #8): enMoneyPages is moneyWord()'s lookup table. These two entries are the Spanish
+  // lookup for words already allowed above (Receipts' "Service fee" line, refundWords' CARD_COST_NOT_REFUNDED); the
+  // screen draws them only where it draws the English (moneyWord keys by the English it already shows).
+  "src/lib/i18n/enMoneyPages.ts::Service fee": "lookup row for Receipts.tsx's allowed \"Service fee\" line (owner 2026-11-11 F380): moneyWord() swaps that English for its Spanish, it adds no new place the words show",
+  "src/lib/i18n/enMoneyPages.ts::Card processing cost isn't refunded.": "owner decision 2026-11-09 (UI audit F089): lookup row for refundWords' CARD_COST_NOT_REFUNDED, shown in Spanish by moneyWord() where Receipts already shows the English",
   "src/pages/profile/Receipts.tsx::Service fee": `${OWNER_1111_RECEIPT_FEE}: the opened Declutter receipt's "Service fee" line, the order's premium_cents (the figure checkout charged)`,
   "src/components/TipCostBreakdown.tsx::Service fee": `${OWNER_1111_TIP_SHEET_FEE}: the tip sheet's "Service fee" row, tipChargeBreakdown's feeCents (the figure create-payment adds to the tip)`,
   "src/components/TipCostBreakdown.tsx::Includes a small Louisiana Helpr service fee.": "owner decision 2026-10-28 (#20, \"Words only\"; F30, lead): the tip's You pay total says it includes a service fee, with no name of a rate and no number",

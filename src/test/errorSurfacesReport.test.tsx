@@ -355,7 +355,6 @@ const EXCUSED_INLINE: Record<string, string> = {
   "components/landing/FreshDeclutterStrip.tsx": "one line under the landing's jobs list when the Fresh on Declutter read fails (B115, owner 11-04); the landing loaded and the line keeps its See everything link to /declutter; not a screen",
   "components/MessageAttachment.tsx": "one label inside a chat bubble where a photo attachment did not load (the thread itself loaded); it was Title Case \"Load\" and so escaped this scan until the sentence-case sweep (2026-10-21)",
   "components/profile/ProfileSectionError.tsx": "a one-line row inside a Profile sub-section; the profile itself loaded",
-  "components/profile/SecurityTab.tsx": "one line of the session-history list; reported as SecurityTab.sessions",
   "components/profile/profileEditForm/PhotoNameSection.tsx": "a field hint under the avatar picker",
   "pages/home/QuickApplyHandler.tsx": "a toast (failWith), not a rendered screen",
   "components/rentals/RentPanel.tsx": "one line inside a home's card where its rent record goes (the Homes screen and the card loaded)",

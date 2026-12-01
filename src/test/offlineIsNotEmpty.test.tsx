@@ -99,7 +99,9 @@ describe("offline with nothing loaded is never an empty state (Q571)", () => {
     expect(code("src/pages/user/useUserProfileData.ts")).toMatch(/offlineEmpty = useFeedPhase\(/);
     expect(code("src/pages/user/UserProfile.tsx")).toMatch(/if \(offlineEmpty\) \{[\s\S]{0,400}<OfflineEmptyState/);
     expect(code("src/pages/user/UserProfile.tsx")).toMatch(/blockStatus === "pending"/);
-    expect(code("src/components/profile/SecurityTab.tsx")).toMatch(/sessionsOffline\s*\?\s*"You're offline\./);
+    // Home & account 11-30: the words live in the dictionary (sec.offline), the branch stays on the screen.
+    expect(code("src/components/profile/SecurityTab.tsx")).toMatch(/sessionsOffline\s*\?\s*t\("sec\.offline"\)/);
+    expect(code("src/lib/i18n/enAccount.ts")).toMatch(/"sec\.offline": "You're offline\./);
   });
 
   it("a real query paused offline reads offline-empty, never ready or loading", async () => {

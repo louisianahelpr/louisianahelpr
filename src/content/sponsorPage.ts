@@ -441,7 +441,7 @@ export const sponsorPage = {
           { brand: "Timeless Skin Care", prize: "Skincare package" },
           { brand: "Written on the River", prize: "Louisiana tumbler + some stickers" },
           { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
-          { brand: "Active Beauty", prize: "B.Skin Tight marine collagen + electrolyte drink" },
+          { brand: "Active Beauty", prize: "Active Beauty gift" },
           { brand: "Candle Bloom Confections", prize: "Candle flower bouquet" },
           { brand: "God's Country RV Resort", prize: "One-night stay in a Conestoga Glamping Wagon at God's Country RV Resort, Shreveport (sleeps 4: king bed + twin bunks, climate control, mini fridge, microwave, Keurig; covered patio, private fire pit + grill; bathhouse nearby)" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },

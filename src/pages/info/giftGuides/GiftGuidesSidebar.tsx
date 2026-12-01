@@ -121,7 +121,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   // Guard: src/test/giftGuideSideThemes1124.test.tsx.
   const onKids = open === "kids" || isKidsTheme(open ?? "");
   const row = (g: (typeof guides)[number]) => (
-    <Link to={`/gift-guides/${g.slug}`} {...current(g.slug)} data-gift-side={g.slug}><i className={`gg-dot gg-${g.dot}`} aria-hidden="true" data-gift-side-dot={g.dot} />{g.title}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /></Link>
+    <Link to={`/gift-guides/${g.slug}`} {...current(g.slug)} data-gift-side={g.slug}><i className={`gg-dot gg-${g.dot}`} aria-hidden="true" data-gift-side-dot={g.dot} />{G.guideTitle(g.title)}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /></Link>
   );
   const themes = guides.filter((g) => isKidsTheme(g.slug));
   // A store deals guide (Sam's Club Black Friday, owner 11-25) is a deals page: its row sits in Deals, right after Black
@@ -137,7 +137,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
             <details open={onKids}><summary>{row(g)}</summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t)}</li>)}</ul></details>
           ) : row(g)}</li>
         ))}
-        {wishList && <li><Link to={`/gift-guides/${MY_LIST_SLUG}`} {...(mine ? ({ "aria-current": "page" } as const) : {})} data-gift-side-wish-list="">{WISH.title}</Link></li>}
+        {wishList && <li><Link to={`/gift-guides/${MY_LIST_SLUG}`} {...(mine ? ({ "aria-current": "page" } as const) : {})} data-gift-side-wish-list="">{G.menuTool("wishList", WISH.title)}</Link></li>}
       </ul>
       <p className="gg-side-h" id={`${idPrefix}-deals`}>{G.sideHeads.deals}</p>
       <ul data-gift-side-deals-group="" aria-labelledby={`${idPrefix}-deals`}>
@@ -154,15 +154,15 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
         <>
           <p className="gg-side-h" id={`${idPrefix}-free`}>{G.sideHeads.free}</p>
           <ul data-gift-side-printables-group="" aria-labelledby={`${idPrefix}-free`}>
-            {printables.map((p) => <li key={p.key}><Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}>{p.label}<N n={p.n} /></Link></li>)}
+            {printables.map((p) => <li key={p.key}><Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}>{G.menuTool(p.path, p.label)}<N n={p.n} /></Link></li>)}
           </ul>
         </>
       )}
-      <p className="gg-side-h" id={`${idPrefix}-fun`}>{FUN_WORDS.toolsTitle}</p>
+      <p className="gg-side-h" id={`${idPrefix}-fun`}>{G.menuTool("fun", FUN_WORDS.toolsTitle)}</p>
       <ul data-gift-side-tools="" aria-labelledby={`${idPrefix}-fun`}>
-        <li><Link to={`/gift-guides#${FINDER_ID}`} {...current("finder")} data-gift-side-tool="finder">{EXTRAS_WORDS.finderTitle}</Link></li>
+        <li><Link to={`/gift-guides#${FINDER_ID}`} {...current("finder")} data-gift-side-tool="finder">{G.menuTool("finder", EXTRAS_WORDS.finderTitle)}</Link></li>
         {FUN_TOOLS.map((t) => (
-          <li key={t.to}><Link to={t.to} {...current(t.to)} data-gift-side-tool={t.to}>{t.title}</Link></li>
+          <li key={t.to}><Link to={t.to} {...current(t.to)} data-gift-side-tool={t.to}>{G.menuTool(t.to, t.title)}</Link></li>
         ))}
       </ul>
       <p className="gg-side-h" id={`${idPrefix}-la`}>{G.sideHeads.louisiana}</p>

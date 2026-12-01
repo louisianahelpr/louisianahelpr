@@ -194,7 +194,7 @@ function JobStepBar({ stage, waitingOnYou, tone = "progress", label, detailed = 
                 className="flex flex-col justify-start w-[calc(100%+4px)] -mx-[2px] px-[2px] min-h-[44px] !min-w-0 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))]"
               >
                 <span aria-hidden="true" className="block">{body}</span>
-                <span className="sr-only">{ts ? `${named} — ${tipText}` : `${named}: what this step is waiting on`}</span>
+                <span className="sr-only">{ts ? `${named} — ${tipText}` : t("js.tipWaiting", { step: named })}</span>
               </button>
             ) : (
               <div aria-hidden="true">{body}</div>

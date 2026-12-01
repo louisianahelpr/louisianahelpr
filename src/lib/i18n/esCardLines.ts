@@ -132,4 +132,5 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.passedName": "Pasó el plazo para confirmar. {name} no ha confirmado",
   "cl.passedRepostName": "Pasó el plazo para confirmar. {name} no confirmó, así que se está publicando de nuevo",
   "cl.passedRepost": "Pasó el plazo para confirmar. Se está publicando de nuevo para otros Helprs",
+  "cl.helprNoReply": "Sin respuesta, soporte revisa",
 };

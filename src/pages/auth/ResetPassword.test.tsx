@@ -41,8 +41,9 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 const toastError = vi.fn();
+const toastDismiss = vi.fn();
 vi.mock("sonner", () => ({
-  toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn() }),
+  toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn(), dismiss: (...a: unknown[]) => toastDismiss(...a) }),
 }));
 
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
@@ -264,5 +265,48 @@ describe("a recovery fragment is a claim, not a session (OA-014)", () => {
     await screen.findByText(/Checking your reset link/i);
     await act(async () => { authCb?.("PASSWORD_RECOVERY", { user: { id: "u1" } }); });
     expect(await screen.findByLabelText(/New password/i)).toBeTruthy();
+  });
+});
+
+/**
+ * Walk 12-1 #223: after a failed try, "Password updated." showed under the old red toast; a breached password read
+ * GoTrue's raw sentence; and "Passwords match" showed while both fields held a password that meets no rule.
+ * @mutate src/pages/auth/ResetPassword.tsx |       toast.dismiss(ERROR_TOAST_ID); |
+ * @mutate src/pages/auth/ResetPassword.tsx |         fail(passwordProblem(password) ?? weakPasswordWords(error)); |         fail(passwordProblem(password) ?? describeWeakPassword(error.message));
+ * @mutate src/pages/auth/ResetPassword.tsx |                 confirm === password ? (passwordProblem(password) ? null : |                 confirm === password ? (
+ */
+describe("walk 12-1 #223 the reset screen's last details", () => {
+  beforeEach(() => {
+    updateUserMock.mockReset().mockResolvedValue({ error: null });
+    signOutMock.mockReset().mockResolvedValue({ error: null });
+    getSessionMock.mockReset().mockResolvedValue({ data: { session: { user: { id: "u1" } } }, error: null });
+    toastError.mockReset();
+    toastDismiss.mockReset();
+  });
+
+  it("a success clears the last failure's toast", async () => {
+    await submitNewPassword();
+    await screen.findByText(/Password updated\./i);
+    expect(toastDismiss).toHaveBeenCalledWith("reset-password-error");
+  });
+
+  it("a breached password is named in our words, not GoTrue's", async () => {
+    updateUserMock.mockResolvedValue({
+      error: { name: "AuthWeakPasswordError", code: "weak_password", status: 422, reasons: ["pwned"], message: "Password is known to be weak and easy to guess, please choose a different one." },
+    });
+    await submitNewPassword();
+    expect(toastError).toHaveBeenCalledWith("That password has shown up in a data breach. Pick a different one.", expect.anything());
+    expect(screen.queryByText(/known to be weak/)).toBeNull();
+  });
+
+  it("'Passwords match' waits for a password that passes the rules", async () => {
+    render(<MemoryRouter initialEntries={["/reset-password"]}><ResetPassword /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByLabelText(/New password/i)).toBeTruthy());
+    fireEvent.change(screen.getByLabelText(/New password/i), { target: { value: "short" } });
+    fireEvent.change(screen.getByLabelText(/Confirm password/i), { target: { value: "short" } });
+    expect(screen.queryByText(/Passwords match/)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/New password/i), { target: { value: GOOD } });
+    fireEvent.change(screen.getByLabelText(/Confirm password/i), { target: { value: GOOD } });
+    expect(screen.getByText(/Passwords match/)).toBeTruthy();
   });
 });

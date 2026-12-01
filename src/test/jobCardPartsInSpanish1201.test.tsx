@@ -54,9 +54,10 @@ function moreSheet(): string {
   const label = `${chip.getAttribute("aria-label")} ${chip.textContent}`;
   fireEvent.click(chip);
   const panel = document.querySelector("[data-job-step-overflow-panel]") as HTMLElement;
-  // The shared sheet's sr-only close word (src/components/ui/sheet.tsx) is every sheet's, not this card's: left out.
+  // The shared sheet's sr-only close word (src/components/ui/sheet.tsx, "Close" / "Cerrar" since audit 12-1 #40) is
+  // every sheet's, not this card's: left out.
   const own = panel.cloneNode(true) as HTMLElement;
-  own.querySelectorAll("button").forEach((b) => { if (b.textContent === "Close") b.remove(); });
+  own.querySelectorAll("button").forEach((b) => { if (b.textContent === "Close" || b.textContent === "Cerrar") b.remove(); });
   return `${label} ${panel.getAttribute("aria-label")} ${own.textContent}`;
 }
 

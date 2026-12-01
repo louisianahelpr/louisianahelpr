@@ -216,7 +216,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           {wantedReply && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-wanted-reply="">{t("dof.wantedReply")}</p>}
           {saverOffer && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-saver-offer-card="">{t("dt5.so.cardWhy")}</p>}
           {/* Audit 1110 F408: an offer title wraps to two lines instead of an ellipsis at 375 / Bigger text. */}
-          <Link to={`/declutter/item/${o.item_id}`} className="line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}>{o.item_title}</Link>
+          <Link to={`/declutter/item/${o.item_id}`} className="link-standard line-clamp-2 break-words block text-ds-15 font-semibold leading-snug" title={o.item_title}>{o.item_title}</Link>
           {/* Audit 1110 F356 (owner 11-11): the seller sees who made the offer, first name + last initial only. */}
           {o.my_side === "seller" && o.buyer_display && <p className="text-ds-13 text-foreground" data-offer-buyer="">{t("dof.from", { name: o.buyer_display })}</p>}
           <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: shownFor(o.my_side, o.current_price_cents) })}</p>

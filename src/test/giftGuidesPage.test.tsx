@@ -847,6 +847,10 @@ describe("gift guides: blocked brands and the CJ input (lead 2026-11-18)", () =>
     let picks = 0;
     for (const [slug, list] of Object.entries(RESEARCHED_PICKS)) for (const p of list) {
       picks += 1;
+      // Owner 2026-12-01 ~3:10 PM (guides audit S1): Adagio Teas (blocked, a Dec 25 sponsor) has its one sponsor card on the
+      // 25 Days sponsors guide only (spec `sponsorsPageOnly`, pinned in src/test/guidesAuditOwnerAnswers1201.test.ts).
+      const s1 = p as unknown as { brand?: string; sponsor?: boolean; store?: string };
+      if (slug === "25-days-sponsors" && s1.sponsor === true && s1.store === "sponsor" && s1.brand === "Adagio Teas") continue;
       expect(blockedBrand(p as unknown as Record<string, unknown>), `${slug}: ${p.name}`).toBe(false);
     }
     expect(picks).toBeGreaterThan(500);

@@ -2089,22 +2089,6 @@
    "age": "toddler"
   },
   {
-   "id": "CRK16",
-   "name": "Lightning McQueen Boys' Woobie Pullover",
-   "brand": "Pixar Cars",
-   "line": "Clothes and shoes for a Pixar Cars fan.",
-   "href": "https://go.shopmy.us/p-110725227",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/lightning-mcqueen-boys-woobie-pullover-kohls-42d7b5.webp",
-   "store": "store-kohls",
-   "price": 14.99,
-   "priceAt": "2026-11-24",
-   "section": "Clothes and shoes",
-   "sectionId": "cars-clothes-and-shoes",
-   "was": 24.99,
-   "commission": 12,
-   "age": "kids"
-  },
-  {
    "id": "CRK18",
    "name": "Lightning McQueen Boys' Holiday Crewneck Pullover",
    "brand": "Pixar Cars",
@@ -2736,6 +2720,13 @@
    "name": "Baby Boys' Lightning McQueen Christmas Sweater (Red, 12M-5T)",
    "why": [
     "the only photo shows a child wearing it (b2 11-26)"
+   ]
+  },
+  {
+   "id": "CRK16",
+   "name": "Lightning McQueen Boys' Woobie Pullover",
+   "why": [
+    "duplicate: same item as CRO04 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
    ]
   }
  ]

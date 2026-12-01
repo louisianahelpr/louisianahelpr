@@ -235,6 +235,26 @@ export const SOLD_OUT_1201 = {
   "https://walmrt.us/48HyqQU": "out",
   // pokemon#47 (PK50) Hallmark Pokemon Pikachu on Poke Ball Christmas Ornament (sold out): the link's item is 20033307155 (theme-guides-1124/walmart-links.json); NOT AVAILABLE online, only a third-party reseller at $19.99 (results-walmart.jsonl:697). The same ornament stays on the page as her add PKX088 at Kohl's
   "https://walmrt.us/4jaqWLc": "out",
+  // GUIDES AUDIT 12-01, OWNER ANSWER X1 (owner pop-up 12-01 ~3:10 PM): the 9 reseller-only picks. Walmart's own offer is gone and only a
+  // reseller sells each at a higher price (the 12-01 sweep had applied the reseller price). Hidden until Walmart sells them again; never deleted.
+  // him ORARAER gun safe (reseller only): $139.99, was $120.02 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4zTzVGO": "out",
+  // kids Barbie Skipper Babysitters stroller set (reseller only): $24.90, was $10 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/48FzF3e": "out",
+  // kids Barbie Stroll & Play Pups (reseller only): $21.88, was $10 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4tjylwp": "out",
+  // monster-jam Monster Jam Peanuts Snoopy 1:64 truck (reseller only): $48.99, was $39.99 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4l8Iaej": "out",
+  // bluey + lego LEGO Bluey Beach & Family Car Trip (reseller only): $29.99, was $15 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4ePsSYe": "out",
+  // bluey Pillow Pets Bluey (reseller only): $31.99, was $22.39 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4Ct4WEe": "out",
+  // bluey Bluey 4-Piece Toddler Bed Blanket Set (reseller only): $52.96, was $39.74 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/4ChNUJ7": "out",
+  // kpop-demon-hunters (KP11) Rumi 6-inch figure (reseller only): $49.99, was $19.97; it was on the KPDH cover, redrawn without it (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/3XsOBz4": "out",
+  // pokemon (PKW23) DK Pokemon Festive Calendar (reseller only): $38.73, was $29.99 (guides-audit-1201 FINDINGS X1).
+  "https://walmrt.us/48IvPpX": "out",
 };
 
 /**

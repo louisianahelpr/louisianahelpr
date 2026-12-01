@@ -263,7 +263,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // Guides audit 12-01 A1-2 (reads the sweep left under its line): the fishing towels ($7.63 -> $9.99) and the Jack Black lip
       // balm ($8.50 -> $10) read ~$10 and leave Stocking stuffers, the gun cleaning patches ($9.99 -> $9.45) join it; the KastKing
       // tool kit ($23.99 -> $25.58) moves up to $25 to $50 and the Cutluxe carving set ($50.29 -> $47.49) down to it.
-      him: { "Stocking stuffers under $10": 19, "Under $25": 45, "$25–$50": 52, "$50–$75": 24, "$75–$100": 12, "$100+": 50 },
+      // Owner 12-01 ~3:10 PM (guides audit X1): the reseller-only ORARAER gun safe is hidden until Walmart sells it again ($100 and up -1).
+      him: { "Stocking stuffers under $10": 19, "Under $25": 45, "$25–$50": 52, "$50–$75": 24, "$75–$100": 12, "$100+": 49 },
       // 11-22 (owner adds, scripts/giftGuideOwnerAdds1122.mjs): Kids gained the two Camp Snap 2 colors ($60); Her gained
       // EADEM ($24), Crown Affair and Camp Snap 2 ($59, $60), CS-Pro, Serta and Aera ($79, from $85, $98), CS-8, Coravin
       // and Sleep Crown ($159, $199, $289). Batch 2: Her + 3 STIL under $25, Lemme, Nest, STIL binder and Emi Jay ($25-$50),
@@ -333,7 +334,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // stuffers +3); the Meta Quest ($382.49) and Toniebox ($99.97 shows $100) hide once off the Kids cover ($100 and up -2).
       // Guides audit 12-01: A1-2 moved two stocking stuffers up (the Grinch slime $7.99 -> $9.99, a QUOKKA puzzle $8.99 -> $9.99,
       // both read ~$10), and A1-3 hid the sold-out Crocs Jibbitz bows ($19.99, Under $25).
-      kids: { "Stocking stuffers under $10": 43, "Under $25": 103, "$25–$50": 53, "$50–$75": 26, "$75–$100": 10, "$100+": 29 },
+      // Owner 12-01 ~3:10 PM (guides audit X1): the reseller-only Barbie Stroll & Play Pups ($21.88, Under $25) and Skipper stroller set ($24.90, reads ~$25: $25 to $50) are hidden until Walmart sells them again.
+      kids: { "Stocking stuffers under $10": 43, "Under $25": 102, "$25–$50": 52, "$50–$75": 26, "$75–$100": 10, "$100+": 29 },
       // Batch 2c: Her + Good Molecules ($18), BISSELL Little Green Mini, Drowsy, Diptyque ($80-$90), Madewell, Oura ($158, $399).
       // 11-22 (owner 11-22 screenshot list, builder-guide-adds-2): Her + Pilot G2, the L'Oreal mask, the Mom book, Loop,
       // Mrs. Meyer's, Downy, Scrub Mommy, the croc makeup bag, Anker, the Stanley food jar, Dae, Touchland and the LUSH bar
@@ -386,7 +388,8 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       // covers-swaps-1201: the $25 pink Crocs Cozzzy is back on an in-stock size ($25 to $50 +1).
       // Guides audit 12-01 A1-2: Too Faced Better Than Sex ($11.20 -> $8.96) and both $9.60 Lancôme mascaras (-> $8) join
       // Stocking stuffers, the Joyspun sleep pants ($7 -> $9.98, ~$10) leave it; Estée Lauder Beautiful ($51 -> $47.60) drops to $25 to $50.
-      her: { "Stocking stuffers under $10": 27, "Under $25": 68, "$25–$50": 55, "$50–$75": 23, "$75–$100": 18, "$100+": 35 },
+      // Owner 12-01 ~3:10 PM (guides audit H1): the $6.30 Kitsch dermaplaners (Stocking stuffers) and the $38 Glow Recipe kit ($25 to $50) dropped.
+      her: { "Stocking stuffers under $10": 26, "Under $25": 68, "$25–$50": 54, "$50–$75": 23, "$75–$100": 18, "$100+": 35 },
     };
     expect(Object.fromEntries(low.map((x) => [x.title, x.dollars.length])), slug).toEqual(COUNTS[slug]);
   });

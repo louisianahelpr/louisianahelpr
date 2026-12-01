@@ -18,6 +18,8 @@
  * @mutate src/pages/auth/Login.tsx | toast.error(isAuthNetworkFailure(error) ? authConnectionTrouble() : t("login.mfaWrongCode")); | toast.error(t("login.mfaWrongCode"));
  *   #224 the unsubscribe buttons were Title Case ("Turn Off New-Job Emails").
  * @mutate src/pages/auth/Unsubscribe.tsx |     confirm: "Turn off new-job emails", |     confirm: "Turn Off New-Job Emails",
+ *   #162 /support links from the front door prefilled an English subject in Spanish.
+ * @mutate src/pages/auth/Unsubscribe.tsx | encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails")) | encodeURIComponent("Please stop all emails")
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
@@ -188,5 +190,20 @@ describe("walk 12-1 front door", () => {
     for (const l of [...labels, ...Object.keys(en).filter((k) => /^fd\.unsub\.\w+\.(confirm|undo)$/.test(k)).map((k) => en[k])]) {
       expect(l.split(" ").slice(1).filter((w) => /^[A-Z]/.test(w)), l).toEqual([]);
     }
+  });
+
+  it("#162 every /support subject the front-door pages prefill goes through the dictionary, with its own Spanish", () => {
+    const files = ["src/pages/auth/Unsubscribe.tsx", "src/pages/auth/ForgotPassword.tsx", "src/pages/auth/AccountBanned.tsx", "src/pages/auth/SignupPending.tsx"];
+    let n = 0;
+    for (const f of files) {
+      const src = code(f);
+      for (const m of src.matchAll(/\/support\?topic=\w+&subject=(.{0,60})/g)) {
+        n += 1;
+        expect(m[1], f).toMatch(/^\$\{encodeURIComponent\((?:wl|wordInLang)\("fd\.(?:sub|pend)\./);
+      }
+    }
+    expect(n).toBeGreaterThan(4);
+    const en = enFrontDoor as Record<string, string>;
+    for (const k of Object.keys(en).filter((key) => key.startsWith("fd.sub."))) expect((es as Record<string, string>)[k], k).not.toBe(en[k]);
   });
 });

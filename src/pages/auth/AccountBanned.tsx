@@ -195,7 +195,7 @@ const AccountBanned = () => {
           </div>
           <div className="space-y-2">
             <Button asChild variant="primary" className="w-full" size="lg">
-              <Link to="/support?topic=message&subject=Account%20restricted">{wordInLang("fd.ban.contactSupport", "Contact support")}</Link>
+              <Link to={`/support?topic=message&subject=${encodeURIComponent(wordInLang("fd.sub.restricted", "Account restricted"))}`}>{wordInLang("fd.ban.contactSupport", "Contact support")}</Link>
             </Button>
             <Button asChild variant="ghost" className="w-full" size="sm">
               <Link to="/login">{wordInLang("fd.ban.logIn", "Log in")}</Link>
@@ -299,7 +299,7 @@ const AccountBanned = () => {
               inverse (<Link><Button>) renders a <button> INSIDE an <a>: invalid
               HTML, and a double tab stop on every one of these CTAs. */}
           <Button asChild variant="primary" className="w-full" size="lg">
-            <Link to="/support?topic=message&subject=Account%20suspension%20appeal">
+            <Link to={`/support?topic=message&subject=${encodeURIComponent(wordInLang("fd.sub.appeal", "Account suspension appeal"))}`}>
               <Mail className="w-4 h-4 mr-2" />
               {wordInLang("fd.ban.contactSupport", "Contact support")}
             </Link>

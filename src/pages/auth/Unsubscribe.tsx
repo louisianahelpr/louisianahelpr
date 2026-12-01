@@ -175,7 +175,7 @@ const Unsubscribe = () => {
               <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`}>{wl("fd.unsub.logInManage", "Log in to manage emails")}</Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="w-full">
-              <Link to={`/support?topic=message&subject=${encodeURIComponent("Please stop all emails")}`}>{wl("fd.unsub.askStop", "Ask us to stop all emails")}</Link>
+              <Link to={`/support?topic=message&subject=${encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails"))}`}>{wl("fd.unsub.askStop", "Ask us to stop all emails")}</Link>
             </Button>
           </div>
         )}

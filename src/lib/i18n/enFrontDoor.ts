@@ -290,6 +290,11 @@ export const enFrontDoor = {
   "fd.sms.phoneTitle": "Add your phone so you don't miss updates",
   "fd.sms.line": "We'll text you when a job or a Declutter sale needs you and you haven't seen it in the app.",
   "fd.sms.notNow": "Not now",
+  // Walk 12-1 #162: subjects the front-door pages prefill on /support, in the reader's language.
+  "fd.sub.stopEmails": "Please stop all emails",
+  "fd.sub.resetEmail": "My password reset email didn’t arrive",
+  "fd.sub.restricted": "Account restricted",
+  "fd.sub.appeal": "Account suspension appeal",
   // Walk 12-1 #63: the suspension / final-warning banner (StrikeBanner) and the banned page's legal links.
   "fd.strike.suspended": "Account suspended",
   "fd.strike.until": "until {when}. You cannot post or accept jobs.",

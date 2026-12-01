@@ -40,6 +40,7 @@ import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import {
   SUPPORT_TOPICS,
   SUPPORT_REPLY_PROMISE,
+  topicWords,
   type SupportTopicKey as SupportCategory,
 } from "@/lib/supportTopics";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -266,14 +267,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         </div>
         <div className="space-y-1">
           <h1 className="font-display font-bold leading-tight text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>
-            Message sent
+            {wordInLang("fd.sup.sentTitle", "Message sent")}
           </h1>
           <p className="font-sans max-w-sm" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Our team will read it and reply. {SUPPORT_REPLY_PROMISE}
+            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {SUPPORT_REPLY_PROMISE}
           </p>
         </div>
         <Button variant="outline" onClick={reset}>
-          Send another
+          {wordInLang("fd.sup.sendAnother", "Send another")}
         </Button>
       </div>
     );
@@ -300,11 +301,11 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           // Design audit area 09 M6: one line, "Topic: Something's not working · Change", with Change as a text link (a
           // ghost button beside the topic squeezed it onto two lines at 390).
           <p className="font-sans text-ds-14" data-support-topic-collapsed="">
-            <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>Topic: </span>
-            <span className="font-semibold">{selected.label}</span>
+            <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{wordInLang("acct.help.topic", "Topic: ")}</span>
+            <span className="font-semibold">{topicWords(selected, "label")}</span>
             <span aria-hidden className="text-muted-foreground"> · </span>
             <InlineTextButton className="font-semibold underline underline-offset-2 min-h-11" style={{ color: "hsl(var(--bark))" }} onClick={() => setTopicCollapsed(false)} data-support-change-topic="">
-              Change
+              {wordInLang("acct.help.change", "Change")}
             </InlineTextButton>
           </p>
         ) : (
@@ -314,7 +315,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               because the control used to be a radiogroup, which has no
               labelable form element to point at. */}
           <Label htmlFor="support-reason" className="text-ds-11">
-            What&apos;s this about?
+            {wordInLang("fd.sup.about", "What’s this about?")}
           </Label>
           {/* A DROPDOWN, not a chip row (owner, 2026-08-31: "just make it a
               drop down how the public help and support does").
@@ -335,7 +336,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             }}
           >
             <SelectTrigger id="support-reason" className="mt-2">
-              <SelectValue placeholder="Choose a topic" />
+              <SelectValue placeholder={wordInLang("pub.support.chooseTopic", "Choose a topic")} />
             </SelectTrigger>
             <SelectContent>
               {supportCategories.map((c) => (
@@ -372,7 +373,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
                     <span className="shrink-0" aria-hidden>
                       {c.icon}
                     </span>
-                    <span className="font-sans font-semibold">{c.label}</span>
+                    <span className="font-sans font-semibold">{topicWords(c, "label")}</span>
                   </span>
                 </SelectItem>
               ))}
@@ -384,14 +385,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             className="mt-2 font-sans text-ds-11 leading-snug"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            {selected.description}
+            {topicWords(selected, "description")}
           </p>
         </div>
         )}
 
         <div className="space-y-1.5">
           <Label htmlFor="support-subject" className="text-ds-11">
-            Subject <span className="font-normal text-muted-foreground">(optional)</span>
+            {wordInLang("fd.sup.subject", "Subject")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span>
           </Label>
           <Input
             id="support-subject"
@@ -406,14 +407,14 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           <Label htmlFor="support-message" className="text-ds-11">
             {/* Per-topic label ("Your idea", "What went wrong?"…) comes from
                 the shared topic config so /support shows the same wording. */}
-            {selected.messageLabel} *
+            {topicWords(selected, "messageLabel")} *
           </Label>
           <Textarea
             id="support-message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onBlur={() => setMessageTouched(true)}
-            placeholder={selected.messagePlaceholder}
+            placeholder={topicWords(selected, "messagePlaceholder")}
             aria-invalid={!!showMessageError}
             aria-describedby={showMessageError ? "support-message-error" : undefined}
             className="min-h-[160px] resize-none text-ds-13 leading-relaxed"
@@ -425,7 +426,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
 
         {selected.key === "report" && (
           <div className="space-y-1.5">
-            <Label className="text-ds-11">Screenshot <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Label className="text-ds-11">{wordInLang("acct.help.screenshot", "Screenshot")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span></Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -437,13 +438,13 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               <div className="relative inline-block rounded-ds-md overflow-hidden border border-border">
                 <img loading="lazy" decoding="async"
                   src={screenshotPreview}
-                  alt="Screenshot preview"
+                  alt={wordInLang("acct.help.shotPreview", "Screenshot preview")}
                   className="max-h-24 w-auto object-cover"
                 />
                 <button
                   type="button"
                   onClick={removeScreenshot}
-                  aria-label="Remove screenshot"
+                  aria-label={wordInLang("acct.help.removeShot", "Remove screenshot")}
                   className="absolute top-0 right-0 h-10 w-10 flex items-center justify-center active:scale-[0.95] transition-transform"
                 >
                   <span className="h-7 w-7 rounded-full bg-background/90 backdrop-blur flex items-center justify-center text-foreground shadow">
@@ -460,7 +461,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
                 className="w-full justify-center"
               >
                 <ImagePlus className="w-4 h-4 mr-2" />
-                Upload screenshot
+                {wordInLang("acct.help.upload", "Upload screenshot")}
               </Button>
             )}
           </div>
@@ -472,12 +473,12 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           {sending || uploadingScreenshot ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              {uploadingScreenshot ? "Uploading…" : "Sending…"}
+              {uploadingScreenshot ? wordInLang("acct.help.uploading", "Uploading…") : wordInLang("fd.sup.sending", "Sending…")}
             </>
           ) : (
             <>
               <Send className="w-4 h-4 mr-2" />
-              {selected.submitLabel}
+              {topicWords(selected, "submitLabel")}
             </>
           )}
         </Button>

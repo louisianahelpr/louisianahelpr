@@ -20,9 +20,9 @@ describe("F464: Report a bug hides the topic dropdown behind Change", () => {
     expect(start).toBeGreaterThan(0);
     const collapsed = src.slice(start, src.indexOf(") : (", start));
     expect(collapsed).toContain('data-support-topic-collapsed=""');
-    expect(collapsed).toContain("{selected.label}");
+    expect(collapsed).toContain('{topicWords(selected, "label")}');
     // Design audit area 09 M6: "Topic: … · Change", Change a text link on the same line.
-    expect(collapsed).toMatch(/onClick=\{\(\) => setTopicCollapsed\(false\)\} data-support-change-topic="">\s*Change\s*<\/(?:button|InlineTextButton)>/);
+    expect(collapsed).toMatch(/onClick=\{\(\) => setTopicCollapsed\(false\)\} data-support-change-topic="">\s*\{wordInLang\("acct\.help\.change", "Change"\)\}\s*<\/(?:button|InlineTextButton)>/);
     expect(collapsed).toContain('<span aria-hidden className="text-muted-foreground"> · </span>');
     // The dropdown is the other branch of the same conditional, not gone.
     expect(src.slice(start)).toContain('<SelectTrigger id="support-reason"');

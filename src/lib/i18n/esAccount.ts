@@ -256,4 +256,13 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sh.editNote": "Editar nota privada",
   "sh.addNote": "Agregar una nota privada",
   "sh.remove": "Quitar de guardados",
+  "acct.help.topic": "Tema: ",
+  "acct.help.change": "Cambiar",
+  "acct.help.optional": "(opcional)",
+  "acct.help.screenshot": "Captura de pantalla",
+  "acct.help.upload": "Subir captura de pantalla",
+  "acct.help.uploading": "Subiendo…",
+  "acct.help.removeShot": "Quitar captura de pantalla",
+  "acct.help.shotPreview": "Vista previa de la captura",
+  "acct.help.willReply": "Nuestro equipo lo leerá y le responderá.",
 };

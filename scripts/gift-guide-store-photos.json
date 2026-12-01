@@ -12,6 +12,13 @@
    "image": "https://static.athome.com/images/w_800,h_800,c_pad,f_auto,fl_lossy,q_auto/v1793664216/p/125042109/b6-pre-lit-slim-jackson-pine-tree-7.jpg",
    "page": "https://www.athome.com/b6-pre-lit-slim-jackson-pine-tree-7/125042109.html"
   },
+  "Athleta": {
+   "file": "athleta.webp",
+   "product": "Athleta logo",
+   "image": "https://athleta.gap.com/Asset_Archive/GPWeb/content/0018/211/208/assets/ATHLETA_logo_Wave-Black.png",
+   "page": "https://athleta.gap.com/",
+   "note": "Its PLUS15 code is store-wide, so the brand's clean logo (transparent PNG from athleta.gap.com's own header, 2026-12-01)."
+  },
   "Aurate": {
    "file": "aurate.webp",
    "product": "Stainless Steel Everyday Bracelet Stack",
@@ -239,6 +246,13 @@
    "product": "UGG Tasman II Slipper (women), chestnut",
    "image": "https://n.nordstrommedia.com/it/17018532-6eaf-4c06-867c-c2da63714732.jpeg?w=1200&h=1200&crop=pad&trim=color",
    "page": "https://www.nordstrom.com/s/ugg-tasman-ii-slipper-women/8083472"
+  },
+  "Oak Essentials": {
+   "file": "oak-essentials.webp",
+   "product": "Oak Essentials Ritual Oil",
+   "image": "https://cdn.shopify.com/s/files/1/0556/5533/4064/files/1_421509b1-0129-484b-91e0-724e07820b93.jpg?v=1788019371",
+   "page": "https://oakessentials.com/products/ritual-oil",
+   "note": "Cut out with macOS Vision foreground mask, 2026-12-01."
   },
   "Oriental Trading Company": {
    "file": "oriental-trading-company.webp",

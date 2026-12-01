@@ -55,9 +55,9 @@ describe("Cyber Monday fixes 11-30", () => {
   it("adds the queued deals", () => {
     const xt = codesOf("XTRATUF").find((c) => c.code === "CYBER20");
     expect(xt?.expires).toBe("2026-12-06");
-    expect(codesOf("Durango Boots").find((c) => c.code === "TAKE30")?.offer).toMatch(/doorbusters up to 60% off/);
+    expect(codesOf("Durango Boots").find((c) => c.code === "TAKE30")?.offer).toBe("30% off sitewide; free shipping on $99+");
     expect(codesOf("Georgia Boot").some((c) => /30% off sitewide/.test(c.offer) && c.expires === DAY)).toBe(true);
-    expect(codesOf("Kiehl's").find((c) => c.code === "HOLIDAY35")?.expires).toBe("2026-12-02");
+    expect(codesOf("Kiehl's").find((c) => c.code === "HOLIDAY35")?.expires).toBe("2026-12-01");
     expect(codesOf("Solid & Striped").some((c) => /Dress Event/.test(c.offer) && c.expires === DAY)).toBe(true);
     expect(codesOf("Camp Snap").some((c) => /Last day/.test(c.offer) && c.expires === DAY)).toBe(true);
   });

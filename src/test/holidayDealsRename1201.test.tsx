@@ -15,7 +15,7 @@
  * @mutate src/content/guideSearch.mjs | "cyber-monday": "Holiday deals 2026 + discount codes \| Louisiana Helpr", | "cyber-monday": "Cyber Monday deals 2026 + discount codes \| Louisiana Helpr",
  * @mutate src/content/giftGuideDeals.mjs | return today >= HOLIDAY_DEALS_FROM ? DEALS_WORDS.laterTitle | return today > HOLIDAY_DEALS_FROM ? DEALS_WORDS.laterTitle
  * @mutate src/content/giftGuides.ts | { id: "cyber-monday", label: "Holiday Deals" }, | { id: "cyber-monday", label: "Cyber Monday" },
- * @mutate src/content/giftGuideCodes.json | "offer":"Up to 50% off sitewide; code HOLIDAY35 | "offer":"Up to 50% off sitewide for Cyber Monday; code HOLIDAY35
+ * @mutate src/content/giftGuideCodes.json | "offer":"Extra 5% off items | "offer":"Extra 5% off for Cyber Monday items
  * @mutate src/lib/giftGuideOfferCopy.mjs | "https://mavely.app.link/KnQZI4HQa8b": "2026-12-01", | "https://mavely.app.link/KnQZI4HQa8b": "2026-12-02",
  * @mutate src/lib/guideQa.mjs | const qa = day.holiday ? [] : | const qa = false ? [] :
  */

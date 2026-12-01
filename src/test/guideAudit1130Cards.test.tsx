@@ -39,16 +39,16 @@ describe("Cyber Monday code cards and FAQ words (audit 11-30 #57)", () => {
     expect(blankComments(readFileSync("src/lib/guideQa.mjs", "utf8"))).not.toMatch(/\$\{d\.brand\}'s/);
   });
 
-  it("Bon Wellness: one offer line over both its codes; Bonheur: each offer right above its own code", () => {
+  it("Bon Wellness: one offer line over its one code (LEXI20 retired 12-01, superseded by LEXILOMBAS20); Bonheur: each offer right above its own code", () => {
     const bon = codesOf("Bon Wellness");
     const bonheur = codesOf("Bonheur Jewelry").filter((c) => !c.starts);
-    expect(bon.length).toBe(2);
+    expect(bon.map((c) => c.code)).toEqual(["LEXILOMBAS20"]);
     expect(bonheur.length).toBeGreaterThan(1);
     const { container } = render(<MemoryRouter><CodeCards codes={[...bon, ...bonheur] as never} /></MemoryRouter>);
     const card = (store: string) => container.querySelector(`[data-gift-code-store="${store}"]`)!;
     const bw = card("Bon Wellness");
     expect([...bw.querySelectorAll(".gg-card-offer")].map((e) => e.textContent)).toEqual(["20% off"]);
-    expect(bw.querySelectorAll("[data-gift-code-copy]")).toHaveLength(2);
+    expect(bw.querySelectorAll("[data-gift-code-copy]")).toHaveLength(1);
     expect(bw.querySelector(".gg-card-actions")).toBeNull();
     // Bonheur: reading down the card, offer then its code, offer then its code.
     const items = [...card("Bonheur Jewelry").querySelectorAll(".gg-card-codes > li")];

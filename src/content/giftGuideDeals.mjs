@@ -157,9 +157,9 @@ export const DEALS_WORDS = {
    * When a deal, code or sale runs, on every card (owner 2026-11-21: "On each card say when the deals start and end"):
    * both days when both are known ("Nov 20 – Nov 28"), else the one we know ("Starts Nov 27" / "Ends Dec 17"), else
    * nothing. Never an invented day. Audit 11-30 #57: "Starts" only for a start still to come (DSW said "Starts Nov 29" on
-   * Nov 30); a deal that already started with no end day says nothing.
+   * Nov 30); a deal that already started with no end day says nothing. A one-day deal says "Dec 2 only", not "Dec 2 – Dec 2".
    */
-  runs: (start, end, today = louisianaDay(new Date())) => (start && end ? `${shortDay(start)} – ${shortDay(end)}` : start ? (start > today ? `Starts ${shortDay(start)}` : "") : end ? `Ends ${shortDay(end)}` : ""),
+  runs: (start, end, today = louisianaDay(new Date())) => (start && end && start === end ? `${shortDay(start)} only` : start && end ? `${shortDay(start)} – ${shortDay(end)}` : start ? (start > today ? `Starts ${shortDay(start)}` : "") : end ? `Ends ${shortDay(end)}` : ""),
   shopSmall: "More Louisiana small businesses on Shop Small",
   none: "These deals have ended. Our gift guides are still full of ideas.",
   noneCta: "Browse the gift guides",

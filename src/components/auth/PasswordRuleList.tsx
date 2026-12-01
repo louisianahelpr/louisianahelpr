@@ -9,6 +9,7 @@
 // as "done" beside the red "still needs" line). The block keeps the height of the full list (an invisible sizer in the
 // same grid cell, its words drawn by CSS so they are not page text), so the form below does not move as rules leave.
 
+import { Check } from "lucide-react";
 import { PASSWORD_MIN_LENGTH, PASSWORD_RULES } from "@/pages/auth/signup/signupHelpers";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
@@ -31,7 +32,9 @@ export function PasswordRuleList({ password }: { password: string }) {
           <span key={r.needKey} className={`${ROW} after:content-[attr(data-w)]`} data-w={t(r.needKey, { n: PASSWORD_MIN_LENGTH })}>{DOT}</span>
         ))}
       </div>
-      <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "col-start-1 row-start-1" : "sr-only"}>
+      {/* Walk 12-1 #102: once every rule is met, the reserved space shows the one "meets every rule" line (with a check,
+          in the primary colour, as Reset password's "Passwords match"), not a blank hole above the strength meter. */}
+      <div data-password-rules="" aria-live="polite" className="col-start-1 row-start-1">
         {/* F219 (audit 11-10): the rules were written twice, a sentence and this checklist; the sentence stays as the
             list's label for a screen reader and the checklist is the one visible copy. */}
         {unmet.length > 0 ? (
@@ -46,7 +49,10 @@ export function PasswordRuleList({ password }: { password: string }) {
             ))}
           </ul>
         ) : (
-          <p data-password-rules-all-met="">{t("signup.passwordRulesAllMet")}</p>
+          <p data-password-rules-all-met="" className={ROW} style={{ color: "hsl(var(--primary))" }}>
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{t("signup.passwordRulesAllMet")}</span>
+          </p>
         )}
       </div>
     </div>

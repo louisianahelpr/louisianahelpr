@@ -57,7 +57,7 @@ const COPY: Record<Exclude<IdentityView, "start">, { title: string; body: string
   },
   verified: {
     title: "Your ID is verified",
-    body: "Thanks. You’re all set, and you won't be asked again.",
+    body: "Thanks. You're all set, and you won't be asked again.",
   },
 };
 

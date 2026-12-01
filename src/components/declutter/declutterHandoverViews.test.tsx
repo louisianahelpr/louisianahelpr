@@ -271,7 +271,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   // pickup ("Move the pickup", "Picked up", "from the pickup time"). A meeting reads as a meeting; the door is unchanged.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const done = meet ? t("dho.handedOver") : t("dho.pickedUp"); |     const done = t("dho.pickedUp");
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const from = meet ? t("dho.meetingTime") : t("dho.pickupTime"); |     const from = t("dho.pickupTime");
-  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const what = order.handover === "meetup" ? "meeting" : "pickup"; |   const what = "pickup";
+  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const meet = order.handover === "meetup"; |   const meet = false;
   // @mutate src/components/declutter/DeclutterHandoverSheets.tsx | disabled={pending}>{label}</SheetPrimaryAction> | disabled={pending}>Picked up</SheetPrimaryAction>
   it("Q2632: at the meeting time the seller gets Handed over (the door keeps Picked up)", async () => {
     state.bookings = [slot(5)];
@@ -448,7 +448,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Night audit sold states #3 (door-card-375.png): past the booked time the seller still had "Move the pickup", the
   // door tips told the seller to "Pick a daytime slot" (the buyer's step), and a porch card said "Put it out <day>" twice.
   // @mutate src/components/declutter/DeclutterBookingPanel.tsx |         Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker |         <FoldedTimePicker
-  // @mutate src/components/declutter/DeclutterOrderBits.tsx |         {side === "buyer" && <li>Pick a daytime slot.</li>} |         <li>Pick a daytime slot.</li>
+  // @mutate src/components/declutter/DeclutterOrderBits.tsx | {side === "buyer" && <li>{t("dbk.daytime")}</li>} | <li>{t("dbk.daytime")}</li>
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p> | data-porch-not-yet="">{t("dho.outAllDay")}</p>
   it("sold states #3: no Move once the seller's time has started, seller door tips are the seller's, the porch day is said once", async () => {
     // Before the time: the seller can still move it once.
@@ -702,7 +702,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     // BUY-35: the shared pick-one list, and one letter isn't a report.
-    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>Send | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>Send
+    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t("dpf.send")} | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>{t("dpf.send")}
     fireEvent.click(screen.getByRole("radio", { name: "I didn't get it" }));
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "x" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
@@ -1150,8 +1150,8 @@ describe("Declutter slice 4: paid-order cards", () => {
  * Boards 159 + 160 (Builder 3c): the handover moments are sheets.
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (f) { if (order.side === "seller") setPreview(f); else setShot(f); } | if (f) photo.mutate({ file: f });
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         onProblem={() => { setAsking(false); onProblem(); }} |         onProblem={() => setAsking(false)}
- * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>The first missed pickup: {who} can book one new time before the 7-day pickup deadline.</li> | <li>{who} gets one more day.</li>
- * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | : "If they don't, the sale is cancelled and you get everything back."}</li> | : "The sale is cancelled."}</li>
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li> | <li>{who} gets one more day.</li>
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | : t("dhs.ns.ifNotPaid")}</li> | : "The sale is cancelled."}</li>
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | onClick={() => file && onSend(file, note.trim())} | onClick={() => file && onSend(file, "")}
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx | {h.data.set_out_note && <p | {false && <p
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       const where = await currentPosition();\n      const path | const where = order.side === "buyer" ? await currentPosition() : null;\n      const path
@@ -2029,7 +2029,7 @@ describe("BUY-30: a notice's ?order= opens that order's card", () => {
 // A3-63 (lead 1:14 PM: porch = a 2-hour window the seller leaves it out for): the seller's card said a porch booking as
 // "5:14 PM (30 minutes)". With the checkout window on the order row it says the window; door and meetup keep their time.
 // @mutate src/components/declutter/DeclutterBookedTimeLine.tsx |   const windowWords = porch && booked | const windowWords = false && booked
-// @mutate src/components/declutter/DeclutterBookedTimeLine.tsx | {order.side === "seller" ? "Leave it out" : "Pickup"} | {"Pickup"}
+// @mutate src/components/declutter/DeclutterBookedTimeLine.tsx | {order.side === "seller" ? t("dbk.leaveOut") : t("dbk.pickup")} | {t("dbk.pickup")}
 describe("A3-63: a porch booking says its 2-hour window, not (30 minutes)", () => {
   beforeEach(() => {
     state.refundRequest = null;
@@ -2221,7 +2221,7 @@ describe("audit 11-10: the buyer's Report a problem form", () => {
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "Bent" } });
     expect(document.querySelector("[data-problem-note-short]")?.textContent).toMatch(/^6 more characters/);
     // Audit 11-30 #34: the form speaks as "we", as the card and the toast do.
-    // @mutate src/components/declutter/DeclutterProblemForm.tsx | nobody is paid until we look at it and decide. | nobody is paid until Louisiana Helpr looks at it and decides.
+    // @mutate src/lib/i18n/enDeclBuy.ts | nobody is paid until we look at it and decide. | nobody is paid until Louisiana Helpr looks at it and decides.
     expect(document.querySelector("[data-problem-after]")?.textContent).toBe("Once you send it, nobody is paid until we look at it and decide.");
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });

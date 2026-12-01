@@ -24,7 +24,8 @@ import { fetchMyShipTracking, shipByWords, shipTrackingKey, trackingStatusWords,
 import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
-import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice } from "@/lib/declutter/distance";
+import { buyerPriceLabel } from "./BuyerPrice";
 import { refundTookItBack, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { endedOnPrefix } from "./DeclutterEndedSales";
 import { porchDayWords } from "./DeclutterPorchDay";
@@ -34,7 +35,7 @@ import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -241,28 +242,31 @@ export function refundStanding(status: string | null | undefined, inFull = false
   // "Handed over. It's yours." over a returned item.
   if (refundTookItBack(request)) {
     const back = request!.refund_cents ? formatPrice(request!.refund_cents) : null;
-    if (!back) return "Returned for a refund.";
-    return request!.refund_status === "succeeded" ? `Returned. You got ${back} back.` : `Returned. ${back} is on its way back to your card.`;
+    if (!back) return t("dbuy.rf.returned");
+    return request!.refund_status === "succeeded" ? t("dbuy.rf.returnedGot", { amount: back }) : t("dbuy.rf.returnedOnWay", { amount: back });
   }
   // Audit 11-10 F364: a part refund names the money back; the row read "Handed over. It's yours." over it.
   if (status === "agreed" && !inFull && request?.refund_cents) {
     const back = formatPrice(request.refund_cents);
-    return request.refund_status === "succeeded" ? `Partly refunded: ${back} back to your card.` : `Partly refunded: ${back} is on its way back to your card.`;
+    return request.refund_status === "succeeded" ? t("dbuy.rf.partGot", { amount: back }) : t("dbuy.rf.partOnWay", { amount: back });
   }
   switch (status) {
     // NIGHT-SELL-soldstates-7: a full refund undid the sale (refundedInFull); a part refund leaves it handed over.
     case "agreed": return inFull ? REFUNDED_IN_FULL.buyer : null;
     // F364: who is waiting and until when (declutter_refund_requests.answer_by).
     case "open": return request?.answer_by
-      ? `Handed over. You asked for a refund; the seller has until ${new Date(request.answer_by).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })} to answer.`
-      : "Handed over. You asked for a refund.";
-    case "declined": return "Handed over. The seller said no to your refund.";
-    case "offered": return "Handed over. You have a refund offer to answer.";
-    case "returning": return "Going back for a refund.";
-    case "to_admin": return "On hold while Louisiana Helpr decides the refund.";
+      ? t("dbuy.rf.askedUntil", { day: new Date(request.answer_by).toLocaleDateString(dayLocale(), { weekday: "short", month: "short", day: "numeric" }) })
+      : t("dbuy.rf.asked");
+    case "declined": return t("dbuy.rf.declined");
+    case "offered": return t("dbuy.rf.offered");
+    case "returning": return t("dbuy.rf.returning");
+    case "to_admin": return t("dbuy.rf.toAdmin");
     default: return null;
   }
 }
+
+/** Audit 12-1 #6: dates on the buyer's cards in the member's language ("9 nov", not "Nov 9", in Spanish). */
+const dayLocale = () => (getLang() === "es" ? "es-US" : "en-US");
 
 /** "today", "tomorrow" or "Thu, Oct 30", to sit after "for". */
 const porchDayLower = (day: string) => porchDayWords(day).replace(/^(Today|Tomorrow)$/, (w) => w.toLowerCase());
@@ -421,7 +425,9 @@ export function useBuyingTracker(): BuyingTracker {
         o.handover === "delivery" ? task?.status ?? null : null,
         orderTimeWords(orderTimes, o.handover, slot), shipRows[shipOrders.indexOf(o)]?.data ?? null, checkUntil),
       // #6: a free item never reads like a paid order ("You paid $0").
-      money: facts.free ? t("dbuy.order.free") : total != null && !facts.cancelled ? t("dbuy.order.paid", { amount: formatPrice(total) }) : null,
+      // Audit 12-1 #151: the card head already shows what was paid (paidCents, the card charge), so no second
+      // "You paid $X." line repeats the same figure under the status.
+      money: facts.free ? t("dbuy.order.free") : null,
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
@@ -439,10 +445,10 @@ export function useBuyingTracker(): BuyingTracker {
  * "Cancelled and refunded to your card." (no amount, no date). Card refunds take 5-10 business days to show on a statement.
  */
 function cancelledStep(cents: number | null, closedAt: string | null): NextStepValue {
-  const day = closedAt && !Number.isNaN(Date.parse(closedAt)) ? new Date(closedAt).toLocaleDateString([], { month: "short", day: "numeric" }) : null;
-  const when = " It shows on your statement in 5-10 business days.";
-  if (cents != null && cents > 0) return { who: "info", text: `Cancelled. ${formatPrice(cents)} was refunded to your card${day ? ` on ${day}` : ""}.${when}` };
-  return { who: "info", text: `Cancelled${day ? ` on ${day}` : ""}. Your payment is refunded to your card.${when}` };
+  const day = closedAt && !Number.isNaN(Date.parse(closedAt)) ? new Date(closedAt).toLocaleDateString(dayLocale(), { month: "short", day: "numeric" }) : null;
+  const when = t("dbuy.cx.statement");
+  if (cents != null && cents > 0) return { who: "info", text: `${day ? t("dbuy.cx.refundedOn", { amount: formatPrice(cents), day }) : t("dbuy.cx.refunded", { amount: formatPrice(cents) })}${when}` };
+  return { who: "info", text: `${day ? t("dbuy.cx.paymentOn", { day }) : t("dbuy.cx.payment")}${when}` };
 }
 
 /**
@@ -546,16 +552,16 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   const trade = line.source === "swap";
   const free = !trade && line.price_cents === 0;
   if (!closedAfterPaying) {
-    if (trade) return sellerFault ? "The other person called off the trade." : "A pickup wasn't chosen, so the trade closed.";
-    if (free) return sellerFault ? "The giver called it off." : "You didn't pick it up in time.";
-    return line.status === "missed" ? "The time to check out ran out. Nothing was charged." : "The seller called off the sale. Nothing was charged.";
+    if (trade) return sellerFault ? t("dbuy.end.tradeCalledOff") : t("dbuy.end.tradeNoPickup");
+    if (free) return sellerFault ? t("dbuy.end.giverCalledOff") : t("dbuy.end.notPickedUp");
+    return line.status === "missed" ? t("dbuy.end.ranOut") : t("dbuy.end.sellerCalledOff");
   }
-  if (trade) return sellerFault ? "The other person cancelled this trade." : "This trade was cancelled.";
+  if (trade) return sellerFault ? t("dbuy.end.tradeCancelledBy") : t("dbuy.end.tradeCancelled");
   if ((line.total_cents ?? 0) === 0) {
-    return sellerFault ? "The seller cancelled this free pickup." : "This free pickup was cancelled.";
+    return sellerFault ? t("dbuy.end.freeCancelledBy") : t("dbuy.end.freeCancelled");
   }
   // Audit 11-20 night #14: an order paid all by gift card goes back to the gift balance, so this never names a card.
-  return sellerFault ? "The seller cancelled this sale. Your refund is on its way." : "This sale was cancelled. Your refund is on its way.";
+  return sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled");
 }
 
 export function EndedLine({ line }: { line: CartLine }) {
@@ -565,9 +571,10 @@ export function EndedLine({ line }: { line: CartLine }) {
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate text-ds-15 font-semibold" title={line.item_title}>{line.item_title}</p>
         {/* Design audit 11-17 #33: a trade has no price, so "Trade offer" is a small chip, not a word in the price slot. */}
+        {/* Audit 12-1 #42: the buyer's one price, fee included (as the offer rows and every card), never the seller's price. */}
         {line.source === "swap"
-          ? <span className="shrink-0 self-center rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-ended-trade="">Trade offer</span>
-          : <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{itemPriceLabel(line.price_cents)}</span>}
+          ? <span className="shrink-0 self-center rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-ended-trade="">{t("dbuy.end.tradeOffer")}</span>
+          : <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>}
       </div>
       <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line)}</p>
     </li>

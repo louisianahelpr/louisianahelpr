@@ -28,7 +28,7 @@
  * @mutate src/components/declutter/OrderSteps.tsx |      return buyer && (!f.booked \|\| (!!f.gotItOpen && !f.pickedUp)); |      return buyer && !f.booked;
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (f.handover === "meetup") return f.booked ? "I got it" : "Book a time to meet"; |   if (f.handover === "meetup") return "Book a time to meet";
  * @mutate src/components/declutter/OrderSteps.tsx |   return Number.isFinite(t) && now >= t - GOT_IT_OPENS_MINUTES_BEFORE * 60_000; |   return Number.isFinite(t) && now >= t;
- * @mutate src/components/declutter/BuyingOrders.tsx |       money: facts.free ? t("dbuy.order.free") : total != null |       money: total != null
+ * @mutate src/components/declutter/BuyingOrders.tsx |       money: facts.free ? t("dbuy.order.free") : null, |       money: null,
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const body = !view \|\| open; |   const body = true;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {!view && !cancelled && (order.handover === "porch" \|\| order.handover === "pickup_home" \|\| order.handover === "meetup") && ( |       {!cancelled && (order.handover === "porch" \|\| order.handover === "pickup_home" \|\| order.handover === "meetup") && (
  */
@@ -251,7 +251,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
   // gave no amount. It now has no step bar and says what came back and when.
   // @mutate src/components/declutter/BuyingOrders.tsx |       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />} |       {<OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
   // @mutate src/components/declutter/BuyingOrders.tsx |       next: facts.cancelled ? cancelledStep(back, o.lines[0]?.closed_at ?? null) : noShow ?? buyerNextStep( |       next: noShow ?? buyerNextStep(
-  // @mutate src/components/declutter/BuyingOrders.tsx | return { who: "info", text: `Cancelled${day ? ` on ${day}` : ""}. Your payment is refunded to your card.${when}` }; | return { who: "info", text: "Cancelled and refunded to your card." };
+  // @mutate src/components/declutter/BuyingOrders.tsx | return { who: "info", text: `${day ? t("dbuy.cx.paymentOn", { day }) : t("dbuy.cx.payment")}${when}` }; | return { who: "info", text: "Cancelled and refunded to your card." };
   it("Q2630: a refunded order has no step bar and says the amount refunded and the day", async () => {
     const closed = new Date(NOW - 5 * 3_600_000);
     load([{ id: "refunded", line: { order_status: "refunded", closed_at: closed.toISOString() }, step: 0, bucket: "cancelled", action: null },
@@ -346,7 +346,11 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     expect(card("free")).toHaveTextContent("Free.");
     expect(card("free").textContent).not.toMatch(/You paid|\$0/);
     expect(card("free").querySelector('[aria-label^="Step 1 of 4: Claimed"]')).not.toBeNull();
-    expect(await within(card("home0")).findByText(/You paid \$42\.30\./)).toBeInTheDocument();
+    // Audit 12-1 #151: the paid figure is in the head once, never repeated as "You paid $X." under the status.
+    // @mutate src/components/declutter/BuyingOrders.tsx |       money: facts.free ? t("dbuy.order.free") : null, |       money: facts.free ? t("dbuy.order.free") : total != null ? t("dbuy.order.paid", { amount: formatPrice(total) }) : null,
+    await waitFor(() => expect(card("home0").textContent).toContain("$42.30"));
+    expect(card("home0").textContent?.match(/\$42\.30/g)).toHaveLength(1);
+    expect(card("home0").textContent).not.toMatch(/You paid/);
   });
 
   // A1-B2 (Declutter audit, prod 2026-10-29): Stripe charged $34.20 (sale + the $2 setup fee) and the card said
@@ -356,7 +360,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     state.paid = { home0: 4430 };
     show();
     await screen.findByText("Item home0");
-    expect(await within(card("home0")).findByText(/You paid \$44\.30\./)).toBeInTheDocument();
+    await waitFor(() => expect(card("home0").textContent).toContain("$44.30"));
     expect(card("home0").textContent).not.toContain("$42.30");
     expect(card("home1").textContent).not.toMatch(/You paid/);
   });

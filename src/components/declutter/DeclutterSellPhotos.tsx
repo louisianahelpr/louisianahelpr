@@ -17,6 +17,8 @@ import { CARD_PHOTO_SMALL_PX, squarePhotoUrl } from "@/lib/declutter/photoSizes"
 import { FallbackImg } from "./FallbackImg";
 import { useHeldPhotoReorder } from "./heldPhotoReorder";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSellForm";
 
 export const MAX_PHOTOS = DECLUTTER_MAX_PHOTOS;
 const MIN_PHOTOS = DECLUTTER_MIN_PHOTOS;
@@ -79,6 +81,7 @@ export function SellPhotos({
   /** Claude's listing panel (SellAiDraftPanel), once there is a photo. */
   aiPanel: ReactNode;
 }) {
+  const { t } = useLanguage();
   const previews = useMemo(() => held.map((f) => URL.createObjectURL(f)), [held]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   const count = uploaded.length + held.length;
@@ -93,7 +96,7 @@ export function SellPhotos({
         className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-[hsl(var(--bark)/0.45)] bg-card text-[hsl(var(--bark))] dark:text-foreground"
       >
         <Camera className="h-6 w-6" aria-hidden />
-        <span className="px-1 text-center text-ds-13 font-semibold">{uploading > 0 ? `Adding ${uploading}…` : "Add photos"}</span>
+        <span className="px-1 text-center text-ds-13 font-semibold">{uploading > 0 ? t("sf.addingN", { n: uploading }) : t("sf.addPhotosTile")}</span>
       </label>
     </li>
   );
@@ -141,16 +144,16 @@ export function SellPhotos({
           Design audit r2 #15: "1 of 12 photos", the count alone ("· these go up when you post" read as a warning). */}
       {(count > 0 || held.length > 0) && (
       <p className="text-ds-13 text-muted-foreground" data-photo-count="">
-        {count} of {MAX_PHOTOS} photos{count < MIN_PHOTOS ? `, at least ${MIN_PHOTOS}` : ""}
+        {count < MIN_PHOTOS ? t("sf.photoCountMin", { n: count, max: MAX_PHOTOS, min: MIN_PHOTOS }) : t("sf.photoCount", { n: count, max: MAX_PHOTOS })}
         {/* Area 06 L13 (11-18): "2 of 12 photos. Hold and drag to reorder.", not a run-on of " · " parts. Design audit
             r2 #15 keeps "they go up when you post" off this line. */}
-        {onReorderHeld && !heldFailed && held.length > 1 ? ". Hold and drag to reorder." : ""}
+        {onReorderHeld && !heldFailed && held.length > 1 ? t("sf.dragReorder") : ""}
       </p>
       )}
       {coverUndo && (
         <p className="text-ds-13 text-foreground" data-cover-moved="">
-          We picked the best photo for the cover.{" "}
-          <InlineTextButton onClick={coverUndo} className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">Undo</InlineTextButton>
+          {t("sf.coverPicked")}{" "}
+          <InlineTextButton onClick={coverUndo} className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">{t("sf.undo")}</InlineTextButton>
         </p>
       )}
       {refusedNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink [overflow-wrap:anywhere]" data-photo-refused="">{refusedNote}</p>}
@@ -159,8 +162,8 @@ export function SellPhotos({
           with its own heading above the form. Same words. */}
       {!tipDone && (
         <p className="text-ds-13 text-muted-foreground" data-photo-tips="">
-          <span className="font-semibold text-foreground">{free ? "Good photos" : "Photos that sell"}</span>
-          {": "}Daylight, a plain background, and one close-up of any wear. Take your own. Location data is removed from every photo before it’s uploaded.
+          <span className="font-semibold text-foreground">{free ? t("sf.tipFree") : t("sf.tipSell")}</span>
+          {": "}{t("sf.tipBody")}
         </p>
       )}
     </div>

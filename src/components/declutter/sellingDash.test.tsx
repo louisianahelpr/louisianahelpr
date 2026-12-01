@@ -679,12 +679,13 @@ describe("Selling tab: Taken down, with Relist", () => {
   // Polish audit 11-27 #11 (rows were ~250px with 5 controls): a live or paused row is ONE line of title (15px/600,
   // ellipsis), its status, and one control, a chevron that opens Manage, on the row's right at 375 too. Preview and
   // Share are rows inside Manage; the drop-the-price nudge is one line above the list.
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | <p className="truncate text-ds-15 font-semibold" title={item.title}> | <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}>
+  // Audit 12-1 #39 (Medium): the title wraps to two lines now (one line cut it to ~13 characters at 375).
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}> | <p className="truncate text-ds-15 font-semibold" title={item.title}>
   // @mutate src/components/declutter/DeclutterHomeView.tsx |           const oneControl = (item.status === "live" \|\| item.status === "paused") && !haulById.get(item.id); |           const oneControl = false;
   // @mutate src/components/declutter/DeclutterHomeView.tsx | to={item.status === "draft" ? `/declutter/sell?item=${item.id}` : `/declutter/item/${item.id}`} | to="/declutter"
   // @mutate src/components/declutter/DeclutterHomeView.tsx | <ListingThumb row path={thumb} | <ListingThumb path={thumb}
   // @mutate src/components/declutter/DeclutterHomeView.tsx | ${oneControl ? "min-w-0 truncate" : "line-clamp-2"} text-ds-13 | line-clamp-2 text-ds-13
-  it("a listing row: one title line, the row opens the item, one Manage chevron on the right (polish audit 11-27 #11)", async () => {
+  it("a listing row: a two-line title, the row opens the item, one Manage chevron on the right (polish audit 11-27 #11, audit 12-1 #39)", async () => {
     state.mine = [ITEM, { ...ITEM, id: "p1", status: "paused", title: "Paused desk" }, { ...ITEM, id: "d1", status: "draft", title: "Half-done lamp" }];
     const { container } = at("/declutter?tab=selling");
     await screen.findByText("Half-done lamp");
@@ -692,7 +693,8 @@ describe("Selling tab: Taken down, with Relist", () => {
     expect(rows).toHaveLength(3);
     for (const r of rows) {
       const title = r.querySelector("[data-listing-open] p") as HTMLElement;
-      expect(title.className.split(/\s+/)).toEqual(expect.arrayContaining(["truncate", "text-ds-15", "font-semibold"]));
+      expect(title.className.split(/\s+/)).toEqual(expect.arrayContaining(["line-clamp-2", "break-words", "text-ds-15", "font-semibold"]));
+      expect(title.className).not.toMatch(/\btruncate\b/);
     }
     // Live and paused rows: one control, the chevron, beside the row (flex-row), never Preview or Share icon buttons.
     for (const r of rows.slice(0, 2)) {

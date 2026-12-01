@@ -35,6 +35,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return sellerWaiting > 0 && buyerWaiting === 0 ? "selling" : "buying"; |   return "buying";
  * @mutate src/lib/declutter/tabs.ts |     selling: sellerOffers + salesOpen, |     selling: sellerOffers,
  * @mutate src/components/declutter/DeclutterHomeView.tsx |     if (!fromView \|\| !tabsReady) return; |     return;
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -675,7 +676,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // was an open free ask read "Nothing bought yet. When a seller accepts your offer..." above "Free items you asked
   // for", and a live free listing nobody had asked for showed a "Requests (0)" button.
   // @mutate src/components/declutter/DeclutterBuyingViews.tsx | && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading | && !settling.settling && !buyerTrades.isLoading
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | freeAsks.data && (freeAsks.data.get(item.id) ?? 0) > 0 ? ( | freeAsks.data ? (
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | const requestsPill = asks > 0 ? ( | const requestsPill = item.current_price_cents === 0 ? (
   it("Q2693 Q2694: an open free ask is not 'Nothing bought yet', and a free listing shows Requests only once someone asked", async () => {
     state.freeAsks = [{ id: "fr1", item_id: "i9", status: "open", created_at: "2026-11-01", declutter_items: { title: "Free lamp" } }];
     const buying = at("/declutter?tab=buying");
@@ -694,6 +695,10 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2");
     expect(screen.queryByRole("link", { name: /^Requests \(0\)/ })).toBeNull();
     expect(document.querySelectorAll("[data-free-request-count]").length).toBe(1);
+    // Audit 12-1 #54: the pill has its own line under the title, never in the row's right-hand actions beside it.
+    const pill = document.querySelector("[data-free-request-count]") as HTMLElement;
+    expect(pill.closest("[data-free-request-line]")).not.toBeNull();
+    expect(pill.closest("[data-listing-actions]")).toBeNull();
   });
 
   // Owner 2026-10-28: "buyers and sellers need a very organized way to keep track of all their purchases". Buying is an

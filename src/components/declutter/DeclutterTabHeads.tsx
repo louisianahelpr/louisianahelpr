@@ -55,7 +55,7 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
   const n = strikes.data ?? 0;
   if (n === 0) return null;
   if (pausedOnly && n < 3) return null;
-  // Audit 12-1 #66: the strikes line in the member's language (enDeclSell "dsl.sw.strikesNow").
+  // Audit 12-1 #6: the strike line in the reader's language (#66 too; the same words as the full notice's title).
   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
   if (!full && n < 3) {
     return (

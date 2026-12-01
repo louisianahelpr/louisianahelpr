@@ -6,11 +6,11 @@
  * Owner 2026-10-29 (Q2477, "once they pay it can only be rescheduled once. never cancelled."): neither side
  * has a cancel button on a paid delivery (migration 20261030002630 makes both cancel RPCs refuse).
  *
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         <Button type="button" variant="link" size="sm" onClick={onProblem}>Report a problem</Button> |         <Button type="button" variant="outline" size="sm">Cancel order</Button><Button type="button" variant="outline" size="sm">Cancel delivery</Button><Button type="button" variant="link" size="sm" onClick={onProblem}>Report a problem</Button>
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>It wasn't delivered</Button>} | onClick={() => notDelivered.mutate(undefined)}>It wasn't delivered</Button>}
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | <Button type="button" variant="link" size="sm" onClick={onProblem}>{t("dpf.report")}</Button> | <Button type="button" variant="outline" size="sm">Cancel order</Button><Button type="button" variant="outline" size="sm">Cancel delivery</Button><Button type="button" variant="link" size="sm" onClick={onProblem}>{t("dpf.report")}</Button>
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>} | onClick={() => notDelivered.mutate(undefined)}>{t("dsd.notDelivered")}</Button>}
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const late = can.notDelivered && !noShowWaiting; |   const late = false;
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>I got it</Button>} | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => gotIt.mutate(undefined)}>I got it</Button>}
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx | title="We couldn't load this delivery." body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} /> | title="We couldn't load this delivery." body={sellerDeliveryErrorMessage(booking.error)} />
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>{t("dhs.gotIt")}</Button>} | !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => gotIt.mutate(undefined)}>{t("dhs.gotIt")}</Button>}
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} /> | title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} />
  * Deep audit 11-22 #15: the card's own button opens its sheet at once, only when that button would show here.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   useEffect(() => { if (askNow) setAsk(askNow.what); }, [askNow?.what, askNow?.n]); |   useEffect(() => {}, [askNow?.what, askNow?.n]);
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | (cardAsk.what === "gotIt" ? canNow.gotIt : canNow.notDelivered && !noShowWaiting) | true
@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {b.side === "buyer" && !can.gotIt && !problemOpen && b.order_status === "paid" |         {false && b.order_status === "paid"
  * AUD31-38: after "It wasn't delivered", and once the delivery's hour has passed, the buyer is not offered Leave it at my door / Hand it to me.
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const handoffChips = can.changeHandoff && !noShowWaiting; |   const handoffChips = can.changeHandoff;
- * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {!handoffChips && <p className="text-muted-foreground">{HANDOFF_WORDS | {true && <p className="text-muted-foreground">{HANDOFF_WORDS
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx |         {!handoffChips && <p className="text-muted-foreground">{t(HANDOFF_TITLE | {true && <p className="text-muted-foreground">{t(HANDOFF_TITLE
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | (b.status === "needs_time" \|\| (b.status === "booked" && !slotOver)), | (b.status === "needs_time" \|\| b.status === "booked"),
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx |   const slotOver = booked && now >= Date.parse(b.slot_end ?? b.slot_start!); |   const slotOver = booked && now >= Date.parse(b.not_delivered_from ?? b.slot_start!) + 24 * 3_600_000;
  */

@@ -82,10 +82,11 @@ const TAX_FREE_STATEMENTS = [
   "I don't do this as a business.",
   "I'll keep it until it's picked up.",
 ] as const;
-const TAX_FREE_TICK_LABEL = "All of this is true";
 
 /** The four statements as one short list, and the one checkbox that confirms them. Shared by every sell form. */
 export function TaxStatementsCheck({ id, checked, onChange, free = false }: { id: string; checked: boolean; onChange: (on: boolean) => void; free?: boolean }) {
+  // Audit 12-1 #5: the promises a Spanish seller ticks are in Spanish (decl.tax.*; the English keys read the constants above).
+  const { t } = useLanguage();
   const box = <Checkbox id={id} className="mt-0.5" checked={checked} onCheckedChange={(v) => onChange(v === true)} />;
   // Nothing is sold in a giveaway, so it says so (lead's wording, audit single-free #14), as bullets like the paid form
   // rather than one long line (audit 1110 F340). The server keeps the same record.
@@ -93,11 +94,11 @@ export function TaxStatementsCheck({ id, checked, onChange, free = false }: { id
     return (
       <div className="space-y-2" data-tax-statements="free">
         <ul className="list-disc space-y-1 pl-5 text-ds-13 text-foreground">
-          {TAX_FREE_STATEMENTS.map((s) => <li key={s}>{s}</li>)}
+          {TAX_FREE_STATEMENTS.map((s, i) => <li key={s}>{t(`decl.taxFree.${i + 1}` as MsgKey)}</li>)}
         </ul>
         <div className="flex items-start gap-3 text-ds-14 font-semibold">
           {box}
-          <label htmlFor={id} className="min-h-11 flex-1">{TAX_FREE_TICK_LABEL}</label>
+          <label htmlFor={id} className="min-h-11 flex-1">{t("decl.taxFree.tick")}</label>
         </div>
       </div>
     );
@@ -105,11 +106,11 @@ export function TaxStatementsCheck({ id, checked, onChange, free = false }: { id
   return (
     <div className="space-y-2" data-tax-statements="">
       <ul className="list-disc space-y-1 pl-5 text-ds-13 text-foreground">
-        {TAX_STATEMENTS.map((s) => <li key={s}>{s}</li>)}
+        {TAX_STATEMENTS.map((s, i) => <li key={s}>{t(`decl.tax.${i + 1}` as MsgKey)}</li>)}
       </ul>
       <div className="flex items-start gap-3 text-ds-14 font-semibold">
         {box}
-        <label htmlFor={id} className="min-h-11 flex-1">{TAX_TICK_LABEL}</label>
+        <label htmlFor={id} className="min-h-11 flex-1">{t("decl.tax.tick")}</label>
       </div>
     </div>
   );

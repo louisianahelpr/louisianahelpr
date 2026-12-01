@@ -402,6 +402,14 @@ describe("DeclutterRefundPanel", () => {
     await waitFor(() => expect(state.offers).toEqual([["r1", true]]));
   });
 
+  // Audit 12-1 #143: the seller's declined card speaks as "we".
+  // @mutate src/components/declutter/DeclutterRefundRequest.tsx | {cap(who)} can still ask us to decide.</p>; | {cap(who)} can still ask Louisiana Helpr to decide.</p>;
+  it("seller: after saying no, the card says the buyer can still ask us to decide (audit 12-1 #143)", async () => {
+    show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: "2026-10-24T19:00:00Z" } });
+    expect(await screen.findByText("You said no to the refund. Nikki can still ask us to decide.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/can still ask Louisiana Helpr to decide/);
+  });
+
   it("buyer: Report a problem shows only after the seller says no, while the server allows it", async () => {
     const { unmount } = show({ ...BASE, can_ask: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: "2026-10-24T19:00:00Z" } });
     expect(await screen.findByText("PROBLEM FORM")).toBeTruthy();

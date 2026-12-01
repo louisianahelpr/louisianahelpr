@@ -19,8 +19,8 @@ import { BUNDLE_PERCENTS, fetchBundleRule } from "@/lib/declutter/bundle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { NativeSelect } from "@/components/ui/select";
-
-const BUNDLE_APPLIES_LINE = "Applies to all your listings";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclutter";
 
 /** The saved bundle rule's query key (the card and Listing defaults' Save share it). */
 export const bundleRuleKey = (userId: string) => ["declutter", "bundle-rule", userId] as const;
@@ -37,17 +37,18 @@ export function BundleDiscountCard({ pick, onPick, disabled = false }: { pick: n
   const on = useFeature("declutter");
   const { user } = useCurrentUser();
   const id = useId();
+  const { t } = useLanguage();
   const rule = useBundleRule();
   if (!on || !user) return null;
   // NIGHT-SET-Declutterse-1: a failed read says so, with Try again.
-  if (rule.isError) return <ErrorState variant="inline" title="We couldn't load your bundle discount." body={declutterErrorMessage(rule.error)} onRetry={() => void rule.refetch()} />;
+  if (rule.isError) return <ErrorState variant="inline" title={t("decl.bundle.loadFailed")} body={declutterErrorMessage(rule.error)} onRetry={() => void rule.refetch()} />;
   // Off is null (NIGHT-SET-Declutterse-2: never 0 left unshown).
   const current = pick !== undefined ? pick : (rule.data ?? null);
   const value = current ? String(current) : "off";
   return (
     <div className="space-y-2" role="group" aria-labelledby={`${id}-label`} data-bundle-card="">
       <div className="flex items-center justify-between gap-3" data-bundle-row="">
-        <label id={`${id}-label`} htmlFor={id} className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">Bundle discount</label>
+        <label id={`${id}-label`} htmlFor={id} className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">{t("decl.bundle.label")}</label>
         <NativeSelect
           id={id}
           value={value}
@@ -55,13 +56,13 @@ export function BundleDiscountCard({ pick, onPick, disabled = false }: { pick: n
           onChange={(e) => onPick(e.target.value === "off" ? null : Number(e.target.value))}
           wrapperClassName="w-auto max-w-[65%] shrink-0" className="pl-3 pr-7 text-ds-14"
         >
-          <option value="off">Off</option>
-          {BUNDLE_PERCENTS.map((p) => <option key={p} value={String(p)}>Buy 2+, {p}% off</option>)}
+          <option value="off">{t("decl.bundle.off")}</option>
+          {BUNDLE_PERCENTS.map((p) => <option key={p} value={String(p)}>{t("decl.bundle.pct", { p })}</option>)}
         </NativeSelect>
       </div>
       <p className="text-ds-13 text-muted-foreground">
-        <span className="font-semibold text-foreground" data-bundle-applies="">{BUNDLE_APPLIES_LINE}.</span>{" "}
-        When a buyer takes 2 or more of your items in one checkout, each one is this much off. Never below the lowest price you set for an item.
+        <span className="font-semibold text-foreground" data-bundle-applies="">{t("decl.bundle.applies")}.</span>{" "}
+        {t("decl.bundle.note")}
       </p>
     </div>
   );

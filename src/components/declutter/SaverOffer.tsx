@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fetchSaverOfferState, type DeclutterItem } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/formatPrice";
+import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import {
   SAVER_OFFER_PERCENTS, saverOfferAllowed, saverOfferCents, sendSaverOffer, setAutoLikerOffer,
@@ -23,6 +24,15 @@ import "@/lib/i18n/enDeclTop5";
 import { t } from "@/lib/i18n/language";
 
 /** The save counts and last sends for the seller's live priced listings: one read each for the whole list. */
+/**
+ * Audit 12-1 #36: savers browse at fee-included prices, so "They see" names the buyer's one price for the offer and
+ * the listing (buyerPriceLabel, the buyNowTotalCents rule), and "You get" the seller's offer price. Display only.
+ */
+export function saverOfferPriceLine(priceCents: number, pct: number): string {
+  const offer = saverOfferCents(priceCents, pct);
+  return `${t("dt5.so.theySee", { price: buyerPriceLabel(offer), was: buyerPriceLabel(priceCents) })} ${t("dt5.so.youGet", { amount: formatPrice(offer) })}`;
+}
+
 export function useSaverOfferData(userId: string, items: DeclutterItem[] | undefined) {
   const ids = (items ?? []).filter((i) => i.status === "live" && i.current_price_cents >= 200).map((i) => i.id);
   const state = useQuery({
@@ -66,6 +76,16 @@ export function SaverOfferLine({ item, saves, lastSend }: { item: DeclutterItem;
  * once (declutter_set_auto_liker_offer + the server's save trigger, 20261126002822). Polish audit 11-27 #11: drawn in
  * the Manage sheet (ManageListingSheet's autoOffer), not on every Selling row. Live priced listings only.
  */
+/**
+ * Audit 12-1 #38: the item page's Manage listing sheet reads the seller's auto row itself, so the sheet carries
+ * "Auto-offer new savers" from both entries (Selling's chevron passes the pct it already read). Rendered only while
+ * the sheet is open, so the read runs only then.
+ */
+export function ItemPageAutoLikerOfferRow({ item }: { item: DeclutterItem }) {
+  const data = useSaverOfferData(item.seller_id, [item]);
+  return <AutoLikerOfferRow item={item} pct={data.auto?.get(item.id) ?? null} />;
+}
+
 export function AutoLikerOfferRow({ item, pct }: { item: DeclutterItem; pct: number | null }) {
   const [open, setOpen] = useState(false);
   return (
@@ -120,7 +140,7 @@ function AutoLikerOfferSheet({ item, current, onClose }: { item: DeclutterItem; 
           ))}
         </span>
         <span className="block font-semibold tabular-nums text-foreground" data-auto-liker-offer-price="">
-          {t("dt5.so.theySee", { price: formatPrice(saverOfferCents(price, pct)), was: formatPrice(price) })}
+          {saverOfferPriceLine(price, pct)}
         </span>
         {current !== null && (
           <Button type="button" variant="ghost" size="sm" className="-ml-3" disabled={save.isPending} onClick={() => save.mutate(null)} data-auto-liker-offer-off="">
@@ -170,7 +190,7 @@ function SaverOfferSheet({ item, onClose }: { item: DeclutterItem; onClose: () =
           ))}
         </span>
         <span className="block font-semibold tabular-nums text-foreground" data-saver-offer-price="">
-          {t("dt5.so.theySee", { price: formatPrice(saverOfferCents(price, pct)), was: formatPrice(price) })}
+          {saverOfferPriceLine(price, pct)}
         </span>
       </span>
     </ConfirmSheet>

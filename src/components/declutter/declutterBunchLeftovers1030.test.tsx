@@ -13,6 +13,7 @@
  * @mutate src/components/declutter/DeclutterBunchPhotos.tsx |                 onReorder(from.photo, dropBeforeKey(item.photoKeys, from.photo, k)); |                 onReorder(from.photo, k);
  * @mutate src/lib/declutter/bunch.ts |   return keys.indexOf(photoKey) < to ? keys[to + 1] ?? null : targetKey; |   return targetKey;
  */
+import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -343,7 +344,8 @@ describe("finding 22: what buyers see, in the row", () => {
     const card = () => row("i1").querySelector("[data-sell-preview]") as HTMLElement | null;
     expect(card()?.textContent).toContain("What buyers see");
     expect(card()?.textContent).toContain("Oak chair");
-    expect(card()?.textContent).toContain("$40");
+    // Audit 12-1 #35: the buyer's fee-included price.
+    expect(card()?.textContent).toContain(buyerPriceLabel(4000));
     fireEvent.click(within(row("i1")).getByRole("checkbox", { name: "Give Oak chair away free" }));
     expect(card()?.textContent).toContain("Free");
   });

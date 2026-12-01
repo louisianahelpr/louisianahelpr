@@ -8,7 +8,7 @@
  *
  * @mutate src/pages/info/legal/LegalChrome.tsx | A real person reads every message. {SUPPORT_REPLY_PROMISE} | A real person reads every message.
  * @mutate src/pages/info/Support.tsx | : <>We reply by email. {SUPPORT_REPLY_PROMISE}</>} | : <>We reply by email.</>}
- * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | : "Pick an amount"} | : "$—"}
+ * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | : wordInLang("gc.pickAmount", "Pick an amount")} | : "$—"}
  * @mutate src/components/NotificationPanelView.tsx |                 <CheckCheck className="w-4 h-4 mr-1" aria-hidden />\n |
  * @mutate src/pages/auth/ForgotPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"
  * @mutate src/pages/auth/ResetPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"

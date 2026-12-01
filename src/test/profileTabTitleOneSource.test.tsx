@@ -12,7 +12,7 @@
  * @mutate src/components/profile/ProfileTabFallback.tsx | title={profileTabTitle(tab, currentSearch())} | title={profileTabTitle(tab, "")}
  * @mutate src/pages/profile/types.ts | if (tab === "support" && new URLSearchParams(search).get("topic") === "report") return REPORT_BUG_TITLE; |
  * @mutate src/components/profile/ProfileOfflineGate.tsx | title={profileTabTitle(tab, currentSearch())} | title={TAB_TITLES[tab]}
- * @mutate src/components/profile/SupportInline.tsx | title={profileTabTitle("support", searchParams.toString())} | title="Help & Support"
+ * @mutate src/components/profile/SupportInline.tsx | title={supportTabTitle(searchParams.toString())} | title="Help & Support"
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -68,8 +68,10 @@ describe("a Profile tab's header has one title, loading or loaded", () => {
       "src/pages/profile/useProfileTabNav.ts",
     ]);
     expect(blankComments(read("src/components/profile/SupportInline.tsx"))).toMatch(
-      /ProfileTabHeader title=\{profileTabTitle\("support", searchParams\.toString\(\)\)\}/,
+      /ProfileTabHeader title=\{supportTabTitle\(searchParams\.toString\(\)\)\}/,
     );
+    // Review 12-1: supportTabTitle only translates what profileTabTitle answers.
+    expect(blankComments(read("src/components/profile/SupportInline.tsx"))).toMatch(/const en = profileTabTitle\("support", search\);/);
     expect(blankComments(read("src/components/profile/ProfileOfflineGate.tsx"))).toMatch(
       /ProfileTabHeader title=\{profileTabTitle\(tab, currentSearch\(\)\)\}/,
     );

@@ -73,5 +73,5 @@ describe("the gift card sender is named the same way everywhere", () => {
   });
 });
 
-// @mutate src/pages/profile/giftCards/CreditCard.tsx |     ? formatName(credit.donor?.full_name, "a neighbor") |     ? credit.donor?.full_name?.trim().split(" ")[0] \|\| "a neighbor"
+// @mutate src/pages/profile/giftCards/CreditCard.tsx |     ? formatName(credit.donor?.full_name, wordInLang("gc.aNeighbor", "a neighbor")) |     ? credit.donor?.full_name?.trim().split(" ")[0] \|\| "a neighbor"
 // @mutate src/pages/profile/giftCards/giftCardQueries.ts | await supabase.rpc("get_safe_profiles", { user_ids: donorIds }) | await supabase.rpc("get_safe_profiles", { user_ids: [] })

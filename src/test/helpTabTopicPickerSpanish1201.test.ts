@@ -5,12 +5,15 @@
  *
  * @mutate src/components/profile/SupportInline.tsx | <span className="font-sans font-semibold">{topicWords(c, "label")}</span> | <span className="font-sans font-semibold">{c.label}</span>
  * @mutate src/components/profile/SupportInline.tsx |             {wordInLang("fd.sup.about", "What’s this about?")} |             What&apos;s this about?
+ * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
+ * @mutate src/components/profile/SupportInline.tsx | toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB.")); | toast.error("Screenshot must be under 5 MB.");
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
-import { SUPPORT_TOPICS, topicWords } from "@/lib/supportTopics";
+import { SUPPORT_REPLY_PROMISE, SUPPORT_TOPICS, topicWords } from "@/lib/supportTopics";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { enAccount } from "@/lib/i18n/enAccount";
@@ -48,5 +51,22 @@ describe("audit 12-1 #46: the Help tab's topic picker in Spanish", () => {
     }
     expect(s).not.toMatch(/\{(c|selected)\.(label|description|messageLabel|messagePlaceholder|submitLabel)\}/);
     expect(s).not.toContain("What&apos;s this about?");
+  });
+
+  it("review 12-1: the reply promise, the validation line, the toasts and the tab title read Spanish too", async () => {
+    const s = tab();
+    // SUPPORT_REPLY_PROMISE is only ever the English fallback of a dictionary word, never rendered raw.
+    expect(s).not.toMatch(/\{SUPPORT_REPLY_PROMISE\}/);
+    expect((enAccount as Record<string, string>)["acct.help.replyPromise"]).toBe(SUPPORT_REPLY_PROMISE);
+    for (const k of ["fd.sup.err.message", "acct.help.replyPromise", "acct.help.shotType", "acct.help.shotTooBig", "acct.help.shotFailed", "acct.help.sendFailed", "acct.help.reportTitle", "acct.help.title"]) {
+      expect(s, k).toContain(`wordInLang("${k}"`);
+    }
+    // No toast.error / validation line with a bare English string literal left on this tab.
+    expect(s).not.toMatch(/toast\.error\("/);
+    expect(s).not.toMatch(/\? "Tell us/);
+    setLang("es");
+    await ensureLangLoaded();
+    expect(wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)).toBe("Por lo general respondemos en unas pocas horas.");
+    expect(wordInLang("acct.help.shotType", "x", { name: "a.gif" })).toBe('"a.gif" no es un tipo de archivo compatible. Use una imagen JPG, PNG, WebP o HEIC.');
   });
 });

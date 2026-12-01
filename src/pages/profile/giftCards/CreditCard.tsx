@@ -30,12 +30,12 @@ export function CreditCard({
   // A3-C17: "First L." (formatName), the way the preview and the gift
   // notification name the sender, not the first word alone.
   const donorFirst = credit.donor_id
-    ? formatName(credit.donor?.full_name, "a neighbor")
-    : `a ${FORMER_MEMBER_LABEL.toLowerCase()}`;
+    ? formatName(credit.donor?.full_name, wordInLang("gc.aNeighbor", "a neighbor"))
+    : wordInLang("gc.aFormerMember", `a ${FORMER_MEMBER_LABEL.toLowerCase()}`);
   const subline =
     perspective === "sent"
-      ? `to ${credit.recipient_email ?? "your recipient"}`
-      : `from ${donorFirst}`;
+      ? wordInLang("gc.toWho", `to ${credit.recipient_email ?? "your recipient"}`, { who: credit.recipient_email ?? wordInLang("gc.yourRecipient", "your recipient") })
+      : wordInLang("gc.fromWho", `from ${donorFirst}`, { who: donorFirst });
 
   // Gift cards never expire (MON-1123-01, migration 20261123090716: no
   // default, trg_gift_cards_never_expire keeps expires_at NULL; La. R.S.
@@ -110,7 +110,9 @@ export function CreditCard({
           className="font-sans text-ds-12 mb-2"
           style={{ color: isExpired ? "hsl(var(--alert-ink))" : "hsl(var(--muted-foreground))" }}
         >
-          {expiresAt === null ? wordInLang("gc.neverExpires", "Never expires") : `${isExpired ? "Expired" : "Expires"} ${formatShortDate(expiresAt)}`}
+          {expiresAt === null ? wordInLang("gc.neverExpires", "Never expires") : isExpired
+            ? wordInLang("gc.expiredOn", `Expired ${formatShortDate(expiresAt)}`, { date: formatShortDate(expiresAt) })
+            : wordInLang("gc.expiresOn", `Expires ${formatShortDate(expiresAt)}`, { date: formatShortDate(expiresAt) })}
         </p>
       )}
 

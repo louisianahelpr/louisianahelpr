@@ -4,7 +4,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { storageExtFor } from "@/lib/storageExt";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { profileTabTitle } from "@/pages/profile/types";
+import { profileTabTitle, REPORT_BUG_TITLE } from "@/pages/profile/types";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,6 +44,12 @@ import {
   type SupportTopicKey as SupportCategory,
 } from "@/lib/supportTopics";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+
+/** The tab header ("Help" / "Report a bug"), in the reader's language (review 12-1). */
+function supportTabTitle(search: string): string {
+  const en = profileTabTitle("support", search);
+  return en === REPORT_BUG_TITLE ? wordInLang("acct.help.reportTitle", en) : wordInLang("acct.help.title", en);
+}
 
 // Topic copy (labels, descriptions, placeholders, submit labels, admin-facing
 // reportLabel) is SHARED with the public /support page via
@@ -150,7 +156,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
   // listed under the message before sending (Q1028).
   const bugContext = useBugReportContext(category === "report");
 
-  const messageError = !message.trim() ? "Tell us what's going on." : undefined;
+  const messageError = !message.trim() ? wordInLang("fd.sup.err.message", "Tell us what's going on.") : undefined;
   const showMessageError = messageTouched ? messageError : undefined;
 
   // Clear the screenshot if the user switches away from "Report Issue".
@@ -167,11 +173,11 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     e.target.value = ""; // allow re-picking the same file
     if (!file) return;
     if (!isAllowedUploadType(file, SUPPORT_SCREENSHOT_TYPES)) {
-      toast.error(unsupportedUploadCopy(file, "a JPG, PNG, WebP or HEIC image"));
+      toast.error(wordInLang("acct.help.shotType", unsupportedUploadCopy(file, "a JPG, PNG, WebP or HEIC image"), { name: file.name }));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Screenshot must be under 5 MB.");
+      toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB."));
       return;
     }
     if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
@@ -204,7 +210,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       // user-documents: policy "user-documents: owner or admin read").
       return path;
     } catch {
-      toast.error("Couldn't upload screenshot — sending without it.");
+      toast.error(wordInLang("acct.help.shotFailed", "Couldn't upload screenshot — sending without it."));
       return null;
     } finally {
       setUploadingScreenshot(false);
@@ -244,7 +250,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     setSending(false);
     if (error) {
       hapticError();
-      toast.error(reportSubmitError(error, "We couldn't send that — please try again."));
+      toast.error(reportSubmitError(error, wordInLang("acct.help.sendFailed", "We couldn't send that — please try again.")));
     } else {
       setSent(true);
     }
@@ -270,7 +276,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             {wordInLang("fd.sup.sentTitle", "Message sent")}
           </h1>
           <p className="font-sans max-w-sm" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {SUPPORT_REPLY_PROMISE}
+            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
           </p>
         </div>
         <Button variant="outline" onClick={reset}>
@@ -284,7 +290,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
     <ProfileTabBody>
       {/* Opened from "Report a bug" (?topic=report), the screen is titled what the
           row said (owner, 2026-10-08: "header and tabs should match"). */}
-      <ProfileTabHeader title={profileTabTitle("support", searchParams.toString())} onBack={onBack} />
+      <ProfileTabHeader title={supportTabTitle(searchParams.toString())} onBack={onBack} />
 
       <form
         ref={formRef}
@@ -294,7 +300,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         {/* F235 (audit 11-10): say the reply time before the member writes, not only after. */}
         {/* Design audit area 09 L9: the title already says "Talk to a real person"; this line only adds the reply time. */}
-        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
+        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p>
         {/* Reason — the click-to-change control. Same three options the
             public /support <Select> renders, from the one shared list. */}
         {topicCollapsed ? (

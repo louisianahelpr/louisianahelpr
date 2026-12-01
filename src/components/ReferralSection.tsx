@@ -212,13 +212,19 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         </p>
         {/* No `mr-1.5` on these icons: Button already spaces icon and label
             with `gap-2`, and the two together (14px) pushed "Share" 3px past
-            its own box at 320, where the three columns are 71px
-            (prod-audit 38689259675, clipped-labels: sw74/cw71). */}
-        <div className={canSms ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
+            its own box at 320, where the three columns were 71px
+            (prod-audit 38689259675, clipped-labels: sw74/cw71).
+            Review 12-1: three 71px columns cannot hold the Spanish labels
+            ("Compartir", "Mensaje" + icon need ~100-125px), so with the Text
+            button the row is two columns: Share spans the full width on top,
+            Text and Copy share the row under it (~110px each at 320). Their
+            icons drop below 360, where icon + label + padding would still be
+            ~115px in Spanish. */}
+        <div className="grid grid-cols-2 gap-2" data-referral-share-row>
           <Button
             variant="primary"
             size="sm"
-            className="h-11 rounded-full"
+            className={canSms ? "h-11 rounded-full col-span-2" : "h-11 rounded-full"}
             onClick={shareReferral}
           >
             <Share2 className="w-4 h-4" />
@@ -243,12 +249,12 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             className="h-11 rounded-full"
             onClick={shareViaSMS}
           >
-            <MessageSquare className="w-4 h-4" />
+            <MessageSquare className="w-4 h-4 hidden min-[360px]:inline-block" />
             {wordInLang("ref.text", "Text")}
           </Button>
           )}
           <Button variant="outline" size="sm" className="h-11 rounded-full" onClick={copyCode}>
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 hidden min-[360px]:inline-block" /> : <Copy className="w-4 h-4 hidden min-[360px]:inline-block" />}
             {copied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copy", "Copy")}
           </Button>
         </div>

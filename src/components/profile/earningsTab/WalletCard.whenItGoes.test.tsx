@@ -4,10 +4,10 @@
  * already has on its way gives its exact arrival day; otherwise the daily schedule (stripe-connect) sends it on its
  * own, usually within two business days. "ready to pay out" stays only beside the instant Cash out tile.
  *
- * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (instantTileShown) return "ready to pay out"; |   return "ready to pay out";
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (instantTileShown) return tr("mny.w.ready"); |   return tr("mny.w.ready");
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (onWay) return | if (false) return
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |     if (d.getDay() !== 0 && d.getDay() !== 6) left--; |     left--;
- * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (!stripeData.payouts_enabled) return "goes to your bank once payout setup is done"; |
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup"); |
  */
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -44,6 +44,17 @@ describe("WalletCard says when the money reaches the bank (A3-89)", () => {
 
   it("payouts not enabled: says setup comes first, never 'on its own'", () => {
     expect(availableLine({ ...base, payouts_enabled: false }, false)).toBe("goes to your bank once payout setup is done");
+  });
+
+  // Audit 11-30 #93: a $0 balance promises no payout day, and the pending figure wears a clock, not a spinner.
+  // @mutate src/components/profile/earningsTab/WalletCard.tsx |           ) : availableTotal === 0 && !instantTileShown ? null : ( |           ) : (
+  it("at $0 the Available line promises no day, and Pending has no spinner", () => {
+    const { container } = render(
+      <WalletCard stripeData={base} refreshing={false} availableTotal={0} pendingTotal={0} canUseInstantPayout={false}
+        instantOffered={false} onRefresh={() => {}} onCashOut={() => {}} onUpgrade={() => {}} />,
+    );
+    expect(screen.queryByTestId("wallet-available-line")).toBeNull();
+    expect(container.querySelector(".lucide-loader-circle, .lucide-loader2, .lucide-loader")).toBeNull();
   });
 
   it("control: the instant tile drawn keeps 'ready to pay out' beside its Cash out", () => {

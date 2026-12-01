@@ -16,9 +16,12 @@ import { report } from "@/lib/errorLogger";
 import { useEarningsData } from "@/components/profile/earningsTab/useEarningsData";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
-import { TAB_TITLES } from "@/pages/profile/types";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { Button } from "@/components/ui/button";
+import { getLang } from "@/lib/i18n/currentLang";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
+import { moneyWord } from "@/components/profile/earningsTab/moneyWords";
 
 /**
  * Board 177, PAYOUT HISTORY and ONE PAYOUT (You → Money → Payout history).
@@ -51,7 +54,7 @@ interface PayoutDetail {
 
 /** "Fri, Oct 23" — the payout's arrival day, in the viewer's zone. */
 function payoutDay(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return new Date(unixSeconds * 1000).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
 /** Stripe's payout status in the board's words. */
@@ -95,7 +98,15 @@ export function payoutNextStep(p: Pick<StripePayout, "status" | "arrival_date">)
 
 function PayoutRow({ p, onOpen }: { p: StripePayout; onOpen: () => void }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const next = payoutNextStep(p);
+  // Audit 11-30 High #8: the step and its button in the member's language (payoutNextStep keeps the English).
+  const waiting = p.status === "pending" || p.status === "in_transit";
+  const step: NextStepValue | null = next && {
+    ...next.step,
+    text: moneyWord(next.step.text),
+    by: waiting ? t("mny.ph.arrives", { day: payoutDay(p.arrival_date) }) : next.step.by && moneyWord(next.step.by),
+  };
   return (
     <div className={card} data-payout-item={p.id}>
       <ListRow
@@ -106,16 +117,16 @@ function PayoutRow({ p, onOpen }: { p: StripePayout; onOpen: () => void }) {
       >
         <span className="min-w-0 flex-1">
           <span className="block text-ds-14 font-semibold" style={ink}>{payoutDay(p.arrival_date)}</span>
-          <span className="block text-ds-12 mt-0.5" style={quiet}>{payoutStatusLabel(p.status)}</span>
+          <span className="block text-ds-12 mt-0.5" style={quiet}>{moneyWord(payoutStatusLabel(p.status))}</span>
         </span>
         <span className="shrink-0 font-bold tabular-nums text-ds-15" style={rust}>{formatCents(p.amount, p.currency)}</span>
       </ListRow>
       {next && (
         <div className="px-4 pb-3 -mt-1 flex flex-wrap items-center justify-between gap-2" data-payout-next={p.status}>
-          <NextStep value={next.step} className="!text-ds-13 min-w-0" />
+          <NextStep value={step ?? next.step} className="!text-ds-13 min-w-0" />
           {next.action && (
             <Button type="button" variant="outline" size="sm" className="rounded-full shrink-0" onClick={() => navigate(next.action!.to)}>
-              {next.action.label}
+              {moneyWord(next.action.label)}
             </Button>
           )}
         </div>
@@ -126,6 +137,7 @@ function PayoutRow({ p, onOpen }: { p: StripePayout; onOpen: () => void }) {
 
 function PayoutDetailView({ payoutId }: { payoutId: string }) {
   const navigate = useNavigate();
+  const { t, lang } = useLanguage();
   const { user } = useCurrentUser();
   const { data, isLoading, isError, isFetching, refetch } = useQuery<PayoutDetail>({
     queryKey: ["stripe-payouts", "detail", user?.id, payoutId],
@@ -148,8 +160,8 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
     return (
       <ErrorState
         variant="inline"
-        title="We couldn't load this payout."
-        body="Your money is fine; the page just couldn't reach it. Tap Try again."
+        title={t("mny.ph.oneFailed")}
+        body={t("mny.rc.failedBody")}
         onRetry={() => { void refetch(); }}
         retryDisabled={isFetching}
       />
@@ -159,7 +171,7 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
     <div className="space-y-2">
       <div data-payout-detail={data.id} className={`${card} px-4 py-3`}>
         {data.lines.length === 0 ? (
-          <p className="text-ds-13" style={quiet}>Stripe didn't list what this payout carried.</p>
+          <p className="text-ds-13" style={quiet}>{t("mny.ph.notListed")}</p>
         ) : (
           <ul>
             {data.lines.map((l, i) => (
@@ -182,11 +194,15 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
           <span className="min-w-0" style={ink}>
             {/* AUD31-54: the detail ignored data.status, so a failed payout read "To bank ending 6789" like a sent one. */}
             <span className="block font-bold text-ds-15">
+              {lang === "es" ? (
+                t(data.bank_last4 ? (data.status === "paid" ? "mny.ph.sentToBank" : "mny.ph.toBank") : data.status === "paid" ? "mny.ph.sentToYourBank" : "mny.ph.toYourBank", { last4: data.bank_last4 ?? "" })
+              ) : (<>
               {data.status === "paid" ? "Sent to " : "To "}
               {data.bank_last4 ? `bank ending ${data.bank_last4}` : "your bank"}
+              </>)}
             </span>
             <span data-payout-status={data.status} className="block text-ds-12 mt-0.5" style={data.status === "failed" ? rust : quiet}>
-              {payoutStatusLabel(data.status)}
+              {moneyWord(payoutStatusLabel(data.status))}
             </span>
           </span>
           <span className="font-bold tabular-nums text-ds-20" style={rust}>{formatCents(data.amount_cents, data.currency)}</span>
@@ -194,12 +210,12 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
       </div>
       {data.status === "failed" && (
         <p className="text-ds-13 px-1" style={ink}>
-          Your bank didn't take this payout.{" "}
-          <Link to="/profile?tab=payment" className="underline font-semibold">Check your bank details</Link>
+          {t("mny.ph.bankRefused")}{" "}
+          <Link to="/profile?tab=payment" className="underline font-semibold">{t("mny.ph.checkBank")}</Link>
         </p>
       )}
       {data.lines.some((l) => l.href) && (
-        <p className="text-ds-12 px-1" style={quiet}>Each line opens the job or sale with its own breakdown.</p>
+        <p className="text-ds-12 px-1" style={quiet}>{t("mny.ph.eachLine")}</p>
       )}
     </div>
   );
@@ -207,6 +223,8 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
 
 export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
   const { user } = useCurrentUser();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const raw = params.get("payout");
   const payoutId = raw && PAYOUT_ID.test(raw) ? raw : null;
@@ -230,7 +248,7 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
   if (payoutId) {
     return (
       <ProfileTabBody>
-        <ProfileTabHeader title={open ? `Payout · ${payoutDay(open.arrival_date)}` : "Payout"} onBack={closePayout} />
+        <ProfileTabHeader title={open ? t("mny.ph.payoutOn", { day: payoutDay(open.arrival_date) }) : t("mny.ph.payout")} onBack={closePayout} />
         <PayoutDetailView payoutId={payoutId} />
       </ProfileTabBody>
     );
@@ -238,15 +256,15 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title={TAB_TITLES.payout_history} onBack={onBack} />
+      <ProfileTabHeader title={t("mny.payoutHistory")} onBack={onBack} />
       {stripeLoading ? (
         // The same clothes the tab's chunk waited in (ProfileTabFallback's TAB_SHAPES), so one placeholder, not two.
         <ProfileTabBodyReserve tab="payout_history" />
       ) : stripeError ? (
         <ErrorState
           variant="inline"
-          title="We couldn't load your payouts."
-          body="Your money is fine; the page just couldn't reach it. Tap Try again."
+          title={t("mny.ph.failed")}
+          body={t("mny.rc.failedBody")}
           onRetry={handleRefresh}
           retryDisabled={refreshing}
         />
@@ -256,12 +274,18 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
         // its title (ui-sweep BLANK_SCREEN, nightly-red #3491). Guard: payoutHistoryNotConnected.test.tsx.
         <>
           <PayoutSetupPausedNotice compact />
-          <p className="text-ds-13 px-1" style={quiet}>{NO_PAYOUTS_YET}</p>
+          <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>
         </>
       ) : !stripeData?.connected ? (
-        <p className="text-ds-13 px-1" style={quiet}>Set up payouts on the Money page and your bank payouts will show here.</p>
+        // Audit 11-30 #43: the empty state names the page AND opens it (it had no button).
+        <div className="space-y-2">
+          <p className="text-ds-13 px-1" style={quiet}>{t("mny.ph.notSetUp")}</p>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" data-payout-history-setup="" onClick={() => navigate("/profile?tab=payment")}>
+            {t("mny.setUpPayouts")}
+          </Button>
+        </div>
       ) : payouts.length === 0 ? (
-        <p className="text-ds-13 px-1" style={quiet}>{NO_PAYOUTS_YET}</p>
+        <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>
       ) : (
         <div className="space-y-2">
           {payouts.map((p) => <PayoutRow key={p.id} p={p} onOpen={() => openPayout(p.id)} />)}

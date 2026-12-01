@@ -1,3 +1,6 @@
+import "@/lib/i18n/enAccount";
+import { t } from "@/lib/i18n/language";
+
 /**
  * The second line of an Active sessions row (Account and security).
  *
@@ -26,4 +29,27 @@ export function sessionSeenWords(opts: {
   if (opts.ipAddress) parts.push(opts.ipAddress);
   if (opts.count > 1) parts.push(`${opts.count} sign-ins`);
   return parts.join(" · ");
+}
+
+/**
+ * Audit 11-30 High #8: sessionSeenWords' line in the member's language. The English is built above (its tests read it);
+ * each part is looked up by its shape, the IP address and the date are kept as written.
+ */
+export function sessionSeenInLang(words: string, lang: "en" | "es"): string {
+  if (lang !== "es") return words;
+  const when = (w: string): string => {
+    if (w === "just now") return t("sec.seen.justNow");
+    const m = w.match(/^(\d+)([mhd]) ago$/);
+    return m ? t(m[2] === "m" ? "sec.seen.m" : m[2] === "h" ? "sec.seen.h" : "sec.seen.d", { n: m[1] }) : w;
+  };
+  return words
+    .split(" · ")
+    .map((part) => {
+      if (part === "Active now") return t("sec.seen.active");
+      const seen = part.match(/^Last seen (.+)$/);
+      if (seen) return t("sec.seen.last", { when: when(seen[1]) });
+      const n = part.match(/^(\d+) sign-ins$/);
+      return n ? t("sec.seen.signIns", { n: n[1] }) : part;
+    })
+    .join(" · ");
 }

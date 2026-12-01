@@ -14,7 +14,7 @@
  * @mutate src/pages/profile/PayoutHistory.tsx | {data.bank_last4 ? `bank ending ${data.bank_last4}` : "your bank"} | {"your bank"}
  * @mutate src/pages/profile/PayoutHistory.tsx | {data.status === "paid" ? "Sent to " : "To "} | {"Sent to "}
  * @mutate src/pages/profile/PayoutHistory.tsx |       {data.status === "failed" && ( |       {false && (
- * @mutate src/pages/profile/PayoutHistory.tsx |               {payoutStatusLabel(data.status)} |
+ * @mutate src/pages/profile/PayoutHistory.tsx |               {moneyWord(payoutStatusLabel(data.status))} |
  * @mutate src/pages/profile/PayoutHistory.tsx |       {next && ( |       {false && (
  * @mutate src/pages/profile/Receipts.tsx |     .filter((o) => o.paid_at && (o.status === "paid" \|\| o.status === "handed_over" \|\| o.status === "refunded")) |     .filter((o) => !!o.paid_at)
  * @mutate src/pages/profile/Receipts.tsx |           .eq("buyer_id", uid!) |           .eq("seller_id", uid!)

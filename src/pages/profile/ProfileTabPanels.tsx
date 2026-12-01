@@ -23,6 +23,7 @@ type ProfileTip = { amount: number; job_id: string; created_at: string };
 import { EarningsPageSkeleton } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 import { prefetchEarningsReads } from "@/components/profile/earningsTab/useEarningsData";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { MembershipPlansGate } from "@/components/profile/subscriptionTab/MembershipPlansGate";
 const SecurityTab = lazy(() => import("@/components/profile/SecurityTab").then(m => ({ default: m.SecurityTab })));
 const ProfileEditForm = lazy(() => import("@/components/profile/ProfileEditForm").then(m => ({ default: m.ProfileEditForm })));
@@ -422,7 +423,7 @@ export const ProfileTabPanels = ({
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
           <ProfileTabBody>
             <ProfileTabHeader
-              title="Notifications"
+              title={wordInLang("settings.notifications", "Notifications")}
               onBack={onBackFromTab}
             />
             {/* M11 (owner 11-16, replacing 11-01's texts-first): push FIRST, then Text alerts (still above the long list of

@@ -64,7 +64,7 @@ describe("member-facing emails never split mid-word or get cut (AUD31-72)", () =
 
   it("the Account and security header wraps instead of ending in ...", () => {
     const sec = read("src/components/profile/SecurityTab.tsx");
-    expect(sec).toMatch(/<ProfileTabHeader\s+title=\{TAB_TITLES\.security\}[^>]*\bwrapTitle\b/);
+    expect(sec).toMatch(/<ProfileTabHeader\s+title=\{wordInLang\("settings\.security", TAB_TITLES\.security\)\}[^>]*\bwrapTitle\b/);
   });
 
   it("the two-step line keeps 'sign-in' whole", () => {

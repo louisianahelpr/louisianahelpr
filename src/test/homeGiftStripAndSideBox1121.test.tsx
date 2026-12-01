@@ -6,7 +6,7 @@
  *    above the first card; its slot is held while its lazy chunk loads, and it is no longer in the side column.
  *  - The profile line and Your sections sit in ONE liquid-glass card, like Needs you; the money tiles follow it.
  *
- * @mutate src/components/GiftGuidesPromo.tsx | const GIFT_PROMO_LINE = "Gifts, deals and codes"; | const GIFT_PROMO_LINE = "Gifts, deals and codes, picked by a Louisiana nurse";
+ * @mutate src/components/GiftGuidesPromo.tsx | const GIFT_PROMO_LINE_EN = "Gifts, deals and codes"; | const GIFT_PROMO_LINE_EN = "Gifts, deals and codes, picked by a Louisiana nurse";
  * @mutate src/components/GiftGuidesPromo.tsx |   if (where === "home") { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |         {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" /></Suspense>}\n | \n
  * @mutate src/pages/home/HomeDashboard.tsx | <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}> | <Suspense fallback={null}>

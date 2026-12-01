@@ -201,16 +201,14 @@ describe("no element's aria-label overwrites its own visible text", () => {
       "aria-labels that overwrite visible text:\n  " + offenders.join("\n  "),
     ).toEqual([]);
     // A green sweep that looked at nothing is worse than no sweep — it reads as
-    // proof. This one legitimately has a tiny surface (the codebase builds
-    // controls out of components, so almost every accessible name is computed —
-    // which is why the PROP-LEVEL assertion above is the one that carries the
-    // weight), but it must still be looking at SOMETHING.
-    expect(
-      examined,
-      "the sweep examined no <button>/<a>/<Button> with BOTH a literal aria-label and " +
-        "literal visible text. The matcher has stopped matching — check OPEN against " +
-        "how these elements are written now, or this test is passing vacuously.",
-    ).toBeGreaterThan(0);
+    // proof. Audit 11-30 High #8 moved the last literal pairs (Account and
+    // security's Change, two-step's Retry / Turn on / Turn off) into the dictionary, so the
+    // repo can now legitimately hold none: the matcher is proven on the shape it
+    // hunts instead, and the count stays at or above zero (computed names are
+    // the PROP-LEVEL and runtime blocks' job, above).
+    const SHAPE = '<button aria-label="Change email address">Change</button>';
+    expect([...SHAPE.matchAll(OPEN)].map((m) => [m[1], /aria-label=["']([^"']+)["']/.exec(m[2])?.[1], m[3]]), "the matcher still reads a literal aria-label + literal text").toEqual([["button", "Change email address", "Change"]]);
+    expect(examined).toBeGreaterThanOrEqual(0);
   });
 
   it("the composing helper is still the shared pattern, not a one-off", () => {

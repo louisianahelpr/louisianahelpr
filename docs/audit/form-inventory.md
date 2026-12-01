@@ -435,7 +435,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/EarningsExport.tsx` | select×2, date/calendar×2 |  |  | Date Range · Month · Choose a start date · Choose an end date |
 | `src/components/HelperAvailability.tsx` | checkbox/switch/radio×2 |  |  |  |
-| `src/components/money/MoneyHelp.tsx` | textarea×1 |  | 500 | How does this work? · money-help-question |
+| `src/components/money/MoneyHelp.tsx` | textarea×1 |  | 500 | money-help-question |
 | `src/components/notificationPreferences/constants.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/QuietTimeInput.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/SmsAlertsCard.tsx` | input×3, checkbox/switch/radio×2 | tel, text | 4 | sms-alerts-card · Loading text alert settings · sms-alerts-loading · 1234 · Stop text alerts? · (225) 555-0123 |
@@ -453,12 +453,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/ProfileLinkRow.tsx` | input×1 | text | 30 | profile-link-panel · profile-handle · profile-handle-hint |
 | `src/components/profile/SavedHelpersTab.tsx` | input×1 | search |  | Search saved Helprs · Search saved Helprs… · Close search · Filter saved Helprs by skill · Sort saved Helprs |
 | `src/components/profile/savedHelpersTab/SavedHelperCard.tsx` | textarea×1 |  | 500 | Private note about this Helpr · Remove from saved |
-| `src/components/profile/SecurityTab.tsx` | input×1, select×1, checkbox/switch/radio×1 | email |  | new-email-input · Change email address · Require Face ID to open Helpr |
+| `src/components/profile/SecurityTab.tsx` | input×1, select×1, checkbox/switch/radio×1 | email |  | new-email-input |
 | `src/components/profile/SettingsTab.tsx` | checkbox/switch/radio×2 |  |  |  |
 | `src/components/profile/ShakeToReportCard.tsx` | checkbox/switch/radio×1 |  |  | Shake to report a problem |
 | `src/components/profile/ShowInSearchSwitch.tsx` | checkbox/switch/radio×1 |  |  | show-in-search |
 | `src/components/profile/SupportInline.tsx` | input×2, textarea×1, select×7 | text, file | 120 | support-reason · Choose a topic · support-subject · support-message · support-message-error · Remove screenshot · take-the-tour-again |
-| `src/components/profile/TwoFactorCard.tsx` | input×2 | text | 6 | Turn off two-step verification · Turn on two-step verification · mfa-code-input · mfa-code-error · mfa-disable-input · mfa-disable-error |
+| `src/components/profile/TwoFactorCard.tsx` | input×2 | text | 6 | mfa-code-input · mfa-code-error · mfa-disable-input · mfa-disable-error |
 | `src/components/referral/EnterReferralCodeCard.tsx` | input×1 | text |  | referral-claim-answer · enter-referral-code-card · claimReferralCode · e.g. FUHNW3 |
 | `src/components/TimeRangeField.tsx` | input×1, date/calendar×1 | time |  | Choose start and end time |
 | `src/pages/profile/AutoTip.tsx` | input×2, checkbox/switch/radio×2 | number |  | auto-tip-heading · auto-tip-desc · auto-tip-amount-label · Tip as · auto-tip-custom · Type an amount · auto-tip-cap · No maximum |

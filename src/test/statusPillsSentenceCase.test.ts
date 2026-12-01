@@ -28,8 +28,8 @@ import { blankComments } from "./helpers/blankNonCode";
 const PILLS: { file: string; label: string; what: string }[] = [
   { file: "src/components/messages/ChatHeader.tsx", label: "{label}", what: "thread header job status" },
   { file: "src/components/messages/ConversationRow.tsx", label: "{statusChip.label}", what: "messages row job status" },
-  { file: "src/components/profile/TwoFactorCard.tsx", label: "On\n", what: "two-step sign-in On" },
-  { file: "src/components/profile/SecurityTab.tsx", label: "This device\n", what: "this device" },
+  { file: "src/components/profile/TwoFactorCard.tsx", label: "{t(\"sec.on\")}\n", what: "two-step sign-in On" },
+  { file: "src/components/profile/SecurityTab.tsx", label: "{t(\"sec.thisDevice\")}\n", what: "this device" },
   { file: "src/components/profile/WarningsTab.tsx", label: "{actionLabel(v.action_taken)}", what: "warning action" },
 ];
 

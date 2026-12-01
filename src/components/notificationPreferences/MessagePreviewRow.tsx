@@ -1,6 +1,8 @@
 import { EyeOff } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { SwitchSlot } from "./SwitchSlot";
+import "@/lib/i18n/enNotifPrefs";
+import { t } from "@/lib/i18n/language";
 
 /**
  * "Show message words" (Messages audit M6, 20261030150631): whether a
@@ -37,10 +39,10 @@ export function MessagePreviewRow({
             className="font-sans font-semibold block text-ds-14 mb-0"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            Show message text in alerts
+            {t("np.mp.title")}
           </Label>
           <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Off: alerts say only who wrote. Emails never include the words.
+            {t("np.mp.body")}
           </p>
         </div>
       </div>
@@ -51,14 +53,14 @@ export function MessagePreviewRow({
           checked={checked}
           onCheckedChange={onToggle}
           disabled={disabled}
-          ariaLabel="Show message text in alerts"
+          ariaLabel={t("np.mp.title")}
           savingId="message_preview"
         />
-        <div className="w-[51px] flex justify-center" title="Emails never include the words">
+        <div className="w-[51px] flex justify-center" title={t("np.mp.noEmail")}>
           <span className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden>
             —
           </span>
-          <span className="sr-only">Emails never include the words</span>
+          <span className="sr-only">{t("np.mp.noEmail")}</span>
         </div>
       </div>
     </div>

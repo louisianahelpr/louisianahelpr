@@ -2,6 +2,8 @@ import { Clock } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useFeature } from "@/hooks/useFeature";
 import { SwitchSlot } from "./SwitchSlot";
+import "@/lib/i18n/enNotifPrefs";
+import { t } from "@/lib/i18n/language";
 
 /**
  * "Quote reminders" — the EMAIL switch for the quote reminders (a quote's 48 h
@@ -46,20 +48,20 @@ export function QuoteRemindersRow({
             className="font-sans font-semibold block text-ds-14 mb-0"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            Quote reminders
+            {t("np.qr.title")}
           </Label>
           <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Email when a quote's reply time is almost up, and when quotes close. In the app they come with Job offers.
+            {t("np.qr.body")}
           </p>
         </div>
       </div>
       <div className="flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2">
         {/* Email-only: the push for these rides the "Job offers" switch. */}
-        <div className="w-[51px] flex justify-center" title="Push comes with Job offers">
+        <div className="w-[51px] flex justify-center" title={t("np.qr.pushWith")}>
           <span className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden>
             —
           </span>
-          <span className="sr-only">Push comes with Job offers</span>
+          <span className="sr-only">{t("np.qr.pushWith")}</span>
         </div>
         <SwitchSlot
           loaded={loaded}
@@ -67,7 +69,7 @@ export function QuoteRemindersRow({
           checked={checked}
           onCheckedChange={onToggle}
           disabled={disabled}
-          ariaLabel="Quote reminders email"
+          ariaLabel={t("np.qr.aria")}
           savingId="email_quote_reminders"
         />
       </div>

@@ -140,6 +140,11 @@ describe("F252: pages only a member reaches say log in, not create an account", 
     expect(pay.notice).toMatch(/^Log in to see your payment\./);
     // Polish audit 11-27 #4: every gated page is one "Log in to …" line; none carries a Create an account link.
     expect(loginNotice({ ...base, redirect: "/profile" }).notice).toBe("Log in to see your profile.");
+    // Audit 11-30 #97: a You tab names itself.
+    // @mutate src/pages/auth/loginNotice.ts |     if (tabLine) return tabLine; |     void tabLine;
+    expect(loginNotice({ ...base, redirect: "/profile?tab=earnings" }).notice).toBe("Log in to see your Money page.");
+    expect(loginNotice({ ...base, redirect: "/profile?tab=notifications" }).notice).toBe("Log in to see your notification settings.");
+    expect(loginNotice({ ...base, redirect: "/profile?tab=nonsense" }).notice).toBe("Log in to see your profile.");
     expect(gatedPageNotice("/payment-successish")).toBeNull();
   });
 });

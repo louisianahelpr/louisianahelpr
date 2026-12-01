@@ -108,6 +108,9 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enDeclPayout.ts": "Declutter payout words (audit 11-20 night Low 6); dpo.setUp / dpo.promptTitle / dpo.onceSetup are drawn only by SellerPayoutPrompt.tsx and FailedPayoutLink.tsx (both read usePayoutSetupBlock()) and by payoutLine, whose caller DeclutterHandoverViews reads usePayoutSetupPaused()",
   "src/lib/i18n/enDeclSell.ts": "Declutter selling words (area 06b); dsl.setUpPayouts / dsl.getOnceSetup are drawn only by DeclutterPorchHandover.tsx, which reads usePayoutSetupPaused()",
   "src/lib/i18n/enNotifPrefs.ts": "notification-preference labels (area 08): np.jr.l.payout_hired names the \"You're hired: set up payouts\" reminder's on/off switch; it sends nobody to setup",
+  // Audit 11-30 High #8: two dictionaries whose payout words moved out of components that already read the switch.
+  "src/lib/i18n/enMoneyPages.ts": "Money pages' words; mny.setUpPayouts / mny.saleWaits / mny.ph.notSetUp are drawn only by DeclutterSalesEarned.tsx (reads usePayoutSetupBlock()) and PayoutHistory.tsx (reads usePayoutSetupPaused(); its Set up payouts button is in the not-paused branch)",
+  "src/lib/i18n/enYourPage.ts": "You page words; yp.payout.* are drawn only by PayoutStatusRow.tsx, which takes setupPaused from its caller and draws nothing for setup while paused",
   "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 

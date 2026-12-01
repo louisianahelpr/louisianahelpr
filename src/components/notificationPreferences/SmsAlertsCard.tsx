@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
+import { getLang } from "@/lib/i18n/currentLang";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import {
-  SMS_CONSENT_TEXT_BEFORE_LINKS,
+  SMS_CONSENT_LINK_WORDS,
+  smsConsentBeforeLinks,
   formatUsPhone,
   normalizeUsPhone,
   parseSmsConsent,
@@ -232,16 +234,16 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
           <div className="relative" role="status" aria-label="Loading text alert settings" data-testid="sms-alerts-loading">
             <div className="invisible space-y-3" aria-hidden="true">
               <div className="space-y-1.5">
-                <Label className="text-ds-13 font-semibold">Mobile number</Label>
+                <Label className="text-ds-13 font-semibold">{t("np.sms.phone")}</Label>
                 <Input type="tel" tabIndex={-1} disabled readOnly value="" />
               </div>
               <label className="flex min-h-11 items-start gap-3">
                 <Checkbox tabIndex={-1} disabled className="mt-0.5" />
                 <span className="block min-h-11 flex-1 text-ds-13 leading-snug">
-                  {SMS_CONSENT_TEXT_BEFORE_LINKS} Terms and Privacy Policy.
+                  {smsConsentBeforeLinks(getLang())} {SMS_CONSENT_LINK_WORDS[getLang()].join(" ")}.
                 </span>
               </label>
-              <Button variant="primary" className="w-full" tabIndex={-1} disabled>Turn on text alerts</Button>
+              <Button variant="primary" className="w-full" tabIndex={-1} disabled>{t("np.sms.turnOn")}</Button>
             </div>
             <div className="absolute inset-0 rounded-xl animate-pulse" style={{ background: "hsl(var(--ink-deep) / 0.05)" }} />
           </div>
@@ -361,9 +363,9 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
                 aria-describedby={`${consentId}-text`}
               />
               <label id={`${consentId}-text`} htmlFor={consentId} className="min-h-11 flex-1 text-ds-13 leading-snug" style={{ color: "hsl(var(--ink-deep) / 0.85)" }}>
-                {SMS_CONSENT_TEXT_BEFORE_LINKS}{" "}
-                <Link to="/terms" className="underline underline-offset-2">Terms</Link> and{" "}
-                <Link to="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
+                {smsConsentBeforeLinks(getLang())}{" "}
+                <Link to="/terms" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][0]}</Link> {SMS_CONSENT_LINK_WORDS[getLang()][1]}{" "}
+                <Link to="/privacy" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][2]}</Link>.
               </label>
             </div>
             <Button

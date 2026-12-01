@@ -1,4 +1,7 @@
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * The date-range the "Money" view's EARNED figures are being read for.
@@ -31,16 +34,18 @@ export type EarningsRange = "lifetime" | "week" | "month" | "year";
  * word beside it is aria-hidden. The short word is part of the full name, so
  * what a voice user reads off the pill ("Year") is in what it answers to.
  */
-const RANGES = [
-  { value: "lifetime", label: "Lifetime", short: "Lifetime" },
-  { value: "week", label: "This week", short: "Week" },
-  { value: "month", label: "This month", short: "Month" },
-  { value: "year", label: "This year", short: "Year" },
-] as const;
+const RANGES: readonly { value: EarningsRange; label: MsgKey; short: MsgKey }[] = [
+  { value: "lifetime", label: "mny.r.lifetime", short: "mny.r.lifetime" },
+  { value: "week", label: "mny.r.week", short: "mny.r.weekShort" },
+  { value: "month", label: "mny.r.month", short: "mny.r.monthShort" },
+  { value: "year", label: "mny.r.year", short: "mny.r.yearShort" },
+];
 
-const RANGE_OPTIONS: SegmentedOption<EarningsRange>[] = RANGES.map(({ value, label, short }) => ({
-  value,
-  label:
+/** Audit 11-30 High #8: the options in the member's language (t() at render, so a language switch redraws them). */
+const rangeOptions = (t: (k: MsgKey) => string): SegmentedOption<EarningsRange>[] => RANGES.map(({ value, label: labelKey, short: shortKey }) => {
+  const label = t(labelKey);
+  const short = t(shortKey);
+  return { value, label:
     label === short ? (
       label
     ) : (
@@ -51,7 +56,8 @@ const RANGE_OPTIONS: SegmentedOption<EarningsRange>[] = RANGES.map(({ value, lab
         </span>
       </>
     ),
-}));
+  };
+});
 
 /**
  * Rendered INSIDE <EarningsSummaryCard />, not floating above the wallet.
@@ -69,16 +75,17 @@ const RANGE_OPTIONS: SegmentedOption<EarningsRange>[] = RANGES.map(({ value, lab
 export function EarningsRangeToggle({
   value,
   onChange,
-  ariaLabel = "Earnings date range",
+  ariaLabel,
 }: {
   value: EarningsRange;
   onChange: (v: EarningsRange) => void;
   ariaLabel?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="range-cq">
       <SegmentedControl
-        ariaLabel={ariaLabel}
+        ariaLabel={ariaLabel ?? t("mny.r.earnAria")}
         /* ONE ROW (owner, 2026-10-01: "make lifetime week month year scroll
            left and right"; they used to wrap 2x2). Below a 324px track the
            pills show their short words and fit at 320 and 375 (P4-3); the
@@ -86,7 +93,7 @@ export function EarningsRangeToggle({
            outgrows even those, and no pill's word is ever cut (`min-w-fit`). */
         layout="row"
         className="overflow-x-auto scrollbar-hide"
-        options={RANGE_OPTIONS}
+        options={rangeOptions(t)}
         value={value}
         onChange={onChange}
       />

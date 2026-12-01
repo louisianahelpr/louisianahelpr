@@ -3,6 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequestPushPermissionOutcome } from "@/lib/nativePush";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * No phone or browser registered for push (owner 2026-11-01): say how to get alerts at the TOP of the
@@ -48,7 +49,7 @@ export function PushDeviceHint() {
         >
           <Bell className="w-3.5 h-3.5" aria-hidden />
         </span>
-        <h2 id="push-device-hint-title" className="font-sans font-semibold text-ds-14 flex-1 min-w-0" style={{ color: "hsl(var(--ink-deep))" }}>{PUSH_HINT_TITLE}</h2>
+        <h2 id="push-device-hint-title" className="font-sans font-semibold text-ds-14 flex-1 min-w-0" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("np.push.title", PUSH_HINT_TITLE)}</h2>
         <span
           {...(state === "on" ? { role: "status", "data-testid": "push-device-hint-result" } : {})}
           className="shrink-0 rounded-full px-2 py-0.5 font-sans text-ds-12 font-semibold"
@@ -56,20 +57,20 @@ export function PushDeviceHint() {
             ? { background: "hsl(var(--primary) / 0.12)", color: "hsl(var(--primary))" }
             : { background: "hsl(var(--ink-deep) / 0.06)", color: "hsl(var(--ink-deep) / 0.7)" }}
         >
-          {state === "on" ? PUSH_HINT_ON : "Off"}
+          {state === "on" ? wordInLang("np.push.on", PUSH_HINT_ON) : wordInLang("np.push.off", "Off")}
         </span>
       </div>
       <div className="px-3 min-[360px]:px-4 py-3 space-y-3">
         {/* F454 (audit 11-10): the button says what you get, not the setting's name. */}
-        <p>Hear about messages and job updates as they happen.</p>
+        <p>{wordInLang("np.push.body", "Hear about messages and job updates as they happen.")}</p>
         {state !== "on" && (
           <Button variant="primary" size="sm" className="w-full" disabled={state === "asking"} onClick={() => { void turnOn(); }}>
-            Get alerts on this phone
+            {wordInLang("np.push.cta", "Get alerts on this phone")}
           </Button>
         )}
         {state === "blocked" && (
           <p role="status" data-testid="push-device-hint-result">
-            {Capacitor.isNativePlatform() ? PUSH_HINT_BLOCKED_PHONE : PUSH_HINT_BLOCKED_BROWSER}
+            {Capacitor.isNativePlatform() ? wordInLang("np.push.blockedPhone", PUSH_HINT_BLOCKED_PHONE) : wordInLang("np.push.blockedBrowser", PUSH_HINT_BLOCKED_BROWSER)}
           </p>
         )}
       </div>

@@ -8,7 +8,7 @@
  * so the tab said nothing about what it holds. It now says there are no payouts yet in both
  * not-offered states, and the not-hired-yet notice still shows above it.
  *
- * @mutate src/pages/profile/PayoutHistory.tsx |           <p className="text-ds-13 px-1" style={quiet}>{NO_PAYOUTS_YET}</p>\n        </> |         </>
+ * @mutate src/pages/profile/PayoutHistory.tsx |           <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>\n        </> |         </>
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

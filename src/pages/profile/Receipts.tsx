@@ -9,11 +9,14 @@ import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { unwrap } from "@/lib/supabaseResult";
-import { formatShortDate } from "@/lib/format";
+import { getLang } from "@/lib/i18n/currentLang";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
+import { moneyNote, moneyShortDate, moneyWord } from "@/components/profile/earningsTab/moneyWords";
 
 /** "Nov 9, 2026" in Central time: the day a receipt was paid, written out on the opened receipt (F090). */
 function formatLongDate(d: Date): string {
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+  return d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
 }
 import { CARD_COST_NOT_REFUNDED } from "@/lib/refundWords";
 import { cancelledStatusWord } from "@/lib/expiredListing";
@@ -22,7 +25,6 @@ import { usePosterSpendData } from "@/components/profile/earningsTab/usePosterSp
 import { rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFeesOwed } from "@/components/money/payoutProblems";
-import { TAB_TITLES } from "@/pages/profile/types";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
@@ -106,8 +108,8 @@ export function receiptTitle(raw: string): string {
 
 /** "Blue mug", "Blue mug and 1 more", or the plain title when the items aren't known. */
 function itemsTitle(titles: readonly string[] | undefined): string {
-  if (!titles?.length) return "Declutter purchase";
-  return titles.length === 1 ? titles[0] : `${titles[0]} and ${titles.length - 1} more`;
+  if (!titles?.length) return tr("mny.rc.purchase");
+  return titles.length === 1 ? titles[0] : tr("mny.rc.andMore", { first: titles[0], n: titles.length - 1 });
 }
 
 export function orderReceipts(
@@ -232,7 +234,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
       const refundLines = r.job ? jobRefundLines(r) : undefined;
       receipts.push({
         key: r.job ? `job-${r.job.id}` : `tip-${r.tip?.id}`,
-        title: r.job ? receiptTitle(r.job.title ?? "Job") : "Tip",
+        title: r.job ? receiptTitle(r.job.title ?? tr("mny.s.job")) : tr("mny.s.tip"),
         ms: spentRowMs(r),
         cents: r.cents,
         // F104 (owner UI audit 2026-11-09): a listing that expired with nobody hired is "Expired", never "Cancelled"
@@ -252,26 +254,27 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   receipts.sort((a, b) => b.ms - a.ms);
 
   const year = new Date().getFullYear();
+  const { t, lang } = useLanguage();
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title={TAB_TITLES.receipts} onBack={onBack} />
+      <ProfileTabHeader title={t("mny.receipts")} onBack={onBack} />
       {/* The same clothes the tab's chunk waited in (ProfileTabFallback's TAB_SHAPES), so one placeholder, not two. */}
       {loading ? <ProfileTabBodyReserve tab="receipts" /> : (
       <div className="space-y-3">
         {failed ? (
           <ErrorState
             variant="inline"
-            title="We couldn't load your receipts."
-            body="Your money is fine; the page just couldn't reach it. Tap Try again."
+            title={t("mny.rc.failed")}
+            body={t("mny.rc.failedBody")}
             onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); }}
           />
         ) : receipts.length === 0 ? (
-          <p className="text-ds-13 px-1" style={quiet}>Nothing paid by card yet. Jobs and Declutter buys you pay for show here.</p>
+          <p className="text-ds-13 px-1" style={quiet}>{t("mny.rc.empty")}</p>
         ) : (
           <>
           {jobParam && !receipts.some((r) => r.key === `job-${jobParam}`) && (
-            <p data-receipt-job-missing="" className="text-ds-13 px-1" style={quiet}>No card receipt for this job yet.</p>
+            <p data-receipt-job-missing="" className="text-ds-13 px-1" style={quiet}>{t("mny.rc.noJob")}</p>
           )}
           <ul data-receipts="" className={`${card} px-4 divide-y`} style={{ borderColor: "hsl(var(--border))" }}>
             {receipts.map((r) => {
@@ -279,11 +282,11 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                 <>
                   <span className="min-w-0">
                     <span className="block text-ds-14 font-semibold truncate" style={ink}>{r.title}</span>
-                    <span className="block text-ds-12 mt-0.5" style={quiet}>{r.ms ? formatShortDate(new Date(r.ms)) : ""}{r.note}</span>
+                    <span className="block text-ds-12 mt-0.5" style={quiet}>{r.ms ? moneyShortDate(new Date(r.ms), lang) : ""}{moneyNote(r.note, lang)}</span>
                   </span>
                   <span className="shrink-0 text-right">
-                    {r.amountCaption && <span className="block text-ds-12" style={quiet} data-receipt-amount-caption="">{r.amountCaption}</span>}
-                    <span className="block font-bold tabular-nums text-ds-15" style={rust}>{r.cents == null ? "Refunded" : formatCents(r.cents)}</span>
+                    {r.amountCaption && <span className="block text-ds-12" style={quiet} data-receipt-amount-caption="">{moneyWord(r.amountCaption)}</span>}
+                    <span className="block font-bold tabular-nums text-ds-15" style={rust}>{r.cents == null ? t("mny.rc.refunded") : formatCents(r.cents)}</span>
                   </span>
                 </>
               );
@@ -299,28 +302,28 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                     <div className="mt-2 space-y-1.5 text-ds-13" data-receipt-detail="">
                       <dl className="space-y-1">
                         {r.ms > 0 && (
-                          <div className="flex justify-between gap-3" data-receipt-paid-on=""><dt style={quiet}>Paid on</dt><dd style={ink}>{formatLongDate(new Date(r.ms))}</dd></div>
+                          <div className="flex justify-between gap-3" data-receipt-paid-on=""><dt style={quiet}>{t("mny.rc.paidOn")}</dt><dd style={ink}>{formatLongDate(new Date(r.ms))}</dd></div>
                         )}
                         {r.lines.map((l) => (
-                          <div key={l.label} className="flex justify-between gap-3"><dt style={quiet}>{l.label}</dt><dd className="tabular-nums" style={ink}>{formatCents(l.cents)}</dd></div>
+                          <div key={l.label} className="flex justify-between gap-3"><dt style={quiet}>{moneyWord(l.label)}</dt><dd className="tabular-nums" style={ink}>{formatCents(l.cents)}</dd></div>
                         ))}
                         {r.chargedCents != null ? (
                           <>
                             {/* F380: the lines above add up to this, what the card was charged. */}
-                            <div className="flex justify-between gap-3 font-semibold" data-receipt-total-paid=""><dt style={ink}>Total paid</dt><dd className="tabular-nums" style={ink}>{formatCents(r.chargedCents)}</dd></div>
+                            <div className="flex justify-between gap-3 font-semibold" data-receipt-total-paid=""><dt style={ink}>{t("mny.rc.totalPaid")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.chargedCents)}</dd></div>
                             {!!r.refundedCents && (
-                              <div className="flex justify-between gap-3"><dt style={quiet}>Refunded</dt><dd className="tabular-nums" style={ink}>−{formatCents(r.refundedCents)}</dd></div>
+                              <div className="flex justify-between gap-3"><dt style={quiet}>{t("mny.rc.refunded")}</dt><dd className="tabular-nums" style={ink}>−{formatCents(r.refundedCents)}</dd></div>
                             )}
                             {!!r.refundedCents && r.cents != null && (
-                              <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>You paid</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
+                              <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>{t("mny.rc.youPaid")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
                             )}
                           </>
                         ) : r.cents != null && (
-                          <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>{r.amountCaption ?? "Total"}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
+                          <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>{r.amountCaption ? moneyWord(r.amountCaption) : t("mny.rc.total")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
                         )}
                       </dl>
-                      {r.detailNote && <p className="text-ds-12" style={quiet} data-receipt-detail-note="">{r.detailNote}</p>}
-                      {r.detailLink && <Link to={r.detailLink.to} className="link-standard text-ds-13 font-medium">{r.detailLink.label}</Link>}
+                      {r.detailNote && <p className="text-ds-12" style={quiet} data-receipt-detail-note="">{moneyWord(r.detailNote)}</p>}
+                      {r.detailLink && <Link to={r.detailLink.to} className="link-standard text-ds-13 font-medium">{moneyWord(r.detailLink.label)}</Link>}
                     </div>
                   )}
                 </li>
@@ -332,15 +335,15 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
 
         {owed.data && owed.data.length > 0 && (
           <div data-receipts-fees-owed="" className={`${card} px-4 py-3`}>
-            <p className={label} style={quiet}>Amounts owed</p>
+            <p className={label} style={quiet}>{t("mny.rc.owed")}</p>
             <ul className="mt-1.5 space-y-1.5">
               {owed.data.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block text-ds-14 font-semibold" style={ink}>
-                      {d.kind === "fault" ? "Card cost owed after a ruling on one of your jobs" : "Amount owed from a refunded sale"}
+                      {moneyWord(d.kind === "fault" ? "Card cost owed after a ruling on one of your jobs" : "Amount owed from a refunded sale")}
                     </span>
-                    <span className="block text-ds-12 mt-0.5" style={quiet}>Taken from your next payout</span>
+                    <span className="block text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.owedFrom")}</span>
                   </span>
                   <span className="shrink-0 font-bold tabular-nums text-ds-15" style={rust}>{formatCents(d.cents)}</span>
                 </li>
@@ -350,9 +353,9 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
         )}
 
         <div data-receipts-tax="" className={`${card} px-4 py-3`}>
-          <p className={label} style={quiet}>Tax forms</p>
-          <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{year} earnings summary</p>
-          <p className="text-ds-12 mt-0.5" style={quiet}>Available in January if you qualify</p>
+          <p className={label} style={quiet}>{t("mny.rc.taxForms")}</p>
+          <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{t("mny.rc.summary", { year })}</p>
+          <p className="text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.january")}</p>
         </div>
       </div>
       )}

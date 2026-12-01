@@ -7,7 +7,7 @@
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
 import type { HintWords, WishCoreWords } from "./giftWishListCore";
 
-type Twin<T> = T extends string ? string : T extends (...a: never[]) => unknown ? T : T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Twin<T[K]> } : T;
+type Twin<T> = T extends string ? string : T extends (...a: infer A) => infer R ? (...a: A) => (R extends string ? string : R) : T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Twin<T[K]> } : T;
 
 const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("es-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const gifts = (n: number) => `${n} ${n === 1 ? "regalo" : "regalos"}`;

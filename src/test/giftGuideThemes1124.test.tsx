@@ -22,6 +22,8 @@
  * @mutate src/content/giftGuideIndex.ts | ({ group: "For kids", tint: "green" as const, slug, | ({ group: "For kids", tint: "red" as const, slug,
  * @mutate scripts/gift-guide-photo-covers.py | "monster-jam": "green", | "monster-jam": "red",
  * @mutate api/share.ts |   "gift-guides/monster-jam": "monster-jam", |   "gift-guides/monster-jam-off": "monster-jam",
+ * @mutate scripts/gift-guide-themes/monster-jam.json | "href": "https://walmrt.us/4eY0Ycu", | "href": "https://walmrt.us/4eY0Ycu", "brand": "Monster Jam",
+ * @mutate scripts/gift-guide-themes/melissa-and-doug.json | https://www.louisianahelpr.com/gift-guides/cutouts/melissa-doug-simmer-stir-stovetop-play-set-walmart-50ffc1.webp | https://i5.walmartimages.com/seo/Melissa-Doug-Simmer-Stir-Stovetop-Play-Set.jpeg
  * @mutate scripts/giftGuideThemes1124.mjs | export const themePicks1124 = (slug, rows = themeRows1124(slug)) => themeChunkPicks(slug, rows); | export const themePicks1124 = (slug, rows = themeRows1124(slug)) => themeChunkPicks(slug, rows).slice(1);
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -146,6 +148,9 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
       if (p.image.startsWith(SITE)) expect(existsSync(`public/${p.image.slice(SITE.length)}`), p.image).toBe(true);
       // Amazon photos are never edited (Associates terms): an Amazon row never shows a cutout of ours.
       if (isAmazonRow(p)) expect(p.image.startsWith(`${SITE}gift-guides/cutouts/`), p.name).toBe(false);
+      // Guides audit 12-01 C2 (owner 11-20: no background behind any photo): every other row shows a cutout of ours,
+      // never a store's own photo hotlinked (M&D Simmer & Stir showed a raw Walmart JPEG on its white box).
+      else expect(p.image.startsWith(`${SITE}gift-guides/cutouts/`), `${p.name}: ${p.image}`).toBe(true);
     }
   });
 
@@ -212,6 +217,16 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
       expect(existsSync(`public/${it.image.slice(SITE.length)}`), it.image).toBe(true);
       expect(isAmazonRow({ store: "", href: it.image }), it.image).toBe(false);
     }
+  });
+});
+
+// Guides audit 12-01 C6: three Hot Wheels (Mattel) playsets on Monster Jam said brand "Monster Jam". The brand is the
+// maker's, whatever the owner decides about where they sit (owner list T8).
+describe("Monster Jam's Hot Wheels playsets carry the Hot Wheels brand", () => {
+  it("Dual Dragon Transporter, T. Rex Volcano Arena and Mutant Monster Takedown", () => {
+    const rows = THEME_ROWS_FILES_1124["monster-jam"].rows.filter((r) => /Dual Dragon Transporter|T\. Rex Volcano Arena|Mutant Monster Takedown/.test(r.name));
+    expect(rows.map((r) => r.id).sort()).toEqual(["MJ114", "MJS68", "MJS94"]);
+    for (const r of rows) expect(r.brand, r.name).toBe("Hot Wheels");
   });
 });
 

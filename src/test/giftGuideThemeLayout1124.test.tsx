@@ -16,6 +16,8 @@
  * @mutate src/pages/info/GiftGuides.tsx |   const kidsPage = guide?.slug === KIDS_FILTER_GUIDE \|\| themePage; |   const kidsPage = guide?.slug === KIDS_FILTER_GUIDE;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug); |   const sortable = isOwnerList(guide.slug);
  * @mutate scripts/giftGuideThemePicks.mjs |     const { id: _id, was: _was, age, section: _section, sectionId: _sectionId, ownerAdd, sortPrice: _sp, ...p } = row; |     const { id: _id, was: _was, age, ownerAdd, sortPrice: _sp, ...p } = row;
+ * @mutate scripts/giftGuideThemePicks.mjs |   m = a.match(new RegExp(`^${num}(m\|t)?-${num}(m\|t)?$`)); |   m = a.match(new RegExp(`^${num}(m)?-${num}(m\|t)?$`));
+ * @mutate scripts/giftGuideThemePicks.mjs |   if (a === "toddler-little kid") return { ageMin: 1, ageMax: 7 }; |   if (a === "toddler-little kid") return {};
  * @mutate scripts/theme-guide-import.mjs |   const picks = themeChunkPicks(slug, rows); |   const picks = rows.map(({ id: _i, was: _w, age: _a, ...p }) => ({ ...p, ownerPick: true, from: slug }));
  * @mutate src/content/giftGuideThemeTags.ts |   return girls === boys ? "everyone" : girls ? "girls" : "boys"; |   return "everyone";
  * @mutate scripts/theme-guide-import.mjs | export const breaksStyleRule = (slug, it, href) => !it.ownerAdd && ownerStyleOff( | export const breaksStyleRule = (slug, it, href) => ownerStyleOff(
@@ -78,6 +80,17 @@ describe("a theme's age, in years, from the research's own words (never a guess)
     ["18m+", { ageMin: 1.5 }],
     ["toddler", { ageMin: 1, ageMax: 3 }],
     ["teens", { ageMin: 13, ageMax: 17 }],
+    // Guides audit 12-01 C3: toddler sizes ("2T-5T", "2T-7") are years, as "12m-5T" already was; the size words the
+    // research used read as their usual ages (baby 0-2, toddler 1-3, little kid sizes 4-7). "toddler-big kid" names no
+    // top age the research or the listing states, so it stays out of the Age chips.
+    ["2T-5T", { ageMin: 2, ageMax: 5 }],
+    ["2T-4T", { ageMin: 2, ageMax: 4 }],
+    ["2T-7", { ageMin: 2, ageMax: 7 }],
+    ["18m-36m", { ageMin: 1.5, ageMax: 3 }],
+    ["baby", { ageMin: 0, ageMax: 2 }],
+    ["baby/toddler", { ageMin: 0, ageMax: 3 }],
+    ["baby-toddler", { ageMin: 0, ageMax: 3 }],
+    ["toddler-little kid", { ageMin: 1, ageMax: 7 }],
     ["kids", {}],
     ["all", {}],
     ["adult sizes", {}],

@@ -992,7 +992,8 @@
    "sectionId": "mj-trucks",
    "was": 29.99,
    "commission": 6,
-   "ownerAdd": true
+   "ownerAdd": true,
+   "age": "3+"
   },
   {
    "id": "MJO34",
@@ -4397,7 +4398,7 @@
   {
    "id": "MJ114",
    "name": "Hot Wheels City Ultimate Dual Dragon Transporter + 2 Cars",
-   "brand": "Monster Jam",
+   "brand": "Hot Wheels",
    "line": "More monster truck fun from Hot Wheels.",
    "href": "https://www.amazon.com/dp/B0DQY6WXQK?tag=louisianahelpr-20",
    "image": "https://m.media-amazon.com/images/I/81m9WoZmsHL._AC_SL1000_.jpg",
@@ -4414,7 +4415,7 @@
   {
    "id": "MJS68",
    "name": "Hot Wheels Monster Trucks T. Rex Volcano Arena Playset (Kohl's exclusive)",
-   "brand": "Monster Jam",
+   "brand": "Hot Wheels",
    "line": "More monster truck fun from Hot Wheels.",
    "href": "https://go.shopmy.us/p-110701658",
    "image": "https://www.louisianahelpr.com/gift-guides/cutouts/hot-wheels-monster-trucks-t-rex-volcano-arena-playset-kohls-kohls-f7ad77.webp",
@@ -4430,7 +4431,7 @@
   {
    "id": "MJS94",
    "name": "Hot Wheels Monster Trucks Mutant Monster Takedown Playset",
-   "brand": "Monster Jam",
+   "brand": "Hot Wheels",
    "line": "More monster truck fun from Hot Wheels.",
    "href": "https://walmrt.us/4eY0Ycu",
    "image": "https://www.louisianahelpr.com/gift-guides/cutouts/hot-wheels-monster-trucks-mutant-monster-takedown-playset-walmart-a2002e.webp",

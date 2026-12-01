@@ -60,7 +60,7 @@ export default function SmsPhonePromptDialog({ moment }: { moment: SmsPromptMome
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent keepClose onOpenAutoFocus={(e) => e.preventDefault()} data-sms-phone-prompt={moment}>
-        <DialogHero title={allSet ? wl("fd.sms.allSet", "You're all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} />
+        <DialogHero title={allSet ? wl("fd.sms.allSet", "You’re all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} />
         <DialogBody>
           {/* Every section (Q2646): texts also go for Declutter checkout, pickup and offer deadlines (sms_kind_for). */}
           {!allSet && <p>{wl("fd.sms.line", SMS_PROMPT_LINE)}</p>}

@@ -2,7 +2,7 @@
  * Q2337 (finding lh-authz-rls@d885772f08#1; lead 11-02 option B): while a confirmation text is waiting, the member
  * can type the code from that text into Settings. confirm_sms_code checks it for the signed-in account only, so a
  * phone that got two look-alike confirmation texts can never turn on someone else's alerts. A wrong code says so in
- * the card (no toast, no state change); the right one shows "You're all set".
+ * the card (no toast, no state change); the right one shows "You’re all set".
  *
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx | const res = await supabase.rpc("confirm_sms_code", { p_code: code.trim() }); | const res = await supabase.rpc("confirm_sms_code", { p_code: "" });
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |         if (next.sms_opt_in) queryClient.setQueryData(smsConsentQueryKey(user.id), next); |         void next;
@@ -55,7 +55,7 @@ describe("text alerts: the code from the confirmation text can be typed in the a
     fireEvent.change(box, { target: { value: "48 21x" } });
     expect((box as HTMLInputElement).value).toBe("4821");
     fireEvent.click(confirm);
-    expect(await screen.findByText(/You're all set/)).toBeInTheDocument();
+    expect(await screen.findByText(/You’re all set/)).toBeInTheDocument();
     expect(rpc).toHaveBeenCalledWith("confirm_sms_code", { p_code: "4821" });
   });
 
@@ -66,6 +66,6 @@ describe("text alerts: the code from the confirmation text can be typed in the a
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("That code didn't work. Check the newest text from us and try again.");
     await waitFor(() => expect(screen.getByText(/We texted/)).toBeInTheDocument());
-    expect(screen.queryByText(/You're all set/)).toBeNull();
+    expect(screen.queryByText(/You’re all set/)).toBeNull();
   });
 });

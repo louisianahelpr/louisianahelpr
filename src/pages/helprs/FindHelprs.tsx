@@ -196,7 +196,7 @@ export default function FindHelprs() {
           </p>
         )}
         {phase === "offline-empty" && (
-          <OfflineEmptyState body={w("pub.helprs.offline", "Helprs near you show up here once you're back online.")} onRetry={() => { void q.refetch(); }} />
+          <OfflineEmptyState body={w("pub.helprs.offline", "Helprs near you show up here once you’re back online.")} onRetry={() => { void q.refetch(); }} />
         )}
         {phase === "ready" && q.data && !q.data.notReady && q.data.helprs.length === 0 && (
           <EmptyState

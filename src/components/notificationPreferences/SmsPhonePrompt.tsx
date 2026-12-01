@@ -19,16 +19,16 @@ const SmsPhonePromptDialog = optionalLazy(() => import("./SmsPhonePromptDialog")
  */
 export type SmsPromptMoment = "first_job" | "first_hire" | "has_phone";
 
-export const SMS_PHONE_PROMPT_TITLE = "Add your phone so you don't miss updates";
-/** How long "You're all set" shows before the prompt closes itself (owner, 2026-10-31: "about 2 s"). */
+export const SMS_PHONE_PROMPT_TITLE = "Add your phone so you don’t miss updates";
+/** How long "You’re all set" shows before the prompt closes itself (owner, 2026-10-31: "about 2 s"). */
 export const SMS_PROMPT_ALL_SET_MS = 2000;
 /** They already gave a phone: ask them to turn texts on, not to add one. */
-export const SMS_TEXTS_PROMPT_TITLE = "Turn on texts so you don't miss updates";
+export const SMS_TEXTS_PROMPT_TITLE = "Turn on texts so you don’t miss updates";
 /** The prompt's one line, for every section (Q2646: it said "something on your job" to Declutter-only sellers). */
-export const SMS_PROMPT_LINE = "We'll text you when a job or a Declutter sale needs you and you haven't seen it in the app.";
+export const SMS_PROMPT_LINE = "We’ll text you when a job or a Declutter sale needs you and you haven’t seen it in the app.";
 
 /**
- * The one-time "Add your phone so you don't miss updates" prompt (owner-approved 2026-10-27), with the existing
+ * The one-time "Add your phone so you don’t miss updates" prompt (owner-approved 2026-10-27), with the existing
  * text-alert opt-in inside it: SmsAlertsCard itself, so the consent sentence, its version (sms-v2, stamped by
  * the server) and the double opt-in are the same ones Settings uses, never a copy.
  *
@@ -42,7 +42,7 @@ export const SMS_PROMPT_LINE = "We'll text you when a job or a Declutter sale ne
  * DONE MEANS GONE (owner, 2026-10-31, LEAD-PHONE-PROMPT-DONE): she confirmed her phone inside the prompt, came
  * back, and the SAME prompt was open, reading "Text alerts: On" with only "Turn off text alerts" and "Not now".
  * The due answer is cached for the session (staleTime Infinity) and `closed` is per mount, so a remount showed it
- * again; and the card inside offered Settings' Turn off. Now: once texts are on, the card says "You're all set,
+ * again; and the card inside offered Settings' Turn off. Now: once texts are on, the card says "You’re all set,
  * texts go to ..." (no Turn off), and the prompt closes itself after SMS_PROMPT_ALL_SET_MS; or, if texts were on
  * from the first read it closes at once. Every close dismisses on the account AND writes "not due" into every
  * cached due answer, so no remount in this session shows it again; the server answers false after that.

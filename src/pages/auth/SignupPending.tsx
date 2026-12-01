@@ -341,7 +341,7 @@ const SignupPending = () => {
               {/* This step has now been wrong in BOTH directions, so the
                   history is worth keeping.
 
-                  It first said "Start right away / You're all set — post and
+                  It first said "Start right away / You’re all set — post and
                   accept jobs the moment you're in", which was written when
                   signup collected only email + password: the confirmation poll
                   above navigates to `/complete-profile`, and back then a

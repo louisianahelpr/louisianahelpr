@@ -133,7 +133,7 @@ export const enNotifPrefs = {
   "np.sms.confirm": "Confirm",
   "np.sms.nothingElse": "Nothing else is sent to this number until the code is confirmed. No text after a few minutes? Check the number and try again.",
   "np.sms.cancelReq": "Cancel this request",
-  "np.sms.allSet": "You're all set, texts go to",
+  "np.sms.allSet": "You’re all set, texts go to",
   "np.sms.done": "Done",
   "np.sms.stopQ": "Stop text alerts?",
   "np.sms.stopBody": "You won't get texts about messages or jobs.",

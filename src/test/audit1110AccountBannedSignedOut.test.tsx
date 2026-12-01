@@ -5,7 +5,7 @@
  *         Contact support link and a Log in link; the signed-in card and its /home bounce are unchanged.
  *
  * @mutate src/pages/auth/AccountBanned.tsx | if (!user) {\n    return ( | if (!user && false) {\n    return (
- * @mutate src/pages/auth/AccountBanned.tsx | <Link to="/support?topic=message&subject=Account%20restricted">Contact support</Link> | <Link to="/login">Contact support</Link>
+ * @mutate src/pages/auth/AccountBanned.tsx | <Link to="/support?topic=message&subject=Account%20restricted">{wordInLang("fd.ban.contactSupport", "Contact support")}</Link> | <Link to="/login">{wordInLang("fd.ban.contactSupport", "Contact support")}</Link>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

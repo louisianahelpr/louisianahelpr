@@ -47,11 +47,15 @@ describe("audit 12-1 #4/#127: Post a job's pay words", () => {
     await spanish();
     const s = screens();
     expect(s).toContain("Retenido de forma segura hasta que usted apruebe el trabajo.");
-    expect(s).toContain("Impuesto sobre las ventas: ninguno");
+    expect(s).toContain("Impuesto de venta: ninguno");
     expect(s).toContain("Cambiar");
     expect(s).not.toMatch(/Held safely|Sales tax|Most jobs|Change/);
     expect(postPromiseInLang(CARD_HOLD_COPY.postPromise)).toMatch(/^Si paga con tarjeta, solo se le cobra cuando contrata a un Helpr\./);
-    expect(payNextInLang()).toBe("Siguiente: pague con tarjeta, Apple Pay, Google Pay o banco en una página segura.");
+    expect(payNextInLang()).toBe("Siguiente: pague con tarjeta, Apple Pay, Google Pay o cuenta bancaria en una página segura.");
+    // Walk2 review: plain, grammatical Spanish for who is charged and how ("se cobra a esa tarjeta", "con cuenta bancaria").
+    expect(t("postJob.m.saveCardRepeat")).toContain("cada visita posterior se cobra a esa tarjeta unos días antes");
+    expect(t("postJob.m.postPromise")).toContain("Si paga con cuenta bancaria, se le cobra al publicar.");
+    expect(t("postJob.tax.rowNote")).toMatch(/o hace arreglos de ropa\.$/);
     for (const k of ["postJob.m.saveCard", "postJob.m.saveCardStripe", "postJob.m.saveCardRepeat", "postJob.m.checkQuotes", "postJob.m.checkChargedAtPost", "postJob.m.chargedAtPost", "postJob.m.heldDone"] as const) {
       expect(t(k), k).not.toMatch(/\b(the|you|your|card|charged)\b/i);
     }

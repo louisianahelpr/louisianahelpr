@@ -31,7 +31,7 @@ describe("S044: a paused shop's link says paused", () => {
     // Area 07 H1: the words come from the dictionary (enShopsBrowse.ts "{name} is paused for now").
     expect(view).toContain('<ShopUnavailable title={t("shb.pub.paused", { name: shop.data.name })}');
     const ui = readFileSync(resolve(__dirname, "../components/shops/shopsUi.tsx"), "utf8");
-    expect(ui).toContain("title={title ?? SHOP_UNAVAILABLE_TITLE}");
-    expect(ui).toContain('<Link to="/shops">Browse shops</Link>');
+    expect(ui).toContain('title={title ?? tr("shb.un.title")}');
+    expect(ui).toContain('<Link to="/shops">{tr("shb.un.browseShops")}</Link>');
   });
 });

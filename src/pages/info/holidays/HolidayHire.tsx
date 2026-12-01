@@ -16,6 +16,14 @@ import { browseDestinationFor } from "@/lib/browseDestination";
 import { HIRE_STEPS } from "@/components/landing/hireSteps";
 import { HOLIDAY_HELP, HOLIDAY_HUB_PATH, HOLIDAY_WORDS as W } from "@/content/holidayHub/holidayHub.mjs";
 import { HUB_COLUMN, HUB_HEADER_COLUMN, useHolidayPageView } from "./holidayParts";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+
+/** Walk 12-1 #58: the landing's three hiring steps by the landing's own keys (as the /hire town pages show them). */
+const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
+/** A holiday job's title and body in the reader's language (its index in HOLIDAY_HELP names the key). */
+const helpTitle = (h: { title: string }, i: number) => wl(`pub.hol.help${i}Title`, h.title);
+const helpBody = (h: { body: string }, i: number) => wl(`pub.hol.help${i}Body`, h.body);
 
 /** Post a job, filled in when a holiday job was picked. Audit 11-21 (P0, owner 11-20/21): a guest starts the post
  *  and signs up at the end, so the link is the form itself for everyone. */
@@ -28,35 +36,36 @@ export default function HolidayHire() {
   useHolidayPageView("holidays_hire");
   const { user } = useCurrentUser();
   const signedIn = Boolean(user);
+  // Walk 12-1 #58: re-render when the Spanish dictionary arrives or the footer switch flips the language.
+  useLanguage();
   return (
-    <PublicHeaderPage title={W.hireTitle} backTo={HOLIDAY_HUB_PATH} wrapTitle bottomPaddingClassName="pb-12 md:pb-16" headerWrapperClassName={HUB_HEADER_COLUMN}>
+    <PublicHeaderPage title={wl("pub.hol.title", W.hireTitle)} backTo={HOLIDAY_HUB_PATH} wrapTitle bottomPaddingClassName="pb-12 md:pb-16" headerWrapperClassName={HUB_HEADER_COLUMN}>
       <div className={`${HUB_COLUMN} space-y-section font-sans`} data-holiday-page="hire">
         <section className="space-y-4">
           <p className="max-w-[68ch] text-ds-17 text-foreground">
-            The holidays are busy. A neighbor can hang the lights, get the house ready and clean up after the party, so you
-            get to enjoy it. Post the job for free and name your price, or find holiday work near you.
+            {wl("pub.hol.intro", "The holidays are busy. A neighbor can hang the lights, get the house ready and clean up after the party, so you get to enjoy it. Post the job for free and name your price, or find holiday work near you.")}
           </p>
           {/* Train 11-18 rule (buttonPairsPrimaryRight): the green primary on the right of the pair. */}
           <div className="flex flex-wrap gap-3" data-holiday-ctas="">
             <Button asChild variant="outline" className="rounded-full">
-              <Link to={browseDestinationFor(user)} data-holiday-find-work="">Find work</Link>
+              <Link to={browseDestinationFor(user)} data-holiday-find-work="">{wl("pub.hol.findWork", "Find work")}</Link>
             </Button>
             <Button asChild className="rounded-full">
-              <Link to={holidayPostLink(signedIn)} data-holiday-post="">Post a job</Link>
+              <Link to={holidayPostLink(signedIn)} data-holiday-post="">{wl("pub.postJob", "Post a job")}</Link>
             </Button>
           </div>
         </section>
         <section aria-labelledby="holiday-help" className="space-y-3">
-          <h2 id="holiday-help" className="text-ds-20 font-semibold text-foreground">What a Helpr can do</h2>
+          <h2 id="holiday-help" className="text-ds-20 font-semibold text-foreground">{wl("pub.hol.whatHelpr", "What a Helpr can do")}</h2>
           <ul className="grid gap-3 md:grid-cols-2">
-            {HOLIDAY_HELP.map((h) => (
+            {HOLIDAY_HELP.map((h, i) => (
               <li key={h.title} className="flex min-w-0 flex-col rounded-[20px] border border-border bg-card p-5" data-holiday-help={h.category}>
-                <h3 className="text-ds-17 font-semibold text-foreground">{h.title}</h3>
-                <p className="mt-1 text-ds-15 text-muted-foreground">{h.body}</p>
+                <h3 className="text-ds-17 font-semibold text-foreground">{helpTitle(h, i)}</h3>
+                <p className="mt-1 text-ds-15 text-muted-foreground">{helpBody(h, i)}</p>
                 <div className="mt-auto pt-4">
                   <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <Link to={holidayPostLink(signedIn, h)} data-holiday-help-post={h.title}>
-                      Post this job<span className="sr-only">: {h.title}</span>
+                    <Link to={holidayPostLink(signedIn, { category: h.category, title: helpTitle(h, i) })} data-holiday-help-post={h.title}>
+                      {wl("pub.hol.postThis", "Post this job")}<span className="sr-only">: {helpTitle(h, i)}</span>
                     </Link>
                   </Button>
                 </div>
@@ -65,14 +74,14 @@ export default function HolidayHire() {
           </ul>
         </section>
         <section aria-labelledby="holiday-how" className="space-y-3">
-          <h2 id="holiday-how" className="text-ds-20 font-semibold text-foreground">How it works</h2>
+          <h2 id="holiday-how" className="text-ds-20 font-semibold text-foreground">{wl("pub.town.how", "How it works")}</h2>
           {/* The landing's own three steps, word for word (hireSteps.ts), as the /hire town pages show them. */}
           <ol className="list-decimal space-y-1.5 pl-5 text-ds-15 text-foreground">
-            {HIRE_STEPS.map((s) => <li key={s.title}><span className="font-semibold">{s.title}.</span> {s.desc}</li>)}
+            {HIRE_STEPS.map((s, i) => <li key={s.title}><span className="font-semibold">{wl(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)}.</span> {wl(`landing.how.${HIRE_STEP_KEYS[i]}Desc`, s.desc)}</li>)}
           </ol>
         </section>
-        <nav aria-label="More from the Holiday Hub" className="flex flex-wrap gap-x-6 gap-y-2 text-ds-15">
-          <Link to={HOLIDAY_HUB_PATH} className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link="">Christmas lights and holiday events&nbsp;›</Link>
+        <nav aria-label={wl("pub.hol.moreNav", "More from the Holiday Hub")} className="flex flex-wrap gap-x-6 gap-y-2 text-ds-15">
+          <Link to={HOLIDAY_HUB_PATH} className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link="">{wl("pub.hol.hubLink", "Christmas lights and holiday events")}&nbsp;›</Link>
         </nav>
       </div>
     </PublicHeaderPage>

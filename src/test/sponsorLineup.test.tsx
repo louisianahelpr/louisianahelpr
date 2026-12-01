@@ -71,7 +71,7 @@ const FINAL: Record<number, string[]> = {
   10: ["RYSE", "GentleStyle Brush (CLM Creations)", "Restore Hyper Wellness Mandeville", "Everyday Dose", "RoseMae Eimear Creations", "Artivism Dance Theatre", "HOTWORX Kenner (Chateau Blvd)", "Haunted History Tours (New Orleans)", "Haunted History Tours (New Orleans)"],
   11: ["RYSE", "aosu", "Beaver's Abundance", "Celebration Station (Baton Rouge)", "Ripley's Crawfish", "Suzi Marques Photography", "Wanderlust by Abby", "HOTWORX Kenner (Chateau Blvd)", "aosu"],
   12: ["Criquet Shirts", "Oyu Botanica", "Tree Frogs Adventure Park", "Tays Sweet Shop", "IDRA Wellness", "Suzi Marques Photography", "Wicks NOLA Candle Company", "HOTWORX Kenner (Chateau Blvd)"],
-  13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya"],
+  13: ["RYSE", "The Crab Man Plus", "Hello Darlin'", "Luminous Advanced Aesthetics", "Perfectly Planned Events", "Cajun Belle Studio", "Cajun Fiya", "Wholy Matcha"],
   14: ["Crew Dog", "Aeva Beauty", "The Sculpt Society", "Rock Bottom Golf", "Wildcat Brothers Distilling", "Gently Radiant Skin", "Everyday Dose", "Cajun Fiya"],
   15: ["RYSE", "Zydeco Chop Chop", "Sky & Sol", "Cat Lady / CatLadyBox", "Whimsies from Within", "Britt Creates", "Tufted Artworks", "Miss Claudia's Vintage Clothing & Costumes"],
   16: ["GoodWolf Power Yoga", "Handmade By Hayli", "Tays Sweet Shop", "3 Redneck Tenors", "Forgiven Hearts", "Fleurish Forever", "Suzi Marques Photography", "The Charmed Page Bookstore"],
@@ -97,9 +97,9 @@ describe("the final lineup", () => {
     const got = Object.fromEntries(days.map((d) => [d.day, d.partners.map((p) => p.brand)]));
     expect(got).toEqual(FINAL);
     for (const d of days) for (const p of d.partners) expect(p.prize.trim().length, `Dec ${d.day} ${p.brand} prize`).toBeGreaterThan(2);
-    // 197 cards (2026-11-30 ~6 PM sync, see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
+    // 198 cards (audit 12-1 #13: Wholy Matcha, Day 13, tracker Nov 30 10:08 PM); 197 at the 2026-11-30 ~6 PM sync (see FINAL); 171 after the 2026-11-27 sync; 167 after the 2026-11-26 sync; 164 after the 2026-11-23 sync; before it, 167: the tracker export of 2026-11-22 minus the two public-off sponsors, our own Dec 25 gift card and Boston Mints' Dec 11 + 21 glosses (owner 2026-11-22; 2026-11-19: show the
     // full sponsor list), and no brand twice on one day (each partner's row is keyed by its brand).
-    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(197);
+    expect(days.reduce((n, d) => n + d.partners.length, 0)).toBe(198);
     // The exceptions, from the final tracker (2026-11-30 5:50 PM): a sponsor with a prize in two bundles on one day
     // (two winners), e.g. Haunted History Tours' two gift cards on Dec 10. Listed once per repeat.
     const TWICE: Record<number, string[]> = {

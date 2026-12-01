@@ -4,6 +4,11 @@ import { useBannerContribution, useSetBannerContribution } from "@/lib/offlineBa
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatTimestamp } from "@/lib/format";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+
+/** Walk 12-1 #63: /account-banned explains the suspension itself; the banner's Details link there bounced back to it. */
+const NO_BANNER_PATHS = ["/", "/login", "/signup", "/account-banned"];
 
 export default function StrikeBanner() {
   // The ban state comes from the signed-in profile row (profiles select=*),
@@ -29,7 +34,8 @@ export default function StrikeBanner() {
   const setContribution = useSetBannerContribution("strike");
   const contentRef = useRef<HTMLDivElement | null>(null);
   const pathNow = typeof window !== "undefined" ? window.location.pathname : "";
-  const onAuthPage = ["/", "/login", "/signup"].includes(pathNow) || pathNow.startsWith("/forgot-password") || pathNow.startsWith("/reset-password");
+  useLanguage(); // walk 12-1 #63: re-render when the Spanish dictionary arrives
+  const onAuthPage = NO_BANNER_PATHS.includes(pathNow) || pathNow.startsWith("/forgot-password") || pathNow.startsWith("/reset-password");
   const visible = !!status && !onAuthPage && (
     (status.ban_status === "temp_banned" && !!status.auto_suspended_until && new Date(status.auto_suspended_until) > new Date()) ||
     status.ban_status === "final_warning"
@@ -48,7 +54,7 @@ export default function StrikeBanner() {
   if (!status) return null;
 
   const path = typeof window !== "undefined" ? window.location.pathname : "";
-  if (["/", "/login", "/signup"].includes(path) || path.startsWith("/forgot-password") || path.startsWith("/reset-password")) return null;
+  if (NO_BANNER_PATHS.includes(path) || path.startsWith("/forgot-password") || path.startsWith("/reset-password")) return null;
 
   if (status.ban_status === "temp_banned" && status.auto_suspended_until) {
     const until = new Date(status.auto_suspended_until);
@@ -58,9 +64,9 @@ export default function StrikeBanner() {
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span className="flex-1">
-              <strong>Account suspended</strong> until {formatTimestamp(until)}. You cannot post or accept jobs.
+              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.until", `until ${formatTimestamp(until)}. You cannot post or accept jobs.`, { when: formatTimestamp(until) })}
             </span>
-            <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">Details</Link>
+            <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
           </div>
         </div>
       );
@@ -73,9 +79,9 @@ export default function StrikeBanner() {
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span className="flex-1">
-            <strong>Final warning:</strong> One more violation will result in a 7-day suspension.
+            <strong>{wl("fd.strike.final", "Final warning:")}</strong> {wl("fd.strike.finalBody", "One more violation will result in a 7-day suspension.")}
           </span>
-          <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">Review</Link>
+          <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.review", "Review")}</Link>
         </div>
       </div>
     );

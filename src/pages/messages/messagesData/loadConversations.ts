@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { getMessageAttachmentSignedUrls, isImageMime } from "@/lib/messageAttachments";
 import { getMutedThreadMap, threadMuteKey } from "@/lib/threadMutes";
 import { fetchMessagingClosesAt } from "@/lib/messagingLockout";
@@ -326,7 +327,8 @@ export async function fetchConversations(
     const anyResolved = [...uniqueThumbPaths].some((p) => thumbUrlMap[p]);
     if (!anyResolved) {
       thumbWarningShown.current = true;
-      toast.warning("Couldn't load image previews — your messages are intact.");
+      // Audit 12-1 #47: in the member's language (esChatParts "cp.thumbsFailed").
+      toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact."));
     }
   }
 

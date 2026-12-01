@@ -175,7 +175,7 @@ export function TwoFactorCard() {
           onEnrolled={() => {
             setEnrollOpen(false);
             // AUD31-71: say it worked (a wrong code before this showed only a red toast).
-            toast("Two-step is on.");
+            toast(t("sec.2fa.onToast"));
             void refetch();
           }}
         />
@@ -195,7 +195,7 @@ export function TwoFactorCard() {
   );
 }
 
-const WRONG_CODE = "That code didn't match. Check your app and try again.";
+// Audit 12-1 #47: the dialogs read the member's language (enAccount/esAccount "sec.2fa.*").
 
 function CodeError({ id, message }: { id: string; message: string }) {
   if (!message) return null;
@@ -251,6 +251,7 @@ function EnrollDialog({
     retry: false,
   });
 
+  const { t } = useLanguage();
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -282,7 +283,7 @@ function EnrollDialog({
     setVerifying(false);
     if (verifyError) {
       // AUD31-71: under the field, not a toast over "Verify and turn on" that outlives a right code.
-      setCodeError(WRONG_CODE);
+      setCodeError(t("sec.2fa.wrongCode"));
       return;
     }
     onEnrolled();
@@ -292,7 +293,7 @@ function EnrollDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHero
-          title="Turn on two-step?"
+          title={t("sec.2fa.onTitle")}
         />
 
         {isLoading ? (
@@ -302,7 +303,7 @@ function EnrollDialog({
             className="font-sans text-ds-11 py-4 text-center"
             style={{ color: "hsl(var(--alert-ink))" }}
           >
-            Couldn't start setup. Please close and try again.
+            {t("sec.2fa.setupFailed")}
           </p>
         ) : (
           <>
@@ -317,13 +318,13 @@ function EnrollDialog({
                 className="font-sans text-ds-12 text-center"
                 style={{ color: "hsl(var(--olivewood) / 0.85)" }}
               >
-                In your authenticator app, choose “enter a setup key” and paste this:
+                {t("sec.2fa.setupKeyHint")}
               </p>
               <Button
                 type="button"
                 variant="outline"
                 size="wrapSm"
-                aria-label={copied ? "Setup key copied" : "Copy the setup key"}
+                aria-label={copied ? t("sec.2fa.keyCopied") : t("sec.2fa.copyKey")}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(data.secret);
@@ -344,7 +345,7 @@ function EnrollDialog({
                 htmlFor="mfa-code-input"
                 className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
               >
-                6-digit code
+                {t("sec.2fa.codeLabel")}
               </Label>
               <Input
                 id="mfa-code-input"
@@ -365,13 +366,13 @@ function EnrollDialog({
 
         <DialogFooter>
           <DialogSecondaryAction onClick={close}>
-            Cancel
+            {t("sec.2fa.cancel")}
           </DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={handleVerify}
             disabled={verifying || code.length !== 6 || !data}
           >
-            {verifying ? "Verifying…" : "Verify and turn on"}
+            {verifying ? t("sec.2fa.verifying") : t("sec.2fa.verifyOn")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>
@@ -392,6 +393,7 @@ function DisableDialog({
   onClose: () => void;
   onDisabled: () => void;
 }) {
+  const { t } = useLanguage();
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
   const [working, setWorking] = useState(false);
@@ -409,13 +411,13 @@ function DisableDialog({
     });
     if (challenge.error) {
       setWorking(false);
-      setCodeError(WRONG_CODE);
+      setCodeError(t("sec.2fa.wrongCode"));
       return;
     }
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
     setWorking(false);
     if (error) {
-      toast.error("Couldn't turn off two-step verification — try again?");
+      toast.error(t("sec.2fa.offFailed"));
       return;
     }
     onDisabled();
@@ -425,18 +427,18 @@ function DisableDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHero
-          title="Turn off two-step?"
+          title={t("sec.2fa.offTitle")}
         />
 
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-          Enter the code from your authenticator app.
+          {t("sec.2fa.enterCode")}
         </p>
         <div className="space-y-1.5">
           <Label
             htmlFor="mfa-disable-input"
             className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
           >
-            6-digit code
+            {t("sec.2fa.codeLabel")}
           </Label>
           <Input
             id="mfa-disable-input"
@@ -455,7 +457,7 @@ function DisableDialog({
 
         <DialogFooter>
           <DialogSecondaryAction onClick={onClose}>
-            Keep it on
+            {t("sec.2fa.keepOn")}
           </DialogSecondaryAction>
           {/* Turning 2FA off is a security downgrade, so it keeps a
               destructive treatment — but the SHARED one. It was a flat inline
@@ -467,7 +469,7 @@ function DisableDialog({
             onClick={handleDisable}
             disabled={working || code.length !== 6}
           >
-            {working ? "Turning off…" : "Turn off"}
+            {working ? t("sec.2fa.turningOff") : t("sec.turnOff")}
           </DialogDestructiveAction>
         </DialogFooter>
       </DialogContent>

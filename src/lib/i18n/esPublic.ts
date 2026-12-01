@@ -56,7 +56,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.logIn": "Iniciar sesión",
   "pub.job.notOpenTitle": "Este trabajo ya no está abierto",
   "pub.job.notOpenBody": "Puede que ya se haya cubierto, vencido o quitado. Si usted lo publicó o lo está haciendo, inicie sesión para verlo.",
-  "pub.job.fallbackTitle": "Trabajo",
   "pub.job.seeOpen": "Ver trabajos abiertos",
   "pub.job.postedOrWorking": "¿Lo publicó o lo está haciendo? Inicie sesión",
   "pub.job.unavailable": "Este trabajo no está disponible",

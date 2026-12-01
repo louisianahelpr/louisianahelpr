@@ -101,6 +101,13 @@ export const enPublic = {
   "pub.helprs.noneTitle": "No Helprs match yet",
   "pub.helprs.noneBody": "Try another skill or a nearby town. You can also post the job to everyone.",
   "pub.postJob": "Post a job",
+  // Walk 12-1 #163: /helprs (FindHelprs) in Spanish.
+  "pub.helprs.intro": "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.",
+  "pub.helprs.notReady": "Find a Helpr is still being switched on. Try again in a few minutes.",
+  "pub.helprs.offline": "Helprs near you show up here once you're back online.",
+  "pub.helprs.byTown": "Find a Helpr by town",
+  "pub.helprs.closeSearch": "Close search",
+  "pub.helprs.skills": "Skills",
   "pub.town.moreNear": "More near you",
   // Walk 12-1 #44/#51: the /hire/<service>/<town> page body (HireTownPage). Steps reuse landing.how.hire*.
   "pub.town.svcIn": "{service} in {town}",

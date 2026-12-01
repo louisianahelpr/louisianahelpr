@@ -16,6 +16,7 @@ import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
 import { HIRE_STEPS } from "@/components/landing/hireSteps";
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, findTownPage, townPageMeta, townPagePath, type TownPageService, type TownPageTown } from "@/lib/townPages.mjs";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { NARROW_COLUMN, NARROW_HEADER_COLUMN } from "@/lib/publicContainer";
 
 /** F063: the town page's column, and its header's (the column plus the shell's side padding at each breakpoint). */
@@ -41,8 +42,22 @@ function unknownComboCategory(serviceSlug: string | undefined): string | null {
   return (JOB_CATEGORY_VALUES as readonly string[]).includes(value) ? value : null;
 }
 
+/**
+ * Walk 12-1 #44/#51: the page's own words in the reader's language. "Moving help in Lafayette" / "Ayuda con mudanzas
+ * en Lafayette". The tab title and the server HTML stay English for search engines (townPageMeta, seoBodies).
+ */
+function serviceIn(s: TownPageService, townName: string): string {
+  const name = wordInLang(`pub.town.svc.${s.category}`, s.pageLabel ?? s.label);
+  return wordInLang("pub.town.svcIn", `${name} in ${townName}`, { service: name, town: townName });
+}
+
+/** The landing's three hiring steps (hireSteps.ts), by the landing's own keys, so both say the same in Spanish too. */
+const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
+
 function TownPage({ service, town }: { service: TownPageService; town: TownPageTown }) {
   usePageMeta(townPageMeta(service, town));
+  // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.
+  useLanguage();
   // Under 18 (Q1586(c)): the link greys out and says why instead of opening the form. It stays a real link, so
   // search engines and signed-out visitors still follow it.
   const { underAge, explain, gatedProps } = useAgeGate();
@@ -56,12 +71,15 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
   return (
     // F063 (owner UI audit 11-09): the page is a ~760px column, centred, title included (the header's max width is the
     // column plus the shell's own side padding at each breakpoint, px-5 / sm:px-8 / lg:px-12, so their left edges meet).
-    <PublicHeaderPage title={`${service.pageLabel ?? service.label} in ${town.name}`} width="public" wrapTitle bottomPaddingClassName="pb-12 md:pb-16"
+    <PublicHeaderPage title={serviceIn(service, town.name)} width="public" wrapTitle bottomPaddingClassName="pb-12 md:pb-16"
       headerWrapperClassName={TOWN_HEADER_COLUMN}>
       <div className={`mx-auto ${TOWN_COLUMN} space-y-section font-sans`} data-town-page={`${service.slug}/${town.slug}`}>
         <section className="space-y-4">
           <p className="text-ds-17" style={ink}>
-            Need {service.phrase} in {town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.
+            {wordInLang("pub.town.intro", `Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.`, {
+              phrase: wordInLang(`pub.town.phrase.${service.category}`, service.phrase),
+              town: town.name,
+            })}
           </p>
           {/* Design audit 11-17 #13: the two calls were 48 px / 17 px and 40 px / 13 px. One row, one size now. */}
           {/* Audit 11-21 (P30): at 375 the outline filled row 1 and the primary sat alone on row 2. Phones stack both
@@ -72,7 +90,7 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           {/* F260t (audit 11-10): read as plain text at 1440 and in dark; now the secondary button it is. */}
           <Button asChild variant="outline" size="default" className="rounded-full w-full sm:w-auto">
             <Link to={`/helprs?town=${encodeURIComponent(town.name)}`} data-town-helprs="">
-              See Helprs in {town.name}
+              {wordInLang("pub.town.seeHelprs", `See Helprs in ${town.name}`, { town: town.name })}
             </Link>
           </Button>
           <Button asChild size="default" className="rounded-full w-full sm:w-auto">
@@ -85,21 +103,21 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
               }}
               {...gatedProps("post")}
             >
-              Post a job
+              {wordInLang("pub.postJob", "Post a job")}
             </Link>
           </Button>
           </div>
         </section>
         <section aria-labelledby="town-how" className="space-y-3">
-          <h2 id="town-how" className="text-ds-17 font-semibold" style={ink}>How it works</h2>
+          <h2 id="town-how" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.how", "How it works")}</h2>
           <ol className="space-y-3">
             {/* L014 (landing audit 11-09): the landing's own three steps, word for word (hireSteps.ts). */}
             {HIRE_STEPS.map((s, i) => (
               <li key={s.title} className="rounded-2xl liquid-glass p-card">
                 {/* Design audit 11-17 #13: numbered 1-2-3 like the landing's step cards. */}
                 <span aria-hidden className="block text-ds-20 font-bold leading-none mb-2" style={{ color: "hsl(var(--olivewood))" }} data-town-step-n="">{i + 1}</span>
-                <p className="font-semibold" style={ink}>{s.title}</p>
-                <p className="text-ds-15 text-muted-foreground">{s.desc}</p>
+                <p className="font-semibold" style={ink}>{wordInLang(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)}</p>
+                <p className="text-ds-15 text-muted-foreground">{wordInLang(`landing.how.${HIRE_STEP_KEYS[i]}Desc`, s.desc)}</p>
               </li>
             ))}
           </ol>
@@ -109,12 +127,12 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           {/* F063: chips, not a run-on line of small links. */}
           <ul className="flex flex-wrap gap-2" data-town-more="towns">
             {TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug).map((t) => (
-              <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{service.pageLabel ?? service.label} in {t.name}</Link></Button></li>
+              <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li>
             ))}
           </ul>
           <ul className="flex flex-wrap gap-2" data-town-more="services">
             {TOWN_PAGE_SERVICES.filter((s) => s.slug !== service.slug).map((s) => (
-              <li key={s.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(s, town)}>{s.pageLabel ?? s.label} in {town.name}</Link></Button></li>
+              <li key={s.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(s, town)}>{serviceIn(s, town.name)}</Link></Button></li>
             ))}
           </ul>
         </nav>

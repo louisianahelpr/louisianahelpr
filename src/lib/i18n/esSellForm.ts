@@ -151,6 +151,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.loadFailed": "No pudimos cargar sus ajustes de venta.",
   "sf.fs.loadFailedBody": "Revise su conexión e intente de nuevo.",
   "sf.moreWays": "¿Varias cosas, o lo va a regalar? Más formas de vender",
+  "sf.moreWaysFree": "¿Varias cosas? Más formas de regalar",
   "sf.gu.cta": "Regístrese para publicar",
   "sf.gu.head": "Cree su cuenta gratis para publicar",
   "sf.gu.body": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",

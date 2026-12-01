@@ -158,6 +158,8 @@ export const enSellForm = {
   "sf.fs.loadFailed": "We couldn't load your selling settings.",
   "sf.fs.loadFailedBody": "Check your connection and try again.",
   "sf.moreWays": "Several things, or giving it away? More ways to sell",
+  // Audit 12-1 #146: the give-away screen (?free=1) never asks "giving it away?".
+  "sf.moreWaysFree": "Several things? More ways to give away",
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).
   "sf.gu.cta": "Sign up to post",
   "sf.gu.head": "Create your free account to post",

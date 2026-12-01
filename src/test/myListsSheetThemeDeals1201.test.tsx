@@ -20,6 +20,15 @@ import { DEALS_SLUG } from "@/content/giftGuideDeals.mjs";
 import deals from "@/content/giftGuideDeals.json";
 import { showsPrice } from "@/components/giftGuides/PickPrice";
 
+// The host, not a substring: "amazon.com" anywhere in a URL is not an Amazon link (giftGuideCoverPins1121's amazonHost).
+const amazonHost = (href: string) => {
+  try {
+    return /(^|\.)amazon\.com$/.test(new URL(href).hostname);
+  } catch {
+    return false; // not an absolute URL, so not an Amazon link
+  }
+};
+
 beforeEach(() => {
   window.localStorage.clear();
   resetGiftListForTests();
@@ -31,7 +40,7 @@ describe("My lists sheet: theme and deal picks show photo and price (audit 12-1 
     await loadGuidePicks("monster-jam");
     const picks = guideBySlug("monster-jam")?.picks ?? [];
     expect(picks.length).toBeGreaterThan(5);
-    const mj = picks.find((p) => p.image && showsPrice(p) && !/amazon\.com/.test(p.href));
+    const mj = picks.find((p) => p.image && showsPrice(p) && !amazonHost(p.href));
     expect(mj).toBeTruthy();
     const deal = (deals as { href: string; image?: string; item?: string; brand: string }[]).find((d) => d.image);
     expect(deal).toBeTruthy();

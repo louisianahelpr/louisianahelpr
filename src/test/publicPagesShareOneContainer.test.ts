@@ -43,6 +43,6 @@ describe("F017: one public-page container", () => {
     const html = browseShellHtml([], Date.parse("2026-11-09T18:00:00Z"));
     expect(html.length).toBeGreaterThan(1000);
     expect(html.indexOf(`h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${PUBLIC_CONTAINER}"`)).toBeGreaterThan(0);
-    expect(html.indexOf(`<div class="flex-1"><div class="${PUBLIC_CONTAINER}">`)).toBeGreaterThan(0);
+    expect(html.indexOf(`<div class="flex-1 outline-none"><div class="${PUBLIC_CONTAINER}">`)).toBeGreaterThan(0);
   });
 });

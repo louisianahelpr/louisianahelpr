@@ -113,6 +113,8 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "21 Collective": "Product",
   "Gently Radiant Skin": "Gift set",
   Dansko: "Gift card",
+  // Walk 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30 (a $25 digital gift card)
+  "Wholy Matcha": "Gift card",
 };
 
 /** The sponsors guide's label for a row with no price shown, or undefined (a row with a price, or any other guide). */

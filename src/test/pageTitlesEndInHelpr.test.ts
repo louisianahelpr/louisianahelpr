@@ -38,9 +38,13 @@ describe("tab titles read '<Page> — Helpr' (F137)", () => {
     expect(screens.length).toBeGreaterThan(500);
     // 5 today: Search's title moved to the dictionary (usePageTitle(t("srch.pageTitle")), train 11-18).
     // 4 today: Declutter settings' title moved there too (usePageTitle(t("dset.pageTitle")), audit 11-20 night Low 6).
-    expect(literalTitles().length).toBeGreaterThan(3);
+    // 3 today: Jobs settings' title moved to the dictionary (usePageTitle(t("jset.pageTitle")), audit 12-1 High #9).
+    expect(literalTitles().length).toBeGreaterThan(2);
     for (const dict of ["src/lib/i18n/enDeclSell.ts", "src/lib/i18n/esDeclSell.ts"]) {
       expect(readFileSync(join(ROOT, dict), "utf8"), dict).toMatch(/"dset\.pageTitle": "[^"]+ — Helpr"/);
+    }
+    for (const dict of ["src/lib/i18n/enJobsSettings.ts", "src/lib/i18n/esJobsSettings.ts"]) {
+      expect(readFileSync(join(ROOT, dict), "utf8"), dict).toMatch(/"jset\.pageTitle": "[^"]+ — Helpr"/);
     }
   });
 

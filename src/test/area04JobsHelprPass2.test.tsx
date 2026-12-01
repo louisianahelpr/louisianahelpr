@@ -21,6 +21,7 @@ import { sheetFilterCount } from "@/components/dashboard/browseTasksToolbar/Brow
 import { confirmIsOpen } from "@/components/job-card/PaymentHeldDialog";
 import { JOB_CATEGORY_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
 import { TAB_TITLES } from "@/pages/profile/types";
+import { enJobWorking } from "@/lib/i18n/enJobWorking";
 
 const code = (rel: string) => blankComments(readFileSync(join(process.cwd(), rel), "utf8"));
 
@@ -67,8 +68,11 @@ describe("area 04 Jobs Helpr, pass 2", () => {
   it("#25: one control edits the application, and Edit wears Withdraw's outline style", () => {
     expect(code("src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx")).not.toContain("Edit your message");
     const actions = code("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx");
-    const edit = actions.slice(actions.indexOf('label="Edit application"'));
-    expect(edit.slice(0, 200)).toContain('tone="quiet"');
+    // Audit 12-1 High #3/#10: the label moved to the dictionary (jw.editApp, still "Edit application" in English).
+    const at = actions.indexOf('label={t("jw.editApp")}');
+    expect(at, "HelperPendingActions' Edit chip label moved").toBeGreaterThan(-1);
+    expect(enJobWorking["jw.editApp"]).toBe("Edit application");
+    expect(actions.slice(at, at + 200)).toContain('tone="quiet"');
   });
 
   it("#9: the map key says what the shading means, and the map has its own way back to the list", () => {

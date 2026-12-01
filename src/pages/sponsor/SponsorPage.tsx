@@ -144,8 +144,9 @@ export default function SponsorPage() {
     return <Suspense fallback={null}><NotFound /></Suspense>;
   }
   const state = stateQ.data;
-  // Audit 12-1 #77: React Router matches /25Days too (case-insensitive); it must draw the entrant page, not the brand one.
-  if (pathname.toLowerCase() === "/25days") {
+  // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
+  // draw the entrant page, not the brand one.
+  if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") {
     return (
       <>
         <Head25days />

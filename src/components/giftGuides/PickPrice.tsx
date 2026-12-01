@@ -23,11 +23,10 @@ export function PickPrice({ pick }: { pick: CatalogPick }) {
   return <span className="gg-price" data-gift-price="">{pick.priceFrom ? G.priceFrom(shownDollars(pick.price)) : G.priceApprox(shownDollars(pick.price))}</span>;
 }
 
-/** The list's one price note (the oldest check day among the shown prices), or nothing when no row shows a price. */
+/** The list's one price note (the span of the shown prices' check days, audit 11-30 #106), or nothing when no row shows a price. */
 export function PricesAsOf({ picks }: { picks: CatalogPick[] }) {
   const today = todayInLouisiana();
   const days = picks.filter((p) => showsPrice(p, today)).map((p) => p.priceAt as string).sort();
   if (days.length === 0) return null;
-  const day = new Date(`${days[0]}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  return <p className="gg-price-note" data-gift-prices-as-of="">{G.pricesAsOf(day)}</p>;
+  return <p className="gg-price-note" data-gift-prices-as-of="">{G.pricesAsOf(days[0], days[days.length - 1])}</p>;
 }

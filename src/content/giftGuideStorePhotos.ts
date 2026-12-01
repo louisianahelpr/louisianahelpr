@@ -15,6 +15,7 @@ const DIR = "/gift-guides/deals/stores/";
 export const STORE_PHOTO_FILES: Record<string, string> = {
   "anthropologie": "anthropologie.webp",
   "at-home": "at-home.webp",
+  "athleta": "athleta.webp",
   "aurate": "aurate.webp",
   "belk": "belk.webp",
   "benefit-cosmetics": "benefit-cosmetics.webp",
@@ -52,6 +53,7 @@ export const STORE_PHOTO_FILES: Record<string, string> = {
   "muck-boot": "muck-boot.webp",
   "neiman-marcus": "neiman-marcus.webp",
   "nordstrom": "nordstrom.webp",
+  "oak-essentials": "oak-essentials.webp",
   "oriental-trading-company": "oriental-trading-company.webp",
   "patchmd": "patchmd.webp",
   "perelel": "perelel.webp",

@@ -24,12 +24,12 @@ import { offerOnly } from "@/lib/giftGuideOfferCopy.mjs";
 /** The deals this queue added: store, exact code, end day (and the link, when one was made for it; `on`: a day it shows). */
 const ADDED: { store: string; code: string; offer: RegExp; expires: string; on?: string; href?: string }[] = [
   { store: "Zappos", code: "", offer: /^Early Black Friday sale: up to 50% off/, expires: "2026-11-30" },
-  { store: "Zappos", code: "", offer: /^30% off On Cloudtilt and Cloudsurfer 2$/, expires: "2026-12-01" },
+  { store: "Zappos", code: "", offer: /^Up to 30% off select colors of On Cloudtilt and Cloudsurfer 2$/, expires: "2026-12-01" },
   { store: "Zappos", code: "TAKE20", offer: /^Cyber Monday: up to 50% off/, expires: "2026-11-30" },
   { store: "Club Recess", code: "", offer: /^Up to 45% off sitewide: .*LEXI5 stacks$/, expires: "2026-11-30" },
   // Second pass (lead 11-23: our ShopMy earning links made 1:46-2:12 PM, deals-queue-1123.md "LINKS MADE"); each
   // link is exactly the one made for that brand.
-  { store: "Dream Pairs", code: "BLC521", offer: /^50% off plus free shipping$/, expires: "2026-12-10", href: "https://go.shopmy.us/p-109798166" },
+  { store: "Dream Pairs", code: "BLC521", offer: /^50% off boys' waterproof winter boots/, expires: "2026-12-10", href: "https://go.shopmy.us/p-109798166" },
   { store: "PatchMD", code: "BF50", offer: /^50% off sitewide$/, expires: "2026-12-04", href: "https://go.shopmy.us/p-109784016" },
   { store: "Perelel", code: "BF2026", offer: /^25% off sitewide/, expires: "2026-11-29", href: "https://go.shopmy.us/p-109782873" },
   { store: "Perk Energy", code: "", offer: /^Free gifts with purchase at \$67, \$107 and \$147$/, expires: "2026-11-27", on: "2026-11-24", href: "https://go.shopmy.us/p-109783345" },

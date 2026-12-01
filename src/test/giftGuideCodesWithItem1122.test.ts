@@ -79,7 +79,7 @@ describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => 
 
 describe("Club Recess: LEXI5 through Dec 12, LEXI15 from Dec 13 (ShopMy-codes-1121-night.md)", () => {
   it("shows the right code on each side of the switch", () => {
-    const cr = discountCodes.filter((c) => c.store === "Club Recess");
+    const cr = discountCodes.filter((c) => c.store === "Club Recess" && c.code);
     expect(activeCodes(cr, "2026-11-22").map((c) => c.code)).toEqual(["LEXI5"]);
     expect(activeCodes(cr, "2026-12-12").map((c) => c.code)).toEqual(["LEXI5"]);
     expect(activeCodes(cr, "2026-12-13").map((c) => c.code)).toEqual(["LEXI15"]);

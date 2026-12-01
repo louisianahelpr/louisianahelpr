@@ -17,13 +17,23 @@ export const OFFER_REWRITES = {
   // _later-deals.json Fabrique: the feed cut "Free Charm with" off before its spend (a price, so the loader drops it).
   "Black Friday Warm-up - Up to 50% off Orders and Free Shipping Plus Free Charm with": "Black Friday warm-up: up to 50% off and free shipping",
   // Ulta: "Purchase of" lost its dollar amount the same way.
-  "Get a Free Magic Pick Nail Art Stickers, Under The Tree with a Dashing Diva Purchase of": "Free Magic Pick nail art stickers with a Dashing Diva purchase",
+  "Get a Free Magic Pick Nail Art Stickers, Under The Tree with a Dashing Diva Purchase of": "Free Magic Pick nail art stickers with a $15 Dashing Diva purchase",
   // At Home: the feed's Mavely link (mavely.app.link/jDJMNKoQa8b) opens the 12ft Pre-Lit Jackson Pine Tree, $649.99 on
   // athome.com 2026-11-22 with no 50% off shown, under the site's "Up to 50% off Black Friday deals" banner; the 7ft Slim
   // tree the feed names is not what the link opens (links audit 1122 night #13).
   "Save 50% on the 7ft Slim Jackson Pine Tree": "Up to 50% off Black Friday deals; this link opens the 12ft Pre-Lit Jackson Pine Tree",
   // Holiday Deals (owner pop-up 11-30, "Rename to Holiday Deals"): no Cyber Monday wording on a card from Dec 1.
   "Up to 30% off 400+ Deals During Cyber Monday": "Up to 30% off 400+ deals",
+  // Holiday Deals verify 12-01 (brand sites read 2026-12-01): the store's own words.
+  // Kids Foot Locker: the site says "25% off Nike Tech Fleece"; "21%" appears nowhere.
+  "21% off Tech Fleece": "25% off Nike Tech Fleece",
+  // Neiman Marcus: its banner and sale page say "THE DESIGNER SALE / UP TO 60% OFF".
+  "Designer Sale: Save up to 50% off select Merchandise": "Designer sale: up to 60% off",
+  // No Black Friday / Cyber Monday wording on a card from Dec 1.
+  "Black Friday/Cyber Monday: Up to 60% off Select items and Get Free Shipping on Orders": "Up to 60% off select items",
+  "Black Friday Cyber Monday 2026: 30% off Sitewide": "30% off everything",
+  "Save 20% off Breville ovens. Ends 12/1.": "20% off Breville ovens",
+  "Flo's Holiday Dollar Deals -- Save on Crafts, Decor, and Holiday Supplies": "Flo's Holiday Dollar Deals: save on crafts, decor and holiday supplies",
 };
 
 /**
@@ -33,6 +43,10 @@ export const OFFER_REWRITES = {
  */
 export const SALE_ENDS = {
   "https://mavely.app.link/KnQZI4HQa8b": "2026-12-01",
+  "https://mavely.app.link/ZQy0exBQa8b": "2026-11-30", // Kevin Murphy: 20% sitewide gone from the US store 2026-12-01
+  "https://mavely.app.link/pJdgYYGQa8b": "2026-11-30", // Ulta: the sale ended 2 AM CT Dec 1
+  "https://mavely.app.link/nQCx8LQQa8b": "2026-12-12", // Ulta: "valid thru 12.12.26"
+  "https://mavely.app.link/UnUPL0KQa8b": "2026-12-26", // Ulta Dashing Diva: "valid thru 12.26.26"
 };
 
 /**

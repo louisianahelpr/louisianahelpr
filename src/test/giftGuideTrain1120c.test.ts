@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
 import { applyTrain1120c } from "../../scripts/giftGuideTrain1120c.mjs";
-import { isThemeGuide } from "@/content/giftGuideLive.mjs";
+import { isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
 
 type Pick = { name: string; brand?: string; href: string; image?: string; store?: string; price?: number; priceAt?: string; code?: string; codeEnds?: string; campaignEnds?: string };
 const DIR = "src/content/giftGuidePicks";
@@ -73,7 +73,12 @@ describe("gift guides train 1120c", () => {
     const xt = ALL.filter((p) => p.brand === "XTRATUF" && p.store !== "store-amazon");
     expect(ALL.filter((p) => p.brand === "XTRATUF" && p.store === "store-amazon").every((p) => p.code === undefined)).toBe(true);
     expect(xt.length).toBeGreaterThanOrEqual(1); // the owner's standard plan (11-20 evening) keeps 3 XTRATUF cards
-    for (const p of xt) expect([p.code, p.codeEnds], p.name).toEqual(["XT25", "2026-11-29"]);
+    // Guides audit 12-01 B4: XT25 ended Nov 29; the live guides' cards carry XTRATUF's running CYBER20 (Nov 30 - Dec 6).
+    // A retired guide's chunk (not shown, src/content/giftGuideLive.mjs) keeps the train's code until the next full regenerate.
+    const live = [...CHUNKS.entries()].filter(([slug]) => isLiveGuide(slug)).flatMap(([, c]) => c.picks).filter((p) => p.brand === "XTRATUF" && p.store !== "store-amazon");
+    expect(live.length).toBeGreaterThanOrEqual(4);
+    for (const p of live) expect([p.code, p.codeEnds], p.name).toEqual(["CYBER20", "2026-12-06"]);
+    for (const p of xt) expect(["XT25", "CYBER20"], p.name).toContain(p.code);
     // The codes are data since train ab 11-23 (src/content/giftGuideCodes.json, live data).
     expect(readFileSync("src/content/giftGuideCodes.json", "utf8")).toMatch(/"store":"XTRATUF","code":"XT25"[^}]*"expires":"2026-11-29"/);
     // Owner 11-21: the deals page row was re-read on xtratuf.com (scripts/gift-guide-deals-1121.json): the code still

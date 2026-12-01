@@ -368,6 +368,8 @@ export const enDeclBuy = {
   "dso.afterBuyer": "Tap \"I got it\". Something wrong? You have 24 hours to report a problem.",
   "dso.afterSeller": "We asked the buyer to confirm. If they say nothing, you're paid in about 48 hours.",
   "dso.whenArrives": "When the seller arrives",
+  "dso.handoffLeave": "Leave it at my door",
+  "dso.handoffHand": "Hand it to me",
   "dso.youAsked": "You asked to move it to {when}.",
   "dso.sellerAsked": "The seller asked to move it to {when}.",
   "dso.buyerAsked": "The buyer asked to move it to {when}.",

@@ -100,7 +100,7 @@ describe("audit 12-1 #6: the no-show cards in Spanish", () => {
     state.handover = reported;
     show("buyer");
     const told = await screen.findByRole("status");
-    expect(told.textContent).toMatch(/^Nos dijo que el vendedor no se presentó\. El vendedor tiene hasta el .+ para responder\. Si no responde, usted recibe todo de vuelta/);
+    expect(told.textContent).toMatch(/^Nos dijo que el vendedor no se presentó\. El vendedor tiene hasta el .+ para responder\. Si el vendedor no responde, usted recibe todo de vuelta/);
     expect(told.textContent).not.toMatch(/You told|If they|decides/);
     cleanup();
     show("seller", true);

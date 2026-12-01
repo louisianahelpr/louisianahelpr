@@ -14,6 +14,7 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { rpcErrorMessage } from "./sellerDeliveryErrors";
 import { currentPosition } from "./position";
 import { discardRefusedHandoverPhoto } from "./handover";
+import { getLang } from "@/lib/i18n/language";
 
 /** The numbers the owner confirmed on 2026-10-22 (see the SQL function of the same name). */
 export const SELLER_DELIVERY_RULES = {
@@ -172,13 +173,26 @@ export function deliveryTermsLabel(rateCents: number, freeOverCents: number | nu
   return `${dollars(rateCents)} delivery`;
 }
 
-const DAY_FMT = new Intl.DateTimeFormat("en-US", { timeZone: SELLER_DELIVERY_RULES.timezone, weekday: "short", month: "short", day: "numeric" });
-const TIME_FMT = new Intl.DateTimeFormat("en-US", { timeZone: SELLER_DELIVERY_RULES.timezone, hour: "numeric", minute: "2-digit" });
+// Audit 12-1 #6 (round 2): the day and time follow the viewer's language, as orderWhen does, so a
+// Spanish panel never reads "Entrega Sat, Oct 25, 2:00 PM". One formatter per locale, made once.
+const fmtCache = new Map<string, Intl.DateTimeFormat>();
+function fmt(kind: "day" | "time"): Intl.DateTimeFormat {
+  const loc = getLang() === "es" ? "es-US" : "en-US";
+  const key = `${kind}:${loc}`;
+  let f = fmtCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(loc, kind === "day"
+      ? { timeZone: SELLER_DELIVERY_RULES.timezone, weekday: "short", month: "short", day: "numeric" }
+      : { timeZone: SELLER_DELIVERY_RULES.timezone, hour: "numeric", minute: "2-digit" });
+    fmtCache.set(key, f);
+  }
+  return f;
+}
 const KEY_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: SELLER_DELIVERY_RULES.timezone, year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** "Sat, Oct 25" in Louisiana time. */
 function slotDayLabel(iso: string): string {
-  return DAY_FMT.format(new Date(iso));
+  return fmt("day").format(new Date(iso));
 }
 
 const ZONE_FMT = new Intl.DateTimeFormat("en-US", { timeZone: SELLER_DELIVERY_RULES.timezone, timeZoneName: "short" });
@@ -197,9 +211,10 @@ function nearClockChange(d: Date): boolean {
 export function slotTimeLabel(iso: string, minutes: number = SELLER_DELIVERY_RULES.slot_minutes): string {
   const start = new Date(iso);
   const end = new Date(start.getTime() + minutes * 60_000);
-  const plain = `${TIME_FMT.format(start)} – ${TIME_FMT.format(end)}`;
+  const timeFmt = fmt("time");
+  const plain = `${timeFmt.format(start)} – ${timeFmt.format(end)}`;
   if (!nearClockChange(start) && !nearClockChange(end)) return plain;
-  const at = (d: Date) => (nearClockChange(d) ? `${TIME_FMT.format(d)} ${zoneName(d)}` : TIME_FMT.format(d));
+  const at = (d: Date) => (nearClockChange(d) ? `${timeFmt.format(d)} ${zoneName(d)}` : timeFmt.format(d));
   return `${at(start)} – ${at(end)}`;
 }
 

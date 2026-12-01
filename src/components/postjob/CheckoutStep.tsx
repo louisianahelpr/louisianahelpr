@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { payNextLine } from "@/lib/walletsLive";
+import { payNextInLang } from "@/lib/walletsLive";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -203,7 +203,7 @@ export function CheckoutStep({
       {/* No "Review your job before paying" line or step rail (owner): the
           screen is already titled "Order summary". */}
 
-      <CheckoutGlanceCard {...{ title, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
+      <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
         scopeVideoUrl, specialRequirements }} visitCount={seriesDates.length} />
 
@@ -502,11 +502,11 @@ export function CheckoutStep({
           className="flex items-center justify-between gap-3 rounded-ds-md liquid-glass p-card cursor-pointer"
         >
           <span className="text-ds-13 text-foreground leading-snug">
-            <span className="font-semibold block">Save card for next time</span>
+            <span className="font-semibold block">{tr("postJob.m.saveCard")}</span>
             <span className="text-ds-11 text-muted-foreground">
               {isRecurring
-                ? "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also charged automatically where you turned on automatic charges."
-                : "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges."}
+                ? tr("postJob.m.saveCardRepeat")
+                : tr("postJob.m.saveCardStripe")}
             </span>
           </span>
           <Switch
@@ -589,7 +589,7 @@ export function CheckoutStep({
         <p className="flex items-center justify-center gap-1.5 text-ds-11 text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--bark))" }} />
           {/* F304: a plain job's card already says the money is held, so this line does not say it twice. */}
-          {giftCoversEverything ? "Held safely until the job's done." : plainYouPay ? payNextLine() : `${payNextLine()} Held safely until the job's done.`}
+          {giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNextInLang() : `${payNextInLang()} ${tr("postJob.m.heldDone")}`}
         </p>
         {/* A second "Back to edit" ghost button used to sit under the CTA. Removed on owner instruction: the
             page-header arrow already goes back, and a back control under the pay button competes with it. */}

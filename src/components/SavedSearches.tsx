@@ -22,6 +22,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { toast } from "sonner";
 import { hapticLight, hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { categoryFilterLabel } from "@/lib/jobCategoryGroups";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface SavedSearch {
   id: string;
@@ -56,13 +57,13 @@ interface SavedSearch {
 function describeBudget(min: number | null, max: number | null): string | null {
   if (min && max) return `$${min} – $${max}`;
   if (min) return `$${min}+`;
-  if (max) return `Up to $${max}`;
+  if (max) return wordInLang("jh.ss.upTo", `Up to $${max}`, { max });
   return null;
 }
 
 /** "Within 25 mi" — never the `nearby:25` token the filter state carries. */
 function describeRadius(miles: number | null): string | null {
-  return miles ? `Within ${miles} mi` : null;
+  return miles ? wordInLang("jh.ss.within", `Within ${miles} mi`, { miles }) : null;
 }
 
 interface Props {
@@ -107,16 +108,16 @@ function savedSearchSummary(s: SavedSearch): string {
   return (
     [
       s.query && `“${s.query}”`,
-      s.category && `Category: ${categoryFilterLabel(s.category)}`,
+      s.category && wordInLang("jh.ss.category", `Category: ${categoryFilterLabel(s.category)}`, { category: categoryFilterLabel(s.category) }),
       // Describes the real range. Was `Max $X`, which printed
       // nothing at all for a min-only search ("$300+") and
       // understated a banded one.
       describeBudget(s.min_budget, s.max_budget),
       describeRadius(s.radius_miles),
-      s.location_keyword && `Loc: ${s.location_keyword}`,
+      s.location_keyword && wordInLang("jh.ss.loc", `Loc: ${s.location_keyword}`, { place: s.location_keyword }),
     ]
       .filter(Boolean)
-      .join(" · ") || "Any Job"
+      .join(" · ") || wordInLang("jh.ss.anyJob", "Any Job")
   );
 }
 
@@ -193,7 +194,7 @@ export function SavedSearches({
       report(err, { tags: { source: "SavedSearches.load" } });
       setLoadError(true);
       hapticError();
-      toast.error("We couldn't load your saved searches — please try again.");
+      toast.error(wordInLang("jh.ss.loadErr", "We couldn't load your saved searches — please try again."));
     } finally {
       setLoading(false);
     }
@@ -203,7 +204,7 @@ export function SavedSearches({
     const trimmed = name.trim();
     if (!trimmed) {
       hapticError();
-      toast.error("Name your search to save it.");
+      toast.error(wordInLang("jh.ss.nameIt", "Name your search to save it."));
       return;
     }
     if (
@@ -214,7 +215,7 @@ export function SavedSearches({
       !currentFilters.searchQuery.trim()
     ) {
       hapticError();
-      toast.error("Set at least one filter so the search has something to match on.");
+      toast.error(wordInLang("jh.ss.needFilter", "Set at least one filter so the search has something to match on."));
       return;
     }
     hapticMedium();
@@ -256,9 +257,9 @@ export function SavedSearches({
         // The columns land with the migration, which deploys on merge. During
         // that window say something the user can act on rather than "try
         // again" for a thing that cannot yet work.
-        toast.error("Saved searches are being upgraded right now — try again in a few minutes.");
+        toast.error(wordInLang("jh.ss.upgrading", "Saved searches are being upgraded right now — try again in a few minutes."));
       } else {
-        toast.error(savedSearchSaveError(err, "We couldn't save your search — please try again."));
+        toast.error(savedSearchSaveError(err, wordInLang("jh.ss.saveErr", "We couldn't save your search — please try again.")));
       }
       return;
     }
@@ -288,14 +289,14 @@ export function SavedSearches({
           .select("id"),
         {
           action: "update this alert",
-          rejectedMessage: "That saved search is no longer there — refreshing the list.",
+          rejectedMessage: wordInLang("jh.ss.goneRefresh", "That saved search is no longer there — refreshing the list."),
         },
       );
     } catch (err) {
       setTogglingId(null);
       report(err, { tags: { source: "SavedSearches.toggleNotify" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't update that alert — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.updateErr", "We couldn't update that alert — please try again.")));
       // Re-read rather than leave the row showing a state the server rejected.
       load();
       return;
@@ -324,14 +325,14 @@ export function SavedSearches({
           .select("id"),
         {
           action: "delete this search",
-          rejectedMessage: "That saved search was already gone — refreshing the list.",
+          rejectedMessage: wordInLang("jh.ss.alreadyGone", "That saved search was already gone — refreshing the list."),
         },
       );
     } catch (err) {
       setRemovingId(null);
       report(err, { tags: { source: "SavedSearches.remove" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't delete that search — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.deleteErr", "We couldn't delete that search — please try again.")));
       load();
       return;
     }
@@ -349,7 +350,7 @@ export function SavedSearches({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Saved searches"
+            aria-label={wordInLang("jh.f.savedSearches", "Saved searches")}
             className="h-10 w-10 btn-press text-muted-foreground hover:text-foreground"
           >
             <Bookmark className="w-4 h-4" aria-hidden="true" />
@@ -364,7 +365,7 @@ export function SavedSearches({
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHero
-          title="Saved searches"
+          title={wordInLang("jh.f.savedSearches", "Saved searches")}
         />
 
         <div className="space-y-2.5">
@@ -372,12 +373,12 @@ export function SavedSearches({
             htmlFor="search-name"
             className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
           >
-            Save current filters
+            {wordInLang("jh.ss.saveCurrent", "Save current filters")}
           </Label>
           <div className="flex gap-2">
             <Input
               id="search-name"
-              placeholder="e.g. Lawn care under $200"
+              placeholder={wordInLang("jh.ss.namePh", "e.g. Lawn care under $200")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={60}
@@ -388,7 +389,7 @@ export function SavedSearches({
               onClick={handleSave}
               disabled={saving}
               className="h-11 w-11 p-0 shrink-0"
-              aria-label="Save filter set"
+              aria-label={wordInLang("jh.ss.saveSet", "Save filter set")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             </Button>
@@ -397,11 +398,11 @@ export function SavedSearches({
             className="text-ds-11 font-sans"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            Active filters:{" "}
+            {wordInLang("jh.ss.active", "Active filters:")}{" "}
             {[
               currentFilters.searchQuery.trim() && `“${currentFilters.searchQuery.trim()}”`,
               currentFilters.selectedCategory &&
-                `Category: ${categoryFilterLabel(currentFilters.selectedCategory)}`,
+                wordInLang("jh.ss.category", `Category: ${categoryFilterLabel(currentFilters.selectedCategory)}`, { category: categoryFilterLabel(currentFilters.selectedCategory) }),
               // The whole band, in the same words the saved rows use below.
               // This printed only the max, so a "$50 – $150" band previewed as
               // "Max $150" — wider than what was about to be saved.
@@ -414,7 +415,7 @@ export function SavedSearches({
               describeRadius(parseNearbyFilter(currentFilters.locationFilter)),
             ]
               .filter(Boolean)
-              .join(" · ") || "None — set filters first"}
+              .join(" · ") || wordInLang("jh.ss.noneYet", "None — set filters first")}
           </p>
         </div>
 
@@ -441,7 +442,7 @@ export function SavedSearches({
             // Failed fetch reads as recoverable instead of the misleading
             // "No saved searches yet." empty state.
             <div className="flex flex-col items-center text-center px-6 py-6 gap-2">
-              <ReportErrorScreen source="SavedSearches" title="We couldn't load your saved searches." />
+              <ReportErrorScreen source="SavedSearches" title={wordInLang("jh.ss.loadTitle", "We couldn't load your saved searches.")} />
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center"
                 style={{
@@ -471,7 +472,7 @@ export function SavedSearches({
                 className="mt-1 gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Try again
+                {wordInLang("jh.ss.tryAgain", "Try again")}
               </Button>
             </div>
           ) : searches.length === 0 ? (
@@ -493,13 +494,13 @@ export function SavedSearches({
                 className="font-sans font-semibold text-ds-15"
                 style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
               >
-                No saved searches yet.
+                {wordInLang("jh.ss.empty", "No saved searches yet.")}
               </p>
               <p
                 className="font-sans text-ds-12 leading-snug max-w-[280px]"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                Set a filter combo above and save it — we'll ping you when fresh jobs match.
+                {wordInLang("jh.ss.emptyHint", "Set a filter combo above and save it — we'll ping you when fresh jobs match.")}
               </p>
             </div>
           ) : (
@@ -539,9 +540,9 @@ export function SavedSearches({
                   onClick={() => toggleNotify(s)}
                   disabled={togglingId === s.id}
                   className="shrink-0 [&_svg]:size-4 disabled:cursor-wait"
-                  aria-label={s.notify_enabled ? "Mute notifications" : "Enable notifications"}
+                  aria-label={s.notify_enabled ? wordInLang("jh.ss.mute", "Mute notifications") : wordInLang("jh.ss.unmute", "Enable notifications")}
                   aria-busy={togglingId === s.id}
-                  title={s.notify_enabled ? "Notifications on" : "Notifications off"}
+                  title={s.notify_enabled ? wordInLang("jh.ss.on", "Notifications on") : wordInLang("jh.ss.off", "Notifications off")}
                 >
                   {togglingId === s.id ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" aria-hidden="true" />
@@ -558,7 +559,7 @@ export function SavedSearches({
                   onClick={() => remove(s.id)}
                   disabled={removingId === s.id}
                   className="shrink-0 [&_svg]:size-4 disabled:cursor-wait"
-                  aria-label="Delete saved search"
+                  aria-label={wordInLang("jh.ss.delete", "Delete saved search")}
                   aria-busy={removingId === s.id}
                 >
                   {removingId === s.id ? (

@@ -6,7 +6,7 @@
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date"; | helper_fee_percent";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst, onCrew, offeredToMe }); | posterFirst, onCrew });
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {seriesLine && <p data-offer-series="" |       {false && <p data-offer-series=""
- * @mutate src/components/postjob/LogisticsSection.tsx | sub: !onSaved && streetAddress.trim() ? "Address below" : "Add an address" } | sub: "Add an address" }
+ * @mutate src/components/postjob/LogisticsSection.tsx | sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") } | sub: tr("postJob.w.addAddr") }
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -42,6 +42,6 @@ describe("the job page and offer card say what is being offered", () => {
   });
 
   it("Somewhere else does not ask for an address that is already filled in", () => {
-    expect(src("src/components/postjob/LogisticsSection.tsx")).toContain('sub: !onSaved && streetAddress.trim() ? "Address below" : "Add an address" }');
+    expect(src("src/components/postjob/LogisticsSection.tsx")).toContain('sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") }');
   });
 });

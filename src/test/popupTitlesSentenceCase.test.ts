@@ -208,8 +208,11 @@ describe("every pop-up title is sentence case", () => {
     // 245 (Holiday Hub filters 11-21): +1 "Filters" (the /holidays filter panel, the shared FilterSheet's title).
     // 246 (Jobs audit 11-21, G8): +1 "Accept ${dollars(priceCents)}?" (QuoteAnswerControls, Accept asks first as Decline does).
     // 247 (in-app pay phase W 11-27): +1 "Pay securely" (EmbeddedCheckoutSheet, Stripe's form inside our own popup).
+    // 246 (audit 12-1 #126): -1 "Saved searches" (SavedSearches' DialogHero reads jh.f.savedSearches in the member's language).
     // 248 (walk 12-1 #74): titles drawn as wl("key", "English") are read by their English now; the Terms, birthday
     // and phone-prompt titles moved to wl() stay counted, and one wl() title elsewhere is counted for the first time.
+    // 248 (walk2 train 12-1, measured): with the front-static parser the #126 "Saved searches" title, now
+    // wordInLang("jh.f.savedSearches", "Saved searches"), is read by its English again, so it stays counted.
     expect(all.length).toBe(248);
   });
 

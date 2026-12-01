@@ -1,4 +1,5 @@
 import { Navigation } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import {
   JOB_ACTION_CHIP_CLASS,
@@ -73,10 +74,10 @@ export function DirectionsButton({ location }: { location: string | null | undef
         // navigation to a card in a different state than they left it. Same
         // guard the location link in JobCardMetaRow uses.
         onClick={(e) => e.stopPropagation()}
-        aria-label={`Directions — get directions to ${location}`}
+        aria-label={wordInLang("jw.directionsAria", `Directions — get directions to ${location}`, { location: location ?? "" })}
       >
         <Navigation className="w-4 h-4" />
-        <span className={JOB_ROW_LABEL_CLASS}>Directions</span>
+        <span className={JOB_ROW_LABEL_CLASS}>{wordInLang("jw.directions", "Directions")}</span>
       </a>
     </Button>
   );

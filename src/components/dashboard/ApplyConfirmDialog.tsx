@@ -1,6 +1,8 @@
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import type { ApplyConfirmDialogProps } from "@/components/dashboard/applyConfirmDialog/types";
 import { ApplyBody } from "@/components/dashboard/applyConfirmDialog/ApplyBody";
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * ApplyConfirmDialog — the STANDALONE apply surface, for the QuickApply deep
@@ -20,6 +22,7 @@ import { ApplyBody } from "@/components/dashboard/applyConfirmDialog/ApplyBody";
  */
 export function ApplyConfirmDialog(props: ApplyConfirmDialogProps) {
   const { open, onClose, applyLoading } = props;
+  const { t } = useLanguage(); // audit 12-1 High #1: the sheet's title reads the member's language
 
   return (
     <Sheet
@@ -40,7 +43,7 @@ export function ApplyConfirmDialog(props: ApplyConfirmDialogProps) {
         }}
       >
         <div className="px-5 pt-5">
-          <SheetHero title="Apply for this job" />
+          <SheetHero title={t("jw.page.applyTitle")} />
           {/* The `eyebrow` here never rendered either, and unlike the
               subtitles it is NOT relocated: eyebrows were deleted globally
               (owner, 2026-09-02) and are not coming back. It said

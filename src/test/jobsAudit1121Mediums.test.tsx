@@ -297,6 +297,8 @@ describe("G3: every card-hold promise is the same one: charged only when you hir
 
 describe("G2: the Price button names the urgent bonus, so its sum is Review's total", () => {
   it("the button adds '+ $X urgent' beside the typed price when a bonus is on", () => {
-    expect(code("src/pages/post-job/FormStep.tsx")).toMatch(/\{form\.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent"> \+ \$\{formatPriceExact\(form\.urgentFeeNum\)\} urgent<\/span>\}/);
+    // Audit 12-1 #32: the words come from postJob.ctaUrgent ("+ ${amount} urgent", Spanish "urgente").
+    expect(code("src/pages/post-job/FormStep.tsx")).toMatch(/\{form\.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent">\{` \$\{t\("postJob\.ctaUrgent", \{ amount: formatPriceExact\(form\.urgentFeeNum\) \}\)\}`\}<\/span>\}/);
+    expect(code("src/lib/i18n/enPostJob.ts")).toContain('"postJob.ctaUrgent": "+ ${amount} urgent",');
   });
 });

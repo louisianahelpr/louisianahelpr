@@ -29,6 +29,7 @@ import { useFeatureStatus } from "@/hooks/useFeature";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
+import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import type { MsgKey } from "@/lib/i18n/en";
 import {
   PriceModeChoice,
@@ -115,6 +116,10 @@ export function FormStep({ form }: FormStepProps) {
   } else if (form.isGuest) {
     // Owner 11-20 (ease batch): a guest's post is ready; the draft stays on the device through sign-up.
     submitLabel = t("postJob.signUpToPost");
+  } else if (form.urgentFeeNum > 0) {
+    // Audit 12-1 #32: with an urgent bonus the button carries "· $120 + $5 urgent"; "Review, then pay" beside it was
+    // cut to "Review, the…" at 375. The short "Review" keeps the whole action readable.
+    submitLabel = t("postJob.review");
   }
 
   // ONE QUESTION PER SCREEN (boards 23, 44, 3, 45, 46): What, Details, Price,
@@ -407,7 +412,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t("postJob.priceQ")} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? CARD_HOLD_COPY.postPromise : "You're charged when you post. The money is held until the job is done."} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="price" question={t("postJob.priceQ")} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
           {quotesShape && quotes.settled && (
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}
@@ -533,7 +538,7 @@ export function FormStep({ form }: FormStepProps) {
                   · ${formatPriceExact(form.budgetNum)}
                   {/* Audit 11-21 (G2): with an urgent bonus on, the button read $120 and Review's total $130. The
                       typed price stays (owner 2026-10-01) and the bonus is named beside it, so the sum is Review's. */}
-                  {form.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent"> + ${formatPriceExact(form.urgentFeeNum)} urgent</span>}
+                  {form.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent">{` ${t("postJob.ctaUrgent", { amount: formatPriceExact(form.urgentFeeNum) })}`}</span>}
                 </span>
               )}
             </span>

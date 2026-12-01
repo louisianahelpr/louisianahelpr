@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
@@ -446,8 +447,8 @@ export function DisputedSection({
         <JobActionChip
           key="message"
           icon={MessageSquare}
-          label="Message"
-          ariaLabel="Message them"
+          label={wordInLang("jw.message", "Message")}
+          ariaLabel={wordInLang("jw.messageThem", "Message them")}
           tone="message"
           onClick={() => navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages")}
         />,

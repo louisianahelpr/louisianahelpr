@@ -3,6 +3,8 @@ import { buttonLabel } from "@/components/ui/pairLabel";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * The icon-over-label action row shared by the activity job cards.
@@ -492,6 +494,8 @@ export function JobStepOverflowChip({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // Audit 12-1 High #3: the More button and its sheet read the member's language.
+  const { t } = useLanguage();
   // Area 03 M11 (design audit 11-18): More opens THE SAME BOTTOM SHEET the job page's "..." does (JobPageActionRow:
   // "More options", one outlined full-width row per action; JobStepCard hands the chips in as MenuAction rows). The
   // popover drew four coloured pills, icon over label, that overlapped the next card. Guard: src/test/area03JobsPosterPass2.test.tsx.
@@ -510,15 +514,15 @@ export function JobStepOverflowChip({
         data-job-step-overflow=""
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`More — ${count} more action${count === 1 ? "" : "s"} for this job`}
+        aria-label={count === 1 ? t("jw.moreAria1") : t("jw.moreAriaN", { n: count })}
         onClick={(e) => { e.stopPropagation(); setOpen(true); }}
       >
         <MoreHorizontal className="w-4 h-4" />
-        <span className={JOB_ROW_LABEL_CLASS}>More</span>
+        <span className={JOB_ROW_LABEL_CLASS}>{t("jw.more")}</span>
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" aria-label="More actions for this job" aria-labelledby={undefined} data-job-step-overflow-panel="" onClick={(e) => e.stopPropagation()}>
-          <SheetHero title="More options" />
+        <SheetContent side="bottom" aria-label={t("jw.moreSheetAria")} aria-labelledby={undefined} data-job-step-overflow-panel="" onClick={(e) => e.stopPropagation()}>
+          <SheetHero title={t("jw.moreTitle")} />
           {/* One tap runs an action and closes the list; in importance order (MORE_ORDER), SOS last. */}
           <div data-job-step-overflow-list="" className="flex flex-col gap-2 pb-2" onClick={(e) => { e.stopPropagation(); setOpen(false); }}>{children}</div>
         </SheetContent>

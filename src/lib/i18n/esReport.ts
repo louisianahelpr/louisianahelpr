@@ -7,6 +7,7 @@ export const esReport: Record<keyof typeof enReport, string> = {
   "rep.more": "Cuéntenos un poco más",
   "rep.ph": "Empiece por cuándo pasó…",
   "rep.phListing": "¿Cuál es el problema con este anuncio?",
+  "rep.phJob": "¿Cuál es el problema con este trabajo?",
   "rep.needOne": "Falta 1 carácter",
   "rep.needN": "Faltan {n} caracteres",
   "rep.atLeast": "Al menos {n} caracteres",

@@ -6,15 +6,16 @@ import { CheckoutRepeatsRow } from "./CheckoutRepeatsRow";
 import { ReviewMediaRows } from "./ReviewMediaRows";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { composeJobAddress } from "@/lib/geocode";
 
 /** Q806: CheckoutStep's read-only "Your post at a glance" card, moved out unchanged (a pure move; no money figure here). */
 export function CheckoutGlanceCard({
-  title, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
+  title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
   isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, visitCount, seriesEndDate, imagePreviews,
   scopeVideoUrl, specialRequirements,
 }: {
-  title: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
+  title: string; category?: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
   zipCode: string; dateNeeded: string; dateWindowEnd: string | null; startTime: string; isFlexibleSchedule: boolean;
   estimatedHours: string; isRecurring: boolean; whenDate: string; recurrenceDays: number[]; visitCount: number;
   seriesEndDate: string; imagePreviews: string[]; scopeVideoUrl?: string | null; specialRequirements: string;
@@ -64,7 +65,8 @@ export function CheckoutGlanceCard({
                 color: "hsl(var(--bark))",
               }}
             >
-              {categoryLabel}
+              {/* Audit 12-1 High #4: the jc.* word in Spanish ("Limpieza"), the English label otherwise. */}
+              {category ? wordInLang(`jc.${category}`, categoryLabel) : categoryLabel}
             </span>
           </div>
         </div>

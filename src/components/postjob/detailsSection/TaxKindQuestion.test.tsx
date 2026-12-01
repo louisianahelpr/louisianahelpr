@@ -67,7 +67,7 @@ describe("one row until Change (Jobs audit 11-21, G12)", () => {
   it("unanswered: one row saying none of these, no cards; Change shows the five cards", () => {
     render(<TaxKindQuestion category="other" taxKind={null} setTaxKind={() => {}} />);
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
-    expect(document.querySelector("[data-tax-kind-collapsed]")!.textContent).toMatch(/Sales tax: none of these jobs/);
+    expect(document.querySelector("[data-tax-kind-collapsed]")!.textContent).toMatch(/^Sales tax: none\s*Most jobs have no sales tax\./);
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(screen.getAllByRole("radio")).toHaveLength(5);
   });

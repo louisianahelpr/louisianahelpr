@@ -25,7 +25,7 @@
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     workUnderway: helperProgress(job as unknown as Job, trackingStatus).workUnderway, |     workUnderway: undefined,
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && job.location && job.status !== "cancelled" ? ( |             {false && job.location && job.status !== "cancelled" ? (
  * @mutate src/pages/jobs/JobDetail.tsx |         <JobPage id={id} userId={user.id} /> |         <Navigate to={`/home?quickApply=${id}`} replace />
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |             ? { label: "Apply", go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") } |             ? { label: "Apply", go: () => navigate(`/home?quickApply=${encodeURIComponent(job.id)}`) }
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |             ? { label: t("jw.page.apply"), go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") } |             ? { label: t("jw.page.apply"), go: () => navigate(`/home?quickApply=${encodeURIComponent(job.id)}`) }
  * @mutate src/pages/jobs/jobPage/PageApplySheet.tsx | posterName: formatName(poster?.name, "A neighbor"), | posterName: undefined,
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   // Q2399: the card is held (or, far out, only saved) at posting and charged at the hire. |   escrow: "Paid. Louisiana Helpr holds it until the job is done.",
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | releasedLine(job)) : refundInTracker ? null : refundLine ?? heldWords[status] ?? HELD_LINE[status] ?? null; | releasedLine(job)) : status === "held" \|\| refundInTracker ? null : refundLine ?? heldWords[status] ?? HELD_LINE[status] ?? null;
@@ -40,7 +40,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const isHired = !isPoster && ((!!job.helper_id && job.helper_id === userId) \|\| onCrew); |   const isHired = !isPoster && ((!!job.helper_id && job.helper_id === userId));
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | myApplication: myApplication.data, posterFirst, onCrew, offeredToMe }); | myApplication: myApplication.data, posterFirst, offeredToMe });
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |  pendingApplicants={isPoster && applicants.data ? pending : undefined} | pendingApplicants={undefined}
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">The street address is shared once you're offered the job.</p>} |
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>} |
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {party && (isPoster \|\| isHired) && ((job.proof_before_urls | {false && ((job.proof_before_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {party && (isPoster \|\| isHired) && ((job.proof_before_urls | {((job.proof_before_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {party && (isPoster \|\| isHired) && ((job.proof_before_urls | {(isPoster \|\| isHired) && ((job.proof_before_urls
@@ -475,7 +475,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const helprPrice = isPoster \|\| closedToMe ? null : |   const helprPrice = isPoster ? null :
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |     : closedToMe ? null : <HelprMoneyNotes |     : <HelprMoneyNotes
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && !closedToMe && !instantUntil | {!isPoster && !isHired && !instantUntil
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | ? { label: "Browse jobs", go: () => navigate("/browse") } | ? null
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | ? { label: t("jw.page.browse"), go: () => navigate("/browse") } | ? null
   it("an applicant of an expired listing: expired before anyone was hired, no money box, no address line, Browse jobs (Q2595)", async () => {
     state.job = row({ status: "cancelled", location: null, cancellation_reason: "Job listing expired — no helper accepted", cancelled_by: null } as Partial<JobPageRow>);
     state.myApplication = { status: "rejected", closed_reason: "job_cancelled" };
@@ -1893,16 +1893,36 @@ describe("one row of buttons at every stage (B93)", () => {
     // @mutate src/pages/jobs/jobPage/JobPageParts.tsx | at ? `Approved. Your pay goes out ${payoutDay(at)}.` | at ? `Approved. Your pay goes out ${payoutWhen(at)}.`
     expect(document.querySelector("[data-helpr-paid]")?.textContent).toMatch(/^Approved\. Your pay goes out \w{3}, \w{3} \d{1,2}\.$/);
     // Q2598 (Jobs audit 1102b row 12): the same name alone in More options as in a pair, never "Open in working".
-    // @mutate src/pages/jobs/jobPage/JobPage.tsx | const OPEN_IN_JOBS = "Open in Jobs"; | const OPEN_IN_JOBS = "Open in working";
+    // @mutate src/lib/i18n/enJobWorking.ts | "jw.page.openInJobs": "Open in Jobs", | "jw.page.openInJobs": "Open in working",
     fireEvent.click(screen.getByRole("button", { name: "More options" }));
     const list = within(document.querySelector("[data-row-options]") as HTMLElement);
     expect(await list.findByRole("button", { name: "Open in Jobs" })).toBeTruthy();
     expect(list.queryByText("Open in working")).toBeNull();
   });
 
+  // Audit 12-1 #71: the poster's page had SOS in More options; the hired Helpr's page for the same arrived job did not.
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, sos.action] | waitingApproval ? null : work]
+  it("the hired Helpr on site has SOS in More options, which opens Are you safe?; none before arriving", async () => {
+    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: "2026-10-28T12:30:00Z" });
+    state.party = true;
+    const { unmount } = renderPage();
+    await waitFor(() => expect(rowLabels()).toContain("More options"));
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    const list = within(document.querySelector("[data-row-options]") as HTMLElement);
+    fireEvent.click(await list.findByRole("button", { name: "SOS — call 911 or share where you are" }));
+    expect(await screen.findByText("Are you safe?")).toBeTruthy();
+    unmount();
+    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: null });
+    renderPage();
+    await waitFor(() => expect(rowLabels().length).toBeGreaterThan(0));
+    const more = screen.queryByRole("button", { name: "More options" });
+    if (more) fireEvent.click(more);
+    expect(screen.queryByRole("button", { name: /^SOS/ })).toBeNull();
+  });
+
   // F287 (audit 11-10): a paid job's Helpr page said only "Approved and paid out to you." beside Message and an
   // "Open in Jobs" that only went back to the list. Now it names what was sent and when, and drops Open in Jobs.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work] | job.status === "cancelled" ? null : work]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | job.status === "cancelled" ? null : work, sos.action]
   // @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} /> |       {paid && false ? <PaidOutLine jobId={job.id} fallback={paid} />
   it("F287: a paid job says 'Paid out $X on <when>' and offers no Open in Jobs", async () => {
     state.paidOut = { cents: 8340, at: "2026-11-09T20:10:00Z" };
@@ -1934,7 +1954,7 @@ describe("one row of buttons at every stage (B93)", () => {
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |  && job.direct_offer_status !== "pending"; | ;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work]
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action]
  */
 describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
   const LONG = "Mow and weed eat an empty lot in New Iberia. The edge of the bank near the water has become overgrown and needs to be weed eaten.";

@@ -68,7 +68,7 @@ describe("Message wears exactly one tone, everywhere", () => {
 
     for (const { rel, source } of files) {
       for (const chip of chipElements(source)) {
-        if (!/\blabel="Message"/.test(chip)) continue;
+        if (!/\blabel=(?:"Message"|\{wordInLang\("jw\.message", "Message"\)\})/.test(chip)) continue;
         messageChips++;
         if (!/\btone="message"/.test(chip)) {
           offenders.push(`${rel}: <JobActionChip label="Message"> uses ${/\btone="([a-z]+)"/.exec(chip)?.[1] ?? "no tone"}`);
@@ -91,7 +91,7 @@ describe("Message wears exactly one tone, everywhere", () => {
     for (const { rel, source } of files) {
       // Chips that take the tone by prop.
       for (const chip of chipElements(source)) {
-        if (/\btone="message"/.test(chip) && !/\blabel="Message"/.test(chip)) {
+        if (/\btone="message"/.test(chip) && !/\blabel=(?:"Message"|\{wordInLang\("jw\.message", "Message"\)\})/.test(chip)) {
           offenders.push(`${rel}: a non-Message chip passes tone="message"`);
         }
       }

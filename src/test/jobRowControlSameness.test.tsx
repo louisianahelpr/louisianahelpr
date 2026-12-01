@@ -60,7 +60,7 @@ import { join, resolve } from "node:path";
 // presence of a shared class NAME — the guard reads the resolved tokens off
 // every rendered control and compares them to each other.
 // @mutate src/components/job-card/JobActionRow.tsx | className={JOB_ROW_CONTROL_SHAPE} | className="w-full h-auto"
-// @mutate src/pages/jobs/appliedJobCard/DirectionsButton.tsx | <span className={JOB_ROW_LABEL_CLASS}>Directions</span> | Directions
+// @mutate src/pages/jobs/appliedJobCard/DirectionsButton.tsx | <span className={JOB_ROW_LABEL_CLASS}>{wordInLang("jw.directions", "Directions")}</span> | {wordInLang("jw.directions", "Directions")}
 // The density-gate hook (Q1080): drop it from one self-drawn chip and the
 // unhooked check names it.
 // @mutate src/components/SosShareButton.tsx | data-job-action-chip="" | data-sos=""

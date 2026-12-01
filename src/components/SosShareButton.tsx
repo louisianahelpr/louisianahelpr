@@ -173,12 +173,10 @@ export function SafetyShieldButton({
         title={t("cp.safetyLabel")}
         data-sos-shield=""
         onClick={() => setOpen(true)}
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
-        style={{
-          border: "1.5px solid hsl(var(--destructive))",
-          background: "hsl(var(--card))",
-          color: SOS_TINT.color,
-        }}
+        // Audit 12-1 #33 (owner: no circles on header icons): the red shield alone, no ring or disc; a hover tint and
+        // the focus ring only. Guard: src/test/sosShieldNoCircle1201.test.tsx.
+        className="hover:bg-[hsl(var(--destructive)/0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+        style={{ color: SOS_TINT.color }}
       >
         <ShieldAlert className="w-5 h-5" aria-hidden />
       </RoundIconButton>

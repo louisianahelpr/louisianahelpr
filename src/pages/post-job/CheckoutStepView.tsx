@@ -7,6 +7,7 @@ import { useAskForQuotes } from "@/components/quotes/PostJobQuoteChoice";
 import { FirstPostGuarantee } from "@/components/guarantee/FirstPostGuarantee";
 import type { ReactNode } from "react";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
+import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
@@ -79,13 +80,13 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         onPick={pick}
         helper={
           form.quoteReview
-            ? "Check your job, then ask for quotes. Nothing is charged until you book one."
+            ? tr("postJob.m.checkQuotes")
             // A post a gift card covers in full charges $0: no "pay" line then.
             : form.totalCharge > 0
             ? cardHoldOn
-              ? `Check your job. ${CARD_HOLD_COPY.postPromise}`
-              : "Check your job. You're charged when you post, and the money is held until the job is done."
-            : "Check your job, then post it."
+              ? tr("postJob.m.checkJob", { rest: postPromiseInLang(CARD_HOLD_COPY.postPromise) })
+              : tr("postJob.m.checkChargedAtPost")
+            : tr("postJob.m.checkThenPost")
         }
       />
       {/* The PostingQualityMeter ("Post quality: Good 73%" + a checklist) used

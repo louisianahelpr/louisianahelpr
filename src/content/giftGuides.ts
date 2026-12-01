@@ -235,6 +235,12 @@ export interface DiscountCode {
  * (no end day stated) and Pomp and Circumstance (no link of ours yet). UNice Hair's BF150 is left off too: it ends Nov 25,
  * before Black Friday, and a deals page lists only the codes working on its own day (codesDay), so it would never show.
  * Guard: src/test/giftGuideDealsQueue1123.test.tsx.
+ *
+ * Holiday Deals 2026-12-01 (owner pop-up 11-30, "Rename to Holiday Deals"): Georgia Boot's Cyber Week sale, Dec 1-6,
+ * 25% off sitewide plus $79 Romeos, no code (Georgia Boot's CJ email Nov 29, ~/.lh-shots/codes-master-1125.md; not yet
+ * on georgiaboot.com when cm-check-1130 read it Nov 30), after its Nov 30 row. Durango's, Bruno Marc's and Kiehl's offers
+ * no longer name Cyber Week / Cyber Monday. Codes that ended stay in the file with their end day (a pick's code chip
+ * reads its expiry here, so deleting one would bring an ended chip back). Guard: src/test/holidayDealsRename1201.test.tsx.
  */
 export const discountCodes: DiscountCode[] = [...(codesFile.codes as DiscountCode[])];
 /** src/content/giftGuideCodes.json's shape: the bundled copy, and a live copy the deals page swaps in. */
@@ -336,7 +342,7 @@ export const giftGuides = {
   // Owner 2026-11-29 ("Black Friday deals ... and small business Saturday are over. Remove that."): only Cyber Monday
   // is left (giftGuideLive.mjs ENDED_PAGES_1129).
   sideDeals: [
-    { id: "cyber-monday", label: "Cyber Monday" },
+    { id: "cyber-monday", label: "Holiday Deals" },
   ],
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },

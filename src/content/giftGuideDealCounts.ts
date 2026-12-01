@@ -26,9 +26,16 @@ export const liveSales = (sales: readonly Sale[], today: string) => {
  * (codes: Bonheur's "35% off (Black Friday)" sat on the Cyber Monday page).
  */
 const namesOtherDay = (day: string) => {
-  const here = DEAL_EVENTS.find((e) => e.kind === "deals" && e.day === day);
-  const other = here ? DEAL_EVENTS.filter((e) => e.kind === "deals" && e !== here).map((e) => e.title) : [];
-  return (offer: string) => Boolean(here && other.some((t) => offer.includes(t)) && !offer.includes(here.title));
+  // Once a page's own day has passed it reads its codes and sales on today (codesDay), so `day` is no event's day: the
+  // page is then the latest deals day on or before it (holiday-deals-1201: on Dec 1 no event matched, and Black
+  // Friday's "Black Friday deals are in" and KitchenAid's "The Black Friday event" lines showed on Holiday Deals).
+  const deals = DEAL_EVENTS.filter((e) => e.kind === "deals");
+  const here = deals.find((e) => e.day === day) ?? deals.filter((e) => e.day <= day).pop();
+  // Holiday Deals (owner 11-30): the renamed page still owns the lines that name its old day (DealEvent.alsoNames).
+  const names = (e: (typeof deals)[number]) => [e.title, ...(e.alsoNames ?? [])];
+  const other = here ? deals.filter((e) => e !== here).flatMap(names) : [];
+  const own = here ? names(here) : [];
+  return (offer: string) => Boolean(here && other.some((t) => offer.includes(t)) && !own.some((t) => offer.includes(t)));
 };
 
 /**

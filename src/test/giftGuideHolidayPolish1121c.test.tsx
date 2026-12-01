@@ -138,7 +138,9 @@ describe("holiday audit 1121 #57: sales and codes read as human copy", () => {
     expect(cleanOffer("BLACK FRIDAY SALE: Save up to 60% off on a great selection of home items!")).toBe("Black Friday sale: Save up to 60% off on a great selection of home items");
     expect(cleanOffer("Designer Sale Up to 50% OFF*. Shop Now!")).toBe("Designer sale up to 50% off");
     // Guides audit 1122 #15: Title Case feed words read as normal words; brands and products keep their capitals.
-    expect(cleanOffer("Up to 30% off 400+ Deals During Cyber Monday")).toBe("Up to 30% off 400+ deals during Cyber Monday");
+    expect(cleanOffer("Up to 40% Off Deals During Cyber Monday")).toBe("Up to 40% off deals during Cyber Monday");
+    // Holiday Deals (owner 11-30): Ulta's feed line is rewritten by hand (OFFER_REWRITES), no Cyber Monday on the card.
+    expect(cleanOffer("Up to 30% off 400+ Deals During Cyber Monday")).toBe("Up to 30% off 400+ deals");
     expect(cleanOffer("Sweater Sale: 40% off All Sweaters")).toBe("Sweater sale: 40% off all sweaters");
     expect(cleanOffer("Over 60% off Fire TV Stick - 4K Select")).toBe("Over 60% off Fire TV Stick 4K Select");
     expect(cleanOffer("Save 30% on almost all Monica Vinader styles. Ends 11/30.")).toBe("Save 30% on almost all Monica Vinader styles");

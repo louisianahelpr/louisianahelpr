@@ -284,7 +284,8 @@ export function dealsDayQa(slug, deals, today, listed) {
   const codes = Math.max(0, Number(listed?.codes) || 0);
   const sales = Math.max(0, Number(listed?.sales) || 0);
   const total = live.length + steals + codes + sales;
-  const qa = [{ q: `When is ${day.title} 2026?`, a: `${day.title} is ${longDate(day.day)}.` }];
+  // Holiday Deals (owner 11-30): no single day, so no "When is ... 2026?" question.
+  const qa = day.holiday ? [] : [{ q: `When is ${day.title} 2026?`, a: `${day.title} is ${longDate(day.day)}.` }];
   if (total === 0) {
     qa.push({ q: `What ${day.title} deals are on this page?`, a: `The ${day.title} deals on this page have ended.` });
     return qa;
@@ -306,10 +307,12 @@ export function dealsDayQa(slug, deals, today, listed) {
     .map((d) => ({ brand: d.brand, ends: dealEnds(d, listed?.storeCodes ?? []) }))
     .filter((d) => d.ends)
     .sort((a, b) => (a.ends < b.ends ? -1 : a.ends > b.ends ? 1 : 0));
+  // The no-end-date line only while such a deal can still show (dealShows: through RETITLE_AFTER).
+  const noEnd = today <= RETITLE_AFTER;
   qa.push({
     q: `When do the ${day.title} top deals end?`,
     a: ending.length
-      ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}. A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.`
+      ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}.${noEnd ? ` A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.` : ""}`
       : `None of these stores gave an end date, so each deal stays listed through ${monthDay(RETITLE_AFTER)}.`,
   });
   return qa;

@@ -104,7 +104,7 @@ const ROUTES: Record<string, [url: string, title: RegExp][]> = {
   "/gift-guides/:slug": [
     ["/gift-guides/her", /Her$/],
     // Owner 2026-11-29: Black Friday and Small Business Saturday are over (redirects now; seasonalPagesOff1129).
-    ["/gift-guides/cyber-monday", /Cyber Monday/],
+    ["/gift-guides/cyber-monday", /Holiday Deals/],
     ["/gift-guides/25-days-sponsors", /25 Days Sponsors/],
     ["/gift-guides/my-list", /^your saved gifts My Wish List$/],
   ],

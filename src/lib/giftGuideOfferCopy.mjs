@@ -22,6 +22,17 @@ export const OFFER_REWRITES = {
   // athome.com 2026-11-22 with no 50% off shown, under the site's "Up to 50% off Black Friday deals" banner; the 7ft Slim
   // tree the feed names is not what the link opens (links audit 1122 night #13).
   "Save 50% on the 7ft Slim Jackson Pine Tree": "Up to 50% off Black Friday deals; this link opens the 12ft Pre-Lit Jackson Pine Tree",
+  // Holiday Deals (owner pop-up 11-30, "Rename to Holiday Deals"): no Cyber Monday wording on a card from Dec 1.
+  "Up to 30% off 400+ Deals During Cyber Monday": "Up to 30% off 400+ deals",
+};
+
+/**
+ * A feed sale's end day corrected by hand, by its link (the feed's own day is wrong). Ring Concierge: the store and its
+ * ShopMy chat say the 30% off ends Dec 1 (ringconcierge.com 2026-11-30, "30% Off Everything Ends Tomorrow"; its deal
+ * card says Dec 1), but the Later feed row says Dec 2 (pins-1130c, ~/.lh-shots/cm-check-1130.md): one date everywhere.
+ */
+export const SALE_ENDS = {
+  "https://mavely.app.link/KnQZI4HQa8b": "2026-12-01",
 };
 
 /**
@@ -132,7 +143,8 @@ export const cleanStore = (store) => STORE_SPELLING[store] ?? store;
 export function cleanSales(sales) {
   return sales.flatMap((x) => {
     const offer = cleanOffer(x.offer);
-    return offer ? [{ ...x, store: cleanStore(x.store), offer }] : [];
+    const ends = Object.prototype.hasOwnProperty.call(SALE_ENDS, x.href) ? { ends: SALE_ENDS[x.href] } : {};
+    return offer ? [{ ...x, store: cleanStore(x.store), offer, ...ends }] : [];
   });
 }
 

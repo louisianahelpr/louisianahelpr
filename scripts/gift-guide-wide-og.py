@@ -84,7 +84,7 @@ PAGES = {
     "sams-club-black-friday": ("/gift-guides/sams-club-black-friday", "green", "the", "Sam's Club Black Friday Deals 2026"),
     "25-days-sponsors": ("/gift-guides/25-days-sponsors", "green", "shop our", "25 Days Sponsors"),
     "black-friday": ("/gift-guides/black-friday", "red", "the best", "Black Friday Deals"),
-    "cyber-monday": ("/gift-guides/cyber-monday", "red", "the best", "Cyber Monday Deals"),
+    "cyber-monday": ("/gift-guides/cyber-monday", "red", "the best", "Holiday Deals"),
     "small-business-saturday": ("/gift-guides/small-business-saturday", "green", "shop small", "Small Business Saturday"),
     "gift-tags": ("/gift-guides/printables/gift-tags", "red", "free printables", "Gift Tags"),
     "coloring-books": ("/gift-guides/printables/coloring-books", "red", "free printables", "Coloring Books"),

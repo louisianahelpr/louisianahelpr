@@ -77,7 +77,8 @@ describe("gift guide titles carry the full brand (SEO 1126)", () => {
       expect(t, slug).toMatch(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} gifts 2026: (\\d+ )?(.+ )?toys & gift ideas \\| Louisiana Helpr$`));
     }
     // Owner 2026-11-29: Black Friday is over (giftGuideLive.mjs ENDED_PAGES_1129); Cyber Monday keeps its searched title.
-    expect(titleOf(await page("gift-guides/cyber-monday"))).toBe("Cyber Monday deals 2026 + discount codes | Louisiana Helpr");
+    // Owner pop-up 11-30 ("Rename to Holiday Deals"): the same address, titled Holiday Deals from Dec 1.
+    expect(titleOf(await page("gift-guides/cyber-monday"))).toBe("Holiday deals 2026 + discount codes | Louisiana Helpr");
     expect(titleOf(await page("gift-guides/bluey"))).toMatch(/^Bluey gifts 2026: \d+ Bluey toys & gift ideas \| Louisiana Helpr$/);
   });
 
@@ -102,6 +103,6 @@ describe("gift guide titles carry the full brand (SEO 1126)", () => {
 
   it("a deals day's crawler intro says what the page lists", async () => {
     const doc = await page("gift-guides/cyber-monday"); // owner 11-29: Black Friday is over (ENDED_PAGES_1129)
-    expect(decode(doc)).toMatch(/<h1>Cyber Monday Deals<\/h1><p>[^<]+ This page lists \d+ deals?[^<]*a link straight to the store\.<\/p>/);
+    expect(decode(doc)).toMatch(/<h1>Holiday Deals<\/h1><p>[^<]+ This page lists \d+ deals?[^<]*a link straight to the store\.<\/p>/);
   });
 });

@@ -1,0 +1,56 @@
+/**
+ * Audit 12-1 High #9 (gap-walk-4): /jobs/settings was entirely English in Español at every width (title, WHEN YOU
+ * POST / WHEN YOU WORK, every row and its line). JobsSettings.tsx now reads every head, row title and row line from
+ * enJobsSettings/esJobsSettings by row key. Mounts the real page in Spanish (instant book on, so every row draws) and
+ * fails on any English row word; English must stay exactly what jobsSettingsGroups.tsx says.
+ *
+ * @mutate src/pages/jobs/JobsSettings.tsx | label: t(`jset.${i.key}.label` as MsgKey), | label: i.label,
+ * @mutate src/pages/jobs/JobsSettings.tsx | title: t(GROUP_KEYS[gi]), | title: g.title,
+ * @mutate src/pages/jobs/JobsSettings.tsx | <AppPage title={t("jobs.settings")} | <AppPage title="Jobs settings"
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { JOBS_SETTINGS_GROUPS } from "@/components/profile/profileLanding/jobsSettingsGroups";
+
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
+vi.mock("@/integrations/supabase/client", async () => (await import("@/test/helpers/emptySupabaseClient")).emptySupabaseModule());
+
+const { default: JobsSettings } = await import("@/pages/jobs/JobsSettings");
+const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
+
+afterEach(() => { cleanup(); __resetLangForTests(); });
+
+const draw = () => {
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><JobsSettings /></MemoryRouter></QueryClientProvider>);
+  return document.body.textContent ?? "";
+};
+const ROWS = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items);
+
+describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
+  it("English: every head, row and line exactly as jobsSettingsGroups.tsx", () => {
+    expect(ROWS.length).toBeGreaterThan(8);
+    const text = draw();
+    for (const g of JOBS_SETTINGS_GROUPS) expect(text).toContain(g.title);
+    for (const r of ROWS) {
+      expect(text).toContain(r.label);
+      expect(text).toContain(r.desc);
+      expect((enJobsSettings as Record<string, string>)[`jset.${r.key}.label`], r.key).toBe(r.label);
+      expect((enJobsSettings as Record<string, string>)[`jset.${r.key}.desc`], r.key).toBe(r.desc);
+    }
+    expect(text).toContain("Jobs settings");
+  });
+
+  it("Spanish: no English head, row or line; the Spanish title", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    const text = draw();
+    const left = [...JOBS_SETTINGS_GROUPS.map((g) => g.title), ...ROWS.flatMap((r) => [r.label, r.desc])].filter((w) => text.includes(w));
+    expect(left).toEqual([]);
+    expect(text).toContain("Ajustes de trabajos");
+    expect(text).toContain("Cuando publica");
+    expect(text).toContain("Helprs guardados");
+    expect(document.title).toBe("Ajustes de trabajos — Helpr");
+  });
+});

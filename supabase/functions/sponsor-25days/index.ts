@@ -35,7 +35,7 @@ import { isTestRecipient } from '../_shared/testRecipient.ts'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { SponsorAdminEmail, SponsorConfirmationEmail, type SponsorEmailSignup } from '../_shared/email-templates/sponsor-25days.tsx'
 import { caughtMessage } from '../_shared/caughtMessage.ts'
-import { SPONSOR_LIMITS, sniffLogoType, validateSponsorSignup } from '../_shared/sponsorSignup.ts'
+import { SPONSOR_LIMITS, closedGiveawayDays, sniffLogoType, validateSponsorSignup } from '../_shared/sponsorSignup.ts'
 import { serve } from '../_shared/buildStamp.ts'
 import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
@@ -251,6 +251,14 @@ async function handleSignup(req: Request): Promise<Response> {
     return json({ error: 'invalid', fields: v.errors }, 400)
   }
   const s = v.value
+
+  // audit 12-1 #12: today and earlier days are over (today's giveaway is already announced); answered like a full day
+  // so the page drops them and asks for another day. "Any day" is still welcome.
+  const closed = closedGiveawayDays(s.days, Date.now())
+  if (closed.length > 0) {
+    logNotCreated('days_closed', { closed_days: closed, brand: s.brandName })
+    return json({ error: 'full', full_days: closed }, 409)
+  }
 
   const img = await readImage(form.get('logo'), true)
   if (typeof img === 'string') {

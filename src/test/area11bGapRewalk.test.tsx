@@ -18,7 +18,7 @@ describe("Area 11b gap re-walk", () => {
     expect(src).not.toMatch(/text\/calendar|addToCalendar|buildIcs\(/);
     expect(src).toContain("C.thankYou.daysNote");
     expect(sponsorPage.thankYou.yourDays).toMatch(/requested/i);
-    expect(sponsorPage.thankYou.daysNote).toMatch(/confirm your final day before December 1/);
+    expect(sponsorPage.thankYou.daysNote).toMatch(/confirm your day/); // audit 12-1 #11: no passed "before December 1"
     expect("addToCalendar" in sponsorPage.thankYou).toBe(false);
   });
 

@@ -7,7 +7,8 @@
 // @mutate api/share.ts |   sponsor: SPONSOR_CARD, |   sponsorX: SPONSOR_CARD,
 // @mutate src/components/sponsor/ClaimSection.tsx |   const err = (k: FieldKey) => errors[k] ?? null; |   if (Date.now() > Date.UTC(2026, 10, 29)) return null; const err = (k: FieldKey) => errors[k] ?? null;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (!(await switchOn(admin, userId))) { |   if (Date.now() > 0) return json({ error: 'closed' }, 410); if (!(await switchOn(admin, userId))) {
-// @mutate src/content/sponsorPage.ts |     deadline: "Sign up by Sunday, Nov 22. Late sponsors welcome!", |     deadline: "Sign up by Nov 28.",
+// @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors welcome! Pick any day still to come.", |     deadline: "Sign up by Nov 28.",
+// @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors are always welcome. Pick any day still to come.", |     deadline: "Please sign up by Sunday, November 22 so we can include you in the full lineup.",
 // @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-deadline">{C.hero.deadline}</p> |         {null}
 // @mutate src/components/sponsor/ClaimSection.tsx |   shipTo: "helpr", notes: "", |   shipTo: "", notes: "",
 // @mutate src/components/sponsor/ClaimSection.tsx |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: delivery }; |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: "helpr" };
@@ -31,7 +32,7 @@
  * The server half (cap under a lock, anon cannot read sign-ups, the switch) is
  * src/test/pglite/sponsor25days.pglite.mjs.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -287,6 +288,10 @@ describe("per-day cap", () => {
     expect(dayTileLabel(0, 1).full).toBe(false);
   });
   it("a full day's tile is disabled and says Full; counts never name a brand", () => {
+    // Before the giveaways start, so no day is Done yet (audit 12-1 #12 closes today and earlier days).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.UTC(2026, 10, 30, 12));
+    onTestFinished(() => { vi.useRealTimers(); });
     const st: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: { 3: 1, 7: 2 }, maxPerDay: 1, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
     render(<ClaimSection state={st} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
     const day3 = screen.getByRole("button", { name: /^December 3,/ }) as HTMLButtonElement;
@@ -343,10 +348,10 @@ describe("dates, calendar file and CSV", () => {
   });
 });
 
-describe("sign-ups never close (owner 2026-11-18: ask for Sunday, November 22; late sponsors still welcome)", () => {
-  const ASK = "Please sign up by Sunday, November 22 so we can include you in the full lineup. Late sponsors are always welcome.";
+describe("sign-ups never close (owner 2026-11-18; the Nov 22 ask retired once the giveaways went live, audit 12-1 #11)", () => {
+  const ASK = "Late sponsors are always welcome. Pick any day still to come.";
   it("the hero asks short, the sign-up section asks in full; neither names a closing date", () => {
-    expect(sponsorPage.hero.deadline).toBe("Sign up by Sunday, Nov 22. Late sponsors welcome!");
+    expect(sponsorPage.hero.deadline).toBe("Late sponsors welcome! Pick any day still to come.");
     expect(sponsorPage.claim.deadline).toBe(ASK);
     const files = [
       "src/content/sponsorPage.ts",
@@ -360,6 +365,8 @@ describe("sign-ups never close (owner 2026-11-18: ask for Sunday, November 22; l
     for (const f of files) {
       const src = fs.readFileSync(path.join(ROOT, f), "utf8");
       expect(src, f).not.toMatch(/Nov(ember|\.)? 28/);
+      // audit 12-1 #11: no visitor copy names a date that has passed once the giveaways are live.
+      expect(blankComments(src), f).not.toMatch(/Nov(ember|\.)? 22|before December 1\b|coming soon on our Facebook/);
       expect(src, f).not.toMatch(/sign-?ups? (are |were )?closed|closed on November/i);
     }
   });

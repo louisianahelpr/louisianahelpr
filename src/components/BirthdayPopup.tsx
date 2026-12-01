@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { safeStorage } from "@/lib/safeStorage";
 import { useReducedMotion } from "@/lib/accessibility";
 import { parseLocalDate } from "@/lib/dateUtils";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 export interface BirthdayPopupProps {
   dateOfBirth: string | null | undefined;
@@ -30,6 +32,7 @@ export interface BirthdayPopupProps {
 }
 
 const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPopupProps) => {
+  useLanguage(); // walk 12-1 #74: re-render when the Spanish dictionary arrives
   const reducedMotion = useReducedMotion();
   const [show, setShow] = useState(false);
 
@@ -146,7 +149,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                   onClick={dismiss}
                   className="absolute top-1 right-1 ctl-exit active:opacity-70 [&_svg]:size-4"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                  aria-label="Close"
+                  aria-label={wl("fd.bday.close", "Close")}
                 >
                   <X />
                 </Button>
@@ -189,7 +192,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                       (docs/PLATFORM_CONVENTIONS.md:15). This was the only
                       Sentence-case-plus-period title outside the four that
                       have since been fixed. */}
-                  <DialogHero title={`Happy birthday, ${firstName}`} />
+                  <DialogHero title={wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName })} />
                 </div>
                 {/* The shared glossy primary. This was a hand-rolled 40px
                     (`h-10`, under the 44px tap-target floor) button painting a
@@ -197,7 +200,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                     the same flat-primary rule break as the other six, in the
                     one dialog nobody opens twice. */}
                 <Button variant="primary" onClick={dismiss} className="mt-4">
-                  Thank you
+                  {wl("fd.bday.thanks", "Thank you")}
                 </Button>
               </motion.div>
             </DialogPrimitive.Content>

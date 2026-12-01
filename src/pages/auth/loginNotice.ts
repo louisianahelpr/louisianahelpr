@@ -1,6 +1,7 @@
 import type { OAuthRedirectError } from "@/lib/oauthRedirectError";
 import { SELL_ONE_PATH } from "@/lib/declutter/sellChooser";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 
 /**
  * Reads a one-shot sessionStorage note (another screen left it for Login) and clears it, so a refresh does not repeat
@@ -46,7 +47,7 @@ export function loginNotice(o: {
   const connectName = o.connect === "apple" ? "Apple" : o.connect === "google" ? "Google" : o.connect === "any" ? "Apple or Google" : null;
   const notice =
     o.oauthError && !accountChoice
-      ? o.oauthError.message
+      ? oauthNoticeInLang(o.oauthError)
       : accountChoice
       ? null // the dialog says it; "That page needs an account" (the /home bounce) would not fit
       : connectName
@@ -211,3 +212,43 @@ export function loginNoticeInLang(notice: string): string {
   for (const [english, key] of NOTICE_KEYS) if (out.includes(english)) out = out.replace(english, wordInLang(key, english));
   return out;
 }
+
+/**
+ * Walk 12-1 #74: an Apple/Google refusal on /login in the reader's language. oauthRedirectError.ts builds the English
+ * at boot (main.tsx imports it, so it stays out of the dictionary); this lazy Login side rebuilds the line from the
+ * refusal's code and provider when the reader is Spanish. English readers, and a code not listed here, keep the
+ * boot copy word for word.
+ */
+export function oauthNoticeInLang(e: Pick<OAuthRedirectError, "provider" | "code" | "message">): string {
+  if (getLang() !== "es") return e.message;
+  const p = e.provider === "apple" ? "Apple" : e.provider === "google" ? "Google" : null;
+  const v = {
+    says: p ?? wordInLang("fd.oauth.w.says", "Your sign-in provider"),
+    withP: p ?? wordInLang("fd.oauth.w.withP", "your sign-in provider"),
+    signIn: p ? wordInLang("fd.oauth.w.signInP", `${p} sign-in`, { p }) : wordInLang("fd.oauth.w.signIn", "That sign-in"),
+    account: p ? wordInLang("fd.oauth.w.accountP", `That ${p} account`, { p }) : wordInLang("fd.oauth.w.account", "That sign-in account"),
+    continueWith: p ? wordInLang("fd.oauth.w.continueP", `continue with ${p}`, { p }) : wordInLang("fd.oauth.w.continue", "sign in with it again"),
+  };
+  // GoTrue's MultipleAccounts refusal has no code of its own; the boot copy is how it is told apart.
+  const code = e.message.startsWith("More than one Helpr account") ? "multiple_accounts" : e.code;
+  const key = OAUTH_KEYS[code];
+  if (key) return wordInLang(key, e.message, v);
+  if (p && e.message === `${p} sign-in didn't work — give it another try?`) return wordInLang("fd.oauth.failed", e.message, { p });
+  return e.message;
+}
+
+const OAUTH_KEYS: Readonly<Record<string, string>> = {
+  provider_email_needs_verification: "fd.oauth.unverified",
+  user_banned: "fd.oauth.banned",
+  signup_disabled: "fd.oauth.signupOff",
+  provider_disabled: "fd.oauth.providerOff",
+  oauth_provider_not_supported: "fd.oauth.providerOff",
+  bad_oauth_state: "fd.oauth.interrupted",
+  bad_oauth_callback: "fd.oauth.interrupted",
+  flow_state_expired: "fd.oauth.interrupted",
+  flow_state_not_found: "fd.oauth.interrupted",
+  flow_state_already_used: "fd.oauth.interrupted",
+  identity_already_exists: "fd.oauth.identityTaken",
+  manual_linking_disabled: "fd.oauth.linkingOff",
+  multiple_accounts: "fd.oauth.multiple",
+};

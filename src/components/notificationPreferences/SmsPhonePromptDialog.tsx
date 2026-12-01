@@ -7,6 +7,8 @@ import { waitForNoModal } from "@/lib/pushPermissionNudge";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHero, DialogSecondaryAction } from "@/components/ui/dialog";
 import SmsAlertsCard from "./SmsAlertsCard";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { SMS_PHONE_PROMPT_TITLE, SMS_PROMPT_ALL_SET_MS, SMS_PROMPT_LINE, SMS_TEXTS_PROMPT_TITLE, type SmsPromptMoment } from "./SmsPhonePrompt";
 
 /**
@@ -16,6 +18,7 @@ import { SMS_PHONE_PROMPT_TITLE, SMS_PROMPT_ALL_SET_MS, SMS_PROMPT_LINE, SMS_TEX
  * beside the dock for members it never shows to. src/test/smsPromptLoadsWhenDue.test.ts.
  */
 export default function SmsPhonePromptDialog({ moment }: { moment: SmsPromptMoment }) {
+  useLanguage(); // walk 12-1 #74: re-render when the Spanish dictionary arrives
   const [closed, setClosed] = useState(false);
   const [allSet, setAllSet] = useState(false);
   // M2 (iOS audit 11-16): one sheet at a time. The prompt waits until no other sheet is open (Customize, a
@@ -57,14 +60,14 @@ export default function SmsPhonePromptDialog({ moment }: { moment: SmsPromptMome
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent keepClose onOpenAutoFocus={(e) => e.preventDefault()} data-sms-phone-prompt={moment}>
-        <DialogHero title={allSet ? "You're all set" : moment === "has_phone" ? SMS_TEXTS_PROMPT_TITLE : SMS_PHONE_PROMPT_TITLE} />
+        <DialogHero title={allSet ? wl("fd.sms.allSet", "You're all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} />
         <DialogBody>
           {/* Every section (Q2646): texts also go for Declutter checkout, pickup and offer deadlines (sms_kind_for). */}
-          {!allSet && <p>{SMS_PROMPT_LINE}</p>}
+          {!allSet && <p>{wl("fd.sms.line", SMS_PROMPT_LINE)}</p>}
           <SmsAlertsCard inPrompt onAllSet={onAllSet} prefillPhone={prefillPhone} />
         </DialogBody>
         <DialogFooter>
-          <DialogSecondaryAction onClick={close}>{allSet ? "Close" : "Not now"}</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={close}>{allSet ? wl("fd.bday.close", "Close") : wl("fd.sms.notNow", "Not now")}</DialogSecondaryAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>

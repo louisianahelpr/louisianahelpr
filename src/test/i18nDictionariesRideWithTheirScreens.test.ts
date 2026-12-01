@@ -46,9 +46,6 @@ const RELY_ON_PARENT = [
   "src/components/declutter/FreeAskSheet.tsx enFree",
   "src/components/declutter/OfferSentWhatNext.tsx enOffer",
   "src/components/declutter/sellForm.ts enSellForm",
-  // Audit 12-1 #40: the shared sheet's close name reads forgot.close only in Spanish and only once loaded
-  // (t(k) !== k), else "Close"; importing enScreens into the shared ui/sheet would pull it into every sheet's chunk.
-  "src/components/ui/sheet.tsx enScreens",
   "src/components/messages/ConversationListBody.tsx enScreens",
   "src/components/messages/chatView/ChatReceiptCard.tsx enChatEvents",
   "src/components/messages/chatView/SystemEventRow.tsx enChatEvents",

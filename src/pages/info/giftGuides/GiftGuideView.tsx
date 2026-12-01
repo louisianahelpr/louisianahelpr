@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
@@ -42,6 +42,7 @@ import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
+import { PickLink } from "./PickLink";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -103,12 +104,6 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
 const SPONSORS_PAGE = "25-days-sponsors";
 const SPONSORS_PAGE_HIDDEN_BADGES: readonly string[] = ["sponsor", "shop-louisiana"];
 
-/** A pick's photo-and-name block: the outbound link, or (`plain`, a sponsor with no page of its own) the same block with no link. */
-function PickLink({ href, plain, children }: { href: string; plain: boolean; children: ReactNode }) {
-  if (plain) return <div className="gg-item gg-item-plain" data-gift-title-link="" data-gift-no-link="">{children}</div>;
-  return <GiftOut href={href} className="gg-item" data-gift-title-link="">{children}</GiftOut>;
-}
-
 /** `rank` (the landing's Top 10, owner 11-21 evening "number the top 10 gifts"): a numeral badge on the photo's corner and "1." in the link's name. */
 /** `similar` false (the landing's Top 10 and Swipe's saved grid): no "shop similar" (owner 2026-11-24 10:36 AM: "Shop
  *  similar should only be in the guides not the top 10"). */
@@ -132,9 +127,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // Owner 11-22 (consistency audit #9, "Show the gift type"): a sponsors-page row with no price shows its gift type
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
-  // Walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor with no page of its own
-  // keeps its row (photo, name, gift type, heart) but the row is not a link. It used to open our 25 Days page in a new
-  // tab marked rel="sponsored" (consistency audit 1122 #10).
+  // Walk 12-1 #170: a sponsor with no page of its own keeps its row, but the row is not a link (see PickLink).
   const toOurPage = isOur25DaysPage(pick.href);
   return (
     // A guide row carries its own #link (pickAnchor), the one a search result opens (guide audit 1123 I2).

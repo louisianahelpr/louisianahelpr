@@ -102,6 +102,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.delete": "Borrar búsqueda",
   "ss.pauseAll": "Pausar todos los avisos",
   "ss.pauseAllBody": "Conservar las búsquedas, detener los avisos",
+  "acct.photoUnreadable": "No pudimos abrir esa foto. Pruebe con un JPG o PNG.",
   "sec.title": "Cuenta y seguridad",
   "sec.email": "Correo electrónico",
   "sec.change": "Cambiar",

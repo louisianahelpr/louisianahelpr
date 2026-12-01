@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { report } from "@/lib/errorLogger";
+import { useLanguage } from "@/lib/i18n/language";
+// Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.confirm.*`); English inline.
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { isSpentOrExpired, type ConfirmLinkType } from "../../../../supabase/functions/_shared/confirmLink";
 
 /**
@@ -32,6 +35,7 @@ interface Props {
 
 export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend, resending, resendCooldown }: Props) {
   const [state, setState] = useState<"ready" | "confirming" | "expired" | "failed">(token ? "ready" : "expired");
+  useLanguage(); // re-render when the language (or its dictionary) changes
 
   const confirm = async () => {
     if (!token || state === "confirming") return;
@@ -59,14 +63,14 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
     return (
       <div className="space-y-4 text-center" data-testid="confirm-link-panel">
         <p className="text-ds-14 font-sans text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          One tap and your account is ready.
+          {wl("fd.confirm.oneTap", "One tap and your account is ready.")}
         </p>
         <Button type="button" variant="primary" size="authMain" className="w-full rounded-full" onClick={() => void confirm()} disabled={state === "confirming"}>
-          {state === "confirming" ? "Confirming…" : "Confirm my email"}
+          {state === "confirming" ? wl("fd.confirm.confirming", "Confirming…") : wl("fd.confirm.button", "Confirm my email")}
         </Button>
         {state === "failed" && (
           <p role="alert" className="text-ds-13 font-sans" style={{ color: "hsl(var(--destructive-ink))" }}>
-            That didn’t go through. Check your connection and tap again.
+            {wl("fd.confirm.failed", "That didn’t go through. Check your connection and tap again.")}
           </p>
         )}
       </div>
@@ -76,20 +80,24 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
   return (
     <div className="space-y-4 text-left" data-testid="confirm-link-expired" role="status">
       <p className="text-ds-14 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>
-        This link has expired or was already used.
+        {wl("fd.confirm.expired", "This link has expired or was already used.")}
       </p>
       <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Already confirmed? Log in. If not, we’ll send you a new link. Only the newest link works.
+        {wl("fd.confirm.expiredBody", "Already confirmed? Log in. If not, we’ll send you a new link. Only the newest link works.")}
       </p>
       <div className="space-y-2">
-        <Label htmlFor="confirm-link-email" className="text-ds-13">Email</Label>
+        <Label htmlFor="confirm-link-email" className="text-ds-13">{wl("fd.confirm.email", "Email")}</Label>
         <Input id="confirm-link-email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <Button type="button" variant="primary" className="w-full rounded-full" onClick={onResend} disabled={!email.trim() || resending || resendCooldown > 0}>
-        {resending ? "Sending…" : resendCooldown > 0 ? `Send a new link (${resendCooldown}s)` : "Send a new link"}
+        {resending
+          ? wl("fd.confirm.sending", "Sending…")
+          : resendCooldown > 0
+            ? wl("fd.confirm.sendNewIn", `Send a new link (${resendCooldown}s)`, { s: resendCooldown })
+            : wl("fd.confirm.sendNew", "Send a new link")}
       </Button>
       <Button asChild variant="outline" className="w-full rounded-full">
-        <Link to="/login">Log in</Link>
+        <Link to="/login">{wl("fd.confirm.logIn", "Log in")}</Link>
       </Button>
     </div>
   );

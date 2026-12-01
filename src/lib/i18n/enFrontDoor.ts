@@ -167,6 +167,38 @@ export const enFrontDoor = {
   "fd.legal.stillStuckBody": "A real person reads every message. We usually answer within a few hours.",
   "fd.legal.neverSell": "We never sell your data.",
   "fd.legal.neverSellBody": "Other members see your first name and last initial, photo, area, profile, badges, reviews and job record, never your surname, contact details or address. Your ID images stay with Stripe; we keep only the result of the check.",
+  // Round 2 (12-01): the confirm-link step of Check your email (ConfirmLinkPanel)
+  "fd.confirm.oneTap": "One tap and your account is ready.",
+  "fd.confirm.confirming": "Confirming…",
+  "fd.confirm.button": "Confirm my email",
+  "fd.confirm.failed": "That didn’t go through. Check your connection and tap again.",
+  "fd.confirm.expired": "This link has expired or was already used.",
+  "fd.confirm.expiredBody": "Already confirmed? Log in. If not, we’ll send you a new link. Only the newest link works.",
+  "fd.confirm.email": "Email",
+  "fd.confirm.sending": "Sending…",
+  "fd.confirm.sendNewIn": "Send a new link ({s}s)",
+  "fd.confirm.sendNew": "Send a new link",
+  "fd.confirm.logIn": "Log in",
+  // The security check under Sign up / Log in / Contact support (TurnstileField)
+  "fd.turnstile.tick": "Tick the box to finish.",
+  "fd.turnstile.failed": "The security check didn’t load.",
+  "fd.turnstile.retry": "Retry",
+  // Under-13 block (Under13Blocked; the English is the ruling's exact sentence, Q1803)
+  "fd.u13.title": "You must be 13 or older to use Louisiana Helpr",
+  "fd.u13.body": "Your account and its details are being deleted.",
+  "fd.u13.loggingOut": "Logging out…",
+  "fd.u13.logOut": "Log out",
+  // First Apple / Google sign-in with no account (AccountChoiceDialog)
+  "fd.choice.either": "Apple or Google",
+  "fd.choice.title": "Is this your first time here?",
+  "fd.choice.noAccount": "We didn’t find a Louisiana Helpr account for this {name} sign-in, so we haven’t made one.",
+  "fd.choice.relay": "You chose Hide My Email, so Apple shared a private address that can’t match an account you made with your own email.",
+  "fd.choice.haveOne": "If you already have an account, log in to it and connect {name}, so you keep one account with everything in it.",
+  "fd.choice.creating": "Creating…",
+  "fd.choice.new": "I’m new here",
+  "fd.choice.existing": "I already have an account",
+  "fd.choice.marked": "Got it. Tap {name} again to create your account.",
+  "fd.choice.error": "We couldn’t finish that sign-in. Tap Apple or Google again to retry.",
 } as const;
 
 addEnglish(enFrontDoor);

@@ -23,7 +23,7 @@
  * @mutate scripts/gift-guide-photo-covers.py | "monster-jam": "green", | "monster-jam": "red",
  * @mutate api/share.ts |   "gift-guides/monster-jam": "monster-jam", |   "gift-guides/monster-jam-off": "monster-jam",
  * @mutate scripts/gift-guide-themes/monster-jam.json | "href": "https://walmrt.us/4eY0Ycu", | "href": "https://walmrt.us/4eY0Ycu", "brand": "Monster Jam",
- * @mutate scripts/gift-guide-themes/melissa-and-doug.json | https://www.louisianahelpr.com/gift-guides/cutouts/melissa-doug-simmer-stir-stovetop-play-set-walmart-50ffc1.webp | https://i5.walmartimages.com/seo/Melissa-Doug-Simmer-Stir-Stovetop-Play-Set.jpeg
+ * @mutate scripts/gift-guide-themes/melissa-and-doug.json | https://www.louisianahelpr.com/gift-guides/cutouts/melissa-doug-simmer-stir-stovetop-play-set-walmart-30263f.webp | https://i5.walmartimages.com/seo/Melissa-Doug-Simmer-Stir-Stovetop-Play-Set.jpeg
  * @mutate scripts/giftGuideThemes1124.mjs | export const themePicks1124 = (slug, rows = themeRows1124(slug)) => themeChunkPicks(slug, rows); | export const themePicks1124 = (slug, rows = themeRows1124(slug)) => themeChunkPicks(slug, rows).slice(1);
  */
 import { existsSync, readFileSync } from "node:fs";

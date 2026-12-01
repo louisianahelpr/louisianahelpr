@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { guideBySlug, loadGuidePicks } from "@/content/giftGuideCatalog";
 import { LIVE_GUIDES_1121 } from "@/content/giftGuideLive.mjs";
 import { dealDay } from "@/content/giftGuideDeals.mjs";
+import { TOP10_GUIDES } from "@/content/giftGuideTop10";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { GiftGuideThemeRow, THEME_ROW_CSS } from "@/pages/info/giftGuides/GiftGuideThemeRow";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
@@ -52,4 +53,19 @@ export const DEALS_SHELL_SLUGS: string[] = LIVE_GUIDES_1121.filter((s) => dealDa
 /** A deals day's page as a first-time signed-out phone visitor's first frame draws it (its deals part still loading). */
 export function renderDealsPage(slug: string): string {
   return atGuide(slug, <GiftGuides />);
+}
+
+/**
+ * Audit 12-1 #27: the hub (/gift-guides) as a first-time signed-out phone visitor sees it once its Top 10 picks are in
+ * (GiftGuideTop10 loads the Her, Him and Kids picks). Trimmed by trimHubMarkup.
+ */
+export async function renderHubPage(): Promise<string> {
+  await Promise.all(TOP10_GUIDES.map((s) => loadGuidePicks(s)));
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={["/gift-guides"]}>
+        <Routes><Route path="/gift-guides" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
 }

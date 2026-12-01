@@ -6,6 +6,7 @@ import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, newSlugFor, picksReady, subscribeGuidePicks, type CatalogGuide } from "@/content/giftGuideCatalog";
+import { TOP10_GUIDES } from "@/content/giftGuideTop10";
 import { GIFT_GUIDES_CSS } from "./giftGuides/giftGuidesStyles";
 import { GuidesMenuHint, MENU_HINT_GUIDES } from "./giftGuides/GiftGuideMenuHint";
 import { GIFT_WISH_CSS } from "./giftGuides/giftWishStyles";
@@ -273,10 +274,13 @@ export default function GiftGuides() {
   // picks load drops it too (GiftGuideLoadError).
   const guideSlug = guide?.slug;
   const listDrawn = guideSlug ? picksReady(guideSlug) : false;
+  // Audit 12-1 #27: the hub's server-drawn screen ends on its Top 10, so the hub keeps it until its own Top 10 is drawn.
+  const hubWaits = !rawSlug && code === undefined && !TOP10_GUIDES.every((s) => picksReady(s));
   useEffect(() => {
+    if (hubWaits) return () => dropGuideShell();
     if (!guideSlug || listDrawn) dropGuideShell();
     return () => dropGuideShell();
-  }, [guideSlug, listDrawn]);
+  }, [guideSlug, listDrawn, hubWaits]);
   // Owner 11-21 (iPhone, Kids): "put the icons below the red banner. On the same line as the 81 gifts ... also move the
   // order by dec below the red banner". On a phone, a guide page draws the pill and the icons on the count's row under
   // its banner (countRow below), not on the row above it; the landing and every desktop keep them in the header row.

@@ -59,6 +59,16 @@ describe("counter-offer field: a shown label and a $ (deep audit #47)", () => {
     expect(document.querySelector("[data-offer-buyer]")?.textContent).toBe("From Ann S.");
   });
 
+  // Audit 12-1 #142: the offer card's item-title link (220x22) gets link-standard's 44px tap height.
+  // @mutate src/components/declutter/DeclutterOffersSection.tsx | className="link-standard line-clamp-2 break-words block | className="line-clamp-2 break-words block
+  it("audit 12-1 #142: the item-title link has the 44px tap extension", async () => {
+    state.offers = [{ ...OFFER, buyer_display: "Ann S." }];
+    show("seller");
+    await waitFor(() => expect(document.querySelectorAll("[data-offer-row]").length).toBe(1));
+    const title = document.querySelector("[data-offer-row] a[title]");
+    expect(title?.className).toContain("link-standard");
+  });
+
   // Audit 11-10 F359: an accepted offer says what is next, from its cart line: the buyer checks out by its deadline,
   // the seller waits on the payment. A paid line says nothing more here.
   // @mutate src/components/declutter/DeclutterOffersSection.tsx |       {o.status === "accepted" && <AcceptedOfferNext o={o} />}\n |

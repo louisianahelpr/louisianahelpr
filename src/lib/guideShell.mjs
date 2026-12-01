@@ -102,3 +102,29 @@ export function withGuideShell(html, shell, css) {
     .join("");
   return links ? page.replace("</head>", () => `${links}</head>`) : page;
 }
+
+/**
+ * Audit 12-1 #16: a deals day's first screen (Holiday Deals, /gift-guides/cyber-monday). Measured before (www, Slow 4G
+ * + calibrated 4x CPU, 375): the boot loader from 1.0 to 2.5 s, then a WHITE screen from about 3.0 to 4.5 s, the banner
+ * at about 5 s. The cards change every day (each deal has its own dates), so the shell keeps the page's top only: the
+ * same trim as a guide's (no styles, desktop-only parts, menu column, footer or ids; buttons disabled), down to the
+ * page column's header and banner and the page's own loading line, nothing of the deals list. GiftGuides drops it on
+ * its first render (a deals day is not a catalog guide), which draws the same top, so there is no white gap.
+ * Returns the kept markup, or null when the page drew no deals page.
+ */
+export function trimDealsMarkup(doc) {
+  const root = doc.body;
+  for (const el of [...root.querySelectorAll("style, script, noscript, footer")]) el.remove();
+  for (const el of [...root.querySelectorAll('[class*="max-[767px]:hidden"]')]) el.remove();
+  const page = root.querySelector("[data-gift-guides]");
+  const main = page?.querySelector(".gg-main");
+  if (!page || !main || !main.querySelector("[data-gift-deals-loading]")) return null;
+  for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove();
+  for (const img of [...root.querySelectorAll('img[src^="/src/"]')]) img.remove();
+  for (const el of [...root.querySelectorAll("[id]")]) el.removeAttribute("id");
+  for (const b of [...root.querySelectorAll("button")]) {
+    b.setAttribute("disabled", "");
+    b.setAttribute("aria-disabled", "true");
+  }
+  return { html: root.innerHTML, preloads: [] };
+}

@@ -13,6 +13,7 @@ import { TurnstileField, type TurnstileHandle } from "@/components/auth/Turnstil
 import { isCaptchaError } from "@/lib/turnstile";
 import { runWithCaptcha } from "@/hooks/useCaptcha";
 import { recognizedAuthError } from "@/lib/authErrors";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { isTransportFailure } from "@/lib/loginTransport";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -235,7 +236,7 @@ const ForgotPassword = () => {
             {/* F260a (audit 11-10): a person whose reset email never comes had no way on but waiting. */}
             <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-forgot-support="">
               {t("forgot.stillNothing")}{" "}
-              <Link to={`/support?topic=login&subject=${encodeURIComponent("My password reset email didn’t arrive")}`} className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+              <Link to={`/support?topic=login&subject=${encodeURIComponent(wordInLang("fd.sub.resetEmail", "My password reset email didn’t arrive"))}`} className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
                 {t("forgot.contactSupport")}
               </Link>
             </p>

@@ -383,6 +383,25 @@ export const enDeclSell = {
   "ddv.ny.payLink": "Set up payouts",
   "ddv.ny.under18": "You must be 18 or older to deliver.",
   "ddv.ny.closed": "Deliveries aren't open to you right now.",
+  // Audit 11-30 #41: the Wanted tab's hub (DeclutterWantedViews WantedView, DeclutterWantedReplies WantedNearSection).
+  "dsl.wh.underAge": "You must be 18 or older to buy on Declutter.",
+  "dsl.wh.findingArea": "Finding your area…",
+  "dsl.wh.post": "Post what you're looking for",
+  "dsl.wh.needArea": "We need your area to find matches near you.",
+  "dsl.wh.zipThenBack": "Add your ZIP code in your profile, then come back.",
+  "dsl.wh.locOrZip": "Use your location, or add your ZIP code in your profile.",
+  "dsl.wh.findingYou": "Finding you…",
+  "dsl.wh.useLoc": "Use my location",
+  "dsl.wh.mine": "Your Wanted posts",
+  "dsl.wh.mineErr": "We couldn't load your wanted posts.",
+  "dsl.wh.mineLoading": "Loading your wanted posts…",
+  "dsl.wh.mineNone": "No Wanted posts yet",
+  "dsl.wh.mineNoneBody": "Each post lasts 30 days, and sellers near you can answer it.",
+  "dsl.wh.near": "Wanted near you",
+  "dsl.wh.nearErr": "We couldn't load posts near you.",
+  "dsl.wh.nearLoading": "Looking near you…",
+  "dsl.wh.nearNone": "No one near you has posted a Wanted yet",
+  "dsl.wh.nearNoneBody": "When someone does, you can answer it with one of your listings.",
 } as const;
 
 addEnglish(enDeclSell);

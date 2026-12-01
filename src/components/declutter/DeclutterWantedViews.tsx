@@ -499,6 +499,8 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
 }
 
 export function WantedView() {
+  // Audit 11-30 #41: the hub in the member's language (enDeclSell dsl.wh.*).
+  useLanguage();
   const { underAge } = useAgeGate();
   const { user } = useCurrentUser();
   const { origin, askDevice, asked, asking, deviceNote } = useDeclutterOrigin();
@@ -534,35 +536,35 @@ export function WantedView() {
   return (
     <div className="space-y-6" data-wanted-hub="">
       {underAge ? (
-        <DeclutterNotice title="You must be 18 or older to buy on Declutter." />
+        <DeclutterNotice title={t("dsl.wh.underAge")} />
       ) : origin.status === "pending" ? (
-        <p className="text-sm text-muted-foreground" role="status">Finding your area…</p>
+        <p className="text-sm text-muted-foreground" role="status">{t("dsl.wh.findingArea")}</p>
       ) : at ? (
         // LEAD-WANTED-POST-BUTTON (owner 2026-10-31): the same button as Selling's "Sell an item" (DeclutterHomeView
         // data-selling-sell): default Button, rounded, left-aligned in the same row, not a centered floating pill.
         <div className="flex items-center gap-3" data-wanted-post="">
-          <Button type="button" className="shrink-0 rounded-full" onClick={() => setPosting(true)}>Post what you're looking for</Button>
+          <Button type="button" className="shrink-0 rounded-full" onClick={() => setPosting(true)}>{t("dsl.wh.post")}</Button>
         </div>
       ) : (
-        <DeclutterNotice title="We need your area to find matches near you.">
-          <p>{asked ? "Add your ZIP code in your profile, then come back." : "Use your location, or add your ZIP code in your profile."}</p>
+        <DeclutterNotice title={t("dsl.wh.needArea")}>
+          <p>{asked ? t("dsl.wh.zipThenBack") : t("dsl.wh.locOrZip")}</p>
           {deviceNote && <p className="mt-1" role="status">{deviceNote}</p>}
-          {asking && <p className="mt-1" role="status">Finding you…</p>}
+          {asking && <p className="mt-1" role="status">{t("dsl.wh.findingYou")}</p>}
           {!asked && (
             <Button type="button" variant="outline" size="sm" className="mt-2 rounded-full" onClick={askDevice}>
-              Use my location
+              {t("dsl.wh.useLoc")}
             </Button>
           )}
         </DeclutterNotice>
       )}
       <section className="space-y-2" aria-labelledby="wanted-mine-title">
-        <h2 id="wanted-mine-title" className="text-base font-semibold">Your Wanted posts</h2>
+        <h2 id="wanted-mine-title" className="text-base font-semibold">{t("dsl.wh.mine")}</h2>
         {mine.isError ? (
-          <ErrorState variant="inline" title="We couldn't load your wanted posts." body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
+          <ErrorState variant="inline" title={t("dsl.wh.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
         ) : mine.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">Loading your wanted posts…</p>
+          <p className="text-sm text-muted-foreground" role="status">{t("dsl.wh.mineLoading")}</p>
         ) : (mine.data ?? []).length === 0 ? (
-          <DeclutterEmptyCard icon={Search} title="No Wanted posts yet" data-wanted-mine-empty="">Each post lasts 30 days, and sellers near you can answer it.</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard>
         ) : (
           <ul className="space-y-3">
             {(mine.data ?? []).map((w) => <WantedRow key={w.id} post={w} userId={user?.id ?? null} onEdit={setEditing} />)}

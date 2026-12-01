@@ -7,12 +7,12 @@
  * Board 116's fields are kept to what declutter_create_wanted stores: what, category, highest price ("Up to", in
  * money ink), distance.
  *
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | onClick={() => setPosting(true)}>Post what you're looking for</Button> | onClick={() => setPosting(false)}>Post what you're looking for</Button>
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | onClick={() => setPosting(true)}>{t("dsl.wh.post")}</Button> | onClick={() => setPosting(false)}>{t("dsl.wh.post")}</Button>
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p>{WANTED_SELLERS_SEE()}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p>{t("dsl.w.stays")}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold text-[hsl(var(--burnt-sienna))] outline-none | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold outline-none
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });\n      onClose(); |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title="No Wanted posts yet" data-wanted-mine-empty="">Each post lasts 30 days, and sellers near you can answer it.</DeclutterEmptyCard> | <p />
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p />
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const near = useQuery( |   const near = { isError: false, isLoading: false, data: [] as WantedNear[], error: null, refetch: () => {} }; void useQuery(
  * Owner 2026-10-30: replies on your posts, and photos on the form, your post and the near-you cards (20261030064727).
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       <WantedReplies replies={post.replies} /> |       {null}
@@ -27,9 +27,9 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (source === "device") return "Measured from where you are now (a rough area, never your address)."; |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       toast(openReplies > 0 | toast(false
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title="No one near you has posted a Wanted yet" data-wanted-near-empty="">When someone does, you can answer it with one of your listings.</DeclutterEmptyCard> | <p data-wanted-near-empty="" />
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard> | <p data-wanted-near-empty="" />
  * Q2568 (audit 1102a): both Wanted empties wear Selling's empty card, not a bare grey line.
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title="No Wanted posts yet" data-wanted-mine-empty="">Each post lasts 30 days, and sellers near you can answer it.</DeclutterEmptyCard> | <p>No Wanted posts yet Each post lasts 30 days, and sellers near you can answer it.</p>
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p>{t("dsl.wh.mineNone")} {t("dsl.wh.mineNoneBody")}</p>
  * Tester 10-30: beside "Up to" at 375 the category picker sat in a half-width column, and opening it left an empty one.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="border-input" /> | groups={CATEGORY_PICKER_GROUPS} />
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <div className="min-w-0 space-y-1" data-wanted-category-row=""> | <div className="grid grid-cols-2 gap-3" data-wanted-category-row="">
@@ -516,5 +516,29 @@ describe("the Wanted hub", () => {
     open();
     const done = (await screen.findByText("Kids bike")).closest("li[data-wanted-post]") as HTMLElement;
     expect(done.querySelector("[data-status='closed']")?.textContent).toBe("Closed");
+  });
+});
+
+// Audit 11-30 #41 (es-wanted-in-1.png): the Wanted hub was English in Spanish mode.
+// @mutate src/components/declutter/DeclutterWantedViews.tsx | className="text-base font-semibold">{t("dsl.wh.mine")}</h2> | className="text-base font-semibold">Your Wanted posts</h2>
+// @mutate src/components/declutter/DeclutterWantedReplies.tsx | className="text-base font-semibold">{tr("dsl.wh.near")}</h2> | className="text-base font-semibold">Wanted near you</h2>
+describe("audit 11-30 #41: the Wanted hub in Spanish", () => {
+  it("the button, both heads and both empty cards read Spanish; the English words are gone", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      near.rows = [];
+      mine.rows = [];
+      const { container } = open();
+      expect(await screen.findByRole("button", { name: "Publique lo que busca" })).toBeTruthy();
+      expect(await screen.findByText("Todavía no tiene publicaciones de Se busca")).toBeTruthy();
+      expect(await screen.findByText("Nadie cerca de usted ha publicado un Se busca todavía")).toBeTruthy();
+      expect(screen.getByText("Sus publicaciones de Se busca")).toBeTruthy();
+      expect(screen.getByText("Se busca cerca de usted")).toBeTruthy();
+      expect(container.textContent).not.toMatch(/Post what you're looking for|Your Wanted posts|No Wanted posts yet|Wanted near you|No one near you|Each post lasts/);
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

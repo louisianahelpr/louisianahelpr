@@ -22,7 +22,7 @@
  * @mutate src/pages/auth/Unsubscribe.tsx | encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails")) | encodeURIComponent("Please stop all emails")
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
- * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try."); |     return "That email or password doesn't match. Give it another try.";
+ * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn’t match. Give it another try."); |     return "That email or password doesn’t match. Give it another try.";
  * @mutate src/lib/authErrors.ts |   return wl("fd.auth.connection", "Connection trouble. Check your signal and try again."); |   return "Connection trouble. Check your signal and try again.";
  * @mutate src/lib/authErrors.ts |   if (msg.includes("rate") && msg.includes("limit")) {\n    return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE); |   if (msg.includes("rate") && msg.includes("limit")) {\n    return AUTH_RATE_LIMIT_MESSAGE;
  * @mutate src/components/Navbar.tsx |   useLanguage();\n |
@@ -89,11 +89,11 @@ describe("walk 12-1 front door", () => {
   });
 
   it("#21 English readers see the same English as before (no em dash in the fallback)", () => {
-    expect(recognizedAuthError("Invalid login credentials")).toBe("That email or password doesn't match. Give it another try.");
+    expect(recognizedAuthError("Invalid login credentials")).toBe("That email or password doesn’t match. Give it another try.");
     expect(recognizedAuthError("Email not confirmed")).toBe(EMAIL_NOT_CONFIRMED_MESSAGE);
     expect(recognizedAuthError("Email rate limit exceeded")).toBe(AUTH_RATE_LIMIT_MESSAGE);
     expect(recognizedAuthError("Load failed")).toBe("Connection trouble. Check your signal and try again.");
-    expect(friendlyAuthError("never seen")).toBe("Couldn't sign you in. Give it another try.");
+    expect(friendlyAuthError("never seen")).toBe("Couldn’t sign you in. Give it another try.");
     expect(friendlyAuthError("never seen")).not.toContain("—");
   });
 

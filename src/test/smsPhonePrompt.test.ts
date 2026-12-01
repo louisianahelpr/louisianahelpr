@@ -1,5 +1,5 @@
 /**
- * Q2423 The one-time "Add your phone so you don't miss updates" prompt (owner-approved 2026-10-27).
+ * Q2423 The one-time "Add your phone so you don’t miss updates" prompt (owner-approved 2026-10-27).
  *
  * Shown at a member's FIRST job post and a Helpr's FIRST hire, with the existing text-alert opt-in (SmsAlertsCard:
  * the same consent sentence, version and double opt-in); dismissed on the ACCOUNT
@@ -78,8 +78,8 @@ describe("the one-time add-your-phone prompt", () => {
     expect(home).toContain("<TourReplayHost userId={user?.id} onActiveChange={setTourActive} />");
     expect(home).toContain('const [tourActive, setTourActive] = useState(() => new URLSearchParams(window.location.search).get("tour") === "1");');
     const prompt = readPrompt();
-    expect(prompt).toContain('title={allSet ? wl("fd.sms.allSet", "You\'re all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)}');
-    expect(prompt).toContain('export const SMS_TEXTS_PROMPT_TITLE = "Turn on texts so you don\'t miss updates";');
+    expect(prompt).toContain('title={allSet ? wl("fd.sms.allSet", "You’re all set") : moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)}');
+    expect(prompt).toContain('export const SMS_TEXTS_PROMPT_TITLE = "Turn on texts so you don’t miss updates";');
   });
 
   it("mounted at the first job post and the first hire, and never on sign-up", () => {

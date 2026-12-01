@@ -51,7 +51,7 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
   const msg = (raw ?? "").toLowerCase();
 
   if (msg.includes("invalid login credentials")) {
-    return wl("fd.auth.mismatch", "That email or password doesn't match. Give it another try.");
+    return wl("fd.auth.mismatch", "That email or password doesn’t match. Give it another try.");
   }
   if (msg.includes("email not confirmed")) {
     return wl("login.confirmEmailFirst", EMAIL_NOT_CONFIRMED_MESSAGE);
@@ -75,7 +75,7 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
   // one contains "timeout" and would otherwise read as "Connection trouble".
   // Not the user's fault and not a wrong password: ask them to finish it.
   if (msg.includes("captcha")) {
-    return wl("fd.auth.captcha", "The security check didn't finish. Give it a second and try again.");
+    return wl("fd.auth.captcha", "The security check didn’t finish. Give it a second and try again.");
   }
   if (msg.includes("network") || msg.includes("fetch") || msg.includes("timeout") || msg.includes("timed out")) {
     return authConnectionTrouble();
@@ -109,7 +109,7 @@ export function isInvalidCredentials(err: { code?: string; message?: string } | 
 }
 
 export function friendlyAuthError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn't sign you in. Give it another try.");
+  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t sign you in. Give it another try.");
 }
 
 /**
@@ -131,7 +131,7 @@ export function friendlyAuthError(raw: string | undefined | null): string {
  * everything else.
  */
 export function resetPasswordError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? wl("fd.auth.resetFailed", "Couldn't update your password. Give it another try.");
+  return recognizedAuthError(raw) ?? wl("fd.auth.resetFailed", "Couldn’t update your password. Give it another try.");
 }
 
 /**

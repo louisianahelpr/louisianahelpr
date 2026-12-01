@@ -48,7 +48,7 @@ describe("recognizedAuthError", () => {
   it("words a refused Turnstile check as a check to finish, not a wrong password (Q1314)", () => {
     // GoTrue's body when security_captcha_enabled is on and the token is
     // missing, expired or already spent.
-    const copy = "The security check didn't finish. Give it a second and try again.";
+    const copy = "The security check didn’t finish. Give it a second and try again.";
     for (const raw of [
       "captcha protection: request disallowed (timeout-or-duplicate)",
       "captcha protection: request disallowed (invalid-input-response)",
@@ -78,7 +78,7 @@ describe("recognizedAuthError", () => {
   it("friendlyAuthError adds the login-flavoured last line and nothing else", () => {
     expect(friendlyAuthError("Load failed")).toBe(recognizedAuthError("Load failed"));
     expect(friendlyAuthError("something we have never seen")).toBe(
-      "Couldn't sign you in. Give it another try.",
+      "Couldn’t sign you in. Give it another try.",
     );
   });
 });

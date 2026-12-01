@@ -409,7 +409,7 @@ export function holidayDayChipLabel(day, today) {
 
 /** The holiday jobs the hire page offers, each opening Post a job filled in (category from the real list). */
 export const HOLIDAY_HELP = [
-  { title: "Hang Christmas lights", body: "Roofline, trees and porch lights up, and taken down after New Year's.", category: "handyman" },
+  { title: "Hang Christmas lights", body: "Roofline, trees and porch lights up, and taken down after New Year’s.", category: "handyman" },
   { title: "Decorate the house", body: "The tree, the mantel, wreaths and the boxes back up to the attic.", category: "events" },
   { title: "Holiday cleaning", body: "A deep clean before family comes, or after the party.", category: "cleaning" },
   { title: "Party setup and cleanup", body: "Tables, chairs and decorations set out, then everything put back.", category: "events" },

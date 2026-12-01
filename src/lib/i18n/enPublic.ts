@@ -104,7 +104,7 @@ export const enPublic = {
   // Walk 12-1 #163: /helprs (FindHelprs) in Spanish.
   "pub.helprs.intro": "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.",
   "pub.helprs.notReady": "Find a Helpr is still being switched on. Try again in a few minutes.",
-  "pub.helprs.offline": "Helprs near you show up here once you're back online.",
+  "pub.helprs.offline": "Helprs near you show up here once you’re back online.",
   "pub.helprs.byTown": "Find a Helpr by town",
   "pub.helprs.closeSearch": "Close search",
   "pub.helprs.skills": "Skills",
@@ -123,7 +123,7 @@ export const enPublic = {
   "pub.hol.moreNav": "More from the Holiday Hub",
   "pub.hol.hubLink": "Christmas lights and holiday events",
   "pub.hol.help0Title": "Hang Christmas lights",
-  "pub.hol.help0Body": "Roofline, trees and porch lights up, and taken down after New Year's.",
+  "pub.hol.help0Body": "Roofline, trees and porch lights up, and taken down after New Year’s.",
   "pub.hol.help1Title": "Decorate the house",
   "pub.hol.help1Body": "The tree, the mantel, wreaths and the boxes back up to the attic.",
   "pub.hol.help2Title": "Holiday cleaning",

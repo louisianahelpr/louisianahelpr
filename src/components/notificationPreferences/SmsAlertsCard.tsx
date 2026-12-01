@@ -127,7 +127,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       if (!optIn && pendingPhone && !optedIn) {
         const fresh = (await refetch()).data;
         if (fresh?.sms_opt_in) {
-          toast.success("Text alerts are on.");
+          toast.success(t("np.sms.onToast"));
           return;
         }
       }
@@ -141,7 +141,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       let res = await supabase.rpc("set_sms_consent", optIn ? { ...args, p_lang: getLang() } : args);
       if (optIn && res.error?.code === "PGRST202") res = await supabase.rpc("set_sms_consent", args);
       if (res.error) {
-        toast.error(rpcErrorMessage("set_sms_consent", res.error) ?? "We couldn't save that. Try again.");
+        toast.error(rpcErrorMessage("set_sms_consent", res.error) ?? t("np.sms.saveErr"));
         return;
       }
       const next = parseSmsConsent(res.data);
@@ -149,7 +149,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       // request is stored as PENDING (texts start on the phone's YES).
       const stored = optIn ? next.pending_phone !== null || next.sms_opt_in : !next.sms_opt_in && next.pending_phone === null;
       if (!stored) {
-        toast.error("We couldn't save that. Try again.");
+        toast.error(t("np.sms.saveErr"));
         return;
       }
       queryClient.setQueryData(smsConsentQueryKey(user.id), next);
@@ -157,8 +157,8 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       setAskStop(false);
       // One call (the suppressed-toast count only goes down: src/test/declutterHandoverConfirmationsShow.test.ts).
       toast.success(
-        optIn ? "Check your phone: reply YES and the 4-digit code in the text we just sent."
-          : cancellingRequest ? "Request cancelled. Text alerts stay off." : "Text alerts are off.",
+        optIn ? t("np.sms.checkPhone")
+          : cancellingRequest ? t("np.sms.cancelled") : t("np.sms.offToast"),
       );
     } finally {
       setSaving(false);
@@ -171,7 +171,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
     try {
       const res = await supabase.rpc("confirm_sms_code", { p_code: code.trim() });
       if (res.error) {
-        setCodeError(rpcErrorMessage("confirm_sms_code", res.error) ?? "We couldn't check that code. Try again, or reply YES and the code to our text.");
+        setCodeError(rpcErrorMessage("confirm_sms_code", res.error) ?? t("np.sms.codeCheckErr"));
         return;
       }
       const answer = (res.data ?? {}) as { status?: string; consent?: unknown };
@@ -184,9 +184,9 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
         return;
       }
       setCodeError(
-        answer.status === "too_many_tries" ? "Too many tries. Wait a day, then try again."
-          : answer.status === "phone_in_use" ? "This number already gets text alerts on another account."
-          : "That code didn't work. Check the newest text from us and try again.",
+        answer.status === "too_many_tries" ? t("np.sms.tooMany")
+          : answer.status === "phone_in_use" ? t("np.sms.inUse")
+          : t("np.sms.badCode"),
       );
     } finally {
       setSaving(false);
@@ -228,15 +228,15 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
         {isError ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>
-              {smsConsentLoadErrorMessage(loadError) ?? "We couldn't load your text alert settings."}
+              {smsConsentLoadErrorMessage(loadError) ?? t("np.sms.loadErr")}
             </p>
-            <Button variant="outline" size="sm" onClick={() => { void refetch(); }}>Try again</Button>
+            <Button variant="outline" size="sm" onClick={() => { void refetch(); }}>{t("np.sms.tryAgain")}</Button>
           </div>
         ) : loading ? (
           // Q2708: the loading box is the Off form's own size (a hidden copy under the pulse), so the card does not
           // grow when the read answers. Off is what most members see; the box used to be 96 px against the form's
           // ~280 px at 375, and the switches below jumped 185 px (CLS 0.16). No ids, no handlers: nothing to reach.
-          <div className="relative" role="status" aria-label="Loading text alert settings" data-testid="sms-alerts-loading">
+          <div className="relative" role="status" aria-label={t("np.sms.loading")} data-testid="sms-alerts-loading">
             <div className="invisible space-y-3" aria-hidden="true">
               <div className="space-y-1.5">
                 <Label className="text-ds-13 font-semibold">{t("np.sms.phone")}</Label>
@@ -255,11 +255,11 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
         ) : pendingPhone && !optedIn ? (
           <>
             <p className="text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
-              We texted <span className="font-semibold whitespace-nowrap">{formatUsPhone(pendingPhone)}</span>.
-              Reply <span className="font-semibold">YES</span> and the 4-digit code in that text (like YES 1234), or type the code here, to turn on alerts.
+              {t("np.sms.weTexted")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(pendingPhone)}</span>.{" "}
+              {t("np.sms.reply")} <span className="font-semibold">YES</span> {t("np.sms.replyRest")}
             </p>
             <div className="space-y-1.5">
-              <Label htmlFor={codeId} className="text-ds-13 font-semibold">Code from the text</Label>
+              <Label htmlFor={codeId} className="text-ds-13 font-semibold">{t("np.sms.codeLabel")}</Label>
               <div className="flex gap-2">
                 <Input
                   id={codeId}
@@ -274,7 +274,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
                   aria-describedby={codeError ? `${codeId}-error` : undefined}
                 />
                 <Button variant="primary" disabled={saving || code.length !== 4} onClick={() => { void confirmCode(); }}>
-                  Confirm
+                  {t("np.sms.confirm")}
                 </Button>
               </div>
               {codeError && (
@@ -284,23 +284,23 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
               )}
             </div>
             <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
-              Nothing else is sent to this number until the code is confirmed. No text after a few minutes? Check the number and try again.
+              {t("np.sms.nothingElse")}
             </p>
             <Button variant="outline" className="w-full" disabled={saving} onClick={() => { void save(false); }}>
-              Cancel this request
+              {t("np.sms.cancelReq")}
             </Button>
           </>
         ) : optedIn && inPrompt ? (
           <p className="text-ds-14" style={{ color: "hsl(var(--ink-deep))" }} role="status">
-            You're all set, texts go to <span className="font-semibold whitespace-nowrap">{formatUsPhone(consent?.phone_e164 ?? null)}</span>.
+            {t("np.sms.allSet")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(consent?.phone_e164 ?? null)}</span>.
           </p>
         ) : optedIn && justConfirmed ? (
           <>
             <p className="text-ds-14" style={{ color: "hsl(var(--ink-deep))" }} role="status">
-              You're all set, texts go to <span className="font-semibold whitespace-nowrap">{formatUsPhone(consent?.phone_e164 ?? null)}</span>.
+              {t("np.sms.allSet")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(consent?.phone_e164 ?? null)}</span>.
             </p>
             <Button variant="primary" className="w-full" onClick={() => setJustConfirmed(false)}>
-              Done
+              {t("np.sms.done")}
             </Button>
           </>
         ) : optedIn ? (
@@ -312,16 +312,16 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
               {t("np.sms.what")}
             </p>
             {askStop ? (
-              <div className="rounded-xl p-3 space-y-2" style={{ background: "hsl(var(--ink-deep) / 0.05)" }} role="group" aria-label="Stop text alerts?">
-                <p className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>Stop text alerts?</p>
-                <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>You won't get texts about messages or jobs.</p>
+              <div className="rounded-xl p-3 space-y-2" style={{ background: "hsl(var(--ink-deep) / 0.05)" }} role="group" aria-label={t("np.sms.stopQ")}>
+                <p className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("np.sms.stopQ")}</p>
+                <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>{t("np.sms.stopBody")}</p>
                 {/* App-wide rule (owner 11-01): in a side-by-side pair the primary sits on the RIGHT. */}
                 <div className="flex gap-2">
                   <Button variant="outline" className="flex-1" disabled={saving} onClick={() => { void save(false); }}>
-                    Stop
+                    {t("np.sms.stop")}
                   </Button>
                   <Button variant="primary" className="flex-1" disabled={saving} onClick={() => setAskStop(false)}>
-                    Keep them
+                    {t("np.sms.keep")}
                   </Button>
                 </div>
               </div>
@@ -343,7 +343,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
           <>
             {stoppedByReply && (
               <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>
-                Texts are off because you replied STOP. To turn them back on, reply START to any text from us.
+                {t("np.sms.stopped")}
               </p>
             )}
             <div className="space-y-1.5">

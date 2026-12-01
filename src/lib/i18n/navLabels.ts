@@ -14,6 +14,8 @@ const NAV_KEYS: Record<string, MsgKey> = {
   "/declutter": "nav.declutter",
   "/shops": "nav.shops",
   "/rentals": "nav.homes",
+  // Round 2 (audit 11-30 #8 rest): the rail's gift guides row read English in Spanish.
+  "/gift-guides": "nav.giftGuides",
 };
 
 /** "/profile" reads "You" in the dock and rail ("Profile" elsewhere); "/home" reads "Home" in the phone dock (F146)

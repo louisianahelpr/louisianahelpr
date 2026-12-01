@@ -14,6 +14,8 @@
  * Neither side can cancel a paid order (owner 2026-10-29, Q2477: "once they pay it can only be
  * rescheduled once. never cancelled."; migration 20261030002630 makes both cancel RPCs refuse).
  */
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -81,10 +83,10 @@ export function sellerDeliveryActions(b: SellerDeliveryBooking, now: number = Da
 }
 
 /** What each money moment says before it runs (the words window.confirm used to carry, plus "I got it", which had none). */
-const ASK = {
-  gotIt: { title: "Do you have it?", confirm: "I got it", cancel: "Not now", words: "After you tap I got it, you still have 24 hours to ask the seller for a refund if something is wrong. Then the sale is final and the seller is paid." },
-  notDelivered: { title: "It wasn't delivered?", confirm: "It wasn't delivered", cancel: "Not now", words: "We tell the seller now, and they have 24 hours to answer. If they don't, you get everything back, delivery included. If they say they delivered it, Louisiana Helpr looks at both sides." },
-} as const;
+/** Audit 12-1 #6: in the reader's language (dsd.*); #152: "we look at both sides", the problem copy's own voice. */
+const askWords = (ask: "gotIt" | "notDelivered") => ask === "gotIt"
+  ? { title: t("dhs.haveIt"), confirm: t("dhs.gotIt"), cancel: t("dhs.notNow"), words: t("dsd.gotItWords") }
+  : { title: t("dsd.notDeliveredQ"), confirm: t("dsd.notDelivered"), cancel: t("dhs.notNow"), words: t("dsd.notDeliveredWords") };
 
 /**
  * `problemOpen` (audit 1030 DB-2): a problem report is open on this order, so Louisiana Helpr decides before anyone is
@@ -199,21 +201,21 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
       <div className="flex flex-wrap gap-2" data-seller-delivery-actions="">
         {/* AUD31-2: past its window and never marked delivered, the delivery is late: "It wasn't delivered" leads (the
             main button) and "Ask for a new time" follows; "I got it" stays, after them, as an ordinary button. */}
-        {late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("notDelivered")}>It wasn't delivered</Button>}
-        {can.gotIt && !problemOpen && !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>I got it</Button>}
+        {late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>}
+        {can.gotIt && !problemOpen && !late && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>{t("dhs.gotIt")}</Button>}
         {/* Audit 11-10 F385: four equal outlined buttons hid which one was the move. Only a real move is a button
             ("Pick a time", "I got it", "It wasn't delivered"); "Ask for a new time" and "Report a problem" are text links. */}
         {can.askNewTime && !noShowWaiting && (b.status === "needs_time" && b.side === "buyer"
-          ? <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setMoving((m) => !m)}>Pick a time</Button>
-          : <Button type="button" variant="link" size="sm" disabled={busy} onClick={() => setMoving((m) => !m)}>Ask for a new time</Button>)}
-        {can.gotIt && !problemOpen && late && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>I got it</Button>}
-        {!problemOpen && <Button type="button" variant="link" size="sm" onClick={onProblem}>Report a problem</Button>}
+          ? <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setMoving((m) => !m)}>{t("dsd.pickTime")}</Button>
+          : <Button type="button" variant="link" size="sm" disabled={busy} onClick={() => setMoving((m) => !m)}>{t("dsd.askNewTime")}</Button>)}
+        {can.gotIt && !problemOpen && late && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setAsk("gotIt")}>{t("dhs.gotIt")}</Button>}
+        {!problemOpen && <Button type="button" variant="link" size="sm" onClick={onProblem}>{t("dpf.report")}</Button>}
       </div>
       {ask && (
-        <ConfirmSheet open title={ASK[ask].title} confirmLabel={ASK[ask].confirm} cancelLabel={ASK[ask].cancel} pending={busy} testId={`seller-delivery-${ask}`}
+        <ConfirmSheet open title={askWords(ask).title} confirmLabel={askWords(ask).confirm} cancelLabel={askWords(ask).cancel} pending={busy} testId={`seller-delivery-${ask}`}
           onClose={() => setAsk(null)}
           onConfirm={() => ({ gotIt, notDelivered })[ask].mutate(undefined, { onSettled: () => setAsk(null) })}>
-          {ASK[ask].words}
+          {askWords(ask).words}
         </ConfirmSheet>
       )}
       {moving && can.askNewTime && <NewTimePicker orderId={orderId} current={b} trade={trade} onDone={() => { setMoving(false); refresh(); }} />}

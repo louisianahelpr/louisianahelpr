@@ -14,6 +14,7 @@
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li> | <li>If they say they were there, Louisiana Helpr looks at both sides.</li>
  * @mutate src/components/declutter/DeclutterOrderBits.tsx | <p className="font-medium text-foreground">{t("dbk.door")}</p> | <p className="font-medium text-foreground">Pickup at the door</p>
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |     {t("dbk.remind")}</p>; |     We'll remind you 1 hour before.</p>;
+ * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>} | onClick={() => setAsk("notDelivered")}>It wasn't delivered</Button>}
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={reasons.map(([r, words]) => ({ value: r, label: words }))} />
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t("dpf.send")}</Button> | onClick={() => send.mutate()}>Send</Button>
@@ -63,7 +64,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
   });
 
   it("every new dbuy.co/rm/gift/rf/cx/end word has its Spanish twin, and es.ts carries it", () => {
-    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf|dhs|dbk)\./.test(k));
+    const keys = (Object.keys(enDeclBuy) as (keyof typeof enDeclBuy)[]).filter((k) => /^(dbuy\.(co|rm|gift|rf|cx|end)|dpf|dhs|dbk|dsd)\./.test(k));
     expect(keys.length).toBeGreaterThan(70);
     for (const k of keys) {
       expect(es[k], k).toBe(esDeclPanels[k]);
@@ -183,5 +184,14 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     const panel = blankComments(readFileSync("src/components/declutter/DeclutterBookingPanel.tsx", "utf8"));
     expect(panel).not.toMatch(/We'll remind you|"Move the |`Move the |"Pick a pickup time"|"Pickup booked\."/);
     expect(es["dbk.remind"]).toMatch(/^Le recordaremos 1 hora antes/);
+  });
+
+  it("the seller-delivery buyer panel's sheet and buttons read the dictionary; 'we look at both sides' (#152)", () => {
+    const src = blankComments(readFileSync("src/components/declutter/SellerDeliveryOrder.tsx", "utf8"));
+    expect(src).not.toMatch(/>(It wasn't delivered|I got it|Pick a time|Ask for a new time|Report a problem)<\/Button>/);
+    expect(src).not.toMatch(/Louisiana Helpr looks at both sides/);
+    expect(src).toContain("const askWords = (ask:");
+    expect(enDeclBuy["dsd.notDeliveredWords"]).toMatch(/we look at both sides\.$/);
+    expect(es["dsd.notDeliveredQ"]).toBe("¿No se lo entregaron?");
   });
 });

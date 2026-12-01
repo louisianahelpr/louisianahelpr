@@ -9,8 +9,14 @@
  * @mutate src/components/TrackerConfirmNote.tsx | {t("jw.dayPassed", { name: posterFirst })} | The day passed without a confirm. Message {posterFirst} or cancel the job.
  * @mutate src/pages/jobs/appliedJobCard/HelperPendingActions.tsx | label={withdrawingAppId === app.id ? t("jw.withdrawing") : t("jw.withdraw")} | label={withdrawingAppId === app.id ? "Withdrawing…" : "Withdraw"}
  * @mutate src/components/job-card/JobCardMetaRow.tsx | {t("jw.openMaps", { city })} | Open {city} in Maps
+ * @mutate src/pages/jobs/appliedJobCard/DirectionsButton.tsx | {wordInLang("jw.directions", "Directions")} | Directions
+ * @mutate src/pages/jobs/AppliedJobCard.tsx | eyebrow={t("jw.postedBy")} | eyebrow="Posted by"
+ * @mutate src/pages/jobs/appliedJobCard/ActiveJobSection.tsx | label={wordInLang("jw.cancelJob", "Cancel job")} | label="Cancel job"
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { blankComments } from "./helpers/blankNonCode";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ComponentProps } from "react";
@@ -21,6 +27,7 @@ const { TrackerConfirmNote } = await import("@/components/TrackerConfirmNote");
 const { JobStepOverflowChip } = await import("@/components/job-card/JobActionRow");
 const { HelperPendingActions } = await import("@/pages/jobs/appliedJobCard/HelperPendingActions");
 const { JobCardMetaRow } = await import("@/components/job-card/JobCardMetaRow");
+const { DirectionsButton } = await import("@/pages/jobs/appliedJobCard/DirectionsButton");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
 
 afterEach(() => { cleanup(); __resetLangForTests(); });
@@ -90,5 +97,25 @@ describe("audit 12-1 #3/#10: the Working card's expanded parts", () => {
     expect(text).toContain("Dirección del trabajo: ");
     expect(text).toContain("Abrir 12 Oak St, Lafayette, LA en Mapas");
     expect(text).not.toMatch(/Job address|in Maps|tap to open/);
+  });
+
+  it("the Directions chip: English as before, Spanish with no English", async () => {
+    render(<DirectionsButton location="12 Oak St, Lafayette, LA" />);
+    const a = document.querySelector("a") as HTMLElement;
+    expect(`${a.getAttribute("aria-label")}|${a.textContent}`).toBe("Directions — get directions to 12 Oak St, Lafayette, LA|Directions");
+    cleanup();
+    await spanish();
+    render(<DirectionsButton location="12 Oak St, Lafayette, LA" />);
+    const b = document.querySelector("a") as HTMLElement;
+    expect(`${b.getAttribute("aria-label")}|${b.textContent}`).toBe("Cómo llegar — indicaciones a 12 Oak St, Lafayette, LA|Cómo llegar");
+  });
+
+  it("the expanded card's Posted by eyebrow and the Helpr's Cancel job chip read the dictionary", () => {
+    const card = blankComments(readFileSync(join(process.cwd(), "src/pages/jobs/AppliedJobCard.tsx"), "utf8"));
+    const active = blankComments(readFileSync(join(process.cwd(), "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx"), "utf8"));
+    expect(card).toContain('eyebrow={t("jw.postedBy")}');
+    expect(card).not.toContain('eyebrow="Posted by"');
+    expect(active).toContain('label={wordInLang("jw.cancelJob", "Cancel job")}');
+    expect(active).not.toMatch(/label="Cancel job"\s+ariaLabel="Cancel this job\?/);
   });
 });

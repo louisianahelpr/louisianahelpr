@@ -212,7 +212,7 @@ function AppliedJobCardInner({
         userId={posterId}
         to={memberProfilePath(posterId)}
         name={app.posterName}
-        eyebrow="Posted by"
+        eyebrow={t("jw.postedBy")}
         onClick={(e) => e.stopPropagation()}
       />
     ) : null;

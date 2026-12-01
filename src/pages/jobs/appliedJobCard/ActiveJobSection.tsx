@@ -6,6 +6,7 @@ import { rpcErrorCode, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { supabase } from "@/integrations/supabase/client";
 import { JobActionChip } from "@/components/job-card/JobActionRow";
 import { MessageSquare, CalendarX2, AlertTriangle } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
 import { hapticError, hapticLight } from "@/lib/haptics";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -275,8 +276,8 @@ export function ActiveJobSection({
       <JobActionChip
         key="exit"
         icon={CalendarX2}
-        label="Cancel job"
-        ariaLabel="Cancel this job? See what happens if you cancel now"
+        label={wordInLang("jw.cancelJob", "Cancel job")}
+        ariaLabel={wordInLang("jw.cancelJobAria", "Cancel this job? See what happens if you cancel now")}
         tone="danger"
         onClick={() => setAbortOpen(true)}
       />

@@ -12,14 +12,13 @@
  * @mutate src/lib/browseShellCards.mjs |     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") + |     (emblem ? shellFooterHtml(emblem, now) : "") +
  */
 import { describe, expect, it } from "vitest";
-import { JSDOM } from "jsdom";
 import { readFileSync } from "node:fs";
 import { browseShellHtml } from "@/lib/browseShellCards.mjs";
 
 const NOW = Date.parse("2026-11-01T12:00:00Z");
 const ROW = { title: "Mow the front yard", category: "yard_work", budget: 85, location: "Lafayette, LA", status: "open", created_at: "2026-10-31T12:00:00Z" };
 const html = browseShellHtml([ROW, { ...ROW, title: "Haul a couch" }], NOW, { src: "/e.webp", srcset: "/e.webp 96w" });
-const doc = new JSDOM(html).window.document;
+const doc = new DOMParser().parseFromString(html, "text/html");
 const desktopOnly = (el: Element | null) => {
   const cls = (el?.getAttribute("class") ?? "").split(/\s+/);
   return cls.includes("hidden") && cls.includes("min-[900px]:block");

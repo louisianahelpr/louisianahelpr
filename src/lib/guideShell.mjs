@@ -82,7 +82,7 @@ export function guideShellOverlay(markup, css) {
  * src/lib/seoBodies.mjs) drew a second one, so the served HTML held two. With a shell on the page, the body's first
  * <h1> becomes an <h2>: one H1 per guide page. A page with no shell keeps the body's H1 (its only one).
  */
-export function seoBodyHeadingAsH2(html) {
+function seoBodyHeadingAsH2(html) {
   const start = html.indexOf('<main id="seo-page"');
   if (start < 0) return html;
   const open = html.indexOf("<h1>", start);

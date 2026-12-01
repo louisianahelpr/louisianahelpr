@@ -453,12 +453,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/profileEditForm/RecentWorkSection.tsx` | input×1 | file |  | Remove this photo |
 | `src/components/profile/ProfileLinkRow.tsx` | input×1 | text | 30 | profile-link-panel · profile-handle · profile-handle-hint |
 | `src/components/profile/SavedHelpersTab.tsx` | input×1 | search |  | Search saved Helprs · Search saved Helprs… · Close search · Filter saved Helprs by skill · Sort saved Helprs |
-| `src/components/profile/savedHelpersTab/SavedHelperCard.tsx` | textarea×1 |  | 500 | Private note about this Helpr · Remove from saved |
+| `src/components/profile/savedHelpersTab/SavedHelperCard.tsx` | textarea×1 |  | 500 |  |
 | `src/components/profile/SecurityTab.tsx` | input×1, select×1, checkbox/switch/radio×1 | email |  | new-email-input |
 | `src/components/profile/SettingsTab.tsx` | checkbox/switch/radio×2 |  |  |  |
 | `src/components/profile/ShakeToReportCard.tsx` | checkbox/switch/radio×1 |  |  | Shake to report a problem |
 | `src/components/profile/ShowInSearchSwitch.tsx` | checkbox/switch/radio×1 |  |  | show-in-search |
-| `src/components/profile/SupportInline.tsx` | input×2, textarea×1, select×7 | text, file | 120 | support-reason · Choose a topic · support-subject · support-message · support-message-error · Remove screenshot · take-the-tour-again |
+| `src/components/profile/SupportInline.tsx` | input×2, textarea×1, select×7 | text, file | 120 | support-reason · support-subject · support-message · support-message-error · take-the-tour-again |
 | `src/components/profile/TwoFactorCard.tsx` | input×2 | text | 6 | mfa-code-input · mfa-code-error · mfa-disable-input · mfa-disable-error |
 | `src/components/referral/EnterReferralCodeCard.tsx` | input×1 | text |  | referral-claim-answer · enter-referral-code-card · claimReferralCode · e.g. FUHNW3 |
 | `src/components/TimeRangeField.tsx` | input×1, date/calendar×1 | time |  | Choose start and end time |

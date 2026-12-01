@@ -745,7 +745,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 171,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -755,7 +755,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 178,
+      "line": 185,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -765,7 +765,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 201,
+      "line": 208,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -775,7 +775,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 234,
+      "line": 241,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -825,7 +825,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 72,
+      "line": 73,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -835,7 +835,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 144,
+      "line": 145,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -845,7 +845,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11136,7 +11136,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 169,
+      "line": 170,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11153,7 +11153,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 173,
+      "line": 174,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11163,7 +11163,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 206,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11173,7 +11173,7 @@
     },
     {
       "file": "src/components/profile/SupportInline.tsx",
-      "line": 246,
+      "line": 247,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

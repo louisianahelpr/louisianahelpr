@@ -88,7 +88,7 @@ describe("TurnstileField (Q1314)", () => {
     });
     const slow = new Promise((r) => setTimeout(() => r("still waiting"), 200));
     await expect(Promise.race([ref.current!.getToken(), slow])).resolves.toBeNull();
-    expect(screen.getByText("The security check didn't load.")).toBeTruthy();
+    expect(screen.getByText("The security check didn’t load.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /retry/i })).toBeTruthy();
   });
 

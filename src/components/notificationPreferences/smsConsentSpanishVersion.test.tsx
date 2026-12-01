@@ -60,8 +60,8 @@ async function optIn() {
 
 describe("Q2870: the text-alerts opt-in says which language its consent was shown in", () => {
   it("Spanish box: set_sms_consent is called with p_lang 'es'", async () => {
-    await ensureLangLoaded("es");
     setLang("es");
+    await ensureLangLoaded();
     await optIn();
     await waitFor(() => expect(setCalls()).toHaveLength(1));
     expect(setCalls()[0][1]).toEqual({ p_opt_in: true, p_phone: "3375550123", p_lang: "es" });

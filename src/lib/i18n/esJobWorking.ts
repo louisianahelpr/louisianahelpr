@@ -21,4 +21,13 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dayPassedNobody": "la persona que publicó este trabajo",
   "jw.confirmBelow": "Confirme el trabajo abajo para desbloquear el siguiente paso",
   "jw.jobDesc": "Descripción del trabajo",
+  "jw.page.apply": "Postularme",
+  "jw.page.viewApp": "Ver la postulación",
+  "jw.page.browse": "Explorar trabajos",
+  "jw.page.openInJobs": "Abrir en Trabajos",
+  "jw.page.addrLater": "La dirección se comparte cuando le ofrezcan el trabajo.",
+  "jw.page.applyTitle": "Postularse a este trabajo",
+  "jw.share.copied": "Enlace copiado",
+  "jw.share.share": "Compartir este trabajo",
+  "jw.share.copy": "Copiar un enlace a este trabajo",
 };

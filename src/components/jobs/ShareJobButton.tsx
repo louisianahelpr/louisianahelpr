@@ -236,8 +236,8 @@ export function ShareJobButton({
         size="icon"
         aria-label={
         copied
-          ? "Link copied to clipboard"
-          : (ariaLabel ?? (canNativeShare ? "Share this job" : "Copy a link to this job"))
+          ? wordInLang("jw.share.copied", "Link copied to clipboard")
+          : (ariaLabel ?? (canNativeShare ? wordInLang("jw.share.share", "Share this job") : wordInLang("jw.share.copy", "Copy a link to this job")))
       }
         disabled={sharing}
         onClick={handleShare}

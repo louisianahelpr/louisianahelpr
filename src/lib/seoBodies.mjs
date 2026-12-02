@@ -540,7 +540,7 @@ const INFO_PAGES = {
     name: TWENTY_FIVE_DAYS.name,
     h1: "25 Days of Louisiana Giveaways: December 1–25, 2026",
     intro:
-      "Every day from December 1 to December 25, 2026, Louisiana businesses give away gifts to Louisiana neighbors on Louisiana Helpr. It is free to enter. How to enter and the official rules are on the Louisiana Helpr Facebook post.",
+      "Every day from December 1 to December 25, 2026, Louisiana businesses give away gifts to Louisiana neighbors on Louisiana Helpr. It is free to enter. How to enter is on the Louisiana Helpr Facebook post. This giveaway isn't sponsored or run by Facebook.",
     links: [["/gift-guides/25-days-sponsors", "Gifts from our 25 Days sponsors"], ["/sponsor", "Become a sponsor"], ["/gift-guides", "Holiday gift guides"], ["/declutter", "Declutter"]],
   },
 };

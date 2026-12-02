@@ -13,6 +13,10 @@
 // @mutate scripts/lib/sensitiveReview.mjs |   return { rows, missing: rows.filter((r) => !r.review) }; |   return { rows, missing: [] };
 // @mutate scripts/lib/sensitiveReview.mjs |     if (Date.parse(c.date) < Date.parse(windowStart(since))) continue; |     if (true) continue;
 // @mutate scripts/check-sensitive-review.mjs | if (strict && (missing.length \|\| errors.length)) process.exit(1); | if (false) process.exit(1);
+// @mutate scripts/lib/sensitiveReview.mjs |     if (!review && patchOf && logByPatch && logByPatch.size) review = logByPatch.get(patchOf(c.sha)) ?? null; |
+// @mutate scripts/lib/sensitiveReview.mjs |       if (e.patch) byPatch.set(e.patch, |       if (false) byPatch.set(e.patch,
+// @mutate scripts/check-sensitive-review.mjs | ...(patch ? { patch } : {}) | ...{}
+// @mutate scripts/check-sensitive-review.mjs |   return out.trim().split(/\s+/)[0] ?? ""; |   return "0000000000000000000000000000000000000000";
 // @mutate .github/workflows/sensitive-review.yml |         run: node scripts/check-sensitive-review.mjs --range origin/main --strict |         run: node scripts/check-sensitive-review.mjs --range origin/main
 // @mutate .github/workflows/main-red-watch.yml |       - Sensitive review record\n |
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -152,6 +156,24 @@ describe("the CLI on a fixture repo", () => {
     const r = run("--range", "HEAD", "--strict");
     expect(r.out).toMatch(/\*\*0 with no recorded review/);
     expect(r.status).toBe(0);
+  });
+
+  // 2026-12-01: GitHub's rebase merge gave trains 2 and 3 new shas, and 7 commits reviewed on
+  // their PRs read "no recorded review" on main. The log line carries the diff's patch id.
+  it("a recorded review follows the same diff to a new sha (a rebase merge), and no other diff", () => {
+    const old = git("rev-parse", "HEAD");
+    git("-c", "commit.gpgsign=false", "commit", "-q", "--amend", "-m", "client money math, as the merge wrote it");
+    const rebased = git("rev-parse", "HEAD");
+    expect(rebased).not.toBe(old);
+    const same = run("--range", "HEAD", "--strict");
+    expect(same.out).toMatch(/3 touch a sensitive path, \*\*0 with no recorded review/);
+    expect(same.status).toBe(0);
+
+    const changed = commit("src/lib/payoutMath.ts", "client money math, a different diff");
+    const other = run("--range", "HEAD", "--strict");
+    expect(other.out).toMatch(/4 touch a sensitive path, \*\*1 with no recorded review/);
+    expect(other.out).toContain(changed.slice(0, 9));
+    expect(other.status).toBe(1);
   });
 });
 

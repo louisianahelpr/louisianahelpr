@@ -11,8 +11,15 @@
  *   - in the commit itself, as a trailer:  Sensitive-Review: lh-authz-rls: clean
  *     (or `Sensitive-Review: not-needed: <reason>` for e.g. a comment-only edit), or
  *   - after the fact, as a line in docs/reviews/sensitive-reviews.jsonl
- *     ({"sha", "reviewer", "verdict", "date"}), via
+ *     ({"sha", "reviewer", "verdict", "date", "patch"}), via
  *     `node scripts/check-sensitive-review.mjs record <sha> <reviewer> <verdict>`.
+ *
+ * A log line is found by its sha, or by its "patch": the commit's `git patch-id --stable`,
+ * which `record` stores. GitHub's rebase merge gives every commit a new sha, so a review
+ * recorded on the PR's commits was lost on main (2026-12-01: 7 reviewed commits of trains 2
+ * and 3 read "no recorded review"). The patch id is the same for the same diff under any
+ * sha, and differs once a line of the diff changes (a conflict resolved differently needs
+ * its own review). Only log lines that carry "patch" match this way.
  *
  * It REPORTS; it never blocks a push. Pure logic here, I/O in
  * scripts/check-sensitive-review.mjs, guard src/test/sensitiveReview.test.ts.
@@ -63,21 +70,27 @@ export function rejectedTrailerReviewers(message) {
     .concat([...String(message).matchAll(/^Sensitive-Review:(?!\s*[\w-]+\s*:\s*\S)/gim)].map(() => "(no reviewer named)"));
 }
 
-/** sha -> review from docs/reviews/sensitive-reviews.jsonl (bad lines are reported, not dropped). */
+/**
+ * sha -> review from docs/reviews/sensitive-reviews.jsonl (bad lines are reported, not dropped);
+ * byPatch: stable patch id -> review, for the lines that carry one.
+ */
 export function parseLog(text) {
   const bySha = new Map();
+  const byPatch = new Map();
   const errors = [];
   String(text).split("\n").forEach((line, i) => {
     if (!line.trim()) return;
     try {
       const e = JSON.parse(line);
       if (!/^[0-9a-f]{7,40}$/.test(e.sha ?? "") || !REVIEWERS.includes(e.reviewer) || !String(e.verdict ?? "").trim()) throw new Error("needs sha, a known reviewer and a verdict");
+      if (e.patch !== undefined && !/^[0-9a-f]{40}$/.test(e.patch)) throw new Error("patch must be a 40-hex git patch-id");
       bySha.set(e.sha, { reviewer: e.reviewer, verdict: e.verdict, via: "log" });
+      if (e.patch) byPatch.set(e.patch, { reviewer: e.reviewer, verdict: e.verdict, via: `log (same patch as ${e.sha.slice(0, 9)})` });
     } catch (err) {
       errors.push(`line ${i + 1}: ${err.message}`);
     }
   });
-  return { bySha, errors };
+  return { bySha, byPatch, errors };
 }
 
 const logLookup = (bySha, sha) => {
@@ -88,8 +101,10 @@ const logLookup = (bySha, sha) => {
 /**
  * commits: [{ sha, date (ISO), message, files: [path] }] — non-merge commits.
  * Returns the sensitive ones, each with its review or null.
+ * logByPatch + patchOf(sha): the same diff under a new sha (a rebase merge) keeps its logged
+ * review. patchOf is only asked about a sensitive commit that has no review by trailer or sha.
  */
-export function audit(commits, logBySha, { since = START_DATE } = {}) {
+export function audit(commits, logBySha, { since = START_DATE, logByPatch = null, patchOf = null } = {}) {
   const rows = [];
   for (const c of commits) {
     // Compared as instants, never as the committer's local date string: the same commit must
@@ -97,7 +112,9 @@ export function audit(commits, logBySha, { since = START_DATE } = {}) {
     if (Date.parse(c.date) < Date.parse(windowStart(since))) continue;
     const sensitive = c.files.filter(isSensitive);
     if (!sensitive.length) continue;
-    rows.push({ ...c, sensitive, review: trailerReview(c.message) ?? logLookup(logBySha, c.sha) });
+    let review = trailerReview(c.message) ?? logLookup(logBySha, c.sha);
+    if (!review && patchOf && logByPatch && logByPatch.size) review = logByPatch.get(patchOf(c.sha)) ?? null;
+    rows.push({ ...c, sensitive, review });
   }
   return { rows, missing: rows.filter((r) => !r.review) };
 }

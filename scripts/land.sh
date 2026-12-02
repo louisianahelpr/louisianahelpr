@@ -242,6 +242,9 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
   # the "Sensitive review record" workflow (15921ea17, 2026-09-27). Check only
   # the commits this push adds; record the review first
   # (node scripts/check-sensitive-review.mjs record <sha> <reviewer> <verdict>).
+  # The rebase merge gives these commits new shas on main: `record` stores the
+  # diff's patch id and the check matches on it, so the record follows the commit
+  # (2026-12-01: trains 2 and 3 lost 7 records that were keyed on the sha alone).
   node scripts/check-sensitive-review.mjs --range origin/main..HEAD --strict
 
   # A commit that names an open docs/OPEN.md item must update that item in the

@@ -35,6 +35,8 @@ const rendered = (loading = true) =>
 describe("Holiday Deals gets a server-drawn top (audit 12-1 #16)", () => {
   it("is not vacuous: cyber-monday is a live deals day the build renders and trims", () => {
     const days = LIVE_GUIDES_1121.filter((s) => dealDay(s) !== null);
+    // Inventory floor: the build draws a shell per live deals day; with none, nothing below is about a real page.
+    expect(days.length).toBeGreaterThan(0);
     expect(days).toContain("cyber-monday");
     expect(src("src/prerender/guideShells.tsx")).toContain("LIVE_GUIDES_1121.filter((s) => dealDay(s) !== null)");
     expect(src("scripts/prerender-static-pages.mjs")).toContain("for (const slug of mod.DEALS_SHELL_SLUGS) {");

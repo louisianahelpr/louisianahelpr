@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-Cposijr9.js"])))=>i.map(i=>d[i]);
+import{n as e}from"./rolldown-runtime-XKyaHtl9.js";import{ta as t}from"./app-shared-DNK2i9K2.js";import{c as n}from"./preload-helper-DodJttzY.js";var r=e({App:()=>i}),i=t(`App`,{web:()=>n(()=>import(`./web-Cposijr9.js`).then(e=>new e.AppWeb),__vite__mapDeps([0]))});export{r as n,i as t};

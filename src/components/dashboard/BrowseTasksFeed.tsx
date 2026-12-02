@@ -357,7 +357,7 @@ export function BrowseTasksFeed({
         const filtered = browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles });
         // Owner 11-13: a category chip alone on an empty group gets the group's own empty state, not "Clear filters".
         const chipGroup = JOB_CATEGORY_GROUPS.find((g) => g.id === filters.selectedCategory);
-        const groupTitle = browseGroupEmptyTitle({ groupLabel: !chipGroup ? null : chipGroup.id === "other" ? "other" : groupTileLabel(chipGroup), activeFilterCount: filters.activeFilterCount, searchQuery: filters.searchQuery });
+        const groupTitle = browseGroupEmptyTitle({ groupLabel: !chipGroup ? null : chipGroup.id === "other" ? "other" : groupTileLabel(chipGroup), groupId: chipGroup?.id, activeFilterCount: filters.activeFilterCount, searchQuery: filters.searchQuery });
         const narrowed = filters.hasFilters && !groupTitle;
         return (
       // The shared Browse empty state (owner, 2026-10-19: Homes' style, in the same place as every section's).

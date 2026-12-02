@@ -217,7 +217,7 @@ describe("one wallet: no screen promises a saved card is never charged automatic
     const recurring = block.match(/isRecurring\s*\?\s*tr\("([^"]+)"\)\s*:\s*tr\("([^"]+)"\)/);
     expect(recurring, "the switch's line must branch on isRecurring").not.toBeNull();
     const dict = readFileSync(join(REPO, "src/lib/i18n/enPostJob.ts"), "utf8");
-    const english = (key: string) => dict.match(new RegExp(`"${key.replace(/\./g, "\\.")}": "((?:[^"\\\\]|\\\\.)*)"`))?.[1] ?? "";
+    const english = (key: string) => dict.match(new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}": "((?:[^"\\\\]|\\\\.)*)"`))?.[1] ?? "";
     const [repeating, once] = [english(recurring![1]), english(recurring![2])];
     for (const line of [repeating, once]) expect(line).toMatch(/automatically where you turned on automatic charges/);
     expect(repeating).toMatch(/repeating job saves your card/);

@@ -27,9 +27,10 @@ describe("the saved-search limit is said, not 'try again' (SS-3)", () => {
     expect(savedSearchSaveError(null, FALLBACK)).toBe(FALLBACK);
   });
 
+  // The fallback may ride the Spanish switch (wordInLang("jh.ss.saveErr", ...), walk 12-1); the English words stay the same.
   it("both save screens use it", () => {
     for (const f of ["src/components/savedSearches/SaveSearchSheet.tsx", "src/components/SavedSearches.tsx"]) {
-      expect(readFileSync(resolve(ROOT, f), "utf8"), f).toMatch(/toast\.error\(savedSearchSaveError\(err, "We couldn't save your search/);
+      expect(readFileSync(resolve(ROOT, f), "utf8"), f).toMatch(/toast\.error\(savedSearchSaveError\(err, (?:wordInLang\("jh\.ss\.saveErr", )?"We couldn't save your search/);
     }
   });
 });

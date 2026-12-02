@@ -13,7 +13,7 @@
 // @mutate e2e/storageImageStub.ts |   for (const glob of STORAGE_IMAGE_GLOBS) await context.route(glob, answer); |   void answer;
 // @mutate e2e/storageImageStub.ts |   await route.fulfill({ status: 200, contentType: "image/png", body: PLACEHOLDER_PNG }); |   await route.continue();
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   STORAGE_IMAGE_GLOBS,
@@ -130,9 +130,11 @@ describe("e2e browsers answer PROD Storage photos themselves (2026-11-30 pooler 
     // `test` from prodTest; src/test/requestBudget.test.ts enforces that).
     const specs: string[] = [];
     const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
+      // One listing with file types, no stat before the read (CodeQL js/file-system-race).
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const name = entry.name;
         const p = join(dir, name);
-        if (statSync(p).isDirectory()) walk(p);
+        if (entry.isDirectory()) walk(p);
         else if (/\.spec\.ts$/.test(name) && /from "(\.\.?\/)+prodTest"/.test(readFileSync(p, "utf8"))) specs.push(p);
       }
     };

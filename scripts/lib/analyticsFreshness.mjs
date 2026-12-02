@@ -216,7 +216,7 @@ export const MISSING_MILESTONES = {
  */
 export const NOT_MONITORED = {
   // Flow audit 11-23 (A2/A3): the steps around the key events above, read by hand to see where people stop.
-  login_failed: "friction signal (method + reason code: credentials, transport, captcha, rate_limit, unconfirmed, provider_error); a rise with no login_succeeded is the alarm, read by hand",
+  login_failed: "friction signal (method + reason code: credentials, transport, captcha, rate_limit, unconfirmed, provider_error, or apple_<code> for an Apple ASAuthorizationError such as apple_1000); a rise with no login_succeeded is the alarm, read by hand",
   login_redirect_started: "funnel step: a web Google/Apple sign-in left for the provider; its return is counted by the app's session, read by hand",
   password_reset_requested: "funnel step before password_reset_sent",
   password_reset_failed: "friction signal (reason code: transport, captcha, rate_limit, server); zero is the good case",

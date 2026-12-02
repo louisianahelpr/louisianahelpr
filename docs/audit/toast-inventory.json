@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1267,
+    "calls": 1268,
     "files": 370,
-    "rendering": 1189,
+    "rendering": 1190,
     "suppressedByPolicy": 78,
     "byKind": {
       "confirmConsequential": 33,
       "errorToast": 14,
       "successToast": 8,
       "toast": 257,
-      "toast.error": 842,
+      "toast.error": 843,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 84,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 438,
       "template": 96,
-      "dynamic": 790,
+      "dynamic": 791,
       "jsx": 0
     }
   },
@@ -4612,7 +4612,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 200,
+      "line": 203,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -4640,7 +4640,17 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 205,
+      "line": 211,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"auth.appleUnavailable\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/auth/SocialAuthButtons.tsx",
+      "line": 213,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

@@ -41,6 +41,13 @@ vi.mock("@capgo/capacitor-social-login", () => ({
 const reportMock = vi.fn();
 vi.mock("@/lib/errorLogger", () => ({ report: (...args: unknown[]) => reportMock(...args) }));
 
+// Prod 12-01 sweep: login_failed / login_succeeded are read to tell a broken sign-in method from a device problem.
+const trackMock = vi.fn();
+vi.mock("@/lib/analytics", async (orig) => ({
+  ...(await orig<typeof import("@/lib/analytics")>()),
+  track: (...args: unknown[]) => trackMock(...args),
+}));
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
@@ -62,6 +69,7 @@ beforeEach(() => {
   rpcMock.mockReset();
   isNativePlatformMock.mockReset();
   isPluginAvailableMock.mockReset();
+  trackMock.mockReset();
 });
 
 async function load() {
@@ -380,5 +388,77 @@ describe("one account per person (Q446)", () => {
     const { continueAsNewAccount } = await load();
     expect(await continueAsNewAccount({ provider: "google", choiceId: "c-2", relay: false })).toEqual({ kind: "redirecting" });
     expect(signInWithOAuthMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * Prod-errors sweep 12-01: a real guest's Sign in with Apple failed on an iPhone with
+ * "The operation couldn't be completed. (com.apple.AuthenticationServices.AuthorizationError error 1000.)"
+ * (error_logs 77f779e1, 11-30). 1000 is ASAuthorizationError.unknown: Apple's own sheet failed before any token
+ * existed, typically on a device with no Apple Account signed in. The generic "give it another try?" sent the
+ * person round the same loop; the message now says what to check, and the code reaches login_failed.
+ * @mutate src/lib/socialAuth.ts | /AuthorizationError error (\d+)/ | /AuthorizationError error (\d{5})/
+ * @mutate src/lib/socialAuth.ts | reason: r.errorCode ?? "provider_error" | reason: "provider_error"
+ */
+describe("Apple's unknown error 1000 (prod 11-30, error_logs 77f779e1)", () => {
+  const APPLE_1000 =
+    "The operation couldn't be completed. (com.apple.AuthenticationServices.AuthorizationError error 1000.)";
+  beforeEach(() => {
+    isNativePlatformMock.mockReturnValue(true);
+    isPluginAvailableMock.mockReturnValue(true);
+    initializeMock.mockResolvedValue(undefined);
+    reportMock.mockReset();
+  });
+
+  it("is an error, not a cancel, and says what to check instead of 'try again'", async () => {
+    loginMock.mockRejectedValue(new Error(APPLE_1000));
+    const { signInWithProvider } = await load();
+    const result = await signInWithProvider("apple");
+    expect(result.kind).toBe("error");
+    if (result.kind !== "error") return;
+    expect(result.errorCode).toBe("apple_1000");
+    expect(result.message).toMatch(/Sign in with Apple isn.t available on this iPhone/);
+    expect(result.message).toMatch(/Apple Account in Settings/);
+    expect(result.message).not.toMatch(/try again|another try/i);
+    expect(signInWithIdTokenMock).not.toHaveBeenCalled();
+    expect(reportMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("also reads the plugin's plain-object rejection (Capacitor hands back { message })", async () => {
+    loginMock.mockRejectedValue({ message: APPLE_1000 });
+    const { signInWithProvider } = await load();
+    const result = await signInWithProvider("apple");
+    expect(result).toMatchObject({ kind: "error", errorCode: "apple_1000" });
+  });
+
+  it("login_failed carries Apple's code, not the fixed 'provider_error'", async () => {
+    loginMock.mockRejectedValue(new Error(APPLE_1000));
+    const { signInWithProvider } = await load();
+    await signInWithProvider("apple");
+    expect(trackMock).toHaveBeenCalledWith("login_failed", { method: "apple", reason: "apple_1000" });
+  });
+
+  it("another Apple code is carried too, and a Google failure stays provider_error", async () => {
+    loginMock.mockRejectedValueOnce(new Error("The operation couldn't be completed. (com.apple.AuthenticationServices.AuthorizationError error 1004.)"));
+    const { signInWithProvider } = await load();
+    const r = await signInWithProvider("apple");
+    expect(r).toMatchObject({ kind: "error", errorCode: "apple_1004" });
+    // Only 1000 gets the "not available on this iPhone" copy.
+    if (r.kind === "error") expect(r.message).toMatch(/Apple sign-in didn't work/);
+    loginMock.mockRejectedValueOnce(new Error("Unable to open Safari."));
+    await signInWithProvider("google");
+    expect(trackMock.mock.calls).toEqual([
+      ["login_failed", { method: "apple", reason: "apple_1004" }],
+      ["login_failed", { method: "google", reason: "provider_error" }],
+    ]);
+  });
+
+  it("I'm new here: a replayed token that signs in is counted as login_succeeded", async () => {
+    rpcMock.mockResolvedValue({ data: true, error: null });
+    signInWithIdTokenMock.mockResolvedValue({ error: null });
+    const { continueAsNewAccount } = await load();
+    expect(await continueAsNewAccount({ provider: "apple", choiceId: "c-1", relay: false, idToken: "apple-jwt" })).toEqual({ kind: "success" });
+    expect(trackMock).toHaveBeenCalledWith("login_succeeded", { method: "apple" });
+    expect(trackMock).toHaveBeenCalledTimes(1);
   });
 });

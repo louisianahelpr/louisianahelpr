@@ -331,7 +331,6 @@ export function ConversationList({
   const rowTakeover = selectMode ? (
     <span
       aria-hidden
-      data-testid="messages-select-title"
       className={embedded || isWebDesktop ? "flex-1" : "flex-1 font-display font-bold text-foreground text-headline-hero truncate leading-none min-w-0 py-2.5"}
     >
       {embedded || isWebDesktop ? null : listTitle}

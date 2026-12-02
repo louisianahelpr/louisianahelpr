@@ -14,7 +14,7 @@ import { TIER_META } from "@/components/profile/HelperTierBadge";
 afterEach(cleanup);
 
 // Tier 2 ("Trusted"): ID verified + payouts, 6 jobs at 4.9 from 4 reviews. Its highest career milestone is
-// "Rising star" (careerLadder.ts: 5 jobs), the one milestone chip the row draws.
+// "Rising star" (careerLadder.ts: 5 jobs, read 2026-12-02), the one milestone chip the row draws.
 function renderRow() {
   return render(
     <RecognitionRow
@@ -42,6 +42,7 @@ describe("#198 the badge popovers on /user/:id are plain sentences", () => {
     expect(TIER_META[2].description).toMatch(/^[A-Z]/);
   });
 
+  // The Top Rated wording quoted below is HelperTierBadge.tsx's as read on 2026-12-02.
   // @mutate src/components/profile/HelperTierBadge.tsx |     description: "25+ jobs delivered at a 4.8+ average.", |     description: "Top rung — 25+ jobs delivered at a 4.8+ average.",
   it("no rung's description carries a jargon lead-in or an em dash (Top Rated said 'Top rung —')", () => {
     for (const meta of Object.values(TIER_META)) {

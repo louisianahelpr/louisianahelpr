@@ -64,6 +64,9 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 // D2-1: the member's Declutter order chats (the list itself: declutterOrderTalkInbox.test.tsx). None unless a test sets some.
 const orderTalks: { rows: unknown[] } = { rows: [] };
 vi.mock("@/lib/declutter/orderTalk", () => ({ MY_ORDER_TALKS_KEY: ["declutter", "my-order-talks"], fetchMyOrderTalks: async () => orderTalks.rows }));
+// DB3-5: the member's cart lines (paid orders), read only on an empty Declutter chip. None unless a test sets some.
+const myCart: { rows: unknown[] } = { rows: [] };
+vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => myCart.rows }));
 // S2-016: the member's shop chats (the hook's shop part: shopTalksInMessages.test.tsx). None here.
 vi.mock("@/lib/shops/talkUnread", () => ({ SHOP_TALKS_SUMMARY_KEY: ["shops", "my-talks", "summary"], SHOP_TALKS_UNREAD_EVENT: "lh-shop-talks-unread", fetchShopTalkSummary: async () => ({ total: 0, unread: 0 }) }));
 vi.mock("@/lib/pinnedConversations", async (io) =>
@@ -419,7 +422,32 @@ describe("the screen", () => {
 });
 
 describe("D2-1 / F420: the Declutter chip and its order chats", () => {
-  afterEach(() => { orderTalks.rows = []; });
+  afterEach(() => { orderTalks.rows = []; myCart.rows = []; featureOn.declutter = false; });
+
+  // Walk 3 (12-1) DB3-5: buyer2 had 12 paid orders and no message yet; the Declutter chip said "No Declutter messages
+  // yet" over "Browse Declutter" and nothing pointed at the order, where Message the seller is.
+  // @mutate src/pages/messages/useMessageSections.tsx | if (section === "declutter" && hasOrderToMessage) { | if (section === "declutter" && false) {
+  // @mutate src/pages/messages/useMessageSections.tsx | l.my_side === "buyer" && l.status === "paid" && !!l.order_id && l.order_status !== "refunded" | l.my_side === "seller" && l.status === "cancelled_by_seller"
+  it("DB3-5: a buyer with a paid order and no chat yet is sent to Buying, not to browse", async () => {
+    featureOn.declutter = true;
+    myCart.rows = [{ line_id: "l1", my_side: "buyer", status: "paid", order_id: "o1", order_status: "paid", item_title: "Kids bike" }];
+    const { result } = renderHook(() => useMessageSections([JOB], [JOB]), { wrapper: wrap("/messages?section=declutter") });
+    await waitFor(() => expect(result.current.sectionEmpty?.action).toEqual({ label: "Go to Buying", to: "/declutter?tab=buying" }));
+    expect(result.current.sectionEmpty).toMatchObject({ title: "No Declutter messages yet", body: "To message a seller, open the order in Buying." });
+  });
+
+  it("DB3-5: with no paid order to message about (none, a seller's sale, a refunded or unpaid line) it still offers Browse Declutter", async () => {
+    featureOn.declutter = true;
+    myCart.rows = [
+      { line_id: "l1", my_side: "seller", status: "paid", order_id: "o1", order_status: "paid" },
+      { line_id: "l2", my_side: "buyer", status: "paid", order_id: "o2", order_status: "refunded" },
+      { line_id: "l3", my_side: "buyer", status: "in_cart", order_id: null, order_status: null },
+    ];
+    const { result } = renderHook(() => useMessageSections([JOB], [JOB]), { wrapper: wrap("/messages?section=declutter") });
+    await waitFor(() => expect(result.current.section).toBe("declutter"));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(result.current.sectionEmpty).toMatchObject({ body: "When you buy or sell an item, your chats with the other person will show up here.", action: { label: "Browse Declutter", to: "/declutter" } });
+  });
 
   it("with Declutter switched off, a member with an order chat keeps the Declutter chip (row 62), and its tab carries the rows", async () => {
     orderTalks.rows = [{ order_id: "o1" }];

@@ -18,11 +18,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import { tradeableListings } from "@/lib/declutter/trades";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 
 const state = {
   takes: true,
@@ -146,6 +147,48 @@ describe("Declutter trades, client (slice 2)", () => {
     renderButton();
     fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
     expect(await screen.findByText(/You have no listings up to trade/)).toBeTruthy();
+  });
+
+  // Walk 3 (12-1) DB3-2: with nothing to trade the sheet ended in a greyed "Send trade offer" that could never be
+  // pressed, and the line saying why sat under the pinned footer (the phone sheet has no bottom padding for the footer's
+  // -mb-4 to eat, so the footer overlapped the last 16 px). The way forward is the sheet's main button now.
+  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | {nothingToTrade ? ( | {false ? (
+  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | onClick={() => { setOpen(false); navigate(SELL_START_PATH); }} | onClick={() => { setOpen(false); }}
+  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | sm:pb-5 max-sm:mb-0" data-offer-trade-footer | sm:pb-5" data-offer-trade-footer
+  it("DB3-2: a buyer with nothing to trade gets a List an item button, not a dead Send", async () => {
+    const Where = () => <p data-where="">{useLocation().pathname}</p>;
+    render(
+      <QueryClientProvider client={(client = new QueryClient({ defaultOptions: { queries: { retry: false } } }))}>
+        <MemoryRouter>
+          <OfferTradeButton item={{ id: "want", title: "Lamp", accepts_trades: true }} userId="u1" />
+          <Where />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    const empty = await waitFor(() => {
+      const el = document.querySelector("[data-offer-trade-empty]");
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    expect(empty.textContent).toBe("You have no listings up to trade. List an item first.");
+    expect(screen.queryByRole("button", { name: "Send trade offer" })).toBeNull();
+    const footer = document.querySelector("[data-offer-trade-footer]") as HTMLElement;
+    const list = screen.getByRole("button", { name: "List an item" });
+    expect(footer.contains(list)).toBe(true);
+    expect(list).toBeEnabled();
+    // The phone sheet (.sheet-floor) has only the safe-area inset at its bottom: the footer keeps no negative margin there.
+    expect(footer.className.split(/\s+/)).toContain("max-sm:mb-0");
+    fireEvent.click(list);
+    await waitFor(() => expect(document.querySelector("[data-where]")!.textContent).toBe(SELL_START_PATH));
+  });
+
+  it("DB3-2: with a listing to trade the sheet still ends in Send trade offer", async () => {
+    state.mine = [{ id: "mine-1", title: "Table lamp", status: "live", current_price_cents: 1500 }];
+    renderButton();
+    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    expect(await screen.findByRole("button", { name: "Send trade offer" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "List an item" })).toBeNull();
   });
 
   it("the switches and the picker are wired in (Settings default, Manage listing, item page, new listing)", () => {

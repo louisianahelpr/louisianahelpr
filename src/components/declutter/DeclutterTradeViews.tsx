@@ -379,8 +379,11 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           buyer scrolls the choices, above the floating dock (AppShell's own bottom clearance; measured 11-07: a bottom-3
           bar sat under the dock at 375). lg: it sits in the summary column on the right. F361/F352 (audit 11-10): while
           Pay still waits on a choice above, the bar stays in place under the bill instead of floating over the very
-          choices and totals it points at; it sticks once Pay can be pressed. */}
-      <div className={`${payWaitsOn ? "" : "max-lg:sticky max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))] max-lg:z-20 "}max-lg:space-y-2 max-lg:rounded-2xl max-lg:border max-lg:border-border max-lg:bg-[hsl(var(--card))] max-lg:p-2 max-lg:shadow-md lg:space-y-3`} data-pay-bar="">
+          choices and totals it points at; it sticks once Pay can be pressed. Walk 3 (12-1) DB3-1: bottom-0, no dock
+          offset of its own. The page scroller (AppShell) already pads its bottom by safe area + dock (112 px measured
+          on a signed-in phone) and a sticky box is inset by that padding, so the old extra 96 px floated Pay 208 px up,
+          over the pickup choices (Chromium + WebKit, 375/390). At bottom-0 it rests 48 px above the dock. */}
+      <div className={`${payWaitsOn ? "" : "max-lg:sticky max-lg:bottom-0 max-lg:z-20 "}max-lg:space-y-2 max-lg:rounded-2xl max-lg:border max-lg:border-border max-lg:bg-[hsl(var(--card))] max-lg:p-2 max-lg:shadow-md lg:space-y-3`} data-pay-bar="">
       {!held && !opening && payWaitsOn && (
         <p id={`${addressId}-pay-waits`} className="text-ds-14 font-semibold text-foreground max-lg:px-2" data-pay-waits-on="">
           {payWaitsOn}

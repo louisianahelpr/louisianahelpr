@@ -39,6 +39,8 @@ const state = {
   openUntil: null as string | null,
   title: "Oak rocking chair" as string | null,
   photoPath: null as string | null,
+  noTalkRow: false,
+  cart: [] as Array<Record<string, unknown>>,
 };
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -61,6 +63,8 @@ vi.mock("@/lib/declutter/managerMode", () => ({
     return { data: new Map([...labelState.map].filter(([k]) => ids.includes(k))) };
   },
 }));
+// DB3-4: the order's own cart line (the read the order card makes), for a chat nobody has written in yet.
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyCart: async () => state.cart }));
 vi.mock("@/lib/declutter/orderTalk", () => ({
   MY_ORDER_TALKS_KEY: ["declutter", "my-order-talks"],
   fetchOrderTalk: async (id: string) => ({
@@ -73,7 +77,7 @@ vi.mock("@/lib/declutter/orderTalk", () => ({
       { id: "m2", mine: false, body: "Yes, after 9.", created_at: "2026-10-29T10:05:00Z" },
     ],
   }),
-  fetchMyOrderTalks: async () => [{ order_id: ORDER, side: state.side, title: state.title, photo_path: state.photoPath, last_at: "2026-10-29T10:05:00Z", last_mine: false, open: state.open }],
+  fetchMyOrderTalks: async () => state.noTalkRow ? [] : [{ order_id: ORDER, side: state.side, title: state.title, photo_path: state.photoPath, last_at: "2026-10-29T10:05:00Z", last_mine: false, open: state.open }],
   // A same-origin path: FallbackImg (safePhotoSrc) draws only our own photo URLs.
   orderTalkPhotoUrl: (r: { photo_path?: string | null }) => (r.photo_path ? `/photos-test/${r.photo_path}` : null),
   sendOrderMessage: async (_id: string, body: string) => {
@@ -110,6 +114,8 @@ beforeEach(() => {
   state.openUntil = null;
   state.title = "Oak rocking chair";
   state.photoPath = null;
+  state.noTalkRow = false;
+  state.cart = [];
   vi.mocked(toast.error).mockClear();
 });
 
@@ -225,6 +231,22 @@ describe("D2-1: the paid-order chat", () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     expect((await screen.findByText(/About “Oak rocking chair”/)).getAttribute("data-order-talk-item")).toBe("");
     expect(screen.getByRole("heading", { name: "Message the seller" })).toBeTruthy();
+  });
+
+  // Walk 3 (12-1) DB3-4: declutter_my_order_talks lists only chats that already hold a message, so a buyer writing the
+  // FIRST message saw no item named (measured 2026-12-01 as buyer2: 0 rows with 12 paid orders). The order's own cart line names it.
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | const itemRow = talkRow ?? (orderLine ? { title: orderLine.item_title, photo_path: orderLine.photo_path ?? null } : null); | const itemRow = talkRow;
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | cart.data?.find((l) => l.order_id === orderId) | cart.data?.find((l) => l.order_id !== orderId)
+  it("DB3-4: a chat with no message yet still names the order's item and shows its photo", async () => {
+    state.noTalkRow = true;
+    state.cart = [
+      { line_id: "l0", order_id: "99999999-9999-4999-8999-999999999999", item_title: "Blue lamp", photo_path: "items/lamp/1.jpg", status: "paid" },
+      { line_id: "l1", order_id: ORDER, item_title: "Kids bike 16 inch", photo_path: "items/bike/1.jpg", status: "paid" },
+    ];
+    renderAt(`/declutter?tab=buying&order_talk=${ORDER}`, <OrderTalkFromLink />);
+    expect((await screen.findByText(/About “Kids bike 16 inch”/)).getAttribute("data-order-talk-item")).toBe("");
+    expect(document.querySelector("[data-order-talk-photo]")?.getAttribute("src")).toBe("/photos-test/items/bike/1.jpg");
+    expect(screen.queryByText(/Blue lamp/)).toBeNull();
   });
 
   // Audit 11-10 F360e: "Pin a mini order header in the chat (photo, title, status, See the order)". The photo was the

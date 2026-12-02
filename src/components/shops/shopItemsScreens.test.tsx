@@ -28,7 +28,10 @@
  * @mutate src/components/shops/ShopItemEditor.tsx |         {d.readyNow && !hasOptions && ( |         {d.readyNow && (
  * @mutate src/components/shops/ShopItemEditor.tsx |         {hasOptions ? ( |         {false ? (
  * @mutate src/components/shops/ShopItemsSection.tsx |             hasOptions={!!open && !!options.data?.has(open.id)} |             hasOptions={false}
- * @mutate src/components/shops/ShopItemsList.tsx |           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}> |           <Button type="button" variant="outline" size="sm" onClick={() => undefined} disabled={items.isFetching}>
+ * @mutate src/components/shops/ShopItemsList.tsx |             onRetry={() => void items.refetch()} retryDisabled={items.isFetching} |             onRetry={() => undefined} retryDisabled={items.isFetching}
+ * Polish 12-02: the Items card's failed load is the shared ErrorState with its own title, and the card speaks Spanish.
+ * @mutate src/components/shops/ShopItemsList.tsx | title={t("shb.items.loadFailed")} | title="We couldn't load this."
+ * @mutate src/components/shops/ShopItemsList.tsx | text-foreground">{t("shb.items.title")}</h2> | text-foreground">Items</h2>
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |     mutationFn: (approve: boolean) => reviewShopItem(row.item_id, row.submitted_at, approve, approve ? null : note.trim()), |     mutationFn: (approve: boolean) => reviewShopItem(row.item_id, null, approve, approve ? null : note.trim()),
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |       // item_changed / item_not_pending: show the version waiting now.\n      void qc.invalidateQueries | void 0;\n      void qc.getQueryData
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |           <Button variant="outline" size="sm" onClick={() => void pending.refetch()} disabled={pending.isFetching}> |           <Button variant="outline" size="sm" onClick={() => undefined} disabled={pending.isFetching}>
@@ -227,6 +230,33 @@ describe("ShopItemsList (/shops/:id)", () => {
     renderWith(<ShopItemsList shopId="s1" />);
     fireEvent.click(within(await screen.findByRole("alert")).getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Fig candle")).toBeTruthy();
+  });
+
+  it("polish 12-02: a failed load is the shared error card, titled, with its reason and a Try again that fetches again", async () => {
+    api.fetchShopItems.mockRejectedValueOnce(new Error("shop_not_found")).mockResolvedValue([item()]);
+    renderWith(<ShopItemsList shopId="s1" />);
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("We couldn't load this shop's items.")).toBeTruthy();
+    expect(api.fetchShopItems).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Fig candle")).toBeTruthy();
+    expect(api.fetchShopItems).toHaveBeenCalledTimes(2);
+  });
+
+  it("polish 12-02: in Spanish the card's heading, error title and Try again are Spanish", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      api.fetchShopItems.mockRejectedValue(new Error("shop_not_found"));
+      renderWith(<ShopItemsList shopId="s1" />);
+      const alert = await screen.findByRole("alert");
+      expect(screen.getByRole("heading", { level: 2, name: "Artículos" })).toBeTruthy();
+      expect(within(alert).getByText("No pudimos cargar los artículos de esta tienda.")).toBeTruthy();
+      expect(within(alert).getByRole("button", { name: "Intentar otra vez" })).toBeTruthy();
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("L7: every home-food card carries one compact notice line, and the full statement shows once above the grid", async () => {

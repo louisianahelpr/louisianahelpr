@@ -27,8 +27,8 @@ describe("the header emblem is preloaded as the <img> renders it", () => {
     const imported = [...mark.matchAll(/from "@\/assets\/(helpr-logo-\d+\.webp)"/g)].map((m) => m[1]);
     expect(imported.length, "HelprMark imports no emblem files").toBeGreaterThan(1);
     for (const f of imported) expect(preload, `the preload does not name ${f}`).toContain(`/src/assets/${f}`);
-    const mdSizes = /size === "md" \? "(\d+px)"/.exec(mark)?.[1];
-    expect(mdSizes, "could not read HelprMark's md sizes").toBeTruthy();
-    expect(preload).toContain(`imagesizes="${mdSizes}"`);
+    const mdPx = /size === "md" \? (\d+) :/.exec(mark)?.[1];
+    expect(mdPx, "could not read HelprMark's md width").toBeTruthy();
+    expect(preload).toContain(`imagesizes="${mdPx}px"`);
   });
 });

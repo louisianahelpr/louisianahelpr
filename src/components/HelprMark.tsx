@@ -42,13 +42,24 @@ const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
 export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, hideEmblem = false, className = "", label = "Helpr home" }: HelprMarkProps) => {
   const s = sizeMap[size];
   const logoClass = emblemOnly ? emblemSizeMap[size] : s.logo;
+  /** The width the emblem is asked for, in CSS px (index.html's preload names the same). */
+  const emblemPx = size === "lg" ? 56 : size === "md" ? 40 : 32;
   const inner = (
     <>
       {!hideEmblem && (
       <img
         src={size === "lg" || emblemOnly ? helprLogoMd : helprLogoSm}
-        srcSet={`${helprLogoSm} 96w, ${helprLogoMd} 256w`}
-        sizes={size === "lg" ? "56px" : size === "md" ? "40px" : "32px"}
+        // Density (`x`) descriptors, never width (`w`) + `sizes`. Chromium
+        // registers an <img> with a `w` source on the document the moment
+        // `srcset` is set and lets go only when the node LEAVES the page, so
+        // an emblem React built and then threw away before placing it (a
+        // render that suspended) was held for the life of the tab, and the
+        // whole page built around it with it (PD-009: 309 nodes, measured
+        // 12-1). 96 / px and 256 / px are the densities `96w, 256w` had at
+        // `sizes` = px, so every screen picks the same file at the same size.
+        // The leading `1x` keeps a 1x screen on the small file: without a 1x
+        // entry the browser adds `src` as one, and `src` can be the large file.
+        srcSet={`${helprLogoSm} 1x, ${helprLogoSm} ${96 / emblemPx}x, ${helprLogoMd} ${256 / emblemPx}x`}
         alt="Helpr"
         // `.helpr-emblem` owns the filter (see index.css). It was an inline
         // `style` here, which is exactly why the mark vanished on dark

@@ -37,6 +37,7 @@ export const enJobWorking = {
   "jw.directionsAria": "Directions — get directions to {location}",
   "jw.cancelJob": "Cancel job",
   "jw.cancelJobAria": "Cancel this job? See what happens if you cancel now",
+  "jw.cancelReasonHint": "Write a short reason to cancel.",
   "jw.page.sos": "SOS — call 911 or share where you are",
   "jw.share.copied": "Link copied to clipboard",
   "jw.share.share": "Share this job",

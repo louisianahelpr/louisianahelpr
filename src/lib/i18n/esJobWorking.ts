@@ -32,6 +32,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.directionsAria": "Cómo llegar — indicaciones a {location}",
   "jw.cancelJob": "Cancelar trabajo",
   "jw.cancelJobAria": "¿Cancelar este trabajo? Vea qué pasa si cancela ahora",
+  "jw.cancelReasonHint": "Escriba un motivo breve para cancelar.",
   "jw.page.sos": "SOS — llame al 911 o comparta dónde está",
   "jw.share.copied": "Enlace copiado",
   "jw.share.share": "Compartir este trabajo",

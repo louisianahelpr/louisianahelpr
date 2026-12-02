@@ -37,6 +37,11 @@
  *     a Fire tablet's: the browser's redacted form of an error in a CROSS-ORIGIN script, with no message, no line and
  *     no stack. Our own scripts are same-origin module scripts, which always report their real error; so a bare
  *     "Script error." is never one of ours and cannot be traced. Only the bare form matches (anchored).
+ * Added 2026-12-01 (the lead's read-only SQL on error_logs, 30 days, ~/.lh-shots/prod-errors-1201/TRIAGE.md):
+ *   · "ResizeObserver loop completed with undelivered notifications.": 13 rows, 3 of them from real visitors. It is
+ *     the browser's notice that a resize callback changed layout and the rest waits for the next frame: nothing
+ *     broke and there is no stack to trace. "ResizeObserver loop limit exceeded" is the same notice in older
+ *     browsers' words (not seen in our rows; Sentry already ignores both, src/lib/sentry.ts ignoreErrors).
  */
 const ENVIRONMENT_NOISE: RegExp[] = [
   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
@@ -46,6 +51,7 @@ const ENVIRONMENT_NOISE: RegExp[] = [
   /evaluating 'window\.webkit\.messageHandlers/,
   /Invalid call to runtime\.sendMessage\(\)\. Tab not found/,
   /^(?:Error: )?Script error\.?$/,
+  /ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/,
 ];
 
 /** True when this message is one of the environment's own errors above. */

@@ -331,7 +331,7 @@ const DashboardGuest = () => {
         // quote one number.
         effectiveFee={TIER_PERKS.free.platformFeePercent}
         emptyStateCta={{
-          label: "Get pinged when a job lands",
+          label: wordInLang("pub.guest.notifyCta", "Get pinged when a job lands"),
           onClick: () => navigate(NOTIFY_SIGNUP_URL),
         }}
       />
@@ -361,11 +361,11 @@ const DashboardGuest = () => {
         <div className={emptyWrapperClass}>
           <EmptyState
             icon={WifiOff}
-            title="You're offline."
-            body="Open jobs will load here as soon as you're back online."
+            title={wordInLang("pub.guest.offlineTitle", "You're offline.")}
+            body={wordInLang("pub.guest.offlineBody", "Open jobs will load here as soon as you're back online.")}
             action={
               <Button variant="outline" size="sm" onClick={() => void refetch()}>
-                Try again
+                {wordInLang("core.tryAgain", "Try again")}
               </Button>
             }
           />
@@ -416,12 +416,12 @@ const DashboardGuest = () => {
             title={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).title
-                : "Nothing today, neighbor."
+                : wordInLang("pub.guest.emptyTitle", "Nothing today, neighbor.")
             }
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon."
+                : wordInLang("pub.guest.emptyBody", "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.")
             }
             action={
               <GuestEmptyStateActions

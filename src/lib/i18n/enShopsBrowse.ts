@@ -60,6 +60,17 @@ export const enShopsBrowse = {
   "shb.ord.withdrawing": "Withdrawing…",
   "shb.ord.keep": "Keep it",
   "shb.ord.myOrders": "My orders",
+  // What Stripe's return to /shops/orders says (ShopMyOrdersView checkoutReturnToast).
+  "shb.ord.sentToast": "Order sent. The shop has 24 hours to answer; your card is held, not charged.",
+  "shb.ord.preorderToast": "Preorder placed. Your card was charged in full; the shop has it ready by its ready-by date.",
+  "shb.ord.boughtToast": "Thanks for your order. Your download shows on the order below once the payment goes through.",
+  "shb.ord.paidToast": "The rest of your custom order is paid.",
+  // A shop's page: the Items card (ShopItemsList) and the profile cards (ShopProfile).
+  "shb.items.title": "Items",
+  "shb.items.loadFailed": "We couldn't load this shop's items.",
+  "shb.profile.hours": "Hours",
+  "shb.profile.photos": "Photos",
+  "shb.profile.noItems": "No items listed yet.",
   "shb.rev.shows": "Reviews show once you both leave one, or after 14 days.",
   "shb.rev.thanks": "Thanks. Reviews show once you both leave one, or after 14 days.",
   "shb.rev.sent": "Review sent. Reviews show once you both leave one, or after 14 days.",

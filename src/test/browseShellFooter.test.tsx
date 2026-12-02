@@ -41,7 +41,9 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
     // Inside App.tsx's LucideProvider, as the app draws it (Q2027: one icon weight).
     const real = renderToStaticMarkup(<LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke><MemoryRouter><Footer /></MemoryRouter></LucideProvider>);
     const slotted = real
-      .replace(`src="${helprLogoMd}" srcSet="${helprLogoSm} 96w, ${helprLogoMd} 256w"`, 'src="__EMBLEM_SRC__" srcset="__EMBLEM_SRCSET__"')
+      // The app's emblem names its files by density (emblemSourcesAreDensityDescribed.test.tsx); the drawn copy
+      // is parsed straight into the page and carries the preload's own `w` list with sizes="40px". Same two files.
+      .replace(`src="${helprLogoMd}" srcSet="${helprLogoSm} 1x, ${helprLogoSm} ${96 / 40}x, ${helprLogoMd} ${256 / 40}x"`, 'src="__EMBLEM_SRC__" srcset="__EMBLEM_SRCSET__" sizes="40px"')
       .replace(`© ${new Date().getFullYear()} `, "© __YEAR__ ");
     expect(slotted, "Footer.tsx changed: paste this string into SHELL_FOOTER_HTML").toBe(SHELL_FOOTER_HTML);
     expect(SHELL_FOOTER_HTML.length).toBeGreaterThan(3000);

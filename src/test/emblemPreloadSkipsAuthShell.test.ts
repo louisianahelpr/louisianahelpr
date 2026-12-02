@@ -130,6 +130,6 @@ describe("the header-emblem preload skips pages that draw no emblem", () => {
     expect(listIn(html, "cardEmblem")).toEqual(routesFor(card));
     expect(html).toMatch(/cardEmblem\.indexOf\(path\) !== -1\) link\.setAttribute\("imagesizes", "56px"\);\s*if \(link && noEmblem\.indexOf\(path\) === -1\) link\.media = "all";/);
     // The <img> asks for 56px too, so the preload and the img pick the same file.
-    expect(read("src/components/HelprMark.tsx")).toMatch(/sizes=\{size === "lg" \? "56px"/);
+    expect(read("src/components/HelprMark.tsx")).toMatch(/emblemPx = size === "lg" \? 56 :/);
   });
 });

@@ -12,7 +12,7 @@
  */
 import { lazy, Suspense, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { JobsNearYouList, useJobsNearYou } from "./FirstJobHome";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
@@ -39,9 +39,9 @@ export function NearYouBlock({ userId, sell }: { userId: string | undefined; sel
       <JobsNearYouList
         jobs={near.data ?? []}
         seeAll={
-          <Button type="button" variant="link" size="sm" onClick={() => navigate("/jobs")} className="px-1 -my-2 text-ds-13 font-bold text-primary">
+          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
-          </Button>
+          </InlineTextButton>
         }
       />
       {sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} max={4} /></Suspense>}
@@ -59,9 +59,9 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
       <JobsNearYouList
         jobs={near.data ?? []}
         seeAll={
-          <Button type="button" variant="link" size="sm" onClick={() => navigate("/jobs")} className="px-1 -my-2 text-ds-13 font-bold text-primary">
+          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
-          </Button>
+          </InlineTextButton>
         }
       />
       {sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} /></Suspense>}

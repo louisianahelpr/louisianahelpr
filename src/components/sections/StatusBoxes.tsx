@@ -178,7 +178,7 @@ export function GroupSection({
           {count !== undefined && <span className="ml-1.5 text-foreground/70">{count}</span>}
         </h2>
         {onSeeAll && (
-          <InlineTextButton onClick={onSeeAll} className="text-ds-13 font-semibold text-primary">
+          <InlineTextButton onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary">
             {seeAllLabel}
           </InlineTextButton>
         )}

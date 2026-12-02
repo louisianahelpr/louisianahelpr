@@ -14,7 +14,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { supabase } from "@/integrations/supabase/client";
 import { readItems } from "@/lib/declutter/myReads";
 import { fetchPhotos, photoCardUrl, type DeclutterItem } from "@/lib/declutter/api";
@@ -95,7 +95,7 @@ export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userI
     <section aria-label={t("home.ns.forSale")} data-home-for-sale="" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("home.ns.forSale")}</h2>
-        <Button type="button" variant="link" size="sm" onClick={() => navigate("/declutter")} className="px-1 -my-2 text-ds-13 font-bold text-primary">{t("home.ns.seeAll")}</Button>
+        <InlineTextButton onClick={() => navigate("/declutter")} className="tap-44 text-ds-13 font-semibold text-primary">{t("home.ns.seeAll")}</InlineTextButton>
       </div>
       <ul className="flex gap-3 overflow-x-auto snap-x pb-1 [scrollbar-width:none]">
         {shown.map(({ item }) => (

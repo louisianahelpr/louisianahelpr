@@ -252,7 +252,7 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
         )}
       </Button>
       {unavailable && (
-        <p role="alert" data-apple-unavailable="" className="-mt-2 text-center text-ds-13 font-sans text-destructive">
+        <p role="alert" data-apple-unavailable="" className="-mt-2 text-center text-ds-13 font-sans text-destructive-ink">
           {t("auth.appleUnavailable")}
         </p>
       )}

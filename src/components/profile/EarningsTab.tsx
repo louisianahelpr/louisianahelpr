@@ -535,8 +535,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                 href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
                 target="_blank"
                 rel="noopener noreferrer"
-                // Audit 11-30 #92: a 44px-tall target in the link colour, not a faint 18px word.
-                className="link-standard whitespace-nowrap inline-flex min-h-11 items-center align-middle font-semibold"
+                // Audit 11-30 #92: a 44px target in the link colour, not a faint 18px word. Polish 12-02 #174/#201:
+                // the 44px comes from `tap-44` (an ::after hit area), so the line keeps its height and the note's
+                // spacing stays even (min-h-11 on an inline-flex link stretched that one line).
+                className="link-standard whitespace-nowrap tap-44 font-semibold"
               >
                 {t("mny.learnMore")}
               </a>

@@ -13,8 +13,12 @@
  * @mutate src/pages/search/SearchStart.tsx |                 <SavedSearchNewPill n={counts.data?.get(s.id) ?? 0} />\n |
  * @mutate src/pages/search/SearchStart.tsx | onClick={() => openSaved(s)} |
  * @mutate src/pages/search/SearchStart.tsx |     if (!userId \|\| !(counts.data?.get(s.id) ?? 0)) return; |     return;
+ *
+ * #184 (polish 12-2): in Spanish the Declutter chips were Spanish but the five Jobs chips stayed English.
+ * @mutate src/pages/search/SearchStart.tsx | label: wordInLang(`jc.${c.value}`, c.label), to: | label: c.label, to:
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -151,5 +155,21 @@ describe("search with nothing typed starts somewhere (Q2645)", () => {
     expect(within(recent).getByRole("link", { name: "porch swing" })).toHaveAttribute("href", "/search?q=porch%20swing");
     expect(screen.getByTestId("search-start").firstElementChild?.nextElementSibling).toBe(recent);
     localStorage.removeItem("helpr:search-history");
+  });
+});
+
+describe("#184: the Jobs chips speak Spanish in Spanish", () => {
+  afterEach(() => __resetLangForTests());
+  it("Limpieza and Mudanzas under Jobs, no Cleaning", async () => {
+    __resetLangForTests();
+    setLang("es");
+    await ensureLangLoaded();
+    mount("/search");
+    const cats = await screen.findByRole("region", { name: "Ver por categoría" });
+    const jobs = cats.querySelector('[data-category-group="jobs"]');
+    expect(jobs, "Jobs chip group").not.toBeNull();
+    expect(within(jobs as HTMLElement).getByRole("link", { name: "Limpieza" })).toHaveAttribute("href", "/jobs?tab=browse&cat=cleaning");
+    expect(within(jobs as HTMLElement).getByRole("link", { name: "Mudanzas" })).toBeInTheDocument();
+    expect(within(jobs as HTMLElement).queryByRole("link", { name: "Cleaning" })).toBeNull();
   });
 });

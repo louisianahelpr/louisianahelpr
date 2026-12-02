@@ -15,6 +15,7 @@ import { useArrivalGate } from "@/hooks/useArrivalGate";
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enDeclutter";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { MsgKey } from "@/lib/i18n/en";
 
 /** How many saved searches the first screen lists; the rest stay in You › Settings › Saved searches. */
@@ -61,7 +62,7 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
       });
   };
   const groups: { key: string; title: string; chips: { key: string; label: string; to: string }[] }[] = [
-    { key: "jobs", title: t("nav.jobs"), chips: JOB_CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `jobs-${c.value}`, label: c.label, to: jobsCategoryHref(c.value, signedIn) })) },
+    { key: "jobs", title: t("nav.jobs"), chips: JOB_CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `jobs-${c.value}`, label: wordInLang(`jc.${c.value}`, c.label), to: jobsCategoryHref(c.value, signedIn) })) },
     ...(declutterOn ? [{ key: "declutter", title: t("nav.declutter"), chips: CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `declutter-${c.key}`, label: t(`decl.cat.${c.key}` as MsgKey), to: `/declutter?cat=${c.key}` })) }] : []),
   ];
   // Read once per visit: the list only changes when a search is run, which leaves this screen.

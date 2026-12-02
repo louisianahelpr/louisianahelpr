@@ -197,11 +197,21 @@ describe("blockUser", () => {
     rpcMock.mockResolvedValue({ data: null, error: { message: "RLS denied", code: "42501" } });
     const result = await blockUser("blocker", "blocked");
     expect(result.ok).toBe(false);
-    expect(result.error).toBe("RLS denied");
+    // audit-1201 #193: the raw database text stays in report(), never on screen.
+    expect(result.error).toBe("Couldn't block this person — try again?");
     expect(fromMock).not.toHaveBeenCalledWith("jobs");
     expect(reportMock).toHaveBeenCalledOnce();
     const [, opts] = reportMock.mock.calls[0];
     expect((opts as { tags: { source: string } }).tags.source).toBe("userBlocks.blockUserAndSettle");
+  });
+
+  it("audit-1201 #193: an unmapped database error shows the plain sentence, never the raw text", async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { message: "cannot execute INSERT in a read-only transaction" } });
+    const result = await blockUser("blocker", "blocked");
+    expect(result.ok).toBe(false);
+    expect(result.error).toBe("Couldn't block this person — try again?");
+    expect(result.error).not.toMatch(/INSERT/);
+    expect(reportMock).toHaveBeenCalledOnce();
   });
 
   it("explains the merge-to-deploy window on PGRST202 instead of a raw error", async () => {

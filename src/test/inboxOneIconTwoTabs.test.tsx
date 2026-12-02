@@ -19,6 +19,7 @@
  * @mutate src/components/inbox/InboxTabs.tsx |             role="tab"\n | \n
  * @mutate src/components/inbox/withInbox.tsx |   if (tab === "notifications") { |   if (false) {
  * @mutate src/components/inbox/InboxTabs.tsx |     rememberInboxTab(next);\n | \n
+ * @mutate src/components/inbox/InboxTabs.tsx |             {x.count > 0 && " "}\n | \n
  * @mutate src/components/messages/ConversationList.tsx |   const listTitle = inInbox ? t("inbox.title") : t("msg.title"); |   const listTitle = t("msg.title");
  * @mutate src/components/messages/ConversationList.tsx | search={isWebDesktop \|\| inInbox ? undefined : phoneSearchRow} /> | search={isWebDesktop ? undefined : phoneSearchRow} />
  * @mutate src/components/messages/ConversationList.tsx |       {inInbox && <div className="shrink-0 pt-2">{phoneSearchRow}</div>}\n | \n
@@ -159,6 +160,9 @@ describe("the Inbox page: two tabs, deep links by ?tab=", () => {
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.getAttribute("aria-label"))).toEqual(["Messages, 2 unread", "Notifications, 5 unread"]);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual(["true", "false"]);
+    // WCAG 2.5.3 (axe label-content-name-mismatch, a11y-prod /messages 12-01): axe reads the tab's drawn text, the
+    // aria-hidden count included, so the word and the count are two words ("Messages 2"), never one ("Messages2").
+    expect(tabs.map((t) => t.textContent)).toEqual(["Messages 2", "Notifications 5"]);
     // 44px: the shared Button's size="sm" is h-11 (a hand-set min-h on a Button fails local/no-button-height-override).
     for (const t of tabs) expect(t.className, "44px tab").toMatch(/(^|\s)h-11(\s|$)/);
     expect(lastInboxTab()).toBe("messages");

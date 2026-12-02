@@ -73,6 +73,9 @@ export function InboxTabs({ tab }: { tab: InboxTab }) {
             )}
           >
             <span className="whitespace-nowrap">{x.label}</span>
+            {/* A real space between the word and its count: axe reads the drawn text, the aria-hidden count included,
+                and "Messages10" is not in the name "Messages, 10 unread" (WCAG 2.5.3). The flex row draws no space. */}
+            {x.count > 0 && " "}
             {x.count > 0 && (
               <span
                 aria-hidden

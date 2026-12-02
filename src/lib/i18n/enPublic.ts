@@ -62,10 +62,10 @@ export const enPublic = {
   "pub.goBack": "Go back",
   // Polish 12-02 #185: the dead-end cards for an old or hidden profile / booking link (PublicProfilePage,
   // BookHelprPage, PublicProfileForward's BookHelprRoute), drawn through wordInLang so English stays these words.
-  "pub.profileGone.title": "This profile isn't available",
-  "pub.profileGone.body": "The link may be old, or this profile isn't public right now.",
-  "pub.helprGone.title": "This Helpr isn't available",
-  "pub.helprGone.bodyPostJob": "The link may be old, or this profile isn't public right now. You can still post a job for anyone nearby.",
+  "pub.profileGone.title": "This profile isn’t available",
+  "pub.profileGone.body": "The link may be old, or this profile isn’t public right now.",
+  "pub.helprGone.title": "This Helpr isn’t available",
+  "pub.helprGone.bodyPostJob": "The link may be old, or this profile isn’t public right now. You can still post a job for anyone nearby.",
   "pub.bookTitle": "Book a Helpr",
   "pub.jobsLink": "Jobs", // audit 11-30 Low #61: the 404 link row
   "pub.notFoundMore": "More places",
@@ -119,8 +119,8 @@ export const enPublic = {
   // Polish 12-2: guest /browse's no-jobs, offline and map words (DashboardGuest.tsx).
   "pub.guest.emptyTitle": "Nothing today, neighbor.",
   "pub.guest.emptyBody": "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.",
-  "pub.guest.offlineTitle": "You're offline.",
-  "pub.guest.offlineBody": "Open jobs will load here as soon as you're back online.",
+  "pub.guest.offlineTitle": "You’re offline.",
+  "pub.guest.offlineBody": "Open jobs will load here as soon as you’re back online.",
   "pub.guest.notifyCta": "Get pinged when a job lands",
   "pub.helprs.noneTitle": "No Helprs match yet",
   "pub.helprs.noneBody": "Try another skill or a nearby town. You can also post the job to everyone.",

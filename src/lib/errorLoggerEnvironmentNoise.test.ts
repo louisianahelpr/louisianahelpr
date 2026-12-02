@@ -14,6 +14,7 @@
  * @mutate src/lib/clientNoise.ts |   /Invalid call to runtime\.sendMessage\(\)\. Tab not found/, |
  * @mutate src/lib/clientNoise.ts |   /^(?:Error: )?Script error\.?$/, |
  * @mutate src/lib/clientNoise.ts |   /^(?:Error: )?Script error\.?$/, |   /Script error/,
+ * @mutate src/lib/clientNoise.ts |   /ResizeObserver loop (?:limit exceeded\|completed with undelivered notifications)/, |
  * @mutate src/lib/errorLogger.ts |   if (!isNetworkFailure(err)) return opts; |   return opts;
  * @mutate src/lib/errorLogger.ts |   if (now - lastTransportRowAt < TRANSPORT_BURST_MS) return null; |
  * @mutate src/lib/errorLogger.ts |   return { ...opts, severity, localOnly: true }; |   return { ...opts, severity };
@@ -45,7 +46,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("environment errors never reach error_logs or Sentry", () => {
   it("there are environment patterns at all (inventory floor)", () => {
-    expect(ENVIRONMENT_NOISE_COUNT).toBeGreaterThan(6);
+    expect(ENVIRONMENT_NOISE_COUNT).toBeGreaterThan(7);
   });
 
   it.each([
@@ -60,12 +61,20 @@ describe("environment errors never reach error_logs or Sentry", () => {
     ["Safari web extension", "Invalid call to runtime.sendMessage(). Tab not found."],
     // Q2844: the redacted cross-origin error (no message, line or stack), from in-app WebViews.
     ["redacted cross-origin script error", "Script error."],
+    ["ResizeObserver loop notice (Chrome, Safari)", "ResizeObserver loop completed with undelivered notifications."],
+    ["ResizeObserver loop notice (older wording)", "ResizeObserver loop limit exceeded"],
   ])("%s is dropped", async (_what, message) => {
     report(new Error(message), { tags: { source: "unhandledrejection" } });
     report(new Error("a real bug"), { tags: { source: "floor" } });
     const rows = await loggedRows();
     expect(rows.map((r) => r.message)).toEqual(["a real bug"]);
     expect(sentrySpy.mock.calls.map((c) => (c[0] as Error).message)).toEqual(["a real bug"]);
+  });
+
+  it("only the browser's loop notice is noise: another ResizeObserver error still logs", async () => {
+    report(new Error("ResizeObserver is not defined"), { tags: { source: "floor" } });
+    const rows = await loggedRows();
+    expect(rows.map((r) => r.message)).toEqual(["ResizeObserver is not defined"]);
   });
 
   it("only the BARE \"Script error.\" is noise: a real message that mentions it still logs", async () => {

@@ -52,7 +52,13 @@ export function rpcData<T>(result: { data: T; error: { message: string } | null;
     unwrap(result);
   } catch (thrown) {
     const e = thrown as Error & { userMessage?: string; designedRefusal?: boolean };
-    const msg = words(thrown);
+    let msg: string | null = null;
+    try {
+      msg = words(thrown);
+    } catch {
+      // The words lookup failed: the database's error still goes out, wordless, so the log names the real failure
+      // (a TypeError from here once replaced it, error_logs 3332f98d).
+    }
     // A code with copy is a designed refusal (rate limit, open limit, ...): the member reads the words, and
     // queryClient's cache hooks do not log it as a defect (Q1882). An unmapped error keeps being reported.
     if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true });
@@ -232,7 +238,9 @@ export async function fetchSellerListedCount(sellerId: string): Promise<number> 
 export async function fetchSoldItemCard(itemId: string): Promise<{ title: string; photo_id: string | null } | null> {
   const res = await supabase.rpc("declutter_sold_item_card", { p_item_id: itemId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_sold_item_card")) return null;
-  const card = rpcData(res as never, (e) => rpcErrorMessage("declutter_sold_item_card" as never, e)) as { title?: unknown; photo_id?: unknown } | null;
+  // The function raises no codes (20261109194234), so it has no RPC_ERROR_COPY entry and no words to look up: a
+  // failed read throws the database's own error. If it ever raises one, rpcErrorCopyCoverage asks for copy and wiring.
+  const card = rpcData(res as never, () => null) as { title?: unknown; photo_id?: unknown } | null;
   if (!card || typeof card.title !== "string") return null;
   return { title: card.title, photo_id: typeof card.photo_id === "string" ? card.photo_id : null };
 }

@@ -127,7 +127,9 @@ function rawMessage(error: unknown): string {
  */
 export function codeNamedIn<C extends string>(codes: Record<C, string>, error: unknown): C | null {
   const raw = rawMessage(error);
-  if (!raw) return null;
+  // No table (an RPC with no copy, asked through a cast): no code, never a throw. Object.keys(undefined) here once
+  // replaced a failed read's real error with "Cannot convert undefined or null to object" (error_logs 3332f98d).
+  if (!raw || !codes) return null;
   for (const code of Object.keys(codes) as C[]) {
     if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return code;
   }

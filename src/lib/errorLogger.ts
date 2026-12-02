@@ -276,7 +276,9 @@ function noteBackgroundImportFailure(name: string, err: unknown) {
     stack: redact(rawStack)?.slice(0, STACK_MAX_CHARS) ?? null,
     url: sanitizeUrl(typeof window !== "undefined" ? window.location.href : null),
     user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, USER_AGENT_MAX_CHARS) : null,
-    tags: { source: "backgroundImport", module: name },
+    // A crawler's renderer fails lazy chunks all day (meta-webindexer, 2026-12-01): tag its row as report() does,
+    // so it never counts as a real visitor's error.
+    tags: isAutomatedBrowser() || isKnownCrawler() ? { source: "backgroundImport", module: name, automated: true } : { source: "backgroundImport", module: name },
     context,
   });
   // No fan-out: the module that failed may be sentry or posthog itself.

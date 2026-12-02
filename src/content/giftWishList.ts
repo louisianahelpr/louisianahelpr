@@ -64,6 +64,8 @@ export const WISH = {
   saveForAdd: "Add a person",
   saveForName: "Name",
   saveForBudget: "Budget (optional)",
+  // The in-box hint is short so it fits a 375 px phone box (#107/#108); the full words stay the aria-label.
+  budgetPlaceholder: "Budget",
   saveForAddButton: "Add",
   saveForDone: "Done",
   saveForPick: (name: string, gift: string) => `Save ${gift} for ${name}`,
@@ -120,7 +122,7 @@ export const WISH = {
   amazonCartList: (name: string) => `Add ${name.trim().endsWith("s") ? `${name.trim()}'` : `${name.trim()}'s`} Amazon items to my cart`,
   // Add from any store (owner 2026-11-21): paste a link or type an idea (src/pages/info/giftGuides/AnyStoreAdd.tsx).
   anyLabel: (name: string) => `Type a gift idea or paste a link for ${name || "them"}`,
-  anyPlaceholder: "Type a gift idea or paste a link",
+  anyPlaceholder: "Gift idea or link",
   anyGo: "Add",
   anyName: "What is it?",
   anyAdd: "Add it",

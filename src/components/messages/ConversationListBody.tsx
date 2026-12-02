@@ -587,7 +587,6 @@ export function ConversationListBody({
                     aria-label={selectedKeys.size === 1 ? t("msg.hideOne") : t("msg.hideN", { n: selectedKeys.size })}
                     className="gap-1.5 px-3 text-ds-13 font-semibold disabled:opacity-40 [&_svg]:size-4"
                   >
-                    {/* Archive, not a trash can: hiding keeps every message (audit-1201 #197). */}
                     <Archive className="w-4 h-4" aria-hidden />
                     {t("msg.hide")}
                   </Button>

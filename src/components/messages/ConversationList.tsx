@@ -323,7 +323,7 @@ export function ConversationList({
   const listTitle = inInbox ? t("inbox.title") : t("msg.title");
   /* Select mode — the row is just the page name's stand-in (the sr-only h1
      still names the screen). The ONE live count is the bottom action bar's
-     translated t("msg.nSelected"); the English-only "2/10 selected" that used
+     translated t("msg.nSelected"); the English-only "2/3 selected" that used
      to sit here put the same number on screen twice (audit-1201 #197, 12-02).
      Where the title is visible (phone / native) the stand-in shows the page
      name in the title's own style; where it is sr-only (desktop) it stays

@@ -9416,7 +9416,7 @@
     },
     {
       "file": "src/components/help/HelpEntry.tsx",
-      "line": 61,
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13855,17 +13855,17 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 94,
+      "line": 97,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "said.words"
+        "text": "t(said.words)"
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 104,
+      "line": 107,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13875,7 +13875,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 109,
+      "line": 112,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

@@ -725,7 +725,7 @@ export const sponsorPage = {
         thankYou: "Prize delivery:",
         options: [
           { value: "helpr", label: "Ship or drop off to Louisiana Helpr (easiest)", hint: "We'll send you our address. We deliver it to the winner." },
-          { value: "winner", label: "Ship straight to the winner", hint: "We send you the winner's name and shipping address within 24 hours of the drawing. Please ship within a week and send us a photo of the prize for the post." },
+          { value: "winner", label: "Ship straight to the winner", hint: "We send you the winner's name and shipping address within 24 hours of picking the winner. Please ship within a week and send us a photo of the prize for the post." },
           { value: "digital", label: "Email a digital gift card", hint: "To us or straight to the winner." },
           { value: "pickup", label: "Local pickup (will call)", hint: "The winner picks it up from you." },
         ],
@@ -770,7 +770,7 @@ export const sponsorPage = {
       { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post." },
       // Owner 2026-12-01 ~4:20 PM: she chooses the winners herself (no random draw); they go on the Page's winners post.
       { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },
-      { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of the drawing, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
+      { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of picking the winner, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
       { q: "Can I sponsor more than one day?", a: "Absolutely! Days may still change as the calendar fills up. We'll confirm your day by email before it goes live." },
       { q: "Can more than one brand be on the same day?", a: "Yes. Some days have two or three brands, and each brand's prize has its own winner. Every partner is featured and tagged on our socials." },
       { q: "What if I have more questions?", a: "Email us at admin@louisianahelpr.com. A real person replies." },

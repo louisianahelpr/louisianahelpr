@@ -7,6 +7,8 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type HelpEntryPanel from "./HelpEntryPanel";
 import { loadModule, ModuleUnavailableError, untilReload } from "@/lib/loadModule";
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
 // failure reads as a broken chunk (dynamicImportThenDoesNoWork).
@@ -40,6 +42,8 @@ export function HelpEntry({ triggerClassName = "h-11 w-11" }: { triggerClassName
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [Panel, setPanel] = useState<ComponentType<ComponentProps<typeof HelpEntryPanel>> | null>(null);
   const [open, setOpen] = useState(false);
+  // #238 (12-2): re-render on a language switch so the label below follows it (wordInLang reads, never subscribes).
+  useLanguage();
   if (!user || pathname.startsWith("/admin")) return null;
   // Design audit area 09 L9: no Help button on the Help screen itself.
   if (onHelpScreen(pathname, search)) return null;
@@ -71,7 +75,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11" }: { triggerClassName
         type="button"
         variant="ghost"
         size="iconCompact"
-        aria-label="Help"
+        aria-label={wordInLang("acct.help.title", "Help")}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-testid="help-entry"

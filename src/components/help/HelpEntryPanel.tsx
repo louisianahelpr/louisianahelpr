@@ -3,6 +3,7 @@ import { LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverDismissLayer, PopoverPortal } from "@/components/ui/popover";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** What the Help lifebuoy opens: loaded on the first tap, so it adds nothing to a screen's first load. See HelpEntry. */
 export default function HelpEntryPanel({
@@ -25,7 +26,7 @@ export default function HelpEntryPanel({
         align="end"
         sideOffset={8}
         className="w-64 rounded-2xl"
-        aria-label="Help"
+        aria-label={wordInLang("acct.help.title", "Help")}
         data-testid="help-entry-panel"
         onCloseAutoFocus={(event) => {
           event.preventDefault();

@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { POPUP_DIALOG_CLS, POPUP_FOOTER_ROW, POPUP_SHEET_CLS } from "@/components/ui/popupFooter";
 import { PopupDismissCtx, usePopupDismissPresence } from "@/components/ui/popupDismiss";
 import { useDialogFocus } from "@/components/ui/useDialogFocus";
@@ -443,7 +444,8 @@ const DialogContent = React.forwardRef<
         <X
           className={topRightSlot ? "h-5 w-5" : "h-[18px] w-[18px]"}
         />
-        <span className="sr-only">Close</span>
+        {/* #238 (12-2): the X is named in the reader's language, as sheet.tsx does (es.ts carries forgot.close). */}
+        <span className="sr-only">{wordInLang("forgot.close", "Close")}</span>
       </DialogPrimitive.Close>
       )}
     </DialogPrimitive.Content>

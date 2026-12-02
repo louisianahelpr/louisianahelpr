@@ -186,7 +186,10 @@ export async function blockUser(
     const message =
       isMissingRpcNamed(error, "block_user_and_settle")
         ? "Blocking is briefly unavailable while an update finishes deploying. Please try again in a minute."
-        : ((await lifecycleErrors())?.rpcErrorMessage("block_user_and_settle", error) ?? (error.message || "Couldn't block this person — try again?"));
+        // audit-1201 #193 (12-02): never the raw database text ("cannot execute INSERT in a read-only
+        // transaction", a bare "not_authenticated"). An unmapped error gets the plain sentence; the raw
+        // error is in report() above.
+        : ((await lifecycleErrors())?.rpcErrorMessage("block_user_and_settle", error) ?? "Couldn't block this person — try again?");
     return { ok: false, cancelledJobIds: [], settled: [], error: message };
   }
 

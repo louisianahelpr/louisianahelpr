@@ -1,0 +1,1 @@
+import"./i18n-enDeclPanels-XzGYDtbr.js";import{Vn as e}from"./app-shared-K12Xle6X.js";var t={porch:`Porch pickup`,pickup_home:`Meet at the seller's home`,seller_delivery:`Seller delivers`,delivery:`Helpr delivery`,meetup:`Meet at a safe spot`,ship:`Ship it to me`},n=t=>e(`ho.title.${t}`),r=t=>e(`ho.words.${t}`);export{n,r,t};

@@ -18,8 +18,8 @@
  * at `sizes` = px, so the file each screen picks does not change. The small
  * file is also named at `1x`: with no 1x entry the browser adds `src` as one,
  * and `src` is the large file on the header emblem, so a 1x screen would
- * download 256 px for a 40 px mark (measured 12-1: without it Chromium at
- * DPR 1 picked the 256 file where `96w, 256w` picked the 96 file).
+ * download 256 px for a 40 px mark (measured 2026-12-01: without it Chromium
+ * at DPR 1 picked the 256 px file where `96w, 256w` picked the 96 px file).
  *
  * @mutate src/components/HelprMark.tsx | ${helprLogoSm} ${96 / emblemPx}x, | ${helprLogoSm} 96w,
  * @mutate src/components/HelprMark.tsx | ${helprLogoSm} 1x, ${helprLogoSm} ${96 | ${helprLogoSm} ${96

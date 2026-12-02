@@ -316,6 +316,10 @@ describe("the Wanted hub", () => {
     const card = (await screen.findByText("Red bike")).closest("li[data-wanted-post]") as HTMLElement;
     expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $25 · Answer by ${words}`);
     expect(within(card).getByText(`Next: answer Sam G.'s $25 offer · by ${words}`)).toBeInTheDocument();
+    // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
+    // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
+    expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $25 offer · by ${words}`]);
+    expect(card.textContent).not.toContain("answer the seller's reply in Buying");
     expect(card.textContent).toContain(" · 20 days left");
     cleanup();
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: due, paid: false }] }];
@@ -341,7 +345,7 @@ describe("the Wanted hub", () => {
 
   // Next-step line (owner 2026-11-01: "people aren't told what to do next"): each of your posts says your move (a
   // reply waiting on you, an accepted answer, a post that ran out) or who it waits on and how long it stays up.
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |       <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} /> |
+  // @mutate src/components/declutter/DeclutterWantedViews.tsx | {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />} | {null}
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (yours > 0) return { who: "you", |   if (yours < 0) return { who: "you",
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (post.status === "expired") return { who: "you", text: "Post it again to keep looking" }; |
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |   return ms > 2 * 86_400_000 ? `${Math.floor(ms / 86_400_000)} days left` : timeLeft(expiresAt, now); |   return timeLeft(expiresAt, now);

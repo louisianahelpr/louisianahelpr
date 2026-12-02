@@ -24,7 +24,7 @@ import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes"
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
-import { useLanguage } from "@/lib/i18n/language";
+import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
 
@@ -44,14 +44,15 @@ function buyerGroup(o: Pick<ShopOrder, "status">): BuyerGroup {
  * What Stripe's return to /shops/orders says (shop-checkout's success_url): an order sent for the shop to accept
  * (the card is only held), a preorder (charged in full now), a digital download, or a custom order's rest paid.
  * Launch pass 1: only sent=1 was read, so a download or a paid balance came back with no word at all, and a
- * preorder was told its card was only held.
+ * preorder was told its card was only held. The words are dictionary keys (enShopsBrowse.ts shb.ord.*Toast), so a
+ * Spanish-speaking buyer reads them in Spanish (polish 12-02; they were English literals).
  */
-function checkoutReturnToast(params: URLSearchParams): { param: "sent" | "bought" | "paid"; words: string } | null {
+function checkoutReturnToast(params: URLSearchParams): { param: "sent" | "bought" | "paid"; words: MsgKey } | null {
   const sent = params.get("sent");
-  if (sent === "1") return { param: "sent", words: "Order sent. The shop has 24 hours to answer; your card is held, not charged." };
-  if (sent === "preorder") return { param: "sent", words: "Preorder placed. Your card was charged in full; the shop has it ready by its ready-by date." };
-  if (params.get("bought") === "1") return { param: "bought", words: "Thanks for your order. Your download shows on the order below once the payment goes through." };
-  if (params.get("paid") === "1") return { param: "paid", words: "The rest of your custom order is paid." };
+  if (sent === "1") return { param: "sent", words: "shb.ord.sentToast" };
+  if (sent === "preorder") return { param: "sent", words: "shb.ord.preorderToast" };
+  if (params.get("bought") === "1") return { param: "bought", words: "shb.ord.boughtToast" };
+  if (params.get("paid") === "1") return { param: "paid", words: "shb.ord.paidToast" };
   return null;
 }
 
@@ -91,11 +92,13 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   useEffect(() => {
     const said = checkoutReturnToast(params);
     if (!said) return;
-    toast.success(said.words);
+    // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
+    // and falls back to English if they can't load), so the toast never fires in English ahead of them.
+    void ensureLangLoaded().then(() => toast.success(t(said.words)));
     const next = new URLSearchParams(params);
     next.delete(said.param);
     setParams(next, { replace: true });
-  }, [params, setParams]);
+  }, [params, setParams, t]);
 
   const [status, toggleStatus] = useStatusFilter(BUYER_GROUPS);
   const withdraw = useMutation({

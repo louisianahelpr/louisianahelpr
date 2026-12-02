@@ -3,7 +3,7 @@
  * dictionary enSellingNow) and the Buying/Selling chip row and empty notices (DeclutterMineViews, enDeclutter decl.mv.*)
  * in the member's language. An English member reads the old words, word for word.
  *
- * @mutate src/components/declutter/SellingNowRow.tsx |           {t("sn.title", { n: rest.length })}\n |           Selling now · {rest.length}\n
+ * @mutate src/components/declutter/SellingNowRow.tsx |           {t("sn.title", { n: count })}\n |           Selling now · {count}\n
  * @mutate src/components/declutter/SellingNowRow.tsx | {all ? t("sn.fewer") : t("sn.all")} | {all ? t("sn.fewer") : "See all"}
  * @mutate src/components/declutter/DeclutterMineViews.tsx | { key: "offers", label: t("decl.mv.toAnswer"), count: toAnswer, hot: true }, | { key: "offers", label: "To answer", count: toAnswer, hot: true },
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx | <DeclutterNotice title={t("decl.mv.noneBought")}> | <DeclutterNotice title="Nothing bought yet.">

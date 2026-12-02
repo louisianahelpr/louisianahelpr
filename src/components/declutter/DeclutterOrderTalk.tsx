@@ -19,6 +19,7 @@ import { chatBubbleShape, chatBubbleStyle } from "@/components/messages/chatView
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { fetchMyCart } from "@/lib/declutter/api";
 import { scanMessage } from "@/lib/messageScanner";
 import { useManagerLabels } from "@/lib/declutter/managerMode";
 import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUrl, sendOrderMessage } from "@/lib/declutter/orderTalk";
@@ -100,7 +101,13 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
   // Manager mode: a message the seller's manager wrote says "Dana (helping Kaci)" to everyone, not "The seller" (nor
   // "You" to the seller: it was sent under her account, but she did not write it).
   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id));
-  const itemRow = talks.data?.find((r) => r.order_id === orderId) ?? null;
+  const talkRow = talks.data?.find((r) => r.order_id === orderId) ?? null;
+  // Walk 3 (12-1) DB3-4: that list holds only chats with a message in them, so the FIRST message went out with no
+  // item named (a buyer with 9 porch orders from one seller saw only the pickup line). With no row there, the item
+  // comes from the order itself: its cart line, the read the order card under this sheet already made (same key).
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: talks.isSuccess && !talkRow });
+  const orderLine = talkRow ? null : cart.data?.find((l) => l.order_id === orderId) ?? null;
+  const itemRow = talkRow ?? (orderLine ? { title: orderLine.item_title, photo_path: orderLine.photo_path ?? null } : null);
   const itemTitle = itemRow?.title ?? null;
   // Audit 11-10 F360e: the chat's head shows the item's photo beside its title (the same photo_path the Messages row
   // shows, declutter_my_order_talks 20261111155616); none when the item or its photos are gone.

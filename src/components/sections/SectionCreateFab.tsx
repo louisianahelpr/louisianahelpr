@@ -75,17 +75,51 @@ function scrollerUnderPill(pill: Element | null): Element | null {
 }
 
 /**
+ * Walk 3 (12-1) DB3-7: at rest the round "+" on Declutter Browse and Free still sat on a right-column card's save heart
+ * (measured 12-1, local build, 375: the heart's centre at y=667 on Browse and y=687 on Free answered with this button),
+ * so a tap meant to save an item opened Sell. Hiding on the way down (11-27 #6) covers a moving list only. Once the list
+ * rests (first paint, and HEART_SETTLE_MS after the last scroll), a button resting on a heart moves up until it is
+ * HEART_GAP_PX above that heart; with no heart under it, it stays where it was. One fixed offset cannot do this: where
+ * the hearts land depends on the phone's height and on what is above the grid.
+ */
+export const HEART_GAP_PX = 8;
+const HEART_SETTLE_MS = 160;
+type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
+/** How far (px) the resting button moves up so no heart is under it or within HEART_GAP_PX of it; 0 when none is. */
+export function liftOverHearts(pill: Box, hearts: Box[]): number {
+  let lift = 0;
+  for (const h of hearts) {
+    if (h.right <= h.left || h.right <= pill.left || h.left >= pill.right) continue;
+    if (h.bottom + HEART_GAP_PX <= pill.top || h.top - HEART_GAP_PX >= pill.bottom) continue;
+    lift = Math.max(lift, pill.bottom - h.top + HEART_GAP_PX);
+  }
+  return Math.round(lift);
+}
+
+/**
  * Polish audit 11-27 #6: folding was not enough. The round "+" on Declutter Browse sat on the right card's save heart
  * while the grid scrolled, so a heart tap opened Sell, and on Jobs Posted the folded "+" still covered "Report no-show".
  * While the list scrolls DOWN the button now hides (faded, moved down, not tappable); scrolling up or reaching the top
  * brings it back. Near the list's end it stays the round "+" (phone audit 11-25 #1).
  */
-function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { folded: boolean; away: boolean } {
+function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { folded: boolean; away: boolean; lift: number } {
   const [folded, setFolded] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
+  const [lift, setLift] = useState(0);
   useEffect(() => {
     if (!on || typeof document === "undefined") return;
     const last = new WeakMap<EventTarget, number>();
+    let lifted = 0;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    // Walk 3 DB3-7: where the button rests (its box without the lift it wears now) against the hearts on screen.
+    const clearHearts = () => {
+      const el = pill();
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
+      lifted = liftOverHearts(rest, Array.from(document.querySelectorAll("[data-card-heart]"), (h) => h.getBoundingClientRect()));
+      setLift(lifted);
+    };
     const onScroll = (e: Event) => {
       const el = e.target === document ? document.scrollingElement : (e.target as Element | null);
       if (!el || typeof (el as Element).scrollTop !== "number") return;
@@ -96,11 +130,14 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       if (top <= 8) setFolded(false);
       else if (top - before > 4) setFolded(true);
       else if (before - top > 4) setFolded(false);
+      clearTimeout(settle);
+      settle = setTimeout(clearHearts, HEART_SETTLE_MS);
     };
     // At rest (nothing scrolled yet): look again as the list arrives and settles.
     const look = () => {
       const el = scrollerUnderPill(pill());
       if (el) setAtEnd(endNear(el));
+      clearHearts();
     };
     const timers = [0, 400, 1200, 2500].map((ms) => setTimeout(look, ms));
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
@@ -109,9 +146,10 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", look);
       timers.forEach(clearTimeout);
+      clearTimeout(settle);
     };
   }, [on, pill]);
-  return { folded: folded || atEnd, away: folded };
+  return { folded: folded || atEnd, away: folded, lift };
 }
 
 /**
@@ -164,7 +202,8 @@ export function SectionCreateFab({ section, text: given, add: own, round = false
       onClick={isPost ? gate.gate("post", go) : go}
       {...(isPost ? gate.gatedProps("post") : {})}
       className={`fixed bottom-safe-nav ${round ? FAB_ROUND_RIGHT : "right-4"} z-40 rounded-full font-semibold shadow-lg [&>svg]:h-5 [&>svg]:w-5 ${folded ? "w-12 px-0" : "gap-1.5 pl-4 pr-5"} transition-[opacity,transform] duration-200 ${away ? "pointer-events-none translate-y-4 opacity-0" : ""}`}
-      style={{ marginRight: "var(--safe-area-right, 0px)" }}
+      data-lifted={scroll.lift > 0 ? "" : undefined}
+      style={{ marginRight: "var(--safe-area-right, 0px)", marginBottom: scroll.lift > 0 ? scroll.lift : undefined }}
     >
       <Plus aria-hidden />
       {!folded && text}

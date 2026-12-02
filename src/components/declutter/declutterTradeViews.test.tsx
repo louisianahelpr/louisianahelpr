@@ -1380,7 +1380,7 @@ describe("Declutter slice 3 screens", () => {
     expect(bar.className.split(/\s+/)).not.toContain("max-lg:sticky");
     fireEvent.click(within(within(porch).getByRole("group", { name: /Pickup time on/ })).getAllByRole("button")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
-    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))]"]));
+    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-0"]));
   });
 
   // B112 (B110 leftover 2): a porch pickup with no place of its own offers only the seller's porch days, so Pay never
@@ -2020,7 +2020,7 @@ describe("B-1: the return from the payment page never offers Pay again for what 
 // Owner 11-07 (Vinted review): on a phone Pay is sticky at the bottom, within the whole checkout (the summary column
 // has no box of its own there), above the floating dock; from lg it sits in the right column.
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4 | min-w-0 space-y-3 lg:sticky lg:top-4
-// @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))] | max-lg:bottom-3
+// @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:bottom-3 max-lg:z-20
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <CartThumb path={l.item_id ? cover.get(l.item_id) : undefined} />\n |
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |       {path && stage !== "failed" && <img | {false && <img
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | className="flex min-h-11 min-w-0 items-center" title={l.item_title}> | className="line-clamp-2" title={l.item_title}>
@@ -2049,9 +2049,27 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
     // Owner 11-07: the phone's Pay bar is sticky above the dock, and its column lets it stick through the whole checkout.
     const bar = summary.querySelector("[data-pay-bar]")!;
     expect(bar.contains(pay)).toBe(true);
-    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))]"]));
+    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-0"]));
     expect(summary.className.split(/\s+/)).toContain("max-lg:contents");
     expect(document.querySelectorAll("[data-pay-bar] button")).toHaveLength(1);
+  });
+  // Walk 3 (12-1) DB3-1: the bar added the dock's height (--bottom-nav-h, unset on a signed-in phone, so 96 px) on top
+  // of the page scroller's own bottom padding (AppShell, 112 px measured), so Pay floated 208 px above the screen bottom,
+  // over the pickup choices (measured in Chromium and WebKit at 375/390). The scroller's padding alone clears the dock.
+  // jsdom has no layout: the case pins that the bar adds no dock offset of its own.
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:sticky max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))] max-lg:z-20
+  it("DB3-1: the phone Pay bar sticks to the bottom of the page area and adds no second dock offset", async () => {
+    cartPhotos.length = 0;
+    state.cart = [line];
+    show(<CartView />, "/declutter?tab=buying");
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    const bar = document.querySelector("[data-pay-bar]") as HTMLElement;
+    expect(bar.contains(pay)).toBe(true);
+    const classes = bar.className.split(/\s+/);
+    expect(classes).toContain("max-lg:sticky");
+    expect(classes).toContain("max-lg:bottom-0");
+    expect(classes.filter((c) => /bottom-nav-h|safe-area/.test(c))).toEqual([]);
+    expect(classes.filter((c) => /^max-lg:bottom-/.test(c))).toEqual(["max-lg:bottom-0"]);
   });
   // Q2633 (audit 1102c R8; owner rule: no line under the buttons): Pay is the last thing in the bill, and the seller's
   // payout promise is neutral, never the rust warning box.

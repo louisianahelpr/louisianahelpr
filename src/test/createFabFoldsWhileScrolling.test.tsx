@@ -6,15 +6,22 @@
  *
  * @mutate src/components/sections/SectionCreateFab.tsx |       else if (top - before > 4) setFolded(true); |       else if (top - before > 4) setFolded(false);
  * @mutate src/components/sections/SectionCreateFab.tsx |       {!folded && text} |       {text}
- * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded }; |   return { folded, away: folded };
+ * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded, lift }; |   return { folded, away: folded, lift };
  * @mutate src/components/sections/SectionCreateFab.tsx |   const folded = scroll.folded \|\| round; |   const folded = scroll.folded;
  *
  * Polish audit 11-27 #6: folding was not enough (the round "+" on Declutter sat on a card's save heart while the grid
  * scrolled). Scrolling DOWN now also hides it: faded, moved down, aria-hidden, untappable; up or the top brings it back.
- * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded }; |   return { folded: folded \|\| atEnd, away: false };
+ * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded, lift }; |   return { folded: folded \|\| atEnd, away: false, lift };
  * @mutate src/components/sections/SectionCreateFab.tsx | ${away ? "pointer-events-none translate-y-4 opacity-0" : ""} | ${away ? "translate-y-4" : ""}
  * @mutate src/components/declutter/DeclutterHomeView.tsx | \|\| view === "buying" \|\| view === "selling"; | \|\| view === "buying";
  * @mutate src/components/sections/SectionCreateFab.tsx |   return el.clientHeight > 0 && scrollLeft(el) <= END_FOLD_PX; |   return false;
+ *
+ * Walk 3 (12-1) DB3-7: at rest the round "+" still sat on a right-column card's save heart on Declutter Browse and Free
+ * (a tap meant to save opened Sell). A button resting on a heart moves up clear of it once the list rests.
+ * @mutate src/components/sections/SectionCreateFab.tsx |     lift = Math.max(lift, pill.bottom - h.top + HEART_GAP_PX); |     lift = Math.max(lift, 0);
+ * @mutate src/components/sections/SectionCreateFab.tsx |       if (el) setAtEnd(endNear(el));\n      clearHearts(); |       if (el) setAtEnd(endNear(el));
+ * @mutate src/components/sections/SectionCreateFab.tsx | marginBottom: scroll.lift > 0 ? scroll.lift : undefined }} | marginBottom: undefined }}
+ * @mutate src/components/sections/SectionCreateFab.tsx |       settle = setTimeout(clearHearts, HEART_SETTLE_MS); |       settle = undefined;
  *
  * Phone audit 11-25 #1: the open pill sat on the END of a list ("That's every open job…") whenever the list's end was
  * on screen. Within END_FOLD_PX of the scroll's end the pill is the round "+" too, whichever way the member scrolls.
@@ -29,7 +36,69 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
 vi.mock("@/lib/haptics", () => ({ hapticMedium: () => {}, hapticLight: () => {} }));
 
-import { END_FOLD_PX, SectionCreateFab, endNear } from "@/components/sections/SectionCreateFab";
+import { END_FOLD_PX, HEART_GAP_PX, SectionCreateFab, endNear, liftOverHearts } from "@/components/sections/SectionCreateFab";
+
+describe("walk 3 DB3-7: the resting + never sits on a card's save heart", () => {
+  // Measured 12-1 at 375 (local build): the + rests at x321-369, y652-700; the covered heart's centre was at y=667.
+  const PILL = { left: 321, right: 369, top: 652, bottom: 700 };
+  const box = (b: { left: number; right: number; top: number; bottom: number }) => ({ ...b, x: b.left, y: b.top, width: b.right - b.left, height: b.bottom - b.top, toJSON: () => b }) as DOMRect;
+  function stubRects(hearts: () => { left: number; right: number; top: number; bottom: number }) {
+    return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.hasAttribute("data-card-heart")) return box(hearts());
+      if (this.getAttribute("data-testid") === "section-create-fab") {
+        // A fixed, bottom-anchored button moves up by its bottom margin.
+        const up = parseFloat((this as HTMLElement).style.marginBottom || "0");
+        return box({ ...PILL, top: PILL.top - up, bottom: PILL.bottom - up });
+      }
+      return box({ left: 0, right: 0, top: 0, bottom: 0 });
+    });
+  }
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it("liftOverHearts: up to a gap above a heart under it; 0 for hearts beside, above or below it", () => {
+    expect(liftOverHearts(PILL, [{ left: 323, right: 367, top: 645, bottom: 689 }])).toBe(700 - 645 + HEART_GAP_PX);
+    // The left column's heart, one a row up and one a row down: nothing to clear.
+    expect(liftOverHearts(PILL, [{ left: 138, right: 182, top: 645, bottom: 689 }])).toBe(0);
+    expect(liftOverHearts(PILL, [{ left: 323, right: 367, top: 380, bottom: 424 }, { left: 323, right: 367, top: 760, bottom: 804 }])).toBe(0);
+    // Within the gap counts as under it; a heart with no size (not laid out) does not.
+    expect(liftOverHearts(PILL, [{ left: 323, right: 367, top: 704, bottom: 748 }])).toBe(700 - 704 + HEART_GAP_PX);
+    expect(liftOverHearts(PILL, [{ left: 0, right: 0, top: 0, bottom: 0 }])).toBe(0);
+  });
+
+  it("at rest on a heart it moves up clear of it, stays put on a second look, and comes back down when the heart has gone", () => {
+    vi.useFakeTimers();
+    let heart = { left: 323, right: 367, top: 645, bottom: 689 };
+    stubRects(() => heart);
+    render(
+      <MemoryRouter>
+        <div data-testid="panel" style={{ overflow: "auto", height: 200 }}><div style={{ height: 2000 }}><button data-card-heart="" aria-label="Save Yoga mat" /></div></div>
+        <SectionCreateFab section="declutter" text="Sell" round />
+      </MemoryRouter>,
+    );
+    const fab = () => screen.getByTestId("section-create-fab");
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(fab().style.marginBottom).toBe(`${700 - 645 + HEART_GAP_PX}px`);
+    expect(fab().hasAttribute("data-lifted")).toBe(true);
+    // The later looks (400 ms, 1.2 s, 2.5 s) measure the lifted button and must not lift it twice.
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(fab().style.marginBottom).toBe(`${700 - 645 + HEART_GAP_PX}px`);
+
+    // The list scrolls up a little and rests with the heart well below the button's row: back to its own spot.
+    heart = { left: 323, right: 367, top: 760, bottom: 804 };
+    const panel = screen.getByTestId("panel");
+    scrollTo(panel, 300);
+    scrollTo(panel, 280);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(fab().style.marginBottom).toBe("");
+    expect(fab().hasAttribute("data-lifted")).toBe(false);
+
+    // And a heart arriving under it after a scroll lifts it again.
+    heart = { left: 323, right: 367, top: 660, bottom: 704 };
+    scrollTo(panel, 260);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(fab().style.marginBottom).toBe(`${700 - 660 + HEART_GAP_PX}px`);
+  });
+});
 
 afterEach(cleanup);
 

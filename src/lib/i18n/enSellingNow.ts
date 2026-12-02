@@ -8,6 +8,7 @@ export const enSellingNow = {
   "sn.title": "Selling now · {n}",
   "sn.fewer": "Show fewer",
   "sn.all": "See all",
+  "sn.more": "Show more",
 } as const;
 
 addEnglish(enSellingNow);

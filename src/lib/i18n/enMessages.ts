@@ -172,6 +172,8 @@ export const enMessages = {
   "msg.sectionEmpty": "No {noun} messages yet",
   "msg.empty.declutter.body": "When you buy or sell an item, your chats with the other person will show up here.",
   "msg.empty.declutter.browse": "Browse Declutter",
+  "msg.empty.declutter.orderBody": "To message a seller, open the order in Buying.",
+  "msg.empty.declutter.goBuying": "Go to Buying",
   "msg.empty.shops.body": "Questions and order chats with local shops will show up here.",
   "msg.empty.shops.browse": "Browse Shops",
   "msg.empty.homes.body": "Chats with landlords and renters will show up here.",

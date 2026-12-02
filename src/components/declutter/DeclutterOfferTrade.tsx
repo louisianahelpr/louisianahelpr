@@ -10,7 +10,7 @@
  */
 import { useMemo, useState } from "react";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ import { useLanguage } from "@/lib/i18n/language";
 
 export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "id" | "title" | "accepts_trades">; userId: string }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const onOpenChange = (o: boolean) => { if (!send.isPending) setOpen(o); };
@@ -40,6 +41,9 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
   const [picked, setPicked] = useState("");
   const mine = useQuery({ ...myItemsQuery(userId), enabled: open });
   const choices = tradeableListings(mine.data ?? [], item.id);
+  // Walk 3 (12-1) DB3-2: most buyers have nothing listed. The sheet then ends in "List an item" (the way forward), not
+  // a greyed "Send trade offer" that can never be pressed.
+  const nothingToTrade = mine.isSuccess && choices.length === 0;
   // Design audit r3 #10: each row shows its listing's cover, so "Throw pillows" and "Table lamp" don't look alike. The
   // photos read the Selling list uses (fetchPhotos), only while the sheet is open.
   const choiceIds = choices.map((c) => c.id);
@@ -97,9 +101,9 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
           </p>
           {mine.isLoading && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("dp.loadingListings")}</p>}
           {mine.isError && <p role="alert" className="mt-3 text-sm text-destructive-ink">{declutterErrorMessage(mine.error)}</p>}
-          {mine.isSuccess && choices.length === 0 && (
+          {nothingToTrade && (
             <p className="mt-3 text-ds-14" data-offer-trade-empty="">
-              {t("dp.noListings")} <Link to={SELL_START_PATH} className="font-semibold underline underline-offset-2">{t("dp.listAnItem")}</Link> {t("dp.first")}
+              {t("dp.noListings")} {t("dp.listAnItem")} {t("dp.first")}
             </p>
           )}
           {choices.length > 0 && (
@@ -116,12 +120,18 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
           {/* Design audit r3 #2: Cancel left + Send right side by side, pinned to the bottom of the scrolling sheet like
               the Report dialog's, so it isn't 9 rows down. Deep audit 11-22 #41: the shared footer row lays them out (no
               grid of two fixed halves), so a label wider than its half wraps onto its own row instead of running to the
-              screen edge. */}
-          <SheetFooter className="sticky bottom-0 -mx-4 -mb-4 border-t border-border bg-background px-4 pb-4 pt-3 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5" data-offer-trade-footer="">
+              screen edge. Walk 3 (12-1) DB3-2 (and audit 12-1 #153): max-sm:mb-0. The phone sheet (.sheet-floor) has
+              only the safe-area inset at its bottom, so the -mb-4 had no padding to eat and the pinned footer covered
+              the last 16 px of the sheet (the last row, or the "no listings" line). */}
+          <SheetFooter className="sticky bottom-0 -mx-4 -mb-4 border-t border-border bg-background px-4 pb-4 pt-3 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5 max-sm:mb-0" data-offer-trade-footer="">
             <SheetSecondaryAction disabled={send.isPending} onClick={() => setOpen(false)}>{t("dp.cancel")}</SheetSecondaryAction>
-            <SheetPrimaryAction disabled={!picked || send.isPending} onClick={() => picked && send.mutate(picked)}>
-              {send.isPending ? t("dp.sending") : t("dp.sendTrade")}
-            </SheetPrimaryAction>
+            {nothingToTrade ? (
+              <SheetPrimaryAction onClick={() => { setOpen(false); navigate(SELL_START_PATH); }}>{t("dp.listAnItem")}</SheetPrimaryAction>
+            ) : (
+              <SheetPrimaryAction disabled={!picked || send.isPending} onClick={() => picked && send.mutate(picked)}>
+                {send.isPending ? t("dp.sending") : t("dp.sendTrade")}
+              </SheetPrimaryAction>
+            )}
           </SheetFooter>
         </SheetContent>
       </Sheet>

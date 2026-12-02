@@ -10,6 +10,7 @@
  * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | href: "/profile?tab=notifications" | href: "/profile?tab=schedule"
  *
  * Jobs polish #124 (12-02): "When you work" also links to Job reminders (Profile > Notifications), in both languages.
+ * The row is named "Notifications", the title of the screen it opens (owner 10-08); its line names the job reminders.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
@@ -62,12 +63,11 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     const work = JOBS_SETTINGS_GROUPS.find((g) => g.title === "When you work");
     const row = work?.items.find((i) => i.key === "job-reminders");
     expect(row?.href).toBe("/profile?tab=notifications");
-    expect(row?.label).toBe("Job reminders");
-    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Recordatorios de trabajos");
-    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.desc"]).toBeTruthy();
-    expect(draw()).toContain("Job reminders");
+    expect(row?.label).toBe("Notifications");
+    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Notificaciones");
+    expect(draw()).toContain("Choose which job reminders you get");
     cleanup();
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
-    expect(draw()).toContain("Recordatorios de trabajos");
+    expect(draw()).toContain("Elija qué recordatorios de trabajos recibe");
   });
 });

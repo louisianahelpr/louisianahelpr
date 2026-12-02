@@ -25,6 +25,6 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.credentials.desc": "Muéstrelos para trabajos que piden licencia",
   "jset.work-record.label": "Historial de trabajo",
   "jset.work-record.desc": "Documento verificado de ingresos para compartir",
-  "jset.job-reminders.label": "Recordatorios de trabajos",
+  "jset.job-reminders.label": "Notificaciones",
   "jset.job-reminders.desc": "Elija qué recordatorios de trabajos recibe",
 };

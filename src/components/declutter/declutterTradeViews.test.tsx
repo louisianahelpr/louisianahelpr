@@ -923,6 +923,10 @@ describe("Declutter slice 3 screens", () => {
     for (const st of CLOSED) expect(within(selling).queryByText(`Closed ${st}`), st).toBeNull();
     const toggle = within(selling).getByRole("button", { name: `Show ${CLOSED.length} closed offers from the last 30 days` });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    // Polish 12-2 #155: the fold was a 19px-tall tap target (InlineTextButton's min-h-0); it is 44px tall now.
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx | className="inline-flex min-h-11 items-center gap-0.5 | className="inline-flex items-center gap-0.5
+    expect(toggle).toHaveAttribute("data-closed-offers-toggle");
+    expect(toggle.className).toMatch(/\bmin-h-11\b/);
     fireEvent.click(toggle);
     for (const st of CLOSED) expect(within(selling).getByText(`Closed ${st}`), st).toBeInTheDocument();
     expect(within(selling).getByRole("button", { name: "Hide closed offers" })).toHaveAttribute("aria-expanded", "true");

@@ -100,15 +100,6 @@ export function ConversationList({
      SEARCH mode does NOT come through here any more — it is the shared
      `expandingSearch` slot below, which is the one arrangement every screen
      with an expanding search now uses. */
-  const rowTakeover = selectMode ? (
-    /* Select mode — the row is just the page name's stand-in. The live
-       "N/3 selected" count lives in the floating action bar at the bottom of
-       the list (see below); having it here too put the same number on screen
-       twice. */
-    <span className="flex-1 text-ds-13 font-medium" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      {selectedKeys.size}/{MAX_SELECT} selected
-    </span>
-  ) : null;
 
   /* SEARCH MODE — the shared shape, not a third arrangement of it.
      Capped at `lg:max-w-md` on desktop (owner, 2026-09-14, VN-35: "search
@@ -330,6 +321,22 @@ export function ConversationList({
   // the tabs; the search row moves under the tabs instead of being the top row above them.
   const inInbox = inboxSwitch != null;
   const listTitle = inInbox ? t("inbox.title") : t("msg.title");
+  /* Select mode — the row is just the page name's stand-in (the sr-only h1
+     still names the screen). The ONE live count is the bottom action bar's
+     translated t("msg.nSelected"); the English-only "2/10 selected" that used
+     to sit here put the same number on screen twice (audit-1201 #197, 12-02).
+     Where the title is visible (phone / native) the stand-in shows the page
+     name in the title's own style; where it is sr-only (desktop) it stays
+     empty, so select mode adds no chrome there either. */
+  const rowTakeover = selectMode ? (
+    <span
+      aria-hidden
+      data-testid="messages-select-title"
+      className={embedded || isWebDesktop ? "flex-1" : "flex-1 font-display font-bold text-foreground text-headline-hero truncate leading-none min-w-0 py-2.5"}
+    >
+      {embedded || isWebDesktop ? null : listTitle}
+    </span>
+  ) : null;
   const moreMenu = (
     <MessagesMoreMenu
       {...inboxViewItems}

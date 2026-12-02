@@ -5,7 +5,7 @@ import type { NavigateFunction } from "react-router-dom";
 import { navIconFor } from "@/components/mobileNav/mobileNavHelpers";
 import { SectionInboxEmpty, type InboxLeadPanel, type SectionEmpty } from "./SectionInboxEmpty";
 import { UNFILTERED_INBOX_TAB, type InboxView } from "@/lib/inboxDefault";
-import { MessageSquare, Search, Trash2 } from "lucide-react";
+import { Archive, MessageSquare, Search } from "lucide-react";
 import { hapticLight } from "@/lib/haptics";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
@@ -587,7 +587,8 @@ export function ConversationListBody({
                     aria-label={selectedKeys.size === 1 ? t("msg.hideOne") : t("msg.hideN", { n: selectedKeys.size })}
                     className="gap-1.5 px-3 text-ds-13 font-semibold disabled:opacity-40 [&_svg]:size-4"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {/* Archive, not a trash can: hiding keeps every message (audit-1201 #197). */}
+                    <Archive className="w-4 h-4" aria-hidden />
                     {t("msg.hide")}
                   </Button>
                 </div>

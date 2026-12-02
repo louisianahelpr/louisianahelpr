@@ -22,7 +22,7 @@
  * /admin/sponsors and override the values here.
  *
  */
-import { LOUISIANA_HELPR_FACEBOOK } from "./giftGuideConstants";
+import { LOUISIANA_HELPR_FACEBOOK } from "./giftGuideConstants.ts";
 
 export const sponsorPage = {
   // The browser-tab title, search description and link-preview text are NOT here: they live in

@@ -1,6 +1,9 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## 25 Days winners and rules (2026-12-01 ~4:20 PM, owner)
+- 2026-12-01 ~4:20 PM (owner): the owner chooses the 25 Days winners herself from the list of eligible entrants; there is no random draw and nothing says "random". No official rules are posted anywhere (site, Facebook, captions, sponsor email); day posts keep one line, "This giveaway isn't sponsored or run by Facebook." Guard src/test/twentyFiveDaysRulesOnFacebook.test.tsx.
+
 ## Guides audit 12-1 calls (2026-12-01 ~3:10 PM, owner pop-up)
 - 2026-12-01 ~3:10 PM (owner, pop-up): the 9 gift-guide picks that only resellers sell on Walmart now (X1) are HIDDEN until Walmart sells them again, never deleted: the ORARAER gun safe (Him), the Barbie Skipper stroller set and Stroll & Play Pups (Kids), the Snoopy 1:64 truck (Monster Jam), LEGO Bluey Beach & Family Car Trip (Bluey, LEGO), the Pillow Pets Bluey and the Bluey toddler blanket set (Bluey), the Rumi 6-inch figure (KPop Demon Hunters) and the DK Festive Calendar (Pokémon). The KPop Demon Hunters and Bluey covers are redrawn without them. Hide list scripts/giftGuideSoldOut1201.mjs. Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
 - 2026-12-01 ~3:10 PM (owner, pop-up): For Her (H1) drops the Kitsch Cherry Blossom Dermaplaners and the Glow Recipe Fruit Babies kit; the Kitsch bonnet, the LANEIGE mask and the medicube pads stay. Guard src/test/guidesAuditOwnerAnswers1201.test.ts.
@@ -12,6 +15,7 @@
 - 2026-12-01 ~1:58 PM (owner, pop-up): the Post a job step stays named "Budget" (unchanged).
 - 2026-12-01 ~1:58 PM (owner, pop-up): the Jobs button stays "No-show" (unchanged).
 - 2026-12-01 ~1:58 PM (owner, pop-up): Spanish Browse keeps "Ver todo" (unchanged; guard src/test/jobsTabsInSpanish.test.tsx).
+- 2026-12-01 ~1:58 PM (owner, pop-up): the four calls above are her earlier calls kept as they were; audit round-2 findings #71, #27, #22 and #4 are closed as owner-declined (record only, no code change).
 - 2026-12-01 ~1:58 PM (owner, pop-up): Q2869 YES. The signed-out Fees, Safety, SMS opt-in, Contact support and 404 pages wear the in-app look on phone web, the same as the app, as Q2836 did for Legal, Help, Support and /browse; the wide desktop browser keeps the marketing header and footer. The gift guides and Holiday Hub were not part of this call and keep their current shell. Guard src/test/oneLookPhoneAndApp1129.test.tsx.
 
 ## iOS 1.0.6 App Store submit (2026-11-30, owner pop-ups)

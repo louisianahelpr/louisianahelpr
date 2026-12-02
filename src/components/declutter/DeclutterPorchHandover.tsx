@@ -30,7 +30,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { OrderSteps, orderStepAt, type OrderFacts } from "./OrderSteps";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { useMyPaidCents } from "./useMyPaidCents";
-import { porchDayIsNow, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
+import { pickupTimeOver, porchDayIsNow, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
@@ -205,7 +205,15 @@ export function PickupStatus({
   const doneWhen0 = handedOverAt && stands.who === "info" && stands.text.endsWith(".") ? { ...stands, text: `${stands.text.slice(0, -1)} ${orderWhen(handedOverAt)}.` } : stands;
   // Polish audit 11-27 #12 (date once): on the seller's card a booked time is the booking panel's "Pickup: <day, time>"
   // line right below, so the Next line drops its " · Pickup <time>" (the order chat still says it: standing()).
-  const doneWhen = side === "seller" && at === 1 && slot ? { ...doneWhen0, by: null } : doneWhen0;
+  const doneWhen1 = side === "seller" && at === 1 && slot ? { ...doneWhen0, by: null } : doneWhen0;
+  // Walk 3 DS3-3 (12-1): a booked pickup or meetup whose time has passed kept saying "Have it ready at the door". With
+  // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
+  // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
+  const waitingSeller = side === "seller" && at === 1 && handover !== "porch" && !done;
+  const reportedBy = waitingSeller ? h.data?.no_show_answer_by ?? null : null;
+  const doneWhen: NextStepValue = reportedBy ? { who: "you", text: t("dsl.nx.pickupReported", { by: orderWhen(reportedBy) }) }
+    : waitingSeller && !h.data?.no_show_reported_at && pickupTimeOver({ slot_start: slot, pickup_day: day }) ? { who: "info", text: t("dsl.nx.pickupPassed") }
+    : doneWhen1;
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />

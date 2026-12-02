@@ -25,6 +25,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import type { SellerDeliveryBooking } from "@/lib/declutter/sellerDelivery";
 
 const state = { booking: null as SellerDeliveryBooking | null, fail: false, calls: [] as string[], photoUrl: "https://unit-test.invalid/storage/v1/object/sign/job-photos/s1/declutter/handover/o/door.jpg" as string | null };
@@ -103,6 +104,27 @@ describe("seller-delivery order: the money moments ask in the app", () => {
       expect(screen.queryAllByRole("button").map((b) => b.textContent ?? "").filter((t) => /cancel/i.test(t))).toEqual([]);
       unmount();
     }
+  });
+
+  // Walk 3 DS3-5 (12-1): a seller with no delivery times open who taps "Ask for a new time" is told where to add
+  // times and gets the chat, not the one grey "No other delivery times are open" line.
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx |   if (!shown && current.side === "seller") { |   if (false) {
+  it("seller with no times open: Ask for a new time says where to add times and offers the chat", async () => {
+    state.booking = { ...BASE, side: "seller", dropoff_address: "500 Drop Rd" };
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<MemoryRouter><QueryClientProvider client={qc}><SellerDeliveryOrderPanel orderId="o" userId="u1" onProblem={() => {}} /></QueryClientProvider></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: "Ask for a new time" }));
+    expect(await screen.findByText(/You have no delivery times open\. Add times in Declutter settings, or message the buyer to agree one\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add delivery times" })).toHaveAttribute("href", "/declutter/settings");
+    expect(screen.getByRole("button", { name: "Message the buyer" })).toBeInTheDocument();
+    expect(screen.queryByText("No other delivery times are open in the next two weeks.")).toBeNull();
+  });
+
+  it("buyer with a booked time and no others open still reads the short line", async () => {
+    state.booking = { ...BASE, side: "buyer" };
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Ask for a new time" }));
+    expect(await screen.findByText("No other delivery times are open in the next two weeks.")).toBeInTheDocument();
   });
 
   // Anti-lying #1 (20261028235709): the seller's "left at your door" photo is sent with the device's position, which

@@ -14,7 +14,12 @@
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | {t.talk_order_id && t.my_line_status !== "paid" && | {t.talk_order_id &&
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |     next.set("order_talk", orderId); |     next.set("talk", orderId);
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.answerBy": "Answer by | "dsl.tr.answerBy": "Answer:
- * @mutate src/components/declutter/DeclutterTradeOffers.tsx | variant="outline" data-trade-decline="" | variant="ghost" data-trade-decline=""
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx | variant="outline" size="sm" data-trade-decline="" | variant="ghost" size="sm" data-trade-decline=""
+ * Walk 3 DS3-2 (12-01): the seller's two answers ask first in the cash offer's sheet, with its words and 44px height.
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx | disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")} | disabled={act.isPending} onClick={() => act.mutate("accept")}>{tr("dsl.tr.accept")}
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx | disabled={act.isPending} onClick={() => setAsking("decline")}>{tr("dsl.tr.decline")} | disabled={act.isPending} onClick={() => act.mutate("decline")}>{tr("dsl.tr.decline")}
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx | <Button type="button" size="sm" className="btn-grad-primary" data-trade-accept="" | <Button type="button" className="btn-grad-primary" data-trade-accept=""
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.decline": "Say no", | "dsl.tr.decline": "Decline",
  * Audit 11-10 F360c: the accepted trade's link opens the cart's trade checkout (the one pickup step), not a reload.
  * Area 06 L8/L9 (11-18): a finished trade reads in the past; an ended trade sits below the ones still to answer.
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |   const done = t.status === "completed"; |   const done = false;
@@ -22,7 +27,7 @@
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | if (goToTradeCheckout((t.my_side === "seller" ? t.offered : t.item)?.id)) e.preventDefault(); | void e;
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -97,14 +102,34 @@ describe("Declutter trade cards (slice 3)", () => {
     unmount();
     state.rows = [row({})];
     show("seller");
-    fireEvent.click(await screen.findByRole("button", { name: "Accept trade" }));
+    // Walk 3 DS3-2: the first tap only asks (the cash offer's sheet), naming both items; "Not now" sends nothing.
+    const accept = await screen.findByRole("button", { name: "Accept" });
+    expect(accept.className).toContain("h-11");
+    expect(screen.queryByRole("button", { name: "Accept trade" })).toBeNull();
+    fireEvent.click(accept);
+    const sheet = (id: string) => document.querySelector<HTMLElement>(`[data-confirm-sheet="${id}"]`)!;
+    await waitFor(() => expect(sheet("accept-trade")).not.toBeNull());
+    expect(within(sheet("accept-trade")).getByText("Trade your Lamp for their Chair?")).toBeTruthy();
+    expect(state.sent).toEqual([]);
+    fireEvent.click(within(sheet("accept-trade")).getByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull());
+    expect(state.sent).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    await waitFor(() => expect(sheet("accept-trade")).not.toBeNull());
+    fireEvent.click(within(sheet("accept-trade")).getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(state.sent).toEqual([["t1", "accept"]]));
-    // Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left"; Decline is an outlined button.
+    await waitFor(() => expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull());
+    // Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left"; the no is an outlined button.
     expect(screen.getByText(`Answer by ${orderWhen(later)}. No money changes hands.`)).toBeTruthy();
     expect(screen.queryByText(/Answer:/)).toBeNull();
-    const decline = screen.getByRole("button", { name: "Decline" });
+    const decline = screen.getByRole("button", { name: "Say no" });
     expect(decline.className).toContain("border");
+    expect(decline.className).toContain("h-11");
     fireEvent.click(decline);
+    await waitFor(() => expect(sheet("decline-trade")).not.toBeNull());
+    expect(within(sheet("decline-trade")).getByText("Say no to this trade?")).toBeTruthy();
+    expect(state.sent).toEqual([["t1", "accept"]]);
+    fireEvent.click(within(sheet("decline-trade")).getByRole("button", { name: "Say no" }));
     await waitFor(() => expect(state.sent).toEqual([["t1", "accept"], ["t1", "decline"]]));
     expect(screen.queryByRole("button", { name: "Take it back" })).toBeNull();
     // The seller gives their own listing and gets the buyer's.
@@ -117,7 +142,7 @@ describe("Declutter trade cards (slice 3)", () => {
     const { unmount } = show("buyer");
     fireEvent.click(await screen.findByRole("button", { name: "Take it back" }));
     await waitFor(() => expect(state.sent).toEqual([["t1", "withdraw"]]));
-    expect(screen.queryByRole("button", { name: "Accept trade" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
     unmount();
     state.rows = [row({ status: "declined" })];
     show("buyer");

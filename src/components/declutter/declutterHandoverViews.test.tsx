@@ -1271,7 +1271,7 @@ describe("#6: a free claim never reads like a paid order", () => {
     expect(card.textContent).not.toMatch(/Claimed/);
   });
 
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | const doneWhen = side === "seller" && at === 1 && slot ? { ...doneWhen0, by: null } : doneWhen0; | const doneWhen = doneWhen0;
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | const doneWhen1 = side === "seller" && at === 1 && slot ? { ...doneWhen0, by: null } : doneWhen0; | const doneWhen1 = doneWhen0;
   it("each side, each pickup kind and step: the card and its sheets have no money words, and the first step says Claimed", async () => {
     let read = 0;
     for (const handover of ["porch", "pickup_home"] as const) {
@@ -1284,7 +1284,7 @@ describe("#6: a free claim never reads like a paid order", () => {
           // Wait for the booking read: a booked door pickup moves to its second step.
           // Polish audit 11-27 #12 (date once): the seller's Next line no longer repeats the booked time the booking
           // panel's "Pickup:" line says right below it.
-          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · at the door/ : /Next: have it ready at the door/));
+          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · at the door/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
           if (at !== null && handover === "pickup_home" && side === "seller") expect(card.textContent).not.toMatch(/ready at the door · Pickup /);
           const name = side === "buyer" ? "I got it" : "Picked up";
           // BUY-17: a porch buyer's "I got it" waits for the porch photo (none here), so it is greyed out, never opened.

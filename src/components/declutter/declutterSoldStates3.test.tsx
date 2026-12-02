@@ -171,7 +171,8 @@ describe("NIGHT-SELL-soldstates-3: the seller's open sale leads with the next ac
     const filled = Array.from(card.querySelectorAll("button")).filter((b) => b.className.includes("btn-grad-primary"));
     expect(filled).toEqual([next]);
     // Date once: the Next line does not repeat the booked time that the "Pickup:" line below gives.
-    expect(card.textContent).toMatch(/Next: have it ready at the door/);
-    expect(card.textContent).not.toMatch(/ready at the door · Pickup /);
+    // Walk 3 DS3-3: past its time the line points at the two buttons instead of "have it ready at the door".
+    expect(card.textContent).toMatch(/The pickup time passed\. Tap Picked up if they came, or They didn't show\./);
+    expect(card.textContent).not.toMatch(/ready at the door/);
   });
 });

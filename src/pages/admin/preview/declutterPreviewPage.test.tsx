@@ -305,7 +305,7 @@ describe("Q2585: /admin/preview/declutter", () => {
       const r = open(`?stage=trade_offer_open&side=${side}`);
       const card = await waitFor(() => { const el = document.querySelector('[data-trade-card][data-trade-status="open"]'); expect(el, side).not.toBeNull(); return el as HTMLElement; });
       expect(card.textContent).toContain(side === "seller" ? "Oak rocking chair (sample)" : "Brass floor lamp (sample)");
-      expect(within(card).queryByRole("button", { name: side === "seller" ? "Accept trade" : "Take it back" })).not.toBeNull();
+      expect(within(card).queryByRole("button", { name: side === "seller" ? "Accept" : "Take it back" })).not.toBeNull();
       r.unmount();
       const r2 = open(`?stage=trade_one_checked_out&side=${side}`);
       if (side === "seller") {

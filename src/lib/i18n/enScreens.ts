@@ -225,6 +225,8 @@ export const enScreens = {
   "auth.continueWith": "Continue with {provider}",
   "auth.connecting": "Connecting…",
   "auth.socialFailed": "Couldn’t sign in with {provider} — try again?",
+  // Prod 12-01: Apple's error 1000 on the native sheet (no Apple Account on the phone); same words as socialAuth.ts APPLE_UNAVAILABLE_COPY
+  "auth.appleUnavailable": "Sign in with Apple isn’t available on this iPhone right now. Check that you’re signed in to your Apple Account in Settings, or use your email instead.",
   "auth.googleInApp": "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn’t work inside Facebook or Instagram.",
 
   // Shared helpers on Sign up / Finish your profile (password, photo file, timeout, notify, ZIP)

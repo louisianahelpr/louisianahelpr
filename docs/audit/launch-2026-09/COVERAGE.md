@@ -8,7 +8,7 @@ Generated from findings.jsonl as of its newest entry: 2026-11-05T02:21:25.579Z
 
 - **Lanes:** 46 total — **38 reported**, 1 ran without filing a report, **7 not started**
 - **Findings:** 0 open (0 open launch blockers), 357 fixed, 4 wontfix, 22 obsolete, 14 retracted, 32 duplicate, 429 filed all time — same fold and definitions as ROLLUP.md
-- **Surface:** 2253 auditable surfaces (925 navigable, 1328 copy) per SURFACE.md
+- **Surface:** 2252 auditable surfaces (924 navigable, 1328 copy) per SURFACE.md
 
 **A lane that filed nothing either found nothing or never ran, and those are
 very different.** `RAN — no report` means findings exist in the bus with no
@@ -63,7 +63,7 @@ lane report on disk — treat it as incomplete, not as covered.
 | — | `lh-mkt-instagram` | NOT STARTED | – | – | – |
 | — | `lh-mkt-orchestrator` | NOT STARTED | – | – | – |
 
-## Surface coverage — 2253 auditable surfaces, not 46 lanes
+## Surface coverage — 2252 auditable surfaces, not 46 lanes
 
 Routes are 4% of the surface. Coverage is measured against SURFACE.md classes,
 each naming the lane accountable for it.
@@ -77,7 +77,7 @@ each naming the lane accountable for it.
 | Overlay surfaces | 261 | `lh-state-matrix` · `lh-visual-critic` | COVERED |
 | Toast messages | 1268 | `lh-copy-content` | COVERED |
 | Multi-step flows — confirmed | 59 | `lh-e2e-journeys` | COVERED |
-| Multi-step flows — probable | 39 | `lh-e2e-journeys` | COVERED |
+| Multi-step flows — probable | 38 | `lh-e2e-journeys` | COVERED |
 | Back/next navigation only | 73 | `lh-e2e-journeys` · `lh-state-matrix` | COVERED |
 | Forms (submittable) | 149 | `lh-input-boundary` | COVERED |
 | Admin components (components/admin + pages/admin/Admin*) | 194 | `lh-admin-moderation` | COVERED |

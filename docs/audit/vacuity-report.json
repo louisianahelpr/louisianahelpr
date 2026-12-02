@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-02T06:17:14.293Z",
-  "guards": 4708,
-  "registered": 4705,
+  "generated": "2026-12-02T19:08:21.558Z",
+  "guards": 4720,
+  "registered": 4717,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -12,6 +12,7 @@
     "src/components/admin/adminTestMarkedRows.test.ts",
     "src/components/declutter/demandLine.test.tsx",
     "src/components/declutter/setupFeeNamesTheAmount.test.ts",
+    "src/lib/browseEmptyCopy.test.ts",
     "src/lib/disputeEvidencePhotos.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",

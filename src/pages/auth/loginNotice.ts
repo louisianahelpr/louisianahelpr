@@ -104,6 +104,8 @@ const PROFILE_TAB_LINES: Readonly<Record<string, string>> = {
   settings: "Log in to see your settings.",
   notifications: "Log in to see your notification settings.",
   security: "Log in to see your account and security.",
+  // audit-1201 #181 (12-02): a shared referral link names its tab too.
+  referral: "Log in to see your referrals.",
 };
 
 /**
@@ -188,6 +190,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see your settings.", "ln.p.settings"],
   ["Log in to see your notification settings.", "ln.p.notifications"],
   ["Log in to see your account and security.", "ln.p.security"],
+  ["Log in to see your referrals.", "ln.p.referrals"],
   [GIFT_CLAIM_NOTICE, "ln.p.giftClaim"],
   ["Log in to see your Home.", "ln.g.home"],
   ["Log in to see your posts.", "ln.g.posts"],

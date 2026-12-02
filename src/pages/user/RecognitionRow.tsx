@@ -180,7 +180,8 @@ function milestoneSpec(milestone: CareerMilestone): BadgeSpec {
     group: "helpr",
     label: milestone.label,
     icon: <MilestoneIcon name={milestone.icon} color={milestone.color} />,
-    description: `Career milestone — ${milestone.description}.`,
+    // Polish 12-02 #198: no "Career milestone —" jargon prefix; the popover is the plain sentence.
+    description: `${milestone.description}.`,
   };
 }
 
@@ -213,7 +214,8 @@ function ladderSpec(
     label: meta.label,
     title: `${meta.label} Helpr`,
     icon: <Icon style={{ color: `hsl(var(${meta.colorVar}))` }} />,
-    description: `Verification ladder — ${meta.description}`,
+    // Polish 12-02 #198: no "Verification ladder —" jargon prefix; the popover is the plain sentence.
+    description: meta.description,
     extra: (
       <>
         {next && (

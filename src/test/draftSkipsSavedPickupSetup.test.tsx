@@ -36,7 +36,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
 vi.mock("@/components/declutter/FirstSalePickup", () => ({
   useFirstSale: () => ({ settled: true, failed: false, needs: state.needs, reload: vi.fn(), timesProblem: null, save: vi.fn() }),
 }));
-vi.mock("@/components/declutter/sellForm", () => ({ sellStepProblem: () => null }));
+vi.mock("@/components/declutter/sellForm", () => ({ sellStepProblem: () => null, priceCanPost: () => true }));
 vi.mock("@/components/declutter/DeclutterSellPhotos", () => ({ MAX_PHOTOS: 12, SellPhotos: () => null }));
 vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
 vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));

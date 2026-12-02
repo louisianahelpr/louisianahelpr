@@ -21,6 +21,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!putBackInWishList(g.pick, g.index)) return; |     return;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveForLabel(name)} | {null}<Heart saved={false} label={WISH.saveForLabel(name)}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     removeFromWishList(it.id); |     void it;
+ * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |  && list.picks.length === 0 && gone.length === 0; |  && list.picks.length === 0;
  * @mutate src/pages/info/GiftGuides.tsx |   if (oldMyList) return <Navigate to={`/gift-guides/${MY_LIST_SLUG}`} replace />; |   if (false) return null;
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | .gg-toast .gg-toast-long{display:none}.gg-toast .gg-toast-short{display:inline} | .gg-toast-x{}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!giftNameProblem(v)) setListName(v); |     setListName(v);
@@ -256,6 +257,12 @@ describe("My Wish List page", () => {
     expect(giftListNow().picks.length).toBe(1);
     fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[1]);
     expect(giftListNow().picks.map((p) => p.href)).toEqual([g.picks[0].href, g.picks[1].href]);
+    // #109: taking the heart off the last gift keeps the rows (and Undo) up, so no "empty" message above them.
+    fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[0]);
+    fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[1]);
+    expect(giftListNow().picks.length).toBe(0);
+    expect(view.container.querySelectorAll("[data-gift-wish-removed]").length).toBe(2);
+    expect(view.container.querySelector("[data-gift-my-list-empty]")).toBeNull();
   });
 
   it("Share sends only the name and refs, and shows a link with only the code (copy, text)", async () => {

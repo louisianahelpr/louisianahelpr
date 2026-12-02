@@ -20,11 +20,16 @@
  * @mutate api/share.ts | (tag) => (seen++ === 0 ? tag : "")); | (tag) => tag);
  * @mutate api/share.ts |     width: OG_PROFILE_WIDTH, |     width: 630,
  * @mutate vercel.json | "destination": "/api/share?_og=profile&_id=:handle" | "destination": "/index.html"
+ *
+ * Polish 12-02 #185: a Spanish reader on an old or hidden link gets the dead-end card in Spanish (it was English only,
+ * while the own-hidden branch beside it was already translated).
+ * @mutate src/pages/u/PublicProfilePage.tsx | title={wordInLang("pub.profileGone.title", "This profile isn't available")} | title="This profile isn't available"
+ * @mutate src/pages/u/PublicProfilePage.tsx | {wordInLang("pub.goHome", "Go home")} | Go home
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -44,6 +49,8 @@ vi.mock("@/lib/nativeShare", () => ({ shareNative: vi.fn(async () => "shared") }
 
 const { default: PublicProfilePage } = await import("@/pages/u/PublicProfilePage");
 const { PUBLIC_LINK_COLUMN } = await import("@/lib/pageColumn");
+const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+const { esPublic } = await import("@/lib/i18n/esPublic");
 
 const PAGE = {
   handle: "eli-b",
@@ -126,6 +133,26 @@ describe("the /u/:handle page", () => {
     rpc.mockResolvedValue({ data: null, error: null });
     show("/u/nobody-here");
     expect(await screen.findByText("This profile isn't available")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go home" })).toBeTruthy();
+  });
+
+  it("#185: a Spanish reader's unavailable card is in Spanish (title, body and Ir al inicio)", async () => {
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      rpc.mockResolvedValue({ data: null, error: null });
+      show("/u/nobody-here");
+      expect(await screen.findByText("Este perfil no está disponible")).toBeTruthy();
+      expect(esPublic["pub.profileGone.title"]).toBe("Este perfil no está disponible");
+      expect(screen.getByText(esPublic["pub.profileGone.body"])).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Ir al inicio" }).getAttribute("href")).toBe("/");
+      expect(screen.queryByText("This profile isn't available")).toBeNull();
+      expect(screen.queryByText("Go home")).toBeNull();
+    } finally {
+      cleanup();
+      __resetLangForTests();
+      window.localStorage.clear();
+    }
   });
 });
 

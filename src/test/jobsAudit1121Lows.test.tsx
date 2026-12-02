@@ -55,7 +55,8 @@
  * @mutate src/components/dashboard/GuestJobPage.tsx |         <div className="flex justify-center" data-guest-share="">\n          <ShareJobButton | <div className="flex justify-center" data-guest-share="">\n          <span
  *
  * S35: /book's "This Helpr isn't available" offered only "Go home".
- * @mutate src/components/profile/PublicProfileForward.tsx | <Link to="/helprs" data-book-find-helpr="">Find a Helpr</Link> | <Link to="/" data-book-find-helpr="">Go home</Link>
+ * Polish 12-02 #185: the words go through wordInLang (Spanish readers get Spanish); the links are unchanged.
+ * @mutate src/components/profile/PublicProfileForward.tsx | <Link to="/helprs" data-book-find-helpr="">{w("footer.findHelpr", "Find a Helpr")}</Link> | <Link to="/" data-book-find-helpr="">{w("pub.goHome", "Go home")}</Link>
  *
  * L25 (poster): the urgent bonus and the applicant sort showed "selected" as a white pill; every other switch is olive.
  * @mutate src/components/postjob/BudgetSection.tsx |               ariaLabel={tr("postJob.f.urgentBonus")}\n |               ariaLabel={tr("postJob.f.urgentBonus")}\n              tone="quiet"\n
@@ -300,8 +301,8 @@ describe("S34: a guest can share the job from its page", () => {
 describe("S35: an unavailable /book link offers another Helpr", () => {
   it("Find a Helpr leads, Go home stays", () => {
     const s = src("src/components/profile/PublicProfileForward.tsx");
-    expect(s).toContain('<Link to="/helprs" data-book-find-helpr="">Find a Helpr</Link>');
-    expect(s).toContain('<Link to={user ? "/home" : "/"}>Go home</Link>');
+    expect(s).toContain('<Link to="/helprs" data-book-find-helpr="">{w("footer.findHelpr", "Find a Helpr")}</Link>');
+    expect(s).toContain('<Link to={user ? "/home" : "/"}>{w("pub.goHome", "Go home")}</Link>');
   });
 });
 

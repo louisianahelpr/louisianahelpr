@@ -21,12 +21,18 @@
  * @mutate api/share.ts |     if (u !== "absent" && u !== "unknown") return u; |
  * @mutate src/lib/profileLink/api.ts |     if (isMissingRpcNamed(error, "handle_for_user")) return { state: "not_deployed" }; |
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx | href: profile.handle ? `/u/${encodeURIComponent(profile.handle)}` : `/book/${profile.user_id}` | href: `/book/${profile.user_id}`
+ *
+ * Polish 12-02 #185: a Spanish reader's "isn't available" cards (the forward's and /book's own) are in Spanish.
+ * @mutate src/components/profile/PublicProfileForward.tsx | title={w("pub.helprGone.title", "This Helpr isn't available")} | title="This Helpr isn't available"
+ * @mutate src/components/profile/PublicProfileForward.tsx | {w("footer.findHelpr", "Find a Helpr")} | Find a Helpr
+ * @mutate src/pages/book/BookHelprPage.tsx | {w("jobs.postAJob", "Post a job")} | Post a job
+ * @mutate src/pages/book/BookHelprPage.tsx | title={w("pub.helprGone.title", "This Helpr isn't available")} | title="This Helpr isn't available"
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "./helpers/blankNonCode";
@@ -42,7 +48,7 @@ vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: Rea
 vi.mock("@/components/ProtectedRoute", () => ({ default: ({ children }: { children: ReactNode }) => <div data-testid="members-only">{children}</div> }));
 vi.mock("@/components/RouteSuspenseFallback", () => ({ RouteSuspenseFallback: () => <p>loading</p> }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: signedIn, isReady: true }) }));
-vi.mock("@/lib/bookMe", () => ({ rememberBookingSource: (id: string) => remembered(id) }));
+vi.mock("@/lib/bookMe", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/bookMe")>()), rememberBookingSource: (id: string) => remembered(id) }));
 
 const ID = "3f2a1b0c-1111-4222-8333-444455556666";
 const read = (p: string) => blankComments(readFileSync(resolve(p), "utf8"));
@@ -120,6 +126,41 @@ describe("old profile links forward to /u/<handle>", () => {
     await show(`/book/${ID}`);
     expect(await screen.findByText("This Helpr isn't available")).toBeTruthy();
     expect(remembered).not.toHaveBeenCalled();
+  });
+
+  it("#185: a Spanish reader gets the unavailable cards in Spanish (forward and /book's own)", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    const { esPublic } = await import("@/lib/i18n/esPublic");
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      rpc.mockResolvedValue({ data: null, error: null });
+      await show(`/book/${ID}`);
+      expect(await screen.findByText("Este Helpr no está disponible")).toBeTruthy();
+      expect(screen.getByText(esPublic["pub.profileGone.body"])).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Buscar un Helpr" }).getAttribute("href")).toBe("/helprs");
+      expect(screen.getByRole("link", { name: "Ir al inicio" })).toBeTruthy();
+      expect(screen.queryByText("This Helpr isn't available")).toBeNull();
+      cleanup();
+
+      // /book's own card (an id that can never be one): its Post a job is Publicar un trabajo.
+      const { default: BookHelprPage } = await import("@/pages/book/BookHelprPage");
+      render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={["/book/not-an-id"]}>
+            <Routes><Route path="/book/:userId" element={<BookHelprPage />} /></Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByText("Este Helpr no está disponible")).toBeTruthy();
+      expect(screen.getByText(esPublic["pub.helprGone.bodyPostJob"])).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Publicar un trabajo" }).getAttribute("href")).toBe("/signup");
+      expect(screen.queryByText("Post a job")).toBeNull();
+    } finally {
+      cleanup();
+      __resetLangForTests();
+      window.localStorage.clear();
+    }
   });
 
   it("until handle_for_user is deployed (PGRST202) /book keeps its old page", async () => {

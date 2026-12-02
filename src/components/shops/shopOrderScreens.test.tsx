@@ -517,7 +517,7 @@ describe("/shops/dashboard", () => {
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12): the page is "Shop", the tab this same view fills; never "Shop dashboard".
-  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title="Shop" backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
+  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.tab.shop")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
   it("the page is titled Shop, as its tab", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");

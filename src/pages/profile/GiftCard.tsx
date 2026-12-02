@@ -436,14 +436,12 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     {wordInLang("gc.tooLarge", `The largest single gift card is $${MAX_GIFT}.`, { max: MAX_GIFT })}
                   </p>
                 )}
-                <p
-                  id="gift-amount-help"
+                <p id="gift-amount-help"
                   className="font-sans text-ds-11 mt-1.5"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                 >
                   {wordInLang("gc.range", `$${MIN_GIFT}–$${MAX_GIFT} per gift card. Never expires.`, { min: MIN_GIFT, max: MAX_GIFT })}
-                  {/* Polish 12-02 #194: over the limit the card cannot be bought, so no "You'll be charged $5,001"
-                      beside the limit error above; only the error shows. */}
+                  {/* Polish 12-02 #194: over the limit nothing can be bought, so only the limit error shows, no charge line. */}
                   {!amountTooLarge && <>{" "}{giftChargeSentence(giftTotalCents)}</>}
                 </p>
               </div>

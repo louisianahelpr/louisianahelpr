@@ -284,9 +284,7 @@ const DashboardGuest = () => {
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
         header row there; only the app's guest screen (no site bar) keeps them. */}
     {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}
-    {/* Walk 12-1 (FINDINGS.md:228): a guest who came from a /search chip (/browse?cat=moving) saw only a "1" on the
-        Filters icon. The phone shows what is ON as removable chips ("Moving ×"), as member phone Browse does
-        (Dashboard.tsx phoneBrowseChips); guests have no Saved chip, and nothing is drawn while nothing is on. */}
+    {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
     {appLook && <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
@@ -369,9 +367,7 @@ const DashboardGuest = () => {
             title={wordInLang("pub.guest.offlineTitle", "You're offline.")}
             body={wordInLang("pub.guest.offlineBody", "Open jobs will load here as soon as you're back online.")}
             action={
-              <Button variant="outline" size="sm" onClick={() => void refetch()}>
-                {wordInLang("core.tryAgain", "Try again")}
-              </Button>
+              <Button variant="outline" size="sm" onClick={() => void refetch()}>{wordInLang("core.tryAgain", "Try again")}</Button>
             }
           />
         </div>

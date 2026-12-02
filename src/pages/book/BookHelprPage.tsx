@@ -20,6 +20,7 @@ import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/c
 import { GuaranteePromise } from "@/components/guarantee/GuaranteePromise";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { wordInLang as w } from "@/lib/i18n/inLang";
 import {
   bookCtaHref,
   bookMeLink,
@@ -131,19 +132,20 @@ export default function BookHelprPage() {
   const unavailable = (
     <EmptyState
       icon={UserX}
-      title="This Helpr isn't available"
+      // Polish 12-02 #185: in the reader's language (English unchanged).
+      title={w("pub.helprGone.title", "This Helpr isn't available")}
       // F271a: no row from get_safe_profiles means unverified, banned, anonymised or a hidden test account as often as
       // a departed member; the page cannot tell which, so it never says the person left.
-      body="The link may be old, or this profile isn't public right now. You can still post a job for anyone nearby."
+      body={w("pub.helprGone.bodyPostJob", "The link may be old, or this profile isn't public right now. You can still post a job for anyone nearby.")}
       action={
         <Button asChild className="btn-grad-primary rounded-full">
-          <Link to={user ? "/post-job" : "/signup"}>Post a job</Link>
+          <Link to={user ? "/post-job" : "/signup"}>{w("jobs.postAJob", "Post a job")}</Link>
         </Button>
       }
     />
   );
   return (
-    <AppPage title="Book a Helpr" backTo={user ? "/home" : "/"}>
+    <AppPage title={w("pub.bookTitle", "Book a Helpr")} backTo={user ? "/home" : "/"}>
       <BookMeta card={card.data} id={userId} />
       {!isBookId(userId) ? (
         unavailable

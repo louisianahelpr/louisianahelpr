@@ -60,6 +60,13 @@ export const enPublic = {
   "pub.nf.msgPrimary": "Go to my messages",
   "pub.goHome": "Go home",
   "pub.goBack": "Go back",
+  // Polish 12-02 #185: the dead-end cards for an old or hidden profile / booking link (PublicProfilePage,
+  // BookHelprPage, PublicProfileForward's BookHelprRoute), drawn through wordInLang so English stays these words.
+  "pub.profileGone.title": "This profile isn't available",
+  "pub.profileGone.body": "The link may be old, or this profile isn't public right now.",
+  "pub.helprGone.title": "This Helpr isn't available",
+  "pub.helprGone.bodyPostJob": "The link may be old, or this profile isn't public right now. You can still post a job for anyone nearby.",
+  "pub.bookTitle": "Book a Helpr",
   "pub.jobsLink": "Jobs", // audit 11-30 Low #61: the 404 link row
   "pub.notFoundMore": "More places",
   "pub.browseDeclutter": "Browse Declutter",

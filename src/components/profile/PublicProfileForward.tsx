@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { wordInLang as w } from "@/lib/i18n/inLang";
 import { handleForUser } from "@/lib/profileLink/api";
 import { rememberBookingSource } from "@/lib/bookMe";
 import { useBlockedByMe } from "@/pages/user/useBlockedByMe";
@@ -91,19 +92,20 @@ export function BookHelprRoute({ children }: { children: ReactNode }) {
   const { user } = useAuthReady();
   const { userId } = useParams();
   const unavailable = (
-    <AppPage title="Book a Helpr" backTo={user ? "/home" : "/"}>
+    <AppPage title={w("pub.bookTitle", "Book a Helpr")} backTo={user ? "/home" : "/"}>
       <EmptyState
         icon={UserX}
-        title="This Helpr isn't available"
-        body="The link may be old, or this profile isn't public right now."
+        // Polish 12-02 #185: in the reader's language (English unchanged).
+        title={w("pub.helprGone.title", "This Helpr isn't available")}
+        body={w("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
         // Audit 11-21 (S35): "Go home" was the only way on. Someone who came to book a Helpr can find another one.
         action={
           <div className="flex flex-col items-center gap-3">
             <Button asChild className="btn-grad-primary rounded-full">
-              <Link to="/helprs" data-book-find-helpr="">Find a Helpr</Link>
+              <Link to="/helprs" data-book-find-helpr="">{w("footer.findHelpr", "Find a Helpr")}</Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link to={user ? "/home" : "/"}>Go home</Link>
+              <Link to={user ? "/home" : "/"}>{w("pub.goHome", "Go home")}</Link>
             </Button>
           </div>
         }

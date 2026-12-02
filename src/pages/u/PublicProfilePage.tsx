@@ -34,6 +34,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import "@/lib/i18n/enYourPage";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { signupUrlFor } from "@/lib/jobIntent";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import { itemPriceLabel } from "@/lib/declutter/distance";
@@ -483,11 +484,12 @@ export default function PublicProfilePage() {
   ) : (
     <EmptyState
       icon={UserX}
-      title="This profile isn't available"
-      body="The link may be old, or this profile isn't public right now."
+      // Polish 12-02 #185: in the reader's language, like the own-hidden branch above (English unchanged).
+      title={wordInLang("pub.profileGone.title", "This profile isn't available")}
+      body={wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
       action={
         <Button asChild className="btn-grad-primary rounded-full">
-          <Link to={user ? "/home" : "/"}>Go home</Link>
+          <Link to={user ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link>
         </Button>
       }
     />

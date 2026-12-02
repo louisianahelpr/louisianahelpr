@@ -34,7 +34,11 @@
  * JA-44 (audit 11-01): with today picked, the chips offer only the starts today allows.
  * @mutate src/components/postjob/whenChoices.ts |   if (dateIso !== todayIso) return TIME_CHIPS; |   return TIME_CHIPS;
  * Q2408 Any time this week:
- * @mutate src/components/postjob/LogisticsSection.tsx |     setIsFlexibleSchedule(true);\n    setDateWindowEnd(weekWindowEnd(dateNeeded)); |     setIsFlexibleSchedule(false);\n    setDateWindowEnd(weekWindowEnd(dateNeeded));
+ * @mutate src/components/postjob/LogisticsSection.tsx |     setIsFlexibleSchedule(true);\n    setDateWindowEnd(weekWindowEnd(firstDay)); |     setIsFlexibleSchedule(false);\n    setDateWindowEnd(weekWindowEnd(firstDay));
+ * Walk 12-1 JP3-2 (the chip did nothing with no day picked):
+ * @mutate src/components/postjob/LogisticsSection.tsx |     const firstDay = dateNeeded \|\| strip[1]?.iso; |     const firstDay = dateNeeded;
+ * @mutate src/components/postjob/LogisticsSection.tsx |     if (!dateNeeded) pickDay(firstDay); |
+ * @mutate src/components/postjob/LogisticsSection.tsx |   const dateLabel = isRecurring \|\| weekWindow ? | const dateLabel = isRecurring ?
  * @mutate src/components/postjob/LogisticsSection.tsx |     setDateWindowEnd?.(null);\n    if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408 | if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408
  * @mutate src/components/postjob/LogisticsSection.tsx |     if (dateWindowEnd && dateNeeded && dateWindowEnd !== weekWindowEnd(dateNeeded)) setDateWindowEnd?.(weekWindowEnd(dateNeeded)); |
  * @mutate src/pages/post-job/jobSubmitHelpers.ts | dateWindowEnd && !isRecurring && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit | dateWindowEnd && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit
@@ -387,6 +391,27 @@ describe("Q2408 Any time this week", () => {
     expect(screen.getByTestId("week-window-note").textContent).toMatch(/^Any day from .+ through .+\./);
     fireEvent.click(radio("When", "Flexible"));
     expect(seen.dateWindowEnd).toBeNull();
+  });
+
+  // Walk 12-1 JP3-2: the chips sit above the day strip, so the chip is the natural first tap. It used to do nothing.
+  it("with no day picked yet, the chip starts the week tomorrow instead of doing nothing", () => {
+    render(<Host week />);
+    expect(seen.dateNeeded).toBe("");
+    expect(screen.getByText("Date needed")).toBeTruthy();
+    fireEvent.click(radio("When", "Any time this week"));
+    const tomorrow = strip()[1].iso;
+    expect(seen.dateNeeded).toBe(tomorrow);
+    expect(seen.dateWindowEnd).toBe(weekWindowEnd(tomorrow));
+    expect(seen.isFlexibleSchedule).toBe(true);
+    expect(checked(radio("When", "Any time this week"))).toBe(true);
+    expect(checked(radio("When", "A set time"))).toBe(false);
+    expect(screen.getByTestId("week-window-note").textContent).toMatch(/^Any day from .+ through .+\./);
+    // The strip now picks the window's first day, so it no longer reads "Date needed".
+    expect(screen.queryByText("Date needed")).toBeNull();
+    expect(screen.getByText("Start date")).toBeTruthy();
+    // Leaving the window puts the one-day label back.
+    fireEvent.click(radio("When", "A set time"));
+    expect(screen.getByText("Date needed")).toBeTruthy();
   });
 
   it("picking another day moves the whole window with it", () => {

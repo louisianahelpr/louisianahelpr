@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 import { CardSubPanel } from "@/components/ui/CardSubPanel";
 import {
@@ -19,9 +18,11 @@ export function GuaranteePromise({ className }: { className?: string }) {
       <div className="space-y-1.5 text-sm text-foreground" data-testid="guarantee-promise">
         <p>{GUARANTEE_PROMISE_BODY}</p>
         <p className="text-muted-foreground">{PAYMENT_HELD_LINE}</p>
-        <Link to={GUARANTEE_TERMS_HREF} className="link-standard inline-block font-semibold">
+        {/* Walk 3 12-1 (JP3-4): a new tab, as the sign-up Terms links open. In the same tab the link left Post a job's
+            Review, and Back came up on step 1 with "Pick up your draft". tap-44: a 44px tap height (was 19px). */}
+        <a href={GUARANTEE_TERMS_HREF} target="_blank" rel="noopener noreferrer" className="link-standard tap-44 inline-block font-semibold">
           How it works
-        </Link>
+        </a>
       </div>
     </CardSubPanel>
   );

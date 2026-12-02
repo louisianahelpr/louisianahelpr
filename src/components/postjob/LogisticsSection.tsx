@@ -203,7 +203,6 @@ export function LogisticsSection({
     setOtherTime(false);
     setStartTime(v);
   };
-  const dateLabel = isRecurring ? tr("postJob.f.startDate") : tr("postJob.f.dateNeeded");
   // Q2438 "Need it today": today, at the soonest start the server takes (2 hours' notice).
   const today = strip[0]?.iso ?? todayYmd();
   const { sameDayStart, markTodayStart, pickDay } = useSameDayPick({ today, startTime, setDateNeeded, setStartTime });
@@ -233,10 +232,16 @@ export function LogisticsSection({
   const jobTypeOptions = (crewAllowed ? JOB_TYPE_OPTIONS : JOB_TYPE_OPTIONS_NO_CREW).map((o) => ({ ...o, label: tr(JOB_TYPE_KEY[o.value]) }));
   const windowOk = !isRecurring && windowAllowed && !(GROUP_JOBS_ENABLED && isGroupJob);
   const weekWindow = windowOk && !!dateWindowEnd;
+  // JP3-2: in a week window the strip picks the window's first day, so it reads "Start date" as a series does.
+  const dateLabel = isRecurring || weekWindow ? tr("postJob.f.startDate") : tr("postJob.f.dateNeeded");
   const chooseWeek = () => {
-    if (!setDateWindowEnd || !dateNeeded) return;
+    // Walk 12-1 JP3-2: the chips sit above the day strip, so this is often the first tap. With no day picked yet the
+    // week starts tomorrow (the day Need it today also hands over to), instead of the tap doing nothing.
+    const firstDay = dateNeeded || strip[1]?.iso;
+    if (!setDateWindowEnd || !firstDay) return;
     setIsFlexibleSchedule(true);
-    setDateWindowEnd(weekWindowEnd(dateNeeded));
+    setDateWindowEnd(weekWindowEnd(firstDay));
+    if (!dateNeeded) pickDay(firstDay);
     // Need it today is its own choice (Q2615): the week then starts tomorrow (the effect below moves the end).
     if (isToday && strip[1]) pickDay(strip[1].iso);
   };

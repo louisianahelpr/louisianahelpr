@@ -438,7 +438,9 @@ export function GroupJobHelpers({
                     icon={XCircle}
                     label={reportingId === h.id ? "Reporting…" : "Didn't show"}
                     ariaLabel={`Report that ${h.helperName || "this Helpr"} didn't show up`}
-                    tone="danger"
+                    // Walk 3 12-1 (JP3-8): on the job page it is the quiet outline (an exit, not the next step);
+                    // filled, it was the loudest button on the crew page. The Posted card's chip keeps its tint.
+                    tone={onMessage ? "quietDanger" : "danger"}
                     disabled={reportingId !== null}
                     onClick={() => setPendingNoShow(h)}
                   />

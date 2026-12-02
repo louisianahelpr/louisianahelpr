@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarDays, ClipboardList, Clock, Coins, FileText, Heart, Home, PawPrint, Zap } from "lucide-react";
+import { BadgeCheck, Bell, CalendarDays, ClipboardList, Clock, Coins, FileText, Heart, Home, PawPrint, Zap } from "lucide-react";
 import type { MenuItem } from "./types";
 import { SECTION_TINT } from "./workMenuGroup";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -34,6 +34,9 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
       // Q2200: the owner asked for Licensed & Insured in the Helpr's Jobs settings (it also stays in Shops > Shop settings).
       { key: "credentials", label: TAB_TITLES.credentials, icon: <BadgeCheck className="w-5 h-5" />, desc: "Show them for jobs that need a license", tint: SECTION_TINT.work, href: "/profile?tab=credentials" },
       { key: "work-record", label: "Work record", icon: <FileText className="w-5 h-5" />, desc: "Shareable verified earnings document", tint: SECTION_TINT.work, href: "/profile?tab=work_record" },
+      // Jobs polish #124 (12-02): Job reminders were only reachable from Profile > Notifications. A link only:
+      // every reminder stays on by default there. Guard: src/test/jobsSettingsInSpanish1201.test.tsx.
+      { key: "job-reminders", label: "Job reminders", icon: <Bell className="w-5 h-5" />, desc: "Choose which job reminders you get", tint: SECTION_TINT.work, href: "/profile?tab=notifications" },
     ],
   },
 ];

@@ -162,7 +162,10 @@ describe("seller-delivery order: the money moments ask in the app", () => {
     expect(sheet).toHaveTextContent("We'll ask the buyer to confirm.");
     expect(state.calls).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "Not yet" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByRole("button", { name: "Handed over" })).toBeEnabled();
+    });
     expect(state.calls).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Handed over" }));
     sheet = await screen.findByRole("dialog");

@@ -117,6 +117,9 @@ describe("M8: Products on the dashboard", () => {
     expect(rows.map((r) => r.textContent)).toEqual(["PralinesListed · $12", "FudgeDraft · $8.50"]);
     expect(screen.getByTestId("shop-dashboard-add-item").getAttribute("href")).toBe("/shops/mine#add-item");
     expect(screen.getByTestId("shop-dashboard-edit-products").getAttribute("href")).toBe("/shops/mine");
+    // Audit 12-01 #220 (link half): Edit products is a 44px tap target, not a 19px text link.
+    // @mutate src/components/shops/ShopDashboardProducts.tsx | className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" | className="link-standard text-ds-13 font-semibold"
+    expect(screen.getByTestId("shop-dashboard-edit-products").className.split(/\s+/)).toEqual(expect.arrayContaining(["min-h-11", "inline-flex", "items-center"]));
   });
 
   it("an empty shop is told what the first item needs, with Add an item", async () => {

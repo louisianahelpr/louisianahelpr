@@ -2022,7 +2022,7 @@ describe("B-1: the return from the payment page never offers Pay again for what 
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4 | min-w-0 space-y-3 lg:sticky lg:top-4
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:bottom-3 max-lg:z-20
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <CartThumb path={l.item_id ? cover.get(l.item_id) : undefined} />\n |
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |       {path && stage !== "failed" && <img | {false && <img
+// @mutate src/components/declutter/CartThumb.tsx |       {path && stage !== "failed" && <img | {false && <img
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | className="flex min-h-11 min-w-0 items-center" title={l.item_title}> | className="line-clamp-2" title={l.item_title}>
 describe("BUY-15: checkout is two columns from lg, and each cart line shows its photo", () => {
   const line = { line_id: "l1", item_id: "i1", item_title: "Oak rocking chair", my_side: "buyer", seller_id: "s2", price_cents: 4000, status: "in_cart",

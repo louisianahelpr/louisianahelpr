@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
 import { RecurringSchedulePicker } from "@/components/postjob/RecurringSchedulePicker";
 import { SectionCard } from "@/components/postjob/SectionCard";
-import { todayLocalISO } from "@/lib/dateUtils";
+import { formatJobDate, todayLocalISO } from "@/lib/dateUtils";
 import { jobStartTimeLabel, todayYmd } from "@/lib/jobDate";
 import { ChoicePill } from "@/components/ui/ChoicePill";
 import { RadioCardList } from "@/components/ui/RadioCardList";
@@ -24,9 +24,9 @@ import { SegmentedControl, type SegmentedOption } from "@/components/ui/Segmente
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
 import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
 import { useSameDayPick } from "@/components/postjob/useSameDayPick";
+import { jobTypeCols } from "@/components/postjob/jobTypeCols";
 import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
 import { weekWindowEnd } from "@/lib/jobDateWindow";
-import { formatJobDate } from "@/lib/dateUtils";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
 
@@ -63,11 +63,6 @@ const JOB_TYPE_OPTIONS: SegmentedOption<"once" | "recurring" | "group">[] = [
 /** Q2081 (lead 11-06): a job posted from a tenant's repair request is never a crew
  *  job, so Group is left out of the choice there. */
 const JOB_TYPE_OPTIONS_NO_CREW = JOB_TYPE_OPTIONS.filter((o) => o.value !== "group");
-
-// Tailwind needs the whole class name as a literal to emit it, so these are
-// spelled out rather than built as `grid-cols-${n}`.
-const jobTypeCols = (n: number) => (n === 3 ? "grid-cols-3" : n === 2 ? "grid-cols-2" : "grid-cols-1");
-
 
 interface LogisticsSectionProps {
   /** 1-based chapter number for the section header. */

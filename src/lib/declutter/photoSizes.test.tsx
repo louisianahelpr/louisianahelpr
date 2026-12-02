@@ -8,7 +8,7 @@
  * (c) A URL that is not a public Storage object gets no transform (the place shows it as it is).
  *
  * @mutate src/components/declutter/ListingThumb.tsx | src={squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path)} | src={photoPublicUrl(path)}
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | src={stage === "thumb" ? squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path) : photoPublicUrl(path)} | src={photoPublicUrl(path)}
+ * @mutate src/components/declutter/CartThumb.tsx | src={stage === "thumb" ? squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path) : photoPublicUrl(path)} | src={photoPublicUrl(path)}
  * @mutate src/components/declutter/DeclutterItemCard.tsx |             sizes={photoStage === "card" ? CARD_PHOTO_SIZES : undefined}\n |
  * @mutate src/lib/declutter/photoSizes.ts |   return small ? `${small} ${CARD_PHOTO_SMALL_PX}w, ${cardUrl} ${cardPx}w` : undefined; |   return undefined;
  * @mutate src/lib/declutter/photoSizes.ts | export const CARD_PHOTO_SMALL_PX = 340; | export const CARD_PHOTO_SMALL_PX = 320;
@@ -69,7 +69,7 @@ describe("Declutter photos are asked for at the size they draw", () => {
   });
 
   it("(a) Buying's cart thumbnail asks for the 160 square first", () => {
-    const views = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterTradeViews.tsx"), "utf8"));
+    const views = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/CartThumb.tsx"), "utf8"));
     const thumb = views.slice(views.indexOf("function CartThumb"), views.indexOf("function CartThumb") + 900);
     expect(thumb).toContain('src={stage === "thumb" ? squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path) : photoPublicUrl(path)}');
     expect(thumb).toContain('setStage((s) => (s === "thumb" ? "full" : "failed"))');

@@ -65,7 +65,8 @@ export const TIER_META: Record<Exclude<HelperTier, 0>, TierMeta> = {
   },
   3: {
     label: "Top Rated",
-    description: "Top rung — 25+ jobs delivered at a 4.8+ average.",
+    // Polish 12-02 #198: no "Top rung —" lead-in; the popover is the plain sentence, like the rungs above.
+    description: "25+ jobs delivered at a 4.8+ average.",
     icon: Award,
     colorVar: "--gold-warm",
   },

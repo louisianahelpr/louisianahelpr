@@ -146,6 +146,10 @@ const CONVERTED = [
   // orders.ts / handover.ts, which PR #4702 rewrites; ShopHandoverModePicker also holds the buyer's HandoverModeNote).
   "src/components/shops/ShopDashboardView.tsx",
   "src/components/shops/ShopDashboardProducts.tsx",
+  // Polish 12-02 (audit 12-01 #190 slice): the Shops page titles. (ShopItemsList keeps its pinned "Loading items"
+  // label and ShopProfile its item-card words for now, so neither is listed yet.)
+  "src/pages/shops/ShopOrdersPage.tsx",
+  "src/pages/shops/ShopDashboardPage.tsx",
   "src/components/shops/ShopDeliveryPicker.tsx",
   "src/components/shops/ShopCustomOrdersPicker.tsx",
   "src/components/shops/ShopCancelPolicyPicker.tsx",

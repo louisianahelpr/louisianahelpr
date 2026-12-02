@@ -8,6 +8,8 @@ import { composeAccessibleName, jobActionChipStyle, type JobActionTone } from "@
  * action bar's size="wrap" and 15px words, JobPageActionRow), the icon BESIDE the words. Same tones as JobActionChip
  * (Message is one colour everywhere), same press; `data-job-action-chip` so the roster's row still gives each one an
  * equal share. The Posted card's roster keeps JobActionChip (its stack is for the card's tight grid at 375).
+ * Walk 3 12-1 (JP3-8): px-2 and gap-1 (were px-3, gap-1.5) so "Didn't show" (97px of words) stays on one line in
+ * a half-width button at 375.
  * Guard: src/test/crewRosterButtonsRow1121.test.tsx.
  */
 export function CrewRowButton({ icon: Icon, label, tone, onClick, disabled, ariaLabel }: {
@@ -22,7 +24,7 @@ export function CrewRowButton({ icon: Icon, label, tone, onClick, disabled, aria
     <Button
       variant="outline"
       size="wrap"
-      className="w-full min-w-0 flex-row gap-1.5 rounded-full border-0 px-3 glass-press"
+      className="w-full min-w-0 flex-row gap-1 rounded-full border-0 px-2 glass-press"
       style={jobActionChipStyle(tone)}
       disabled={disabled}
       data-job-action-chip=""

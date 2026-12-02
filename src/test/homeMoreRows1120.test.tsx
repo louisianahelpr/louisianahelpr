@@ -9,7 +9,8 @@
  * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx |               {c.unread > 0 && <span data-home-message-unread | {c.unread >= 0 && <span data-home-message-unread
  * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx |             meta={c.lastMessage \|\| c.jobTitle}\n | meta={c.lastMessage \|\| c.jobTitle} right={c.unread > 0 ? <span /> : undefined}\n
  * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx |   if (rows.length === 0) return null;\n  return (\n    <div data-home-recent-messages=""> |   return (\n    <div data-home-recent-messages="">
- * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((j) => j.status === "open") |     .filter((j) => j.status !== "completed")
+ * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((j) => j.status === "open" && !neverPaid(j)) |     .filter((j) => j.status !== "completed" && !neverPaid(j))
+ * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((j) => j.status === "open" && !neverPaid(j)) |     .filter((j) => j.status === "open")
  * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((i) => i.status === "live") |     .filter(() => true)
  * @mutate src/pages/home/HomeDashboard.tsx |             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>} |             <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>
  * @mutate src/components/mobileNav/useRecentConversationsPreview.ts |     meta: { persist: false }, |
@@ -30,6 +31,7 @@ vi.mock("@/components/mobileNav/useRecentConversationsPreview", () => ({
 
 import HomeMoreRows, { ActiveRows, RecentMessagesRows } from "@/pages/home/homeDashboard/HomeMoreRows";
 import { deriveHomeActive, type HomeActiveItem } from "@/pages/home/homeDashboard/homeActive";
+import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 function Where() {
@@ -103,6 +105,23 @@ describe("Your active listings and jobs (owner polish 11-20)", () => {
     expect(out[1]).toMatchObject({ kind: "job", to: "/jobs/a", applicants: 2 });
     expect(out[3]).toMatchObject({ kind: "item", to: "/declutter/item/i1", priceCents: 1500 });
     expect(deriveHomeActive([], {}, [])).toEqual([]);
+  });
+
+  // Walk 12-1 JP3-1: a job whose checkout was never finished is "open" in the table but no Helpr can see it, so Home
+  // must not list it as "Open · waiting for applicants" (the Posted tab already leaves it out: jobIsUnfundedDraft).
+  it("leaves out a job that was never paid for, exactly as the Posted tab does", () => {
+    const posted = [
+      { id: "u", title: "Unpaid", status: "open", payment_status: "unpaid", created_at: "2026-12-01" },
+      { id: "x", title: "Abandoned", status: "open", payment_status: "abandoned", created_at: "2026-11-30" },
+      { id: "f", title: "Card failed", status: "open", payment_status: "failed", created_at: "2026-11-29" },
+      { id: "p", title: "Paid", status: "open", payment_status: "funded", created_at: "2026-11-01" },
+      { id: "h", title: "Card held", status: "open", payment_status: "authorized", created_at: "2026-10-01" },
+    ];
+    const out = deriveHomeActive(posted, {}, []);
+    expect(out.map((r) => r.title)).toEqual(["Paid", "Card held"]);
+    expect(out.length).toBeGreaterThan(1);
+    // The same rule the Posted tab uses, row by row.
+    expect(posted.filter((j) => !jobIsUnfundedDraft(j)).map((j) => j.title)).toEqual(out.map((r) => r.title));
   });
 
   it("rows say what each is and open it; See all only when there are more than 3", () => {

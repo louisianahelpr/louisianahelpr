@@ -18,6 +18,8 @@ import { formatItemPrice, HOME_KITCHEN_CARD_LINE, HOME_KITCHEN_NOTICE, itemPhoto
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 /** A member's read carries storage paths; the public read carries ids only (publicPhotoUrl). */
 type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
@@ -116,10 +118,12 @@ export function ShopHero(props: {
 }
 
 export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
+  // Audit 12-01 #190 (slice): the card titles and the empty line read the dictionary (they were English in Español).
+  const { t } = useLanguage();
   if (hours.length === 0) return null;
   const today = louisianaNow(new Date()).weekday;
   return (
-    <ShopCard id="shop-hours" title="Hours" action={<Clock className="h-4 w-4 text-muted-foreground" aria-hidden />}>
+    <ShopCard id="shop-hours" title={t("shb.profile.hours")} action={<Clock className="h-4 w-4 text-muted-foreground" aria-hidden />}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-ds-13">
         {WEEKDAYS.map((day, i) => {
           const slots = hours.filter((h) => h.weekday === i);
@@ -157,7 +161,8 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
   /** Preorder items (20261108184654), keyed by id: the card says "Preorder · ready by ..." and its goal progress. */
   preorders?: ReadonlyMap<string, ItemPreorder>;
 }) {
-  if (items.length === 0) return <p className="text-ds-13 text-muted-foreground">No items listed yet.</p>;
+  const { t } = useLanguage();
+  if (items.length === 0) return <p className="text-ds-13 text-muted-foreground">{t("shb.profile.noItems")}</p>;
   const anyHomeKitchen = items.some((i) => i.home_kitchen);
   return (
     <>
@@ -239,10 +244,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
 }
 
 export function ShopGallery({ photos }: { photos: Photo[] }) {
+  const { t } = useLanguage();
   const gallery = photos.filter((p) => p.kind === "gallery");
   if (gallery.length === 0) return null;
   return (
-    <ShopCard id="shop-photos" title="Photos">
+    <ShopCard id="shop-photos" title={t("shb.profile.photos")}>
       <ul className="grid grid-cols-3 gap-2">
         {gallery.map((p) => (
           <li key={p.id} className="aspect-square overflow-hidden rounded-xl bg-muted">

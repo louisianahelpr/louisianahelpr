@@ -117,7 +117,10 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
         <Icon className="h-5 w-5" aria-hidden data-tile-glyph="" />
       </span>
       <span className="min-w-0 flex-1 leading-tight break-normal hyphens-none">
-        <span className="block text-ds-15 font-semibold">{label}</span>
+        {/* Jobs polish #135 (12-02): "Concrete & masonry" wrapped with the "&" alone at the end of line one on
+            phones. A no-break space ties "&" to the next word; render only, the stored label and jc.* stay as they are.
+            Guard: src/test/postJobTileAmpersandNoOrphan.test.tsx. */}
+        <span className="block text-ds-15 font-semibold">{label.replace(/& /g, "&\u00a0")}</span>
       </span>
     </button>
   );

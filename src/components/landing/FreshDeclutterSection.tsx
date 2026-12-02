@@ -18,9 +18,19 @@ const FreshDeclutterFailed = lazy(() => import("./FreshDeclutterStrip").then((m)
  * empty answer means there is nothing to show and the strip is not drawn at all.
  *
  * Below the fold, so it never joins the first paint: nothing renders and nothing is fetched (not even the Supabase
- * chunk) until the spot nears the screen after the page has loaded, the LiveJobsSection rule. A failed read says so
- * and keeps the link to Declutter.
+ * chunk) until the visitor heads for it after the page has loaded (FRESH_NEAR below). A failed read says so and keeps
+ * the link to Declutter.
  */
+/**
+ * How near the screen the spot must be before a visitor who has SCROLLED gets the read. Until the first scroll only
+ * the spot being on the screen itself starts it: the hero fills the first screen and the jobs come next, so the spot
+ * sits about 510px under the fold (measured 12-01 on a 390x844 and a 1440x900 screen: top at 1356 and 1342), inside
+ * this margin. Watched with this margin from the start (11-18 to 12-01), every landing visit made the three reads and
+ * six photo requests although most visitors never scroll: the anon route walk went from 11 backend requests to 15
+ * (e2e-real-backend, chromium-anon-surface, red on main from 11-24). The first scroll event starts the watch, so a
+ * visitor on the way down still gets the grid about a screen ahead.
+ */
+export const FRESH_NEAR = "600px 0px";
 /** Polish audit 11-27 #2 (was 12, owner 11-18): 6 cards, so every row is full at 2, 3 and 6 across. */
 export const FRESH_DECLUTTER_LIMIT = 6;
 /** How many of declutter_popular_items' best to ask for (the function caps p_limit at 24). */
@@ -126,7 +136,6 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
         // the function's top FRESH_POPULAR_LIMIT (its cap is 24) held none of them, so the live pool is read too and
         // pickCuteFirst (cuteDeclutterPicks.ts) puts the cute, giftable pieces first, popular order breaking ties.
         type Row = Omit<FreshItem, "photo" | "photoFull">;
-        const popular = await supabase.rpc("declutter_popular_items", { p_limit: FRESH_POPULAR_LIMIT });
         const readPool = async () =>
           (unwrap(
             await supabase
@@ -136,6 +145,10 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
               .order("live_at", { ascending: false })
               .limit(FRESH_POOL_LIMIT),
           ) ?? []) as unknown as Row[];
+        // Both reads leave together (12-01: one after the other, the pool left 330 ms after the popular call); the
+        // pool's outcome is held until the popular answer says what to do with it.
+        const poolRead: Promise<{ rows: Row[] } | { error: unknown }> = readPool().then((r) => ({ rows: r }), (error: unknown) => ({ error }));
+        const popular = await supabase.rpc("declutter_popular_items", { p_limit: FRESH_POPULAR_LIMIT });
         let rows: Row[];
         const first = new Map<string, string>();
         if (!popular.error) {
@@ -143,15 +156,15 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
           rows = got.map(({ photo_path: _p, live_at: _l, ...r }) => r);
           for (const r of got) if (r.photo_path) first.set(r.id, r.photo_path);
           // The pool only adds picks: when it fails the popular rows still show (the read that counts is the one above).
-          let pool: Row[] = [];
-          try {
-            pool = await readPool();
-          } catch { /* the popular rows alone still fill the grid; a failed pool read only costs the cuter picks */ }
+          const read = await poolRead;
+          const pool = "rows" in read ? read.rows : [];
           const have = new Set(rows.map((r) => r.id));
           rows = rows.concat(pool.filter((r) => !have.has(r.id) && r.current_price_cents > 0));
         } else if (isMissingRpcNamed(popular.error, "declutter_popular_items")) {
           // The function is not deployed yet (a client ahead of db-deploy): the live pool, newest first.
-          rows = (await readPool()).filter((r) => r.current_price_cents > 0);
+          const read = await poolRead;
+          if ("error" in read) throw read.error;
+          rows = read.rows.filter((r) => r.current_price_cents > 0);
         } else {
           throw popular.error;
         }
@@ -203,18 +216,36 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
         setState({ kind: "failed" });
       }
     };
-    let io: IntersectionObserver | null = null;
-    const watch = () => {
-      io = new IntersectionObserver(
+    const watchers: IntersectionObserver[] = [];
+    let started = false;
+    const stopWatching = () => {
+      window.removeEventListener("scroll", watchNear, true);
+      for (const io of watchers.splice(0)) io.disconnect();
+    };
+    const watchWithin = (rootMargin: string) => {
+      const io = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io?.disconnect();
-            void load();
-          }
+          if (started || !entries.some((e) => e.isIntersecting)) return;
+          started = true;
+          stopWatching();
+          void load();
         },
-        { rootMargin: "600px 0px" },
+        { rootMargin },
       );
+      watchers.push(io);
       io.observe(el);
+    };
+    // FRESH_NEAR: only a visitor who has scrolled is on the way here.
+    function watchNear() {
+      window.removeEventListener("scroll", watchNear, true);
+      if (!cancelled && !started) watchWithin(FRESH_NEAR);
+    }
+    const watch = () => {
+      // On the screen itself (a tall window, or the page opened at #declutter): read now.
+      watchWithin("0px");
+      if (window.scrollY > 0) watchNear();
+      // Captured, so a scroll inside any scrolling box counts too (scroll events do not bubble).
+      else window.addEventListener("scroll", watchNear, { capture: true, passive: true });
     };
     // Never during the first paint: start watching only once the page has loaded.
     if (document.readyState === "complete") watch();
@@ -222,7 +253,7 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
     return () => {
       cancelled = true;
       window.removeEventListener("load", watch);
-      io?.disconnect();
+      stopWatching();
     };
   }, []);
 

@@ -15,7 +15,7 @@
  * @mutate src/components/DesktopSidebarNav.tsx |                 {count > 0 && (\n                  <span\n                    data-sidebar-badge | {false && (\n                  <span\n                    data-sidebar-badge
  * @mutate src/components/sidePanelOpen.tsx |   return true;\n}; |   return safeStorage.getItem(STORAGE_KEY) !== "0";\n};
  * @mutate src/components/DesktopTopNav.tsx |       data-rail-inset="" |       data-rail-off=""
- * @mutate src/components/DesktopTopNav.tsx |                 aria-label={avatarButtonLabel("Profile", profile?.full_name)}\n                data-testid="desktop-top-profile" |                 aria-label="Settings"\n                data-testid="desktop-top-profile"
+ * @mutate src/components/DesktopTopNav.tsx |                 aria-label={avatarButtonLabel(wordInLang("nav.profile", "Profile"), profile?.full_name)}\n                data-testid="desktop-top-profile" |                 aria-label="Settings"\n                data-testid="desktop-top-profile"
  * @mutate src/index.css |     padding-left: var(--desktop-sidebar-w); |     padding-right: var(--desktop-sidebar-w);
  * @mutate src/components/DesktopSidebarNav.tsx | to: inboxPath(lastInboxTab()), icon: Inbox, label: "Inbox", | icon: Inbox, label: "Inbox",
  * @mutate src/components/DesktopSidebarNav.tsx |     if (key === "messages") return inbox.total; |     if (key === "messages") return inbox.messages;

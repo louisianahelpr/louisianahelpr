@@ -2,6 +2,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatUnreadBadge } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * anchoredPanel — the ONE treatment every panel that hangs off a header
@@ -525,7 +526,7 @@ export function AnchoredPanelHeader({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={wordInLang("forgot.close", "Close")}
           className="shrink-0 w-11 h-11 -mr-1 inline-flex items-center justify-center ctl-exit ctl-tint ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))] focus-visible:ring-offset-2"
           style={{ color: "hsl(var(--olivewood))" }}
         >

@@ -184,6 +184,7 @@ export const enPublic = {
   "ln.p.settings": "Log in to see your settings.",
   "ln.p.notifications": "Log in to see your notification settings.",
   "ln.p.security": "Log in to see your account and security.",
+  "ln.p.referrals": "Log in to see your referrals.", // audit-1201 #181
   "ln.g.home": "Log in to see your Home.",
   "ln.g.posts": "Log in to see your posts.",
   "ln.r.payment": "Log in to see your payment.",

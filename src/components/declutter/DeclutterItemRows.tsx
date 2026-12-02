@@ -12,6 +12,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchNewestItems, fetchPhotos, fetchSellerItems, fetchSimilarItems, fetchSoldItemCard, type DeclutterItem } from "@/lib/declutter/api";
 import { listingPhotoUrl } from "@/lib/profileLink/api";
 import { FallbackImg } from "./FallbackImg";
@@ -83,6 +85,14 @@ export function nearestOf(rows: DeclutterItem[], from: { lat: number; lng: numbe
  */
 export function SoldItemCard({ itemId }: { itemId: string }) {
   const sold = useQuery({ queryKey: ["declutter", "sold-card", itemId], queryFn: () => fetchSoldItemCard(itemId) });
+  // A failed read says so (it used to show nothing, as if the item had never been a sale) and can be tried again.
+  if (sold.isError) {
+    return (
+      <div data-sold-item-error="" className="mb-4">
+        <ErrorState variant="inline" title="We couldn't load this item's details." body={declutterErrorMessage(sold.error)} onRetry={() => void sold.refetch()} />
+      </div>
+    );
+  }
   if (!sold.data) return null;
   const { title, photo_id } = sold.data;
   return (

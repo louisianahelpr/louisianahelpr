@@ -30,6 +30,9 @@ export function priceTooLowForDrops(price: string): boolean {
   return cents !== null && cents <= 100;
 }
 
+/** Polish 12-2 #138: a price that can be posted ($1 to $1,000, formProblem's range). "You get" shows only for one. */
+export const priceCanPost = (cents: number | null): cents is number => cents !== null && cents >= 100 && cents <= 100_000;
+
 /** What the server stores for the form's price choice: off saves the lowest price as the price and step 0. */
 export function priceChoiceToSave(f: Pick<FormState, "free" | "price" | "floor" | "drops" | "dropPct">): { floorCents: number; dropPct: number } | null {
   if (f.free) return { floorCents: 0, dropPct: 0 };

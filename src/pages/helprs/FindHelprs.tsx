@@ -217,7 +217,9 @@ export default function FindHelprs() {
                       <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={48} aria-hidden className="h-12 w-12" />
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <Link to={memberProfilePath(h.user_id)} className="inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground">
+                      {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
+                          24px) without growing the card row the way min-h-11 would. */}
+                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground">
                         {f.name}
                         {h.is_id_verified && (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-11 font-semibold" style={ID_VERIFIED_PILL_STYLE}>

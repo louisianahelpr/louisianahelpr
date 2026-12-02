@@ -16,8 +16,9 @@
  * @mutate src/components/PageHeader.tsx | <HelpEntry /> | {null}
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (pathname.startsWith("/admin")) return null;
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (!user) return null;
+ * @mutate src/components/help/HelpEntry.tsx | aria-label={wordInLang("acct.help.title", "Help")} | aria-label="Help"
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -26,6 +27,7 @@ import { YouMenu } from "@/components/profile/profileLanding/YouMenu";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
 import { blankComments } from "./helpers/blankNonCode";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 const auth = vi.hoisted(() => ({ user: { id: "u1" } as { id: string } | null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: auth.user, profile: null, isAdmin: false }) }));
@@ -51,6 +53,7 @@ describe("the one Help entry", () => {
   beforeEach(() => {
     auth.user = { id: "u1" };
   });
+  afterEach(() => __resetLangForTests());
 
   it("opens Get help now with the few-hours promise and goes to the talk-to-a-person form", async () => {
     mount();
@@ -95,6 +98,18 @@ describe("the one Help entry", () => {
     fireEvent.click(row);
     expect(opened).toEqual(["support"]);
     expect(TAB_TITLES.support).toBe("Help");
+  });
+
+  it("#238 (12-2): in Español the Help button is named Ayuda, and neither file hard-codes an English Help label", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    mount();
+    expect(screen.getByRole("button", { name: "Ayuda" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
+    for (const f of ["src/components/help/HelpEntry.tsx", "src/components/help/HelpEntryPanel.tsx"]) {
+      expect(read(f), f).not.toContain('aria-label="Help"');
+      expect(read(f), f).toContain('wordInLang("acct.help.title", "Help")');
+    }
   });
 
   it("is mounted from the shared bars (the desktop top nav, a sub-screen's header), and no longer from the phone top bar", () => {

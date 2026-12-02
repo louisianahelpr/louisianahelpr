@@ -60,7 +60,13 @@ describe("the Money tab's tax note (JA-52)", () => {
     // @mutate src/components/profile/EarningsTab.tsx |                 <ChevronDown\n |                 <ChevronRight\n
     expect(src.match(/<ChevronRight\s+className="h-5 w-5 shrink-0/g)?.length).toBe(1);
     expect(src).toMatch(/<ChevronDown\s+className="h-5 w-5 shrink-0 transition-transform group-data-\[state=open\]:rotate-180"/);
-    expect(src).toMatch(/className="link-standard whitespace-nowrap inline-flex min-h-11/);
+    // Polish 12-02 #174/#201: the 44px target is the layout-free `tap-44` hit area, not a 44px-tall inline-flex box
+    // that stretched the note's line.
+    // @mutate src/components/profile/EarningsTab.tsx | className="link-standard whitespace-nowrap tap-44 font-semibold" | className="link-standard whitespace-nowrap inline-flex min-h-11 items-center align-middle font-semibold"
+    const linkClass = note.match(/<a\b[\s\S]*?className="([^"]*)"/)?.[1] ?? "";
+    expect(linkClass.split(/\s+/)).toContain("tap-44");
+    expect(linkClass.split(/\s+/)).toContain("link-standard");
+    expect(linkClass).not.toMatch(/\bmin-h-11\b|\binline-flex\b/);
     expect(src).not.toContain("&rsaquo;");
     const recordRows = blankComments(readFileSync(resolve(__dirname, "../components/profile/earningsTab/MoneyRecordRows.tsx"), "utf8"));
     expect(recordRows).toContain('<ChevronRight className="h-5 w-5 shrink-0"');

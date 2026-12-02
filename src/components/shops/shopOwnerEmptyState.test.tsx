@@ -175,3 +175,38 @@ describe("an owner's empty shop leads with Add an item", () => {
     expect(screen.queryByTestId("shop-owner-empty")).toBeNull();
   });
 });
+
+describe("audit 12-01 #190 (slice): a shop's profile cards speak Spanish", () => {
+  // @mutate src/components/shops/ShopProfile.tsx | <p className="text-ds-13 text-muted-foreground">{t("shb.profile.noItems")}</p> | <p className="text-ds-13 text-muted-foreground">No items listed yet.</p>
+  // @mutate src/components/shops/ShopProfile.tsx | <ShopCard id="shop-hours" title={t("shb.profile.hours")} | <ShopCard id="shop-hours" title="Hours"
+  // @mutate src/components/shops/ShopProfile.tsx | <ShopCard id="shop-photos" title={t("shb.profile.photos")}> | <ShopCard id="shop-photos" title="Photos">
+  it("the empty Items line, and the Hours and Photos titles, in English and then in Spanish", async () => {
+    const { ShopItemsGrid, ShopHoursCard, ShopGallery } = await import("./ShopProfile");
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    const draw = () =>
+      render(
+        <MemoryRouter>
+          <ShopItemsGrid items={[]} />
+          <ShopHoursCard hours={[{ weekday: 1, opens: "09:00", closes: "17:00" }]} />
+          <ShopGallery photos={[{ id: "p1", kind: "gallery", storage_path: "s1/p1.jpg" }]} />
+        </MemoryRouter>,
+      );
+    try {
+      __resetLangForTests();
+      const en = draw();
+      expect(screen.getByText("No items listed yet.")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2, name: "Hours" })).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2, name: "Photos" })).toBeTruthy();
+      en.unmount();
+      setLang("es");
+      await ensureLangLoaded();
+      draw();
+      expect(screen.getByText("Todavía no hay artículos.")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2, name: "Horario" })).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2, name: "Fotos" })).toBeTruthy();
+      expect(screen.queryByText("No items listed yet.")).toBeNull();
+    } finally {
+      __resetLangForTests();
+    }
+  });
+});

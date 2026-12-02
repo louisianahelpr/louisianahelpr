@@ -14,6 +14,7 @@
  * @mutate src/components/dashboard/filterSheet/jobFilterSections.tsx |       key: "category", |       key: "category-moved",
  * @mutate src/components/declutter/DeclutterActiveFilters.tsx |   if (f.category) { |   if (f.category && false) {
  * @mutate src/components/dashboard/JobActiveFilters.tsx |   if (category) pills.push | if (category && false) pills.push
+ * @mutate src/components/dashboard/JobActiveFilters.tsx | isJobCategoryGroupId(value) ? `postJob.group.${value}` : `jc.${value}` | `postJob.group.${value}`
  * @mutate src/pages/home/GuestAuthActions.tsx |         to="/gift-guides" |         to="/browse"
  * @mutate src/components/sections/AppTopBar.tsx |       {guestBar && ( |       {false && (
  * @mutate src/components/dashboard/JobCard.tsx |           {!isGuest && ( |           {(
@@ -33,6 +34,7 @@ import { declutterFilterSections } from "@/components/declutter/DeclutterFilterP
 import { activeFilterPills } from "@/components/declutter/DeclutterActiveFilters";
 import { buildJobFilterSections } from "@/components/dashboard/filterSheet/jobFilterSections";
 import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
 import { JOB_ROW_BODY, JOB_ROW_MEDIA, JOB_ROW_MEDIA_PAD } from "@/components/job/cardGeometry";
 import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
@@ -107,6 +109,22 @@ describe("1. no category chip row on Browse; Category leads Filters", () => {
     cleanup();
     const { container } = render(<JobActiveFilters category={null} onClearCategory={clear} />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("a single category from a /search chip (?cat=moving) is named in Spanish in Spanish, as the chip that led here was", async () => {
+    render(<JobActiveFilters category="moving" onClearCategory={() => {}} />);
+    expect(screen.getByRole("button", { name: "Remove filter: Moving" })).toBeTruthy();
+    cleanup();
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      render(<JobActiveFilters category="moving" onClearCategory={() => {}} />);
+      expect(screen.getByText("Mudanzas")).toBeTruthy();
+      expect(screen.queryByText("Moving")).toBeNull();
+    } finally {
+      cleanup();
+      __resetLangForTests();
+    }
   });
 
   it("member Jobs Browse draws the filters-on chips where the chip row was", () => {

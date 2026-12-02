@@ -10,11 +10,17 @@
  * (src/test/browseJobsBackAndTitle1121.test.tsx); the skeleton holds the arrow's box, inert, so nothing moves.
  * The Declutter half (no jobs -> "Browse Declutter while you wait") is unchanged.
  *
+ * Polish 12-2: a Spanish guest with no jobs read "Nothing today, neighbor." and its body in English, and offline read
+ * "You're offline." / "Try again" in English, beside an error state that was already Spanish. Both are Spanish now.
+ *
  * @mutate src/pages/home/DashboardGuest.tsx |       backLabel={tr("nav.goHome")}\n |       hideBack\n
+ * @mutate src/pages/home/DashboardGuest.tsx | : wordInLang("pub.guest.emptyTitle", "Nothing today, neighbor.") | : "Nothing today, neighbor."
+ * @mutate src/pages/home/DashboardGuest.tsx |             title={wordInLang("pub.guest.offlineTitle", "You're offline.")} |             title="You're offline."
  * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}> |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
  * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled />
  */
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -27,7 +33,10 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   return { supabase: { from: () => chain, rpc: () => chain, auth: { getSession: async () => ({ data: { session: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, channel: () => chain, removeChannel: () => {} } };
 });
-vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: async () => [], useBrowseShellHandoff: () => {} }));
+const net = vi.hoisted(() => ({ offline: false }));
+// Offline: the read never answers (TanStack pauses it), so the page is in its offline-empty phase.
+vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: () => (net.offline ? new Promise(() => {}) : Promise.resolve([])), useBrowseShellHandoff: () => {} }));
+vi.mock("@/lib/useOnlineStatus", () => ({ useOnlineStatus: () => ({ online: !net.offline }) }));
 vi.mock("./useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));
@@ -71,5 +80,41 @@ describe("F019 + owner 11-21: guest /browse, a way Home left of 'Jobs', and a wa
     expect(html.match(/aria-label=/g) ?? []).toHaveLength(1);
     expect(html).toMatch(/class="mb-2 invisible" aria-hidden="true" data-skeleton-section-switch=""><div[^>]*role="group" aria-label=/);
     expect(html.length).toBeGreaterThan(500);
+  });
+});
+
+describe("Polish 12-2: guest /browse's no-jobs and offline states in Spanish", () => {
+  afterEach(() => {
+    net.offline = false;
+    __resetLangForTests();
+  });
+
+  it("no jobs: the Spanish title and body, no 'Nothing today'", async () => {
+    __resetLangForTests();
+    setLang("es");
+    await ensureLangLoaded();
+    mount();
+    expect(await screen.findByText("Nada por hoy, vecino.")).toBeTruthy();
+    expect(screen.getByText(/^Se publican trabajos nuevos durante todo el día/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Nothing today|Check back soon/);
+  });
+
+  it("offline with nothing loaded: Spanish title, body and button", async () => {
+    net.offline = true;
+    __resetLangForTests();
+    setLang("es");
+    await ensureLangLoaded();
+    mount();
+    expect(await screen.findByText("No tiene conexión.")).toBeTruthy();
+    expect(screen.getByText("Los trabajos disponibles se cargarán aquí en cuanto vuelva a tener conexión.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/You're offline|Try again/);
+  });
+
+  it("English is unchanged", async () => {
+    net.offline = true;
+    mount();
+    expect(await screen.findByText("You're offline.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });

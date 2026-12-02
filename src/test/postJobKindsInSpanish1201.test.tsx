@@ -30,7 +30,7 @@ const spanish = () => act(async () => { setLang("es"); await ensureLangLoaded();
 
 const tradesTiles = () => {
   render(<JobCategoryGroups category="" setCategory={vi.fn()} group="trades" setGroup={vi.fn()} onPicked={vi.fn()} />);
-  return Array.from(document.querySelectorAll("#category-picker button")).map((b) => b.textContent?.trim() ?? "");
+  return Array.from(document.querySelectorAll("#category-picker button")).map((b) => (b.textContent?.trim() ?? "").replace(/\u00a0/g, " "));
 };
 const glance = () => (
   <CheckoutGlanceCard

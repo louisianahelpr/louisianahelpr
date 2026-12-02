@@ -21,6 +21,10 @@
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!putBackInWishList(g.pick, g.index)) return; |     return;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveForLabel(name)} | {null}<Heart saved={false} label={WISH.saveForLabel(name)}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     removeFromWishList(it.id); |     void it;
+ * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |  && list.picks.length === 0 && gone.length === 0; |  && list.picks.length === 0;
+ * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | placeholder={WISH.budgetPlaceholder} | placeholder={WISH.saveForBudget}
+ * @mutate src/pages/info/giftGuides/ManageList.tsx | placeholder={WISH.budgetPlaceholder} | placeholder={WISH.editBudget}
+ * @mutate src/content/giftWishList.ts |   anyPlaceholder: "Gift idea or link", |   anyPlaceholder: "Type a gift idea or paste a link",
  * @mutate src/pages/info/GiftGuides.tsx |   if (oldMyList) return <Navigate to={`/gift-guides/${MY_LIST_SLUG}`} replace />; |   if (false) return null;
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | .gg-toast .gg-toast-long{display:none}.gg-toast .gg-toast-short{display:inline} | .gg-toast-x{}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!giftNameProblem(v)) setListName(v); |     setListName(v);
@@ -80,6 +84,9 @@ import { resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints"
 import { bizItemId } from "@/pages/info/giftGuides/wishListItems";
 import { dealName } from "@/content/giftGuideDeals.mjs";
 import { openPriceSections } from "./helpers/openPriceSections";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "./helpers/blankNonCode";
 
 /**
  * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
@@ -256,6 +263,12 @@ describe("My Wish List page", () => {
     expect(giftListNow().picks.length).toBe(1);
     fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[1]);
     expect(giftListNow().picks.map((p) => p.href)).toEqual([g.picks[0].href, g.picks[1].href]);
+    // #109: taking the heart off the last gift keeps the rows (and Undo) up, so no "empty" message above them.
+    fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[0]);
+    fireEvent.click(view.container.querySelectorAll<HTMLButtonElement>("[data-gift-wish-remove]")[1]);
+    expect(giftListNow().picks.length).toBe(0);
+    expect(view.container.querySelectorAll("[data-gift-wish-removed]").length).toBe(2);
+    expect(view.container.querySelector("[data-gift-my-list-empty]")).toBeNull();
   });
 
   it("Share sends only the name and refs, and shows a link with only the code (copy, text)", async () => {
@@ -545,5 +558,39 @@ describe("security review 2026-11-20 (findings 2, 3, 6) and the UX audit fixes",
     expect(WISH.shareMessage).not.toMatch(/My Wish List/);
     clearWishList();
     expect(giftListNow().picks).toEqual([]);
+  });
+});
+
+// #107/#108 (12-02): at 375 px the in-box hints were cut mid-word ("Budget (optiona", "Type a gift idea or paste a l").
+// The placeholder is short; the full words stay the input's aria-label. Each limit is one under the characters the
+// 375 px box showed before it cut ("Budget (optiona" = 15, "Type a gift idea or paste a l" = 29).
+describe("phone-width input hints fit their box", () => {
+  const words = WISH as unknown as Record<string, unknown>;
+  const inputTag = (rel: string, marker: string) => {
+    const src = blankComments(readFileSync(resolve(__dirname, "../..", rel), "utf8"));
+    const at = src.indexOf(marker);
+    expect(at, `${rel} has ${marker}`).toBeGreaterThan(0);
+    const start = src.lastIndexOf("<Input", at);
+    expect(start, `${rel}: ${marker} sits on an <Input>`).toBeGreaterThan(0);
+    return src.slice(start, at);
+  };
+  const keyOf = (tag: string, prop: string) => tag.match(new RegExp(`${prop}=\\{WISH\\.(\\w+)`))?.[1];
+  const cases = [
+    { rel: "src/pages/info/giftGuides/SaveForSomeone.tsx", marker: "data-savefor-budget", label: "Budget (optional)", max: 14 },
+    { rel: "src/pages/info/giftGuides/ManageList.tsx", marker: "data-list-edit-budget", label: "Budget (optional)", max: 14 },
+    { rel: "src/pages/info/giftGuides/AnyStoreAdd.tsx", marker: "data-anystore-input", label: "Type a gift idea or paste a link for Mom", max: 28 },
+  ];
+  it.each(cases)("$rel: placeholder fits the phone box, aria-label keeps the full words", ({ rel, marker, label, max }) => {
+    const tag = inputTag(rel, marker);
+    const ph = keyOf(tag, "placeholder");
+    const aria = keyOf(tag, "aria-label");
+    expect(ph).toBeTruthy();
+    expect(aria).toBeTruthy();
+    const phText = words[ph!];
+    expect(typeof phText).toBe("string");
+    expect((phText as string).length).toBeLessThanOrEqual(max);
+    const ariaVal = words[aria!];
+    expect(typeof ariaVal === "function" ? (ariaVal as (n: string) => string)("Mom") : ariaVal).toBe(label);
+    expect(cases.length).toBeGreaterThan(2);
   });
 });

@@ -145,7 +145,38 @@ describe("seller-delivery order: the money moments ask in the app", () => {
     const input = await screen.findByLabelText(/Photo of the items at the buyer's door/);
     fireEvent.change(input, { target: { files: [new File(["x"], "door.jpg", { type: "image/jpeg" })] } });
     fireEvent.click(screen.getByRole("button", { name: "Delivered" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Did you leave it at the door?");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Delivered" }));
     await waitFor(() => expect(state.calls).toEqual([JSON.stringify(["delivered", "o", "p.jpg", { lat: 30.5, lng: -91.15 }])]));
+  });
+
+  // Polish 12-2 #139: "Handed over" / "Delivered" wrote on the first tap (one mis-tap started the buyer's clock).
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("delivered")}> | onClick={() => delivered.mutate(undefined)}>
+  it("#139 seller: Handed over asks first; Not yet closes with no call, the sheet's own button marks it", async () => {
+    state.booking = { ...BASE, side: "seller", handoff: "hand", slot_start: iso(-HOUR), slot_end: iso(0), dropoff_address: "500 Drop Rd" };
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Handed over" }));
+    let sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Did you hand it to the buyer?");
+    expect(sheet).toHaveTextContent("We'll ask the buyer to confirm.");
+    expect(state.calls).toEqual([]);
+    fireEvent.click(within(sheet).getByRole("button", { name: "Not yet" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByRole("button", { name: "Handed over" })).toBeEnabled();
+    });
+    expect(state.calls).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Handed over" }));
+    sheet = await screen.findByRole("dialog");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Handed over" }));
+    await waitFor(() => expect(state.calls).toEqual([JSON.stringify(["delivered", "o", "", null])]));
+  });
+
+  it("#139 seller: the door photo is still needed before Delivered can open its sheet", async () => {
+    state.booking = { ...BASE, side: "seller", handoff: "leave", slot_start: iso(-HOUR), slot_end: iso(0), dropoff_address: "500 Drop Rd" };
+    show();
+    expect(await screen.findByRole("button", { name: "Delivered" })).toBeDisabled();
   });
 
   it("#7: before the delivery day there is no I got it, only when it can be tapped", async () => {

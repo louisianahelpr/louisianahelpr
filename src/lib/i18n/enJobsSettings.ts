@@ -30,6 +30,8 @@ export const enJobsSettings = {
   "jset.credentials.desc": "Show them for jobs that need a license",
   "jset.work-record.label": "Work record",
   "jset.work-record.desc": "Shareable verified earnings document",
+  "jset.job-reminders.label": "Notifications",
+  "jset.job-reminders.desc": "Choose which job reminders you get",
 } as const;
 
 addEnglish(enJobsSettings);

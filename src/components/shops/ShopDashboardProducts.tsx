@@ -60,7 +60,8 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
               </Link>
             </SectionActionPill>
             {rows.length > 0 && (
-              <Link to="/shops/mine" className="link-standard text-ds-13 font-semibold" data-testid="shop-dashboard-edit-products">
+              // Audit 12-01 #220: a 44px tap target at phone width (it was a 19px text link), like shop-settings-jump.
+              <Link to="/shops/mine" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-testid="shop-dashboard-edit-products">
                 {t("shb.prod.manage")}
               </Link>
             )}

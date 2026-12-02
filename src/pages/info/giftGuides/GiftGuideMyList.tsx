@@ -90,11 +90,12 @@ export function GiftGuideMyList() {
   const refs = list.picks.map((p) => ({ g: p.guide ?? "", i: pickId(p) }));
   const { items, loading, missing, missingIds } = useWishItems(refs);
   const guides = list.guides.map((s) => guideBySlug(s)).filter((g) => g !== undefined);
-  const empty = guides.length === 0 && list.picks.length === 0;
-  // A removal is read out (UX audit M3); the row stays (its heart now an outline), so focus stays on the heart.
-  const [announce, setAnnounce] = useState("");
   // Gifts taken off this visit: still shown where they were, outlined, until a tap (or Undo) saves them again.
   const [gone, setGone] = useState<{ item: WishItem; pick: SavedPick; index: number }[]>([]);
+  // Empty only once nothing is drawn: the just-unhearted rows (and their Undo) still show (#109).
+  const empty = guides.length === 0 && list.picks.length === 0 && gone.length === 0;
+  // A removal is read out (UX audit M3); the row stays (its heart now an outline), so focus stays on the heart.
+  const [announce, setAnnounce] = useState("");
   const [toast, setToast] = useState<{ item: WishItem; pick: SavedPick; index: number } | null>(null);
   useEffect(() => {
     if (!toast) return;

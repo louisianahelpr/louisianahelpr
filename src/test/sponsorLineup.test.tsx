@@ -11,6 +11,7 @@
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup /> | <div className="lh25-main">\n            {null}
+// @mutate src/components/sponsor/Sections.tsx |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
 /**
  * 25 Days of Louisiana Giveaways: the final lineup (owner 2026-11-16, "update the page ... you'll need to
  * change like each person will have their own day"; Dec 14 gained The Sculpt Society the same day; 2026-11-15, "We can't really do their own day anymore,
@@ -28,7 +29,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { sponsorPage } from "@/content/sponsorPage";
 import { NOINDEX_PAGE_META, PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { About, BrandGets, Faq, FinalCta, Hero, HowItWorks, Lineup, PreviewCard, WhatWeAsk, prizeWithoutBrand, publicPartners } from "@/components/sponsor/Sections";
+import { About, BrandGets, Faq, FinalCta, Hero, HowItWorks, Lineup, PreviewCard, WhatWeAsk, lineupCount, prizeWithoutBrand, publicPartners } from "@/components/sponsor/Sections";
 import { ClaimSection, tileCount } from "@/components/sponsor/ClaimSection";
 import type { SponsorPublicState } from "@/lib/sponsor/types";
 import { blankComments } from "./helpers/blankNonCode";
@@ -159,7 +160,7 @@ describe("the final lineup", () => {
     expect(tileCount(NO_DB, 1)).toBe(6);
     expect(tileCount(NO_DB, 3)).toBe(9); // TABASCO squeezed in as a 9th (2026-12-01 4:56 PM)
     expect(tileCount(NO_DB, 5)).toBe(8); // Cure Hydration on (2026-11-26); 2026-11-30 final bundles
-    expect(tileCount(NO_DB, 10)).toBe(9); // HOTWORX Kenner + two Haunted History cards on (2026-11-30)
+    expect(tileCount(NO_DB, 10)).toBe(8); // HOTWORX Kenner + two Haunted History cards on (2026-11-30): 9 prizes, 8 brands (#81)
     expect(tileCount({ dayCounts: { 2: 9 } }, 2)).toBe(9); // a higher sign-up count wins (Dec 2 lists 8 since the 2026-11-30 sync)
     // Before the giveaways start, so no day is Done yet (audit 12-1 #12 closes today and earlier days).
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -169,6 +170,17 @@ describe("the final lineup", () => {
     const day4 = screen.getByRole("button", { name: /^December 4,/ });
     expect(day4.textContent).toContain("8 brands joined");
     expect(screen.getByRole("button", { name: /^December 17,/ }).textContent).toContain("8 brands joined");
+  });
+
+  it("#81: a day tile counts each brand once, even when it gives more than one prize that day", () => {
+    const days = sponsorPage.lineup.days;
+    expect(days.length).toBeGreaterThan(20);
+    for (const d of days) expect(lineupCount(d.day), `Dec ${d.day}`).toBe(new Set(d.partners.map((p) => p.brand)).size);
+    // As of 2026-12-02, Dec 22 lists Ripley's Crawfish three times (three $25 certificates): 9 rows, 7 brands.
+    const dec22 = days.find((d) => d.day === 22)!;
+    expect(dec22.partners.filter((p) => p.brand === "Ripley's Crawfish").length).toBeGreaterThan(1);
+    expect(lineupCount(22)).toBeLessThan(dec22.partners.length);
+    expect(tileCount(NO_DB, 22)).toBe(lineupCount(22));
   });
 });
 

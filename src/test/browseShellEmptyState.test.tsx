@@ -74,8 +74,9 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
 
   it("DashboardGuest still draws that exact state on the web", () => {
     const src = blankComments(fs.readFileSync("src/pages/home/DashboardGuest.tsx", "utf8"));
-    expect(src).toContain(`: "${TITLE}"`);
-    expect(src).toContain(`: "${BODY}"`);
+    // Polish 12-2: through wordInLang (Spanish for a Spanish reader), with these exact English words.
+    expect(src).toContain(`: wordInLang("pub.guest.emptyTitle", "${TITLE}")`);
+    expect(src).toContain(`: wordInLang("pub.guest.emptyBody", "${BODY}")`);
     expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex";');
     expect(src).toMatch(/<EmptyState\s+icon=\{Search\}/);
     expect(src).toMatch(/<GuestEmptyStateActions\s+hasFilters=\{filters\.hasFilters\}/);

@@ -41,7 +41,7 @@ import PriceHint from "./DeclutterPriceHint";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { handoverSummary, wayTitle } from "./SellHandoverChoices";
-import { sellStepProblem } from "./sellForm";
+import { priceCanPost, sellStepProblem } from "./sellForm";
 import { FieldLabel, SELL_INPUT, SellDropsCard, SellFreeToggle, SellPriceInput, SellTaxBox, SellWaysFields, SellYouGet } from "./SellFormParts";
 import { SellOneScreen } from "./SellOneScreen";
 import { useSellFlowState } from "./useSellFlowState";
@@ -238,7 +238,7 @@ function SellSteps({ itemId }: { itemId: string }) {
       )}
 
       {stepProblem && step < 5 && triedStep === step && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-testid="sell-form-problem">{stepProblem}</p>}
-      {step === 3 && priceCents && (
+      {step === 3 && priceCanPost(priceCents) && (
         <SellYouGet priceCents={priceCents} />
       )}
       {step < 5 ? (

@@ -54,7 +54,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -162,6 +162,7 @@ import ShopOrdersPage from "@/pages/shops/ShopOrdersPage";
 import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
 import ShopsPage from "@/pages/shops/ShopsPage";
 import { readyDateProblem } from "@/lib/shops/orders";
+import { __resetLangForTests, setLang } from "@/lib/i18n/language";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({
   id: "s1", owner_id: "u2", name: "Bayou Bakes", about: "", category: "bakery", parishes_served: [],
@@ -386,6 +387,25 @@ describe("/shops/orders: what each Stripe return says (launch pass 1)", () => {
   }
 });
 
+describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () => {
+  // @mutate src/components/shops/ShopMyOrdersView.tsx | void ensureLangLoaded().then(() => toast.success(t(said.words))); | void ensureLangLoaded().then(() => toast.success(said.words));
+  // @mutate src/lib/i18n/esShopsBrowse.ts |   "shb.ord.paidToast": "El resto de su pedido personalizado está pagado.", |   "shb.ord.paidToast": "The rest of your custom order is paid.",
+  afterEach(() => __resetLangForTests());
+  for (const [url, words] of [
+    ["/shops/orders?sent=1", "Pedido enviado. La tienda tiene 24 horas para responder; su tarjeta queda retenida, no cobrada."],
+    ["/shops/orders?paid=1", "El resto de su pedido personalizado está pagado."],
+  ] as const) {
+    it(`${url} speaks Spanish to a Spanish-speaking buyer`, async () => {
+      setLang("es");
+      orders.fetchMyOrders.mockResolvedValue([order({ id: "o1", status: "accepted", captured_at: "2026-10-19T12:00:00Z" })]);
+      renderAt(url, "/shops/orders", <ShopOrdersPage />);
+      expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(1);
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words));
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+  }
+});
+
 describe("/shops/dashboard", () => {
   it("H8 (b): the shop sees an at-home cleaning's address once it accepted, never while the order is only held", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
@@ -497,7 +517,7 @@ describe("/shops/dashboard", () => {
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12): the page is "Shop", the tab this same view fills; never "Shop dashboard".
-  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title="Shop" backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
+  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.tab.shop")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
   it("the page is titled Shop, as its tab", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");

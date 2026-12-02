@@ -16,6 +16,7 @@ import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateAc
 import JobCard from "@/components/dashboard/JobCard";
 import { BrowseTasksToolbar } from "@/components/dashboard/BrowseTasksToolbar";
 import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
+import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
 import { GuestBrowseHeaderRow, guestOpenJobsLabel } from "./GuestBrowseHeaderRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { sheetResultCount } from "@/pages/home/headerJobCount";
@@ -283,6 +284,8 @@ const DashboardGuest = () => {
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
         header row there; only the app's guest screen (no site bar) keeps them. */}
     {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}
+    {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
+    {appLook && <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
       countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}
@@ -331,7 +334,7 @@ const DashboardGuest = () => {
         // quote one number.
         effectiveFee={TIER_PERKS.free.platformFeePercent}
         emptyStateCta={{
-          label: "Get pinged when a job lands",
+          label: wordInLang("pub.guest.notifyCta", "Get pinged when a job lands"),
           onClick: () => navigate(NOTIFY_SIGNUP_URL),
         }}
       />
@@ -361,12 +364,10 @@ const DashboardGuest = () => {
         <div className={emptyWrapperClass}>
           <EmptyState
             icon={WifiOff}
-            title="You're offline."
-            body="Open jobs will load here as soon as you're back online."
+            title={wordInLang("pub.guest.offlineTitle", "You're offline.")}
+            body={wordInLang("pub.guest.offlineBody", "Open jobs will load here as soon as you're back online.")}
             action={
-              <Button variant="outline" size="sm" onClick={() => void refetch()}>
-                Try again
-              </Button>
+              <Button variant="outline" size="sm" onClick={() => void refetch()}>{wordInLang("core.tryAgain", "Try again")}</Button>
             }
           />
         </div>
@@ -416,12 +417,12 @@ const DashboardGuest = () => {
             title={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).title
-                : "Nothing today, neighbor."
+                : wordInLang("pub.guest.emptyTitle", "Nothing today, neighbor.")
             }
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon."
+                : wordInLang("pub.guest.emptyBody", "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.")
             }
             action={
               <GuestEmptyStateActions

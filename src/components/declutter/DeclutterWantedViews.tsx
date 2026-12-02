@@ -279,13 +279,17 @@ function replyStatus(r: WantedReply): string {
   return { accepted: "Accepted", declined: "Declined", expired: EXPIRED_WORD, withdrawn: "Withdrawn", voided: "Ended" }[r.status];
 }
 
+/** A3-62: the step names the offer and its deadline (the earliest reply with one that waits on the poster). */
+function firstReplyToAnswer(replies: WantedReply[]): WantedReply | undefined {
+  return replies.filter((r) => r.status === "open" && r.awaiting === "buyer" && r.respond_by)
+    .sort((a, b) => Date.parse(a.respond_by!) - Date.parse(b.respond_by!))[0];
+}
+
 /** The sellers' replies to one of your posts: which listing, which seller (First L.), what price, where it stands. */
 function WantedReplies({ replies }: { replies: WantedReply[] }) {
   if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No replies from sellers yet.</p>;
   const yourTurn = replies.some((r) => r.status === "open" && r.awaiting === "buyer");
-  // A3-62: the step names the offer and its deadline (the earliest one waiting on the poster).
-  const first = replies.filter((r) => r.status === "open" && r.awaiting === "buyer" && r.respond_by)
-    .sort((a, b) => Date.parse(a.respond_by!) - Date.parse(b.respond_by!))[0];
+  const first = firstReplyToAnswer(replies);
   return (
     <div className="space-y-1" data-wanted-replies="">
       <p className="text-xs font-medium">{replies.length === 1 ? "1 reply from a seller:" : `${replies.length} replies from sellers:`}</p>
@@ -431,6 +435,8 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
   // Audit 10-30 #19: a listing that already answered is shown as its answer, not a second time as a match.
   const answered = new Set(post.replies.map((r) => r.item_id));
   const matches = post.matches.filter((m) => !answered.has(m.id));
+  // wantedNextStep's "answer the reply" step (not closed or expired, a reply waits on you) that WantedReplies words exactly.
+  const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies);
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2" data-wanted-post={post.id}>
       <div className="flex items-start justify-between gap-3 min-w-0">
@@ -448,7 +454,9 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
           </span>
         )}
       </div>
-      <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />
+      {/* Polish 12-2 #205: when the replies below say "Next: answer <seller>'s $X offer · by <time>", the card's general
+          "Next: answer the seller's reply in Buying" was the same step twice; only the specific one shows then. */}
+      {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />}
       {userId && <WantedPostPhotos post={post} userId={userId} />}
       <WantedReplies replies={post.replies} />
       {post.status === "open" && (

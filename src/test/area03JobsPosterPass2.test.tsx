@@ -60,7 +60,8 @@ describe("Area 03 pass 2 (design audit 11-18)", () => {
     render(<JobCategoryGroups category="" setCategory={vi.fn()} group={null} setGroup={vi.fn()} onPicked={vi.fn()} />);
     const box = screen.getByRole("searchbox") as HTMLInputElement;
     fireEvent.change(box, { target: { value: "wash" } });
-    const names = () => screen.getAllByRole("button").map((b) => b.textContent ?? "");
+    // Jobs polish #135 (12-02): tiles tie "&" to the next word with a no-break space; read it as a plain space here.
+    const names = () => screen.getAllByRole("button").map((b) => (b.textContent ?? "").replace(/\u00a0/g, " "));
     expect(names().length).toBeGreaterThan(2);
     for (const want of ["Pressure washing", "Cleaning", "Errands"]) expect(names().some((n) => n.includes(want)), want).toBe(true);
     fireEvent.change(box, { target: { value: "car wash" } });
@@ -136,7 +137,8 @@ describe("Area 03 pass 2 (design audit 11-18)", () => {
   it("#130: the Spanish tell-us-by line ends with one period after a.m.", async () => {
     setLang("es");
     await ensureLangLoaded();
-    const done = "2026-11-30T11:12:00Z";
+    // An hour ago, not a fixed date: a fixed one left the claim window on 12-2 and the panel stopped rendering.
+    const done = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { container } = render(
       <QueryClientProvider client={qc()}>
         <HelprGuaranteePanel job={{ id: "j1", customer_id: "me", helper_id: "h1", status: "completed", payment_status: "released", is_group_job: false, helper_completed_at: done, poster_completed_at: done } as never} userId="me" side="poster" />

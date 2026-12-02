@@ -103,7 +103,7 @@ const DesktopTopNav = () => {
                 type="button"
                 variant="ghost"
                 size="iconCompact"
-                aria-label={avatarButtonLabel("Profile", profile?.full_name)}
+                aria-label={avatarButtonLabel(wordInLang("nav.profile", "Profile"), profile?.full_name)}
                 data-testid="desktop-top-profile"
               >
                 <UserAvatar userId={user.id} src={profile?.avatar_url} name={profile?.full_name} pixelSize={72} alt="" className="w-9 h-9" />

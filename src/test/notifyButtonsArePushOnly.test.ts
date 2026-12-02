@@ -45,9 +45,10 @@ function sourceFiles(): string[] {
   return trackedFiles("src").filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f) && !f.includes("/test/"));
 }
 
-/** Files whose code (comments blanked) carries a Notify button label. */
+/** Files whose code (comments blanked) carries a Notify button label. A dictionary (src/lib/i18n/, polish 12-2: the
+ *  guest map's "Get pinged when a job lands" in enPublic.ts) holds the words, not a button: the button is where it is drawn. */
 function labelFiles(): string[] {
-  return sourceFiles().filter((f) => LABEL.test(blankComments(read(f))));
+  return sourceFiles().filter((f) => !f.includes("/lib/i18n/") && LABEL.test(blankComments(read(f))));
 }
 
 describe("Notify me when work lands is push only (Q1313)", () => {

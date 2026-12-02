@@ -7,7 +7,12 @@
  * had set no filter, only typed a word. A search is named as a search, with the
  * word they typed, and its way out is "Clear search".
  * Guard: src/lib/browseEmptyCopy.test.ts.
+ *
+ * Walk 12-1 (FINDINGS.md:235): every line here was English in Spanish. Each goes through wordInLang (pub.browse.* in
+ * enPublic.ts / esPublic.ts), so English reads exactly as before and a Spanish reader gets Spanish.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
+
 export interface BrowseEmptyInputs {
   searchQuery: string;
   /** useDashboardFilters' count, which counts a typed search as one filter. */
@@ -29,22 +34,24 @@ export function browseFilteredEmptyCopy(i: BrowseEmptyInputs): BrowseEmptyCopy {
   const searchOnly = !!q && i.activeFilterCount <= 1;
   if (searchOnly) {
     return {
-      title: `No jobs match “${q}”.`,
-      body: "Try another word, or clear the search to see all open work.",
-      clearLabel: "Clear search",
+      title: wordInLang("pub.browse.searchTitle", `No jobs match “${q}”.`, { q }),
+      body: wordInLang("pub.browse.searchBody", "Try another word, or clear the search to see all open work."),
+      clearLabel: wordInLang("pub.browse.clearSearch", "Clear search"),
     };
   }
   if (i.nearbyActive && !q) {
     return {
-      title: `No jobs within ${i.currentMiles} mi of you.`,
-      body: `Try widening to ${i.nextMiles} mi, or clear the radius to see all open work across your parish.`,
-      clearLabel: "Clear filters",
+      title: wordInLang("pub.browse.nearTitle", `No jobs within ${i.currentMiles} mi of you.`, { n: i.currentMiles }),
+      body: wordInLang("pub.browse.nearBody", `Try widening to ${i.nextMiles} mi, or clear the radius to see all open work across your parish.`, { next: i.nextMiles }),
+      clearLabel: wordInLang("pub.browse.clearFilters", "Clear filters"),
     };
   }
   return {
-    title: q ? `No jobs match “${q}” with your filters.` : "No jobs match your filters.",
-    body: "Try a different category, a wider time window, or clearing a filter.",
-    clearLabel: "Clear filters",
+    title: q
+      ? wordInLang("pub.browse.searchFiltersTitle", `No jobs match “${q}” with your filters.`, { q })
+      : wordInLang("pub.browse.filtersTitle", "No jobs match your filters."),
+    body: wordInLang("pub.browse.filtersBody", "Try a different category, a wider time window, or clearing a filter."),
+    clearLabel: wordInLang("pub.browse.clearFilters", "Clear filters"),
   };
 }
 
@@ -53,9 +60,11 @@ export function browseFilteredEmptyCopy(i: BrowseEmptyInputs): BrowseEmptyCopy {
  * it. When that group is the ONLY thing narrowing the feed (no search, no other filter), the empty state reads like
  * the unfiltered one, for that group ("No Yard jobs near you yet." with Post a job + Notify me), not "No jobs match
  * your filters." with a Clear button. Returns null when anything else narrows the feed (then the filtered copy above).
+ * `groupId` names the group in Spanish (postJob.group.<id>, Post a job's own words); English keeps `groupLabel`.
  * Guard: src/test/jobsCategoryChipsRow.test.tsx.
  */
-export function browseGroupEmptyTitle(i: { groupLabel: string | null; activeFilterCount: number; searchQuery: string }): string | null {
+export function browseGroupEmptyTitle(i: { groupLabel: string | null; groupId?: string | null; activeFilterCount: number; searchQuery: string }): string | null {
   if (!i.groupLabel || i.activeFilterCount !== 1 || i.searchQuery.trim()) return null;
-  return `No ${i.groupLabel} jobs near you yet.`;
+  const group = i.groupId ? wordInLang(`postJob.group.${i.groupId}`, i.groupLabel) : i.groupLabel;
+  return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs near you yet.`, { group });
 }

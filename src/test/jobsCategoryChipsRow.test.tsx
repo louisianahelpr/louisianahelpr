@@ -7,7 +7,7 @@
  * match your filters." / a blank list.
  *
  * @mutate src/components/dashboard/JobFilters.tsx |       {JOB_CATEGORY_GROUPS.map((g) => { |       {JOB_CATEGORY_GROUPS.slice(0, 3).map((g) => {
- * @mutate src/components/dashboard/JobActiveFilters.tsx |   return isJobCategoryGroupId(value) ? wordInLang(`postJob.group.${value}`, categoryFilterLabel(value)) : categoryFilterLabel(value); |   return categoryFilterLabel(value);
+ * @mutate src/components/dashboard/JobActiveFilters.tsx |   return wordInLang(isJobCategoryGroupId(value) ? `postJob.group.${value}` : `jc.${value}`, categoryFilterLabel(value)); |   return categoryFilterLabel(value);
  * @mutate src/lib/browseEmptyCopy.ts |   if (!i.groupLabel \|\| i.activeFilterCount !== 1 \|\| i.searchQuery.trim()) return null; |   if (!i.groupLabel) return null;
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |         const narrowed = filters.hasFilters && !groupTitle; |         const narrowed = filters.hasFilters;
  * @mutate src/pages/jobs/JobsSection.tsx | <ScrollAwayRows>{tab === "browse" && browse?.chips}</ScrollAwayRows> | <ScrollAwayRows>{browse?.chips}</ScrollAwayRows>

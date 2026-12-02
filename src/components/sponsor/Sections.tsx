@@ -385,9 +385,13 @@ export function PreviewCard() {
 
 /* ── I2) THE LINEUP ──────────────────────────────────────────────────── */
 
-/** How many brands the published lineup lists for December `day` (0 when none). Exported for ClaimSection. */
+/**
+ * How many brands the published lineup lists for December `day` (0 when none). Exported for ClaimSection.
+ * A brand giving more than one prize that day counts once (#81: Dec 22 lists Ripley's Crawfish three times).
+ */
 export function lineupCount(day: number): number {
-  return C.lineup.days.find((d) => d.day === day)?.partners.length ?? 0;
+  const partners = C.lineup.days.find((d) => d.day === day)?.partners ?? [];
+  return new Set(partners.map((p) => p.brand)).size;
 }
 
 /**

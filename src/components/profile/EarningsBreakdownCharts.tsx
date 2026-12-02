@@ -225,7 +225,8 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
           </div>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%" minHeight={200}>
-              <LineChart data={trendData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
+              {/* Polish 12-02 #176: left was -10, which pulled the 44px y-axis off the edge and clipped "$4.5k" to ";4.5k". */}
+              <LineChart data={trendData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={muted} strokeOpacity={0.15} vertical={false} />
                 <XAxis
                   dataKey="month"

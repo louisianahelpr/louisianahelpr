@@ -334,7 +334,7 @@ test(stepTitle("browse", "drop"), async ({ browser, journey }) => {
     await p.goto("/browse", { waitUntil: "domcontentloaded" });
     await expect(p.getByRole("heading", { name: "Jobs", exact: true, level: 1 })).toBeVisible({ timeout: 45_000 });
     await cold.setOffline(true);
-    await expect(p.getByText(/Open jobs will load here as soon as you're back online/), "cold offline /browse: no offline state").toBeVisible({ timeout: 10_000 });
+    await expect(p.getByText(/Open jobs will load here as soon as you.re back online/), "cold offline /browse: no offline state").toBeVisible({ timeout: 10_000 });
     await p.waitForTimeout(5_000);
     expect(await p.locator('[aria-busy="true"]').count(), "cold offline /browse: a skeleton is still waiting for nothing").toBe(0);
     await expect(p.getByText(/Nothing today, neighbor/), "cold offline /browse: claimed there are no jobs").toHaveCount(0);

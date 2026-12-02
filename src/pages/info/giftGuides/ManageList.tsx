@@ -125,7 +125,7 @@ function EditPerson({ p, onDone }: { p: PlanPerson; onDone: () => void }) {
   return (
     <form className="gg-savefor-form" onSubmit={save} data-list-edit={p.id}>
       <Input aria-label={WISH.editName} placeholder={WISH.editName} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} data-list-edit-name="" />
-      <Input aria-label={WISH.editBudget} placeholder={WISH.editBudget} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-list-edit-budget="" />
+      <Input aria-label={WISH.editBudget} placeholder={WISH.budgetPlaceholder} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-list-edit-budget="" />
       <Button type="submit" size="sm" className="btn-grad-primary" data-list-edit-save="">{WISH.editSave}</Button>
       <Button type="button" size="sm" variant="ghost" onClick={onDone}>{WISH.editCancel}</Button>
       {err && <p className="gg-price-note" role="alert">{err}</p>}

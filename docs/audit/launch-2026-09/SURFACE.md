@@ -21,16 +21,16 @@ reports coverage against THIS file, not against the route list.
 | Overlay surfaces | **instance** | 261 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1268 (across 370 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 58 |
-| Multi-step flows — probable | flow | 38 |
-| Back/next navigation only | flow | 71 |
+| Multi-step flows — confirmed | flow | 59 |
+| Multi-step flows — probable | flow | 39 |
+| Back/next navigation only | flow | 73 |
 | Forms (submittable) | form | 149 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 194 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **921** |
+| **Navigable surfaces** (places a person can stand) | mixed | **925** |
 | **Copy surfaces** (strings a person may read) | mixed | **1328** |
-| **Total auditable surface** | mixed | **2249** |
+| **Total auditable surface** | mixed | **2253** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -72,7 +72,7 @@ they differ, the reason is understood:
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 261 | 130 | agree within method (script counts every menu instance) |
 | Forms | 149 | ~38 | agree |
-| Confirmed multi-step flows | 58 | 9 | agree; the agent excluded section routers this script still counts |
+| Confirmed multi-step flows | 59 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -483,10 +483,10 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/components/AdminRoute.tsx` | compare |
 | `src/components/analytics/ApplicationsPanel.tsx` | step-array |
 | `src/components/CompletionPrompts.tsx` | compare, nav-handler, union-state |
+| `src/components/declutter/CartThumb.tsx` | compare, nav-handler, union-state |
 | `src/components/declutter/DeclutterFreeView.tsx` | compare |
 | `src/components/declutter/DeclutterManageListing.tsx` | nav-handler, union-state |
 | `src/components/declutter/DeclutterSellView.tsx` | compare, nav-handler |
-| `src/components/declutter/DeclutterTradeViews.tsx` | compare, nav-handler, union-state |
 | `src/components/declutter/DeliveryCantFinish.tsx` | compare, union-state |
 | `src/components/declutter/FallbackImg.tsx` | compare, union-state |
 | `src/components/declutter/OrderCardHead.tsx` | compare, nav-handler, union-state |
@@ -503,6 +503,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/components/ReportDialog.tsx` | compare, nav-handler |
 | `src/components/shops/ShopsHomeView.tsx` | compare, nav-handler |
 | `src/components/sponsor/Sections.tsx` | compare |
+| `src/components/tracker/crewMemberLine.ts` | switch, compare |
 | `src/components/tracker/jobNextStep.ts` | compare |
 | `src/components/tracker/jobProgressState.ts` | compare |
 | `src/content/giftGuidesAmazon.ts` | stepper-name |
@@ -555,6 +556,7 @@ A useState string-union of 2+ states. Some are real flows, some are display-stat
 | `src/components/declutter/DeclutterBrowseView.tsx` | union-state |
 | `src/components/declutter/DeclutterQuestions.tsx` | union-state |
 | `src/components/declutter/DeclutterRefundRequest.tsx` | union-state |
+| `src/components/declutter/DeclutterTradeOffers.tsx` | union-state |
 | `src/components/declutter/ManagerPanel.tsx` | union-state |
 | `src/components/declutter/SellerDeliveryOrder.tsx` | union-state |
 | `src/components/declutter/SellerDeliverySettings.tsx` | union-state |
@@ -594,6 +596,7 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/components/AppPage.tsx` | nav-handler |
 | `src/components/declutter/DeclutterBunchBar.tsx` | nav-handler |
 | `src/components/declutter/DeclutterBunchView.tsx` | nav-handler |
+| `src/components/declutter/DeclutterTradeViews.tsx` | nav-handler |
 | `src/components/declutter/DeliveryRouteMap.tsx` | nav-handler |
 | `src/components/header/PageTitleBar.tsx` | nav-handler |
 | `src/components/marketing/PublicHeaderPage.tsx` | nav-handler |
@@ -635,6 +638,7 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/lib/i18n/es.ts` | nav-handler |
 | `src/pages/admin/AdminFrame.tsx` | nav-handler |
 | `src/pages/auth/completeProfile/ProfileNextStep.tsx` | nav-handler |
+| `src/pages/declutter/DeclutterSettingsPage.tsx` | nav-handler |
 | `src/pages/info/Legal.tsx` | nav-handler |
 | `src/pages/jobs/jobPage/HiredSeriesSection.tsx` | nav-handler |
 | `src/pages/post-job/CheckoutStepView.tsx` | nav-handler |

@@ -1,0 +1,1 @@
+import{Ii as e,Vi as t}from"./app-shared-BAy7sZOE.js";import{b as n}from"./holidayHub-D3EzT66f.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r();function a(){let{pathname:r,search:a}=t();return(0,i.jsx)(e,{to:n(r.replace(/\/+$/,``),a),replace:!0})}export{a as default};

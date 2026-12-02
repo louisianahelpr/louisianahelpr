@@ -176,7 +176,7 @@ describe("the final lineup", () => {
     const days = sponsorPage.lineup.days;
     expect(days.length).toBeGreaterThan(20);
     for (const d of days) expect(lineupCount(d.day), `Dec ${d.day}`).toBe(new Set(d.partners.map((p) => p.brand)).size);
-    // Dec 22 lists Ripley's Crawfish three times (three $25 certificates): 9 rows, 7 brands.
+    // As of 2026-12-02, Dec 22 lists Ripley's Crawfish three times (three $25 certificates): 9 rows, 7 brands.
     const dec22 = days.find((d) => d.day === 22)!;
     expect(dec22.partners.filter((p) => p.brand === "Ripley's Crawfish").length).toBeGreaterThan(1);
     expect(lineupCount(22)).toBeLessThan(dec22.partners.length);

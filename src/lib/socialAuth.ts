@@ -58,7 +58,8 @@ export type SocialSignInResult =
   // none. The caller must ask "I already have an account" / "I'm new here"
   // (AccountChoiceDialog) before anything is created.
   | { kind: "choose"; choice: AccountChoice }
-  | { kind: "error"; message: string };
+  // errorCode: Apple's ASAuthorizationError code ("apple_1000"), when the failure carried one.
+  | { kind: "error"; message: string; errorCode?: string };
 
 /**
  * A pending one-account choice. `provider` is null only when a web refusal
@@ -140,12 +141,31 @@ function isCancelError(err: unknown): boolean {
   );
 }
 
+/**
+ * Prod-errors sweep 12-01 (error_logs 77f779e1, 11-30): Apple's sheet fails with
+ * "The operation couldn't be completed. (com.apple.AuthenticationServices.AuthorizationError error 1000.)".
+ * 1000 is ASAuthorizationError.unknown, raised before any token exists, most often on an iPhone with no Apple
+ * Account signed in; trying again fails the same way. 1001 (canceled) never reaches here (isCancelError).
+ * Returns "apple_<code>" so the screen and login_failed can tell the codes apart.
+ */
+function appleAuthorizationErrorCode(err: unknown): string | null {
+  const objMessage = (err as { message?: unknown } | null)?.message;
+  const raw = err instanceof Error ? err.message : typeof objMessage === "string" ? objMessage : String(err ?? "");
+  const m = raw.match(/AuthorizationError error (\d+)/);
+  return m ? `apple_${m[1]}` : null;
+}
+
+/** The copy for Apple's 1000; the screens show its translation (auth.appleUnavailable). */
+export const APPLE_UNAVAILABLE_COPY =
+  "Sign in with Apple isn't available on this iPhone right now. Check that you're signed in to your Apple Account in Settings, or use your email instead.";
+
 // Provider-aware error string. Re-uses recognizedAuthError so the social
 // flow shows the same warm copy as the email/password flow, with a final
 // fallback that names the provider.
 function friendlyProviderError(provider: SocialProvider, err: unknown): string {
   const objMessage = (err as { message?: unknown } | null)?.message;
   const raw = err instanceof Error ? err.message : typeof objMessage === "string" ? objMessage : String(err ?? "");
+  if (provider === "apple" && appleAuthorizationErrorCode(err) === "apple_1000") return APPLE_UNAVAILABLE_COPY;
   // OA-018: GoTrue's own error code first. "Unverified email with google",
   // "Multiple accounts with the same email" and "User is banned" are permanent
   // for this attempt, and the generic "give it another try?" below sent the
@@ -292,7 +312,7 @@ export async function signInWithProvider(
 ): Promise<SocialSignInResult> {
   const r = await signInWithProviderOnce(provider, opts);
   if (r.kind === "success") track(AhaEvent.LoginSucceeded, { method: provider });
-  else if (r.kind === "error") track(AhaEvent.LoginFailed, { method: provider, reason: "provider_error" });
+  else if (r.kind === "error") track(AhaEvent.LoginFailed, { method: provider, reason: r.errorCode ?? "provider_error" });
   else if (r.kind === "redirecting") track(AhaEvent.LoginRedirectStarted, { method: provider });
   return r;
 }
@@ -325,7 +345,8 @@ async function signInWithProviderOnce(
         severity: isExpectedSocialRefusal(typeof code === "string" ? code : null) ? "warning" : "error",
         tags: { area: "auth", op: "nativeSocialSignIn", provider },
       });
-      return { kind: "error", message: friendlyProviderError(provider, err) };
+      const errorCode = appleAuthorizationErrorCode(err);
+      return { kind: "error", message: friendlyProviderError(provider, err), ...(errorCode ? { errorCode } : {}) };
     }
   }
 
@@ -414,6 +435,8 @@ export async function continueAsNewAccount(
       setLastAuthMethod(provider);
       storeAppleToken(choice.appleCode ?? null);
       await saveAppleName(signedIn?.user?.id, choice.appleName);
+      // The fall-through below counts itself (signInWithProvider); this replay was the one success never counted.
+      track(AhaEvent.LoginSucceeded, { method: provider });
       return { kind: "success" };
     }
     // An expired token or a second refusal: start the native sheet over.

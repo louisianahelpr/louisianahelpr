@@ -1,5 +1,4 @@
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
-import { wordInLang } from "@/lib/i18n/inLang";
 import { Suspense, useCallback, useMemo, useRef, useEffect, useState } from "react";
 import { browseFilteredEmptyCopy, browseGroupEmptyTitle } from "@/lib/browseEmptyCopy";
 import { JOB_CATEGORY_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
@@ -24,7 +23,7 @@ import { partitionBrowseFeed } from "@/pages/home/browseFeedSections";
 import { BrowseMap } from "@/components/dashboard/lazyBrowseMap";
 import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
-import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
@@ -438,11 +437,13 @@ export function BrowseTasksFeed({
           // The next round rung, then "any distance" (clears the radius).
           const next = miles < 5 ? 10 : miles < 10 ? 25 : miles < 25 ? 50 : null;
           return (
-            <BrowseEndCard
+            <JobsEndCard
+              userId={user?.id}
+              nearby={nearby}
+              narrowed={filters.activeFilterCount - (nearby ? 1 : 0) > 0}
               onWiden={nearby ? () => filters.setLocationFilter(next ? `nearby:${next}` : "") : undefined}
               widenLabel={next ? `Widen to ${next} mi` : "Any distance"}
-              title={nearby ? wordInLang("jh.end.allJobsNear", "That's every open job near you.") : wordInLang("jh.end.allJobs", "That's every open job for now.")}
-              onAlerts={() => void notifyWhenWorkLands()}
+              onAlerts={notifyWhenWorkLands}
             />
           );
         })() : null;

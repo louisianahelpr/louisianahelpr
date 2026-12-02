@@ -180,8 +180,10 @@ export const ANON_SCREENS: ScreenSpec[] = [
   { name: "safety", url: "/safety" },
   // Owner 2026-11-16: the Holiday gift guides.
   { name: "gift-guides", url: "/gift-guides" },
-  // 2026-11-18: one guide opens at /gift-guides/<slug>; "mom" stands in for the shared guide page.
-  { name: "gift-guide", url: "/gift-guides/mom" },
+  // 2026-11-18: one guide opens at /gift-guides/<slug>; "her" stands in for the shared guide page. It was "mom" until
+  // the relationship pages were retired (owner 11-21: only Her, Him and Kids are live): /gift-guides/mom forwards to
+  // /gift-guides/her now, so the row audited Her under Mom's name and the sweep reported ROUTE_BOUNCE (UI sweep 46792542375).
+  { name: "gift-guide", url: "/gift-guides/her" },
   // 2026-11-20: a shared wish list (/gift-guides/list/<12-character code>); an unknown code paints the "isn't here" state.
   { name: "gift-wish-list", url: "/gift-guides/list/aaaaaaaaaaaa" },
   // 2026-11-20 fun features: the Secret Santa drawer, swipe, the planner, and a reveal link (an unknown code and token
@@ -190,7 +192,8 @@ export const ANON_SCREENS: ScreenSpec[] = [
   { name: "gift-swipe", url: "/gift-guides/swipe" },
   { name: "gift-planner", url: "/gift-guides/planner" },
   // 2026-11-20: free printables (gift tags with names).
-  { name: "gift-printables", url: "/gift-guides/printables" },
+  // The old one-page address: it forwards to Gift tags (src/content/printables.ts printablesRedirect), so it is an alias.
+  { name: "gift-printables", url: "/gift-guides/printables", redirectsTo: "/gift-guides/printables/gift-tags" },
   // 2026-11-21 (owner: each kind its own page): the three printables pages (the old address above forwards to Gift tags).
   { name: "gift-printables-tags", url: "/gift-guides/printables/gift-tags" },
   { name: "gift-printables-coloring", url: "/gift-guides/printables/coloring-books" },

@@ -27,11 +27,14 @@
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useLeaveWarning(unsaved && !save.isPending);\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (pending.current) toast( |     if (false) toast(
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (!unsaved) return;\n |
+ * Walk 3 DS3-16 (12-1): Back with an unsaved Listing defaults change asks before leaving.
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | onBack={unsaved ? () => setConfirmLeave(true) : undefined}> | >
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]); |   useEffect(() => { onUnsaved?.(false); }, [unsaved, onUnsaved]);
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import type { SellerDefaults } from "@/lib/declutter/sellerDefaults";
@@ -382,6 +385,38 @@ describe("Declutter settings", () => {
     expect(closing.defaultPrevented).toBe(true);
     view.unmount();
     expect(toast).toHaveBeenCalledWith("Your changes to listing defaults weren't saved.");
+  });
+
+  it("DS3-16: Back with an unsaved change asks first; Keep editing stays with the change, Leave goes; untouched, Back just goes", async () => {
+    const where = { path: "" };
+    const Probe = () => { const l = useLocation(); where.path = l.pathname + l.search; return null; };
+    const at = () => render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={["/declutter/settings"]}><Probe /><DeclutterSettingsPage /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const view = at();
+    await save();
+    fireEvent.click(radio("How much each evening", "20%"));
+    expect(await screen.findByText("Not saved yet. Tap Save to keep these.")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Go back" })[0]);
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Leave without saving?");
+    expect(sheet).toHaveTextContent("Your changes to listing defaults aren't saved yet.");
+    expect(where.path).toBe("/declutter/settings");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Keep editing" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(where.path).toBe("/declutter/settings");
+    expect(radio("How much each evening", "20%")).toBeChecked();
+    fireEvent.click(screen.getAllByRole("button", { name: "Go back" })[0]);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Leave" }));
+    await waitFor(() => expect(where.path).toBe("/declutter?tab=selling"));
+    view.unmount();
+    at();
+    await save();
+    fireEvent.click(screen.getAllByRole("button", { name: "Go back" })[0]);
+    await waitFor(() => expect(where.path).toBe("/declutter?tab=selling"));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("saved, or never touched: leaving says nothing", async () => {

@@ -797,8 +797,8 @@ describe("the photo-first Declutter item page", () => {
     });
     expect(card.textContent).toContain("Trade offer");
     expect(card.textContent).toContain("Bluetooth speaker");
-    expect(within(card).getByRole("button", { name: "Accept trade" })).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: "Decline" })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Accept" })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Say no" })).toBeInTheDocument();
     expect(document.querySelector('[data-trade-card="t-other"]')).toBeNull();
     expect(screen.queryByText("Desk lamp")).toBeNull();
   });

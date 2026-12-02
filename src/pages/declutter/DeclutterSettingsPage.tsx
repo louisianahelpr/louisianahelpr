@@ -1,6 +1,9 @@
 import { Bell, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { hasInAppHistory } from "@/lib/inAppHistory";
+import { ConfirmSheet } from "@/components/declutter/DeclutterConfirmSheet";
 import { useQueries } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { ListingDefaultsCard } from "@/components/declutter/DeclutterListingDefaults";
@@ -93,9 +96,15 @@ function DeclutterSettings() {
 function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   useLanguage();
   const ready = useSettingsReadsSettled(user.id);
+  // Walk 3 DS3-16 (12-1): Back with an unsaved Listing defaults change asks first (it left and the change was lost,
+  // with only a toast after the fact). Shops' "Edit my shop" asks the same way.
+  const [unsaved, setUnsaved] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
   if (!ready) return <DeclutterSettingsSkeleton />;
   return (
-    <AppPage title={t("dset.title")} backTo="/declutter?tab=selling">
+    <AppPage title={t("dset.title")} backTo="/declutter?tab=selling" onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
       <div className="space-y-section pb-6" data-testid="declutter-settings">
         {/* Q2574 (audit 1102a): Browse's gear opens this page, and a buyer met only seller setup (places, meet spots,
             listing defaults) with Notifications, the one part for them, below a long scroll. The seller block says it
@@ -120,7 +129,7 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
             <MeetupTimesCard userId={user.id} />
             <section className="space-y-2" aria-label={t("dset.defaults")}>
               <SectionHeading title={t("dset.defaults")} />
-              <ListingDefaultsCard userId={user.id} />
+              <ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} />
             </section>
           </div>
         </section>
@@ -142,6 +151,10 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
           </Link>
         </section>
       </div>
+      <ConfirmSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-settings" plain
+        onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate("/declutter?tab=selling"); }}>
+        {t("dset.leaveBody")}
+      </ConfirmSheet>
     </AppPage>
   );
 }

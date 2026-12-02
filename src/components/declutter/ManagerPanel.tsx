@@ -94,7 +94,8 @@ function GrantSetup() {
             <h2 className="text-base font-semibold">Let a friend sell for you</h2>
             <p className="text-ds-13 text-muted-foreground">Someone you trust lists and answers for you, and keeps a share of each sale.</p>
           </div>
-          <Button className="rounded-full" onClick={() => setOpen(true)}>Ask someone</Button>
+          {/* Walk 3 DS3-7: an outlined sm button, so it never outweighs the empty card's "Sell an item" (sm) above it. */}
+          <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" onClick={() => setOpen(true)}>Ask someone</Button>
         </div>
       </section>
     );

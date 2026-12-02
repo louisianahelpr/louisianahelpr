@@ -8,12 +8,14 @@
  * Nothing is charged on any of these screens: an item-for-item trade moves no money. Before 20261106163703 is on the
  * server the read is empty and nothing shows.
  */
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyTrades } from "./useMyTrades";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import { orderWhen } from "@/lib/declutter/timeLeft";
@@ -81,8 +83,11 @@ function TradeCard({ t }: { t: MyTrade }) {
   useLanguage();
   const qc = useQueryClient();
   const open = t.status === "open" && new Date(t.respond_by).getTime() > Date.now();
+  // Walk 3 DS3-2: the seller's two answers ask first, as a cash offer's do (DeclutterOffersSection's sheets).
+  const [asking, setAsking] = useState<"accept" | "decline" | null>(null);
   const act = useMutation({
     mutationFn: (a: SwapAction) => respondSwap(t.id, a),
+    onSettled: () => setAsking(null),
     onSuccess: (_r, a) => {
       toast(a === "accept" ? tr("dsl.tr.accepted") : a === "decline" ? tr("dsl.tr.declined") : tr("dsl.tr.takenBack"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -104,10 +109,24 @@ function TradeCard({ t }: { t: MyTrade }) {
       <Pair t={t} />
       {open && t.my_side === "seller" && (
         <div className="flex flex-wrap gap-2">
-          {/* F401: Decline is a real outlined button, the same height as Accept, never plain text that looks disabled. */}
-          <Button type="button" variant="outline" data-trade-decline="" disabled={act.isPending} onClick={() => act.mutate("decline")}>{tr("dsl.tr.decline")}</Button>
-          <Button type="button" className="btn-grad-primary" data-trade-accept="" disabled={act.isPending} onClick={() => act.mutate("accept")}>{tr("dsl.tr.accept")}</Button>
+          {/* F401: the no is a real outlined button, the same height as Accept, never plain text that looks disabled.
+              Walk 3 DS3-2: the cash offer's words and 44px height ("Say no" / "Accept"), and each opens its sheet. */}
+          <Button type="button" variant="outline" size="sm" data-trade-decline="" disabled={act.isPending} onClick={() => setAsking("decline")}>{tr("dsl.tr.decline")}</Button>
+          <Button type="button" size="sm" className="btn-grad-primary" data-trade-accept="" disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")}</Button>
         </div>
+      )}
+      {t.my_side === "seller" && open && (
+        <>
+          <ConfirmSheet open={asking === "accept"} pending={act.isPending} onConfirm={() => act.mutate("accept")} onClose={() => setAsking(null)}
+            title={t.item?.title && t.offered?.title ? tr("dsl.tr.acceptQ", { give: t.item.title, get: t.offered.title }) : tr("dsl.tr.acceptQPlain")}
+            confirmLabel={tr("dsl.tr.accept")} cancelLabel={tr("core.notNow")} testId="accept-trade" plain>
+            {tr("dsl.tr.acceptBody")}
+          </ConfirmSheet>
+          <ConfirmSheet open={asking === "decline"} pending={act.isPending} onConfirm={() => act.mutate("decline")} onClose={() => setAsking(null)}
+            title={tr("dsl.tr.declineQ")} confirmLabel={tr("dsl.tr.decline")} cancelLabel={tr("core.notNow")} testId="decline-trade" plain>
+            {tr("dsl.tr.declineBody")}
+          </ConfirmSheet>
+        </>
       )}
       {open && t.my_side === "buyer" && (
         <Button type="button" variant="outline" data-trade-withdraw="" disabled={act.isPending} onClick={() => act.mutate("withdraw")}>{tr("dsl.tr.takeBack")}</Button>

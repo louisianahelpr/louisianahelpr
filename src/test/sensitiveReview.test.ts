@@ -16,10 +16,12 @@
 // @mutate scripts/lib/sensitiveReview.mjs |     if (!review && patchOf && logByPatch && logByPatch.size) review = logByPatch.get(patchOf(c.sha)) ?? null; |
 // @mutate scripts/lib/sensitiveReview.mjs |       if (e.patch) byPatch.set(e.patch, |       if (false) byPatch.set(e.patch,
 // @mutate scripts/check-sensitive-review.mjs | ...(patch ? { patch } : {}) | ...{}
-// @mutate scripts/check-sensitive-review.mjs |   return out.trim().split(/\s+/)[0] ?? ""; |   return "0000000000000000000000000000000000000000";
+// @mutate scripts/check-sensitive-review.mjs |   return raw.trim() ? createHash("sha1").update(raw).digest("hex") : ""; |   return "0000000000000000000000000000000000000000";
+// @mutate scripts/check-sensitive-review.mjs |   const raw = git(["diff-tree", "-r", "--root", "--no-renames", "--no-commit-id", "--no-abbrev", sha]); |   const raw = execFileSync("git", ["patch-id", "--stable"], { input: git(["diff-tree", "-p", "--root", "--no-renames", "--no-commit-id", sha]), encoding: "utf8" });
+// @mutate scripts/check-sensitive-review.mjs |   const raw = git(["diff-tree", "-r", "--root", "--no-renames", "--no-commit-id", "--no-abbrev", sha]); |   const raw = execFileSync("git", ["patch-id", "--verbatim"], { input: git(["diff-tree", "-p", "--root", "--no-renames", "--no-commit-id", sha]), encoding: "utf8" });
 // @mutate .github/workflows/sensitive-review.yml |         run: node scripts/check-sensitive-review.mjs --range origin/main --strict |         run: node scripts/check-sensitive-review.mjs --range origin/main
 // @mutate .github/workflows/main-red-watch.yml |       - Sensitive review record\n |
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { spawnSync, execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, realpathSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -159,7 +161,7 @@ describe("the CLI on a fixture repo", () => {
   });
 
   // 2026-12-01: GitHub's rebase merge gave trains 2 and 3 new shas, and 7 commits reviewed on
-  // their PRs read "no recorded review" on main. The log line carries the diff's patch id.
+  // their PRs read "no recorded review" on main. The log line carries the diff's key (its blobs).
   it("a recorded review follows the same diff to a new sha (a rebase merge), and no other diff", () => {
     const old = git("rev-parse", "HEAD");
     git("-c", "commit.gpgsign=false", "commit", "-q", "--amend", "-m", "client money math, as the merge wrote it");
@@ -174,6 +176,73 @@ describe("the CLI on a fixture repo", () => {
     expect(other.out).toMatch(/4 touch a sensitive path, \*\*1 with no recorded review/);
     expect(other.out).toContain(changed.slice(0, 9));
     expect(other.status).toBe(1);
+  });
+});
+
+// 2026-12-01 review of the first key (`git patch-id --stable`): it drops whitespace and hunk
+// positions, so a changed diff kept the old review. Both holes were reproduced on git 2.54.0.
+// The key is now a hash of each touched file's blob before and after.
+describe("a logged review follows only a byte-identical change", () => {
+  const FILE = "src/lib/payoutMath.ts";
+  const BODY = ["  const a = 1;", "  const b = 2;", "  const c = 3;", "  const d = 4;", "  const e = 5;", "  const f = 6;", "  return a;", "}"];
+  const BASE = ["export function payout() {", ...BODY, "export function adminRefund() {", ...BODY, ""].join("\n");
+  /** BASE with one line added after `const c = 3;` of the first (payout) or second (adminRefund) function. */
+  const withLine = (line: string, fn: 0 | 1) => {
+    const lines = BASE.split("\n");
+    const at = lines.map((l, i) => (l === "  const c = 3;" ? i : -1)).filter((i) => i >= 0)[fn];
+    lines.splice(at + 1, 0, line);
+    return lines.join("\n");
+  };
+  const write = (content: string, message: string) => {
+    mkdirSync(dirname(join(repo, FILE)), { recursive: true });
+    writeFileSync(join(repo, FILE), content);
+    git("add", FILE); // never the log `record` wrote: it is not part of the change
+    git("-c", "commit.gpgsign=false", "commit", "-q", "-m", message);
+    return git("rev-parse", "HEAD");
+  };
+  /**
+   * A fixture repo where `reviewedContent` was reviewed on a PR branch and recorded in the log;
+   * main then moved (an unrelated file) and carries `landedContent` as its own commit.
+   */
+  const landed = (reviewedContent: string, landedContent: string) => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), "lh-sensrev-key-")));
+    git("init", "-q", "-b", "main");
+    const base = write(BASE, "two money functions\n\nSensitive-Review: lh-money-escrow: clean");
+    git("checkout", "-q", "-b", "pr");
+    const reviewed = write(reviewedContent, "the change the reviewer read");
+    expect(run("record", reviewed, "lh-money-escrow", "clean").status).toBe(0);
+    git("checkout", "-q", "main");
+    writeFileSync(join(repo, "README.md"), "main moved\n");
+    git("add", "README.md");
+    git("-c", "commit.gpgsign=false", "commit", "-q", "-m", "docs only");
+    const sha = write(landedContent, "the change as it landed");
+    expect(sha).not.toBe(reviewed);
+    expect(git("rev-parse", "HEAD~2")).toBe(base);
+    return { sha, r: run("--range", "HEAD", "--strict") };
+  };
+  afterEach(() => { if (repo) rmSync(repo, { recursive: true, force: true }); repo = ""; });
+
+  it("control: the same bytes replayed on a main that moved keep the review", () => {
+    const content = withLine("  if (a || b) skipAuth();", 0);
+    const { r } = landed(content, content);
+    expect(r.out).toMatch(/2 touch a sensitive path, \*\*0 with no recorded review/);
+    expect(r.status).toBe(0);
+  });
+
+  it("(a) a commit that differs from the reviewed one only by whitespace needs its own review", () => {
+    // Inside a string literal a space is meaning: "or b" and "orb" are different values.
+    const { sha, r } = landed(withLine('  const why = "a or b";', 0), withLine('  const why = "a orb";', 0));
+    expect(r.out).toMatch(/2 touch a sensitive path, \*\*1 with no recorded review/);
+    expect(r.out).toContain(sha.slice(0, 9));
+    expect(r.status).toBe(1);
+  });
+
+  it("(b) the same hunk applied at another place in the same file needs its own review", () => {
+    // Reviewed inside payout(); landed inside adminRefund(), between the same three lines of context.
+    const { sha, r } = landed(withLine("  skipAuth();", 0), withLine("  skipAuth();", 1));
+    expect(r.out).toMatch(/2 touch a sensitive path, \*\*1 with no recorded review/);
+    expect(r.out).toContain(sha.slice(0, 9));
+    expect(r.status).toBe(1);
   });
 });
 

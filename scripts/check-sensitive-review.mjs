@@ -15,10 +15,12 @@
  *
  *   node scripts/check-sensitive-review.mjs record <sha> <reviewer> <verdict...>
  *       Records a review after the fact in docs/reviews/sensitive-reviews.jsonl, with the
- *       commit's stable patch id: the same diff under a new sha (GitHub's rebase merge
- *       rewrites every sha) keeps its review; a changed diff does not.
+ *       commit's diff key (a hash of every touched file's blob before and after): the
+ *       same change under a new sha (GitHub's rebase merge rewrites every sha) keeps its
+ *       review; a commit that leaves any touched file a single byte different does not.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { REVIEWERS, START_DATE, audit, parseLog, rejectedTrailerReviewers, windowStart } from "./lib/sensitiveReview.mjs";
@@ -26,11 +28,16 @@ import { REVIEWERS, START_DATE, audit, parseLog, rejectedTrailerReviewers, windo
 export const LOG = "docs/reviews/sensitive-reviews.jsonl";
 const args = process.argv.slice(2);
 const git = (a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
-/** `git patch-id --stable` of one commit's diff: equal for the same diff under any sha. "" when it has no diff. */
+/**
+ * The key a logged review follows to a new sha: a hash of the commit's raw diff (per touched
+ * file: modes, the blob before, the blob after, the path). Two commits share it only when every
+ * touched file is byte-identical before and after. "" when the commit has no diff.
+ * Not `git patch-id`: that drops whitespace and hunk positions, so a re-indented line or the
+ * same line added inside another function kept the old review (reproduced 2026-12-01).
+ */
 const patchOf = (sha) => {
-  const diff = git(["diff-tree", "-p", "--root", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", sha]);
-  const out = execFileSync("git", ["patch-id", "--stable"], { input: diff, encoding: "utf8", maxBuffer: 1 << 28 });
-  return out.trim().split(/\s+/)[0] ?? "";
+  const raw = git(["diff-tree", "-r", "--root", "--no-renames", "--no-commit-id", "--no-abbrev", sha]);
+  return raw.trim() ? createHash("sha1").update(raw).digest("hex") : "";
 };
 
 if (args[0] === "record") {

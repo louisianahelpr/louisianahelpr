@@ -14,12 +14,15 @@
  *     ({"sha", "reviewer", "verdict", "date", "patch"}), via
  *     `node scripts/check-sensitive-review.mjs record <sha> <reviewer> <verdict>`.
  *
- * A log line is found by its sha, or by its "patch": the commit's `git patch-id --stable`,
- * which `record` stores. GitHub's rebase merge gives every commit a new sha, so a review
- * recorded on the PR's commits was lost on main (2026-12-01: 7 reviewed commits of trains 2
- * and 3 read "no recorded review"). The patch id is the same for the same diff under any
- * sha, and differs once a line of the diff changes (a conflict resolved differently needs
- * its own review). Only log lines that carry "patch" match this way.
+ * A log line is found by its sha, or by its "patch": a hash of the commit's raw diff (per
+ * touched file: modes, the blob before, the blob after, the path), which `record` stores.
+ * GitHub's rebase merge gives every commit a new sha, so a review recorded on the PR's commits
+ * was lost on main (2026-12-01: 7 reviewed commits of trains 2 and 3 read "no recorded
+ * review"). The key is the same only while every touched file is byte-identical before and
+ * after; one changed byte, whitespace included, or the same lines placed elsewhere in the file
+ * gives another key and needs its own review. So does a rebase onto a main that changed the
+ * same file. (`git patch-id` was the first key; it ignores whitespace and hunk positions.)
+ * Only log lines that carry "patch" match this way.
  *
  * It REPORTS; it never blocks a push. Pure logic here, I/O in
  * scripts/check-sensitive-review.mjs, guard src/test/sensitiveReview.test.ts.
@@ -72,7 +75,7 @@ export function rejectedTrailerReviewers(message) {
 
 /**
  * sha -> review from docs/reviews/sensitive-reviews.jsonl (bad lines are reported, not dropped);
- * byPatch: stable patch id -> review, for the lines that carry one.
+ * byPatch: diff key (see above) -> review, for the lines that carry one.
  */
 export function parseLog(text) {
   const bySha = new Map();
@@ -83,7 +86,7 @@ export function parseLog(text) {
     try {
       const e = JSON.parse(line);
       if (!/^[0-9a-f]{7,40}$/.test(e.sha ?? "") || !REVIEWERS.includes(e.reviewer) || !String(e.verdict ?? "").trim()) throw new Error("needs sha, a known reviewer and a verdict");
-      if (e.patch !== undefined && !/^[0-9a-f]{40}$/.test(e.patch)) throw new Error("patch must be a 40-hex git patch-id");
+      if (e.patch !== undefined && !/^[0-9a-f]{40}$/.test(e.patch)) throw new Error("patch must be the 40-hex diff key that record writes");
       bySha.set(e.sha, { reviewer: e.reviewer, verdict: e.verdict, via: "log" });
       if (e.patch) byPatch.set(e.patch, { reviewer: e.reviewer, verdict: e.verdict, via: `log (same patch as ${e.sha.slice(0, 9)})` });
     } catch (err) {
@@ -101,7 +104,7 @@ const logLookup = (bySha, sha) => {
 /**
  * commits: [{ sha, date (ISO), message, files: [path] }] — non-merge commits.
  * Returns the sensitive ones, each with its review or null.
- * logByPatch + patchOf(sha): the same diff under a new sha (a rebase merge) keeps its logged
+ * logByPatch + patchOf(sha): the same blobs under a new sha (a rebase merge) keep the logged
  * review. patchOf is only asked about a sensitive commit that has no review by trailer or sha.
  */
 export function audit(commits, logBySha, { since = START_DATE, logByPatch = null, patchOf = null } = {}) {

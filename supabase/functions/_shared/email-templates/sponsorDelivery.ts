@@ -33,11 +33,11 @@ export function sponsorDeliveryLine(d: SponsorDelivery, adminEmail: string): { l
     case 'helpr':
       return { label: 'Ship your prize to', line: SPONSOR_SHIP_ADDRESS }
     case 'winner':
-      return { label: 'Prize delivery', line: 'You get it to the winner. We send you their name and shipping address within 24 hours of the drawing.' }
+      return { label: 'Prize delivery', line: 'You get it to the winner. We send you their name and shipping address within 24 hours of picking the winner.' }
     case 'digital':
-      return { label: 'Prize delivery', line: `You email a digital gift card, to us at ${adminEmail} or straight to the winner. We send you the winner's name and email within 24 hours of the drawing.` }
+      return { label: 'Prize delivery', line: `You email a digital gift card, to us at ${adminEmail} or straight to the winner. We send you the winner's name and email within 24 hours of picking the winner.` }
     case 'pickup':
-      return { label: 'Prize delivery', line: 'The winner picks it up from you. We send you their name within 24 hours of the drawing so you know who is coming.' }
+      return { label: 'Prize delivery', line: 'The winner picks it up from you. We send you their name within 24 hours of picking the winner so you know who is coming.' }
   }
 }
 

@@ -14,7 +14,7 @@
 // @mutate src/components/sponsor/ClaimSection.tsx |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: delivery }; |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: "helpr" };
 // @mutate src/components/sponsor/ClaimSection.tsx |   return { ...form, shipTo: "winner", notes }; |   return { ...form, shipTo: "winner" };
 // @mutate src/components/sponsor/ClaimSection.tsx |   const [delivery, setDelivery] = useState<PrizeDelivery>("helpr"); |   const [delivery, setDelivery] = useState<PrizeDelivery>("winner");
-// @mutate src/content/sponsorPage.ts | we send you their name and shipping address within 24 hours of the drawing | we send you their name and shipping address within 3 days of the drawing
+// @mutate src/content/sponsorPage.ts | we send you their name and shipping address within 24 hours of picking the winner | we send you their name and shipping address within 3 days of picking the winner
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       <DeliveryRow s={s} adminEmail={adminEmail} /> |       <Detail label="Ship your prize to">Louisiana Helpr, 314 Lynn Street, Delcambre, LA 70528</Detail>
 // @mutate supabase/functions/_shared/sponsorSignup.ts |     // Not given: stays null (sponsor_signups.prize_value is nullable since 20261110171648). |     errors.prizeValue = "required";
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       <Detail label="Your prize">{s.prizeDescription}</Detail> |       <Detail label="Your prize">{s.prizeDescription} (about ${s.prizeValue})</Detail>
@@ -213,7 +213,7 @@ describe("four prize delivery options, shipping to us first (owner 11-09, 11-17)
     expect(EMPTY_SIGNUP.shipTo).toBe("helpr");
     fireEvent.click(radios[1]);
     expect(radios[1].checked).toBe(true);
-    expect(screen.getByTestId("sponsor-delivery-winner").textContent).toMatch(/within 24 hours of the drawing/);
+    expect(screen.getByTestId("sponsor-delivery-winner").textContent).toMatch(/within 24 hours of picking the winner/);
     expect(screen.queryByTestId("sponsor-ship-address")).toBeNull();
   });
   it("each choice maps to a ship_to the server accepts; digital and pickup are named in the notes", () => {
@@ -232,7 +232,7 @@ describe("four prize delivery options, shipping to us first (owner 11-09, 11-17)
   });
   it("the page copy and badge describe the four options", () => {
     const faq = sponsorPage.faq.items.find((i) => i.q === "How does the prize get to the winner?")!.a;
-    for (const bit of ["we'll email you our address", "within 24 hours of the drawing", "within a week", "photo", "digital gift card", "picks it up"]) expect(faq).toContain(bit);
+    for (const bit of ["we'll email you our address", "within 24 hours of picking the winner", "within a week", "photo", "digital gift card", "picks it up"]) expect(faq).toContain(bit);
     expect(sponsorPage.whatWeAsk.body).toMatch(/ship it or drop it off to us.*straight to the winner.*digital gift card.*pick it up/);
     expect(sponsorPage.trustStrip).toContain("Easy prize delivery");
     expect(JSON.stringify(sponsorPage.trustStrip)).not.toMatch(/by us/i);

@@ -32,6 +32,8 @@
  * @mutate src/content/sponsorPage.ts |     subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.", |     subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts. Each person can win once.",
  * @mutate src/lib/seoBodies.mjs | It is free to enter. How to enter is on the Louisiana Helpr Facebook post. | It is free to enter, and one entry covers all 25 days. How to enter and the official rules are on the Louisiana Helpr Facebook post.
  * @mutate src/lib/seoBodies.mjs | Facebook post. This giveaway isn't sponsored or run by Facebook.", | Facebook post.",
+ * @mutate src/content/sponsorPage.ts | shipping address within 24 hours of picking the winner. Please ship | shipping address within 24 hours of the drawing. Please ship
+ * @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts | We send you their name within 24 hours of picking the winner so | We send you their name within 24 hours of the drawing so
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -55,7 +57,7 @@ const LINE = "How to enter is on our Facebook post.";
 /** Owner 2026-12-01: the one line kept about Facebook, word for word. */
 const NOT_FB = "This giveaway isn't sponsored or run by Facebook.";
 /** Owner 2026-12-01: no rules anywhere, no random draw (she chooses the winners), no Facebook release. */
-const RULES_TALK = /official rules|\brules\b|at random|drawn at random|in no way sponsored|endorsed or administered|release (facebook|meta)/i;
+const RULES_TALK = /official rules|\brules\b|at random|drawn at random|\bdrawing\b|in no way sponsored|endorsed or administered|release (facebook|meta)/i;
 
 function allStrings(v: unknown, out: string[] = []): string[] {
   if (typeof v === "string") out.push(v);
@@ -95,6 +97,10 @@ describe("25 Days: the rules live on Facebook, not on the website (owner 2026-11
     const email = blankComments(read("supabase/functions/_shared/email-templates/sponsor-25days.tsx"));
     expect(email).toContain("run the entries and pick the winners.");
     expect(email).not.toMatch(RULES_TALK);
+    // The sponsor's delivery lines (form hint, FAQ, confirmation email): she picks the winner, there is no drawing.
+    const delivery = blankComments(read("supabase/functions/_shared/email-templates/sponsorDelivery.ts"));
+    expect(delivery.match(/within 24 hours of picking the winner/g)?.length).toBe(3);
+    expect(delivery).not.toMatch(RULES_TALK);
     // The one Facebook line: on /25days, in its search body, and in the brand FAQ.
     expect(sponsorPage.entrant.notFacebook).toBe(NOT_FB);
     expect(infoPageBody("/25days")).toContain(NOT_FB.replace("'", "&#39;")); // the body is HTML-escaped

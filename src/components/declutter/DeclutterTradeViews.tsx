@@ -26,7 +26,7 @@ import AppPage from "@/components/AppPage";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useFeature } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchItemsCanShip, fetchMyCart, fetchPhotos, photoPublicUrl, startCheckoutPayment, type CartLine, type Handover, type ShipQuote } from "@/lib/declutter/api";
+import { fetchItemsCanShip, fetchMyCart, fetchPhotos, startCheckoutPayment, type CartLine, type Handover, type ShipQuote } from "@/lib/declutter/api";
 import { buyerFeeCentsShip } from "@/lib/shipping/policy";
 import { ShipToMe } from "./ShipToMe";
 import { wayAllowed, waysEveryLineAllows } from "@/lib/declutter/handovers";
@@ -65,7 +65,7 @@ import { trackFunnel } from "@/lib/declutter/funnel";
 import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
 export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
-import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
+import { CartThumb } from "./CartThumb";
 import { fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { pickupDays, porchWindowDays } from "@/lib/declutter/pickupSlots";
 import { CheckoutPickupTime } from "./CheckoutPickupTime";
@@ -501,17 +501,6 @@ export function FinishSalesView() {
       <SalesWaiting />
       <PaidOrders side="seller" />
     </AppPage>
-  );
-}
-
-/** BUY-15: a cart line's small photo; a grey square while it loads, when the item has none, or when it fails. */
-function CartThumb({ path }: { path?: string }) {
-  // B77: the 160 px square first (the original was 356-560 KB for a 48 px box), the original if that fails, then grey.
-  const [stage, setStage] = useState<"thumb" | "full" | "failed">("thumb");
-  return (
-    <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted" data-cart-thumb="" aria-hidden="true">
-      {path && stage !== "failed" && <img loading="lazy" src={stage === "thumb" ? squarePhotoUrl(photoPublicUrl(path), THUMB_PHOTO_PX) ?? photoPublicUrl(path) : photoPublicUrl(path)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" decoding="async" onError={() => setStage((s) => (s === "thumb" ? "full" : "failed"))} className="h-full w-full object-cover" />}
-    </span>
   );
 }
 

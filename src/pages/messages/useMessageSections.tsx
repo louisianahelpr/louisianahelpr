@@ -78,6 +78,17 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // with the switch off (row 62), so a member who has one keeps the Declutter chip that lists it.
   const orderTalks = useQuery({ queryKey: MY_ORDER_TALKS_KEY, queryFn: fetchMyOrderTalks, staleTime: 30_000 });
   const hasOrderTalks = (orderTalks.data?.length ?? 0) > 0;
+  // Walk 3 (12-1) DB3-5: an order chat is listed only once someone has written in it, so a buyer with paid orders
+  // and no message yet read "No Declutter messages yet" over "Browse Declutter", with nothing pointing at the order
+  // (where "Message the seller" is). Read only on the Declutter chip with nothing to list; the cart's own key, and
+  // the Declutter api comes in its own chunk so the inbox does not carry it.
+  const buyingOrders = useQuery({
+    queryKey: ["declutter", "my-cart"],
+    queryFn: async () => (await import("@/lib/declutter/api")).fetchMyCart(),
+    enabled: params.get("section") === "declutter" && orderTalks.isSuccess && !hasOrderTalks,
+    staleTime: 30_000,
+  });
+  const hasOrderToMessage = (buyingOrders.data ?? []).some((l) => l.my_side === "buyer" && l.status === "paid" && !!l.order_id && l.order_status !== "refunded");
   // S2-016 (Shops audit 2): the member's shop chats count under All, Unread and the badge (same key as the badge, so
   // one request). Read whenever the member has the shops switch, so a tester reaches them before Shops opens.
   const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: fetchShopTalkSummary, enabled: shopsOn, staleTime: 30_000 });
@@ -145,6 +156,11 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     // A closed section only has a chip while it holds threads, so its chip never shows an empty list.
     const noun = navKey(def.path, def.label);
     empty = { icon: def.icon, title: t("msg.sectionEmpty", { noun: noun ? t(noun) : copy.noun }), body: t(`msg.empty.${section}.body`), action: { label: t(`msg.empty.${section}.browse`), to: def.path } };
+    // DB3-5: a buyer with a paid order is told where its chat starts, and the button goes there.
+    if (section === "declutter" && hasOrderToMessage) {
+      empty.body = t("msg.empty.declutter.orderBody");
+      empty.action = { label: t("msg.empty.declutter.goBuying"), to: "/declutter?tab=buying" };
+    }
     // D2-1: Declutter lists the member's order chats above its threads, in place of this empty state when it has any.
     // Q1947: Shops lists the member's shop chats the same way (shops_my_talks needs the switch, so only while it's on).
     if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;

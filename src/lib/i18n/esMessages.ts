@@ -166,6 +166,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.sectionEmpty": "Todavía no hay mensajes de {noun}",
   "msg.empty.declutter.body": "Cuando compre o venda un artículo, aquí aparecerán sus conversaciones con la otra persona.",
   "msg.empty.declutter.browse": "Ver Declutter",
+  "msg.empty.declutter.orderBody": "Para escribirle a un vendedor, abra el pedido en Comprando.",
+  "msg.empty.declutter.goBuying": "Ir a Comprando",
   "msg.empty.shops.body": "Aquí aparecerán las preguntas y los pedidos con tiendas locales.",
   "msg.empty.shops.browse": "Ver Tiendas",
   "msg.empty.homes.body": "Aquí aparecerán las conversaciones con dueños e inquilinos.",

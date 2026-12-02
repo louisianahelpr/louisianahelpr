@@ -5,4 +5,5 @@ export const esSellingNow: Record<keyof typeof enSellingNow, string> = {
   "sn.title": "Vendiendo ahora · {n}",
   "sn.fewer": "Ver menos",
   "sn.all": "Ver todo",
+  "sn.more": "Ver más",
 };

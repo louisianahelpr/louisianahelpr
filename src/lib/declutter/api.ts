@@ -190,6 +190,40 @@ export async function fetchSellerItems(sellerId: string, exceptItemId: string): 
   return (rows ?? []) as DeclutterItem[];
 }
 
+/** Walk 3 (12-01): how many more of a seller's items one "Show more" on their profile loads. */
+export const SELLER_ITEMS_MORE = 24;
+
+/**
+ * Walk 3 (12-01): the seller's listings AFTER fetchSellerItems' first 12, for the profile's "Selling now" row (it
+ * stopped at 12 for a seller with 235). The same read and order, one page at a time.
+ */
+export async function fetchSellerItemsPage(sellerId: string, from: number): Promise<DeclutterItem[]> {
+  const rows = await readItems((cols) =>
+    supabase
+      .from("declutter_items")
+      .select(cols)
+      .in("status", ["live", "reserved"])
+      .eq("seller_id", sellerId)
+      .order("live_at", { ascending: false })
+      .range(from, from + SELLER_ITEMS_MORE - 1),
+  );
+  return (rows ?? []) as DeclutterItem[];
+}
+
+/**
+ * Walk 3 (12-01): how many listings the profile's "Selling now" row holds in all (live and reserved, what
+ * fetchSellerItems lists), asked only when its first page is full. A head count: no rows come back.
+ */
+export async function fetchSellerListedCount(sellerId: string): Promise<number> {
+  const result = await supabase
+    .from("declutter_items")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", sellerId)
+    .in("status", ["live", "reserved"]);
+  unwrap(result);
+  return result.count ?? 0;
+}
+
 /**
  * F061 (lead rule 11-09): a SOLD item's title and cover photo id (declutter_sold_item_card, 20261109194234), for its
  * page's greyed "Sold" card. Null for every other item (withdrawn, removed, rejected, hidden: nothing of it is shown),

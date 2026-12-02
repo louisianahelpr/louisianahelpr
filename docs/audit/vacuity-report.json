@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-01T22:48:10.725Z",
-  "guards": 4671,
-  "registered": 4668,
+  "generated": "2026-12-02T00:47:51.966Z",
+  "guards": 4693,
+  "registered": 4690,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -15,6 +15,7 @@
     "src/lib/disputeEvidencePhotos.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",
+    "src/test/dealsShell1201.test.ts",
     "src/test/declutterGiftOnlyClose.test.ts",
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
@@ -23,6 +24,7 @@
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
     "src/test/guideShell1130.test.ts",
+    "src/test/hubShell1201.test.ts",
     "src/test/jobCardPartsInSpanish1201.test.tsx",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
     "src/test/jobsAudit1121Visual.test.tsx",

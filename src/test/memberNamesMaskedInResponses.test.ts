@@ -101,7 +101,8 @@ const RESTATED_LATER: Record<string, string> = {
   // Q2399 card hold at post: the offer branch's money gate reads job_payment_is_listed; the name read is verbatim.
   // A2-B15 (2026-10-29): the poster's own reopen files no backout notice; the name read is verbatim.
   // Train 7 (20261103210601): a banned offeree files no declined notice; the name read is verbatim.
-  record_backout_notice: "20261103210601_banned_offeree_files_no_declined_notice.sql",
+  // Walk 3 (20261202015407): a support cancel stores the fixed words 'Helpr support'; the member name read is verbatim.
+  record_backout_notice: "20261202015407_support_cancel_says_helpr_support.sql",
   // Messages audit H1/M4/M6 (owner 2026-10-30): mute, 15-minute throttle, preview switch, email; the name read is verbatim.
   // F443 (20261111194802): a system row's bell message names the job; the name read is verbatim.
   notify_message_recipient: "20261111194802_thread_notices_name_the_job.sql",

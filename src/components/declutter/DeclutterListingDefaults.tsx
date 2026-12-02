@@ -39,11 +39,11 @@ const same = (a: SellerDefaults, b: SellerDefaults) =>
   a.keepUp === b.keepUp && a.acceptsOffers === b.acceptsOffers && (a.acceptsTrades === true) === (b.acceptsTrades === true) && a.drops === b.drops && a.dropPct === b.dropPct && a.floorPct === b.floorPct && a.freeAfterDays === b.freeAfterDays
   && a.handovers.length === b.handovers.length && a.handovers.every((w) => b.handovers.includes(w));
 
-export function ListingDefaultsCard({ userId }: { userId: string }) {
+export function ListingDefaultsCard({ userId, onUnsaved }: { userId: string; onUnsaved?: (unsaved: boolean) => void }) {
   const saved = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
   if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-sm text-muted-foreground">{t("lp.f.loading")}</p>;
   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
-  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} />;
+  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} />;
 }
 
 /**
@@ -95,7 +95,7 @@ export function ListingChoiceFields({ draft, change, idPrefix = "defaults" }: { 
   </>);
 }
 
-function ListingDefaultsForm({ userId, current }: { userId: string; current: SellerDefaults }) {
+function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; current: SellerDefaults; onUnsaved?: (unsaved: boolean) => void }) {
   const qc = useQueryClient();
   const sellerDeliveryOpen = useFeature("declutter_seller_delivery");
   // Only what the seller changed is held here, so a refetch of the saved row never wipes an edit and an untouched
@@ -160,6 +160,8 @@ function ListingDefaultsForm({ userId, current }: { userId: string; current: Sel
     },
   });
   useLeaveWarning(unsaved && !save.isPending);
+  // Walk 3 DS3-16 (12-1): the page's Back asks before leaving while this card holds an unsaved change.
+  useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]);
   return (
     <div className="space-y-5 rounded-[20px] border border-border bg-card p-4" data-listing-defaults="">
       <p className="text-ds-13 text-muted-foreground">

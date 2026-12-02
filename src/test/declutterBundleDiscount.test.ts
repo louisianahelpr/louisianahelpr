@@ -101,7 +101,7 @@ describe("Q2427 bundle discounts: the screens", () => {
     expect(read("src/components/declutter/DeclutterBundleRow.tsx")).toContain("{b.offer}.</span>");
     // LEAD-BUNDLE-DROPDOWN (2026-10-31): a row in Listing defaults (on Declutter settings), under the free-after row.
     expect(read("src/components/declutter/DeclutterListingDefaults.tsx")).toContain("<BundleDiscountCard pick={bundlePick} onPick={setBundlePick}");
-    expect(read("src/pages/declutter/DeclutterSettingsPage.tsx")).toContain("<ListingDefaultsCard userId={user.id} />");
+    expect(read("src/pages/declutter/DeclutterSettingsPage.tsx")).toContain("<ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} />");
     const card = blankComments(readFileSync("src/components/declutter/BundleDiscountCard.tsx", "utf8"));
     expect(card).not.toMatch(/\bfees?\b|\$\d/i);
   });

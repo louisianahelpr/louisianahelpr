@@ -21,6 +21,7 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { Link, useInRouterContext } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChoicePill } from "@/components/ui/ChoicePill";
@@ -248,6 +249,7 @@ function DeliveredPhoto({ path, hand, at, mine }: { path: string; hand: boolean;
 
 function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: string; current: SellerDeliveryBooking; onDone: () => void; trade?: boolean }) {
   const times = useQuery({ queryKey: ["declutter", "seller-delivery-times", orderId], queryFn: () => fetchDeliveryOpenTimes(orderId) });
+  const inRouter = useInRouterContext();
   const [slot, setSlot] = useState<string | null>(null);
   const days = groupSlotsByDay((times.data?.slots ?? []).filter((s) => !sameSlot(s, current.slot_start)));
   const [day, setDay] = useState<string | null>(null);
@@ -265,6 +267,16 @@ function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: s
       <div className="space-y-2" role="status" data-no-open-times="">
         <p className="text-sm">{t("dso.noTimesBuyer")}</p>
         <OrderTalkButton orderId={orderId} side="buyer" trade={trade} />
+      </div>
+    );
+  }
+  // Walk 3 DS3-5 (12-1): the seller's "Ask for a new time" with none open was a dead end (one grey line). The seller
+  // owns the times, so it says where to add them and offers the chat, as the buyer's no-times note does.
+  if (!shown && current.side === "seller") {
+    return (
+      <div className="space-y-2" role="status" data-no-open-times="seller">
+        <p className="text-sm">{t("dso.noTimesSeller")} {inRouter && <Link to="/declutter/settings" className="link-standard underline font-semibold" data-add-delivery-times="">{t("dso.addTimes")}</Link>}</p>
+        <OrderTalkButton orderId={orderId} side="seller" trade={trade} />
       </div>
     );
   }

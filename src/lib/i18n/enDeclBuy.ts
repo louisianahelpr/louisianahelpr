@@ -391,6 +391,8 @@ export const enDeclBuy = {
   "dso.loadingTimes": "Loading open times…",
   "dso.timesFailed": "We couldn't load the open times.",
   "dso.noTimesBuyer": "The seller has no open delivery times right now. Message them to ask for one, or report a problem.",
+  "dso.noTimesSeller": "You have no delivery times open. Add times in Declutter settings, or message the buyer to agree one.",
+  "dso.addTimes": "Add delivery times",
   "dso.noOtherTimes": "No other delivery times are open in the next two weeks.",
   "dso.newDay": "New delivery day",
   "dso.newTime": "New delivery time",

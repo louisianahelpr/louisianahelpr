@@ -499,6 +499,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dso.loadingTimes": "Cargando las horas libres…",
   "dso.timesFailed": "No pudimos cargar las horas libres.",
   "dso.noTimesBuyer": "El vendedor no tiene horas de entrega libres ahora. Escríbale para pedir una, o reporte un problema.",
+  "dso.noTimesSeller": "No tiene horas de entrega libres. Agregue horas en Ajustes de Declutter, o escriba al comprador para acordar una.",
+  "dso.addTimes": "Agregar horas de entrega",
   "dso.noOtherTimes": "No hay otras horas de entrega libres en las próximas dos semanas.",
   "dso.newDay": "Nuevo día de entrega",
   "dso.newTime": "Nueva hora de entrega",

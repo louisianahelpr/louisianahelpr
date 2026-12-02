@@ -20,6 +20,8 @@
  * @mutate src/components/declutter/ManagerActForSeller.tsx | { offer_id: offer.id, action }) | { offer_id: offer.id, action: "accept" })
  * @mutate src/components/declutter/ManagerActForSeller.tsx | "submit_for_approval", { item_id: item.id } | "update_draft", { item_id: item.id }
  * @mutate src/components/declutter/ManagerPanel.tsx |           <ManagerActForSeller g={g} o={o} refresh={() => void ov.refetch()} />\n |
+ * Walk 3 DS3-7 (12-01): "Ask someone" is an outlined sm button, never bolder than the empty card's "Sell an item".
+ * @mutate src/components/declutter/ManagerPanel.tsx | <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" | <Button className="rounded-full" data-manager-ask=""
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -240,7 +242,11 @@ describe("F399: the panel's two places on Selling", () => {
   it("the lower (setup) half is only the ask, and nothing once someone manages", () => {
     st.grants = [grant({ id: "g2", role: "manager", status: "offered", seller_id: "k2" })];
     mount("setup");
-    expect(screen.getByRole("button", { name: "Ask someone" })).toBeTruthy();
+    const ask = screen.getByRole("button", { name: "Ask someone" });
+    // Walk 3 DS3-7: outlined and 44px (sm), not the 56px filled default that outweighed "Sell an item" above it.
+    expect(ask.className).toContain("h-11");
+    expect(ask.className).not.toContain("h-14");
+    expect(ask.className).toContain("border");
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
   });
   it("the setup half draws nothing for a seller who is already managed", () => {

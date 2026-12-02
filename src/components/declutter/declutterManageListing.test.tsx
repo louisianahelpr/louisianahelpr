@@ -169,6 +169,18 @@ describe("Manage a listing (board 158)", () => {
     expect(screen.getByText("Hide it without losing it. Open offers close.")).toBeTruthy();
   });
 
+  // Walk 3 DS3-18 (12-01): the Share row opens the share sheet or copies the link; it never posts to Facebook itself
+  // (the sheet's own "Share to Facebook" button does), so its line promises only the link.
+  // @mutate src/lib/i18n/enListingParts.ts | "lp.m.shareBody": "Send the link" | "lp.m.shareBody": "Send the link or post it to Facebook"
+  it("DS3-18: the Share row says 'Send the link', with no Facebook promise", async () => {
+    sheet();
+    await screen.findByText("Now $38 · lowest $30");
+    const row = document.querySelector<HTMLElement>("[data-manage-share]")!;
+    expect(row).not.toBeNull();
+    expect(row.textContent).toBe("ShareSend the link");
+    expect(row.textContent).not.toMatch(/Facebook/);
+  });
+
   // Audit 11-10 F336: the rows sit in headed groups, Price / How it gets to buyers / Listing, with Delete last.
   // @mutate src/components/declutter/DeclutterManageListing.tsx |               <ManageGroup title={t("lp.m.gPrice")}>\n | \n
   // @mutate src/components/declutter/DeclutterManageListing.tsx |               <ManageGroup title={t("lp.m.gListing")}>\n | \n

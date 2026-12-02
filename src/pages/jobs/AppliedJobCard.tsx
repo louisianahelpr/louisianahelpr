@@ -38,6 +38,7 @@ import { useContinueDay } from "@/hooks/useContinueDays";
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
 import { continueDayDoneNote } from "@/lib/continueDayWords";
+import { cardOnContinueDay } from "./appliedJobCard/cardOnContinueDay";
 import { RentalVisitHelprSlot } from "@/components/rentals/RentalVisitHelprSlot";
 import { HelperJobMetaRow } from "./appliedJobCard/HelperJobMetaRow";
 import { HelperPendingActions } from "./appliedJobCard/HelperPendingActions";
@@ -232,20 +233,24 @@ function AppliedJobCardInner({
 
   // The states the server already hands the full address to (the meta row's own gate).
   const addressOnFace = !isMinimalCard && (isOffered || isConfirmed || isActive || isDisputed);
-  const cardLine = helperCardLine(app, job, unsettledDisputeJobIds, initialTracking); // ONE line: the strip, the face's button (board 21), the 8-step bar
+  // Walk 3 (12-01) #4: on a SET continue day the line, the button and the bar read the new day's check-ins, as the open
+  // card's tracker and the job page do (cardOnContinueDay). Guard: src/test/continueDayCardFollowsNewDay.test.ts
+  const lineApp = cardOnContinueDay(app, continueDay, initialTracking);
+  const lineJob = lineApp.job ?? job;
+  const cardLine = helperCardLine(lineApp, lineJob, unsettledDisputeJobIds, initialTracking); // ONE line: the strip, the face's button (board 21), the 8-step bar
   const faceAction = helperFaceAction({
     isMinimalCard, isOffered, isPending, message: (isConfirmed || isActive || isDisputed) && !job.is_group_job && posterId ? { name: posterFirstName(app.posterName) || "them", onClick: () => navigate(`/messages?jobId=${job.id}&userId=${posterId}`) } : undefined,
     owesReview: isCompleted && !isFullyDone && canLeaveReview && !helperReviewedJobIds.has(app.job_id),
     posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || "the person who posted this job"), wait: cardLine.id, jobId: job.id, viewDispute: () => onViewDispute(job),
     manage: () => toggleExpandedJobId(app.job_id), open: () => { if (!isExpanded) toggleExpandedJobId(app.job_id); },
-    step: (isConfirmed || isActive) && !isCrewLive && !job.is_group_job ? helperFaceNextStep(job, initialTracking, cardLine.id) : null,
+    step: (isConfirmed || isActive) && !isCrewLive && !job.is_group_job ? helperFaceNextStep(lineJob, initialTracking, cardLine.id) : null,
     doneFloorMinutes,
     continueDayNote: continueDayDoneNote(continueDay),
   });
 
   // The one tracker state for the face (only the hired Helpr's): its bar and (A3-16) its next-step line read it.
   const posterFirst = (app.posterName ?? "").split(" ")[0] || null;
-  const faceProgress = job.helper_id === userId ? jobProgress(job, { viewer: "helpr", otherFirst: posterFirst, card: { line: cardLine, face: faceAction } }) : null;
+  const faceProgress = job.helper_id === userId ? jobProgress(lineJob, { viewer: "helpr", otherFirst: posterFirst, card: { line: cardLine, face: faceAction } }) : null;
   return (
     /* The card publishes its own expand state to HelperTrackerPanel, which sits
        whichever JobStepCard this state mounts, through the shared person
@@ -282,7 +287,7 @@ function AppliedJobCardInner({
             money={`$${formatPriceFloor(payout)}`}
             status={
               !isMinimalCard && !isExpanded ? (
-                <HelperCollapsedStrip variant="line" app={app} job={job} userId={userId} isCrewLive={isCrewLive} unsettledDisputeJobIds={unsettledDisputeJobIds} showStartClock={isConfirmed} hideStatus={isOffered} reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} otherFirst={posterFirst} />
+                <HelperCollapsedStrip variant="line" app={lineApp} job={lineJob} userId={userId} isCrewLive={isCrewLive} unsettledDisputeJobIds={unsettledDisputeJobIds} showStartClock={isConfirmed} hideStatus={isOffered} reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} otherFirst={posterFirst} />
               ) : null
             }
             action={isExpanded ? null : continueDayAnswer.faceAction ?? faceAction} onCollapse={isExpanded ? () => toggleExpandedJobId(app.job_id) : undefined}

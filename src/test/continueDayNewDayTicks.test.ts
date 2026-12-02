@@ -96,7 +96,8 @@ describe("Q2789: a continue day's tracker and Helpr face read the new day's chec
     expect(calls).toEqual(["jobOnContinueDay(job, continueDay.row, trackingStatus)"]);
     expect(page).toContain("const dayJob = jobOnContinueDay(job, continueDay.row, trackingStatus);");
     expect(page).toContain("hiredHelprFace(dayJob,");
-    expect(page).toContain("<JobTracker job={dayJob}");
+    // Walk 3 (12-01): a crew member's tracker adds their own roster stamps to that same dayJob.
+    expect(page).toContain("<JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side=");
   });
 
   it("Q2791: a rail given a continue day and its tracking row (the chat's job card) drops day 1's ticks too", () => {

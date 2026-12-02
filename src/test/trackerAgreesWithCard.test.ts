@@ -265,7 +265,7 @@ describe("the 8-step bar reads the card's own line and button (lead review 2026-
     expect(posted).toMatch(/wait: cardLine\.id as PosterWait,/);
     expect(posted).toMatch(/card: \{ line: cardLine, face: faceAction \}/);
     const applied = blankComments(readFileSync(resolve(__dirname, "../..", "src/pages/jobs/AppliedJobCard.tsx"), "utf8"));
-    expect(applied).toMatch(/const cardLine = helperCardLine\(app, job, unsettledDisputeJobIds, initialTracking\);/);
+    expect(applied).toMatch(/const cardLine = helperCardLine\(lineApp, lineJob, unsettledDisputeJobIds, initialTracking\);/);
     expect(applied).toMatch(/card: \{ line: cardLine, face: faceAction \}/);
     const strip = blankComments(readFileSync(resolve(__dirname, "../..", "src/pages/jobs/appliedJobCard/HelperCollapsedStrip.tsx"), "utf8"));
     expect(strip).toMatch(/line=\{withReviewed\(helperCardLine\(app, job, unsettledDisputeJobIds, tracking\), reviewed\)\}/);

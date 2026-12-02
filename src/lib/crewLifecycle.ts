@@ -109,6 +109,9 @@ export function withCrewSlotStamps<J extends object>(job: J, slot: CrewSlot | nu
   if (!slot) return job;
   return {
     ...job,
+    // Walk 3 (12-01): says these stamps are THIS member's own, so a reader can tell "has not set out" from "a crew's
+    // job row carries no stamps" (helperOverdue in jobStatusLine.ts).
+    crew_member_stamps: true,
     helper_confirmed_at: slot.helper_confirmed_at,
     helper_on_the_way_at: slot.helper_on_the_way_at,
     helper_arrived_at: slot.helper_arrived_at,

@@ -72,11 +72,11 @@ import "@/lib/i18n/enJobs";
 import "@/lib/i18n/enJobPoster";
 import "@/lib/i18n/enJobWorking";
 import { useAgeGate } from "@/hooks/useAgeGate";
-import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
+import { jobIsOverdue, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { isSellForMeJob, SELL_FOR_ME_DONE_NOTE } from "@/lib/declutter/sellForMe";
 import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
-import { crewMemberLine } from "@/components/tracker/crewMemberLine";
+import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMemberLine";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
@@ -462,7 +462,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {/* A continue day replaces the first day's "arrived" line: the next visit is what matters now. */}
           {/* G6: no "on the way since Mon, Nov 9" over a no-show; the next line is the card's sentence (continueStep). */}
           {isPoster && !continueDay.row && !noShowLead && <OnTheWayNow job={job} helperFirst={helperFirst} trackingStatus={trackingStatus} />}
-          <JobTracker job={dayJob} side={isPoster ? "poster" : isHired ? "helpr" : null} trackingStatus={trackingStatus}
+          <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side={isPoster ? "poster" : isHired ? "helpr" : null} trackingStatus={trackingStatus}
             hideNext={refundOpen || (isPoster && !continueDay.row && !noShowLead && showsNow(job, trackingStatus)) || (isPoster && open && applicants.isError)}
             otherFirst={isPoster ? helperFirst ?? noShowHelprFirst : posterFirst}
             pendingApplicants={isPoster && applicants.data ? pending : undefined}
@@ -470,7 +470,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             crewMember={!isPoster && onCrew ? { confirmed: crewConfirmed } : undefined}
             continueStep={continueDay.step ?? (isPoster && noShowLead ? youStep(posterStatusLine(job as unknown as Job, pending, undefined, undefined, false, helperFirst).detail, helperFirst)
               : isPoster && job.is_group_job ? crewPosterStep(posterFlows.crewRoster, posterFlows.crewNames ?? {}, job)
-              : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst) : null)} />
+              : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
           {(isPoster || isHired) && job.status === "accepted" && <CountdownRows variant="bare" clocks={collapsedClocks({ ...job, status: job.status }, isPoster)} />}
           {repost.inline}

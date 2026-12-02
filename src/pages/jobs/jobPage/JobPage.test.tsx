@@ -1400,7 +1400,7 @@ describe("a crew member's own job page (A2-B8)", () => {
   });
 
   // A3-33 (audit 11-01): the member's page says THEIR step, read off their own roster row.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst) : null)} /> |               : null)} />
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} /> |               : null)} />
   it("A3-33: a crew member's page reads their own step from their roster row", async () => {
     state.job = row({ status: "in_progress", is_group_job: true, helpers_needed: 2, helper_id: null });
     state.party = true;
@@ -2250,7 +2250,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
   });
 
   // B118 follow-up (lead 11-01): with a SET day the bar read day 1 ("Late" on Arrived on a day that had passed).
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={dayJob} side= | <JobTracker job={job} side=
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side= | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : job} side=
   // @mutate src/lib/continueDayWords.ts |   const dated = { ...job, date_needed: row.new_date, start_time: row.new_start_time.slice(0, 5) }; |   const dated = job;
   // Owner 11-10 ("Mow and Weed Eat" 7b1da54b): the set day passed with no done from the Helpr and the poster had only
   // "Change day" and "Message". Now "Mark done and release" leads, its confirm names the amount, and it runs the flows'

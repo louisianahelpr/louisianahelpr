@@ -15930,7 +15930,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 176,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15940,7 +15940,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 181,
+      "line": 183,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15950,7 +15950,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 184,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15960,7 +15960,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 200,
+      "line": 202,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",

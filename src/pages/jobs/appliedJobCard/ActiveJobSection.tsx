@@ -142,6 +142,8 @@ export function ActiveJobSection({
   // `More` panel, which unmounts when it closes (see SosShareButton).
   const [sosOpen, setSosOpen] = useState(false);
   const [abortReason, setAbortReason] = useState("");
+  // The 5-character floor the Cancel job button waits on (the client's own); the hint under the box names it (#117).
+  const abortReasonShort = abortReason.trim().length < 5;
   const [aborting, setAborting] = useState(false);
   const [aborted, setAborted] = useState<"reopened" | "disputed" | null>(null);
 
@@ -375,7 +377,7 @@ export function ActiveJobSection({
         primaryLabel={aborting ? "Sending…" : "Cancel job"}
         primaryTone="sienna"
         primaryHaptic="warning"
-        primaryDisabled={aborting || abortReason.trim().length < 5}
+        primaryDisabled={aborting || abortReasonShort}
         onPrimary={(e) => { e.preventDefault(); void handleAbort(); }}
         // Area 04 #30 (11-18): "Cancel" beside "Cancel job" read as two ways to cancel; the dismiss keeps the job.
         secondaryLabel="Keep job"
@@ -398,7 +400,16 @@ export function ActiveJobSection({
             rows={3}
             disabled={aborting}
             placeholder="My van broke down and I can’t get back out there today."
+            aria-describedby={abortReasonShort ? `abort-reason-hint-${app.job_id}` : undefined}
           />
+          {/* Jobs polish #117 (12-02): "Cancel job" stayed grey until 5 characters with nothing saying why, so it
+              looked broken. The hint shows while the button is off for that reason and goes once it turns on.
+              Guard: src/test/helprCancelReasonHint.test.tsx. */}
+          {abortReasonShort && (
+            <p id={`abort-reason-hint-${app.job_id}`} data-abort-reason-hint="" className="font-sans text-ds-11 text-muted-foreground">
+              {wordInLang("jw.cancelReasonHint", "Write a short reason to cancel.")}
+            </p>
+          )}
         </div>
       </BrandConfirmDialog>
     </>

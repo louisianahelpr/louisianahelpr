@@ -42,6 +42,14 @@ describe("#198 the badge popovers on /user/:id are plain sentences", () => {
     expect(TIER_META[2].description).toMatch(/^[A-Z]/);
   });
 
+  // @mutate src/components/profile/HelperTierBadge.tsx |     description: "25+ jobs delivered at a 4.8+ average.", |     description: "Top rung — 25+ jobs delivered at a 4.8+ average.",
+  it("no rung's description carries a jargon lead-in or an em dash (Top Rated said 'Top rung —')", () => {
+    for (const meta of Object.values(TIER_META)) {
+      expect(meta.description).not.toMatch(/—|\brung\b|ladder/i);
+      expect(meta.description).toMatch(/[^.]\.$/);
+    }
+  });
+
   it("a milestone's popover is its description with one closing period, without 'Career milestone —'", () => {
     renderRow();
     const chip = screen.getAllByRole("button").find((b) => /^Rising star\b/i.test(b.getAttribute("aria-label") ?? b.textContent ?? ""));

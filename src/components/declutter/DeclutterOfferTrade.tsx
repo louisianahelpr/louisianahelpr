@@ -125,13 +125,13 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
               the last 16 px of the sheet (the last row, or the "no listings" line). */}
           <SheetFooter className="sticky bottom-0 -mx-4 -mb-4 border-t border-border bg-background px-4 pb-4 pt-3 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5 max-sm:mb-0" data-offer-trade-footer="">
             <SheetSecondaryAction disabled={send.isPending} onClick={() => setOpen(false)}>{t("dp.cancel")}</SheetSecondaryAction>
-            {nothingToTrade ? (
-              <SheetPrimaryAction onClick={() => { setOpen(false); navigate(SELL_START_PATH); }}>{t("dp.listAnItem")}</SheetPrimaryAction>
-            ) : (
-              <SheetPrimaryAction disabled={!picked || send.isPending} onClick={() => picked && send.mutate(picked)}>
-                {send.isPending ? t("dp.sending") : t("dp.sendTrade")}
-              </SheetPrimaryAction>
-            )}
+            {/* One main button (the shared sheet row has one): with nothing to trade it is the way forward, never a dead Send. */}
+            <SheetPrimaryAction
+              disabled={!nothingToTrade && (!picked || send.isPending)}
+              onClick={nothingToTrade ? () => { setOpen(false); navigate(SELL_START_PATH); } : () => picked && send.mutate(picked)}
+            >
+              {nothingToTrade ? t("dp.listAnItem") : send.isPending ? t("dp.sending") : t("dp.sendTrade")}
+            </SheetPrimaryAction>
           </SheetFooter>
         </SheetContent>
       </Sheet>

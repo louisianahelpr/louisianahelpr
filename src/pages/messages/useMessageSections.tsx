@@ -8,6 +8,7 @@ import { MailCheck } from "lucide-react";
 import { sectionByKey, type SectionKey } from "@/components/sections/sectionsConfig";
 import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useQuery } from "@tanstack/react-query";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useFeature } from "@/hooks/useFeature";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import type { Conversation } from "@/components/messages/types";
@@ -84,7 +85,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // the Declutter api comes in its own chunk so the inbox does not carry it.
   const buyingOrders = useQuery({
     queryKey: ["declutter", "my-cart"],
-    queryFn: async () => (await import("@/lib/declutter/api")).fetchMyCart(),
+    queryFn: async () => ((await loadModule(() => import("@/lib/declutter/api"))) ?? (await untilReload())).fetchMyCart(),
     enabled: params.get("section") === "declutter" && orderTalks.isSuccess && !hasOrderTalks,
     staleTime: 30_000,
   });

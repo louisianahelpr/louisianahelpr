@@ -63,9 +63,12 @@ describe("walk 3: Selling now shows every item the seller has, and the real coun
     fireEvent.click(screen.getByRole("button", { name: "See all" }));
     await waitFor(() => expect(links()).toBe(36));
     fireEvent.click(await screen.findByRole("button", { name: "Show more" }));
-    await waitFor(() => expect(links()).toBe(40));
+    // Every item is in AND the button is gone: one wait on both, so it cannot pass before the last page lands.
+    await waitFor(() => {
+      expect(links()).toBe(40);
+      expect(screen.queryByTestId("selling-now-more")).toBeNull();
+    });
     expect(state.pageReads).toEqual([12, 36]);
-    await waitFor(() => expect(screen.queryByTestId("selling-now-more")).toBeNull());
     expect(Math.max(...state.photoReads)).toBeLessThanOrEqual(24);
   });
 

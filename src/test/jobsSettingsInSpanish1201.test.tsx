@@ -7,6 +7,9 @@
  * @mutate src/pages/jobs/JobsSettings.tsx | label: t(`jset.${i.key}.label` as MsgKey), | label: i.label,
  * @mutate src/pages/jobs/JobsSettings.tsx | title: t(GROUP_KEYS[gi]), | title: g.title,
  * @mutate src/pages/jobs/JobsSettings.tsx | <AppPage title={t("jobs.settings")} | <AppPage title="Jobs settings"
+ * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | href: "/profile?tab=notifications" | href: "/profile?tab=schedule"
+ *
+ * Jobs polish #124 (12-02): "When you work" also links to Job reminders (Profile > Notifications), in both languages.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
@@ -20,6 +23,7 @@ vi.mock("@/integrations/supabase/client", async () => (await import("@/test/help
 const { default: JobsSettings } = await import("@/pages/jobs/JobsSettings");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
 const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
+const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
 
 afterEach(() => { cleanup(); __resetLangForTests(); });
 
@@ -52,5 +56,18 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     expect(text).toContain("Cuando publica");
     expect(text).toContain("Helprs guardados");
     expect(document.title).toBe("Ajustes de trabajos — Helpr");
+  });
+
+  it("#124: When you work links to Job reminders (Profile > Notifications), in English and Spanish", async () => {
+    const work = JOBS_SETTINGS_GROUPS.find((g) => g.title === "When you work");
+    const row = work?.items.find((i) => i.key === "job-reminders");
+    expect(row?.href).toBe("/profile?tab=notifications");
+    expect(row?.label).toBe("Job reminders");
+    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Recordatorios de trabajos");
+    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.desc"]).toBeTruthy();
+    expect(draw()).toContain("Job reminders");
+    cleanup();
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    expect(draw()).toContain("Recordatorios de trabajos");
   });
 });

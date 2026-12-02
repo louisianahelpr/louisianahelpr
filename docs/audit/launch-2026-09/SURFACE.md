@@ -22,15 +22,15 @@ reports coverage against THIS file, not against the route list.
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1268 (across 370 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 59 |
-| Multi-step flows — probable | flow | 39 |
+| Multi-step flows — probable | flow | 38 |
 | Back/next navigation only | flow | 73 |
 | Forms (submittable) | form | 149 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 194 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **925** |
+| **Navigable surfaces** (places a person can stand) | mixed | **924** |
 | **Copy surfaces** (strings a person may read) | mixed | **1328** |
-| **Total auditable surface** | mixed | **2253** |
+| **Total auditable surface** | mixed | **2252** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -558,7 +558,6 @@ A useState string-union of 2+ states. Some are real flows, some are display-stat
 | `src/components/declutter/DeclutterRefundRequest.tsx` | union-state |
 | `src/components/declutter/DeclutterTradeOffers.tsx` | union-state |
 | `src/components/declutter/ManagerPanel.tsx` | union-state |
-| `src/components/declutter/SellerDeliveryOrder.tsx` | union-state |
 | `src/components/declutter/SellerDeliverySettings.tsx` | union-state |
 | `src/components/declutter/useSellFlowState.ts` | union-state |
 | `src/components/DisputeTimelineDialog.tsx` | union-state |

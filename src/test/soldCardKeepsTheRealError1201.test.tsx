@@ -130,7 +130,8 @@ describe("the sold card on the item page", () => {
     fireEvent.click(screen.getByRole("button", { name: /try again/i }));
     expect(await screen.findByRole("region", { name: "Oak rocking chair, sold" })).toBeInTheDocument();
     expect(db.calls).toBe(before + 1);
-    await waitFor(() => expect(document.querySelector("[data-sold-item-error]")).toBeNull());
+    // The card is on screen (the wait above), so the error notice it replaced is gone in the same paint.
+    expect(document.querySelector("[data-sold-item-error]")).toBeNull();
   });
 
   it("an item that was not a sale shows nothing, and no error (the floor)", async () => {

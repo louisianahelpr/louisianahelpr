@@ -57,7 +57,11 @@ describe("the gift guides hub's first screen in the HTML (audit 12-1 #27)", () =
     expect(kept.querySelector("[data-later], style, nav, footer, .gg-side, [id]")).toBeNull();
     expect(out!.preloads.map((p) => p.href)).toEqual(Array.from({ length: HUB_SHELL_PRELOADS }, (_, i) => `/t${i}.webp`));
     expect(kept.querySelector("[data-gift-pick] a")?.getAttribute("href")).toBe("https://go.shopmy.us/p-0");
-    for (const b of [...kept.querySelectorAll("button")]) expect(b.hasAttribute("disabled")).toBe(true);
+    // Inventory floor: the kept top holds the Search button and one Save button per kept row; with no button kept,
+    // the loop below would pass having checked nothing.
+    const buttons = [...kept.querySelectorAll("button")];
+    expect(buttons.length).toBeGreaterThan(HUB_SHELL_ROWS);
+    for (const b of buttons) expect(b.hasAttribute("disabled")).toBe(true);
     expect(trimHubMarkup(rendered(0))).toBeNull();
   });
 

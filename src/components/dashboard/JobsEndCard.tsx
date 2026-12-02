@@ -1,0 +1,60 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+
+type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
+
+/**
+ * What the end of the Jobs list says (walk 12-1, jobs-helpr #12). Two things it got wrong:
+ *
+ *  - "Turn on alerts" showed to a member whose job alerts were already on, so the card asked for something done.
+ *    It now hides once the member's own saved row says job alerts AND push are on. Signed out, still loading, a
+ *    failed read or no saved row all keep the button: we never hide it on a guess.
+ *  - Under a search or a filter the line still read "That's every open job for now.", which is not true of a
+ *    narrowed list. A narrowed list takes the shared line ("That's everything for now." / "...nearby.").
+ */
+export function jobsEndCardSays(o: { nearby: boolean; narrowed: boolean; signedIn: boolean; prefs: AlertPrefs | undefined }): { title: string | undefined; showAlerts: boolean } {
+  const alertsOn = o.signedIn && o.prefs?.job_matches === true && o.prefs?.push_enabled === true;
+  const title = o.narrowed
+    ? undefined
+    : o.nearby
+      ? wordInLang("jh.end.allJobsNear", "That's every open job near you.")
+      : wordInLang("jh.end.allJobs", "That's every open job for now.");
+  return { title, showAlerts: !alertsOn };
+}
+
+const alertsKey = (userId: string | undefined) => ["jobs-end-alert-prefs", userId] as const;
+
+/** The Jobs list's end card. It mounts only at the end of a list, so its one small read is never on a longer first screen. */
+export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onAlerts }: {
+  userId: string | undefined;
+  /** A distance that ran (filters.nearbyApplied). */
+  nearby: boolean;
+  /** A search or any filter besides the distance is on. */
+  narrowed: boolean;
+  onWiden?: () => void;
+  widenLabel?: string;
+  onAlerts: () => Promise<void>;
+}) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: alertsKey(userId),
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<AlertPrefs> => {
+      const { data: row, error } = await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle();
+      if (error) throw error;
+      return row ?? null;
+    },
+  });
+  const says = jobsEndCardSays({ nearby, narrowed, signedIn: !!userId, prefs: data });
+  return (
+    <BrowseEndCard
+      onWiden={onWiden}
+      widenLabel={widenLabel}
+      title={says.title}
+      onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
+    />
+  );
+}

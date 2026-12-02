@@ -103,7 +103,7 @@ describe("25 Days: the rules live on Facebook, not on the website (owner 2026-11
     expect(delivery).not.toMatch(RULES_TALK);
     // The one Facebook line: on /25days, in its search body, and in the brand FAQ.
     expect(sponsorPage.entrant.notFacebook).toBe(NOT_FB);
-    expect(infoPageBody("/25days")).toContain(NOT_FB.replace("'", "&#39;")); // the body is HTML-escaped
+    expect(infoPageBody("/25days")).toContain(NOT_FB.replace(/'/g, "&#39;")); // the body is HTML-escaped
     expect(sponsorPage.faq.items.find((i) => /facebook\?$/i.test(i.q))?.a).toBe(`No. ${NOT_FB}`);
   });
 

@@ -144,7 +144,7 @@ const NotFound = () => {
             one 48px "Go home" and one quiet link row. The heading is the page's one h1 and says "Page not found", so
             e2e/errorScreens.ts's 404 pattern still sees the screen. */}
         <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body="">
-          <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-section" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
+          <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
           <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{copy.body}</p>
           <div className="mt-6 flex flex-col items-center gap-3 w-full">
             {/* Audit 11-30 Low #61: one 48px "Go home", then one quiet link row, no "Go back" (five actions read as

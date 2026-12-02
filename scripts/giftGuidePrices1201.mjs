@@ -689,7 +689,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110721929": 14,
   // bluey#117 VTech Bluey Ring Ring Phone (was 12.74; A1-2, read 12-01, shopmyBC): Macy's ID 23377078
   "https://go.shopmy.us/p-110712560": 10.19,
-  // bluey#157 Bluey: Awesome Advent Calendar Book Bundle (was 14.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 5300815432; sold by Walmart
+  // bluey#157 Bluey: Awesome Advent Calendar Book Bundle (was 14.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #5300815432; sold by Walmart
   "https://walmrt.us/4iZ5IB4": 12.74,
   // bluey#170 Bluey and Bingo Stars Throw Blanket (was 16.99; A1-2, read 12-01, other): Kohl's prd-8470370 sale $19.99 (reg $21.99); 1/1 offers in stock
   "https://mavely.app.link/12sKbAEDl8b": 19.99,
@@ -727,7 +727,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110718555": 33.74,
   // cars#2 Cars 3 Die-Cast Single (styles vary) (was 5.24; A1-2, read 12-01, shopmyBC): Kohl's prd-8648427 search card: $6.99 price
   "https://go.shopmy.us/p-110725162": 6.99,
-  // cars#8 Ultimate Sticker Book: Disney Pixar Cars 3 (was 6.1; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 55480372; sold by Walmart
+  // cars#8 Ultimate Sticker Book: Disney Pixar Cars 3 (was 6.1; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #55480372; sold by Walmart
   "https://walmrt.us/4jA91Pb": 5.79,
   // cars#14 Lightning McQueen Boys' I Am Speed Tee (Grey) (was 7.99; A1-2, read 12-01, other): JCPenney ppr5008666138 (id) SALE reg 15.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/FVtRzVzHl8b": 8,
@@ -932,7 +932,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110873359": 16.19,
   // hot-wheels#70 Hot Wheels Stunt Tracks Jump Circuit Speedway Track Set (was 14.99; A1-2, read 12-01, shopmyBC): Macy's ID 27934359
   "https://go.shopmy.us/p-110866997": 13.19,
-  // hot-wheels#79 Hot Wheels City Shark Chomp Beach Playset & 1:64 Scale Die-Cast Toy Car (was 15.01; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 16878213151; sold by Walmart
+  // hot-wheels#79 Hot Wheels City Shark Chomp Beach Playset & 1:64 Scale Die-Cast Toy Car (was 15.01; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #16878213151; sold by Walmart
   "https://walmrt.us/4tiT4QX": 15.05,
   // hot-wheels#85 Hot Wheels Leading the Way Throw Blanket (was 16.99; A1-2, read 12-01, shopmyBC): Kohl's prd-8418433 search card: $19.99 Sale; $11.99 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110723833": 19.99,
@@ -984,7 +984,7 @@ export const PRICES_1201 = {
   "https://www.amazon.com/dp/B074YZWKMB?tag=louisianahelpr-20": 50.61,
   // kids#253 Bluey Light and Surprise Heeler House (was 169.17; A1-2, read 12-01, amazon-r2): title: Bluey Light and Surprise Heeler Ho; avail: Y:ATC
   "https://www.amazon.com/dp/B0G3RKYTMS?tag=louisianahelpr-20": 172.56,
-  // kpop-demon-hunters#15 Men's & Big Men's Huntrix Graphic Jersey (was 5.19; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 19889351968; sold by Walmart
+  // kpop-demon-hunters#15 Men's & Big Men's Huntrix Graphic Jersey (was 5.19; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #19889351968; sold by Walmart
   "https://walmrt.us/4AM2k2m": 5.17,
   // kpop-demon-hunters#26 HUNTR/X Girls' Star Tee (Light Blue) (was 6.99; A1-2, read 12-01, other): JCPenney ppr5008735108 (id) SALE reg 16.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/0sWlW4AGl8b": 8,
@@ -998,7 +998,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/jwuDwCCGl8b": 8,
   // kpop-demon-hunters#31 Derpy Girls' Graphic Tee (White) (was 6.99; A1-2, read 12-01, other): JCPenney ppr5008712304 (id) SALE reg 16.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/BgUwtQCGl8b": 8,
-  // kpop-demon-hunters#37 Kpop Demon Hunters Women's Derpy 3D Slipper (was 8; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 20168851356; sold by Walmart
+  // kpop-demon-hunters#37 Kpop Demon Hunters Women's Derpy 3D Slipper (was 8; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #20168851356; sold by Walmart
   "https://walmrt.us/4eXZFu6": 5,
   // kpop-demon-hunters#48 KPop Demon Hunters Group Sketch Girls' Graphic Tee (was 9.99; A1-2, read 12-01, shopmyBC): Kohl's prd-8561346 search card: $12.99 Reg; $7.79 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110905374": 12.99,
@@ -1012,15 +1012,15 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110921275": 19.99,
   // kpop-demon-hunters#111 Little People Collector KPop Demon Hunters HUNTR/X 3-Figure Set (was 19.79; A1-2, read 12-01, shopmyBC): Macy's ID 27015101
   "https://go.shopmy.us/p-110921098": 21.99,
-  // lego#4 LEGO Minifigures Shrek Series Mystery Box (was 4.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 18839271940; sold by Walmart
+  // lego#4 LEGO Minifigures Shrek Series Mystery Box (was 4.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #18839271940; sold by Walmart
   "https://walmrt.us/4iS1FFa": 4.97,
   // lego#26 LEGO Boys' Crew Socks, 5-Pair (was 9; A1-2, read 12-01, other): JCPenney ppr5008730039 (id) SALE reg 12.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/Zcx8efPHl8b": 10.8,
-  // lego#32 LEGO Creator 3-in-1 Cute Hamster with a Flower (was 9.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 17066851877; sold by Walmart
+  // lego#32 LEGO Creator 3-in-1 Cute Hamster with a Flower (was 9.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #17066851877; sold by Walmart
   "https://walmrt.us/4zLm8lI": 7.15,
   // lego#50 LEGO Lotus Flowers (was 12.99; A1-2, read 12-01, other): JCPenney ppr5008575852 (id) SALE reg 20.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/GIwXCVMHl8b": 14.99,
-  // lego#68 LEGO Disney Moana Village House & Boat (was 15.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 18703607773; sold by Walmart
+  // lego#68 LEGO Disney Moana Village House & Boat (was 15.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #18703607773; sold by Walmart
   "https://walmrt.us/4zLICTI": 13.99,
   // lego#154 LEGO Friends Animal Vet Clinic (was 28.49; A1-2, read 12-01, other): Kohl's prd-7811863 reg $29.99 (reg $29.99); 1/1 offers in stock
   "https://mavely.app.link/rnv4a40zl8b": 29.99,
@@ -1028,7 +1028,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/1jIwxPeAl8b": 29.99,
   // lego#157 LEGO Creator 3-in-1 Floral Perfume Bottle (was 28.49; A1-2, read 12-01, other): Kohl's prd-8386134 reg $29.99 (reg $29.99); 1/1 offers in stock
   "https://mavely.app.link/eJVyAnfAl8b": 29.99,
-  // lego#165 LEGO Technic Fast and Furious Toyota Supra MK4 (was 30; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 6930753633; sold by Walmart
+  // lego#165 LEGO Technic Fast and Furious Toyota Supra MK4 (was 30; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #6930753633; sold by Walmart
   "https://walmrt.us/4eZmBt0": 32.54,
   // lego#177 LEGO Star Wars Cobb Vanth's Speeder (was 33.24; A1-2, read 12-01, other): Kohl's prd-7811867 reg $34.99 (reg $34.99); 1/1 offers in stock
   "https://mavely.app.link/en2bCQjAl8b": 34.99,
@@ -1062,7 +1062,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/71KqNw4Al8b": 69.99,
   // lego#274 LEGO ONE PIECE Dorry vs. Brogy (was 75.99; A1-2, read 12-01, other): Kohl's prd-8386182 reg $79.99 (reg $79.99); 1/1 offers in stock
   "https://mavely.app.link/J2iY9rrCl8b": 79.99,
-  // lego#275 LEGO Star Wars SMART Play: Millennium Falcon Starship (was 79.95; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 17118305635; sold by Walmart
+  // lego#275 LEGO Star Wars SMART Play: Millennium Falcon Starship (was 79.95; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #17118305635; sold by Walmart
   "https://walmrt.us/4j26Bc3": 79.99,
   // lego#280 LEGO Ferrari F2004 & Michael Schumacher (was 85.49; A1-2, read 12-01, other): Kohl's prd-7945593 LEGO Icons Ferrari F2004 & Michael Schumacher 11375 reg $89.99 in stock
   "https://mavely.app.link/cgxIkgsCl8b": 89.99,
@@ -1070,7 +1070,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/HFKTjUsCl8b": 99.99,
   // lego#288 LEGO Harry Potter Hogwarts Herbology Plants (was 94.99; A1-2, read 12-01, other): Kohl's prd-8386141 reg $99.99 (reg $99.99); 1/1 offers in stock
   "https://mavely.app.link/w6OinrtCl8b": 99.99,
-  // lego#299 LEGO Creator 3-in-1 Iconic Pirate Ship (was 109.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 18682011353; sold by Walmart
+  // lego#299 LEGO Creator 3-in-1 Iconic Pirate Ship (was 109.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #18682011353; sold by Walmart
   "https://walmrt.us/4j1tMmO": 109.95,
   // lego#306 LEGO Shrek, Donkey & Puss in Boots (was 123.49; A1-2, read 12-01, other): Kohl's prd-8386163 reg $129.99 (reg $129.99); 1/1 offers in stock
   "https://mavely.app.link/ZoCHXNvCl8b": 129.99,
@@ -1080,7 +1080,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/L9WKr9wCl8b": 139.99,
   // lego#317 LEGO Technic Porsche 911 GT3 R (was 142.49; A1-2, read 12-01, other): Kohl's prd-7811969 reg $149.99 (reg $149.99); 1/1 offers in stock
   "https://mavely.app.link/6JYLKiyCl8b": 149.99,
-  // lego#322 LEGO Harry Potter Diagon Alley Wizarding Shops (was 159.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 6778851791; sold by Walmart
+  // lego#322 LEGO Harry Potter Diagon Alley Wizarding Shops (was 159.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #6778851791; sold by Walmart
   "https://walmrt.us/4ASRuaW": 165,
   // lego#326 LEGO Architecture Tower Bridge (was 332.49; A1-2, read 12-01, other): Kohl's prd-8386196 reg $349.99 (reg $349.99); 1/1 offers in stock
   "https://mavely.app.link/OZHsuZzCl8b": 349.99,
@@ -1092,7 +1092,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/RrUp4dwGl8b": 8,
   // marvel#37 Spider-Man Boys' Holiday Tee (Green) (was 7.99; A1-2, read 12-01, other): JCPenney ppr5008794350 (id) SALE reg 15.0; atp=True; Unavailable for Pickup / Available for Shipping
   "https://mavely.app.link/b4QZDpwGl8b": 8,
-  // marvel#45 Marvel Spidey and His Amazing Friends Captain America: Steve Rogers Action Figure (was 8.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 15345418380; sold by Walmart
+  // marvel#45 Marvel Spidey and His Amazing Friends Captain America: Steve Rogers Action Figure (was 8.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #15345418380; sold by Walmart
   "https://walmrt.us/4zJcbFh": 8.39,
   // marvel#65 Marvel Boys' Jumping Beans Avengers Long Sleeve Tee (4-12) (was 9.99; A1-2, read 12-01, shopmyBC): Kohl's prd-8186060 search card: $12.99 Reg; $7.79 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110876923": 12.99,
@@ -1116,43 +1116,43 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110873006": 21.99,
   // melissa-and-doug#2 Melissa & Doug Water WOW! Fairy Tale Pad (was 6.29; A1-2, read 12-01, shopmyBC): Kohl's prd-4568598 search card: $8.99 price
   "https://go.shopmy.us/p-110720214": 8.99,
-  // melissa-and-doug#4 Melissa & Doug On the Go Water Wow! Dinosaurs (was 7.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 833198144; sold by Walmart
+  // melissa-and-doug#4 Melissa & Doug On the Go Water Wow! Dinosaurs (was 7.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #833198144; sold by Walmart
   "https://walmrt.us/4tfBQnj": 8.23,
   // melissa-and-doug#6 Melissa & Doug Sticker WOW! Dog Sticker Stamper and Activity Pad (was 8.47; A1-2, read 12-01, walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3VH99Dw": 8.15,
-  // melissa-and-doug#7 Melissa & Doug Farm Wooden Cube Puzzle (was 8.7; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 24621020; sold by Walmart
+  // melissa-and-doug#7 Melissa & Doug Farm Wooden Cube Puzzle (was 8.7; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #24621020; sold by Walmart
   "https://walmrt.us/4thXG9M": 9.32,
-  // melissa-and-doug#17 Melissa & Doug Flip to Win Travel Memory Game (was 9.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 19505049; sold by Walmart
+  // melissa-and-doug#17 Melissa & Doug Flip to Win Travel Memory Game (was 9.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #19505049; sold by Walmart
   "https://walmrt.us/48Gehe5": 10.04,
-  // melissa-and-doug#22 Melissa & Doug Forest Friends Touch & Feel Wooden Puzzle (was 9.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 17344416749; sold by Walmart
+  // melissa-and-doug#22 Melissa & Doug Forest Friends Touch & Feel Wooden Puzzle (was 9.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #17344416749; sold by Walmart
   "https://walmrt.us/4jekB1g": 8.79,
-  // melissa-and-doug#32 Melissa & Doug Seaside Sidekicks Sand Baking Set (was 11.32; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 19503788; sold by Walmart
+  // melissa-and-doug#32 Melissa & Doug Seaside Sidekicks Sand Baking Set (was 11.32; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #19503788; sold by Walmart
   "https://walmrt.us/4A1GVlL": 11.38,
-  // melissa-and-doug#46 Melissa & Doug Food Groups (was 12.56; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 33359756; sold by Walmart
+  // melissa-and-doug#46 Melissa & Doug Food Groups (was 12.56; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #33359756; sold by Walmart
   "https://walmrt.us/4iY3HVM": 12.51,
-  // melissa-and-doug#50 Melissa & Doug Created by Me! Favorite Things Craft Kit (was 12.89; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 50389667; sold by Walmart
+  // melissa-and-doug#50 Melissa & Doug Created by Me! Favorite Things Craft Kit (was 12.89; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #50389667; sold by Walmart
   "https://walmrt.us/4A5hPT0": 11.06,
-  // melissa-and-doug#60 Melissa & Doug Magnetic Wand Number Maze (was 13.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 19519962; sold by Walmart
+  // melissa-and-doug#60 Melissa & Doug Magnetic Wand Number Maze (was 13.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #19519962; sold by Walmart
   "https://walmrt.us/4ComEIN": 12.79,
-  // melissa-and-doug#63 Melissa & Doug Deluxe Tool Belt Set (was 13.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 50374356; sold by Walmart
+  // melissa-and-doug#63 Melissa & Doug Deluxe Tool Belt Set (was 13.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #50374356; sold by Walmart
   "https://walmrt.us/48B2PR1": 14.16,
-  // melissa-and-doug#64 Melissa & Doug Ms. Rachel Wooden Phonics Alphabet Sound Puzzle (was 14.67; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 9601915832; sold by Walmart
+  // melissa-and-doug#64 Melissa & Doug Ms. Rachel Wooden Phonics Alphabet Sound Puzzle (was 14.67; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #9601915832; sold by Walmart
   "https://walmrt.us/4Ac3mow": 14.3,
-  // melissa-and-doug#69 Melissa & Doug Pretend First Aid Set (was 14.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 15187774682; sold by Walmart
+  // melissa-and-doug#69 Melissa & Doug Pretend First Aid Set (was 14.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #15187774682; sold by Walmart
   "https://walmrt.us/49dVerD": 14.99,
-  // melissa-and-doug#81 Melissa & Doug Water WOW! Take-Along Multi-Activity Drawing Set (was 15.72; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 15352750930; sold by Walmart
+  // melissa-and-doug#81 Melissa & Doug Water WOW! Take-Along Multi-Activity Drawing Set (was 15.72; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #15352750930; sold by Walmart
   "https://walmrt.us/4tDxarT": 13.99,
-  // melissa-and-doug#106 Melissa & Doug Deluxe Pounding Bench Wooden Toy (was 17.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 49056840; sold by Walmart
+  // melissa-and-doug#106 Melissa & Doug Deluxe Pounding Bench Wooden Toy (was 17.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #49056840; sold by Walmart
   "https://walmrt.us/4kuSTj5": 19.97,
-  // melissa-and-doug#108 Melissa & Doug School Time! Classroom Play Set Game (was 17.58; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 50378774; sold by Walmart
+  // melissa-and-doug#108 Melissa & Doug School Time! Classroom Play Set Game (was 17.58; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #50378774; sold by Walmart
   "https://walmrt.us/4l8WCmz": 15.99,
-  // melissa-and-doug#111 Melissa & Doug Burrow Bunny Stuffed Animal (was 18.52; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 24895674; sold by Walmart
+  // melissa-and-doug#111 Melissa & Doug Burrow Bunny Stuffed Animal (was 18.52; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #24895674; sold by Walmart
   "https://walmrt.us/4tlPEg7": 17.4,
-  // melissa-and-doug#143 Melissa & Doug Cutting Fruit Set (was 20.73; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 17387056; sold by Walmart
+  // melissa-and-doug#143 Melissa & Doug Cutting Fruit Set (was 20.73; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #17387056; sold by Walmart
   "https://walmrt.us/4Cexe50": 21.65,
-  // melissa-and-doug#164 Melissa & Doug Stainless Steel Pots and Pans (was 22.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 47424510; sold by Walmart
+  // melissa-and-doug#164 Melissa & Doug Stainless Steel Pots and Pans (was 22.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #47424510; sold by Walmart
   "https://walmrt.us/3WQ0Cyu": 19.99,
-  // melissa-and-doug#267 Melissa & Doug Giant Elephant (was 56.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 29591833; sold by Walmart
+  // melissa-and-doug#267 Melissa & Doug Giant Elephant (was 56.49; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #29591833; sold by Walmart
   "https://walmrt.us/4iW8UgM": 53.49,
   // minecraft#15 Minecraft Boys' Tisss the Season Tee (Red) (was 6.99; A1-2, read 12-01, other): JCPenney ppr5008746132 (id) SALE reg 16.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/RHuf5pNGl8b": 8,
@@ -1216,7 +1216,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4zDmqe4": 13.84,
   // monster-jam#88 Fast Forward Monster Jam Zombie Backpack (was 14.98; A1-2, read 12-01, amazon-r2): title: Fast Forward Monster Jam Backpack; avail: Y
   "https://www.amazon.com/dp/B0FVMRS81R?tag=louisianahelpr-20": 16.98,
-  // monster-jam#94 Monster Jam Marvel Hulk RC Monster Truck, 1:24 (was 15; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 18516106663; sold by Walmart
+  // monster-jam#94 Monster Jam Marvel Hulk RC Monster Truck, 1:24 (was 15; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #18516106663; sold by Walmart
   "https://walmrt.us/4zKy1Z5": 13.19,
   // monster-jam#134 Monster Jam Grave Digger Kids Hooded Towel Bath Wrap, Green (was 20.39; A1-2, read 12-01, amazon-r2): title: Monster Jam Grave Digger Kids Hood; avail: Y
   "https://www.amazon.com/dp/B0G76GR2FL?tag=louisianahelpr-20": 22.92,
@@ -1256,11 +1256,11 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110703120": 12,
   // pokemon#44 Boys Pokémon Fuzzy Babba 3D Slipper Socks (was 10; A1-2, read 12-01, shopmyBC): Kohl's prd-8364073 search card: $12.00 Sale; $7.20 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110705579": 12,
-  // pokemon#66 LEGO Pokemon SMART Play: Jigglypuff Concert (was 14.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 18682061654; sold by Walmart
+  // pokemon#66 LEGO Pokemon SMART Play: Jigglypuff Concert (was 14.99; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #18682061654; sold by Walmart
   "https://walmrt.us/4Aa7DJ8": 12,
   // pokemon#84 Pokémon Battle Stripes Throw Blanket (was 16.99; A1-2, read 12-01, shopmyBC): Kohl's prd-8470374 search card: $19.99 Sale; $11.99 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110705156": 19.99,
-  // pokemon#116 Pokemon Charizard Plush, 12 in (was 24.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item 14604174290; sold by Walmart
+  // pokemon#116 Pokemon Charizard Plush, 12 in (was 24.97; A1-2, read 12-01, walmart): Walmart Creator productLookup; name-matched item #14604174290; sold by Walmart
   "https://walmrt.us/3WYNTcN": 23.74,
   // pokemon#123 Boys Pokémon Christmas Tree Fun Long-Sleeve Tee (was 26.99; A1-2, read 12-01, shopmyBC): Kohl's prd-6778296 search card: $29.99 Reg; $17.99 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110705843": 29.99,
@@ -1316,7 +1316,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4tlOkKr": 3.47,
   // bluey#13 Bluey Flavored Lip Balm Set, 8-Count (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4l8kTt0": 5,
-  // bluey#17 Bluey Toddler One-Piece Sleeper, Blue (2T-5T) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16940663671; sold by Walmart
+  // bluey#17 Bluey Toddler One-Piece Sleeper, Blue (2T-5T) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16940663671; sold by Walmart
   "https://walmrt.us/4ASkhfU": 5.4,
   // bluey#18 Bluey: Jingle Bells Sing-Along Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4zHj5e6": 5.71,
@@ -1362,7 +1362,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4CmnJRi": 9.56,
   // bluey#81 Bluey 5-in-1 Creativity Tub (same price, was dated 2026-11-24; other): Kohl's prd-8277754 sale $9.74 (reg $12.99); 1/1 offers in stock
   "https://mavely.app.link/2klRwiBDl8b": 9.74,
-  // bluey#82 Bluey Bathtime Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5355587688; sold by Walmart
+  // bluey#82 Bluey Bathtime Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5355587688; sold by Walmart
   "https://walmrt.us/4jD2zHi": 9.74,
   // bluey#83 Bluey Kids Bath Towel, 27 x 54 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4CupyMj": 9.88,
@@ -1382,7 +1382,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4Aa3chw": 10.98,
   // bluey#109 Bluey Hide and Seek Interactive Figure (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8470364 search card: $11.24 Sale
   "https://go.shopmy.us/p-110722417": 11.24,
-  // bluey#112 Bluey: Oooh, Shiny! Flashlight Sound Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1507311217; sold by Walmart
+  // bluey#112 Bluey: Oooh, Shiny! Flashlight Sound Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1507311217; sold by Walmart
   "https://walmrt.us/3Vafffx": 11.54,
   // bluey#113 Bluey Here Come the Grannies 4 Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4A5rRDD": 11.99,
@@ -1392,7 +1392,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4fqPFcU": 12.78,
   // bluey#123 Play-Doh Bluey Make 'n Mash Costumes Playset, 11 Cans (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4teO1Rj": 12.97,
-  // bluey#124 Bluey Electronic Harmonica and Songbook (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15332422544; sold by Walmart
+  // bluey#124 Bluey Electronic Harmonica and Songbook (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15332422544; sold by Walmart
   "https://walmrt.us/4Aed4Ha": 12.97,
   // bluey#125 Bluey 12.5 in Metal Christmas Wreath (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/48CKwLi": 12.97,
@@ -1412,7 +1412,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/3XLE0PQ": 14.97,
   // bluey#145 Bluey Talking Bingo 12 in Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4t9zSVx": 14.97,
-  // bluey#146 Bluey Talking Muffin 11-inch Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14140811410; sold by Walmart
+  // bluey#146 Bluey Talking Muffin 11-inch Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14140811410; sold by Walmart
   "https://walmrt.us/3X31lMP": 14.97,
   // bluey#148 Bluey Toddler Boys Slippers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3UVQNhT": 14.98,
@@ -1432,19 +1432,19 @@ export const PRICES_1201 = {
   "https://walmrt.us/49e6C6O": 16.98,
   // bluey#171 Bluey Toddler Boy Holiday 3-Piece Pajama Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8189004 search card: $17.00 Sale; $10.20 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110722861": 17,
-  // bluey#179 Bluey Bingo Plush Hugger and Silk Touch Throw Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16587910357; sold by 3rd-party seller
+  // bluey#179 Bluey Bingo Plush Hugger and Silk Touch Throw Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16587910357; sold by 3rd-party seller
   "https://walmrt.us/4l5dafi": 18.99,
   // bluey#181 Bluey Boys Graphic Tee 3-Pack (2T-7) (same price, was dated 2026-11-24; shopmyBC): Macy's ID 24967696
   "https://go.shopmy.us/p-110721881": 19.93,
   // bluey#182 VTech Bluey Claw Game & Go (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4j67eA4": 19.97,
-  // bluey#183 VTech Bluey Dance Mode Chattermax (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14154455043; sold by Walmart
+  // bluey#183 VTech Bluey Dance Mode Chattermax (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14154455043; sold by Walmart
   "https://walmrt.us/4jfjTAS": 19.97,
   // bluey#185 Bluey's Here Come the Grannies Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/49cJ7Lt": 19.97,
   // bluey#187 Bluey Fuzzies Deluxe Figure Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8416354 search card: $19.99 price
   "https://go.shopmy.us/p-110722678": 19.99,
-  // bluey#188 LEGO Bluey School with Rusty and Bluey (11221) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18658721078; sold by Walmart
+  // bluey#188 LEGO Bluey School with Rusty and Bluey (11221) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18658721078; sold by Walmart
   "https://walmrt.us/48C4khR": 19.99,
   // bluey#199 Animated Musical Dancing Santa Bluey (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3V9f3gz": 20.97,
@@ -1454,7 +1454,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110722462": 21.99,
   // bluey#209 Bluey Bouncy About Hooded Silk Touch Throw, 40 x 50 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4A1w0IQ": 22.99,
-  // bluey#210 tonies Bluey Listen & Go Carrying Case for Toniebox (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20585109952; sold by 3rd-party seller
+  // bluey#210 tonies Bluey Listen & Go Carrying Case for Toniebox (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20585109952; sold by 3rd-party seller
   "https://walmrt.us/4A2xiDq": 22.99,
   // bluey#211 Bluey Toddler Boy Rain Boots with Handles (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7528471 search card: $23.97 Sale; $14.38 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110722817": 23.97,
@@ -1470,17 +1470,17 @@ export const PRICES_1201 = {
   "https://walmrt.us/4eYGOit": 24.97,
   // bluey#226 tonies Bluey Play All Day Game (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8378663 search card: $24.99 price
   "https://go.shopmy.us/p-110722436": 24.99,
-  // bluey#227 Best Friend Bluey 10-Inch Articulated Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5512368315; sold by 3rd-party seller
+  // bluey#227 Best Friend Bluey 10-Inch Articulated Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5512368315; sold by 3rd-party seller
   "https://walmrt.us/4j2ZrUX": 25.55,
   // bluey#230 Bluey Toddler Girls Fleece Sweatshirt and Plaid Skirt Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 19657764
   "https://go.shopmy.us/p-110721935": 26.5,
-  // bluey#233 Bluey x Caboodles Multi-Piece Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15910065964; sold by Walmart
+  // bluey#233 Bluey x Caboodles Multi-Piece Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15910065964; sold by Walmart
   "https://walmrt.us/3VQMULo": 27.98,
   // bluey#234 VTech Bluey Hooray Drum Set (same price, was dated 2026-11-24; other): Kohl's prd-7124889 reg $27.99 (reg $27.99); 1/1 offers in stock
   "https://mavely.app.link/iRefHzGDl8b": 27.99,
   // bluey#253 Bluey Toddler Girls Fleece Hoodie and Leggings Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 19899151
   "https://go.shopmy.us/p-110721872": 31.5,
-  // bluey#254, lego#166 LEGO DUPLO Bluey Pizza Girls with Muffin and Bluey 10469 (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item 18656951660; sold by Walmart
+  // bluey#254, lego#166 LEGO DUPLO Bluey Pizza Girls with Muffin and Bluey 10469 (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item #18656951660; sold by Walmart
   "https://walmrt.us/4CCua30": 31.95,
   // bluey#257 Bingo Wearable Hooded Blanket (same price, was dated 2026-11-24; other): JCPenney ppr5008677358 (id) ORIGINAL reg 33.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/enapZpuGl8b": 33,
@@ -1496,7 +1496,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4A2sNsv": 39.97,
   // bluey#273 Bluey 18-Piece Ice Cream Party Playset (same price, was dated 2026-11-24; other): Kohl's prd-8416355 reg $39.99 (reg $39.99); 1/1 offers in stock
   "https://mavely.app.link/jv3U0tDDl8b": 39.99,
-  // bluey#275 Bluey Draw and Play Desk by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5340424234; sold by Walmart
+  // bluey#275 Bluey Draw and Play Desk by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5340424234; sold by Walmart
   "https://walmrt.us/4CsA8U4": 39.99,
   // bluey#276 Bluey Playtime Floor Potty Trainer with Sound (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7065497 search card: $39.99 price
   "https://go.shopmy.us/p-110722593": 39.99,
@@ -1519,67 +1519,67 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110722540": 99.99,
   // bluey#296 Bluey 6V Ride-On Jeep (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7465044 search card: $119.99 price
   "https://go.shopmy.us/p-110722432": 119.99,
-  // cars#1 Cars Whitewalls Lightning McQueen 1:55 Die-Cast Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17595467322; sold by Walmart
+  // cars#1 Cars Whitewalls Lightning McQueen 1:55 Die-Cast Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17595467322; sold by Walmart
   "https://walmrt.us/4A8ILBz": 4.94,
-  // cars#24 Disney Pixar Cars: I'm Ready to Read Sound Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5312664178; sold by Walmart
+  // cars#24 Disney Pixar Cars: I'm Ready to Read Sound Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5312664178; sold by Walmart
   "https://walmrt.us/4AbPdb4": 9.37,
   // cars#28 Kohl's Cares Lightning McQueen Large Plush (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7629987 search card: $9.99 price
   "https://go.shopmy.us/p-110725029": 9.99,
   // cars#33 Lightning McQueen Kids' Faux Fur Ear Muffs (same price, was dated 2026-11-24; other): JCPenney ppr5008779408 (id) SALE reg 20.0; atp=True; Unavailable for Pickup / Available for Shipping
   "https://mavely.app.link/VigK1bEHl8b": 10,
-  // cars#36 Cars Lightning McQueen Toy Storytime Theater Press & Play Disney's (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 47199145; sold by Walmart
+  // cars#36 Cars Lightning McQueen Toy Storytime Theater Press & Play Disney's (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #47199145; sold by Walmart
   "https://walmrt.us/4eUz5SH": 10.43,
-  // cars#43 Disney Store Cars Insulated Lunch Box (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20850053729; sold by 3rd-party seller
+  // cars#43 Disney Store Cars Insulated Lunch Box (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20850053729; sold by 3rd-party seller
   "https://walmrt.us/4kvJjwk": 11.99,
-  // cars#44 Lightning McQueen Toddler Boys Chunky Sneakers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20387817300; sold by Walmart
+  // cars#44 Lightning McQueen Toddler Boys Chunky Sneakers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20387817300; sold by Walmart
   "https://walmrt.us/3UWBsO5": 12,
-  // cars#48 Cars Kids Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18290904188; sold by Walmart
+  // cars#48 Cars Kids Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18290904188; sold by Walmart
   "https://walmrt.us/4trRD2I": 12.97,
-  // cars#52 Cars NASCAR Die-Cast 2-Pack with Accessories (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15243263024; sold by Walmart
+  // cars#52 Cars NASCAR Die-Cast 2-Pack with Accessories (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15243263024; sold by Walmart
   "https://walmrt.us/4jgIpBG": 13.97,
-  // cars#55 Cars Track Talkers Lightning McQueen Talking Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 997494103; sold by Walmart
+  // cars#55 Cars Track Talkers Lightning McQueen Talking Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #997494103; sold by Walmart
   "https://walmrt.us/3UNtg2E": 14.88,
-  // cars#56 Cars Track Talkers Mater Talking Tow Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 204602191; sold by Walmart
+  // cars#56 Cars Track Talkers Mater Talking Tow Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #204602191; sold by Walmart
   "https://walmrt.us/3V9b6Zh": 14.88,
-  // cars#57 Disney Cars Lightning McQueen Boys Hooded Sweatshirt Toddler Pullover Racing Hero Print (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20609112498; sold by 3rd-party seller
+  // cars#57 Disney Cars Lightning McQueen Boys Hooded Sweatshirt Toddler Pullover Racing Hero Print (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20609112498; sold by 3rd-party seller
   "https://walmrt.us/49lbtDf": 14.89,
-  // cars#60 Projectables Cars LED Night Light (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 38324918; sold by Walmart
+  // cars#60 Projectables Cars LED Night Light (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #38324918; sold by Walmart
   "https://walmrt.us/4zLAItb": 14.99,
-  // cars#66 Disney Cars Deluxe Poster Paint & Color Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16741404834; sold by Walmart
+  // cars#66 Disney Cars Deluxe Poster Paint & Color Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16741404834; sold by Walmart
   "https://walmrt.us/4je9eXe": 14.99,
   // cars#70 Lightning McQueen Kids' Hat, Scarf and Gloves Set (same price, was dated 2026-11-24; other): JCPenney ppr5008779399 (id) SALE reg 30.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/KbW5F8BHl8b": 15,
-  // cars#71 Disney Pixar Cars on the Road: 12 Board Books (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2483740505; sold by Walmart
+  // cars#71 Disney Pixar Cars on the Road: 12 Board Books (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2483740505; sold by Walmart
   "https://walmrt.us/4jcNQ4m": 15.83,
-  // cars#72 Disney Store Lightning McQueen & Francesco Bernoulli Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21059163496; sold by 3rd-party seller
+  // cars#72 Disney Store Lightning McQueen & Francesco Bernoulli Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21059163496; sold by 3rd-party seller
   "https://walmrt.us/4zDHzov": 15.98,
-  // cars#73 Disney Store Lightning McQueen & Chick Hicks Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21076117404; sold by 3rd-party seller
+  // cars#73 Disney Store Lightning McQueen & Chick Hicks Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21076117404; sold by 3rd-party seller
   "https://walmrt.us/4l49N8o": 15.98,
-  // cars#74 Disney Store Lightning McQueen & Jackson Storm Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21049550124; sold by 3rd-party seller
+  // cars#74 Disney Store Lightning McQueen & Jackson Storm Die Cast Twin Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21049550124; sold by 3rd-party seller
   "https://walmrt.us/4jcTwLI": 15.98,
-  // cars#75 Cars Piston Cup Stunting Speedway Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16888365358; sold by Walmart
+  // cars#75 Cars Piston Cup Stunting Speedway Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16888365358; sold by Walmart
   "https://walmrt.us/4jA951n": 15.99,
   // cars#79 Cars Toddler Boys' Tee and Shorts 4-Piece Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 26459519; some sizes out of stock
   "https://go.shopmy.us/p-110876094": 16.73,
-  // cars#98 tonies Cars Lightning McQueen from Disney Pixar Audio Toy Figurine (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 840046878; sold by 3rd-party seller
+  // cars#98 tonies Cars Lightning McQueen from Disney Pixar Audio Toy Figurine (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #840046878; sold by 3rd-party seller
   "https://walmrt.us/4A9872j": 19.99,
-  // cars#102 Lightning McQueen Medium Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20309612828; sold by 3rd-party seller
+  // cars#102 Lightning McQueen Medium Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20309612828; sold by 3rd-party seller
   "https://walmrt.us/4zIcdx4": 22,
-  // cars#105, lego#106 LEGO Speed Champions Lightning McQueen (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17115356372; sold by Walmart
+  // cars#105, lego#106 LEGO Speed Champions Lightning McQueen (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17115356372; sold by Walmart
   "https://walmrt.us/3UWBpSp": 22.39,
   // cars#109 Lightning McQueen Kids' Tee (White) (same price, was dated 2026-11-24; other): JCPenney ppr5008435526 (id) ORIGINAL reg 24.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/mRyMXSDHl8b": 24,
   // cars#110 Lightning McQueen Toddler Boys' Tee (Red) (same price, was dated 2026-11-24; other): JCPenney ppr5008689110 (id) ORIGINAL reg 24.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/zbn7tvEHl8b": 24,
-  // cars#121 Cars 3: Driven to Win (Nintendo Switch) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 882792617; sold by 3rd-party seller
+  // cars#121 Cars 3: Driven to Win (Nintendo Switch) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #882792617; sold by 3rd-party seller
   "https://walmrt.us/4lcuLC1": 26.88,
-  // cars#122 Disney Store Cars Die Cast Vehicle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21063061527; sold by 3rd-party seller
+  // cars#122 Disney Store Cars Die Cast Vehicle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21063061527; sold by 3rd-party seller
   "https://walmrt.us/3XLFZ6K": 26.98,
-  // cars#123 Disney Store Cars 3 Die Cast Vehicle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21070168585; sold by 3rd-party seller
+  // cars#123 Disney Store Cars 3 Die Cast Vehicle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21070168585; sold by 3rd-party seller
   "https://walmrt.us/4A5iRhQ": 26.98,
-  // cars#133 Disney Store Lightning McQueen Remote Control Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20388404568; sold by 3rd-party seller
+  // cars#133 Disney Store Lightning McQueen Remote Control Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20388404568; sold by 3rd-party seller
   "https://walmrt.us/49lbtTL": 29.99,
-  // cars#134 Disney Store Lightning McQueen Lights and Sounds Glow Wand (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21067403016; sold by 3rd-party seller
+  // cars#134 Disney Store Lightning McQueen Lights and Sounds Glow Wand (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21067403016; sold by 3rd-party seller
   "https://walmrt.us/4Ah5xHp": 29.99,
   // cars#135 Hallmark Keepsake Cars 2 15th Anniversary Lightning McQueen Ornament (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8421145 search card: $29.99 price
   "https://go.shopmy.us/p-110725399": 29.99,
@@ -1589,21 +1589,21 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110875732": 31.49,
   // cars#146 Lightning McQueen Wearable Hooded Blanket (same price, was dated 2026-11-24; other): JCPenney ppr5008791926 (id) ORIGINAL reg 33.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/cpDYICDHl8b": 33,
-  // cars#149 Disney Store Lightning McQueen Mechanic Shop & Launcher Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 21153813220; sold by 3rd-party seller
+  // cars#149 Disney Store Lightning McQueen Mechanic Shop & Launcher Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #21153813220; sold by 3rd-party seller
   "https://walmrt.us/4iYMGuB": 34.99,
   // cars#153 Cars Global Racers Cup Comforter (same price, was dated 2026-11-24; other): JCPenney ppr5008791925 (id) ORIGINAL reg 40.0; atp=True; FREE Same Day Pickup / Available for Shipping
   "https://mavely.app.link/DifuamEHl8b": 40,
   // cars#154 Cars Winter 5-Pack: Sarge, Mater, Doc Hudson, Sally & Lightning McQueen Die-Cast Cars (same price, was dated 2026-11-25; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4ANUiGe": 41.99,
-  // cars#159 Cars 3 Lightning McQueen Light & Sound Ride-On (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 430598873; sold by Walmart
+  // cars#159 Cars 3 Lightning McQueen Light & Sound Ride-On (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #430598873; sold by Walmart
   "https://walmrt.us/3XMZ0pp": 52.98,
-  // cars#160 Cars Radiator Springs 4-Piece Toddler Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1899300597; sold by Walmart
+  // cars#160 Cars Radiator Springs 4-Piece Toddler Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1899300597; sold by Walmart
   "https://walmrt.us/4jBH7lZ": 52.99,
-  // cars#163 Kiddieland Lightning McQueen 4-Wheel Balance Ride-On (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20842660072; sold by 3rd-party seller
+  // cars#163 Kiddieland Lightning McQueen 4-Wheel Balance Ride-On (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20842660072; sold by 3rd-party seller
   "https://walmrt.us/4j87WN9": 59.99,
-  // cars#170 Disney/Pixar Cars Lightning McQueen Twin Bed by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 29765487; sold by Walmart
+  // cars#170 Disney/Pixar Cars Lightning McQueen Twin Bed by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #29765487; sold by Walmart
   "https://walmrt.us/4j1PnM0": 259,
-  // cars#171 Disney/Pixar Cars Lightning McQueen Toddler-To-Twin Bed with Toy Box by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 46435681; sold by Walmart
+  // cars#171 Disney/Pixar Cars Lightning McQueen Toddler-To-Twin Bed with Toy Box by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #46435681; sold by Walmart
   "https://walmrt.us/4tDycEh": 419.99,
   // her#3 Sally Hansen Insta-Dri Nail Polish, Just In Wine (same price, was dated 2026-11-23; amazon): title: Sally Hansen Insta-Dri Nail Color 423 Just In Wine - 0.31 fl oz 423 Just In Wine
   "https://www.amazon.com/dp/B079FV8PLK?tag=louisianahelpr-20": 3.17,
@@ -1743,43 +1743,43 @@ export const PRICES_1201 = {
   "https://www.amazon.com/dp/B0GZ4Y3GNX?tag=louisianahelpr-20": 179.99,
   // him#186 Garmin Forerunner 165 Running Smartwatch (same price, was dated 2026-11-22; amazon-r2): title: Garmin Forerunner 165, Running Sm; avail: Y
   "https://www.amazon.com/dp/B0CT3SGHXL?tag=louisianahelpr-20": 191.99,
-  // hot-wheels#0 Hot Wheels Mystery Models Surprise Toy Car or Truck in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 32803180; sold by Walmart
+  // hot-wheels#0 Hot Wheels Mystery Models Surprise Toy Car or Truck in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #32803180; sold by Walmart
   "https://walmrt.us/4jnnP3E": 1.28,
-  // hot-wheels#1 Hot Wheels 1:64 Scale Basic Toy Car or Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 34253677; sold by Walmart
+  // hot-wheels#1 Hot Wheels 1:64 Scale Basic Toy Car or Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #34253677; sold by Walmart
   "https://walmrt.us/4jcTvaC": 1.28,
-  // hot-wheels#5 Hot Wheels Track Creator Straight Track Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15094111600; sold by Walmart
+  // hot-wheels#5 Hot Wheels Track Creator Straight Track Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15094111600; sold by Walmart
   "https://walmrt.us/4A7yfuo": 3.42,
-  // hot-wheels#6 Hot Wheels Themed Automotive Vehicle 1:64 Scale Die-Cast Toy Car or Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 499041464; sold by Walmart
+  // hot-wheels#6 Hot Wheels Themed Automotive Vehicle 1:64 Scale Die-Cast Toy Car or Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #499041464; sold by Walmart
   "https://walmrt.us/4A8JYJ9": 3.47,
-  // hot-wheels#11 Hot Wheels Monster Truck with Crushable Car (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 527577128; sold by Walmart
+  // hot-wheels#11 Hot Wheels Monster Truck with Crushable Car (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #527577128; sold by Walmart
   "https://walmrt.us/4zHiTM8": 3.88,
-  // hot-wheels#12 Hot Wheels Monster Trucks Selection of 1:64 Scale Collectible Die-Cast Toy Trucks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 119902155; sold by Walmart
+  // hot-wheels#12 Hot Wheels Monster Trucks Selection of 1:64 Scale Collectible Die-Cast Toy Trucks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #119902155; sold by Walmart
   "https://walmrt.us/4j1y6ma": 3.88,
-  // hot-wheels#14 Hot Wheels Color Shifters Car (changes color in water) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 34632753; sold by Walmart
+  // hot-wheels#14 Hot Wheels Color Shifters Car (changes color in water) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #34632753; sold by Walmart
   "https://walmrt.us/49gWGti": 4.88,
-  // hot-wheels#16 Hot Wheels 5-Pack of Die-Cast Cars (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2536583; sold by Walmart
+  // hot-wheels#16 Hot Wheels 5-Pack of Die-Cast Cars (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2536583; sold by Walmart
   "https://walmrt.us/3X3AdNF": 5.62,
-  // hot-wheels#23 Hot Wheels Monster Trucks Die-Cast 1:64 Scale Toy Truck that Glows in the Dark (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13722570897; sold by Walmart
+  // hot-wheels#23 Hot Wheels Monster Trucks Die-Cast 1:64 Scale Toy Truck that Glows in the Dark (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13722570897; sold by Walmart
   "https://walmrt.us/4trXjK4": 6.97,
-  // hot-wheels#29 Hot Wheels Monster Trucks Demolition Doubles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5176639874; sold by Walmart
+  // hot-wheels#29 Hot Wheels Monster Trucks Demolition Doubles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5176639874; sold by Walmart
   "https://walmrt.us/4A2uIgH": 7.74,
-  // hot-wheels#30 Hot Wheels Boulevard Premium Die-Cast Car & Truck Play Vehicle in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 472991875; sold by Walmart
+  // hot-wheels#30 Hot Wheels Boulevard Premium Die-Cast Car & Truck Play Vehicle in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #472991875; sold by Walmart
   "https://walmrt.us/4lc3X4Q": 7.94,
-  // hot-wheels#35 Hot Wheels Set of 8 Basic Toy Cars & Trucks in 1:64 Scale Including 1 Exclusive Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2815856124; sold by Walmart
+  // hot-wheels#35 Hot Wheels Set of 8 Basic Toy Cars & Trucks in 1:64 Scale Including 1 Exclusive Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2815856124; sold by Walmart
   "https://walmrt.us/4AbVaEW": 9.79,
   // hot-wheels#36 Hot Wheels Toddler Boys' Short Pajama Set (same price, was dated 2026-11-24; other): JCPenney ppr5008714928 (id) CLEARANCE reg 40.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/3nbE7QvHl8b": 9.99,
-  // hot-wheels#45 Hot Wheels Monster Trucks Oversized Die-Cast Toy Truck in 1:24 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 842440131; sold by Walmart
+  // hot-wheels#45 Hot Wheels Monster Trucks Oversized Die-Cast Toy Truck in 1:24 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #842440131; sold by Walmart
   "https://walmrt.us/4j3Cscw": 10.88,
-  // hot-wheels#46 Hallmark Hot Wheels Monster Trucks Mega-Wrex Ornament (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16024217193; sold by Walmart
+  // hot-wheels#46 Hallmark Hot Wheels Monster Trucks Mega-Wrex Ornament (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16024217193; sold by Walmart
   "https://walmrt.us/3VdeGBr": 10.98,
-  // hot-wheels#47 Worlds Smallest SNOOPY Red Baron Peanuts Hot Wheels Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16757153482; sold by Walmart
+  // hot-wheels#47 Worlds Smallest SNOOPY Red Baron Peanuts Hot Wheels Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16757153482; sold by Walmart
   "https://walmrt.us/4zMDr5Z": 10.99,
-  // hot-wheels#52 Hot Wheels Kids Fleece Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18283314484; sold by Walmart
+  // hot-wheels#52 Hot Wheels Kids Fleece Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18283314484; sold by Walmart
   "https://walmrt.us/4Cl7AvB": 13.97,
   // hot-wheels#57 Hot Wheels Boys Graphic Hoodie (5-12Y) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4A5Ji7m": 14.24,
-  // hot-wheels#58 Hot Wheels Stunt Tracks Power Launch Champion Track Set & 1:64 Scale Die-Cast Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19677920411; sold by Walmart
+  // hot-wheels#58 Hot Wheels Stunt Tracks Power Launch Champion Track Set & 1:64 Scale Die-Cast Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19677920411; sold by Walmart
   "https://walmrt.us/4zCOgar": 14.39,
   // hot-wheels#60 Hot Wheels Boys Racecar T-Shirt and Shorts Set, 2-Piece (2-6) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4tk3pMj": 14.89,
@@ -1805,17 +1805,17 @@ export const PRICES_1201 = {
   "https://walmrt.us/4tfVVtX": 16.14,
   // hot-wheels#97 Hot Wheels Race Team Kids Tri-Fold Wallet (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28160487
   "https://go.shopmy.us/p-110872466": 19.79,
-  // hot-wheels#99 Hot Wheels City Gorilla Slam Attack Playset & Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19685317243; sold by Walmart
+  // hot-wheels#99 Hot Wheels City Gorilla Slam Attack Playset & Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19685317243; sold by Walmart
   "https://walmrt.us/4jb0DG1": 19.97,
-  // hot-wheels#100 Hot Wheels Monster Trucks Crocodile Crash Challenge Playset & 1:64 Scale Mega-Wrex Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17409167753; sold by Walmart
+  // hot-wheels#100 Hot Wheels Monster Trucks Crocodile Crash Challenge Playset & 1:64 Scale Mega-Wrex Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17409167753; sold by Walmart
   "https://walmrt.us/4eWzTq3": 19.97,
   // hot-wheels#117 Hot Wheels Big Boys' Go Big Graphic Tee (same price, was dated 2026-11-24; shopmyBC): Macy's ID 21843945
   "https://go.shopmy.us/p-110873271": 21.99,
-  // hot-wheels#121 Hot Wheels RC Rodger Dodger, 1:16 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18574464488; sold by Walmart
+  // hot-wheels#121 Hot Wheels RC Rodger Dodger, 1:16 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18574464488; sold by Walmart
   "https://walmrt.us/4j7JKdN": 22.99,
-  // hot-wheels#123 Hot Wheels City Mega Loop Car Wash Playset & 1 Hot Wheels Color Shifters Vehicle in 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18553703703; sold by Walmart
+  // hot-wheels#123 Hot Wheels City Mega Loop Car Wash Playset & 1 Hot Wheels Color Shifters Vehicle in 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18553703703; sold by Walmart
   "https://walmrt.us/3WVSn3W": 23.99,
-  // hot-wheels#126 Hot Wheels Whip Around Raceway Track Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5063980813; sold by Walmart
+  // hot-wheels#126 Hot Wheels Whip Around Raceway Track Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5063980813; sold by Walmart
   "https://walmrt.us/4zKyt9J": 24.88,
   // hot-wheels#132 Hot Wheels Toddler Boys' Clogs (same price, was dated 2026-11-24; other): JCPenney ppr5008538349 (id) ORIGINAL reg 24.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/0kwTdexHl8b": 24.99,
@@ -1835,7 +1835,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110881990": 26.99,
   // hot-wheels#150 Hot Wheels Off the Track Crossbody Belt Bag with Toy Car Slots (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28644094
   "https://go.shopmy.us/p-110868374": 26.99,
-  // hot-wheels#151 Hot Wheels Stunt Tracks Rapid Launch Cyclone Track Set & 1:64 Scale Die-Cast Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16867403027; sold by Walmart
+  // hot-wheels#151 Hot Wheels Stunt Tracks Rapid Launch Cyclone Track Set & 1:64 Scale Die-Cast Toy Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16867403027; sold by Walmart
   "https://walmrt.us/4tnQjxJ": 27.88,
   // hot-wheels#153 Hot Wheels Boys' Pajama Shirt and Pants (same price, was dated 2026-11-24; shopmyBC): Macy's ID 21537317
   "https://go.shopmy.us/p-110867848": 28,
@@ -1859,7 +1859,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110723785": 33.99,
   // hot-wheels#171 Tara Toy ZipBin Hot Wheels Wheelie Track Pack (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7079910 search card: $33.99 price
   "https://go.shopmy.us/p-110723963": 33.99,
-  // hot-wheels#172 Hot Wheels Action Power Shift Motorized Raceway Track Playset with Booster & 5 Cars (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 510311734; sold by Walmart
+  // hot-wheels#172 Hot Wheels Action Power Shift Motorized Raceway Track Playset with Booster & 5 Cars (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #510311734; sold by Walmart
   "https://walmrt.us/4kADVYN": 34.97,
   // hot-wheels#173 Hot Wheels Monster Trucks Toddler Light-Up Sneakers (same price, was dated 2026-11-24; other): JCPenney ppr5008603553 (id) ORIGINAL reg 34.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/IQ9FCdtHl8b": 34.99,
@@ -1867,17 +1867,17 @@ export const PRICES_1201 = {
   "https://mavely.app.link/mE57XzyHl8b": 35,
   // hot-wheels#178 Tara Toy ZipBin Hot Wheels 300-Car Storage Cube (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7079909 search card: $35.99 price
   "https://go.shopmy.us/p-110724122": 35.99,
-  // hot-wheels#185 Hot Wheels City Ultra Shark Car Wash with Color Reveal Toy Car in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5347596941; sold by Walmart
+  // hot-wheels#185 Hot Wheels City Ultra Shark Car Wash with Color Reveal Toy Car in 1:64 Scale (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5347596941; sold by Walmart
   "https://walmrt.us/4lh9JSG": 39,
   // hot-wheels#186 Hot Wheels Boys' Racing Hooded Puffer Jacket (same price, was dated 2026-11-24; other): JCPenney ppm6100099898 (id) SALE reg 83.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/RGABD2yHl8b": 39.98,
   // hot-wheels#192 Hot Wheels Bilingual Learning Laptop, 124 Activities (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28700874
   "https://go.shopmy.us/p-110867262": 44.99,
-  // hot-wheels#197 Little Tikes Classic Racing Tire Toy Chest (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 45913278; sold by Walmart
+  // hot-wheels#197 Little Tikes Classic Racing Tire Toy Chest (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #45913278; sold by Walmart
   "https://walmrt.us/4jhapVH": 51.99,
-  // hot-wheels#207 Hot Wheels City Ultimate T-Rex Garage (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20067254414; sold by Walmart
+  // hot-wheels#207 Hot Wheels City Ultimate T-Rex Garage (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20067254414; sold by Walmart
   "https://walmrt.us/49jwgXO": 111.9,
-  // hot-wheels#208 Hot Wheels 6V Convertible Ride-On Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17827023333; sold by Walmart
+  // hot-wheels#208 Hot Wheels 6V Convertible Ride-On Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17827023333; sold by Walmart
   "https://walmrt.us/4kAlgfU": 129.99,
   // kids#37 Christmas Joke Book for Kids (same price, was dated 2026-11-21; amazon-r2): title: Kids Christmas Gifts: Christmas Jo; avail: Y
   "https://www.amazon.com/dp/B0FVX689L4?tag=louisianahelpr-20": 7.99,
@@ -1921,13 +1921,13 @@ export const PRICES_1201 = {
   "https://www.amazon.com/dp/B0F3GWXLTS?tag=louisianahelpr-20": 499,
   // kpop-demon-hunters#3 Crayola KPop Demon Hunters Colorable Fuzzy Stickers (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8298213 search card: $4.26 Sale
   "https://go.shopmy.us/p-110906789": 4.26,
-  // kpop-demon-hunters#8 KPop Demon Hunters 5ct Multicolor Party Favor Bracelets (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19976119899; sold by Walmart
+  // kpop-demon-hunters#8 KPop Demon Hunters 5ct Multicolor Party Favor Bracelets (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19976119899; sold by Walmart
   "https://walmrt.us/4zESBKg": 4.62,
   // kpop-demon-hunters#13 KPop Demon Hunters Huntr/x Closed-Back Slippers (unisex) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/48FVwaB": 5,
   // kpop-demon-hunters#14 For the Fans! KPop Demon Hunters Official Storybook (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3VicGIi": 5,
-  // kpop-demon-hunters#22 KPop Demon Hunters Mini Keychain Doll (1 character) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19572568462; sold by Walmart
+  // kpop-demon-hunters#22 KPop Demon Hunters Mini Keychain Doll (1 character) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19572568462; sold by Walmart
   "https://walmrt.us/4AQz4rc": 6.48,
   // kpop-demon-hunters#23 KPop Demon Hunters Sparkle Bracelets, 4-Piece (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8261417 search card: $6.74 Sale
   "https://go.shopmy.us/p-110904715": 6.74,
@@ -1935,25 +1935,25 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110907116": 6.74,
   // kpop-demon-hunters#39 KPop Demon Hunters Little Golden Book (Ultimate Fan Edition) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4j9Ubxp": 8.82,
-  // kpop-demon-hunters#40 KPop Demon Hunters 4-inch Figure (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19549458705; sold by Walmart
+  // kpop-demon-hunters#40 KPop Demon Hunters 4-inch Figure (styles vary) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19549458705; sold by Walmart
   "https://walmrt.us/4zLmiJQ": 8.99,
   // kpop-demon-hunters#43 KPop Demon Hunters 75+ Piece Fashion Sketch Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8261419 search card: $9.74 Sale
   "https://go.shopmy.us/p-110907346": 9.74,
-  // kpop-demon-hunters#45 KPop Demon Hunters Women's Huntrix Tee (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20065924150; sold by Walmart
+  // kpop-demon-hunters#45 KPop Demon Hunters Women's Huntrix Tee (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20065924150; sold by Walmart
   "https://walmrt.us/4tgjLpa": 9.98,
   // kpop-demon-hunters#55 Furby Furblets KPop Demon Hunters Saja Boy Demon (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8405078 search card: $11.24 Sale
   "https://go.shopmy.us/p-110907204": 11.24,
   // kpop-demon-hunters#57 KPop Demon Hunters Official Sticker Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4eTGIZB": 11.76,
-  // kpop-demon-hunters#58 KPop Demon Hunters: the Official Poster Book (Paperback) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18175202015; sold by Walmart
+  // kpop-demon-hunters#58 KPop Demon Hunters: the Official Poster Book (Paperback) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18175202015; sold by Walmart
   "https://walmrt.us/4A5Q6BF": 11.76,
   // kpop-demon-hunters#64 KPop Demon Hunters DIY Bag Charm Kit (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8342416 search card: $12.74 Sale
   "https://go.shopmy.us/p-110904807": 12.74,
-  // kpop-demon-hunters#68 Gui Gui x KPop Demon Hunters Mira Slime Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19011558401; sold by Walmart
+  // kpop-demon-hunters#68 Gui Gui x KPop Demon Hunters Mira Slime Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19011558401; sold by Walmart
   "https://walmrt.us/4tlZe2E": 12.97,
   // kpop-demon-hunters#69 KPop Demon Hunters Girls Pajama Set, 2-Piece (6-12) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4kzYG78": 12.98,
-  // kpop-demon-hunters#70 KPop Demon Hunters Girls Huntrix Jersey Tee (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19623311776; sold by Walmart
+  // kpop-demon-hunters#70 KPop Demon Hunters Girls Huntrix Jersey Tee (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19623311776; sold by Walmart
   "https://walmrt.us/4AaAPjc": 12.98,
   // kpop-demon-hunters#71 KPop Demon Hunters Derpy Tiger Plush Backpack, 12.5 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4fohxOU": 12.98,
@@ -1963,7 +1963,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110905537": 14.24,
   // kpop-demon-hunters#78 KPop Demon Hunters Expressions Panels Girls' Long Sleeve Tee (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8287155 search card: $14.39 Sale; $8.63 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110908269": 14.39,
-  // kpop-demon-hunters#80 KPop Demon Hunters Soundtrack (Netflix Film) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20236758142; sold by Walmart
+  // kpop-demon-hunters#80 KPop Demon Hunters Soundtrack (Netflix Film) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20236758142; sold by Walmart
   "https://walmrt.us/4thXw2a": 14.97,
   // kpop-demon-hunters#83 Nerf KPop Demon Hunters Mira's Curved Moon Sword (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8340811 search card: $14.99 Sale
   "https://go.shopmy.us/p-110915646": 14.99,
@@ -1989,7 +1989,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110904925": 20.99,
   // kpop-demon-hunters#121 KPop Demon Hunters Bluetooth Karaoke Microphone (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8320687 search card: $22.49 Sale
   "https://go.shopmy.us/p-110901142": 22.49,
-  // kpop-demon-hunters#123 Huntrix Trio Kids 3-Piece Twin Sheet Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18160008822; sold by Walmart
+  // kpop-demon-hunters#123 Huntrix Trio Kids 3-Piece Twin Sheet Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18160008822; sold by Walmart
   "https://walmrt.us/3VJpBDi": 22.86,
   // kpop-demon-hunters#125 KPop Demon Hunters Heart Portraits Tee and Glitter Skirt Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8287154 search card: $23.99 Sale; $14.39 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110903792": 23.99,
@@ -2013,49 +2013,49 @@ export const PRICES_1201 = {
   "https://mavely.app.link/V4sOAbUzl8b": 4.99,
   // lego#24 LEGO Botanicals Sunflowers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3XM9nd6": 8.99,
-  // lego#29 LEGO Botanicals Daisies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17091312501; sold by Walmart
+  // lego#29 LEGO Botanicals Daisies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17091312501; sold by Walmart
   "https://walmrt.us/4AMMQew": 9.89,
-  // lego#43 LEGO Harry Potter Hogwarts Castle: Sorting Hat Ceremony (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17062021510; sold by Walmart
+  // lego#43 LEGO Harry Potter Hogwarts Castle: Sorting Hat Ceremony (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17062021510; sold by Walmart
   "https://walmrt.us/49eZjf8": 11.89,
-  // lego#45 LEGO Star Wars Clone Shock Trooper Mech (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17058824840; sold by Walmart
+  // lego#45 LEGO Star Wars Clone Shock Trooper Mech (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17058824840; sold by Walmart
   "https://walmrt.us/4ku8fV0": 11.99,
-  // lego#46 LEGO Star Wars Grogu Key Light (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 8478362605; sold by 3rd-party seller
+  // lego#46 LEGO Star Wars Grogu Key Light (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #8478362605; sold by 3rd-party seller
   "https://walmrt.us/3XpqT6P": 12.38,
-  // lego#61 LEGO Minecraft The Warden Encounter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14004565559; sold by Walmart
+  // lego#61 LEGO Minecraft The Warden Encounter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14004565559; sold by Walmart
   "https://walmrt.us/4zGENyO": 15.95,
-  // lego#77 LEGO Botanicals Happy Plants (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13987768177; sold by Walmart
+  // lego#77 LEGO Botanicals Happy Plants (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13987768177; sold by Walmart
   "https://walmrt.us/3X4olLj": 18.35,
-  // lego#80 LEGO Star Wars Death Trooper & Night Trooper Battle Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13998907958; sold by Walmart
+  // lego#80 LEGO Star Wars Death Trooper & Night Trooper Battle Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13998907958; sold by Walmart
   "https://walmrt.us/4zJveiR": 18.39,
-  // lego#85, marvel#152 LEGO Marvel Spider-Man vs. Sandman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17095707291; sold by Walmart
+  // lego#85, marvel#152 LEGO Marvel Spider-Man vs. Sandman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17095707291; sold by Walmart
   "https://walmrt.us/4fqPDBO": 19.95,
-  // lego#88 LEGO DUPLO My First Number Train (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 242295350; sold by Walmart
+  // lego#88 LEGO DUPLO My First Number Train (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #242295350; sold by Walmart
   "https://walmrt.us/49dUpPz": 19.98,
-  // lego#102 LEGO Speed Champions Porsche 911 GT3 RS Super Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13965221285; sold by Walmart
+  // lego#102 LEGO Speed Champions Porsche 911 GT3 RS Super Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13965221285; sold by Walmart
   "https://walmrt.us/4iW8KpG": 21.55,
-  // lego#104 LEGO Speed Champions Dodge Challenger SRT Hellcat Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13951851286; sold by Walmart
+  // lego#104 LEGO Speed Champions Dodge Challenger SRT Hellcat Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13951851286; sold by Walmart
   "https://walmrt.us/4lbhCsP": 21.59,
-  // lego#105 LEGO Speed Champions Bugatti Vision Gran Turismo Hyper Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17116314856; sold by Walmart
+  // lego#105 LEGO Speed Champions Bugatti Vision Gran Turismo Hyper Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17116314856; sold by Walmart
   "https://walmrt.us/49k1k9S": 22.35,
-  // lego#108 LEGO Speed Champions Time Machine from Back to the Future (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17096102439; sold by Walmart
+  // lego#108 LEGO Speed Champions Time Machine from Back to the Future (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17096102439; sold by Walmart
   "https://walmrt.us/4zGOZYi": 22.39,
-  // lego#111 LEGO Speed Champions Ferrari SF90 XX Stradale Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17097718521; sold by Walmart
+  // lego#111 LEGO Speed Champions Ferrari SF90 XX Stradale Sports Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17097718521; sold by Walmart
   "https://walmrt.us/4eYbYql": 22.98,
-  // lego#114 LEGO Botanicals Mini Orchid (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6780503071; sold by Walmart
+  // lego#114 LEGO Botanicals Mini Orchid (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6780503071; sold by Walmart
   "https://walmrt.us/4zLFzKV": 23.95,
-  // lego#115 LEGO Botanicals Petite Sunny Bouquet Flower Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 373459955; sold by Walmart
+  // lego#115 LEGO Botanicals Petite Sunny Bouquet Flower Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #373459955; sold by Walmart
   "https://walmrt.us/3XLExRQ": 23.95,
-  // lego#116 LEGO Editions Lionel Messi Soccer Highlights (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18110453401; sold by Walmart
+  // lego#116 LEGO Editions Lionel Messi Soccer Highlights (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18110453401; sold by Walmart
   "https://walmrt.us/4zESvSU": 23.95,
-  // lego#125 LEGO City F1 Pit Stop & Pit Crew with Ferrari Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6775450912; sold by Walmart
+  // lego#125 LEGO City F1 Pit Stop & Pit Crew with Ferrari Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6775450912; sold by Walmart
   "https://walmrt.us/4kuSIEr": 23.99,
-  // lego#129 LEGO Speed Champions The Fast and The Furious Toyota Supra MK4 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18646122160; sold by Walmart
+  // lego#129 LEGO Speed Champions The Fast and The Furious Toyota Supra MK4 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18646122160; sold by Walmart
   "https://walmrt.us/4A0XMoh": 23.99,
-  // lego#139 LEGO Star Wars: The Skywalker Saga (Nintendo Switch) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 182278850; sold by Walmart
+  // lego#139 LEGO Star Wars: The Skywalker Saga (Nintendo Switch) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #182278850; sold by Walmart
   "https://walmrt.us/3XpqUaT": 24.88,
-  // lego#145 LEGO DC The Batman Batmobile (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17096552309; sold by Walmart
+  // lego#145 LEGO DC The Batman Batmobile (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17096552309; sold by Walmart
   "https://walmrt.us/48KSUZ4": 25.49,
-  // lego#167, minecraft#185 LEGO Minecraft The Creeper (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13998807437; sold by Walmart
+  // lego#167, minecraft#185 LEGO Minecraft The Creeper (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13998807437; sold by Walmart
   "https://walmrt.us/4ePQewS": 31.95,
   // lego#171 Klutz LEGO Chain Reactions (same price, was dated 2026-11-24; other): JCPenney ppr5007241585 (id) ORIGINAL reg 32.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/GmjSpVRHl8b": 32.99,
@@ -2063,35 +2063,35 @@ export const PRICES_1201 = {
   "https://mavely.app.link/PMSXtPNHl8b": 34.99,
   // lego#181 Klutz LEGO Gear Bots (same price, was dated 2026-11-24; other): JCPenney ppr5008315682 (id) ORIGINAL reg 34.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/TVj9TBQHl8b": 34.99,
-  // lego#185 LEGO Star Wars SMART Play: AT-ST Attack on Endor (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17097163698; sold by Walmart
+  // lego#185 LEGO Star Wars SMART Play: AT-ST Attack on Endor (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17097163698; sold by Walmart
   "https://walmrt.us/3XLEzsW": 34.99,
   // lego#208, marvel#249 LEGO Marvel Captain America vs. Thanos (same price, was dated 2026-11-24; other): Kohl's prd-7599253 reg $39.99 (reg $39.99); 1/1 offers in stock
   "https://mavely.app.link/9iWvDqpAl8b": 39.99,
-  // lego#229 LEGO Disney Pixar Kevin & Dug (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17048223276; sold by Walmart
+  // lego#229 LEGO Disney Pixar Kevin & Dug (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17048223276; sold by Walmart
   "https://walmrt.us/4jamdcf": 47.95,
-  // lego#230 LEGO Botanicals Pretty Pink Flower Bouquet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6774810032; sold by Walmart
+  // lego#230 LEGO Botanicals Pretty Pink Flower Bouquet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6774810032; sold by Walmart
   "https://walmrt.us/3VlszxF": 47.99,
-  // lego#242 LEGO Technic Ford Bronco (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13981354492; sold by Walmart
+  // lego#242 LEGO Technic Ford Bronco (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13981354492; sold by Walmart
   "https://walmrt.us/4AY48Wh": 51.99,
-  // lego#243 LEGO Technic Ferrari FXX K (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13960273432; sold by Walmart
+  // lego#243 LEGO Technic Ferrari FXX K (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13960273432; sold by Walmart
   "https://walmrt.us/4AWdguz": 51.99,
-  // lego#245 LEGO Star Wars SMART Play Darth Vader's TIE Fighter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17048173586; sold by Walmart
+  // lego#245 LEGO Star Wars SMART Play Darth Vader's TIE Fighter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17048173586; sold by Walmart
   "https://walmrt.us/4zMBw1h": 55.95,
-  // lego#246 LEGO Botanicals Hibiscus Flower (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13986753909; sold by Walmart
+  // lego#246 LEGO Botanicals Hibiscus Flower (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13986753909; sold by Walmart
   "https://walmrt.us/3VPIXqi": 55.95,
-  // lego#254 LEGO Super Mario Game Boy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15108809186; sold by Walmart
+  // lego#254 LEGO Super Mario Game Boy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15108809186; sold by Walmart
   "https://walmrt.us/4A6sb5n": 59.95,
-  // lego#258 LEGO Technic 1966 Ford GT40 MKII Race Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17058874692; sold by Walmart
+  // lego#258 LEGO Technic 1966 Ford GT40 MKII Race Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17058874692; sold by Walmart
   "https://walmrt.us/4eRYnRl": 59.99,
-  // lego#259 LEGO Star Wars New Republic X-Wing Starfighter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17503966161; sold by Walmart
+  // lego#259 LEGO Star Wars New Republic X-Wing Starfighter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17503966161; sold by Walmart
   "https://walmrt.us/3XN5C7a": 60,
-  // lego#264 LEGO Disney & Pixar Wall-E & EVE (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14678059222; sold by Walmart
+  // lego#264 LEGO Disney & Pixar Wall-E & EVE (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14678059222; sold by Walmart
   "https://walmrt.us/48EpD2c": 67.89,
-  // lego#265 LEGO Star Wars: A New Hope Millennium Falcon 25th Anniversary (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3474788564; sold by Walmart
+  // lego#265 LEGO Star Wars: A New Hope Millennium Falcon 25th Anniversary (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3474788564; sold by Walmart
   "https://walmrt.us/4j2JE8B": 67.99,
   // lego#276 LEGO Botanicals Woodland Mushrooms (same price, was dated 2026-11-24; other): Kohl's prd-8377715 reg $79.99 (reg $79.99); 1/1 offers in stock
   "https://mavely.app.link/Mc31r0rCl8b": 79.99,
-  // lego#278 LEGO Star Wars R2-D2 Brick Built Droid Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3182911327; sold by Walmart
+  // lego#278 LEGO Star Wars R2-D2 Brick Built Droid Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3182911327; sold by Walmart
   "https://walmrt.us/4ClAAmX": 79.99,
   // lego#285 LEGO Ideas Peanuts Snoopy's Doghouse (same price, was dated 2026-11-24; other): Kohl's prd-8386199 reg $89.99 (reg $89.99); 1/1 offers in stock
   "https://mavely.app.link/I0u7QBsCl8b": 89.99,
@@ -2101,29 +2101,29 @@ export const PRICES_1201 = {
   "https://mavely.app.link/AycO5KuCl8b": 109.99,
   // lego#300 LEGO Jurassic World Dinosaur Fossils Triceratops (same price, was dated 2026-11-24; other): Kohl's prd-8386149 reg $109.99 (reg $109.99); 1/1 offers in stock
   "https://mavely.app.link/h0M4phvCl8b": 109.99,
-  // lego#302 LEGO Technic 2 Fast 2 Furious Nissan Skyline GT-R (R34) Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13978102449; sold by Walmart
+  // lego#302 LEGO Technic 2 Fast 2 Furious Nissan Skyline GT-R (R34) Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13978102449; sold by Walmart
   "https://walmrt.us/3VMqvyT": 111.99,
   // lego#304 LEGO City Passenger Airplane (same price, was dated 2026-11-24; other): Kohl's prd-6472735 reg $119.99 (reg $119.99); 1/1 offers in stock
   "https://mavely.app.link/CXxZMwvCl8b": 119.99,
   // lego#310 LEGO City Dump Truck & Front End Loader (same price, was dated 2026-11-24; other): Kohl's prd-8386202 reg $129.99 (reg $129.99); 1/1 offers in stock
   "https://mavely.app.link/A88IkSwCl8b": 129.99,
-  // lego#313 LEGO Harry Potter Hogwarts Castle and Grounds (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2627335972; sold by Walmart
+  // lego#313 LEGO Harry Potter Hogwarts Castle and Grounds (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2627335972; sold by Walmart
   "https://walmrt.us/4ClNXDD": 136.99,
-  // lego#314 LEGO Star Wars: The Mandalorian and Grogu The Razor Crest (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18331452251; sold by Walmart
+  // lego#314 LEGO Star Wars: The Mandalorian and Grogu The Razor Crest (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18331452251; sold by Walmart
   "https://walmrt.us/4ClUfD3": 139.99,
   // lego#320 LEGO Disney Winnie the Pooh (same price, was dated 2026-11-24; other): Kohl's prd-7945591 reg $149.99 (reg $149.99); 1/1 offers in stock
   "https://mavely.app.link/KV5bN2yCl8b": 149.99,
   // marvel#4 Spidey Boys' Tee (Orange) (same price, was dated 2026-11-24; other): JCPenney ppr5008724853 (id) CLEARANCE reg 15.0; atp=True; Unavailable for Pickup / Available for Shipping
   "https://mavely.app.link/cRXCAywGl8b": 3.99,
-  // marvel#9 Spiderman Kid's Sunglasses and Wallet 2-Piece Set, Red and Blue (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5750022563; sold by Walmart
+  // marvel#9 Spiderman Kid's Sunglasses and Wallet 2-Piece Set, Red and Blue (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5750022563; sold by Walmart
   "https://walmrt.us/4j3sUwA": 4.98,
   // marvel#15 Little Golden Book: The Amazing Spider-Man (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4Cmp9eA": 5.57,
-  // marvel#16 The Lost Web-Shooter! (Marvel Spidey and His Amazing Friends) (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5432307620; sold by Walmart
+  // marvel#16 The Lost Web-Shooter! (Marvel Spidey and His Amazing Friends) (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5432307620; sold by Walmart
   "https://walmrt.us/4jhGrRD": 5.58,
-  // marvel#17 Spider-Man Toddler Boys Graphic Hockey Jersey with Long Sleeves (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19427874372; sold by Walmart
+  // marvel#17 Spider-Man Toddler Boys Graphic Hockey Jersey with Long Sleeves (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19427874372; sold by Walmart
   "https://walmrt.us/4jAla6S": 5.83,
-  // marvel#18 Marvel Doorables Spider-Man Collection Capsule (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18666508633; sold by Walmart
+  // marvel#18 Marvel Doorables Spider-Man Collection Capsule (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18666508633; sold by Walmart
   "https://walmrt.us/4fUqvnd": 5.97,
   // marvel#20 Miles Morales Untangles a Web (book) (same price, was dated 2026-11-24; shopmyBC): Macy's ID 19876457
   "https://go.shopmy.us/p-110882406": 5.99,
@@ -2131,35 +2131,35 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110870985": 6.59,
   // marvel#32 Zak Designs Spidey and His Amazing Friends 16 oz Water Bottle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4tirEKR": 7.86,
-  // marvel#33 Oral-B Kids Toothbrush, Battery Toothbrush featuring Marvel's Spiderman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1660304630; sold by Walmart
+  // marvel#33 Oral-B Kids Toothbrush, Battery Toothbrush featuring Marvel's Spiderman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1660304630; sold by Walmart
   "https://walmrt.us/48EjFhU": 7.97,
   // marvel#34 Spidey and His Amazing Friends Giant Matching Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4tkZxL1": 7.97,
   // marvel#41 Spider-Man Titan Series 11.5 in Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3XLhhU1": 8.29,
-  // marvel#42 Marvel Spider-Man Jolly Spidey Kids Decorative Pillow (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20061701875; sold by Walmart
+  // marvel#42 Marvel Spider-Man Jolly Spidey Kids Decorative Pillow (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20061701875; sold by Walmart
   "https://walmrt.us/4ARwJMI": 8.57,
-  // marvel#44 Marvel Spider-Man Flying Action Slime for Kids (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20147702845; sold by Walmart
+  // marvel#44 Marvel Spider-Man Flying Action Slime for Kids (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20147702845; sold by Walmart
   "https://walmrt.us/4CnwESC": 8.97,
   // marvel#47 Shakespeare Spider-Man Kids Tackle Play Box (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4CtBIFd": 9.27,
-  // marvel#48 Marvel Spider man LCD Watch with Side Flashlight (SPD4747WM) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 573522355; sold by Walmart
+  // marvel#48 Marvel Spider man LCD Watch with Side Flashlight (SPD4747WM) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #573522355; sold by Walmart
   "https://walmrt.us/4jcTDXE": 9.48,
-  // marvel#49 Marvel Spider-Man Unisex Child Red and Blue LCD Watch, SPD4955WM (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16093253284; sold by Walmart
+  // marvel#49 Marvel Spider-Man Unisex Child Red and Blue LCD Watch, SPD4955WM (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16093253284; sold by Walmart
   "https://walmrt.us/4BejMgr": 9.48,
-  // marvel#50 Spider-Man 48pc Birthday Party Favor Kit for 8 Guests (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 423924876; sold by Walmart
+  // marvel#50 Spider-Man 48pc Birthday Party Favor Kit for 8 Guests (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #423924876; sold by Walmart
   "https://walmrt.us/3UNyOu0": 9.72,
   // marvel#53 Spidey and His Amazing Friends Supersized Hulk Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4j0CQIC": 9.97,
-  // marvel#55 Marvel Venom Perch'd 4-inch Shoulder Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17347308348; sold by Walmart
+  // marvel#55 Marvel Venom Perch'd 4-inch Shoulder Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17347308348; sold by Walmart
   "https://walmrt.us/4AbVcg2": 9.97,
-  // marvel#56 Marvel Spider-Man Perch'd 4-inch Shoulder Plush Stuffed Animal (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17360057013; sold by Walmart
+  // marvel#56 Marvel Spider-Man Perch'd 4-inch Shoulder Plush Stuffed Animal (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17360057013; sold by Walmart
   "https://walmrt.us/4kAfxGK": 9.97,
-  // marvel#57 Marvel Spidey and His Amazing Friends Spidey Supersized Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17299259307; sold by Walmart
+  // marvel#57 Marvel Spidey and His Amazing Friends Spidey Supersized Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17299259307; sold by Walmart
   "https://walmrt.us/4zLKbRB": 9.97,
-  // marvel#58 Marvel Spidey and His Amazing Friends Spidey-Rex Dinosaur Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16811157298; sold by Walmart
+  // marvel#58 Marvel Spidey and His Amazing Friends Spidey-Rex Dinosaur Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16811157298; sold by Walmart
   "https://walmrt.us/4jAlD98": 9.97,
-  // marvel#60 Marvel Spidey and His Amazing Friends Symbie Supersized Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18620252625; sold by Walmart
+  // marvel#60 Marvel Spidey and His Amazing Friends Symbie Supersized Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18620252625; sold by Walmart
   "https://walmrt.us/4jAlEKe": 9.97,
   // marvel#61 Marvel Avengers ActionVerse Captain America Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4kzJLJX": 9.97,
@@ -2167,7 +2167,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110880837": 9.99,
   // marvel#73 Spider-Man Boys Christmas Pajama Set, 2-Piece (4-10) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4jc4S2C": 10.98,
-  // marvel#79 SpiderMan Boys Ski Gloves, Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20233055181; sold by Walmart
+  // marvel#79 SpiderMan Boys Ski Gloves, Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20233055181; sold by Walmart
   "https://walmrt.us/4CkJ2Tg": 11.98,
   // marvel#86 Avengers Boys Pajama Set, 2-Piece (4-12) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4AQzeyQ": 12.98,
@@ -2183,49 +2183,49 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110882657": 12.99,
   // marvel#94 5-Minute Spidey and His Amazing Friends Stories (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4CgO96Z": 13.48,
-  // marvel#96 Disney Junior Marvel Spidey and His Amazing Friends: Glow Spidey Glow! Book and 5-Sound (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5126716504; sold by Walmart
+  // marvel#96 Disney Junior Marvel Spidey and His Amazing Friends: Glow Spidey Glow! Book and 5-Sound (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5126716504; sold by Walmart
   "https://walmrt.us/3XpsN7t": 13.61,
-  // marvel#97 Spider-Man Kids Bath and Beach Hooded Towel Wrap (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 486550387; sold by Walmart
+  // marvel#97 Spider-Man Kids Bath and Beach Hooded Towel Wrap (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #486550387; sold by Walmart
   "https://walmrt.us/4zHP3Hm": 13.84,
   // marvel#98 Spider-Man Kids Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/48zvBRZ": 13.97,
-  // marvel#99 Spidey & His Amazing Friends Kids Throw, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1102598101; sold by Walmart
+  // marvel#99 Spidey & His Amazing Friends Kids Throw, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1102598101; sold by Walmart
   "https://walmrt.us/48B3ORd": 13.97,
-  // marvel#101 Spider-Man Baby Boy Washed Fleece Crewneck Sweatshirt and Sweatpants Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19315462523; sold by Walmart
+  // marvel#101 Spider-Man Baby Boy Washed Fleece Crewneck Sweatshirt and Sweatpants Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19315462523; sold by Walmart
   "https://walmrt.us/4jcUWG6": 13.98,
-  // marvel#102 Spider-Man Boys Character Underwear Athletic Boxer Briefs, 5 Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 13324059818; sold by Walmart
+  // marvel#102 Spider-Man Boys Character Underwear Athletic Boxer Briefs, 5 Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #13324059818; sold by Walmart
   "https://walmrt.us/4zDLJNr": 13.98,
-  // marvel#105 Marvel Spiderman Extended Range Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5282805275; sold by Walmart
+  // marvel#105 Marvel Spiderman Extended Range Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5282805275; sold by Walmart
   "https://walmrt.us/4Cot5eX": 14.88,
-  // marvel#106 VTech Spidey and His Amazing Friends Spidey Learning Watch Baby and Toddler Toys (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 940192408; sold by Walmart
+  // marvel#106 VTech Spidey and His Amazing Friends Spidey Learning Watch Baby and Toddler Toys (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #940192408; sold by Walmart
   "https://walmrt.us/3V7OKax": 14.94,
-  // marvel#108 Disney Slinky Flips Spiderman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5708530911; sold by Walmart
+  // marvel#108 Disney Slinky Flips Spiderman (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5708530911; sold by Walmart
   "https://walmrt.us/4jByhDR": 14.97,
-  // marvel#110 Spiderman Kids Squishy Decorative Pillow with Santa Hat (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20047816786; sold by Walmart
+  // marvel#110 Spiderman Kids Squishy Decorative Pillow with Santa Hat (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20047816786; sold by Walmart
   "https://walmrt.us/4ASAWj9": 14.97,
-  // marvel#111 Spider-Man 4-in-1 Imagine Ink Activity Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20034020711; sold by Walmart
+  // marvel#111 Spider-Man 4-in-1 Imagine Ink Activity Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20034020711; sold by Walmart
   "https://walmrt.us/3XpsQjF": 14.97,
   // marvel#112 Spider-Man Toddler & Little Boys Moc Slippers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3VLueN9": 14.98,
-  // marvel#113 Jada Toys Marvel Spider-Man Buggy RC Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5197946138; sold by Walmart
+  // marvel#113 Jada Toys Marvel Spider-Man Buggy RC Car (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5197946138; sold by Walmart
   "https://walmrt.us/48zCHpD": 14.99,
   // marvel#121 Spider-Man Travel Coloring and Activity Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 15843588
   "https://go.shopmy.us/p-110877236": 15,
-  // marvel#124 Marvel Spidey Let's Swing 2-Piece Toddler Fitted Sheet Set, Blue/Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5332753295; sold by Walmart
+  // marvel#124 Marvel Spidey Let's Swing 2-Piece Toddler Fitted Sheet Set, Blue/Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5332753295; sold by Walmart
   "https://walmrt.us/4AQAhyK": 15.86,
-  // marvel#133 Spider-Man Kids Bedding Plush Cuddle and Decorative Pillow Buddy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 121351352; sold by Walmart
+  // marvel#133 Spider-Man Kids Bedding Plush Cuddle and Decorative Pillow Buddy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #121351352; sold by Walmart
   "https://walmrt.us/48B3P7J": 16.88,
-  // marvel#135 Spider-Man Kids Moc Slippers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19631217694; sold by Walmart
+  // marvel#135 Spider-Man Kids Moc Slippers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19631217694; sold by Walmart
   "https://walmrt.us/4AWetSD": 16.98,
-  // marvel#136 Spidey and His Amazing Friends Magnetic Play Set (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19693356507; sold by Walmart
+  // marvel#136 Spidey and His Amazing Friends Magnetic Play Set (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19693356507; sold by Walmart
   "https://walmrt.us/4jAlGBQ": 16.99,
-  // marvel#138 Marvel Spidey and His Amazing Friends Extended Range Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 434474554; sold by Walmart
+  // marvel#138 Marvel Spidey and His Amazing Friends Extended Range Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #434474554; sold by Walmart
   "https://walmrt.us/4tiv7Jr": 17.88,
-  // marvel#139 Marvel Spider-Man Boys 17" Backpack, Black (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17365912856; sold by Walmart
+  // marvel#139 Marvel Spider-Man Boys 17" Backpack, Black (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17365912856; sold by Walmart
   "https://walmrt.us/4kBsekD": 17.98,
   // marvel#141 Spider-Man Backpack, Lunch Bag, Pencil Case and Key Chain Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 26521211
   "https://go.shopmy.us/p-110879587": 18.33,
-  // marvel#142 Marvel Spider-Man Spidey Eyes Bell Bike Helmet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 977614058; sold by Walmart
+  // marvel#142 Marvel Spider-Man Spidey Eyes Bell Bike Helmet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #977614058; sold by Walmart
   "https://walmrt.us/4AMOfSk": 18.35,
   // marvel#153 Spider-Man Super Web Slinger (water or web) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4lasaIH": 19.97,
@@ -2233,11 +2233,11 @@ export const PRICES_1201 = {
   "https://walmrt.us/48DxD3u": 19.97,
   // marvel#155 VTech Spidey Learn & Go (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4iVk8lG": 19.97,
-  // marvel#156 Marvel Spidey and His Amazing Friends Squad Racers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 341334196; sold by Walmart
+  // marvel#156 Marvel Spidey and His Amazing Friends Squad Racers (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #341334196; sold by Walmart
   "https://walmrt.us/3VMrIGr": 19.97,
-  // marvel#158 eKids Marvel Spidey and His Amazing Friends Webster Toddler Toy with Educational Games (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18195408104; sold by Walmart
+  // marvel#158 eKids Marvel Spidey and His Amazing Friends Webster Toddler Toy with Educational Games (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18195408104; sold by Walmart
   "https://walmrt.us/4j6Z2Q8": 19.97,
-  // marvel#165 Marvel Avengers VenomVersus Titan Hero Series Venomized Captain America & Venomized Hulk (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15848465401; sold by Walmart
+  // marvel#165 Marvel Avengers VenomVersus Titan Hero Series Venomized Captain America & Venomized Hulk (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15848465401; sold by Walmart
   "https://walmrt.us/4lbVj6k": 20,
   // marvel#166 Venom Kids' Graphic Tee (Black) (same price, was dated 2026-11-24; other): JCPenney ppr5008176990 (id) ORIGINAL reg 20.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/6ZN6aizGl8b": 20,
@@ -2247,7 +2247,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110870248": 21.99,
   // marvel#177 Marvel Heroes vs Villains Boys' Graphic Tee (8-20) (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7493323 search card: $21.99 Reg; $13.19 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110870661": 21.99,
-  // marvel#178 Marvel Spider-Man Bike Helmet, Child, 5+ (50-54cm) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 36250757; sold by Walmart
+  // marvel#178 Marvel Spider-Man Bike Helmet, Child, 5+ (50-54cm) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #36250757; sold by Walmart
   "https://walmrt.us/4zDLGkJ": 22.29,
   // marvel#183 eKids Spider-Man Volume-Limiting Wired Headphones (same price, was dated 2026-11-24; shopmyBC): Macy's ID 25277002
   "https://go.shopmy.us/p-110880477": 22.99,
@@ -2261,15 +2261,15 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110876400": 24.99,
   // marvel#202 Spider-Man Night Light and Speaker (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28920273
   "https://go.shopmy.us/p-110881049": 24.99,
-  // marvel#203 Marvel Spider-Man Tufted Wall Décor for Kids Room, 16" x 20" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17423973183; sold by Walmart
+  // marvel#203 Marvel Spider-Man Tufted Wall Décor for Kids Room, 16" x 20" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17423973183; sold by Walmart
   "https://walmrt.us/4jeeHNK": 25.04,
-  // marvel#204 Disney Jr. Series Marvels Iron Man and His Awesome Friends Giant-Sized Armor Iron Jet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18588012301; sold by Walmart
+  // marvel#204 Disney Jr. Series Marvels Iron Man and His Awesome Friends Giant-Sized Armor Iron Jet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18588012301; sold by Walmart
   "https://walmrt.us/3WUoEIF": 25.49,
-  // marvel#205 The Elf on the Shelf Marvel Spider-Man Elf Saves the Day Sleep Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20080260120; sold by Walmart
+  // marvel#205 The Elf on the Shelf Marvel Spider-Man Elf Saves the Day Sleep Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20080260120; sold by Walmart
   "https://walmrt.us/4ARwHV6": 25.95,
   // marvel#206 eKids Spidey and His Amazing Friends Digital Camera (same price, was dated 2026-11-24; shopmyBC): Macy's ID 25049935
   "https://go.shopmy.us/p-110880530": 25.99,
-  // marvel#208 Marvel Spidey and his Amazing Friends Fantastic Pals Pack Action Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18612106255; sold by Walmart
+  // marvel#208 Marvel Spidey and his Amazing Friends Fantastic Pals Pack Action Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18612106255; sold by Walmart
   "https://walmrt.us/4jeeH0c": 27.97,
   // marvel#217 Spidey Dance N' Rescue 10 in Interactive Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3VR5aEt": 29.97,
@@ -2279,35 +2279,35 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110872485": 30,
   // marvel#228 Spider-Man Techno City Reversible Comforter + Pillowcase, Twin/Full (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4CnBak3": 31.92,
-  // marvel#229 Spidey Amazing Friends Kids 2-Piece Twin/Full Reversible Comforter Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1527634680; sold by Walmart
+  // marvel#229 Spidey Amazing Friends Kids 2-Piece Twin/Full Reversible Comforter Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1527634680; sold by Walmart
   "https://walmrt.us/4jhGsFb": 31.92,
   // marvel#238 Marvel's Spider-Man: Miles Morales (PlayStation 5) (same price, was dated 2026-11-24; shopmyBC): Macy's ID 22178422
   "https://go.shopmy.us/p-110877452": 34.99,
   // marvel#239 Spider-Man 3-Piece Neck Pillow Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 27123134
   "https://go.shopmy.us/p-110880762": 34.99,
-  // marvel#245 Marvel Spiderman Compressed Foam Bean Bag Chair for Kids, Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5321177195; sold by Walmart
+  // marvel#245 Marvel Spiderman Compressed Foam Bean Bag Chair for Kids, Red (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5321177195; sold by Walmart
   "https://walmrt.us/4kBsct1": 39.84,
-  // marvel#246 Marvel Spidey and his Amazing Friends Web-City Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19386370657; sold by Walmart
+  // marvel#246 Marvel Spidey and his Amazing Friends Web-City Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19386370657; sold by Walmart
   "https://walmrt.us/4zIcekC": 39.97,
-  // marvel#247 Huffy Marvel Spidey & His Amazing Friends Light-Up Toddler Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2536105623; sold by Walmart
+  // marvel#247 Huffy Marvel Spidey & His Amazing Friends Light-Up Toddler Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2536105623; sold by Walmart
   "https://walmrt.us/4jcSUWz": 39.97,
-  // marvel#248 Marvel Spidey and his Amazing Friends Rescue-Webs Firetruck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18587850936; sold by Walmart
+  // marvel#248 Marvel Spidey and his Amazing Friends Rescue-Webs Firetruck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18587850936; sold by Walmart
   "https://walmrt.us/4jih0zh": 39.98,
   // marvel#251 Marvel Group Girls' Fleece Sweatshirt (7-16) (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7786811 search card: $39.99 Reg; $23.99 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110871193": 39.99,
   // marvel#254 Spider-Man Electronic Pinball Game with LCD Screen (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28940035
   "https://go.shopmy.us/p-110879422": 39.99,
-  // marvel#255 Huffy Spider-Man/Spidey and His Amazing Friends Light-Up Toddler Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20510651462; sold by 3rd-party seller
+  // marvel#255 Huffy Spider-Man/Spidey and His Amazing Friends Light-Up Toddler Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20510651462; sold by 3rd-party seller
   "https://walmrt.us/4j9FP0a": 39.99,
   // marvel#256 Milk Snob Spider-Man Sketch 5-in-1 Cover (same price, was dated 2026-11-24; shopmyBC): Macy's ID 22816489
   "https://go.shopmy.us/p-110882358": 40.99,
-  // marvel#258 Marvel Spidey and his Amazing Friends Rescue-Webs Web-Quarters Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18549272707; sold by Walmart
+  // marvel#258 Marvel Spidey and his Amazing Friends Rescue-Webs Web-Quarters Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18549272707; sold by Walmart
   "https://walmrt.us/4CFpxFt": 44.97,
-  // marvel#259 Oral-B iO Kids Limited Rechargeable Electric Powered Toothbrush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18629924825; sold by Walmart
+  // marvel#259 Oral-B iO Kids Limited Rechargeable Electric Powered Toothbrush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18629924825; sold by Walmart
   "https://walmrt.us/4jcUWWC": 44.97,
-  // marvel#260 Marvel Spiderman Blue 5-Piece Kids Reversible Twin Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3411856705; sold by Walmart
+  // marvel#260 Marvel Spiderman Blue 5-Piece Kids Reversible Twin Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3411856705; sold by Walmart
   "https://walmrt.us/3XLG0rk": 44.98,
-  // marvel#261 Huffy Spider-Man Inline Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20561802374; sold by 3rd-party seller
+  // marvel#261 Huffy Spider-Man Inline Scooter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20561802374; sold by 3rd-party seller
   "https://walmrt.us/4tkvQtH": 44.99,
   // marvel#265 LEGO Marvel Hulkbuster vs. The Hulk (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4tCIfJL": 49.97,
@@ -2317,265 +2317,265 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110876513": 49.99,
   // marvel#268 Marvel's Spider-Man 2 (PlayStation 5) (same price, was dated 2026-11-24; shopmyBC): Macy's ID 19805773
   "https://go.shopmy.us/p-110877895": 49.99,
-  // marvel#272 Spiderman ATV, 6V Battery Powered Ride on (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5378209969; sold by Walmart
+  // marvel#272 Spiderman ATV, 6V Battery Powered Ride on (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5378209969; sold by Walmart
   "https://walmrt.us/4j4rP9a": 58,
-  // marvel#274 Disney Marvel Spidey and his Amazing Friends Oversized Rug, 54"x78" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3134323355; sold by Walmart
+  // marvel#274 Disney Marvel Spidey and his Amazing Friends Oversized Rug, 54"x78" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3134323355; sold by Walmart
   "https://walmrt.us/4jAlzpU": 64.99,
-  // marvel#276 Marvel Spiderman Kids' Smooshie Bean Bag Chair (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5084822751; sold by Walmart
+  // marvel#276 Marvel Spiderman Kids' Smooshie Bean Bag Chair (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5084822751; sold by Walmart
   "https://walmrt.us/48zOBzM": 69.88,
-  // marvel#277 Huffy 6V Spidey and His Amazing Friends/Spider-Man Ride-On Quad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20534721684; sold by 3rd-party seller
+  // marvel#277 Huffy 6V Spidey and His Amazing Friends/Spider-Man Ride-On Quad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20534721684; sold by 3rd-party seller
   "https://walmrt.us/4eQkXKe": 71.99,
-  // marvel#282 Huffy 12" Marvel Spider-Man Kids' Bike, Fits Riders 37" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 125031062; sold by Walmart
+  // marvel#282 Huffy 12" Marvel Spider-Man Kids' Bike, Fits Riders 37" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #125031062; sold by Walmart
   "https://walmrt.us/4ANep7p": 88,
   // marvel#290 Ray-Ban Jr Kids' Spider-Man Sunglasses (same price, was dated 2026-11-24; shopmyBC): Macy's ID 28351957
   "https://go.shopmy.us/p-110882500": 108,
-  // marvel#293 Marvel Spider-Man Plastic Indoor/Outdoor Playhouse with Easy Assembly by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2271352006; sold by Walmart
+  // marvel#293 Marvel Spider-Man Plastic Indoor/Outdoor Playhouse with Easy Assembly by Delta Children (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2271352006; sold by Walmart
   "https://walmrt.us/4tASiPv": 148,
-  // marvel#294 Huffy 12V Spidey and His Amazing Friends Ride-On Car with Remote Control (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19612551439; sold by 3rd-party seller
+  // marvel#294 Huffy 12V Spidey and His Amazing Friends Ride-On Car with Remote Control (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19612551439; sold by 3rd-party seller
   "https://walmrt.us/3WN1G6h": 189.99,
-  // melissa-and-doug#0 Melissa & Doug Puffy Stickers, Princesses (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 312418349; sold by Walmart
+  // melissa-and-doug#0 Melissa & Doug Puffy Stickers, Princesses (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #312418349; sold by Walmart
   "https://walmrt.us/4ClNwct": 5.24,
-  // melissa-and-doug#5 Melissa & Doug Ms. Rachel Water WOW! Color-Reveal Pad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17442353317; sold by Walmart
+  // melissa-and-doug#5 Melissa & Doug Ms. Rachel Water WOW! Color-Reveal Pad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17442353317; sold by Walmart
   "https://walmrt.us/4AQyrhk": 7.97,
-  // melissa-and-doug#14 Melissa & Doug Lace and Trace Activity Set: Pets (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19505012; sold by Walmart
+  // melissa-and-doug#14 Melissa & Doug Lace and Trace Activity Set: Pets (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19505012; sold by Walmart
   "https://walmrt.us/4AaAZai": 9.79,
-  // melissa-and-doug#15 Melissa & Doug Cheery Lane Cheeries Wooden Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18849721985; sold by Walmart
+  // melissa-and-doug#15 Melissa & Doug Cheery Lane Cheeries Wooden Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18849721985; sold by Walmart
   "https://walmrt.us/3V9fdEH": 9.97,
-  // melissa-and-doug#16 Melissa & Doug Cheery Lane Vehicle and Girl Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19494312626; sold by Walmart
+  // melissa-and-doug#16 Melissa & Doug Cheery Lane Vehicle and Girl Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19494312626; sold by Walmart
   "https://walmrt.us/4zDK9et": 9.97,
-  // melissa-and-doug#18 Melissa & Doug Wow! Sticker 24-Page Activity Pad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3336579085; sold by Walmart
+  // melissa-and-doug#18 Melissa & Doug Wow! Sticker 24-Page Activity Pad (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3336579085; sold by Walmart
   "https://walmrt.us/4l9bMs2": 9.97,
-  // melissa-and-doug#21 Melissa & Doug Farm Wooden Chunky Puzzle (8 Pcs) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24576179; sold by Walmart
+  // melissa-and-doug#21 Melissa & Doug Farm Wooden Chunky Puzzle (8 Pcs) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24576179; sold by Walmart
   "https://walmrt.us/3WYJGWE": 9.99,
-  // melissa-and-doug#27 Melissa & Doug Deluxe Wood Lacing Sneaker (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19505009; sold by Walmart
+  // melissa-and-doug#27 Melissa & Doug Deluxe Wood Lacing Sneaker (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19505009; sold by Walmart
   "https://walmrt.us/4fp8cq4": 10.99,
   // melissa-and-doug#28 Melissa & Doug Play to Go Cake & Cookies Set (same price, was dated 2026-11-24; other): JCPenney ppr5008499236 (id) ORIGINAL reg 10.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/ATblaALHl8b": 10.99,
   // melissa-and-doug#29 Melissa & Doug Strawberry Take-Along Baby Toy (same price, was dated 2026-11-24; other): JCPenney ppr5008499226 (id) ORIGINAL reg 10.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/qQZrjQHHl8b": 10.99,
-  // melissa-and-doug#30 Melissa & Doug Rollables Safari Friends (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 921925983; sold by Walmart
+  // melissa-and-doug#30 Melissa & Doug Rollables Safari Friends (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #921925983; sold by Walmart
   "https://walmrt.us/4j6XgOU": 11.17,
-  // melissa-and-doug#34 Melissa & Doug Wash and Dry Dish Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50372684; sold by Walmart
+  // melissa-and-doug#34 Melissa & Doug Wash and Dry Dish Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50372684; sold by Walmart
   "https://walmrt.us/3WUnDQR": 11.77,
-  // melissa-and-doug#39 Melissa & Doug Safari Wooden Chunky Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24576177; sold by Walmart
+  // melissa-and-doug#39 Melissa & Doug Safari Wooden Chunky Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24576177; sold by Walmart
   "https://walmrt.us/4tgjWAQ": 11.97,
-  // melissa-and-doug#42 Melissa & Doug Wooden Surprise Gift Box Infant Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 256796197; sold by Walmart
+  // melissa-and-doug#42 Melissa & Doug Wooden Surprise Gift Box Infant Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #256796197; sold by Walmart
   "https://walmrt.us/4j1OC5D": 12,
-  // melissa-and-doug#45 Melissa & Doug Deluxe Wooden Magnetic Responsibility Chart (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 33359769; sold by Walmart
+  // melissa-and-doug#45 Melissa & Doug Deluxe Wooden Magnetic Responsibility Chart (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #33359769; sold by Walmart
   "https://walmrt.us/4kAroom": 12.51,
-  // melissa-and-doug#51 Melissa & Doug Vehicles Wooden Chunky Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24576183; sold by Walmart
+  // melissa-and-doug#51 Melissa & Doug Vehicles Wooden Chunky Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24576183; sold by Walmart
   "https://walmrt.us/4eRYAUD": 12.99,
   // melissa-and-doug#53 Melissa & Doug See-Inside Alphabet Peg Puzzle (same price, was dated 2026-11-24; other): JCPenney ppr5007127975 (id) ORIGINAL reg 12.99; atp=True; Unavailable for Pickup / Available for Shipping
   "https://mavely.app.link/MR2Tf7EHl8b": 12.99,
-  // melissa-and-doug#55 Melissa & Doug Self-Correcting Wooden Number Puzzles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24870734; sold by Walmart
+  // melissa-and-doug#55 Melissa & Doug Self-Correcting Wooden Number Puzzles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24870734; sold by Walmart
   "https://walmrt.us/3X7C3Nu": 13.29,
-  // melissa-and-doug#66 Melissa & Doug 5-Piece Favorite Condiments Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 533982873; sold by Walmart
+  // melissa-and-doug#66 Melissa & Doug 5-Piece Favorite Condiments Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #533982873; sold by Walmart
   "https://walmrt.us/4jcSteK": 14.69,
-  // melissa-and-doug#68 Melissa & Doug Race Around the World Tracks Floor Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2878128346; sold by Walmart
+  // melissa-and-doug#68 Melissa & Doug Race Around the World Tracks Floor Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2878128346; sold by Walmart
   "https://walmrt.us/4l8WEeb": 14.97,
-  // melissa-and-doug#72 Melissa & Doug Rollables Farm Friends (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 670266055; sold by Walmart
+  // melissa-and-doug#72 Melissa & Doug Rollables Farm Friends (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #670266055; sold by Walmart
   "https://walmrt.us/4titZ8F": 14.99,
-  // melissa-and-doug#74 Melissa & Doug Tacos & Tortillas (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19459365578; sold by Walmart
+  // melissa-and-doug#74 Melissa & Doug Tacos & Tortillas (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19459365578; sold by Walmart
   "https://walmrt.us/4jhFoRH": 15,
-  // melissa-and-doug#80 Melissa & Doug Take-Along Tool Kit Wooden Construction Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 26676605; sold by Walmart
+  // melissa-and-doug#80 Melissa & Doug Take-Along Tool Kit Wooden Construction Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #26676605; sold by Walmart
   "https://walmrt.us/4tmlUjk": 15.69,
-  // melissa-and-doug#82 Melissa & Doug Poke-a-Dot Alphabet Learning Cards (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 709671544; sold by Walmart
+  // melissa-and-doug#82 Melissa & Doug Poke-a-Dot Alphabet Learning Cards (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #709671544; sold by Walmart
   "https://walmrt.us/4jifVaH": 15.85,
-  // melissa-and-doug#84 Melissa & Doug Flip Fish Soft Baby Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50368037; sold by Walmart
+  // melissa-and-doug#84 Melissa & Doug Flip Fish Soft Baby Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50368037; sold by Walmart
   "https://walmrt.us/4tj7FLW": 15.97,
-  // melissa-and-doug#85 Melissa & Doug Puzzle Storage Rack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 25276649; sold by Walmart
+  // melissa-and-doug#85 Melissa & Doug Puzzle Storage Rack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #25276649; sold by Walmart
   "https://walmrt.us/4lbhLMT": 15.99,
-  // melissa-and-doug#86 Melissa & Doug First Shapes Wooden Jumbo Peg Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 39353017; sold by Walmart
+  // melissa-and-doug#86 Melissa & Doug First Shapes Wooden Jumbo Peg Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #39353017; sold by Walmart
   "https://walmrt.us/4lbhNEv": 15.99,
   // melissa-and-doug#87 Melissa & Doug Ocean Tummy Time Triangle (same price, was dated 2026-11-24; other): JCPenney ppr5008499228 (id) ORIGINAL reg 15.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/XfaSe1FHl8b": 15.99,
-  // melissa-and-doug#92 Melissa & Doug Fresh Mart Grocery Store Companion Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 319059475; sold by Walmart
+  // melissa-and-doug#92 Melissa & Doug Fresh Mart Grocery Store Companion Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #319059475; sold by Walmart
   "https://walmrt.us/3V7n3Pa": 16.73,
-  // melissa-and-doug#94 Melissa & Doug Underwater 48-pc Jumbo Floor Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19563814587; sold by Walmart
+  // melissa-and-doug#94 Melissa & Doug Underwater 48-pc Jumbo Floor Puzzle (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19563814587; sold by Walmart
   "https://walmrt.us/4lbhPMD": 16.99,
-  // melissa-and-doug#95 Melissa & Doug Latches Wooden Activity Board (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 39356258; sold by Walmart
+  // melissa-and-doug#95 Melissa & Doug Latches Wooden Activity Board (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #39356258; sold by Walmart
   "https://walmrt.us/4AWXAau": 16.99,
-  // melissa-and-doug#101 Melissa & Doug Grill and Serve BBQ Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50382745; sold by Walmart
+  // melissa-and-doug#101 Melissa & Doug Grill and Serve BBQ Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50382745; sold by Walmart
   "https://walmrt.us/4zLmp8e": 17.49,
-  // melissa-and-doug#105 Melissa & Doug Extra-Thick Cardboard Building Blocks, 24 Blocks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19505363; sold by Walmart
+  // melissa-and-doug#105 Melissa & Doug Extra-Thick Cardboard Building Blocks, 24 Blocks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19505363; sold by Walmart
   "https://walmrt.us/4ClBgZp": 17.49,
-  // melissa-and-doug#109 Melissa & Doug Deluxe Pound-A-Peg (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 33359755; sold by Walmart
+  // melissa-and-doug#109 Melissa & Doug Deluxe Pound-A-Peg (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #33359755; sold by Walmart
   "https://walmrt.us/4jaYPgd": 17.99,
-  // melissa-and-doug#110 Melissa & Doug Wooden Triple-Layer Party Cake Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 44394700; sold by Walmart
+  // melissa-and-doug#110 Melissa & Doug Wooden Triple-Layer Party Cake Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #44394700; sold by Walmart
   "https://walmrt.us/3VJpLuo": 18.19,
-  // melissa-and-doug#112 Melissa & Doug Rollables Treehouse Twirl (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 575856535; sold by Walmart
+  // melissa-and-doug#112 Melissa & Doug Rollables Treehouse Twirl (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #575856535; sold by Walmart
   "https://walmrt.us/4kuSSvx": 18.59,
-  // melissa-and-doug#113 Melissa & Doug K's Kids 2 Pull-Back Vehicles Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15086265234; sold by Walmart
+  // melissa-and-doug#113 Melissa & Doug K's Kids 2 Pull-Back Vehicles Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15086265234; sold by Walmart
   "https://walmrt.us/3Va4hq8": 18.88,
-  // melissa-and-doug#118 Melissa & Doug Match and Roll Wooden Shape Sorter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50382491; sold by Walmart
+  // melissa-and-doug#118 Melissa & Doug Match and Roll Wooden Shape Sorter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50382491; sold by Walmart
   "https://walmrt.us/4tj8KU0": 18.89,
-  // melissa-and-doug#123 Melissa & Doug Ms. Rachel What to Wear Felt Activity Board (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 16507752566; sold by Walmart
+  // melissa-and-doug#123 Melissa & Doug Ms. Rachel What to Wear Felt Activity Board (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #16507752566; sold by Walmart
   "https://walmrt.us/4jaZDBL": 18.89,
   // melissa-and-doug#127 Melissa & Doug Mickey Mouse & Friends Vehicles Sound Puzzle (same price, was dated 2026-11-24; other): JCPenney ppr5008308243 (id) ORIGINAL reg 18.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/7huBpeJHl8b": 18.99,
-  // melissa-and-doug#129 Melissa & Doug 11-Piece Brew and Serve Wooden Coffee Maker Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50388302; sold by Walmart
+  // melissa-and-doug#129 Melissa & Doug 11-Piece Brew and Serve Wooden Coffee Maker Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50388302; sold by Walmart
   "https://walmrt.us/4lc2Y4E": 19.59,
-  // melissa-and-doug#133 Melissa & Doug Gingerbread Holiday Letters Play Set Reusable Craft Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20057700058; sold by Walmart
+  // melissa-and-doug#133 Melissa & Doug Gingerbread Holiday Letters Play Set Reusable Craft Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20057700058; sold by Walmart
   "https://walmrt.us/4tgjT88": 19.96,
-  // melissa-and-doug#134 Melissa & Doug Cheery Lane Vehicles Set with 3 Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18849821752; sold by Walmart
+  // melissa-and-doug#134 Melissa & Doug Cheery Lane Vehicles Set with 3 Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18849821752; sold by Walmart
   "https://walmrt.us/3Xv79Pf": 19.97,
-  // melissa-and-doug#135 Melissa & Doug Simmer & Stir Stovetop Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14613320159; sold by Walmart
+  // melissa-and-doug#135 Melissa & Doug Simmer & Stir Stovetop Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14613320159; sold by Walmart
   "https://walmrt.us/4tkgbuo": 19.97,
-  // melissa-and-doug#136 Melissa & Doug Classic Wooden Stacking Train (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 33359757; sold by Walmart
+  // melissa-and-doug#136 Melissa & Doug Classic Wooden Stacking Train (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #33359757; sold by Walmart
   "https://walmrt.us/4j1Oq6o": 19.97,
-  // melissa-and-doug#137 Melissa & Doug Pretend-to-Spend Toy Wallet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 982784582; sold by Walmart
+  // melissa-and-doug#137 Melissa & Doug Pretend-to-Spend Toy Wallet (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #982784582; sold by Walmart
   "https://walmrt.us/4thXHum": 19.99,
-  // melissa-and-doug#142 Melissa & Doug 11-Inch Baby Panda Plush Stuffed Animal (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 855053282; sold by 3rd-party seller
+  // melissa-and-doug#142 Melissa & Doug 11-Inch Baby Panda Plush Stuffed Animal (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #855053282; sold by 3rd-party seller
   "https://walmrt.us/3WQ72O7": 20.24,
-  // melissa-and-doug#153 Melissa & Doug Deluxe Wooden Stamp Set: Animals (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 569123148; sold by Walmart
+  // melissa-and-doug#153 Melissa & Doug Deluxe Wooden Stamp Set: Animals (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #569123148; sold by Walmart
   "https://walmrt.us/4tlYw5u": 21.99,
-  // melissa-and-doug#163 Melissa & Doug Feeding and Grooming Pet Care Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 727224444; sold by Walmart
+  // melissa-and-doug#163 Melissa & Doug Feeding and Grooming Pet Care Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #727224444; sold by Walmart
   "https://walmrt.us/3WUnFbr": 22.49,
-  // melissa-and-doug#173 Melissa & Doug Take-Along Wooden Doorbell Dollhouse (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24884644; sold by Walmart
+  // melissa-and-doug#173 Melissa & Doug Take-Along Wooden Doorbell Dollhouse (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24884644; sold by Walmart
   "https://walmrt.us/4j4q8IQ": 23.49,
-  // melissa-and-doug#177 Melissa & Doug Super Smile Dentist Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 238447840; sold by Walmart
+  // melissa-and-doug#177 Melissa & Doug Super Smile Dentist Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #238447840; sold by Walmart
   "https://walmrt.us/48GP7fj": 23.97,
-  // melissa-and-doug#179 Melissa & Doug 17-Piece Wooden Take-Along Tabletop Railroad and Trains (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 386514984; sold by Walmart
+  // melissa-and-doug#179 Melissa & Doug 17-Piece Wooden Take-Along Tabletop Railroad and Trains (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #386514984; sold by Walmart
   "https://walmrt.us/4j1OnYg": 24.49,
-  // melissa-and-doug#184 Melissa & Doug 100 Wood Blocks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24621006; sold by Walmart
+  // melissa-and-doug#184 Melissa & Doug 100 Wood Blocks (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24621006; sold by Walmart
   "https://walmrt.us/4tDxcjv": 24.97,
-  // melissa-and-doug#185 Melissa & Doug Fill and Roll Grocery Basket Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 941789837; sold by Walmart
+  // melissa-and-doug#185 Melissa & Doug Fill and Roll Grocery Basket Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #941789837; sold by Walmart
   "https://walmrt.us/4A2bxUl": 24.99,
   // melissa-and-doug#187 Melissa & Doug Match & Push Spinning Tops (same price, was dated 2026-11-24; other): JCPenney ppr5008499234 (id) ORIGINAL reg 24.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/2KY8H2LHl8b": 24.99,
-  // melissa-and-doug#188 Melissa & Doug Classic Toy Bead Maze (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50370671; sold by Walmart
+  // melissa-and-doug#188 Melissa & Doug Classic Toy Bead Maze (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50370671; sold by Walmart
   "https://walmrt.us/4fRfjYt": 25,
-  // melissa-and-doug#189 Melissa & Doug Disney Take-Along Safari Adventure Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17785052320; sold by Walmart
+  // melissa-and-doug#189 Melissa & Doug Disney Take-Along Safari Adventure Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17785052320; sold by Walmart
   "https://walmrt.us/4A5sMnz": 25,
-  // melissa-and-doug#190 Melissa & Doug Top & Bake Wooden Pizza Counter Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 453094338; sold by Walmart
+  // melissa-and-doug#190 Melissa & Doug Top & Bake Wooden Pizza Counter Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #453094338; sold by Walmart
   "https://walmrt.us/4zHNTvu": 25.1,
-  // melissa-and-doug#198 Melissa & Doug Wooden Beauty Salon Play Set with Vanity (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 991079067; sold by Walmart
+  // melissa-and-doug#198 Melissa & Doug Wooden Beauty Salon Play Set with Vanity (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #991079067; sold by Walmart
   "https://walmrt.us/4kAobVS": 26.73,
   // melissa-and-doug#199 Melissa & Doug Dinosaur Party Play Set (same price, was dated 2026-11-24; other): JCPenney ppr5007122928 (id) ORIGINAL reg 26.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/OpLVeyFHl8b": 26.99,
-  // melissa-and-doug#201 Melissa & Doug Dust! Sweep! Mop! Cleaning Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50378796; sold by Walmart
+  // melissa-and-doug#201 Melissa & Doug Dust! Sweep! Mop! Cleaning Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50378796; sold by Walmart
   "https://walmrt.us/4zHNTeY": 27.97,
-  // melissa-and-doug#202 Melissa & Doug Bead Sequencing Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 33664060; sold by Walmart
+  // melissa-and-doug#202 Melissa & Doug Bead Sequencing Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #33664060; sold by Walmart
   "https://walmrt.us/4fTrW5k": 27.99,
-  // melissa-and-doug#203 Melissa & Doug Sushi Slicing Wooden Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17387199; sold by Walmart
+  // melissa-and-doug#203 Melissa & Doug Sushi Slicing Wooden Play Food Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17387199; sold by Walmart
   "https://walmrt.us/4eWInO0": 27.99,
-  // melissa-and-doug#215 Melissa & Doug GO Tots Wooden Barnyard Tumble (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 536929836; sold by Walmart
+  // melissa-and-doug#215 Melissa & Doug GO Tots Wooden Barnyard Tumble (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #536929836; sold by Walmart
   "https://walmrt.us/4A971nd": 29.83,
-  // melissa-and-doug#218 Melissa & Doug Pediatric Nurse Costume Role Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50378777; sold by Walmart
+  // melissa-and-doug#218 Melissa & Doug Pediatric Nurse Costume Role Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50378777; sold by Walmart
   "https://walmrt.us/4AWdt0P": 29.99,
   // melissa-and-doug#224 Melissa & Doug Wooden Trailer & Excavator (same price, was dated 2026-11-24; other): JCPenney ppr5007122097 (id) ORIGINAL reg 30.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/gfDFSaKHl8b": 30.99,
   // melissa-and-doug#225 Melissa & Doug K's Kids Fish & Count Game (same price, was dated 2026-11-24; other): JCPenney ppr5008299133 (id) ORIGINAL reg 30.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/P8AlOGJHl8b": 30.99,
-  // melissa-and-doug#228 Melissa & Doug Rollables Wooden Ocean Slide (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 373006521; sold by Walmart
+  // melissa-and-doug#228 Melissa & Doug Rollables Wooden Ocean Slide (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #373006521; sold by Walmart
   "https://walmrt.us/4AM2pTI": 31.49,
-  // melissa-and-doug#229 Melissa & Doug PAW Patrol Pup Pack Backpack Role Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 451980136; sold by Walmart
+  // melissa-and-doug#229 Melissa & Doug PAW Patrol Pup Pack Backpack Role Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #451980136; sold by Walmart
   "https://walmrt.us/4jz0E6y": 31.84,
-  // melissa-and-doug#236 Melissa & Doug Lemonade Pretend Play Food and Drink Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2783585685; sold by Walmart
+  // melissa-and-doug#236 Melissa & Doug Lemonade Pretend Play Food and Drink Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2783585685; sold by Walmart
   "https://walmrt.us/3VftzU0": 34.95,
-  // melissa-and-doug#239 Melissa & Doug Chomp and Clack Alligator Push Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 29760346; sold by Walmart
+  // melissa-and-doug#239 Melissa & Doug Chomp and Clack Alligator Push Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #29760346; sold by Walmart
   "https://walmrt.us/4iYKROh": 37.49,
-  // melissa-and-doug#246 Melissa & Doug Deluxe Sparkle & Shine Cleaning Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 369468828; sold by Walmart
+  // melissa-and-doug#246 Melissa & Doug Deluxe Sparkle & Shine Cleaning Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #369468828; sold by Walmart
   "https://walmrt.us/3VMqFX1": 39.49,
-  // melissa-and-doug#247 Melissa & Doug Vroom & Zoom Interactive Wooden Dashboard (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 229921635; sold by Walmart
+  // melissa-and-doug#247 Melissa & Doug Vroom & Zoom Interactive Wooden Dashboard (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #229921635; sold by Walmart
   "https://walmrt.us/4eYHhBf": 40.79,
   // melissa-and-doug#249 Melissa & Doug PAW Patrol See & Spell Pup Pad (same price, was dated 2026-11-24; other): JCPenney ppr5008499270 (id) ORIGINAL reg 41.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/qy5UNkIHl8b": 41.99,
-  // melissa-and-doug#250 Melissa & Doug Wooden Slice & Stack Sandwich Counter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 666910623; sold by Walmart
+  // melissa-and-doug#250 Melissa & Doug Wooden Slice & Stack Sandwich Counter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #666910623; sold by Walmart
   "https://walmrt.us/4APZ0Dt": 41.99,
-  // melissa-and-doug#256 Melissa & Doug x Van Leeuwen Wooden Ice Cream Counter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20871708099; sold by 3rd-party seller
+  // melissa-and-doug#256 Melissa & Doug x Van Leeuwen Wooden Ice Cream Counter (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20871708099; sold by 3rd-party seller
   "https://walmrt.us/4tmlTvM": 45.49,
   // melissa-and-doug#260 Melissa & Doug Hop & Count Hopscotch Rug (same price, was dated 2026-11-24; other): JCPenney ppr5008299165 (id) ORIGINAL reg 48.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/Ymyy14KHl8b": 48.99,
-  // melissa-and-doug#275 Melissa & Doug Jet Pilot Interactive Dashboard Wooden Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2863391708; sold by Walmart
+  // melissa-and-doug#275 Melissa & Doug Jet Pilot Interactive Dashboard Wooden Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2863391708; sold by Walmart
   "https://walmrt.us/4l9bNfA": 78.64,
   // melissa-and-doug#277 Melissa & Doug Sort, Stock, Select Wooden Vending Machine (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-6887094 search card: $85.99 price
   "https://go.shopmy.us/p-110717653": 85.99,
-  // melissa-and-doug#280 Melissa & Doug Modern Wooden Multi-Level Dollhouse (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 589214256; sold by Walmart
+  // melissa-and-doug#280 Melissa & Doug Modern Wooden Multi-Level Dollhouse (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #589214256; sold by Walmart
   "https://walmrt.us/4fUpwDx": 97.99,
-  // melissa-and-doug#287 Melissa & Doug Giant Striped Zebra (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 24930826; sold by Walmart
+  // melissa-and-doug#287 Melissa & Doug Giant Striped Zebra (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #24930826; sold by Walmart
   "https://walmrt.us/4eUxWKT": 131.99,
-  // melissa-and-doug#291 Melissa & Doug Chef's Wooden Play Kitchen (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 50372660; sold by Walmart
+  // melissa-and-doug#291 Melissa & Doug Chef's Wooden Play Kitchen (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #50372660; sold by Walmart
   "https://walmrt.us/4j1wkBw": 139.99,
-  // melissa-and-doug#292 Melissa & Doug Fresh Mart Grocery Store (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 967186423; sold by Walmart
+  // melissa-and-doug#292 Melissa & Doug Fresh Mart Grocery Store (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #967186423; sold by Walmart
   "https://walmrt.us/4thFwoR": 147.49,
-  // melissa-and-doug#293 Melissa & Doug Wooden Get Well Doctor Activity Center (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 278872921; sold by Walmart
+  // melissa-and-doug#293 Melissa & Doug Wooden Get Well Doctor Activity Center (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #278872921; sold by Walmart
   "https://walmrt.us/4fp8b5u": 160.99,
-  // melissa-and-doug#295 Melissa & Doug Animal Care Veterinarian and Groomer Activity Center (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 950252368; sold by Walmart
+  // melissa-and-doug#295 Melissa & Doug Animal Care Veterinarian and Groomer Activity Center (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #950252368; sold by Walmart
   "https://walmrt.us/4lh8Md4": 181.99,
   // minecraft#10 Colgate Minecraft Kids Toothbrush (same price, was dated 2026-11-24; amazon-r2): title: Colgate Kids Battery Powered Minec; avail: Y
   "https://www.amazon.com/dp/B0CFFZ389Y?tag=louisianahelpr-20": 5.42,
   // minecraft#18 Minecraft Boys' Pixel Creeper Tee (Black) (same price, was dated 2026-11-24; other): JCPenney ppr5008410935 (id) CLEARANCE reg 16.0; atp=True; Unavailable for Pickup / Available for Shipping
   "https://mavely.app.link/SfM8MppHl8b": 6.99,
-  // minecraft#20 Minecraft Official Survival Sticker Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 644858005; sold by Walmart
+  // minecraft#20 Minecraft Official Survival Sticker Book (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #644858005; sold by Walmart
   "https://walmrt.us/3URGr2B": 7.33,
-  // minecraft#23 Ravensburger Minecraft Explorers Card Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5478609230; sold by Walmart
+  // minecraft#23 Ravensburger Minecraft Explorers Card Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5478609230; sold by Walmart
   "https://walmrt.us/4tk2jjP": 7.88,
-  // minecraft#36 Minecraft "TNT CREEPER" Unisex Child LCD Watch (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 833903375; sold by Walmart
+  // minecraft#36 Minecraft "TNT CREEPER" Unisex Child LCD Watch (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #833903375; sold by Walmart
   "https://walmrt.us/4ANde7Z": 9.48,
-  // minecraft#38 Minecraft Pig Plush, 8 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 192378118; sold by Walmart
+  // minecraft#38 Minecraft Pig Plush, 8 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #192378118; sold by Walmart
   "https://walmrt.us/4jAj8n9": 9.97,
-  // minecraft#42 Minecraft Kid's Green Sunglasses and Wallet Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5571880222; sold by Walmart
+  // minecraft#42 Minecraft Kid's Green Sunglasses and Wallet Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5571880222; sold by Walmart
   "https://walmrt.us/4CrzB4M": 9.97,
-  // minecraft#59 Minecraft Netherite Sword Role-Play Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 314610390; sold by Walmart
+  // minecraft#59 Minecraft Netherite Sword Role-Play Toy (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #314610390; sold by Walmart
   "https://walmrt.us/4CiSV45": 10.97,
-  // minecraft#60 Minecraft Boys Knit Beanie and Gloves Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19630100064; sold by Walmart
+  // minecraft#60 Minecraft Boys Knit Beanie and Gloves Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19630100064; sold by Walmart
   "https://walmrt.us/4zDK0Yt": 10.98,
-  // minecraft#65 Minecraft Boys 3-Piece Creeper Pants Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5494113389; sold by 3rd-party seller
+  // minecraft#65 Minecraft Boys 3-Piece Creeper Pants Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5494113389; sold by 3rd-party seller
   "https://walmrt.us/4jz1ct8": 11.5,
   // minecraft#75 Minecraft Creeper Book Light (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7765144 search card: $12.99 Sale
   "https://go.shopmy.us/p-110891256": 12.99,
-  // minecraft#80 Minecraft Chicken Fidget Spinner Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5089154269; sold by 3rd-party seller
+  // minecraft#80 Minecraft Chicken Fidget Spinner Action Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5089154269; sold by 3rd-party seller
   "https://walmrt.us/4tkcNja": 13.97,
-  // minecraft#81 Minecraft Kids Silk Touch Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2811117550; sold by Walmart
+  // minecraft#81 Minecraft Kids Silk Touch Throw Blanket, 46 x 60 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2811117550; sold by Walmart
   "https://walmrt.us/4AM2irg": 13.97,
-  // minecraft#86 Minecraft Chicken Jockey Backpack, 17 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20063909724; sold by Walmart
+  // minecraft#86 Minecraft Chicken Jockey Backpack, 17 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20063909724; sold by Walmart
   "https://walmrt.us/4jasje9": 14.97,
-  // minecraft#93 Minecraft Boys Creeper Cosplay Hoodie (4-18) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19519002341; sold by Walmart
+  // minecraft#93 Minecraft Boys Creeper Cosplay Hoodie (4-18) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19519002341; sold by Walmart
   "https://walmrt.us/4eTrwLX": 15.98,
-  // minecraft#94 Minecraft Creeper Sock Slippers for Kids (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1100726179; sold by 3rd-party seller
+  // minecraft#94 Minecraft Creeper Sock Slippers for Kids (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1100726179; sold by 3rd-party seller
   "https://walmrt.us/49k1r5i": 15.99,
-  // minecraft#96 Minecraft Redstone Sticky Piston Trap Set with Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18694650200; sold by Walmart
+  // minecraft#96 Minecraft Redstone Sticky Piston Trap Set with Figure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18694650200; sold by Walmart
   "https://walmrt.us/4tlQdGL": 16.19,
-  // minecraft#104 Minecraft Little & Big Boys EVA Clogs (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 8173673929; sold by Walmart
+  // minecraft#104 Minecraft Little & Big Boys EVA Clogs (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #8173673929; sold by Walmart
   "https://walmrt.us/4zDK36B": 16.98,
   // minecraft#106 Nerf Minecraft Diamond Pickaxe Dart Blaster (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8444025 search card: $17.24 Sale
   "https://go.shopmy.us/p-110886333": 17.24,
   // minecraft#107 Nerf Minecraft Firebrand Blaster (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-6735201 search card: $17.24 Sale
   "https://go.shopmy.us/p-110891064": 17.24,
-  // minecraft#108 Minecraft Boys Fleece Hoodie and Jogger Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 705898573; sold by 3rd-party seller
+  // minecraft#108 Minecraft Boys Fleece Hoodie and Jogger Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #705898573; sold by 3rd-party seller
   "https://walmrt.us/4zLIKTc": 17.99,
-  // minecraft#113 Minecraft Nano Metalfigs Die-Cast 12-Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19009812686; sold by Walmart
+  // minecraft#113 Minecraft Nano Metalfigs Die-Cast 12-Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19009812686; sold by Walmart
   "https://walmrt.us/3VIUhVe": 19.97,
-  // minecraft#116 Crayola Minecraft Sculpt and Play Craft Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18717005695; sold by Walmart
+  // minecraft#116 Crayola Minecraft Sculpt and Play Craft Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18717005695; sold by Walmart
   "https://walmrt.us/3WMy353": 19.98,
   // minecraft#118 Minecraft Ultimate Bundle Creeper Interactive Playset (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8328151 search card: $19.99 Sale
   "https://go.shopmy.us/p-110885953": 19.99,
   // minecraft#122 Minecraft Creeper Survival Mode Boys' Sweatshirt (8-20) (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7714734 search card: $19.99 Sale; $11.99 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110890880": 19.99,
-  // minecraft#123 Minecraft Kids Molded Clog (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15678464885; sold by 3rd-party seller
+  // minecraft#123 Minecraft Kids Molded Clog (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15678464885; sold by 3rd-party seller
   "https://walmrt.us/4zAdOVD": 19.99,
   // minecraft#125 Minecraft Boys' Creeper Face Tee (Black) (same price, was dated 2026-11-24; other): JCPenney ppr5008176992 (id) ORIGINAL reg 20.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/HvqL15oHl8b": 20,
-  // minecraft#127 Minecraft Dennis the Wolf Plush Toy, 8-inch (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item 11859910291; sold by 3rd-party seller
+  // minecraft#127 Minecraft Dennis the Wolf Plush Toy, 8-inch (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item #11859910291; sold by 3rd-party seller
   "https://walmrt.us/4jBVc2Q": 20.99,
-  // minecraft#132 Minecraft Action Figures and Accessories 2-Pack, 3.25 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 424339987; sold by Walmart
+  // minecraft#132 Minecraft Action Figures and Accessories 2-Pack, 3.25 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #424339987; sold by Walmart
   "https://walmrt.us/4tgCRvs": 21.48,
-  // minecraft#137 Minecraft Mining Sand Dig Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19632662297; sold by Walmart
+  // minecraft#137 Minecraft Mining Sand Dig Kit (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19632662297; sold by Walmart
   "https://walmrt.us/48Ay92j": 22.97,
-  // minecraft#138 Minecraft Light-Up 17 in Backpack and Lunch Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5630960498; sold by Walmart
+  // minecraft#138 Minecraft Light-Up 17 in Backpack and Lunch Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5630960498; sold by Walmart
   "https://walmrt.us/4eWIcCk": 22.97,
   // minecraft#146 Minecraft Boys' Happy Birthday Tee (Black) (same price, was dated 2026-11-24; other): JCPenney ppr5008237560 (id) ORIGINAL reg 24.0; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/MSqeR4qHl8b": 24,
-  // minecraft#150 Minecraft Wolf Light, 5.6in 3D Color Changing Lamp (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15353305321; sold by Walmart
+  // minecraft#150 Minecraft Wolf Light, 5.6in 3D Color Changing Lamp (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15353305321; sold by Walmart
   "https://walmrt.us/4CCuuyK": 24.68,
-  // minecraft#156 Minecraft Creeper Boys Basketball Tank and Shorts Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5574320290; sold by 3rd-party seller
+  // minecraft#156 Minecraft Creeper Boys Basketball Tank and Shorts Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5574320290; sold by 3rd-party seller
   "https://walmrt.us/4fMji8D": 24.99,
-  // minecraft#175 Minecraft Boy's Short Sleeve T-Shirt 4-Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17074165519; sold by 3rd-party seller
+  // minecraft#175 Minecraft Boy's Short Sleeve T-Shirt 4-Pack (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17074165519; sold by 3rd-party seller
   "https://walmrt.us/4A1GGXT": 29.99,
-  // minecraft#177 Minecraft Little Boys' Varsity Bomber Jacket Teal Black (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20442817642; sold by 3rd-party seller
+  // minecraft#177 Minecraft Little Boys' Varsity Bomber Jacket Teal Black (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20442817642; sold by 3rd-party seller
   "https://walmrt.us/4eYH7d7": 29.99,
-  // minecraft#187 LEGO Minecraft The Fox (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17067319823; sold by Walmart
+  // minecraft#187 LEGO Minecraft The Fox (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17067319823; sold by Walmart
   "https://walmrt.us/4Ah44Rp": 31.99,
   // minecraft#194 Minecraft Little Boys Creeper Fleece Pullover Hoodie and Pants Set (same price, was dated 2026-11-24; shopmyBC): Macy's ID 19340911
   "https://go.shopmy.us/p-110916548": 35,
@@ -2583,19 +2583,19 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110918186": 36.99,
   // minecraft#199 Minecraft Standard Edition (PlayStation 5) (same price, was dated 2026-11-24; shopmyBC): Macy's ID 23825697
   "https://go.shopmy.us/p-110917864": 39.99,
-  // minecraft#202 Minecraft Creeper Faux Leather Moto Jacket (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18391252162; sold by 3rd-party seller
+  // minecraft#202 Minecraft Creeper Faux Leather Moto Jacket (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18391252162; sold by 3rd-party seller
   "https://walmrt.us/4A6EnD5": 39.99,
-  // minecraft#204 Minecraft Compressed Foam Lounge Chair, Green (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19701307468; sold by Walmart
+  // minecraft#204 Minecraft Compressed Foam Lounge Chair, Green (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19701307468; sold by Walmart
   "https://walmrt.us/3VGz8uR": 42.44,
   // minecraft#206 adidas x Minecraft Pro Little Kid Shoes (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7988954 search card: $45.00 Sale
   "https://go.shopmy.us/p-110890720": 45,
-  // minecraft#208 LEGO Minecraft Mini Biomes (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17066851878; sold by Walmart
+  // minecraft#208 LEGO Minecraft Mini Biomes (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17066851878; sold by Walmart
   "https://walmrt.us/3VH9GW2": 47.95,
-  // minecraft#215 Minecraft Bed-in-a-Bag Full Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 852184923; sold by 3rd-party seller
+  // minecraft#215 Minecraft Bed-in-a-Bag Full Bedding Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #852184923; sold by 3rd-party seller
   "https://walmrt.us/4Ah46bZ": 59.99,
   // minecraft#220 LEGO Minecraft Evoker Village Attack 21596 (same price, was dated 2026-11-24; shopmyBC): Macy's ID 26415540
   "https://go.shopmy.us/p-110918280": 89.99,
-  // minecraft#222 Dynacraft Minecraft 18 in BMX Bike (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2938484028; sold by Walmart
+  // minecraft#222 Dynacraft Minecraft 18 in BMX Bike (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2938484028; sold by Walmart
   "https://walmrt.us/3VH9Ht4": 138,
   // monster-jam#5 Monster Jam Grave Digger 1:64 Die-Cast Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4l9xPib": 3.88,
@@ -2613,19 +2613,19 @@ export const PRICES_1201 = {
   "https://walmrt.us/3XuX44R": 7,
   // monster-jam#39 Monster Jam El Toro Loco Truck + Dirt Bike 2-Pack, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/48BNmAc": 8.97,
-  // monster-jam#40 Monster Jam Megalodon Truck + Dirt Bike 2-Pack, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18646722373; sold by Walmart
+  // monster-jam#40 Monster Jam Megalodon Truck + Dirt Bike 2-Pack, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18646722373; sold by Walmart
   "https://walmrt.us/4ASkmjI": 8.97,
-  // monster-jam#41 Monster Jam Sparkle Smash Truck + Dirt Bike 2-Pack, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18653723478; sold by Walmart
+  // monster-jam#41 Monster Jam Sparkle Smash Truck + Dirt Bike 2-Pack, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18653723478; sold by Walmart
   "https://walmrt.us/4lc3tM4": 8.97,
   // monster-jam#51 Monster Jam Ultimate Coloring Book Set (Imagine Ink, mini coloring book, 100+ stickers) (same price, was dated 2026-11-24; amazon-r2): title: Monster Jam Ultimate Coloring Book; avail: Y
   "https://www.amazon.com/dp/B0BB82BYJ8?tag=louisianahelpr-20": 9.99,
-  // monster-jam#63 Monster Jam Mini Jams Barnacle Blaster Ship Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18516106662; sold by Walmart
+  // monster-jam#63 Monster Jam Mini Jams Barnacle Blaster Ship Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18516106662; sold by Walmart
   "https://walmrt.us/4tkvkMh": 10.97,
   // monster-jam#67 Monster Jam Aftershock 1:64 Die-Cast Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4eXZIWR": 11.49,
-  // monster-jam#68 Monster Jam Mini Jams Crash & Crumble Skull Escape Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17295520633; sold by Walmart
+  // monster-jam#68 Monster Jam Mini Jams Crash & Crumble Skull Escape Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17295520633; sold by Walmart
   "https://walmrt.us/4AVkyyE": 11.61,
-  // monster-jam#72 Monster Jam Grave Digger Plush Truck with Sound, 7 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17061307342; sold by Walmart
+  // monster-jam#72 Monster Jam Grave Digger Plush Truck with Sound, 7 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17061307342; sold by Walmart
   "https://walmrt.us/49fqpms": 11.88,
   // monster-jam#73 Monster Jam Jurassic Attack 1:64 Die-Cast Truck with Bonus Accessory (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4jhurj3": 11.9,
@@ -2639,11 +2639,11 @@ export const PRICES_1201 = {
   "https://walmrt.us/3X31FLt": 14.76,
   // monster-jam#87 Monster Jam Grave Digger Toddler Clogs (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4fPp09M": 14.98,
-  // monster-jam#90 Monster Jam Grave Digger 1:64 Remote Control Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14487874602; sold by Walmart
+  // monster-jam#90 Monster Jam Grave Digger 1:64 Remote Control Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14487874602; sold by Walmart
   "https://walmrt.us/4zLGjzH": 14.99,
   // monster-jam#93 Monster Jam 1:64 Truck 4-Pack + 3 Bonus Mini Jams (Walmart Christmas exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4zykdRb": 15,
-  // monster-jam#95 Monster Jam Mini Jams Megalodon Mad Hog Chomper (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 8386354058; sold by Walmart
+  // monster-jam#95 Monster Jam Mini Jams Megalodon Mad Hog Chomper (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #8386354058; sold by Walmart
   "https://walmrt.us/4kAoHDi": 15,
   // monster-jam#97 Monster Jam Grave Digger 1:72 Mini Truck Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/4eQ8iXI": 15.7,
@@ -2655,13 +2655,13 @@ export const PRICES_1201 = {
   "https://walmrt.us/4ALNPvs": 16.98,
   // monster-jam#107 Monster Jam Megalodon vs. Pirate's Curse Color-Changing Trucks, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/3VfRjXU": 17.59,
-  // monster-jam#112 Monster Jam El Toro Loco Venom Velocity Scorpion Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5916674860; sold by Walmart
+  // monster-jam#112 Monster Jam El Toro Loco Venom Velocity Scorpion Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5916674860; sold by Walmart
   "https://walmrt.us/4eYcEvT": 18.81,
   // monster-jam#113 Monster Jam Boys' T-Shirt and Wash Shorts Set (same price, was dated 2026-11-24; other): JCPenney ppm6100210535 (id) SALE reg 39.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/LE0TRUKCl8b": 18.99,
   // monster-jam#119 Monster Jam Monster Mutt Rottweiler vs. Scooby-Doo Color-Changing Trucks, 1:64 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/3X7gk8m": 19.89,
-  // monster-jam#120 Monster Jam Marvel Amazing Spider-Man RC Truck, 1:24 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14678850369; sold by Walmart
+  // monster-jam#120 Monster Jam Marvel Amazing Spider-Man RC Truck, 1:24 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14678850369; sold by Walmart
   "https://walmrt.us/3UQ6YNJ": 19.97,
   // monster-jam#122 Eurographics Monster Jam Grave Digger 100-Piece Puzzle and Lunch Box (same price, was dated 2026-11-24; other): JCPenney ppr5008568855 (id) ORIGINAL reg 19.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/tewNJ84Cl8b": 19.99,
@@ -2677,7 +2677,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4jht3g9": 21.59,
   // monster-jam#140 Monster Jam Dueling Dragon Playset with Exclusive Truck (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4zGDaBo": 22.24,
-  // monster-jam#143 Monster Jam El Toro Loco Long Jump Playset (Walmart exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14769360211; sold by Walmart
+  // monster-jam#143 Monster Jam El Toro Loco Long Jump Playset (Walmart exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14769360211; sold by Walmart
   "https://walmrt.us/4kADo9f": 22.88,
   // monster-jam#145 Monster Jam Boys' Birthday T-Shirt (Birthday Jammer) (same price, was dated 2026-11-24; other): JCPenney ppm6100048695 (id) SALE reg 41.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/yjx77O3Cl8b": 22.99,
@@ -2706,7 +2706,7 @@ export const PRICES_1201 = {
   // monster-jam#214 Monster Jam Boys' 2-Piece Tee and Pants Set (same price, was dated 2026-11-24; other): JCPenney ppm6100035235 (id) SALE reg 60.99; atp=True; Online Only / Available for Shipping
   // monster-jam#222 Monster Jam Boys' Long Sleeve Rash Guard and Swim Trunks Set (same price, was dated 2026-11-24; other): JCPenney ppm6100099876 (id) SALE reg 74.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/mF67yh4Cl8b": 36.49,
-  // monster-jam#228 Monster Jam JCB Digatron RC Truck with Lights, 1:15 (Walmart exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14762369340; sold by Walmart
+  // monster-jam#228 Monster Jam JCB Digatron RC Truck with Lights, 1:15 (Walmart exclusive) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14762369340; sold by Walmart
   "https://walmrt.us/4tlQVUr": 39.97,
   // monster-jam#233 Josmo Boys Monster Jam Square Closed Toe Slip-On Shoe (same price, was dated 2026-11-24; other): JCPenney ppr5008717659 (id) ORIGINAL reg 39.99; atp=True; Online Only / Available for Shipping
   "https://mavely.app.link/7p9W9icDl8b": 39.99,
@@ -2720,97 +2720,97 @@ export const PRICES_1201 = {
   "https://walmrt.us/4CmXz0L": 77,
   // monster-jam#268 Xuanlur 24V 2-Seater Ride-On with Remote (monster-truck style dinosaur UTV) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; sold by 3rd-party seller
   "https://walmrt.us/48DvqoI": 269.99,
-  // numberblocks#0 Numberblocks One and Two Bike Adventure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2124691213; sold by Walmart
+  // numberblocks#0 Numberblocks One and Two Bike Adventure (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2124691213; sold by Walmart
   "https://walmrt.us/48B14TV": 7.51,
-  // numberblocks#1 Numberblocks Playing Cards Math Games (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5226743500; sold by Walmart
+  // numberblocks#1 Numberblocks Playing Cards Math Games (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5226743500; sold by Walmart
   "https://walmrt.us/4AWbTMr": 7.52,
-  // numberblocks#2 Numberblock One Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2175853669; sold by Walmart
+  // numberblocks#2 Numberblock One Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2175853669; sold by Walmart
   "https://walmrt.us/3Xv5t8p": 7.99,
-  // numberblocks#3 Numberblocks Four and The Terrible Twos Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2530028770; sold by Walmart
+  // numberblocks#3 Numberblocks Four and The Terrible Twos Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2530028770; sold by Walmart
   "https://walmrt.us/4ASypWb": 8,
-  // numberblocks#4 Numberblocks: Countdown to Bed (Board Book) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5331909197; sold by Walmart
+  // numberblocks#4 Numberblocks: Countdown to Bed (Board Book) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5331909197; sold by Walmart
   "https://walmrt.us/4jeqnQz": 9.99,
-  // numberblocks#5 Numberblocks Thirteen and Fourteen Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15913616081; sold by Walmart
+  // numberblocks#5 Numberblocks Thirteen and Fourteen Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15913616081; sold by Walmart
   "https://walmrt.us/48GP2s1": 10,
-  // numberblocks#6 Numberblocks Sensory Bubble Poppers (Set of 10) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15053110141; sold by Walmart
+  // numberblocks#6 Numberblocks Sensory Bubble Poppers (Set of 10) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15053110141; sold by Walmart
   "https://walmrt.us/3Xv5Dg1": 10,
-  // numberblocks#8 Numberblocks Sequencing Puzzle Set (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item 1234885413; sold by Walmart
+  // numberblocks#8 Numberblocks Sequencing Puzzle Set (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; name-matched item #1234885413; sold by Walmart
   "https://walmrt.us/4A1wHlq": 10.99,
   // numberblocks#10 hand2mind Numberblocks Memory Match Game (same price, was dated 2026-11-26; amazon-r2): title: hand2mind Numberblocks Memory Matc; avail: Y
   "https://www.amazon.com/dp/B0BMQWTHF8?tag=louisianahelpr-20": 11.99,
-  // numberblocks#11 Numberblocks Six Playful Pal Plush, 11" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15046202201; sold by Walmart
+  // numberblocks#11 Numberblocks Six Playful Pal Plush, 11" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15046202201; sold by Walmart
   "https://walmrt.us/4fUnF1x": 12,
-  // numberblocks#13 Numberblocks Puzzles and Games (Red Level Workbook) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 19730760234; sold by 3rd-party seller
+  // numberblocks#13 Numberblocks Puzzles and Games (Red Level Workbook) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #19730760234; sold by 3rd-party seller
   "https://walmrt.us/4iW8MxO": 12.89,
-  // numberblocks#15 Numberblocks Friends Eleven and Twelve Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15069915718; sold by Walmart
+  // numberblocks#15 Numberblocks Friends Eleven and Twelve Figures (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15069915718; sold by Walmart
   "https://walmrt.us/48F1YyI": 12.97,
   // numberblocks#16 Mighty Mojo Numberblocks 5 Foot Poster (same price, was dated 2026-11-26; amazon-r2): title: Mighty Mojo Numberblocks 5 Foot Po; avail: Y
   "https://www.amazon.com/dp/B0HCPNY45L?tag=louisianahelpr-20": 12.99,
-  // numberblocks#17 Numberblocks Counting Puzzle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1936289858; sold by Walmart
+  // numberblocks#17 Numberblocks Counting Puzzle Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1936289858; sold by Walmart
   "https://walmrt.us/4ARE8vx": 13.66,
-  // numberblocks#18 Numberblocks Rainbow Counting Bus (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 12905115553; sold by Walmart
+  // numberblocks#18 Numberblocks Rainbow Counting Bus (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #12905115553; sold by Walmart
   "https://walmrt.us/48EohEE": 13.99,
-  // numberblocks#20 Numberblocks Nine Playful Pal Plush, 11" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14991622732; sold by Walmart
+  // numberblocks#20 Numberblocks Nine Playful Pal Plush, 11" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14991622732; sold by Walmart
   "https://walmrt.us/4APEdzI": 14.99,
   // numberblocks#21 Numberblocks Friends One to Five Figure Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-6173790 search card: $14.99 Sale
   "https://go.shopmy.us/p-110724437": 14.99,
-  // numberblocks#23 Numberblocks One and Two Playful Pals Plush (5" and 8") (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2948138703; sold by Walmart
+  // numberblocks#23 Numberblocks One and Two Playful Pals Plush (5" and 8") (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2948138703; sold by Walmart
   "https://walmrt.us/4jakZ0D": 15,
   // numberblocks#24 Mighty Mojo Numberblocks Treat Boxes, 10 Pack (same price, was dated 2026-11-26; amazon-r2): title: Mighty Mojo Numberblocks 10 Treat; avail: Y
   "https://www.amazon.com/dp/B0HC4SWK86?tag=louisianahelpr-20": 15.99,
-  // numberblocks#25 Sing-Along Numberblock Five Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3955662724; sold by Walmart
+  // numberblocks#25 Sing-Along Numberblock Five Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3955662724; sold by Walmart
   "https://walmrt.us/4AWWzPI": 16.99,
-  // numberblocks#26 Numberblocks Dominoes Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15023271021; sold by Walmart
+  // numberblocks#26 Numberblocks Dominoes Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15023271021; sold by Walmart
   "https://walmrt.us/4A1F7Jv": 16.99,
-  // numberblocks#27 Numberblocks Puzzle Solver Logic Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6312254283; sold by Walmart
+  // numberblocks#27 Numberblocks Puzzle Solver Logic Game (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6312254283; sold by Walmart
   "https://walmrt.us/49hdctk": 16.99,
-  // numberblocks#28 Numberblocks One to Five Sensory Bottles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6314416521; sold by Walmart
+  // numberblocks#28 Numberblocks One to Five Sensory Bottles (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6314416521; sold by Walmart
   "https://walmrt.us/4ATQVO9": 17.49,
-  // numberblocks#30 Numberblocks Annual (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20429259783; sold by 3rd-party seller
+  // numberblocks#30 Numberblocks Annual (Hardcover) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20429259783; sold by 3rd-party seller
   "https://walmrt.us/4eWyJeb": 18.37,
   // numberblocks#31 Numberblocks Friends Six to Ten Figure Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8429537 search card: $18.74 Sale
   "https://go.shopmy.us/p-110724455": 18.74,
   // numberblocks#32 Numberblocks 1-10 MathLink Cubes Activity Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-5809658 search card: $18.74 Sale
   "https://go.shopmy.us/p-110724429": 18.74,
-  // numberblocks#35 Hot Dots Numberblocks Workbook and Pen, Numbers 1-10 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1754521202; sold by Walmart
+  // numberblocks#35 Hot Dots Numberblocks Workbook and Pen, Numbers 1-10 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1754521202; sold by Walmart
   "https://walmrt.us/4ATQWlb": 19.59,
-  // numberblocks#36 Numberblocks Sing and Record Music Player (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17768520266; sold by Walmart
+  // numberblocks#36 Numberblocks Sing and Record Music Player (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17768520266; sold by Walmart
   "https://walmrt.us/4AViaYI": 19.79,
-  // numberblocks#37 Numberblocks Mini Vehicles Six to Ten Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17782505435; sold by Walmart
+  // numberblocks#37 Numberblocks Mini Vehicles Six to Ten Play Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17782505435; sold by Walmart
   "https://walmrt.us/48KS8LE": 19.99,
-  // numberblocks#39 Numberblocks Add It Up Mini Market (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14985016515; sold by Walmart
+  // numberblocks#39 Numberblocks Add It Up Mini Market (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14985016515; sold by Walmart
   "https://walmrt.us/3XN439l": 19.99,
-  // numberblocks#40 Numberblocks Numberblob Counting Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2990235862; sold by Walmart
+  // numberblocks#40 Numberblocks Numberblob Counting Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2990235862; sold by Walmart
   "https://walmrt.us/48AlU5N": 20.99,
-  // numberblocks#41 Numberblocks Express Train MathLink Cubes Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5332860024; sold by Walmart
+  // numberblocks#41 Numberblocks Express Train MathLink Cubes Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5332860024; sold by Walmart
   "https://walmrt.us/48EgQxk": 21.59,
   // numberblocks#43 Learning Resources AlphaLink Cubes Activity Set (same price, was dated 2026-11-29; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4B25lMc": 22.29,
-  // numberblocks#46 Numberblocks Ten Playful Pal Plush, 17" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14984966950; sold by Walmart
+  // numberblocks#46 Numberblocks Ten Playful Pal Plush, 17" (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14984966950; sold by Walmart
   "https://walmrt.us/4ASmpUT": 24.99,
-  // numberblocks#48 tonies Numberblocks Tonieplay Game (needs Toniebox 2) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20052320473; sold by 3rd-party seller
+  // numberblocks#48 tonies Numberblocks Tonieplay Game (needs Toniebox 2) (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20052320473; sold by 3rd-party seller
   "https://walmrt.us/4A8IP4j": 24.99,
-  // numberblocks#49 Numberblocks Step Squad Mission Headquarters Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3413242136; sold by Walmart
+  // numberblocks#49 Numberblocks Step Squad Mission Headquarters Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3413242136; sold by Walmart
   "https://walmrt.us/3VMp9Ej": 25,
-  // numberblocks#50 Numberblocks 11-20 MathLink Cubes Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 772575631; sold by Walmart
+  // numberblocks#50 Numberblocks 11-20 MathLink Cubes Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #772575631; sold by Walmart
   "https://walmrt.us/4ARu4mc": 27.97,
-  // numberblocks#51 Hot Dots Numberblocks Workbook and Pen, Numbers 11-20 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 3550928334; sold by Walmart
+  // numberblocks#51 Hot Dots Numberblocks Workbook and Pen, Numbers 11-20 (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #3550928334; sold by Walmart
   "https://walmrt.us/4ttKMWn": 27.99,
-  // numberblocks#52 Numberblocks Wooden Building Blocks Activity Set, 28 Pieces (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14997573150; sold by Walmart
+  // numberblocks#52 Numberblocks Wooden Building Blocks Activity Set, 28 Pieces (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14997573150; sold by Walmart
   "https://walmrt.us/4zGuN8U": 28.29,
-  // numberblocks#53 Numberblocks Sing-Along Superhero Octoblock Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 15040703396; sold by Walmart
+  // numberblocks#53 Numberblocks Sing-Along Superhero Octoblock Plush (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #15040703396; sold by Walmart
   "https://walmrt.us/4AWbQQL": 29.99,
-  // numberblocks#54 Numberblocks Counting Car Garage (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17744567535; sold by Walmart
+  // numberblocks#54 Numberblocks Counting Car Garage (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17744567535; sold by Walmart
   "https://walmrt.us/4iYLszv": 32.99,
   // numberblocks#55 Numberblocks 21-30 MathLink Cubes Activity Set (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-7133905 search card: $33.74 Sale
   "https://go.shopmy.us/p-110724446": 33.74,
-  // numberblocks#56 Numberblocks Stampoline Park Stamp Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 2815191496; sold by Walmart
+  // numberblocks#56 Numberblocks Stampoline Park Stamp Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #2815191496; sold by Walmart
   "https://walmrt.us/4AWWvzs": 35.99,
-  // numberblocks#57 Numberblocks Five's Musical Superstar Stage Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 6311359346; sold by Walmart
+  // numberblocks#57 Numberblocks Five's Musical Superstar Stage Playset (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #6311359346; sold by Walmart
   "https://walmrt.us/3XN5GDW": 39.99,
   // numberblocks#59 Mighty Mojo Numberblocks Deluxe Party Supplies Kit, 79 Pieces (same price, was dated 2026-11-26; amazon-r2): title: Numberblocks Deluxe Party Supplies; avail: Y
   "https://www.amazon.com/dp/B0HC41BZDM?tag=louisianahelpr-20": 44.99,
-  // numberblocks#62 Numberblocks Heroes with Zeroes MathLink Cubes Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 17750800509; sold by Walmart
+  // numberblocks#62 Numberblocks Heroes with Zeroes MathLink Cubes Activity Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #17750800509; sold by Walmart
   "https://walmrt.us/4fvPE7B": 70,
   // pokemon#1 LEGO Pokémon Premier Ball 30729 (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8383269 search card: $4.99 price
   "https://go.shopmy.us/p-110705972": 4.99,
@@ -2820,7 +2820,7 @@ export const PRICES_1201 = {
   "https://walmrt.us/4tox7jo": 6.47,
   // pokemon#9 Pikachu Loves (Pokémon Monpoké Board Book) (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4jf1owe": 6.98,
-  // pokemon#18 Squishmallows Clip-On Pikachu, 3.5 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 14839767110; sold by Walmart
+  // pokemon#18 Squishmallows Clip-On Pikachu, 3.5 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #14839767110; sold by Walmart
   "https://walmrt.us/48zNsZ0": 7.97,
   // pokemon#20 Pokémon Gengar Clip-On Plush (Jazwares) (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4Ak6Jtq": 7.97,
@@ -2832,19 +2832,19 @@ export const PRICES_1201 = {
   "https://walmrt.us/4CptptO": 10.98,
   // pokemon#52 Hallmark Pokémon Resin Figural Christmas Ornament (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8435111 search card: $11.49 price
   "https://go.shopmy.us/p-110706721": 11.49,
-  // pokemon#53 Pokemon Boys Beanie and Gloves Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 20171410655; sold by Walmart
+  // pokemon#53 Pokemon Boys Beanie and Gloves Set (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #20171410655; sold by Walmart
   "https://walmrt.us/4Cn1lHA": 12.48,
-  // pokemon#54 Pokemon Rowlet Sleeping Plush, 18 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5402905984; sold by Walmart
+  // pokemon#54 Pokemon Rowlet Sleeping Plush, 18 in (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5402905984; sold by Walmart
   "https://walmrt.us/4AMMXqs": 12.5,
-  // pokemon#55 Pokemon Super Duper Extra Deluxe Essential Handbook (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5014474499; sold by Walmart
+  // pokemon#55 Pokemon Super Duper Extra Deluxe Essential Handbook (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5014474499; sold by Walmart
   "https://walmrt.us/4CEU8D5": 12.75,
   // pokemon#59 Pokémon: Oh, the Trainer You'll Be! (Interactive Board Book) (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/3X6fOrh": 12.99,
   // pokemon#60 Pokémon Pikachu Kids Hooded Towel (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4jakP9t": 13.84,
-  // pokemon#62 Pokemon Pikachu Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 5234881204; sold by Walmart
+  // pokemon#62 Pokemon Pikachu Walkie Talkies (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #5234881204; sold by Walmart
   "https://walmrt.us/4CoqvFA": 14.88,
-  // pokemon#76 Pokemon Battle Figure 2-Pack, Charizard and Pikachu (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 1629648751; sold by Walmart
+  // pokemon#76 Pokemon Battle Figure 2-Pack, Charizard and Pikachu (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #1629648751; sold by Walmart
   "https://walmrt.us/48DMKKm": 16.97,
   // pokemon#95 tonies Pokémon Pikachu Figurine (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8378822 search card: $19.99 price
   "https://go.shopmy.us/p-110705381": 19.99,
@@ -2852,7 +2852,7 @@ export const PRICES_1201 = {
   "https://go.shopmy.us/p-110706577": 19.99,
   // pokemon#97 tonies Pokémon Squirtle Figurine (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8378820 search card: $19.99 price
   "https://go.shopmy.us/p-110707080": 19.99,
-  // pokemon#101 LEGO Pokemon SMART Play: Charmander and Geodude's Cavern Clash (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18640609619; sold by Walmart
+  // pokemon#101 LEGO Pokemon SMART Play: Charmander and Geodude's Cavern Clash (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18640609619; sold by Walmart
   "https://walmrt.us/3WPDy2T": 19.99,
   // pokemon#106 Adult Pokémon Pikachu Red Plaid Pajama Pants (same price, was dated 2026-11-24; shopmyBC): Kohl's prd-8356878 search card: $21.99 Sale; $13.19 with code SHOP40 at checkout
   "https://go.shopmy.us/p-110706030": 21.99,
@@ -2878,7 +2878,7 @@ export const PRICES_1201 = {
   "https://mavely.app.link/VtCswQFGl8b": 30,
   // pokemon#132 Pokémon On The Horizon 2-Piece Twin/Full Comforter and Pillowcase Set (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4CELO6e": 31.92,
-  // pokemon#143 Pokemon Deluxe Battle Attack Electro Ball Pikachu (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item 18876470654; sold by Walmart
+  // pokemon#143 Pokemon Deluxe Battle Attack Electro Ball Pikachu (same price, was dated 2026-11-24; walmart): Walmart Creator productLookup; name-matched item #18876470654; sold by Walmart
   "https://walmrt.us/3WTUsgN": 39.97,
   // pokemon#150 Pokémon Friendly Battle Twin Bed in a Bag (same price, was dated 2026-11-26; walmart): Walmart Creator productLookup; sold by Walmart
   "https://walmrt.us/4iYjCU0": 43.98,

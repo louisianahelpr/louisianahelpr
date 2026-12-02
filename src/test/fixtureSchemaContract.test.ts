@@ -384,6 +384,9 @@ describe("every fixture literal could be inserted", () => {
     { file: "src/test/edge/stripe-idv-webhook.test.ts", keys: ["year", "month", "day"] },
     // Gift guide picks with a budget section heading (`{ store, sectionId, section: "Under $25" }`), not saved_searches rows.
     { file: "src/test/secretSantaIdeas1120.test.tsx", keys: ["store", "section"] },
+    // The Adagio Teas sponsor card on the 25 Days sponsors guide (`{ name, sponsor, store, section: "National Brands" }`,
+    // owner answers 12-01), a gift guide pick, not a saved_searches row.
+    { file: "src/test/guidesAuditOwnerAnswers1201.test.ts", keys: ["name", "sponsor", "store", "section"] },
   ];
   type Graded = { file: string; table: string; violations: Violation[] };
   const graded: Graded[] = [];

@@ -11,13 +11,14 @@
  * @mutate scripts/giftGuideHolidayB1120.mjs |     if (ctx.blockedBrand?.({ brand }) && !sponsorsPageOnly(brand)) continue; |     if (ctx.blockedBrand?.({ brand })) continue;
  * @mutate scripts/giftGuideBlocklist.mjs |   "TempSpike", "TempPro", "Hairmax", "AmScope", "Adagio Teas", |   "TempSpike", "TempPro", "Hairmax", "AmScope",
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PRICES_1201 } from "../../scripts/giftGuidePrices1201.mjs";
 import { SOLD_OUT_1201, SOLD_OUT_ON_COVER_1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import { THEME_ROWS_FILES_1124, themePicks1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { blockedBrand } from "../../scripts/giftGuideBlocklist.mjs";
 import { applyHolidayB1120 } from "../../scripts/giftGuideHolidayB1120.mjs";
+import { readdirSync } from "./helpers/trackedFiles";
 
 type P = { name: string; brand?: string; href: string; store?: string; sponsor?: boolean; gift?: string; image?: string; price?: number; section?: string; sectionId?: string };
 const DIR = "src/content/giftGuidePicks";

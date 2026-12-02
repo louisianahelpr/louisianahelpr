@@ -38,7 +38,7 @@ describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
   it("every visible word goes through jh.ss.*, with a Spanish twin", () => {
     const dialog = read("src/components/SavedSearches.tsx");
     for (const english of ["Save current filters", "Active filters:", "No saved searches yet.", "Try again", "Delete saved search", "Mute notifications", "Notifications on", "None — set filters first", "e.g. Lawn care under $200"]) {
-      expect(dialog, english).not.toMatch(new RegExp(`(>|label=|title=|placeholder=|\\|\\| )\\s*"?${english.replace(/[.$]/g, "\\$&")}"?\\s*(<|$)`, "m"));
+      expect(dialog, english).not.toMatch(new RegExp(`(>|label=|title=|placeholder=|\\|\\| )\\s*"?${english.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"?\\s*(<|$)`, "m"));
     }
     const keys = Object.keys(en).filter((k) => k.startsWith("jh.ss."));
     expect(keys.length).toBeGreaterThan(15);

@@ -17,6 +17,7 @@ import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./
 import { CategoryDrillDown } from "./CategoryDrillDown";
 import { SELL_INPUT, SellPriceInput, SellYouGet } from "./SellFormParts";
 import { SellTradesRow } from "./SellTradesRow";
+import { priceCanPost } from "./sellForm";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enSellSummary";
 import "@/lib/i18n/enSellForm";
@@ -128,7 +129,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined}
           extra={<>
             {draft && !form.free && <AiPriceLine draft={draft} />}
-            {!form.free && !!priceCents && <SellYouGet priceCents={priceCents} />}
+            {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
             {!form.free && <PriceHint category={form.category} conditionStars={form.conditionStars} place="near_you" at={hintAt} />}
             {priceExtras}
           </>}

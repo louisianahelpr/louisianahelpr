@@ -28,6 +28,7 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 // Deep audit 1122 #3: the link-opened chat opens for a signed-in member only.
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u-viewer" }, profile: null, isLoading: false }) }));
 vi.mock("@/components/declutter/OrderTalkStep", () => ({ default: () => null }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyCart: async () => [] }));
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: async () => undefined }));
 vi.mock("@/lib/declutter/managerMode", () => ({ useManagerLabels: () => ({ data: new Map() }) }));
 vi.mock("@/lib/declutter/orderTalk", () => ({

@@ -112,13 +112,19 @@ describe("Declutter trade cards (slice 3)", () => {
     expect(within(sheet("accept-trade")).getByText("Trade your Lamp for their Chair?")).toBeTruthy();
     expect(state.sent).toEqual([]);
     fireEvent.click(within(sheet("accept-trade")).getByRole("button", { name: "Not now" }));
-    await waitFor(() => expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull());
+    // The sheet is gone AND the card's own Accept is the only one left to press.
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: "Accept" })).toHaveLength(1);
+      expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull();
+    });
     expect(state.sent).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(sheet("accept-trade")).not.toBeNull());
     fireEvent.click(within(sheet("accept-trade")).getByRole("button", { name: "Accept" }));
-    await waitFor(() => expect(state.sent).toEqual([["t1", "accept"]]));
-    await waitFor(() => expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull());
+    await waitFor(() => {
+      expect(state.sent).toEqual([["t1", "accept"]]);
+      expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull();
+    });
     // Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left"; the no is an outlined button.
     expect(screen.getByText(`Answer by ${orderWhen(later)}. No money changes hands.`)).toBeTruthy();
     expect(screen.queryByText(/Answer:/)).toBeNull();

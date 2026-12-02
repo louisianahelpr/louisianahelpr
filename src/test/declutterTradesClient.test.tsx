@@ -152,8 +152,8 @@ describe("Declutter trades, client (slice 2)", () => {
   // Walk 3 (12-1) DB3-2: with nothing to trade the sheet ended in a greyed "Send trade offer" that could never be
   // pressed, and the line saying why sat under the pinned footer (the phone sheet has no bottom padding for the footer's
   // -mb-4 to eat, so the footer overlapped the last 16 px). The way forward is the sheet's main button now.
-  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | {nothingToTrade ? ( | {false ? (
-  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | onClick={() => { setOpen(false); navigate(SELL_START_PATH); }} | onClick={() => { setOpen(false); }}
+  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | {nothingToTrade ? t("dp.listAnItem") : | {false ? t("dp.listAnItem") :
+  // @mutate src/components/declutter/DeclutterOfferTrade.tsx | onClick={nothingToTrade ? () => { setOpen(false); navigate(SELL_START_PATH); } : | onClick={nothingToTrade ? () => { setOpen(false); } :
   // @mutate src/components/declutter/DeclutterOfferTrade.tsx | sm:pb-5 max-sm:mb-0" data-offer-trade-footer | sm:pb-5" data-offer-trade-footer
   it("DB3-2: a buyer with nothing to trade gets a List an item button, not a dead Send", async () => {
     const Where = () => <p data-where="">{useLocation().pathname}</p>;

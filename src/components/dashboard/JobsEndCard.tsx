@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 
@@ -42,11 +43,8 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
     queryKey: alertsKey(userId),
     enabled: !!userId,
     staleTime: 60_000,
-    queryFn: async (): Promise<AlertPrefs> => {
-      const { data: row, error } = await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle();
-      if (error) throw error;
-      return row ?? null;
-    },
+    queryFn: async (): Promise<AlertPrefs> =>
+      unwrap(await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle()) ?? null,
   });
   const says = jobsEndCardSays({ nearby, narrowed, signedIn: !!userId, prefs: data });
   return (

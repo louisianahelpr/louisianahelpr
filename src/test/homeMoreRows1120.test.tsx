@@ -114,8 +114,8 @@ describe("Your active listings and jobs (owner polish 11-20)", () => {
       { id: "u", title: "Unpaid", status: "open", payment_status: "unpaid", created_at: "2026-12-01" },
       { id: "x", title: "Abandoned", status: "open", payment_status: "abandoned", created_at: "2026-11-30" },
       { id: "f", title: "Card failed", status: "open", payment_status: "failed", created_at: "2026-11-29" },
-      { id: "p", title: "Paid", status: "open", payment_status: "funded", created_at: "2026-11-01" },
-      { id: "h", title: "Card held", status: "open", payment_status: "authorized", created_at: "2026-10-01" },
+      { id: "p", title: "Paid", status: "open", payment_status: "escrow", created_at: "2026-11-01" },
+      { id: "h", title: "Card held", status: "open", payment_status: "held", created_at: "2026-10-01" },
     ];
     const out = deriveHomeActive(posted, {}, []);
     expect(out.map((r) => r.title)).toEqual(["Paid", "Card held"]);

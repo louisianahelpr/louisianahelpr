@@ -405,9 +405,12 @@ describe("Declutter settings", () => {
     expect(sheet).toHaveTextContent("Your changes to listing defaults aren't saved yet.");
     expect(where.path).toBe("/declutter/settings");
     fireEvent.click(within(sheet).getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // The sheet is gone AND the page under it is back with the edit kept (the page is hidden while the sheet is up).
+    await waitFor(() => {
+      expect(radio("How much each evening", "20%")).toBeChecked();
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
     expect(where.path).toBe("/declutter/settings");
-    expect(radio("How much each evening", "20%")).toBeChecked();
     fireEvent.click(screen.getAllByRole("button", { name: "Go back" })[0]);
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Leave" }));
     await waitFor(() => expect(where.path).toBe("/declutter?tab=selling"));

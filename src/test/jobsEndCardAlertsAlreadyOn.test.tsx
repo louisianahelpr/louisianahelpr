@@ -56,7 +56,11 @@ describe("the Jobs end card when alerts are already on", () => {
   it("hides Turn on alerts once the saved row says job alerts and push are on", async () => {
     read.row = { job_matches: true, push_enabled: true };
     show();
-    await waitFor(() => expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull());
+    // The saved row was read AND the button went: never a pass on a card that has not asked yet.
+    await waitFor(() => {
+      expect(read.calls).toBe(1);
+      expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull();
+    });
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
     expect(screen.getByText("Check back soon.")).toBeTruthy();
   });
@@ -92,7 +96,10 @@ describe("the Jobs end card when alerts are already on", () => {
     read.row = { job_matches: true, push_enabled: true };
     fireEvent.click(screen.getByRole("button", { name: /Turn on alerts/ }));
     expect(onAlerts).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull());
+    await waitFor(() => {
+      expect(read.calls).toBe(2);
+      expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull();
+    });
   });
 });
 

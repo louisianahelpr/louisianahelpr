@@ -62,7 +62,7 @@ describe("Helpr face: the real next step, taken through the tracker", () => {
     expect(src).toMatch(/onClick=\{runNext\}/);
     expect(src).toMatch(/disabled=\{ctaDisabled\}/);
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/open: \(\) => \{ if \(!isExpanded\) toggleExpandedJobId\(app\.job_id\); \}/);
-    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/step: \(isConfirmed \|\| isActive\) && !isCrewLive && !job\.is_group_job \? helperFaceNextStep\(job, initialTracking, cardLine\.id\) : null/);
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/step: \(isConfirmed \|\| isActive\) && !isCrewLive && !job\.is_group_job \? helperFaceNextStep\(lineJob, initialTracking, cardLine\.id\) : null/);
   });
 
   it("no Start working while the card's own line says it is locked on the arrival rule (lead review 2026-10-22)", () => {

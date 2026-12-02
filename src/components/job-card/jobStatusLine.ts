@@ -1053,6 +1053,11 @@ function setOutOrArrived(job: Job): boolean {
 function helperOverdue(job: Job, progress?: HelperCardProgress): HelperWait {
   if (job.helper_arrived_at) return OVERDUE_ARRIVED[arrivedWait(job, progress)];
   if (job.helper_on_the_way_at) return "overdue_not_arrived";
+  // Walk 3 (12-01): a crew member who has not set out. With the member's OWN roster stamps on the job (withCrewSlotStamps)
+  // empty stamps mean they never tapped I'm on my way, so the card says that step, as their job page's button does
+  // (crewMemberFace: set_out). It said "finish and mark it done". A crew owes no day-of confirm (A3-51), so never
+  // "you never confirmed" either. Guard: src/test/crewMemberDayPassedOneStep.test.ts
+  if (job.is_group_job && (job as { crew_member_stamps?: boolean }).crew_member_stamps === true) return "overdue_not_started";
   // AUD31-76: an auto-started (in_progress) job with no On my way is not underway; only a crew's job-level stamps stay
   // empty while its members work (their steps are on the roster).
   if (job.status === "in_progress" && (job.is_group_job || setOutOrArrived(job))) return "overdue_unfinished";

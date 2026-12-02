@@ -416,7 +416,9 @@ async function auditEmptyScreen(
     // turns every other finding into a finding about the wrong page.
     const requestedPath = meta.url.split("?")[0];
     const landedPath = (result.landedOn ?? "").split("?")[0];
-    const allowedLanding = expectedLandingFor(requestedPath);
+    // The full URL first: a catalog alias can live in the query (/admin?view=sponsors forwards to /admin/sponsors), and
+    // asking only by the bare path "/admin" never finds its row (UI sweep 46792542375).
+    const allowedLanding = expectedLandingFor(meta.url) ?? expectedLandingFor(requestedPath);
     if (landedPath && landedPath !== requestedPath && landedPath !== allowedLanding) {
       f.push(
         `ROUTE_BOUNCE: requested ${requestedPath} but audited ${landedPath}. ` +

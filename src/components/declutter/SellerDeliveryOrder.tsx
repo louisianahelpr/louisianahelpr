@@ -86,9 +86,13 @@ export function sellerDeliveryActions(b: SellerDeliveryBooking, now: number = Da
 
 /** What each money moment says before it runs (the words window.confirm used to carry, plus "I got it", which had none). */
 /** Audit 12-1 #6: in the reader's language (dsd.*); #152: "we look at both sides", the problem copy's own voice. */
-const askWords = (ask: "gotIt" | "notDelivered") => ask === "gotIt"
+/** Polish 12-2 #139: the seller's "Handed over" / "Delivered" asks first too; one mis-tap started the buyer's clock. */
+type PanelAsk = "gotIt" | "notDelivered" | "delivered";
+const askWords = (ask: PanelAsk, hand: boolean) => ask === "gotIt"
   ? { title: t("dhs.haveIt"), confirm: t("dhs.gotIt"), cancel: t("dhs.notNow"), words: t("dsd.gotItWords") }
-  : { title: t("dsd.notDeliveredQ"), confirm: t("dsd.notDelivered"), cancel: t("dhs.notNow"), words: t("dsd.notDeliveredWords") };
+  : ask === "delivered"
+    ? { title: t(hand ? "dso.handedQ" : "dso.leftQ"), confirm: t(hand ? "dso.handedBtn" : "dso.deliveredBtn"), cancel: t("dhs.notYet"), words: t("dso.markWords") }
+    : { title: t("dsd.notDeliveredQ"), confirm: t("dsd.notDelivered"), cancel: t("dhs.notNow"), words: t("dsd.notDeliveredWords") };
 
 /**
  * `problemOpen` (audit 1030 DB-2): a problem report is open on this order, so Louisiana Helpr decides before anyone is
@@ -107,7 +111,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
   const [moving, setMoving] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   // The money moments ask in the app, never window.confirm (lead 2026-10-28, DeclutterConfirmSheet).
-  const [ask, setAsk] = useState<"gotIt" | "notDelivered" | null>(null);
+  const [ask, setAsk] = useState<PanelAsk | null>(null);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: key });
     void qc.invalidateQueries({ queryKey: ["declutter", "my-cart"] });
@@ -195,7 +199,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
             {t(b.handoff === "leave" ? "dso.photoLeave" : "dso.photoHand")}
           </label>
           <PhotoPickButton id={fileId} picked={photo} disabled={busy} onPick={setPhoto} />
-          <Button type="button" variant="primary" size="sm" disabled={busy || (b.handoff === "leave" && !photo)} onClick={() => delivered.mutate(undefined)}>
+          <Button type="button" variant="primary" size="sm" disabled={busy || (b.handoff === "leave" && !photo)} onClick={() => setAsk("delivered")}>
             {t(b.handoff === "hand" ? "dso.handedBtn" : "dso.deliveredBtn")}
           </Button>
         </div>
@@ -214,10 +218,10 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
         {!problemOpen && <Button type="button" variant="link" size="sm" onClick={onProblem}>{t("dpf.report")}</Button>}
       </div>
       {ask && (
-        <ConfirmSheet open title={askWords(ask).title} confirmLabel={askWords(ask).confirm} cancelLabel={askWords(ask).cancel} pending={busy} testId={`seller-delivery-${ask}`}
+        <ConfirmSheet open title={askWords(ask, b.handoff === "hand").title} confirmLabel={askWords(ask, b.handoff === "hand").confirm} cancelLabel={askWords(ask, b.handoff === "hand").cancel} pending={busy} testId={`seller-delivery-${ask}`}
           onClose={() => setAsk(null)}
-          onConfirm={() => ({ gotIt, notDelivered })[ask].mutate(undefined, { onSettled: () => setAsk(null) })}>
-          {askWords(ask).words}
+          onConfirm={() => ({ gotIt, notDelivered, delivered })[ask].mutate(undefined, { onSettled: () => setAsk(null) })}>
+          {askWords(ask, b.handoff === "hand").words}
         </ConfirmSheet>
       )}
       {moving && can.askNewTime && <NewTimePicker orderId={orderId} current={b} trade={trade} onDone={() => { setMoving(false); refresh(); }} />}

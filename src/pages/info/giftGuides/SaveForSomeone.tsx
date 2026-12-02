@@ -101,7 +101,7 @@ function AddPerson({ item, ready, onAdded }: { item: SaveItem; ready: boolean; o
     <form className="gg-savefor-form" onSubmit={submit} data-savefor-form="">
       <Input aria-label={WISH.saveForName} placeholder={WISH.saveForName} value={name} maxLength={40} autoFocus aria-invalid={err === LISTS.nameFirst || undefined}
         aria-describedby={err ? "gg-savefor-add-err" : undefined} onChange={(e) => { setName(e.target.value); if (err === LISTS.nameFirst) setErr(null); }} data-savefor-name="" />
-      <Input aria-label={WISH.saveForBudget} placeholder={WISH.saveForBudget} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-savefor-budget="" />
+      <Input aria-label={WISH.saveForBudget} placeholder={WISH.budgetPlaceholder} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-savefor-budget="" />
       <Button type="submit" className="btn-grad-primary" data-savefor-add-submit="">{WISH.saveForAddButton}</Button>
       {err && <p id="gg-savefor-add-err" className="gg-price-note" role="alert" data-savefor-add-err="">{err}</p>}
     </form>

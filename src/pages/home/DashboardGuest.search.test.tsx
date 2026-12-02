@@ -7,10 +7,15 @@
  * @mutate src/pages/home/DashboardGuest.tsx |   const [arrivedWithSearch, setArrivedWithSearch] = useState(() => !!filters.searchQuery); |   const [arrivedWithSearch, setArrivedWithSearch] = useState(() => false);
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
  * @mutate src/components/dashboard/browseTasksToolbar/BrowseSearchBar.tsx |     if (!el \|\| !autoFocus) return; |     if (!el) return;
+ *
+ * Walk 12-1 (FINDINGS.md:228): a guest who taps a /search category chip lands on /browse?cat=moving; on the phone the
+ * only sign was a "1" on the Filters icon, with no one-tap way off. The phone now shows "Moving ×" (JobActiveFilters,
+ * as member phone Browse); tapping × clears it and the ?cat= with it.
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <JobActiveFilters category={filters.selectedCategory} | {false && <JobActiveFilters category={filters.selectedCategory}
  */
 import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Every read on the page answers empty, never prod (the same stubs as DashboardGuest.mounts.test.tsx).
@@ -27,9 +32,16 @@ vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: 
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));
 // Q2836 (owner 11-29, "One look for both"): the PublicHeaderPage branch tested here is the wide desktop browser's;
 // phone web wears the app's guest screen (src/test/oneLookPhoneAndApp1129.test.tsx).
-vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => true }));
+// The phone case below flips it to the app look.
+const look = vi.hoisted(() => ({ desktop: true }));
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => look.desktop }));
 
 import DashboardGuest from "./DashboardGuest";
+
+function Where() {
+  const loc = useLocation();
+  return <output data-testid="where">{loc.pathname + loc.search}</output>;
+}
 
 function mount(path: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -37,6 +49,7 @@ function mount(path: string) {
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>
         <DashboardGuest />
+        <Where />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -64,5 +77,34 @@ describe("guest /browse keeps a search field for a visit that came with a search
     await new Promise((r) => setTimeout(r, 50));
     expect(field()).toBeNull();
     expect(screen.queryAllByRole("searchbox").length + screen.queryAllByRole("combobox").length).toBe(0);
+  });
+});
+
+describe("guest phone /browse names the category that is on (FINDINGS.md:228)", () => {
+  it("/browse?cat=moving shows a removable 'Moving' chip; × clears it and the ?cat=", async () => {
+    look.desktop = false;
+    try {
+      const { container } = mount("/browse?cat=moving");
+      await new Promise((r) => setTimeout(r, 50));
+      const row = container.querySelector('[data-active-filters="jobs"]') as HTMLElement | null;
+      expect(row, "no active-filter row on /browse?cat=moving").not.toBeNull();
+      expect(row!.textContent).toContain("Moving");
+      fireEvent.click(screen.getByRole("button", { name: "Remove filter: Moving" }));
+      expect(container.querySelector('[data-active-filters="jobs"]')).toBeNull();
+      await vi.waitFor(() => expect(screen.getByTestId("where").textContent).not.toMatch(/cat=/));
+    } finally {
+      look.desktop = true;
+    }
+  });
+
+  it("nothing on: no chip row at all (no layout shift)", async () => {
+    look.desktop = false;
+    try {
+      const { container } = mount("/browse");
+      await new Promise((r) => setTimeout(r, 50));
+      expect(container.querySelector('[data-active-filters="jobs"]')).toBeNull();
+    } finally {
+      look.desktop = true;
+    }
   });
 });

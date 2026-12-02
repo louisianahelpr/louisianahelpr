@@ -16,6 +16,7 @@ import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateAc
 import JobCard from "@/components/dashboard/JobCard";
 import { BrowseTasksToolbar } from "@/components/dashboard/BrowseTasksToolbar";
 import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
+import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
 import { GuestBrowseHeaderRow, guestOpenJobsLabel } from "./GuestBrowseHeaderRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { sheetResultCount } from "@/pages/home/headerJobCount";
@@ -283,6 +284,10 @@ const DashboardGuest = () => {
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
         header row there; only the app's guest screen (no site bar) keeps them. */}
     {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}
+    {/* Walk 12-1 (FINDINGS.md:228): a guest who came from a /search chip (/browse?cat=moving) saw only a "1" on the
+        Filters icon. The phone shows what is ON as removable chips ("Moving ×"), as member phone Browse does
+        (Dashboard.tsx phoneBrowseChips); guests have no Saved chip, and nothing is drawn while nothing is on. */}
+    {appLook && <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
       countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}

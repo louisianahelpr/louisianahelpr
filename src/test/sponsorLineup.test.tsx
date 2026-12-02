@@ -10,6 +10,7 @@
 // @mutate src/content/sponsorPage.ts | Brands share days, and every partner is featured and tagged on our socials. | More than one brand can share a day, and every sponsor gets their own spotlight post.
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
+// @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup /> | <div className="lh25-main">\n            {null}
 /**
  * 25 Days of Louisiana Giveaways: the final lineup (owner 2026-11-16, "update the page ... you'll need to
  * change like each person will have their own day"; Dec 14 gained The Sculpt Society the same day; 2026-11-15, "We can't really do their own day anymore,
@@ -132,9 +133,14 @@ describe("the final lineup", () => {
     expect(screen.queryByText(/^\d+ winners$/)).toBeNull();
   });
 
-  it("the page mounts the lineup", () => {
+  it("both pages mount the lineup: the brand page after How it works, the entrant page first in its main", () => {
+    // SponsorPage draws two pages (/sponsor and /25days) and each mounts <Lineup /> itself, so "the file has a
+    // <Lineup />" stayed green with the brand page's mount removed (Vacuity survivor, 2026-12-01). Each mount is
+    // pinned by its place, and the count says there is no third.
     const src = blankComments(fs.readFileSync(path.resolve(__dirname, "../pages/sponsor/SponsorPage.tsx"), "utf8"));
-    expect(src).toMatch(/<Lineup \/>/);
+    expect(src.match(/<Lineup \/>/g) ?? []).toHaveLength(2);
+    expect(src).toMatch(/<HowItWorks \/>\s*<Lineup \/>\s*<BrandGets \/>/);
+    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup \/>\s*<SponsorWall /);
   });
 
   it("carries brand names and prizes only: no email address or phone number", () => {

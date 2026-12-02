@@ -14,7 +14,9 @@
  *       blocks a PR or a push.
  *
  *   node scripts/check-sensitive-review.mjs record <sha> <reviewer> <verdict...>
- *       Records a review after the fact in docs/reviews/sensitive-reviews.jsonl.
+ *       Records a review after the fact in docs/reviews/sensitive-reviews.jsonl, with the
+ *       commit's stable patch id: the same diff under a new sha (GitHub's rebase merge
+ *       rewrites every sha) keeps its review; a changed diff does not.
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -24,6 +26,12 @@ import { REVIEWERS, START_DATE, audit, parseLog, rejectedTrailerReviewers, windo
 export const LOG = "docs/reviews/sensitive-reviews.jsonl";
 const args = process.argv.slice(2);
 const git = (a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
+/** `git patch-id --stable` of one commit's diff: equal for the same diff under any sha. "" when it has no diff. */
+const patchOf = (sha) => {
+  const diff = git(["diff-tree", "-p", "--root", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames", sha]);
+  const out = execFileSync("git", ["patch-id", "--stable"], { input: diff, encoding: "utf8", maxBuffer: 1 << 28 });
+  return out.trim().split(/\s+/)[0] ?? "";
+};
 
 if (args[0] === "record") {
   const [, sha, reviewer, ...verdict] = args;
@@ -33,7 +41,8 @@ if (args[0] === "record") {
   }
   const full = git(["rev-parse", "--verify", `${sha}^{commit}`]).trim();
   mkdirSync(dirname(LOG), { recursive: true });
-  appendFileSync(LOG, JSON.stringify({ sha: full, reviewer, verdict: verdict.join(" "), date: new Date().toISOString().slice(0, 10) }) + "\n");
+  const patch = patchOf(full);
+  appendFileSync(LOG, JSON.stringify({ sha: full, reviewer, verdict: verdict.join(" "), date: new Date().toISOString().slice(0, 10), ...(patch ? { patch } : {}) }) + "\n");
   console.log(`recorded ${reviewer} review of ${full.slice(0, 9)} in ${LOG}`);
   process.exit(0);
 }
@@ -49,8 +58,8 @@ const commits = raw.split(SEP).filter(Boolean).map((chunk) => {
   const [sha, date, message, files = ""] = chunk.split("\u001f");
   return { sha, date, message, files: files.split("\n").map((f) => f.trim()).filter(Boolean) };
 });
-const { bySha, errors } = parseLog(existsSync(LOG) ? readFileSync(LOG, "utf8") : "");
-const { rows, missing } = audit(commits, bySha, { since });
+const { bySha, byPatch, errors } = parseLog(existsSync(LOG) ? readFileSync(LOG, "utf8") : "");
+const { rows, missing } = audit(commits, bySha, { since, logByPatch: byPatch, patchOf });
 
 const lines = [
   `### Money / authz / data-model review record (Q9)`,

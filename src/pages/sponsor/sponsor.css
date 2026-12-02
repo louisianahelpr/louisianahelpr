@@ -245,6 +245,8 @@ a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44p
 .lh25-rules-note { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -12px auto 22px; max-width: 520px; line-height: 1.45; }
 .lh25-business-ask { margin: 40px auto 8px; padding: 0 16px; font-size: 16px; color: var(--muted); }
 .lh25-business-ask a { color: var(--ox); font-weight: 700; white-space: nowrap; }
+/* #79 (12-02): "Become a sponsor" was a 170x19 tap target; 44px tall like .lh25-footer-links a. */
+.lh25-business-ask a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Testimonials */
 .lh25-quote blockquote { margin: 0 0 12px; font-size: 17px; font-style: italic; color: var(--ink); }
@@ -341,6 +343,8 @@ a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44p
 .lh25-footer { text-align: center; padding: 32px 16px 40px; color: var(--muted); font-size: 14.5px; }
 .lh25-footer p { margin: 0 0 8px; }
 .lh25-footer-brand { overflow-wrap: anywhere; }
+/* #79 (12-02): the website and email links were as small as the text line; 44px tall like .lh25-footer-links a. */
+.lh25-footer-brand a { display: inline-flex; align-items: center; min-height: 44px; }
 .lh25-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
 /* F241 (audit 11-10): the footer links were 32px tall, under the 44px tap minimum. */
 .lh25-footer-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; }

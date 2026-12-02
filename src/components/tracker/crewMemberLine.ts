@@ -12,14 +12,23 @@
 import type { NextStepValue } from "@/components/ui/NextStep";
 import { crewMemberStep, type CrewSlot } from "@/lib/crewLifecycle";
 
+// Walk 3 (12-01): the job page hands its tracker the member's OWN roster stamps (the Working card's rule), so the bar
+// never says "Offered" once they are on the crew. Re-exported here so the page reads the crew member's two rules from one place.
+export { withCrewSlotStamps } from "@/lib/crewLifecycle";
+
 export function crewMemberLine(
   slot: Pick<CrewSlot, "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"> & { poster_confirmed_completion_at?: string | null } | null | undefined,
   jobStatus: string | null | undefined,
   posterFirst: string | null | undefined,
+  /** Walk 3 (12-01): the job's day has passed (jobIsOverdue). Before arriving, the tracker's own line then stands: it is
+   *  the Working card's sentence ("Day passed — tap I'm on my way"), so the page and the card say the same thing. */
+  dayPassed = false,
 ): NextStepValue | null {
   if (!slot) return null;
   const poster = (posterFirst ?? "").trim() || "the person who posted this job";
-  switch (crewMemberStep(slot, jobStatus)) {
+  const step = crewMemberStep(slot, jobStatus);
+  if (dayPassed && (step === "set_out" || step === "arrive")) return null;
+  switch (step) {
     case "confirm":
       return null;
     case "waiting_for_crew":

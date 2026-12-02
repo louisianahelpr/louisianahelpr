@@ -80,7 +80,7 @@ describe("one job tracker (owner 2026-10-21)", () => {
     expect(read("src/pages/posts/PostedJobCard.tsx")).toMatch(/const faceProgress = jobProgress\(job, \{ viewer: "poster"/);
     expect(read("src/pages/posts/PostedJobCard.tsx")).toMatch(/progress=\{isExpanded \? null : faceProgress\}/);
     // A3-16: the Working card computes it once too (faceProgress, the hired Helpr's only).
-    expect(read("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/const faceProgress = job\.helper_id === userId \? jobProgress\(job, \{ viewer: "helpr"/);
+    expect(read("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/const faceProgress = job\.helper_id === userId \? jobProgress\(lineJob, \{ viewer: "helpr"/);
     expect(read("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/progress=\{!isExpanded \? faceProgress : null\}/);
     expect(read("src/components/job-card/MineJobFace.tsx")).toMatch(/<JobProgress progress=\{progress\} barOnly \/>/);
   });

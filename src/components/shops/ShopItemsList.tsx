@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchShopItems } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
@@ -16,6 +16,8 @@ import { SHOP_ITEMS_GRID, ShopItemsGrid } from "./ShopProfile";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopItemSheet from "./ShopItemSheet";
 import { orderableItems, useHasShopCart } from "./shopCart";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 /**
  * S026 (Shops audit 11-12): the item card's "Order" goes to that item's row in the order sheet below (the same page),
@@ -31,6 +33,7 @@ export function goToOrderRow(itemId: string): void {
 }
 
 export default function ShopItemsList({ shopId, reportable = false, orderable = false }: { shopId: string; reportable?: boolean; orderable?: boolean }) {
+  const { t } = useLanguage();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   // The same query the order sheet reads (one fetch); a failed read only drops the "From" word.
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId), enabled: !!shopId });
@@ -46,18 +49,18 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
   const opened = orderable && sharesOrder ? live.find((i) => i.id === openId) ?? null : null;
   return (
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="shop-items">
-      <h2 id="shop-items" className="font-sans text-base font-bold not-italic text-foreground">Items</h2>
+      <h2 id="shop-items" className="font-sans text-base font-bold not-italic text-foreground">{t("shb.items.title")}</h2>
       {listLoading ? (
         <div role="status" aria-label="Loading items" className={SHOP_ITEMS_GRID}>
           <Skeleton className="h-48 w-full rounded-2xl" />
           <Skeleton className="h-48 w-full rounded-2xl" />
         </div>
       ) : items.isError && !items.data ? (
-        <div className="space-y-2" role="alert">
-          <p className="text-ds-13">{shopsErrorMessage(items.error)}</p>
-          <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}>
-            Try again
-          </Button>
+        // Polish 12-02: the shared error card every other Shops list uses (title, reason, Try again), not a bare line
+        // and a hand-made button. Still announced (role=alert), as the old block was.
+        <div role="alert">
+          <ErrorState variant="inline" title={t("shb.items.loadFailed")} body={shopsErrorMessage(items.error)}
+            onRetry={() => void items.refetch()} retryDisabled={items.isFetching} retryLabel={t("shb.pub.retry")} />
         </div>
       ) : (
         <ShopItemsGrid items={live} reportable={reportable} withOptions={options.data} preorders={preorders.data} onOrder={orderable ? goToOrderRow : undefined}

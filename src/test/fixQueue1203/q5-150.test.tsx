@@ -3,7 +3,7 @@
  * One test per finding, named by its id. Copy findings read the source files, so a change to the words is caught
  * whichever chunk loads them.
  *
- * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return <RouteSuspenseFallback />; |
+ * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return null; |
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -32,6 +32,7 @@ vi.mock("@/components/sections/ExploreSwitcher", () => ({
 }));
 
 import Explore from "@/pages/explore/Explore";
+import { gatedPageNotice } from "@/pages/auth/loginNotice";
 
 function Where() {
   const loc = useLocation();
@@ -55,6 +56,8 @@ describe("Q5-150 copy", () => {
   it("FTU-0434: the tip link's login line is for the Helpr receiving the tip", () => {
     expect(enPublic).toContain(`"ln.r.tips": "Log in to see your tip."`);
     expect(esPublic).toContain(`"ln.r.tips": "Inicie sesión para ver su propina."`);
+    // The login wall's own English line (loginNotice.ts picks it, then ln.r.tips translates it).
+    expect(gatedPageNotice("/tips/abc")).toBe("Log in to see your tip.");
   });
 
   it("FTU-0959: Safety's Declutter line matches the 24-hour refund rule in Help", () => {
@@ -106,9 +109,9 @@ describe("Q5-150 /explore", () => {
   it("FTU-0188: a cold load waits for the switches instead of sending a Declutter member to Jobs", () => {
     sw.settled = false;
     sw.on = new Set(["declutter"]);
-    const { queryByTestId, getByTestId, rerender } = renderExplore();
+    const { queryByTestId, getByTestId, rerender, container } = renderExplore();
     expect(queryByTestId("where")).toBeNull();
-    expect(getByTestId("route-suspense-fallback")).toBeTruthy();
+    expect(container.textContent).toBe("");
     // The switch answers: Explore opens Declutter, never Jobs.
     sw.settled = true;
     rerender(

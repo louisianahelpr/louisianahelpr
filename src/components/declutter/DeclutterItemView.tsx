@@ -56,7 +56,7 @@ import { ItemPickupBlock } from "./ItemPickupBlock";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
-import { ReopenListingButton } from "./DeclutterReopenListing";
+import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { DeclutterReportListing } from "./DeclutterReportListing";
 import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
@@ -165,6 +165,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
     queryFn: () => fetchMyItemReview(itemId),
     enabled: isSeller && (item.data?.status === "rejected" || item.data?.status === "removed"),
   });
+  // DEC-518 review: the seller's own ended listing asks whether it can go back on sale (no haul-away holds it).
+  const endedPutBack = useEndedPutBack(user?.id, isSeller && item.data?.status === "ended");
   // Owner mockup 11-01: "12+ more items · check out together" folded into the seller card (the same reads as before).
   const bundle = useBundleSummary(item.data ?? null, user?.id ?? null, !!user && !!item.data && item.data.seller_id !== user.id
     && (item.data.status === "live" || item.data.status === "reserved"));
@@ -446,6 +448,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
               {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">Reason: {review.data.review_note}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
+              {/* DEC-518 review: an ended listing no haul-away holds can go back on sale from its own page too. */}
+              {it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}
             </DeclutterNotice>
           )}
 

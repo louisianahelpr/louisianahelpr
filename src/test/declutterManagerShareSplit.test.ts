@@ -2,7 +2,7 @@
 // @mutate supabase/migrations/20261101230509_declutter_manager_share_split.sql |                         o.items_cents)::integer |                         1000000000)::integer
 // @mutate supabase/migrations/20261101230509_declutter_manager_share_split.sql |   IF NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid' AND NEW.paid_with IS DISTINCT FROM 'free' THEN |   IF NEW.status = 'paid' THEN
 // @mutate supabase/migrations/20261103230126_q2390_refund_answers_admin_decisions_payout_arrival_ban_not_found_is_404.sql |        SET amount_cents = v_share, status = CASE WHEN v_share = 0 THEN 'nothing_due' ELSE 'pending' END, |        SET amount_cents = amount_cents, status = status,
-// @mutate supabase/migrations/20261111211749_declutter_payout_waits_for_held_refund.sql |      AND sp.status IN ('pending', 'failed', 'succeeded', 'nothing_due') AND sp.review_held_at IS NULL |      AND sp.status IN ('pending', 'failed', 'succeeded', 'nothing_due')
+// @mutate supabase/migrations/20261203175351_manager_share_waits_unless_gave_up.sql |      AND (sp.review_held_at IS NULL\n          OR (sp.status IN ('succeeded', 'settled_by_hand') AND sp.review_reason LIKE 'gave_up:%')) |      AND true
 // @mutate supabase/migrations/20261101230509_declutter_manager_share_split.sql |                        AND (m.status NOT IN ('pending', 'nothing_due') OR m.stripe_transfer_id IS NOT NULL OR m.attempts > 0 |                        AND (false
 //
 // Declutter manager mode phase 2, the money split (owner 11-01; lead plan + additions 11-01). Reads the NEWEST
@@ -68,7 +68,9 @@ describe("Declutter manager mode: the money split", () => {
 
   it("the manager's queue waits on the seller's row's gates and on no block between them", () => {
     const b = body("declutter_manager_payouts_due");
-    expect(b).toContain("AND sp.status IN ('pending', 'failed', 'succeeded', 'nothing_due') AND sp.review_held_at IS NULL");
+    // DEC-274 review (20261203170617, tightened by 20261203175351): a seller row still held for review blocks the share;
+    // one staff settled after it gave up does not; one settled after any other hold still does.
+    expect(b).toContain("AND sp.status IN ('pending', 'failed', 'succeeded', 'nothing_due', 'settled_by_hand') AND (sp.review_held_at IS NULL OR (sp.status IN ('succeeded', 'settled_by_hand') AND sp.review_reason LIKE 'gave_up:%'))");
     expect(b).toContain("public.declutter_sale_final(m.order_id)");
     expect(b).toContain("x.status = 'open'");
     expect(b).toContain("FROM public.user_blocks b");

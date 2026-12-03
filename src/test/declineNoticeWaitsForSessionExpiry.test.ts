@@ -62,7 +62,7 @@ describe("Q769: the not-posted notice waits for session expiry", () => {
 describe("Q769: Load Draft knows the draft's last checkout", () => {
   it("the checkout redirect records the job the draft paid for", () => {
     const src = read("src/pages/post-job/useJobSubmit.ts");
-    const open = src.indexOf("await openExternalUrl(paymentUrl)");
+    const open = src.indexOf("await openExternalUrl(paymentUrl, () => {");
     expect(open).toBeGreaterThan(-1);
     // The write on the checkout redirect path itself, not the gift-paid retry's
     // funded branch above it (that one ends in its own in-app redirect).

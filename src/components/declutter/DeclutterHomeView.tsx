@@ -79,6 +79,7 @@ import { ListingThumb } from "./ListingThumb";
 import { isListingsRow, myItemsQuery, PAST_LISTING, useMyItemsFollowNotices } from "./myItemsQuery";
 import { useOpenProblems } from "./useOpenProblems";
 import { releaseHaulJob } from "./releaseHaulJob";
+import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { DECLUTTER_SETTINGS, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
@@ -155,6 +156,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   });
   const haulById = useMemo(() => new Map<string, HaulAwayRow>((haul.data?.rows ?? []).map((r) => [r.item_id, r])), [haul.data]);
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
+  // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
+  const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
   const putBack = useMutation({
     mutationFn: async (row: HaulAwayRow) => {
       const lib = (await haulLib()) ?? (await untilReload());
@@ -320,6 +323,9 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                     <ChevronRight aria-hidden className="h-5 w-5" />
                   </Button>
                 )}
+                {item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (
+                  <PutBackOnSaleButton itemId={item.id} quiet />
+                )}
                 {(item.status === "draft" || item.status === "pending_review") && (
                   <Button
                     type="button"
@@ -395,7 +401,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
       {!searching && <>
         <YourPageLink slim />
         <ListedWhatNext />
-        <ListedForYouCard />
+        <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
         <TabletSellRow />

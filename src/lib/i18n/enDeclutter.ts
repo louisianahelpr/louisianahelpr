@@ -306,6 +306,10 @@ export const enDeclutter = {
   "decl.ofa.failed": "We couldn't change your listings. Try again.",
   "decl.ofa.someOnSomeFailed": "Offers turned on for {listings}. {failed} could not be changed. Try again.",
   "decl.ofa.someOffSomeFailed": "Offers turned off for {listings}. {failed} could not be changed. Try again.",
+  "decl.end.putBack": "Put back on sale",
+  "decl.end.putting": "Putting it back…",
+  "decl.end.back": "It's back on sale.",
+  "decl.end.addPhoto": "Add a photo, then post it.",
 } as const;
 
 addEnglish(enDeclutter);

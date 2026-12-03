@@ -7,7 +7,7 @@
  * An English member reads the old words, word for word; the Listing defaults' offers/trades lines equal the shared
  * English helpers (offersOnPost / trades), which other screens still read.
  *
- * @mutate src/components/declutter/SellingSettingsRows.tsx |   const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey)); |   const names = uniq.map((d) => `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}s`);
+ * @mutate src/components/declutter/DeclutterPickupTimes.tsx |   const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey)); |   const names = uniq.map((d) => `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}s`);
  * @mutate src/components/declutter/SellingSettingsRows.tsx | text-foreground">{t("lp.sr.from")}</p> | text-foreground">From your settings</p>
  * @mutate src/components/declutter/SellingSettingsRows.tsx | title={t("lp.sr.drops")} | title="Price drops"
  * @mutate src/components/declutter/SellingSettingsRows.tsx | (w === "porch" ? t("lp.sr.porch") : wayTitle(w)) | (w === "porch" ? "Porch" : wayTitle(w))

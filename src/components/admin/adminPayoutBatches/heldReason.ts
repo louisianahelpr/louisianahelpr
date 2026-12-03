@@ -24,5 +24,10 @@ export function heldReasonWords(reason: string | null): string {
   const words = m ? REASON_WORDS[m[1]] : undefined;
   if (!m || !words) return reason;
   const detail = (m[2] ?? "").trim();
+  // DEC-274 (fix queue 12-03): a seller or manager payout that gave up because the order's charge was refunded or
+  // disputed must NEVER be paid by hand (declutter-money pageIfLastTry; lh-money-escrow review of lane J, 3).
+  if (m[1] === "gave_up" && /charge is not whole/.test(detail)) {
+    return `Stopped after 12 failed tries: the order's charge was refunded or disputed. Do NOT pay it by hand; decide the order first. Detail: ${detail}`;
+  }
   return detail ? `${words}. Detail: ${detail}` : `${words}.`;
 }

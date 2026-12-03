@@ -1063,7 +1063,10 @@ export async function pauseListing(itemId: string): Promise<string> {
   return rpcData(await supabase.rpc("declutter_pause_listing", { p_item_id: itemId }), (e) => rpcErrorMessage("declutter_pause_listing", e)) as string;
 }
 
-/** Board 158: put a paused listing back on sale. */
+/**
+ * Board 158: put a paused listing back on sale. DEC-518 review: also an ended one fetchMyEndedPutBack lists; with no
+ * photo it comes back as a draft ("draft"), to finish in the sell form.
+ */
 export async function relistListing(itemId: string): Promise<string> {
   return rpcData(await supabase.rpc("declutter_relist_listing", { p_item_id: itemId }), (e) => rpcErrorMessage("declutter_relist_listing", e)) as string;
 }

@@ -103,7 +103,9 @@ describe("F128: Selling's unclear phrases are plain words", () => {
     expect(readFileSync(join(SRC, "lib/i18n/enDeclutter.ts"), "utf8")).toContain('"decl.mv.pickups": "To hand over",');
     expect((mgr.match(/>Let a friend sell for you</g) ?? []).length).toBe(2);
     expect(mgr).not.toMatch(/Get help selling|Have someone sell for you|, for a share\./);
-    expect(mgr).toContain("keeps a share of each sale.");
+    // FTU-1179 (fix queue 12-03): the line is an i18n key now, in both languages.
+    expect(mgr).toContain('{t("dsl.mgr.promoLine")}');
+    expect(readFileSync(join(SRC, "lib/i18n/enDeclSell.ts"), "utf8")).toMatch(/"dsl\.mgr\.promoLine": "[^"]*keeps a share of each sale\.",/);
   });
 });
 

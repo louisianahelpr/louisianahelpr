@@ -30,6 +30,10 @@ export function useStripeSalesTax(
   zip: string | null | undefined,
   /** The poster's taxed-kind answer (jobs.tax_kind, Q2083, owner Option 1); null = neither. */
   taxKind: string | null = null,
+  /** JOB-094: the urgent bonus, taxed as its own line with the labor's code, as create-payment's figureJobSiteTax does (Q1843). */
+  urgent = 0,
+  /** A poster-fee job's taxed service fee, its own line, as figureJobSiteTax prices it. */
+  serviceFee = 0,
 ): { salesTax: number | null; loading: boolean; jurisdiction: string | null } {
   const [salesTax, setSalesTax] = useState<number | null>(null);
   const [jurisdiction, setJurisdiction] = useState<string | null>(null);
@@ -57,7 +61,10 @@ export function useStripeSalesTax(
     void (async () => {
       try {
         const { data, error } = await supabase.functions.invoke("calculate-tax", {
-          body: { budget, category, zip, state: "LA", ...(taxKind ? { taxKind } : {}) },
+          body: {
+            budget, category, zip, state: "LA", ...(taxKind ? { taxKind } : {}),
+            ...(urgent > 0 ? { urgent } : {}), ...(serviceFee > 0 ? { serviceFee } : {}),
+          },
         });
         if (cancelled) return;
         if (error || typeof data?.taxCents !== "number") {
@@ -86,7 +93,7 @@ export function useStripeSalesTax(
     return () => {
       cancelled = true;
     };
-  }, [budget, category, zip, taxKind]);
+  }, [budget, category, zip, taxKind, urgent, serviceFee]);
 
   return { salesTax, loading, jurisdiction };
 }

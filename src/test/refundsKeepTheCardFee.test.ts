@@ -958,7 +958,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2106 S2(d) (20261105032500, Builder 3 11-04 night): restated verbatim plus o.gift_cents in the output; the
       // declutter_refunds read (wait while a part refund is pending) is unchanged; no amount.
       // Money review 11-11 (20261111211749): the same held-refund wait as the seller's queue; no amount.
-      declutter_manager_payouts_due: "20261111211749_declutter_payout_waits_for_held_refund.sql eb7c0948ce2f3da9",
+      // DEC-274 review (20261203170617): a seller row staff settled by hand no longer blocks the manager's share; the
+      // declutter_refunds reads are unchanged; no amount.
+      declutter_manager_payouts_due: "20261203175351_manager_share_waits_unless_gave_up.sql b71fdb00240fddd8",
       // pushes next_attempt_at of a pending / failed row; no try used, no amount.
       payout_defer: "20261101233256_declutter_manager_payout_kind.sql 0e08cb79f90f76e5",
       // pages ops and tells the payee once per held row; writes only held_notified_at.

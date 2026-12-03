@@ -483,6 +483,12 @@ export function usePostJobForm() {
   const cardHoldOn = cardHoldSwitch || isGuest;
   const { handleReview, handleSubmit } = useJobSubmit({
     posterFeeOn,
+    // JOB-096: a paid checkout sheet's helpr:// bounce closes the sheet (which lands here too) and opens
+    // payment-success itself; don't push it a second time. Replace: Back from a paid job never reopens its form.
+    goToPaidJob: (jobId: string) => {
+      if (window.location.pathname.startsWith("/payment-success")) return;
+      navigate(`/payment-success?job_id=${encodeURIComponent(jobId)}`, { replace: true });
+    },
     saving,
     setSaving,
     setRedirecting,

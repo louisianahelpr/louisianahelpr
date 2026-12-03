@@ -18,6 +18,7 @@ import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
 import { taxedWork } from "./taxedWorkLabel";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
 import { HelprActivityNote } from "./HelprActivityNote";
@@ -167,10 +168,19 @@ export function CheckoutStep({
   // owner 2026-10-18); 0 on the flat model, so nothing changes there.
   const taxableLine = hasTaxableLine(category, taxKind);
   const taxed = taxedWork(category, categoryLabel, taxKind);
-  const taxedAmount = budgetNum + (taxableLine ? customerFeeAmount : 0);
-  const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(taxedAmount, category, zipCode, taxKind);
+  // JOB-094 (audit 12-03): create-payment's figureJobSiteTax taxes the urgent bonus as its own line with the
+  // labor's code (Q1843), so the quote asks for it too (its own line, so Stripe rounds it the same way).
+  const taxedUrgent = isUrgent && urgentFeeNum > 0 ? urgentFeeNum : 0;
+  const taxedFee = taxableLine ? customerFeeAmount : 0;
+  const taxedAmount = budgetNum + taxedUrgent + taxedFee;
+  const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(budgetNum, category, zipCode, taxKind, taxedUrgent, taxedFee);
   // J3: the tax note names what is taxed, from the SAME taxedAmount the quote is asked for.
-  const taxedWhat = `$${formatPriceExact(taxedAmount)} ${taxableLine && customerFeeAmount > 0 ? "(the job budget and service fee)" : "job budget"}`;
+  // JOB-094: the note and what it names are dictionary words, so a Spanish reader gets them in Spanish.
+  const taxedWhat = tr(taxedUrgent > 0
+    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
+    : (taxableLine && customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount: formatPriceExact(taxedAmount) });
+  const taxedSubject = tr(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
+  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
   // Sales tax, resolved ONCE. Both the summary card at the top of the screen
   // and the payment breakdown at the bottom read this — the two used to be
   // computed independently (summary showed `totalCharge`, breakdown added an
@@ -183,19 +193,23 @@ export function CheckoutStep({
   // (not the typed start) and ends on its last, so "When"/"Repeats" show those.
   const whenDate = seriesDates[0] ?? dateNeeded;
   const seriesEndDate = seriesDates[seriesDates.length - 1] ?? recurrenceEndDate;
-  // A gift-funded post is never taxed: the fully-covered branch of
-  // create-payment settles from the platform balance and never reaches
-  // Stripe, and the shortfall branch prices its one line `txcd_00000000`
-  // (non-taxable). Adding `salesTax` on top of `totalCharge` here would quote
-  // a charge Stripe will not make — the same class of defect as the invented
-  // 9-11% range this row was built to kill, just pointed at gifts.
-  const totalWithTax = hasGift ? totalCharge : totalCharge + (salesTax ?? 0);
+  // JOB-093 (audit 12-03): a gift-funded TAXABLE job is taxed on its full price (Q1728, owner 11-03 "charge the
+  // tax on the card"): create-payment figures the job-site tax and puts it on the card, as a tax-only checkout when
+  // the gift covers the job (redeem_gift_card 'tax_due') or as a "Sales tax" line on the shortfall. So the tax is
+  // added on the gift path too; an untaxed gift job still pays exactly the shortfall (its salesTax is a known 0).
+  const totalWithTax = totalCharge + (salesTax ?? 0);
   // JA-45: a plain job (nothing added or taken off) shows its Total alone; any fee, bonus, gift or tax line brings the budget row back.
   const budgetRowShown = hasGift || Math.round(totalWithTax * 100) !== Math.round(budgetNum * 100) || (taxableLine && salesTax === null);
   // `giftCoversEverything` is the $0 case: nothing left to collect. The CTA
   // and the total both change wording for it, because "Continue to payment"
   // in front of a $0.00 total is the screen contradicting itself.
-  const giftCoversEverything = hasGift && totalCharge <= 0;
+  // JOB-093: a taxable job's tax still goes on a card, so the gift covers everything only when no tax is due
+  // (an untaxed job, or a known $0). An unknown tax on a taxable job is not "nothing to pay".
+  const giftCoversEverything = hasGift && totalCharge <= 0 && !(taxableLine && salesTax !== 0);
+  // redeem_gift_card refuses a tax-only card payment under Stripe's $0.50 minimum (P0001), so say it here and hold
+  // the button, rather than after the tap.
+  const giftTaxTooSmall = hasGift && totalCharge <= 0 && taxableLine && salesTax !== null && salesTax > 0 && salesTax < 0.5;
+  const giftTaxOnly = hasGift && totalCharge <= 0 && taxableLine && !giftCoversEverything;
   // F304 (owner 2026-11-11): a plain job's card is "You pay" + the hold line (CheckoutPlainYouPay), no heading.
   const plainYouPay = !hasGift && !taxableLine && !budgetRowShown;
   return (
@@ -314,45 +328,56 @@ export function CheckoutStep({
               We just never read it. Now we do — and when the parish isn't known
               yet we say so instead of quoting a number we don't have. */}
           {(() => {
-            // A gift-funded post never reaches the taxable-line logic below,
-            // because it never reaches the Stripe pricing that logic mirrors.
-            // Its total is exact and final in BOTH directions: $0.00 when the
-            // gift covers the job, and the precise shortfall when it doesn't.
-            // The partial case is the one that quietly breaks if only the
-            // easy path is checked, so it is spelled out here as its own
-            // sentence rather than sharing copy with the covered case.
+            // A gift-funded post: an untaxed job's total is exact and final in
+            // BOTH directions, $0.00 when the gift covers the job and the
+            // precise shortfall when it doesn't. A TAXABLE job (JOB-093, Q1728)
+            // also pays the job-site sales tax on its full price by card, so it
+            // shows a tax row and says the card pays the tax.
             if (hasGift) {
               const leftover = Math.max(0, giftCreditAmount - giftAppliedAmount);
+              const giftTax = taxableLine ? salesTax : 0;
               return (
                 <>
+                  {taxableLine && (
+                    <div className="flex justify-between text-ds-13" data-testid="gift-sales-tax">
+                      <span className="text-muted-foreground">
+                        {tr("postJob.gift.taxRow")}{jurisdiction ? ` (${jurisdiction})` : ""}
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {giftTax === null ? (taxLoading ? tr("postJob.gift.taxChecking") : tr("postJob.gift.taxAtPayment")) : `$${formatPriceExact(giftTax)}`}
+                      </span>
+                    </div>
+                  )}
                   <div className="h-px bg-border" />
                   <div className="flex justify-between items-baseline">
                     <span className="font-semibold text-foreground">
                       {giftCoversEverything ? "You pay" : "Total"}
                     </span>
                     <span className="text-ds-20 font-bold text-foreground">
-                      ${formatPriceExact(totalCharge)}
+                      ${formatPriceExact(giftTax === null ? totalCharge : totalWithTax)}
                     </span>
                   </div>
                   <p className="text-ds-11 text-muted-foreground leading-snug">
-                    {giftCoversEverything ? (
+                    {taxableLine && !giftCoversEverything ? (
                       <>
-                        Your gift covers this job in full — nothing will be
-                        charged to a card.
+                        {giftTaxTooSmall
+                          ? tr("postJob.gift.taxTooSmall")
+                          : giftTaxOnly
+                            ? tr("postJob.gift.taxOnly", { amount: formatPriceExact(taxedAmount) })
+                            : tr("postJob.gift.taxPartial2", { gift: formatPriceExact(giftAppliedAmount), due: formatPriceExact(totalCharge), amount: formatPriceExact(taxedAmount) })}
+                        {leftover > 0 && !giftTaxTooSmall && (
+                          <>{" "}{tr("postJob.gift.leftover", { amount: formatPriceExact(leftover) })}</>
+                        )}
+                      </>
+                    ) : giftCoversEverything ? (
+                      <>
+                        {tr("postJob.gift.coversAll")}
                         {leftover > 0 && (
-                          <>
-                            {" "}The remaining ${formatPriceExact(leftover)} stays
-                            yours as a new gift card.
-                          </>
+                          <>{" "}{tr("postJob.gift.leftover", { amount: formatPriceExact(leftover) })}</>
                         )}
                       </>
                     ) : (
-                      <>
-                        Your ${formatPriceExact(giftAppliedAmount)} gift covers
-                        most of this job. You'll pay the $
-                        {formatPriceExact(totalCharge)} difference, with no sales
-                        tax on a gifted job.
-                      </>
+                      tr("postJob.gift.partial", { gift: formatPriceExact(giftAppliedAmount), due: formatPriceExact(totalCharge) })
                     )}
                   </p>
                 </>
@@ -402,9 +427,7 @@ export function CheckoutStep({
                         there is no parish to look up yet. Telling someone who
                         already typed their ZIP to "add your ZIP" reads as a
                         failure of their input. */}
-                    {taxLoading
-                      ? `${taxed.subject} is taxable in Louisiana — checking the exact amount for your address. Tax applies to the ${taxedWhat}.`
-                      : `${taxed.subject} is taxable in Louisiana. Add your ZIP and we'll show the exact amount — tax applies to the ${taxedWhat}.`}
+                    {tr(taxLoading ? "postJob.tax.noteChecking" : "postJob.tax.noteNoZip", { subject: taxedSubject, what: taxedWhat })}
                   </p>
                 </>
               );
@@ -438,7 +461,7 @@ export function CheckoutStep({
                   </span>
                 </div>
                 <p className="text-ds-11 text-muted-foreground leading-snug">
-                  {taxed.work} is taxable labor in Louisiana, so tax applies to the {taxedWhat}. The exact rate is set by the billing address you enter at checkout.
+                  {tr("postJob.tax.noteLabor", { work: taxedWorkWords, what: taxedWhat })}
                 </p>
               </>
             );
@@ -555,7 +578,7 @@ export function CheckoutStep({
           className="w-full"
           size="lg"
           onClick={onSubmit}
-          disabled={saving || uploading || !confirmed || giftLoading || underAge}
+          disabled={saving || uploading || !confirmed || giftLoading || underAge || giftTaxTooSmall}
         >
           {saving || uploading ? (
             <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden />
@@ -578,7 +601,7 @@ export function CheckoutStep({
                   // "Continue to payment" before a $0.00 total argues with itself: a covered job has no payment
                     // step (create-payment returns straight to /payment-success).
                     : giftCoversEverything
-                      ? "Post job — covered by your gift"
+                      ? "Post job, covered by your gift"
                       : tr("postJob.f.continuePay")}
         </Button>
         {underAge && <AgeGateNote kind="post" className="text-center" />}

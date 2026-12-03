@@ -13,37 +13,20 @@ import type { PickupWindow, SellerHandover } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { fetchMyPorchPlaces, MY_PORCH_PLACES_KEY } from "@/lib/declutter/porchPlaces";
 import { dollarsToCents } from "@/lib/declutter/money";
-import { sameHoursEveryDay, timeLabel } from "./DeclutterPickupTimes";
+import { dayWords, daysAndHours } from "./DeclutterPickupTimes";
+
+export { dayWords, daysAndHours };
 import { SELLER_WAYS, wayTitle } from "./SellHandoverChoices";
 import { priceChoiceToSave, type FormState } from "./sellForm";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
-import type { MsgKey } from "@/lib/i18n/en";
 
 /** The ways under "Pickup": porch pickup is just "Porch" there (the label already says pickup). */
 function waysWords(ways: readonly SellerHandover[]): string {
   return SELLER_WAYS.filter((w) => ways.includes(w)).map((w) => (w === "porch" ? t("lp.sr.porch") : wayTitle(w))).join(", ");
 }
 
-/** "Saturdays", "Saturdays and Sundays", "Mondays, Wednesdays and Saturdays", "Every day". */
-export function dayWords(days: readonly number[]): string {
-  const uniq = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
-  if (uniq.length === 7) return t("lp.sr.everyDay");
-  // F260q: plural day names in the member's language ("Saturdays" / "sábados").
-  const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey));
-  return names.length <= 1 ? (names[0] ?? "") : t("lp.sr.list", { first: names.slice(0, -1).join(", "), last: names[names.length - 1] });
-}
-
-/** Full day names with the hours, as the item page shows them: "Saturdays 9:00 AM–12:00 PM". Days only when no hours. */
-export function daysAndHours(windows: readonly PickupWindow[] | null | undefined, weekdays?: readonly number[] | null): string {
-  const ws = (windows ?? []).filter((w) => w && typeof w.starts === "string" && typeof w.ends === "string");
-  if (ws.length === 0) return Array.isArray(weekdays) ? dayWords(weekdays) : "";
-  const range = (w: PickupWindow) => `${timeLabel(w.starts)}–${timeLabel(w.ends)}`;
-  if (sameHoursEveryDay([...ws])) return `${dayWords(ws.map((w) => w.weekday))} ${range(ws[0])}`;
-  const byDay = new Map<number, PickupWindow[]>();
-  for (const w of [...ws].sort((a, b) => a.weekday - b.weekday || a.starts.localeCompare(b.starts))) byDay.set(w.weekday, [...(byDay.get(w.weekday) ?? []), w]);
-  return [...byDay.entries()].map(([d, list]) => `${dayWords([d])} ${list.map(range).join(", ")}`).join("; ");
-}
+// dayWords and daysAndHours live in DeclutterPickupTimes so the approval cards don't pull the sell form in (bootReach).
 
 export type PickupPlaceForRow = { label: string | null; area: string; weekdays?: number[] | null; windows?: PickupWindow[] | null };
 

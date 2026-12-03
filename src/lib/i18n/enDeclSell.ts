@@ -413,6 +413,22 @@ export const enDeclSell = {
   "dsl.wh.nearLoading": "Looking near you…",
   "dsl.wh.nearNone": "No one near you has posted a Wanted yet",
   "dsl.wh.nearNoneBody": "When someone does, you can answer it with one of your listings.",
+  "dsl.mgr.confirmTitle": "Ask {name} to help?",
+  "dsl.mgr.confirmBody": "Check the photo. They can handle these for you: {parts}.",
+  "dsl.mgr.confirmSend": "Send offer",
+  "dsl.mgr.confirmBack": "Go back",
+  "dsl.mgr.promoLine": "Someone you trust answers offers and questions for you, and keeps a share of each sale.",
+  "dsl.mgr.approveFirst": "{name} can't put a new listing up. You approve each one first.",
+  "dsl.don.pdfItems": "What you gave ({n})",
+  "dsl.don.saved": "Receipt saved",
+  "dsl.don.saveFailed": "We couldn't make the receipt. Try again.",
+  "dsl.mgr.partSendDrafts": "Send your drafts to you for an OK",
+  "dsl.mgr.partSendDraftsForManager": "Send {seller}'s drafts for their OK",
+  "dsl.mgr.draftWaiting": "Waiting for {seller} to OK it",
+  "dsl.mgr.sentBack": "{seller} sent it back.",
+  "dsl.mgr.sentBackNote": "{seller} sent it back: \"{note}\"",
+  "dsl.mgr.sentOne": "{manager} sent this listing for your OK.",
+  "dsl.mgr.sentMany": "{manager} sent these {n} listings for your OK.",
 } as const;
 
 addEnglish(enDeclSell);

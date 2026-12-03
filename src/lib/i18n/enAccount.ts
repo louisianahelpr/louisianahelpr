@@ -428,12 +428,11 @@ export const enAccount = {
   "pef.keepEditing": "Keep editing",
   "cred.loadFailedTitle": "We couldn't load your documents.",
   "cred.loadFailedBody": "Anything you sent is still on file.",
-  "sec.addPw": "Add a password",
-  "sec.addPwBody": "We'll email a link to set one, so you can also sign in with your email.",
-  "sec.setOne": "Set one",
-  "sec.addPwAria": "Email me a link to set a password",
-  "sim.setUp": "Set up",
-  "sim.setUpAria": "Set up a password",
+  "sec.pwBodySocial": "No password yet? We'll email a link to set or reset one.",
+  "sec.emailLink": "Email me a link",
+  "sec.emailLinkAria": "Email me a link to set or reset a password",
+  "sim.pwOnCard": "Set or reset it on the Password card",
+  "pef.trustPrivate": "Only Helpr sees your phone and payout bank. They're never on your public profile.",
 } as const;
 
 addEnglish(enAccount);

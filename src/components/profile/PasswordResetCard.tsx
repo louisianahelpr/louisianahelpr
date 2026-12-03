@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { PASSWORD_CARD_ID, SECURITY_AUTH_USER_KEY, readSecurityAuthUser } from "./securityAuthUser";
+import { SECURITY_AUTH_USER_KEY, readSecurityAuthUser } from "./securityAuthUser";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,12 +21,13 @@ import { useLanguage } from "@/lib/i18n/language";
  * token (Q1314).
  */
 /**
- * FTU-0607 / FTU-1422 (fix queue 12-3 Q4-09): a member who only ever signed in with Google or Apple has no
- * password, yet this card offered to "Reset" one. With the identities read (the tab's one auth read, Q1648) and no
- * email identity among them, it offers to set one instead: the same recovery email, which sets a password.
- * Unknown (loading, failed, no identities) keeps the Reset wording.
+ * FTU-0607 / FTU-1422 (fix queue 12-3 Q4-09): a member who only ever signed in with Google or Apple was told to
+ * "Reset" a password they never had. The identities (the tab's one auth read, Q1648) only show whether an "email"
+ * identity exists, and setting a password through the recovery link may not add one, so "no email identity" can't
+ * prove "no password". For that member the card says what is true either way: "No password yet? We'll email a link
+ * to set or reset one." with "Email me a link". Unknown (loading, failed, no identities) keeps the Reset wording.
  */
-function hasNoPassword(user: User | undefined): boolean {
+function noEmailIdentity(user: User | undefined): boolean {
   const ids = user?.identities ?? [];
   return ids.length > 0 && !ids.some((i) => i.provider === "email");
 }
@@ -35,23 +36,23 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
   const [resettingPassword, setResettingPassword] = useState(false);
   const captcha = useCaptcha();
   const { t } = useLanguage();
-  const { data: noPassword = false } = useQuery<User, Error, boolean>({
+  const { data: socialOnly = false } = useQuery<User, Error, boolean>({
     queryKey: SECURITY_AUTH_USER_KEY,
     queryFn: readSecurityAuthUser,
-    select: hasNoPassword,
+    select: noEmailIdentity,
     staleTime: 30_000,
     // The whole auth User (phone, metadata, factors) never goes to IndexedDB.
     meta: { persist: false },
   });
   return (
-    <div id={PASSWORD_CARD_ID} data-no-password={noPassword ? "" : undefined} className="rounded-2xl liquid-glass p-3.5 scroll-mt-24">
+    <div data-social-only={socialOnly ? "" : undefined} className="rounded-2xl liquid-glass p-3.5">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <Lock className="w-4 h-4 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-            {noPassword ? t("sec.addPw") : t("sec.password")}
+            {t("sec.password")}
           </h2>
           {/* Sits INSIDE the title block, exactly where the email address
               sits on the card above — not in a detached band under the whole
@@ -60,7 +61,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
               middle of it, and the prose landed below with a dead strip
               above AND below: three cards, three silhouettes. */}
           <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {noPassword ? t("sec.addPwBody") : t("sec.pwBody")}
+            {socialOnly ? t("sec.pwBodySocial") : t("sec.pwBody")}
           </p>
         </div>
         <Button
@@ -71,7 +72,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
           // enabled-but-inert without one (the handler early-returned in
           // silence), which reads as a broken button.
           disabled={!email || resettingPassword}
-          aria-label={noPassword ? t("sec.addPwAria") : t("sec.pwAria")}
+          aria-label={socialOnly ? t("sec.emailLinkAria") : t("sec.pwAria")}
           onClick={async () => {
             if (!email || resettingPassword) return;
             setResettingPassword(true);
@@ -89,7 +90,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
             }
           }}
         >
-          {resettingPassword ? t("acct.sending") : noPassword ? t("sec.setOne") : t("sec.reset")}
+          {resettingPassword ? t("acct.sending") : socialOnly ? t("sec.emailLink") : t("sec.reset")}
         </Button>
       </div>
       <TurnstileField ref={captcha.ref} action="password_reset" className="mt-2" />

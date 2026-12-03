@@ -17,7 +17,7 @@ import { MemoryRouter } from "react-router-dom";
 import { jobProgress, type ProgressJob } from "@/components/tracker/jobProgressState";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2, useJobTakeHomeFeeDollars: () => 2 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h" }, profile: null }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));

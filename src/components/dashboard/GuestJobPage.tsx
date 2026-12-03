@@ -13,7 +13,7 @@
  * src/test/pglite/guestsReadMaskedJobDescription.pglite.mjs (the server-side mask).
  */
 import { Button } from "@/components/ui/button";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
@@ -29,7 +29,7 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   onBrowse: () => void;
 }) {
   // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
-  const facts = guestJobFacts(job, useFirstPayoutFeeDollars());
+  const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
   return (
     <article data-guest-job-page="" className="space-y-5">

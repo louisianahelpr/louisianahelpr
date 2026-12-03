@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { goSignedInOr } from "./goSignedInOr";
-import { heroSearchTargets } from "./heroSearch";
+import { SEARCH_PARAM, heroSearchTargets } from "./heroSearch";
 import { useHeroWords } from "./useHeroWords";
 import { removeLandingShellOncePainted } from "./landingShell";
 
@@ -73,7 +73,11 @@ const HeroSection = () => {
               {es ? es.subhead : "Hire help, find work, or buy and sell. One account, real neighbors."}
             </p>
 
+            {/* FTU-0042: action/method/name let the HTML-drawn copy of this form (index.html #lh-landing-shell) search
+                before the app loads: a plain submit opens /search?q=. React's onSubmit still prevents it. */}
             <form
+              action="/search"
+              method="get"
               onSubmit={search}
               role="search"
               aria-label="Search Helpr"
@@ -87,6 +91,7 @@ const HeroSection = () => {
                 <Search className="hidden sm:block w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0" aria-hidden style={{ color: "var(--lp-muted)" }} />
                 <input
                   id={inputId}
+                  name={SEARCH_PARAM}
                   type="search"
                   enterKeyHint="search"
                   autoComplete="off"

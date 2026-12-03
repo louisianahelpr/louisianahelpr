@@ -179,12 +179,13 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         // under toastPolicy, so a confirmation written that way renders
         // nothing at all.
         // Q768: the sync drafts each checkout (a notice opens Post a Job
-        // pre-filled); it never posts an unpaid job, so never say "posted".
+        // pre-filled); it never posts an unpaid job, so never say "posted". FTU-1399: the drafts are listed on this
+        // same screen (ReadyTurnovers, above the calendars), so the toast points there, not to Notifications.
         const imported = result?.turnovers_imported ?? 0;
         toast(
           imported > 0
-            ? `Synced — ${imported} cleaning ${imported === 1 ? "job" : "jobs"} ready to post (see Notifications)`
-            : "Synced — no new checkouts to cover",
+            ? `Synced. ${imported} cleaning ${imported === 1 ? "job is" : "jobs are"} ready to post at the top of this page.`
+            : "Synced. No new checkouts to cover.",
         );
       }
     } catch (err) {

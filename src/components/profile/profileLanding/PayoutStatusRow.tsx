@@ -95,9 +95,12 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
 export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false }: PayoutStatusRowProps) {
   if (prompt.kind === "none") return null;
 
-  // Setup switched off: nothing to tap and no "paused" notice (owner
-  // 2026-10-25: "its not paused"); the row is simply not shown.
-  if (prompt.kind === "setup" && setupPaused) return null;
+  // Setup not offered (switched off, or not hired yet): nothing to tap and no
+  // "paused" notice (owner 2026-10-25: "its not paused"); the row is simply
+  // not shown. FTU-0600: that covers the loading reserve and the "couldn't
+  // check" row too, so a not-hired member never sees a pulsing band that
+  // collapses, or a payout alarm for an account they never had.
+  if (setupPaused) return null;
 
   if (prompt.kind === "error") {
     return (

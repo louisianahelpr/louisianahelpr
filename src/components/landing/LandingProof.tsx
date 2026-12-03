@@ -59,12 +59,13 @@ export function LandingProof() {
         className="w-14 h-14 lg:w-[72px] lg:h-[72px] shrink-0 rounded-xl object-cover"
       />
       <div className="flex flex-col gap-0.5 lg:gap-1 min-w-0">
-        {/* D015 (landing design audit 11-10): sentence case, not a tracked-out JUST FINISHED template label. */}
+        {/* D015 (landing design audit 11-10): sentence case, not a tracked-out JUST FINISHED template label.
+            FTU-0041: dated ("Done on Helpr · Oct 2026") and checked, so it reads as a past job, not an open one. */}
         <span className="text-ds-13 font-semibold" style={{ color: "var(--lp-action-strong)" }}>
-          {w("landing.proof.justFinished", "Just finished")}
+          {w("landing.proof.doneOn", "Done on Helpr · Oct 2026")}
         </span>
         <span className="text-ds-15 lg:text-ds-16 font-semibold" style={{ color: "var(--lp-ink)" }}>
-          {w("landing.proof.yards", "2 yards in New Iberia")}
+          <span aria-hidden="true">✓ </span>{w("landing.proof.yards", "2 yards in New Iberia")}
         </span>
         <span className="text-ds-13 lg:text-ds-14" style={{ color: "var(--lp-body)" }}>
           <span role="img" aria-label={w("landing.proof.stars", "5 stars")} style={{ color: "var(--lp-money)" }}>★★★★★</span> · {w("landing.proof.tip", "$20 tip")}

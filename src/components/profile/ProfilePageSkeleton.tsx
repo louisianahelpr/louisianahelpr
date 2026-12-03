@@ -30,8 +30,8 @@ const YouCardSkeleton = () => (
  */
 export const ProfilePageSkeleton = () => {
   useLanguage();
-  // The reserve takes the paused row's height while payout setup is paused
-  // (PayoutStatusRow setupPaused), so the landing does not shift under it.
+  // No reserve while payout setup is not offered (FTU-0600): the real slot
+  // draws nothing for that member, so the skeleton draws nothing either.
   const setupPaused = usePayoutSetupPaused();
   return (
     <div className="flex flex-col gap-3 lg:gap-4" data-testid="profile-landing-skeleton">
@@ -41,9 +41,11 @@ export const ProfilePageSkeleton = () => {
       </div>
       <YouCardSkeleton />
       {/* The payout row's own RESERVE: every state of that row is one height (StackedCopy). */}
-      <div className="space-y-2">
-        <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={setupPaused} />
-      </div>
+      {!setupPaused && (
+        <div className="space-y-2">
+          <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={setupPaused} />
+        </div>
+      )}
       <div className="flex flex-col gap-2" aria-hidden>
         <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Your activity</p>
         <div className="grid grid-cols-2 gap-2.5">

@@ -3,11 +3,11 @@ Louisiana Helpr is the local app for getting things done and clearing things out
 JOBS
 Post what you need. Describe the job, add photos and set your price. Yard work, cleaning, moving help, handyman fixes, assembly, pet care, errands, storm prep, painting and more, plus skilled trades like electrical, plumbing and HVAC.
 
-Pick your Helpr. See who applied, read their profile and reviews, and chat before you hire.
+Pick your Helpr. Helprs are local people who do the jobs. See who applied, read their profile and reviews, and chat before you hire.
 
-Pay when it's done. Your money is held safely until you approve the work.
+Pay when you hire. Your card is charged when you pick your Helpr, and the money is held safely until you approve the work.
 
-Looking for work? Browse jobs near you, see your take-home, then apply. Their payment is held safely, then released to you once the work is approved.
+Looking for work? Browse jobs near you, see your take-home, then apply. The person who hires you pays through the app. The money is held and released to you once they approve the work.
 
 DECLUTTER
 Sell what you don't use anymore. Snap a few photos, set a price and list it, or list a whole bunch at once. Moving? Run a moving out sale, then hire a Helpr to haul away what's left.
@@ -24,7 +24,7 @@ HOLIDAY GIFT GUIDES
 Gift ideas for her, him and kids, holiday deals, stocking stuffers and free printables like gift tags and coloring books. Save the gifts you like to your list. Each gift links to the store that sells it.
 
 BUILT FOR LOUISIANA
-Louisiana Helpr is made for Louisiana and nowhere else. Chat in the app, and pay through Stripe.
+Louisiana Helpr is made for Louisiana and nowhere else. Chat in the app, and pay through Stripe. Joining and posting are free. Any service fee is shown before you pay: louisianahelpr.com/fees.
 
 Members must be 18 or older.
 

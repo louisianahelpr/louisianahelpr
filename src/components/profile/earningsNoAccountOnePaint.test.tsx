@@ -30,7 +30,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => ({ coming: null, held: null }) }));
 vi.mock("@/hooks/useHelperMilestones", () => ({ useHelperMilestones: () => {} }));
 vi.mock("@/components/profile/HelperStreakBadge", () => ({

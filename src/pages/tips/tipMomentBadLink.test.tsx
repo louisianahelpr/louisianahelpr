@@ -14,7 +14,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 const from = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (...a: unknown[]) => from(...a), rpc: vi.fn() } }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null, isLoading: false }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => null }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => null, useJobTakeHomeFeeDollars: () => null }));
 vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
 import TipMoment from "@/pages/tips/TipMoment";

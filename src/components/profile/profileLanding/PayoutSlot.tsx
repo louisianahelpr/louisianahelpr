@@ -23,7 +23,9 @@ export function PayoutSlot({ onSetUp }: { onSetUp: () => void }) {
   const setupPaused = usePayoutSetupPaused();
 
   // The row disappears completely once it has nothing to say.
-  if (payoutPrompt.kind === "none") return null;
+  // FTU-0600: setup not offered (paused or not hired yet) draws nothing at
+  // all, not the loading reserve and not the "couldn't check" row.
+  if (payoutPrompt.kind === "none" || setupPaused) return null;
   return (
     /* NO CARD BEHIND THIS BANNER. Owner, 2026-09-11: remove the white card
        behind "Finish setting up". `PayoutStatusRow` draws its own bordered,

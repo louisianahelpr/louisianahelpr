@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({ owedCents: 0, viewer: "helpr-1", jobs: [] as R
 
 vi.mock("@/hooks/useFeature", () => ({ useFeatureStatus: () => ({ on: false, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: state.viewer }, profile: { subscription_tier: "free", subscription_expires_at: null } }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => state.owedCents, useFirstPayoutFeeDollars: () => state.owedCents / 100 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => state.owedCents, useFirstPayoutFeeDollars: () => state.owedCents / 100, useJobTakeHomeFeeDollars: () => state.owedCents / 100 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => undefined }));
 vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: async () => new Set<string>() }));
 vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: ReactNode }) => <main>{children}</main> }));

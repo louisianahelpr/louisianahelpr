@@ -10,12 +10,15 @@ import { CompactJobCard } from "./CompactJobCard";
  * sit at the data boundary (the viewer's profile row and the platform's fee
  * setting), so the real "is a fee due" predicate runs.
  */
-// @mutate src/components/dashboard/JobPrice.tsx | const owedFee = useFirstPayoutFeeDollars(); | const owedFee = 0;
+// @mutate src/components/dashboard/JobPrice.tsx | const owedFee = useJobTakeHomeFeeDollars(); | const owedFee = 0;
 // @mutate src/components/dashboard/JobPrice.tsx | const firstPayoutFee = jobStatus === "disputed" \|\| isGiveawayFixedPayJob(feeStamp) ? 0 : owedFee; | const firstPayoutFee = isGiveawayFixedPayJob(feeStamp) ? 0 : owedFee;
 // @mutate src/components/dashboard/JobPrice.tsx | {!showBudget && firstPayoutFee > 0 && ( | {false && (
-// @mutate src/components/dashboard/CompactJobCard.tsx | const firstPayoutFee = useFirstPayoutFeeDollars(); | const firstPayoutFee = 0;
+// @mutate src/components/dashboard/CompactJobCard.tsx | const firstPayoutFee = useJobTakeHomeFeeDollars(); | const firstPayoutFee = 0;
 
 const profileMock = vi.fn<() => { onboarding_fee_paid: boolean | null } | null>();
+// Signed in unless a test says otherwise (FTU-1691: a signed-out visitor is charged the fee in the figure too).
+const auth = vi.hoisted(() => ({ signedIn: true }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.signedIn ? { id: "u" } : null, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ profile: profileMock() }),
 }));
@@ -29,6 +32,7 @@ afterEach(() => {
   cleanup();
   profileMock.mockReset();
   feeCentsMock.mockReset();
+  auth.signedIn = true;
 });
 
 const compactJob = {
@@ -66,11 +70,15 @@ describe("first-payout fee on the price surfaces (Q753)", () => {
     expect(screen.getByText(/90/)).toBeInTheDocument();
   });
 
-  it("JobPrice is unchanged for a guest (no profile)", () => {
+  // FTU-1691 (fix queue 12-03): a signed-out guest has never been paid, so their figure loses the fee too and reads
+  // what they will see after joining (it read $2 higher before sign-up). It said "unchanged for a guest" before.
+  it("JobPrice shows a signed-out guest the same figure as a new member (88, not 90)", () => {
+    auth.signedIn = false;
     profileMock.mockReturnValue(null);
     feeCentsMock.mockReturnValue(200);
     render(<JobPrice budget={100} effectiveFee={10} />);
-    expect(screen.getByText(/90/)).toBeInTheDocument();
+    expect(screen.getByText(/88/)).toBeInTheDocument();
+    expect(screen.queryByText(/90/)).not.toBeInTheDocument();
   });
 
   it("the gross budget on a poster/guest surface is never reduced", () => {

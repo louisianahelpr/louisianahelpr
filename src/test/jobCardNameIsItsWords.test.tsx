@@ -25,7 +25,7 @@ import JobCard from "@/components/dashboard/JobCard";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
 const fee = vi.hoisted(() => ({ dollars: 0 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => fee.dollars, useFirstPayoutFeeCents: () => fee.dollars * 100 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => fee.dollars, useJobTakeHomeFeeDollars: () => fee.dollars, useFirstPayoutFeeCents: () => fee.dollars * 100 }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "idle" }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn() }));
 

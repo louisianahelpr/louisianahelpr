@@ -18281,19 +18281,19 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 183,
+      "line": 184,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "imported > 0 ? `Synced — ${imported} cleaning ${imported === 1 ? \"job\" : \"jobs\"} ready to post (see Notifications)` : \"Synced — no new checkouts to cover\"",
+        "text": "imported > 0 ? `Synced. ${imported} cleaning ${imported === 1 ? \"job is\" : \"jobs are\"} ready to post at the top of this page.` : \"Synced. No new checkouts to cover.\"",
         "branches": [
           {
             "form": "template",
-            "text": "Synced — ${imported} cleaning ${imported === 1 ? \"job\" : \"jobs\"} ready to post (see Notifications)"
+            "text": "Synced. ${imported} cleaning ${imported === 1 ? \"job is\" : \"jobs are\"} ready to post at the top of this page."
           },
           {
             "form": "literal",
-            "text": "Synced — no new checkouts to cover"
+            "text": "Synced. No new checkouts to cover."
           }
         ]
       },
@@ -18301,7 +18301,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 190,
+      "line": 191,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18311,7 +18311,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 212,
+      "line": 213,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -18321,7 +18321,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 218,
+      "line": 219,
       "kind": "toast.error",
       "title": {
         "form": "literal",

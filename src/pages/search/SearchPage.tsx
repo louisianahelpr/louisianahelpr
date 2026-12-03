@@ -38,7 +38,7 @@ import { likePattern, type SearchSection } from "./searchQuery";
 import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
 import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import "@/lib/i18n/enSearch";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -305,7 +305,7 @@ export default function SearchPage() {
   // Job hits are priced like the Jobs browse card (Q2642): the viewer's tier
   // rate (as useDashboardData) and the one-time setup fee still owed.
   const viewerFee = tierFeePercent(profile?.subscription_tier, profile?.subscription_expires_at ?? null);
-  const firstPayoutFee = useFirstPayoutFeeDollars();
+  const firstPayoutFee = useJobTakeHomeFeeDollars();
   // A switch reads false until its answer arrives; "Coming soon" waits for
   // the settled answer so a slow read never says a section is closed.
   // L001 (landing audit 11-09, High): useFeatureStatus is false for every switch when signed out, so a guest read

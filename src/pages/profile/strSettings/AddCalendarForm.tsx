@@ -216,7 +216,7 @@ export function AddCalendarForm({
               className="font-medium text-ds-14 mb-0 cursor-pointer"
               style={{ color: "hsl(var(--ink-deep))" }}
             >
-              Auto-create cleaning job
+              Draft a cleaning job at each checkout
             </Label>
             <p className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               Get a cleaning job ready to post after each checkout

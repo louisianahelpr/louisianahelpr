@@ -9,7 +9,7 @@
  * @mutate src/components/landing/HowItWorksSection.tsx |                   {w(`landing.how.${side}${i + 1}Title`, step.title)} |                   {step.title}
  * @mutate src/components/landing/HowItWorksSection.tsx |               options={SIDE_OPTIONS.map((o) => ({ ...o, label: typeof o.label === "string" ? w(`landing.how.side.${o.value}`, o.label) : o.label }))} |               options={SIDE_OPTIONS}
  * @mutate src/components/landing/LandingBrowseShell.tsx |                 {w(title)}\n              </h2> |                 {title}\n              </h2>
- * @mutate src/components/landing/LandingProof.tsx |           {w("landing.proof.justFinished", "Just finished")} |           Just finished
+ * @mutate src/components/landing/LandingProof.tsx |           {w("landing.proof.doneOn", "Done on Helpr · Oct 2026")} |           Done on Helpr · Oct 2026
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -143,8 +143,8 @@ describe("F260q: the browse block under the hero speaks the visitor's language",
     for (const sh of shells) for (const wd of [sh.title, sh.seeAll.label]) expect(text, wd).not.toContain(wd);
     expect(text).not.toContain(proofLine(true));
     expect(text).toContain(esLanding["landing.shell.jobsLineId"]);
-    expect(text).toContain(esLanding["landing.proof.justFinished"]);
-    expect(text).not.toContain("Just finished");
+    expect(text).toContain(esLanding["landing.proof.doneOn"]);
+    expect(text).not.toContain("Done on Helpr");
   });
 
   it("a job's date reads in Spanish when asked", () => {

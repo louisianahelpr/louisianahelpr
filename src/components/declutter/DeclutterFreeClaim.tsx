@@ -212,9 +212,9 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   const { t } = useLanguage();
   const asks = useQuery({ queryKey: ["declutter", "free-requests", item.id], queryFn: () => fetchFreeRequestsForItem(item.id) });
   // DEC-382 (fix queue 12-03): Pick gives the item away and turns everyone else away for good, so it asks first.
-  const [picking, setPicking] = useState<{ request_id: string; display_name: string; pickup_at: string | null } | null>(null);
+  const [picking, setPicking] = useState<{ request_id: string; display_name: string; pickup_at?: string | null } | null>(null);
   const pick = useMutation({
-    mutationFn: (r: { request_id: string; display_name: string; pickup_at: string | null }) => pickFreeRequest(r.request_id),
+    mutationFn: (r: { request_id: string; display_name: string; pickup_at?: string | null }) => pickFreeRequest(r.request_id),
     onSuccess: (_data, r) => {
       // The server books their asked time when it can, else gives them 48 hours (20261101181129): say only what is sure.
       const future = !!r.pickup_at && new Date(r.pickup_at).getTime() > Date.now();

@@ -7,6 +7,10 @@
  *
  * @mutate src/pages/home/useDetailJob.ts |     if (!feedSettled) return; |     return;
  * @mutate src/pages/home/useDetailJob.ts |         toast.error(t("jobs.linkJobGone"));\n        dropParam(); |         void 0;
+ * @mutate src/pages/home/useDetailJob.ts |         if (job && !blocked) { |         if (job) {
+ *
+ * Review follow-up: the direct read skipped the feed's blocked-poster rule, so a link to a job by someone the viewer
+ * blocked (or who blocked the viewer) opened it. It is now treated as not open, like the feed.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -35,7 +39,7 @@ const JOB = "40000000-0000-4000-8000-000000000004";
 const onPage = { id: "50000000-0000-4000-8000-000000000005", title: "On page one" } as unknown as EnrichedJob;
 const pastPage = { id: JOB, title: "Mow the back lot" } as unknown as EnrichedJob;
 
-function mount(feedSettled: boolean) {
+function mount(feedSettled: boolean, blockedUserIds?: ReadonlySet<string>) {
   let params = new URLSearchParams(`tab=browse&job=${JOB}`);
   const setSearchParams = vi.fn((fn: (p: URLSearchParams) => URLSearchParams) => { params = fn(params); });
   const hook = renderHook(
@@ -46,6 +50,7 @@ function mount(feedSettled: boolean) {
         setSearchParams: setSearchParams as unknown as Parameters<typeof useDetailJob>[0]["setSearchParams"],
         allJobs: [onPage],
         feedSettled: settled,
+        blockedUserIds,
       }),
     { initialProps: { settled: feedSettled } },
   );
@@ -90,5 +95,23 @@ describe("Q1-09 JOB-001", () => {
     const failed = mount(true);
     await waitFor(() => expect(state.toasts).toEqual(["Couldn't open that job. Check your connection and try again."]));
     expect(failed.params().get("job")).toBeNull();
+  });
+
+  it("JOB-001 follow-up: a linked job by a blocked poster is treated as not open, like the feed", async () => {
+    const POSTER = "60000000-0000-4000-8000-000000000006";
+    state.fetchAnswer = { ...pastPage, customer_id: POSTER };
+    const blocked = mount(true, new Set([POSTER]));
+    await waitFor(() => expect(state.toasts).toEqual(["That job isn't open anymore."]));
+    expect(blocked.hook.result.current.detailJob).toBeNull();
+    expect(blocked.params().get("job")).toBeNull();
+    expect(state.fetched).toEqual([JOB]);
+    blocked.hook.unmount();
+
+    // Someone else's block list does not hide it.
+    state.toasts = [];
+    state.fetched = [];
+    const open = mount(true, new Set(["70000000-0000-4000-8000-000000000007"]));
+    await waitFor(() => expect(open.hook.result.current.detailJob?.id).toBe(JOB));
+    expect(state.toasts).toEqual([]);
   });
 });

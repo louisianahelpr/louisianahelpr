@@ -21,14 +21,20 @@ type UseDetailJobArgs = {
   /** The feed's first page has settled (Dashboard's `!loading`). Only then is a `?job=` id missing from `allJobs`
    *  worth one direct read (fix queue 12-03 JOB-001). */
   feedSettled?: boolean;
+  /** People the viewer blocked or who blocked the viewer (useDashboardData). A linked job read directly is held to the
+   *  same rule as the feed: one of theirs is treated as not open (JOB-001 review follow-up). */
+  blockedUserIds?: ReadonlySet<string>;
 };
 
 // The job-detail dialog's open/close lifecycle: which job is open, the
 // feed-scroll snapshot restored on close, the ?job=<id> URL mirroring, and
 // the one-shot restore of the dialog from that URL param on mount. Extracted
 // verbatim from Dashboard so the page focuses on composition.
-export function useDetailJob({ containerRef, searchParams, setSearchParams, allJobs, feedSettled = false }: UseDetailJobArgs) {
+export function useDetailJob({ containerRef, searchParams, setSearchParams, allJobs, feedSettled = false, blockedUserIds }: UseDetailJobArgs) {
   const [detailJob, setDetailJob] = useState<EnrichedJob | null>(null);
+  // Read when the direct job read answers, so a block list that loads meanwhile still counts.
+  const blockedRef = useRef(blockedUserIds);
+  blockedRef.current = blockedUserIds;
   // Scroll-position snapshot — captured the moment a detail dialog opens,
   // then restored to the same scrollTop on close. Without it the dashboard
   // feed silently snaps back to the top when the user dismisses the dialog,
@@ -121,7 +127,8 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
     }, { replace: true });
     void fetchJobForPin(id).then(
       (job) => {
-        if (job) {
+        const blocked = !!job?.customer_id && !!blockedRef.current?.has(job.customer_id);
+        if (job && !blocked) {
           setDetailJob(job);
           return;
         }

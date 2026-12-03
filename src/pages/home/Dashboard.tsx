@@ -181,7 +181,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   // Detail-dialog open/close lifecycle (which job, feed-scroll restore, and
   // ?job=<id> URL mirroring) lives in useDetailJob.
   const { detailJob, openDetailJob, closeDetailJob } = useDetailJob({
-    containerRef, searchParams, setSearchParams, allJobs, feedSettled: !loading,
+    containerRef, searchParams, setSearchParams, allJobs, feedSettled: !loading, blockedUserIds,
   });
   const clearQuickApplyParam = useClearQuickApplyParam(setSearchParams); // drops ?quickApply (see the hook)
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);

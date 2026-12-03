@@ -143,6 +143,14 @@ export function paymentStatusLabel(status: string | null | undefined): string {
 }
 
 /**
+ * The admin money word (FTU-1671, fix queue 12-03): "Money held" for escrow, the shared label for everything else.
+ * Ban evasion and Stuck jobs both read it, so an admin sees one word for held money on both screens.
+ */
+export function adminPaymentLabel(status: string | null | undefined): string {
+  return status === "escrow" ? "Money held" : paymentStatusLabel(status);
+}
+
+/**
  * The payment label for a chip that sits BESIDE the job's own status (Q337).
  *
  * rpc_settle_dispute_without_payment (20260924013122) closes a decided dispute

@@ -14,7 +14,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { AdminCard } from "@/components/admin/AdminViewShell";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { toneBadgeClasses } from "@/components/admin/tones";
-import { jobStatusLabel, paymentStatusLabel } from "@/lib/statusLabels";
+import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
 
 /**
  * Q1324 (owner, 2026-10-05): the two ban-evasion queues an admin decides.
@@ -54,7 +54,7 @@ const MATCH_LABEL: Record<string, string> = {
 };
 const matchLabel = (kind: string): string => MATCH_LABEL[kind] ?? kind.replace(/_/g, " ");
 /** FTU-1671: "Money held" for a job whose payment sits with us; every other state from the shared labels. */
-const reviewPaymentLabel = (status: string): string => (status === "escrow" ? "Money held" : paymentStatusLabel(status));
+const reviewPaymentLabel = adminPaymentLabel;
 const NAME_PROFILES_KEY = ["admin-ban-evasion-name-profiles"] as const;
 
 interface MatchRow {

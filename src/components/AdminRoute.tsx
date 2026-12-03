@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -7,6 +7,11 @@ import { Button } from "@/components/ui/button";
 import { report } from "@/lib/errorLogger";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useProfileWaitPhase } from "@/hooks/useFeedPhase";
+import { wordInLang as w } from "@/lib/i18n/inLang";
+
+// FTU-1140 (fix queue 12-03): a confirmed non-admin gets the same 404 page the `*` route shows, in place, instead of a
+// silent bounce to /home. Lazy, so the admin chunk does not carry the 404 page for the admins who never see it.
+const NotFound = lazy(() => import("@/pages/info/NotFound"));
 
 interface AdminRouteProps {
   children: React.ReactNode;
@@ -28,8 +33,9 @@ interface AdminRouteProps {
  * The privilege check is NOT weakened by the fix. `unknown` grants nothing —
  * it renders a retry card, which is a *denial* with an explanation, not an
  * admission. Only a CONFIRMED `admin` renders `children`; a confirmed
- * `not_admin` still redirects, because for them the redirect is correct and a
- * "we couldn't verify" card would be a lie in the other direction.
+ * `not_admin` gets the app's 404 page (FTU-1140: it used to be bounced to /home
+ * with no word), because for them a "we couldn't verify" card would be a lie in
+ * the other direction.
  */
 const AdminRoute = ({ children }: AdminRouteProps) => {
   const { adminStatus, isLoading, refresh, profileQuery } = useCurrentUser();
@@ -92,10 +98,10 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     return (
       <div className="min-h-screen flex bg-premium-page">
         <ErrorState
-          title="We couldn’t open this page."
-          body="Check your connection and try again."
+          title={w("adm.gate.title", "We couldn’t open this page.")}
+          body={w("adm.gate.body", "Check your connection and try again.")}
           retryDisabled={retrying}
-          retryLabel={retrying ? "Trying again…" : "Try again"}
+          retryLabel={retrying ? w("adm.gate.retrying", "Trying again…") : w("adm.gate.retry", "Try again")}
           onRetry={() => {
             setRetrying(true);
             void refresh().finally(() => setRetrying(false));
@@ -107,7 +113,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
               onClick={() => navigate("/home")}
               className="text-ds-13"
             >
-              Go to Home
+              {w("adm.gate.home", "Go to Home")}
             </Button>
           }
         />
@@ -115,9 +121,19 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     );
   }
 
-  // Confirmed non-admin. The redirect is still the right answer here.
+  // Confirmed non-admin: the 404 page, the same one any unknown address shows (FTU-1140). Grants nothing.
   if (adminStatus !== "admin") {
-    return <Navigate to="/home" replace />;
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-premium-page">
+            <HelprSpinner size={36} />
+          </div>
+        }
+      >
+        <NotFound />
+      </Suspense>
+    );
   }
 
   return <>{children}</>;

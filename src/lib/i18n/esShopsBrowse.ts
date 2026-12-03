@@ -193,4 +193,9 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // SHO-441
   "shb.payout.byHand": "Se le deben {amount}. Louisiana Helpr se lo está enviando a mano.",
   "shb.payout.sentByHand": "Louisiana Helpr le envió {amount}.",
+  // SHO-251
+  "shb.pickupErr.delivery_not_done": "El Helpr aún no ha recogido su pedido.",
+  "shb.pickupErr.delivery_on_the_way": "El Helpr todavía lo está llevando. Toque Lo recibí cuando se lo dejen.",
+  "shb.pickupErr.item_going_back": "El Helpr está devolviendo su pedido a la tienda.",
+  "shb.pickupErr.invalid_status": "Su entrega acaba de cambiar. Actualice la página para ver dónde está.",
 };

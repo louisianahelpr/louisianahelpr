@@ -200,6 +200,11 @@ export const enShopsBrowse = {
   // SHO-441: a shop payout the money job stopped trying (12 tries), and one an admin sent by hand.
   "shb.payout.byHand": "{amount} is owed to you. Louisiana Helpr is sending this by hand.",
   "shb.payout.sentByHand": "{amount} was sent to you by Louisiana Helpr.",
+  // SHO-251: "I got it" on a Helpr delivery, refused while the Helpr still has it (SHOPS_PICKUP_DELIVERY_COPY's English).
+  "shb.pickupErr.delivery_not_done": "The Helpr hasn't picked up your order yet.",
+  "shb.pickupErr.delivery_on_the_way": "The Helpr is still bringing it. Tap I got it once it's dropped off.",
+  "shb.pickupErr.item_going_back": "The Helpr is taking your order back to the shop.",
+  "shb.pickupErr.invalid_status": "Your delivery just changed. Refresh the page to see where it is.",
 } as const;
 
 addEnglish(enShopsBrowse);

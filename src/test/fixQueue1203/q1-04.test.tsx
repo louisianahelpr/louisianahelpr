@@ -5,7 +5,9 @@
  *   SHO-251           src/test/pglite/shopsHelprDeliveryPaysTheHelpr.pglite.mjs
  *   SHO-443           src/test/pglite/shopsHeldItemRingsAdminBell.pglite.mjs
  *   SHO-441           src/test/pglite/shopsGaveUpPayoutsSettleByHand.pglite.mjs
- * Here: the EFFECTIVE (newest) definitions say the same, and the two screens are mounted.
+ *   SHO-442           src/test/pglite/shopsAdminQueueHelprPhotos.pglite.mjs (the Helpr's photos in shops_admin_queue)
+ * Here: the EFFECTIVE (newest) definitions say the same, and the two screens are mounted. SHO-004's shop side (the
+ * dashboard) is mounted in q1-04-shop-dashboard.test.tsx.
  *
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |             OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer))) |             OR false)
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner IS NULL OR NOT public.shop_state_ok_for(p_shop_id, v_uid) THEN |   IF v_owner IS NULL OR NOT public.shop_state_ok(p_shop_id) THEN
@@ -23,11 +25,18 @@
  * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
  * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
  * @mutate src/components/admin/AdminShopsOrders.tsx |                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && ( |                 {false && (
+ * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
+ * @mutate src/lib/shops/handover.ts |   return code ? t(`shb.pickupErr.${code}`) : words; |   return words;
+ * @mutate src/components/admin/adminRpcErrorCopy.ts |     delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",\n |
+ * @mutate supabase/migrations/20261203170024_shops_admin_queue_helpr_photos.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
+ * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null; |   const helprDropoff = null as string \| null;
+ * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
+ * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -58,7 +67,13 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "buy
 vi.mock("@/lib/featureSwitchQuery", async (orig) => ({ ...(await orig<Record<string, unknown>>()), featureSwitchSettled: () => true }));
 
 import AdminShopsOrders from "@/components/admin/AdminShopsOrders";
-import { payoutText } from "@/lib/shops/handover";
+import { confirmPickup, payoutText } from "@/lib/shops/handover";
+import { SHOPS_PICKUP_DELIVERY_COPY, SHOPS_RPC_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
+import { shopsErrorMessage } from "@/lib/shops/errors";
+import { ADMIN_RPC_ERROR_COPY } from "@/components/admin/adminRpcErrorCopy";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { ShopsGate, ShopsPausedNotice } from "@/components/shops/shopsUi";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -74,6 +89,7 @@ function wrap(ui: ReactNode) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  __resetLangForTests();
   openOrders.rows = [];
   fromCalls.length = 0;
 });
@@ -121,6 +137,75 @@ describe("fix queue 12-03 Q1-04", () => {
     const pickup = flat("shops_confirm_pickup");
     expect(pickup).toContain("RETURN public.helpr_task_customer_confirm(v_task);");
     expect(pickup.indexOf("helpr_task_customer_confirm")).toBeLessThan(pickup.lastIndexOf("RETURN public.shop_complete_handover(o.id, 'buyer');"));
+  });
+
+  it("SHO-251 every refusal the Helpr-delivery 'I got it' and admin 'Pay the shop' can now give has words; on the road says so, in Spanish too", async () => {
+    const pickup = SHOPS_RPC_ERROR_COPY.shops_confirm_pickup as Record<string, string>;
+    expect(pickup.delivery_on_the_way).toBe("The Helpr is still bringing it. Tap I got it once it's dropped off.");
+    expect(pickup.delivery_not_done).toBe("The Helpr hasn't picked up your order yet.");
+    expect(pickup.item_going_back).toBeTruthy();
+    expect(pickup.task_not_found).toBe(pickup.order_not_found);
+    const pay = ADMIN_RPC_ERROR_COPY.shops_admin_pay_shop as Record<string, string>;
+    for (const code of ["delivery_not_done", "invalid_status", "delivery_made", "no_delivery_fee"]) expect(pay[code], code).toBeTruthy();
+    // The screen words: each English key is the table's line, and each has Spanish of its own.
+    const codes = Object.keys(SHOPS_PICKUP_DELIVERY_COPY) as (keyof typeof SHOPS_PICKUP_DELIVERY_COPY)[];
+    expect(codes.length).toBeGreaterThan(3);
+    for (const code of codes) {
+      const key = `shb.pickupErr.${code}` as const;
+      expect(enShopsBrowse[key], key).toBe(SHOPS_PICKUP_DELIVERY_COPY[code]);
+      expect(pickup[code], code).toBe(SHOPS_PICKUP_DELIVERY_COPY[code]);
+      expect(esShopsBrowse[key], key).toBeTruthy();
+      expect(esShopsBrowse[key], key).not.toBe(enShopsBrowse[key]);
+    }
+    // The buyer taps "I got it" while the Helpr is on the road: the words say so, never the generic line.
+    rpc.mockResolvedValue({ data: null, error: { message: "delivery_on_the_way", code: "55000" } });
+    const english = await confirmPickup("o1").then(() => null, (e: unknown) => e);
+    expect(shopsErrorMessage(english)).toBe("The Helpr is still bringing it. Tap I got it once it's dropped off.");
+    expect(rpc).toHaveBeenCalledWith("shops_confirm_pickup", { p_order_id: "o1" });
+    setLang("es");
+    await ensureLangLoaded();
+    const spanish = await confirmPickup("o1").then(() => null, (e: unknown) => e);
+    expect(shopsErrorMessage(spanish)).toBe(esShopsBrowse["shb.pickupErr.delivery_on_the_way"]);
+    // Any other code keeps its table words.
+    rpc.mockResolvedValue({ data: null, error: { message: "not_ready_yet", code: "55000" } });
+    const other = await confirmPickup("o1").then(() => null, (e: unknown) => e);
+    expect(shopsErrorMessage(other)).toBe(pickup.not_ready_yet);
+  });
+
+  it("SHO-442 a Helpr delivery's problem shows the Helpr's pickup and drop-off photos, and each opens in the viewer", async () => {
+    const pickupPath = "h1/task/t1/pickup.jpg";
+    const dropPath = "h1/task/t1/dropoff.jpg";
+    rpc.mockImplementation(async (name: string) => (name === "shops_admin_queue" ? { data: {
+      problems: [
+        { order_id: "o1", seller_id: "s1", shop_name: "Bayou Bakes", ready_date: "2026-12-05", total_cents: 2370, card_fee_cents: 99,
+          handover_mode: "in_person", problem_at: "2026-12-05T22:10:00Z", problem_note: "It never came", ready_at: "2026-12-05T20:10:00Z",
+          ready_photo_path: null, problem_photo_path: null, is_seed: false, fulfillment: "helpr_delivers",
+          helpr_pickup_photo_path: pickupPath, helpr_dropoff_photo_path: dropPath },
+        // A pickup order: never a Helpr line, even if a path came back.
+        { order_id: "o2", seller_id: "s2", shop_name: "Teche Crafts", ready_date: "2026-12-05", total_cents: 1000, card_fee_cents: 50,
+          handover_mode: "in_person", problem_at: "2026-12-05T22:10:00Z", problem_note: "Nobody there", ready_at: null,
+          ready_photo_path: null, problem_photo_path: null, is_seed: false, fulfillment: "pickup",
+          helpr_pickup_photo_path: "h1/task/t2/stray.jpg", helpr_dropoff_photo_path: null },
+      ], refunds: [], payouts: [], strikes: [] }, error: null } : { data: null, error: null }));
+    // The newest shops_admin_queue returns them, for a Helpr delivery only, from the order's own shop task.
+    const queue = flat("shops_admin_queue");
+    expect(queue).toContain("CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.pickup_photo_path END AS helpr_pickup_photo_path");
+    expect(queue).toContain("CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path");
+    expect(queue).toContain("LEFT JOIN public.helpr_tasks ht ON ht.source_kind = 'shop_delivery' AND ht.source_id = o.id");
+    expect(queue).toContain("IF v_uid IS NULL OR NOT public.has_role(v_uid, 'admin') THEN RAISE EXCEPTION 'admin_only'");
+    wrap(<AdminShopsOrders />);
+    const drop = await screen.findByAltText("Helpr dropped it off");
+    expect(drop.getAttribute("src")).toBe(`https://signed.example/${dropPath}`);
+    expect((await screen.findByAltText("Helpr picked it up")).getAttribute("src")).toBe(`https://signed.example/${pickupPath}`);
+    expect(storageFrom).toHaveBeenCalledWith("helpr-tasks");
+    expect(screen.getAllByTestId("admin-shops-helpr-pickup-photo")).toHaveLength(1);
+    expect(screen.getAllByTestId("admin-shops-helpr-dropoff-photo")).toHaveLength(1);
+    expect(screen.getByText("Helpr picked it up")).toBeTruthy();
+    expect(screen.getByText("Helpr dropped it off")).toBeTruthy();
+    expect(createSignedUrl).not.toHaveBeenCalledWith("h1/task/t2/stray.jpg", expect.anything());
+    // A tap opens the photo in the app's viewer.
+    fireEvent.click(screen.getByRole("button", { name: "Open helpr dropped it off" }));
+    expect((await screen.findAllByAltText("Helpr dropped it off")).length).toBeGreaterThan(1);
   });
 
   it("SHO-442 a porch problem shows the shop's ready photo beside the buyer's side", async () => {

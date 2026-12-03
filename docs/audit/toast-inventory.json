@@ -2513,7 +2513,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 176,
+      "line": 183,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -2523,7 +2523,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 180,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2533,7 +2533,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 234,
+      "line": 241,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -2543,7 +2543,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 237,
+      "line": 244,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13215,7 +13215,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 132,
+      "line": 139,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13235,7 +13235,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 137,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13245,7 +13245,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 145,
+      "line": 152,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13255,7 +13255,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 151,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13855,7 +13855,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 97,
+      "line": 98,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13865,7 +13865,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 107,
+      "line": 108,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -13875,7 +13875,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 112,
+      "line": 113,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

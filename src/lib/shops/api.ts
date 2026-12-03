@@ -190,6 +190,16 @@ export async function fetchMyShopId(): Promise<string | null> {
   return (rpcData(await supabase.rpc("shops_my_shop_id"), (e) => rpcErrorMessage("shops_my_shop_id", e)) as string | null) ?? null;
 }
 
+/**
+ * SHO-004 (L91): the member's own shop id while Shops is switched off for them. shops_my_shop_id refuses then
+ * (require_feature), but the shops row's read policy always lets an owner read their own row, so the dashboard can
+ * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
+ */
+export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
+  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle());
+  return (row as { id?: string } | null)?.id ?? null;
+}
+
 export async function saveMyShop(f: ShopFields): Promise<string> {
   return rpcData(
     await supabase.rpc("shops_save_my_shop", {

@@ -16,7 +16,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { ShopsNotice, ShopsPausedNotice } from "./shopsUi";
+import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import { ShopHandoverActions } from "./ShopHandoverActions";
@@ -81,6 +81,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   const { t } = useLanguage();
   const { user } = useCurrentUser();
   const qc = useQueryClient();
+  const paused = useShopsPaused();
   const [params, setParams] = useSearchParams();
   const [withdrawing, setWithdrawing] = useState<ShopOrder | null>(null);
   const orders = useQuery({
@@ -133,7 +134,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
           waiting to be ordered is not buried under the orders or "No orders yet.". */}
       {/* SHO-004: "Shops is paused for now" while the switch is off and this member still has an open order. */}
       <ShopsPausedNotice />
-      <ShopCustomRequestsList side="buyer" />
+      {/* Custom requests need Shops on (shops_my_custom_requests refuses while it is off), so a paused list skips them. */}
+      {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (
         <ErrorState variant="inline" title={t("shb.ord.loadFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
       ) : orders.isLoading || !user ? (

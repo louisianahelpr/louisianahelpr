@@ -49,7 +49,7 @@ import { rpcErrorMessage } from "./adminRpcErrorCopy";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
 import { adminRecordHandRefund, adminRefundOrder, formatCents, type AdminRefundReason } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { HelprPhoto } from "./settings/DeclutterProblemCase";
+import { taskPhotoUrl } from "@/lib/helprTasks/photoUrl";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
@@ -68,6 +68,13 @@ interface Problem {
    * has returned since 20261107035259. On a "Left out" order it is the shop's proof, so it sits beside the buyer's side.
    */
   ready_photo_path?: string | null;
+  /**
+   * SHO-442 (20261203170024): on a Helpr delivery (fulfillment 'helpr_delivers'), the Helpr task's pickup and drop-off
+   * photos (helpr-tasks bucket). NULL for every other order.
+   */
+  fulfillment?: string | null;
+  helpr_pickup_photo_path?: string | null;
+  helpr_dropoff_photo_path?: string | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
@@ -286,7 +293,7 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
-      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. Retried every 10 minutes for up to 12 tries. After that, settle it in Payouts held for review.">
+      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. Retried every 10 minutes for up to 12 tries. After that, settle it in Payouts held for review. Settling with a Stripe refund id the app hasn't seen also holds the order's other unsent payouts until you release them.">
         {q.refunds.length === 0 ? <p className="text-sm text-muted-foreground">Every refund went through.</p> : (
           <ul className="space-y-2">
             {q.refunds.map((r) => (
@@ -386,10 +393,17 @@ const whenShort = (iso: string) =>
 
 /**
  * A photo in the private shop-handover bucket (the shop's ready photo, S018 the buyer's problem photo; an admin reads it
- * with a 10-minute link). A tap opens it in the app's own viewer.
+ * with a 10-minute link), or (helpr) one in the private helpr-tasks bucket (SHO-442: the Helpr's pickup, drop-off and
+ * answer photos). A tap opens it in the app's own viewer.
  */
-function ShopHandoverPhoto({ path, alt, failText, onOpen }: { path: string; alt: string; failText: string; onOpen: (src: string, alt: string) => void }) {
-  const url = useQuery({ queryKey: ["shops", "problem-photo", path], queryFn: () => readyPhotoUrl(path), staleTime: 5 * 60_000 });
+function ShopHandoverPhoto({ path, alt, failText, onOpen, helpr = false }: {
+  path: string; alt: string; failText: string; onOpen: (src: string, alt: string) => void; helpr?: boolean;
+}) {
+  const url = useQuery({
+    queryKey: helpr ? ["helpr-tasks", "photo", path] : ["shops", "problem-photo", path],
+    queryFn: () => (helpr ? taskPhotoUrl(path) : readyPhotoUrl(path)),
+    staleTime: 5 * 60_000,
+  });
   if (url.isError || url.data === null) return <p className="text-xs" role="alert">{failText}</p>;
   if (!url.data) return <div className="aspect-square w-full max-w-40 rounded-lg bg-muted" aria-hidden />;
   const src = url.data;
@@ -403,12 +417,17 @@ function ShopHandoverPhoto({ path, alt, failText, onOpen }: { path: string; alt:
 /**
  * SHO-442: the two sides of an "I didn't get it", side by side as DeclutterProblemCase draws them. The shop's side is
  * when it marked the order ready and its ready (or left-out) photo; the buyer's side is when they reported it and their
- * photo. The Helpr's answer photo (20261107035259), when there is one, stays under the buyer's side.
+ * photo. The Helpr's answer photo (20261107035259), when there is one, stays under the buyer's side. SHO-442: on a Helpr
+ * delivery, "Helpr picked it up" sits on the shop's side and "Helpr dropped it off" on the buyer's, as
+ * DeclutterProblemCase's sideShots does; every photo opens in the viewer.
  */
 function ProblemSides({ p }: { p: Problem }) {
   const single = useSinglePhotoViewer();
   const buyerPhoto = p.problem_photo_path && isShopProblemPhotoPath(p.problem_photo_path) ? p.problem_photo_path : null;
   const helprPhoto = p.problem_photo_path && !buyerPhoto ? p.problem_photo_path : null;
+  const helprDelivery = p.fulfillment === "helpr_delivers";
+  const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null;
+  const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null;
   return (
     <section className="grid max-w-md grid-cols-2 gap-3" aria-label="Both sides, side by side" data-testid="admin-shops-problem-sides">
       <div className="min-w-0 space-y-1">
@@ -419,6 +438,13 @@ function ProblemSides({ p }: { p: Problem }) {
             <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" failText="The shop's photo couldn't load." onOpen={single.show} />
           </div>
         ) : <p className="text-xs text-muted-foreground">No photo from the shop.</p>}
+        {helprPickup && (
+          <div data-testid="admin-shops-helpr-pickup-photo">
+            <p className="text-xs font-semibold">Helpr picked it up</p>
+            <ShopHandoverPhoto helpr path={helprPickup} alt="Helpr picked it up" failText="The Helpr's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {helprDelivery && !helprPickup && <p className="text-xs text-muted-foreground">No pickup photo from the Helpr.</p>}
       </div>
       <div className="min-w-0 space-y-1">
         <h5 className="text-xs font-semibold">Buyer's side</h5>
@@ -431,9 +457,16 @@ function ProblemSides({ p }: { p: Problem }) {
         {!buyerPhoto && !helprPhoto && <p className="text-xs text-muted-foreground">No photo from the buyer.</p>}
         {helprPhoto && (
           <div data-testid="admin-shops-problem-photo">
-            <HelprPhoto path={helprPhoto} alt="The Helpr's photo with their answer" />
+            <ShopHandoverPhoto helpr path={helprPhoto} alt="The Helpr's photo with their answer" failText="The Helpr's photo couldn't load." onOpen={single.show} />
           </div>
         )}
+        {helprDropoff && (
+          <div data-testid="admin-shops-helpr-dropoff-photo">
+            <p className="text-xs font-semibold">Helpr dropped it off</p>
+            <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">No drop-off photo from the Helpr.</p>}
       </div>
       {single.viewer}
     </section>

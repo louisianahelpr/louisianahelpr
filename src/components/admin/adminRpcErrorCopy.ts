@@ -70,6 +70,11 @@ export const ADMIN_RPC_ERROR_COPY = {
     order_not_open: "This order is already closed. Refresh the list.",
     problem_open: "A problem is open on this order.",
     refunded_in_stripe: "This order was refunded in Stripe. Decide its held refund or payout in Payouts held for review.",
+    // SHO-251 (20261203155644): paying the shop on a Helpr delivery also settles the Helpr's task.
+    delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",
+    invalid_status: "The Helpr's delivery changed just now. Refresh the list.",
+    delivery_made: "The Helpr already picked this order up, so the delivery price doesn't come back. Refresh the list.",
+    no_delivery_fee: "This order has no charged delivery price to give back. Refresh the list.",
   },
   // Shops H2 (20261105182210): the reports queue's read of reported shops and items, and taking a reported item down.
   shops_admin_reported: {

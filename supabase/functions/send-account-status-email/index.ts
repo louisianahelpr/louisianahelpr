@@ -2,7 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { timingSafeEqual } from '../_shared/safe-strings.ts'
-import { FROM_DEFAULT, sendWithResend } from '../_shared/resend.ts'
+import { FROM_DEFAULT, SUPPORT_EMAIL, sendWithResend } from '../_shared/resend.ts'
 import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient.ts'
 import { AccountStatusEmail } from '../_shared/email-templates/account-status.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
@@ -268,6 +268,8 @@ serve(async (req) => {
       await sendWithResend(resendApiKey, {
         to: profile.email,
         from: FROM_DEFAULT,
+        // FTU-0566: the footer says "Reply to this email and a real person will answer"; the reply goes to support.
+        replyTo: SUPPORT_EMAIL,
         subject,
         html,
         text,

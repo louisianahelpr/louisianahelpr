@@ -368,6 +368,7 @@ export const enAccount = {
   "acct.wrapped.earned": "earned",
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
+  "ref.cashedOut": "${amount} is on its way to your bank.",
 } as const;
 
 addEnglish(enAccount);

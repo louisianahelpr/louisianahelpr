@@ -2,7 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { sanitizeSameOriginLink, timingSafeEqual } from '../_shared/safe-strings.ts'
-import { FROM_DEFAULT, sanitizeHeaderValue, sendWithResend } from '../_shared/resend.ts'
+import { FROM_DEFAULT, SUPPORT_EMAIL, sanitizeHeaderValue, sendWithResend } from '../_shared/resend.ts'
 import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient.ts'
 import { buildUnsubscribeUrl, unsubscribeHeaders } from '../_shared/unsubscribe.ts'
 import { NotificationEmail } from '../_shared/email-templates/notification.tsx'
@@ -55,6 +55,7 @@ async function renderNotificationEmail(
   unsubscribeUrl?: string,
   lang: 'en' | 'es' = 'en',
   englishTitle: string = title,
+  jobMatchStopUrl?: string,
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const actionUrl = link ? `${siteUrl}${link}` : siteUrl
@@ -73,6 +74,7 @@ async function renderNotificationEmail(
       prefsUrl,
       host: siteUrl.replace(/^https?:\/\//, ''),
       ...(unsubscribeUrl ? { unsubscribeUrl } : {}),
+      ...(jobMatchStopUrl ? { jobMatchStopUrl } : {}),
     }),
   )
 }
@@ -465,6 +467,11 @@ serve(async (req) => {
     const unsubscribeUrl = isCommercial
       ? ((await buildUnsubscribeUrl(profile.email)) ?? undefined)
       : undefined
+    // FTU-0573: the new-job email also shows that signed link in its footer ("Stop new-job emails"), so a
+    // signed-out reader on a phone can turn it off without signing in. Same scope as the header: job matches only.
+    const jobMatchStopUrl = isJobMatch
+      ? ((await buildUnsubscribeUrl(profile.email, 'job_matches')) ?? undefined)
+      : undefined
 
     // F260q (owner 11-11 "Spanish everything"): a member who picked Spanish (profiles.language) gets the subject, the
     // message and the email's own words in Spanish (known shapes via _shared/noticeEs.ts; anything else stays as
@@ -489,6 +496,7 @@ serve(async (req) => {
       unsubscribeUrl,
       lang,
       title,
+      jobMatchStopUrl,
     )
     const messageId = crypto.randomUUID()
 
@@ -500,6 +508,8 @@ serve(async (req) => {
       text,
       message_id: messageId,
       template_name: `notification_${category}`,
+      // FTU-0566: the footer and sign-off invite a reply; it reaches the support inbox, not noreply@.
+      reply_to: SUPPORT_EMAIL,
       ...(listHeaders ? { headers: listHeaders } : {}),
     }
 
@@ -554,6 +564,7 @@ serve(async (req) => {
           subject,
           html,
           text,
+          replyTo: SUPPORT_EMAIL,
           // Same headers the queued path would have carried. Without this the
           // fallback would ship a commercial promotion with the footer link
           // but no native unsubscribe control — the two paths must not differ

@@ -112,7 +112,7 @@ serve(async (req) => {
 
     if (!profile?.stripe_account_id) {
       return new Response(
-        JSON.stringify({ error: "You need to connect a Stripe account before cashing out. Go to your Profile to set this up." }),
+        JSON.stringify({ error: "Set up your payout account in You › Money first." }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
       );
     }
@@ -175,7 +175,7 @@ serve(async (req) => {
           // A rejected or unusable account never clears on its own: say what
           // to do (both reviews of the live gate, LOW). Otherwise try later.
           error: live.kind === "rejected" || live.kind === "unusable"
-            ? "Your payout account needs attention. Open Payment settings to set it up again. Your credits are safe."
+            ? "Your payout account needs attention. Open You › Money to set it up again. Your credits are safe."
             : "Stripe can't confirm your payout account can receive money right now. Your credits are safe; try again later.",
           code: CONNECT_NOT_PAYABLE_CODE,
         }),

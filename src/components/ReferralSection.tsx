@@ -36,6 +36,8 @@ const ReferralSection = ({ userId }: { userId: string }) => {
 
   const [copied, setCopied] = useState(false);
   const [cashingOut, setCashingOut] = useState(false);
+  // FTU-1362: the amount just cashed out, said under the tiles until the page is reloaded (the card itself goes away).
+  const [cashedOut, setCashedOut] = useState<number | null>(null);
   // Stable idempotency token for the CURRENT cash-out attempt. Generated once
   // and REUSED across retries (so a retry after an ambiguous/lost response
   // replays the original Stripe transfer instead of double-paying — HM-1); only
@@ -146,6 +148,11 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       } else {
         // Confirmed success — retire this attempt id so the next cash-out is new.
         cashOutAttemptId.current = null;
+        // FTU-1362: say it worked. The server's figure when it sent one, else what the button showed.
+        const paid = typeof result?.amount === "number" ? result.amount : unredeemedCredits;
+        const amount = formatPriceExact(paid);
+        setCashedOut(paid);
+        toast.success(wordInLang("ref.cashedOut", `$${amount} is on its way to your bank.`, { amount }));
         await queryClient.invalidateQueries({ queryKey: queryKeys.referral.byUser(userId) });
       }
     } catch (err: unknown) {
@@ -319,6 +326,12 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             ))}
           </ul>
         </div>
+      )}
+
+      {cashedOut !== null && (
+        <p className="font-sans text-ds-14 px-1" role="status" data-testid="referral-cashed-out" style={{ color: "hsl(var(--ink-deep))" }}>
+          {wordInLang("ref.cashedOut", `$${formatPriceExact(cashedOut)} is on its way to your bank.`, { amount: formatPriceExact(cashedOut) })}
+        </p>
       )}
 
       {unredeemedCredits > 0 && (

@@ -310,16 +310,6 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-sans font-semibold text-ds-14 leading-snug line-clamp-2 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--ink-deep))" }}>{job.title}</p>
-          {/* Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line,
-              not "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6). */}
-          <div className="mt-0.5 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">
-            <JobFaceMeta
-              category={job.category}
-              place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}
-              day={job.date_needed ? jobDayLabelShort(job) : null}
-              time={shortTime(jobStartTimeLabel(job.start_time, null))}
-            />
-          </div>
         </div>
         {typeof job.budget === "number" && job.budget > 0 && !viewerIsPoster && (
           <HelprDealPrice job={{ ...job, budget: job.budget }} />
@@ -330,6 +320,19 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
             <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPrice(job.budget)}</p>
           </div>
         )}
+      </div>
+
+      {/* Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line,
+          not "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6).
+          V-272 (visual audit 12-3): the row sat between the icon and the price, so at 375 the time ("6 PM") was cut off
+          the right edge. It takes the card's full width under the title row now, still one line. */}
+      <div className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">
+        <JobFaceMeta
+          category={job.category}
+          place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}
+          day={job.date_needed ? jobDayLabelShort(job) : null}
+          time={shortTime(jobStartTimeLabel(job.start_time, null))}
+        />
       </div>
 
       {/* The shared next step below replaces the bar's own line; the step tips (the current step's "why") stay

@@ -5271,8 +5271,15 @@ html.page-scrolled .sticky-title-row-name { opacity: 1; }
 /* The fade says "more this way", so only a row that really continues past its right edge wears it (#3, 2026-10-28:
    the always-on fade cut the last chip that fit). useMessageSections sets data-more. */
 .chip-row[data-more] {
-  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
-  mask-image: linear-gradient(to right, #000 88%, transparent);
+  /* V-257 (visual audit 12-3): the 12% fade turned the cut-off "Archived" chip into a grey blob. Only the last 24px
+     fade, so its first letters still read ("Archi...") and say there is one more chip to swipe to. */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+/* V-257: the inbox's five chips (All, Unread, Jobs, Declutter, Archived) wear tighter sides on a phone so more of them
+   fit at 375. The desktop rule below stays tighter still. */
+[data-testid="messages-filter-chips"].chip-row > button {
+  padding: 0 0.75rem !important;
 }
 /* The desktop website's list pane is ~330px and a mouse can't swipe a row sideways: the chips wrap instead. */
 html.web-desktop .chip-row {

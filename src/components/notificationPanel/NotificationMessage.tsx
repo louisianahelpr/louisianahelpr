@@ -9,20 +9,27 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifications";
+import { listNoticeText } from "./notificationPanelHelpers";
 
-/** Past this a 2-line clamp can cut the text on a phone (about 40 characters a line at 375). */
-const MESSAGE_FITS_TWO_LINES = 80;
+/**
+ * Past this a 3-line clamp can cut the text on a phone (about 36 characters a line at 375 in 16px).
+ * V-283 (visual audit 12-3): two 13px light lines cut the key fact mid-word ("Your Helpr is paid F..."); the body is
+ * now three lines of 16px in the full olive, still with More for the rest.
+ */
+const MESSAGE_FITS_THREE_LINES = 100;
 
-export function NotificationMessage({ text }: { text: string }) {
+export function NotificationMessage({ text: raw }: { text: string }) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
-  const long = text.length > MESSAGE_FITS_TWO_LINES;
+  // V-279: no Stripe id in the list text.
+  const text = listNoticeText(raw);
+  const long = text.length > MESSAGE_FITS_THREE_LINES;
   return (
     <>
       <p
         data-notif-message=""
-        className={`font-sans mt-0.5 text-ds-13 [overflow-wrap:anywhere]${open ? "" : " line-clamp-2"}`}
-        style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+        className={`font-sans mt-0.5 text-ds-15 leading-snug [overflow-wrap:anywhere]${open ? "" : " line-clamp-3"}`}
+        style={{ color: "hsl(var(--olivewood))" }}
       >
         {text}
       </p>

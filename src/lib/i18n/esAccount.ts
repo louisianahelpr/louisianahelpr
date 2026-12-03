@@ -345,4 +345,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.wrapped.earned": "ganado",
   "sec.whereLoggedIn": "Dónde tiene la sesión abierta",
   "sec.whereLoggedInBody": "¿No reconoce un dispositivo? Cierre la sesión en todos abajo y luego cambie su contraseña.",
+  "ref.cashedOut": "Sus ${amount} van en camino a su banco.",
 };

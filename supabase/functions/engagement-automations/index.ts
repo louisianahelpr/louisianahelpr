@@ -859,10 +859,25 @@ serve(async (_req) => {
     const inactiveDefect = scanDefect('win-back recipient query', inactiveScan)
     if (inactiveDefect) results.errors.push(inactiveDefect)
 
-    for (const user of inactiveScan.rows) {
+    // FTU-0117: come-back step 2 is signed "This is my last note, I promise." A member who got it never gets the
+    // win-back after it, ever. Fails closed: a failed or short read sends no win-back this run.
+    const lastNoteScan = await scanAll<{ user_id: string }>('come-back last notes', (countOpt) =>
+      supabase
+        .from('come_back_email_sends')
+        .select('user_id', countOpt)
+        .eq('email_step', 2)
+        .order('user_id', { ascending: true }),
+    )
+    const lastNoteDefect = scanDefect('come-back last-note query', lastNoteScan)
+    if (lastNoteDefect) results.errors.push(lastNoteDefect)
+    const gotLastNote = new Set(lastNoteScan.rows.map((r) => r.user_id))
+    const winBackRows = lastNoteDefect ? [] : inactiveScan.rows
+
+    for (const user of winBackRows) {
       if (suppressedSet.has((user.email || '').toLowerCase())) continue
       if (promoOptedOut.has(user.user_id)) continue
       if (comeBackRecently.has(user.user_id)) continue
+      if (gotLastNote.has(user.user_id)) continue
 
       // Only send re-engagement once every 14 days
       if (user.last_drip_at) {

@@ -100,6 +100,7 @@ export function deliveryProblemTimeCame(v: Pick<TaskView, "status" | "pickup_slo
 /** `inCard` (FTU-1163): the order card's head already draws the one tracker and the one status line, so this panel draws neither. */
 export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, askGot: askOnOpen = false, problemForm = false, inCard = false }: { taskId: string; side: "buyer" | "seller"; orderId: string; tipOnly?: boolean; askGot?: boolean; problemForm?: boolean; inCard?: boolean }) {
   const qc = useQueryClient();
+  const { t: tr } = useLanguage();
   const task = useQuery({ queryKey: ["helpr-tasks", "view", taskId], queryFn: () => fetchTaskView(taskId), meta: { persist: false } });
   // A2-7: the buyer's raise read starts NOW, beside the task read, not once the task has loaded and the panel mounts.
   useQuery({ ...deliveryRaiseQuery(orderId), enabled: side === "buyer" });
@@ -128,7 +129,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   let line: string;
   if (v.status === "open") {
     line = side === "buyer"
-      ? `Finding a Helpr. If nobody takes it by ${when(v.open_until)}, what you paid for delivery comes back and you pick it up at the seller's home instead.`
+      ? tr("ddv.findingBuyer", { when: when(v.open_until) })
       // DEC-213: the seller is told what happens if nobody takes it, and by when.
       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) });
   } else if (v.status === "accepted" && v.pickup_slot_start) {

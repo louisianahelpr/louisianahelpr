@@ -75,6 +75,18 @@ function useOnlineNow(): boolean {
   return isOnline(q.data, now);
 }
 
+/**
+ * DEC-218 / FTU-0173 (audit 12-03): the phone chip floated over screens with their own bottom bar: checkout's Pay bar
+ * (`?checkout=`), an open chat's composer (/messages?chat=), the sell form, and Declutter settings' sticky Save. It
+ * stays off those, and sits at the left so it never covers the right-hand "+ Create" / "+ Post a job" button.
+ */
+export function dockPillHiddenOn(pathname: string, search: string): boolean {
+  const q = new URLSearchParams(search);
+  if (q.has("checkout")) return true;
+  if (pathname.startsWith("/messages") && q.has("chat")) return true;
+  return pathname === "/declutter/sell" || pathname === "/declutter/settings";
+}
+
 const pill = "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-ds-12 font-semibold text-primary-foreground";
 
 /**
@@ -89,7 +101,7 @@ function DockPill({ children }: { children: ReactNode }) {
     return () => document.documentElement.classList.remove("has-online-pill");
   }, []);
   return createPortal(
-    <div ref={ref} data-rail-inset="" data-online-pill-dock="" className="pointer-events-none fixed inset-x-0 z-40 flex justify-center"
+    <div ref={ref} data-rail-inset="" data-online-pill-dock="" className="pointer-events-none fixed left-4 z-40 flex"
       style={{ bottom: "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 8px)" }}>
       <span className="pointer-events-auto">{children}</span>
     </div>,
@@ -104,7 +116,7 @@ export function DeliveryOnlinePill({ placement }: { placement: "header" | "dock"
   const { pathname, search } = useLocation();
   const onDeliverTab = pathname === "/declutter" && /[?&](tab|view)=deliver\b/.test(search);
   if (!online) return null;
-  if (placement === "dock" && (isWebDesktop || onDeliverTab)) return null;
+  if (placement === "dock" && (isWebDesktop || onDeliverTab || dockPillHiddenOn(pathname, search))) return null;
   const body = (
     // FTU-1282: the Deliver tab's own address (?tab=deliver), not the pre-10-19 ?view=deliver.
     <Link to="/declutter?tab=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">

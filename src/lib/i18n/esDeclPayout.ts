@@ -38,4 +38,8 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.br.afterRefundAnd": "después del reembolso de {refund} y de {owed}",
   "dpo.br.delivery": "{items} + {rate} de entrega",
   "dpo.br.minus": "{parts} menos {owed}",
+  "dpo.hiredDelivery.title": "Entrega reservada. Agregue su banco para recibir su pago.",
+  "dpo.hiredDelivery.body": "Es suya. Stripe agrega su banco en un paso corto, unos minutos, una sola vez. Su pago por esta entrega queda guardado de forma segura hasta entonces.",
+  "dpo.hiredDelivery.pausedTitle": "Entrega reservada.",
+  "dpo.hiredDelivery.pausedBody": "Es suya. Su pago por esta entrega queda guardado de forma segura hasta que su cuenta de pagos esté lista.",
 };

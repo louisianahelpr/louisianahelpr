@@ -143,7 +143,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         {showWay ? "Hide deliveries on the way" : "Deliveries on the way"}
       </Button>
       {showWay && <RouteSuggestions withTaskId={t.task_id} />}
-      {hiredPayout.open && <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
     </li>
   );
 }

@@ -18,6 +18,8 @@ import {
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclPayout";
 
 /**
  * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
@@ -30,15 +32,32 @@ import {
  * While setup is not offered (usePayoutSetupPaused: paused for everyone), the
  * button gives way to the paused notice; the pay is still held safely.
  */
-export function HiredPayoutSetupDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function HiredPayoutSetupDialog({
+  open,
+  onOpenChange,
+  kind = "job",
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** DEC-210: "delivery" after a Helpr takes a Declutter delivery; the job words stay for jobs. */
+  kind?: "job" | "delivery";
+}) {
   const setupPaused = usePayoutSetupPaused();
+  const { t } = useLanguage();
+  const delivery = kind === "delivery";
+  const title = delivery
+    ? t(setupPaused ? "dpo.hiredDelivery.pausedTitle" : "dpo.hiredDelivery.title")
+    : setupPaused ? HIRED_PAYOUT_PAUSED_TITLE : HIRED_PAYOUT_TITLE;
+  const body = delivery
+    ? t(setupPaused ? "dpo.hiredDelivery.pausedBody" : "dpo.hiredDelivery.body")
+    : setupPaused ? HIRED_PAYOUT_PAUSED_BODY : HIRED_PAYOUT_BODY;
   const { start, loading } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} data-hired-payout-setup="">
-        <DialogHero title={setupPaused ? HIRED_PAYOUT_PAUSED_TITLE : HIRED_PAYOUT_TITLE} />
+        <DialogHero title={title} />
         <DialogBody>
-          <p>{setupPaused ? HIRED_PAYOUT_PAUSED_BODY : HIRED_PAYOUT_BODY}</p>
+          <p>{body}</p>
           {setupPaused && <PayoutSetupPausedNotice compact className="mt-3" />}
         </DialogBody>
         <DialogFooter>

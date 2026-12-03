@@ -43,7 +43,7 @@ export const enDeclPanels = {
   "ho.words.porch": "The seller leaves it on their porch or another safe place, no need to meet. Address after you pay.",
   "ho.words.pickup_home": "Pick it up at the seller's door. Address after you pay.",
   "ho.words.seller_delivery": "The seller brings it to you at a time you pick.",
-  "ho.words.delivery": "A local Helpr picks it up and brings it to you. Best for big items.",
+  "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days. Best for big items.",
   "ho.words.meetup": "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.",
   "ho.words.ship": "The seller mails it to your Louisiana address. You pay the postage shown.",
 

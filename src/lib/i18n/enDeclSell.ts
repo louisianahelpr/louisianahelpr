@@ -347,6 +347,9 @@ export const enDeclSell = {
   "dpr.why.noAnswer": "the seller did not answer in 24 hours",
   "dpr.why.noReturn": "the seller agreed to a full refund but did not confirm getting the item back within 3 days",
   "dpr.why.offered": "the seller offered {amount} back and the buyer asked us to decide",
+  "dpr.decideBy": "We usually decide within 2 days, by {when}.",
+  "dpr.decideByAddSide": "We usually decide within 2 days, by {when}. Add your side before then so we can read it.",
+  "dpr.decideLate": "This is taking longer than usual. We'll message you both.",
   // Audit 11-30 #41 (Spanish): the Deliver tab's top (explainer, Your vehicle, the two lists). Spanish: esDeclSell.
   "ddv.title": "Deliver Declutter items and get paid",
   "ddv.what": "Pick up from a neighbor, drop at the buyer's door.",
@@ -382,8 +385,8 @@ export const enDeclSell = {
   "ddv.loadErr": "We couldn't load deliveries.",
   "ddv.loading": "Loading deliveries…",
   "ddv.noneTitle": "No deliveries to take right now",
-  "ddv.noneTruck": "New ones show here as buyers book them.",
-  "ddv.noneCar": "New ones show here as buyers book them. Large items only show once you add a truck.",
+  "ddv.noneTruck": "New ones show here as buyers book them. Go online above and we'll send you each new one near you.",
+  "ddv.noneCar": "New ones show here as buyers book them. Go online above and we'll send you each new one near you. Large items only show once you add a truck.",
   "ddv.mine": "Your deliveries",
   "ddv.mineErr": "We couldn't load your deliveries.",
   "ddv.mineLoading": "Loading your deliveries…",
@@ -558,6 +561,8 @@ export const enDeclSell = {
   "dte.trade_not_open": "This trade offer is already closed.",
   "dte.trade_expired": "This trade offer ran out of time.",
   "dte.trade_needs_pickup": "Trades are picked up from the porch or at home. One of these items isn't set up for pickup.",
+  // DEC-211 (audit 12-03): the buyer's waiting line says cancelling will be a choice too.
+  "ddv.findingBuyer": "Finding a Helpr. If nobody takes it by {when}, what you paid for delivery comes back, and you can pick it up at the seller's home or cancel the sale.",
 } as const;
 
 addEnglish(enDeclSell);

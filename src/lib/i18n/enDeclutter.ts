@@ -327,6 +327,8 @@ export const enDeclutter = {
   "decl.mv.sellerToolsSub": "Shop sale, away mode, trades, and a friend who sells for you",
   "decl.cardReturn.saved": "Your card is saved. Open the item again to buy it or make an offer.",
   "decl.cardReturn.cancelled": "No card was saved.",
+  // DEC-357 (audit 12-03): the item page's line under a rejected or taken-down listing.
+  "decl.reviewReason": "Reason: {note}",
 } as const;
 
 addEnglish(enDeclutter);

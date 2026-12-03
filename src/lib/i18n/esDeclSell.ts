@@ -341,6 +341,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.why.noAnswer": "el vendedor no respondió en 24 horas",
   "dpr.why.noReturn": "el vendedor aceptó un reembolso completo pero no confirmó que recibió el artículo de vuelta en 3 días",
   "dpr.why.offered": "el vendedor ofreció devolver {amount} y el comprador nos pidió decidir",
+  "dpr.decideBy": "Por lo general decidimos en 2 días, para el {when}.",
+  "dpr.decideByAddSide": "Por lo general decidimos en 2 días, para el {when}. Agregue su versión antes para que podamos leerla.",
+  "dpr.decideLate": "Esto está tardando más de lo normal. Les enviaremos un mensaje a los dos.",
   // Audit 11-30 #41: the Deliver tab's top.
   "ddv.title": "Entregue artículos de Declutter y gane dinero",
   "ddv.what": "Recójalo en casa de un vecino y déjelo en la puerta del comprador.",
@@ -376,8 +379,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.loadErr": "No pudimos cargar las entregas.",
   "ddv.loading": "Cargando entregas…",
   "ddv.noneTitle": "No hay entregas para tomar ahora",
-  "ddv.noneTruck": "Las nuevas aparecen aquí cuando los compradores las reservan.",
-  "ddv.noneCar": "Las nuevas aparecen aquí cuando los compradores las reservan. Los artículos grandes solo aparecen cuando agregue una camioneta.",
+  "ddv.noneTruck": "Las nuevas aparecen aquí cuando los compradores las reservan. Conéctese arriba y le enviaremos cada nueva cerca de usted.",
+  "ddv.noneCar": "Las nuevas aparecen aquí cuando los compradores las reservan. Conéctese arriba y le enviaremos cada nueva cerca de usted. Los artículos grandes solo aparecen cuando agregue una camioneta.",
   "ddv.mine": "Sus entregas",
   "ddv.mineErr": "No pudimos cargar sus entregas.",
   "ddv.mineLoading": "Cargando sus entregas…",
@@ -547,4 +550,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dte.trade_not_open": "Esta oferta de intercambio ya está cerrada.",
   "dte.trade_expired": "Esta oferta de intercambio se quedó sin tiempo.",
   "dte.trade_needs_pickup": "Los intercambios se recogen en el porche o en la casa. Uno de estos artículos no está listo para recogida.",
+  "ddv.findingBuyer": "Buscando un Helpr. Si nadie la toma antes del {when}, se le devuelve lo que pagó por la entrega, y puede recogerlo en la casa del vendedor o cancelar la venta.",
 };

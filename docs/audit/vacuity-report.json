@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-02T19:08:21.558Z",
-  "guards": 4720,
-  "registered": 4717,
+  "generated": "2026-12-03T17:09:33.039Z",
+  "guards": 4721,
+  "registered": 4718,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -26,7 +26,6 @@
     "src/test/guideShell1130.test.ts",
     "src/test/jobCardPartsInSpanish1201.test.tsx",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
-    "src/test/jobsAudit1121Visual.test.tsx",
     "src/test/nextStepKeepsNameCapital1122.test.ts",
     "src/test/pinRollbackTellsTheInbox.test.ts",
     "src/test/postJobNoCardsInCards1127.test.ts",

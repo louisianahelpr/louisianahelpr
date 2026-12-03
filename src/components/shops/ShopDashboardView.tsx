@@ -257,16 +257,23 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                       >
                         {t("shb.dash.decline")}
                       </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="btn-grad-primary"
-                        disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
-                        onClick={() => setAccepting(o)}
-                      >
-                        {t("shb.dash.accept")}
-                      </Button>
+                      {/* SHO-004 review: shops_accept_order needs Shops on (require_feature), so while it is paused
+                          Accept could only fail; Decline still works. */}
+                      {!paused && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="btn-grad-primary"
+                          disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
+                          onClick={() => setAccepting(o)}
+                        >
+                          {t("shb.dash.accept")}
+                        </Button>
+                      )}
                     </div>
+                    {paused && (
+                      <p className="text-ds-13 text-muted-foreground" data-testid="shop-paused-held-order">{t("shb.paused.heldOrder")}</p>
+                    )}
                   </ShopOrderCard>
                 ))}
               </ul>

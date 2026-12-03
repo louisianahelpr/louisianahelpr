@@ -8,6 +8,9 @@
  * before the pickup is refused, and on the road too (BUY-39); an admin decision on a delivery nobody made cancels the
  * task and gives the delivery price back; a plain pickup is unchanged; the backfill pays a Helpr whose order already
  * finished, once.
+ * Review (SHO-251): shop_handover_sweep never finishes a porch Helpr delivery off the shop's ready photo (Helpr still
+ * holding it, or dropped off 2 h ago: order still open, no Helpr or shop payout, task unchanged, no cron defect), while a
+ * porch pickup and an unfilled delivery still finish; an 'auto' finish before 24 h after the drop-off is refused.
  *
  *   node src/test/pglite/shopsHelprDeliveryPaysTheHelpr.pglite.mjs                    # ALL OK (migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsHelprDeliveryPaysTheHelpr.pglite.mjs # RED (the shipped bodies)
@@ -16,7 +19,7 @@
  * World: cut-down prod-shaped tables. Every function on the path is cut VERBATIM from its newest CREATE (cutFn):
  * helpr_task_confirm, helpr_task_customer_confirm, helpr_task_source_event, shop_delivery_on_task_event,
  * helpr_task_source_held, helpr_task_lock, helpr_task_close, shop_delivery_refund, shop_delivery_reserved_cents,
- * shops_admin_pay_shop, helpr_payout_round_down_cents, and the two bodies this file replaces. The sweep's step is
+ * shops_admin_pay_shop, helpr_payout_round_down_cents, and the three bodies this file replaces. The sweep's step is
  * helpr_task_sweep's own call, helpr_task_source_event(t, 'confirmed', 'auto') (20261110205345). Stubs: the notice
  * writer, the fee-debt and setup-fee helpers (0 / none), is_caller_banned, has_role (ADMIN), is_server_context,
  * shop_local_today, shop_order_is_service, shop_lock_open_charged_order (the row, locked).
@@ -57,6 +60,12 @@ await db.exec(`
   CREATE FUNCTION public.declutter_setup_fee_from_payout_cents(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
   CREATE FUNCTION public.setup_fee_other_payout_first(uuid, uuid, integer) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
   CREATE FUNCTION public.setup_fee_later_words(integer) RETURNS text LANGUAGE sql AS $$ SELECT '' $$;
+  CREATE FUNCTION public.is_test_subject(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+  CREATE TABLE public.test_accounts (user_id uuid PRIMARY KEY);
+  CREATE TABLE public.user_roles (user_id uuid, role text);
+  CREATE TABLE public.cron_defects (job text, ref text, msg text);
+  CREATE FUNCTION public.log_cron_defect(p_job text, p_ref text, p_msg text) RETURNS void LANGUAGE sql AS
+    $$ INSERT INTO public.cron_defects VALUES (p_job, p_ref, p_msg) $$;
   CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, stripe_account_id text, onboarding_fee_paid boolean, is_seed boolean DEFAULT false);
   CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, title text, message text);
   CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
@@ -70,7 +79,8 @@ await db.exec(`
   CREATE FUNCTION public.shop_lock_open_charged_order(p_order uuid, p_x boolean) RETURNS public.shop_orders LANGUAGE sql AS
     $$ SELECT * FROM public.shop_orders WHERE id = p_order FOR UPDATE $$;
   CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, confirmed_at timestamptz, confirmed_how text, problem_at timestamptz,
-    problem_note text, ready_at timestamptz, shop_confirmed_at timestamptz, is_seed boolean NOT NULL DEFAULT false);
+    problem_note text, ready_at timestamptz, shop_confirmed_at timestamptz, is_seed boolean NOT NULL DEFAULT false,
+    ready_photo_path text, held_nudged_at timestamptz, held_admin_at timestamptz);
   CREATE TABLE public.shop_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid NOT NULL UNIQUE, items_cents int NOT NULL,
     debt_cents int NOT NULL, amount_cents int NOT NULL, status text NOT NULL, next_attempt_at timestamptz);
   CREATE TABLE public.shop_delivery_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid NOT NULL UNIQUE,
@@ -78,7 +88,7 @@ await db.exec(`
   CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), source_kind text NOT NULL, source_id uuid NOT NULL,
     status text NOT NULL DEFAULT 'open', title text NOT NULL DEFAULT 'Order from Ruth''s Bakery', pay_cents int NOT NULL DEFAULT 900,
     fee_cents int NOT NULL DEFAULT 0, raised_cents int NOT NULL DEFAULT 0, customer_id uuid, pickup_contact_id uuid, helpr_id uuid,
-    picked_up_at timestamptz, confirmed_at timestamptz, confirmed_by text, closed_at timestamptz, close_note text, updated_at timestamptz,
+    picked_up_at timestamptz, delivered_at timestamptz, confirmed_at timestamptz, confirmed_by text, closed_at timestamptz, close_note text, updated_at timestamptz,
     stuck_stage text, seller_no_show_reported_at timestamptz, seller_no_show_answered_at timestamptz, seller_no_show_settled_at timestamptz,
     pickup_slot_start timestamptz, UNIQUE (source_kind, source_id));
   CREATE TABLE public.helpr_task_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid NOT NULL UNIQUE, helpr_id uuid,
@@ -103,18 +113,26 @@ await db.exec([
   // The bodies this migration replaces, as they ship before it.
   cutFn("20261120203904_shops_no_id_check.sql", "shop_complete_handover"),
   cutFn("20261112073633_shops_audit_highs.sql", "shops_confirm_pickup"),
+  cutFn("20261112073633_shops_audit_highs.sql", "shop_handover_sweep"),
 ].join("\n"));
 
 let n = 100;
 /** A fresh accepted order with its Helpr task in the given state. */
-async function world({ status = "delivered", fulfillment = "helpr_delivers", stuck = null, pickedAgo = "1 hour", orderStatus = "accepted", task = true } = {}) {
+async function world({ status = "delivered", fulfillment = "helpr_delivers", stuck = null, pickedAgo = "1 hour", deliveredAgo = "25 hours",
+  orderStatus = "accepted", task = true, porchPhotoAgo = null, unfilled = false } = {}) {
   const o = U(++n), t = U(++n);
-  await db.query(`INSERT INTO public.shop_orders (id, buyer_id, seller_id, shop_id, status, fulfillment) VALUES ($1, $2, $3, $4, $5, $6)`,
-    [o, BUYER, OWNER, SHOP, orderStatus, fulfillment]);
+  await db.query(`INSERT INTO public.shop_orders (id, buyer_id, seller_id, shop_id, status, fulfillment, handover_mode, ready_date, helpr_unfilled_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, current_date - $8::int, CASE WHEN $9 THEN now() - interval '3 days' END)`,
+    [o, BUYER, OWNER, SHOP, orderStatus, fulfillment, porchPhotoAgo ? "porch" : "in_person", porchPhotoAgo ? 5 : 1, unfilled]);
+  // The shop's ready photo (porch): the shop sweep's (a) clock starts here.
+  if (porchPhotoAgo) {
+    await db.query(`INSERT INTO public.shop_handovers (order_id, ready_at, ready_photo_path) VALUES ($1, now() - $2::interval, 'shop/ready.jpg')`, [o, porchPhotoAgo]);
+  }
   if (task) {
-    await db.query(`INSERT INTO public.helpr_tasks (id, source_kind, source_id, status, customer_id, pickup_contact_id, helpr_id, stuck_stage, picked_up_at)
-      VALUES ($1, 'shop_delivery', $2, $3, $4, $5, $6, $7, CASE WHEN $3 IN ('picked_up', 'delivered') THEN now() - $8::interval END)`,
-      [t, o, status, BUYER, OWNER, status === "open" ? null : HELPR, stuck, pickedAgo]);
+    await db.query(`INSERT INTO public.helpr_tasks (id, source_kind, source_id, status, customer_id, pickup_contact_id, helpr_id, stuck_stage, picked_up_at, delivered_at)
+      VALUES ($1, 'shop_delivery', $2, $3, $4, $5, $6, $7, CASE WHEN $3 IN ('picked_up', 'delivered') THEN now() - $8::interval END,
+              CASE WHEN $3 = 'delivered' THEN now() - $9::interval END)`,
+      [t, o, status, BUYER, OWNER, status === "open" ? null : HELPR, stuck, pickedAgo, deliveredAgo]);
   }
   return { o, t };
 }
@@ -197,7 +215,39 @@ const p = await world({ fulfillment: "pickup", task: false });
 const rp = await as(BUYER, `SELECT public.shops_confirm_pickup($1) AS r`, [p.o]);
 const sp = await state(p);
 ok("SHO-251 a pickup order's 'I got it' finishes it as before", !rp.err && sp?.order === "handed_over" && sp?.shop_payouts === 1, rp.err ?? JSON.stringify(sp));
-// 10. The backfill.
+// 10. Review: the shop sweep's ready-photo clock never finishes a porch Helpr delivery.
+const pa = await world({ status: "picked_up", pickedAgo: "40 hours", porchPhotoAgo: "49 hours" });
+const pb = await world({ status: "delivered", pickedAgo: "3 hours", deliveredAgo: "2 hours", porchPhotoAgo: "49 hours" });
+// Controls in the same run: a porch pickup and a delivery that went unfilled (now a pickup at the shop) still finish.
+const pc = await world({ fulfillment: "pickup", task: false, porchPhotoAgo: "49 hours" });
+const pd = await world({ status: "open", unfilled: true, porchPhotoAgo: "49 hours" });
+const before = Number((await db.query(`SELECT count(*)::int AS c FROM public.cron_defects`)).rows[0].c);
+const rs = await as(null, `SELECT public.shop_handover_sweep() AS r`);
+const defects = Number((await db.query(`SELECT count(*)::int AS c FROM public.cron_defects`)).rows[0].c) - before;
+const spa = await state(pa), spb = await state(pb), spc = await state(pc), spd = await state(pd);
+const untouched = (s, task) => s?.order === "accepted" && s?.task === task && s?.helpr_payouts === 0 && s?.shop_payouts === 0;
+ok("SHO-251 shop sweep, porch Helpr delivery 49 h after the ready photo, Helpr still holding it: nothing moves",
+  !rs.err && untouched(spa, "picked_up"), rs.err ?? JSON.stringify(spa));
+ok("SHO-251 shop sweep, porch Helpr delivery dropped off 2 h ago: nothing moves, the buyer keeps the 24 hours",
+  !rs.err && untouched(spb, "delivered"), rs.err ?? JSON.stringify(spb));
+ok("SHO-251 shop sweep logs no cron defect for an open Helpr delivery", defects === 0, `defects=${defects}`);
+ok("SHO-251 control: the shop sweep still finishes a porch pickup and an unfilled delivery (2 auto)",
+  !rs.err && spc?.order === "handed_over" && spc?.shop_payouts === 1 && spd?.order === "handed_over" && spd?.helpr_payouts === 0
+    && rs.rows[0]?.r?.auto_handed_over === 2, rs.err ?? JSON.stringify({ r: rs.rows[0]?.r, spc, spd }));
+// 11. An 'auto' finish before the 24 hours after the drop-off, or before the drop-off, is refused (the backstop).
+const rpb = await as(null, `SELECT public.shop_complete_handover($1, 'auto') AS r`, [pb.o]);
+const spb2 = await state(pb);
+ok("SHO-251 auto finish 2 h after the drop-off is refused (too_soon), nothing moves",
+  /too_soon/.test(rpb.err ?? "") && untouched(spb2, "delivered"), rpb.err ?? JSON.stringify(spb2));
+const rpa = await as(null, `SELECT public.shop_complete_handover($1, 'auto') AS r`, [pa.o]);
+const spa2 = await state(pa);
+ok("SHO-251 auto finish with the Helpr still holding it is refused (delivery_not_done), nothing moves",
+  /delivery_not_done/.test(rpa.err ?? "") && untouched(spa2, "picked_up"), rpa.err ?? JSON.stringify(spa2));
+// The buyer's own "I got it" 2 h after the drop-off still works: the 24 hours only bind the clock.
+const rpb3 = await as(BUYER, `SELECT public.shops_confirm_pickup($1) AS r`, [pb.o]);
+ok("SHO-251 the buyer's 'I got it' 2 h after the drop-off still pays the Helpr once", !rpb3.err && paid(await state(pb)), rpb3.err ?? "");
+
+// 12. The backfill.
 const ss = await state(stuck);
 ok("SHO-251 the backfill confirms and pays a Helpr whose shop order already finished, once (3 runs)",
   ss?.task === "confirmed" && ss?.helpr_payouts === 1, JSON.stringify(ss));

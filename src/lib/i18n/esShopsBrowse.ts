@@ -198,4 +198,6 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pickupErr.delivery_on_the_way": "El Helpr todavía lo está llevando. Toque Lo recibí cuando se lo dejen.",
   "shb.pickupErr.item_going_back": "El Helpr está devolviendo su pedido a la tienda.",
   "shb.pickupErr.invalid_status": "Su entrega acaba de cambiar. Actualice la página para ver dónde está.",
+  // SHO-004 review
+  "shb.paused.heldOrder": "Los pedidos nuevos están apagados mientras Tiendas está en pausa. Todavía puede rechazarlo.",
 };

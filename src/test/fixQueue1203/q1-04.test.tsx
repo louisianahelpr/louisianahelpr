@@ -15,6 +15,9 @@
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
  * @mutate src/components/admin/AdminShopsOrders.tsx |            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" | <ShopHandoverPhoto path={p.problem_at} alt="The shop's photo of the order"
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
@@ -128,12 +131,20 @@ describe("fix queue 12-03 Q1-04", () => {
   it("SHO-251 a Helpr delivery's finish confirms and pays the Helpr, and the buyer's 'I got it' goes through the task", () => {
     const done = flat("shop_complete_handover");
     expect(done).toContain("IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN");
-    expect(done).toContain("IF v_task.status IN ('picked_up', 'delivered') THEN PERFORM public.helpr_task_confirm(v_task.id, CASE p_how WHEN 'buyer' THEN 'customer' WHEN 'admin' THEN 'admin' ELSE 'auto' END, NULL);");
+    expect(done).toContain("IF v_task.status IN ('picked_up', 'delivered') THEN IF p_how = 'auto' AND v_task.status = 'picked_up' THEN RAISE EXCEPTION 'delivery_not_done'");
+    expect(done).toContain("IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN RAISE EXCEPTION 'too_soon'");
+    expect(done).toContain("END IF; PERFORM public.helpr_task_confirm(v_task.id, CASE p_how WHEN 'buyer' THEN 'customer' WHEN 'admin' THEN 'admin' ELSE 'auto' END, NULL);");
     expect(done).toContain("OR (v_task.status = 'failed' AND v_task.stuck_stage = 'collecting') THEN NULL;");
     expect(done).toContain("PERFORM public.shop_delivery_refund(o.id, 'delivery_not_done');");
     expect(done).toContain("RAISE EXCEPTION 'delivery_not_done'");
     // The block runs before the order is marked handed over.
     expect(done.indexOf("helpr_task_confirm(")).toBeLessThan(done.indexOf("SET status = 'handed_over'"));
+    // Review: the shop's own sweep never finishes a Helpr delivery off its ready photo; helpr_task_sweep alone does,
+    // 24 hours after the drop-off (proof: shopsHelprDeliveryPaysTheHelpr.pglite.mjs case 10).
+    const sweep = flat("shop_handover_sweep");
+    const loopA = sweep.slice(0, sweep.indexOf("shop_complete_handover(r.id, 'auto')"));
+    expect(loopA.length).toBeGreaterThan(400);
+    expect(loopA).toContain("AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)");
     const pickup = flat("shops_confirm_pickup");
     expect(pickup).toContain("RETURN public.helpr_task_customer_confirm(v_task);");
     expect(pickup.indexOf("helpr_task_customer_confirm")).toBeLessThan(pickup.lastIndexOf("RETURN public.shop_complete_handover(o.id, 'buyer');"));

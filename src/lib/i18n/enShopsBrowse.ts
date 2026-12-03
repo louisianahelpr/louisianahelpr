@@ -205,6 +205,8 @@ export const enShopsBrowse = {
   "shb.pickupErr.delivery_on_the_way": "The Helpr is still bringing it. Tap I got it once it's dropped off.",
   "shb.pickupErr.item_going_back": "The Helpr is taking your order back to the shop.",
   "shb.pickupErr.invalid_status": "Your delivery just changed. Refresh the page to see where it is.",
+  // SHO-004 review: a new order waiting on the shop while Shops is paused. Accepting needs Shops on; declining works.
+  "shb.paused.heldOrder": "New orders are off while Shops is paused. You can still decline it.",
 } as const;
 
 addEnglish(enShopsBrowse);

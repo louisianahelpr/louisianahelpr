@@ -33,14 +33,24 @@
 -- helpr_task_customer_confirm, so BUY-39 applies and the order finishes by the
 -- task's confirm. A plain pickup or a shop delivery is unchanged.
 --
+-- Review of this fix (SHO-251, before it merged): shop_handover_sweep (newest 20261112073633) also calls
+-- shop_complete_handover('auto') for every porch order 48 h after its ready photo, with no fulfillment filter, and a
+-- porch shop can take a Helpr delivery. With the block above that would have confirmed and paid a Helpr still holding
+-- the item, or cut the buyer's 24 hours after the drop-off short. So: an 'auto' finish of a Helpr delivery now needs
+-- the task 'delivered' with delivered_at at least 24 hours ago (else delivery_not_done / too_soon), and
+-- shop_handover_sweep's loop (a) leaves out a Helpr delivery (AND NOT (fulfillment = 'helpr_delivers' AND
+-- helpr_unfilled_at IS NULL)), as declutter_handover_sweep leaves delivery out. helpr_task_sweep alone finishes it.
+-- A delivery that went unfilled is a pickup at the shop, so the shop sweep still finishes that one.
+--
 -- Backfill: a shop_delivery task still picked_up or delivered whose order is
 -- already handed_over is confirmed by 'admin' (helpr_task_confirm writes its one
 -- payout row; ON CONFLICT keeps it to one). Prod had 0 shop orders on
 -- 2026-12-03 (read-only count in the audit), so it is expected to touch nothing.
 --
 -- Bodies: restated verbatim from their newest CREATE (shop_complete_handover
--- 20261120203904, shops_confirm_pickup 20261112073633; no later regexp
--- rewrite), with only the lines marked NEW (SHO-251) added. Grants restated as
+-- 20261120203904, shops_confirm_pickup 20261112073633, shop_handover_sweep
+-- 20261112073633; no later regexp rewrite), with only the lines marked NEW
+-- (SHO-251) added. Grants restated as
 -- those files left them.
 --
 -- Replay-safe: CREATE OR REPLACE; the backfill only acts on rows still out of
@@ -99,6 +109,18 @@ BEGIN
     SELECT * INTO v_task FROM public.helpr_tasks
      WHERE source_kind = 'shop_delivery' AND source_id = o.id FOR UPDATE;
     IF v_task.status IN ('picked_up', 'delivered') THEN
+      -- NEW (SHO-251 review): the clock finishes a Helpr delivery only 24 hours after the drop-off, the buyer's
+      -- promised window to report a problem (helpr_task_sweep's own rule). Not dropped off yet: the money stays held
+      -- (BUY-37, "Nobody taps at all: hold the money"). shop_handover_sweep no longer calls here for a Helpr delivery
+      -- (below), so this is the backstop for any other 'auto' caller.
+      IF p_how = 'auto' AND v_task.status = 'picked_up' THEN
+        RAISE EXCEPTION 'delivery_not_done' USING ERRCODE = '55000',
+          HINT = 'The Helpr has not dropped the order off yet.';
+      END IF;
+      IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN
+        RAISE EXCEPTION 'too_soon' USING ERRCODE = '55000',
+          HINT = 'A Helpr delivery is final 24 hours after the drop-off.';
+      END IF;
       PERFORM public.helpr_task_confirm(v_task.id,
         CASE p_how WHEN 'buyer' THEN 'customer' WHEN 'admin' THEN 'admin' ELSE 'auto' END, NULL);
     -- BUY-36: or the buyer collected it from a Helpr who couldn't finish (helpr_task_customer_confirm failed the task,
@@ -249,6 +271,125 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.shops_confirm_pickup(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.shops_confirm_pickup(uuid) TO authenticated, service_role;
+
+-- shop_handover_sweep: restated verbatim from its newest CREATE (20261112073633_shops_audit_highs.sql), with only the
+-- line marked NEW (SHO-251 review) added to loop (a). Grants restated as 20261109224952 left them.
+CREATE OR REPLACE FUNCTION public.shop_handover_sweep()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  r record;
+  a record;
+  v_auto integer := 0;
+  v_nudged integer := 0;
+  v_to_admin integer := 0;
+  v_test boolean;
+BEGIN
+  -- (a) The shop said it is done and the buyer said nothing for 48 hours: the shop is paid. In person: the
+  -- "Handed over" tap. Left out: the ready photo, counted from the later of the photo and the ready date's start.
+  -- CHANGED (digital, owner 11-08): a download paid 72 hours ago with no problem reported is final and its shop is
+  -- paid; a shop's "handed over" tap never shortens those 72 hours. A download has no handover row until it is
+  -- finished, so the join is a LEFT JOIN (a made order still needs the shop's tap, which needs the row).
+  FOR r IN
+    SELECT o.id FROM public.shop_orders o
+      LEFT JOIN public.shop_handovers h ON h.order_id = o.id
+     WHERE o.status = 'accepted' AND o.captured_at IS NOT NULL
+       AND h.problem_at IS NULL AND h.confirmed_at IS NULL
+       AND ((NOT o.is_digital
+             AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NOT NULL
+             AND h.shop_confirmed_at + interval '48 hours' <= now())
+         OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL
+             AND greatest(h.ready_at, (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours' <= now())))
+         OR (o.is_digital AND o.captured_at + interval '72 hours' <= now()))
+       -- NEW (SHO-251 review, 20261203155644): a Helpr delivery is finished by helpr_task_sweep alone, 24 hours after
+       -- the Helpr's drop-off, the way declutter_handover_sweep leaves delivery orders out. The shop's ready photo is
+       -- not the buyer having it.
+       AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)
+     ORDER BY o.ready_date, o.id LIMIT 200
+  LOOP
+    BEGIN
+      -- shop_complete_handover re-reads the row under its lock and refuses an open problem.
+      IF (public.shop_complete_handover(r.id, 'auto') ->> 'result') = 'handed_over' THEN
+        v_auto := v_auto + 1;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- One bad order never stops the rest; it is logged and retried next run.
+      PERFORM public.log_cron_defect('shop_handover_sweep', r.id::text, SQLERRM);
+    END;
+  END LOOP;
+  -- (b) Nobody has said anything 24 hours after the ready date: the money stays held. Both sides are nudged, then
+  -- weekly; at 60 days every admin is told once. No money moves here.
+  FOR r IN
+    SELECT o.id, o.buyer_id, o.seller_id, o.handover_mode, o.ready_date, o.is_seed,
+           h.held_nudged_at, h.held_admin_at,
+           ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') AS held_from
+      FROM public.shop_orders o
+      LEFT JOIN public.shop_handovers h ON h.order_id = o.id
+     WHERE o.status = 'accepted' AND o.captured_at IS NOT NULL
+       AND h.problem_at IS NULL AND h.confirmed_at IS NULL
+       AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NULL)
+         OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NULL))
+       -- CHANGED (digital): nobody hands a download over, so nobody is nudged about it.
+       AND NOT o.is_digital
+       AND ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') + interval '24 hours' <= now()
+       AND (h.held_nudged_at IS NULL OR h.held_nudged_at + interval '7 days' <= now()
+            OR (h.held_admin_at IS NULL
+                AND ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') + interval '60 days' <= now()))
+       -- Owner rule: test data never reaches a member or admin.
+       AND o.is_seed IS NOT TRUE
+       AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id IN (o.buyer_id, o.seller_id))
+       AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id IN (o.buyer_id, o.seller_id) AND pr.is_seed)
+     ORDER BY o.ready_date, o.id LIMIT 200
+  LOOP
+    BEGIN
+      INSERT INTO public.shop_handovers (order_id) VALUES (r.id) ON CONFLICT (order_id) DO NOTHING;
+      IF r.held_admin_at IS NULL AND r.held_from + interval '60 days' <= now() THEN
+        -- H5 review note: like Declutter's system problem (20261102084222), the order gets an open problem, so it
+        -- sits in admin > Shops orders' problems with the reason, and no tap pays or refunds it until an admin decides.
+        UPDATE public.shop_handovers
+           SET held_admin_at = now(), held_nudged_at = now(),
+               problem_at = COALESCE(problem_at, now()),
+               problem_note = COALESCE(problem_note,
+                 'Nobody has said anything about this handover for 60 days, so the money is still held. Neither side confirmed it or reported a problem. Decide who gets the money.')
+         WHERE order_id = r.id;
+        PERFORM public.declutter_notify(r.buyer_id, 'payment', 'Louisiana Helpr is looking at this order',
+          'Nobody has confirmed this handover for 60 days. The money stays held until our team decides. To tell our team your side, contact Louisiana Helpr support.',
+          '/shops/orders', r.seller_id);
+        PERFORM public.declutter_notify(r.seller_id, 'payment', 'Louisiana Helpr is looking at this order',
+          'Nobody has confirmed this handover for 60 days. The money stays held until our team decides. To tell our team your side, contact Louisiana Helpr support.',
+          '/shops/dashboard', r.buyer_id);
+        v_test := public.is_test_subject(r.buyer_id) OR public.is_test_subject(r.seller_id);
+        IF NOT v_test THEN
+          FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP
+            PERFORM public.declutter_notify(a.user_id, 'warning', 'Shops order held 60 days',
+              'Nobody has confirmed a paid Shops handover for 60 days. The money is held until you decide it: pay the shop or refund the buyer.', '/admin');
+          END LOOP;
+        END IF;
+        v_to_admin := v_to_admin + 1;
+      ELSE
+        UPDATE public.shop_handovers SET held_nudged_at = now() WHERE order_id = r.id;
+        PERFORM public.declutter_notify(r.buyer_id, 'payment', 'Did you get your order?',
+          'If you have it, tap "I got it" on the order in Shops. If not, report it there. Your money stays held until one of you says.',
+          '/shops/orders', r.seller_id);
+        PERFORM public.declutter_notify(r.seller_id, 'payment', 'Did the buyer get this order?',
+          CASE WHEN r.handover_mode = 'porch'
+            THEN 'If it''s out, take the ready photo on the order. You aren''t paid until one of you says.'
+            ELSE 'If they have it, tap "Handed over" on the order. You aren''t paid until one of you says.' END,
+          '/shops/dashboard', r.buyer_id);
+        v_nudged := v_nudged + 1;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      PERFORM public.log_cron_defect('shop_handover_sweep', r.id::text, SQLERRM);
+    END;
+  END LOOP;
+  RETURN jsonb_build_object('auto_handed_over', v_auto, 'held_nudged', v_nudged, 'held_to_admin', v_to_admin);
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.shop_handover_sweep() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shop_handover_sweep() TO service_role;
 
 -- Backfill (SHO-251): a Helpr who delivered a shop order that already finished is confirmed and paid once.
 DO $do$

@@ -13,6 +13,17 @@
  */
 import { SHOPS_ERROR_COPY as SC } from "./errors";
 
+/**
+ * SHO-251: the refusals a Helpr delivery's "I got it" can now give, in English. The same words are the English of
+ * shb.pickupErr.* (enShopsBrowse.ts), which carry the Spanish; src/test/fixQueue1203/q1-04.test.tsx holds them equal.
+ */
+export const SHOPS_PICKUP_DELIVERY_COPY = {
+  delivery_not_done: "The Helpr hasn't picked up your order yet.",
+  delivery_on_the_way: "The Helpr is still bringing it. Tap I got it once it's dropped off.",
+  item_going_back: "The Helpr is taking your order back to the shop.",
+  invalid_status: "Your delivery just changed. Refresh the page to see where it is.",
+} as const;
+
 export const SHOPS_RPC_ERROR_COPY = {
   // Digital downloads (20261108185110): the buyer reports a broken or not-as-described file.
   shops_report_digital_problem: {
@@ -602,6 +613,16 @@ export const SHOPS_RPC_ERROR_COPY = {
     too_soon: SC.digital_no_pickup,
     // S002 (20261112073633): "I got it" waits for the ready day, a ready mark or the shop's handover.
     not_ready_yet: SC.not_ready_yet,
+    // SHO-251 (20261203155644): a Helpr delivery's "I got it" goes through the task (helpr_task_customer_confirm).
+    // The first three show in Spanish too (shb.pickupErr.*, confirmPickup in handover.ts reads them by these words).
+    delivery_not_done: SHOPS_PICKUP_DELIVERY_COPY.delivery_not_done,
+    delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,
+    item_going_back: SHOPS_PICKUP_DELIVERY_COPY.item_going_back,
+    invalid_status: SHOPS_PICKUP_DELIVERY_COPY.invalid_status,
+    // The task is found by this order and its customer is the buyer, so this is the order's own "not found".
+    task_not_found: SC.order_not_found,
+    // shop_delivery_refund on the collecting path: a Helpr delivery always has a price, so only an uncharged card is left.
+    no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
   },
   // M3 (20261019071055): what a buyer's cancel would do now (read only).
   shops_order_cancel_quote: {

@@ -1145,7 +1145,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
       shops_admin_set_hidden: "20261112074135_shops_hide_refunds_open_orders.sql 761b532181ff736b",
-      shops_admin_queue: "20261107035259_shops_admin_answer_photo.sql 535ebf837daa5341", // Shops admin answer photo (lh-authz-rls owed): only h.problem_photo_path added to the read-only queue; records no refund
+      shops_admin_queue: "20261203170024_shops_admin_queue_helpr_photos.sql f3ddeb78c64751bd", // SHO-442 (fix queue 12-03): only o.fulfillment and the Helpr task's pickup/drop-off photo paths added to the read-only queue; records no refund
       shops_admin_record_hand_refund: "20261103142625_q2390_deposit_wanted_dispute_sold_elsewhere_hand_refund_fault_fee_not_found_is_404.sql 7cde81860e51c366",
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_admin_refund_order: "20261109224952_notices_card_fee_and_our_team.sql 879b8d45f720051c",

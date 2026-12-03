@@ -155,9 +155,14 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
 /** SHO-004: true under a ShopsGate that let an open order through while the switch is off. */
 const ShopsPausedContext = createContext(false);
 
+/** SHO-004: true when ShopsGate let an open order through with Shops switched off (the screen shows orders only). */
+export function useShopsPaused(): boolean {
+  return useContext(ShopsPausedContext);
+}
+
 /** SHO-004: "Shops is paused for now", shown on an order list only while ShopsGate let it through switched off. */
 export function ShopsPausedNotice() {
-  const paused = useContext(ShopsPausedContext);
+  const paused = useShopsPaused();
   const { t: tt } = useLanguage();
   if (!paused) return null;
   return <ShopsNotice title={tt("shb.paused.title")}>{tt("shb.paused.body")}</ShopsNotice>;

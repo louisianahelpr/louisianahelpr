@@ -4,12 +4,12 @@ import AppPage from "@/components/AppPage";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
-/** "Opens soon" unless the hidden 'shops' switch is on (ShopsGate, Q2005). */
+/** "Opens soon" unless the hidden 'shops' switch is on (ShopsGate, Q2005), or (SHO-004, L91) the member has an open order. */
 export default function ShopDashboardPage() {
   // Audit 12-01 #190: the title in the member's language (it said "Shop" in English over Spanish content).
   const { t } = useLanguage();
   return (
-    <ShopsGate title={t("shb.tab.shop")} backTo="/shops">
+    <ShopsGate title={t("shb.tab.shop")} backTo="/shops" allowOpenOrders>
       {/* One name (shops audit 11-10 F12): "Shop", the tab this same view fills under /shops. The page owns its frame; the dashboard inside is the same one the
           Shops section's Shop tab shows (owner, 2026-10-19). */}
       <AppPage title={t("shb.tab.shop")} backTo="/shops">

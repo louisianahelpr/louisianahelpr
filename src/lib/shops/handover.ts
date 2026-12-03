@@ -23,7 +23,7 @@ import "@/lib/i18n/enShopsBrowse";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { isStorageObjectPath } from "@/lib/storagePath";
-import { rpcErrorMessage } from "./rpcErrorCopy";
+import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
 
 export type HandoverMode = "porch" | "in_person";
@@ -156,10 +156,20 @@ export async function markHandedOver(orderId: string): Promise<void> {
   rpcFail(error, rpcErrorMessage("shops_mark_handed_over", error));
 }
 
+/**
+ * SHO-251: a Helpr delivery's "I got it" refusals in the member's language. The table's English (SHOPS_PICKUP_DELIVERY_COPY)
+ * is also the English of each shb.pickupErr.* key; every other code keeps rpcErrorMessage's words.
+ */
+function pickupWords(words: string | null): string | null {
+  const code = (Object.keys(SHOPS_PICKUP_DELIVERY_COPY) as (keyof typeof SHOPS_PICKUP_DELIVERY_COPY)[])
+    .find((c) => SHOPS_PICKUP_DELIVERY_COPY[c] === words);
+  return code ? t(`shb.pickupErr.${code}`) : words;
+}
+
 /** The buyer: "I got it". The shop is owed right away. */
 export async function confirmPickup(orderId: string): Promise<void> {
   const { error } = await supabase.rpc("shops_confirm_pickup", { p_order_id: orderId });
-  if (error) rpcFail(error, rpcErrorMessage("shops_confirm_pickup", error));
+  if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_confirm_pickup", error)));
 }
 
 /**

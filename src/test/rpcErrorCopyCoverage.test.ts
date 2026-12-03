@@ -76,6 +76,7 @@ const ROOT = resolve(__dirname, "../..");
 const MIGRATIONS = resolve(ROOT, "supabase/migrations");
 
 const DIGITAL_NO_HELPR = "a download never has a Helpr delivery (shops_request_digital_order writes none), so these refusals of shop_complete_handover never answer a Helpr task";
+const SHOP_TASK_NOT_DECLUTTER = "raised only on the Declutter branches (declutter_delivery_refund, helpr_task_source_event's declutter_delivery dispatch); a shop_delivery task never takes them";
 const DIGITAL_ADMIN = "shops_admin_pay_shop finishes as admin and locks with p_allow_problem = true, so the download refusals (buyer finish, early auto finish, member cancel) never answer it";
 const ANON_REVOKED = "EXECUTE is revoked from anon, so a signed-out caller gets 42501 before the body runs; auth.uid() is never null inside it.";
 const LADDER_AFTER_CANCEL =
@@ -104,6 +105,14 @@ const UNREACHABLE: Allowlist = {
   helpr_task_release: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
   helpr_task_seller_return_answer: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
   shops_admin_pay_shop: { digital_no_pickup: { reason: DIGITAL_ADMIN }, digital_not_cancellable: { reason: DIGITAL_ADMIN }, too_soon: { reason: DIGITAL_ADMIN } },
+  // SHO-251 (20261203155644): a Helpr delivery's "I got it" goes through helpr_task_customer_confirm, which shares its
+  // dispatch with Declutter. shops_confirm_pickup passes only the task it found by source_kind = 'shop_delivery'.
+  shops_confirm_pickup: {
+    ...Object.fromEntries(["already_paid_out", "item_not_found", "order_not_paid", "refund_amount_unknown", "refund_payment_unknown"]
+      .map((code) => [code, { reason: SHOP_TASK_NOT_DECLUTTER }])),
+    unknown_task_source: { reason: "the task was found by source_kind = 'shop_delivery', which helpr_task_source_event dispatches, so it never falls through to unknown_task_source" },
+    delivery_made: { reason: "only the collecting path calls shop_delivery_refund, right after it set the task to 'failed', so shop_delivery_reserved_cents is 0 (no refund row yet, no task picked_up/delivered/confirmed) and delivery_made cannot fire" },
+  },
   // Owner 11-07 (20261107232700): fetchSaveCounts (src/lib/declutter/saveCounts.ts) sends at most PER_READ = 200 ids a
   // call (it chunks), which is exactly the RPC's limit, so its 'invalid_request' (more than 200) cannot come from there.
   declutter_item_save_counts: {

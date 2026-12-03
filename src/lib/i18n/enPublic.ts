@@ -45,7 +45,7 @@ export const enPublic = {
   "safety.moneyHeld": "Your money is held safely until you approve the work.",
   "safety.report": "You can report a problem from any job.",
   // Design audit areas 11-18 #9: the Declutter side of the same promises.
-  "safety.declutter": "On Declutter you pay in the app, and you have 24 hours after the handover to report a problem with an item.",
+  "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final.",
 
   // /legal's tab strip (LegalTabBar.tsx); the English is TAB_LABELS (legalSections.ts), held equal by the test.
   "legal.tab.terms": "Terms",
@@ -210,7 +210,7 @@ export const enPublic = {
   "ln.r.payment": "Log in to see your payment.",
   "ln.r.profile": "Log in to finish your profile.",
   "ln.r.messages": "Log in to see your messages.",
-  "ln.r.tips": "Log in to send your tip.",
+  "ln.r.tips": "Log in to see your tip.",
   "ln.r.quotes": "Log in to see your quote.",
   "ln.d.item": "Log in to see this item.",
   "ln.d.sell": "Log in to sell on Declutter.",

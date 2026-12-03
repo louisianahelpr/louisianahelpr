@@ -92,7 +92,7 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
     return authConnectionTrouble();
   }
   if (msg.includes("user already registered") || msg.includes("already registered")) {
-    return wl("fd.auth.exists", "An account already uses that email. Try signing in instead.");
+    return wl("fd.auth.exists", "An account already uses that email. Try logging in instead.");
   }
 
   return null;
@@ -109,7 +109,7 @@ export function isInvalidCredentials(err: { code?: string; message?: string } | 
 }
 
 export function friendlyAuthError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t sign you in. Give it another try.");
+  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t log you in. Give it another try.");
 }
 
 /**

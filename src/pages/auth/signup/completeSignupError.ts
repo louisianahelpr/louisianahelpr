@@ -123,7 +123,7 @@ export async function completeSignupErrorCopy(err: unknown): Promise<string> {
  */
 export const SIGNUP_ALREADY_FINISHED = /^Profile already completed\b/;
 
-export const SIGNUP_ALREADY_FINISHED_COPY = "Your account is already set up: confirm your email, then sign in.";
+export const SIGNUP_ALREADY_FINISHED_COPY = "Your account is already set up: confirm your email, then log in.";
 
 export function isSignupAlreadyFinished(err: unknown): boolean {
   return err instanceof Error && SIGNUP_ALREADY_FINISHED.test(err.message);

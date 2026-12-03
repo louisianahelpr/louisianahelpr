@@ -78,7 +78,7 @@ describe("recognizedAuthError", () => {
   it("friendlyAuthError adds the login-flavoured last line and nothing else", () => {
     expect(friendlyAuthError("Load failed")).toBe(recognizedAuthError("Load failed"));
     expect(friendlyAuthError("something we have never seen")).toBe(
-      "Couldn’t sign you in. Give it another try.",
+      "Couldn’t log you in. Give it another try.",
     );
   });
 });
@@ -97,7 +97,7 @@ describe("a password refusal is not a sign-in failure", () => {
     expect(resetPasswordError("Load failed")).toBe(recognizedAuthError("Load failed"));
     // The fallback is the half that must differ.
     const unknown = resetPasswordError("something we have never seen");
-    expect(unknown).not.toMatch(/sign you in/i);
+    expect(unknown).not.toMatch(/(sign|log) you in/i);
     expect(unknown).toMatch(/password/i);
   });
 

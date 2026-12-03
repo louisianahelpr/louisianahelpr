@@ -8,7 +8,7 @@
  * (3x; 8 FAIL without the migration; 5 mutants each FAIL).
  */
 // @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql | 'seller_name', CASE WHEN public.declutter_names_hidden(v_uid, o.seller_id) THEN | 'seller_name', CASE WHEN false THEN
-// @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql | CASE WHEN public.declutter_names_hidden(l.seller_id, l.helpr_id) THEN '' | CASE WHEN false THEN ''
+// @mutate supabase/migrations/20261203154627_listed_for_me_shows_the_listing.sql | CASE WHEN public.declutter_names_hidden(l.seller_id, l.helpr_id) THEN '' | CASE WHEN false THEN ''
 // @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql |                     WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                    ELSE |                     WHEN false THEN 'A shopper'\n                    ELSE
 // @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |                         WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                        ELSE |                         WHEN false THEN 'A shopper'\n                        ELSE
 import { describe, expect, it } from "vitest";

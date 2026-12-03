@@ -10,7 +10,7 @@
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql | STABLE\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $function$ | STABLE\nSECURITY DEFINER\nSET search_path TO 'public'\nAS $function$
 // @mutate supabase/migrations/20261103083559_shops_declutter_owner_actions_not_found_is_404.sql | PERFORM public.require_feature('declutter');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  SELECT item_id INTO v_item | PERFORM public.require_feature('declutter');\n  SELECT item_id INTO v_item
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  PERFORM public.declutter_list_for_seller_draft(p_item_id);\n  DELETE FROM | PERFORM public.declutter_list_for_seller_draft(p_item_id);\n  DELETE FROM
-// @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql | title text, price_cents integer, floor_price_cents integer, | title text, price_cents integer,
+// @mutate supabase/migrations/20261203154627_listed_for_me_shows_the_listing.sql | title text, price_cents integer, floor_price_cents integer, | title text, price_cents integer,
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql | THEN pv.floor_price_cents END, | THEN pv.floor_price_cents ELSE pv.floor_price_cents END,
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql |                  AND j.status::text IN ('accepted', 'in_progress', 'revision_requested')\n | 
 // @mutate supabase/migrations/20261103162420_q2390_handover_paid_refund_shop_cancel_photo_no_show_decline_not_found_is_404.sql |   v_link record;\nBEGIN\n  PERFORM public.require_feature('declutter');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n |   v_link record;\nBEGIN\n  PERFORM public.require_feature('declutter');\n
@@ -47,7 +47,8 @@ function linkTableGrants(): string[] {
 /** The list-for-seller migration names WHICH functions are graded; their text is always the newest definition. */
 const LFS = `supabase/migrations/${readdirSync(MIG).find((n) => n.endsWith("_declutter_list_for_seller.sql"))}`;
 
-const FN_RE = /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.(\w+)\(([\s\S]*?)\bAS\s+(\$\w*\$)([\s\S]*?)\3/gi;
+// Plain CREATE too: a return-type change restates with DROP + CREATE FUNCTION (20261203154627, DEC-522).
+const FN_RE = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.(\w+)\(([\s\S]*?)\bAS\s+(\$\w*\$)([\s\S]*?)\3/gi;
 
 /**
  * Each function this migration creates: its name, and the header (up to AS) and body of its NEWEST definition

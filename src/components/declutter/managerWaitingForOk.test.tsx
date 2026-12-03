@@ -2,7 +2,7 @@
  * Manager mode (owner 11-01, 5:05 PM): a draft the manager sends waits on the seller's Selling page for her OK.
  * Approve needs her own tax statements and posts it as hers; Send back takes a note. Nothing shows when nothing waits.
  *
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked} onClick={() => approve.mutate(r.item_id)} | disabled={busy} onClick={() => approve.mutate(r.item_id)}
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)} | disabled={busy \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)}
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | sendBack.mutate({ id: r.item_id, note: note.trim() }) | sendBack.mutate({ id: r.item_id, note: "" })
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx |   if (rows.length === 0) return null; |
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | approve to put {rows.length === 1 ? "it" : "each"} on sale | approve to put it on sale
@@ -28,6 +28,12 @@ vi.mock("@/lib/declutter/managerMode", () => ({
   useMyManagerGrants: () => ({ data: [{ role: "seller", status: "active", manager_first_name: "Dana" }] }),
   approveManagerDraft: async (id: string, a: unknown) => { st.approved.push([id, a]); return null; },
   sendManagerDraftBack: async (id: string, note: string) => { st.sentBack.push([id, note]); return "sent_back"; },
+}));
+// She already has pickup times saved, so the DEC-519 pickup row stays hidden (src/test/fixQueue1203/q1-03.test.tsx covers
+// the seller with none).
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchMyPickupWindows: async () => [{ weekday: 1, starts_local: "17:00", ends_local: "20:00" }],
 }));
 import ManagerWaitingForOk from "./ManagerWaitingForOk";
 

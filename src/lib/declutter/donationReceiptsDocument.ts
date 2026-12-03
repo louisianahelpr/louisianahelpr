@@ -40,7 +40,7 @@ export function donationReceiptsFileName(now: Date): string {
 
 /** jsPDF's built-in faces are Latin-1: anything outside it (an emoji in a title) would print as a wrong glyph. */
 function latin1(s: string): string {
-  return s.replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\u0000-ÿ]/g, "");
+  return s.replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[\u0100-\u{10FFFF}]/gu, "");
 }
 
 export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = new Date()): Promise<PdfFile> {

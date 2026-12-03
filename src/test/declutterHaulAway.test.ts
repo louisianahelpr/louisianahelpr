@@ -31,9 +31,9 @@
  * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | VALUES ('declutter_haul_away', 'testers', | VALUES ('declutter_haul_away', 'everyone',
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   WHEN (NEW.payment_status = 'refunded' AND NEW.status IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status = 'chargeback' AND NEW.status IN ('completed', 'disputed', 'cancelled')
- * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   IF v_pay = 'refunded' AND v_status IN ('completed', 'disputed') THEN\n    RETURN 'none'; |   IF false THEN\n    RETURN 'none';
- * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon;\nGRANT SELECT ON TABLE public.declutter_haul_aways TO authenticated;
  */
 import { describe, expect, it } from "vitest";
@@ -112,7 +112,8 @@ describe("Declutter haul-away (20261017070827)", () => {
     // Lock order: items, then jobs, then link rows (no deadlock with undo).
     expect(flat(body("declutter_link_haul_away"))).toMatch(/ORDER BY i\.id FOR UPDATE;[^]*?WHERE j\.id = p_job_id[^]*?FOR UPDATE/);
     expect(flat(MIG)).toContain("job_id uuid REFERENCES public.jobs(id) ON DELETE SET NULL,");
-    expect(flat(body("declutter_cancel_haul_away"))).toContain("BETWEEN 3 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
+    // DEC-518 (20261203155736): publish's 1-12 photo rule (was 3-12).
+    expect(flat(body("declutter_cancel_haul_away"))).toContain("BETWEEN 1 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
     expect(MIG).not.toMatch(/UPDATE\s+public\.jobs|DELETE\s+FROM\s+public\.jobs/i);
   });
 
@@ -121,9 +122,9 @@ describe("Declutter haul-away (20261017070827)", () => {
     expect(trg).not.toBe("");
     // Fires on the full-refund state of a job that is over (a live job stays fail-closed 'booked').
     expect(flat(MIG)).toContain("CREATE TRIGGER trg_declutter_haul_away_job_refunded AFTER UPDATE OF payment_status, status ON public.jobs FOR EACH ROW WHEN (NEW.payment_status = 'refunded' AND NEW.status IN ('completed', 'disputed', 'cancelled') AND (OLD.payment_status IS DISTINCT FROM NEW.payment_status OR OLD.status IS DISTINCT FROM NEW.status)) EXECUTE FUNCTION public.declutter_haul_away_job_refunded();");
-    // The same undo as declutter_cancel_haul_away: the link goes; back to 'live' only from 'live' with 3-12 photos.
+    // The same undo as declutter_cancel_haul_away: the link goes; back to 'live' only from 'live' with 1-12 photos (DEC-518).
     expect(trg).toContain("DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id;");
-    expect(trg).toContain("IF v_status = 'ended' AND r.prior_status = 'live' AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = r.item_id) BETWEEN 3 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
+    expect(trg).toContain("IF v_status = 'ended' AND r.prior_status = 'live' AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = r.item_id) BETWEEN 1 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
     // Never blocks the money write: the work is a sub-block whose failure is recorded, not raised.
     expect(trg).toMatch(/BEGIN BEGIN FOR r IN [^]*? EXCEPTION WHEN OTHERS THEN PERFORM public\.log_cron_defect\( 'declutter_haul_away_job_refunded' \|\| CASE WHEN COALESCE\(\(to_jsonb\(NEW\) ->> 'is_seed'\)::boolean, false\) THEN '-seed' ELSE '' END, NEW\.id::text,/);
     // A lock wait fails as a caught 55P03 well before the 8s statement timeout WHEN OTHERS cannot catch.

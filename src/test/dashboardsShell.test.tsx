@@ -263,7 +263,7 @@ describe("Home", () => {
     fireEvent.click(action);
     expect(screen.getByTestId("where").textContent).toBe("/shops/dashboard");
     // Soonest deadline first; a handed-over order is not a to-do. Two held orders + two jobs I posted.
-    expect(screen.getByTestId("next-up-see-all").textContent).toBe("See all (4)");
+    expect(screen.getByTestId("next-up-see-all").textContent).toBe("See 1 more"); // FTU-0080 (fix queue 12-03): it opens the rest, so it counts the rest
     // Owner polish 11-20: a short list, not a carousel: "Needs you · 4", the first three as rows, See all for the rest.
     expect(screen.getByTestId("next-up-label").textContent).toBe("Needs you · 4");
     const rows = [...document.querySelectorAll("[data-next-up-row]")];

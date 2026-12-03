@@ -4,7 +4,7 @@
  * nothing is wrong and there is nothing to do. A zero amount is now the neutral ink, and the note is a quiet neutral
  * card; rust stays for money that is really moving or held.
  *
- * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | style={{ color: cents === 0 ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }} | style={{ color: "hsl(var(--accent-ink))" }}
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | style={{ color: cents === 0 \|\| kind === "held" ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }} | style={{ color: "hsl(var(--accent-ink))" }}
  * @mutate src/components/payouts/PayoutSetupPausedNotice.tsx | style={{ background: "hsl(var(--olivewood) / 0.05)" }} | style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}
  */
 import { describe, expect, it, vi } from "vitest";

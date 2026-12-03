@@ -32,7 +32,7 @@ export interface ComingUpItem {
   title: string;
   /** When it happens (ms), the sort key. A date-only row (a shop order's ready day) sits at that day's start. */
   at: number;
-  /** Boards 7 and 11: "Today", "Tomorrow", "Sat" within the week, else "Sun, Nov 1". */
+  /** Boards 7 and 11: "Today", "Tomorrow", else "Sat, Dec 5" (V-080: never a bare weekday). */
   day: string;
   /** "2:00 PM", or null when the row has a day but no time. */
   time: string | null;
@@ -63,11 +63,11 @@ const startOfDay = (ms: number) => { const d = new Date(ms); d.setHours(0, 0, 0,
  * for the rest of this week, then the date ("Sun, Nov 1"). Short, so the
  * phone row's "<your side> · <day> <time>" fits 375 without cutting the time.
  */
-function comingUpDay(day: Date, now: number): string {
+export function comingUpDay(day: Date, now: number): string {
   const days = Math.round((startOfDay(day.getTime()) - startOfDay(now)) / 86_400_000);
   if (days === 0) return t("home.day.today");
   if (days === 1) return t("home.day.tomorrow");
-  if (days > 1 && days < 7) return day.toLocaleDateString(locale(), { weekday: "short" });
+  // V-080 (fix queue 12-03): a bare "Sat" did not say which Saturday; past tomorrow the row always carries the date.
   return day.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" });
 }
 

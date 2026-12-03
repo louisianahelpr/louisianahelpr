@@ -22,6 +22,9 @@ export const enNewMember = {
   "home.ns.forSale": "For sale near you",
   "home.ns.free": "Free",
   "home.ns.seeAll": "See all",
+  // Fix queue 12-03 Q4-21 (FTU-0074).
+  "home.gs.skills": "Pick what you can do",
+  "home.gs.skillsSub": "So people posting jobs can find you and offer you work.",
 } as const;
 
 addEnglish(enNewMember);

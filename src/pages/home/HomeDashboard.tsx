@@ -36,7 +36,7 @@ import { PageTitleBar } from "@/components/header/PageTitleBar";
 import { JobProgress } from "@/components/tracker/JobProgress";
 import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
-import { PosterFirstJobCard } from "./homeDashboard/PosterFirstJobCard";
+import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
 import { HelprsNearYou } from "./homeDashboard/HelprsNearYou";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
 import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
@@ -85,9 +85,9 @@ const NearYouBlock = newMemberBlock((m) => m.NearYouBlock);
 // The desktop website's greeting: the hours rule and the date line (homeGreetingShell.mjs).
 const greeting = () => greetingFor(new Date(), getLang());
 
-/** "Sat, Oct 24 2:00 PM": when, for a phone Coming up row (board 7). */
+/** "Sat, Dec 5 · 9:00 AM": when, for a Coming up row (board 7; V-080 fix queue 12-03: one line, day then time). */
 function whenLine(c: ComingUpItem) {
-  return [c.day, c.time].filter(Boolean).join(" ");
+  return [c.day, c.time].filter(Boolean).join(" · ");
 }
 
 const sectionDef = (key: string) => SECTIONS.find((d) => d.key === key) ?? SECTIONS[0];
@@ -138,6 +138,10 @@ function HomeDashboardScreen() {
   // Q2706/Q2708 (Builder 3): until the first-week cards' reads answer, one placeholder stands in for everything below
   // the greeting, so a card arriving above Next up never pushes the page down (homeTopSettled.ts).
   const topSettled = useHomeTopSettled(user?.id, firstJob);
+  // FTU-0075 (fix queue 12-03): the same read PosterFirstJobCard and useHomeTopSettled make (one query). While the
+  // poster's first-week card shows, it is the ONE checklist: Get started is not drawn beside it.
+  const posterFirst = usePosterFirstJob(user?.id, !!firstJob && !firstJob.isNew);
+  const posterCardShows = !!firstJob && !firstJob.isNew && !!posterFirst.data?.posted && !posterFirst.data.finished;
   const holdBelowNextUp = useHoldWhileFirstVisitReads(firstVisit && (summary.todosLoading || !!money.pending));
   // Page settle (builder3g-1115 handoff, shift 2): the section chips are the last blocks on the page, so they wait for
   // their late "near you" counts (capped at ARRIVAL_CAP_MS from when they would first show) and then paint once; a count
@@ -210,7 +214,7 @@ function HomeDashboardScreen() {
   const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter");
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} alertsOff={firstJob ? firstJob.alertsOff : null} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -357,6 +361,17 @@ function HomeDashboardScreen() {
                   <p data-testid="next-up-title" className="text-ds-18 font-bold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{summary.waiting.title}</p>
                   <p className="text-ds-14 text-muted-foreground">{summary.waiting.detail}</p>
                 </div>
+              ) : summary.todosFailed ? (
+                /* FTU-0077 (fix queue 12-03): a failed to-do read is never "You're all caught up" (spec v2 §1.5); the
+                   shared error card, with the same retry as Coming up's. */
+                <Suspense fallback={null}>
+                  <ErrorState
+                    variant="inline"
+                    title={t("home.todosFailed")}
+                    body={t("home.todosFailedBody")}
+                    onRetry={() => void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" })}
+                  />
+                </Suspense>
               ) : (
                 <>
                   <p className="font-moment text-ds-22 leading-tight text-foreground">{t("home.caughtUp")}</p>
@@ -365,8 +380,8 @@ function HomeDashboardScreen() {
               )}
             </section>
             )}
-            {!welcome && guide(false)}
-
+            {/* FTU-0080 (fix queue 12-03): the rest of the to-dos open right under the Needs you card that was tapped,
+                never below the Get started card. */}
             {todoOpen && (
               <div data-testid="todo-list" id="home-todo-list">
                 {/* Design audit area 02 #8 (11-18): the list repeated the to-do the card above still shows; it lists the
@@ -378,6 +393,11 @@ function HomeDashboardScreen() {
                 </GroupSection>
               </div>
             )}
+            {/* UX-5: the poster's first week (posted, hired, approved) until a posted job is finished. FTU-0075 (fix queue
+                12-03): directly under Needs you, where homeTopSettled.ts holds its room (its read is waited for before
+                anything below the greeting draws), and Get started is not drawn while it shows. */}
+            {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />}
+            {!welcome && !posterCardShows && guide(false)}
 
             {holdBelowNextUp && <HeldBlocksSkeleton />}
             {!holdBelowNextUp && <>
@@ -439,7 +459,8 @@ function HomeDashboardScreen() {
                   const Icon = d.icon;
                   const last = i === summary.upcoming.length - 1;
                   if (isWebDesktop) {
-                    // Board 11: a table row: day · time · title · "<Section> · <your side>".
+                    // Board 11: a table row: when · title · "<Section> · <your side>". V-080 (fix queue 12-03): day and time
+                    // share ONE column ("Sat, Dec 5 · 9:00 AM"), so no empty gap sits between them and the title gets the width.
                     return (
                       <button
                         key={c.id}
@@ -447,10 +468,9 @@ function HomeDashboardScreen() {
                         data-coming-up-table-row
                         data-coming-up-section={c.section}
                         onClick={() => navigate(c.to)}
-                        className={`btn-press w-full text-left grid grid-cols-[6.5rem_4.5rem_minmax(0,1fr)_auto] items-center gap-4 px-5 py-3.5 ${last ? "" : "border-b border-border/70"}`}
+                        className={`btn-press w-full text-left grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 py-3.5 ${last ? "" : "border-b border-border/70"}`}
                       >
-                        <span className="text-ds-14 font-bold text-foreground truncate" title={c.day}>{c.day}</span>
-                        <span className="text-ds-14 text-muted-foreground">{c.time}</span>
+                        <span data-coming-up-when className="text-ds-14 font-bold text-foreground whitespace-nowrap">{whenLine(c)}</span>
                         <span className="text-ds-15 font-semibold text-foreground leading-snug line-clamp-2 [overflow-wrap:anywhere]" title={c.title}>{c.title}</span>
                         <span data-coming-up-role={c.role} className="text-ds-13 text-muted-foreground whitespace-nowrap">
                           {sectionLabel(d)} · {t(`home.role.${c.role}`)}
@@ -479,15 +499,13 @@ function HomeDashboardScreen() {
             {/* Owner polish 11-20: under Coming up, where Home was blank. Below everything drawn at first paint, so their
                 late arrival moves nothing above them. Gated on the page settling ONLY (it fires within 4 s): the parent's
                 1440 shot showed nothing here while the near-you counts (same settle) had drawn. */}
-            {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>}
+            {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>}
             {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}
 
             {/* Design audit A D2 (owner approved 11-08): "Needs you" comes first, the first-week checklist after it as one
                 progress line. Board 189: before a member's first job, the first-job checklist and jobs near them.
                 A3-82: not for a member who came to sell or buy on Declutter. */}
             {firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && <FirstJobHome profile={profile} alertsOff={firstJob.alertsOff} withGuide={welcome} />}
-            {/* UX-5: the poster's first week (posted, hired, approved) until a posted job is finished. */}
-            {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />}
             </>}
           </div>
 
@@ -512,12 +530,16 @@ function HomeDashboardScreen() {
                 {t("home.customize")}
               </Button>
             </div>
+            {/* V-079 (fix queue 12-03): "Your sections" and "Customize" were never explained; one plain line says it. */}
+            <p data-testid="sections-hint" className="px-1 -mt-1 text-ds-13 text-muted-foreground">{t("home.sectionsHint")}</p>
             {/* Design audit A D4 (owner approved 11-08): the member's OPEN sections as one row of chips, each with its real
                 count line when there is one ("Jobs · 1 needs you"); the bottom bar already holds every section, so the
                 old 2x2 boxes repeated it. The rest share ONE compact line (owner, 2026-10-21: no "Opening soon" cards). */}
             {chipsReady ? <>
-            {/* Design audit area 02 #20 (11-18): at 390 the chips wrapped 1/2/1; a two-column grid keeps them in even rows. */}
-            <div data-section-chips="" className="grid grid-cols-2 gap-2">
+            {/* Design audit area 02 #20 (11-18): at 390 the chips wrapped 1/2/1; a two-column grid keeps them in even rows.
+                V-079 (fix queue 12-03): two columns cut the lines mid-word ("Declutter · 2..."), so on a phone and in the
+                narrow desktop side column each chip takes the full width; two columns only between sm and xl. */}
+            <div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
               {visible.filter(isLive).map((s) => {
                 // Only a real line (spec v2 §1.5: never a "0"); with none the chip is the section's name alone.
                 const line = summary.tiles[s.key];

@@ -80,7 +80,7 @@ export const enHome = {
   "home.fj.turnOn": "Turn on",
   "home.fj.howPaid": "How you get paid",
   "home.fj.readMore": "Read more",
-  "home.fj.paidBody": "The person who posts the job pays when they hire you. It's held, and released only when they approve the work: it reaches your Helpr account {days} days after the job is approved, and your bank within {bankDays} business days after that. Every job shows what you'll take home before you apply, and tips are paid in full.",
+  "home.fj.paidBody": "The person who posts the job pays when they hire you. It's held, and released only when they approve the work: it reaches your wallet {days} days after the job is approved, and your bank within {bankDays} business days after that. Every job shows what you'll take home before you apply, and tips are paid in full.",
   // Design audit r2 #37: the Home section cards' count words ("15 need you", "241 items near you").
   "home.c.needsYou": "needs you",
   "home.c.needYou": "need you",
@@ -92,9 +92,22 @@ export const enHome = {
   "home.c.openOrders": "open orders",
   "home.c.property": "property",
   "home.c.properties": "properties",
-  "home.c.openNear": "{n} open near you",
-  "home.c.itemNear": "{n} item near you",
-  "home.c.itemsNear": "{n} items near you",
+  "home.c.openNear": "{n} near you",
+  "home.c.itemNear": "{n} for sale",
+  "home.c.itemsNear": "{n} for sale",
+  // Fix queue 12-03 Q4-21.
+  "home.fj.nearOf": "{shown} of {n}",
+  "home.fj.nearLa": "Open jobs in Louisiana",
+  "home.sectionsHint": "Pick which parts of Louisiana Helpr show here.",
+  "home.todosFailed": "We couldn't check your to-dos.",
+  "home.todosFailedBody": "Check your connection and try again.",
+  "home.seeMore": "See {n} more",
+  "home.fj.howPays": "How paying works",
+  "home.fj.paysShort": "The money for a job is held safely and paid out only after the work is approved.",
+  "home.fj.hireBody": "If you hire: pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
+  "home.saved": "Saved",
+  "home.savedWhere": "Find it in Filters › Saved jobs only.",
+  "home.seeSaved": "See saved",
 } as const;
 
 addEnglish(enHome);

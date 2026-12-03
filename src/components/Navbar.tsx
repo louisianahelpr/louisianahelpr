@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { Briefcase, Gift, Sofa } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { forwardRef, useEffect, useState } from "react";
+import { Suspense, forwardRef, useEffect, useState } from "react";
+import { optionalLazy } from "@/lib/optionalLazy";
 import { prefetchRoute } from "@/lib/routePrefetch";
 import HelprMark from "@/components/HelprMark";
 import { wordInLang as navWord } from "@/lib/i18n/inLang";
@@ -13,6 +14,10 @@ import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+
+// FTU-0066: the English / Español switch in the guest bar too, so a Spanish reader does not have to scroll to the
+// footer. Lazy, as in Footer, so it stays off the landing's first paint.
+const LanguageToggle = optionalLazy(() => import("@/components/LanguageToggle").then((m) => ({ default: m.LanguageToggle })), "LanguageToggle");
 
 interface NavbarProps {
   /**
@@ -291,6 +296,11 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 tightens the link padding, below 375 also one text size down, so the icons fit beside the logo without
                 squeezing it; owner 11-04, measured at 320, 360 and 375). */}
             <span aria-hidden className="hidden sm:block w-px h-5 mx-1" style={{ background: "hsl(var(--olivewood) / 0.18)" }} />
+            <span className="hidden lg:inline-flex" data-testid="nav-language-toggle">
+              <Suspense fallback={null}>
+                <LanguageToggle />
+              </Suspense>
+            </span>
             {/* Owner 11-22 (phone header): "When you tap join there is a toggle for log in so should we remove log in ...
                 and change the name of the button. Since the button does both things ... You can leave it how it is on
                 the desktop". Below md (the phone bar, where "Guides" stands in for "Holiday gift guides") there is no

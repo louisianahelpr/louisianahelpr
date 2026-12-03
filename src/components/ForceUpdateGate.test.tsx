@@ -59,7 +59,7 @@ const renderGate = () =>
 /** The app is reachable — the only outcome that matters for a fail-open case. */
 const expectAppRendered = async () => {
   await waitFor(() => expect(screen.getByText(APP_MARKER)).toBeInTheDocument());
-  expect(screen.queryByText(/Update Helpr to continue/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Update Louisiana Helpr to continue/i)).not.toBeInTheDocument();
 };
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -99,7 +99,7 @@ describe("ForceUpdateGate — the four cases", () => {
     rpc.mockResolvedValue({ data: [{ min_supported_build: 6000 }], error: null });
     renderGate();
     await waitFor(() =>
-      expect(screen.getByText(/Update Helpr to continue/i)).toBeInTheDocument(),
+      expect(screen.getByText(/Update Louisiana Helpr to continue/i)).toBeInTheDocument(),
     );
     // Unmounted, not hidden — a build we have decided is broken must stop
     // polling, stop writing, and stop showing account data in the app switcher.
@@ -200,14 +200,14 @@ describe("ForceUpdateGate — the block screen is not a dead end", () => {
     expect(decodeURIComponent(href)).toContain("Required build: 6000");
   });
 
-  it("shows both numbers in plain text for a user reading them out", async () => {
+  it("shows the installed build in plain text for a user reading it out (FTU-1583: the required number is in the email)", async () => {
     renderGate();
-    expect(await screen.findByText(/Installed build 5906 · requires 6000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Build 5906 · a newer version is needed/)).toBeInTheDocument();
   });
 
   it("offers no way to continue into the app — the owner asked for a hard block", async () => {
     renderGate();
-    await screen.findByText(/Update Helpr to continue/i);
+    await screen.findByText(/Update Louisiana Helpr to continue/i);
     expect(screen.queryByText(/continue anyway|skip|dismiss|not now/i)).not.toBeInTheDocument();
   });
 
@@ -215,7 +215,7 @@ describe("ForceUpdateGate — the block screen is not a dead end", () => {
     renderGate();
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(dialog).toHaveAccessibleName(/Update Helpr to continue/i);
+    expect(dialog).toHaveAccessibleName(/Update Louisiana Helpr to continue/i);
   });
 });
 
@@ -249,11 +249,12 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     renderGate();
     await expectAppRendered();
     deny();
-    await screen.findByText(/Update Helpr to continue/i);
+    await screen.findByText(/Update Louisiana Helpr to continue/i);
     expect(screen.queryByText(APP_MARKER)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(new RegExp(`Build 5906 · data version ${CLIENT_COMPAT_EPOCH}, requires ${CLIENT_COMPAT_EPOCH + 1}`)),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Build 5906 · a newer version is needed/)).toBeInTheDocument();
+    // FTU-1583: the compat detail goes to support in the email, not on screen.
+    const href = screen.getByRole("link", { name: /admin@louisianahelpr\.com/i }).getAttribute("href") ?? "";
+    expect(decodeURIComponent(href)).toContain(`Data version: ${CLIENT_COMPAT_EPOCH} (requires ${CLIENT_COMPAT_EPOCH + 1})`);
   });
 
   // Audit NL-05 (2026-11-23): 1.0.4 (build 8502) shipped to the App Store with
@@ -265,7 +266,7 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     renderGate();
     await expectAppRendered();
     deny();
-    await screen.findByText(/Update Helpr to continue/i);
+    await screen.findByText(/Update Louisiana Helpr to continue/i);
     expect(screen.getByText(/Install the latest update from the App Store/i)).toBeInTheDocument();
     expect(screen.queryByText(/TestFlight/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Update on the App Store/i })).toHaveAttribute("href", APP_STORE_URL);
@@ -292,7 +293,7 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     serve(CLIENT_COMPAT_EPOCH + 1);
     resetClientCompatFloorCache(); // past the 5 s forced-read reuse window
     deny();
-    await screen.findByText(/Update Helpr to continue/i);
+    await screen.findByText(/Update Louisiana Helpr to continue/i);
   });
 });
 // The compat block waits for a refused read: blocking on the number alone locks every native user out.

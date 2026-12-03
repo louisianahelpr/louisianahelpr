@@ -61,7 +61,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Helpr needs camera access so you can take before and after job photos and upload verification documents.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record voice notes to send in chat.</string>
+	<string>Louisiana Helpr uses the microphone when you record a voice note or dictate a message in chat.</string>
 	<!-- REQUIRED for the chat composer's dictation button. iOS gates the Web
 	     Speech API behind this key separately from the microphone key above:
 	     without it the OS refuses speech recognition before it ever prompts,

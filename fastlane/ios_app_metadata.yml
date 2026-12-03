@@ -68,7 +68,7 @@ permission_strings:
   # shipped, background tracking DOES happen inside the en-route window, so the
   # old "does not track in the background" copy was false and had to go.
   NSLocationAlwaysAndWhenInUseUsageDescription: "Helpr shares your position with the poster while you are on your way to a job, including when your screen is off, and stops as soon as you mark yourself arrived. Helpr never asks for Always access and never tracks you outside an active job."
-  NSMicrophoneUsageDescription: "Record voice notes to send in chat."
+  NSMicrophoneUsageDescription: "Louisiana Helpr uses the microphone when you record a voice note or dictate a message in chat."
   NSSpeechRecognitionUsageDescription: "Helpr transcribes your voice so you can dictate chat messages instead of typing."
   NSPhotoLibraryAddUsageDescription: "Helpr can save downloaded receipts and shared images to your photo library."
   NSPhotoLibraryUsageDescription: "Helpr needs photo library access so you can upload job details, progress photos, and verification documents."

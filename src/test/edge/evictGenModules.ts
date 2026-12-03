@@ -11,8 +11,9 @@
  * source map, for the rest of the run, and nothing ever evicted these: one
  * unique entry per load, never requested again. Measured locally on
  * src/test/edge/create-payment.test.ts alone: 596 gen modules, 490 MB of
- * cached transform output, main heap 1.2 GB. The six sharded Vitest jobs each
- * hold a sixth of that; the unsharded coverage job held all of it and died at
+ * cached transform output, main heap 1.2 GB. The sharded Vitest jobs (six
+ * from 2026-10-05, twelve since 2026-12-03) each hold their share of that;
+ * the unsharded coverage job held all of it and died at
  * V8's ~4 GB heap limit ("Reached heap limit", exit 134) once #3123 added more
  * create-payment / charge-recurring-visits loads.
  *

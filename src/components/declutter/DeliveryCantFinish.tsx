@@ -60,7 +60,7 @@ const REASONS: { value: CantFinishReason; then: ThenKey }[] = [
  * reasons that ask the buyer for a fix (waiting_fix) have a line; null for anything else.
  */
 const FIX_REASONS = ["wrong_address", "cant_get_in", "nobody_there", "wont_fit"] as const;
-export function stuckReasonLine(v: TaskView, who: string): string | null {
+function stuckReasonLine(v: TaskView, who: string): string | null {
   const r = FIX_REASONS.find((x) => x === v.stuck_reason);
   return r ? t(`ddv.cf.r.${r}`, { who }) : null;
 }

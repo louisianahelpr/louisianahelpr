@@ -6,7 +6,7 @@
  * NEW_MIGRATION=skip, green with the migration applied 3x).
  * Edge (stripe-idv-start): runs the REAL function through the edge harness; Stripe is a double (nothing reaches it).
  *
- * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | 'Open "' || COALESCE(r.title, 'the job') || '" and tap Confirm. | 'Tap "Confirm You''ll Be at the Job" for "' || COALESCE(r.title, 'the job') || '".
+ * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | 'Open "' \|\| COALESCE(r.title, 'the job') \|\| '" and tap Confirm. | 'Tap "Confirm You''ll Be at the Job" for "' \|\| COALESCE(r.title, 'the job') \|\| '".
  * @mutate supabase/functions/stripe-idv-start/index.ts | [A-Za-z0-9/_\-?=&.%+,:~]*$/.test(rawReturn) && rawReturn.length <= 500 | [A-Za-z0-9/_\-?=&.]*$/.test(rawReturn) && rawReturn.length <= 200
  */
 import { beforeEach, describe, expect, it } from "vitest";

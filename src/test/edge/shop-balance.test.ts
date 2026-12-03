@@ -197,6 +197,24 @@ describe("shop-checkout charge_rest: the shop's Handed-over tap tries the saved 
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();
   });
 
+  // SHO-192 (fix queue 12-03 review): the top-level catch also runs after money moved. Here the rest WAS charged
+  // (the PaymentIntent succeeded) and recording it failed: the shop must never read "Nothing was charged".
+  // @mutate supabase/functions/shop-checkout/index.ts |     console.error("[shop-checkout] error:", error);\n    return json({ error: SERVER_TROUBLE }, 500); |     console.error("[shop-checkout] error:", error);\n    return json({ error: TRY_AGAIN }, 500);
+  it("SHO-192: a charge that went through, then failed to record, never tells the shop nothing was charged", async () => {
+    const fn = await as(MAKER);
+    scenario.reads.shop_orders = { rows: [owed()] };
+    scenario.rpc.shop_local_today = "2026-11-06";
+    scenario.rpcErrors = { shop_balance_paid: { message: "could not serialize access", code: "40001" } };
+    stripeMock.paymentIntents.create.mockResolvedValue(paidPi("pi_rest"));
+    const res = await tap(fn, { action: "charge_rest", order_id: ORDER });
+    expect(stripeMock.paymentIntents.create).toHaveBeenCalledTimes(1);
+    expect(rpcs("shop_balance_paid")).toHaveLength(1);
+    expect(res.status).toBe(500);
+    const body = await json(res);
+    expect(body.error).toBe("Something went wrong on our end. Please try again in a minute.");
+    expect(String(body.error)).not.toMatch(/charged/i);
+  });
+
   it("before the ready date the tap charges nothing", async () => {
     const fn = await as(MAKER);
     scenario.reads.shop_orders = { rows: [owed({ ready_date: "2026-11-09" })] };

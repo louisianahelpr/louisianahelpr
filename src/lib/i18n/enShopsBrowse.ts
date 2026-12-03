@@ -204,6 +204,17 @@ export const enShopsBrowse = {
   "shb.edit.saveNotice": "Save notice time",
   "shb.edit.noticeSaved": "Notice time saved.",
   "shb.ord.shopNotSelling": "This shop isn't taking orders right now.",
+  "shb.ord.noteContactRefusal": "Your note can't include a phone number, email, link, payment app, or \"text me\" / \"call me\". The shop can message you here in the app.",
+  "shb.ord.noteHint": "{n}/{max}. Leave out phone numbers, emails, links, payment apps and 'text me'. The shop messages you here.",
+  "shb.ord.hintOnlyLeft": "Only {n} of \"{item}\" left.",
+  "shb.ord.hintClosedToday": "The shop has closed for today. Pick another day.",
+  "shb.ord.hintShopRadius": "This shop delivers within {n} miles. Choose pickup.",
+  "shb.ord.hintHelprRadius": "A Helpr delivers within 50 miles of the shop. Choose pickup.",
+  "shb.err.orderExpired": "The time to accept this order has passed, so it dropped. Nothing was charged.",
+  "shb.err.readyDatePassed": "This order's ready date has passed. Decline it so the buyer's hold is released.",
+  "shb.err.acceptedAfterReadyDate": "This order was accepted after its ready date, so it can't be a no-show. Cancel it so the buyer is refunded.",
+  "shb.err.customOrdersNeedSetup": "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
+  "shb.err.serviceNoStock": "A service is booked, not kept in stock, so it has no count to save.",
 } as const;
 
 addEnglish(enShopsBrowse);

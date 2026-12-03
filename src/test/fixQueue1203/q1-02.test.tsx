@@ -14,6 +14,9 @@
  * @mutate src/lib/shops/orders.ts |     const dbCode = !!code && | const dbCode = false &&
  * @mutate src/lib/shops/orders.ts |     if (code === "23514" && / in the note\. Keep phone numbers/.test(text)) { | if (false) {
  * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message; |
+ * @mutate src/lib/shops/errors.ts |   return words && words !== key ? words : null; |   return null;
+ * @mutate src/lib/shops/errors.ts |     return words && words !== key ? words : text; |     return text;
+ * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]); |
  * @mutate supabase/functions/shop-checkout/index.ts |   return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status); |   return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT o.is_digital\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.shop_local_today() > o.ready_date THEN | IF false THEN
@@ -51,7 +54,12 @@ import ShopDigitalBuy from "@/components/shops/ShopDigitalBuy";
 import { ShopCartProvider } from "@/components/shops/shopCart";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { shopsErrorMessage, NOTE_CONTACT_REFUSAL, SHOPS_ERROR_COPY } from "@/lib/shops/errors";
+import { shopsErrorMessage, SHOPS_ERROR_COPY, SHOPS_ERROR_KEYS } from "@/lib/shops/errors";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+import { blankComments } from "@/test/helpers/blankNonCode";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
@@ -148,13 +156,39 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
     refuse(400, { error: "Off-platform payment intent detected in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.", code: "23514", hint: null });
     const err = await send();
     expect((err as { code?: string }).code).toBe("23514");
-    expect(shopsErrorMessage(err)).toBe(NOTE_CONTACT_REFUSAL);
+    expect(shopsErrorMessage(err)).toBe(enShopsBrowse["shb.ord.noteContactRefusal"]);
+    expect(shopsErrorMessage(err)).toMatch(/payment app/);
+  });
+
+  it("SHO-192: in Spanish the note refusal and the new refusal codes read in Spanish", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      refuse(400, { error: "Off-platform payment intent detected in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.", code: "23514", hint: null });
+      expect(shopsErrorMessage(await send())).toBe(esShopsBrowse["shb.ord.noteContactRefusal"]);
+      for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
+        expect(shopsErrorMessage(new Error(code)), code).toBe(esShopsBrowse[key]);
+        // The RPC path hands the same English line over as userMessage (rpcErrorCopy): it is re-said too.
+        expect(shopsErrorMessage({ message: code, userMessage: SHOPS_ERROR_COPY[code] }), code).toBe(esShopsBrowse[key]);
+      }
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("SHO-192: each Spanish-keyed refusal's English key is exactly the table's line", () => {
+    expect(Object.keys(SHOPS_ERROR_KEYS).length).toBeGreaterThan(4);
+    for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
+      expect(enShopsBrowse[key], code).toBe(SHOPS_ERROR_COPY[code]);
+      expect(esShopsBrowse[key], code).not.toBe(enShopsBrowse[key]);
+    }
+    expect(shopsErrorMessage(new Error("ready_date_passed"))).toBe(SHOPS_ERROR_COPY.ready_date_passed);
   });
 
   it("SHO-192: the note filter's buyer words stay on the order path; a shop's price note or a Helpr's answer keeps the SQL sentence", () => {
     const sql = "Phone number in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.";
     expect(shopsErrorMessage({ code: "23514", message: sql })).toBe(sql);
-    expect(shopsErrorMessage(Object.assign(new Error(sql), { code: "23514" }))).not.toBe(NOTE_CONTACT_REFUSAL);
+    expect(shopsErrorMessage(Object.assign(new Error(sql), { code: "23514" }))).not.toBe(enShopsBrowse["shb.ord.noteContactRefusal"]);
   });
 
   it("SHO-192: database wording (duplicate key, missing function) never reaches the buyer's screen", async () => {
@@ -192,9 +226,36 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
     const mode = readFileSync(join(process.cwd(), "supabase/functions/_shared/stripeMode.ts"), "utf8");
     expect(mode).toContain('mixed_parties: "This pairs a test account with a real account, so no money can move.",');
     const sheet = readFileSync(join(process.cwd(), "src/components/shops/ShopOrderSheet.tsx"), "utf8");
-    expect(sheet).toContain("Leave out phone numbers, emails, links, payment apps and &apos;text me&apos;. The shop messages you here.");
+    expect(sheet).toContain('{tr("shb.ord.noteHint", { n: note.length, max: NOTE_MAX })}');
+    expect(enShopsBrowse["shb.ord.noteHint"]).toBe("{n}/{max}. Leave out phone numbers, emails, links, payment apps and 'text me'. The shop messages you here.");
     expect(sheet).toMatch(/why === "shop_not_selling" \? tr\("shb\.ord\.shopNotSelling"\)/);
     expect(SHOPS_ERROR_COPY.under_18_to_order).toMatch(/to order from Shops/);
+  });
+
+  // @mutate supabase/functions/shop-checkout/index.ts |     console.error("[shop-checkout] error:", error);\n    return json({ error: SERVER_TROUBLE }, 500); |     console.error("[shop-checkout] error:", error);\n    return json({ error: TRY_AGAIN }, 500);
+  // @mutate supabase/functions/shop-checkout/index.ts |   if (meErr) return json({ error: SERVER_TROUBLE }, 503); |   if (meErr) return json({ error: TRY_AGAIN }, 503);
+  it("SHO-192: 'Nothing was charged' only where a payment page opens before any charge; every other failure makes no money claim", () => {
+    const fn = blankComments(readFileSync(join(process.cwd(), "supabase/functions/shop-checkout/index.ts"), "utf8"));
+    expect(fn).toMatch(/const SERVER_TROUBLE = "Something went wrong on our end\. Please try again in a minute\.";/);
+    expect(fn).not.toMatch(/SERVER_TROUBLE = "[^"]*charged/);
+    // Which async function each `error: TRY_AGAIN` sits in.
+    const where = new Map<string, number>();
+    let current = "";
+    for (const line of fn.split("\n")) {
+      const head = /^async function (\w+)\(/.exec(line);
+      if (head) current = head[1];
+      if (/^serve\(/.test(line)) current = "serve";
+      if (line.includes("error: TRY_AGAIN")) where.set(current, (where.get(current) ?? 0) + 1);
+    }
+    expect([...where.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(20);
+    expect([...where.keys()].sort()).toEqual(["buyDigital", "order", "payBalance"]);
+  });
+
+  it("SHO-192: the money-neutral fallback reaches the shop as written, never 'Nothing was charged'", async () => {
+    refuse(500, { error: "Something went wrong on our end. Please try again in a minute." });
+    const err = await send();
+    expect(shopsErrorMessage(err)).toBe("Something went wrong on our end. Please try again in a minute.");
+    expect(shopsErrorMessage(err)).not.toMatch(/Nothing was charged/);
   });
 });
 
@@ -223,5 +284,31 @@ describe("SHO-191: no order is accepted, charged or called a no-show for a day t
     expect(ORDER_HOLD_TEXT).toContain("or until your ready date ends if that's sooner");
     expect(shopsErrorMessage(new Error("ready_date_passed"))).toMatch(/ready date has passed/);
     expect(shopsErrorMessage(new Error("accepted_after_ready_date"))).toMatch(/can't be a no-show/);
+  });
+
+  it("SHO-191: the new hold and sweep notices, as the SQL writes them, read in Spanish", () => {
+    // Every notice string literal in the two restated bodies, with %s filled the way the SQL fills it.
+    const held = body("shop_mark_order_held");
+    const sweep = body("shop_order_sweep");
+    const lit = (b: string, start: string) => {
+      const at = b.indexOf(`'${start}`);
+      expect(at, start).toBeGreaterThan(0);
+      return b.slice(at + 1, b.indexOf("'", at + 1 + start.length)).replace(/''/g, "'");
+    };
+    const fill = (tpl: string, ...v: string[]) => v.reduce((s, x) => s.replace("%s", x), tpl);
+    const cases: Array<[string, RegExp]> = [
+      [lit(held, "Your ready date passed before the shop could answer"), /^Su fecha de entrega pasó/],
+      [fill(lit(held, "A new order for %s is waiting. Accept or decline it by the end"), "December 10", "December 10"), /antes de que termine el 10 de diciembre/],
+      [fill(lit(held, "A new order for %s is waiting. Accept or decline it within"), "December 10"), /^Tiene un pedido nuevo para el 10 de diciembre\./],
+      [fill(lit(held, "Your card is held, not charged. %s has until the end"), "Fig Tree Bakery", "December 10"), /^Su tarjeta queda retenida, no cobrada\. Fig Tree Bakery tiene hasta que termine el 10 de diciembre/],
+      [fill(lit(held, "Your card is held, not charged. %s has until the end"), "The shop", "December 10"), /\. La tienda tiene hasta/],
+      [fill(lit(held, "Your card is held, not charged. %s has 24 hours"), "The shop"), /\. La tienda tiene 24 horas/],
+      [lit(sweep, "The shop did not answer in time"), /^La tienda no respondió a tiempo/],
+      [fill(lit(sweep, "You did not answer the order for %s in time"), "December 10"), /^Usted no respondió a tiempo al pedido para el 10 de diciembre/],
+    ];
+    for (const [english, spanish] of cases) expect(noticeInSpanish(english), english).toMatch(spanish);
+    for (const title of ["Order could not go through", "Order not answered", "Order dropped", "New order", "Order sent"]) {
+      expect(noticeInSpanish(title), title).not.toBe(title);
+    }
   });
 });

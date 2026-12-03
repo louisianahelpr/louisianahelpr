@@ -306,6 +306,20 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. {amount} is on its way to your payout account.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
+  // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
+  // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
+  ["Order could not go through", "El pedido no se pudo hacer"],
+  ["Order not answered", "Pedido sin respuesta"],
+  ["Order dropped", "El pedido venció"],
+  ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
+  ["A new order for {day} is waiting. Accept or decline it by the end of {day}, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo antes de que termine el {day}, o vence."],
+  ["A new order for {day} is waiting. Accept or decline it within 24 hours, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo en menos de 24 horas, o vence."],
+  ["Your card is held, not charged. The shop has until the end of {day} to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. La tienda tiene hasta que termine el {day} para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. {name} has until the end of {day} to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene hasta que termine el {day} para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. The shop has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. La tienda tiene 24 horas para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
+  ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
+  ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -314,18 +328,30 @@ const MONTHS: Record<string, string> = {
 };
 const DAYS: Record<string, string> = { Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb", Sun: "dom" };
 const DATE_RE = "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2}";
+// SHO-191 (12-03): a Shops ready date as Postgres writes it, to_char(d, 'FMMonth FMDD'): "December 10" -> "10 de diciembre".
+const FULL_MONTHS: Record<string, string> = {
+  January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio",
+  July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre",
+};
+const DAY_RE = `(?:${Object.keys(FULL_MONTHS).join("|")}) \\d{1,2}`;
 
 const TOKEN_RE: Record<string, string> = {
   name: "(.+?)", name2: "(.+?)", q: "(.+)", q2: "(.+)", place: "(.+?)", any: "(.+?)", cat: "([a-z_]+)",
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
-  date: `(${DATE_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
 export function dateInSpanish(d: string): string {
   const m = d.match(/^(\w{3}),? (\w{3}) (\d{1,2})$/);
   return m ? `${DAYS[m[1]] ?? m[1]} ${m[3]} ${MONTHS[m[2]] ?? m[2]}` : d;
+}
+
+/** "December 10" -> "10 de diciembre". */
+export function dayInSpanish(d: string): string {
+  const m = d.match(/^(\w+) (\d{1,2})$/);
+  return m && FULL_MONTHS[m[1]] ? `${m[2]} de ${FULL_MONTHS[m[1]]}` : d;
 }
 
 /** The words the server writes in a person's place when it has no name to show (b1d's seller notices, scrubbed members). */
@@ -368,6 +394,7 @@ export function noticeInSpanish(text: string): string {
     const vals: Record<string, string> = {};
     tokens.forEach((tok, i) => {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
+      if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
     });
     const out = spanish.replace(/\{([a-z0-9]+)\}/g, (all, tok: string, at: number) => {
       const v = vals[tok];

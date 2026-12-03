@@ -14025,7 +14025,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 177,
+      "line": 195,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14035,46 +14035,19 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 211,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "why === \"shop_not_selling\" ? tr(\"shb.ord.shopNotSelling\") : why === \"under_18\" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err)",
+        "text": "detailMessage ? `${said} ${detailMessage}` : said",
         "branches": [
           {
-            "form": "dynamic",
-            "text": "tr(\"shb.ord.shopNotSelling\")",
-            "from": "src/lib/i18n/language.ts",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
-              }
-            ]
+            "form": "template",
+            "text": "${said} ${detailMessage}"
           },
           {
             "form": "dynamic",
-            "text": "why === \"under_18\" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err)",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "SHOPS_ERROR_COPY.under_18_to_order"
-              },
-              {
-                "form": "dynamic",
-                "text": "shopsErrorMessage(err)"
-              }
-            ]
+            "text": "said"
           }
         ]
       },

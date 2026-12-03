@@ -128,6 +128,9 @@ const INTENDED_LINK_CHANGES = new Set([
   "20260927012241_group_crew_reminders_and_counts.sql::sweep_dayof_confirm_reminders",
   "20260927012241_group_crew_reminders_and_counts.sql::sweep_job_start_reminders",
   "20260927012241_group_crew_reminders_and_counts.sql::sweep_no_show_alerts",
+  // JOB-605 (deep audit 12-03): the crew poster's T-12h "haven't confirmed" pass is deleted (a crew owes no
+  // day-of confirm), so its one '/posts?job=<id>' link goes with it; every other row keeps its link.
+  "20261203154839_crew_dayof_heads_up.sql::sweep_dayof_confirm_reminders",
   // Q407 (6): a Helpr's end_recurring_series now LEAVES the series; the poster
   // is told by series_release_dates (same '/posts?job=' || parent link), and
   // the poster ending it tells every Helpr on the series ('/jobs?job=').

@@ -224,7 +224,6 @@ const ALLOWED: Record<string, string> = {
   suggest_category: LIMIT,
   declutter_on_my_way: "logic: the \"and N more\" count of one order's own lines in one notice",
   sweep_cron_startup_failures: OPS,
-  sweep_dayof_confirm_reminders: SPOTS,
   sweep_dead_crons: OPS,
   sweep_no_show_alerts: SPOTS,
   sweep_quote_alerts: OPS,

@@ -1,49 +1,71 @@
-import { useNavigate } from "react-router-dom";
-import { FilterChips } from "@/components/ui/FilterChips";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { useLanguage } from "@/lib/i18n/language";
 
 type GuestSection = "jobs" | "declutter";
 const PATH: Record<GuestSection, string> = { jobs: "/browse", declutter: "/declutter" };
+const ORDER: GuestSection[] = ["jobs", "declutter"];
+
+const ROW = "flex items-center justify-between gap-3 border-b border-border/60";
+// The members' Browse | Posted | Working tab look (SectionTabs, Q2027): 44px, 13px semibold -> 16px from 420px, no fill.
+const TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))]";
 
 /**
  * M13 (iOS design audit 11-16): a guest's first screen (/browse) was four jobs with no visible label and no way to
- * Declutter, though Declutter is open to everyone. Both guest screens now start with the same labelled switch,
- * "Jobs | Declutter", the selected one pressed (the shared FilterChips, the Inbox's filter row), so a guest sees which
- * section this is and reaches the other in one tap. Declutter is offered only while it is open to everyone (the same
- * features_open_to_everyone answer DeclutterGate reads); with only Jobs the switch is not drawn.
- * Guard: src/test/guestFirstScreenSwitch.test.tsx.
+ * Declutter, though Declutter is open to everyone. Both guest screens start with the same labelled switch,
+ * "Jobs | Declutter", so a guest sees which section this is and reaches the other in one tap. Declutter is offered
+ * only while it is open to everyone (the same features_open_to_everyone answer DeclutterGate reads).
+ *
+ * First launch 12-03 (owner: "the chips for jobs and declutter take up too much space"): the two filled pills are now
+ * plain underline tabs, the members' SectionTabs look. They are page links (aria-current), not pressed toggles, and
+ * the section's soft "+ add" button ("+ Post a job", "+ Sell") sits at the right end of the row (`end`).
+ * Guards: src/test/guestFirstScreenSwitch.test.tsx, src/test/firstLaunchPolish1203.test.tsx.
  */
-export function GuestSectionSwitch({ at, className = "" }: { at: GuestSection; className?: string }) {
-  // Guest Declutter is only drawn while Declutter is open to everyone (DeclutterGate), so it asks nothing.
-  const navigate = useNavigate();
+export function GuestSectionSwitch({ at, className = "", end }: { at: GuestSection; className?: string; end?: ReactNode }) {
   const { t } = useLanguage();
+  // Guest Declutter is only drawn while Declutter is open to everyone (DeclutterGate), so it asks nothing.
   const { open, settled } = useSectionsOpen(at !== "declutter");
-  // Jobs audit 11-21 (P10): while the answer is out the row is held (the same chip row, invisible), so a guest's
-  // /browse does not drop by a row when it comes back open, as it does today. A settled "not open" draws nothing.
+  const label = (v: GuestSection) => t(v === "jobs" ? "nav.jobs" : "nav.declutter");
+  const endSlot = end && <div className="ml-auto shrink-0">{end}</div>;
+  // Jobs audit 11-21 (P10): while the answer is out the row is held (the same row, words and hairline, invisible), so
+  // a guest's /browse does not drop by a row when it comes back open.
   if (at !== "declutter" && !settled) {
     return (
-      <div className={`${className} invisible`} aria-hidden data-guest-section-switch-pending="">
-        <FilterChips<GuestSection>
-          chips={[{ value: "jobs", label: t("nav.jobs") }, { value: "declutter", label: t("nav.declutter") }]}
-          value={at}
-          onChange={() => {}}
-          label={t("nav.sections")}
-          chipAttr="data-guest-section-pending"
-        />
+      <div className={`${ROW} ${className} invisible`} aria-hidden data-guest-section-switch-pending="">
+        <div className="flex items-end gap-5">
+          {ORDER.map((v) => (
+            <span key={v} data-guest-section-pending={v} className={`${TAB} ${v === at ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}>{label(v)}</span>
+          ))}
+        </div>
+        {endSlot}
       </div>
     );
   }
-  if (at !== "declutter" && !open?.has("declutter")) return null;
+  // Declutter closed: no tabs. The add button alone, right-aligned, with no hairline; nothing when there is none.
+  if (at !== "declutter" && !open?.has("declutter")) {
+    return end ? <div className={`flex items-center justify-end ${className}`} data-guest-section-end-only="">{endSlot}</div> : null;
+  }
   return (
-    <div className={className} data-guest-section-switch="">
-      <FilterChips<GuestSection>
-        chips={[{ value: "jobs", label: t("nav.jobs") }, { value: "declutter", label: t("nav.declutter") }]}
-        value={at}
-        onChange={(next) => { if (next !== at) navigate(PATH[next]); }}
-        label={t("nav.sections")}
-        chipAttr="data-guest-section"
-      />
+    <div data-guest-section-switch="" className={`${ROW} ${className}`}>
+      <nav aria-label={t("nav.sections")} className="flex items-end gap-5">
+        {ORDER.map((v) => {
+          const sel = v === at;
+          // A plain push, as the old navigate(PATH[next]) was (no replace).
+          return (
+            <Link
+              key={v}
+              to={PATH[v]}
+              data-guest-section={v}
+              aria-current={sel ? "page" : undefined}
+              className={`${TAB} ${sel ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}
+            >
+              {label(v)}
+            </Link>
+          );
+        })}
+      </nav>
+      {endSlot}
     </div>
   );
 }

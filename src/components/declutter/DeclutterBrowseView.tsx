@@ -186,7 +186,14 @@ const GUEST_FULL_LIST_WAIT_MS = 3000;
  * searches, bundle chips and the map read member-only data (declutter_watchlist, saved searches, and the
  * declutter_bundle_sellers / declutter_map_pins RPCs granted to authenticated only), so a guest gets none of them.
  */
-export function DeclutterBrowse({ userId, chrome, top, fab }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode }) {
+export function DeclutterBrowse({ userId, chrome, top, fab, after }: {
+  userId: string | null;
+  chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome;
+  top?: ReactNode;
+  fab?: ReactNode;
+  /** First launch 12-03: drawn after the end card, before the gift guides banner (a guest's "How it works"). */
+  after?: ReactNode;
+}) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
@@ -573,6 +580,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab }: { userId: string |
             footnote={<WantedLink query={query} category={filters.category} />}
           />
         )}
+        {!preview && after}
         {/* The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, after the end card, so nothing moves. */}
         {!preview && <Suspense fallback={null}><GiftGuidesPromo where="declutter" /></Suspense>}
       </div>

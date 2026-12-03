@@ -76,9 +76,10 @@ describe("F019 + owner 11-21: guest /browse, a way Home left of 'Jobs', and a wa
     const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestBrowseSkeleton /></MemoryRouter></QueryClientProvider>);
     expect(html).toContain(">Jobs</h1>");
     expect(html).toMatch(/<div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 block"><\/span><\/div>/);
-    // The only label is the held "Jobs | Declutter" row (Jobs audit 11-21 P10), drawn invisible and aria-hidden.
-    expect(html.match(/aria-label=/g) ?? []).toHaveLength(1);
-    expect(html).toMatch(/class="mb-2 invisible" aria-hidden="true" data-skeleton-section-switch=""><div[^>]*role="group" aria-label=/);
+    // First launch 12-03: no labelled chip group any more. The desktop page has no Jobs | Declutter switch (polish
+    // 11-27 #7), so its frame holds the intro line (real text) and the count row (invisible), the page's own rows.
+    expect(html.match(/aria-label=/g) ?? []).toHaveLength(0);
+    expect(html).toMatch(/<p data-guest-intro="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana\.<\/span> Each price is what the job pays\.<\/p><div class="mb-3 invisible flex min-h-11 items-center" aria-hidden="true" data-skeleton-count-row=""><\/div>/);
     expect(html.length).toBeGreaterThan(500);
   });
 });

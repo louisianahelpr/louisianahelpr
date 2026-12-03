@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
+import { GuestIntro } from "@/components/sections/GuestIntro";
 import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -24,14 +25,15 @@ import "@/lib/i18n/enDeclBrowse";
 
 // The same module DeclutterHomeView's member Browse and src/boot/declutterRoute.ts start, so one chunk serves all three.
 const DeclutterBrowse = lazy(() => loadModule(() => import("./DeclutterBrowseView")).then((m) => (m ? { default: m.DeclutterBrowse } : untilReload())));
+// First launch 12-03: the text "How it works" after the end card, loaded after the list (its own small chunk).
+const GuestHowItWorksLazy = lazy(() => loadModule(() => import("@/components/sections/GuestHowItWorks")).then((m) => (m ? { default: m.GuestHowItWorks } : untilReload())));
 
 /**
  * Deep audit 11-22 #11: guest Declutter had no way to sell ("Sell" was not on the page at 1440). Since 11-21 a guest
  * fills in a listing first and signs up at the end, so the guest screen offers the same "+ Sell something" as the
  * member's soft add button: at the end of the count row on desktop, at the end of the Jobs | Declutter row on a phone.
  */
-// On a phone the short "+ Sell" (the member's floating button's words), so it stands apart from the Jobs | Declutter
-// chips at the other end of that row instead of reading as a third chip.
+// On a phone the short "+ Sell" (the member's floating button's words), at the end of the Jobs | Declutter tab row.
 const guestSell = (short = false) => <SectionAddLink to={SELL_START_PATH} label={t(short ? "decl.hv.sell" : "decl.sellSomething")} data-guest-sell="" />;
 
 // Polish audit 11-27 #7: in the title row "Sell" is a plain text button (a pill there cut the title to "Declu…" at 375).
@@ -65,7 +67,20 @@ export function DeclutterGuestHome() {
     // M13: the "Jobs | Declutter" switch sits ABOVE the category chips (under them it read as one more filter row).
     search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}{titleRowSell}</div> : browse.search,
     // Owner 11-25: no category chips under it any more (they are in Filters), so the row is the whole strip.
-    tabs: siteBar ? undefined : <div className="flex items-center justify-between gap-2 pb-2"><GuestSectionSwitch at="declutter" className="min-w-0" />{guestSell(true)}</div>,
+    // First launch 12-03: underline tabs, 8px up, with "+ Sell" in the switch's end slot.
+    tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />,
   };
-  return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={null} chrome={chrome} top={<DeclutterGuestBrowseJoin />} /></Suspense>;
+  // First launch 12-03: the two intro lines on top ("Used things for sale. Buy it or make an offer."), the text "How it
+  // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only off desktop
+  // (the desktop footer has them).
+  return (
+    <Suspense fallback={<DeclutterHomeSkeleton />}>
+      <DeclutterBrowse
+        userId={null}
+        chrome={chrome}
+        top={<><GuestIntro at="declutter" desktop={desktop} /><DeclutterGuestBrowseJoin /></>}
+        after={<Suspense fallback={null}><GuestHowItWorksLazy at="declutter" links={!desktop} /></Suspense>}
+      />
+    </Suspense>
+  );
 }

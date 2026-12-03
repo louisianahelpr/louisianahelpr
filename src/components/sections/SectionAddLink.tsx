@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ const SECTION_ADD_TINT = "rounded-full shadow-none border border-[hsl(var(--bark
 export const SECTION_ADD_CLS = `${SECTION_ADD_TINT} px-4 gap-1.5 font-semibold [&>svg]:w-[18px] [&>svg]:h-[18px]`;
 
 /** A plain link in the section-add look, for a screen with no top bar of its own (a guest's Declutter). */
-export function SectionAddLink({ to, label, className = "", ...data }: { to: string; label: string; className?: string } & Record<`data-${string}`, string>) {
+export function SectionAddLink({ to, label, className = "", ...data }: { to: string; label: ReactNode; className?: string } & Record<`data-${string}`, string>) {
   return (
     <Button asChild variant="ghost" size="sm" className={`${SECTION_ADD_CLS} shrink-0 ${className}`}>
       <Link to={to} {...data}><Plus aria-hidden />{label}</Link>

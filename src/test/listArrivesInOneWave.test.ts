@@ -41,7 +41,7 @@
 // @mutate src/pages/home/Dashboard.tsx |         titleCard={embeddedTitle}\n        // Phone: the loaded page's title card |         titleCard={undefined}\n        // Phone: the loaded page's title card
 // @mutate src/components/ui/skeletons/JobCardSkeleton.tsx | invisible font-sans leading-none tabular-nums text-ds-17 | invisible h-9 w-16
 // @mutate src/pages/home/DashboardGuest.tsx | const FEED_GRID_CLASS = GUEST_FEED_GRID_CLASS; | const FEED_GRID_CLASS = "grid grid-cols-1 gap-3";
-// @mutate src/pages/home/DashboardGuest.tsx | footer={feedSettled} | footer={true}
+// @mutate src/pages/home/DashboardGuest.tsx | footer={feedSettled && (!endExpected \|\| endDrawn)} | footer={true}
 // @mutate src/components/marketing/PublicLayout.tsx | {footer && <Footer landing={landing} />} | <Footer landing={landing} />
 // @mutate src/components/profile/SecurityTab.tsx | useArrivalGate(!sessionsLoading, !factorLoading) | useArrivalGate(true, true)
 // @mutate src/components/SaveHelperButton.tsx | variant === "icon" ? "h-10 w-10 shrink-0 " : "" | ""
@@ -308,7 +308,8 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     // rendered until the feed has settled (a new node is not a layout shift),
     // so only the LOADING grid keeps the reserve and the settled ones do not.
     const dg = read("pages/home/DashboardGuest.tsx");
-    expect(dg).toMatch(/<PublicHeaderPage[^>]*footer=\{feedSettled\}/);
+    // First launch 12-03: and, once the list is in, until its lazy end (end card + "How it works") is drawn.
+    expect(dg).toMatch(/<PublicHeaderPage[^>]*footer=\{feedSettled && \(!endExpected \|\| endDrawn\)\}/);
     expect(dg).toMatch(/const feedSettled = feedReady \|\| phase === "offline-empty";/);
     const grids = dg.match(/className=\{`\$\{FEED_GRID_CLASS\}[^`]*`\}/g) ?? [];
     expect(grids.length).toBeGreaterThanOrEqual(2);

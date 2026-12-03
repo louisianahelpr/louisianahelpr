@@ -266,7 +266,11 @@ const HOME_DERIVE_LEAVES = /[\\/]src[\\/](pages[\\/]home[\\/]homeDashboard[\\/]u
 // BrowseTasksActions: in browse-first-screen it put that whole chunk and its closure on /gift-guides/:slug (GiftGuideShare
 // draws ScreenHeaderRow; 313 -> 390 KB gz). It rides alone, as before. Guard: src/test/guestBrowseWebHeaderRow.test.tsx.
 const PULL_TO_REFRESH = /[\\/]src[\\/](hooks[\\/]usePullToRefresh\.ts|components[\\/]PullToRefreshWrapper\.tsx)$/;
-const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx)$/;
+// First launch 12-03: and the guest intro lines (GuestIntro, GuestIntroLines): Declutter's loading frame
+// (DeclutterSkeletons) draws them too, and in browse-first-screen they put that whole chunk and its closure on
+// /declutter/item/:id (393 -> 421 KB gz, measured on this build). They ride outside it.
+// Guard: src/test/firstLaunchPolish1203.test.tsx.
+const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/;
 // Builder 3, 11-04: the dialog primitives guest /browse shares with Money (EarningsTab) and other signed-in screens. In
 // browse-first-screen, Money's static import of them put that whole 28.9 KB gz guest-browse chunk on its critical path.
 const DECLUTTER_CATEGORY_ICONS = /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/;

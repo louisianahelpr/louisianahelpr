@@ -122,6 +122,18 @@ export const enPublic = {
   "pub.guest.offlineTitle": "You’re offline.",
   "pub.guest.offlineBody": "Open jobs will load here as soon as you’re back online.",
   "pub.guest.notifyCta": "Get pinged when a job lands",
+  // First launch 12-03: the signed-out app's intro lines (GuestIntro, drawn with these English words inline through
+  // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
+  "pub.guest.intro.lead": "Hire help, find work, or buy and sell in Louisiana.",
+  "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
+  "pub.guest.intro.jobs": "Each price is what the job pays. Tap one for details.",
+  "pub.guest.intro.jobsDesk": "Each price is what the job pays.",
+  "pub.guest.intro.declutter": "Used things for sale. Buy it or make an offer.",
+  "pub.guest.postShort": "Post a job",
+  "pub.how.sellSide": "Buy or sell on Declutter",
+  "pub.how.helpr": "A Helpr is the neighbor who does the job.",
+  "pub.how.held": "Payment is held safely until the work is approved.",
+  "pub.how.declMoney": "Checkout is built in. The seller is paid once the buyer says they got it.",
   "pub.helprs.noneTitle": "No Helprs match yet",
   "pub.helprs.noneBody": "Try another skill or a nearby town. You can also post the job to everyone.",
   "pub.postJob": "Post a job",

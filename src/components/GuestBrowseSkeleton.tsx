@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { FilterChips } from "@/components/ui/FilterChips";
+import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
 import PageHeader from "@/components/PageHeader";
 import { PUBLIC_CONTAINER } from "@/lib/publicContainer";
@@ -75,6 +75,12 @@ const GuestBrowseSkeleton = () => {
     </div>
 
     <div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-4 space-y-4">
+      {/* First launch 12-03: the page's Jobs | Declutter tab row (held invisible: 44px and its hairline) and the two
+          intro lines (static text, drawn for real), so the bones stand where the rows land. */}
+      <div>
+        <div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" />
+        <GuestIntroLines at="jobs" />
+      </div>
       {/* Job card list — shape-matched to the real feed cards. */}
       <div className="space-y-list">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -120,18 +126,11 @@ const GuestBrowseSkeleton = () => {
     <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled />
     <div className="px-5 sm:px-8 lg:px-12 pb-16">
       <div className="mx-auto page-measure">
-        {/* Jobs audit 11-21 (P10): the page opens with the "Jobs | Declutter" switch (GuestSectionSwitch, mb-2, drawn
-            while Declutter is open to everyone, as it is). Its row is held here with the same chip-row and invisible
-            chips of the same words, so the list does not drop by a row when it lands. */}
-        <div className="mb-2 invisible" aria-hidden data-skeleton-section-switch="">
-          <FilterChips
-            chips={[{ value: "jobs", label: t("nav.jobs") }, { value: "declutter", label: t("nav.declutter") }]}
-            value="jobs"
-            onChange={() => {}}
-            label={t("nav.sections")}
-            chipAttr="data-skeleton-section"
-          />
-        </div>
+        {/* First launch 12-03: the desktop page (no Jobs | Declutter switch since polish 11-27 #7) opens with the intro
+            line (GuestIntro desktop: static text, so drawn for real), then the count row (GuestBrowseHeaderRow: min-h-11,
+            mb-3), held invisible here so the list does not drop when it lands. */}
+        <GuestIntroLines at="jobs" desktop />
+        <div className="mb-3 invisible flex min-h-11 items-center" aria-hidden data-skeleton-count-row="" />
         <div className={`${GUEST_FEED_GRID_CLASS} ${GUEST_FEED_RESERVE_CLASS}`}>
           {Array.from({ length: 6 }).map((_, i) => (
             <JobCardSkeleton key={i} />

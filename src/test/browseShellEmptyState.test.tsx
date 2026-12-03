@@ -36,10 +36,10 @@ const EMBLEM = { src: "/assets/helpr-logo-256-abc.webp", srcset: "/assets/helpr-
 const noop = vi.fn();
 
 function realEmptyState(): string {
-  // DashboardGuest's web branch (emptyWrapperClass "flex"), inside App.tsx's LucideProvider (Q2027: one icon weight).
+  // DashboardGuest's web branch (emptyWrapperClass "flex flex-col" since first launch 12-03), inside App.tsx's LucideProvider (Q2027: one icon weight).
   return renderToStaticMarkup(
     <LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke>
-      <div className="flex">
+      <div className="flex flex-col">
         <EmptyState
           icon={Search}
           title={TITLE}
@@ -65,7 +65,7 @@ function realEmptyState(): string {
 
 describe("/browse's raw HTML draws the guest feed's empty state when no job is open", () => {
   it("SHELL_EMPTY_HTML is the real empty state's render, byte for byte, as a picture only", () => {
-    const real = realEmptyState().replace(/^<div class="flex">/, '<div aria-hidden="true" inert="" class="flex">');
+    const real = realEmptyState().replace(/^<div class="flex flex-col">/, '<div aria-hidden="true" inert="" class="flex flex-col">');
     expect(real, "the guest empty state changed: paste this string into SHELL_EMPTY_HTML").toBe(SHELL_EMPTY_HTML);
     expect(SHELL_EMPTY_HTML.length).toBeGreaterThan(1500);
     expect(SHELL_EMPTY_HTML).toContain(`>${TITLE}<`);
@@ -77,7 +77,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     // Polish 12-2: through wordInLang (Spanish for a Spanish reader), with these exact English words.
     expect(src).toContain(`: wordInLang("pub.guest.emptyTitle", "${TITLE}")`);
     expect(src).toContain(`: wordInLang("pub.guest.emptyBody", "${BODY}")`);
-    expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex";');
+    expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 flex flex-col" : "flex flex-col";');
     expect(src).toMatch(/<EmptyState\s+icon=\{Search\}/);
     expect(src).toMatch(/<GuestEmptyStateActions\s+hasFilters=\{filters\.hasFilters\}/);
   });

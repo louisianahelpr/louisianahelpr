@@ -28,6 +28,7 @@ import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { DeclutterNotice } from "./declutterUi";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
+import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
 
 /**
  * /declutter: the section shell (top bar), the tab row and the first cards.
@@ -70,6 +71,10 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
       {/* Q2705 (11-09) drew a guest's sign-up line here in index.html's copy, above the cards. Owner 2026-11-27: a plain
           guest visit has no sign-up line any more (the top bar's "Join / Log in" is the one way in), so the copy draws
           none either and a guest's photos still sit where Browse's land. */}
+      {/* First launch 12-03: a guest's Browse opens with the two intro lines (GuestIntro in its `top` slot, every width).
+          Static text, so drawn for real here, and the photos start where Browse puts them. index.html's copy draws them
+          hidden, shown by the same phone-only guest rule as the row above. */}
+      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" /></div> : !hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop={desktop} />}
       <DeclutterBrowseBones map={map} full={desktop && !map} />
     </SectionScreen>
   );
@@ -94,17 +99,18 @@ function DeclutterPhoneTabBones() {
 }
 
 /**
- * A guest's phone row while Browse loads: the "Jobs | Declutter" switch and "+ Sell" (DeclutterGuestHome's pb-2 row of
- * 44px pills), so the first cards start where Browse puts them and nothing moves when the row arrives. It replaced the
+ * A guest's phone row while Browse loads: the "Jobs | Declutter" tabs and "+ Sell" (DeclutterGuestHome's row: since
+ * first launch 12-03 underline tabs over a hairline, 8px up, "+ Sell" 44px at the end), so the first cards start where
+ * Browse puts them and nothing moves when the row arrives. It replaced the
  * category chips' bones (Q2705, 11-09) when owner 11-25 moved the chips into Filters. index.html draws this frame with
  * the first photos in it, and they must not jump either.
  */
 function DeclutterGuestSwitchBones() {
   return (
-    <div className="flex items-center justify-between gap-2 pb-2" aria-hidden data-declutter-switch-bones="">
-      <div className="flex gap-2">
-        <Skeleton className="h-11 w-16 shrink-0 rounded-full" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-full" />
+    <div className="-mt-2 flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
+      <div className="flex h-11 items-center gap-5">
+        <Skeleton className="h-4 w-8 shrink-0 rounded-ds-md" />
+        <Skeleton className="h-4 w-16 shrink-0 rounded-ds-md" />
       </div>
       <Skeleton className="h-11 w-20 shrink-0 rounded-full" />
     </div>

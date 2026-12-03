@@ -1,4 +1,4 @@
-// @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Skeleton className="h-11 w-16 shrink-0 rounded-full" /> |         <Skeleton className="h-10 w-16 shrink-0 rounded-full" />
+// @mutate src/components/declutter/DeclutterSkeletons.tsx |       <div className="flex h-11 items-center gap-5"> |       <div className="flex h-10 items-center gap-5">
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -37,12 +37,14 @@ describe("Q1695: /declutter's loading frame draws the page's own phone header ro
     expect(search.querySelector(".w-full")).toBeNull();
     const slot = r.container.querySelector("[data-slot='tabs']") as HTMLElement;
     expect(slot.children).toHaveLength(1);
-    // The real row's box (DeclutterGuestHome): a pb-2 row of 44px pills, the switch's two and "+ Sell" (44 + 8 = 52px).
+    // The real row's box (DeclutterGuestHome, first launch 12-03): underline tabs in a 44px row over a hairline, 8px up
+    // (-mt-2), "+ Sell" 44px at the end.
     const row = slot.children[0] as HTMLElement;
-    expect(row.className).toMatch(/\bpb-2\b/);
-    const pills = Array.from(row.children[0].children) as HTMLElement[];
-    expect(pills.length).toBe(2);
-    for (const c of [...pills, row.children[1] as HTMLElement]) expect(c.className).toMatch(/\bh-11\b/);
+    expect(row.className).toMatch(/-mt-2\b/);
+    expect(row.className).toMatch(/\bborder-b\b/);
+    const tabs = row.children[0] as HTMLElement;
+    expect(tabs.children.length).toBe(2);
+    for (const c of [tabs, row.children[1] as HTMLElement]) expect(c.className).toMatch(/\bh-11\b/);
     expect(r.container.querySelector("[data-slot='body'] [role='status']")).not.toBeNull();
   });
 
@@ -50,7 +52,7 @@ describe("Q1695: /declutter's loading frame draws the page's own phone header ro
     const view = blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterBrowseView.tsx"), "utf8"));
     expect(view).toMatch(/search: \(\s*<SectionSearchBar /);
     expect(view).not.toMatch(/chips: /);
-    expect(blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterGuestHome.tsx"), "utf8"))).toContain('<div className="flex items-center justify-between gap-2 pb-2"><GuestSectionSwitch');
+    expect(blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterGuestHome.tsx"), "utf8"))).toContain('<GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />');
     expect(view).toMatch(/search=\{head\.search\}[^>]*tabs=\{head\.tabs\}/);
   });
 });

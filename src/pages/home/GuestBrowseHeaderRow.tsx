@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import { BrowseSearchBar } from "@/components/dashboard/browseTasksToolbar/BrowseSearchBar";
 import { BrowseTasksActions } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
+import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -40,6 +41,9 @@ export function GuestBrowseHeaderRow({ filters, filtersButtonRef, countLabel, au
         </p>
       )}
       <div className="flex shrink-0 items-center gap-1">
+        {/* First launch 12-03: "+ Post a job" where desktop Declutter puts "+ Sell something", so someone who came to
+            hire has a way in. Hidden while search is open, so the field keeps its width. */}
+        {!filters.searchOpen && <SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")} data-guest-post-job="" />}
         <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} />
       </div>
     </div>

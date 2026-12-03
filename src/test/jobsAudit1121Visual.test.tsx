@@ -12,7 +12,9 @@
  * (~110-130px) under the "Jobs | Declutter" switch, so the page jumped as it landed.
  * @mutate src/components/ui/skeletons/JobCardSkeleton.tsx |         <div className={JOB_CARD_TEXT_COL}> |         <div className="min-w-0 flex-1">
  * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !settled) { |   if (false) {
- * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="mb-2 invisible" aria-hidden data-skeleton-section-switch=""> | <div className="hidden" aria-hidden data-skeleton-section-switch="">
+ * First launch 12-03: the switch is underline tabs; the held row is the same tab row (words + hairline), invisible, and
+ * the phone chunk skeleton holds an invisible 44px tab row with its hairline.
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" /> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
  *
  * G10: Private note, Report and Block were three 32px icon-only buttons on every applicant row, Block in red at the same
  * weight; one labelled 44px "..." menu now (ApplicantMoreMenu), Block last and red.
@@ -58,8 +60,8 @@ describe("P10: the Browse bones are the loaded rows", () => {
     expect(src).not.toMatch(/JOB_CARD_(FRAME|CLIP)|JOB_CATEGORY_TAB_FRAME/);
   });
   it("the switch row is held while the sections answer is out, and in the chunk skeleton", () => {
-    expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?data-guest-section-switch-pending=""[\s\S]*?<FilterChips/);
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/className="mb-2 invisible" aria-hidden data-skeleton-section-switch=""[\s\S]*?<FilterChips/);
+    expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?<div className=\{`\$\{ROW\} \$\{className\} invisible`\} aria-hidden data-guest-section-switch-pending="">[\s\S]*?data-guest-section-pending=\{v\}/);
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" />');
   });
 });
 

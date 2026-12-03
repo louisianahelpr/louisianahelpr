@@ -60,14 +60,12 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // NOT once on mount, despite what this used to say: the deps include
-  // `onClose`, and the sole caller passes a fresh inline arrow every render
-  // (CompletionPrompts.tsx), which is not memoized. So every re-render while
-  // this sheet is open re-runs checkNpsEligibility AND re-fires the
-  // nps_prompt_shown event, inflating the survey's denominator. Memoizing
-  // the caller's onClose is the fix; not made in this comment-only pass. If the user qualifies, the
-  // sheet opens; otherwise we silently call onClose so the parent can
-  // move on without a flash of an empty prompt.
+  // Runs once per open. The deps include `onClose`, and CompletionPrompts
+  // passes a useCallback-stable onClose (closeNps, FTU-0094), so a re-render
+  // while this sheet is open does not re-run checkNpsEligibility or re-fire
+  // nps_prompt_shown. If the user qualifies, the sheet opens; otherwise we
+  // silently call onClose so the parent can move on without a flash of an
+  // empty prompt.
   useEffect(() => {
     let cancelled = false;
     (async () => {

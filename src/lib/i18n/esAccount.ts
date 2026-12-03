@@ -329,7 +329,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.shopDeclutter": "Comprar en Declutter",
   "gc.atCheckout": "Al pagar en Declutter, elija Usar mi tarjeta de regalo.",
   // Fix queue 1203 Q4-07 / Q4-115.
-  "acct.help.replyWhere": "Una persona de verdad le responde aquí en su Bandeja y por correo, por lo general en unas pocas horas.",
+  "acct.help.replyWhere": "Una persona de verdad le responde aquí en su Buzón y por correo, por lo general en unas pocas horas.",
   "acct.help.orEmail": "O escríbanos a:",
   "acct.blockedEmptyTitle": "No ha bloqueado a nadie",
   "acct.blockedReport": "Reportar un problema de seguridad",

@@ -84,7 +84,7 @@ export const enSettings = {
   // Fix queue 1203 Q4-07 (V-318, V-319, V-321).
   "settings.gettingPaid": "Getting paid",
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
-  "settings.standingSub": "Warnings show here if you ever get one",
+  "settings.standingSub": "See any warnings on your account",
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
 } as const;
 

@@ -57,11 +57,11 @@ const wrap = (node: React.ReactNode) => (
   </QueryClientProvider>
 );
 
-const renderSettings = () => {
+const renderSettings = (extra: Partial<Profile> = {}) => {
   const onSelectTab = vi.fn();
   const onRequestDelete = vi.fn();
   const view = render(wrap(
-    <SettingsTab profile={{ user_id: "u1", share_job_photos: true, show_in_search: false } as Partial<Profile> as Profile} onSelectTab={onSelectTab} onRequestLogout={vi.fn()} onRequestDelete={onRequestDelete} onBack={() => {}} />,
+    <SettingsTab profile={{ user_id: "u1", share_job_photos: true, show_in_search: false, ...extra } as Partial<Profile> as Profile} onSelectTab={onSelectTab} onRequestLogout={vi.fn()} onRequestDelete={onRequestDelete} onBack={() => {}} />,
   ));
   return { ...view, onSelectTab, onRequestDelete };
 };
@@ -86,6 +86,34 @@ describe("Fix queue 1203 Q4-07: You › Settings", () => {
     expect(row.textContent).toContain("Account standing");
     expect(row.textContent).not.toMatch(/strike/i);
     expect(container.textContent).not.toContain("Warnings and strikes");
+  });
+
+  it("V-319: the standing subtitle is true for a clean member and for a member with a warning", () => {
+    // Settings never loads warnings or strikes (that query runs only on the standing page), so the line must not
+    // promise "no warnings" or "if you ever get one" to anyone. The warned member has a warning AND a Declutter strike
+    // already in the cache (the same keys WarningsTab reads); the row still says only what is true for both.
+    const subOf = (container: HTMLElement) => (container.querySelector('[data-settings-row="warnings"]') as HTMLElement);
+    const clean = renderSettings();
+    expect(subOf(clean.container).textContent).toContain("See any warnings on your account");
+    cleanup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["profile", "u1", "violations"], [
+      { id: "v1", violation_type: "late_cancel", description: null, action_taken: "warning", created_at: "2026-11-01T00:00:00Z", job_id: null },
+    ]);
+    client.setQueryData(["declutter", "strikes", "u1", "ends"], ["2027-01-01T00:00:00Z"]);
+    const warned = render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <SettingsTab profile={{ user_id: "u1", share_job_photos: true, show_in_search: false } as Partial<Profile> as Profile} onSelectTab={vi.fn()} onRequestLogout={vi.fn()} onBack={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const warnedRow = subOf(warned.container);
+    expect(warnedRow.textContent).toContain("See any warnings on your account");
+    expect(warnedRow.textContent).not.toMatch(/no warnings|good standing|if you ever/i);
+    expect(warnedRow.querySelector("svg.lucide-check")).toBeNull();
+    expect(enSettings["settings.standingSub"]).toBe("See any warnings on your account");
+    expect((es as Record<string, string>)["settings.standingSub"]).toBe("Vea las advertencias que tenga en su cuenta");
   });
 
   it("V-320: Delete account is the last row on the page, below Log out, outside every card", () => {
@@ -181,6 +209,11 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
       expect(src).toContain(`wordInLang("${k}", "${enAccount[k]}")`);
     }
     expect(enAccount["acct.str.emptyBody"]).not.toContain("—");
+    // EmptyState wraps `body` in a <p>: the list is spans with list roles, never a <ul>/<li> inside the <p>.
+    const block = src.slice(src.indexOf("data-str-promises") - 200, src.indexOf("data-str-promises") + 900);
+    expect(block).toContain('<span role="list"');
+    expect(block.match(/<span role="listitem" className="list-item">/g)?.length).toBe(3);
+    expect(block).not.toMatch(/<ul|<li/);
   });
 
   it("V-412: the Membership page is a card that says no membership is needed and nothing here charges", () => {
@@ -198,6 +231,9 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(src).toContain('wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")');
     expect(src).toContain('href="mailto:admin@louisianahelpr.com"');
     expect(src.indexOf("data-support-email-line")).toBeGreaterThan(src.indexOf("</form>"));
+    // Spanish names the Inbox tab "Buzón" (inbox.title), so the reply line points there, not to a "Bandeja".
+    expect((es as Record<string, string>)["inbox.title"]).toBe("Buzón");
+    expect((esAccount as Record<string, string>)["acct.help.replyWhere"]).toBe("Una persona de verdad le responde aquí en su Buzón y por correo, por lo general en unas pocas horas.");
   });
 
   it("V-416: Help's field labels are 15px semibold dark text, helper lines 14px gray, the dropdown value 16px regular", () => {

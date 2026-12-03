@@ -300,12 +300,13 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                   <>
                     {wordInLang("acct.str.emptyBody", "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.")}
                     {/* Fix queue 1203 V-411: cost, how it connects and what it never does, at body size above the button
-                        (it was one 12px line under it). A calendar link is all the add form takes (ical_url). */}
-                    <ul className="mt-3 space-y-1.5 text-left inline-block list-disc pl-5" data-str-promises="">
-                      <li>{wordInLang("acct.str.free", "Free to use. You only pay when you hire a cleaner.")}</li>
-                      <li>{wordInLang("acct.str.link", "You paste a calendar link from Airbnb or VRBO. We never ask for your Airbnb password.")}</li>
-                      <li>{wordInLang("acct.str.notPosted", "Nothing is posted until you post it yourself.")}</li>
-                    </ul>
+                        (it was one 12px line under it). A calendar link is all the add form takes (ical_url).
+                        EmptyState wraps `body` in a <p>, so the list is spans with list roles (a <ul> inside a <p> is invalid HTML). */}
+                    <span role="list" className="mt-3 inline-block space-y-1.5 text-left list-disc pl-5" data-str-promises="">
+                      <span role="listitem" className="list-item">{wordInLang("acct.str.free", "Free to use. You only pay when you hire a cleaner.")}</span>
+                      <span role="listitem" className="list-item">{wordInLang("acct.str.link", "You paste a calendar link from Airbnb or VRBO. We never ask for your Airbnb password.")}</span>
+                      <span role="listitem" className="list-item">{wordInLang("acct.str.notPosted", "Nothing is posted until you post it yourself.")}</span>
+                    </span>
                   </>
                 }
                 action={

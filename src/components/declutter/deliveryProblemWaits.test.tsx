@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (v.status === "picked_up" \|\| v.status === "delivered" \|\| v.status === "confirmed") return true; |   if (v.status === "delivered" \|\| v.status === "confirmed") return true;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | stage="delivery" trigger={deliveryProblemTimeCame(v)} /> | stage="delivery" />
  * (The panel itself, with its task read, has its own tests: declutterDeliveryViews.test.tsx.)
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | askGot={askGot} problemForm={!problem} /></Suspense> | askGot={askGot} /></Suspense>
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | askGot={askGot} problemForm={!problem} inCard={!!view} /></Suspense> | askGot={askGot} inCard={!!view} /></Suspense>
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

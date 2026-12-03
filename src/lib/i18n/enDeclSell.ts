@@ -470,6 +470,21 @@ export const enDeclSell = {
   "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
   "ddv.cf.whatHappened": "What happened?",
   "ddv.cf.anythingToAdd": "Anything to add? (optional)",
+  "ddv.q4.sellerFinding": "Finding a Helpr. You'll be told the pickup time. If no Helpr takes it by {when}, the buyer picks it up from you instead, or cancels and the item goes back on sale.",
+  "ddv.q4.sellerPicked": "{who} picked it up. {rule}",
+  "ddv.q4.sellerSaysPicked": "{who} says it was picked up. {rule} If you didn't hand it over, report a problem.",
+  "ddv.q4.gotItBody": "Tapping I got it pays the Helpr. The seller is paid 24 hours later, so you can still ask them for a refund until then.",
+  "ddv.q4.paidDone": "Delivered and paid.",
+  "ddv.q4.payNothingDue": "Delivered. This pay covered what you owed, so nothing is sent.",
+  "ddv.q4.payHeld": "Delivered. Your pay is on hold while our team checks something.",
+  "ddv.q4.stepsOnRoute": "Drop-off steps are on your route",
+  "ddv.q4.waysNone": "No other deliveries on this way right now.",
+  "ddv.q4.waysErr": "We couldn't check for deliveries on the way.",
+  "ddv.q4.waysChecking": "Checking…",
+  "ddv.q4.chooseTime": "Choose a pickup time",
+  "ddv.q4.pickFirst": "Pick a pickup time above.",
+  "ddv.q4.verifiedTap": "You're verified. Tap Accept delivery to take it.",
+  "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
 } as const;
 
 addEnglish(enDeclSell);

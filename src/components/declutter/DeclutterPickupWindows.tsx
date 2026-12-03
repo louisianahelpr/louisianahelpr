@@ -77,7 +77,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   if (q.data === null) return <>{fallback}{actions}</>;
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
-      ? "None of the seller's pickup times are open before this delivery's deadline."
+      ? "Can't be booked: none of the seller's pickup times are left before the deadline."
       // DEC-158 / FTU-1144 (12-03): "Message the seller to agree a time" was a dead end (declutter_book_pickup takes no
       // time outside the windows), so a buyer with a report form below (every pickup kind passes noTimes) is told to use it.
       : noTimes ? t("dbuy.time.noneOpen")
@@ -141,7 +141,8 @@ function localInputToIso(v: string): string | null {
  * this OPEN delivery (helpr_task_pickup_windows, 20261028232930), so every time offered is one helpr_task_accept
  * takes. Before that read is deployed, the old free field. `onPick` gets the ISO start (null while none is chosen).
  */
-export function TaskPickupTime({ taskId, by, value, onPick, enabled = true }: { taskId: string; by: string; value: string | null; onPick: (iso: string | null) => void; enabled?: boolean }) {
+/** `actions` (FTU-1272): the caller's Accept, drawn only where a time can be picked (PickupSlotPicker's `actions`). */
+export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, actions = null }: { taskId: string; by: string; value: string | null; onPick: (iso: string | null) => void; enabled?: boolean; actions?: ReactNode }) {
   const [free, setFree] = useState("");
   const id = `helpr-slot-${taskId}`;
   // Audit 1c D3-2: already going to this seller? Offer that time first, so it is one visit. A failed read only hides the offer.
@@ -156,7 +157,7 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true }: { 
           </Chip>
         </div>
       )}
-      <PickupSlotPicker taskId={taskId} value={value} onPick={onPick} enabled={enabled} fallback={<>
+      <PickupSlotPicker taskId={taskId} value={value} onPick={onPick} enabled={enabled} actions={actions} fallback={<>
         <label htmlFor={id} className="block text-ds-13 font-semibold">Pickup time (inside the seller's pickup times, by {by})</label>
         <DateTimeField id={id} label="Pickup time" value={free} onChange={(v) => { setFree(v); onPick(localInputToIso(v)); }} />
       </>} />

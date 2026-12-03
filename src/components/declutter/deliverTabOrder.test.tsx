@@ -15,7 +15,7 @@
  * and the busy card counts every open delivery, not only those the Helpr's vehicle fits.
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const waiting = (counts.data ?? []).reduce((n, r) => n + r.open_count, 0); |   const waiting = 0;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const busyRows = counts.data ?? openList; |   const busyRows = openList;
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (vehicleFirst === null && vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car); |   if (vehicle.isSuccess && vehicleFirst !== !vehicle.data?.has_car) setVehicleFirst(!vehicle.data?.has_car);
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (vehicleFirst === null && (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); |   if (vehicle.isSuccess && vehicleFirst !== !vehicle.data?.has_car) setVehicleFirst(!vehicle.data?.has_car);
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

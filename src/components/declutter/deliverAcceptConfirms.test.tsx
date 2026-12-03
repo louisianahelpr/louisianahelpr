@@ -89,6 +89,8 @@ describe("Deliver: accepting confirms, and asks nothing more of the taken task (
   it("after Accept delivery no pickup-times read goes out for that task, and a toast that renders confirms it", async () => {
     show();
     await screen.findByText("Blue mug");
+    // FTU-1272: the times fold behind one button.
+    fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
     const group = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(group.querySelector("button") as HTMLButtonElement);
     const reads = state.windowReads.length;

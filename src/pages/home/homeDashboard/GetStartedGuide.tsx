@@ -147,6 +147,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, alerts
     <section data-testid="get-started" aria-label={t("home.gs.title")} className="liquid-glass p-card">
       <ChecklistProgress
         title={t("home.gs.title")}
+        // First launch 12-03: a new member who came for Declutter sees "Apply to your first job" first; any step is fine.
+        subtitle={t("home.gs.sub")}
         steps={steps}
         rows={
           <ul className="mt-1 flex flex-col">

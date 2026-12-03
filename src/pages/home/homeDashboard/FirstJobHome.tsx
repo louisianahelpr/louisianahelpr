@@ -236,8 +236,10 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
  * done. Shared by the first-job card and the poster's first-job card (UX-5) so the two look alike.
  * Guards: src/test/posterFirstJobCard.test.tsx, src/test/homeChecklistOneLine.test.tsx.
  */
-export function ChecklistProgress({ title, steps, rows, trailing }: {
+export function ChecklistProgress({ title, subtitle, steps, rows, trailing }: {
   title: string;
+  /** First launch 12-03: one muted line right under the title row (Get started: "Start anywhere. It's all one account."). */
+  subtitle?: string;
   steps: { key: string; label: string; done: boolean; go: () => void }[];
   /** Drawn in place of the one "Next:" line: Home's Get started guide lists every step as its own row (owner 11-14,
    *  GetStartedGuide.tsx draws them, so their code loads with the guide and not with Home's first screen). */
@@ -254,6 +256,7 @@ export function ChecklistProgress({ title, steps, rows, trailing }: {
         <span className="text-ds-13 text-muted-foreground">· {tr("home.ck.count", { done: doneCount, total: steps.length })}</span>
         {trailing && <span className="ml-auto">{trailing}</span>}
       </div>
+      {subtitle && <p data-checklist-subtitle="" className="mt-0.5 text-ds-13 text-muted-foreground">{subtitle}</p>}
       <div role="progressbar" aria-label={tr("home.ck.aria", { title, done: doneCount, total: steps.length })} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} className="mt-2 flex gap-1">
         {/* Filled left to right by the count (coordinator 11-15: "2 of 4" lit segments 3 and 4 when the two done steps
             were listed last). The bar is a count, not a map of which step is done; the rows say that. */}

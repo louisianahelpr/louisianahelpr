@@ -31,7 +31,9 @@
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { SHOP_PAYOUT_MAX_TRIES } from "@/lib/shops/handover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -284,7 +286,7 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
-      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. The money job retries every 10 minutes.">
+      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. Retried every 10 minutes for up to 12 tries. After that, settle it in Payouts held for review.">
         {q.refunds.length === 0 ? <p className="text-sm text-muted-foreground">Every refund went through.</p> : (
           <ul className="space-y-2">
             {q.refunds.map((r) => (
@@ -303,6 +305,12 @@ export default function AdminShopsOrders() {
             {q.payouts.map((p) => (
               <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
                 <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
+                {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
+                  <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
+                    Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
+                    <Link to="/admin?view=payouts" className="underline">Payouts held for review</Link>.
+                  </span>
+                )}
                 {p.status === "held_for_review" && p.review_reason && (
                   <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">Held for review: {p.review_reason}. Decide it in Payouts held for review.</span>
                 )}

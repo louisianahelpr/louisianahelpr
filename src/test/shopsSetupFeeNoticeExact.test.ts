@@ -4,8 +4,8 @@
  * setup_fee_other_payout_first and, when another unsent payout could take the fee, names it as still to come
  * (20261112093000; behaviour proof src/test/pglite/shopsSetupFeeNoticeExact.pglite.mjs).
  *
- * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql |     IF v_setup_fee > 0 AND public.setup_fee_other_payout_first(o.seller_id, v_payout, v_setup_fee) THEN |     IF false THEN
- * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql |         END) \|\| public.setup_fee_later_words(v_fee_later) |         END)
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     IF v_setup_fee > 0 AND public.setup_fee_other_payout_first(o.seller_id, v_payout, v_setup_fee) THEN |     IF false THEN
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |         END) \|\| public.setup_fee_later_words(v_fee_later) |         END)
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";

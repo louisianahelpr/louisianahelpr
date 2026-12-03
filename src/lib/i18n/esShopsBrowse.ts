@@ -211,4 +211,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // SHO-004
   "shb.paused.title": "Tiendas está en pausa por ahora",
   "shb.paused.body": "Sus pedidos abiertos se terminan aquí. Los pedidos nuevos están apagados hasta que Tiendas vuelva a abrir.",
+  // SHO-441
+  "shb.payout.byHand": "Se le deben {amount}. Louisiana Helpr se lo está enviando a mano.",
+  "shb.payout.sentByHand": "Louisiana Helpr le envió {amount}.",
 };

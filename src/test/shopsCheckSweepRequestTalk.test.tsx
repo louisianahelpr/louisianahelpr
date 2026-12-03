@@ -17,6 +17,7 @@ import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const fetchMyCustomRequests = vi.fn();
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: () => fetchMyCustomRequests() }));
@@ -35,7 +36,9 @@ import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
-const SQL = read("supabase/migrations/20261112223654_shops_check_sweep_request_talk.sql");
+// Each function is read from the NEWEST migration that defines it (SHO-002, 12-03, restated the two talk RPCs).
+const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+const fileOf = (fn: string) => read(`supabase/migrations/${DEFS.get(fn)?.file ?? "missing"}`);
 const EDGE = read("supabase/functions/declutter-ai-draft/index.ts");
 
 const base = { shop_id: "s1", shop_name: "TEST shop", wanted_date: null, payment_plan: "full_hold",
@@ -65,17 +68,20 @@ describe("S2-018 a question about a custom request", () => {
   it("its refusals have words, and the server opens the ONE shop+member thread", () => {
     expect(rpcErrorMessage("shops_open_request_talk", { message: "request_not_found", code: "PT404" })).toBe(SHOPS_ERROR_COPY.request_not_found);
     expect(rpcErrorMessage("shops_open_request_talk", { message: "talk_blocked", code: "42501" })).toBe(SHOPS_ERROR_COPY.talk_blocked);
-    expect(SQL).toMatch(/INSERT INTO public\.shop_talks \(shop_id, buyer_id\) VALUES \(q\.shop_id, q\.buyer_id\)\s+ON CONFLICT \(shop_id, buyer_id\) DO NOTHING/);
-    expect(SQL).toContain("REVOKE ALL ON FUNCTION public.shops_open_request_talk(uuid) FROM PUBLIC, anon;");
+    expect(fileOf("shops_open_request_talk")).toMatch(/INSERT INTO public\.shop_talks \(shop_id, buyer_id\) VALUES \(q\.shop_id, q\.buyer_id\)\s+ON CONFLICT \(shop_id, buyer_id\) DO NOTHING/);
+    expect(fileOf("shops_open_request_talk")).toContain("REVOKE ALL ON FUNCTION public.shops_open_request_talk(uuid) FROM PUBLIC, anon;");
   });
 });
 
 describe("S2-001 the server checks a shop item the editor never checked", () => {
   it("the sweep's claim and give-back are service role only, and the hold runs before the claim", () => {
-    expect(SQL).toContain("REVOKE ALL ON FUNCTION public.shops_check_sweep_claim(integer) FROM PUBLIC, anon, authenticated;");
-    expect(SQL).toContain("GRANT EXECUTE ON FUNCTION public.shops_check_sweep_claim(integer) TO service_role;");
-    expect(SQL).toContain("REVOKE ALL ON FUNCTION public.shops_check_sweep_give_back(uuid) FROM PUBLIC, anon, authenticated;");
-    expect(SQL.indexOf("pv.ai_check_attempts >= 3")).toBeLessThan(SQL.indexOf("pv.ai_check_attempts < 3"));
+    const claim = fileOf("shops_check_sweep_claim");
+    expect(claim).toContain("REVOKE ALL ON FUNCTION public.shops_check_sweep_claim(integer) FROM PUBLIC, anon, authenticated;");
+    expect(claim).toContain("GRANT EXECUTE ON FUNCTION public.shops_check_sweep_claim(integer) TO service_role;");
+    expect(fileOf("shops_check_sweep_give_back")).toContain("REVOKE ALL ON FUNCTION public.shops_check_sweep_give_back(uuid) FROM PUBLIC, anon, authenticated;");
+    const sweep = DEFS.get("shops_check_sweep_claim")?.stmt ?? "";
+    expect(sweep.indexOf("pv.ai_check_attempts >= 3")).toBeGreaterThan(-1);
+    expect(sweep.indexOf("pv.ai_check_attempts >= 3")).toBeLessThan(sweep.indexOf("pv.ai_check_attempts < 3"));
   });
   it("the cron's sweep claims shop items, judges them like the editor, records through the Shops RPC, fails closed", () => {
     expect(EDGE).toContain('service().rpc("shops_check_sweep_claim", { p_limit: limit })');
@@ -96,6 +102,7 @@ describe("S2-026 a closed chat says why", () => {
     expect(closedChatText({ side: "shop", shop_off: true })).toMatch(/^Your shop isn't showing on Helpr right now/);
     expect(closedChatText({ side: "buyer", shop_off: false })).toBe("This chat is closed. You can still read it.");
     expect(closedChatText({ side: "buyer" })).toBe("This chat is closed. You can still read it.");
-    expect(SQL).toContain("'shop_off', NOT public.shop_state_ok(s.id),");
+    // SHO-002 (12-03): an enrolled test account's view of a test shop is not "off"; everyone else's is unchanged.
+    expect(DEFS.get("shops_talk_view")?.stmt ?? "").toContain("'shop_off', NOT public.shop_state_ok_for(s.id, v_uid),");
   });
 });

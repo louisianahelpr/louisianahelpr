@@ -4,7 +4,7 @@
  * section frame; a sub-screen keeps its own title. The not-found page also files a "non-existent route" error report,
  * which an old Shops link must never do.
  *
- * @mutate src/components/shops/shopsUi.tsx |   if (settled) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />; |   if (settled) return null;
+ * @mutate src/components/shops/shopsUi.tsx |   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />; |   if (settled && !checking) return null;
  * @mutate src/components/shops/shopsUi.tsx |       title="Coming soon" |       title="Opens soon"
  * @mutate src/components/shops/shopsUi.tsx |   if (sectionRoot) { |   if (false) {
  * @mutate src/components/shops/shopsUi.tsx |           <Link to="/home">{t("nav.goHome")}</Link> |           <Link to="/">{t("nav.goHome")}</Link>

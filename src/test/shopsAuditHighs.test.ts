@@ -13,7 +13,7 @@
  *        src/test/pglite/shopsHideRefunds.pglite.mjs).
  *
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |      AND public.shop_local_today() < o.ready_date\n |      AND false\n
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |      AND public.shop_local_today() < o.ready_date\n |      AND false\n
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
  * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))

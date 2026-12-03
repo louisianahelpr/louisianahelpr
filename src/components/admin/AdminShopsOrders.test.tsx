@@ -30,7 +30,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |     await adminRefundOrder(a.orderId, reason, note); |     await adminRefundOrder(a.orderId, "problem_our_mistake", note);
  * @mutate src/components/admin/AdminShopsOrders.tsx |         primaryDisabled={act.isPending \|\| !note.trim() \|\| note.length > 500 \|\| (needsReason && !reason)} |         primaryDisabled={act.isPending}
  * @mutate src/components/admin/AdminShopsOrders.tsx |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: a.side, p_note: note }); |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: "shop", p_note: note });
- * @mutate src/components/admin/AdminShopsOrders.tsx |                     <HelprPhoto path={p.problem_photo_path} alt="The Helpr's photo with their answer" /> |
+ * @mutate src/components/admin/AdminShopsOrders.tsx |             <HelprPhoto path={helprPhoto} alt="The Helpr's photo with their answer" /> |
  * @mutate src/pages/admin/Admin.tsx |       case "shops": return <AdminShopsOrders />; |
  */
 import { readFileSync } from "node:fs";

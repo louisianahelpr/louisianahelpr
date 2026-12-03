@@ -174,18 +174,20 @@ export function AppTopBar({
   const back = backHome ? { onBack: () => navigate("/"), label: tr("nav.goHome") } : undefined;
   // The visible title, drawn once: alone, or after the back arrow on the same row (owner 11-21).
   const titleEl = title ? <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> : null;
-  const backEl = back && (
-    <div className="shrink-0" data-top-bar-back="">
-      <BackButton onClick={back.onBack} label={back.label} />
-    </div>
-  );
-  const actions = isWebDesktop && showAdd && section && sectionByKey(section).add ? <SectionAddButton section={section} add={add} /> : undefined;
   // The signed-out phone bar (the app; on the web a guest wears the public header instead). Owner 11-25: it carries the
   // gift icon and one "Join / Log in" pill, and leads with the logo as the web phone bar does (owner 11-22: "logo ·
   // Jobs · Declutter · gift icon · Join / Log in"); the page's name stays the screen reader's h1 and the Jobs | Declutter
   // switch under the bar shows which one this is. At 375 "Declutter" was already cut to "Declut..." beside Log in and
   // Join free. Guard: src/test/phoneCompactBrowse1125.test.tsx.
   const guestBar = !user && !hasPersistedAuthToken() && !isWebDesktop && !publicFrame;
+  // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while someone types in search (focus, as Join),
+  // so the field keeps its width at 320.
+  const backEl = back && (
+    <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back="">
+      <BackButton onClick={back.onBack} label={back.label} />
+    </div>
+  );
+  const actions = isWebDesktop && showAdd && section && sectionByKey(section).add ? <SectionAddButton section={section} add={add} /> : undefined;
   // The phone bar's right side: the Inbox (owner 11-15), then You. Help is INTO You (You > Help, one tap).
   const personal = (
     <>

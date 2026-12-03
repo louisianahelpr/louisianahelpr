@@ -28,12 +28,13 @@ export function GuestSectionSwitch({ at, className = "", end }: { at: GuestSecti
   const { open, settled } = useSectionsOpen(at !== "declutter");
   const label = (v: GuestSection) => t(v === "jobs" ? "nav.jobs" : "nav.declutter");
   const endSlot = end && <div className="ml-auto shrink-0">{end}</div>;
-  // Jobs audit 11-21 (P10): while the answer is out the row is held (the same row, words and hairline, invisible), so
-  // a guest's /browse does not drop by a row when it comes back open.
+  // Jobs audit 11-21 (P10): while the answer is out the row is held (the same row and words, the tabs and hairline
+  // invisible), so a guest's /browse does not drop by a row when it comes back open. Review 12-03: the add button does
+  // not depend on that answer, so it shows at once (offline the query is paused, and it never showed).
   if (at !== "declutter" && !settled) {
     return (
-      <div className={`${ROW} ${className} invisible`} aria-hidden data-guest-section-switch-pending="">
-        <div className="flex items-end gap-5">
+      <div className={`${ROW} ${className} border-transparent`} data-guest-section-switch-pending="">
+        <div className="invisible flex items-end gap-5" aria-hidden>
           {ORDER.map((v) => (
             <span key={v} data-guest-section-pending={v} className={`${TAB} ${v === at ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}>{label(v)}</span>
           ))}

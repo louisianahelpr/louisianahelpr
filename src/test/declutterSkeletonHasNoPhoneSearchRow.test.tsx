@@ -1,4 +1,4 @@
-// @mutate src/components/declutter/DeclutterSkeletons.tsx |       <div className="flex h-11 items-center gap-5"> |       <div className="flex h-10 items-center gap-5">
+// @mutate src/components/declutter/DeclutterSkeletons.tsx |       <div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12"> |       <div className="flex h-10 items-center gap-5 [.senior-mode_&]:h-12">
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

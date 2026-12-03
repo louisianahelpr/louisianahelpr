@@ -14,7 +14,7 @@
  * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !settled) { |   if (false) {
  * First launch 12-03: the switch is underline tabs; the held row is the same tab row (words + hairline), invisible, and
  * the phone chunk skeleton holds an invisible 44px tab row with its hairline.
- * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 [.senior-mode_&]:h-12" /></div> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
  *
  * G10: Private note, Report and Block were three 32px icon-only buttons on every applicant row, Block in red at the same
  * weight; one labelled 44px "..." menu now (ApplicantMoreMenu), Block last and red.
@@ -60,8 +60,8 @@ describe("P10: the Browse bones are the loaded rows", () => {
     expect(src).not.toMatch(/JOB_CARD_(FRAME|CLIP)|JOB_CATEGORY_TAB_FRAME/);
   });
   it("the switch row is held while the sections answer is out, and in the chunk skeleton", () => {
-    expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?<div className=\{`\$\{ROW\} \$\{className\} invisible`\} aria-hidden data-guest-section-switch-pending="">[\s\S]*?data-guest-section-pending=\{v\}/);
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div>');
+    expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?<div className=\{`\$\{ROW\} \$\{className\} border-transparent`\} data-guest-section-switch-pending="">\s*<div className="invisible flex items-end gap-5" aria-hidden>[\s\S]*?data-guest-section-pending=\{v\}/);
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 [.senior-mode_&]:h-12" /></div>');
   });
 });
 
@@ -76,6 +76,7 @@ describe("G10: the applicant row's note, Report and Block are one labelled menu"
     fireEvent.keyDown(trigger, { key: "Enter" });
     const items = screen.getAllByRole("menuitem");
     expect(items.map((i) => i.textContent)).toEqual(["Add a private note", "Report application", "Block Eli B."]);
+    expect(items.length).toBeGreaterThan(2);
     for (const i of items) expect(i.className).toMatch(/\bmin-h-11\b/);
     fireEvent.click(items[2]);
     expect(onBlock).toHaveBeenCalled();

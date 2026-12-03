@@ -79,7 +79,7 @@ const GuestBrowseSkeleton = () => {
         and the two intro lines (static text, drawn for real), then the bones straight after, as the list follows the
         intro on the page (no gap between them), so the bones stand where the rows land. */}
     <div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-0.5">
-      <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div>
+      <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 [.senior-mode_&]:h-12" /></div>
       <GuestIntroLines at="jobs" />
       {/* Job card list — shape-matched to the real feed cards. */}
       <div className="space-y-list">

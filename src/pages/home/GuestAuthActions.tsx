@@ -76,7 +76,7 @@ export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
         size="sm"
         onClick={onSignup}
         data-testid="top-bar-join"
-        className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
+        className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden"
         style={{ color: "hsl(var(--parchment))" }}
       >
         {wordInLang("g.joinOrLogIn", "Join / Log in")}

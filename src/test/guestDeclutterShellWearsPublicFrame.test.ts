@@ -16,6 +16,8 @@
  * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll] {\n    padding-top: 0.5rem !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll] {\n    padding-top: 0 !important;
  * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {\n    display: none !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {\n    display: inline-flex;
  * @mutate scripts/inline-shell-css.mjs | ${DECLUTTER_GUEST_NO_TABS_RULE}${DECLUTTER_GUEST_FRAME_RULE}` | ${DECLUTTER_GUEST_NO_TABS_RULE}`
+ * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {\n    display: none !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {\n    display: flex;
+ * @mutate scripts/inline-shell-css.mjs | [data-declutter-switch-bones]{display:none!important} | [data-declutter-switch-bones]{display:flex}
  * @mutate scripts/inline-shell-css.mjs | 0.25rem) + 3.5rem)!important;padding-top:.5rem!important} | 0.25rem) + 3.5rem)!important}
  */
 import { readFileSync } from "node:fs";
@@ -53,6 +55,8 @@ const WANT: Record<string, Record<string, string>> = {
   "[data-lh-declutter-guest] #lh-declutter-shell .container": { "padding-left": "1.25rem !important", "padding-right": "1.25rem !important" },
   "[data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll]": { "padding-top": "0.5rem !important" },
   "[data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand]": { display: "none !important" },
+  // Review 12-03: phone-web guest Declutter has no tab row (site bar), so the copy's row bones hide.
+  "[data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones]": { display: "none !important" },
 };
 /** The minifier's short forms, so the inlined copy compares equal to the sheet. */
 const norm = (v: string) => v.replace(/\b0\.(\d)/g, ".$1").replace(/,\s*/g, ",").replace(/\s*!important/, "!important");
@@ -60,7 +64,7 @@ const norm = (v: string) => v.replace(/\b0\.(\d)/g, ".$1").replace(/,\s*/g, ",")
 describe("a guest phone's /declutter shell sits where the public-frame page draws (Q2784)", () => {
   it("the app's sheet carries the guest frame rule, with the frame's own numbers", () => {
     const got = guestShellDecls(read("src/index.css"));
-    expect(got.size).toBeGreaterThan(3);
+    expect(got.size).toBeGreaterThan(4);
     for (const [sel, decls] of Object.entries(WANT)) expect(got.get(sel), sel).toMatchObject(decls);
   });
 

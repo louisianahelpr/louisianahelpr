@@ -42,8 +42,9 @@ export function GuestBrowseHeaderRow({ filters, filtersButtonRef, countLabel, au
       )}
       <div className="flex shrink-0 items-center gap-1">
         {/* First launch 12-03: "+ Post a job" where desktop Declutter puts "+ Sell something", so someone who came to
-            hire has a way in. Hidden while search is open, so the field keeps its width. */}
-        {!filters.searchOpen && <SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")} data-guest-post-job="" />}
+            hire has a way in. While search is open it hides below 1024px, so the field keeps its width; from 1024px
+            there is room for both (review 12-03: a held search no longer takes the way in away). */}
+        <SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")} className={filters.searchOpen ? "hidden lg:inline-flex" : ""} data-guest-post-job="" />
         <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} />
       </div>
     </div>

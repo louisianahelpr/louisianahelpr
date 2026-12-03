@@ -31,7 +31,8 @@ export function GuestEmptyStateActions({
   clearLabel?: string;
   onNotify: () => void;
   onHire: () => void;
-  onDeclutter: () => void;
+  /** Omitted while Declutter is closed to everyone (first launch 12-03 review): the link would offer a closed section. */
+  onDeclutter?: () => void;
 }) {
   if (hasFilters) {
     return nearbyActive ? (
@@ -75,9 +76,11 @@ export function GuestEmptyStateActions({
       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
         Or hire someone for a job
       </Button>
-      <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
-        Browse Declutter while you wait
-      </Button>
+      {onDeclutter && (
+        <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
+          Browse Declutter while you wait
+        </Button>
+      )}
     </div>
   );
 }

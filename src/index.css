@@ -2291,6 +2291,10 @@ body[data-scroll-locked] .preview-dock {
   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {
     display: none !important;
   }
+  /* Review 12-03: phone-web guest Declutter has no tab row (site bar, owner 11-27), so its bones hide too. */
+  [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {
+    display: none !important;
+  }
 }
 /* F153 (11-09): a member phone has the section tabs under the search; a guest has none, so the skeleton row hides. */
 [data-lh-declutter-guest] #lh-declutter-shell [data-lh-member-tabs] {

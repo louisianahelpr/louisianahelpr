@@ -47,10 +47,11 @@ export const DECLUTTER_GUEST_JOIN_RULE = "@media (max-width:899px){[data-lh-decl
 export const DECLUTTER_GUEST_NO_TABS_RULE = "[data-lh-declutter-guest] #lh-declutter-shell [data-lh-member-tabs]{display:none!important}";
 /**
  * Q2784 (11-15): a guest's /declutter wears the public frame, so the guest's copy of the skeleton sits below the
- * public header's height, on its 20px gutters, and its sign-up line has no H. src/index.css carries the same rule.
+ * public header's height, on its 20px gutters, and its sign-up line has no H. Review 12-03: phone-web guest Declutter
+ * has no tab row (site bar, owner 11-27), so the row's bones hide too. src/index.css carries the same rule.
  */
 export const DECLUTTER_GUEST_FRAME_RULE =
-  "@media (max-width:899px){[data-lh-declutter-guest] #lh-declutter-shell .app-shell-frame{top:calc(max(env(safe-area-inset-top,0px),0.25rem) + 3.5rem)!important;padding-top:.5rem!important}[data-lh-declutter-guest] #lh-declutter-shell .container{padding-left:1.25rem!important;padding-right:1.25rem!important}[data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll]{padding-top:.5rem!important}[data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand]{display:none!important}}";
+  "@media (max-width:899px){[data-lh-declutter-guest] #lh-declutter-shell .app-shell-frame{top:calc(max(env(safe-area-inset-top,0px),0.25rem) + 3.5rem)!important;padding-top:.5rem!important}[data-lh-declutter-guest] #lh-declutter-shell .container{padding-left:1.25rem!important;padding-right:1.25rem!important}[data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll]{padding-top:.5rem!important}[data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand]{display:none!important}[data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones]{display:none!important}}";
 export const SHELLS = [
   { id: "lh-landing-shell", htmlAttr: 'data-lh-landing-shell=""', show: SHOW_RULE },
   { id: "lh-login-shell", htmlAttr: 'data-lh-auth-shell="login"', show: `[data-lh-auth-shell="login"] #lh-login-shell${FIXED}` },

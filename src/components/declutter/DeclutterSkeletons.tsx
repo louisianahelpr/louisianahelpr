@@ -28,6 +28,7 @@ import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { DeclutterNotice } from "./declutterUi";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
+import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
 
 /**
@@ -40,6 +41,10 @@ import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
  */
 export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } = {}) {
   const desktop = useIsWebDesktop();
+  // Review 12-03: on the web a guest's Declutter wears the site bar and has no tab row (DeclutterGuestHome, owner
+  // 11-27), so no row bones there either, or the first photos jump up when Browse arrives. index.html's copy hides
+  // them with the guest-frame rule (DECLUTTER_GUEST_FRAME_RULE).
+  const guestFrame = useGuestPublicFrame();
   const map = desktop && safeStorage.getItem("helpr.declutterMapVisible") !== "0";
   return (
     // The Browse silhouette, so no "Search all sections" field: Browse draws its own search at the end of the tabs
@@ -64,7 +69,7 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
           {(guestJoin || hasPersistedAuthToken()) && <DeclutterPhoneTabBones />}
           {/* A guest's phone has the "Jobs | Declutter ... + Sell" row there instead (DeclutterGuestHome); index.html's
               copy draws it hidden, shown by the same guest rule as the sign-up line. */}
-          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />}
+          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />}
         </>
       )}
     >
@@ -108,7 +113,7 @@ function DeclutterPhoneTabBones() {
 function DeclutterGuestSwitchBones() {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
-      <div className="flex h-11 items-center gap-5">
+      <div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12">
         <Skeleton className="h-4 w-8 shrink-0 rounded-ds-md" />
         <Skeleton className="h-4 w-16 shrink-0 rounded-ds-md" />
       </div>

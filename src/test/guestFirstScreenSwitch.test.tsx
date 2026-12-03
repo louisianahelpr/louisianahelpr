@@ -57,6 +57,7 @@ describe("a guest's first screen is labelled and reaches Declutter (M13, tabs si
 
   it("the tabs have no fill: the members' underline tab look, 44px, the selected one underlined", () => {
     show("jobs");
+    expect(tabs().length).toBeGreaterThan(1);
     for (const t of tabs()) {
       expect(t.className).toMatch(/\bsection-tab\b/);
       expect(t.className).toMatch(/\bh-11 min-h-11\b/);

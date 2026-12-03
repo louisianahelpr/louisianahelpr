@@ -13,27 +13,14 @@
  *
  * Guard: src/test/guideShell1130.test.ts.
  */
+import { startsSpanish } from "./startsSpanish";
+
 export const GUIDE_SHELL_ELEMENT_ID = "lh-guide-shell";
 /** Upper bound on how long the overlay may cover the booting app. */
 export const SHELL_MAX_MS = 10_000;
 
-/** The app's saved language key (src/lib/i18n/language.ts LANG_KEY; guideShellLive1201.test.ts pins the two equal). */
-const LANG_KEY = "helpr_lang";
 /** Set on #root while the shell covers it (so the drop clears only what the hand-off set). */
 const SHELL_COVERED_ATTR = "data-lh-shell-covers";
-
-/** The app starts in Spanish (saved choice, else the browser's language): the same rule as language.ts initialLang. */
-function startsSpanish(doc: Document): boolean {
-  const win = doc.defaultView;
-  let saved: string | null = null;
-  try {
-    saved = win?.localStorage.getItem(LANG_KEY) ?? null;
-  } catch {
-    // Storage blocked (Safari private mode): no saved choice, the browser's language decides, as in safeStorage.
-  }
-  if (saved === "en" || saved === "es") return saved === "es";
-  return (win?.navigator.language ?? "").toLowerCase().startsWith("es");
-}
 
 export function adoptGuideShell(pathname: string, signedIn: boolean, doc: Document = document, search: string = "", hash: string = ""): void {
   const el = doc.getElementById(GUIDE_SHELL_ELEMENT_ID);

@@ -12,7 +12,7 @@
  *   - Join 13px from 360px, gift and Join hidden while search is open;
  *   - ChecklistProgress draws its subtitle only when given, and Get started gives it.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" />\n |
+ * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
  * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop />} |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
  * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Each price is what the job pays. Tap one for details.", |   jobs: "Each price is what the job pays. Sign up to apply.",
@@ -21,13 +21,13 @@
  * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return listed > 0;
  * @mutate src/components/sections/GuestListEnd.tsx |       {!filters.hasFilters && <GuestHowItWorks | {<GuestHowItWorks
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         {!filters.searchOpen && <SectionAddLink to="/post-job" | {!filters.searchOpen && <SectionAddLink to="/signup"
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
  * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} /> | <HelprMark size="sm" emblemOnly to="/home" />
  * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 h-11 | text-ds-11 h-11
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
  * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/; | )$/;
- * @mutate src/lib/browseShellCards.mjs | <div class="flex min-w-0 flex-1 items-center">${h}</div></div>${SHELL_GUEST_TABS_HTML}</div>` | <div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
+ * @mutate src/lib/browseShellCards.mjs | <div class="flex min-w-0 flex-1 items-center">${h}</div></div>${empty ? SHELL_GUEST_TABS_EMPTY_HTML : SHELL_GUEST_TABS_HTML}</div>` | <div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
  * Review fixes 12-03 (the row clipped and the Declutter row over the bar, the map-view footer, Declutter's "How it works"
  * on searches, the intro's language, skeleton/shell geometry, the zero-jobs bottom clearance, Spanish widen words, the
  * selected tab's no-op, the copy kept equal to the dictionary):
@@ -35,7 +35,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" end= | {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" end=
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />
  * @mutate src/pages/home/DashboardGuest.tsx | const endExpected = view === "list" && feedReady | const endExpected = feedReady
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | {!preview && itemsPhase !== "offline-empty" && !searched && after} | {!preview && after}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | after={itemsPhase !== "offline-empty" && !searched ? after : undefined} | after={after}
  * @mutate src/components/sections/GuestIntro.tsx |   useLanguage();\n |
  * @mutate src/components/GuestBrowseSkeleton.tsx | px-4 pt-0.5"> | px-4 pt-4">
  * @mutate src/pages/home/DashboardGuest.tsx | <div className={appLook ? feedBottomClass : undefined}> | <div>
@@ -45,6 +45,26 @@
  * @mutate src/components/sections/GuestSectionSwitch.tsx |               onClick={sel ? (e) => e.preventDefault() : undefined}\n |
  * @mutate src/components/sections/GuestIntroLines.tsx | inGapColumn ? "pt-1 -mb-2" : "py-2" | "py-2"
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | top={<div className="flex flex-col gap-4 -mb-4"> | top={<div className="flex flex-col gap-4">
+ * Second review 12-03 (optional lazies, one Suspense on Declutter, the price line, focus-only hides, Spanish/Bigger text):
+ * @mutate src/pages/home/DashboardGuest.tsx | const GuestListEnd = optionalLazy( | const GuestListEnd = lazy(
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | const GuestHowItWorksLazy = optionalLazy( | const GuestHowItWorksLazy = lazy(
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />} | after={<GuestHowItWorksLazy at="declutter" links={!desktop} />}
+ * @mutate src/components/sections/GuestIntroLines.tsx | ${hidePriceLine && at === "jobs" ? " invisible" : ""} | ${""}
+ * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} /> |             <GuestIntro at="jobs" />
+ * @mutate src/pages/home/DashboardGuest.tsx |   const hidePriceLine = phase === "offline-empty" \|\| (feedReady && filters.filteredJobs.length === 0); |   const hidePriceLine = false;
+ * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, empty) + |     shellPhoneTopHtml(emblem) +
+ * @mutate src/pages/home/GuestAuthActions.tsx | whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden" | whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
+ * @mutate src/components/sections/AppTopBar.tsx | <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back=""> | <div className="shrink-0" data-top-bar-back="">
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |       <div className={`${ROW} ${className} border-transparent`} data-guest-section-switch-pending=""> |       <div className={`${ROW} ${className} invisible`} aria-hidden data-guest-section-switch-pending="">
+ * @mutate src/components/sections/GuestListEnd.tsx |   if (!card && filters.hasFilters) return null;\n |
+ * @mutate src/pages/home/DashboardGuest.tsx |       footer={footerNow \|\| footerShown} |       footer={footerNow}
+ * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
+ * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
+ * @mutate src/pages/home/DashboardGuest.tsx | <span className="min-[360px]:hidden [.senior-mode_&]:!inline"> | <span className="min-[360px]:hidden">
+ * @mutate src/components/sections/GuestHowItWorks.tsx | <nav aria-label={t("pub.how.linksAria")} | <nav aria-label={t("footer.help")}
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones /> | !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="h-11 [.senior-mode_&]:h-12" /> | <div className="h-11" />
+ * @mutate src/pages/home/DashboardGuest.tsx | filters.selectedCategory && <div className="pt-2"><JobActiveFilters | filters.selectedCategory && <div><JobActiveFilters
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -64,7 +84,9 @@ import { GuestListEnd, guestListEndShowsCard } from "@/components/sections/Guest
 import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
-import { browseShellHtml, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_EMPTY_HTML, SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
+import { esPublic } from "@/lib/i18n/esPublic";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 
@@ -80,7 +102,7 @@ describe("the two intro lines", () => {
       leadJobsOnly: "Hire help or find work in Louisiana.",
       jobs: "Each price is what the job pays. Tap one for details.",
       jobsDesk: "Each price is what the job pays.",
-      declutter: "Used things for sale. Buy it or make an offer.",
+      declutter: "Used things for sale. Buy now or make an offer.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -104,7 +126,7 @@ describe("the two intro lines", () => {
 
   it("sit in guest /browse (app look inside the scrolling list, desktop above the count row) and guest Declutter", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
-    expect(dg).toMatch(/<PullToRefreshWrapper[\s\S]*?className="flex-1 min-h-0 px-0 pt-0 pb-0"\s*>\s*(\{\s*\}\s*)?<GuestIntro at="jobs" \/>\s*\{feedList\}/);
+    expect(dg).toMatch(/<PullToRefreshWrapper[\s\S]*?className="flex-1 min-h-0 px-0 pt-0 pb-0"\s*>\s*(\{\s*\}\s*)?<GuestIntro at="jobs" hidePriceLine=\{hidePriceLine\} \/>\s*\{feedList\}/);
     expect(dg).toMatch(/\{!appLook && <GuestIntro at="jobs" desktop \/>\}\s*(\{\s*\}\s*)?\{!appLook && <GuestBrowseHeaderRow/);
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}');
   });
@@ -120,7 +142,7 @@ describe("the two intro lines", () => {
     const at = html.indexOf(SHELL_GUEST_TABS_HTML);
     expect(at).toBeGreaterThan(html.indexOf('class="app-top-bar'));
     expect(at).toBeLessThan(html.indexOf("data-feed-card"));
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/data-skeleton-section-switch=""><div className="h-11" \/><\/div>\s*<GuestIntroLines at="jobs" \/>/);
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/data-skeleton-section-switch=""><div className="h-11 \[\.senior-mode_&\]:h-12" \/><\/div>\s*<GuestIntroLines at="jobs" \/>/);
     expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<GuestIntroLines at="jobs" desktop />');
     expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<GuestIntroLines at="declutter" desktop={desktop} inGapColumn />');
   });
@@ -138,9 +160,10 @@ describe("the two intro lines", () => {
 describe('"+ Post a job"', () => {
   it("ends the phone tab row and the desktop count row, to /post-job", () => {
     expect(code("src/pages/home/DashboardGuest.tsx")).toContain('end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />}');
-    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/\{!filters\.searchOpen && <SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\} data-guest-post-job="" \/>\}\s*<BrowseTasksActions/);
-    // Below 360px the short label ("+ Publicar" in Spanish).
-    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/<span className="min-\[360px\]:hidden">\{wordInLang\("pub\.guest\.postShort", "Post a job"\)\}<\/span>\s*<span className="hidden min-\[360px\]:inline">\{wordInLang\("cs\.postJob", "Post a job"\)\}<\/span>/);
+    // Review 12-03: while search is open it hides below 1024px only (a held search no longer takes the way in away).
+    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/<SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\} className=\{filters\.searchOpen \? "hidden lg:inline-flex" : ""\} data-guest-post-job="" \/>\s*<BrowseTasksActions/);
+    // Below 360px, and with Bigger text at every width, the short label ("+ Publicar" in Spanish).
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/<span className="min-\[360px\]:hidden \[\.senior-mode_&\]:!inline">\{wordInLang\("pub\.guest\.postShort", "Post a job"\)\}<\/span>\s*<span className="hidden min-\[360px\]:inline \[\.senior-mode_&\]:!hidden">\{wordInLang\("cs\.postJob", "Post a job"\)\}<\/span>/);
   });
 });
 
@@ -239,7 +262,8 @@ describe("the end of a short guest list", () => {
   it("is lazy (out of the first-screen chunk), and zero jobs with no filter gets How it works too", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).not.toMatch(/import \{[^}]*\bGuestListEnd\b|import \{[^}]*\bGuestHowItWorks\b/);
-    expect(dg).toContain('const GuestListEnd = lazy(() => loadModule(() => import("@/components/sections/GuestListEnd"))');
+    expect(dg).toContain('const loadGuestListEnd = () => import("@/components/sections/GuestListEnd");');
+    expect(dg).toContain('const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => ({ default: m.GuestListEnd })), "GuestListEnd");');
     expect(dg).toMatch(/\{!isError && !filters\.hasFilters && \(\s*<div className=\{appLook \? feedBottomClass : undefined\}>\s*<Suspense fallback=\{null\}><GuestHowItWorks at="jobs" links=\{appLook\} \/>/);
   });
 });
@@ -251,10 +275,12 @@ describe("the header", () => {
     expect(bar.match(/<HelprMark size="sm" emblemOnly to="\/home" \/>/g) ?? []).toHaveLength(2);
   });
 
-  it("Join reads 13px from 360px; the gift and Join (not the wrapper) hide while search is open", () => {
+  it("Join reads 13px from 360px; the gift hides while search is open, Join only while the field has focus", () => {
     const s = code("src/pages/home/GuestAuthActions.tsx");
-    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"');
-    expect(s.match(/group-has-\[\[data-search-open\]\]\/top:hidden/g) ?? []).toHaveLength(2);
+    // Review 12-03: a ?q= arrival (field open, unfocused) or a dismissed keyboard keeps "Join / Log in" on screen.
+    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden"');
+    expect(s.match(/group-has-\[\[data-search-open\]\]\/top:hidden/g) ?? []).toHaveLength(1);
+    expect(s.match(/group-has-\[\[data-search-open\]:focus-within\]\/top:hidden/g) ?? []).toHaveLength(1);
   });
 });
 
@@ -306,7 +332,7 @@ describe("review fixes 12-03", () => {
     expect(SHELL_GUEST_TABS_HTML).toContain('border-b border-border/60 mt-1">');
     // The chunk skeleton: h-14 (56) + pt-0.5 = 58, the row 44 + its 1px hairline, then the intro, then the bones (no gap).
     const sk = code("src/components/GuestBrowseSkeleton.tsx");
-    expect(sk).toMatch(/<div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-0\.5">\s*<div className="invisible flex items-center border-b border-border\/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" \/><\/div>\s*<GuestIntroLines at="jobs" \/>\s*(\{\s*\}\s*)?<div className="space-y-list">/);
+    expect(sk).toMatch(/<div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-0\.5">\s*<div className="invisible flex items-center border-b border-border\/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 \[\.senior-mode_&\]:h-12" \/><\/div>\s*<GuestIntroLines at="jobs" \/>\s*(\{\s*\}\s*)?<div className="space-y-list">/);
     expect(sk).not.toMatch(/pt-4 space-y-4/);
   });
 
@@ -315,7 +341,7 @@ describe("review fixes 12-03", () => {
   });
 
   it("Declutter's How it works: not on a search, filter or offline screen", () => {
-    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toContain('{!preview && itemsPhase !== "offline-empty" && !searched && after}');
+    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toContain('{!preview && <DeclutterBrowseEnd after={itemsPhase !== "offline-empty" && !searched ? after : undefined} gap={rows.length === 0 ? "column" : "stack"} />}');
     expect(code("src/components/declutter/DeclutterBrowseView.tsx")).not.toMatch(/\{!preview && after\}/);
   });
 
@@ -371,5 +397,93 @@ describe("review fixes 12-03", () => {
     expect(screen.getByTestId("where").textContent).toBe("/browse?q=mow");
     fireEvent.click(tabs.find((a) => a.getAttribute("data-guest-section") === "declutter")!);
     expect(screen.getByTestId("where").textContent).toBe("/declutter");
+  });
+});
+
+describe("second review 12-03", () => {
+  it("line 2 (prices) is held invisible, box kept, while no job is listed: page, and the server shell over its empty state", () => {
+    const { container } = render(<GuestIntro at="jobs" hidePriceLine />);
+    const ps = [...container.querySelectorAll("[data-guest-intro] p")];
+    expect(ps).toHaveLength(2);
+    expect(ps[1].className).toMatch(/\binvisible\b/);
+    expect(ps[1].textContent).toBe(GUEST_INTRO_EN.jobs);
+    expect(ps[0].className).not.toMatch(/\binvisible\b/);
+    cleanup();
+    // Declutter's line stays true with no items, so it is never hidden.
+    const d = render(<GuestIntro at="declutter" hidePriceLine />);
+    expect(d.container.querySelector(".invisible")).toBeNull();
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('const hidePriceLine = phase === "offline-empty" || (feedReady && filters.filteredJobs.length === 0);');
+    expect(SHELL_GUEST_TABS_EMPTY_HTML).not.toBe(SHELL_GUEST_TABS_HTML);
+    expect(SHELL_GUEST_TABS_EMPTY_HTML).toContain(`[text-wrap:pretty] invisible">${GUEST_INTRO_EN.jobs}<`);
+    const empty = browseShellHtml([], Date.parse("2026-12-03T00:00:00Z"));
+    expect(empty).toContain("data-shell-empty");
+    expect(empty).toContain(SHELL_GUEST_TABS_EMPTY_HTML);
+    const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
+    expect(browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"))).not.toContain(SHELL_GUEST_TABS_EMPTY_HTML);
+  });
+
+  it("the end-of-list extras and the gift banner are optional lazies (a failed load draws nothing, never the error screen)", () => {
+    const dg = code("src/pages/home/DashboardGuest.tsx");
+    expect(dg).toContain('const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");');
+    expect(code("src/components/declutter/DeclutterBrowseEnd.tsx")).toContain('const GiftGuidesPromo = optionalLazy(() => import("@/components/GiftGuidesPromo"), "GiftGuidesPromo");');
+    // The chunk starts once the feed is in, and the desktop footer stays once shown.
+    expect(dg).toContain("useEffect(() => { if (feedReady) void loadGuestListEnd()");
+    expect(dg).toContain("footer={footerNow || footerShown}");
+    expect(dg).toContain("useEffect(() => { if (footerNow) setFooterShown(true); }, [footerNow]);");
+  });
+
+  it("Declutter: How it works and the gift banner reveal in one Suspense; its links only in the app (the web footer has them)", () => {
+    const b = code("src/components/declutter/DeclutterBrowseEnd.tsx").replace(/\s+/g, " ");
+    expect(b).toContain('<Suspense fallback={null}> {after && <div className={gap === "column" ? "-mt-4" : "!mt-2"} data-browse-after="">{after}</div>} <GiftGuidesPromo where="declutter" /> </Suspense>');
+    const g = code("src/components/declutter/DeclutterGuestHome.tsx");
+    expect(g).toContain('after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />}');
+    expect(g).not.toMatch(/<Suspense fallback=\{null\}><GuestHowItWorksLazy/);
+  });
+
+  it("the back arrow hides on a guest bar while the field has focus; the pending tab row still shows + Post a job", () => {
+    expect(code("src/components/sections/AppTopBar.tsx")).toContain('<div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back="">');
+    sections.settled = false;
+    inRouter(<GuestSectionSwitch at="jobs" end={<a href="/post-job" data-testid="end">Post a job</a>} />);
+    const row = document.querySelector("[data-guest-section-switch-pending]")!;
+    expect(row.className).not.toMatch(/\binvisible\b/);
+    expect(row.hasAttribute("aria-hidden")).toBe(false);
+    expect(row.className).toMatch(/\bborder-transparent\b/);
+    const end = screen.getByTestId("end");
+    expect(end.closest(".invisible")).toBeNull();
+    expect(end.closest("[aria-hidden]")).toBeNull();
+    expect(row.querySelectorAll(".invisible [data-guest-section-pending]")).toHaveLength(2);
+  });
+
+  it("a capped read with a filter on draws no empty end cell", () => {
+    const f = { filteredJobs: Array.from({ length: GUEST_JOBS_LIMIT }, (_, i) => ({ id: `j${i}` })), nearbyApplied: false, nearbyMiles: null, activeFilterCount: 1, hasFilters: true, setLocationFilter: vi.fn() } as never;
+    const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f} readCount={GUEST_JOBS_LIMIT} links /></MemoryRouter></QueryClientProvider>);
+    expect(container.querySelector("[data-guest-list-end]")).toBeNull();
+    expect(GUEST_JOBS_LIMIT).toBeGreaterThan(1);
+  });
+
+  it("zero jobs: the bare empty state in the app look (no doubled bottom clearance); no Declutter link while Declutter is closed", () => {
+    const dg = code("src/pages/home/DashboardGuest.tsx");
+    expect(dg).toContain('variant={appLook && !filters.hasFilters ? "bare" : undefined}');
+    expect(dg).toContain('onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}');
+    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn(), onHire: vi.fn() };
+    render(<GuestEmptyStateActions {...props} onDeclutter={vi.fn()} />);
+    expect(screen.getByText("Browse Declutter while you wait")).toBeTruthy();
+    cleanup();
+    render(<GuestEmptyStateActions {...props} />);
+    expect(screen.queryByText("Browse Declutter while you wait")).toBeNull();
+    expect(screen.getByText("Notify me when work lands")).toBeTruthy();
+  });
+
+  it("the links row has its own name, in both languages", () => {
+    inRouter(<GuestHowItWorks at="jobs" links />);
+    expect(document.querySelector("[data-guest-how] nav")!.getAttribute("aria-label")).toBe("Safety, fees and help");
+    expect(esPublic["pub.how.linksAria"]).toBe("Seguridad, tarifas y ayuda");
+  });
+
+  it("phone-web guest Declutter draws no tab-row bones; the category chip row owns its gap; Bigger text holds 48px rows", () => {
+    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain("!hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />");
+    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12">');
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters');
   });
 });

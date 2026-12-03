@@ -67,10 +67,10 @@ import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
+import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
-const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
 
 /** What Browse hands the tabs row: the desktop end cluster and count, or the phone's search row under the tabs. */
 export interface DeclutterBrowseHeader {
@@ -186,14 +186,7 @@ const GUEST_FULL_LIST_WAIT_MS = 3000;
  * searches, bundle chips and the map read member-only data (declutter_watchlist, saved searches, and the
  * declutter_bundle_sellers / declutter_map_pins RPCs granted to authenticated only), so a guest gets none of them.
  */
-export function DeclutterBrowse({ userId, chrome, top, fab, after }: {
-  userId: string | null;
-  chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome;
-  top?: ReactNode;
-  fab?: ReactNode;
-  /** First launch 12-03: drawn after the end card, before the gift guides banner (a guest's "How it works"). */
-  after?: ReactNode;
-}) {
+export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; after?: ReactNode }) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
@@ -580,11 +573,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: {
             footnote={<WantedLink query={query} category={filters.category} />}
           />
         )}
-        {/* Not on a search, a filter (zip search included) or offline: those screens get the way out, not "How it works"
-            (spec 12-03 section 4, design rule 7), as on Jobs. */}
-        {!preview && itemsPhase !== "offline-empty" && !searched && after}
-        {/* The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, after the end card, so nothing moves. */}
-        {!preview && <Suspense fallback={null}><GiftGuidesPromo where="declutter" /></Suspense>}
+        {/* "How it works" not on a search, a filter (zip search included) or offline: those get the way out (spec 12-03
+            section 4, design rule 7), as on Jobs. Then the gift guides banner, revealed together (DeclutterBrowseEnd). */}
+        {!preview && <DeclutterBrowseEnd after={itemsPhase !== "offline-empty" && !searched ? after : undefined} gap={rows.length === 0 ? "column" : "stack"} />}
       </div>
     );
     body = desktop && mapVisible ? (

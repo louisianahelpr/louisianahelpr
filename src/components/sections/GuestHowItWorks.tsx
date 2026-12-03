@@ -62,7 +62,8 @@ export function GuestHowItWorks({ at, links }: { at: "jobs" | "declutter"; links
         <p className="mt-3 text-ds-13 text-muted-foreground">{facts.map((k) => t(k)).join(" ")}</p>
       )}
       {links && (
-        <nav aria-label={t("footer.help")} className="mt-1 flex flex-wrap items-center">
+        // Its own name (review 12-03): "Help center" was also its third link's name, read twice by VoiceOver.
+        <nav aria-label={t("pub.how.linksAria")} className="mt-1 flex flex-wrap items-center">
           {LINKS.map((l, i) => (
             <Fragment key={l.to}>
               {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}

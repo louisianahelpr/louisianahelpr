@@ -16,6 +16,7 @@ import { GuestIntro } from "@/components/sections/GuestIntro";
 import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { optionalLazy } from "@/lib/optionalLazy";
 import { t } from "@/lib/i18n/language";
 import type { DeclutterBrowseHeader, DeclutterChrome } from "./DeclutterBrowseView";
 import { DeclutterGuestBrowseJoin } from "./DeclutterGuest";
@@ -25,8 +26,9 @@ import "@/lib/i18n/enDeclBrowse";
 
 // The same module DeclutterHomeView's member Browse and src/boot/declutterRoute.ts start, so one chunk serves all three.
 const DeclutterBrowse = lazy(() => loadModule(() => import("./DeclutterBrowseView")).then((m) => (m ? { default: m.DeclutterBrowse } : untilReload())));
-// First launch 12-03: the text "How it works" after the end card, loaded after the list (its own small chunk).
-const GuestHowItWorksLazy = lazy(() => loadModule(() => import("@/components/sections/GuestHowItWorks")).then((m) => (m ? { default: m.GuestHowItWorks } : untilReload())));
+// First launch 12-03: the text "How it works" after the end card, loaded after the list (its own small chunk). Optional
+// (review 12-03): a failed load draws nothing rather than putting the error screen over the whole of guest Declutter.
+const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 
 /**
  * Deep audit 11-22 #11: guest Declutter had no way to sell ("Sell" was not on the page at 1440). Since 11-21 a guest
@@ -71,9 +73,10 @@ export function DeclutterGuestHome() {
     // the row at y58 under the 54px bar, the same y as Jobs' row (one up overlapped the bar by 4px).
     tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,
   };
-  // First launch 12-03: the two intro lines on top ("Used things for sale. Buy it or make an offer."), the text "How it
-  // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only off desktop
-  // (the desktop footer has them).
+  // First launch 12-03: the two intro lines on top ("Used things for sale. Buy now or make an offer."), the text "How it
+  // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only in the app (no
+  // site bar): on the web, phone and desktop, the site footer below already lists them (review 12-03). No Suspense of
+  // its own: Browse reveals it and the gift banner under it together, so neither pushes the other (review 12-03).
   return (
     <Suspense fallback={<DeclutterHomeSkeleton />}>
       <DeclutterBrowse
@@ -82,7 +85,7 @@ export function DeclutterGuestHome() {
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
         top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}
-        after={<Suspense fallback={null}><GuestHowItWorksLazy at="declutter" links={!desktop} /></Suspense>}
+        after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />}
       />
     </Suspense>
   );

@@ -117,6 +117,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.how.helpr": "Un Helpr es el vecino que hace el trabajo.",
   "pub.how.held": "El pago se guarda de forma segura hasta que se apruebe el trabajo.",
   "pub.how.declMoney": "El pago ya viene incluido. Al vendedor se le paga cuando el comprador dice que lo recibió.",
+  "pub.how.linksAria": "Seguridad, tarifas y ayuda",
   "pub.helprs.noneTitle": "Todavía no hay Helprs que coincidan",
   "pub.helprs.noneBody": "Pruebe otra habilidad o un pueblo cercano. También puede publicar el trabajo para todos.",
   "pub.postJob": "Publicar un trabajo",

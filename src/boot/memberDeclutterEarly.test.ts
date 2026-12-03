@@ -306,12 +306,12 @@ describe("the skeleton's boxes are Browse's (no jump when Browse replaces the dr
     // 8): a phone card is a 3:4 photo and two text lines, 52px (measured 11-14 at 390: photo 175x233, text 52); from
     // lg the 110px block as before.
     // First launch 12-03: the row is underline tabs over a hairline at y58 like Jobs' (no -mt-2, review 12-03), "+ Sell" 44px.
-    expect(sk).toMatch(/<div className="flex items-center justify-between gap-3 border-b border-border\/60" aria-hidden data-declutter-switch-bones="">\s*<div className="flex h-11 items-center gap-5">\s*(<Skeleton className="h-4 w-\d+ shrink-0 rounded-ds-md" \/>\s*){2}<\/div>\s*<Skeleton className="h-11 w-\d+ shrink-0 rounded-full" \/>/);
+    expect(sk).toMatch(/<div className="flex items-center justify-between gap-3 border-b border-border\/60" aria-hidden data-declutter-switch-bones="">\s*<div className="flex h-11 items-center gap-5 \[\.senior-mode_&\]:h-12">\s*(<Skeleton className="h-4 w-\d+ shrink-0 rounded-ds-md" \/>\s*){2}<\/div>\s*<Skeleton className="h-11 w-\d+ shrink-0 rounded-full" \/>/);
     expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
     expect(sk).toContain('<div className="h-[52px] space-y-1.5 px-0.5 pt-2 lg:h-[110px]">');
     // F153: a member's tab bones (SectionTabs' 44px row over its 1px rule); a guest's switch-row bones instead.
     expect(sk).toMatch(/\{\(guestJoin \|\| hasPersistedAuthToken\(\)\) && <DeclutterPhoneTabBones \/>\}/);
-    expect(sk).toContain('{guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />}');
+    expect(sk).toContain('{guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />}');
     expect(sk).toMatch(/<div className="flex items-end gap-1 border-b border-border\/60" aria-hidden data-lh-member-tabs="">\s*<div className="flex h-11 items-center/);
     expect(browse).not.toMatch(/DeclutterChipBones|chips:/);
     // index.html's shell is rendered from this skeleton (messagesDeclutterShellsMatchSkeletons holds it byte-equal).

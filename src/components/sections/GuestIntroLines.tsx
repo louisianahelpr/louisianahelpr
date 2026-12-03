@@ -9,7 +9,7 @@ export const GUEST_INTRO_EN = {
   leadJobsOnly: "Hire help or find work in Louisiana.",
   jobs: "Each price is what the job pays. Tap one for details.",
   jobsDesk: "Each price is what the job pays.",
-  declutter: "Used things for sale. Buy it or make an offer.",
+  declutter: "Used things for sale. Buy now or make an offer.",
 } as const;
 
 /**
@@ -18,7 +18,11 @@ export const GUEST_INTRO_EN = {
  * it 8 under the tab row's hairline, as on Jobs: lines at y111) and 8px (not 16) to the photos, as Jobs' first row sits
  * 8px under the lines (y157). Desktop: no margin of its own.
  */
-export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapColumn = false }: { at: "jobs" | "declutter"; desktop?: boolean; jobsOnly?: boolean; inGapColumn?: boolean }) {
+export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapColumn = false, hidePriceLine = false }: {
+  at: "jobs" | "declutter"; desktop?: boolean; jobsOnly?: boolean; inGapColumn?: boolean;
+  /** Jobs, phone: line 2 talks about prices, so it is `invisible` (its 19px kept, no shift) while no job is listed. */
+  hidePriceLine?: boolean;
+}) {
   const lead = jobsOnly
     ? wordInLang("pub.guest.intro.leadJobsOnly", GUEST_INTRO_EN.leadJobsOnly)
     : wordInLang("pub.guest.intro.lead", GUEST_INTRO_EN.lead);
@@ -38,7 +42,7 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
   return (
     <div data-guest-intro="" className={inGapColumn ? "pt-1 -mb-2" : "py-2"}>
       <p className="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">{lead}</p>
-      <p className="text-ds-13 text-muted-foreground [text-wrap:pretty]">{line}</p>
+      <p className={`text-ds-13 text-muted-foreground [text-wrap:pretty]${hidePriceLine && at === "jobs" ? " invisible" : ""}`}>{line}</p>
     </div>
   );
 }

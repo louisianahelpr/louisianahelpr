@@ -31,9 +31,12 @@ export function GuestListEnd({ filters, readCount, links }: {
   const nearby = filters.nearbyApplied;
   const miles = filters.nearbyMiles ?? 0;
   const next = miles < 5 ? 10 : miles < 10 ? 25 : miles < 25 ? 50 : null;
+  const card = guestListEndShowsCard(filters.filteredJobs.length, readCount);
+  // Review 12-03: a capped read with a filter on draws neither part, so no empty cell (it added one more grid gap).
+  if (!card && filters.hasFilters) return null;
   return (
     <div className="col-span-full" data-guest-list-end="">
-      {guestListEndShowsCard(filters.filteredJobs.length, readCount) && (
+      {card && (
         <JobsEndCard
           userId={undefined}
           nearby={nearby}

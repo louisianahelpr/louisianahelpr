@@ -8,7 +8,7 @@
  * for (prod-audit 11-14) is unchanged.
  *
  * @mutate src/lib/browseShellCards.mjs | export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block"; | export const SHELL_DESKTOP_ONLY = "block";
- * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem) +\n | \n
+ * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, empty) +\n | \n
  * @mutate src/lib/browseShellCards.mjs |     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") + |     (emblem ? shellFooterHtml(emblem, now) : "") +
  */
 import { describe, expect, it } from "vitest";

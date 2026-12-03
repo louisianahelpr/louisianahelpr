@@ -416,11 +416,6 @@ const SHELL_BACK_HTML =
  */
 export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
 
-/**
- * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
- * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8).
- * Below 900px only.
- */
 // First launch 12-03: the guest screen's rows under the app bar, so the first job does not move when the app takes
 // over: the Jobs | Declutter tab row (GuestSectionSwitch: 44px, "Jobs" underlined, "Declutter" muted, "+ Post a job"
 // in SectionAddLink's tint look) and the two intro lines (GuestIntro). Same classes as those components; English only,
@@ -435,6 +430,9 @@ export const SHELL_GUEST_TABS_HTML =
   `<div class="ml-auto shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none border border-[hsl(var(--bark)/0.55)] bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))] ctl-tint-on-tint px-4 gap-1.5 font-semibold [&>svg]:w-[18px] [&>svg]:h-[18px] shrink-0">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
   `<div data-shell-guest-intro="" class="py-2"><p class="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">Hire help, find work, or buy and sell in Louisiana.</p>` +
   `<p class="text-ds-13 text-muted-foreground [text-wrap:pretty]">Each price is what the job pays. Tap one for details.</p></div>`;
+/** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
+const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground [text-wrap:pretty]">';
+export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground [text-wrap:pretty] invisible">');
 
 /**
  * First launch 12-03: the desktop page's rows between the "Jobs" title and the list (GuestIntroLines desktop, then
@@ -445,14 +443,19 @@ export const SHELL_GUEST_DESK_ROWS_HTML =
   `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana.</span> Each price is what the job pays.</p>` +
   `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
 
-function shellPhoneTopHtml(emblem) {
+/**
+ * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
+ * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8).
+ * Below 900px only.
+ */
+function shellPhoneTopHtml(emblem, empty = false) {
   const h = emblem
     ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto select-none" draggable="false">`
     : "";
   return (
     `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +
     `<div class="app-top-bar flex items-center gap-1 pt-2 pb-0.5">${SHELL_BACK_HTML.replace(' aria-hidden="true"', "")}` +
-    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div>${SHELL_GUEST_TABS_HTML}</div>`
+    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div>${empty ? SHELL_GUEST_TABS_EMPTY_HTML : SHELL_GUEST_TABS_HTML}</div>`
   );
 }
 
@@ -490,7 +493,7 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     // arrow to Home, then the H). Before, a phone saw the desktop shape for the moment before the app replaced it.
     `<div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 glass-nav ${SHELL_DESKTOP_ONLY}" style="padding-top:max(var(--safe-area-top, 0px), 0.25rem)"><div class="w-full flex items-center justify-between h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${SHELL_PUBLIC_CONTAINER}">${mark}</div></div>` +
     `<div aria-hidden="true" class="${SHELL_DESKTOP_ONLY}" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
-    shellPhoneTopHtml(emblem) +
+    shellPhoneTopHtml(emblem, empty) +
     `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
     `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` +
     (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4">${jobs.map(cardHtml).join("")}</div>`) +

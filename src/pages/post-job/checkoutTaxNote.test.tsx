@@ -1,4 +1,4 @@
-// @mutate src/components/postjob/CheckoutStep.tsx | customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget") | customerFeeAmount > 0 ? "postJob.tax.whatBudget" : "postJob.tax.whatBudget")
+// @mutate src/components/postjob/taxedWorkLabel.ts | (feeShown ? "postJob.tax.whatFee" : "postJob.tax.whatBudget") | (feeShown ? "postJob.tax.whatBudget" : "postJob.tax.whatBudget")
 /**
  * Cowork design audit 2026-10-20, J3: the Post a job order summary said tax
  * applies "never to the fees" on a screen that listed no fee, and the same

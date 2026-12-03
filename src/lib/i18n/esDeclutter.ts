@@ -405,4 +405,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.ofa.failed": "No pudimos cambiar sus publicaciones. Inténtelo de nuevo.",
   "decl.ofa.someOnSomeFailed": "Ofertas activadas en {listings}. No se pudieron cambiar {failed}. Inténtelo de nuevo.",
   "decl.ofa.someOffSomeFailed": "Ofertas desactivadas en {listings}. No se pudieron cambiar {failed}. Inténtelo de nuevo.",
+  "decl.end.putBack": "Volver a poner a la venta",
+  "decl.end.putting": "Volviendo a ponerlo…",
+  "decl.end.back": "Ya está a la venta otra vez.",
+  "decl.end.addPhoto": "Agregue una foto y luego publíquelo.",
 };

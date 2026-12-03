@@ -48,6 +48,9 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
   // DEC-522 (20261203154627): the seller's "Waiting for your approval" rows count each listing's own photos.
+  // DEC-518 review (20261203171627): put back an ended listing counts that one listing's own photos (1-12 or none).
+  declutter_relist_listing: "counts the photos on the caller's own listing (seller_id = auth.uid()) to pick live or draft, never a cross-member stat",
+  declutter_my_ended_put_back: "counts the photos on each of the caller's own ended listings (seller_id = auth.uid()), never a cross-member stat",
   declutter_listed_for_me: "counts the photos on the caller's own waiting listings (seller_id = auth.uid()): a photo count per item, never a cross-member stat",
   // Declutter top 5 #2 (20261120012050): the Selling home counts ONLY the caller's own sales, views and saves on their own
   // listings (seller_id = auth.uid()); a test seller sees their own test numbers, never anyone else's, and no one else sees them.

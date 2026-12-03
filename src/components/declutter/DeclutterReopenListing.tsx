@@ -2,11 +2,12 @@
  * Relist a taken-down listing (owner 2026-10-28, deep audit SE-1). Its own module so the item page (which shows
  * Relist to the seller) does not download the Selling tab's history and handover views (B67, DECL-ITEM-SPEED).
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { reopenListing } from "@/lib/declutter/api";
+import { relistListing, reopenListing } from "@/lib/declutter/api";
+import { fetchMyEndedPutBack } from "@/lib/declutter/endedPutBack";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
@@ -32,6 +33,40 @@ export function ReopenListingButton({ itemId, quiet = false }: { itemId: string;
   return (
     <Button type="button" size="sm" variant={quiet ? "outline" : undefined} className={quiet ? "rounded-full" : undefined} disabled={reopen.isPending} onClick={() => reopen.mutate(itemId)}>
       {reopen.isPending ? t("dsl.hist.relisting") : t("dsl.hist.relist")}
+    </Button>
+  );
+}
+
+/**
+ * DEC-518 review: the seller's ended listings that can go back on sale (no haul-away holds them, not ended by the
+ * fourth round; the server decides), id -> photo count. Asked only when she has an ended listing.
+ */
+export function useEndedPutBack(userId: string | undefined, enabled: boolean) {
+  return useQuery({ queryKey: ["declutter", "ended-put-back", userId], queryFn: fetchMyEndedPutBack, enabled: !!userId && enabled });
+}
+
+/**
+ * "Put back on sale" for an ended listing (DEC-518 review). With a photo it goes live at once; with none it comes back
+ * as her draft and the sell form opens on it to add one.
+ */
+export function PutBackOnSaleButton({ itemId, quiet = false }: { itemId: string; quiet?: boolean }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const put = useMutation({
+    mutationFn: () => relistListing(itemId),
+    onSuccess: (status) => {
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      if (status === "draft") {
+        toast(t("decl.end.addPhoto"));
+        navigate(`/declutter/sell?item=${itemId}`);
+      } else toast(t("decl.end.back"));
+    },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
+  return (
+    <Button type="button" size="sm" variant={quiet ? "outline" : undefined} className={quiet ? "rounded-full" : undefined}
+      disabled={put.isPending} onClick={() => put.mutate()} data-put-back={itemId}>
+      {put.isPending ? t("decl.end.putting") : t("decl.end.putBack")}
     </Button>
   );
 }

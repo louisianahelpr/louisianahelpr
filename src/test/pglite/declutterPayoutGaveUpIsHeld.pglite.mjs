@@ -84,5 +84,85 @@ if (!MODE) {
     check(`${fn}: only service_role may run it`, /service_role=X/.test(acl) && !/authenticated=X/.test(acl) && !/anon=X/.test(acl) && !/[{,]=X/.test(acl), acl);
   }
 }
+
+// ---- Part 2 (DEC-274 review follow-up, 20261203170617): the manager's share still goes out after staff settle the
+// seller's gave-up payout by hand. RED: NEW_MIGRATION=skip runs the manager queue body before 20261203170617
+// (20261111211749), which never offers the manager row again once the seller row has review_held_at set.
+const MGR_FILE = "20261203170617_manager_share_after_seller_settled_by_hand.sql";
+function newestBodyBefore(name, before) {
+  const re = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi");
+  let found = null;
+  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql") && x < before).sort()) {
+    const sql = readFileSync(MIG + f, "utf8");
+    const m = [...sql.matchAll(re)].at(-1);
+    if (!m) continue;
+    const open = /\bAS\s+(\$\w*\$)/i.exec(sql.slice(m.index));
+    const close = sql.indexOf(open[1], m.index + open.index + open[0].length);
+    found = sql.slice(m.index, sql.indexOf(";", close) + 1);
+  }
+  return found;
+}
+const db2 = new PGlite();
+const cols2 = `${cols}, settled_by_hand_ref text, settled_by_hand_cents integer, settled_by_hand_note text`;
+await db2.exec(`
+CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('test.uid', true), '')::uuid $$;
+CREATE FUNCTION public.has_role(uuid, text) RETURNS boolean LANGUAGE sql AS $$ SELECT $1 = '${id(900)}'::uuid AND $2 = 'admin' $$;
+CREATE FUNCTION public.money_ref_in_use(text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.declutter_sale_final(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.declutter_order_refunds_recorded_cents(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+CREATE FUNCTION public.declutter_order_gift_net_cents(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+CREATE TABLE public.shop_orders (id uuid PRIMARY KEY);
+CREATE TABLE public.payout_payee_waits (payout_kind text, payout_id uuid);
+CREATE TABLE public.admin_audit_log (admin_id uuid, action text, target_type text, target_id text, details jsonb);
+CREATE TABLE public.payout_settlements (stripe_ref text, off_stripe_note text, row_kind text, row_id uuid, amount_cents integer);
+CREATE TABLE public.declutter_payouts (${cols2});
+CREATE TABLE public.declutter_manager_payouts (${cols2}, order_id uuid, seller_id uuid, manager_id uuid, amount_cents integer,
+  seller_payout_id uuid);
+CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, stripe_payment_intent_id text);
+CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, stripe_account_id text, ban_status text, auto_suspended_until timestamptz);
+CREATE TABLE public.payout_holds (helper_id uuid);
+CREATE TABLE public.declutter_problems (order_id uuid, status text);
+CREATE TABLE public.declutter_refunds (order_id uuid, stripe_payment_intent_id text, reason text, status text);
+CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
+INSERT INTO public.profiles (user_id, stripe_account_id) VALUES ('${id(800)}', 'acct_mgr');
+`);
+// Four orders, each with a seller payout and a manager share that is due now (the manager just finished payout setup).
+// 1: seller gives up at 12, staff settle by hand off Stripe.  2: same, settled with a tr_ id.
+// 3: seller gives up on "charge is not whole" and is still held.  4: seller row ordinary 'pending' (unchanged).
+for (const n of [1, 2, 3, 4]) {
+  await db2.query(`INSERT INTO public.declutter_orders (id, buyer_id, stripe_payment_intent_id) VALUES ($1, $2, $3)`, [id(100 + n), id(700), `pi_${n}`]);
+  await db2.query(`INSERT INTO public.declutter_payouts (id, status, attempts) VALUES ($1, $2, $3)`, [id(200 + n), n === 4 ? "pending" : "failed", n === 4 ? 0 : 11]);
+  await db2.query(`INSERT INTO public.declutter_manager_payouts (id, status, attempts, next_attempt_at, order_id, seller_id, manager_id, amount_cents, seller_payout_id)
+                   VALUES ($1, 'pending', 0, now() - interval '1 minute', $2, $3, $4, 500, $5)`, [id(300 + n), id(100 + n), id(600), id(800), id(200 + n)]);
+}
+await db2.exec(readFileSync(MIG + NEW_FILE, "utf8"));
+await db2.exec(newestBodyBefore("admin_payout_settle_by_hand", NEW_FILE));
+if (MODE) await db2.exec(newestBodyBefore("declutter_manager_payouts_due", MGR_FILE));
+else for (let i = 0; i < 3; i++) await db2.exec(readFileSync(MIG + MGR_FILE, "utf8"));
+
+const due = async () => new Set((await db2.query(`SELECT payout_id FROM public.declutter_manager_payouts_due(50)`)).rows.map((r) => r.payout_id));
+const sellerGivesUp = (n, err) => db2.query(`SELECT public.declutter_payout_executed($1, NULL, false, $2)`, [id(200 + n), err]);
+await sellerGivesUp(1, "insufficient balance");
+await sellerGivesUp(2, "account restricted");
+await sellerGivesUp(3, "charge is not whole (refunded)");
+let d = await due();
+check("while the seller's gave-up payout is held, the manager's share waits", !d.has(id(301)) && !d.has(id(302)) && !d.has(id(303)));
+check("an ordinary pending seller row does not block the manager's share", d.has(id(304)));
+await db2.exec(`SET test.uid = '${id(900)}'`);
+await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'other: paid by bank transfer', 4500, 'paid her by bank')`, [id(201)]);
+await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'tr_handpaid2', 4500, 'sent from the dashboard')`, [id(202)]);
+await db2.exec(`RESET test.uid`);
+const s1 = await db2.query(`SELECT status, review_held_at FROM public.declutter_payouts WHERE id = $1`, [id(201)]);
+check("staff settled the seller row by hand (review_held_at stays set)", s1.rows[0].status === "settled_by_hand" && s1.rows[0].review_held_at !== null, s1.rows[0].status);
+d = await due();
+check("after the seller is settled by hand, the manager's share is offered again", d.has(id(301)));
+check("after the seller is settled with a tr_ id ('succeeded'), the manager's share is offered again", d.has(id(302)));
+check("a seller row still held on 'charge is not whole' keeps the manager's share waiting", !d.has(id(303)));
+if (!MODE) {
+  const acl = (await db2.query(`SELECT proacl::text AS a FROM pg_proc WHERE proname = 'declutter_manager_payouts_due'`)).rows[0].a;
+  check("declutter_manager_payouts_due: only service_role may run it", /service_role=X/.test(acl) && !/authenticated=X/.test(acl) && !/anon=X/.test(acl) && !/[{,]=X/.test(acl), acl);
+}
 console.log(failures ? `${failures} FAIL` : "ALL PASS");
 process.exit(failures ? 1 : 0);

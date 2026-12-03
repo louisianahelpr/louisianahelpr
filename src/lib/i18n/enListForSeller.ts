@@ -50,6 +50,10 @@ export const enListForSeller = {
   "lfs.ap.photo1": "1 photo",
   "lfs.ap.photos": "{n} photos",
   "lfs.ap.someWaiting": "{n} listings are still waiting. The reason is under each one.",
+  "lfs.ap.edit": "Edit before approving",
+  "lfs.ap.editAria": "Edit {title} before approving",
+  "lfs.ap.editing": "It's your draft now. Change what you need, then post it.",
+  "lfs.ap.editFailed": "We couldn't open that to edit. Try again.",
 } as const;
 
 addEnglish(enListForSeller);

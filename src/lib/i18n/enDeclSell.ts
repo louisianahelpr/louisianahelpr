@@ -417,12 +417,13 @@ export const enDeclSell = {
   "dsl.mgr.confirmBody": "Check the photo. They can handle these for you: {parts}.",
   "dsl.mgr.confirmSend": "Send offer",
   "dsl.mgr.confirmBack": "Go back",
-  "dsl.mgr.partDrafts": "Your drafts (sent to you to approve)",
+  "dsl.mgr.partDrafts": "Listings (drafts come to you for an OK; they can also edit, pause or take down live ones)",
   "dsl.mgr.promoLine": "Someone you trust answers offers and questions for you, and keeps a share of each sale.",
-  "dsl.mgr.approveFirst": "{name} can't post anything. You approve each listing first.",
+  "dsl.mgr.approveFirst": "{name} can't put a new listing up. You approve each one first.",
   "dsl.don.pdfItems": "What you gave ({n})",
   "dsl.don.saved": "Receipt saved",
   "dsl.don.saveFailed": "We couldn't make the receipt. Try again.",
+  "dsl.mgr.partDraftsForManager": "Listings (drafts go to {seller} for an OK; you can also edit, pause or take down live ones)",
 } as const;
 
 addEnglish(enDeclSell);

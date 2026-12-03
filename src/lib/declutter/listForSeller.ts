@@ -163,6 +163,15 @@ export async function approveListedForMe(itemIds: string[]): Promise<ApprovalRes
   return (Array.isArray(out) ? out : []) as unknown as ApprovalResult[];
 }
 
+/**
+ * DEC-522 review: the seller takes one waiting listing as her own draft, to change anything before it goes up
+ * (20261203171626). The app then opens her sell form on it; posting it runs the normal publish path.
+ */
+export async function editListedForMe(itemId: string): Promise<void> {
+  rpcData(await supabase.rpc("declutter_edit_listed_for_me", { p_item_id: itemId }),
+    (e) => rpcErrorMessage("declutter_edit_listed_for_me", e));
+}
+
 export async function declineListedForMe(itemId: string): Promise<void> {
   rpcData(await supabase.rpc("declutter_decline_listed_for_me", { p_item_id: itemId }),
     (e) => rpcErrorMessage("declutter_decline_listed_for_me", e));

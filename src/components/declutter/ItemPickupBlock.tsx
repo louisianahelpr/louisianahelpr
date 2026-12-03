@@ -112,6 +112,10 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     rows.push({ way: "meetup", title: handoverTitle("meetup"), hours: [meetHours, t("pb.pickSpot")].filter(Boolean).join(" · ") });
   }
   for (const w of ["seller_delivery", "delivery"] as const) if (ticked?.includes(w)) rows.push({ way: w, title: handoverTitle(w), hours: "" });
+  // DEC-045 fold (deep audit 12-03): Helpr delivery is always allowed on a paid item (DC-4, 20261030045905) though the
+  // sell flow never saves it as a tick, so a paid item with no ticks lists it instead of "hasn't said how".
+  const noWays = ticked !== null && ticked.length === 0 && free;
+  if (!free && ticked !== null && ticked.length === 0) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: "" });
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -119,7 +123,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
       <h2 id="declutter-pickup" className="text-base font-semibold">{heading}</h2>
-      {ticked !== null && ticked.length === 0 ? (
+      {noWays ? (
         <p className="text-sm" data-pickup-ways="">{t("pb.noWays")}</p>
       ) : (
         <ul className="space-y-1.5" data-pickup-ways="">

@@ -13,7 +13,8 @@ export const PROBLEM_REASONS: Record<"buyer" | "seller", Record<ProblemStage, [P
   buyer: {
     waiting: [["not_received", "I didn't get it"], ["safety", "I felt unsafe"], ["other", "Something else"]],
     handover: [["not_as_described", "It isn't as described"], ["damaged", "It's damaged"], ["safety", "I felt unsafe"], ["other", "Something else"]],
-    delivery: [["not_received", "I didn't get it"], ["not_as_described", "It isn't as described"], ["damaged", "It's damaged"], ["other", "Something else"]],
+    // DEC-231 (deep audit 12-03): a delivery brings someone to the buyer's door, so "I felt unsafe" (and its 911 / Get help block) is offered here too.
+    delivery: [["not_received", "I didn't get it"], ["not_as_described", "It isn't as described"], ["damaged", "It's damaged"], ["safety", "I felt unsafe"], ["other", "Something else"]],
   },
   seller: {
     waiting: [["no_show", "The buyer didn't come"], ["safety", "I felt unsafe"], ["other", "Something else"]],

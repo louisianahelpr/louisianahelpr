@@ -156,8 +156,15 @@ describe("Q5-139 Declutter", () => {
   });
 
   it("FTU-0795: 'See Marie's items' has a target before the seller's rows load", () => {
+    // DEC-042 (Q1-16) moved the target up to the item page's rows wrapper, drawn from the first paint for every
+    // non-seller (before afterPaint too), with the waiting skeleton inside it; one id on the page.
+    const view = code("src/components/declutter/DeclutterItemView.tsx");
+    const wrap = view.indexOf('<div id="declutter-more-from-seller"');
+    expect(wrap).toBeGreaterThan(-1);
+    expect(view.indexOf("<DeclutterItemRows", wrap)).toBeGreaterThan(wrap);
     const rows = code("src/components/declutter/DeclutterItemRows.tsx");
-    expect(rows).toContain('<div ref={spot} id="declutter-more-from-seller"');
+    expect(rows).toContain("<div ref={spot} className");
+    expect(rows).not.toContain('id="declutter-more-from-seller"');
   });
 
   it("FTU-0869: switches that act at once live outside the Save card, and say they act now", () => {

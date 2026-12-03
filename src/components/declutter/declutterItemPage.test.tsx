@@ -38,7 +38,7 @@
  * @mutate src/lib/declutter/api.ts |       .neq("seller_id", sellerId) |       .neq("seller_id", "")
  * @mutate src/components/declutter/DeclutterItemRows.tsx | (rows ?? []).filter((r) => r.seller_id !== viewerId) | (rows ?? [])
  * @mutate src/components/declutter/DeclutterItemRows.tsx |       {moreRows.length > 0 && <Row |       {<Row
- * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && afterPaint && (\n        <div className="mt-8"> |       {afterPaint && (\n        <div className="mt-8">
+ * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && (\n        <div id="declutter-more-from-seller" |       {(\n        <div id="declutter-more-from-seller"
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {drop && ( | {false && (
  * @mutate src/components/declutter/DeclutterItemView.tsx | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} /> | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} />
  * @mutate src/components/declutter/DeclutterItemView.tsx | const drop = planned && !(sellerState && sellerStateStopsDrops(sellerState, it.current_price_cents)) ? planned : null; | const drop = planned;
@@ -404,7 +404,7 @@ describe("the photo-first Declutter item page", () => {
   // App audit 11-23 DB3: an offers-off listing said "The seller isn't taking offers" in the panel, then "Want to make a
   // deal? Make an offer." under Questions. An offers-off listing never mentions offers (AUD31-68).
   // @mutate src/components/declutter/DeclutterQuestions.tsx | {free \|\| !offers ? null : onMakeOffer | {free ? null : onMakeOffer
-  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={!!user && it.accepts_offers !== false && it.status === "live"} listingDown= |  listingDown=
+  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown= |  guest={!user} listingDown=
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
@@ -738,17 +738,18 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, current_price_cents: 3800, live_at: new Date(Date.now() - 60_000).toISOString() };
     state.drop = { sale_mode: "offers", last_price_drop_on: null };
     const first = open();
-    // A row from before 20261028160637 (no drop_pct) keeps 5%, now to a whole dollar: $38 -> $36.
-    const banner = await screen.findByText(/Next possible drop: \$36, (this evening|tomorrow) at \d{1,2}:07 PM/);
+    // A row from before 20261028160637 (no drop_pct) keeps 5%, now to a whole dollar: $38 -> $36, which a buyer reads
+    // fee included (DEC-043): $36 + $1.80 + 70c = $38.50.
+    const banner = await screen.findByText(/Next possible drop: \$38\.50, (this evening|tomorrow) at \d{1,2}:07 PM/);
     expect(banner.closest("[data-price-drop]")).not.toBeNull();
     expect(screen.queryByText(/Drops to/)).toBeNull();
-    expect(screen.getByText(/can drop 5%, rounded down to a whole dollar/)).toBeInTheDocument();
+    expect(screen.getByText(/can drop about 5% until it reaches a price the seller chose/)).toBeInTheDocument();
     first.unmount();
     // Owner 2026-10-28: the seller's own step is what the buyer is told.
     state.drop = { sale_mode: "offers", last_price_drop_on: null, drop_pct: 20 };
     const twenty = open();
-    expect(await screen.findByText(/Next possible drop: \$30, (this evening|tomorrow)/)).toBeInTheDocument();
-    expect(screen.getByText(/can drop 20%, rounded down/)).toBeInTheDocument();
+    expect(await screen.findByText(/Next possible drop: \$32\.20, (this evening|tomorrow)/)).toBeInTheDocument();
+    expect(screen.getByText(/can drop about 20%/)).toBeInTheDocument();
     twenty.unmount();
     // Drops off: no line at all.
     state.drop = { sale_mode: "offers", last_price_drop_on: null, drop_pct: 0 };
@@ -1246,5 +1247,77 @@ describe("the photo-first Declutter item page", () => {
       fireEvent.click(screen.getByRole("button", { name: "Share this item" }));
       await waitFor(() => expect(shared[shared.length - 1]).toMatchObject({ title: "iPhone dock from OK Lighting" }));
     });
+  });
+});
+
+// Fix queue 1203, packet Q1-16 (Declutter deep audit 12-03, item page). Unit-level proofs: src/test/fixQueue1203/q1-16.test.tsx.
+describe("fix queue Q1-16: the item page for guests and buyers", () => {
+  beforeEach(() => {
+    state.item = { ...ITEM, live_at: new Date(Date.now() - 60_000).toISOString() };
+    state.questions = [];
+    state.handovers = null;
+    guest.on = false;
+    guest.open = ["declutter"];
+    state.geo = { status: "idle" };
+    state.photos = [];
+    state.more = [];
+    state.similar = [];
+    state.drop = null;
+    state.manage = null;
+    state.trades = [];
+    calls.length = 0;
+    guestCard.row = { ...GUEST_CARD };
+  });
+
+  // DEC-042: "Bundle and save" > "See <name>'s items" scrolls to #declutter-more-from-seller. That id lived only on the
+  // loaded "More from this seller" row, so before the rows loaded the tap found nothing. Now the rows' mount carries it
+  // from the first paint, for a member and a guest, and never on the seller's own listing.
+  it("DEC-042: the bundle box's scroll target is on the page before the rows have loaded", async () => {
+    const first = open();
+    await screen.findByRole("heading", { name: "Oak Rocking Chair", level: 2 });
+    expect(document.querySelector("[data-item-rows]")).toBeNull();
+    const target = document.getElementById("declutter-more-from-seller");
+    expect(target).not.toBeNull();
+    expect(target!.className.split(/\s+/)).toContain("scroll-mt-20");
+    // The button's own handler finds a real element to scroll to.
+    const scrolled: Element[] = [];
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this); };
+    try {
+      document.getElementById("declutter-more-from-seller")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
+    expect(scrolled).toEqual([target]);
+    first.unmount();
+    guest.on = true;
+    const asGuest = open();
+    await screen.findByRole("heading", { name: "Oak Rocking Chair", level: 2 });
+    expect(document.getElementById("declutter-more-from-seller")).not.toBeNull();
+    asGuest.unmount();
+    guest.on = false;
+    state.item = { ...ITEM, seller_id: "u1" };
+    open();
+    await screen.findByRole("region", { name: "Price and condition" });
+    expect(document.getElementById("declutter-more-from-seller")).toBeNull();
+  });
+
+  // DEC-045: Helpr delivery is always allowed on a paid item (DC-4), and the only place the page said so was the
+  // members' offer card. A guest now reads the same line and sizes under their sign-up buttons; a free item says nothing.
+  it("DEC-045: a guest is told a local Helpr can deliver a paid item, with the prices by size", async () => {
+    guest.on = true;
+    const first = open();
+    const line = await waitFor(() => {
+      const el = document.querySelector("[data-guest-join] [data-item-delivered]");
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    expect(line.querySelector("p")?.textContent).toBe("Or a local Helpr delivers it, priced by size:");
+    expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
+    first.unmount();
+    state.item = { ...ITEM, price_cents: 0, current_price_cents: 0, live_at: new Date(Date.now() - 60_000).toISOString() };
+    open();
+    await screen.findByRole("heading", { name: "Oak Rocking Chair", level: 2 });
+    expect(document.querySelector("[data-item-delivered]")).toBeNull();
   });
 });

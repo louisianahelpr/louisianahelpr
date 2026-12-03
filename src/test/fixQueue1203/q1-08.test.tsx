@@ -1,0 +1,297 @@
+/**
+ * Fix queue 12-03, packet Q1-08 (Shops: open a shop and edit the shop profile, /shops/mine). One test per finding,
+ * each named by its id. SHO-038's server half on a real database (applied 3x, NEW_MIGRATION=skip RED):
+ *   src/test/pglite/shopsGetShopTakesOrders.pglite.mjs (shops_get_shop says takes_orders)
+ * Here: the real sections and screens are mounted, with only the data calls stubbed.
+ *
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |       setRows(sent);\n | \n
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved("Questions buyers ask", loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? []))); |   useReportUnsaved("Questions buyers ask", loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |       showSaved(n === 0 ? t("shb.faqs.removed") : t("shb.faqs.saved")); | void n;
+ * @mutate src/components/shops/ShopPickupAddressSection.tsx |       const sent = { line1: line1.trim(), line2: line2.trim(), city: city.trim(), postal_code: zip.trim() }; |       const sent = { line1, line2, city, postal_code: zip.trim() };
+ * @mutate src/components/shops/ShopPermitSection.tsx |   useReportUnsaved(t("shb.unsaved.permit"), !!file \|\| expires !== ""); | void file;
+ * @mutate src/components/shops/ShopEditView.tsx |     if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront | if (false
+ * @mutate src/components/shops/ShopEditView.tsx |     if (found.status === "unavailable") { |     if (false) {
+ * @mutate src/components/shops/ShopSetupCard.tsx |   if (steps.every((s) => s.done)) return null; | void 0;
+ * @mutate src/components/shops/ShopSetupCard.tsx | done: !!pickup.data }, | done: true },
+ * @mutate src/components/shops/ShopView.tsx |   const canOrder = !s.mine && !s.paused && !ordersOff; |   const canOrder = !s.mine && !s.paused;
+ * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
+ * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
+ * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
+ * @mutate supabase/migrations/20261203182427_shops_get_shop_takes_orders.sql |     'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),\n |
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import type { ShopPage as ShopPageData } from "@/lib/shops/api";
+import type { ShopItem } from "@/lib/shops/items";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
+const account = { user: { id: "u1" }, profile: {}, isLoading: false };
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => account }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: vi.fn() }));
+vi.mock("@/components/AppPage", () => ({
+  default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main>,
+}));
+vi.mock("@/components/shops/ShopItemsSection", () => ({ default: () => null }));
+
+const geo = vi.hoisted(() => ({ geocodeAddress: vi.fn(async () => ({ latitude: 31, longitude: -92 })) }));
+vi.mock("@/lib/geocode", () => geo);
+const look = vi.hoisted(() => ({ lookUpAddress: vi.fn() }));
+vi.mock("@/lib/addressLookup", () => look);
+
+const api = vi.hoisted(() => ({
+  fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1" as string | null), saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined),
+}));
+vi.mock("@/lib/shops/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/shops/api")>()),
+  ...api,
+  fetchShopCategories: async () => [{ slug: "bakery", label: "Bakery", group_slug: "food", group_label: "Food" }],
+  shopPhotoUrl: (p: string) => `https://cdn/${p}`,
+}));
+vi.mock("@/lib/shops/orders", async (orig) => ({
+  ...(await orig<typeof import("@/lib/shops/orders")>()),
+  fetchCustomOrders: async () => "off",
+  setCustomOrders: vi.fn(async (m: string) => m),
+}));
+const faqs = vi.hoisted(() => ({ fetchShopFaqs: vi.fn(), saveMyShopFaqs: vi.fn() }));
+vi.mock("@/lib/shops/faqs", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/faqs")>()), ...faqs }));
+const pick = vi.hoisted(() => ({
+  fetchMyPickupAddress: vi.fn(), fetchMyPickupAddressProblem: vi.fn(async () => null), saveMyPickupAddress: vi.fn(async () => undefined),
+}));
+vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), ...pick }));
+vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), savePickupPoint: vi.fn(async () => undefined) }));
+vi.mock("@/lib/shops/permits", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/permits")>()), fetchMyPermits: vi.fn(async () => []) }));
+const items = vi.hoisted(() => ({ fetchShopItems: vi.fn(async () => [] as ShopItem[]) }));
+vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...items }));
+
+// The shop page's other cards are not what these findings are about.
+vi.mock("@/components/shops/ShopItemsList", () => ({ default: ({ orderable }: { orderable: boolean }) => <p>Items list{orderable ? " (orderable)" : ""}</p> }));
+vi.mock("@/components/shops/ShopFaqs", () => ({ default: () => null }));
+vi.mock("@/components/shops/ShopPolicies", () => ({ default: () => null }));
+vi.mock("@/components/shops/ShopReviews", () => ({ ShopReviewsCard: () => null }));
+vi.mock("@/components/shops/ShopReport", () => ({ ShopReportShop: () => null }));
+vi.mock("@/components/shops/ShopTalk", () => ({ ShopMessageButton: () => null, ShopTalkFromLink: () => null, ShopTalksCard: () => null }));
+vi.mock("@/components/shops/ShopOrderSheet", () => ({ default: () => <p>Order sheet</p> }));
+vi.mock("@/components/shops/ShopReviewOrderBar", () => ({ default: () => <p>Review order bar</p> }));
+vi.mock("@/components/shops/ShopDigitalBuy", () => ({ default: () => <p>Digital buy</p> }));
+vi.mock("@/components/shops/ShopCustomRequestSheet", () => ({ default: () => null }));
+
+import ShopFaqsEditor from "@/components/shops/ShopFaqsEditor";
+import ShopPickupAddressSection from "@/components/shops/ShopPickupAddressSection";
+import ShopPermitSection from "@/components/shops/ShopPermitSection";
+import ShopSetupCard from "@/components/shops/ShopSetupCard";
+import { UnsavedSectionsProvider } from "@/components/shops/unsavedSections";
+import ShopEditPage from "@/pages/shops/ShopEditPage";
+import ShopPage from "@/pages/shops/ShopPage";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+
+const ROOT = resolve(__dirname, "../../..");
+
+const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({
+  id: "s1", owner_id: "u1", name: "Bayou Bakes", about: "Kolaches.", category: "bakery", parishes_served: ["Lafayette"],
+  area_label: "Broussard", storefront: false, pin_lat: 30.15, pin_lng: -91.96, offers_selling: true, offers_quotes: false,
+  paused: false, badges: {} as ShopPageData["badges"], rating: null, review_count: 0, follower_count: 0, following: false,
+  mine: true, sos_number: null, hidden: null, hidden_reason: null, hours: [], photos: [], created_at: "2026-10-15", ...over,
+});
+
+function Where() {
+  const l = useLocation();
+  return <p data-testid="where">{l.pathname + l.hash}</p>;
+}
+
+function mount(ui: ReactNode, path = "/") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/shops/mine" element={<><ShopEditPage /><Where /></>} />
+          <Route path="/shops/:id" element={<><ShopPage /><Where /></>} />
+          <Route path="*" element={<>{ui}<Where /></>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+/** A section inside the unsaved-parts provider; `dirty` is what it last reported. */
+function inProvider(ui: ReactNode) {
+  const seen: string[][] = [];
+  mount(<UnsavedSectionsProvider onChange={(d) => { seen.push(d); }}>{ui}</UnsavedSectionsProvider>);
+  return { last: () => seen[seen.length - 1] ?? [] };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.fetchShop.mockResolvedValue(page());
+  api.fetchMyShopId.mockResolvedValue("s1");
+  pick.fetchMyPickupAddress.mockResolvedValue(null);
+  items.fetchShopItems.mockResolvedValue([]);
+  look.lookUpAddress.mockResolvedValue({ status: "approximate", lat: 30.2, lng: -92.0, precision: "town" });
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+describe("fix queue 12-03 Q1-08", () => {
+  it("SHO-039 questions saved with a new row and a trailing space no longer read as unsaved, and the save says so", async () => {
+    // The server's own shape: jsonb sends each row's keys as {answer, question}.
+    faqs.fetchShopFaqs.mockResolvedValueOnce([{ answer: "A", question: "Q?" }]);
+    faqs.saveMyShopFaqs.mockResolvedValueOnce(2);
+    const s = inProvider(<ShopFaqsEditor shopId="s1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Add a question/ }));
+    fireEvent.change(screen.getByLabelText("Question 2"), { target: { value: "Do you deliver? " } });
+    fireEvent.change(screen.getAllByLabelText("Answer")[1], { target: { value: "Pickup only." } });
+    await waitFor(() => expect(s.last()).toEqual(["Questions buyers ask"]));
+    faqs.fetchShopFaqs.mockResolvedValue([{ answer: "A", question: "Q?" }, { answer: "Pickup only.", question: "Do you deliver?" }]);
+    fireEvent.click(screen.getByRole("button", { name: "Save questions" }));
+    expect((await screen.findByTestId("shop-faqs-saved")).textContent).toBe("Questions saved.");
+    expect(faqs.saveMyShopFaqs).toHaveBeenCalledWith([{ question: "Q?", answer: "A" }, { question: "Do you deliver?", answer: "Pickup only." }]);
+    await waitFor(() => expect(faqs.fetchShopFaqs.mock.calls.length).toBeGreaterThan(1));
+    await waitFor(() => expect(s.last()).toEqual([]));
+    expect((screen.getByLabelText("Question 2") as HTMLInputElement).value).toBe("Do you deliver?");
+  });
+
+  it("SHO-039 a pickup address with trailing spaces is sent trimmed, reads as saved after, and the save says so", async () => {
+    const s = inProvider(<ShopPickupAddressSection />);
+    fireEvent.change(await screen.findByLabelText("Street address"), { target: { value: "12 Home St " } });
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Broussard " } });
+    fireEvent.change(screen.getByLabelText("ZIP code"), { target: { value: "70518" } });
+    await waitFor(() => expect(s.last()).toEqual(["Pickup address"]));
+    pick.fetchMyPickupAddress.mockResolvedValue({ line1: "12 Home St", line2: null, city: "Broussard", state: "LA", postal_code: "70518" });
+    fireEvent.click(screen.getByRole("button", { name: "Add pickup address" }));
+    expect((await screen.findByTestId("shop-pickup-saved")).textContent).toBe("Pickup address saved.");
+    expect(pick.saveMyPickupAddress).toHaveBeenCalledWith({ line1: "12 Home St", line2: "", city: "Broussard", postal_code: "70518" });
+    await waitFor(() => expect(s.last()).toEqual([]));
+  });
+
+  it("SHO-039 a permit picked but not sent is named as unsaved, like the other parts", async () => {
+    const s = inProvider(<ShopPermitSection userId="u1" />);
+    fireEvent.change(await screen.findByLabelText("Expires on"), { target: { value: "2027-06-30" } });
+    await waitFor(() => expect(s.last()).toEqual(["Permit"]));
+  });
+
+  it("SHO-040 a save that doesn't move the pin keeps the saved one and asks no map", async () => {
+    mount(null, "/shops/mine");
+    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
+    expect(api.saveMyShop.mock.calls[0][0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
+    expect(look.lookUpAddress).not.toHaveBeenCalled();
+    expect(geo.geocodeAddress).not.toHaveBeenCalled();
+  });
+
+  it("SHO-040 a lookup that can't answer says so for the whole form and never blames the town", async () => {
+    look.lookUpAddress.mockResolvedValue({ status: "unavailable" });
+    mount(null, "/shops/mine");
+    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    const town = screen.getByLabelText("Town or neighborhood");
+    fireEvent.change(town, { target: { value: "Youngsville" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    const alert = await screen.findByText(enShopsBrowse["shb.edit.areaLookupUnavailable"]);
+    expect(alert.getAttribute("role")).toBe("alert");
+    expect(look.lookUpAddress).toHaveBeenCalledWith("Youngsville, LA");
+    expect(town.getAttribute("aria-invalid")).not.toBe("true");
+    expect(api.saveMyShop).not.toHaveBeenCalled();
+    expect(geo.geocodeAddress).not.toHaveBeenCalled();
+  });
+
+  it("SHO-040 a town that really isn't found is named under the town field; a found one saves its point", async () => {
+    look.lookUpAddress.mockResolvedValueOnce({ status: "not_found" });
+    mount(null, "/shops/mine");
+    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    const town = screen.getByLabelText("Town or neighborhood");
+    fireEvent.change(town, { target: { value: "Nowhereville" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    expect(await screen.findByText(`We couldn't find "Nowhereville" in Louisiana. Try the town name, like Broussard or Lafayette.`)).toBeTruthy();
+    await waitFor(() => expect(town.getAttribute("aria-invalid")).toBe("true"));
+    fireEvent.change(town, { target: { value: "Youngsville" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
+    expect(api.saveMyShop.mock.calls[0][0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
+  });
+
+  it("SHO-038 the owner's setup card asks for the pickup address first, links to it, and goes once every step is done", async () => {
+    const view = mount(<ShopSetupCard shopId="s1" />);
+    const card = await screen.findByTestId("shop-setup-card");
+    const rows = card.querySelectorAll("li");
+    expect(rows[0].getAttribute("data-testid")).toBe("shop-setup-pickup");
+    expect(rows[0].getAttribute("data-done")).toBe("false");
+    expect(rows[0].textContent).toContain("Buyers can't order until you do.");
+    expect(card.querySelectorAll('[data-done="false"]').length).toBe(3);
+    fireEvent.click(screen.getByRole("button", { name: /Add your pickup address/ }));
+    expect(screen.getByTestId("where").textContent).toBe("/shops/mine#pickup");
+    view.unmount();
+
+    pick.fetchMyPickupAddress.mockResolvedValue({ line1: "12 Home St", line2: null, city: "Broussard", state: "LA", postal_code: "70518" });
+    api.fetchShop.mockResolvedValue(page({ photos: [
+      { id: "p1", kind: "logo", storage_path: "u1/shops/logo.jpg", position: 0 },
+      { id: "p2", kind: "cover", storage_path: "u1/shops/cover.jpg", position: 0 },
+    ] }));
+    items.fetchShopItems.mockResolvedValue([{ id: "i1", status: "live", title: "Kolache" } as unknown as ShopItem]);
+    // Every read the card waits on has answered (so a null card is the "all done" answer, not "still loading").
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><ShopSetupCard shopId="s1" /></MemoryRouter></QueryClientProvider>);
+    await waitFor(() => {
+      for (const k of [["shops", "page", "s1"], ["shops", "my-pickup-address"], ["shops", "items", "s1"]]) {
+        expect(qc.getQueryState(k)?.status, k.join("/")).toBe("success");
+      }
+    });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(screen.queryByTestId("shop-setup-card")).toBeNull();
+  });
+
+  it("SHO-038 the shop page shows the owner the card, and a buyer sees 'not taking orders yet' instead of the order sheet", async () => {
+    const owner = mount(null, "/shops/s1");
+    expect(await screen.findByTestId("shop-setup-card")).toBeTruthy();
+    owner.unmount();
+
+    api.fetchShop.mockResolvedValue(page({ mine: false, takes_orders: false }));
+    const buyer = mount(null, "/shops/s1");
+    expect(await screen.findByText("This shop isn't taking orders yet.")).toBeTruthy();
+    expect(screen.queryByText("Order sheet")).toBeNull();
+    expect(screen.queryByText("Review order bar")).toBeNull();
+    expect(screen.queryByText("Digital buy")).toBeNull();
+    expect(screen.getByText("Items list").textContent).toBe("Items list");
+    expect(screen.queryByTestId("shop-setup-card")).toBeNull();
+    buyer.unmount();
+
+    api.fetchShop.mockResolvedValue(page({ mine: false, takes_orders: true }));
+    mount(null, "/shops/s1");
+    expect(await screen.findByText("Order sheet")).toBeTruthy();
+    expect(screen.queryByText("This shop isn't taking orders yet.")).toBeNull();
+  });
+
+  it("SHO-038 the setup card's links open their part of Edit my shop", async () => {
+    mount(null, "/shops/mine#pickup");
+    await screen.findByTestId("shop-pickup-address");
+    const target = document.getElementById("pickup");
+    expect(target?.contains(screen.getByTestId("shop-pickup-address"))).toBe(true);
+    await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled());
+    expect((Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>).mock.instances[0]).toBe(target);
+    expect(document.getElementById("photos")).not.toBeNull();
+    expect(document.getElementById("questions")?.contains(screen.getByTestId("shop-faqs-editor"))).toBe(true);
+  });
+
+  it("SHO-038 the newest shops_get_shop returns takes_orders by the pickup-address rule, and the Shop tab mounts the card", () => {
+    const def = blankSqlComments(effectiveDefs(resolve(ROOT, "supabase/migrations")).get("shops_get_shop")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(def).toContain("'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id)");
+    const dash = readFileSync(resolve(ROOT, "src/components/shops/ShopDashboardView.tsx"), "utf8");
+    expect(dash).toMatch(/\{!paused && <ShopSetupCard shopId=\{myId\.data\} \/>\}/);
+  }, 120_000);
+
+  it("SHO-038 SHO-039 SHO-040 every new string has Spanish", () => {
+    const keys = Object.keys(enShopsBrowse).filter((k) => /^shb\.(setup\.|faqs\.|pickup\.saved$|unsaved\.|edit\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(14);
+    for (const k of keys) expect((esShopsBrowse as Record<string, string>)[k], k).toBeTruthy();
+  });
+});

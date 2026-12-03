@@ -221,4 +221,21 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pickupErr.invalid_status": "Su entrega acaba de cambiar. Actualice la página para ver dónde está.",
   // SHO-004 review
   "shb.paused.heldOrder": "Los pedidos nuevos están apagados mientras Tiendas está en pausa. Todavía puede rechazarlo.",
+  // SHO-038 / SHO-039 / SHO-040
+  "shb.faqs.saved": "Preguntas guardadas.",
+  "shb.faqs.removed": "Preguntas quitadas.",
+  "shb.pickup.saved": "Dirección de recogida guardada.",
+  "shb.unsaved.permit": "Permiso",
+  "shb.edit.areaLookupUnavailable": "No pudimos buscar su pueblo ahora mismo. Su tienda todavía no está guardada. Intente de nuevo en un minuto.",
+  "shb.edit.areaNotFound": "No encontramos \"{area}\" en Luisiana. Pruebe con el nombre del pueblo, como Broussard o Lafayette.",
+  "shb.setup.title": "Termine de preparar su tienda",
+  "shb.setup.pickup": "Agregue su dirección de recogida",
+  "shb.setup.pickupHint": "Los compradores no pueden pedir hasta que lo haga.",
+  "shb.setup.photos": "Agregue un logo y una foto de portada",
+  "shb.setup.item": "Publique su primer artículo",
+  "shb.setup.done": "Listo",
+  "shb.setup.notTakingOrders": "Esta tienda todavía no está tomando pedidos.",
+  "shb.setup.notTakingOrdersBody": "Todavía necesita agregar su dirección de recogida. Vuelva pronto.",
+  "shb.setup.itemLiveNoPickup": "Su artículo está publicado. Agregue su dirección de recogida para que los compradores puedan pedirlo.",
+  "shb.setup.addPickup": "Agregar dirección de recogida",
 };

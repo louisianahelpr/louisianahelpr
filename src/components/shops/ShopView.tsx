@@ -44,6 +44,7 @@ import ShopReviewOrderBar from "./ShopReviewOrderBar";
 import { ShopCartProvider } from "./shopCart";
 import ShopDigitalBuy from "./ShopDigitalBuy";
 import ShopCustomRequestSheet from "./ShopCustomRequestSheet";
+import ShopSetupCard from "./ShopSetupCard";
 import { fetchCustomOrders } from "@/lib/shops/orders";
 
 function ShopSkeleton() {
@@ -120,6 +121,10 @@ export default function ShopView() {
   const offersLine = s.offers_selling && takesCustom ? t("shv.sellsAndCustom")
     : s.offers_selling ? t("shv.sells") : takesCustom ? t("shv.custom") : null;
   const ownerEmpty = s.mine && s.offers_selling && ownItems.isSuccess && !ownItems.data.some((i) => i.status === "live");
+  // SHO-038 (deep audit 12-03): with no pickup address the server refuses every order (pickup_address_missing), so a
+  // buyer is told before building a cart, not at Pay. Missing from an older server: read as taking orders.
+  const ordersOff = s.takes_orders === false;
+  const canOrder = !s.mine && !s.paused && !ordersOff;
   const ownerButtons = (size: "sm" | "default", round: string) => (
     <>
       <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/dashboard")}>
@@ -167,6 +172,13 @@ export default function ShopView() {
         {s.paused && (
           <ShopsNotice title={s.mine ? t("shv.pausedToast") : t("shv.pausedVisitor")}>
             {s.mine && <p>{t("shv.pausedBody")}</p>}
+          </ShopsNotice>
+        )}
+        {/* SHO-038: the owner's setup steps (pickup address first) sit at the top until each is done. */}
+        {s.mine && <ShopSetupCard shopId={s.id} />}
+        {!s.mine && !s.paused && ordersOff && s.offers_selling && (
+          <ShopsNotice title={t("shb.setup.notTakingOrders")}>
+            <p>{t("shb.setup.notTakingOrdersBody")}</p>
           </ShopsNotice>
         )}
         <ShopHero
@@ -232,10 +244,10 @@ export default function ShopView() {
             <p className="text-ds-13 whitespace-pre-line break-words">{s.about}</p>
           </ShopCard>
         )}
-        {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={!s.mine && !s.paused} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopDigitalBuy shopId={s.id} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopReviewOrderBar shopId={s.id} />}
+        {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
+        {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
+        {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
+        {s.offers_selling && canOrder && <ShopReviewOrderBar shopId={s.id} />}
         {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
         {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
         {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}

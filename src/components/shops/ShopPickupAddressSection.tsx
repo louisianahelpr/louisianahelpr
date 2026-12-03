@@ -21,15 +21,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { fetchMyPickupAddress, fetchMyPickupAddressProblem, isLouisianaZip5, saveMyPickupAddress } from "@/lib/shops/pickupAddress";
+import { fetchMyPickupAddress, fetchMyPickupAddressProblem, isLouisianaZip5, saveMyPickupAddress, type PickupAddress } from "@/lib/shops/pickupAddress";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { savePickupPoint } from "@/lib/shops/delivery";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
+import { useSavedNote } from "./useSavedNote";
 
 const KEY = ["shops", "my-pickup-address"] as const;
 const PROBLEM_KEY = ["shops", "my-pickup-address-problem"] as const;
 
 export default function ShopPickupAddressSection() {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const current = useQuery({ queryKey: KEY, queryFn: fetchMyPickupAddress });
   // Q2146: Stripe refused this address for sales tax, so buyers cannot order until it is fixed. A failed read shows
   // nothing extra (the address form still works); the owner also got a notice when it happened.
@@ -53,15 +57,29 @@ export default function ShopPickupAddressSection() {
     setLoaded(true);
   }, [current.data, current.isLoading, current.isError, loaded]);
 
-  // S2-041: an unsaved address is named before the main save leaves the page.
+  // S2-041: an unsaved address is named before the main save leaves the page. SHO-039: compared trimmed, as the
+  // server keeps it (it btrims each part), so a trailing space from autocomplete never reads as unsaved.
   const saved = current.data;
   useReportUnsaved("Pickup address", loaded && (
-    line1 !== (saved?.line1 ?? "") || line2 !== (saved?.line2 ?? "") || city !== (saved?.city ?? "") || zip !== (saved?.postal_code ?? "")
+    line1.trim() !== (saved?.line1 ?? "").trim() || line2.trim() !== (saved?.line2 ?? "").trim()
+    || city.trim() !== (saved?.city ?? "").trim() || zip.trim() !== (saved?.postal_code ?? "").trim()
   ));
+  // SHO-039: a success toast never shows (toastPolicy), so the section says it saved under its own button.
+  const [savedNote, showSaved] = useSavedNote();
   const save = useMutation({
-    mutationFn: () => saveMyPickupAddress({ line1, line2, city, postal_code: zip.trim() }),
-    onSuccess: async () => {
-      toast.success("Pickup address saved.");
+    mutationFn: async () => {
+      const sent = { line1: line1.trim(), line2: line2.trim(), city: city.trim(), postal_code: zip.trim() };
+      await saveMyPickupAddress(sent);
+      return sent;
+    },
+    onSuccess: async (sent) => {
+      // SHO-039: the form holds what was saved (trimmed).
+      setLine1(sent.line1);
+      setLine2(sent.line2);
+      setCity(sent.city);
+      setZip(sent.postal_code);
+      qc.setQueryData<PickupAddress | null>(KEY, (old) => ({ state: old?.state ?? "LA", ...sent, line2: sent.line2 || null }));
+      showSaved(t("shb.pickup.saved"));
       void qc.invalidateQueries({ queryKey: KEY });
       void qc.invalidateQueries({ queryKey: PROBLEM_KEY });
       try {
@@ -136,6 +154,7 @@ export default function ShopPickupAddressSection() {
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending}>
             {save.isPending ? "Saving…" : current.data ? "Save pickup address" : "Add pickup address"}
           </Button>
+          {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-pickup-saved">{savedNote}</p>}
         </form>
       )}
     </section>

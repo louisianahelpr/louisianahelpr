@@ -228,6 +228,23 @@ export const enShopsBrowse = {
   "shb.pickupErr.invalid_status": "Your delivery just changed. Refresh the page to see where it is.",
   // SHO-004 review: a new order waiting on the shop while Shops is paused. Accepting needs Shops on; declining works.
   "shb.paused.heldOrder": "New orders are off while Shops is paused. You can still decline it.",
+  // SHO-038 / SHO-039 / SHO-040 (fix queue 12-03 Q1-08): saved notes, the town lookup on Edit my shop, the setup card.
+  "shb.faqs.saved": "Questions saved.",
+  "shb.faqs.removed": "Questions removed.",
+  "shb.pickup.saved": "Pickup address saved.",
+  "shb.unsaved.permit": "Permit",
+  "shb.edit.areaLookupUnavailable": "We couldn't look up your town just now. Your shop isn't saved yet. Try again in a minute.",
+  "shb.edit.areaNotFound": "We couldn't find \"{area}\" in Louisiana. Try the town name, like Broussard or Lafayette.",
+  "shb.setup.title": "Finish setting up your shop",
+  "shb.setup.pickup": "Add your pickup address",
+  "shb.setup.pickupHint": "Buyers can't order until you do.",
+  "shb.setup.photos": "Add a logo and cover photo",
+  "shb.setup.item": "List your first item",
+  "shb.setup.done": "Done",
+  "shb.setup.notTakingOrders": "This shop isn't taking orders yet.",
+  "shb.setup.notTakingOrdersBody": "It still needs to add its pickup address. Check back soon.",
+  "shb.setup.itemLiveNoPickup": "Your item is live. Add your pickup address so buyers can order it.",
+  "shb.setup.addPickup": "Add pickup address",
 } as const;
 
 addEnglish(enShopsBrowse);

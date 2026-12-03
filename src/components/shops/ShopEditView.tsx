@@ -31,7 +31,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { geocodeAddress } from "@/lib/geocode";
 import { PARISHES, parishByName, parishForCity } from "@/lib/parishes";
 import {
   addShopPhoto,
@@ -67,6 +66,9 @@ import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type Fie
  * Guard: src/test/shopEditFormMeasure.test.ts.
  */
 const SHOP_FORM_MEASURE = "max-w-[40rem]";
+
+/** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
+const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
 
 /**
  * Q2558: the placeholder IS the "Open a shop" form (the shorter of the two shapes), rendered invisible under one
@@ -189,6 +191,14 @@ export default function ShopEditView() {
     setLoaded(true);
   }, [shop.data, customMode.data, customMode.isLoading, loaded]);
 
+  // SHO-038: the setup card's links (/shops/mine#pickup, #photos, #questions) land on their part of the page once
+  // it has loaded. #add-item is its own screen (below).
+  const pageReady = loaded && !!myId.data;
+  useEffect(() => {
+    if (!pageReady || !SECTION_HASHES.has(location.hash)) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [pageReady, location.hash]);
+
   const groups = useMemo(() => categoryGroups(categories.data), [categories.data]);
   const FIELD_OF_FORM_KEY: Partial<Record<keyof Form, FieldKey>> = {
     name: "name", category: "category", about: "about", areaLabel: "area", offersSelling: "offers", offersQuotes: "offers",
@@ -202,11 +212,36 @@ export default function ShopEditView() {
     setFormError(null);
   };
 
+  /**
+   * The pin comes from the area (L50): the server rounds a home maker's to ~1 km.
+   * SHO-040 (deep audit 12-03): every save used to ask OpenStreetMap from the browser, and any miss (rate limit,
+   * outage, a neighborhood it didn't know) blocked the save and said the town was wrong. Now a save that changes
+   * nothing that moves the pin keeps the saved one, and a lookup uses lookUpAddress (Apple Maps on the server, then
+   * OpenStreetMap), which tells "no such place" from "the lookup couldn't answer".
+   */
+  const shopPin = async (): Promise<{ lat: number; lng: number }> => {
+    const area = form.areaLabel.trim();
+    const saved = myId.data ? shop.data : undefined;
+    if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront
+      && Number.isFinite(saved.pin_lat) && Number.isFinite(saved.pin_lng)) {
+      return { lat: saved.pin_lat, lng: saved.pin_lng };
+    }
+    const { lookUpAddress } = await import("@/lib/addressLookup");
+    const found = await lookUpAddress(`${area}, LA`);
+    if (found.status === "unavailable") {
+      throw Object.assign(new Error("area_lookup_unavailable"), { userMessage: t("shb.edit.areaLookupUnavailable") });
+    }
+    if (found.status === "not_found") {
+      throw Object.assign(new Error("invalid_location"), { userMessage: t("shb.edit.areaNotFound", { area }) });
+    }
+    // A shop's pin is a town-level point on purpose (never the street), so an approximate match is the right answer
+    // here, unlike a pickup address, where only a house-level point is kept.
+    return { lat: found.lat, lng: found.lng };
+  };
+
   const save = useMutation({
     mutationFn: async () => {
-      // The pin comes from the area (L50): the server rounds a home maker's to ~1 km.
-      const place = await geocodeAddress(`${form.areaLabel.trim()}, Louisiana`);
-      if (!place) throw new Error("invalid_location");
+      const pin = await shopPin();
       const id = await saveMyShop({
         name: form.name,
         about: form.about,
@@ -214,8 +249,8 @@ export default function ShopEditView() {
         parishesServed: form.parishes,
         areaLabel: form.areaLabel,
         storefront: form.storefront,
-        pinLat: place.latitude,
-        pinLng: place.longitude,
+        pinLat: pin.lat,
+        pinLng: pin.lng,
         offersSelling: form.offersSelling,
         offersQuotes: form.offersQuotes,
         sosNumber: form.sosNumber,
@@ -463,7 +498,7 @@ export default function ShopEditView() {
       </Button>
     )}
     {myId.data && (
-      <section className="space-y-2" aria-labelledby="shop-edit-photos">
+      <section id="photos" className="scroll-mt-20 space-y-2" aria-labelledby="shop-edit-photos">
         <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
         <div className="flex flex-wrap gap-2">
           <PhotoPicker label="Choose logo" kind="logo" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
@@ -559,11 +594,11 @@ export default function ShopEditView() {
       <UnsavedSectionsProvider onChange={onSectionsChange}>
       {formEl}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
+      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
       {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
-      {myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} /></div>}
+      {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} />}
       </UnsavedSectionsProvider>

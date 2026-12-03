@@ -4,7 +4,7 @@
  * to that item's row in the order sheet (scrolls to it, focuses its first live control). The owner's own page and a
  * paused shop show none, and neither does the signed-out public page (no order sheet there).
  *
- * @mutate src/components/shops/ShopView.tsx | <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={!s.mine && !s.paused} />} | <ShopItemsList shopId={s.id} reportable={!s.mine} />}
+ * @mutate src/components/shops/ShopView.tsx | <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />} | <ShopItemsList shopId={s.id} reportable={!s.mine} />}
  * SHO-154 (12-03): the card's "Order" now opens the item sheet (it starts at 1), shows only on items the order can
  * hold, and a download's card reads "Buy" (src/test/fixQueue1203/q1-02.test.tsx mounts it). goToOrderRow stays for
  * a direct jump to an item's row.
@@ -54,7 +54,9 @@ describe("S026: an item card's Order goes to that item's row in the order sheet"
   });
 
   it("is wired only on a visitor's view of an open shop, to rows the order sheet marks", () => {
-    expect(src("ShopView.tsx")).toMatch(/<ShopItemsList shopId=\{s\.id\} reportable=\{!s\.mine\} orderable=\{!s\.mine && !s\.paused\} \/>/);
+    // SHO-038: and only while the shop can take orders (it has a pickup address).
+    expect(src("ShopView.tsx")).toMatch(/<ShopItemsList shopId=\{s\.id\} reportable=\{!s\.mine\} orderable=\{canOrder\} \/>/);
+    expect(src("ShopView.tsx")).toMatch(/const canOrder = !s\.mine && !s\.paused && !ordersOff;/);
     expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable && sharesOrder \? setOpenId : undefined\}/);
     expect(src("ShopOrderSheet.tsx")).toMatch(/data-order-item=\{i\.id\}/);
     expect(src("ShopOrderOptions.tsx")).toMatch(/data-order-item=\{item\.id\}/);

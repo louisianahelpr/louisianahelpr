@@ -69,6 +69,9 @@ export interface ShopPage {
   /** SHO-322 (20261203154755): buyers can ask for a custom order (switch on, a pickup address and an open day).
    * Missing from an older server: read as unknown. */
   takes_custom?: boolean;
+  /** SHO-038 (12-03): the shop can take an order at all (it has a pickup address; the server refuses every order
+   * without one). Missing from an older server: read as unknown, so the page behaves as before. */
+  takes_orders?: boolean;
   paused: boolean;
   badges: ShopBadges;
   rating: number | null;

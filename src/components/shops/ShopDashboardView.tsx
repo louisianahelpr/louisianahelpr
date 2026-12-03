@@ -60,6 +60,7 @@ const SHOP_GROUP_KEY = { answer: "shb.dash.needsYou", make: "shb.dash.toMake", e
 import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import ShopSetupCard from "./ShopSetupCard";
 
 /**
  * A seller's order card title (Area 07 M3): the buyer's first name and the first item, "Ann · 2 × Pecan pralines",
@@ -206,6 +207,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       <div className="min-w-0 space-y-6">
         {/* SHO-004: "Shops is paused for now" while the switch is off and this shop still has an open order. */}
         <ShopsPausedNotice />
+        {/* SHO-038 (deep audit 12-03): the owner's setup steps, pickup address first, until each is done. */}
+        {!paused && <ShopSetupCard shopId={myId.data} />}
         {!paused && header?.(myId.data)}
         {/* Area 07 M5: the settings sat under every order with no way to them from the top; one link jumps there
             (from lg they are already in view in the side column). */}

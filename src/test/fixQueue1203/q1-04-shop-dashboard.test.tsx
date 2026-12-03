@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/shops/ShopDashboardPage.tsx |     <ShopsGate title={t("shb.tab.shop")} backTo="/shops" allowOpenOrders> |     <ShopsGate title={t("shb.tab.shop")} backTo="/shops">
  * @mutate src/pages/shops/ShopsPage.tsx | const OPEN_ORDER_TABS = ["orders", "shop"]; | const OPEN_ORDER_TABS = ["orders"];
- * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {!paused && header | {!paused && header
+ * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {/* SHO-038 | {/* SHO-038
  * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId, |     queryFn: fetchMyShopId,
  * @mutate src/components/shops/ShopDashboardView.tsx |       {!paused && <div className="min-w-0 space-y-6"> |       {<div className="min-w-0 space-y-6">
  * @mutate src/components/shops/ShopDashboardView.tsx |                       {!paused && (\n                        <Button | {true && (\n                        <Button

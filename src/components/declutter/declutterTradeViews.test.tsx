@@ -87,6 +87,8 @@ const state = {
   me: null as string | null,
   offers: [] as unknown[],
   cart: [] as unknown[],
+  /** DEC-122 (Q1-05 review 3): how many times the cart was read (declutter_my_cart). */
+  cartReads: 0,
   /** A2-8: cart lines the buyer removed (declutter_remove_cart_item). */
   removed: [] as string[],
   sent: [] as unknown[],
@@ -199,7 +201,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchMyActiveStrikes: async () => state.strikes,
   fetchMyActiveStrikeReasons: async () => [],
   fetchMyOffers: async () => state.offers,
-  fetchMyCart: async () => state.cart,
+  fetchMyCart: async () => { state.cartReads++; return state.cart; },
   // BUY-15: the cart's small photos (first photo per item).
   fetchPhotos: async (ids: string[]) => cartPhotos.filter((p) => ids.includes(p.item_id)),
   photoPublicUrl: (path: string) => `https://photos.test/${path}`, photoCardUrl: (path: string) => `https://photos.test/${path}`, CARD_PHOTO_PX: 480,
@@ -336,6 +338,7 @@ describe("Declutter slice 3 screens", () => {
     state.me = null;
     state.offers = [];
     state.cart = [];
+    state.cartReads = 0;
     state.sent = [];
     state.paid = [];
     state.opened = [];
@@ -1179,6 +1182,51 @@ describe("Declutter slice 3 screens", () => {
     await waitFor(() => expect(document.querySelector("[data-pay-waits-on]")?.textContent).toBe("The time to pay for this ran out, so Pay is off."),
       { timeout: 4000 });
     expect(pay).toBeDisabled();
+  });
+
+  // DEC-122 (fix queue 1203 Q1-05 review 3): one seller, two lines with different times. When line A's pay time ends with
+  // the cart open, A leaves the checkout and Pay stays on for line B (declutter_start_checkout leaves A out); the cart
+  // re-renders at that moment and is read again, instead of Pay going dead until a refocus.
+  // @mutate src/components/declutter/payWindow.ts |   return open.length > 0 ? open : [...lines]; |   return [...lines];
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   useTickAt(lineTimes, () => void cart.refetch()); |   useTickAt([], () => void cart.refetch());
+  // @mutate src/components/declutter/payWindow.ts |       onTickRef.current?.(); |       void 0;
+  it("DEC-122: a line whose pay time ends leaves its seller's checkout and Pay stays on for the line left", async () => {
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: new Date(Date.now() + 20 * 60_000).toISOString(), pay_until: new Date(Date.now() + 1500).toISOString(),
+      order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, source: "buy" };
+    const later = new Date(Date.now() + 24 * 3_600_000).toISOString();
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400, checkout_by: later, pay_until: later, source: "offer" }];
+    show(<CartView />);
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i1", "i2"]);
+    const before = pay.textContent;
+    const reads = state.cartReads;
+    await waitFor(() => expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i2"]),
+      { timeout: 4000 });
+    await waitFor(() => expect(state.cartReads).toBeGreaterThan(reads));
+    const after = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(after).toBeEnabled());
+    expect(after.textContent).not.toBe(before);
+    expect(document.querySelector("[data-pay-waits-on]")?.textContent ?? "").not.toContain("The time to pay for this ran out");
+  });
+
+  // DEC-122 review 3: line A on an open payment page (pay_until = its hold) next to line B added later. When A's hold
+  // ends with the cart open, A drops out at once and Pay comes back for B (start_checkout no longer sees A).
+  it("DEC-122: a line whose hold ends with the cart open leaves it then, and Pay works for the other line", async () => {
+    const soon = new Date(Date.now() + 1500).toISOString();
+    const later = new Date(Date.now() + 24 * 3_600_000).toISOString();
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: soon, pay_until: soon, order_id: "o1", order_status: "awaiting_payment", handover: "pickup", premium_cents: null, total_cents: null, source: "buy" };
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400, checkout_by: later, pay_until: later, order_id: null, order_status: null, handover: null }];
+    show(<CartView />);
+    await screen.findByRole("button", { name: /^Pay \$/ });
+    expect(document.querySelectorAll("[data-cart-line]")).toHaveLength(2);
+    await waitFor(() => expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i2"]),
+      { timeout: 4000 });
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect(document.querySelector("[data-pay-waits-on]")?.textContent ?? "").not.toContain("The time to pay for this ran out");
   });
 
   // DB-5 (owner 2026-10-30): a Buy now line (source "buy") is no strike; a checkout holding an accepted offer keeps it.

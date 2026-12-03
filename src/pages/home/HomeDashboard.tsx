@@ -50,7 +50,8 @@ import "@/lib/i18n/enSections";
 // Loaded the first time it opens, never with Home's first screen (AUD31-60, B61): it brings Sheet and Switch.
 // The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, last in the side column, so nothing moves.
 const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
-import { giftPromoShows } from "@/components/giftGuidesPromoGate";
+import { giftPromoShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
+import { isNativePlatform } from "@/lib/nativeInit";
 // Owner polish 11-20: Recent messages and Your active listings and jobs, under Your sections. Their own chunk, asked
 // only once the page has settled, so they never weigh on Home's first load (/home's critical-path budget).
 const HomeMoreRows = lazy(() => loadModule(() => import("./homeDashboard/HomeMoreRows")).then((m) => (m ? { default: m.default } : untilReload())));
@@ -189,6 +190,8 @@ function HomeDashboardScreen() {
   }, [user?.id, profileFirst]);
   const today = greetingDate(new Date(), lang);
   const [promoShows] = useState(() => giftPromoShows());
+  // FTU-0083: members who joined Dec 1-25 (most came from the giveaway) see the 25 Days strip first; website only.
+  const giveawayShows = useMemo(() => giveawayStripShows(user?.created_at, isNativePlatform), [user?.created_at]);
   const todoCount = summary.todos.length;
   const [extras, setExtras] = useState<FirstExtras | null>(firstExtras);
   useEffect(() => {
@@ -260,6 +263,7 @@ function HomeDashboardScreen() {
         {/* Owner 11-21 ("move this to under good evening lexi like one long strip"): the gift guides strip, right under the
             greeting (phone: the top of the page). Its chunk is lazy; its slot (56px phone, 48px from sm) is held from the first paint while it
             loads, so nothing under it moves. Guard: src/test/homeGiftStripAndSideBox1121.test.tsx. */}
+        {giveawayShows && <Suspense fallback={<div aria-hidden data-giveaway-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" kind="giveaway" /></Suspense>}
         {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" /></Suspense>}
 
         {/* Board 11 (desktop): TWO columns under the greeting from 1280px (below that the left column is

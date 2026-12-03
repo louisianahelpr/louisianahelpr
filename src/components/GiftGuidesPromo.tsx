@@ -2,13 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Gift, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GIFT_PROMO_KEY, giftPromoClosedBefore, giftPromoOver } from "./giftGuidesPromoGate";
+import { GIFT_PROMO_KEY, GIVEAWAY_PROMO_KEY, giftPromoClosedBefore, giftPromoOver, giveawayPromoClosedBefore } from "./giftGuidesPromoGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 
 /** The promo's words (owner 11-21: "remove picked by a Louisiana nurse"). */
 const GIFT_PROMO_TITLE_EN = "Holiday gift guides";
 const GIFT_PROMO_LINE_EN = "Gifts, deals and codes";
+/** FTU-0083: the 25 Days strip's words (Home only, for members who joined in December; see giveawayStripShows). */
+const GIVEAWAY_PROMO_TITLE_EN = "25 Days of Louisiana Giveaways";
+const GIVEAWAY_PROMO_LINE_EN = "See today's giveaway";
 /** Home's strip height: two short lines on a phone, one line from sm (Home holds the same slot while it loads). */
 const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
 
@@ -22,16 +25,17 @@ const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
  * chunk loads. Declutter keeps the card, LAST in its Browse list after the end card, so nothing below it moves.
  * Guard: src/test/giftGuidesPromo.test.tsx.
  */
-export default function GiftGuidesPromo({ where, now = new Date() }: { where: "home" | "declutter"; now?: Date }) {
-  const [closed, setClosed] = useState(giftPromoClosedBefore);
+export default function GiftGuidesPromo({ where, now = new Date(), kind = "guides" }: { where: "home" | "declutter"; now?: Date; kind?: "guides" | "giveaway" }) {
+  const giveaway = kind === "giveaway";
+  const [closed, setClosed] = useState(giveaway ? giveawayPromoClosedBefore : giftPromoClosedBefore);
   // Audit 11-30 High #8: the tile in the member's language (the guides page it opens is English).
-  const GIFT_PROMO_TITLE = wordInLang("yp.giftGuides", GIFT_PROMO_TITLE_EN);
-  const GIFT_PROMO_LINE = wordInLang("yp.giftGuidesLine", GIFT_PROMO_LINE_EN);
+  const GIFT_PROMO_TITLE = giveaway ? wordInLang("yp.giveawayStrip", GIVEAWAY_PROMO_TITLE_EN) : wordInLang("yp.giftGuides", GIFT_PROMO_TITLE_EN);
+  const GIFT_PROMO_LINE = giveaway ? wordInLang("yp.giveawayStripLine", GIVEAWAY_PROMO_LINE_EN) : wordInLang("yp.giftGuidesLine", GIFT_PROMO_LINE_EN);
   if (closed || giftPromoOver(now)) return null;
   const close = () => {
     setClosed(true);
     try {
-      window.localStorage.setItem(GIFT_PROMO_KEY, "1");
+      window.localStorage.setItem(giveaway ? GIVEAWAY_PROMO_KEY : GIFT_PROMO_KEY, "1");
     } catch {
       // storage blocked: closed for this visit only, which is all the member asked for here
     }
@@ -42,7 +46,7 @@ export default function GiftGuidesPromo({ where, now = new Date() }: { where: "h
       variant="ghost"
       size="iconCompact"
       onClick={close}
-      aria-label="Close the gift guides banner"
+      aria-label={giveaway ? "Close the giveaway banner" : "Close the gift guides banner"}
       data-gift-promo-close=""
       className="relative z-10 shrink-0 ctl-exit"
       style={{ color: "hsl(var(--muted-foreground))" }}
@@ -55,13 +59,13 @@ export default function GiftGuidesPromo({ where, now = new Date() }: { where: "h
       <aside
         aria-label={GIFT_PROMO_TITLE}
         data-gift-promo={where}
-        data-gift-promo-strip=""
+        data-gift-promo-strip={giveaway ? "giveaway" : ""}
         className={`relative flex ${GIFT_STRIP_HEIGHT} items-center gap-2.5 rounded-2xl border pl-3.5 pr-0.5`}
         // Holiday audit 1121 #30: the app's rose tint tokens (light and dark themes), not hard-coded hex.
         style={{ background: "hsl(var(--cat-tint-rose-bg))", borderColor: "hsl(var(--cat-tint-rose-fg) / 0.18)", color: "hsl(var(--foreground))" }}
       >
         <Gift className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--cat-tint-rose-fg))" }} aria-hidden />
-        <Link to="/gift-guides" className="flex min-w-0 flex-1 items-center gap-1.5 after:absolute after:inset-0 after:rounded-[inherit]" data-gift-promo-link="">
+        <Link to={giveaway ? "/25days" : "/gift-guides"} className="flex min-w-0 flex-1 items-center gap-1.5 after:absolute after:inset-0 after:rounded-[inherit]" data-gift-promo-link="">
           {/* At 375 the words did not fit one line ("Gifts, deals..." cut): two short lines on a phone, one from sm. */}
           <span className="min-w-0 text-ds-14 leading-tight">
             <span className="block truncate font-bold sm:inline" title={GIFT_PROMO_TITLE}>{GIFT_PROMO_TITLE}</span>

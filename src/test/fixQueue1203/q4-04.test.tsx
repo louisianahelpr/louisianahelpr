@@ -10,6 +10,9 @@
  * @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-free" data-testid="sponsor-free">{C.hero.free}</p> |         {null}
  * @mutate src/pages/sponsor/sponsor.css | .lh25-lineup-day.lh25-lineup-later { display: none; } | @media (max-width: 639.98px) { .lh25-lineup-day.lh25-lineup-later { display: none; } }
  * @mutate src/pages/sponsor/sponsor.css | a.lh25-lineup-brand::after { content: "↗" / ""; | a.lh25-lineup-brand::before { content: "";
+ * @mutate src/components/giftGuidesPromoGate.ts |   return todayIso(joined) >= GIVEAWAY_FIRST_DAY && !giveawayPromoClosedBefore(); |   return !giveawayPromoClosedBefore();
+ * @mutate src/components/giftGuidesPromoGate.ts |   if (native \|\| !joinedAt) return false; |   if (!joinedAt) return false;
+ * @mutate src/pages/home/HomeDashboard.tsx | <GiftGuidesPromo where="home" kind="giveaway" /> | <GiftGuidesPromo where="home" />
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import fs from "node:fs";
@@ -22,6 +25,8 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import type { SponsorPublicState, SponsorSignupPayload } from "@/lib/sponsor/types";
 import { NEXT_YEAR_NOTE, giveawaysOver, withNextYearNote } from "../../../supabase/functions/_shared/sponsorSignup";
 import { blankComments } from "../helpers/blankNonCode";
+import GiftGuidesPromo from "@/components/GiftGuidesPromo";
+import { GIVEAWAY_PROMO_KEY, giveawayStripShows } from "@/components/giftGuidesPromoGate";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -182,5 +187,50 @@ describe("Q4-04: /sponsor", () => {
     expect(document.getElementById("lh25-claim")?.textContent).toBe(C.claim.title);
     expect(document.getElementById("lh25-days")).not.toBeNull();
     expect(document.body.textContent).toContain(C.hero.deadline);
+  });
+});
+
+describe("Q4-04: Home", () => {
+  const dec3 = new Date(2026, 11, 3, 10);
+  it("FTU-0083: a member who joined in December sees the 25 Days strip on the website, Dec 1 to 25 only", () => {
+    window.localStorage.removeItem(GIVEAWAY_PROMO_KEY);
+    const joinedDec2 = new Date(2026, 11, 2, 9).toISOString();
+    expect(giveawayStripShows(joinedDec2, false, dec3)).toBe(true);
+    // Joined before December: not one of the giveaway's new members.
+    expect(giveawayStripShows(new Date(2026, 10, 20).toISOString(), false, dec3)).toBe(false);
+    // The iOS app waits for the owner's OK (Apple 5.3.2).
+    expect(giveawayStripShows(joinedDec2, true, dec3)).toBe(false);
+    // After Dec 25 nothing.
+    expect(giveawayStripShows(joinedDec2, false, new Date(2026, 11, 26, 10))).toBe(false);
+    expect(giveawayStripShows(null, false, dec3)).toBe(false);
+  });
+
+  it("FTU-0083: the strip says 25 Days, opens /25days in the gift strip's slot, and stays closed once closed", () => {
+    window.localStorage.removeItem(GIVEAWAY_PROMO_KEY);
+    const { container, unmount } = render(<MemoryRouter><GiftGuidesPromo where="home" kind="giveaway" now={dec3} /></MemoryRouter>);
+    const strip = container.querySelector('[data-gift-promo-strip="giveaway"]')!;
+    expect(strip).not.toBeNull();
+    expect(strip.className).toContain("h-14 sm:h-12");
+    expect(strip.textContent).toContain("25 Days of Louisiana Giveaways");
+    expect(strip.textContent).toContain("See today's giveaway");
+    expect(container.querySelector("[data-gift-promo-link]")?.getAttribute("href")).toBe("/25days");
+    fireEvent.click(container.querySelector("[data-gift-promo-close]")!);
+    expect(container.querySelector("[data-gift-promo]")).toBeNull();
+    expect(window.localStorage.getItem(GIVEAWAY_PROMO_KEY)).toBe("1");
+    expect(giveawayStripShows(new Date(2026, 11, 2).toISOString(), false, dec3)).toBe(false);
+    unmount();
+    window.localStorage.removeItem(GIVEAWAY_PROMO_KEY);
+    // Home draws it before the gift guides strip, lazily, with its slot held.
+    const home = blankComments(read("src/pages/home/HomeDashboard.tsx"));
+    const g = home.indexOf('<GiftGuidesPromo where="home" kind="giveaway" />');
+    expect(g).toBeGreaterThan(0);
+    expect(g).toBeLessThan(home.indexOf('<GiftGuidesPromo where="home" />'));
+    expect(home).toContain("giveawayStripShows(user?.created_at, isNativePlatform)");
+  });
+
+  it("FTU-0083: the strip's words are in English and Spanish", () => {
+    expect(read("src/lib/i18n/enYourPage.ts")).toContain('"yp.giveawayStrip": "25 Days of Louisiana Giveaways"');
+    expect(read("src/lib/i18n/esYourPage.ts")).toContain('"yp.giveawayStrip": "25 días de regalos en Luisiana"');
+    expect(read("src/lib/i18n/esYourPage.ts")).toContain('"yp.giveawayStripLine": "Mira el regalo de hoy"');
   });
 });

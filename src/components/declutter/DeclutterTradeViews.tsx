@@ -56,6 +56,7 @@ import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
 import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
+import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
 import { SalesWaiting } from "./DeclutterSalesWaiting";
@@ -104,32 +105,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * the drop-off address, the SERVER geocodes it and prices the trip ($6 + $1.50 per
  * road mile + size), and the Pay button carries that price.
  */
-function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: {
-  sellerId: string; itemsTotalCents: number; totalCents: number; porchOk: boolean; onBack: () => void;
-  /**
-   * Audit 11-10 F350 (High): the title of this seller's trade still waiting in the cart. declutter_start_checkout
-   * (20261103224955) links EVERY in_cart line of the seller into the paid order, and the swap_free_only trigger
-   * (20261108195151) then refuses it (trade_checkout_first), so Pay failed every time with only a toast. Pay is off
-   * and says why until the trade is confirmed, with a jump to its card.
-   */
-  tradeFirst?: string | null;
-  /** DEC-122: until when Pay works (payUntilOf); after it Pay is off and says so. */
-  payUntil?: string | null;
-  /** DEC-123: this buyer's open order with this seller (awaiting payment), whose page may carry a gift set aside. */
-  openOrderId?: string | null;
-  /** B-1: this checkout was just paid and the cart has not caught up: Pay stays off. */
-  held?: boolean;
-  /** Owner 2026-10-28: the ways every item in this checkout allows (null = older items: every way). */
-  ways?: Handover[] | null;
-  /** Q2427: the bundle discount on the paid items (0 when none); totalCents is already after it. */
-  discountCents?: number;
-  /** B110: an item of this checkout, to read the seller's pickup times (declutter_item_pickup_windows). */
-  itemId?: string | null;
-  /** A3-53: every item of this checkout, to mark the size the delivery is priced at before any quote. Shipping S3: and to ask whether all of them can ship. */
-  itemIds?: string[];
-  /** Board 161: how many items this one checkout covers (one service fee for all of them; owner 11-07 shows it as a line). */
-  itemCount?: number;
-}) {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const deliveryOpen = useFeature("declutter");

@@ -3,6 +3,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { StatusPill } from "./StatusPill";
 import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { GiftCardRow } from "./types";
+import { isSplitLeftover } from "./giftSplit";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { formatName } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function CreditCard({
   claiming = false,
   currentUserId,
   perspective = "received",
-  leftOverCents,
+  split,
 }: {
   credit: GiftCardRow;
   onRedeem?: (id: string) => void;
@@ -28,8 +29,8 @@ export function CreditCard({
   currentUserId?: string | null;
   /** "received" shows who it's from; "sent" shows who it went to. */
   perspective?: "received" | "sent";
-  /** FTU-1383: on a partly used gift, what its live leftover rows still hold, in cents. */
-  leftOverCents?: number;
+  /** FTU-1383: on a partly used gift, what it spent and what its leftover rows still hold, in cents. */
+  split?: { usedCents: number; leftCents: number } | null;
 }) {
   // AL-011: format the NAME, never the fallback ("A neighbor" split to "from A").
   // Q369: a NULL donor_id is a donor who deleted their account.
@@ -110,16 +111,16 @@ export function CreditCard({
             {subline}
           </p>
           {/* FTU-1383: a partial use splits the gift in two; each half says how it links to the other. */}
-          {perspective === "received" && credit.parent_credit_id && (
+          {perspective === "received" && isSplitLeftover(credit) && (
             <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-leftover="">
               {wordInLang("gc.leftOverFrom", `Left over from a gift card ${donorFirst} sent. The rest paid for a job or purchase.`, { who: donorFirst })}
             </p>
           )}
-          {perspective === "received" && !!leftOverCents && leftOverCents > 0 && (
+          {perspective === "received" && !!split && split.leftCents > 0 && (
             <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-used-left="">
               {(() => {
-                const used = `$${formatPriceExact(credit.amount * 1)}`;
-                const left = `$${formatPriceExact(leftOverCents / 100)}`;
+                const used = `$${formatPriceExact(split.usedCents / 100)}`;
+                const left = `$${formatPriceExact(split.leftCents / 100)}`;
                 return wordInLang("gc.usedLeft", `${used} used · ${left} left`, { used, left });
               })()}
             </p>

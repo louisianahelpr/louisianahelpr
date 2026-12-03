@@ -64,6 +64,7 @@ import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
 import { CreditCard } from "./giftCards/CreditCard";
+import { giftSplitSummary } from "./giftCards/giftSplit";
 import { EmptyState } from "./giftCards/EmptyState";
 import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton";
 import { RecipientPicker, type RecipientMatch } from "./giftCards/RecipientPicker";
@@ -180,11 +181,6 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   const listsLoading = loadingReceived || loadingDonated;
   // FTU-1382: a checkout that was never paid isn't a gift you sent.
   const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned");
-  // FTU-1383: what a partly used gift's live leftover rows still hold, in cents.
-  const leftOverCents = (id: string) =>
-    myReceived
-      .filter((c) => c.parent_credit_id === id && (c.status === "sent" || c.status === "available" || c.status === "reserved"))
-      .reduce((sum, c) => sum + Math.round(Number(c.amount) * 100), 0);
   useShowReceivedGifts(!listsLoading); // ?show=received (Post a Job's gift banner): scroll to the cards (A2-C26)
   // Q571: offline with nothing loaded is not "no gift cards". Telling someone
   // offline that their unredeemed gift cards do not exist is the false empty
@@ -557,7 +553,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     <CreditCard
                       key={credit.id}
                       credit={credit}
-                      leftOverCents={leftOverCents(credit.id)}
+                      split={giftSplitSummary(credit, myReceived)}
                       perspective="received"
                       currentUserId={user?.id ?? null}
                       onRedeem={handleUseGift} onShop={() => navigate("/declutter")}

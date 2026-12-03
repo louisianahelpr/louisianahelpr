@@ -492,6 +492,30 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         // The Giveaway reminders row (20261119200128) waits for its columns, like the Declutter and Shops groups.
         if (item.key === "giveaway_reminders" && !giveawayColumnsPresent(columns)) return null;
         const header = item.group && item.group !== rows[i - 1]?.group ? <NotificationGroupHeader key={`group-${item.group}`} title={item.group} /> : null;
+        // FTU-0507 (audit 12-3): the poster-side rows sit inside the Jobs group, not floating after Job reminders:
+        // quote reminders right after "Job offers", the saved-Helpr nudge (a push-only opt-in) right after "Helpr's progress".
+        if (item.key === "new_offers") return (
+          <Fragment key={item.key}>
+            {header}
+            {renderRow(item)}
+            <QuoteRemindersRow
+              loaded={loaded}
+              savingKey={savingKey}
+              checked={prefs.email_quote_reminders && emailMasterEnabled}
+              onToggle={() => toggle("email_quote_reminders")}
+              disabled={locked || !emailMasterEnabled || !columns.email_quote_reminders}
+              dimmed={!emailMasterEnabled}
+              saving={saving}
+            />
+          </Fragment>
+        );
+        if (item.key === "work_status") return (
+          <Fragment key={item.key}>
+            {header}
+            {renderRow(item)}
+            <SavedHelprNudgeCard prefs={prefs} toggle={toggle} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
+          </Fragment>
+        );
         return item.key !== "messages" ? <Fragment key={item.key}>{header}{renderRow(item)}</Fragment> : (
         <Fragment key={item.key}>
           {header}
@@ -511,19 +535,6 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         );
       })}
       {!loadFailed && <JobRemindersGroup prefs={prefs} loaded={loaded} savingKey={savingKey} locked={locked} columnsReady={(key) => columns[key]} onToggle={(key) => void toggle(key)} />}
-
-      {/* Saved-Helpr availability nudges (notificationPreferences/SavedHelprNudgeCard.tsx): a standalone push-only opt-in. */}
-      <SavedHelprNudgeCard prefs={prefs} toggle={toggle} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
-
-      <QuoteRemindersRow
-        loaded={loaded}
-        savingKey={savingKey}
-        checked={prefs.email_quote_reminders && emailMasterEnabled}
-        onToggle={() => toggle("email_quote_reminders")}
-        disabled={locked || !emailMasterEnabled || !columns.email_quote_reminders}
-        dimmed={!emailMasterEnabled}
-        saving={saving}
-      />
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}

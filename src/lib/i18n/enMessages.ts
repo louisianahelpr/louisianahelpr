@@ -39,7 +39,7 @@ export const enMessages = {
   "msg.tryOtherPinned": "Try a different name or keyword, or clear the search to see all pinned threads.",
   "msg.tryOtherHidden": "Try a different name or keyword, or clear the search to see all archived threads.",
   "msg.bulkBar": "Bulk archive action bar",
-  "msg.tapToSelect": "Tap to select",
+  "msg.tapToSelect": "Tap up to 3 conversations",
   "msg.nSelected": "{n} of {max} selected",
   "msg.hideN": "Archive {n} selected conversations",
   "msg.hideOne": "Archive 1 selected conversation",
@@ -145,7 +145,7 @@ export const enMessages = {
   "msg.sendFailed": "Message didn't go through — tap it to try again.",
   "msg.editBody": "Changes are visible to the other person, and the message is marked as edited.",
   "msg.editBodyLeft": "Changes are visible to the other person, and the message is marked as edited. Editable for {left} more.",
-  "msg.hiddenNote": "Archived threads stay here until you restore them or a new message brings them back. Very old ones may take a refresh to appear.",
+  "msg.hiddenNote": "Archived conversations stay here until you restore them or a new message brings them back.",
   "msg.filterArchived": "Archived",
   "msg.archive": "Archive",
   "msg.deleteForMe": "Delete for me",
@@ -236,6 +236,10 @@ export const enMessages = {
   "msg.st.Awaiting approval": "Awaiting approval",
   "msg.st.Expired": "Expired",
   "msg.st.Closed": "Closed",
+  "msg.onlineNow": "Online now",
+  "msg.hiddenUnread1": "1 unread conversation is hidden by the Active filter. Show all",
+  "msg.hiddenUnreadN": "{n} unread conversations are hidden by the Active filter. Show all",
+  "msg.selectCap": "You can select up to {n} conversations.",
 } as const;
 
 addEnglish(enMessages);

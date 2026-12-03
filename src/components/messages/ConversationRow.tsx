@@ -464,7 +464,7 @@ const ConversationRowBase = ({
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-ds-11 font-semibold"
                     style={{ background: "hsl(var(--bark) / 0.12)", color: "hsl(var(--bark))" }}
                   >
-                    Louisiana Helpr team
+                    Louisiana Helpr Team
                   </span>
                 </p>
               ) : (

@@ -24,7 +24,7 @@ export const enScreens = {
   "chat.searchShort": "Search",
   "chat.searchNoun": "conversations",
   // F480 (audit 11-10): the field finds job titles too, and the placeholder says so.
-  "chat.searchHint": "Search names, jobs and messages",
+  "chat.searchHint": "Search names and jobs",
   "chat.closeSearch": "Close search",
   "chat.loadFailed": "We couldn't load your messages.",
   "chat.emptyTitle": "No messages yet",

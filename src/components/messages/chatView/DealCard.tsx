@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { jobStartTimeLabel } from "@/lib/jobDate";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -259,7 +259,8 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
     otherFirst,
     approveLeft: approveDue ? hoursLeft(Date.parse(job.helper_completed_at!) + hoursToMs(APPROVAL_WINDOW_HOURS)) : null,
   });
-  const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue;
+  const canFold = hasMessages && !stage.waitingOnYou && !approveDue;
+  const folded = canFold && !showProgress;
   const Icon = getCategoryIcon(job.category);
   const open = () =>
     navigate(
@@ -318,7 +319,16 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
             </Button>
           </div>
         ) : (
-          <div className="min-w-0 flex-1 text-ds-14">{step && <NextStep value={step} compact />}</div>
+          <div className="min-w-0 flex-1 text-ds-14">
+            {step && <NextStep value={step} compact />}
+            {/* FTU-0485: the opened tracker folds back, instead of holding phone height until the member leaves. */}
+            {canFold && (
+              <Button type="button" variant="ghost" size="sm" data-deal-collapse="" aria-expanded onClick={() => setShowProgress(false)} className="-ml-3 text-muted-foreground">
+                {t("cp.hideProgress")}
+                <ChevronUp className="ml-1 h-4 w-4" aria-hidden />
+              </Button>
+            )}
+          </div>
         )}
         <Button
           type="button"

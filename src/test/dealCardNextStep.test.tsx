@@ -3,7 +3,7 @@
  * "Open job". The card uses the shared next-step line (jobNextStep / NextStep, as the job page) with the window left,
  * and the green action on its right.
  *
- * @mutate src/components/messages/chatView/DealCard.tsx |           <div className="min-w-0 flex-1 text-ds-14">{step && <NextStep value={step} compact />}</div> |           <div className="min-w-0 flex-1 text-ds-14" />
+ * @mutate src/components/messages/chatView/DealCard.tsx |             {step && <NextStep value={step} compact />}\n |             \n
  * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")} |           {t("msg.dc.openJob")}
  * Audit 11-30 High #5: the card's details line is the Browse row's one line (category, place, day, time), not the date.
  * @mutate src/components/messages/chatView/DealCard.tsx |               category={job.category}\n | 

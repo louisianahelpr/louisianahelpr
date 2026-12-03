@@ -63,6 +63,7 @@ export const enChatParts = {
   "cp.ot.date": "Date: {day}",
   "cp.safetyLabel": "Safety",
   "cp.thumbsFailed": "Couldn't load image previews — your messages are intact.",
+  "cp.hideProgress": "Hide progress",
 } as const;
 
 addEnglish(enChatParts);

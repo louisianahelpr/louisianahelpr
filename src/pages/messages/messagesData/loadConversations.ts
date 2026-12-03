@@ -384,7 +384,7 @@ export async function fetchConversations(
     // Q262: the deleted-account thread says so plainly.
     otherUserName: otherDeleted ? FORMER_MEMBER_LABEL : other?.name || UNRESOLVED_PERSON,
     otherUserAvatarUrl: other?.avatarUrl ?? null,
-    jobTitle: jobMap.get(v.jobId)?.title || threadTitles.get(v.jobId) || "a job",
+    jobTitle: jobMap.get(v.jobId)?.title || threadTitles.get(v.jobId) || "Untitled job",
     jobPhotoUrl: jobMap.get(v.jobId)?.photo ?? null,
     jobId: v.jobId,
     jobStatus: jobMap.get(v.jobId)?.status ?? null,
@@ -515,7 +515,7 @@ export async function buildDeepLinkPlaceholder(
       ? FORMER_MEMBER_LABEL
       : resolved?.name || UNRESOLVED_PERSON,
     otherUserAvatarUrl: resolved?.avatarUrl ?? null,
-    jobTitle: jobRes.data?.title || threadTitles.get(deepLinkJobId) || "a job",
+    jobTitle: jobRes.data?.title || threadTitles.get(deepLinkJobId) || "Untitled job",
     jobId: deepLinkJobId,
     jobStatus: jobRes.data?.status ?? null,
     jobExpired: jobRes.data ? jobIsExpiredListing(jobRes.data) : false,

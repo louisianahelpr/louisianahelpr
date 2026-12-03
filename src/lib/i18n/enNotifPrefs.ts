@@ -52,7 +52,7 @@ export const enNotifPrefs = {
   "np.d.declutter_refunds": "Refund requests, reported problems and strikes. Refund receipts are always emailed.",
   "np.d.declutter_price_drops": "An item you watch got cheaper or free.",
   "np.d.declutter_wanted": "Your Wanted posts and saved Declutter searches.",
-  "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in the bell; push and email are off unless you turn them on.",
+  "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
   "np.d.shops_orders": "New orders, accepts, ready and handovers, payments, refunds and custom orders.",
   "np.d.shops_messages": "New messages in a shop chat.",
   "np.d.shops_updates": "Your shop's settings and Shops strikes.",
@@ -69,7 +69,7 @@ export const enNotifPrefs = {
   "np.pushOnly": "Push-only, no email version",
   "np.test.label": "Send a test",
   "np.test.unknown": "Couldn't check your devices — we'll still test by email and in-app.",
-  "np.test.none": "No devices registered — we'll test by email and in-app instead.",
+  "np.test.none": "Push isn't on for this phone yet, so the test comes by email and to your Inbox.",
   "np.test.one": "Push to 1 registered device, plus email and in-app.",
   "np.test.many": "Push to {n} registered devices, plus email and in-app.",
   "np.test.button": "Test",
@@ -170,6 +170,7 @@ export const enNotifPrefs = {
   "np.jr.d.dayof_crew": "The day before a crew job you're on.",
   "np.jr.l.dayof_crew_poster": "Your crew comes tomorrow",
   "np.jr.d.dayof_crew_poster": "The day before a crew you hired comes.",
+  "np.g.News": "News",
 } as const;
 
 addEnglish(enNotifPrefs);

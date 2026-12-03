@@ -193,7 +193,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/CategoryDrillDown.tsx": ["Hobbies and fun"],
   "src/pages/home/HomeDashboard.tsx": ["SmsPhonePrompt"],
   "src/components/messages/ConversationList.tsx": ["Escape"],
-  "src/components/messages/ConversationRow.tsx": ["Louisiana Helpr team", "Enter", "Spacebar", "ConversationRow"],
+  "src/components/messages/ConversationRow.tsx": ["Louisiana Helpr Team", "Enter", "Spacebar", "ConversationRow"],
   "src/components/messages/chatView/ChatTimeline.tsx": ["ChatTimeline"],
   // Report tags and a thrown Error the member never reads (userFacingError shows the t() fallback).
   "src/pages/auth/Signup.tsx": ["Account creation failed", "Signup.captureLead", "Signup.completeProfile", "Signup.createAccountAndFinish"],

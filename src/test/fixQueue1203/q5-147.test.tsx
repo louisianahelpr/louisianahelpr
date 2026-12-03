@@ -227,3 +227,43 @@ describe("Q5-147", () => {
     expect(src("src/components/sections/SectionCreateFab.tsx")).toMatch(/setCreateSheetOpen/);
   });
 });
+
+describe("Q5-147 review round 2", () => {
+  it("FTU-0163: GateSheet's buttons keep the page the guest was on", async () => {
+    const { GateSheet } = await import("@/components/mobileNav/GateSheet");
+    const seen: string[] = [];
+    const Spy = () => { const l = useLocation(); seen.push(l.pathname + l.search); return null; };
+    const renderAt = () =>
+      render(
+        <MemoryRouter initialEntries={["/jobs/abc?tab=map"]}>
+          <Routes>
+            <Route path="/jobs/:id" element={<GateSheet open onOpenChange={() => {}} />} />
+            <Route path="*" element={<Spy />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+    renderAt();
+    fireEvent.click(screen.getByRole("button", { name: "Create free account" }));
+    expect(seen.at(-1)).toBe(`/signup?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
+    cleanup();
+    renderAt();
+    fireEvent.click(screen.getByRole("button", { name: "I already have an account" }));
+    expect(seen.at(-1)).toBe(`/login?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
+  });
+
+  it("FTU-1142: docs/OPEN.md lists the dead illustrations and unreachable branches", () => {
+    const open = raw("docs/OPEN.md");
+    const line = open.split("\n").find((l) => l.includes("Dead code to remove (FTU-1142")) ?? "";
+    for (const v of ["`inbox`", "`notifications`", "`reviews`", "`saved`", "0 callers", "PostedJobsTab.tsx", "AppliedJobsTab.tsx"]) {
+      expect(line).toContain(v);
+    }
+  });
+
+  it("FTU-0094: NpsPrompt's comment matches the stable onClose CompletionPrompts passes", () => {
+    const nps = raw("src/components/feedback/NpsPrompt.tsx");
+    expect(nps).not.toMatch(/fresh inline arrow every render/);
+    expect(nps).not.toMatch(/not made in this comment-only pass/);
+    expect(nps).toMatch(/useCallback-stable onClose \(closeNps, FTU-0094\)/);
+    expect(src("src/components/CompletionPrompts.tsx")).toMatch(/onClose=\{closeNps\}/);
+  });
+});

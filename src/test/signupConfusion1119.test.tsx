@@ -194,7 +194,9 @@ describe("CLASS: a join / sign up / create account / get started control never r
     expect(nav.slice(linkOpen, join)).toMatch(/to="\/signup"/);
     const gate = blankComments(readFileSync("src/components/mobileNav/GateSheet.tsx", "utf8"));
     const create = gate.indexOf("Create free account");
-    expect(gate.slice(gate.lastIndexOf("<Button", create), create)).toMatch(/navigate\("\/signup"\)/);
+    // FTU-0163: the gate now keeps the guest's page via signupUrlFor, which only ever returns a /signup URL.
+    expect(gate.slice(gate.lastIndexOf("<Button", create), create)).toMatch(/navigate\(signupUrlFor\(here\)\)/);
+    expect(gate.slice(gate.lastIndexOf("<Button", create), create)).not.toMatch(/\/login/);
   });
 });
 

@@ -366,4 +366,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.rp.noAccount": "No necesita una cuenta. Si todavía no está en Louisiana Helpr, solo escriba su correo.",
   "gc.rp.tapName": "Toque un nombre para elegir a esa persona.",
   "gc.processing": "Su regalo se está procesando. Aparecerá aquí en breve.",
+  "sec.sendAgain": "Enviar de nuevo",
 };

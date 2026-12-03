@@ -145,7 +145,7 @@ export const WelcomeDripStep2Email = ({
   </BaseLayout>
 )
 
-/** Day 7 — "Four tips from neighbors who use Helpr a lot" (F168). */
+/** Day 7 — "Four tips for your first job or sale" (F168, FTU-0131: we wrote the tips, so no "from neighbors"). */
 export const WelcomeDripStep3Email = ({
   greetingName,
   dashboardUrl,
@@ -158,7 +158,7 @@ export const WelcomeDripStep3Email = ({
     {/* F168 (owner's message review 11-09): it spoke only to Helprs while tips 1-3 were poster advice (owner rule: never
         role-based), "through the platform" was jargon and "Start Now" went nowhere in particular. */}
     <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
-      Tips from the community
+      Four tips for your first job or sale
     </Heading>
     <Text className="e-text" style={textStyle}>
       Hey {greetingName || 'there'}, four things that make every job and sale go smoothly:
@@ -179,7 +179,7 @@ export const WelcomeDripStep3Email = ({
     </ol>
     <BrandButton href={dashboardUrl} label="Open Louisiana Helpr" widthPx={240} />
     <Text className="e-text" style={textStyle}>
-      Questions? Write to us at admin@louisianahelpr.com.
+      Questions? Write to us at admin@louisianahelpr.com. - Louisiana Helpr
     </Text>
   </BaseLayout>
 )
@@ -200,8 +200,8 @@ export const ReEngagementEmail = ({
       See what's open near you
     </Heading>
     <Text className="e-text" style={textStyle}>
-      Hi {greetingName || 'there'}, whether you need a hand or want to earn, Louisiana Helpr shows what's open
-      near you.
+      Hi {greetingName || 'there'}, there's work to pick up, help to hire, and things to buy or sell near you on
+      Louisiana Helpr.
     </Text>
     {/* F495 (audit 11-10): the app's own words, no "feed"; the button names where it goes. */}
     <BrandButton href={dashboardUrl} label="See open jobs" widthPx={200} />
@@ -240,7 +240,7 @@ export const SignupLeadReminderEmail = ({
     </Heading>
     <Text className="e-text" style={textStyle}>
       You started signing up for Louisiana Helpr but didn't finish. It only takes a minute to
-      pick up where you left off, then you can post a job or find local work.
+      finish. Then you can hire help, find work, or buy and sell with neighbors.
     </Text>
     {/* F474 (audit 11-10): sentence-case button, a sign-off. */}
     <BrandButton href={signupUrl} label="Finish signing up" widthPx={220} />

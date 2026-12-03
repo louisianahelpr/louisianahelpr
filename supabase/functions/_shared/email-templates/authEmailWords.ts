@@ -92,14 +92,15 @@ export const MAGIC_LINK_WORDS = {
   en: {
     preheader: 'Your Louisiana Helpr code',
     heading: 'Your Louisiana Helpr code',
-    body: "Enter this code in the app to confirm it's you:",
-    footer: "This code expires soon. If you didn't ask for it, you can ignore this email; nothing changes without the code.",
+    // FTU-0028: this code is only ever sent to confirm deleting the account (src/lib/deleteAccountReauth.ts).
+    body: 'Enter this code to confirm you want to delete your Louisiana Helpr account:',
+    footer: "This code expires soon. Didn't ask to delete your account? Ignore this email; nothing changes without the code.",
   },
   es: {
     preheader: 'Su código de Louisiana Helpr',
     heading: 'Su código de Louisiana Helpr',
-    body: 'Escriba este código en la app para confirmar que es usted:',
-    footer: 'Este código vence pronto. Si no lo pidió, puede ignorar este correo; nada cambia sin el código.',
+    body: 'Escriba este código para confirmar que quiere borrar su cuenta de Louisiana Helpr:',
+    footer: 'Este código vence pronto. ¿No pidió borrar su cuenta? Ignore este correo; nada cambia sin el código.',
   },
 } as const
 

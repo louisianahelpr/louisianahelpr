@@ -389,6 +389,7 @@ export const enAccount = {
   "gc.rp.noAccount": "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.",
   "gc.rp.tapName": "Tap a name to choose them.",
   "gc.processing": "Your gift is processing. It will show here shortly.",
+  "sec.sendAgain": "Send again",
 } as const;
 
 addEnglish(enAccount);

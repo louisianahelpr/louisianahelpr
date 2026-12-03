@@ -9,11 +9,13 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link, useInRouterContext } from "react-router-dom";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchOrderPickupWindows } from "@/lib/declutter/handover";
 import { fetchSamePickupSlot, fetchTaskPickupWindows } from "@/lib/helprTasks/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { pickupDays, porchWindowDays, windowsSummary } from "@/lib/declutter/pickupSlots";
+import { orderWhen } from "@/lib/declutter/timeLeft";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -97,6 +99,33 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
       </div>
       {actions}
     </div>
+  );
+}
+
+/**
+ * DEC-158 / FTU-1144 (fix queue 12-03 Q1-06 review): the SELLER of a paid pickup (door, meetup or porch) the buyer has
+ * not booked, when the seller's own times leave nothing to book before the pickup deadline. The buyer can only book
+ * inside those times (declutter_book_pickup), so the seller is told now, with a way to add a time, instead of first
+ * hearing of it in the day-7 cancel notice. The same read and the same slot rule as the buyer's PickupSlotPicker, so
+ * the line shows exactly when the buyer sees "None of the seller's pickup times are open". Says nothing while loading,
+ * on a failed read, before the read is deployed, or when any time is open.
+ */
+export function SellerNoOpenTimes({ orderId, porch = false }: { orderId: string; porch?: boolean }) {
+  useLanguage();
+  const inRouter = useInRouterContext();
+  const q = useQuery({ queryKey: ["declutter", "order-pickup-windows", orderId], queryFn: () => fetchOrderPickupWindows(orderId) });
+  const latest = q.data?.latestPickupAt ?? null;
+  const none = useMemo(() => {
+    if (!q.data || !latest) return false;
+    const slotDays = porch ? porchWindowDays : pickupDays;
+    return slotDays(q.data.windows, Date.now(), Date.parse(latest)).length === 0;
+  }, [q.data, latest, porch]);
+  if (!none || !latest) return null;
+  return (
+    <p className="text-sm" data-testid="declutter-seller-no-open-times">
+      {t("dbk.sellerNoTimes", { by: orderWhen(latest) })}{" "}
+      {inRouter && <Link to="/declutter/settings" className="link-standard underline font-semibold" data-add-pickup-time="">{t("dbk.addPickupTime")}</Link>}
+    </p>
   );
 }
 

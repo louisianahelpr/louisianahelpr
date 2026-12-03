@@ -11,11 +11,11 @@ import { join, resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
-// @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |        AND b.slot_start <= now() + interval '60 minutes' |        AND b.slot_start <= now() + interval '6 hours'
-// @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |        AND b.reminded_slot_start IS DISTINCT FROM b.slot_start\n |
-// @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |    VALUES ('error', 'declutter pickup reminder failed for one booking', |    VALUES ('info', 'declutter pickup reminder failed for one booking',
+// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND b.slot_start <= now() + interval '60 minutes' |        AND b.slot_start <= now() + interval '6 hours'
+// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND b.reminded_slot_start IS DISTINCT FROM b.slot_start\n |
+// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |    VALUES ('error', 'declutter pickup reminder failed for one booking', |    VALUES ('info', 'declutter pickup reminder failed for one booking',
 // @mutate supabase/migrations/20261031181404_declutter_notices_name_the_item_sweep_remind_task.sql |   IF EXISTS (SELECT 1 FROM public.profiles o WHERE o.user_id = p_other AND o.is_seed) |   IF false
-// @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |        AND o.status = 'paid'\n |
+// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.status = 'paid'\n |
 // @mutate supabase/migrations/20261031181404_declutter_notices_name_the_item_sweep_remind_task.sql |         'type', 'declutter_pickups', 'link', public.declutter_notice_link(p_link)) |         'type', 'system_alert', 'link', public.declutter_notice_link(p_link))
 // @mutate supabase/migrations/20261027205028_declutter_pickup_reminders.sql |     PERFORM cron.schedule('declutter-pickup-reminders', '4-59/5 * * * *', |     PERFORM cron.schedule('declutter-pickup-reminders', '0 * * * *',
 

@@ -68,8 +68,12 @@ serve(async (req) => {
     const skipFeeGate = true;
     // Where Stripe sends the member back: an in-app path only (a leading "/",
     // never "//" or a scheme), else Home. Home opens the ID sheet on idv=complete.
+    // FTU-0765/FTU-1457: a page's own query is percent-encoded and can carry "+"
+    // (URLSearchParams spaces), commas (/post-job?haulAway=a,b) or ":"; those are
+    // allowed, up to 500 characters. A leading "/" not followed by "/" or "\\"
+    // still keeps it on our own origin.
     const rawReturn = (body as { return_path?: unknown })?.return_path;
-    const returnPath = typeof rawReturn === "string" && /^\/(?![\/\\])[A-Za-z0-9/_\-?=&.]*$/.test(rawReturn) && rawReturn.length <= 200
+    const returnPath = typeof rawReturn === "string" && /^\/(?![\/\\])[A-Za-z0-9/_\-?=&.%+,:~]*$/.test(rawReturn) && rawReturn.length <= 500
       ? rawReturn
       : "/home";
     const returnWithFlag = `${returnPath}${returnPath.includes("?") ? "&" : "?"}idv=complete`;

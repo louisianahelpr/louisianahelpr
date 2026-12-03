@@ -192,8 +192,10 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       {/* Spec v2 rebuild (audit 2026-10-21): the one card; no rust wash, no
           olive double border (olive is for actions, and the code is not one). */}
       <div className="rounded-[20px] liquid-glass p-6 space-y-4 text-center">
-        {/* Audit 11-10 W5 F466: the rule reads ABOVE the code ("Signed up 2" beside "Total earned $0" asked why). */}
-        <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {/* Audit 11-10 W5 F466: the rule reads ABOVE the code ("Signed up 2" beside "Total earned $0" asked why).
+            V-386 (fix queue 12-3 Q4-09): it was 12px gray, the smallest text on the page, so people skipped the one
+            line that says what the page offers. Now 16px ink, with the $5 in bold at 20px. */}
+        <p data-referral-rule="" className="font-sans leading-snug text-ds-16" style={{ color: "hsl(var(--ink-deep))" }}>
           {/* "Up to 5 friends ($25 max)" was wrong for exactly the users this
               program creates. `enforce_referral_cap` counts a user's
               referrer_bonus AND first_job_bonus rows against one cap of 5, so
@@ -202,7 +204,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               by running the live trigger in PGlite: the referrer topped out at
               $25 across 5 credits and the 6th was silently suppressed. The
               enforced ceiling is the dollar figure, so that is what we state. */}
-          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-semibold not-italic" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
+          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
         </p>
         <p className="text-ds-13 font-sans text-muted-foreground">
           {wordInLang("ref.yourCode", "Your referral code")}

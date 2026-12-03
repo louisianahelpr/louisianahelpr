@@ -348,6 +348,24 @@ export const enAccount = {
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
   "ref.step4": "Cash out directly to your Stripe account",
+  // Fix queue 12-3 Q4-09: Edit profile, Licenses, Password for social-only members.
+  "pef.phonePrivate": "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.",
+  "pef.bioHint": "A sentence or two works best",
+  "pef.bioCount": "{n} characters",
+  "pef.upToPhotos": "Up to {n} photos",
+  "pef.addPhoto": "Add photo",
+  "pef.previewTitle": "Save before you preview?",
+  "pef.previewBody": "Preview shows your saved profile. Your new edits aren't saved yet.",
+  "pef.saveAndPreview": "Save and preview",
+  "pef.keepEditing": "Keep editing",
+  "cred.loadFailedTitle": "We couldn't load your documents.",
+  "cred.loadFailedBody": "Anything you sent is still on file.",
+  "sec.addPw": "Add a password",
+  "sec.addPwBody": "We'll email a link to set one, so you can also sign in with your email.",
+  "sec.setOne": "Set one",
+  "sec.addPwAria": "Email me a link to set a password",
+  "sim.setUp": "Set up",
+  "sim.setUpAria": "Set up a password",
 } as const;
 
 addEnglish(enAccount);

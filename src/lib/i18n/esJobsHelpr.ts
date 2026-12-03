@@ -188,4 +188,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ss.on": "Avisos activados",
   "jh.ss.off": "Avisos desactivados",
   "jh.ss.delete": "Eliminar búsqueda guardada",
+  // Fix queue 12-3 Q4-09 (FTU-1739).
+  "jh.a.unsaved": "Guarde su horario abajo para mostrar cuándo está disponible. O actívelo por {n} horas ahora.",
+  "jh.a.suggested": "Este es un horario sugerido. Toque Guardar disponibilidad para usarlo.",
+  "jh.a.save": "Guardar disponibilidad",
 };

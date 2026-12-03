@@ -196,6 +196,10 @@ export const enJobsHelpr = {
   "jh.ss.on": "Notifications on",
   "jh.ss.off": "Notifications off",
   "jh.ss.delete": "Delete saved search",
+  // Fix queue 12-3 Q4-09 (FTU-1739): a Helpr who never saved their hours.
+  "jh.a.unsaved": "Save your hours below to show when you're available. Or turn on for {n} hours now.",
+  "jh.a.suggested": "These are suggested hours. Tap Save availability to use them.",
+  "jh.a.save": "Save availability",
 } as const;
 
 addEnglish(enJobsHelpr);

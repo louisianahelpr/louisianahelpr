@@ -9,7 +9,7 @@
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | const idUnderWay = idOn && (view === "checking" \|\| view === "with_team"); | const idUnderWay = true;
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     phone.trim() |     ""
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | Neighbors see &ldquo;{formatName(`${firstName} ${lastName}`)}&rdquo; | Neighbors see &ldquo;{`${firstName} ${lastName}`}&rdquo;
- * @mutate src/components/profile/ProfileEditForm.tsx |             onClick={() => navigate(memberProfilePath(profile.user_id))} |             onClick={() => navigate(`/profile`)}
+ * @mutate src/components/profile/ProfileEditForm.tsx |     else navigate(memberProfilePath(profile.user_id)); |     else navigate(`/profile`);
  * @mutate src/components/profile/ProfileEditForm.tsx |         <TrustMarksCard profile={profile} phone={profile?.phone ?? ""} /> |
  */
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
@@ -108,7 +108,8 @@ describe("the edit form (board 41)", () => {
   });
 
   it("Preview opens the profile as neighbors see it", () => {
-    inRouter(<ProfileEditForm {...props} />);
+    // Nothing changed against the saved profile: unsaved edits ask first (fix queue 12-3 FTU-0593, q4-09.test.tsx).
+    inRouter(<ProfileEditForm {...props} profile={P({ idv_status: "verified", location: "Delcambre", zip_code: "70528" })} />);
     fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     expect(at).toBe("/user/u-1");
   });

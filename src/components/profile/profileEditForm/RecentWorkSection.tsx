@@ -1,6 +1,7 @@
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { Loader2, ImagePlus, X } from "lucide-react";
 import { MAX_PORTFOLIO } from "./usePortfolio";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface RecentWorkSectionProps {
   /** DOM id so the profile-completion checklist can scroll here. */
@@ -41,7 +42,8 @@ export function RecentWorkSection({
         <h2 className="text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
           Recent work
         </h2>
-        <span className="text-ds-11 text-muted-foreground">{portfolioUrls.length}/{MAX_PORTFOLIO}</span>
+        {/* V-378 (fix queue 12-3 Q4-09): "0/6" alone never said what it counted. */}
+        <span data-portfolio-limit="" className="text-ds-13 text-muted-foreground">{wordInLang("pef.upToPhotos", `Up to ${MAX_PORTFOLIO} photos`, { n: MAX_PORTFOLIO })}</span>
       </div>
       {/* One paragraph, ONE typeface. The emphasis span used to carry
           `not-italic font-sans`, so the sentence broke mid-paragraph from
@@ -54,7 +56,9 @@ export function RecentWorkSection({
         Photos of work you've done, shown on your public profile.
         {" "}<span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>Photos save automatically.</span>
       </p>
-      <div className="grid grid-cols-3 gap-2">
+      {/* V-378: on a computer the three columns made one empty "Add photo" box about 340px square, read as a broken
+          image. Six tiles of at most 140px in one row there; three across on a phone, as before. */}
+      <div data-portfolio-grid="" className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2">
         {portfolioUrls.map((url, i) => (
           <div key={url} className="relative aspect-square rounded-2xl overflow-hidden border border-border/60 group">
             <img
@@ -84,7 +88,7 @@ export function RecentWorkSection({
             type="button"
             onClick={() => portfolioInputRef.current?.click()}
             disabled={portfolioUploading}
-            className="aspect-square rounded-2xl flex items-center justify-center p-3"
+            className="aspect-square rounded-2xl flex items-center justify-center p-2 sm:p-3"
           >
             {/* Inset dashed affordance, not a full-bleed tile — reads as "add"
                 rather than a same-size peer of the actual photo thumbnails. */}
@@ -93,8 +97,8 @@ export function RecentWorkSection({
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <ImagePlus className="w-4 h-4" />
-                  <span className="text-ds-10 font-sans font-medium">Add photo</span>
+                  <ImagePlus className="w-6 h-6" aria-hidden />
+                  <span data-portfolio-add="" className="text-ds-13 font-sans font-semibold">{wordInLang("pef.addPhoto", "Add photo")}</span>
                 </>
               )}
             </div>

@@ -786,7 +786,6 @@ export const es: Record<MsgKey, string> = {
   "postJob.gift.taxChecking": "Revisando…",
   "postJob.gift.taxAtPayment": "Se calcula al pagar",
   "postJob.gift.taxOnly": "Su regalo cubre el trabajo. El impuesto de venta sobre el trabajo de ${amount} se paga con tarjeta en la siguiente página.",
-  "postJob.gift.taxPartial": "Su regalo de ${gift} cubre casi todo este trabajo. Usted paga la diferencia de ${due} más el impuesto de venta sobre el trabajo de ${amount}, con tarjeta en la siguiente página.",
   "postJob.gift.taxTooSmall": "El impuesto de venta de este trabajo es muy poco para cobrarlo con tarjeta, así que una tarjeta de regalo no lo puede pagar sola. Suba un poco el pago del trabajo.",
   "postJob.gift.leftover": "Los otros ${amount} siguen siendo suyos como una nueva tarjeta de regalo.",
   "postJob.gift.taxPartial2": "Su regalo de ${gift} cubre parte de este trabajo. Usted paga la diferencia de ${due} más el impuesto de venta sobre el trabajo de ${amount}, con tarjeta en la siguiente página.",

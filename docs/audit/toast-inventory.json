@@ -17357,7 +17357,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 591,
+      "line": 603,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17367,7 +17367,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 600,
+      "line": 612,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17377,7 +17377,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 616,
+      "line": 628,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17387,7 +17387,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 622,
+      "line": 634,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17397,7 +17397,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 762,
+      "line": 787,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -17407,7 +17407,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 846,
+      "line": 871,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17496,7 +17496,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 889,
+      "line": 914,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17510,7 +17510,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 911,
+      "line": 936,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17524,7 +17524,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 944,
+      "line": 970,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -17534,7 +17534,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 969,
+      "line": 996,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17548,7 +17548,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1154,
+      "line": 1183,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17568,7 +17568,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1222,
+      "line": 1262,
       "kind": "toast.error",
       "title": {
         "form": "literal",

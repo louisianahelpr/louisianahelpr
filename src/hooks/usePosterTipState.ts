@@ -13,7 +13,7 @@ export type PosterTipAnswer = {
 /**
  * JOB-363: the poster's own tip state for (job, member): their tips rows for that pair (RLS: the tipper reads their
  * own tips) and the job's budget and completed_at, with their profile's automatic-tip settings. Null while loading or
- * when disabled. A failed read answers 'ask' (the surface's old behaviour: the tip is offered, never a claim that a
+ * when disabled (enabled = false). A failed read answers 'ask' (the surface's old behaviour: the tip is offered, never a claim that a
  * tip was sent).
  */
 export function usePosterTipState(jobId: string, helperId: string | null | undefined, enabled = true): PosterTipAnswer | null {
@@ -35,7 +35,9 @@ export function usePosterTipState(jobId: string, helperId: string | null | undef
       };
     },
   });
-  if (!on) return null;
+  if (!enabled) return null;
+  // No signed-in member or no member to tip: nothing to read, so the surface asks by hand as before.
+  if (!on) return { state: "ask", autoDollars: null };
   // A failed read, a missing job row or no profile: the surface asks by hand as before (never claims a tip was sent).
   if (isError || (data && (!data.job || !profile))) return { state: "ask", autoDollars: null };
   if (!data || !data.job || !profile) return null;

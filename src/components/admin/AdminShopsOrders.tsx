@@ -466,7 +466,7 @@ function ProblemSides({ p }: { p: Problem }) {
             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} />
           </div>
         )}
-        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">No drop-off photo from the Helpr.</p>}
+        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">The Helpr sent no photo at drop-off.</p>}
       </div>
       {single.viewer}
     </section>

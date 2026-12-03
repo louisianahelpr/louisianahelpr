@@ -36,6 +36,13 @@ export type SeriesCardJob = {
   budget?: number | string | null;
   /** Category key: a taxable one's later visits are charged sales tax too (JOBS-28). */
   category?: string | null;
+  /** FTU-0398: the first visit's stamped fee and tax and the fee-model stamps, for one visit's total (seriesVisitTotal). */
+  customer_fee_amount?: number | string | null;
+  sales_tax_amount?: number | string | null;
+  helper_fee_flat_cents?: number | string | null;
+  helper_fee_percent?: number | string | null;
+  poster_fee_flat_cents?: number | string | null;
+  platform_fee_percent?: number | string | null;
   // Q1254: the place and details an agreed change request proposes to replace.
   description?: string | null;
   location?: string | null;

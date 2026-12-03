@@ -5,9 +5,9 @@
 //
 // Red first (2026-10-29) against origin/main 1a38dea437: no such line rendered.
 //
-// @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) : null; |   const seriesMoney = null;
+// @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category), visitTotal) : null; |   const seriesMoney = null;
 // JOBS-28: a taxable category's card adds "plus its sales tax" (charge-recurring-visits taxes each later visit).
-// @mutate src/pages/posts/PostedJobSeriesControls.tsx | seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) | seriesMoneySentence(budget, visits)
+// @mutate src/pages/posts/PostedJobSeriesControls.tsx | seriesMoneySentence(budget, visits, hasTaxableLine(job.category), visitTotal) | seriesMoneySentence(budget, visits, false, visitTotal)
 // @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const running = !job.series_ended_on && job.status !== "cancelled" && seriesHasFutureVisit(job); |   const running = true;
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

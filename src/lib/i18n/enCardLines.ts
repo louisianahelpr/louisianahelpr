@@ -140,6 +140,7 @@ export const enCardLines = {
   "cl.passedRepostName": "Confirm window passed. {name} didn't confirm, so it's being reposted",
   "cl.passedRepost": "Confirm window passed. It's being reposted to other Helprs",
   "cl.helprNoReply": "No reply, so support checks it",
+  "cl.firstVisitDone": "First visit done",
 } as const;
 
 addEnglish(enCardLines);

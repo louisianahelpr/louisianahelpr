@@ -59,6 +59,8 @@ export interface ActivityEmptyStateProps {
   onClearSearch?: () => void;
   /** V-132: a link asked for the poster's quote requests (?quotes=1) and they have none. */
   noQuoteRequests?: boolean;
+  /** V-130: how many jobs the member was hired on and finished (the Working tab's Done count). */
+  workingDoneCount?: number;
 }
 
 export function ActivityEmptyState({
@@ -76,6 +78,7 @@ export function ActivityEmptyState({
   onSelectStatusFilter,
   onClearSearch,
   noQuoteRequests = false,
+  workingDoneCount = 0,
 }: ActivityEmptyStateProps) {
   // Q1586(c): the "Post a Job" pointer is greyed out under 18; a tap says why.
   const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
@@ -230,8 +233,9 @@ export function ActivityEmptyState({
              is clearing the search. */
           /* With matches in another bucket the jump is safe again: it reads
              the SEARCH counts, so it lands on the matches it names. */
-          /* V-130: a Helpr with Working jobs who opened Posted's Done is taken to the jobs they did. */
-          bucketEmpty && appliedAppsCount > 0 ? (
+          /* V-130: a Helpr with done Working jobs who opened Posted's Done is taken to the jobs they did. Only a job
+             they were hired on and finished counts: an application never hired would open an empty Working > Done. */
+          bucketEmpty && workingDoneCount > 0 ? (
             <BarkPillButton onClick={() => onNavigate("/jobs?tab=working&filter=done")}>
               {wordInLang("jw.emptyDoneWorking", "See jobs you've done")}
             </BarkPillButton>

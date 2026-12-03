@@ -1,7 +1,7 @@
 import { SeriesStrip } from "@/pages/posts/SeriesStrip";
 import { SeriesDatesForJob, type SeriesCardJob } from "@/components/series/JobSeriesCardControls";
 import { recurringVisitDates, seriesHasFutureVisit } from "@/lib/recurringSchedule";
-import { seriesMoneySentence, seriesVisitPaidByHand } from "@/lib/seriesMoneyCopy";
+import { seriesMoneySentence, seriesVisitPaidByHand, seriesVisitTotal } from "@/lib/seriesMoneyCopy";
 import { hasTaxableLine } from "@/lib/salesTax";
 
 /**
@@ -19,7 +19,10 @@ export function PostedJobSeriesControls({ job, userId }: { job: SeriesCardJob; u
   // JOB-523: visit 1 completing does not end the series; it runs while a later visit is still ahead.
   const running = !job.series_ended_on && job.status !== "cancelled" && seriesHasFutureVisit(job);
   const budget = Number(job.budget ?? 0);
-  const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) : null;
+  // FTU-0398: $300+ is decided on one visit's TOTAL (budget + fee + tax), as the cron and Review decide it, never the
+  // budget alone: a $280 visit whose fee and tax reach $300 is parked for the poster to tap Pay.
+  const visitTotal = seriesVisitTotal(job);
+  const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category), visitTotal) : null;
   return (
     <>
       {!job.parent_job_id && (
@@ -33,7 +36,7 @@ export function PostedJobSeriesControls({ job, userId }: { job: SeriesCardJob; u
           canEnd={!!job.recurring_helper_id && job.status !== "cancelled"}
           jobTitle={job.title}
           userId={userId}
-          paidByHand={seriesVisitPaidByHand(budget)}
+          paidByHand={seriesVisitPaidByHand(visitTotal)}
         />
       )}
       {seriesMoney && (

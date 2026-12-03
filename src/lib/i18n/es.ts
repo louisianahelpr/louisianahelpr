@@ -815,4 +815,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.referralAdded": "Código de referido agregado. Usted y su amigo reciben $5 cada uno cuando los dos terminen un trabajo o una venta o compra en Declutter.",
   "profileGate.referralNoSuchCode": "No encontramos el código de referido de su amigo. Revíselo con su amigo y agréguelo en la página de referidos.",
   "profileGate.referralOwnCode": "Ese es su propio código de referido. Compártalo con sus amigos.",
+  "chat.emptyBody": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí.",
+  "chat.emptyBodyDeclutter": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí. Los chats sobre artículos de Declutter también aparecen aquí.",
+  "chat.postJob": "Publicar un trabajo",
 };

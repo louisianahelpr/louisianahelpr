@@ -57,4 +57,10 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.date": "Fecha: {day}",
   "cp.safetyLabel": "Seguridad",
   "cp.thumbsFailed": "No pudimos cargar las vistas previas de las imágenes; sus mensajes están intactos.",
+  "cp.chip.pending_approval.poster": "Hecho · Aprobar",
+  "cp.chip.pending_approval.helpr": "Hecho · Esperando aprobación",
+  "cp.ht.title": "Acuerden cómo recogerlo",
+  "cp.ht.aboutMore": "Sobre \u201c{title}\u201d y {n} más",
+  "cp.ht.empty": "Aún no hay mensajes. Diga cómo podría recogerlo.",
+  "cp.ht.sellerHeading": "Compradores que preguntan cómo recoger un artículo",
 };

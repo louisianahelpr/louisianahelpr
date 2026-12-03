@@ -63,6 +63,14 @@ export const enChatParts = {
   "cp.ot.date": "Date: {day}",
   "cp.safetyLabel": "Safety",
   "cp.thumbsFailed": "Couldn't load image previews — your messages are intact.",
+  // JOB-548: the tracker's word, then what this person does next.
+  "cp.chip.pending_approval.poster": "Done · Approve",
+  "cp.chip.pending_approval.helpr": "Done · Awaiting approval",
+  // FTU-0821: the handover chat says which item it's about, in plain words.
+  "cp.ht.title": "Work out how to get it",
+  "cp.ht.aboutMore": "About \u201c{title}\u201d and {n} more",
+  "cp.ht.empty": "No messages yet. Say how you could get it.",
+  "cp.ht.sellerHeading": "Buyers asking how to get an item",
 } as const;
 
 addEnglish(enChatParts);

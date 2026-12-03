@@ -16,7 +16,7 @@
  * @mutate src/pages/info/NotFound.tsx | letterSpacing: "-0.015em" }}>{copy.title}</h1> | letterSpacing: "-0.015em" }}>Error 404</h1>
  * @mutate src/lib/requireOnline.ts |   toast.error(offlineMessage); |   toast.error(OFFLINE_MESSAGE);
  * @mutate src/pages/messages/messagesData/sendHandlers.ts |     if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return false; |     if (!requireOnline()) return false;
- * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.cta", "Get alerts on this phone") | wordInLang("np.push.cta", "Turn on app notifications")
+ * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.ctaWeb", "Get alerts in this browser") | wordInLang("np.push.ctaWeb", "Turn on app notifications")
  * @mutate src/components/messages/ConversationList.tsx |         placeholder={`${t("chat.searchHint")}…`} |         placeholder={`${t("chat.search")}…`}
  * @mutate src/components/profile/ProfileEditForm.tsx |               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>\n |
  */
@@ -101,7 +101,7 @@ describe("audit 11-10: the chat's offline toast says the message is kept (F473)"
 describe("audit 11-10: Notifications push row (F454)", () => {
   it("the button says what you get", () => {
     render(<PushDeviceHint />);
-    expect(screen.getByRole("button", { name: "Get alerts on this phone" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Get alerts in this browser" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Turn on app notifications" })).toBeNull();
   });
 });

@@ -236,6 +236,14 @@ export const enMessages = {
   "msg.st.Awaiting approval": "Awaiting approval",
   "msg.st.Expired": "Expired",
   "msg.st.Closed": "Closed",
+  // JOB-547: say before the chat closes, and give a way to the job after.
+  "msg.closed.notice": "This chat closed 24 hours after the job was finished. You can still read everything here. Need help with this job? Open the job and tap the help icon at the top.",
+  "msg.closed.viewJob": "View job",
+  "msg.closes.inHours": "This chat closes in {n} h, 24 hours after the job was finished.",
+  "msg.closes.soon": "This chat closes in under an hour, 24 hours after the job was finished.",
+  // JOB-551: ask before you accept a direct offer.
+  "msg.offer.askNamed": "Message {name}",
+  "msg.offer.ask": "Ask a question first",
 } as const;
 
 addEnglish(enMessages);

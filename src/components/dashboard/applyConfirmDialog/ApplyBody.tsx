@@ -528,6 +528,12 @@ export function ApplyBody({
           gets plain flow: no sticky, no negative margin, no shadow, and the
           row's own `pb` is the only thing under the button. */}
       {underAge && <AgeGateNote kind="apply" className="pt-2" />}
+      {/* JOB-141 (12-03): the street address comes after the Helpr accepts (owner 2026-11-20), said where they apply.
+          It sits ABOVE the button, so nothing is stranded under the CTA on a sheet that fits
+          (e2e/happy-path/apply-sticky-overlap.spec.ts: under it the gap measured 50.9px, over the 48px cap). */}
+      <p className="pt-2 font-sans text-ds-12 text-muted-foreground" data-apply-addr-when="">
+        {wordInLang("jh.ap.addrAfterAccept", "You'll get the street address after you accept the job.")}
+      </p>
       <div className="flex gap-1.5 pt-2">
         {/* Same primitive and surface as every other primary CTA in the app,
             JobDetailFooter's included — one button, one set of effects: the glossy
@@ -555,10 +561,6 @@ export function ApplyBody({
           </span>
         </Button>
       </div>
-      {/* JOB-141 (12-03): the street address comes after the Helpr accepts (owner 2026-11-20), said where they apply. */}
-      <p className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-apply-addr-when="">
-        {wordInLang("jh.ap.addrAfterAccept", "You'll get the street address after you accept the job.")}
-      </p>
       </div>
     </div>
   );

@@ -38,7 +38,8 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
  */
 function heldWords(h: NonNullable<HomeMoney["held"]>): { label: string; caption: string } {
   if (h.only) {
-    return { label: t("mt.heldFor", { title: h.only.title }), caption: t("mt.paidToAfter", { name: h.only.helper ?? t("mt.yourHelpr") }) };
+    // V-083 (fix queue 12-03): "Held for <job>" read oddly; it says who holds the money and that it is safe.
+    return { label: t("mt.holdingFor", { title: h.only.title }), caption: t("mt.getsPaidAfter", { name: h.only.helper ?? t("mt.yourHelpr") }) };
   }
   return {
     label: h.jobs === 1 ? t("mt.heldForOneJob") : t("mt.heldForJobs", { n: h.jobs }),
@@ -151,9 +152,16 @@ function MoneyTile({ kind, span, label, cents, caption, stack, disabled = false,
       {/* Design audit area 02 #23 (11-18): the tile opens You › Money but looked like a plain card; the chevron says
           it goes somewhere. Not drawn where the tile is not a control (openKind). */}
       {!disabled && <ChevronRight data-money-chevron aria-hidden className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />}
-      <span className="text-ds-13 text-muted-foreground pr-5">{label}</span>
-      {/* M12 (iOS audit 11-16): a zero amount is the neutral ink; rust is for money that is really moving or held. */}
-      <span data-money-amount className="text-ds-24 font-bold tabular-nums leading-tight" style={{ color: cents === 0 ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }}>{amount}</span>
+      <span className="text-ds-13 text-muted-foreground pr-5">
+        {/* V-083 (fix queue 12-03): a small lock on the held payment says the money is kept safe. Drawn here, not a lucide
+            import, so Home's shared icon chunks do not move (critical-path budget). */}
+        {kind === "held" && <svg data-money-lock aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline-block h-3.5 w-3.5 -mt-0.5 align-middle"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>}
+        {label}
+      </span>
+      {/* M12 (iOS audit 11-16): a zero amount is the neutral ink; rust is for money that is really moving.
+          V-083 (fix queue 12-03): the poster's held payment is the neutral ink too: in rust it read like a debt or an
+          error (design rules: burnt sienna is only for to-do dots and alerts). */}
+      <span data-money-amount className="text-ds-24 font-bold tabular-nums leading-tight" style={{ color: cents === 0 || kind === "held" ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }}>{amount}</span>
       <span className="text-ds-13 text-muted-foreground leading-snug">{caption}</span>
       {stack && stack.waitingCents > 0 && (
         <span data-money-stack="waiting" className="mt-2 flex justify-between gap-2 text-ds-13">

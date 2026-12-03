@@ -55,7 +55,7 @@ export function countLine(parts: ReadonlyArray<readonly [number, string, string?
 
 /**
  * The Jobs and Declutter cards' lines with their live counts (owner request 2026-11-01): Jobs keeps "N need you" when
- * something needs the member, otherwise "N open near you"; Declutter says "N items near you". A count that is 0 or
+ * something needs the member, otherwise "N near you"; Declutter says "N for sale" (V-079: short enough not to cut off). A count that is 0 or
  * not in yet keeps the card's current line (its own counts, or the invitation), so a card never looks empty and the
  * line only changes once, when the count arrives.
  */
@@ -65,11 +65,11 @@ export function sectionCardLines(
   near: { jobs?: number; declutter?: number },
 ): { jobs: string | null; declutter: string | null } {
   // Design audit r2 #37: in the reader's language ("241 items near you" was English in Spanish).
-  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openNear", `${near.jobs} open near you`, { n: near.jobs! }) : null;
+  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openNear", `${near.jobs} near you`, { n: near.jobs! }) : null;
   const declutterNear = (near.declutter ?? 0) > 0
     ? near.declutter === 1
-      ? wordInLang("home.c.itemNear", `${near.declutter} item near you`, { n: 1 })
-      : wordInLang("home.c.itemsNear", `${near.declutter} items near you`, { n: near.declutter! })
+      ? wordInLang("home.c.itemNear", `${near.declutter} for sale`, { n: 1 })
+      : wordInLang("home.c.itemsNear", `${near.declutter} for sale`, { n: near.declutter! })
     : null;
   return { jobs: jobsNear ?? current.jobs, declutter: declutterNear ?? current.declutter };
 }
@@ -175,6 +175,8 @@ export function useHomeSummary(user: SupaUser | null) {
       // Q2706 (B98): the to-do reads have not answered yet, so Next up cannot say "all caught up" (a false empty
       // state that then jumped to "Next up · 1 of 9", half of /home's layout shift). A failed read is not loading.
       todosLoading: todosLoading && !(posted.loadError || applied.loadError),
+      // FTU-0077 (fix queue 12-03): a to-do read failed, so an empty list means nothing; Needs you says it could not check.
+      todosFailed: !!(posted.loadError || applied.loadError),
       todos,
       // Page settle /home at 375 (builder3g-1115 handoff, shift 2): the section chips' "near you" counts are asked after
       // the page settles, so they land late and a longer line wrapped a chip onto a new row. True until each count the

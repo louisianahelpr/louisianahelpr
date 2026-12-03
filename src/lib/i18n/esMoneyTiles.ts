@@ -36,4 +36,6 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.pf.invalid_account_number": "El número de cuenta no es correcto.",
   "mt.pf.invalid_currency": "La cuenta bancaria no puede recibir dólares estadounidenses.",
   "mt.pf.no_account": "El banco no encontró esa cuenta.",
+  "mt.holdingFor": "Guardamos esto seguro para {title}",
+  "mt.getsPaidAfter": "{name} recibe el pago cuando usted confirme que el trabajo está hecho",
 };

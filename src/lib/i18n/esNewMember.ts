@@ -16,4 +16,6 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.ns.forSale": "En venta cerca de usted",
   "home.ns.free": "Gratis",
   "home.ns.seeAll": "Ver todo",
+  "home.gs.skills": "Elija lo que puede hacer",
+  "home.gs.skillsSub": "Así quienes publican trabajos lo encuentran y le ofrecen trabajo.",
 };

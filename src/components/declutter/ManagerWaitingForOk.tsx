@@ -4,6 +4,8 @@
  * Approve. Approve needs her own tax statements (she attests herself; the manager never does, lead 11-01 5:13 PM) and
  * posts the listing as hers (declutter_manager_approve). Nothing shows when nothing is waiting. Lazy-loaded behind
  * the declutter_manager switch (ManagerWaitingForOkGate in DeclutterHomeView).
+ * DEC-516 (fix queue 12-03): the manager can only send drafts that already exist (often her own), so the intro says
+ * the manager SENT them, never that the manager wrote them.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +17,8 @@ import { userFacingError } from "@/lib/userFacingError";
 import { approveManagerDraft, fetchWaitingDrafts, sendManagerDraftBack, useMyManagerGrants } from "@/lib/declutter/managerMode";
 import { TaxStatementsCheck } from "./declutterUi";
 import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const WAITING_DRAFTS_KEY = ["declutter", "manager-waiting"] as const;
 
@@ -52,7 +56,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
       <h2 id="manager-waiting-title" className="text-base font-semibold">Waiting for your OK</h2>
       {/* NextStep: what the seller does now. */}
       <p className="mt-1 text-ds-13 text-muted-foreground" data-next-step="">
-        {manager} wrote {rows.length === 1 ? "this listing" : `these ${rows.length} listings`} for you. Next: {ticked ? "" : "tick the statements below, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
+        {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })} Next: {ticked ? "" : "tick the statements below, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
       </p>
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (

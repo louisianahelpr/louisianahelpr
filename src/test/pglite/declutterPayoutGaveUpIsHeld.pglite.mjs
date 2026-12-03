@@ -7,6 +7,8 @@
  *
  *   node src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs                    # AFTER: migration applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs # RED: the bodies before it
+ *   NEW_MIGRATION=gate_any node src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs
+ *     # RED for part 3: the manager queue as 20261203170617 left it (any settled hold unblocks the manager's share)
  *
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (PGLITE_DIR).
  */
@@ -89,6 +91,8 @@ if (!MODE) {
 // seller's gave-up payout by hand. RED: NEW_MIGRATION=skip runs the manager queue body before 20261203170617
 // (20261111211749), which never offers the manager row again once the seller row has review_held_at set.
 const MGR_FILE = "20261203170617_manager_share_after_seller_settled_by_hand.sql";
+// Part 3 (DEC-274 second review, 20261203175351): only a seller row that gave up unblocks the manager's share by itself.
+const GATE_FILE = "20261203175351_manager_share_waits_unless_gave_up.sql";
 function newestBodyBefore(name, before) {
   const re = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi");
   let found = null;
@@ -131,7 +135,9 @@ INSERT INTO public.profiles (user_id, stripe_account_id) VALUES ('${id(800)}', '
 // Four orders, each with a seller payout and a manager share that is due now (the manager just finished payout setup).
 // 1: seller gives up at 12, staff settle by hand off Stripe.  2: same, settled with a tr_ id.
 // 3: seller gives up on "charge is not whole" and is still held.  4: seller row ordinary 'pending' (unchanged).
-for (const n of [1, 2, 3, 4]) {
+// 5 (part 3): seller row held for another reason ('banned'), then settled by hand: the manager's share still waits.
+// 6 (part 3): seller gives up, staff settle by hand, but a refund on the order is held for review: still waits.
+for (const n of [1, 2, 3, 4, 5, 6]) {
   await db2.query(`INSERT INTO public.declutter_orders (id, buyer_id, stripe_payment_intent_id) VALUES ($1, $2, $3)`, [id(100 + n), id(700), `pi_${n}`]);
   await db2.query(`INSERT INTO public.declutter_payouts (id, status, attempts) VALUES ($1, $2, $3)`, [id(200 + n), n === 4 ? "pending" : "failed", n === 4 ? 0 : 11]);
   await db2.query(`INSERT INTO public.declutter_manager_payouts (id, status, attempts, next_attempt_at, order_id, seller_id, manager_id, amount_cents, seller_payout_id)
@@ -139,20 +145,26 @@ for (const n of [1, 2, 3, 4]) {
 }
 await db2.exec(readFileSync(MIG + NEW_FILE, "utf8"));
 await db2.exec(newestBodyBefore("admin_payout_settle_by_hand", NEW_FILE));
-if (MODE) await db2.exec(newestBodyBefore("declutter_manager_payouts_due", MGR_FILE));
-else for (let i = 0; i < 3; i++) await db2.exec(readFileSync(MIG + MGR_FILE, "utf8"));
+if (MODE === "gate_any") await db2.exec(readFileSync(MIG + MGR_FILE, "utf8"));
+else if (MODE) await db2.exec(newestBodyBefore("declutter_manager_payouts_due", MGR_FILE));
+else for (let i = 0; i < 3; i++) { await db2.exec(readFileSync(MIG + MGR_FILE, "utf8")); await db2.exec(readFileSync(MIG + GATE_FILE, "utf8")); }
 
 const due = async () => new Set((await db2.query(`SELECT payout_id FROM public.declutter_manager_payouts_due(50)`)).rows.map((r) => r.payout_id));
 const sellerGivesUp = (n, err) => db2.query(`SELECT public.declutter_payout_executed($1, NULL, false, $2)`, [id(200 + n), err]);
 await sellerGivesUp(1, "insufficient balance");
 await sellerGivesUp(2, "account restricted");
 await sellerGivesUp(3, "charge is not whole (refunded)");
+await sellerGivesUp(6, "insufficient balance");
+await db2.query(`UPDATE public.declutter_payouts SET status = 'held_for_review', review_held_at = now(), review_reason = 'banned: seller account banned' WHERE id = $1`, [id(205)]);
+await db2.query(`INSERT INTO public.declutter_refunds (order_id, stripe_payment_intent_id, reason, status) VALUES ($1, 'pi_6', 'refund_request', 'held_for_review')`, [id(106)]);
 let d = await due();
 check("while the seller's gave-up payout is held, the manager's share waits", !d.has(id(301)) && !d.has(id(302)) && !d.has(id(303)));
 check("an ordinary pending seller row does not block the manager's share", d.has(id(304)));
 await db2.exec(`SET test.uid = '${id(900)}'`);
 await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'other: paid by bank transfer', 4500, 'paid her by bank')`, [id(201)]);
 await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'tr_handpaid2', 4500, 'sent from the dashboard')`, [id(202)]);
+await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'other: paid by check', 4500, 'paid after the ban review')`, [id(205)]);
+await db2.query(`SELECT public.admin_payout_settle_by_hand('declutter', $1, 'other: paid by bank transfer 6', 4500, 'paid her by bank')`, [id(206)]);
 await db2.exec(`RESET test.uid`);
 const s1 = await db2.query(`SELECT status, review_held_at FROM public.declutter_payouts WHERE id = $1`, [id(201)]);
 check("staff settled the seller row by hand (review_held_at stays set)", s1.rows[0].status === "settled_by_hand" && s1.rows[0].review_held_at !== null, s1.rows[0].status);
@@ -160,6 +172,8 @@ d = await due();
 check("after the seller is settled by hand, the manager's share is offered again", d.has(id(301)));
 check("after the seller is settled with a tr_ id ('succeeded'), the manager's share is offered again", d.has(id(302)));
 check("a seller row still held on 'charge is not whole' keeps the manager's share waiting", !d.has(id(303)));
+check("part 3: a seller row held for another reason ('banned') and settled by hand keeps the manager's share waiting", !d.has(id(305)));
+check("part 3: a gave-up seller row settled by hand still waits while a refund on the order is held", !d.has(id(306)));
 if (!MODE) {
   const acl = (await db2.query(`SELECT proacl::text AS a FROM pg_proc WHERE proname = 'declutter_manager_payouts_due'`)).rows[0].a;
   check("declutter_manager_payouts_due: only service_role may run it", /service_role=X/.test(acl) && !/authenticated=X/.test(acl) && !/anon=X/.test(acl) && !/[{,]=X/.test(acl), acl);

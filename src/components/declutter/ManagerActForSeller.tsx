@@ -5,6 +5,8 @@
  *   - questions with no answer: an answer box (answer_question; the buyer sees "<Manager> (helping <Seller>)");
  *   - drafts: Send to <Seller> for OK (submit_for_approval). The manager never posts: the seller approves each one from
  *     her "Waiting for your OK" list (owner 11-01 5:05 PM), and the server refuses a change while she is deciding.
+ *     DEC-516 point b (fix queue 12-03): a draft waiting for her says so (no button), and one she sent back shows her
+ *     note (overview.submissions, 20261203175352).
  * Every call goes through declutter_manage, which checks the grant and the part on the server.
  */
 import { useState } from "react";
@@ -15,6 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatPrice } from "@/lib/declutter/distance";
 import { userFacingError } from "@/lib/userFacingError";
 import { manageForSeller, type ManagedOverview, type ManagerGrant } from "@/lib/declutter/managerMode";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 type Props = { g: ManagerGrant; o: ManagedOverview; refresh: () => void };
 
@@ -56,7 +60,9 @@ function QuestionRow({ g, q, title, refresh }: Props & { q: ManagedOverview["que
   );
 }
 
-function DraftRow({ g, item, refresh }: Props & { item: ManagedOverview["items"][number] }) {
+function DraftRow({ g, o, item, refresh }: Props & { item: ManagedOverview["items"][number] }) {
+  const sub = o.submissions?.find((s) => s.item_id === item.id);
+  const seller = g.seller_first_name;
   const submit = useMutation({
     mutationFn: () => manageForSeller(g.seller_id, "submit_for_approval", { item_id: item.id }),
     onSuccess: () => { toast(`Sent to ${g.seller_first_name}.`); refresh(); },
@@ -64,8 +70,18 @@ function DraftRow({ g, item, refresh }: Props & { item: ManagedOverview["items"]
   });
   return (
     <li className="flex flex-wrap items-center gap-3 py-2" data-act-draft={item.id}>
-      <p className="min-w-[12rem] flex-1 truncate text-ds-14">{item.title}</p>
-      <Button className="rounded-full" disabled={submit.isPending} onClick={() => submit.mutate()}>Send to {g.seller_first_name} for OK</Button>
+      <div className="min-w-[12rem] flex-1">
+        <p className="truncate text-ds-14">{item.title}</p>
+        {sub?.status === "waiting" && <p className="text-ds-13 text-muted-foreground" data-act-draft-waiting="">{t("dsl.mgr.draftWaiting", { seller })}</p>}
+        {sub?.status === "sent_back" && (
+          <p className="text-ds-13 text-muted-foreground" data-act-draft-sent-back="">
+            {sub.note ? t("dsl.mgr.sentBackNote", { seller, note: sub.note }) : t("dsl.mgr.sentBack", { seller })}
+          </p>
+        )}
+      </div>
+      {sub?.status !== "waiting" && (
+        <Button className="rounded-full" disabled={submit.isPending} onClick={() => submit.mutate()}>Send to {seller} for OK</Button>
+      )}
     </li>
   );
 }

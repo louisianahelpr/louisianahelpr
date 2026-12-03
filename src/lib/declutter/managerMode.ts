@@ -195,6 +195,8 @@ export interface ManagedOverview {
   offers: { id: string; item_id: string; amount_cents: number; awaiting: "seller" | "buyer"; respond_by: string; buyer_first_name: string }[];
   questions: { id: string; item_id: string; question: string; answer: string | null; answered_at: string | null; created_at: string }[];
   orders: { id: string; status: string; handover: string; items_cents: number; paid_at: string | null; closed_at: string | null; buyer_first_name: string }[];
+  /** DEC-516 point b (20261203175352): the drafts this manager sent, and the seller's note when she sent one back. */
+  submissions?: { item_id: string; status: "waiting" | "approved" | "sent_back"; note: string | null; decided_at: string | null }[];
 }
 
 export async function fetchManagedOverview(sellerId: string): Promise<ManagedOverview> {

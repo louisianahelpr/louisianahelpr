@@ -43,14 +43,15 @@ import {
  * new offer does not ask for them. The server's parts are unchanged, so:
  * - every summary lists EVERY part a grant holds (ALL_PARTS), and "Change parts" draws a box for an older grant's
  *   Prices or Pickups so the seller can see it and take it away (FTU-1179 review);
- * - "list" is labelled with what the server lets it do (declutter_manage: drafts for her OK, and edit, pause or take
- *   down her live listings), on her side and on the manager's.
+ * - "list" is labelled with what the APP lets the manager do today: send the seller's drafts to her for an OK
+ *   (FTU-1179 second review). The manager has no screen yet to write, edit, pause or take down a listing, so the
+ *   label promises none of that, on her side or the manager's.
  */
 const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"];
 const ALL_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
-const partLabel = (p: ManagerPart) => (p === "list" ? t("dsl.mgr.partDrafts") : MANAGER_PART_LABELS[p]);
+const partLabel = (p: ManagerPart) => (p === "list" ? t("dsl.mgr.partSendDrafts") : MANAGER_PART_LABELS[p]);
 const managerPartLabel = (p: ManagerPart, seller: string) =>
-  (p === "list" ? t("dsl.mgr.partDraftsForManager", { seller }) : MANAGER_PART_LABELS[p]);
+  (p === "list" ? t("dsl.mgr.partSendDraftsForManager", { seller }) : MANAGER_PART_LABELS[p]);
 const heldParts = (g: ManagerGrant) => ALL_PARTS.filter((p) => g[`can_${p}` as const]);
 const NO_PARTS: ManagerParts = { list: false, prices: false, offers: false, messages: false, pickups: false };
 /** The preview's example sale. */

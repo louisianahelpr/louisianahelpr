@@ -36,6 +36,15 @@ vi.mock("@/components/job-card/activityFilters", async (importOriginal) => ({
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
 // badge = To-do (design-a2, 2026-10-20): the "need you" count is the shared to-do list; one job to-do here.
 // B51: the hook lives in useNeedsYouTodos.ts beside the lazily loaded derivations (none needed for the tile counts).
+// SHO-004 (dba5225140, fix queue 12-03 Q1-04): Home reads the member's shop orders with Shops switched off, and the near
+// counts start once the page settles. Both go through a dynamic import that can land after the render; a unit test never
+// reaches Supabase (prodNetworkGuard), so the data layer answers nothing here.
+vi.mock("@/lib/shops/orders", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/shops/orders")>()),
+  fetchMyOrders: async () => [],
+  fetchShopOrders: async () => [],
+}));
+vi.mock("./sectionNearCounts", () => ({ fetchOpenJobsNearCount: async () => 0, fetchDeclutterNearCount: async () => 0 }));
 vi.mock("./useNeedsYouTodos", () => ({ useNeedsYouTodos: () => ({ todos: [{ id: "p-n1", section: "jobs" }], onOldCall: () => false }), useHomeDerive: () => null }));
 
 import { useHomeSummary } from "./useHomeSummary";

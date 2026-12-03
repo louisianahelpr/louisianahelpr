@@ -119,10 +119,10 @@ describe("Activity — the Active bucket", () => {
     expect(appliedCounts.pending).toBe(1);
     expect(appliedCounts.in_progress).toBe(1);
     expect(appliedCounts.not_selected).toBe(1);
-    // "All" deliberately EXCLUDES not-selected (b7576a36) — a rejected
-    // application is not something you still have. So 3 applications, 2 in
-    // All. This assertion said 3 and was left behind when that changed.
-    expect(appliedCounts.all).toBe(2);
+    // "All" holds every row again (JOB-202 / FTU-0316, 12-03): no chip holds a
+    // not-picked one, so leaving it out of All too (b7576a36) made it vanish.
+    // It sits in All's collapsed foot row. So 3 applications, 3 in All.
+    expect(appliedCounts.all).toBe(3);
   });
 
   it("goes empty when every application has settled — with the others still counted", () => {
@@ -144,8 +144,8 @@ describe("Activity — the Active bucket", () => {
 
   // F260 (audit 11-10): the Working chip read "Needs you · 30" while All's NEEDS YOU header read 13. Every row the
   // Needs you chip counts is in the All list, so the header (All grouped by the same bucket) says the same number.
-  // @mutate src/components/job-card/activityFilters.ts | statusMatch = bucketAppliedApp(a) !== "cancelled" \|\| appliedActivityBucket(a) === "needs_you"; | statusMatch = bucketAppliedApp(a) !== "cancelled";
-  // @mutate src/components/job-card/activityFilters.ts |       if (bucket !== "cancelled" \|\| box === "needs_you") counts.all++; |       if (bucket !== "cancelled") counts.all++;
+  // @mutate src/components/job-card/activityFilters.ts | (F260: what Needs you counts, All shows; it still does.)\n      else if (statusFilter === "all") statusMatch = true; | (F260)\n      else if (statusFilter === "all") statusMatch = bucketAppliedApp(a) !== "cancelled";
+  // @mutate src/components/job-card/activityFilters.ts |       counts.all++; |       if (bucketAppliedApp(a) !== "cancelled") counts.all++;
   it("F260: what the Needs you chip counts, the All view shows (a back-out notice on a cancelled job)", () => {
     const backedOut = { ...app({ status: "accepted", jobStatus: "cancelled" }), id: "app-backout" } as AppliedApp;
     (backedOut.job as unknown as Record<string, unknown>).backout_notice = { at: "2026-11-09T12:00:00Z" };

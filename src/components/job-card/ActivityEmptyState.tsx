@@ -7,6 +7,7 @@ import type { Tab } from "@/components/job-card/activityConstants";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { EmptyJobsWaysOut } from "@/pages/jobs/EmptyJobsWaysOut";
 
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
@@ -61,6 +62,9 @@ export interface ActivityEmptyStateProps {
   noQuoteRequests?: boolean;
   /** V-130: how many jobs the member was hired on and finished (the Working tab's Done count). */
   workingDoneCount?: number;
+  /** The signed-in member. On an empty Working tab it powers "Share your page" and "Notify me when one lands"
+   *  (UX-4, owner approved 2026-10-29; JOB-217: they were only on a branch the page never drew). */
+  userId?: string;
 }
 
 export function ActivityEmptyState({
@@ -79,6 +83,7 @@ export function ActivityEmptyState({
   onClearSearch,
   noQuoteRequests = false,
   workingDoneCount = 0,
+  userId,
 }: ActivityEmptyStateProps) {
   // Q1586(c): the "Post a Job" pointer is greyed out under 18; a tap says why.
   const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
@@ -251,7 +256,8 @@ export function ActivityEmptyState({
             </BarkPillButton>
           ) : (
             // Posted's own "Post a job" is the create: the floating one steps aside (owner via the lead, 11-08).
-            <>{isPosted && <HideSectionCreateFab />}{ctaButton}</>
+            /* JOB-217: on the empty Working tab people actually see, two more ways to get work under Browse jobs. */
+            <>{isPosted && <HideSectionCreateFab />}{ctaButton}{!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} />}</>
           )
         }
       />

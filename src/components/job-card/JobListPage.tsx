@@ -428,6 +428,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onClearSearch={() => setSearchQuery("")}
               noQuoteRequests={noQuoteRequests}
               workingDoneCount={appliedCounts.done ?? 0}
+              userId={user?.id}
             />
             </>
           ) : (

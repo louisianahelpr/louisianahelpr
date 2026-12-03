@@ -36,7 +36,7 @@ export const seasonalJobs: SeasonalJob[] = [
     id: "storm-cleanup-debris",
     category: "yard_work",
     icon: "🪵",
-    title: "Storm cleanup: branches to the curb",
+    title: "Haul storm branches to the curb",
     description:
       "Pick up fallen branches and limbs and stack them at the curb for parish pickup, then rake the yard. Nothing needs a chainsaw.",
     typical_duration_minutes: 180,
@@ -103,7 +103,7 @@ export const seasonalJobs: SeasonalJob[] = [
     id: "holiday-furniture-move",
     category: "moving",
     icon: "🛋️",
-    title: "Move furniture for holiday guests",
+    title: "Move furniture for guests",
     description:
       "Move a couch and two chairs to make room for the tree and a second table, set up folding chairs, then put it all back after the holidays.",
     typical_duration_minutes: 90,

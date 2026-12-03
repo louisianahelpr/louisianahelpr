@@ -255,7 +255,7 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
           thing — a delivery log and the controls that scope it — so they are
           one card: subtitle, header action, then filters over content. */}
       <AdminCard
-        title="Delivery Log"
+        title="Delivery log"
         subtitle="Every alert sent in-app, by email, or as a push. Failed deliveries are red."
         action={
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>

@@ -146,13 +146,13 @@ export const DashboardHome = ({
       {/* Priority alerts sit FIRST, under the greeting and above the KPI
           tiles (owner, 2026-10-08: "alerts should be under welcome back ... i
           should see that first"). No subtitle: "Queues with something waiting on you"
-          was a paraphrase of "Priority Alerts", and each row below already names
+          was a paraphrase of "Priority alerts", and each row below already names
           its own queue and count — three tellings of one fact. */}
       {/* The card is ALWAYS drawn (Admin CLS, Builder 3 11-05, lead rule: same as the Money tiles). While the counts are
           out it holds one PriorityAlert row's box; with nothing open it says so in that same box. A card that arrived
           late pushed the KPI grid 148 px at 375, and one that left would pull everything up. */}
       <AdminCard
-        title={<span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-accent" /> Priority Alerts</span>}
+        title={<span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-accent" /> Priority alerts</span>}
       >
         {/* Column count follows the ALERT count. A fixed 2-up grid meant one
               open alert sat in the left half of a 1128px card with the right
@@ -255,7 +255,7 @@ export const DashboardHome = ({
       {/* Financial Health — full width */}
       {/* Likewise no subtitle — the tiles inside carry "(all-time)" in their own
           labels, so a header line saying "All-time totals" said it twice. */}
-      <AdminCard title="Financial Health">
+      <AdminCard title="Financial health">
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {/* Same figure, same name as Analytics — it was "Captured Revenue
               (all-time)" here and "Collected Revenue" there. And it is gross

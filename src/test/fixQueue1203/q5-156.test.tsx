@@ -3,7 +3,7 @@
  * admin sign-out, guest support reply). One test per finding, each named with its id.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -59,7 +59,7 @@ vi.mock("@/integrations/supabase/client", () => {
               data: [
                 {
                   job_id: "6f1c3d12-0a4c-4f2f-9f2d-5c1f0b8a7e21", title: "Haul off storm debris", customer_id: null, helper_id: null,
-                  budget: 240, date_needed: "2026-11-20", start_time: "09:00:00", estimated_hours: 3,
+                  budget: 240, date_needed: "2024-11-20", start_time: "09:00:00", estimated_hours: 3,
                   status: "in_progress", payment_status: "escrow",
                   first_sent_at: "2026-11-21T14:00:00Z", second_sent_at: null, escalated_at: null, resolved_at: null,
                 },
@@ -202,6 +202,75 @@ describe("Q5-156", () => {
       'subtitle="Accounts our automatic rules paused: flagged messages, late cancellations, dropped jobs or no-show reports. Each is restricted for 7 days; nothing is permanent until you decide."',
     );
     expect(ban).not.toMatch(/subtitle="[^"]*consequence ladder/);
+  });
+
+  it("FTU-1670: no AdminCard title in src/components/admin has a second word in capitals (names and acronyms allowed)", () => {
+    // Names and acronyms that stay capitalized mid-title.
+    const NAMES = new Set(["Helpr", "Helprs", "Declutter", "Shops", "Stripe", "Sentry", "Homes", "Android", "Louisiana"]);
+    const isAcronym = (w: string) => /^[A-Z][A-Z0-9]+s?$/.test(w);
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of readdirSync(join(ROOT, dir))) {
+        const rel = `${dir}/${f}`;
+        if (statSync(join(ROOT, rel)).isDirectory()) walk(rel);
+        else if (rel.endsWith(".tsx") && !/\.test\.tsx$/.test(rel)) files.push(rel);
+      }
+    };
+    walk("src/components/admin");
+
+    // The opening <AdminCard ...> tag, braces balanced so `>` inside a JSX title doesn't end it early.
+    const openingTags = (src: string): string[] => {
+      const tags: string[] = [];
+      const re = /<AdminCard\b/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(src))) {
+        let depth = 0;
+        let end = m.index;
+        for (; end < src.length; end++) {
+          const c = src[end];
+          if (c === "{") depth++;
+          else if (c === "}") depth--;
+          else if (c === ">" && depth === 0) break;
+        }
+        tags.push(src.slice(m.index, end));
+      }
+      return tags;
+    };
+    // Every piece of literal text a title can show: a plain string, string literals in a ternary, JSX text.
+    const titleTexts = (tag: string): string[] => {
+      const at = tag.search(/\btitle=/);
+      if (at < 0) return [];
+      const rest = tag.slice(at + "title=".length);
+      if (rest.startsWith('"')) return [rest.slice(1, rest.indexOf('"', 1))];
+      let depth = 0;
+      let end = 0;
+      for (; end < rest.length; end++) {
+        if (rest[end] === "{") depth++;
+        else if (rest[end] === "}" && --depth === 0) break;
+      }
+      const expr = rest.slice(1, end).replace(/\$\{[^}]*\}/g, "x");
+      const texts: string[] = [];
+      for (const s of expr.matchAll(/"([^"]*)"|`([^`]*)`/g)) texts.push(s[1] ?? s[2]);
+      for (const s of expr.matchAll(/>([^<>{}]+)</g)) texts.push(s[1]);
+      return texts.filter((t) => !/^(flex|w-|h-|text-)/.test(t.trim()) && !/className/.test(t));
+    };
+
+    const offenders: string[] = [];
+    let seen = 0;
+    for (const file of files) {
+      for (const tag of openingTags(read(file))) {
+        for (const text of titleTexts(tag)) {
+          seen++;
+          const words = text.replace(/&amp;/g, "and").trim().split(/[\s:,]+/).filter(Boolean);
+          words.slice(1).forEach((w) => {
+            const word = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+            if (/^[A-Z]/.test(word) && !NAMES.has(word) && !isAcronym(word)) offenders.push(`${file}: "${text.trim()}"`);
+          });
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(60);
+    expect([...new Set(offenders)]).toEqual([]);
   });
 
   it("FTU-1672: the audience line names the real filter, and the composer writes plain text with a live preview", () => {

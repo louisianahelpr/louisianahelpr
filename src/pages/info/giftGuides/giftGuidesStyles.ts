@@ -245,6 +245,7 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-letter{display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;overflow:hidden;overflow-wrap:anywhere;line-height:1.05;font-family:'Bodoni Moda','Bodoni Moda Fallback',Georgia,serif;font-size:10px;font-weight:700;color:var(--gg-olive)}
 /* V-546: a shop's initials on a phone (its long name broke mid-word in the small tile); its full name from 768px. */
 .gg-letter-ini{display:none}
+.gg-letter-ini::before{content:attr(data-ini)}
 @media (max-width:767px){.gg-letter .gg-letter-full{display:none}.gg-letter .gg-letter-ini{display:block;font-size:22px;letter-spacing:.04em}}
 .gg-nm{flex:1;min-width:0;overflow-wrap:anywhere}
 /* Owner 2026-11-21 ("Put the price in the top right corner where the heart is ..."): every card (the phone's list row,

@@ -105,7 +105,8 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
     return (
       <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">
         <span className="gg-letter-full">{label}</span>
-        <span className="gg-letter-ini" data-gift-letter-ini="">{ini}</span>
+        {/* V-546 review: the initials are drawn from data-ini by CSS, so the tile's text stays the shop's full name. */}
+        <span className="gg-letter-ini" data-gift-letter-ini="" data-ini={ini} />
       </span>
     );
   }

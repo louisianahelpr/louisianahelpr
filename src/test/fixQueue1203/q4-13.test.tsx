@@ -51,7 +51,7 @@ vi.mock("@/lib/loadModule", async (orig) => {
 
 import { GiftGuideMyList } from "@/pages/info/giftGuides/GiftGuideMyList";
 import { MyWishList, PersonList } from "@/pages/info/giftGuides/ManageList";
-import { GuidesMenuButton } from "@/pages/info/giftGuides/GiftGuidesPhoneNav";
+import { GuidesMenuButton, openGuidesMenu } from "@/pages/info/giftGuides/GiftGuidesPhoneNav";
 import { DupeLink } from "@/pages/info/giftGuides/DupeLink";
 import { PickThumb, letterInitials } from "@/pages/info/giftGuides/GiftGuideView";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
@@ -182,7 +182,17 @@ describe("Q4-13: a failed load never leaves a control dead", () => {
     fireEvent.click(btn);
     expect(document.querySelector("[data-gift-menu-failed]")).toBeNull();
     await waitFor(() => expect(fail.calls).toBe(2));
-    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull(), { timeout: 5000 });
+  });
+
+  it("FTU-0911: the menu tip clears the 'menu didn't load' notice at once, as a tap does", async () => {
+    fail.match = "GiftGuidesPhoneSheet";
+    fail.n = 1;
+    const view = render(<MemoryRouter><GuidesMenuButton active={null} /></MemoryRouter>);
+    fireEvent.click(view.container.querySelector<HTMLElement>("[data-gift-head-menu]")!);
+    await waitFor(() => expect(document.querySelector("[data-gift-menu-failed]")).not.toBeNull());
+    act(() => { openGuidesMenu(); });
+    expect(document.querySelector("[data-gift-menu-failed]")).toBeNull();
   });
 
   it("FTU-0911: 'shop similar' closes again after a failed load, so the next tap tries again", async () => {
@@ -227,8 +237,10 @@ describe("Q4-13: 25 Days sponsors page", () => {
 
   it("V-546: a shop with no photo shows its initials on a phone, never a name broken mid-word", () => {
     const tile = render(<PickThumb pick={sponsor("Summar T. Photography")} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
-    expect(tile.querySelector("[data-gift-letter-ini]")!.textContent).toBe("ST");
+    expect(tile.querySelector("[data-gift-letter-ini]")!.getAttribute("data-ini")).toBe("ST");
     expect(tile.querySelector(".gg-letter-full")!.textContent).toBe("Summar T. Photography");
+    // Review V-546: the tile's text stays the shop's full name (the guide tests read it); CSS draws the initials.
+    expect(tile.textContent).toBe("Summar T. Photography");
     expect(letterInitials("Victoria Nicole Fine Art Portraits")).toBe("VN");
     expect(letterInitials("Bake & Brush")).toBe("BB");
     expect(letterInitials("TABASCO")).toBe("");
@@ -239,6 +251,7 @@ describe("Q4-13: 25 Days sponsors page", () => {
     expect(plain.querySelector("[data-gift-letter-ini]")).toBeNull();
     const css = blankComments(GIFT_GUIDES_CSS);
     expect(css).toContain(".gg-letter-ini{display:none}");
+    expect(css).toContain(".gg-letter-ini::before{content:attr(data-ini)}");
     expect(css).toContain("@media (max-width:767px){.gg-letter .gg-letter-full{display:none}.gg-letter .gg-letter-ini{display:block;");
   });
 

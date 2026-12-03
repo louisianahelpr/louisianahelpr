@@ -30,16 +30,20 @@ export const openGuidesMenu = () => window.dispatchEvent(new Event(OPEN_MENU_EVE
 
 export function GuidesMenuButton({ active, myList = false, page }: { active: CatalogGuide | null; myList?: boolean; page?: string }) {
   const [sheet, setSheet] = useState(false);
+  // FTU-0911: a failed load (offline, a flaky in-app browser, a stale deploy) closes the menu again and says so, so the
+  // next tap loads it again instead of doing nothing for the rest of the visit.
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const open = () => setSheet(true);
+    // FTU-0911: the menu tip and the theme row's "open the menu" line clear the "didn't load" notice at once, as a tap does.
+    const open = () => {
+      setFailed(false);
+      setSheet(true);
+    };
     window.addEventListener(OPEN_MENU_EVENT, open);
     return () => window.removeEventListener(OPEN_MENU_EVENT, open);
   }, []);
   // The sheet's chunk (the dialog stack) loads on the first tap, never on the page's critical path.
   const [SheetPart, setSheetPart] = useState<SheetModule["GiftGuidesPhoneSheet"] | null>(null);
-  // FTU-0911: a failed load (offline, a flaky in-app browser, a stale deploy) closes the menu again and says so, so the
-  // next tap loads it again instead of doing nothing for the rest of the visit.
-  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!sheet || SheetPart) return;
     let live = true;

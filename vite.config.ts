@@ -22,9 +22,10 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * so each is inlined into its panel's chunk instead of being one more small file on the item page (Q178).
  * enMoneyTiles and enJobLines left this set in the 11-18 train: area 11 M12/M13 gave each three importers
  * (HomeMoneyTiles, PayoutFailedCard, payoutProblems; OnTheWayNow, jobProgressState, reviewTimeLeft), so each is a
- * grouped dictionary with its own chunk now.
+ * grouped dictionary with its own chunk now. enListForSeller left it in fix queue 12-03 (DEC-519/DEC-522): the Helpr's
+ * ListForSellerPanelOpen and the seller's ListedForYouCard + ApprovePickupTimes all draw its words.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enListForSeller", "enItemPage", "enGuest"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.

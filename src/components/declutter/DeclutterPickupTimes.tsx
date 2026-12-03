@@ -35,6 +35,29 @@ const dayWord = (d: number) => t(`lp.day.${d}` as MsgKey);
 const dayShort = (d: number) => t(`lp.dayShort.${d}` as MsgKey);
 
 /** Half-hour steps from 6:00 AM to 10:00 PM, as "HH:MM". */
+/** "Saturdays", "Saturdays and Sundays", "Mondays, Wednesdays and Saturdays", "Every day". */
+export function dayWords(days: readonly number[]): string {
+  const uniq = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
+  if (uniq.length === 7) return t("lp.sr.everyDay");
+  // F260q: plural day names in the member's language ("Saturdays" / "sábados").
+  const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey));
+  return names.length <= 1 ? (names[0] ?? "") : t("lp.sr.list", { first: names.slice(0, -1).join(", "), last: names[names.length - 1] });
+}
+
+/** Full day names with the hours, as the item page shows them: "Saturdays 9:00 AM–12:00 PM". Days only when no hours. */
+export function daysAndHours(windows: readonly PickupWindow[] | null | undefined, weekdays?: readonly number[] | null): string {
+  const ws = (windows ?? []).filter((w) => w && typeof w.starts === "string" && typeof w.ends === "string");
+  if (ws.length === 0) return Array.isArray(weekdays) ? dayWords(weekdays) : "";
+  const range = (w: PickupWindow) => `${timeLabel(w.starts)}–${timeLabel(w.ends)}`;
+  if (sameHoursEveryDay([...ws])) return `${dayWords(ws.map((w) => w.weekday))} ${range(ws[0])}`;
+  const byDay = new Map<number, PickupWindow[]>();
+  for (const w of [...ws].sort((a, b) => a.weekday - b.weekday || a.starts.localeCompare(b.starts))) byDay.set(w.weekday, [...(byDay.get(w.weekday) ?? []), w]);
+  return [...byDay.entries()].map(([d, list]) => `${dayWords([d])} ${list.map(range).join(", ")}`).join("; ");
+}
+
+/** Every day, 5:00-8:00 PM: after work, before dark most of the year. Seven windows (the server takes 1-21). */
+export const FIRST_SALE_WINDOWS: PickupWindow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" }));
+
 export const TIME_STEPS: string[] = Array.from({ length: 33 }, (_, i) => {
   const m = 6 * 60 + i * 30;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;

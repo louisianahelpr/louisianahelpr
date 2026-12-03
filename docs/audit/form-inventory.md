@@ -93,7 +93,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  | Go online for deliveries |
 | `src/components/declutter/ManagerActForSeller.tsx` | textarea×1 |  | 500 |  |
 | `src/components/declutter/ManagerPanel.tsx` | input×1, checkbox/switch/radio×1 | text |  | manager-setup-title · Search by name · Members · setup · Share type · manager-share · managed-by-title · change |
-| `src/components/declutter/ManagerWaitingForOk.tsx` | textarea×1 |  | 500 | manager-waiting-title · What to change · manager-waiting-tax |
+| `src/components/declutter/ManagerWaitingForOk.tsx` | textarea×1 |  | 500 | manager-waiting-title · What to change · manager-waiting · manager-waiting-tax |
 | `src/pages/admin/preview/DeclutterPreviewPage.tsx` | select×1 |  |  | Declutter preview controls · declutter-preview-controls-body · Side · Order stage |
 
 ## /admin/preview/declutter, /declutter, /declutter/settings

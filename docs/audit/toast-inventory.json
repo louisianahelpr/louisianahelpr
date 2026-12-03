@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1269,
+    "calls": 1271,
     "files": 371,
-    "rendering": 1191,
+    "rendering": 1193,
     "suppressedByPolicy": 78,
     "byKind": {
       "confirmConsequential": 33,
       "errorToast": 14,
       "successToast": 8,
-      "toast": 257,
-      "toast.error": 844,
+      "toast": 258,
+      "toast.error": 845,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 84,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 437,
       "template": 96,
-      "dynamic": 793,
+      "dynamic": 796,
       "jsx": 0
     }
   },
@@ -5263,7 +5263,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDonate.tsx",
-      "line": 28,
+      "line": 32,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5285,6 +5285,64 @@
           {
             "form": "dynamic",
             "text": "declutterErrorMessage(err)"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterDonate.tsx",
+      "line": 88,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dsl.don.saved\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "file.fileName"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterDonate.tsx",
+      "line": 91,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dsl.don.saveFailed\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
           }
         ]
       },
@@ -5376,17 +5434,27 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 218,
+      "line": 221,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(\"free.picked\")"
+        "text": "future ? t(\"free.pickedAt\", { name: r.display_name, time: pickedTimeLabel(r.pickup_at as string) }) : t(\"free.picked48\", { name: r.display_name })",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"free.pickedAt\", { name: r.display_name, time: pickedTimeLabel(r.pickup_at as string) })"
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"free.picked48\", { name: r.display_name })"
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 221,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5396,7 +5464,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 385,
+      "line": 398,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5406,7 +5474,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 390,
+      "line": 403,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5456,7 +5524,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 398,
+      "line": 400,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5483,7 +5551,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 402,
+      "line": 404,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5493,7 +5561,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 415,
+      "line": 417,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5503,7 +5571,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 510,
+      "line": 512,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5530,7 +5598,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 511,
+      "line": 513,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5540,7 +5608,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 537,
+      "line": 539,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5594,7 +5662,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 538,
+      "line": 540,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5621,7 +5689,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 539,
+      "line": 541,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5648,7 +5716,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 540,
+      "line": 542,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5675,7 +5743,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 543,
+      "line": 545,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7799,7 +7867,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 35,
+      "line": 72,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7819,15 +7887,42 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 36,
+      "line": 74,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "waitingWhy(stuck[0])",
+        "text": "stuck.length === 1 ? waitingWhy(stuck[0]) : t(\"lfs.ap.someWaiting\", { n: stuck.length })",
         "branches": [
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"declutter_publish_item\", { message: r.error ?? \"\" }) ?? \"It couldn't go up yet. Open it to finish it.\""
+            "text": "waitingWhy(stuck[0])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "rpcErrorMessage(\"declutter_publish_item\", { message: r.error ?? \"\" }) ?? \"It couldn't go up yet. Open it to finish it.\""
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"lfs.ap.someWaiting\", { n: stuck.length })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -7835,17 +7930,17 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 39,
+      "line": 77,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "e.userMessage ?? \"We couldn't approve that. Try again.\""
+        "text": "e.userMessage ?? declutterErrorMessage(e)"
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 43,
+      "line": 81,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -7855,7 +7950,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 44,
+      "line": 82,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7935,7 +8030,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 85,
+      "line": 97,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -7945,7 +8040,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 86,
+      "line": 98,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7955,7 +8050,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 171,
+      "line": 195,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -7965,7 +8060,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 172,
+      "line": 196,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7975,7 +8070,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 176,
+      "line": 200,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7995,7 +8090,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 177,
+      "line": 201,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8005,7 +8100,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 213,
+      "line": 237,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8025,7 +8120,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 214,
+      "line": 238,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8035,7 +8130,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 32,
+      "line": 38,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8045,7 +8140,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 33,
+      "line": 39,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8055,7 +8150,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 37,
+      "line": 43,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8065,7 +8160,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 38,
+      "line": 44,
       "kind": "toast",
       "title": {
         "form": "dynamic",

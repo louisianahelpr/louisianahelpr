@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1288,
+    "calls": 1287,
     "files": 374,
-    "rendering": 1210,
-    "suppressedByPolicy": 78,
+    "rendering": 1211,
+    "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 34,
       "errorToast": 14,
       "successToast": 8,
-      "toast": 267,
+      "toast": 268,
       "toast.error": 851,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 85,
+      "toast.success": 83,
       "toast.warning": 27
     },
     "copyPiecesByForm": {
       "literal": 435,
       "template": 95,
-      "dynamic": 816,
+      "dynamic": 815,
       "jsx": 0
     }
   },
@@ -862,37 +862,6 @@
         "text": "result.error"
       },
       "renders": true
-    },
-    {
-      "file": "src/components/ReferralSection.tsx",
-      "line": 155,
-      "kind": "toast.success",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"ref.cashedOut\", `$${amount} is on its way to your bank.`, { amount })",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": false
     },
     {
       "file": "src/components/ReferralSection.tsx",
@@ -15772,17 +15741,17 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 92,
-      "kind": "toast.success",
+      "line": 93,
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "t(\"profileGate.referralAdded\")"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 96,
+      "line": 97,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15792,7 +15761,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 98,
+      "line": 99,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15802,7 +15771,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 139,
+      "line": 140,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15812,7 +15781,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 140,
+      "line": 141,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15822,7 +15791,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 147,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

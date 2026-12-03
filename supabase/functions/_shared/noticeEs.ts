@@ -335,8 +335,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
   ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
   ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
-  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
-  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
   // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
   ["You missed your free pickup", "No vino a recoger su artículo gratis"],
   ["Porch pickup with no photo", "Recogida en el porche sin foto"],

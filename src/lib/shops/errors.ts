@@ -372,8 +372,9 @@ const SOCIAL_PAGES_TAILS: ReadonlyArray<readonly [string, MsgKey]> = [
 function socialPagesRefusal(message: string): string {
   for (const [tail, key] of SOCIAL_PAGES_TAILS) {
     if (!message.endsWith(tail)) continue;
-    const words = t(key);
-    return words && words !== key ? `${message.slice(0, -tail.length)} ${words}` : message;
+    // The dictionary's tail copy is whole sentences that end in "." (en and es), so it owns the toast's ending.
+    const copy = t(key);
+    return copy && copy !== key ? `${message.slice(0, -tail.length)} ${copy}` : message;
   }
   return message;
 }

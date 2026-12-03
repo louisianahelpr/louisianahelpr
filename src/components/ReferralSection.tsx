@@ -150,9 +150,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         cashOutAttemptId.current = null;
         // FTU-1362: say it worked. The server's figure when it sent one, else what the button showed.
         const paid = typeof result?.amount === "number" ? result.amount : unredeemedCredits;
-        const amount = formatPriceExact(paid);
+        // Said by the role="status" line below (data-testid="referral-cashed-out"): a toast.success here rendered
+        // nothing (src/lib/toastPolicy.ts suppresses it).
         setCashedOut(paid);
-        toast.success(wordInLang("ref.cashedOut", `$${amount} is on its way to your bank.`, { amount }));
         await queryClient.invalidateQueries({ queryKey: queryKeys.referral.byUser(userId) });
       }
     } catch (err: unknown) {

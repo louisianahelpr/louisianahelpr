@@ -52,7 +52,7 @@ describe("Q5-154 notice wording", () => {
     // The amount lookup and its no-amount fallback keep (F479).
     expect(b.match(/'\$' \|\| to_char\(t\.amount_cents \/ 100\.0, 'FM999990\.00'\)/g)?.length).toBe(2);
     expect(b).not.toContain(`'Payment for "' || NEW.title || '" is held.'`);
-    expect(b).toContain(`'The poster paid for "' || NEW.title || '". We hold the money safely and pay you after the job is approved.'`);
+    expect(b).toContain(`'The person who posted this job paid for "' || NEW.title || '". We hold the money safely and pay you after the job is approved.'`);
   });
 
   it("FTU-0553 FTU-1008 FTU-0586 FTU-0546: every new notice reads in Spanish", () => {
@@ -67,8 +67,8 @@ describe("Q5-154 notice wording", () => {
       .toBe('Su pago de $42.00 por "Mow" va en camino a su banco. Llega según su calendario de pagos de siempre.');
     expect(es("Payout released", 'Your pay for "Mow" is on its way to your bank. It lands on your usual payout schedule.').message)
       .toBe('Su pago por "Mow" va en camino a su banco. Llega según su calendario de pagos de siempre.');
-    expect(es("Job funded", 'The poster paid for "Mow". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by Sat, Nov 16 at 7:00 AM.').message)
-      .toBe('El cliente pagó por "Mow". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del sáb 16 nov a las 7:00 AM.');
+    expect(es("Job funded", 'The person who posted this job paid for "Mow". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by Sat, Nov 16 at 7:00 AM.').message)
+      .toBe('La persona que publicó este trabajo pagó por "Mow". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del sáb 16 nov a las 7:00 AM.');
   });
 });
 

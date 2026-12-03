@@ -302,7 +302,7 @@ export function NotificationPanelView({
               const sections = groupedNotifications.map((group) => (
                 <DaySection key={group.key} framer={framer} exit={collapseExit} transition={exitTransition}>
                   <div
-                    className="sticky top-0 z-10 px-4 py-1.5 flex items-center justify-between font-sans uppercase tracking-[0.18em] text-ds-10"
+                    className="sticky top-0 z-10 px-4 py-1.5 flex items-center justify-between font-sans uppercase tracking-[0.18em] text-ds-12"
                     data-notif-day=""
                     style={{
                       // Polish audit 11-27 #13: an opaque band (the rows showed through the see-through one: "5h ago"
@@ -367,18 +367,19 @@ export function NotificationPanelView({
                                   letterSpacing: "-0.012em",
                                 }}
                               >
+                                {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
                                 {say(n.title)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                                 {timeAgo(n.created_at)}
                               </span>
-                              {/* Colour alone cannot carry "unread" — labelled
-                                  the same way ConversationRow's dot is. */}
+                              {/* Colour alone cannot carry "unread": the title says it (sr-only "Unread, " above). FTU-0508:
+                                  the dot itself is no live region, so loading rows no longer announce "Unread" over and over. */}
                               {!n.read && (
                                 <span
-                                  role="status"
-                                  aria-label={t("notif.unreadDot")}
+                                  data-notif-unread-dot=""
+                                  aria-hidden="true"
                                   className="w-2 h-2 rounded-full flex-shrink-0"
                                   style={{ background: "hsl(var(--bark))" }}
                                 />

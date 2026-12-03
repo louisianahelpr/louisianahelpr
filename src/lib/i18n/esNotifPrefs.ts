@@ -47,7 +47,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.d.declutter_refunds": "Solicitudes de reembolso, problemas reportados y faltas. Los recibos de reembolso siempre se envían por correo.",
   "np.d.declutter_price_drops": "Un artículo que sigue bajó de precio o quedó gratis.",
   "np.d.declutter_wanted": "Sus publicaciones de Busco y sus búsquedas guardadas de Declutter.",
-  "np.d.admin_activity": "Anuncios, ofertas, ventas, trabajos y pedidos de Tiendas de los miembros. Siempre en la campana; push y correo apagados a menos que los active.",
+  "np.d.admin_activity": "Anuncios, ofertas, ventas, trabajos y pedidos de Tiendas de los miembros. Siempre en su Buzón; push y correo apagados a menos que los active.",
   "np.d.shops_orders": "Pedidos nuevos, aceptados, listos y entregados, pagos, reembolsos y pedidos a la medida.",
   "np.d.shops_messages": "Mensajes nuevos en el chat de una tienda.",
   "np.d.shops_updates": "La configuración de su tienda y las faltas en Tiendas.",
@@ -64,7 +64,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.pushOnly": "Solo en la app, sin versión por correo",
   "np.test.label": "Enviar una prueba",
   "np.test.unknown": "No pudimos revisar sus dispositivos; igual probaremos por correo y en la app.",
-  "np.test.none": "No hay dispositivos registrados; probaremos por correo y en la app.",
+  "np.test.none": "Las notificaciones push aún no están activas en este teléfono, así que la prueba llega por correo y a su Buzón.",
   "np.test.one": "Aviso a 1 dispositivo registrado, más correo y en la app.",
   "np.test.many": "Aviso a {n} dispositivos registrados, más correo y en la app.",
   "np.test.button": "Probar",
@@ -164,4 +164,5 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.jr.d.dayof_crew": "El día antes de un trabajo en equipo en el que está.",
   "np.jr.l.dayof_crew_poster": "Su equipo viene mañana",
   "np.jr.d.dayof_crew_poster": "El día antes de que venga un equipo que contrató.",
+  "np.g.News": "Novedades",
 };

@@ -130,7 +130,7 @@ export const es: Record<MsgKey, string> = {
   "chat.search": "Buscar conversaciones",
   "chat.searchShort": "Buscar",
   "chat.searchNoun": "conversaciones",
-  "chat.searchHint": "Buscar nombres, trabajos y mensajes",
+  "chat.searchHint": "Buscar nombres y trabajos",
   "chat.closeSearch": "Cerrar la búsqueda",
   "chat.loadFailed": "No pudimos cargar sus mensajes.",
   "chat.emptyTitle": "Aún no tiene mensajes",

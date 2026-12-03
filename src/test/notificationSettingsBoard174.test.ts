@@ -58,7 +58,7 @@ describe("F103: grouped rows and one word for the app's notifications", () => {
     expect(rows.length).toBeGreaterThan(10);
     expect(rows.filter((r) => !r.group).map((r) => r.key)).toEqual([]);
     const order = rows.map((r) => r.group).filter((g, i, a) => g !== a[i - 1]);
-    expect(order).toEqual(["Messages", "Jobs", "Money", "Account"]);
+    expect(order).toEqual(["Messages", "Jobs", "Money", "Account", "News"]);
   });
   it("the screen draws a header where the group changes", () => {
     const src = read("src/components/NotificationPreferences.tsx");

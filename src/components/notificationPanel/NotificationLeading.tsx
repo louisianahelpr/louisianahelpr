@@ -26,9 +26,10 @@ export function NotificationLeading({ n, face }: { n: Notification; face: Notifi
   // rest a light olive tint. Money keeps rust (rust is money).
   const warn = n.type === "warning";
   const tint = money ? "money" : warn ? "warn" : "plain";
+  // FTU-0505: the bare 18px glyph sits in the same 40px box as a member's face, so every row's title starts at one edge.
   return (
     <div
-      className="shrink-0 w-5 h-5 mt-0.5 flex items-center justify-center [&>svg]:h-[18px] [&>svg]:w-[18px]"
+      className="shrink-0 w-10 h-10 flex items-center justify-center [&>svg]:h-[18px] [&>svg]:w-[18px]"
       data-notif-tint={tint}
       style={
         money

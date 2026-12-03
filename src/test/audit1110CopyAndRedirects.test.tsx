@@ -107,12 +107,12 @@ describe("audit 11-10: Notifications push row (F454)", () => {
 });
 
 describe("audit 11-10: inbox search placeholder (F480) and the help-with hint (F458)", () => {
-  it("F480: the placeholder names names, jobs and messages, in both languages; the field's name is unchanged", () => {
+  it("F480 / FTU-0481: the placeholder names names and jobs (what it really searches), in both languages; the field's name is unchanged", () => {
     const list = read("src/components/messages/ConversationList.tsx");
     expect(list).toContain('placeholder={`${t("chat.searchHint")}…`}');
     expect(list).toContain('aria-label={t("chat.search")}');
-    expect(en["chat.searchHint"]).toBe("Search names, jobs and messages");
-    expect(es["chat.searchHint"]).toBe("Buscar nombres, trabajos y mensajes");
+    expect(en["chat.searchHint"]).toBe("Search names and jobs");
+    expect(es["chat.searchHint"]).toBe("Buscar nombres y trabajos");
   });
 
   it("F458: one line under 'I can help with' says it is for working jobs", () => {

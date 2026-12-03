@@ -3,8 +3,8 @@
  * first real message started below the fold. Once the thread has messages the deal card folds to its title row and
  * Open job, with "Show progress" to open the tracker again. A step that waits on the viewer (approve) never folds.
  *
- * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue; |   const folded = false;
- * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue; |   const folded = hasMessages && !showProgress;
+ * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = canFold && !showProgress; |   const folded = false;
+ * @mutate src/components/messages/chatView/DealCard.tsx |   const canFold = hasMessages && !stage.waitingOnYou && !approveDue; |   const canFold = hasMessages;
  * @mutate src/components/messages/ChatView.tsx | <DealCard convo={activeConvo} userId={userId} hasMessages={messages.length > 0} /> | <DealCard convo={activeConvo} userId={userId} />
  */
 import { readFileSync } from "node:fs";

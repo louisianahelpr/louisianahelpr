@@ -44,13 +44,13 @@ describe("the device line beside Send test", () => {
     TOKEN_READ = { count: null, error: { message: "boom" } };
     render(<NotificationPreferences />);
     await waitFor(async () => expect(await line()).toMatch(/Couldn't check your devices/));
-    expect(await line()).not.toMatch(/No devices registered/);
+    expect(await line()).not.toMatch(/Push isn't on for this phone yet/);
   });
 
   it("a real zero still says no devices", async () => {
     TOKEN_READ = { count: 0, error: null };
     render(<NotificationPreferences />);
-    await waitFor(async () => expect(await line()).toMatch(/No devices registered/));
+    await waitFor(async () => expect(await line()).toMatch(/Push isn't on for this phone yet/));
   });
 
   it("a count says how many", async () => {

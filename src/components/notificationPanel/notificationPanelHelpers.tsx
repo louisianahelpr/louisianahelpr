@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/language";
+import { t, getLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 import { Check, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift } from "lucide-react";
 import type { Notification } from "./types";
@@ -85,7 +85,13 @@ export const timeAgo = (date: string) => {
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return t("cp.hrAgo", { n: hrs });
   const days = Math.floor(hrs / 24);
-  return t("cp.dayAgo", { n: days });
+  if (days < 7) return t("cp.dayAgo", { n: days });
+  // FTU-0505: "34d ago" made old rows busy; from a week on the row shows a short date ("Nov 3", "Nov 3, 2025" for an
+  // earlier year).
+  const d = new Date(date);
+  const opts: Intl.DateTimeFormatOptions =
+    d.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" };
+  return d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", opts);
 };
 
 /** Board 28 (2026-10-20): the notice kinds about money wear the money tint (rust = money only). */

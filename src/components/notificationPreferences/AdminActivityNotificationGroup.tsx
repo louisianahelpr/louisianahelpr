@@ -23,7 +23,7 @@ export function AdminActivityNotificationGroup({ renderRow }: { renderRow: (row:
           Admin
         </h2>
         <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Member activity always lands in the bell icon. Push and email are off unless you turn them on.
+          Member activity always lands in your Inbox. Push and email are off unless you turn them on.
         </p>
       </div>
       {adminActivityRows.map((r) => renderRow(r))}

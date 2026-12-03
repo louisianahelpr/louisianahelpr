@@ -5,7 +5,6 @@ import { useSectionIsListed, useSectionIsOn } from "@/components/sections/Explor
 import { readLastSection } from "@/components/sections/lastSection";
 import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { useFeatureStatus } from "@/hooks/useFeature";
-import { RouteSuspenseFallback } from "@/components/RouteSuspenseFallback";
 
 /**
  * /explore (the bottom bar's Explore tab, owner 2026-10-20): opens the section
@@ -20,7 +19,8 @@ export default function Explore() {
   const last = readLastSection(user?.id);
   const isListed = useSectionIsListed();
   // FTU-0188: useSectionIsOn reads useFeature, which is false while the switch read is out, so a cold /explore sent a
-  // member last in Declutter to Jobs before the answer came. Hold the plain route fallback until every switch is in.
+  // member last in Declutter to Jobs before the answer came. Draw nothing (the route
+  // fallback's plain background) until every switch is in, so /explore stays a forward with no screen of its own.
   const declutterStatus = useFeatureStatus("declutter");
   const shopsStatus = useFeatureStatus("shops");
   const rentalsStatus = useFeatureStatus("rentals");
@@ -32,6 +32,6 @@ export default function Explore() {
   // F071 (owner 11-09: guests may VIEW /explore, /helprs and /search; only actions are gated): a guest opens the
   // public face of a section: Jobs is the guest job board (/browse), Declutter is open to guests as it is.
   if (!user) return <Navigate replace to={last === "declutter" ? "/declutter" : "/browse"} />;
-  if (user && !switchesSettled) return <RouteSuspenseFallback />;
+  if (user && !switchesSettled) return null;
   return <Navigate replace to={target.path} />;
 }

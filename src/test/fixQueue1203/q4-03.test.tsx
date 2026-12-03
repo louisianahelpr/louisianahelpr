@@ -300,7 +300,7 @@ describe("Q4-03: Reviews about you (JOB-375 FTU-0429)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't save your reply. Try again?"));
     expect(enJobWorking["jdn.replyFailed"]).toBe("Couldn't save your reply. Try again?");
-    expect(esJobWorking["jdn.replyFailed"]).toBe("No se pudo guardar su respuesta. ¿Intenta otra vez?");
+    expect(esJobWorking["jdn.replyFailed"]).toBe("No se pudo guardar su respuesta. ¿Lo intenta otra vez?");
     expect(enJobWorking["jdn.report"]).toBe("Report");
     expect(esJobWorking["jdn.report"]).toBe("Reportar");
     const src = blankComments(readFileSync("src/components/profile/reviewsTab/reviewsAboutYou.tsx", "utf8"));

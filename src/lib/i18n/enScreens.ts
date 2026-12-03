@@ -30,7 +30,7 @@ export const enScreens = {
   "chat.emptyTitle": "No messages yet",
   "chat.browseJobs": "Browse jobs",
   "chat.cancelSelection": "Cancel selection",
-  "chat.whatNext": "What next?",
+  "chat.whatNext": "Message options",
   "chat.reply": "Reply",
   "chat.copy": "Copy",
   "chat.edit": "Edit",

@@ -47,10 +47,9 @@ const job = (over: Partial<Job>) =>
      start_time: "09:00", materials_note: "Ladder in the garage", helper_id: null, payment_status: "unpaid", stripe_session_id: null,
      is_flexible_schedule: false, require_photo_proof: true, ...over }) as unknown as Job;
 
+// JOB-069 (audit 12-03): with nobody waiting on the job, the first tap saves; there is no "Save these changes?" step.
 const saveAndConfirm = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  const both = await screen.findAllByRole("button", { name: "Save changes" });
-  fireEvent.click(both[both.length - 1]);
 };
 
 Element.prototype.scrollTo = () => {};

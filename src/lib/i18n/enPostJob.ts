@@ -255,6 +255,7 @@ export const enPostJob = {
   "postJob.tax.kind.clothes_cleaning": "Washing or cleaning clothes",
   "postJob.tax.kind.clothing_alterations": "Altering clothes",
   "postJob.tax.kind.item_repair": "Fixing an item",
+  "postJob.gift.useHere": "Use it on this job",
 } as const;
 
 addEnglish(enPostJob);

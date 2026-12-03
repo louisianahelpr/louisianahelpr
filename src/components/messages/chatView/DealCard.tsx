@@ -218,8 +218,14 @@ export function usePersonFacts(otherUserId: string | null): string {
   return youCardFacts(!!data.is_id_verified, data.avg_rating, data.review_count ?? 0);
 }
 
-export function DealCard({ convo, userId, hasMessages = false }: { convo: Conversation; userId: string; hasMessages?: boolean }) {
+export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = false }: { convo: Conversation; userId: string; hasMessages?: boolean; keyboardOpen?: boolean }) {
   const navigate = useNavigate();
+  // FTU-0467 (audit 12-03): with the phone keyboard up the card is one 44px row (title, price, Show), so the talk keeps
+  // the room. "Show" opens the full card for this keyboard session; closing the keyboard puts it back.
+  const [shownOverKeyboard, setShownOverKeyboard] = useState(false);
+  useEffect(() => {
+    if (!keyboardOpen) setShownOverKeyboard(false);
+  }, [keyboardOpen]);
   // F308 (audit 11-10): once the thread has messages the card folds to its title row and Open job, so the talk starts
   // on the first screen; "Show progress" opens the tracker again. A step that waits on the viewer never folds.
   const [showProgress, setShowProgress] = useState(false);
@@ -269,6 +275,26 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
         // Working's `?highlight=` is an application id; `?job=` names the job and `open=1` opens its card (F10).
         : `/jobs?tab=working&job=${job.id}&open=1`,
     );
+
+  if (keyboardOpen && !shownOverKeyboard) {
+    return (
+      <section
+        aria-label={t("msg.dc.thisJob")}
+        data-testid="deal-card"
+        data-deal-compact=""
+        className="w-full mt-2 shrink-0 rounded-2xl px-4 min-h-11 flex items-center gap-3"
+        style={{ background: "hsl(var(--card))", boxShadow: "0 1px 2px hsl(220 14% 20% / 0.06)" }}
+      >
+        <p className="min-w-0 flex-1 truncate font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>{job.title}</p>
+        {typeof job.budget === "number" && job.budget > 0 && (viewerIsPoster ? (
+          <p className="shrink-0 font-sans font-bold text-ds-14 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPrice(job.budget)}</p>
+        ) : <HelprDealPrice job={{ ...job, budget: job.budget }} />)}
+        <Button type="button" variant="ghost" size="sm" className="shrink-0 -mr-3" aria-expanded={false} onClick={() => setShownOverKeyboard(true)}>
+          {t("msg.dc.show")}
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -328,7 +354,9 @@ export function DealCard({ convo, userId, hasMessages = false }: { convo: Conver
           data-deal-action=""
           className="shrink-0"
         >
-          {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")}
+          {/* FTU-0458 (audit 12-03): the header's "View job" goes to the job page; the Helpr's card button goes to the
+              job's card in Jobs > Working, so it says so. "Approve" only opened the job page; it now says what happens. */}
+          {approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")}
         </Button>
       </div>
     </section>

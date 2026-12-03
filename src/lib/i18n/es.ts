@@ -136,7 +136,7 @@ export const es: Record<MsgKey, string> = {
   "chat.emptyTitle": "Aún no tiene mensajes",
   "chat.browseJobs": "Ver trabajos",
   "chat.cancelSelection": "Cancelar la selección",
-  "chat.whatNext": "¿Qué desea hacer?",
+  "chat.whatNext": "Opciones del mensaje",
   "chat.reply": "Responder",
   "chat.copy": "Copiar",
   "chat.edit": "Editar",
@@ -804,4 +804,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.tax.kind.clothes_cleaning": "Lavar o limpiar ropa",
   "postJob.tax.kind.clothing_alterations": "Arreglar ropa",
   "postJob.tax.kind.item_repair": "Arreglar un artículo",
+  "postJob.gift.useHere": "Usarla en este trabajo",
 };

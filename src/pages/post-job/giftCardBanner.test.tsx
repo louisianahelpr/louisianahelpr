@@ -15,7 +15,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ComponentProps } from "react";
 
 const gift = vi.hoisted(() => ({
-  value: { userId: "user-1" as string | undefined, ids: ["g1", "g2"], settled: true },
+  value: { userId: "user-1" as string | undefined, ids: ["g1", "g2"], settled: true, cards: [] as { id: string; amountCents: number; expiresAt: string | null; claimed: boolean }[] },
 }));
 
 vi.mock("@/hooks/useSpendableGiftCards", () => ({
@@ -62,7 +62,7 @@ describe("gift card banner", () => {
   beforeEach(() => {
     cleanup();
     localStorage.clear();
-    gift.value = { userId: "user-1", ids: ["g1", "g2"], settled: true };
+    gift.value = { userId: "user-1", ids: ["g1", "g2"], settled: true, cards: [] };
   });
 
   it("renders at the top of Post a job's entry screen, linking to the gift tab", () => {
@@ -117,11 +117,11 @@ describe("gift card banner", () => {
 
   it("a NEW gift card brings it back; another user's dismissal does not hide it", () => {
     localStorage.setItem(giftBannerDismissKey("user-1"), "g1,g2");
-    gift.value = { userId: "user-1", ids: ["g1", "g2", "g3"], settled: true };
+    gift.value = { userId: "user-1", ids: ["g1", "g2", "g3"], settled: true, cards: [] };
     renderEntry();
     expect(banner()).toHaveTextContent("3 Helpr gift cards waiting for you");
     cleanup();
-    gift.value = { userId: "user-2", ids: ["g1", "g2"], settled: true };
+    gift.value = { userId: "user-2", ids: ["g1", "g2"], settled: true, cards: [] };
     renderEntry();
     expect(banner()).not.toBeNull();
   });

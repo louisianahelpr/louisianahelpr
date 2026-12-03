@@ -66,8 +66,8 @@ function openOptions() {
 }
 
 const VIEWS: Array<[string, RegExp]> = [
-  ["Archived", /Nothing archived\. Swipe a chat left/], // "Recently deleted" until 2026-11-20
-  ["Pinned", /No conversations are pinned\./],
+  ["Archived", /Nothing archived\. Archive a conversation from its/], // "Recently deleted" until 2026-11-20
+  ["Pinned", /No pinned conversations\./],
 ];
 
 describe("special inbox views are never a blank panel", () => {

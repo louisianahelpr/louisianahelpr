@@ -28,9 +28,9 @@ export const enMessages = {
   "msg.ot.sold": "You sold this",
   "msg.ot.loadFailed": "We couldn't load your order chats.",
   "msg.nothingHere": "Nothing here right now",
-  "msg.nonePinned": "No conversations are pinned. Swipe a thread right to pin it.",
+  "msg.nonePinned": "No pinned conversations. Pin one from its ⋯ menu, or swipe right on a phone.",
   // Area 08 M10 (design audit 11-18): the view is "Recently deleted", so its empty state no longer says "not deleted".
-  "msg.noneHidden": "Nothing archived. Swipe a chat left and tap Archive to tuck it away here; you can restore it any time.",
+  "msg.noneHidden": "Nothing archived. Archive a conversation from its ⋯ menu, or swipe left on a phone. You can restore it any time.",
   "msg.noneActive": "No conversations belong to a job that's still running. Finished ones are under Any status.",
   "msg.noneMatchView": "No conversations match this view.",
   "msg.showFinished": "Show finished ({n})",
@@ -212,7 +212,7 @@ export const enMessages = {
   "msg.dc.mLeft": "{n}m left",
   "msg.dc.parish": "{parish} Parish",
   "msg.dc.thisJob": "This job",
-  "msg.dc.approve": "Approve",
+  "msg.dc.approve": "Review & approve",
   "msg.dc.openJob": "Open job",
   "msg.dc.theirApplication": "Their application",
   "msg.dc.attachment": "Attachment",
@@ -236,6 +236,10 @@ export const enMessages = {
   "msg.st.Awaiting approval": "Awaiting approval",
   "msg.st.Expired": "Expired",
   "msg.st.Closed": "Closed",
+  "msg.dc.openInJobs": "Open in Jobs",
+  "msg.pin": "Pin",
+  "msg.unpin": "Unpin",
+  "msg.dc.show": "Show",
 } as const;
 
 addEnglish(enMessages);

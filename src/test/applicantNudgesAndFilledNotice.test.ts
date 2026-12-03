@@ -15,8 +15,8 @@
  * Behaviour, every edge on a fixed clock, red with LH_PROOF_REVERT=1 (9 FAILED):
  *   node src/test/pglite/applicantNudgesAndFilledNotice.pglite.mjs   (26 PASS)
  *
- * @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql |     ELSIF NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper |     ELSIF false AND NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper
- * @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?tab=browse' \|\| CASE | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?job=' \|\| NEW.job_id::text \|\| CASE
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |     ELSIF NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper |     ELSIF false AND NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?tab=browse' \|\| CASE | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?job=' \|\| NEW.job_id::text \|\| CASE
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |       HAVING min(a.created_at) <= v_now - interval '24 hours' |       HAVING min(a.created_at) <= v_now - interval '1 hours'
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |          AND min(a.created_at) > v_now - interval '72 hours' |          AND true
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |   IF v_hour < 8 OR v_hour >= 20 THEN |   IF false THEN

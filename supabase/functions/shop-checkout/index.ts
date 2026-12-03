@@ -463,6 +463,10 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
 
   // Delivery: measured, checked against the shop's radius and its fee frozen in SQL (service role, row lock).
   // A refusal (too far, the shop stopped delivering) closes the just-frozen order before any page opens.
+  // The buyer fee the order carries from here on. A Helpr delivery on the $5 rule (20261203192728, delivery_price_rule
+  // 'v2') takes the fee on items + delivery, so shop_set_order_helpr_delivery moves it and answers it; every other
+  // order keeps the fee it froze (an older SQL answers none, and the frozen fee stands).
+  let expectedPremiumCents = frozen.premium_cents;
   if (delivery && dropoff) {
     const { data: setRow, error: delErr } = await admin.rpc(byHelpr ? "shop_set_order_helpr_delivery" : "shop_set_order_delivery", {
       p_order_id: frozen.order_id, p_buyer: user.id, p_line1: delivery.line1, p_line2: delivery.line2,
@@ -482,6 +486,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       if (closeErr) console.error(`[shop-checkout] order ${frozen.order_id} not closed after its delivery was refused: ${closeErr.message}`);
       return rpcRefusal(delErr);
     }
+    const setPremium = (setRow as { premium_cents?: unknown } | null)?.premium_cents;
+    if (byHelpr && setPremium !== undefined && setPremium !== null) expectedPremiumCents = Number(setPremium);
     // The tax follows the order to where the buyer takes it: the drop-off (tax memo Q3).
     taxAddress = { line1: delivery.line1, ...(delivery.line2 ? { line2: delivery.line2 } : {}), city: delivery.city, state: "LA",
                    postal_code: delivery.postal_code, country: "US" };
@@ -519,7 +525,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
   const lines = (lineRows ?? []) as Array<{ title: string; kind: string; tax_kind: string | null; at_buyer: boolean; unit_cents: number; quantity: number; line_cents: number }>;
   const itemsCents = lines.reduce((a, l) => a + l.line_cents, 0);
-  if (lines.length === 0 || itemsCents !== o.items_cents || o.items_cents !== frozen.items_cents || o.premium_cents !== frozen.premium_cents) {
+  if (lines.length === 0 || itemsCents !== o.items_cents || o.items_cents !== frozen.items_cents || o.premium_cents !== expectedPremiumCents) {
     console.error(`[shop-checkout] order ${o.id} amounts do not add up`);
     await closeFrozen("its amounts did not add up");
     return json({ error: TRY_AGAIN }, 500);

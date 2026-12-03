@@ -14834,6 +14834,7 @@ export type Database = {
           decline_reason: string | null
           delivery_cents: number
           delivery_miles: number | null
+          delivery_price_rule: string
           deposit_cents: number | null
           digital_access_revoked_at: string | null
           fulfillment: string
@@ -14900,6 +14901,7 @@ export type Database = {
           decline_reason?: string | null
           delivery_cents?: number
           delivery_miles?: number | null
+          delivery_price_rule?: string
           deposit_cents?: number | null
           digital_access_revoked_at?: string | null
           fulfillment?: string
@@ -14962,6 +14964,7 @@ export type Database = {
           decline_reason?: string | null
           delivery_cents?: number
           delivery_miles?: number | null
+          delivery_price_rule?: string
           deposit_cents?: number | null
           digital_access_revoked_at?: string | null
           fulfillment?: string
@@ -24023,6 +24026,14 @@ export type Database = {
       shop_helpr_delivery_quote: {
         Args: { p_lat: number; p_lng: number; p_shop_id: string }
         Returns: Json
+      }
+      shop_helpr_delivery_price_cents: {
+        Args: { p_extra_items: number; p_miles: number; p_shop_ships: boolean }
+        Returns: number
+      }
+      helpr_task_fee_cents_for: {
+        Args: { p_pay: number; p_source_kind: string; p_source_ref: string }
+        Returns: number
       }
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }

@@ -11,6 +11,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { invokeShopCheckoutAction } from "./orders";
+import { buyerFeeCentsShip } from "@/lib/shipping/policy";
 
 export interface DeliveryOffer {
   delivers: boolean;
@@ -90,6 +91,34 @@ export function formatDeliveryAddress(a: DeliveryAddress): string {
  * the order then freezes the same figure (a different one is refused as delivery_rate_changed, nothing charged).
  */
 export interface HelprQuote { delivery_cents: number; delivery_miles: number }
+
+/**
+ * The Shops Helpr delivery price (owner 12-03, "5 per package delivery"; 20261203192728): mirrors
+ * shop_helpr_delivery_price_cents. $5 flat for one package (one shop order to one door, any number of items) up to 5
+ * road miles. Past 5 miles: null (too far, ship it) when the shop ships, and Declutter's $6 + $1.50 a mile when it
+ * does not (no shop ships until shop shipping is live, so today that is every shop). The server prices every order;
+ * this only explains it.
+ */
+export const SHOP_HELPR_FLAT_CENTS = 500;
+export const SHOP_HELPR_FLAT_MAX_MILES = 5;
+
+export function shopHelprDeliveryPriceCents(roadMiles: number, extraItems: number, shopShips: boolean): number | null {
+  void extraItems; // one package: extra items from the same shop to the same door add nothing
+  if (!Number.isFinite(roadMiles)) return null;
+  const miles = Math.max(1, Math.ceil(roadMiles));
+  if (miles <= SHOP_HELPR_FLAT_MAX_MILES) return SHOP_HELPR_FLAT_CENTS;
+  if (shopShips) return null;
+  return 600 + 150 * miles;
+}
+
+/**
+ * The buyer fee on a Shops order a Helpr delivers on the $5 rule: 5% of items + delivery, rounded, + 70 cents, the
+ * same as a shipped order (buyerFeeCentsShip; the table CHECK shop_orders_premium_rule for 'v2'). Pickup and shop
+ * delivery keep buyerFeeCents(items) in ./orders.
+ */
+export function shopHelprBuyerFeeCents(itemsCents: number, deliveryCents: number): number {
+  return buyerFeeCentsShip(itemsCents, deliveryCents);
+}
 
 export async function fetchHelprDeliveryQuote(shopId: string, address: DeliveryAddress): Promise<HelprQuote> {
   const data = await invokeShopCheckoutAction({ action: "helpr_quote", shop_id: shopId, delivery: address });

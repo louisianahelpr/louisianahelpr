@@ -867,6 +867,40 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       expect(stripeMock.tax.calculations.create.mock.calls[0][0].customer_details.address.postal_code).toBe("70501");
     });
 
+    // Owner 12-03 ("5 per package delivery", 20261203192728): a v2 Helpr order's buyer fee is on items + delivery, so
+    // shop_set_order_helpr_delivery moves premium_cents and answers it; the page charges that fee, not the frozen one.
+    // @mutate supabase/functions/shop-checkout/index.ts | o.items_cents !== frozen.items_cents \|\| o.premium_cents !== expectedPremiumCents) { | o.items_cents !== frozen.items_cents \|\| o.premium_cents !== frozen.premium_cents) {
+    it("a $5 Helpr delivery charges the fee the setter moved (items + delivery), not the fee the order froze", async () => {
+      const fn = await load();
+      resetGeocoder();
+      frozen();
+      const v2Premium = Math.round((6100 + 500) * 0.05) + 70;
+      scenario.rpc.shop_set_order_helpr_delivery = { order_id: ORDER, delivery_cents: 500, delivery_miles: 3,
+        premium_cents: v2Premium, total_cents: 6100 + v2Premium + 500 };
+      scenario.reads.shop_orders = { rows: [orderRow({ fulfillment: "helpr_delivers", delivery_cents: 500, premium_cents: v2Premium })] };
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6100 + v2Premium + 500 + 150 });
+      const res = await fn.fetch(askHelpr(fn, { delivery_cents: 500 }));
+      expect(res.status).toBe(200);
+      expect(rpcs("shops_cancel_order_request")).toHaveLength(0);
+      const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+      const feeTotal = params.line_items.filter((l: any) => String(l.price_data.product_data.name).startsWith("Service fee"))
+        .reduce((a: number, l: any) => a + l.price_data.unit_amount * (l.quantity ?? 1), 0);
+      expect(feeTotal).toBe(v2Premium);
+      expect(params.line_items.find((l: any) => l.price_data.product_data.name === "Helpr delivery")?.price_data.unit_amount).toBe(500);
+    });
+
+    it("a Helpr order whose fee is not the one the setter answered closes before any page", async () => {
+      const fn = await load();
+      resetGeocoder();
+      frozen();
+      scenario.rpc.shop_set_order_helpr_delivery = { order_id: ORDER, delivery_cents: 500, delivery_miles: 3, premium_cents: 400, total_cents: 7000 };
+      scenario.reads.shop_orders = { rows: [orderRow({ fulfillment: "helpr_delivers", delivery_cents: 500, premium_cents: 375 })] };
+      const res = await fn.fetch(askHelpr(fn, { delivery_cents: 500 }));
+      expect(res.status).toBe(500);
+      expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+      expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    });
+
     it("a Helpr price that moved since the buyer's quote closes the order, keeps no drop-off copy and says the new price", async () => {
       const fn = await load();
       resetGeocoder();

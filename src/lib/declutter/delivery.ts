@@ -29,11 +29,14 @@ export function deliveryPriceCents(roadMiles: number, sizes: readonly DeliverySi
  * What the Helpr takes home from a delivery fee: jobs' flat fee 5% + 70c comes
  * out of it (row 42), then the payout is rounded DOWN to the whole dollar and
  * the platform keeps the cents (owner 2026-10-21, the Jobs rule Q236). Mirrors
- * helpr_payout_round_down_cents(pay - helpr_task_fee_cents(pay)) in SQL.
+ * helpr_payout_round_down_cents(pay - helpr_task_fee_cents_for(kind, source, pay)) in SQL.
+ * `feeFree`: a Shops delivery on the $5 rule (owner 12-03, 20261203192728): the Helpr keeps the whole price, so no
+ * fee comes out (helpr_task_fee_cents_for answers 0); the round-down still applies. Declutter never passes it.
  */
-export function helprTakeHomeCents(payCents: number): number {
+export function helprTakeHomeCents(payCents: number, opts: { feeFree?: boolean } = {}): number {
   const pay = Math.max(0, Math.round(payCents));
   if (pay === 0) return 0;
+  if (opts.feeFree === true) return roundPayoutDownCents(pay);
   return roundPayoutDownCents(pay - Math.min(pay, Math.round((pay * 5) / 100) + 70));
 }
 

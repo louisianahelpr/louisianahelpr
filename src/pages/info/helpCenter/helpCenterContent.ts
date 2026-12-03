@@ -154,7 +154,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     id: "wheres-my-pay",
     title: "Where's my pay?",
     steps: [
-      "Open the job under Jobs › Working. If it says Finish payout setup, tap it. Your pay waits until Stripe has your bank details.",
+      "Open the job under Jobs › Working. If it shows Set up payouts, tap it. Your pay waits until Stripe has your bank details.",
       `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it, and your bank shows it ${STANDARD_PAYOUT_WINDOW}. On Declutter, you're paid once the sale is final: 24 hours after the buyer taps I got it, or about 48 hours after the handoff if they don't.`,
       `Not approved ${APPROVAL_WINDOW_HOURS} hours after you marked the job done? Our team steps in. Still stuck? Contact support below.`,
     ],

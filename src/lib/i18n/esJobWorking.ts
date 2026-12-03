@@ -42,4 +42,11 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.messageThem": "Enviarles un mensaje",
   "jw.messageName": "Escribir a {name}",
   "jw.messagePoster": "Escribir a quien lo publicó",
+  // Fix queue 12-03 Q1-11 (JOB-286, JOB-363, FTU-0384).
+  "jw.payout.addBank": "Aprobado. Agregue su banco para recibir sus {amount}. Se envía en el siguiente pago después de eso.",
+  "jw.payout.setUpBtn": "Configurar pagos",
+  "jw.payout.posterWaitsOnBank": "El pago de {name} se envía cuando agregue su banco.",
+  "jw.autoTip.amount": "Su propina automática de {amount} le llega a {name} dentro de una hora.",
+  "jw.autoTip.noAmount": "Su propina automática le llega a {name} dentro de una hora.",
+  "jw.dispute.addSideSupport": "Para agregar su versión o fotos, toque soporte de Helpr abajo. Las agregaremos a este caso antes de que alguien decida.",
 };

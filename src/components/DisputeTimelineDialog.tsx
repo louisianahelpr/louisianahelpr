@@ -51,6 +51,9 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { disputeSupportSubject } from "@/lib/supportSubject";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 
 interface DisputeRow {
   id: string;
@@ -93,13 +96,17 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export const DisputeTimelineDialog = ({
   jobId,
-  jobTitle: _jobTitle,
+  jobTitle,
   userId,
   legacy,
   open,
   onClose,
   onUpdated,
 }: DisputeTimelineDialogProps) => {
+  const { t } = useLanguage();
+  // FTU-0384 (audit 12-03): the dialog's support link opens a report about THIS case (the subject names the job), the
+  // same place the Disputed card's "Ask support to decide" chip goes, so a side or photos sent there reach the case.
+  const supportLink = `/support?topic=report&subject=${encodeURIComponent(disputeSupportSubject({ id: jobId, title: jobTitle }))}`;
   const [loading, setLoading] = useState(true);
   const [dispute, setDispute] = useState<DisputeRow | null>(null);
   // Which side of the job the viewer is on, so the decision reads "back to
@@ -515,8 +522,8 @@ export const DisputeTimelineDialog = ({
                 className="font-sans text-ds-12 pt-1"
                 style={{ color: "hsl(var(--olivewood) / 0.85)" }}
               >
-                Only the person who filed can add evidence here. Add your side and
-                photos from the job card; Helpr support reads both before deciding.
+                {/* FTU-0384: the job card has no place for the other side's words or photos; Helpr support does. */}
+                {t("jw.dispute.addSideSupport")}
               </p>
             )}
 
@@ -565,7 +572,7 @@ export const DisputeTimelineDialog = ({
             )}
             <p className="font-sans text-ds-12 text-muted-foreground">
               Questions?{" "}
-              <Link to="/support?topic=message" onClick={onClose} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
+              <Link to={supportLink} onClick={onClose} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
                 Talk to Helpr support
               </Link>
             </p>

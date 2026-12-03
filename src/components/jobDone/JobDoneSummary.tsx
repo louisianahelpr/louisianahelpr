@@ -19,6 +19,8 @@ import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import SaveHelperButton from "@/components/SaveHelperButton";
 import { paidWaitsOnBankLine, useHelprPayoutWaitsOnBank } from "@/hooks/useHelprTakesTips";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 
 /**
  * The top of the Job done screen (boards 35 poster / 36 Helpr), under the
@@ -118,10 +120,12 @@ export function JobDoneSummary({
   // Owner 11-13 (Yusef's "Mow and Weed Eat" review): a tap opens the photo in the app's own viewer, not Safari.
   const viewerItems = [before ? { src: beforeSrc, alt: `Before photo of ${job?.title ?? "the job"}` } : null, after ? { src: afterSrc, alt: `After photo of ${job?.title ?? "the job"}` } : null].filter((x) => x !== null);
   const { open: openPhoto, viewer } = useInAppPhotoViewer(viewerItems.map((x) => x.src), viewerItems.map((x) => x.alt));
-  // F108: a released job whose Helpr has no bank yet never says "on its way to their bank".
+  // F108: a released job whose Helpr has no bank yet never says "on its way to their bank". JOB-286 (audit 12-03): an
+  // approved job not yet paid out (payout_pending) never names a pay day the Helpr's missing bank will not keep.
   const waitsOnBank = useHelprPayoutWaitsOnBank(
-    side === "poster" && job?.payment_status === "released" && !job.is_group_job ? job.helper_id : null,
+    side === "poster" && RELEASED.has(job?.payment_status ?? "") && !job?.is_group_job ? job?.helper_id : null,
   );
+  const { t } = useLanguage();
 
   // The review card keeps one keyed place, so it is not remounted (losing focus or a half-typed note) when the job arrives.
   if (!job) return children ? <div className="space-y-3 min-w-0"><Fragment key="review">{children}</Fragment></div> : null;
@@ -187,6 +191,8 @@ export function JobDoneSummary({
           <p className="font-sans text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {job.payment_status === "released"
               ? (job.is_group_job ? "It's on its way to their banks." : waitsOnBank ? paidWaitsOnBankLine(waitsOnBank.firstName || firstName) : "It's on its way to their bank.")
+              : waitsOnBank && !job.is_group_job
+                ? t("jw.payout.posterWaitsOnBank", { name: waitsOnBank.firstName || firstName })
               : job.payout_scheduled_at
                 ? `${job.is_group_job ? "Your crew's" : `${firstName}'s`} pay is scheduled to go out ${formatPayoutTime(job.payout_scheduled_at)}.`
                 : `${job.is_group_job ? "Your crew's" : `${firstName}'s`} pay goes out with the next payout.`}

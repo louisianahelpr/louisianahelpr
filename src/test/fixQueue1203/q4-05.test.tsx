@@ -190,14 +190,16 @@ describe("Q4-05: Legal, Help center, SMS opt-in", () => {
   it("FTU-1536: Common problems has a Where's my pay? tile, in Spanish too, and the grid stays even", () => {
     const tile = COMMON_PROBLEMS.find((p) => p.id === "wheres-my-pay");
     expect(tile?.title).toBe("Where's my pay?");
-    expect(tile?.steps.join(" ")).toMatch(/Finish payout setup/);
+    expect(tile?.steps[0]).toContain("Set up payouts");
+    expect(tile?.steps.join(" ")).not.toMatch(/Finish payout setup/);
+    expect(COMMON_PROBLEMS_ES.find((p) => p.id === "wheres-my-pay")?.steps[0]).toContain("Configurar pagos");
     expect(tile?.steps.join(" ")).toMatch(/days after the person who posted the job approves it/);
     expect(COMMON_PROBLEMS_ES.find((p) => p.id === "wheres-my-pay")?.title).toBe("¿Dónde está mi pago?");
     expect(COMMON_PROBLEMS.length % 2).toBe(0);
     expect(COMMON_PROBLEMS.length).toBeGreaterThan(5);
   });
 
-  it("FTU-1539 (interim copy): Charged too much asks for the receipt's date and amount, since /support takes no file", () => {
+  it("FTU-1539 (partial, copy only; the two forms are not merged yet): Charged too much asks for the receipt's date and amount, since /support takes no file", () => {
     const step = COMMON_PROBLEMS.find((p) => p.id === "charged-too-much")?.steps[2] ?? "";
     expect(step).toContain("tell us the receipt's date and amount");
     expect(step).not.toContain("with the receipt.");
@@ -287,6 +289,8 @@ describe("Q4-05: 404", () => {
       ["/dashboard", "/home"],
       ["/inbox", "/messages"],
       ["/you", "/profile"],
+      ["/settings", "/profile?tab=settings"],
+      ["/settings/alerts", "/profile?tab=settings"],
       ["/helpr", "/helprs"],
       ["/xutsxtw", null],
       ["/", null],

@@ -53,6 +53,8 @@ import ShopItemsSection from "./ShopItemsSection";
 import ShopPickupAddressSection from "./ShopPickupAddressSection";
 import ShopFaqsEditor from "./ShopFaqsEditor";
 import { UnsavedSectionsProvider } from "./unsavedSections";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import ShopPermitSection from "./ShopPermitSection";
 import ShopOpenIntro from "./ShopOpenIntro";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -106,6 +108,7 @@ function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopP
 
 export default function ShopEditView() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   // The shop page's "Add an item" (an owner's empty shop) opens the item editor here.
   const location = useLocation();
   const startAdding = location.hash === "#add-item";
@@ -341,6 +344,10 @@ export default function ShopEditView() {
           <span className="text-ds-11 text-muted-foreground">Buyers can ask you for something made just for them. How they pay is on your dashboard.</span>
         </Label>
       </div>
+      {/* SHO-322 (12-03): on, but buyers can't ask until the shop has a pickup address and an open day. */}
+      {form.offersQuotes && shop.data?.takes_custom === false && (
+        <p className="text-ds-13 text-destructive-ink" role="note" data-testid="custom-orders-need-setup">{t("shb.set.customNeedsSetup")}</p>
+      )}
       <FieldError field="offers" errors={errors} />
     </fieldset>
     <fieldset id="shop-parishes" tabIndex={-1} className="space-y-2" {...invalidProps("parishes", errors)}>

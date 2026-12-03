@@ -202,6 +202,11 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261112222000_shops_item_rules_s2.sql": ["options_not_for_downloads"],
       // S2-018: the chat about a custom request (request_not_found is already raised by the custom request files).
       "20261112223654_shops_check_sweep_request_talk.sql": ["request_not_found", "own_shop", "talk_closed", "talk_blocked"],
+      // Fix queue 12-03 Q1-02: a service has no stock (SHO-108), a price needs a pickup address and an open day
+      // (SHO-322), and nothing is accepted or called a no-show for a day that is over (SHO-191).
+      "20261203154500_shops_service_has_no_stock.sql": ["service_no_stock"],
+      "20261203154755_shops_custom_only_and_setup.sql": ["custom_orders_need_setup"],
+      "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

@@ -6,6 +6,9 @@
  *   NEW_MIGRATION=skip node src/test/pglite/shopsDepositHiddenPickupPrivate.pglite.mjs  # RED: the old bodies
  *   MIGRATION_PATH=<planted copy> node src/test/pglite/shopsDepositHiddenPickupPrivate.pglite.mjs
  *
+ * SHO-068 (12-03): 20261203154334_shops_pickup_address_not_for_downloads.sql runs after it, 3x (#3: a download's
+ * buyer reads nothing). SHO068_MIGRATION=skip leaves it out: #3 goes RED, the rest stay green.
+ *
  * The OLD bodies come verbatim from their newest CREATE before this migration (cutFn), so NEW_MIGRATION=skip runs
  * exactly what prod runs today. The gates they call are stubs driven by tables.
  */
@@ -16,6 +19,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
 const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261108195900_shops_deposit_hidden_pickup_private.sql"), "utf8");
+const SHO068 = readFileSync(process.env.SHO068_PATH ?? url("20261203154334_shops_pickup_address_not_for_downloads.sql"), "utf8");
 
 /** The newest CREATE of a function in one older migration, verbatim (any dollar tag). */
 function cutFn(file, name) {
@@ -67,7 +71,8 @@ CREATE TABLE public.shop_custom_requests (id uuid PRIMARY KEY DEFAULT gen_random
 CREATE TABLE public.shop_pickup_addresses (shop_id uuid PRIMARY KEY, owner_id uuid, line1 text, line2 text, city text,
   state_code text DEFAULT 'LA', postal_code text);
 CREATE TABLE public.shop_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buyer_id uuid, seller_id uuid, shop_id uuid,
-  status text NOT NULL, ready_date date NOT NULL, fulfillment text NOT NULL DEFAULT 'pickup', helpr_unfilled_at timestamptz);
+  status text NOT NULL, ready_date date NOT NULL, fulfillment text NOT NULL DEFAULT 'pickup', helpr_unfilled_at timestamptz,
+  is_digital boolean NOT NULL DEFAULT false);
 CREATE TABLE public.shop_order_lines (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, at_buyer boolean NOT NULL DEFAULT false);
 `;
 
@@ -95,6 +100,9 @@ INSERT INTO public.shop_pickup_addresses (shop_id, owner_id, line1, city, postal
 `);
 if (process.env.NEW_MIGRATION !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
+}
+if (process.env.SHO068_MIGRATION !== "skip") {
+  for (let i = 0; i < 3; i++) await db.exec(SHO068);
 }
 
 const as = async (uid, sql) => {
@@ -148,6 +156,14 @@ const unfilled = await orderOf({ fulfillment: "helpr_delivers", helpr_unfilled_a
 ok((await read(BUYER, unfilled)).length === 1, "#2 a Helpr delivery that fell back to pickup reads where to pick up");
 const held = await orderOf({ status: "held" });
 ok((await read(BUYER, held)).length === 0, "#2 a held order still reads nothing");
+
+// #3 SHO-068: a download is 'accepted' at payment with fulfillment left at 'pickup'; its buyer never reads the address.
+const [{ id: download }] = await svc(`INSERT INTO public.shop_orders (buyer_id, seller_id, shop_id, status, ready_date, is_digital)
+  VALUES ('${BUYER}', '${OWNER}', '${SHOP}', 'accepted', ${today}, true) RETURNING id`);
+await svc(`INSERT INTO public.shop_order_lines (order_id) VALUES ('${download}')`);
+ok((await read(BUYER, download)).length === 0, "#3 SHO-068 a download's buyer reads no pickup address");
+ok((await read(OWNER, download)).length === 1, "#3 SHO-068 the shop still reads its own address on a download order");
+ok((await read(BUYER, await orderOf())).length === 1, "#3 SHO-068 a pickup buyer of an accepted order still reads it");
 
 console.log(`\n${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

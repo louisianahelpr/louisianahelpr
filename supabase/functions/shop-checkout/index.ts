@@ -114,7 +114,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Stripe's minimum Checkout lifetime is 30 minutes; one more for clock skew. */
 const PAGE_LIFETIME_S = 31 * 60;
-const TRY_AGAIN = "We couldn't open the payment page just now. Please try again.";
+const TRY_AGAIN = "We couldn't open the payment page just now. Nothing was charged. Please try again.";
 const API_VERSION = "2025-08-27.basil";
 
 // deno-lint-ignore no-explicit-any
@@ -123,7 +123,8 @@ type Db = any;
 /** An RPC refusal as the app's error code (the SQL message) + a status. */
 function rpcRefusal(error: { message?: string; code?: string; hint?: string }): Response {
   const status = error.code === "P0002" || error.code === "PT404" ? 404 : error.code === "42501" ? 403 : error.code === "22023" || error.code === "23514" ? 400 : 409;
-  return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
+  // SHO-192 (12-03): the code too, so the app can tell a sentence (the note filter's 23514) from a code.
+  return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status);
 }
 
 const stripeFor = (mode: StripeMode) => new Stripe(stripeSecretKeyFor(mode), { apiVersion: API_VERSION });

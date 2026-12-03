@@ -5,7 +5,7 @@
  * full refund). The server decides every rule (shops_set_item_preorder, shops_push_preorder_date) and this shows its
  * words; settings can't change while preorders are open (preorder_running).
  */
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,11 @@ function whole(s: string, code: string): number {
   return Number(s.trim());
 }
 
-export default function ShopItemPreorderEditor({ shopId, item, hasOptions }: { shopId: string; item: ShopItem; hasOptions: boolean }) {
+export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDirtyChange }: {
+  shopId: string; item: ShopItem; hasOptions: boolean;
+  /** SHO-109 (12-03): true while typed preorder settings are not saved yet (the item editor holds Publish). */
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const qc = useQueryClient();
   const headId = useId();
   const today = louisianaToday();
@@ -63,6 +67,11 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions }: { s
   const [confirmPush, setConfirmPush] = useState(false);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
+  const dirty = editing && JSON.stringify(f) !== JSON.stringify(formFrom(current));
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   const save = useMutation({
     mutationFn: (off: boolean) => setItemPreorder(item.id, off ? null : {

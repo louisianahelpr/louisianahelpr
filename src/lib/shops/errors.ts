@@ -118,7 +118,10 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   order_not_found: "This order isn't available.",
   order_not_open: "This order isn't waiting for an answer any more.",
-  order_expired: "The 24 hours to accept this order have passed, so it dropped. Nothing was charged.",
+  order_expired: "The time to accept this order has passed, so it dropped. Nothing was charged.",
+  // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
+  ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
+  accepted_after_ready_date: "This order was accepted after its ready date, so it can't be a no-show. Cancel it so the buyer is refunded.",
   order_accepted: "The shop already accepted this order, so its cancel policy applies.",
   buyer_unavailable: "This order can't be accepted any more. Decline it so the buyer's card hold is released.",
   // Q345: a block between the two since the order was sent (never says who blocked).
@@ -130,6 +133,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   custom_orders_off: "This shop isn't taking custom orders right now.",
   // The same code met by the shop owner sending a price (shops_quote_custom_request).
   custom_orders_off_shop: "Turn custom orders on, and your shop back on if it is paused, before you send a price.",
+  // SHO-322 (20261203154755): a price the buyer could never pay is not sent.
+  custom_orders_need_setup: "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
   invalid_description: "Describe what you'd like in 1 to 1,000 characters.",
   invalid_wanted_date: "Pick a date from tomorrow to 6 months out.",
   too_many_custom_requests: "You already have 3 open requests with this shop, or sent a lot of requests today. Wait for an answer, withdraw one, or try again tomorrow.",
@@ -262,6 +267,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   digital_not_cancellable: "A download can't be cancelled. If the file is broken or not as described, report a problem on the order.",
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",
+  service_no_stock: "A service is booked, not kept in stock, so it has no count to save.",
   files_required: "Add 1 to 5 files for buyers to download.",
   file_type_not_allowed: "Upload a PDF, ZIP, PNG or JPG file.",
   file_too_big: "Each file can be up to 100 MB.",
@@ -325,6 +331,11 @@ const SHOP_ITEM_AI_COPY: Record<string, string> = {
 
 const GENERIC = "Couldn't do that just now. Check your connection and try again.";
 
+/** SHO-192 (12-03): the order note's contact filter, in the buyer's words (the SQL sentence reads "Off-platform
+ * payment intent detected in the note..."). */
+export const NOTE_CONTACT_REFUSAL =
+  "Your note can't include a phone number, email, link, payment app, or \"text me\" / \"call me\". The shop can message you here in the app.";
+
 /** The plain-words message for any error a Shops call threw or returned. */
 export function shopsErrorMessage(err: unknown): string {
   if (!err) return GENERIC;
@@ -340,6 +351,7 @@ export function shopsErrorMessage(err: unknown): string {
   if (message && Object.prototype.hasOwnProperty.call(SHOP_CHECKOUT_COPY, message)) return SHOP_CHECKOUT_COPY[message];
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
+  if (e.code === "23514" && / in the note\. Keep phone numbers/.test(message)) return NOTE_CONTACT_REFUSAL;
   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
   if (e.code === "23514") return "Check the details: each field must be filled in.";
   return GENERIC;

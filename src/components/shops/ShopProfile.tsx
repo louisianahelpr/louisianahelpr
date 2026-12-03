@@ -149,7 +149,7 @@ export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
  * photo. Declutter's breakpoints (DECLUTTER_GRID): 2 on a phone, 3 from sm, 4 from lg. The loading skeleton uses it too. */
 export const SHOP_ITEMS_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
 
-export function ShopItemsGrid({ items, reportable = false, withOptions, preorders, onOrder, onOpen }: {
+export function ShopItemsGrid({ items, reportable = false, withOptions, preorders, onOrder, onOpen, orderableIds, onBuyDigital }: {
   items: (Omit<ShopItem, "photos"> & { photos: ItemPhoto[] })[];
   reportable?: boolean;
   /** S026 (Shops audit 11-12): an "Order" button on each card that takes the buyer to that item's row in the order
@@ -157,6 +157,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
   onOrder?: (itemId: string) => void;
   /** S026 (rest): tapping the card's photo or title opens the item sheet (photos, description, options, quantity). */
   onOpen?: (itemId: string) => void;
+  /** SHO-154 (12-03): the ids the order can hold (orderableItems). A card outside it (sold out, closed preorder) shows no
+   * "Order"; its readiness line already says why. Left out, every card gets "Order", as before. */
+  orderableIds?: ReadonlySet<string>;
+  /** SHO-154: a download's card reads "Buy" and opens that download's billing step. */
+  onBuyDigital?: (itemId: string) => void;
   withOptions?: ReadonlyMap<string, unknown>;
   /** Preorder items (20261108184654), keyed by id: the card says "Preorder · ready by ..." and its goal progress. */
   preorders?: ReadonlyMap<string, ItemPreorder>;
@@ -193,7 +198,7 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
               <div className="space-y-0.5 p-2.5">
                 {onOpen ? (
                   <InlineTextButton
-                    className="block w-full text-left text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex min-h-11 w-full items-center text-left text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-haspopup="dialog"
                     title={item.title}
                     onClick={() => onOpen(item.id)}
@@ -221,7 +226,18 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     <span className="sr-only">{HOME_KITCHEN_NOTICE}</span>
                   </p>
                 )}
-                {onOrder && (
+                {onOrder && item.kind === "digital" && onBuyDigital ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-1.5 w-full text-ds-13 font-semibold"
+                    aria-label={t("shb.items.buyAria", { title: item.title })}
+                    onClick={() => onBuyDigital(item.id)}
+                  >
+                    {t("shb.items.buy")}
+                  </Button>
+                ) : onOrder && (!orderableIds || orderableIds.has(item.id)) && (
                   <Button
                     type="button"
                     variant="outline"

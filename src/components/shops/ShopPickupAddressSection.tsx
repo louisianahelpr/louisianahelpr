@@ -93,7 +93,7 @@ export default function ShopPickupAddressSection() {
       <div className="space-y-1">
         <h2 id="shop-pickup-heading" className="text-base font-semibold">Pickup address</h2>
         <p className="text-ds-13 text-muted-foreground">
-          Private. It never shows on your shop page: a buyer sees it only after you accept their order. You need one before you can take orders, and sales tax is worked out for this address.
+          Private. It never shows on your shop page: a buyer who picks up sees it only after you accept their order, or once they pay for a preorder. You need one before you can take orders, and sales tax is worked out for this address.
         </p>
       </div>
       {current.isError ? (

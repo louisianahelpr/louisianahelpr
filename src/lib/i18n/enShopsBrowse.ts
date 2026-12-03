@@ -61,7 +61,7 @@ export const enShopsBrowse = {
   "shb.ord.keep": "Keep it",
   "shb.ord.myOrders": "My orders",
   // What Stripe's return to /shops/orders says (ShopMyOrdersView checkoutReturnToast).
-  "shb.ord.sentToast": "Order sent. The shop has 24 hours to answer; your card is held, not charged.",
+  "shb.ord.sentToast": "Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged.",
   "shb.ord.preorderToast": "Preorder placed. Your card was charged in full; the shop has it ready by its ready-by date.",
   "shb.ord.boughtToast": "Thanks for your order. Your download shows on the order below once the payment goes through.",
   "shb.ord.paidToast": "The rest of your custom order is paid.",
@@ -194,6 +194,16 @@ export const enShopsBrowse = {
   "shb.prod.live": "Listed",
   "shb.prod.withdrawn": "Taken down",
   "shb.prod.rejected": "Not approved",
+  "shb.items.buy": "Buy",
+  "shb.items.buyAria": "Buy {title}",
+  "shb.items.webFailed": "We couldn't open the website. Please try again.",
+  "shb.set.customNeedsSetup": "Buyers can't ask for a custom order yet. Add your pickup address and the days you fill orders.",
+  "shb.set.customNeedsSetupLink": "Go to Edit shop",
+  "shb.edit.holdOptions": "Save your options above first.",
+  "shb.edit.holdPreorder": "Save your preorder above first.",
+  "shb.edit.saveNotice": "Save notice time",
+  "shb.edit.noticeSaved": "Notice time saved.",
+  "shb.ord.shopNotSelling": "This shop isn't taking orders right now.",
 } as const;
 
 addEnglish(enShopsBrowse);

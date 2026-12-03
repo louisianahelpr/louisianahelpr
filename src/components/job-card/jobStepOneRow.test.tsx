@@ -542,12 +542,13 @@ const CASES: Array<{
     primaryDisabled: false,
   },
   {
-    name: "Posts · Accepted, before the confirm window (Message <Helpr>; says when confirming opens)",
+    // JOB-615 (12-03): the row no longer repeats "You and Hallie confirm the day before" under the step; ScheduledStep
+    // passes hideNotYetOpen, and the card's own clock row ("Confirm opens Wed at 12:00 AM.") says when it opens.
+    name: "Posts · Accepted, before the confirm window (Message <Helpr>)",
     render: () => wrap(<ScheduledStep {...posterCtx(makeJob({ status: "accepted", helper_dayof_confirmed_at: null, poster_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, date_needed: jobClock(72).date, start_time: jobClock(72).time }))} />),
     minControls: 2,
     primary: ["Message Hallie"],
     primaryDisabled: false,
-    note: /You and Hallie confirm the day before\. Opens /,
   },
   {
     name: "Posts · Accepted, window open, poster has not confirmed (I'm still on)",

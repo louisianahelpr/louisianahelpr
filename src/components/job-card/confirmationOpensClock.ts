@@ -1,4 +1,4 @@
-import { CONFIRM_DEADLINE_HOURS_BEFORE_START, confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../../supabase/functions/_shared/cancellationFee";
 import type { CountdownClock } from "./CountdownRows";
 
@@ -51,6 +51,10 @@ export function confirmationOpensClock(
     clock: { id: "confirm-opens", at: new Date(opensMs), text: confirmOpensWords(opensMs, now), plain: true, expiredText: "You can confirm now" },
     note: isOwner
       ? "The day before, we ask you both to confirm you're still on."
-      : `The day before, we ask you both to confirm you're still on. Confirm by ${confirmBy} (${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it starts), or it's reposted to other Helprs.`,
+      // JOB-615: the tracker line already says "the day before", so the Helpr's note is only the deadline.
+      // JOB-616: no start time means due the night before, never "2 hours before it starts".
+      : startTime
+        ? `Confirm by ${confirmBy}, or it's reposted to other Helprs.`
+        : `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`,
   };
 }

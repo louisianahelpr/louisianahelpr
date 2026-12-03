@@ -11,7 +11,10 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn() } }));
+// `from`: the cancel sheet reads the Helpr's own strike rows (JOB-431); none here.
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { rpc: vi.fn(), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) }) }) },
+}));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), hapticWarning: vi.fn() }));
 vi.mock("./HelperTrackerPanel", () => ({ HelperTrackerPanel: () => null }));

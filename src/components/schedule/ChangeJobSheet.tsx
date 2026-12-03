@@ -1,15 +1,30 @@
 import { useMemo, useState } from "react";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Sheet, SheetContent, SheetDestructiveAction, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { formatJobDate } from "@/lib/dateUtils";
-import { jobStartTimeLabel } from "@/lib/jobDate";
+import { jobStartTimeLabel, todayYmd, JOB_TIMEZONE } from "@/lib/jobDate";
+import "@/lib/i18n/enJobWorking";
+import { useLanguage } from "@/lib/i18n/language";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { useScheduleChangeAct } from "./ScheduleChangeControl";
 import { requestScheduleChange } from "@/lib/scheduleChange";
 
-/** The next 60 days, from tomorrow (JOBS-19: 14 could not move a job further out; request_job_schedule_change sets only a one-hour floor). No Helpr availability shown (board 66). */
+/** 60 days from TODAY in Louisiana (JOBS-19: 14 could not move a job further out; JOB-243: the strip started
+ *  tomorrow, so "5 instead of 3" on the job day was impossible; request_job_schedule_change sets only a one-hour
+ *  floor). No Helpr availability shown (board 66). */
 const DAYS = 60;
+
+/** The wall-clock "HH:MM" of `at` in Louisiana. */
+function louisianaHm(at: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: JOB_TIMEZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+}
+
+/** The strip's days, from `startYmd`, as YYYY-MM-DD. Calendar math at noon UTC, so no zone can shift a day. */
+function stripDays(startYmd: string): string[] {
+  const [y, m, d] = startYmd.split("-").map(Number);
+  return Array.from({ length: DAYS }, (_, i) => new Date(Date.UTC(y, m - 1, d + i, 12)).toISOString().slice(0, 10));
+}
 
 /**
  * Board 66 (poster: reschedule or cancel a hired job), one sheet over what
@@ -31,7 +46,7 @@ export function ChangeJobSheet({
   dateNeeded,
   startTime,
   onCancelJob,
-  today = new Date(),
+  today,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,14 +58,22 @@ export function ChangeJobSheet({
   startTime: string | null;
   /** Opens the existing cancellation dialog (fee from the shared ladder). */
   onCancelJob: () => void;
-  /** For tests: the day the strip starts after. */
+  /** For tests: "now". The strip starts on this day; a same-day time must be at least an hour after it. */
   today?: Date;
 }) {
   const [choice, setChoice] = useState<"time" | "cancel">("time");
-  const [date, setDate] = useState("");
+  // JOB-243: the job's own day is picked already, so moving only the time is one step.
+  const [date, setDate] = useState(dateNeeded);
   const [time, setTime] = useState((startTime ?? "").slice(0, 5));
   const { busy, act } = useScheduleChangeAct(jobId, userId);
-  const days = useMemo(() => Array.from({ length: DAYS }, (_, i) => format(addDays(today, i + 1), "yyyy-MM-dd")), [today]);
+  const { t } = useLanguage();
+  const startYmd = today ? format(today, "yyyy-MM-dd") : todayYmd();
+  const days = useMemo(() => stripDays(startYmd), [startYmd]);
+  // Same day: the server wants at least an hour's notice, so a time sooner than that cannot be sent.
+  const nowHm = today ? format(today, "HH:mm") : louisianaHm(new Date());
+  const [nh, nm] = nowHm.split(":").map(Number);
+  const hourOut = `${String(Math.min(nh + 1, 24)).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
+  const tooSoon = date === startYmd && (!time || time < hourOut);
   const first = helperName.split(" ")[0] || helperName;
   const now = [formatJobDate(dateNeeded), jobStartTimeLabel(startTime)].filter(Boolean).join(" · ");
   const unchanged = date === dateNeeded && time === (startTime ?? "").slice(0, 5);
@@ -97,9 +120,12 @@ export function ChangeJobSheet({
               ))}
             </div>
             <TimePickerWheel value={time} onChange={setTime} ariaLabel="New start time" />
+            {tooSoon && (
+              <p className="text-ds-13 text-muted-foreground" data-new-time-hour-out="">{t("jw.newTimeHourOut")}</p>
+            )}
             <SheetFooter>
             <SheetPrimaryAction
-              disabled={busy || !date || unchanged}
+              disabled={busy || !date || unchanged || tooSoon}
               onClick={() =>
                 void act(async () => {
                   await requestScheduleChange(jobId, date, time ? `${time}:00` : null);

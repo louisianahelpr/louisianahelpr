@@ -449,6 +449,16 @@ function cancelledLine(job: ProgressJob, poster: boolean, other: string, refunde
   return [who, reason, kept, refund, cardCost].filter(Boolean).join(" · ");
 }
 
+/** The Helpr's setting-out line once they are confirmed: "Tap I'm on my way when you leave", "It's time…", or the
+ *  any-time-today line for a job with no start time (Q2588, anyTimeThatDay.ts). */
+function helprSetOutLine(job: ProgressJob, status: string, now: number): string {
+  const startAt = jobStartDateTime(job.date_needed, job.start_time ?? null);
+  // AUD31-76: once the start has passed (or auto_start_due_jobs has moved the job to in_progress), the line is the
+  // card's "today" line, not "when you leave".
+  const started = status === "in_progress" || (!!startAt && now >= startAt.getTime());
+  return !hasStartTime(job) ? (started ? t("jl.todayAnyTime") : t("jl.tapLeave")) : started ? t("jl.itsTime") : t("jl.tapLeave");
+}
+
 function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
   const poster = o.viewer === "poster";
   const other = (o.otherFirst ?? "").trim() || (poster ? t("jl.yourHelpr") : t("jl.poster"));
@@ -566,7 +576,8 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
     if (!helprIn || !posterIn) {
       const mine = poster ? !posterIn : !helprIn;
       if (slot) {
-        return at(3, mine, "Confirmed", mine ? (poster ? t("jl.confirmNewTime", { slot }) : t("jl.confirmThere", { slot })) : t("jl.waitConfirmSlot", { name: otherLow, slot }), held);
+        // JOB-614: a Helpr who confirmed the new time is not waiting on the poster either.
+        return at(3, mine, "Confirmed", mine ? (poster ? t("jl.confirmNewTime", { slot }) : t("jl.confirmThere", { slot })) : poster ? t("jl.waitConfirmSlot", { name: otherLow, slot }) : helprSetOutLine(job, status, now), held);
       }
       // A2-C40: past the start the poster's "I'm still on" is gone (JobConfirmation, posterConfirmClosesMs), and
       // the auto-start sweep can take up to 15 minutes: say where things stand, never "tap" a button that isn't there.
@@ -584,14 +595,15 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
         return helprLate ? at(3, mine, "Confirmed", confirmWindowPassedLine(other, job), held) : atBy(3, mine, "Confirmed", t("jl.waitConfirm", { name: otherLow }), t("jl.by", { when: when(due) }), held);
       }
       if (!helprIn) return helprLate ? at(3, mine, "Confirmed", confirmWindowPassedLine(null, job), held) : atBy(3, mine, "Confirmed", t("jl.confirmYou"), t("jl.by", { when: when(due) }), held);
-      return atBy(3, mine, "Confirmed", t("jl.waitConfirm", { name: otherLow }), t("jl.by", { when: posterBy }), held);
+      // JOB-614: the poster's confirm gates nothing (JOB-LIFECYCLE answer 2: "a poster who never confirms: nothing is
+      // blocked"), so a Helpr who confirmed reads the same line as when both have ("Tap I'm on my way when you
+      // leave"), never "Waiting on Sam to confirm", which a first-timer reads as "don't go yet". The rail still lights
+      // Confirmed only on both stamps (owner 2026-10-23).
+      return at(3, false, "Confirmed", helprSetOutLine(job, status, now), held);
     }
   }
   // Both confirmed: setting out is the Helpr's move. AUD31-76: once the start has passed (or auto_start_due_jobs has
   // moved the job to in_progress), the Helpr's line is the card's "today" line, not "when you leave".
-  const startAt = jobStartDateTime(job.date_needed, job.start_time ?? null);
-  const started = status === "in_progress" || (!!startAt && now >= startAt.getTime());
-  // Q2588: a no-start-time job is never "It's time" (anyTimeThatDay.ts); on its day the line says any time.
-  const helprLine = !hasStartTime(job) ? (started ? t("jl.todayAnyTime") : t("jl.tapLeave")) : started ? t("jl.itsTime") : t("jl.tapLeave");
+  const helprLine = helprSetOutLine(job, status, now);
   return at(4, !poster, "On the way", poster ? (lateBy ? t("jl.lateNotSet", { name: other, late: lateBy }) : t("jl.bothConfirmed", { name: other })) : helprLine, held);
 }

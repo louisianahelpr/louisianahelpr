@@ -20910,6 +20910,7 @@ export type Database = {
       }
       error_log_is_record_only: { Args: { p_tags: Json }; Returns: boolean }
       error_log_is_seed: { Args: { p_tags: Json }; Returns: boolean }
+      expire_lapsed_offers_and_time_asks: { Args: never; Returns: Json }
       expire_pending_direct_offers: { Args: never; Returns: number }
       expire_unanswered_offers: { Args: never; Returns: number }
       expire_unanswered_schedule_changes: { Args: never; Returns: number }

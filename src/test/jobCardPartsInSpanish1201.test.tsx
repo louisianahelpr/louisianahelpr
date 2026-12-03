@@ -69,7 +69,7 @@ describe("audit 12-1 #3/#10: the Working card's expanded parts", () => {
     expect(document.body.textContent).toBe("The day passed without a confirm. Message E2E or cancel the job.");
     cleanup();
     render(<TrackerConfirmNote dayPassed={false} />);
-    expect(document.body.textContent).toBe("Confirm the job below to unlock the next step");
+    expect(document.body.textContent).toBe("Tap Confirm you'll be at the job below. I'm on my way turns on after that."); // JOB-615 (12-03)
     cleanup();
     render(<HelperPendingActions {...pending()} />);
     expect(screen.getByRole("button", { name: /Edit application/ })).toBeTruthy();

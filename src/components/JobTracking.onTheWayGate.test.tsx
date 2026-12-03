@@ -119,7 +119,7 @@ describe("the reported prod row: in_progress with NO confirmation stamp", () => 
     // and the one the "Confirm the job below" line was written for.
     renderHelperTracker({ posterConfirmedAt: "2026-09-19T15:00:00.000Z" });
     expect(screen.queryByRole("button", { name: /I'm on my way/i })).toBeNull();
-    expect(document.body.textContent ?? "").toMatch(/Confirm the job below to unlock the next step/i);
+    expect(document.body.textContent ?? "").toMatch(/Tap Confirm you'll be at the job below\. I'm on my way turns on after that\./i); // JOB-615 (12-03)
   });
 
   /* REPORT, NOT FIXED — the residual on this exact row, for the owner's

@@ -9,7 +9,7 @@
  * @mutate supabase/migrations/20261030220537_notices_say_no_escrow.sql | $q$The money stays on hold until then$q$ | $q$The money stays in escrow until then$q$
  * @mutate supabase/functions/_shared/stalledCompletion.ts | so your payment is still on hold. | so your payment is still in escrow.
  * @mutate supabase/functions/_shared/notification-templates.ts | title: "Arrival confirmed", | title: "✅ Arrival confirmed",
- * @mutate supabase/functions/auto-expire-jobs/index.ts | link: `/post-job?rebook=${job.id}`, | link: "/post-job",
+ * @mutate supabase/functions/auto-expire-jobs/index.ts | link: `/jobs/${job.id}`, | link: "/post-job",
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts | path: "/declutter?tab=selling", | path: "/declutter?view=selling",
  */
 import { describe, expect, it } from "vitest";
@@ -77,12 +77,12 @@ describe("notice titles carry no emoji", () => {
 });
 
 describe("the links a notice opens", () => {
-  it("an auto-cancelled job reposts itself", () => {
+  it("an expired job opens its own page (FTU-0242: it shows what comes back and Post this job again)", () => {
     const src = fn("auto-expire-jobs/index.ts");
-    const at = src.indexOf('title: "Job auto-cancelled"');
+    const at = src.indexOf("const autoCancelNotice = {"); // comments are blanked, so anchor on the code
     expect(at).toBeGreaterThan(0);
-    const notice = src.slice(at, at + 900);
-    expect(notice).toContain("link: `/post-job?rebook=${job.id}`");
+    const notice = src.slice(at, at + 1400);
+    expect(notice).toContain("link: `/jobs/${job.id}`");
     expect(notice).toContain("with no Helpr hired"); // owner 10-31: it expired, never "cancelled"
   });
 

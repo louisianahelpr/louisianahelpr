@@ -431,16 +431,19 @@ serve(async (req) => {
       const autoCancelNotice = {
         user_id: job.customer_id,
         job_id: job.id,
-        title: "Job auto-cancelled",
+        // FTU-0242: the title says "expired" too (owner 10-31: an expired listing is not a cancellation). sms_kind_for
+        // (20261203192005) and the bell's Repost pill (quickActions.ts) match this title as they matched the old one.
+        title: "Job expired",
         // Q2399: a held card was never charged; card-hold-sweep cancels the
         // hold and, told here already, does not say it a second time.
-        // Owner 10-31: an expired listing is not a cancellation, so the words say
-        // "expired". The title stays: SMS kinds and the Repost action key on it.
-        message: `"${job.title}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.${job.payment_status === "held" ? " Your card was not charged." : ""}`,
+        // A paid job's money comes back through void-cancelled-payments, which sends its own notice with the amount;
+        // this one says so, without promising "to your card" (a gift or a bank payment goes back its own way).
+        message: `"${job.title}" expired: the start time passed with no Helpr hired. ${job.payment_status === "held" ? "You can post it again anytime. Your card was not charged." : "You'll get a separate notice showing what comes back to you. You can post it again anytime."}`,
         // 61 of the 71 prod rows under this title went to ordinary posters,
         // not admins — a job-lifecycle event, not a platform alert.
         type: "job_updates",
-        link: `/post-job?rebook=${job.id}`,
+        // The job page: it shows what comes back and "Post this job again" for a cancelled job.
+        link: `/jobs/${job.id}`,
       };
       const noticeLanded = await insertNotifications(supabase, autoCancelNotice);
       if (noticeLanded && job.payment_status === "held") {

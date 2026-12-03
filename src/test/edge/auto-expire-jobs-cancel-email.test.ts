@@ -86,10 +86,10 @@ describe("auto-expire-jobs · Q1817: the auto-cancel notice is emailed to the po
     expect(res.status).toBe(200);
     const inApp = scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert")
       .map((w) => w.payload as Record<string, unknown>);
-    expect(inApp.map((n) => n.title)).toEqual(["Job auto-cancelled"]);
+    expect(inApp.map((n) => n.title)).toEqual(["Job expired"]); // FTU-0242 (12-03)
     expect(notificationEmails).toHaveLength(1);
     expect(notificationEmails[0]).toMatchObject({
-      user_id: "poster-1", job_id: "job-past", title: "Job auto-cancelled", type: "job_updates", link: "/post-job?rebook=job-past",
+      user_id: "poster-1", job_id: "job-past", title: "Job expired", type: "job_updates", link: "/jobs/job-past",
     });
   });
 
@@ -201,7 +201,8 @@ const FN_DIR = join(ROOT, "supabase", "functions");
 
 type Kind = "poster-emailed" | "helper" | "admin" | "ops";
 const CANCEL_NOTICES: Array<{ file: string; title: string; kind: Kind }> = [
-  { file: "auto-expire-jobs/index.ts", title: "Job auto-cancelled", kind: "poster-emailed" },
+  // FTU-0242 (12-03): auto-expire-jobs' notice is titled "Job expired" now (an expired listing is not a cancel), so
+  // this cancel-title inventory no longer sees it; the test above still proves it is emailed.
   { file: "create-payment/index.ts", title: "Job cancelled", kind: "helper" },
   // The pay for a cancelled job's time sent to the Helpr (told to the Helpr; owner
   // 2026-10-25: no fee name in its title); its failed transfer (told to an admin).

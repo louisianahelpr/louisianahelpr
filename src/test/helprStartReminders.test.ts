@@ -163,7 +163,8 @@ describe("start reminders for hired Helprs (Q2483)", () => {
   it("sends the titles the registry gives a switch to, as job_update rows on the job", () => {
     for (const t of [TWO, DAY, OUT]) expect(sweep).toContain(`v_title := '${t}';`);
     // The 8 AM one asks a Helpr who still owes the day-of confirm for it (lead 2026-10-30).
-    expect(sweep).toMatch(/v_message := CASE WHEN rec\.owes_dayof THEN format\('You have a job today at %s: "%s"\. Confirm you''ll be there\.'/);
+    // JOB-612 (12-03): with the deadline, and not when the repost is under 10 minutes away.
+    expect(sweep).toMatch(/v_message := CASE WHEN rec\.owes_dayof AND rec\.starts_at - interval '2 hours' > v_now \+ interval '10 minutes'\s+THEN format\('You have a job today at %s: "%s"\. Confirm you''ll be there by %s, or the job is reposted to other Helprs\.'/);
     expect(sweep).toMatch(/VALUES \(rec\.user_id, 'job_update', v_title, v_message, '\/jobs\?job=' \|\| rec\.job_id::text, false, rec\.job_id\)/);
     // The newest registry insert that lists these three (a later one may add other kinds only, e.g. JOB-605's crew rows).
     const reg = migrations.filter((m) => /INSERT INTO public\.job_reminder_types/.test(m.sql) && m.sql.includes("('two_hours'")).slice(-1)[0].sql;

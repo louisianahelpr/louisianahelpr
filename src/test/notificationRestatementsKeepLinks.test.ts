@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-239 (Q4-08, 12-03): at the repost the poster gets a bell + push row at once, linking their job '/posts?job=<id>'
+  // (the back-out banner's own link); before, only the Helpr's '/jobs?job=' row was written.
+  "20261203192005_confirm_reminders_say_the_deadline.sql::sweep_confirm_reminders_and_repost",
   // Jobs audit 11-08 #1 (lead money review): a poster's block on a started single job no longer settles it; the admins get
   // a new "Block on a started job" alert linking '/admin?view=jobs&job=<id>' (the crew branch already wrote that link).
   "20261108200000_poster_cancel_refused_once_work_started.sql::block_user_and_settle",

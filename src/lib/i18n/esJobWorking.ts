@@ -19,7 +19,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.withdrawAria": "Retirar la postulación",
   "jw.dayPassed": "El día pasó sin confirmar. Envíe un mensaje a {name} o cancele el trabajo.",
   "jw.dayPassedNobody": "la persona que publicó este trabajo",
-  "jw.confirmBelow": "Confirme el trabajo abajo para desbloquear el siguiente paso",
+  "jw.confirmBelow": "Toque Confirmar que estará en el trabajo abajo. Voy en camino se activa después.",
   "jw.jobDesc": "Descripción del trabajo",
   "jw.page.apply": "Postularme",
   "jw.page.viewApp": "Ver la postulación",
@@ -42,4 +42,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.messageThem": "Enviarles un mensaje",
   "jw.messageName": "Escribir a {name}",
   "jw.messagePoster": "Escribir a quien lo publicó",
+  "jw.newTimeHourOut": "Para hoy, elija una hora que sea por lo menos una hora después de ahora.",
+  "jw.strikeWould1": "A menos de 24 horas, esta es su 1.ª falta de cumplimiento. No pasa nada todavía, pero la 2.ª es un último aviso.",
+  "jw.strikeWould2": "Esta sería su 2.ª falta: un último aviso. La 3.ª suspende su cuenta por 7 días.",
+  "jw.strikeWould3": "Esta sería su 3.ª falta: su cuenta queda suspendida por 7 días.",
+  "jw.strikeWould4": "Esto restringiría su cuenta por 7 días mientras nuestro equipo la revisa.",
 };

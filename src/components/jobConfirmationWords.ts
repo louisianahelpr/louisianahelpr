@@ -1,6 +1,7 @@
 /** JobConfirmation's words, as pure helpers (moved out of JobConfirmation.tsx to keep it under its size ratchet). */
-import { FLEXIBLE_TIME_LABEL } from "@/lib/jobDate";
+import { FLEXIBLE_TIME_LABEL, confirmDeadlineMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
+import { compactCountdown } from "@/components/job-card/DeadlineCountdown";
 
 /** How long until the job, for the confirm dialog. */
 export function confirmUrgencyText(hoursUntilJob: number): string {
@@ -16,4 +17,24 @@ export function confirmScheduledFor(jobDate: Date, timeLabel: string | null): st
   // nothing for a flexible or unset time (the old toLocaleTimeString path also printed nothing then).
   const at = timeLabel && timeLabel !== FLEXIBLE_TIME_LABEL ? ` at ${timeLabel}` : "";
   return `${jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
+}
+
+/** "Thu 7:00 AM" in Louisiana time. */
+function confirmByWhen(deadlineMs: number): string {
+  return new Date(deadlineMs).toLocaleString("en-US", { timeZone: JOB_TIMEZONE, weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
+/**
+ * The Helpr's confirm deadline in one sentence, from the shared deadline (confirmDeadlineMs, the sweep's own rule).
+ * JOB-245: the time left reads in minutes under an hour ("6m left"), never a rounded-up "1h left".
+ * JOB-616: a job with no start time is due the night before, so "2 hours before it starts" is never said for it.
+ * Pass `nowMs` to add the time left; leave it out for the before-window note.
+ */
+export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number): string {
+  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null);
+  const when = confirmByWhen(deadlineMs);
+  const left = nowMs === undefined ? "" : ` (${compactCountdown((deadlineMs - nowMs) / 60_000)} left)`;
+  return startTime
+    ? `Confirm by ${when}${left}, or it's reposted to other Helprs.`
+    : `Confirm by ${when}, the night before${left}, or it's reposted to other Helprs.`;
 }

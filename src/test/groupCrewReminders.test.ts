@@ -113,6 +113,8 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
       // 20261110224500 (audit 11-10 F477) restates it with the job's day and time in the reminder bodies only.
       // 20261203154839 (JOB-605, audit 12-03) restates it: the crew rows become a heads-up and the crew poster's
       // T-12h "haven't confirmed" pass is gone (a crew owes no day-of confirm); the roster reads are unchanged.
+      // 20261203192005 (Q4-08, audit 12-03) restates it: the single-booking passes name the deadline and the Helpr, and
+      // lose the 24-hour accept grace; the crew pass 1c and its roster reads are unchanged.
       const want = fn === "get_public_profile_stats"
         ? [CREW_COUNTS, "20261007033530_seed_switch_hides_test_profiles.sql", "20261015051301_declutter_shared_star_rating.sql", "20261021074131_id_badge_reads_stripe_identity_only.sql", "20261030015205_test_data_never_counts.sql", "20261031234653_public_stats_expired_is_not_cancelled.sql", "20261102040000_declutter_review_report.sql", "20261105171508_public_profile_stats_same_person.sql"]
         : fn === "sweep_no_show_alerts"
@@ -122,7 +124,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
             : fn === "auto_start_due_jobs"
               ? [THIS, "20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql"]
               : fn === "sweep_dayof_confirm_reminders"
-                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql"]
+                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql", "20261203192005_confirm_reminders_say_the_deadline.sql"]
                 : [THIS];
       expect(want, `${fn} is not the Q728 (or Q731/Q552) definition`).toContain(EFFECTIVE.get(fn)?.file);
     }

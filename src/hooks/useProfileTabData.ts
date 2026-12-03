@@ -333,11 +333,22 @@ export function useProfileSchedule(userId: string | undefined, enabled: boolean)
     enabled: !!userId && enabled,
     queryFn: async () => {
       const id = userId!;
-      const [posted, assigned] = await Promise.all([
+      // JOB-242: an offer the Helpr has not accepted yet (helper_confirmed_at null) is not booked work, and a crew
+      // seat lives in group_job_helpers (a crew job has no lead, Q407), so the crew Helpr's work days read it there.
+      const [posted, assigned, seats] = await Promise.all([
         supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("customer_id", id).in("status", ["open", "accepted", "in_progress"]).order("date_needed"),
-        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("helper_id", id).in("status", ["accepted", "in_progress"]).order("date_needed"),
+        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("helper_id", id).in("status", ["accepted", "in_progress"]).not("helper_confirmed_at", "is", null).order("date_needed"),
+        supabase.from("group_job_helpers").select("job_id").eq("helper_id", id).eq("status", "accepted").is("helper_completed_at", null),
       ]);
-      return { posted: readableJobRows<Job>(unwrap(posted)), assigned: readableJobRows<Job>(unwrap(assigned)) };
+      const solo = readableJobRows<Job>(unwrap(assigned));
+      const seatJobIds = [...new Set((unwrap(seats) ?? []).map((r) => r.job_id))].filter((jid) => !solo.some((j) => j.id === jid));
+      const crew = seatJobIds.length
+        ? readableJobRows<Job>(unwrap(
+            await supabase.from("jobs").select(JOB_READABLE_COLUMNS).in("id", seatJobIds).in("status", ["open", "accepted", "in_progress"]).order("date_needed"),
+          ))
+        : [];
+      const all = [...solo, ...crew].sort((a, b) => String(a.date_needed ?? "").localeCompare(String(b.date_needed ?? "")));
+      return { posted: readableJobRows<Job>(unwrap(posted)), assigned: all };
     },
   });
 }

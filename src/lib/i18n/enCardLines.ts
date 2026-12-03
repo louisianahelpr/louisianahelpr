@@ -109,7 +109,7 @@ export const enCardLines = {
   "cl.pn.unconfirmed": "Offer sent — {name} hasn't accepted yet",
   "cl.pn.confirmedOnWay": "{name} confirmed · taps On my way when leaving",
   "cl.pn.confirmed": "{name} confirmed",
-  "cl.pn.acceptedDayBefore": "{name} accepted · confirms the day before",
+  "cl.pn.acceptedDayBefore": "{name} accepted · you both confirm the day before",
   "cl.pn.startTimeNot": "It's start time. {name} hasn't confirmed",
   "cl.pn.waitConfirmBy": "Waiting on {name} to confirm by {when}",
   "cl.pn.waitConfirm": "Waiting on {name} to confirm",

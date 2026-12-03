@@ -36,6 +36,8 @@ describe("F486: the bell's Repost pill reaches only the poster", () => {
     expect(quickActionFor(row("job_updates", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
     expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
     expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" was auto-cancelled: nobody was hired.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
+    // FTU-0242 (12-03): the same notice, titled "Job expired" now.
+    expect(quickActionFor(row("job_updates", "Job expired", '"Rake" expired: the start time passed with no Helpr hired.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
   });
 
   it("a Helpr's, seller's or buyer's warning cancel row gets View, never Repost", () => {

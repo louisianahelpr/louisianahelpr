@@ -251,7 +251,8 @@ describe("admin job-page preview", () => {
       return d as HTMLElement;
     }, { timeout: 10000 });
     expect(sheet.textContent ?? "").toMatch(/reopens for other Helprs right away/);
-    expect(sheet.textContent ?? "").toMatch(/counts as a reliability strike/);
+    // JOB-431 (12-03): the sentence names which strike this would be once the Helpr's count loads, else the ladder.
+    expect(sheet.textContent ?? "").toMatch(/1st reliability strike|counts as a reliability strike/);
     expect(document.querySelector("[data-preview-working-card]")).not.toBeNull();
     expect([...new Set(unlisted)]).toEqual([]);
     expect(document.querySelector("[data-preview-controls]")).toBeNull(); // the sheet above was awaited: the dock had to step aside for it

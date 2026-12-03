@@ -24,7 +24,7 @@ export const enJobWorking = {
   "jw.withdrawAria": "Withdraw application",
   "jw.dayPassed": "The day passed without a confirm. Message {name} or cancel the job.",
   "jw.dayPassedNobody": "the person who posted this job",
-  "jw.confirmBelow": "Confirm the job below to unlock the next step",
+  "jw.confirmBelow": "Tap Confirm you'll be at the job below. I'm on my way turns on after that.",
   "jw.jobDesc": "Job description",
   "jw.page.apply": "Apply",
   "jw.page.viewApp": "View application",
@@ -47,6 +47,11 @@ export const enJobWorking = {
   "jw.messageThem": "Message them",
   "jw.messageName": "Message {name}",
   "jw.messagePoster": "Message the person who posted it",
+  "jw.newTimeHourOut": "For today, pick a time at least an hour from now.",
+  "jw.strikeWould1": "Inside 24 hours this is your 1st reliability strike. Nothing happens yet, but a 2nd is a final warning.",
+  "jw.strikeWould2": "This would be your 2nd strike: a final warning. A 3rd suspends your account for 7 days.",
+  "jw.strikeWould3": "This would be your 3rd strike: your account is suspended for 7 days.",
+  "jw.strikeWould4": "This would restrict your account for 7 days while our team reviews it.",
 } as const;
 
 addEnglish(enJobWorking);

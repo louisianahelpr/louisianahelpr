@@ -772,7 +772,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
       sms_claim_due: "20261112075428_shops_accept_reminders.sql 885f7853da13a223",
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261112075428_shops_accept_reminders.sql d598175083bb528a", // F508 (11-10) + S016 (11-12): two more needs-you titles; no money in it
+      // FTU-0242 (20261203192005, Q4-08 12-03): 'Job expired' texts as 'Job auto-cancelled' did; no refund, amount or fee.
+      sms_kind_for: "20261203192005_confirm_reminders_say_the_deadline.sql fa915d85100ac86d", // F508 (11-10) + S016 (11-12): two more needs-you titles; no money in it
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.

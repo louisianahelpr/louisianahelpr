@@ -5,9 +5,9 @@
  * jobs.date_needed + start_time (the house date style), or the day alone when the job has no start time.
  * Reads the NEWEST definition of sweep_dayof_confirm_reminders (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql | starts %s — tap to confirm you''re still on. One tap keeps your spot.', rec.title, v_when), | starts soon — tap to confirm you''re still on. One tap keeps your spot.', rec.title),
- * @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
- * @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
+ * @mutate supabase/migrations/20261203192005_confirm_reminders_say_the_deadline.sql | format('"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by), | format('"%s" starts soon. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_by),
+ * @mutate supabase/migrations/20261203192005_confirm_reminders_say_the_deadline.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
+ * @mutate supabase/migrations/20261203192005_confirm_reminders_say_the_deadline.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -29,15 +29,18 @@ describe("F477: the day-of reminder names the job's day and time", () => {
   // JOB-605 (20261203154839): the crew's two rows are a heads-up now (a crew owes no day-of confirm), still naming the day.
   it("all four day-before bodies say when the job starts; none says 'starts soon'", () => {
     expect(sweep).not.toContain("starts soon");
-    expect(sweep).toContain(`'"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot.', rec.title, v_when),`);
-    expect(sweep).toContain(`'"%s" starts %s — tap to confirm you''re still on so your Helpr knows it''s a go.', rec.title, v_when),`);
+    // JOB-612 / JOB-613 (12-03): the Helpr's names the deadline and the repost; the poster's names the Helpr.
+    expect(sweep).toContain(`'"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by),`);
+    expect(sweep).toContain(`'"%s" starts %s. Tap to confirm it''s still on so %s knows it''s a go.', rec.title, v_when, COALESCE(v_first, 'your Helpr')),`);
     expect(sweep).toContain(`'"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when),`);
     expect(sweep).toContain(`'"%s" starts %s. You''ll see each Helpr on the job as they head out and arrive.', rec.title, v_when),`);
     expect(sweep.match(/'Still on for tomorrow\?'/g)?.length).toBe(2);
   });
 
   it("the title the readers key on, the 12-hour alert and the stamps are unchanged for a single booking", () => {
-    expect(sweep.match(/starts in under 12 hours/g)?.length).toBe(1);
+    // JOB-613 / JOB-616 (12-03): the 12-hour alert names the start (or "tomorrow (any time)"), not "under 12 hours".
+    expect(sweep.match(/'"%s" starts %s and %s hasn''t confirmed yet\./g)?.length).toBe(1);
+    expect(sweep.match(/'"%s" is tomorrow \(any time\) and %s hasn''t confirmed yet\./g)?.length).toBe(1);
     expect(sweep.match(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\)/g)?.length).toBe(2);
     expect(sweep.match(/UPDATE public\.jobs SET dayof_unanswered_poster_alert_sent_at = NOW\(\)/g)?.length).toBe(1);
     // sweep_confirm_reminders_and_repost (20261008205730) finds the day-of reminder by this title.

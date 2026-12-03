@@ -19,6 +19,8 @@ type Row = { type: string; title: string; message: string };
  */
 export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null): QuickAction | null {
   if (n.type === "expired") return { label: "Repost", href: "/post-job" };
+  // FTU-0242: auto-expire-jobs' expired-listing notice (was "Job auto-cancelled"); it only ever reaches the poster.
+  if (n.type === "job_updates" && n.title === "Job expired") return { label: "Repost", href: "/post-job" };
   const cancelled = n.title.toLowerCase().includes("cancelled") || n.message.toLowerCase().includes("cancelled");
   if (!cancelled && !n.message.toLowerCase().includes("auto-cancel")) return null;
   if (isHelprCancelCopy(n)) {

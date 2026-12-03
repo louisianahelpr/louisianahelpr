@@ -23,7 +23,7 @@ describe("never-funded jobs send no auto-cancel or expiry notices", () => {
     expect(expire).toMatch(/const FUNDED_STATUSES = new Set<string>\(LISTED_PAYMENT_STATUSES\)/);
     expect(expire).toMatch(/import \{ LISTED_PAYMENT_STATUSES \} from "\.\.\/_shared\/listedPaymentStatus\.ts";/);
     const skip = expire.indexOf('if (!FUNDED_STATUSES.has(job.payment_status ?? "")) {');
-    const notice = expire.indexOf('title: "Job auto-cancelled"');
+    const notice = expire.search(/title: "Job expired",\s+message: `"\$\{job\.title\}" expired:/); // FTU-0242 (12-03): was "Job auto-cancelled"
     expect(skip).toBeGreaterThan(-1);
     expect(notice).toBeGreaterThan(skip);
     expect(expire.slice(skip, notice)).toMatch(/continue;/);

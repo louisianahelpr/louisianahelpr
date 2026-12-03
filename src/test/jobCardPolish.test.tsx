@@ -19,7 +19,7 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       return { label: "Confirm it's still on", onClick: h.confirm, tone: "primary" }; |       return { label: "Manage job", onClick: h.manage, tone: "secondary" };
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       return { label: t("jp.reportNoShow"), onClick: h.noShow, tone: "secondary" }; |       return { label: "Manage job", onClick: h.manage, tone: "secondary" };
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |     if (start && start.getTime() - Date.now() > ON_MY_WAY_LEAD_MS) return null; |
- * @mutate src/components/job-card/jobStatusLine.ts |     if (!job.date_needed \|\| Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · confirms the day before`, { name: f }); |     if (true) return `${f} accepted`;
+ * @mutate src/components/job-card/jobStatusLine.ts |     if (!job.date_needed \|\| Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · you both confirm the day before`, { name: f }); |     if (true) return `${f} accepted`;
  * @mutate src/components/job-card/jobStatusLine.ts |     case "confirm_still_on":\n      return posterConfirmDeadline(job); |     case "confirm_still_on":\n      return null;
  * A3-9 (audit 11-01): the poster's clock ends at the start, like the line's "by" (posterConfirmClosesMs).
  * @mutate src/components/job-card/jobStatusLine.ts |     case "confirm_still_on":\n      return posterConfirmDeadline(job); |     case "confirm_still_on":\n      return confirmDeadline(job);
@@ -105,7 +105,7 @@ describe("job card polish (owner 2026-10-23)", () => {
 
   it("5: waiting lines say what is next and by when; 6: the confirm window's clock is the confirm deadline", () => {
     const line = (j: Partial<Job>) => posterStatusLine(job(j), 0, NOW, undefined, false, "Hallie H.");
-    expect(line({ date_needed: "2037-11-12" }).detail).toBe("Hallie accepted · confirms the day before");
+    expect(line({ date_needed: "2037-11-12" }).detail).toBe("Hallie accepted · you both confirm the day before"); // JOB-615 (12-03): both confirm (F270)
     expect(line({ poster_confirmed_at: T }).detail).toMatch(/^Waiting on Hallie to confirm by Thu 1:00 PM$/);
     expect(line({ poster_confirmed_at: T, helper_dayof_confirmed_at: T }).detail).toBe("Hallie confirmed · taps On my way when leaving");
     const owed = line({});

@@ -62,6 +62,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["You're booked for two jobs at the same time", "Tiene dos trabajos a la misma hora"],
   ["{name} confirmed the job", "{name} confirmó el trabajo"],
   ["Job auto-cancelled", "Trabajo cancelado automáticamente"],
+  ["Job expired", "Trabajo vencido"],
   ["Arrival confirmed", "Llegada confirmada"],
   ["✅ Arrival confirmed", "✅ Llegada confirmada"],
   ["Your listings are live", "Sus anuncios están publicados"],

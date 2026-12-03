@@ -25,7 +25,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminIDVReview.tsx` | input×1, textarea×1 | checkbox |  | Note or reason |
 | `src/components/admin/adminJobs/EndSeriesSection.tsx` | textarea×1 |  | 500 | e.g. the poster asked support to stop it |
 | `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due |
-| `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) |
+| `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
 | `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | Reason for status override |
 | `src/components/admin/AdminMarketing.tsx` | input×2, textarea×1, select×2 | text, email | 150 | subject · html · Segment · Parish · Pick a parish · test |
@@ -410,7 +410,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/postjob/AiJobBuilder.tsx` | textarea×1 |  |  | Describe your job · ai-job-photo |
 | `src/components/postjob/BudgetSection.tsx` | input×1, checkbox/switch/radio×1 | number |  | budget · urgent · custom-urgent-fee |
 | `src/components/postjob/CheckoutGlanceCard.tsx` | date/calendar×1 |  |  |  |
-| `src/components/postjob/CheckoutStep.tsx` | checkbox/switch/radio×2 |  |  | checkout-total-notes · save-card · confirm-details |
+| `src/components/postjob/CheckoutStep.tsx` | checkbox/switch/radio×2 |  |  | gift-sales-tax · checkout-total-notes · save-card · confirm-details |
 | `src/components/postjob/detailsSection/DescriptionField.tsx` | textarea×1 |  |  | description · description-contact-leak |
 | `src/components/postjob/detailsSection/PhotoProofToggle.tsx` | checkbox/switch/radio×1 |  |  | require-photo-proof |
 | `src/components/postjob/detailsSection/TitleField.tsx` | input×1 | text |  | title · title-too-long · title-contact-leak |

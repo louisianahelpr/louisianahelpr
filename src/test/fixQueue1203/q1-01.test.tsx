@@ -10,10 +10,22 @@
  *   JOB-565  Refund Poster was hidden for a payout_pending job.
  *   JOB-605  the crew's day-before rows asked for a confirm tap that does not exist, and pass 2c alarmed the poster.
  *
+ * Review round 2 (red on 9a40cce235, each measured by running this file against that commit):
+ *   JOB-093  a $10 gift on a taxed $200 job said "covers most of this job"; a taxed job with a known $0 tax and a full
+ *            gift offered "Post job, covered by your gift" over "You pay the $0.00 difference plus sales tax ... by
+ *            card on the next page"; the untaxed gift sentences were English only, with em dashes.
+ *   JOB-094  the tax note was English only for a Spanish reader.
+ *   JOB-096  a sheet closed on a job that was already paid re-opened the form instead of the payment-success page.
+ *
  * @mutate src/components/postjob/CheckoutStep.tsx |   const totalWithTax = totalCharge + (salesTax ?? 0); |   const totalWithTax = hasGift ? totalCharge : totalCharge + (salesTax ?? 0);
  * @mutate src/components/postjob/CheckoutStep.tsx |   const giftCoversEverything = hasGift && totalCharge <= 0 && !(taxableLine && salesTax !== 0); |   const giftCoversEverything = hasGift && totalCharge <= 0;
  * @mutate src/components/postjob/CheckoutStep.tsx | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge \|\| giftTaxTooSmall} | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge}
  * @mutate src/components/postjob/CheckoutStep.tsx |   const taxedUrgent = isUrgent && urgentFeeNum > 0 ? urgentFeeNum : 0; |   const taxedUrgent = 0;
+ * @mutate src/components/postjob/CheckoutStep.tsx |                     {taxableLine && !giftCoversEverything ? ( |                     {taxableLine ? (
+ * @mutate src/components/postjob/CheckoutStep.tsx | tr("postJob.gift.taxPartial2", { | tr("postJob.gift.taxPartial", {
+ * @mutate src/components/postjob/CheckoutStep.tsx |                       tr("postJob.gift.partial", { gift: | tr("postJob.gift.taxPartial", { gift:
+ * @mutate src/components/postjob/CheckoutStep.tsx | {tr("postJob.tax.noteLabor", { work: taxedWorkWords, what: taxedWhat })} | {taxedWorkWords} is taxable labor in Louisiana, so tax applies to the {taxedWhat}.
+ * @mutate src/pages/post-job/useJobSubmit.ts |       if (funded === true) params.goToPaidJob?.(jobId); |       if (funded === false) params.goToPaidJob?.(jobId);
  * @mutate src/pages/post-job/useJobSubmit.ts |   usePageRestored(backFromCheckout); |
  * @mutate src/pages/post-job/useJobSubmit.ts |     setRedirecting(false);\n    setSaving(false);\n    submittingRef.current = false;\n  }; |     setSaving(false);\n    submittingRef.current = false;\n  };
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                   (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && ( |                   false) && (
@@ -30,6 +42,8 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 // ── mocks ───────────────────────────────────────────────────────────────────
 let mockTax: number | null = null;
+/** payment_status every jobs read answers with (undefined = the column is not in the row, as before). */
+let mockPaymentStatus: string | undefined;
 const taxCalls: unknown[][] = [];
 vi.mock("@/hooks/useStripeSalesTax", () => ({
   useStripeSalesTax: (...args: unknown[]) => {
@@ -43,7 +57,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const chain = (): Record<string, unknown> => {
     const c: Record<string, unknown> = {};
     for (const k of ["insert", "update", "delete", "select", "eq", "not", "is", "in", "order", "limit"]) c[k] = () => c;
-    const res = () => ({ data: { id: `job-${++n}`, idv_status: "verified" }, error: null, count: 0 });
+    const res = () => ({ data: { id: `job-${++n}`, idv_status: "verified", payment_status: mockPaymentStatus }, error: null, count: 0 });
     c.single = async () => res();
     c.maybeSingle = async () => res();
     c.then = (ok: (v: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(res()).then(ok, bad);
@@ -107,6 +121,7 @@ describe("Q1-01: paying to post", () => {
     const page = document.body.textContent ?? "";
     expect(screen.getByTestId("gift-sales-tax").textContent).toContain("$10");
     expect(page).not.toMatch(/nothing will be charged to a card/i);
+    expect(page).not.toMatch(/Nothing is charged to a card/i);
     expect(page).not.toMatch(/no sales tax on a gifted job/i);
     expect(page).not.toMatch(/covered by your gift/i);
     expect(page).toContain("The sales tax on the $100 job is paid by card on the next page.");
@@ -134,8 +149,51 @@ describe("Q1-01: paying to post", () => {
     mockTax = 0;
     render(<CheckoutStepView form={makeForm({ ...giftCovers, category: "cleaning", categoryLabel: "Cleaning" })} />);
     expect(screen.queryByTestId("gift-sales-tax")).toBeNull();
-    expect(document.body.textContent).toMatch(/nothing will be\s+charged to a card/i);
+    expect(document.body.textContent).toContain("Your gift covers this job in full. Nothing is charged to a card.");
+    expect(document.body.textContent).not.toContain("\u2014");
     expect(screen.getByRole("button", { name: /Post job, covered by your gift/i })).toBeTruthy();
+  });
+
+  it("JOB-093: a small partial gift on a taxed job says it covers part of the job, never most", () => {
+    mockTax = 20;
+    render(<CheckoutStepView form={makeForm({ budgetNum: 200, hasGift: true, giftAppliedAmount: 10, giftCreditAmount: 10, totalCharge: 190 })} />);
+    const page = document.body.textContent ?? "";
+    expect(page).not.toMatch(/covers most/i);
+    expect(page).toContain("Your $10 gift covers part of this job. You pay the $190 difference plus sales tax on the $200 job, by card on the next page.");
+  });
+
+  it("JOB-093: a taxed job whose tax comes back a known $0 and a full gift says covered in full, the same as its button", () => {
+    mockTax = 0;
+    render(<CheckoutStepView form={makeForm(giftCovers)} />);
+    const page = document.body.textContent ?? "";
+    expect(screen.getByRole("button", { name: /Post job, covered by your gift/i })).toBeTruthy();
+    expect(page).not.toMatch(/by card on the next page/i);
+    expect(page).toContain("Your gift covers this job in full. Nothing is charged to a card.");
+  });
+
+  it("JOB-093: an untaxed partial gift says what the card pays, with no tax-free-gift claim and no em dash", () => {
+    mockTax = 0;
+    render(<CheckoutStepView form={makeForm({ category: "cleaning", categoryLabel: "Cleaning", hasGift: true, giftAppliedAmount: 10, giftCreditAmount: 10, totalCharge: 90 })} />);
+    const page = document.body.textContent ?? "";
+    expect(page).toContain("Your $10 gift covers part of this job. You pay the $90 difference by card on the next page.");
+    expect(page).not.toMatch(/gifted job|covers most/i);
+    expect(page).not.toContain("\u2014");
+  });
+
+  it("JOB-093/JOB-094: a Spanish reader gets the gift and tax sentences in Spanish", async () => {
+    mockTax = 12;
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    try {
+      await act(async () => { setLang("es"); await ensureLangLoaded(); });
+      const { unmount } = render(<CheckoutStepView form={makeForm({ isUrgent: true, urgentFeeNum: 20, totalCharge: 120 })} />);
+      expect(document.body.textContent).toContain("total de $120 (el presupuesto del trabajo y el bono urgente)");
+      expect(document.body.textContent).not.toContain("taxable labor in Louisiana");
+      unmount();
+      render(<CheckoutStepView form={makeForm({ category: "cleaning", categoryLabel: "Cleaning", hasGift: true, giftAppliedAmount: 10, giftCreditAmount: 10, totalCharge: 90 })} />);
+      expect(document.body.textContent).toContain("Su regalo de $10 cubre parte de este trabajo.");
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("JOB-094: a taxed urgent job asks the quote for the bonus as its own line and names it in the tax note", () => {
@@ -191,6 +249,29 @@ describe("Q1-01: back from checkout", () => {
     safeStorage.removeItem("helpr_last_job_submit");
     await act(async () => { await result.current.handleSubmit(); });
     expect(openExternalUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it("JOB-096: a sheet closed on a job that is already paid goes to its payment-success page, not back to the form", async () => {
+    const goToPaidJob = vi.fn();
+    const p = submitParams({ goToPaidJob });
+    const { result } = renderHook(() => useJobSubmit(p));
+    await act(async () => { await result.current.handleSubmit(); });
+    const url = String(vi.mocked(openExternalUrl).mock.calls[0][0]);
+    const jobId = url.slice(url.lastIndexOf("/") + 1);
+    const onReturn = vi.mocked(openExternalUrl).mock.calls[0][1];
+    // Unpaid: the form re-opens and nothing navigates.
+    mockPaymentStatus = "unpaid";
+    try {
+      await act(async () => { onReturn!(); await Promise.resolve(); await Promise.resolve(); });
+      expect(goToPaidJob).not.toHaveBeenCalled();
+      // Paid (the webhook moved it to escrow before the poster tapped Done).
+      mockPaymentStatus = "escrow";
+      await act(async () => { onReturn!(); await Promise.resolve(); await Promise.resolve(); });
+      expect(goToPaidJob).toHaveBeenCalledTimes(1);
+      expect(goToPaidJob).toHaveBeenCalledWith(jobId);
+    } finally {
+      mockPaymentStatus = undefined;
+    }
   });
 
   it("JOB-096: a back-forward-cache restore (pageshow, persisted) takes the overlay down; a first load does not", async () => {

@@ -18,6 +18,7 @@ import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
 import { taxedWork } from "./taxedWorkLabel";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
 import { HelprActivityNote } from "./HelprActivityNote";
@@ -174,9 +175,12 @@ export function CheckoutStep({
   const taxedAmount = budgetNum + taxedUrgent + taxedFee;
   const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(budgetNum, category, zipCode, taxKind, taxedUrgent, taxedFee);
   // J3: the tax note names what is taxed, from the SAME taxedAmount the quote is asked for.
-  const taxedWhat = taxedUrgent > 0
-    ? `$${formatPriceExact(taxedAmount)} ${taxedFee > 0 ? "(the job budget, urgent bonus and service fee)" : "(the job budget and urgent bonus)"}`
-    : `$${formatPriceExact(taxedAmount)} ${taxableLine && customerFeeAmount > 0 ? "(the job budget and service fee)" : "job budget"}`;
+  // JOB-094: the note and what it names are dictionary words, so a Spanish reader gets them in Spanish.
+  const taxedWhat = tr(taxedUrgent > 0
+    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
+    : (taxableLine && customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount: formatPriceExact(taxedAmount) });
+  const taxedSubject = tr(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
+  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
   // Sales tax, resolved ONCE. Both the summary card at the top of the screen
   // and the payment breakdown at the bottom read this — the two used to be
   // computed independently (summary showed `totalCharge`, breakdown added an
@@ -354,35 +358,26 @@ export function CheckoutStep({
                     </span>
                   </div>
                   <p className="text-ds-11 text-muted-foreground leading-snug">
-                    {taxableLine ? (
+                    {taxableLine && !giftCoversEverything ? (
                       <>
                         {giftTaxTooSmall
                           ? tr("postJob.gift.taxTooSmall")
                           : giftTaxOnly
                             ? tr("postJob.gift.taxOnly", { amount: formatPriceExact(taxedAmount) })
-                            : tr("postJob.gift.taxPartial", { gift: formatPriceExact(giftAppliedAmount), due: formatPriceExact(totalCharge), amount: formatPriceExact(taxedAmount) })}
+                            : tr("postJob.gift.taxPartial2", { gift: formatPriceExact(giftAppliedAmount), due: formatPriceExact(totalCharge), amount: formatPriceExact(taxedAmount) })}
                         {leftover > 0 && !giftTaxTooSmall && (
                           <>{" "}{tr("postJob.gift.leftover", { amount: formatPriceExact(leftover) })}</>
                         )}
                       </>
                     ) : giftCoversEverything ? (
                       <>
-                        Your gift covers this job in full — nothing will be
-                        charged to a card.
+                        {tr("postJob.gift.coversAll")}
                         {leftover > 0 && (
-                          <>
-                            {" "}The remaining ${formatPriceExact(leftover)} stays
-                            yours as a new gift card.
-                          </>
+                          <>{" "}{tr("postJob.gift.leftover", { amount: formatPriceExact(leftover) })}</>
                         )}
                       </>
                     ) : (
-                      <>
-                        Your ${formatPriceExact(giftAppliedAmount)} gift covers
-                        most of this job. You'll pay the $
-                        {formatPriceExact(totalCharge)} difference, with no sales
-                        tax on a gifted job.
-                      </>
+                      tr("postJob.gift.partial", { gift: formatPriceExact(giftAppliedAmount), due: formatPriceExact(totalCharge) })
                     )}
                   </p>
                 </>
@@ -432,9 +427,7 @@ export function CheckoutStep({
                         there is no parish to look up yet. Telling someone who
                         already typed their ZIP to "add your ZIP" reads as a
                         failure of their input. */}
-                    {taxLoading
-                      ? `${taxed.subject} is taxable in Louisiana — checking the exact amount for your address. Tax applies to the ${taxedWhat}.`
-                      : `${taxed.subject} is taxable in Louisiana. Add your ZIP and we'll show the exact amount — tax applies to the ${taxedWhat}.`}
+                    {tr(taxLoading ? "postJob.tax.noteChecking" : "postJob.tax.noteNoZip", { subject: taxedSubject, what: taxedWhat })}
                   </p>
                 </>
               );
@@ -468,7 +461,7 @@ export function CheckoutStep({
                   </span>
                 </div>
                 <p className="text-ds-11 text-muted-foreground leading-snug">
-                  {taxed.work} is taxable labor in Louisiana, so tax applies to the {taxedWhat}. The exact rate is set by the billing address you enter at checkout.
+                  {tr("postJob.tax.noteLabor", { work: taxedWorkWords, what: taxedWhat })}
                 </p>
               </>
             );

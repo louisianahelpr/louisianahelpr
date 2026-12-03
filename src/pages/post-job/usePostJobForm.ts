@@ -483,6 +483,7 @@ export function usePostJobForm() {
   const cardHoldOn = cardHoldSwitch || isGuest;
   const { handleReview, handleSubmit } = useJobSubmit({
     posterFeeOn,
+    goToPaidJob: (jobId: string) => navigate(`/payment-success?job_id=${encodeURIComponent(jobId)}`),
     saving,
     setSaving,
     setRedirecting,

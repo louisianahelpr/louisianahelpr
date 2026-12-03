@@ -97,6 +97,8 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_owner_in_good_standing',   'allow',    'Shops slice 1: this shop owner may be seen by others (not banned, under 3 marketplace strikes)'),
   ('shop_publicly_visible',         'allow',    'Shops slice 1: a member other than the owner may see this shop (switch, hidden, seed, standing)'),
   ('shop_state_ok',                 'allow',    'SH2b (20261019042744): the shared shop-state rule (not hidden, no seed shop while seeds hidden, owner in good standing)'),
+  ('shop_state_ok_for',             'allow',    'SHO-002 (20261203154420): shop_state_ok for the shop chat RPCs, with the test-shop clause relaxed only for a viewer who sees test rows; a NULL shop or NULL viewer is FALSE (20261203181624); service_role only'),
+  ('shop_takes_custom',             'allow',    'SHO-322 (20261203154755): TRUE = this shop can take a custom order (switch on, a pickup address, an open day); the custom request and price RPCs refuse without it; a NULL shop matches no row (FALSE); service_role only'),
   ('shop_link_visible',             'allow',    'SH2b (20261019042744): anyone with the link may see this shop (shop_state_ok, not paused, Shops not switched off)'),
   ('shop_extras_readable',          'allow',    'SH12 (20261019072541): this caller may read the shop FAQs and policies (owner, admin, or shop_link_visible)'),
   ('shop_digital_access_ok',        'allow',    'Shops digital downloads (20261108182917): this buyer may download what this order bought (charged, not refunded by hand, no chargeback); service_role only'),
@@ -416,6 +418,10 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('shop_publicly_visible',         '00000000-0000-4000-8140-00000000000d', ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   -- SH2b: S is not hidden, not seed, not paused, A in good standing, and the fixture's 'shops' switch is testers (not off).
   ('shop_state_ok',                 NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
+  -- SHO-002: S is not hidden, not seed, A in good standing, so the call is TRUE for viewer A.
+  ('shop_state_ok_for',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
+  -- SHO-322: the 'shop' fixture step gives S custom orders (full_hold), a pickup address and a Monday open day.
+  ('shop_takes_custom',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   ('shop_link_visible',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   -- SH12: S is link-visible (above), so even a caller with no uid reads it.
   ('shop_extras_readable',          NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
@@ -449,7 +455,7 @@ BEGIN
   FOREACH step IN ARRAY ARRAY['public.profiles', 'public.user_roles', 'public.jobs', 'public.applications', 'public.group_job_helpers',
                               'public.declutter_items', 'public.declutter_cart_items', 'public.declutter_pickup_windows', 'public.declutter_meetup_spots',
                               'public.declutter_orders', 'public.declutter_payouts', 'public.shops', 'public.feature_switches',
-                              'public.shop_orders', 'public.shop_reviews'] LOOP
+                              'public.shop_orders', 'public.shop_reviews', 'public.shop_pickup_addresses', 'public.shop_hours'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %s DISABLE TRIGGER USER', step);
     EXCEPTION WHEN OTHERS THEN
@@ -692,6 +698,21 @@ BEGIN
                            'q140 shop', 'bakery', 'Baton Rouge', 30.45, -91.15)$q$;
           INSERT INTO public.feature_switches (key, audience, description) VALUES ('shops', 'testers', 'q140 fixture')
           ON CONFLICT (key) DO UPDATE SET audience = 'testers';
+        END IF;
+        -- SHO-322 (20261203154755): S takes custom orders (shop_takes_custom): the switch on, a pickup address and an
+        -- open day. Each part only where its column/table exists on this replay.
+        IF EXISTS (SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'shops' AND column_name = 'custom_orders') THEN
+          EXECUTE $q$UPDATE public.shops SET custom_orders = 'full_hold' WHERE id = '00000000-0000-4000-8140-000000000401'$q$;
+        END IF;
+        IF to_regclass('public.shop_pickup_addresses') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.shop_pickup_addresses (shop_id, owner_id, line1, city, postal_code)
+                   VALUES ('00000000-0000-4000-8140-000000000401', '00000000-0000-4000-8140-00000000000a',
+                           '1 Fixture Street', 'Baton Rouge', '70801')$q$;
+        END IF;
+        IF to_regclass('public.shop_hours') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.shop_hours (shop_id, weekday, opens_local, closes_local)
+                   VALUES ('00000000-0000-4000-8140-000000000401', 1, '09:00', '17:00')$q$;
         END IF;
         -- Shops H9 (20261105230819): order 0402 from S to B, handed over 20 days ago (so its reviews are public), and
         -- B's review of it (0403). The amounts satisfy shop_orders' premium and total CHECKs.

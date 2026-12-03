@@ -110,6 +110,8 @@ CREATE TABLE public.jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title t
   parent_job_id uuid,
   -- job_announceable_to (20261104084501, Q2408) reads p_job.date_window_end (a window job closes on its last day).
   date_window_end date,
+  -- is_party_to_job (owner 2026-11-20) reads whether the hired Helpr accepted.
+  helper_confirmed_at timestamptz,
   -- Q2058 (20261106215556): rentals_request_photo_rows reads the job's proof photo paths.
   proof_before_urls text[], proof_after_urls text[]);
 -- job_announceable_to (Q392) reads the credential tier; its own gate is not under test here.
@@ -125,7 +127,9 @@ CREATE TABLE public.series_date_offers (parent_job_id uuid, helper_id uuid);
 CREATE TABLE public.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid NOT NULL, helper_id uuid NOT NULL,
   status text DEFAULT 'pending', UNIQUE (job_id, helper_id));
 -- Q2058: rentals_request_photo_rows also reads each crew row's proof photo paths.
-CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, proof_before_urls text[], proof_after_urls text[]);
+CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, proof_before_urls text[], proof_after_urls text[],
+  -- is_party_to_job (owner 2026-11-20): a crew member counts once they confirmed their seat.
+  helper_confirmed_at timestamptz);
 -- payout_setup_hire_allowed (20261025162003) reads these money rows by helper_id.
 CREATE TABLE public.job_accept_pending (job_id uuid PRIMARY KEY, helper_id uuid NOT NULL);
 CREATE TABLE public.payout_transfers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, helper_id uuid);
@@ -193,7 +197,12 @@ CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, status text, buyer_id
   -- The Free section (20261027170717): the newest window / final checks read how the order was paid.
   paid_with text,
   -- Shipping S2 (20261030000030): the class SQL's 'ship' step writes a shipped order; shipping_rate_buyable reads it.
-  fee_rule text, shipping_cents integer NOT NULL DEFAULT 0);
+  fee_rule text, shipping_cents integer NOT NULL DEFAULT 0,
+  -- referral_member_has_completed_job (20261121035500) counts only a real (not test) order.
+  is_seed boolean NOT NULL DEFAULT false);
+-- Q2838 (20261130030445): referral_member_has_completed_job skips a sale refunded in full.
+CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, reason text,
+  stripe_payment_intent_id text);
 -- LEAD-LIST-FOR-SELLER (20261101034159): the link sell_for_me_listings_sent reads; the class SQL's 'list_for_seller' step writes it.
 CREATE TABLE public.declutter_listed_for_seller (item_id uuid PRIMARY KEY, job_id uuid NOT NULL, helpr_id uuid NOT NULL,
   seller_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz, decided_at timestamptz);
@@ -216,6 +225,8 @@ CREATE TABLE public.declutter_manager_payouts (id uuid PRIMARY KEY DEFAULT gen_r
 CREATE TABLE IF NOT EXISTS public.admin_audit_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), admin_id uuid, action text,
   target_id text, target_type text, details jsonb, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE public.declutter_handovers (order_id uuid PRIMARY KEY, confirmed_by text, set_out_photo_path text, picked_up_photo_path text);
+-- F389 (20261112060000): declutter_handover_photo_unattached also skips an order-chat photo a message holds.
+CREATE TABLE public.declutter_order_talk_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), photo_path text);
 CREATE TABLE public.declutter_refund_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid UNIQUE, status text,
   declined_at timestamptz);
 -- The 'delivery' fixture step runs only once this table exists (to_regclass), as on a database with 20261017055505.
@@ -279,7 +290,14 @@ CREATE TABLE public.ban_settlement_queue (id uuid PRIMARY KEY DEFAULT gen_random
 CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, name text, category text, area_label text,
   pin_lat numeric, pin_lng numeric, hidden_at timestamptz, is_seed boolean NOT NULL DEFAULT false,
   -- SH2b (20261019042744): shop_link_visible also reads paused.
-  paused boolean NOT NULL DEFAULT false);
+  paused boolean NOT NULL DEFAULT false,
+  -- SHO-322 (20261203154755): shop_takes_custom reads the custom-orders switch; the 'shop' fixture step sets it.
+  custom_orders text NOT NULL DEFAULT 'off');
+-- SHO-322: shop_takes_custom also needs a pickup address and an open day (columns the 'shop' fixture step writes).
+CREATE TABLE public.shop_pickup_addresses (shop_id uuid PRIMARY KEY, owner_id uuid NOT NULL, line1 text NOT NULL, city text NOT NULL,
+  postal_code text NOT NULL);
+CREATE TABLE public.shop_hours (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid NOT NULL, weekday smallint NOT NULL,
+  opens_local time NOT NULL, closes_local time NOT NULL);
 CREATE FUNCTION public.declutter_active_strike_count(p_user_id uuid) RETURNS integer LANGUAGE sql STABLE AS $$ SELECT 0 $$;
 -- Shops M1 (20261018164444) reads the shop's own strike count instead; stubbed at 0 the same way.
 CREATE FUNCTION public.shop_active_strike_count(p_user_id uuid) RETURNS integer LANGUAGE sql STABLE AS $$ SELECT 0 $$;
@@ -386,7 +404,11 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // F061 sold card (20261109194234): may a sold item's page show what it was (loaded after the stubs: see AFTER_STUBS).
   "declutter_item_sold_visible",
   // Santa wish links (20261121221514): is a pasted link a plain public https URL (pure SQL, no table).
-  "wish_link_url_ok"];
+  "wish_link_url_ok",
+  // SHO-002 (20261203154420, NULL viewer refused 20261203181624): the shop chat RPCs' shop-state check (after the stubs).
+  "shop_state_ok_for",
+  // SHO-322 (20261203154755): can this shop take a custom order (switch, pickup address, open day).
+  "shop_takes_custom"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).
@@ -396,7 +418,9 @@ const AFTER_STUBS = ["job_announceable_to", "shop_state_ok", "shop_publicly_visi
   // F061 (20261109194234): calls seed_hidden_in_discovery(), a stubbed noarg, like declutter_item_link_visible.
   "declutter_item_sold_visible",
   // Shops H9 (20261105230819): its SQL body calls seed_jobs_hidden_publicly(), a stubbed noarg.
-  "shop_review_public"];
+  "shop_review_public",
+  // SHO-002: calls shop_owner_in_good_standing, seed_jobs_hidden_publicly() and seed_hidden_for(uuid) (see SEED_FOR below).
+  "shop_state_ok_for"];
 // job_offer_cutoff (Q1784): called by the newest allow bodies; loaded verbatim
 // like the rest (SQL bodies are validated at CREATE, so it must exist first).
 const HELPERS = ["job_offer_cutoff", "job_legacy_completed_at", "job_messaging_closes_at", "is_caller_banned", "are_users_blocked", "is_off_job",
@@ -469,6 +493,9 @@ for (const { fn, kind } of classRows) {
   const vol = kind === "action" ? "VOLATILE" : "STABLE";
   await db.exec(`CREATE FUNCTION public.${fn}(${args}) RETURNS boolean LANGUAGE sql ${vol} AS $$ SELECT false $$;`);
 }
+// SEED_FOR: the deny helper seed_hidden_for is stubbed above as (x text), but shop_state_ok_for's SQL body calls it with
+// a uuid (validated at CREATE). A uuid overload of the same fail-safe stub: TRUE = hidden, the deny answer for NULL.
+await db.exec(`CREATE FUNCTION public.seed_hidden_for(p_user_id uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;`);
 for (const name of AFTER_STUBS) {
   if (absentBeforeFix.has(name)) continue;
   const def = newest(name);

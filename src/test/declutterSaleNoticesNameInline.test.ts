@@ -12,7 +12,7 @@
  * bodies md5-checked, 3x replay, RED before it and on 6 planted defects; the tip line shown exactly when
  * helpr_task_tip_start takes a tip).
  */
-// @mutate supabase/migrations/20261031170803_declutter_no_helpr_notice_offers_refund.sql | format('The Helpr left %s at the drop-off address. Tap "I got it", or report a problem within 24 hours.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr left your item at the drop-off address. Tap "I got it", or report a problem within 24 hours.',
+// @mutate supabase/migrations/20261203210500_declutter_delivery_fell_through_names_amounts.sql | format('The Helpr left %s at the drop-off address. Tap "I got it", or report a problem within 24 hours.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr left your item at the drop-off address. Tap "I got it", or report a problem within 24 hours.',
 // @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql | THEN ' You can add a tip for your Helpr in Buying.' ELSE '' END | THEN '' ELSE '' END
 // @mutate supabase/migrations/20261101051951_tips_wait_for_helpr_id.sql |        AND NOT public.are_users_blocked(o.buyer_id, t.helpr_id)\n |
 // @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |     format('The handover of %s is done. ', public.declutter_order_items_named(o.id)) \|\| v_split \|\|\n |

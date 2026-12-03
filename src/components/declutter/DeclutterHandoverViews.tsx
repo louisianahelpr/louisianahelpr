@@ -214,6 +214,10 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   const lastProblem = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId),
     enabled: done && order.side === "seller" && !!payout && items > 0 && !problem });
   const saleDecided = lastProblem.data?.status === "decided" || handoverRow.data?.confirmed_by === "admin";
+  // FTU-0820 review: has the side that did not report already added its side? The same read and key as
+  // DeclutterProblemSides (one fetch), so the note stops asking for it once it is in.
+  const openProblemRow = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId), enabled: !!problem });
+  const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at || openProblemRow.data.other_side_note);
   // Buying's tracker: the card shows its steps and ONE next action; the rest opens under Details, at that action.
   const [open, setOpen] = useState(false);
   // Audit 1c D3-7: a Helpr delivery's "I got it" opened Details only; it now opens the "Do you have it?" sheet too.
@@ -244,7 +248,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;
           setAskFor(what ? (a) => ({ what, n: (a?.n ?? 0) + 1 }) : null);
         }} />}
-      {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} />}
+      {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       {done && !problem && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}
       {/* Outside the folded body: the buyer's notice says "Print it from your order". */}
       {order.side === "buyer" && order.handover === "ship" && (order.status === "handed_over" || order.status === "refunded") && <Suspense fallback={null}><ReturnLabelPanel orderId={order.orderId} /></Suspense>}
@@ -267,7 +271,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         />
       )}
       {/* NIGHT-BUYINGopenpr-8: the same order as the buyer's card: the tracker, then the problem note, then each side. */}
-      {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} />}
+      {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       <Suspense fallback={null}><DeclutterProblemSides orderId={order.orderId} side={order.side} /></Suspense>
       {done ? (
         <>

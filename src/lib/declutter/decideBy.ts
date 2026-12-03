@@ -3,11 +3,15 @@
  * 20261102041000). Display only: nothing happens on its own at that time.
  */
 
-/** "Tue 11/3, 9 PM" (or "9:30 PM"), Louisiana time. */
-export function decideByWords(iso: string): string {
+/**
+ * "Tue 11/3, 9 PM" (or "9:30 PM"), Louisiana time. FTU-0820 review: `lang` "es" says it in Spanish ("sáb 5/12, 9 p.m.")
+ * for a Spanish sentence (ProblemOpenNote's dpr.decideBy*); English callers are unchanged.
+ */
+export function decideByWords(iso: string, lang: "en" | "es" = "en"): string {
   const d = new Date(iso);
-  const day = d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric", timeZone: "America/Chicago" }).replace(",", "");
-  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Chicago" }).format(d);
+  const locale = lang === "es" ? "es-US" : "en-US";
+  const day = d.toLocaleDateString(locale, { weekday: "short", month: "numeric", day: "numeric", timeZone: "America/Chicago" }).replace(",", "");
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Chicago" }).format(d);
   return `${day}, ${time.replace(":00", "")}`;
 }
 

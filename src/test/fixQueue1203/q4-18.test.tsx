@@ -98,6 +98,13 @@ describe("Q4-18: after payment", () => {
     // "Any time" only for an old whole-day porch booking; otherwise just "Today".
     expect(timeWords(porchToday({ porch_mode: "all_day" }), null)).toBe("Today, any time");
     expect(timeWords(porchToday(), null)).toBe("Today");
+    // FTU-1153: the slot branch and the place error read from enDeclBuy, with Spanish twins.
+    expect(enDeclBuy["dbuy.pd.slot"]).toBe("Today, {start} to {end}");
+    expect(esDeclPanels["dbuy.pd.slot"]).toMatch(/\{start\}.*\{end\}/);
+    expect(esDeclPanels["dbuy.pd.placeFailed"]).toBeTruthy();
+    const card = read("src/components/declutter/DeclutterPickupDayCard.tsx");
+    expect(card).not.toContain("`Today, ${");
+    expect(card).toContain('t("dbuy.pd.placeFailed")');
     // The porch window line tells the buyer to wait for the photo (en and es).
     expect(enDeclBuy["dbuy.nx.porchChosen"]).toBe("Pickup {chosen} · porch. Wait for the porch photo before you go.");
     expect(esDeclPanels["dbuy.nx.porchChosen"]).toMatch(/Espere la foto del porche/);
@@ -206,10 +213,13 @@ describe("Q4-63: problems, refunds and returns", () => {
   it("DEC-251: the settled refund line speaks to each side by the refund's real status, and the decision is said once", () => {
     expect(settledRefundWords("buyer", { refund_cents: 3301, refund_status: "pending", admin_decided: true })).toBe("We decided to refund you. $33.01 is on its way back to you.");
     expect(settledRefundWords("buyer", { refund_cents: 3301, refund_status: "succeeded" })).toBe("$33.01 was refunded.");
-    for (const s of ["failed", "held_for_review", "settled_by_hand"]) {
+    for (const s of ["failed", "held_for_review"]) {
       expect(settledRefundWords("buyer", { refund_cents: 3301, refund_status: s })).toBe("Your $33.01 refund is taking longer than usual. We're on it and will message you.");
     }
     expect(settledRefundWords("seller", { refund_cents: 3301, refund_status: "pending" })).toBe("The buyer is getting $33.01 back.");
+    // settled_by_hand: the refund was already paid by hand, so neither side reads a slow or still-coming line.
+    expect(settledRefundWords("buyer", { refund_cents: 3301, refund_status: "settled_by_hand" })).toBe("$33.01 was refunded.");
+    expect(settledRefundWords("seller", { refund_cents: 3301, refund_status: "settled_by_hand" })).toBe("The buyer got $33.01 back.");
     expect(settledRefundWords("seller", { refund_cents: 3301, refund_status: "succeeded", admin_decided: true })).toBe("We decided to refund the buyer. The buyer got $33.01 back.");
     expect(read("src/components/declutter/DeclutterHandoverViews.tsx")).toContain("!(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided");
   });

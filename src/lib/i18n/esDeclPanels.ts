@@ -545,4 +545,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "drr.buyerSlow": "Su reembolso de {amount} está tardando más de lo normal. Lo estamos revisando y le escribiremos.",
   "drr.sellerGot": "Al comprador se le devolvieron {amount}.",
   "drr.sellerGetting": "Al comprador se le están devolviendo {amount}.",
+  "dbuy.pd.slot": "Hoy, de {start} a {end}",
+  "dbuy.pd.placeFailed": "No pudimos cargar el lugar. Está en el pedido de abajo.",
 };

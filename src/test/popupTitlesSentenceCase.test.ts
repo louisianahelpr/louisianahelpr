@@ -218,7 +218,8 @@ describe("every pop-up title is sentence case", () => {
     // parser does not resolve, so it is not counted; "{Who} didn't pick up?" / "{Who} didn't show?" still are.
     // 249 (Social pages 12-03, slice L2): +2 the admin's shop-link removal confirm (ShopReportPanel): "Remove this link?"
     // and "Remove all links?".
-    expect(all.length).toBe(249);
+    // 248 (fix queue Q5-156, FTU-1667, 12-3): -1, the admin rail's own "Log out?" is the shared LogOutConfirmDialog now.
+    expect(all.length).toBe(248);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

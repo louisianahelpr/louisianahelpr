@@ -112,7 +112,7 @@ describe("/admin?view=stalled actually renders the stuck-job queue", () => {
     );
 
     // The section header the page derives from VIEW_LABELS…
-    expect(await screen.findByRole("heading", { level: 1, name: "Stuck Jobs" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Stuck jobs" })).toBeInTheDocument();
     /*
      * …and the lazy component the switch mounts under it, with real data.
      *

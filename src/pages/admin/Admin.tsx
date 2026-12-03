@@ -85,7 +85,7 @@ const VIEW_LABELS: Record<View, string> = {
     credentials: "License & insurance",
     exceptions: "Exception queue",
     banreview: "Ban review",
-    stalled: "Stuck Jobs",
+    stalled: "Stuck jobs",
     shops: "Shops",
     growth: "Growth links",
     declutter: "Declutter",
@@ -559,6 +559,8 @@ const Admin = () => {
           prevLabel={activePrevLabel}
           dataError={homeDataError}
           seriousAlerts={seriousAlertCount}
+          stuckJobs={openQueues.stalled ?? 0}
+          banReviews={openQueues.banreview ?? 0}
           alertsPending={statsLoading || ([openQueues.disputes, openQueues.reports, openQueues.support].includes(undefined) && !pendingCounts.isError) || (seriousAlertCount === undefined && !seriousAlertsFailed)}
           attention={attentionLine(openQueues, seriousAlertCount)}
           standing={homeStanding({

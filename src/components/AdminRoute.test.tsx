@@ -91,7 +91,7 @@ describe("AdminRoute", () => {
   it("shows a retry card — NOT a redirect — when the role could not be determined", () => {
     hookState.adminStatus = "unknown";
     renderAt();
-    expect(screen.getByText(/couldn't verify your access/i)).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t open this page/i)).toBeInTheDocument();
     // The whole point: the admin stays on /admin instead of being bounced.
     expect(screen.queryByText("DASHBOARD")).not.toBeInTheDocument();
   });
@@ -135,7 +135,7 @@ describe("AdminRoute", () => {
     hookState.isLoading = true;
     renderAt();
     expect(screen.queryByText("DASHBOARD")).not.toBeInTheDocument();
-    expect(screen.queryByText(/couldn't verify your access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/couldn’t open this page/i)).not.toBeInTheDocument();
     expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
   });
 

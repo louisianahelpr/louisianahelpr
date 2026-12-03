@@ -92,8 +92,8 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     return (
       <div className="min-h-screen flex bg-premium-page">
         <ErrorState
-          title="We couldn't verify your access."
-          body="Your admin role didn't come back this time — you're still signed in. Tap Try again."
+          title="We couldn’t open this page."
+          body="Check your connection and try again."
           retryDisabled={retrying}
           retryLabel={retrying ? "Trying again…" : "Try again"}
           onRetry={() => {
@@ -107,7 +107,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
               onClick={() => navigate("/home")}
               className="text-ds-13"
             >
-              Go to dashboard
+              Go to Home
             </Button>
           }
         />

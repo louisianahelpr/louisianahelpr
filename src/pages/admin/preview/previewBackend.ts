@@ -43,6 +43,11 @@ const READ_RPC = /^(get_|list_|fetch_|can_|is_|has_|count_|check_|search_)|_cand
 const OWN_ROW_TABLES = new Set(["profiles", "user_roles"]);
 /** The admin's own feature switches: sent, so the page draws with the switches the app really has on. */
 const PASS_THROUGH_RPC = new Set(["feature_switches_for_me"]);
+/**
+ * Writes the job page makes by itself as it draws, not from anything the admin pressed (JOB-008, 12-03: /jobs/:id
+ * records a view). Answered without being sent, and not said ("Preview: this would ..." on load reads as a bug).
+ */
+const QUIET_RPC = new Set(["record_job_view"]);
 
 function json(body: unknown, status = 200, count?: number): Response {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -163,6 +168,10 @@ function createPreviewFetch(o: PreviewBackendOptions): { fetch: typeof fetch; lo
         o.onBlocked(`run "${name}"`);
         o.onAction?.(name);
         return json(s.actions[name]);
+      }
+      if (QUIET_RPC.has(name)) {
+        note("blocked");
+        return json(null);
       }
       const out = rpcAnswer(name, bodyJson(init), s);
       if (out !== undefined) {

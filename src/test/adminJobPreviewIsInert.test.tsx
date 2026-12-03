@@ -20,6 +20,7 @@
  * @mutate src/pages/admin/preview/jobPreviewSamples.ts |         { status: "pending", closed_reason: null, helper_id: PREVIEW_HELPR_ID }, |         { status: "pending", closed_reason: null, helper_id: "00000000-0000-4000-a000-000000000005" },
  * @mutate src/pages/admin/preview/jobPreviewSamples.ts |       job_guarantee_claims: [],\n |
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |     const undoRealtime = installInertRealtime(); |     const undoRealtime = () => undefined;
+ * @mutate src/pages/admin/preview/previewBackend.ts | const QUIET_RPC = new Set(["record_job_view"]); | const QUIET_RPC = new Set<string>([]);
  * @mutate src/App.tsx | <ProtectedRoute><AdminRoute><AdminJobPreview /></AdminRoute></ProtectedRoute> | <ProtectedRoute><AdminJobPreview /></ProtectedRoute>
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

@@ -1,4 +1,4 @@
-import { LoginForgotNudge } from "./loginForgotNudge";
+import { LoginForgotNudge, LoginReturningNoMatch } from "./loginForgotNudge";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { useEffect, useRef, useState } from "react";
 import { loginNotice, loginNoticeInLang, takeOneShotFlag } from "./loginNotice";
@@ -27,7 +27,7 @@ import { useCaptcha } from "@/hooks/useCaptcha";
 import { signInWithTimeout, isTransportFailure } from "@/lib/loginTransport";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { queryKeys } from "@/lib/queryKeys";
-import { EMAIL_NOT_CONFIRMED_MESSAGE, authConnectionTrouble, friendlyAuthError, isAuthNetworkFailure, isInvalidCredentials } from "@/lib/authErrors";
+import { EMAIL_NOT_CONFIRMED_MESSAGE, authConnectionTrouble, friendlyAuthError, isAuthNetworkFailure, isEmailNotConfirmedError, isInvalidCredentials } from "@/lib/authErrors";
 import { isExpectedSocialRefusal, takeOAuthRedirectError } from "@/lib/oauthRedirectError";
 import { report } from "@/lib/errorLogger";
 import {
@@ -126,6 +126,7 @@ const Login = () => {
   // email and a wrong password. Then the words say "don't match an account" and a big Create account button (with the
   // typed email) sits under them, because a new visitor on the wrong form is the likeliest reason; it never says which.
   const [credMismatch, setCredMismatch] = useState(false);
+  const [credLocked, setCredLocked] = useState(false);
   const [loading, setLoading] = useState(false);
   const captcha = useCaptcha();
   const [showPassword, setShowPassword] = useState(false);
@@ -142,6 +143,7 @@ const Login = () => {
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   // F028: the inline error's Forgot password link carries the typed email too (router state, as the Password row's does).
   const forgotState = { email: email.trim() };
+  const returningHere = hadSessionOnThisBrowser();
   // Set once Log In has been tapped — lets an UNTOUCHED field surface its
   // "add this" error, which a purely value-driven check can never do.
   const [attempted, setAttempted] = useState(false);
@@ -163,6 +165,7 @@ const Login = () => {
     // F028 review: a new try clears the last error words (wrong password, lockout, network; all inline since 11-23).
     setCredError(null);
     setCredMismatch(false);
+    setCredLocked(false);
     if (!emailValid) {
       hapticError();
       emailRef.current?.focus();
@@ -179,6 +182,7 @@ const Login = () => {
       const minutesLeft = Math.ceil(msLeft / 60000);
       hapticError();
       setCredError(t("login.tooManyAttempts", { minutes: minutesLeft })); // inline, never a toast gone in seconds (audit 11-23)
+      setCredLocked(true);
       return;
     }
 
@@ -194,6 +198,12 @@ const Login = () => {
       if (isTransportFailure(error)) {
         hapticError();
         setCredError(friendlyAuthError(error.message));
+        return;
+      }
+      // FTU-0007: an unconfirmed email is not a wrong password either; it gets the resend link, never a strike.
+      if (isEmailNotConfirmedError(error)) {
+        hapticError();
+        setCredError(t("login.confirmEmailFirst"));
         return;
       }
       const next: LoginAttemptState = {
@@ -215,6 +225,7 @@ const Login = () => {
       if (next.lockedUntil && next.lockedUntil > now) {
         const minutesLeft = Math.ceil((next.lockedUntil - now) / 60000);
         setCredError(t("login.tooManyAttempts", { minutes: minutesLeft }));
+        setCredLocked(true);
       } else if (isInvalidCredentials(error)) {
         setCredMismatch(true);
         setCredError(t("login.noMatch"));
@@ -496,16 +507,24 @@ const Login = () => {
                   page (its Resend button), carrying the typed address; a wrong email or password gets the reset link (audit 11-30 #12); other errors get only their words. */}
               {credMismatch ? (
                 <span className="basis-full mt-2 space-y-2" data-login-no-match="">
+                  {/* FTU-0008: an Apple/Google member trying a password is told where their account is. */}
+                  {SOCIAL_SIGN_IN_ENABLED && <span className="block text-ds-13" style={{ color: "hsl(var(--ink-deep))" }} data-login-social-hint="">{t("login.socialHint")}</span>}
+                  {/* FTU-0008: a browser that has signed in before gets Reset first and a text link to sign up. */}
+                  {returningHere ? <LoginReturningNoMatch signupHref={signupHref} state={forgotState} /> : <>
                   <span className="block font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("login.newToHelpr")}</span>
                   <Button asChild variant="primary" size="authMain" className="w-full rounded-full">
                     <Link to={signupHref} state={forgotState} data-login-no-match-signup="">
                       {t("login.createAccountCta")}
                     </Link>
                   </Button>
-                  <LoginForgotNudge state={forgotState} />
+                  <LoginForgotNudge state={forgotState} /></>}
                 </span>
+              ) : credLocked ? (
+                /* FTU-0007: the lockout's words offer the reset; this is the link they mean. */
+                <LoginForgotNudge state={forgotState} />
               ) : credError === EMAIL_NOT_CONFIRMED_MESSAGE || credError === t("login.confirmEmailFirst") ? (
-                <Link to="/signup-pending" state={{ email: email.trim() }} data-login-resend-verify="" className="font-bold underline underline-offset-4" style={{ color: "hsl(var(--bark))" }}>
+                /* FTU-0006: resend: true, so the page sends a new link on arrival instead of claiming an old one. */
+                <Link to="/signup-pending" state={{ email: email.trim(), resend: true }} data-login-resend-verify="" className="font-bold underline underline-offset-4" style={{ color: "hsl(var(--bark))" }}>
                   {t("login.resendVerify")}
                 </Link>
               ) : null /* Audit 11-30 Medium #12: a connection error, a lockout or a server hiccup is not a forgotten

@@ -9,6 +9,8 @@ import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers
 import "@/lib/i18n/enYourPage";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { adminPendingTotal, useAdminPendingCounts } from "@/components/admin/adminRailBadges";
+import { formatUnreadBadge } from "@/lib/format";
 
 /**
  * BOARD 18's list: Money · Alerts · Settings · Talk to a real person, one card
@@ -99,11 +101,14 @@ export function YouMenuList({
   captions,
   onSelect,
   showAdmin = false,
+  adminBadge,
   last,
 }: {
   captions?: Partial<Record<RowKey, string | null>>;
   onSelect?: (key: string) => void;
   showAdmin?: boolean;
+  /** FTU-1659: drawn after the Admin label (YouAdminCount, the waiting total as a red pill). */
+  adminBadge?: ReactNode;
   /** Polish audit 11-27 #75: one more row at the END of the same list card (the gift guides link), never its own card. */
   last?: ReactNode;
 }) {
@@ -127,6 +132,7 @@ export function YouMenuList({
             {/* Q2306: the label never gives way (shrink-0, never truncated); the caption takes what is left and
                 truncates. At 375 the old flex-1 label + shrink-0 caption cut "Notifications" to "Notificat…". */}
             <span data-you-label={row.key} className="shrink-0 whitespace-nowrap text-ds-15 font-semibold text-foreground" title={t(ROW_KEY[row.key])}>{t(ROW_KEY[row.key])}</span>
+            {row.key === ADMIN_ROW.key && adminBadge}
             {cap && (
               <span
                 data-you-caption={row.key}
@@ -143,6 +149,26 @@ export function YouMenuList({
       {last}
     </section>
   );
+}
+
+/** FTU-1659: on a phone the admin saw waiting work only inside /admin; the desktop rail's red number shows on You > Admin. */
+export function YouAdminCountPill({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      data-you-admin-count={count}
+      className="shrink-0 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-ds-11 font-bold tabular-nums"
+      style={{ background: "hsl(var(--alert))", color: "#fff" }}
+    >
+      <span aria-hidden>{formatUnreadBadge(count)}</span>
+      <span className="sr-only">{t("yp.you.adminWaiting", { count })}</span>
+    </span>
+  );
+}
+
+/** The same counts and cache the desktop rail reads (adminRailBadges). Mounted only for an admin, so nobody else fetches. */
+function YouAdminCount() {
+  return <YouAdminCountPill count={adminPendingTotal(useAdminPendingCounts(true).data)} />;
 }
 
 export function YouMenu({
@@ -166,6 +192,7 @@ export function YouMenu({
       <YouMenuList
         captions={caption}
         showAdmin={isAdmin}
+        adminBadge={isAdmin ? <YouAdminCount /> : null}
         onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))}
         // Owner 11-19 ("make sure the guides can be easily viewed and accessed when signed in or out"): on a phone the
         // signed-in bar has no gift guides link (the public bar's "Guides" is for guests), so You, where the photo leads,

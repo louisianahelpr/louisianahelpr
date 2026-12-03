@@ -73,6 +73,7 @@ export const enYourPage = {
   // FTU-0083 (fix queue 1203): Home's 25 Days strip for members who joined in December (GiftGuidesPromo kind="giveaway").
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",
+  "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
 } as const;
 
 addEnglish(enYourPage);

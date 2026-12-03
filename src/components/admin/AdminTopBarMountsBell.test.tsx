@@ -29,6 +29,11 @@ vi.mock("@/components/notificationPanel/NotificationBell", () => ({
 vi.mock("@/components/ui/sidebar", () => ({
   useSidebar: () => ({ toggleSidebar, state: "collapsed" }),
 }));
+// FTU-1659 (fix queue 12-03): the bar now reads the admin queues' waiting total; nothing waiting here.
+vi.mock("@/components/admin/adminRailBadges", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/admin/adminRailBadges")>()),
+  useAdminPendingCounts: () => ({ data: {}, isError: false }),
+}));
 
 describe("AdminTopBar mounts the notification bell", () => {
   it("renders NotificationPanel next to the admin menu toggle", () => {

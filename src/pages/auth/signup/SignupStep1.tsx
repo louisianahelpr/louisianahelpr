@@ -20,6 +20,7 @@ import { OrRule } from "@/components/auth/OrRule";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
 import { safeInternalRedirect } from "@/lib/authRedirects";
+import { loginUrlFor } from "@/lib/jobIntent";
 import {
   pendingEmailTypo,
   PASSWORD_MIN_LENGTH,
@@ -104,7 +105,8 @@ export function SignupStep1({
 }: SignupStep1Props) {
   // Signup-confusion 11-19: the switch's Log in side keeps a pending, same-site ?redirect=.
   const pendingRedirect = safeInternalRedirect(useSearchParams()[0].get("redirect"));
-  const loginHref = pendingRedirect ? `/login?redirect=${encodeURIComponent(pendingRedirect)}` : "/login";
+  // FTU-0145: a job's page keeps reason=apply across the tab (loginUrlFor).
+  const loginHref = pendingRedirect ? loginUrlFor(pendingRedirect) : "/login";
   // The "Create account" button stays visually active even before the policies box is
   // checked — a disabled grey button is a dead end the user can't learn from.
   // Tapping it while unchecked shakes + highlights the agreement box instead,

@@ -17,7 +17,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261203182427_shops_get_shop_takes_orders.sql |     'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),\n |
+ * @mutate supabase/migrations/20261203182427_shops_get_shop_takes_orders.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -283,8 +283,11 @@ describe("fix queue 12-03 Q1-08", () => {
   });
 
   it("SHO-038 the newest shops_get_shop returns takes_orders by the pickup-address rule, and the Shop tab mounts the card", () => {
-    const def = blankSqlComments(effectiveDefs(resolve(ROOT, "supabase/migrations")).get("shops_get_shop")?.stmt ?? "").replace(/\s+/g, " ");
-    expect(def).toContain("'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id)");
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const def = blankSqlComments(defs.get("shops_get_shop")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(def).toContain("'takes_orders', public.shop_takes_orders(v_s.id)");
+    const rule = blankSqlComments(defs.get("shop_takes_orders")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(rule).toContain("SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id)");
     const dash = readFileSync(resolve(ROOT, "src/components/shops/ShopDashboardView.tsx"), "utf8");
     expect(dash).toMatch(/\{!paused && <ShopSetupCard shopId=\{myId\.data\} \/>\}/);
   }, 120_000);

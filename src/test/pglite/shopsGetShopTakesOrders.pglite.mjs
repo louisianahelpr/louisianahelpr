@@ -73,6 +73,9 @@ try {
   check(missing.length === 0, "every field the definition before it returned is still returned", missing.join(","));
   const acl = (await db.query(`SELECT proacl::text a FROM pg_proc WHERE proname = 'shops_get_shop'`)).rows[0].a;
   check(!/anon=/.test(acl) && /authenticated=X/.test(acl), "grants: authenticated may run it, anon may not", acl);
+  // The yes/no helper is service_role only (shopsPickupAddress.test.ts check 4): no member calls it directly.
+  const helper = (await db.query(`SELECT proacl::text a FROM pg_proc WHERE proname = 'shop_takes_orders'`)).rows[0]?.a ?? "";
+  check(/service_role=X/.test(helper) && !/(anon|authenticated)=/.test(helper) && !/(^|[{,])=X/.test(helper), "shop_takes_orders: service_role only", helper);
 } catch (e) { check(false, `threw: ${e.message}`); }
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

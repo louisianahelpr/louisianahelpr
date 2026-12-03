@@ -23862,6 +23862,7 @@ export type Database = {
         Returns: boolean
       }
       shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
+      shop_takes_orders: { Args: { p_shop_id: string }; Returns: boolean }
       shop_talk_side: { Args: { p_talk_id: string; p_uid: string }; Returns: string }
       shop_text_clean: { Args: { p_text: string }; Returns: string }
       shop_visible_to: {

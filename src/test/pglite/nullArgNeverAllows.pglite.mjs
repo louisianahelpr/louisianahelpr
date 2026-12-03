@@ -413,7 +413,9 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-002 (20261203154420, NULL viewer refused 20261203181624): the shop chat RPCs' shop-state check (after the stubs).
   "shop_state_ok_for",
   // SHO-322 (20261203154755): can this shop take a custom order (switch, pickup address, open day).
-  "shop_takes_custom"];
+  "shop_takes_custom",
+  // SHO-038 (20261203182427): can this shop take an order (it has a pickup address).
+  "shop_takes_orders"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).

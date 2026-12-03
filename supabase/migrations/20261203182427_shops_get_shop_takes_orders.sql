@@ -8,8 +8,23 @@
 -- card on the shop page and the Shop tab, a nudge after an item goes live) is in the client.
 --
 -- Restated from: shops_get_shop (20261203154755_shops_custom_only_and_setup.sql). Only the takes_orders line is new.
+-- The yes/no comes from shop_takes_orders(shop), service_role only, the same shape as shop_takes_custom: the public
+-- shop read never touches shop_pickup_addresses itself and returns a boolean, never the address
+-- (src/test/shopsPickupAddress.test.ts, check 4).
 -- Replay-safe: CREATE OR REPLACE only; the grants are restated as they were.
 -- Proof: src/test/pglite/shopsGetShopTakesOrders.pglite.mjs (red with NEW_MIGRATION=skip).
+
+CREATE OR REPLACE FUNCTION public.shop_takes_orders(p_shop_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+  SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id);
+$fn$;
+REVOKE ALL ON FUNCTION public.shop_takes_orders(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shop_takes_orders(uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.shops_get_shop(p_shop_id uuid)
 RETURNS jsonb
@@ -52,7 +67,7 @@ BEGIN
     'takes_custom', public.shop_takes_custom(v_s.id),
     -- SHO-038 (12-03): the shop can take an order at all. The same rule as trg_shop_orders_need_pickup_address,
     -- which refuses every shop_orders insert (downloads too) while the shop has no pickup address.
-    'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),
+    'takes_orders', public.shop_takes_orders(v_s.id),
     'paused', v_s.paused,
     'badges', public.shop_badges(v_s.id),
     'rating', v_rating,

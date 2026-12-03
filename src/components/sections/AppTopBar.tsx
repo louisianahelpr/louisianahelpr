@@ -245,7 +245,10 @@ export function AppTopBar({
               <>
                 <h1 data-top-bar-title="" className="sr-only">{title}</h1>
                 <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden" data-top-bar-guest-logo="">
-                  <HelprMark size="sm" emblemOnly to="/home" />
+                  {/* First launch 12-03: a signed-out visitor's H never leads to the "Log in to see your Home" wall.
+                      Phone web (backHome) has a landing page, so "/"; the app stays on /browse. Guard:
+                      src/test/firstLaunchPolish1203.test.tsx. */}
+                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} />
                 </div>
               </>
             ) : title ? (

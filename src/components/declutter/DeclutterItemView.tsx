@@ -557,7 +557,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </dl>
           </section>
 
-          {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" />}
+          {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" buyer={!isSeller} />}
 
           {/* Owner mockup 11-01: ONE pickup block, the ways and cities once, identical hours once. */}
           <ItemPickupBlock
@@ -584,9 +584,15 @@ export default function ItemView({ itemId }: { itemId: string }) {
         </div>
       </div>
       {/* Owner 11-07: the rows load after the item has painted, and guests see them too (they land here from Facebook). */}
-      {!isSeller && afterPaint && (
-        <div className="mt-8">
-          <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+      {/* DEC-042 (deep audit 12-03): "See <name>'s items" scrolls here, so the wrapper is drawn for every non-seller from
+          the first paint (before afterPaint too); scrolling to it brings the rows near, which loads them. */}
+      {!isSeller && (
+        <div id="declutter-more-from-seller" data-item-rows-mount="" className="mt-8 scroll-mt-20">
+          {afterPaint ? (
+            <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+          ) : (
+            <div className="min-h-48" aria-hidden="true" />
+          )}
         </div>
       )}
     </AppPage>

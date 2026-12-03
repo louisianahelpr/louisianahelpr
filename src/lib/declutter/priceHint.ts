@@ -7,6 +7,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { formatPrice } from "@/lib/declutter/distance";
+import { buyNowTotalCents } from "@/lib/declutter/money";
 import { rpcData } from "@/lib/declutter/api";
 import "@/lib/i18n/enDeclPanels";
 import { t } from "@/lib/i18n/language";
@@ -27,10 +28,14 @@ export type HintPlace = "near_you" | "this_area";
  * put a number on screen. "Items like this" = same category and condition,
  * which the basis line says in full.
  */
-export function priceHintWords(h: PriceHint | null | undefined, place: HintPlace): { headline: string; basis: string } | null {
+export function priceHintWords(h: PriceHint | null | undefined, place: HintPlace, buyer = false): { headline: string; basis: string } | null {
   if (!h || !Number.isInteger(h.sales) || h.sales < 10 || h.sales % 10 !== 0) return null;
   if (!Number.isFinite(h.low_cents) || !Number.isFinite(h.high_cents) || h.low_cents < 100 || h.high_cents < h.low_cents) return null;
-  const range = h.low_cents === h.high_cents ? formatPrice(h.low_cents) : `${formatPrice(h.low_cents)}–${formatPrice(h.high_cents)}`;
+  // DEC-043 (deep audit 12-03): the server counts item prices; a buyer on the item page compares them with the one
+  // price they see, fee included (buyNowTotalCents, BuyerPrice.tsx), so their range is converted the same way. The
+  // seller (sell flow, their own listing) keeps item prices.
+  const show = (cents: number) => formatPrice(buyer ? buyNowTotalCents(cents) : cents);
+  const range = h.low_cents === h.high_cents ? show(h.low_cents) : `${show(h.low_cents)}–${show(h.high_cents)}`;
   // F260q: the viewer's language (enDeclPanels.ts / esDeclPanels.ts).
   return {
     headline: t(place === "near_you" ? "dp.hintNearYou" : "dp.hintInArea", { range }),

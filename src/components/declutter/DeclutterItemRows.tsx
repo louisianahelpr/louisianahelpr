@@ -31,9 +31,9 @@ type From = { lat: number; lng: number; approximate: boolean } | null;
 const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[18%]";
 
 /** A sideways row of Browse's card (the item page's rows; Browse's "New this week" row draws the grid's own card since owner 11-21). */
-function Row({ id, title, items, cover, from }: { id?: string; title: string; items: DeclutterItem[]; cover: Map<string, string>; from: From }) {
+function Row({ title, items, cover, from }: { title: string; items: DeclutterItem[]; cover: Map<string, string>; from: From }) {
   return (
-    <section id={id} className="scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
+    <section className="scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
       <h2 className="text-base font-semibold">{title}</h2>
       {/* Q2572 (audit 1102a): the cards snap to their start, and a snap point is measured from the scroller's edge
           less its scroll-padding, not its padding, so with px-3 alone the first card snapped 12px off the page
@@ -161,9 +161,9 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
   // A row that failed to load is left out: the item itself is what the page is for.
   if (!near || more.isLoading || similar.isLoading || photos.isLoading) {
     return (
-      // FTU-0795: the skeleton holds the seller row's id, so "See Marie's items" has somewhere to scroll before the rows
-      // load; scrolling it into view is what starts their reads.
-      <div ref={spot} id="declutter-more-from-seller" className="space-y-2" role="status" aria-label="Loading more items" data-item-rows-waiting={near ? undefined : ""}>
+      // FTU-0795 / DEC-042: "See Marie's items" scrolls to the item page's #declutter-more-from-seller wrapper around
+      // this skeleton (drawn from the first paint); scrolling it into view brings this spot near, which starts the reads.
+      <div ref={spot} className="space-y-2" role="status" aria-label="Loading more items" data-item-rows-waiting={near ? undefined : ""}>
         <Skeleton className="h-5 w-40" />
         <div className="flex gap-3 overflow-hidden">
           {[0, 1, 2].map((i) => (
@@ -176,7 +176,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
   if (moreRows.length === 0 && similarRows.length === 0) return null;
   return (
     <div className="space-y-6" data-item-rows="">
-      {moreRows.length > 0 && <Row id="declutter-more-from-seller" title="More from this seller" items={moreRows} cover={cover} from={from} />}
+      {moreRows.length > 0 && <Row title="More from this seller" items={moreRows} cover={cover} from={from} />}
       {/* Q2268: one ask for several of this seller's items (Accept all / Pick some on their side). */}
       {/* A guest (owner 11-07: guests see the rows too) has no ask to send: sign-up comes first. */}
       {moreRows.length > 0 && viewerId && (

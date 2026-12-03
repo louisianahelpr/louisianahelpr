@@ -26,6 +26,8 @@ import { getLang, t } from "@/lib/i18n/language";
 
 export const PRICE_DROP_RUN_UTC = { hour: 23, minute: 7 } as const;
 const MIN_LIVE_MS = 12 * 60 * 60 * 1000;
+/** The lowest price a priced item can have (declutter_items_current_price_cap, 20261027170717). */
+const MIN_PRICED_CENTS = 100;
 
 export interface PriceDropFields {
   status: string;
@@ -81,7 +83,10 @@ export function nextPriceDrop(item: PriceDropFields, now: Date = new Date()): { 
   const pct = dropPctOf(item);
   // Drops off (0): the sweep skips it. Said here, not left to the rounding ($18.50 at 0% would round to $18).
   if (pct <= 0) return null;
-  const lowestCents = dropStepCents(item.current_price_cents, pct);
+  // DEC-043 (review 12-03): a priced item never goes under $1 (declutter_items_current_price_cap: 0 or 100..100000, and
+  // a priced item never turns free), so the sweep's greatest(floor, stop, step) never lands under $1. A $1.00 to $1.05
+  // item's step is $0; without this the line said "Next possible drop: $0" ($0.70 to a buyer). $1.00 now shows no line.
+  const lowestCents = Math.max(MIN_PRICED_CENTS, dropStepCents(item.current_price_cents, pct));
   if (!(lowestCents < item.current_price_cents)) return null;
   const liveAt = new Date(item.live_at).getTime();
   if (Number.isNaN(liveAt)) return null;

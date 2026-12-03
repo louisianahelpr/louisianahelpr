@@ -569,4 +569,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.step.Checking it": "Revisándolo",
   "dbuy.nx.doorChosenHome": "Recogida {chosen} · casa del vendedor",
   "dbuy.end.struck": "Esto contó como una falta.",
+  "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
 };

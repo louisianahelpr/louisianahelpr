@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useFeature } from "@/hooks/useFeature";
+import { useOwnBottomBar } from "@/lib/ownBottomBar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchItemsCanShip, fetchMyCart, fetchPhotos, startCheckoutPayment, type CartLine, type Handover, type ShipQuote } from "@/lib/declutter/api";
 import { buyerFeeCentsShip } from "@/lib/shipping/policy";
@@ -239,6 +240,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           : !meetupReady ? t("dbuy.co.waitSpot")
             : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
               : null;
+  // DEC-218 (review): while the Pay bar is pinned to the bottom (it sticks once Pay can be pressed), the page says so,
+  // and the floating "Online for deliveries" chip stays off it on any URL (DeliveryOnlinePill).
+  useOwnBottomBar(!payWaitsOn);
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).

@@ -14,6 +14,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { fetchOnlineStatus, isOnline, type OnlineStatus } from "@/lib/helprTasks/online";
 import { takeOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
 import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
+import { useHasOwnBottomBar } from "@/lib/ownBottomBar";
 
 const ONLINE_STALE_MS = 60_000;
 
@@ -115,8 +116,10 @@ export function DeliveryOnlinePill({ placement }: { placement: "header" | "dock"
   const isWebDesktop = useIsWebDesktop();
   const { pathname, search } = useLocation();
   const onDeliverTab = pathname === "/declutter" && /[?&](tab|view)=deliver\b/.test(search);
+  // DEC-218 (review): checkout's Pay bar also pins itself on plain /declutter?tab=buying; it marks the page while pinned.
+  const ownBottomBar = useHasOwnBottomBar();
   if (!online) return null;
-  if (placement === "dock" && (isWebDesktop || onDeliverTab || dockPillHiddenOn(pathname, search))) return null;
+  if (placement === "dock" && (isWebDesktop || onDeliverTab || ownBottomBar || dockPillHiddenOn(pathname, search))) return null;
   const body = (
     // FTU-1282: the Deliver tab's own address (?tab=deliver), not the pre-10-19 ?view=deliver.
     <Link to="/declutter?tab=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">

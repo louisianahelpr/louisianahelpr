@@ -581,4 +581,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sd.cancel": "Cancelar",
   "lp.ld.allSaved": "Todo guardado. Cambie lo que quiera arriba y toque Guardar.",
   "lp.pp.hidden": "Su dirección queda oculta. Los compradores solo la ven después de pagar, o después de que usted diga que sí en un artículo gratis.",
+  "lp.sd.terms.free": "Entrega gratis",
+  "lp.sd.terms.freeOver": "Entrega gratis en pedidos de {over} o más; si no, {rate}",
+  "lp.sd.terms.rate": "Entrega por {rate}",
 };

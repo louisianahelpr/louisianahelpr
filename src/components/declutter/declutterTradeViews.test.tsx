@@ -1462,6 +1462,8 @@ describe("Declutter slice 3 screens", () => {
     expect(bar.contains(pay)).toBe(true);
     expect(screen.getByText("Choose a pickup day and time above to pay.")).toBeInTheDocument();
     expect(bar.className.split(/\s+/)).not.toContain("max-lg:sticky");
+    // DEC-218: not pinned yet, so the page is not marked and the Online chip may show.
+    expect(document.documentElement.dataset.ownBottomBar).toBeUndefined();
     fireEvent.click(within(within(porch).getByRole("radiogroup", { name: /Pickup time on/ })).getAllByRole("radio")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
     expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-0"]));
@@ -2154,6 +2156,19 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
     expect(classes).toContain("max-lg:bottom-0");
     expect(classes.filter((c) => /bottom-nav-h|safe-area/.test(c))).toEqual([]);
     expect(classes.filter((c) => /^max-lg:bottom-/.test(c))).toEqual(["max-lg:bottom-0"]);
+  });
+  // DEC-218 (review): on plain /declutter?tab=buying (no ?checkout=) the pinned Pay bar marks the page, so the floating
+  // "Online for deliveries" chip (DeliveryOnlinePill) stays off it; the mark goes when Pay waits again or the cart closes.
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   useOwnBottomBar(!payWaitsOn); |   useOwnBottomBar(false);
+  it("DEC-218: the pinned Pay bar on ?tab=buying marks the page as having its own bottom bar", async () => {
+    cartPhotos.length = 0;
+    state.cart = [line];
+    const view = show(<CartView />, "/declutter?tab=buying");
+    await screen.findByRole("button", { name: /^Pay \$/ });
+    expect((document.querySelector("[data-pay-bar]") as HTMLElement).className.split(/\s+/)).toContain("max-lg:sticky");
+    expect(document.documentElement.dataset.ownBottomBar).toBe("");
+    view.unmount();
+    expect(document.documentElement.dataset.ownBottomBar).toBeUndefined();
   });
   // Q2633 (audit 1102c R8; owner rule: no line under the buttons): Pay is the last thing in the bill, and the seller's
   // payout promise is neutral, never the rust warning box.

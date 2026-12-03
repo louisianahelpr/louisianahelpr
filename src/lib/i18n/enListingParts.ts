@@ -591,6 +591,9 @@ export const enListingParts = {
   // V-244 (audit 12-03): beside Listing defaults' Save while nothing is waiting to be saved.
   "lp.ld.allSaved": "All saved. Change anything above, then tap Save.",
   "lp.pp.hidden": "Your address stays hidden. Buyers only see it after they pay, or after you say yes on a free item.",
+  "lp.sd.terms.free": "Free delivery",
+  "lp.sd.terms.freeOver": "Free delivery on {over}+, otherwise {rate}",
+  "lp.sd.terms.rate": "{rate} delivery",
 } as const;
 
 addEnglish(enListingParts);

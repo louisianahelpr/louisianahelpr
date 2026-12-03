@@ -155,8 +155,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       ? stillInHandLine(who, v.picked_up_at) ?? `${who} has your item and is on the way.`
       : v.handed_over_at
         // DEC-212: the seller's one payout rule for a Helpr delivery, not "when the buyer has it".
-        ? tl("ddv.q4.sellerPicked", { who, rule: sellerPayoutRule("delivery") })
-        : tl("ddv.q4.sellerSaysPicked", { who, rule: sellerPayoutRule("delivery") });
+        ? tl("ddv.q4.sellerPicked", { who, rule: tl("ddv.q4.ruleDelivery") })
+        : tl("ddv.q4.sellerSaysPicked", { who, rule: tl("ddv.q4.ruleDelivery") });
   } else if (v.status === "delivered" && v.delivered_at) {
     line = side === "buyer"
       ? `${who} left it at your drop-off address ${when(v.delivered_at)}. Tap "I got it". If something is wrong, report a problem before it confirms itself ${when(new Date(new Date(v.delivered_at).getTime() + 24 * 3_600_000).toISOString())}.`

@@ -13,6 +13,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { formatPriceFloor } from "@/lib/format";
+import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { queryKeys } from "@/lib/queryKeys";
 import type { Database } from "@/integrations/supabase/types";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
@@ -100,9 +101,12 @@ interface EarningsForecastCardProps {
   // Fee % to apply when a job row predates the per-job helper_fee_percent
   // column. Tier-derived by the caller so every earnings surface agrees.
   feeFallbackPercent: number;
+  /** FTU-1358: the Earned card's own figure for this week (dollars). When given, "Earned so far" shows it, in cents,
+   *  so the two "earned this week" numbers on Money can never disagree. */
+  earnedSoFarDollars?: number;
 }
 
-export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: EarningsForecastCardProps) {
+export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, earnedSoFarDollars }: EarningsForecastCardProps) {
   const { startISO, endISO, end } = useMemo(() => currentWeekRange(), []);
 
   const { data, isLoading, isError } = useQuery<ForecastData>({
@@ -198,7 +202,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: 
   // Owner 2026-10-30: nor does the giveaway's payout carry it.
   const feeHere = data.feeCanComeOff ? firstPayoutFee : 0;
   const projectedTotal = data.projectedSettled + netAfterFirstPayoutFee(projectedUnsettled, projectedUnsettled > 0 ? feeHere : 0);
-  const earnedSoFar = data.earnedSettled + netAfterFirstPayoutFee(earnedUnsettled, earnedUnsettled > 0 ? feeHere : 0);
+  const earnedSoFar = earnedSoFarDollars ?? data.earnedSettled + netAfterFirstPayoutFee(earnedUnsettled, earnedUnsettled > 0 ? feeHere : 0);
 
   // Nothing lined up and nothing earned this week: no card at all (Q1177). It
   // used to render a "No jobs lined up yet" card with its own Browse Jobs
@@ -295,7 +299,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: 
               className="font-sans"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Earned so far · {formatUsd(earnedSoFar)}
+              Earned so far · {earnedSoFarDollars === undefined ? formatUsd(earnedSoFar) : formatCents(Math.round(earnedSoFar * 100))}
             </span>
             <span
               className="font-sans tabular-nums"

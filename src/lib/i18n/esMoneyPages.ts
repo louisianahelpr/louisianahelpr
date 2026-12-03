@@ -188,4 +188,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.failed": "No pudimos revisar el estado de sus pagos",
   "mny.ps.failedBody": "Puede que su cuenta esté bien; solo no pudimos comunicarnos con Stripe. Intente de nuevo en un momento.",
   "mny.retry": "Reintentar",
+  "mny.w.notEnabledStep": "Falta un paso para que los pagos puedan salir.",
+  "mny.w.finishSetup": "Terminar la configuración de pagos",
+  "mny.ps.fixBank": "Arregle su banco en Stripe",
 };

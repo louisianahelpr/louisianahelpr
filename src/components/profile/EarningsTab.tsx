@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Zap, Info, ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,6 +46,7 @@ import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import { MoneyViewSwitcher, moneyViewFromSearch, type MoneyView } from "@/components/profile/earningsTab/MoneyViewSwitcher";
 import { SpentSection } from "@/components/profile/earningsTab/SpentSection";
+import { OpenOnSpent } from "@/components/profile/earningsTab/OpenOnSpent";
 import { MoneyRecordRows } from "@/components/profile/earningsTab/MoneyRecordRows";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { FeesOwedLine } from "@/components/money/FeesOwedLine";
@@ -226,13 +227,23 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   /* Which half is on screen: Earned (default) or Spent. `?view=spent` opens
      on Spent, read once at mount and never written back (MoneyViewSwitcher). */
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const [view, setView] = useState<MoneyView>(() => moneyViewFromSearch(searchParams));
+  // FTU-1347 / FTU-0671: "Payout settings", "Check your bank details", "Set up payouts" and the failed-payout card's
+  // "Update payout method" open the payout account itself (?tab=payment, ?focus=bank or #payout-account), not the top.
+  const wantsBank = searchParams.get("tab") === "payment" || searchParams.get("focus") === "bank" || location.hash === "#payout-account";
+  // FTU-1371: with no ?view, a member who only spends opens on Spent (where their money is). OpenOnSpent decides it
+  // once, after Money's own reads answer (useHomeMoney's pending flag covers the Spent read). A tap on the switch wins.
+  const [viewDecided, setViewDecided] = useState(() => searchParams.has("view") || wantsBank);
+  const chooseView = useCallback((v: MoneyView) => { setViewDecided(true); setView(v); }, []);
+  const decideOpenView = useCallback((spent: boolean) => { setViewDecided(true); if (spent) setView("spent"); }, []);
+  const askOpenOnSpent = !viewDecided && !loading && money.pending === false && !money.failed && salePayouts !== undefined;
 
   /* "Payout settings" in the tools menu: the payout account is the connect
      card at the top while not set up, and the floor of the Earned half once
      it is. Either way it is on this tab, so the item scrolls to it. */
   const scrollToPayoutAccount = () => {
-    setView("earned");
+    chooseView("earned");
     requestAnimationFrame(() =>
       // The connected account (Earned floor) or, before connecting, the connect card at the top (A0-L1: two ids).
       (document.getElementById("earnings-bank-account") ?? document.getElementById("earnings-bank-connect"))?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -243,6 +254,15 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
      Drawn only for a profile with a Stripe account (data-aware, owner
      2026-10-03): without one there is no wallet and no bank payouts. */
   const stripeBones = stripeLoading && hasStripeAccount;
+  // FTU-1347: scroll once per navigation that asks for the payout account, as soon as that block is on screen
+  // (the connect card once it settles, or the connected account at the Earned floor).
+  const bankBlockReady = !holdBody && (showConnect ? connectSettled : pageReady && stripeAnswered && !!stripeData?.connected);
+  const bankScrolledFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!wantsBank || !bankBlockReady || bankScrolledFor.current === location.key) return;
+    bankScrolledFor.current = location.key;
+    scrollToPayoutAccount();
+  });
   // Q2708: every part of the open half is in, so what ProfileTabPanels draws under it (MoneyHelp) cannot be pushed.
   const settled = !!profile && !holdBody && !money.pending && !stripeLoading && (view === "spent" || (pageReady && (!showConnect || connectSettled)));
   useEffect(() => { onSettled?.(settled); }, [settled, onSettled]);
@@ -304,6 +324,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         }}
       />
 
+      {askOpenOnSpent && user && (
+        <OpenOnSpent userId={user.id} earnedAny={earningsJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0} onDecide={decideOpenView} />
+      )}
+
       {/* NOT CONNECTED YET: the connect card sits at the top of both halves,
           because it is the one thing a helpr can act on. `!stripeError`
           matters: a failed status fetch is NOT "not connected" (it has its own
@@ -352,12 +376,13 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onRefresh={handleRefresh}
           onCashOut={() => setPayoutDialogOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
+          onFinishSetup={scrollToPayoutAccount}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 
       {/* EARNED | SPENT (Q1177, owner 2026-10-04). Needs no data, so it is
           never held back. */}
-      <MoneyViewSwitcher value={view} onChange={setView} />
+      <MoneyViewSwitcher value={view} onChange={chooseView} />
 
       {/* SPENT: its own read, its own bones (SpentSection). */}
       {view === "spent" && <SpentSection />}
@@ -416,6 +441,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               // the whole condition.
               enabled={!!profile}
               feeFallbackPercent={helperFeeFallbackPct}
+              // FTU-1358: "Earned so far" is the summary's own week figure (same rows, sales included, in cents).
+              earnedSoFarDollars={rangeEarnings + rangeSales.cents / 100}
             />
           )}
 
@@ -427,6 +454,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                 created_at: j.helper_completed_at ?? j.created_at,
                 netPayout: helperTakeHomeDollars(j, helperFeeFallbackPct),
               }))}
+              // FTU-1358: this month's figure is the summary's own month figure (same rows, sales included).
+              thisMonthDollars={rangeEarnings + rangeSales.cents / 100}
             />
           )}
 
@@ -476,7 +505,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-3 pt-3">
               <Suspense fallback={<HelprSpinner />}>
-                <EarningsBreakdownCharts earningsJobs={earningsJobs} feeFallbackPercent={helperFeeFallbackPct} firstPayoutFee={firstPayoutFee} ledger={payoutLedger} />
+                <EarningsBreakdownCharts earningsJobs={earningsJobs} feeFallbackPercent={helperFeeFallbackPct} firstPayoutFee={firstPayoutFee} ledger={payoutLedger} salePayouts={salePayouts ?? []} />
               </Suspense>
               {/* The ONE entry point to /analytics (Advanced Analytics). A
                   link, not a locked teaser: the page it opens decides

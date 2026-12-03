@@ -202,6 +202,11 @@ export const enMoneyPages = {
   "mny.ps.failed": "We couldn't check your payout status",
   "mny.ps.failedBody": "Your account may be fine — we just couldn't reach Stripe. Try again in a moment.",
   "mny.retry": "Retry",
+  // FTU-0672: the Wallet's not-enabled line, in the payout card's own words, with its button.
+  "mny.w.notEnabledStep": "One more step before payouts can run.",
+  "mny.w.finishSetup": "Finish payout setup",
+  // FTU-0671: the payout account's Stripe button while a payout failure is open.
+  "mny.ps.fixBank": "Fix your bank on Stripe",
 } as const;
 
 addEnglish(enMoneyPages);

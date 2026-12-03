@@ -5,11 +5,18 @@ import { toast } from "sonner";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { Input } from "@/components/ui/input";
+import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 
 interface MonthlyGoalCardProps {
   /** All completed jobs with their date and net payout */
   completedJobs: Array<{ created_at: string; netPayout: number }>;
+  /** FTU-1358: the Earned card's own figure for this month (dollars). When given, the goal measures it, in cents. */
+  thisMonthDollars?: number;
 }
+
+/** FTU-1358: the member's LOCAL calendar month ("YYYY-MM"), the same month the Earned card's Month range covers.
+ *  It was `toISOString().slice(0, 7)`, a UTC month, so the evening of the last day read as next month. */
+const localMonthKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 // The one and only monthly-earnings-goal control. /analytics used to render a
 // second, independent editor over this same key: first with a different key
@@ -25,7 +32,7 @@ function getMonthlyEarnings(
 ): Record<string, number> {
   const map: Record<string, number> = {};
   for (const job of jobs) {
-    const key = job.created_at.slice(0, 7); // "YYYY-MM"
+    const key = localMonthKey(new Date(job.created_at)); // "YYYY-MM", local
     map[key] = (map[key] ?? 0) + job.netPayout;
   }
   return map;
@@ -62,7 +69,7 @@ function countStreak(monthlyMap: Record<string, number>): number {
   return streak;
 }
 
-export function MonthlyGoalCard({ completedJobs }: MonthlyGoalCardProps) {
+export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoalCardProps) {
   const [goal, setGoal] = useState<number | null>(() => {
     try {
       const stored = localStorage.getItem(GOAL_KEY);
@@ -75,9 +82,12 @@ export function MonthlyGoalCard({ completedJobs }: MonthlyGoalCardProps) {
   const [draft, setDraft] = useState("");
   const [celebrated, setCelebrated] = useState(false);
 
-  const thisMonthKey = new Date().toISOString().slice(0, 7);
+  const thisMonthKey = localMonthKey(new Date());
   const monthlyMap = getMonthlyEarnings(completedJobs);
+  if (thisMonthDollars !== undefined) monthlyMap[thisMonthKey] = thisMonthDollars;
   const thisMonthEarnings = monthlyMap[thisMonthKey] ?? 0;
+  // FTU-1358: the earned figure in cents, like the rest of Money ($45.60, not $45).
+  const earnedShown = (n: number) => formatCents(Math.round(n * 100));
   const streak = countStreak(monthlyMap);
   const progress =
     goal != null && goal > 0
@@ -231,7 +241,7 @@ export function MonthlyGoalCard({ completedJobs }: MonthlyGoalCardProps) {
                   : "hsl(var(--ink-deep))",
               }}
             >
-              ${formatPriceFloor(thisMonthEarnings)}
+              {thisMonthDollars === undefined ? <>${formatPriceFloor(thisMonthEarnings)}</> : earnedShown(thisMonthEarnings)}
             </span>
             <span className="text-ds-12 text-muted-foreground">
               {/* The GOAL keeps ordinary rounding — it is a target the helpr

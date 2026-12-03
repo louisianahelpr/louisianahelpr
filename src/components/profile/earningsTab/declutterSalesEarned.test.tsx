@@ -13,7 +13,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { render as rtlRender, screen } from "@testing-library/react";
+import { render as rtlRender, screen, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactElement } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -34,11 +34,16 @@ const row = (order_id: string, title: string, status: SalePayout["status"], amou
   ({ order_id, title, status, amount_cents, executed_at, items_cents: amount_cents, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, line_at: new Date().toISOString() });
 
 describe("Declutter sales in Money > Earned (A3-56)", () => {
+  // FTU-1378 (fix queue 12-3): a seller with no jobs is not told "0 jobs"; with a job, both counts show.
   it("the caption counts jobs and sales", () => {
     render(<EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={40} jobCount={0} saleCount={1}
       tipsDollars={0} tipCount={0} inProgressCount={0} />);
     expect(screen.getByText("$40.00")).toBeTruthy();
-    expect(screen.getByText(/· 0 jobs · 1 sale$/)).toBeTruthy();
+    expect(screen.getByText(/^total earned · 1 sale$/)).toBeTruthy();
+    cleanup();
+    render(<EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={40} jobCount={1} saleCount={1}
+      tipsDollars={0} tipCount={0} inProgressCount={0} />);
+    expect(screen.getByText(/· 1 job · 1 sale$/)).toBeTruthy();
   });
 
   it("each sale payout is a row: 'Sold: <item>' and '<amount> · <state>'", () => {

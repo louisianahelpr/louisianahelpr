@@ -39,8 +39,11 @@ export const WISH = {
   /** Read out after Remove (UX audit M3). */
   removed: (name: string) => `Removed ${name}`,
   /** Gifts a list names that the guides no longer carry (UX audit M7). */
-  clearMissing: "Remove them",
+  /** FTU-1035: "Remove it" for one gift. */
+  clearMissing: (n: number) => (n === 1 ? "Remove it" : "Remove them"),
   missing: (n: number) => (n === 1 ? "1 gift isn't in our guides anymore." : `${n} gifts aren't in our guides anymore.`),
+  /** FTU-1035: the shared page's words; a recipient never used "our guides", so it says the gift isn't available. */
+  sharedMissingGifts: (n: number) => (n === 1 ? "1 gift on this list isn't available anymore." : `${n} gifts on this list aren't available anymore.`),
   shareNote: "Anyone with the link can see this list. No sign-in needed.",
   syncedNote: "Saved to your account, so it's on every device you sign in on.",
   syncRetry: "Try again",

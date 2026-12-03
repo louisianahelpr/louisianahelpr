@@ -117,12 +117,12 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
     const { container } = render(
       <MemoryRouter>
         <MoneyViewSwitcher value="earned" onChange={() => {}} />
-        <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={50} jobCount={0} saleCount={1} tipsDollars={0} tipCount={0} inProgressCount={0} />
+        <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={50} jobCount={2} saleCount={1} tipsDollars={0} tipCount={0} inProgressCount={0} />
         <MoneyRecordRows showPayouts />
       </MemoryRouter>,
     );
     const text = container.textContent ?? "";
-    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 0 jobs · 1 sale", "in tips · 0 tips", "Payout history", "Receipts", "What you paid, amounts owed and tax forms"]) expect(text).toContain(w);
+    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 2 jobs · 1 sale", "in tips · 0 tips", "Payout history", "Receipts", "What you paid, amounts owed and tax forms"]) expect(text).toContain(w);
   });
 
   it("Spanish: the same screen has no English left", async () => {
@@ -131,13 +131,13 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
     const { container } = render(
       <MemoryRouter>
         <MoneyViewSwitcher value="earned" onChange={() => {}} />
-        <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={50} jobCount={0} saleCount={1} tipsDollars={0} tipCount={0} inProgressCount={0} />
+        <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={50} jobCount={2} saleCount={1} tipsDollars={0} tipCount={0} inProgressCount={0} />
         <MoneyRecordRows showPayouts />
         <MessagePreviewRow loaded savingKey={null} checked={false} onToggle={() => {}} disabled={false} dimmed={false} saving={false} />
       </MemoryRouter>,
     );
     const text = container.textContent ?? "";
-    for (const w of ["Ganado", "Gastado", "Todo", "total ganado · 0 trabajos · 1 venta", "en propinas · 0 propinas", "Historial de pagos", "Recibos", "Mostrar el texto del mensaje en las alertas"]) expect(text).toContain(w);
+    for (const w of ["Ganado", "Gastado", "Todo", "total ganado · 2 trabajos · 1 venta", "en propinas · 0 propinas", "Historial de pagos", "Recibos", "Mostrar el texto del mensaje en las alertas"]) expect(text).toContain(w);
     expect(text).toContain("$50.00");
     for (const w of ["Earned", "Spent", "Lifetime", "total earned", "in tips", "Payout history", "Receipts", "Show message text", "Emails never"]) expect(text).not.toContain(w);
   });

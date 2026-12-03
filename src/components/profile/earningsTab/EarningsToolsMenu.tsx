@@ -7,9 +7,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings, FileText, FileSpreadsheet, ChevronRight, Printer } from "lucide-react";
+import { Download, FileText, FileSpreadsheet, ChevronRight, Printer } from "lucide-react";
 import { canPrintDocument } from "@/lib/fileExport";
 import { useRef } from "react";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 interface EarningsToolsMenuProps {
   onExportPdf: () => void;
@@ -23,6 +25,7 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
      back up (it moved ~57px; the payout card stayed below the fold). The scroll
      now waits for the close and keeps focus off the gear, so nothing undoes it. */
   const payoutPicked = useRef(false);
+  const { t } = useLanguage();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -31,9 +34,10 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
           variant="ghost"
           size="iconCompact"
           className="text-muted-foreground hover:text-foreground"
-          aria-label="Earnings settings"
+          // FTU-0688: the menu holds downloads, so a download icon named for the page (Money), not a settings gear.
+          aria-label={t("mny.tools.label")}
         >
-          <Settings className="w-5 h-5" />
+          <Download className="w-5 h-5" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -46,13 +50,13 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
           onNavigatePayment();
         }}
       >
-        <DropdownMenuLabel className="text-ds-11">Money tools</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-ds-11">{t("mny.tools.label")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onExportPdf}>
-          <FileText className="w-4 h-4 mr-2" /> Export for taxes (PDF)
+          <FileText className="w-4 h-4 mr-2" /> {t("mny.tools.taxPdf")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={onExportCsv}>
-          <FileSpreadsheet className="w-4 h-4 mr-2" /> Export payouts CSV
+          <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csv")}
         </DropdownMenuItem>
         {/* Lightweight "save as PDF" path — opens the browser print dialog.
             ONLY WHERE A PRINT DIALOG EXISTS. The comment that used to sit here
@@ -68,7 +72,7 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
             lost by hiding this. See `canPrintDocument` in src/lib/fileExport.ts. */}
         {canPrintDocument && (
           <DropdownMenuItem onSelect={() => { window.print(); }}>
-            <Printer className="w-4 h-4 mr-2" /> Print / save as PDF
+            <Printer className="w-4 h-4 mr-2" /> {t("mny.tools.print")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
@@ -77,7 +81,7 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
             promised leaving the app (the ↗ affordance is reserved for
             actions that actually do). */}
         <DropdownMenuItem onSelect={() => { payoutPicked.current = true; }}>
-          <ChevronRight className="w-4 h-4 mr-2" /> Payout settings
+          <ChevronRight className="w-4 h-4 mr-2" /> {t("mny.tools.payout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

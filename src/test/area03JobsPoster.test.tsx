@@ -10,7 +10,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | no Helpr has opened it yet. ${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.` | no Helpr has opened it yet. Getting it in front of people is the first problem to solve.`
  * @mutate src/lib/i18n/enSuggest.ts | “Something else” and post right now. | “Other” and post right now.
  * @mutate src/components/job-card/ActivityEmptyState.tsx |     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]\n | 
- * @mutate src/components/TipDialog.tsx |       <DialogContent keepClose>\n        <DialogHero moment title={first |       <DialogContent>\n        <DialogHero moment title={first
+ * @mutate src/components/TipDialog.tsx |       <DialogContent keepClose>\n        <DialogHero moment title={takesTips |       <DialogContent>\n        <DialogHero moment title={takesTips
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen, act } from "@testing-library/react";
@@ -85,7 +85,7 @@ describe("Area 03: Jobs > Posted and the poster's job page in Spanish", () => {
     const suggestWords = suggest + code("src/lib/i18n/enSuggest.ts");
     expect(suggestWords).not.toMatch(/“Other”/);
     expect((suggestWords.match(/Something else/g) ?? []).length).toBeGreaterThan(1);
-    expect(code("src/components/TipDialog.tsx")).toMatch(/<DialogContent keepClose>\s*<DialogHero moment title=\{first/);
+    expect(code("src/components/TipDialog.tsx")).toMatch(/<DialogContent keepClose>\s*<DialogHero moment title=\{takesTips/);
   });
 
   it("L13 an empty Posted chip names itself (No upcoming jobs), not 'No jobs in this view'", async () => {

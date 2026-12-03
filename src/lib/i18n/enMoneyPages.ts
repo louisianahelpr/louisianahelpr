@@ -222,6 +222,16 @@ export const enMoneyPages = {
   // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
   "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
   "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
+  // Fix queue 12-3 Q5-144: the Money help box's too-short hint, the payment-problem notice's actions,
+  // and the Money tools menu.
+  "mny.h.tooShort": "Type a few more words (at least 10 letters).",
+  "mny.pp.payAgain": "Pay again",
+  "mny.pp.support": "Helpr support",
+  "mny.tools.label": "Money tools",
+  "mny.tools.taxPdf": "Download for taxes (PDF)",
+  "mny.tools.csv": "Download payouts (CSV)",
+  "mny.tools.print": "Print or save as PDF",
+  "mny.tools.payout": "Payout settings",
 } as const;
 
 addEnglish(enMoneyPages);

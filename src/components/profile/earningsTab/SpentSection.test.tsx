@@ -351,7 +351,7 @@ describe("A3-112: Declutter purchases count in Spent", () => {
     expect(bought.length).toBe(2);
     expect(bought[0].textContent).toMatch(/^Bought: Oak rocking chairOct 3\$27\.75$/);
     expect(bought[1].textContent).toMatch(/^Bought: Lamp and 1 moreOct 2 · Refunded\$0\.00$/);
-    expect(bought[0].getAttribute("href")).toBe("/declutter?view=cart");
+    expect(bought[0].getAttribute("href")).toBe("/declutter?tab=buying&order=o1");
     expect(filters).toContainEqual(["declutter_orders", "buyer_id", "user-1"]);
   });
 

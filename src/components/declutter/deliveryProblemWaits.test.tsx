@@ -38,7 +38,8 @@ describe("BUY-22 / D2-9: a Helpr delivery's Report a problem waits like a pickup
 
   it("the delivery panel's own button waits for deliveryProblemTimeCame (the panel reads the task)", () => {
     const src = blankComments(readFileSync("src/components/declutter/DeclutterDeliveryViews.tsx", "utf8"));
-    const forms = src.match(/\{problemForm && <ProblemForm orderId=\{orderId\} side=\{side\} stage="delivery" trigger=\{deliveryProblemTimeCame\(v\)\} \/>\}/g) ?? [];
+    const forms = src.match(/problemForm && <ProblemForm orderId=\{orderId\} side=\{side\} stage="delivery" trigger=\{deliveryProblemTimeCame\(v\)\}( quiet)? \/>/g) ?? [];
+    expect(src).not.toMatch(/<ProblemForm [^>]*stage="delivery"(?![^>]*trigger=)[^>]*\/>/);
     expect(forms.length).toBeGreaterThan(0);
   });
 

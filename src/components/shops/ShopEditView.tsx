@@ -6,8 +6,9 @@
  * Secretary of State number (L56), opening hours, logo, cover and photos;
  * then the private pickup address (M1b part 2, ShopPickupAddressSection) and
  * the shop's items and daily order limit (slice 2, ShopItemsSection).
- * No phone, email or website field (L49); the server also rejects them typed
- * into the text.
+ * Social pages (owner 12-03, L49 narrowed): Instagram, Facebook and TikTok
+ * link boxes below About (ShopSocialPagesFields), saved by the same Save; the
+ * server still refuses phones, emails and links typed into the text.
  *
  * Who may save is decided on the server (18+, not banned, fewer than 3
  * Shops strikes (per section, owner 2026-10-18): L82); this screen shows the
@@ -58,6 +59,8 @@ import ShopOpenIntro from "./ShopOpenIntro";
 import ShopEditPhotos from "./ShopEditPhotos";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, validate } from "./shopEditForm";
+import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, withSavedLinks } from "./shopEditForm";
+import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
 
 /**
  * Builder 1 Shops pass (11-10): at 1440 every field on /shops/mine ran the full ~1600px column (a one-word town in a
@@ -163,6 +166,7 @@ export default function ShopEditView() {
       offersQuotes: customMode.data ? customMode.data !== "off" : s.offers_quotes,
       sosNumber: s.sos_number ?? "",
       hours,
+      ...linkBoxesFromShop(s.links),
     };
     loadedForm.current = JSON.stringify(next);
     setForm(next);
@@ -180,7 +184,7 @@ export default function ShopEditView() {
   const groups = useMemo(() => categoryGroups(categories.data), [categories.data]);
   const FIELD_OF_FORM_KEY: Partial<Record<keyof Form, FieldKey>> = {
     name: "name", category: "category", about: "about", areaLabel: "area", offersSelling: "offers", offersQuotes: "offers",
-    parishes: "parishes", hours: "hours", sosNumber: "sos",
+    parishes: "parishes", hours: "hours", sosNumber: "sos", instagram: "instagram", facebook: "facebook", tiktok: "tiktok",
   };
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -241,13 +245,15 @@ export default function ShopEditView() {
       // A new shop has no switch yet (off); an existing one whose read failed is left as it is.
       const known = myId.data ? customMode.data : "off";
       if (known && form.offersQuotes !== (known !== "off")) await setCustomOrders(form.offersQuotes ? "full_hold" : "off");
+      // Social pages (L2): after the shop is saved, so a refused link never loses the other fields.
+      await saveLinksIfChanged(form, myId.data ? shop.data?.links : null);
       return id;
     },
     onSuccess: (id) => {
       // Opening a shop puts it in front of every member, so it is confirmed through the one
       // channel the toast policy lets render (audit 2026-10-28 P5-9: toast.success is a no-op
       // at boot, so "Your shop is open." never showed). A later save stays silent: the form is the answer.
-      if (myId.data) toast.success("Your shop is saved.");
+      if (myId.data) toast.success(linksOnlyChange(form, loadedForm.current) ? t("shb.social.saved") : "Your shop is saved.");
       else confirmConsequential("Your shop is open.");
       void qc.invalidateQueries({ queryKey: ["shops"] });
       // S2-041: other sections still hold unsaved edits: stay, and name them, instead of leaving and losing them.
@@ -259,6 +265,17 @@ export default function ShopEditView() {
       navigate(`/shops/${id}`);
     },
     onError: (err) => {
+      // Social pages: the shop itself saved; only a link box was refused, so its words show under that box.
+      const linkErr = linkErrorOf(err);
+      if (linkErr) {
+        if (myId.data && loadedForm.current !== null) {
+          loadedForm.current = withSavedLinks(form, loadedForm.current);
+          void qc.invalidateQueries({ queryKey: ["shops"] });
+        }
+        setErrors({ [linkErr.field]: linkErr.message });
+        focusField(linkErr.field);
+        return;
+      }
       // F2: beside the field it is about, or under the button; never a toast that stacks over the form.
       const field = fieldOfError(err);
       const msg = shopsErrorMessage(err);
@@ -331,6 +348,7 @@ export default function ShopEditView() {
       <FieldError field="about" errors={errors} />
       <p className="text-ds-11 text-muted-foreground">No phone numbers, emails or websites: Shops does not allow contact details.</p>
     </div>
+    <ShopSocialPagesFields values={form} errors={errors} onChange={set} />
     <div className="space-y-1.5">
       <Label htmlFor="shop-area">Town or neighborhood</Label>
       <Input id="shop-area" value={form.areaLabel} maxLength={80} placeholder="e.g. Broussard"

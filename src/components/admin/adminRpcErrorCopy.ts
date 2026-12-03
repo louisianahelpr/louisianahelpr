@@ -91,6 +91,16 @@ export const ADMIN_RPC_ERROR_COPY = {
     own_item: "Another admin must act on your own item.",
     report_not_for_item: "That report is about something else. Refresh the reports list.",
   },
+  // Social pages (20261203192627): the reports queue takes one or all of a shop's links off, with a reason.
+  shops_admin_clear_links: {
+    account_restricted: "Your account is restricted, so this can't be done right now.",
+    feature_disabled: "Shops isn't on for your account, so shop links can't be removed.",
+    not_admin: "Only an admin can do that.",
+    invalid_link_kind: "Choose which link to remove.",
+    link_reason_required: "Say why the link came off, so the owner knows what to fix.",
+    shop_not_found: "This shop is gone. Refresh the reports list.",
+    own_shop: "Another admin must act on your own shop.",
+  },
   shops_admin_set_hidden: {
     account_restricted: "Your account is restricted, so this can't be done right now.",
     feature_disabled: "Shops isn't on for your account, so shops can't be hidden.",

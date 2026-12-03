@@ -47,6 +47,8 @@ export const sponsorPage = {
     privacy: "/privacy",
     // Owner 2026-11-16: the Holiday gift guides page, linked from this page's footer.
     giftGuides: "/gift-guides",
+    // FTU-1091 (audit 12-3): the 25 Days sponsors gift guide, linked under the /25days lineup intro.
+    sponsorsGuide: "/gift-guides/25-days-sponsors",
   },
 
   hero: {
@@ -60,13 +62,18 @@ export const sponsorPage = {
     primaryCta: "Join the Giveaways 🎁",
     secondaryCta: "How It Works",
     countdownLabel: "Giveaways start in",
-    countdownLive: "The giveaways are live! Day {day} of 25",
+    // V-570 (audit 12-3): a plain status line, not a boxed one that looks like a button.
+    countdownLive: "Live now · Day {day} of 25",
     /**
      * Under the countdown (short: the hero has little room). Owner 2026-11-18: sign-ups never close. The Nov 22 ask
      * ended once the giveaways went live (audit 12-1 #11), so it now only welcomes late brands.
      */
     deadline: "Late sponsors welcome! Pick any day still to come.",
     countdownUnits: { days: "days", hours: "hours", minutes: "min", seconds: "sec" },
+    /** V-583 (audit 12-3): the cost, said right under the hero buttons. */
+    free: "Free for businesses. You just donate the prize.",
+    /** FTU-1099 (audit 12-3): a real number under the subhead; {n} is publicPartners().length. */
+    partnerCount: "{n} businesses and brands are giving away prizes this December.",
   },
 
   /**
@@ -77,6 +84,8 @@ export const sponsorPage = {
    */
   entrant: {
     headlineLead: "Free to enter!",
+    /** FTU-1089 (audit 12-3): the /25days hero names who runs it. */
+    eyebrow: "December 1–25 · Hosted by Louisiana Helpr",
     /**
      * Opens where people enter. WHERE it goes is not in this file: the iOS app bundles this code, so the link lives in
      * the database, sponsor_settings.entry_url (20261119200128), and changes with no app build. Until it is set, the
@@ -97,12 +106,14 @@ export const sponsorPage = {
     "Louisiana-owned & run",
     "Based in Delcambre, LA",
     "Easy prize delivery",
-    "Real local families, not bots",
   ],
 
   about: {
     title: "What is Louisiana Helpr?",
     body:
+      "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell with Declutter. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page, where Louisiana families connect, share and support each other every day.",
+    /** FTU-1478 (audit 12-3): used in place of `body` only once links.facebookGroup is a real URL. */
+    bodyWithGroup:
       "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell with Declutter. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page and the Louisiana Helpr Community Facebook group, where Louisiana families connect, share and support each other every day.",
     /**
      * `href` is set only for a section that is open to everyone today. A card
@@ -141,7 +152,7 @@ export const sponsorPage = {
   howItWorks: {
     title: "How it works",
     steps: [
-      { icon: "calendar", title: "Pick a day", body: "Choose any day (or days!) from December 1–25. Brands share days, and each brand's prize gets its own winner." },
+      { icon: "calendar", title: "Pick a day", body: "Choose any day (or days!) from December 1–25. Several brands share each day, and every brand is featured and tagged in that day's post." },
       { icon: "gift", title: "Tell us your prize", body: "Donate anything you'd like: a product, a gift card, a service or a bundle." },
       { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick the winners." },
       { icon: "chart", title: "Your brand shines", body: "A Louisiana neighbor wins your prize, and local families see your brand." },
@@ -152,7 +163,7 @@ export const sponsorPage = {
     title: "What your brand gets",
     items: [
       { icon: "star", title: "Featured on our socials", body: "Your brand and prize featured in the giveaway post on your day, alongside any other brands that share it." },
-      { icon: "link", title: "Tags & links everywhere", body: "Your brand tagged and linked on our Facebook page, our group and our website." },
+      { icon: "link", title: "Tags & links everywhere", body: "Your brand tagged and linked on our Facebook page and our website.", bodyWithGroup: "Your brand tagged and linked on our Facebook page, our group and our website." },
       { icon: "heart", title: "Real local engagement", body: "Louisiana families commenting, sharing and following, right in the middle of holiday shopping." },
       { icon: "wall", title: "Featured on our sponsor wall", body: "Your logo on the 25 Days page all month, linked to your site." },
     ],
@@ -161,7 +172,7 @@ export const sponsorPage = {
   whatWeAsk: {
     title: "What we ask",
     body:
-      "Donate a prize, anything you'd like (a product, a gift card, a service or a bundle). The easiest way is to ship it or drop it off to us in Delcambre, and we deliver it to the winner. You can also ship it straight to the winner, email a digital gift card, or have the winner pick it up from you. That's it. We handle the graphics, the posts and picking the winner.",
+      "There's no fee. Donate a prize, anything you'd like (a product, a gift card, a service or a bundle). The easiest way is to ship it or drop it off to us in Delcambre, and we deliver it to the winner. You can also ship it straight to the winner, email a digital gift card, or have the winner pick it up from you. That's it. We handle the graphics, the posts and picking the winner.",
   },
 
   reach: {
@@ -187,7 +198,7 @@ export const sponsorPage = {
     cardSponsorLine: "Featuring: YOUR BRAND HERE!",
     logoPlaceholder: "Your logo",
     caption:
-      "🎁 GIVEAWAY TIME! Today's giveaway features YOUR BRAND HERE, a Louisiana favorite. Entry details are on our Facebook post. Good luck, y'all! ⚜️",
+      "🎁 GIVEAWAY TIME! Today's giveaway features YOUR BRAND HERE, a Louisiana favorite. Thank you so much for making today possible! Good luck to everyone entering ⚜️",
   },
 
   sponsorWall: {
@@ -205,11 +216,15 @@ export const sponsorPage = {
    * Haylie Rudisill · Custom wreath sashes). The allowlist is PUBLIC_NAMES in scripts/check-25days-lineup.mjs.
    */
   lineup: {
-    title: "This year's sponsors",
-    intro: "The Louisiana businesses and brands giving away prizes this December. Tap a name to visit their page.",
+    /** V-572 (audit 12-3): the count is in the heading; {n} is publicPartners().length. */
+    title: "{n} sponsors this year",
+    /** FTU-1482, V-584, V-585 (audit 12-3): thankful, not "Louisiana businesses" (some are out of state), and only linked names open a page. */
+    intro: "Thank you to every business and brand giving gifts to Louisiana families this December. We're so grateful. Tap a name with ↗ to visit their page.",
+    /** FTU-1091 (audit 12-3): the link-button under the intro, to links.sponsorsGuide. */
+    shopGuide: "Shop gifts from our sponsors →",
     // Owner 2026-11-17: shown under the intro and by the sign-up day picker (claim.daysNote), and in the FAQ.
     daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
-    /** Phone only: the list opens with its first few sponsors and this button. */
+    /** V-572, V-582 (audit 12-3): the list opens with its first 12 sponsors and this button, on every screen. */
     showAll: "Show all {n} sponsors",
     /**
      * Owner 2026-11-19: "We can link their facebooks or website for people to reach out." Each business name links to
@@ -702,6 +717,11 @@ export const sponsorPage = {
     daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     anyDay: "Any day is fine",
     selectedNone: "Pick at least one day, or tick the any-day box.",
+    /** FTU-1093 (audit 12-3): once every December day is done, the sign-up saves a spot for next year (sign-ups never close, owner 11-18). */
+    nextYear: {
+      title: "Want in next December?",
+      intro: "Tell us about your brand and prize and we'll save you a spot.",
+    },
     form: {
       brandName: "Brand name",
       contactName: "Your name",
@@ -758,6 +778,9 @@ export const sponsorPage = {
     daysNote: "We'll email you to confirm your day.",
     shipTo: "Where to ship:",
     anyDay: "Any day — we'll pick one together.",
+    /** FTU-1093: the thank-you after every December day is done. */
+    nextYearTitle: "Thanks!",
+    nextYearBody: "We'll reach out before next December's giveaways.",
     calendarEventTitle: "25 Days of Louisiana Giveaways — {brand}'s giveaway day",
     calendarEventAnyDay: "25 Days of Louisiana Giveaways begins",
     calendarEventBody: "Your brand's giveaway day with Louisiana Helpr. Questions? Email admin@louisianahelpr.com.",
@@ -772,7 +795,7 @@ export const sponsorPage = {
       { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },
       { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of picking the winner, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
       { q: "Can I sponsor more than one day?", a: "Absolutely! Days may still change as the calendar fills up. We'll confirm your day by email before it goes live." },
-      { q: "Can more than one brand be on the same day?", a: "Yes. Some days have two or three brands, and each brand's prize has its own winner. Every partner is featured and tagged on our socials." },
+      { q: "Can more than one brand be on the same day?", a: "Yes. Most days feature several brands, and every brand is featured and tagged in that day's post. We'll let you know who won your prize." },
       { q: "What if I have more questions?", a: "Email us at admin@louisianahelpr.com. A real person replies." },
       { q: "Is this affiliated with Facebook?", a: "No. This giveaway isn't sponsored or run by Facebook." },
     ],

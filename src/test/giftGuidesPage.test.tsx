@@ -66,7 +66,7 @@
  * @mutate src/pages/info/GiftGuides.tsx | : G.guideLead(guide.lead), title: G.guideTitle(guide.title), tint: guide.tint | : G.guideLead(guide.lead), title: guide.slug, tint: guide.tint
  * @mutate src/pages/info/Index.tsx |       <SectionsShowcase />\n |       <SectionsShowcase />\n      <GiftGuidesBand />\n
  * @mutate src/components/Footer.tsx |               <Link to="/safety" className={FOOTER_LINK}> |               <Link to="/gift-guides" className={FOOTER_LINK}>
- * @mutate src/components/sponsor/Sections.tsx |         <Link to={C.links.privacy}>{C.footer.privacyLink}</Link>\n |         <Link to={C.links.privacy}>{C.footer.privacyLink}</Link>\n        <Link to={C.links.giftGuides}>{C.footer.giftGuidesLink}</Link>\n
+ * @mutate src/components/sponsor/Sections.tsx |         <Link to={C.links.giftGuides}>{C.footer.giftGuidesLink}</Link>\n |         <Link to="/gift-guides">{C.footer.giftGuidesLink}</Link>\n
  * @mutate src/content/giftGuideIndex.ts |   { group: "By store", tint: "green", slug: "store-amazon", title: "Amazon", lead: "shop" }, |   { group: "By store", tint: "green", slug: "store-shopmy", title: "ShopMy", lead: "shop" },\n  { group: "By store", tint: "green", slug: "store-amazon", title: "Amazon", lead: "shop" },
  * @mutate src/content/giftGuideIndex.ts | { group: "By career", tint: "oat", slug: "stay-at-home-parents" | { group: "Life moments", tint: "oat", slug: "stay-at-home-parents"
  * @mutate src/pages/info/giftGuides/GiftGuideTile.tsx |         {g.age && <span className="gg-count">{g.age}</span>} |         <span className="gg-count">{g.age ?? ""}{g.picks.length} picks</span>
@@ -799,10 +799,11 @@ describe("gift guides: public but not yet indexed or linked (owner 2026-11-17, p
     ]);
   });
 
-  it("no way in: not on the landing, not in the public footer, not in the /25days footer", () => {
+  it("no way in: not on the landing, not in the public footer; the /25days footer links them (FTU-1091)", () => {
     expect(src("src/pages/info/Index.tsx")).not.toMatch(/GiftGuidesBand/);
     expect(src("src/components/Footer.tsx")).not.toMatch(/gift-guides|giftGuides/);
-    expect(src("src/components/sponsor/Sections.tsx")).not.toMatch(/giftGuides/);
+    // FTU-1091 (audit 12-3): the guides are public, so the /25days footer links them again.
+    expect(src("src/components/sponsor/Sections.tsx")).toMatch(/<Link to=\{C\.links\.giftGuides\}>\{C\.footer\.giftGuidesLink\}<\/Link>/);
     render(<MemoryRouter><GiftGuidesBand /></MemoryRouter>);
     expect(GIFT_GUIDES_PATH).toBe("/gift-guides");
     expect(screen.getByTestId("landing-gift-guides-link").getAttribute("href")).toBe("/gift-guides");

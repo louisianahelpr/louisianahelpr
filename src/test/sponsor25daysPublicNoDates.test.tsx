@@ -8,7 +8,7 @@
  *    except the three sponsors the owner chose to show by name (2026-11-19, NAMED_SPONSORS).
  *
  * @mutate src/components/sponsor/Sections.tsx |             {p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)} |             <span className="lh25-lineup-date">Dec {lineupCount(1)}</span>{p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)}
- * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Entry details are on our Facebook post. | a Louisiana favorite. To enter: share this post and tag 2 friends.
+ * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Thank you so much for making today possible! | a Louisiana favorite. To enter: share this post and tag 2 friends.
  * @mutate src/content/sponsorPage.ts |     enterOnFacebook: "How to enter is on our Facebook post.", |     enterOnFacebook: "Like the post. Limit one entry per person per day.",
  * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize)); |       const prize = prizeWithoutBrand(p.brand, p.prize);
  * @mutate src/components/sponsor/Sections.tsx | (cocktails?\|wines?\| | (wines?\|
@@ -109,7 +109,7 @@ describe("/25days is the page for people entering; the rules are on Facebook", (
     const start = src.indexOf('if (pathname.toLowerCase().replace(/\\/+$/, "") === "/25days") {');
     expect(start).toBeGreaterThan(0);
     const block = src.slice(start, src.indexOf("\n  }\n", start));
-    for (const want of ["<EntrantHero enterUrl={enterUrl} />", "<Lineup />", "<BusinessAsk />", "<Head25days />"]) expect(block, want).toContain(want);
+    for (const want of ["<EntrantHero enterUrl={enterUrl} />", "<Lineup shopLink />", "<BusinessAsk />", "<Head25days />"]) expect(block, want).toContain(want);
     for (const brandOnly of ["<ClaimSection", "<Hero ", "<BrandGets", "<HowItWorks", "<WhatWeAsk", "<PreviewCard", "<Reach", "<Faq", "<FinalCta", "<TrustStrip"]) {
       expect(block, brandOnly).not.toContain(brandOnly);
     }

@@ -1,6 +1,6 @@
 // @mutate src/content/sponsorPage.ts | brand: "Active Beauty", prize: "Active Beauty gift" | brand: "Active Beauty", prize: "B.Skin Tight marine collagen + electrolyte drink"
 // @mutate src/content/sponsorPage.ts | showAll: "Show all {n} sponsors" | showAll: "Show all {n} partners"
-// @mutate src/pages/sponsor/sponsor.css | a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44px; } | a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 26px; }
+// @mutate src/pages/sponsor/sponsor.css | overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; } | overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 26px; }
 // @mutate src/pages/sponsor/sponsor.css | .lh25-business-ask a { color: var(--ox); font-weight: 700; white-space: nowrap; } | .lh25-business-ask a { color: var(--ox); font-weight: 700; }
 // @mutate src/pages/sponsor/sponsor.css | margin: 40px auto 8px; padding: 0 16px; | margin: 40px auto 8px;
 // @mutate src/pages/sponsor/sponsor.css | .lh25-business-ask a { display: inline-flex; align-items: center; min-height: 44px; } | .lh25-business-ask a { display: inline; }
@@ -42,6 +42,7 @@ describe("/25days words and tap targets (audit 1122 #24)", () => {
     }
   });
   it("a linked sponsor name is 44px tall", () => {
-    expect(css).toMatch(/a\.lh25-lineup-brand \{[^}]*min-height: 44px;/);
+    // V-571, V-585 (audit 12-3): every name, linked or not, shares the one 44px box (the a picks it up from the class).
+    expect(css).toMatch(/\n\.lh25-lineup-brand \{[^}]*min-height: 44px;/);
   });
 });

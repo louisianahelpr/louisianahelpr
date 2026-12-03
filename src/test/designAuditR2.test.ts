@@ -186,7 +186,8 @@ describe("design audit r2: 25 Days lineup presentation", () => {
     const css = readFileSync("src/pages/sponsor/sponsor.css", "utf8");
     expect(css).toMatch(/\.lh25-tile-count \{ font-size: 12px;/);
     expect(css).toMatch(/\.lh25-lineup-dot \{ font-style: normal; margin: 0 \.3em; \}/);
-    expect(css).toMatch(/\.lh25-lineup \{[^}]*align-items: start;/);
+    // V-571 (audit 12-3): one brand per card now, so the cards in a row are the same height (was align-items: start).
+    expect(css).toMatch(/\.lh25-lineup \{[^}]*align-items: stretch;/);
   });
 });
 

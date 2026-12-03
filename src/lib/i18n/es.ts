@@ -815,7 +815,6 @@ export const es: Record<MsgKey, string> = {
   "profileGate.referralAdded": "Código de referido agregado. Usted y su amigo reciben $5 cada uno cuando los dos terminen un trabajo o una venta o compra en Declutter.",
   "profileGate.referralNoSuchCode": "No encontramos el código de referido de su amigo. Revíselo con su amigo y agréguelo en la página de referidos.",
   "profileGate.referralOwnCode": "Ese es su propio código de referido. Compártalo con sus amigos.",
-  "postJob.ret.bankTitle": "Pago bancario en camino — Helpr",
   "postJob.ret.bankHeading": "Su pago bancario va en camino",
   "postJob.ret.bankBody": "Los pagos bancarios tardan hasta 4 días hábiles. Su trabajo se publica en cuanto llegue el dinero, y mientras tanto lo verá esperando en sus trabajos publicados. Por favor no pague otra vez.",
   "postJob.ret.notHeldBody": "El trabajo no está publicado y no se retiene nada por él. Toque Intentar de nuevo y luego Seguir con su borrador en Publicar un trabajo. Si cree que esto es un error, contacte a soporte.",
@@ -828,4 +827,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.m.saveCardHold": "Stripe guarda esta tarjeta para este trabajo, para poder cobrarla cuando usted contrate. Actívelo para usarla también en su próximo pago.",
   "jobs.linkJobGone": "Ese trabajo ya no está abierto.",
   "jobs.linkJobLoadFailed": "No pudimos abrir ese trabajo. Revise su conexión e intente de nuevo.",
+  "postJob.ret.bankTabTitle": "Pago bancario en camino | Helpr",
 };

@@ -31,7 +31,7 @@ export function paymentPageTitle(state: ConfirmState, live: boolean): string {
         : state === "not_yours"
           ? "Different account — Helpr"
           : state === "bank_pending"
-            ? t("postJob.ret.bankTitle")
+            ? t("postJob.ret.bankTabTitle")
             : "Payment status unconfirmed — Helpr";
 }
 

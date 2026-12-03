@@ -310,7 +310,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.side === "seller" && <OrderPorchPlace orderId={order.orderId} side="seller" />}
           {order.side === "seller" && <SellerDeliveryMoney itemsCents={items} problemOpen={!!problem} />}
           {order.deliveryTaskId
-            ? <Suspense fallback={<HelprSpinner />}><OrderDeliveryPanel taskId={order.deliveryTaskId} side={order.side} orderId={order.orderId} askGot={askGot} problemForm={!problem} /></Suspense>
+            ? <Suspense fallback={<HelprSpinner />}><OrderDeliveryPanel taskId={order.deliveryTaskId} side={order.side} orderId={order.orderId} askGot={askGot} problemForm={!problem} inCard={!!view} /></Suspense>
             : <p className="text-sm text-muted-foreground">{t("dho.findingHelpr")}</p>}
           {/* BUY-22 / D2-9: the panel holds "Report a problem" until a Helpr has it or their pickup time is over
               (deliveryProblemTimeCame); still finding a Helpr, none. */}

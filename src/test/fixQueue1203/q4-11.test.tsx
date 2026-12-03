@@ -1,0 +1,343 @@
+/**
+ * Fix queue 12-03, packets Q4-11 + Q4-62 (Declutter: Helpr delivery and seller delivers, DeclutterDeliveryViews). One
+ * test per finding, each named by its id (merged repeats share their finding's test).
+ *
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       if (idSheetOpened(err)) { |       if (false) {
+ * @mutate src/lib/helprTasks/api.ts | (typeof code === "string" && code.trim() === "helper_identity_unverified") | false
+ * @mutate src/components/declutter/RouteSuggestions.tsx |     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none=""> |     return false ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "held_for_review":\n      return tl("ddv.q4.payHeld"); |     case "held_for_review":\n      return "Delivered. Your pay is on its way.";
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) }); |       : "Finding a Helpr. You'll be told the pickup time.";
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && yourDeliveries} |       {false && yourDeliveries}
+ * @mutate src/components/declutter/SellerHandedOver.tsx | variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} | variant="outline" size="sm" className="text-sm font-semibold" disabled={handed.isPending}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {at !== undefined && !inCard && <StepTracker | {at !== undefined && <StepTracker
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); | vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car);
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const state = vi.hoisted(() => ({
+  view: null as unknown,
+  open: [] as unknown[],
+  mine: [] as unknown[],
+  vehicle: null as unknown,
+  vehicleError: false,
+  calls: [] as unknown[][],
+  accept: null as null | ((...a: unknown[]) => Promise<void>),
+  suggest: null as null | (() => Promise<unknown>),
+  rpc: null as null | { data: unknown; error: { message: string } | null },
+  sheetOpens: true,
+  sheetCalls: [] as string[],
+}));
+
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+vi.mock("@/lib/declutter/noHelpr", () => ({ fetchHelprNoShowReport: async () => null, fetchNoHelprChoice: async () => null }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
+vi.mock("@/components/payouts/useHiredPayoutPrompt", () => ({ useHiredPayoutPrompt: () => ({ open: false, offer: async () => true, close: () => {} }) }));
+vi.mock("@/components/busyAreas/BusyAreasCard", () => ({ BusyAreasCard: () => null }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
+vi.mock("@/components/DateTimeField", () => ({
+  DateTimeField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
+    <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: async () => state.rpc } }));
+vi.mock("@/lib/identityCheck", async () => {
+  const real = await vi.importActual<typeof import("@/lib/identityCheck")>("@/lib/identityCheck");
+  return { ...real, openIdentityCheck: (r: string) => { state.sheetCalls.push(r); return state.sheetOpens; } };
+});
+vi.mock("@/lib/helprTasks/api", async () => {
+  const real = await vi.importActual<typeof import("@/lib/helprTasks/api")>("@/lib/helprTasks/api");
+  return {
+    ...real,
+    realAcceptTask: real.acceptTask,
+    fetchTaskView: async () => state.view,
+    fetchOpenTasks: async () => state.open,
+    fetchMyTasks: async () => state.mine,
+    fetchMyRoute: async () => ({ stops: [], miles: 0, drive_minutes: 0, finish_at: null }),
+    fetchRouteSuggestions: async () => (state.suggest ? state.suggest() : { suggestions: [], reason: "none_near" }),
+    fetchMyVehicle: async () => { if (state.vehicleError) throw new Error("network down"); return state.vehicle; },
+    fetchOpenCount: async () => null,
+    fetchTaskPickupWindows: async () => null,
+    fetchSamePickupSlot: async () => null,
+    taskPhotoUrl: async (p: string) => `https://signed.test/${p}`,
+    acceptTask: async (...a: unknown[]) => { state.calls.push(["accept", ...a]); if (state.accept) await state.accept(...a); },
+    releaseTask: async () => ({ result: "released", strike: false }),
+    markHandedOver: async () => ({ result: "handed_over" }),
+    confirmReceived: async () => {},
+  };
+});
+vi.mock("@/lib/helprTasks/online", () => ({ fetchOnlineStatus: async () => null, isOnline: () => false, setOnline: vi.fn() }));
+vi.mock("@/lib/declutter/deliveryRaise", () => ({ fetchDeliveryRaiseStatus: async () => null, startDeliveryRaise: vi.fn() }));
+vi.mock("@/lib/declutter/deliveryTip", () => ({ fetchMyPaidDeliveryTips: async () => [], fetchTipsOnMyDeliveries: async () => new Map(), startDeliveryTip: vi.fn() }));
+
+import { toast } from "sonner";
+import * as api from "@/lib/helprTasks/api";
+import { DeliverView, OrderDeliveryPanel, confirmedPayLine } from "@/components/declutter/DeclutterDeliveryViews";
+import { RouteSuggestions } from "@/components/declutter/RouteSuggestions";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enIdentity } from "@/lib/i18n/enIdentity";
+import { esIdentity } from "@/lib/i18n/esIdentity";
+
+const realAcceptTask = (api as unknown as { realAcceptTask: typeof api.acceptTask }).realAcceptTask;
+
+function show(el: React.ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}>{el}</QueryClientProvider>);
+}
+const src = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
+
+const VIEW = {
+  task_id: "t1", source_kind: "declutter_delivery", source_id: "o1", role: "customer", status: "open", size: "large",
+  title: "Oak rocking chair", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9,
+  take_home_cents: null, pay_cents: null, fee_cents: null, open_until: "2099-10-18T15:00:00Z", latest_pickup_at: "2099-10-23T15:00:00Z",
+  pickup_slot_start: null, accepted_at: null, picked_up_at: null, delivered_at: null, confirmed_at: null, confirmed_by: null,
+  helpr_first_name: null, pickup_address: null, pickup_lat: null, pickup_lng: null, dropoff_address: null, dropoff_lat: null,
+  dropoff_lng: null, pickup_photo_path: null, dropoff_photo_path: null, problem_open: false, handed_over_at: null,
+};
+const OPEN = {
+  task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
+  dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
+  latest_pickup_at: "2099-10-23T15:00:00Z",
+};
+const MINE = { task_id: "t1", size: "small", title: "Rug", pickup_area: "A", dropoff_area: "B", trip_miles: 2, take_home_cents: 1000, pickup_slot_start: null };
+
+beforeEach(() => {
+  state.view = null;
+  state.open = [];
+  state.mine = [];
+  state.vehicle = { has_car: true, has_truck: false, second_person: false, photo_path: null };
+  state.vehicleError = false;
+  state.calls = [];
+  state.accept = null;
+  state.suggest = null;
+  state.rpc = null;
+  state.sheetOpens = true;
+  state.sheetCalls = [];
+  sessionStorage.clear();
+  vi.mocked(toast).mockClear();
+  vi.mocked(toast.error).mockClear();
+});
+
+describe("Q4-11: Helpr delivery and seller delivers", () => {
+  it("FTU-0975: an unverified Helpr's accept (helper_identity_unverified) opens the ID sheet and says the sheet answers it", async () => {
+    state.rpc = { data: null, error: { message: "helper_identity_unverified" } };
+    const err = await realAcceptTask("t9", "2099-10-20T15:00:00Z").catch((e: unknown) => e);
+    expect(state.sheetCalls).toEqual(["deliver"]);
+    expect(api.idSheetOpened(err)).toBe(true);
+    // The sheet could not open: the caller's toast is the only answer, so it must still show.
+    state.sheetOpens = false;
+    const err2 = await realAcceptTask("t9", "2099-10-20T15:00:00Z").catch((e: unknown) => e);
+    expect(api.idSheetOpened(err2)).toBe(false);
+    // Any other refusal never opens the sheet.
+    state.sheetCalls = [];
+    state.rpc = { data: null, error: { message: "vehicle_needs_car" } };
+    expect(api.idSheetOpened(await realAcceptTask("t9", "2099-10-20T15:00:00Z").catch((e: unknown) => e))).toBe(false);
+    expect(state.sheetCalls).toEqual([]);
+  });
+
+  it("FTU-0754: taking a delivery that opens the ID sheet shows no red toast, and the picked time comes back after the check", async () => {
+    state.open = [OPEN];
+    state.accept = async () => { throw Object.assign(new Error("helper_identity_unverified"), { idSheetOpened: true }); };
+    const first = show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
+    fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
+    await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
+    const iso = state.calls[0]?.[2] as string;
+    await waitFor(() => expect(sessionStorage.getItem("lh-deliver-pending-pick")).toContain(iso));
+    expect(toast.error).not.toHaveBeenCalled();
+    first.unmount();
+    // Back from Stripe (the web reloads): the card opens with that time picked, and says what is left.
+    state.calls = [];
+    state.accept = null;
+    show(<DeliverView />);
+    const take = await screen.findByRole("button", { name: "Accept delivery" });
+    expect(take).toBeEnabled();
+    expect(toast).toHaveBeenCalledWith("You're verified. Tap Accept delivery to take it.");
+    expect(sessionStorage.getItem("lh-deliver-pending-pick")).toBeNull();
+    fireEvent.click(take);
+    await waitFor(() => expect(state.calls[0]).toEqual(["accept", "t9", iso]));
+  });
+
+  it("FTU-0754: any other accept failure still shows its toast", async () => {
+    state.open = [OPEN];
+    state.accept = async () => { throw new Error("vehicle_needs_car"); };
+    show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
+    fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(sessionStorage.getItem("lh-deliver-pending-pick")).toBeNull();
+  });
+
+  it("FTU-1295: the delivery ID sheet says who Stripe is and why, and the route suggestion's accept skips the toast too", () => {
+    expect(enIdentity["idv.lead.deliver"]).toBe("Before you take a delivery, Stripe, our payments partner, checks a photo ID and a selfie, so sellers and buyers know who's coming to their door.");
+    expect(esIdentity["idv.lead.deliver"]).toContain("nuestro socio de pagos");
+    expect(src("src/components/declutter/RouteSuggestions.tsx")).toContain("onError: (err) => { if (!idSheetOpened(err)) toast.error(declutterErrorMessage(err)); },");
+  });
+
+  it("FTU-0977 + FTU-1154: the I got it sheet says the Helpr is paid now and the seller 24 hours later", async () => {
+    state.view = { ...VIEW, status: "delivered", delivered_at: "2026-10-17T21:00:00Z", helpr_first_name: "Hank" };
+    show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "I got it" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("Tapping I got it pays the Helpr. The seller is paid 24 hours later, so you can still ask them for a refund until then.");
+    expect(sheet).not.toHaveTextContent(/the Helpr and the seller are paid/);
+  });
+
+  it("DEC-212: the seller's picked-up line and the seller-delivery settings use the one payout rule", async () => {
+    state.view = { ...VIEW, role: "pickup_contact", status: "picked_up", picked_up_at: "2026-10-29T01:09:00Z", helpr_first_name: "Hallie", handed_over_at: "2026-10-29T01:05:00Z" };
+    show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
+    expect(await screen.findByText(/^Hallie picked it up\. You're paid 24 hours after the buyer taps "I got it", unless they ask for a refund\. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off\.$/)).toBeInTheDocument();
+    expect(screen.queryByText(/You're paid when the buyer has it/)).toBeNull();
+    const settings = src("src/components/declutter/SellerDeliverySettings.tsx");
+    expect(settings).toContain('"Hand it to me". {sellerPayoutRule("seller_delivery")}');
+    expect(settings).not.toContain("You're paid with the item, when the buyer has it.");
+  });
+
+  it("DEC-213: the seller waiting for a Helpr is told the deadline and what happens if nobody takes it", async () => {
+    state.view = { ...VIEW, role: "pickup_contact", status: "open" };
+    show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
+    expect(await screen.findByText(/^Finding a Helpr\. You'll be told the pickup time\. If no Helpr takes it by .+, the buyer picks it up from you instead, or cancels and the item goes back on sale\.$/)).toBeInTheDocument();
+  });
+
+  it("DEC-205: 'Deliveries on the way' always answers: checking, none on the way, or an error with Retry", async () => {
+    let release: (v: unknown) => void = () => {};
+    state.suggest = () => new Promise((r) => { release = r; });
+    const a = show(<RouteSuggestions withTaskId="t9" />);
+    expect(await screen.findByText("Checking…")).toBeInTheDocument();
+    release({ suggestions: [], reason: "none_near" });
+    expect(await screen.findByText("No other deliveries on this way right now.")).toBeInTheDocument();
+    a.unmount();
+    state.suggest = async () => { throw new Error("boom"); };
+    show(<RouteSuggestions withTaskId="t9" />);
+    expect(await screen.findByText("We couldn't check for deliveries on the way.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try again|retry/i })).toBeInTheDocument();
+  });
+
+  it("DEC-206: a finished delivery's pay line follows every payout status, and shows no figure when nothing is sent", async () => {
+    expect(confirmedPayLine("nothing_due")).toBe("Delivered. This pay covered what you owed, so nothing is sent.");
+    expect(confirmedPayLine("held_for_review")).toBe("Delivered. Your pay is on hold while our team checks something.");
+    expect(confirmedPayLine("settled_by_hand")).toBe("Delivered and paid.");
+    expect(confirmedPayLine("succeeded")).toBe("Delivered and paid.");
+    expect(confirmedPayLine("pending")).toBe("Delivered. Your pay is on its way.");
+    state.mine = [{ ...MINE, status: "confirmed", payout_status: "nothing_due" }];
+    show(<DeliverView />);
+    expect(await screen.findByText("Delivered. This pay covered what you owed, so nothing is sent.")).toBeInTheDocument();
+    expect(screen.queryByText(/\$10\.00 for you/)).toBeNull();
+  });
+
+  it("DEC-214: with a delivery in hand, Your deliveries sits above the open list", async () => {
+    state.open = [OPEN];
+    state.mine = [{ ...MINE, status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z" };
+    const { container } = show(<DeliverView />);
+    await screen.findByText("Lamp");
+    await screen.findByText("Rug");
+    const labels = [...container.querySelectorAll("section[aria-label]")].map((e) => e.getAttribute("aria-label"));
+    expect(labels.indexOf("Your deliveries")).toBeGreaterThan(-1);
+    expect(labels.indexOf("Your deliveries")).toBeLessThan(labels.indexOf(enDeclSell["ddv.nearAria"]));
+  });
+
+  it("DEC-214: with nothing in hand, the open list still comes first", async () => {
+    state.open = [OPEN];
+    state.mine = [{ ...MINE, status: "confirmed", payout_status: "succeeded" }];
+    const { container } = show(<DeliverView />);
+    await screen.findByText("Lamp");
+    await screen.findByText("Rug");
+    const labels = [...container.querySelectorAll("section[aria-label]")].map((e) => e.getAttribute("aria-label"));
+    expect(labels.indexOf("Your deliveries")).toBeGreaterThan(labels.indexOf(enDeclSell["ddv.nearAria"]));
+  });
+
+  it("DEC-215: the seller's Helpr-pickup card has one main button, Handed over, and one row of text buttons", async () => {
+    state.view = { ...VIEW, role: "pickup_contact", status: "accepted", helpr_first_name: "Yusef", pickup_slot_start: "2099-10-20T15:00:00Z" };
+    show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" problemForm />);
+    const handed = await screen.findByRole("button", { name: "Handed over" });
+    expect(handed.className).toMatch(/bg-primary|primary/);
+    expect(screen.getByText("Hand it to Yusef at the pickup, then tap Handed over.")).toBeInTheDocument();
+    const row = document.querySelector<HTMLElement>("[data-seller-delivery-actions]")!;
+    expect(row.className).toContain("flex-wrap");
+    for (const name of ["Move pickup time", "Message about this delivery"]) {
+      const b = within(row).getByRole("button", { name });
+      expect(b.className).not.toMatch(/(^|\s)border(\s|$)/);
+    }
+    // Only one button outside the row.
+    const outside = screen.getAllByRole("button").filter((b) => !row.contains(b));
+    expect(outside.map((b) => b.textContent)).toEqual(["Handed over"]);
+  });
+
+  it("DEC-226 + FTU-0980: a picked-up delivery's card has no second 'I can't deliver this'; it points to the route", async () => {
+    state.mine = [{ ...MINE, status: "picked_up", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "picked_up", picked_up_at: "2026-10-30T12:00:00Z", stuck_stage: "waiting_fix", dropoff_address: "900 Far Rd" };
+    show(<DeliverView />);
+    expect(await screen.findByText("900 Far Rd")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Drop-off steps are on your route" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I can't deliver this" })).toBeNull();
+    expect(screen.queryByText(/Waiting on the buyer to fix it/)).toBeNull();
+  });
+});
+
+describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
+  it("FTU-1163: inside an order card with its own tracker, the delivery panel draws no second tracker", async () => {
+    state.view = { ...VIEW, status: "accepted", helpr_first_name: "Hank", pickup_slot_start: "2099-10-20T15:00:00Z", accepted_at: "2099-10-19T15:00:00Z" };
+    const a = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" inCard />);
+    expect(await screen.findByText(/Hank picks it up from the seller/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /^Step \d of 3/ })).toBeNull();
+    a.unmount();
+    show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    expect(await screen.findByRole("list", { name: /^Step 1 of 3/ })).toBeInTheDocument();
+    expect(src("src/components/declutter/DeclutterHandoverViews.tsx")).toContain("problemForm={!problem} inCard={!!view} />");
+  });
+
+  it("FTU-1272: each open delivery folds its pickup times behind one button, with no time read until it is opened", async () => {
+    state.open = [OPEN, { ...OPEN, task_id: "t10", title: "Chair" }];
+    show(<DeliverView />);
+    await screen.findByText("Chair");
+    expect(screen.getAllByRole("button", { name: "Choose a pickup time" })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Accept delivery" })).toBeNull();
+    expect(screen.queryByLabelText(/Pickup time \(inside/)).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "Choose a pickup time" })[0]);
+    const take = await screen.findByRole("button", { name: "Accept delivery" });
+    expect(take).toBeDisabled();
+    expect(screen.getByText("Pick a pickup time above.")).toBeInTheDocument();
+  });
+
+  it("FTU-1273: the accept toast's See it goes to the route, where the next photo step is", async () => {
+    state.open = [OPEN];
+    show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
+    fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    const opts = vi.mocked(toast.success).mock.calls[0][1] as { action: { onClick: () => void } };
+    const route = document.createElement("section");
+    route.setAttribute("aria-label", "Your route");
+    const scrolled = vi.fn();
+    route.scrollIntoView = scrolled;
+    document.body.appendChild(route);
+    opts.action.onClick();
+    expect(scrolled).toHaveBeenCalled();
+    route.remove();
+  });
+
+  it("FTU-1278: a failed vehicle read still shows the vehicle form, with its error and Retry", async () => {
+    state.vehicleError = true;
+    show(<DeliverView />);
+    expect(await screen.findByRole("button", { name: /try again|retry/i })).toBeInTheDocument();
+  });
+
+  it("FTU-1163 + FTU-1272 + DEC-205 + DEC-206 + DEC-213 + DEC-215 + DEC-226: every new string has its Spanish twin", () => {
+    const keys = Object.keys(enDeclSell).filter((k) => k.startsWith("ddv.q4.")) as (keyof typeof enDeclSell)[];
+    expect(keys.length).toBeGreaterThan(10);
+    for (const k of keys) {
+      expect(esDeclSell[k], k).toBeTruthy();
+      expect(enDeclSell[k], k).not.toMatch(/—/);
+      expect(esDeclSell[k], k).not.toMatch(/—/);
+    }
+  });
+});

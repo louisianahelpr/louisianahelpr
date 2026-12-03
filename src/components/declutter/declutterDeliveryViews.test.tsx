@@ -6,11 +6,11 @@
  *
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const canConfirm = side === "buyer" && buyerMayConfirm(v)\n | \n  const canConfirm = buyerMayConfirm(v)\n
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | (v.status === "picked_up" && (collecting \|\| stillInHandLine(who, v.picked_up_at) !== null))); | v.status === "picked_up");
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | Tapping I got it finishes the sale: the Helpr and the seller are paid. | Tapping I got it pays the Helpr.
+ * @mutate src/lib/i18n/enDeclSell.ts |   "ddv.q4.gotItBody": "Tapping I got it pays the Helpr. The seller is paid 24 hours later, | "ddv.q4.gotItBody": "Tapping I got it finishes the sale: the Helpr and the seller are paid. The seller is paid 24 hours later,
  * BUY-45: a failed or cancelled delivery says which, never only "This delivery was closed."
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   } else if (v.status === "failed") { |   } else if (v.status === "failed_never") {
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   } else if (v.status === "cancelled") { |   } else if (v.status === "cancelled_never") {
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {v.status === "picked_up" && !v.stuck_stage && toRoute} |           {null}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {v.status === "picked_up" && toRoute} |           {null}
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |  ariaLabel="The right address" plainWithoutMapKit keepListInView /> |  ariaLabel="The right address" />
  * @mutate src/components/ui/NativeRadio.tsx | className={`h-4 w-4 min-h-0 min-w-0 | className={`h-4 w-4
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |       {!chosen && ( |       {false && (
@@ -200,7 +200,7 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
     state.view = { ...VIEW, status: "delivered", delivered_at: "2026-10-17T21:00:00Z", dropoff_photo_path: "h/task/t1/d.jpg", pickup_photo_path: "h/task/t1/p.jpg" };
     show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
     expect(await screen.findByText(/left it at your drop-off address/)).toBeInTheDocument();
-    // Board 76: the one tracker on its last step, and each real step as a note.
+    // Board 76: the one tracker on its last step (no card head here), and each real step as a note.
     expect(screen.getByRole("list", { name: /^Step 3 of 3: Delivered$/ })).toBeInTheDocument();
     expect(screen.getByText(/left it at the drop-off ·/)).toBeInTheDocument();
     expect(await screen.findByAltText("At the drop-off")).toHaveAttribute("src", "https://signed.test/h/task/t1/d.jpg");
@@ -210,7 +210,8 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
     // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}> |         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => gotIt.mutate()}>
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Do you have it?");
-    expect(sheet).toHaveTextContent("finishes the sale: the Helpr and the seller are paid");
+    // FTU-0977 / DEC-212: the Helpr is paid at the tap; the seller 24 hours later.
+    expect(sheet).toHaveTextContent("Tapping I got it pays the Helpr. The seller is paid 24 hours later, so you can still ask them for a refund until then.");
     expect(state.calls).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "I got it" }));
     await waitFor(() => expect(state.calls).toEqual([["got_it", "t1"]]));
@@ -299,7 +300,7 @@ describe("DeliverView: the Helpr sees the buyer's tip on the delivery (Q2453)", 
 });
 
 describe("DeliverView: a finished delivery that paid nothing promises no pay (AUD31-27)", () => {
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {active \|\| t.status === "confirmed" ? <> | {true ? <>
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {active \|\| (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> | {true ? <>
   it("closed and damaged rows say why and show no take-home; a paid one still shows it", async () => {
     const row = { size: "small", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9, take_home_cents: 2100, pickup_slot_start: null };
     state.mine = [
@@ -419,7 +420,9 @@ describe("DeliverView (the Helpr's screen)", () => {
     // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
     expect(screen.getByText("The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.")).toBeInTheDocument();
     expect(screen.queryByText(/unlock when you accept/)).toBeNull();
-    const take = screen.getByRole("button", { name: "Accept delivery" });
+    // FTU-1272: the times fold behind one button.
+    fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
+    const take = await screen.findByRole("button", { name: "Accept delivery" });
     expect(take).toBeDisabled();
     // Before helpr_task_pickup_windows is live (null), the free field stays, once that read answers.
     fireEvent.change((await screen.findAllByLabelText(/Pickup time/))[0], { target: { value: "2026-10-20T10:00" } });
@@ -440,6 +443,7 @@ describe("DeliverView (the Helpr's screen)", () => {
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
       latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     const offer = await screen.findByTestId("helpr-same-pickup-slot");
     expect(offer).toHaveTextContent("You're already picking up from this seller");
     // @mutate src/components/declutter/DeclutterPickupWindows.tsx | onClick={() => onPick(same.data)} | onClick={() => onPick(null)}
@@ -454,6 +458,7 @@ describe("DeliverView (the Helpr's screen)", () => {
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
       latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     await screen.findByTestId("declutter-slot-picker");
     expect(screen.queryByTestId("helpr-same-pickup-slot")).toBeNull();
   });
@@ -465,6 +470,7 @@ describe("DeliverView (the Helpr's screen)", () => {
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
       latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     const picker = await screen.findByTestId("declutter-slot-picker");
     expect(picker).toHaveTextContent("The seller's pickup times:");
     expect(screen.queryByLabelText(/Pickup time \(inside/)).toBeNull();
@@ -489,6 +495,7 @@ describe("DeliverView (the Helpr's screen)", () => {
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
       latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     await screen.findByTestId("declutter-slot-picker");
     const times = within(screen.getByRole("group", { name: /^Pickup time on / })).getAllByRole("button");
     expect(times.length).toBeGreaterThan(0);
@@ -504,8 +511,10 @@ describe("DeliverView (the Helpr's screen)", () => {
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
       latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
-    expect(await screen.findByTestId("declutter-no-pickup-slots")).toHaveTextContent("None of the seller's pickup times are open before this delivery's deadline.");
-    expect(screen.getByRole("button", { name: "Accept delivery" })).toBeDisabled();
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
+    expect(await screen.findByTestId("declutter-no-pickup-slots")).toHaveTextContent("Can't be booked: none of the seller's pickup times are left before the deadline.");
+    // FTU-1272: no dead Accept under it.
+    expect(screen.queryByRole("button", { name: "Accept delivery" })).toBeNull();
   });
 
   // Audit 1c D3-9: the photo steps are on Your route's stop card only (deliveryRoute.test.tsx sends them).
@@ -596,7 +605,8 @@ describe("DeliverView (the Helpr's screen)", () => {
   it("BUY-36: the Helpr reports they can't finish, with a reason and what comes next", async () => {
     state.mine = [{ task_id: "t1", status: "picked_up", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 5, take_home_cents: 1600, pickup_slot_start: null, payout_status: null }];
     state.view = { ...VIEW, role: "helpr", status: "picked_up", picked_up_at: "2026-10-30T12:00:00Z", problem_open: false };
-    show(<DeliverView />);
+    // DEC-226: it lives on the route's drop-off stop only (StopActions), so it is rendered on its own here.
+    show(<HelprCantFinish taskId="t1" userId="u1" />);
     fireEvent.click(await screen.findByRole("button", { name: "I can't deliver this" }));
     const sheet = await waitFor(() => { const e = document.querySelector<HTMLElement>('[data-confirm-sheet="delivery-cant-finish"]'); expect(e).not.toBeNull(); return e as HTMLElement; });
     fireEvent.click(within(sheet).getByRole("radio", { name: "My vehicle, or I can't finish" }));
@@ -666,7 +676,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     unmount();
     state.view = { ...(state.view as object), handed_over_at: "2026-10-29T01:05:00Z" };
     show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
-    expect(await screen.findByText(/Hallie picked it up\. You're paid when the buyer has it\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Hallie picked it up\. You're paid 24 hours after the buyer taps "I got it"/)).toBeInTheDocument();
   });
 
   it("my delivery, picked up: the drop-off address and the way to its photo step (audit 1c D3-9)", async () => {
@@ -677,7 +687,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(await screen.findByText("900 Far Rd")).toBeInTheDocument();
     expect(screen.queryByLabelText(/Photo at the drop-off address/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Left at the door" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Take the photo at this stop on your route" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Drop-off steps are on your route" })).toBeInTheDocument();
   });
 
   it("a finished delivery says whether it was paid", async () => {
@@ -765,6 +775,7 @@ describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () =
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
       latest_pickup_at: "2026-10-23T15:00:00Z" }];
     await showRouted(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     fireEvent.change(await screen.findByLabelText(/Pickup time/), { target: { value: "2026-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(state.offered).toEqual(["u1"]));

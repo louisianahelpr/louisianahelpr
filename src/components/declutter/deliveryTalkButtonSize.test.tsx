@@ -2,7 +2,7 @@
  * Area 06 M11 (11-18): the Helpr delivery card showed two message buttons of different sizes (the order chat's small
  * outline pill and the delivery chat's full-size one). Both are the small outline pill now.
  *
- * @mutate src/components/declutter/DeliveryTalk.tsx |       <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen(true)}>{label}</Button> |       <Button type="button" variant="outline" className="rounded-full" onClick={() => setOpen(true)}>{label}</Button>
+ * @mutate src/components/declutter/DeliveryTalk.tsx | <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? | <Button type="button" variant={quiet ? "link" : "outline"} className={quiet ?
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

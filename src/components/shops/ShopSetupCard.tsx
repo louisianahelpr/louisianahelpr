@@ -17,6 +17,10 @@ import { fetchMyPickupAddress } from "@/lib/shops/pickupAddress";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
+import { ListRow } from "@/components/ui/ListRow";
+
+/** Where "Add your first item" goes: the item editor's anchor on the owner's shop page. */
+const ADD_ITEM_PATH = "/shops/mine#add-item";
 
 interface Step {
   key: "pickup" | "photos" | "item";
@@ -43,7 +47,7 @@ export default function ShopSetupCard({ shopId }: { shopId: string }) {
       done: photos.some((p) => p.kind === "logo") && photos.some((p) => p.kind === "cover"),
     },
   ];
-  if (sells) steps.push({ key: "item", label: "shb.setup.item", to: "/shops/mine#add-item", done: (items.data ?? []).some((i) => i.status === "live") });
+  if (sells) steps.push({ key: "item", label: "shb.setup.item", to: ADD_ITEM_PATH, done: (items.data ?? []).some((i) => i.status === "live") });
   if (steps.every((s) => s.done)) return null;
 
   return (
@@ -59,13 +63,13 @@ export default function ShopSetupCard({ shopId }: { shopId: string }) {
                 <span className="sr-only">{t("shb.setup.done")}</span>
               </p>
             ) : (
-              <button type="button" className="btn-press flex min-h-11 w-full items-start gap-2 py-2 text-left" onClick={() => navigate(s.to)}>
+              <ListRow className="btn-press items-start justify-start" onClick={() => navigate(s.to)}>
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: "hsl(var(--alert-ink))" }} aria-hidden />
                 <span className="min-w-0">
                   <span className="block text-ds-16 font-medium text-primary">{t(s.label)}</span>
                   {s.hint && <span className="block text-ds-13 text-muted-foreground">{t(s.hint)}</span>}
                 </span>
-              </button>
+              </ListRow>
             )}
           </li>
         ))}

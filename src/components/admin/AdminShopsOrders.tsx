@@ -41,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AdminCard, AdminViewShell } from "./AdminViewShell";
 import { withoutTestRows } from "./seedRows";
@@ -408,9 +409,9 @@ function ShopHandoverPhoto({ path, alt, failText, onOpen, helpr = false }: {
   if (!url.data) return <div className="aspect-square w-full max-w-40 rounded-lg bg-muted" aria-hidden />;
   const src = url.data;
   return (
-    <button type="button" className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
+    <PhotoOpenButton className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
       <img loading="lazy" src={src} alt={alt} className="aspect-square w-full rounded-lg object-cover" />
-    </button>
+    </PhotoOpenButton>
   );
 }
 

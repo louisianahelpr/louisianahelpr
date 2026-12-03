@@ -112,6 +112,11 @@ export function publishBlockers(x: {
   return out;
 }
 
+/** SHO-038: the "Add pickup address" toast action, which scrolls Edit my shop to its #pickup section. */
+function pickupAddressAction(label: string) {
+  return { label, onClick: () => document.getElementById("pickup")?.scrollIntoView({ block: "start" }) };
+}
+
 /**
  * `item` is the server's current copy (the parent's shops_shop_items query),
  * null for a new item; the parent remounts this form (key) when it changes
@@ -149,7 +154,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     }
     if (address !== null) return;
     toast.success(tr("shb.setup.itemLiveNoPickup"), {
-      action: { label: tr("shb.setup.addPickup"), onClick: () => document.getElementById("pickup")?.scrollIntoView({ block: "start" }) },
+      action: pickupAddressAction(tr("shb.setup.addPickup")),
     });
   };
   const id = item?.id ?? null;

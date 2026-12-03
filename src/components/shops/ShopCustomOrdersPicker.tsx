@@ -16,6 +16,11 @@ import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
+/** The shop page read (the key Edit my shop and the setup card share), only once `on` (custom orders are on). */
+function useShopPageWhen(shopId: string, on: boolean) {
+  return useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId), enabled: on });
+}
+
 export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
@@ -31,13 +36,17 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
   // A shop still on the hidden half-up-front choice is paid in full (the server moved it).
   const current = choice.data === "deposit_50" ? "full_hold" : choice.data ?? "";
   // SHO-322 (12-03): custom orders are on, but buyers can't ask until the shop has a pickup address and an open day.
-  const page = useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId), enabled: current === "full_hold" });
+  const page = useShopPageWhen(shopId, current === "full_hold");
   const needsSetup = current === "full_hold" && page.data?.takes_custom === false;
+  // One gate for both reads, so the choice and its "needs setup" line arrive in one paint (oneLoadingGatePerScreen).
+  // `page` is off until the choice says full_hold, and an off query is never loading. After the owner saves a choice
+  // the list stays up while the page read lands, so the radio they just tapped never turns back into a skeleton.
+  const loading = choice.isLoading || (save.isIdle && page.isLoading);
   return (
     <section className="space-y-2" aria-labelledby="shop-custom-orders">
       <h3 id="shop-custom-orders" className="text-ds-13 font-semibold">{t("shb.set.customTitle")}</h3>
       <p className="text-ds-11 text-muted-foreground">{t("shb.set.customSub")}</p>
-      {choice.isLoading ? (
+      {loading ? (
         <Skeleton className="h-20 w-full rounded-2xl" />
       ) : choice.isError ? (
         <ErrorState variant="inline" title={t("shb.set.loadFailed")} body={shopsErrorMessage(choice.error)} onRetry={() => void choice.refetch()} />

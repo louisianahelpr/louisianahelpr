@@ -569,7 +569,8 @@ serve(async (req) => {
         // 2) Branded "Verification Successful" email (server-to-server with service role)
         try {
           await supabase.functions.invoke("send-account-status-email", {
-            body: { userId, status: "verified" },
+            // FTU-1436: the email says the offer was not sent too, and its button goes back to that page.
+            body: { userId, status: "verified", forOffer, offerPath: forOffer ? offerBack : null },
             headers: {
               Authorization: `Bearer ${(Deno.env.get("SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!}`,
             },

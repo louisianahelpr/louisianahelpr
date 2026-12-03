@@ -38,4 +38,5 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.btn.retry": "Intentar de nuevo con Stripe",
   "idv.err.start": "No pudimos empezar la verificación de identidad. Intente de nuevo en un momento.",
   "idv.err.startShort": "No pudimos empezar la verificación de identidad",
+  "idv.verified.bodyOffer": "Ya está listo. Si estaba enviando una oferta, envíela de nuevo ahora.",
 };

@@ -89,6 +89,36 @@ export function openIdentityCheckOrSay(reason: IdentityCheckReason = "general"):
   toast.error(IDENTITY_SHEET_UNAVAILABLE);
 }
 
+/**
+ * FTU-1436 / FTU-1701 (audit 12-03): on the web, Stripe sends the member back to the same page with ?idv=complete, and
+ * the sheet used to reopen in its general words: "You're all set". A poster whose first offer was refused read that as
+ * the offer having gone out; it never did. So the sheet notes, when it sends a member to Stripe, whether it opened for
+ * an offer (reason "post"), and reads that once on the way back. Session storage: same tab only, gone with the tab.
+ */
+const FOR_OFFER_KEY = "lh.idv.forOffer";
+const FOR_OFFER_MAX_MS = 2 * 60 * 60 * 1000;
+
+export function noteIdentityCheckForOffer(forOffer: boolean): void {
+  try {
+    if (forOffer) sessionStorage.setItem(FOR_OFFER_KEY, String(Date.now()));
+    else sessionStorage.removeItem(FOR_OFFER_KEY);
+  } catch {
+    // Storage blocked (private mode): the return reads the general words, as before. Nothing else depends on it.
+  }
+}
+
+/** Read and clear the note: true when the member left for Stripe from an offer refusal in the last 2 hours. */
+export function takeIdentityCheckForOffer(now: number = Date.now()): boolean {
+  try {
+    const at = Number(sessionStorage.getItem(FOR_OFFER_KEY));
+    sessionStorage.removeItem(FOR_OFFER_KEY);
+    return Number.isFinite(at) && at > 0 && now - at >= 0 && now - at <= FOR_OFFER_MAX_MS;
+  } catch {
+    // Storage blocked: no note to read, so the general words.
+    return false;
+  }
+}
+
 export function closeIdentityCheck(): void {
   state = { ...state, open: false };
   emit();

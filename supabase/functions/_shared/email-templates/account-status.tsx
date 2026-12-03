@@ -31,6 +31,8 @@ export interface AccountStatusEmailProps {
   ctaUrl: string
   /** Open-rate beacon URL. Rendered outside the card so it cannot take layout space. */
   pixelUrl: string
+  /** FTU-1436 (audit 12-03): the check opened because a first offer was refused; that offer was never sent. */
+  forOffer?: boolean
 }
 
 const COPY = {
@@ -56,6 +58,7 @@ export const AccountStatusEmail = ({
   greetingName,
   ctaUrl,
   pixelUrl,
+  forOffer = false,
 }: AccountStatusEmailProps) => {
   const copy = COPY[status]
 
@@ -78,7 +81,13 @@ export const AccountStatusEmail = ({
         Declutter.
       </Text>
 
-      <BrandButton href={ctaUrl} label={copy.cta} widthPx={copy.ctaWidthPx} />
+      {forOffer && (
+        <Text className="e-text" style={textStyle}>
+          Your offer wasn&apos;t sent yet, so go back and send it now.
+        </Text>
+      )}
+
+      <BrandButton href={ctaUrl} label={forOffer ? 'Send your offer' : copy.cta} widthPx={copy.ctaWidthPx} />
     </BaseLayout>
   )
 }

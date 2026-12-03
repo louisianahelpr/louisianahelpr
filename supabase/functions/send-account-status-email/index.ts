@@ -116,10 +116,12 @@ async function renderAccountStatusEmail(
   status: keyof typeof EMAIL_TYPE,
   fullName: string,
   userId: string,
+  offer: { forOffer: boolean; offerPath: string | null } = { forOffer: false, offerPath: null },
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const emailType = EMAIL_TYPE[status]
-  const destination = `${siteUrl}/home`
+  // FTU-1436 (audit 12-03): after an offer refusal the button goes back to the page the offer was on.
+  const destination = `${siteUrl}${offer.forOffer && offer.offerPath ? offer.offerPath : '/home'}`
   const ctaUrl = await trackedLink(userId, emailType, destination)
   const pixelUrl = await trackingPixelUrl(userId, emailType)
 
@@ -127,6 +129,7 @@ async function renderAccountStatusEmail(
     React.createElement(AccountStatusEmail, {
       status,
       greetingName: getGreetingName(fullName),
+      forOffer: offer.forOffer,
       ctaUrl,
       pixelUrl,
     }),
@@ -207,7 +210,13 @@ serve(async (req) => {
       }
     }
 
-    const { userId, status } = await req.json()
+    const { userId, status, forOffer: rawForOffer, offerPath: rawOfferPath } = await req.json()
+    // FTU-1436 (audit 12-03): stripe-idv-webhook says when the check opened for a refused offer, and the page it was
+    // on. Only an in-app path is kept (a leading "/", never "//" or a scheme), the same rule as stripe-idv-start.
+    const forOffer = rawForOffer === true
+    const offerPath = typeof rawOfferPath === 'string' && /^\/(?![\/\\])[A-Za-z0-9/_\-?=&.]*$/.test(rawOfferPath) && rawOfferPath.length <= 200
+      ? rawOfferPath
+      : null
 
     if (!userId || status !== 'verified') {
       return new Response(JSON.stringify({ error: 'Invalid request' }), {
@@ -235,6 +244,7 @@ serve(async (req) => {
       'verified',
       profile.full_name || '',
       userId,
+      { forOffer, offerPath },
     )
 
     const messageId = crypto.randomUUID()

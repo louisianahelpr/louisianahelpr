@@ -177,6 +177,19 @@ serve(async (req) => {
         previousReadable = true;
         previousStatus = existing.status;
         if (profile.idv_status !== "manual_review" && existing.status === "requires_input" && existing.url) {
+          // FTU-1436 / FTU-1701 (audit 12-03): a session handed back from an earlier check carries that check's reason
+          // and page, so the verified notice would say "You're all set" and link Home after an offer refusal. Bring
+          // them up to date first. Free (no new session, no attempt used); a failed update never blocks the check.
+          const md = (existing.metadata ?? {}) as Record<string, string>;
+          if ((md.reason ?? "") !== offerReason || (md.return_path ?? "") !== returnPath) {
+            try {
+              await stripe.identity.verificationSessions.update(existing.id, {
+                metadata: { ...md, reason: offerReason, return_path: returnPath },
+              });
+            } catch (mdErr) {
+              console.error("[stripe-idv-start] could not update the resumed session's reason:", (mdErr as { message?: string })?.message);
+            }
+          }
           return new Response(JSON.stringify({ url: existing.url, sessionId: existing.id }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
             status: 200,

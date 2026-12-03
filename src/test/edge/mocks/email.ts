@@ -113,6 +113,12 @@ export const ComeBackEmail = inert("ComeBackEmail");
  * @public
  */
 export const WelcomeEmail = inert("WelcomeEmail");
+/**
+ * send-account-status-email's template (FTU-1436: forOffer and the button's page are asserted from its props).
+ * Reached only through the harness's template rewrite, which knip cannot follow.
+ * @public
+ */
+export const AccountStatusEmail = inert("AccountStatusEmail");
 
 /** Every direct `sendWithResend(key, message)` call, in order (send-notification-email's fallback). */
 export const sendWithResend = vi.fn(async (_key: string, _message: unknown) => ({ id: "resend-mock-id" }));

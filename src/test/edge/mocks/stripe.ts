@@ -158,6 +158,8 @@ export interface StripeMock {
     verificationSessions: {
       create: ReturnType<typeof vi.fn>;
       retrieve: ReturnType<typeof vi.fn>;
+      /** FTU-1436: stripe-idv-start brings a resumed session's reason and page up to date. */
+      update: ReturnType<typeof vi.fn>;
     };
   };
 }
@@ -267,6 +269,7 @@ export const stripeMock: StripeMock = {
     verificationSessions: {
       create: vi.fn(),
       retrieve: vi.fn(),
+      update: vi.fn(),
     },
   },
 };

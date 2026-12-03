@@ -327,6 +327,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
   ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
   ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // ── ID check (stripe-idv-webhook). FTU-1436 (audit 12-03): the verified notice after an offer refusal says the offer
+  // was not sent. The title and both messages, so a Spanish reader never gets them in English. ──
+  ["ID check done", "Revisión de identidad lista"],
+  ["Your ID check is done. You're all set.", "Terminó su revisión de identidad. Ya está todo listo."],
+  ["Your ID is verified. Your offer wasn't sent yet, so go back and send it now.", "Su identidad está verificada. Su oferta todavía no se ha enviado, así que vuelva y envíela ahora."],
 ];
 
 const MONTHS: Record<string, string> = {

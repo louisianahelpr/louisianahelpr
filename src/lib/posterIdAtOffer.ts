@@ -88,3 +88,50 @@ export function usePosterIdComesFirst(open: boolean): boolean {
   }, [idOn, open]);
   return posterIdComesFirst(idOn, me);
 }
+
+/**
+ * FTU-1701 (audit 12-03): the Hire sheet's message and answer-by window were lost when an offer was refused for the
+ * poster's ID check: on the web Stripe opens in the same tab, and the dialog and what was typed are gone on return.
+ * A send that does not go out keeps them here (session storage, keyed by the application), and the Hire sheet for the
+ * same application fills them back in. A send that goes out clears them. Gone with the tab, and after 24 hours.
+ */
+const OFFER_DRAFT_PREFIX = "lh.offerDraft.";
+const OFFER_DRAFT_MAX_MS = 24 * 60 * 60 * 1000;
+
+export type OfferDraft = { message: string; hours: string };
+
+export function saveOfferDraft(key: string | null | undefined, draft: OfferDraft): void {
+  if (!key) return;
+  try {
+    sessionStorage.setItem(OFFER_DRAFT_PREFIX + key, JSON.stringify({ ...draft, at: Date.now() }));
+  } catch {
+    // Storage blocked or full: the sheet opens empty next time, as it did before. The offer itself is unaffected.
+  }
+}
+
+export function readOfferDraft(key: string | null | undefined, now: number = Date.now()): OfferDraft | null {
+  if (!key) return null;
+  try {
+    const raw = sessionStorage.getItem(OFFER_DRAFT_PREFIX + key);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { message?: unknown; hours?: unknown; at?: unknown };
+    const at = typeof v.at === "number" ? v.at : 0;
+    if (!(now - at >= 0 && now - at <= OFFER_DRAFT_MAX_MS)) {
+      sessionStorage.removeItem(OFFER_DRAFT_PREFIX + key);
+      return null;
+    }
+    return { message: typeof v.message === "string" ? v.message : "", hours: typeof v.hours === "string" ? v.hours : "" };
+  } catch {
+    // Unreadable (blocked storage or a hand-edited value): no draft, the sheet opens empty.
+    return null;
+  }
+}
+
+export function clearOfferDraft(key: string | null | undefined): void {
+  if (!key) return;
+  try {
+    sessionStorage.removeItem(OFFER_DRAFT_PREFIX + key);
+  } catch {
+    // Storage blocked: there was nothing saved to clear.
+  }
+}

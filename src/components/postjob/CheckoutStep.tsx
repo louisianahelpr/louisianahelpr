@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Zap, CreditCard, CheckCircle2, ShieldCheck, Loader2, Gift } from "lucide-react";
 import type { HelprActivity } from "@/hooks/useHelprActivity";
+import type { ReactNode } from "react";
 // formatPriceExact, not formatPrice: this card SHOWS THE ARITHMETIC, which
 // is exactly the case format.ts documents the exact variant for. With
 // whole-dollar rounding a $50 + $6.50 + $6.50 breakdown rendered as
@@ -98,6 +99,8 @@ interface CheckoutStepProps {
   onSubmit: () => void;
   /** A2-C32: Review opened from Get quotes: the glance rows only (no price yet), then "Ask for quotes". */
   quoteAsk?: { sending: boolean; onAsk: () => void };
+  /** FTU-1436 (audit 12-03): one line shown just above the confirm box and the button (the poster's first-offer ID line). */
+  beforeConfirm?: ReactNode;
   /** Preferred helper stub — shown as a "Send to [name] first?" shortcut
    *  when the poster has a trusted repeat helper set on their profile. */
   /** Whether the "send to preferred helper first" checkbox is checked. */
@@ -150,6 +153,7 @@ export function CheckoutStep({
   uploadProgress,
   onSubmit,
   quoteAsk,
+  beforeConfirm,
 }: CheckoutStepProps) {
   const { t: tr } = useLanguage();
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
@@ -552,6 +556,7 @@ export function CheckoutStep({
           anywhere on it toggles the checkbox. This makes the tap target
           the full card height (well above 44px) instead of the ~20px
           Checkbox element alone, satisfying WCAG 2.5.5 on SE screens. */}
+      {beforeConfirm}
       <label
         htmlFor="confirm-details"
         className="flex items-start gap-3 rounded-ds-md liquid-glass p-card cursor-pointer min-h-[44px]"

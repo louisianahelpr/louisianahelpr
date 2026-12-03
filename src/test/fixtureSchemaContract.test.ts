@@ -382,6 +382,8 @@ describe("every fixture literal could be inserted", () => {
     // The same migration's sponsor_days.day made `day` shared, so Stripe Identity's date of birth (`dob: { year, month,
     // day }`) is left with `year` alone and read as a facilitator_threshold_alerts row; it is not.
     { file: "src/test/edge/stripe-idv-webhook.test.ts", keys: ["year", "month", "day"] },
+    // The same Stripe Identity date of birth in the fix-queue 12-03 Q1-12 verified-webhook case.
+    { file: "src/test/fixQueue1203/q1-12.edge.test.ts", keys: ["year", "month", "day"] },
     // Gift guide picks with a budget section heading (`{ store, sectionId, section: "Under $25" }`), not saved_searches rows.
     { file: "src/test/secretSantaIdeas1120.test.tsx", keys: ["store", "section"] },
     // The Adagio Teas sponsor card on the 25 Days sponsors guide (`{ name, sponsor, store, section: "National Brands" }`,

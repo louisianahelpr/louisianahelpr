@@ -11,6 +11,7 @@ import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
+import { posterIdFirstLine, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 interface CheckoutStepViewProps {
   form: ReturnType<typeof usePostJobForm>;
@@ -52,6 +53,10 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   // the hire (create-payment). A bank payment cannot be held, so it is still
   // charged when the job posts.
   const cardHoldOn = form.cardHoldOn === true;
+  // FTU-1436 / FTU-1701 (audit 12-03): a post that names a Helpr is a direct offer, and an unverified poster's offer is
+  // refused for the ID check (identity_required_to_offer). They read one line here first, above the confirm box, not
+  // only a refusal after Continue. Information only: the server still decides.
+  const posterIdFirst = usePosterIdComesFirst(!!form.offerToHelperId);
   // From Review, a passed form step is tappable too (owner 2026-10-25): the form keeps what was typed.
   // The phone's step bar and the desktop rail share this one rule, as on the form steps.
   const canPick = (s: PostJobScreen) => FORM_PAGE_OF[s] !== undefined && s !== "kind";
@@ -111,6 +116,13 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
     return (
       <CheckoutStep
         quoteAsk={quoteAsk}
+        beforeConfirm={
+          posterIdFirst ? (
+            <p className="font-sans text-ds-13 font-semibold text-foreground" data-offer-poster-id-first="">
+              {posterIdFirstLine()}
+            </p>
+          ) : null
+        }
         title={form.title}
         description={form.description}
         categoryLabel={form.categoryLabel}

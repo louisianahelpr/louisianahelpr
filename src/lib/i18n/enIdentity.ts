@@ -43,6 +43,8 @@ export const enIdentity = {
   "idv.btn.retry": "Try again with Stripe",
   "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
+  // FTU-1436 / FTU-1701 (audit 12-03): the verified view after an offer was refused for the ID check. The offer never went out.
+  "idv.verified.bodyOffer": "You're all set. If you were sending an offer, send it again now.",
 } as const;
 
 addEnglish(enIdentity);

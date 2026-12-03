@@ -20,8 +20,10 @@ import {
   closeIdentityCheck,
   identityReviewIsStale,
   identityView,
+  noteIdentityCheckForOffer,
   openIdentityCheck,
   readIdentityReviewSince,
+  takeIdentityCheckForOffer,
   useIdentityCheckSheet,
   type IdentityCheckReason,
   type IdentityView,
@@ -93,7 +95,9 @@ export function IdentityCheckHost() {
     if (!idSettled) return;
     const next = new URLSearchParams(params);
     // Owner 2026-11-20: the Declutter reasons (claim, get_paid) are gone; an older link still opens the sheet, in its general words.
-    const entryReason: IdentityCheckReason = "general";
+    // FTU-1436 / FTU-1701 (audit 12-03): Stripe's return from a check that an offer refusal opened keeps the offer
+    // reason, so the verified view says the offer was not sent (idv.verified.bodyOffer), never only "You're all set".
+    const entryReason: IdentityCheckReason = back && takeIdentityCheckForOffer() ? "post" : "general";
     next.delete("verify_id");
     next.delete("verify_reason");
     next.delete("idv");
@@ -140,6 +144,7 @@ export function IdentityCheckHost() {
     setLoading(true);
     try {
       const returnPath = `${window.location.pathname}${window.location.search}`;
+      noteIdentityCheckForOffer(reason === "post");
       const { data, error } = await supabase.functions.invoke("stripe-idv-start", {
         // FTU-1436: why it opened ("post" = a refused first offer), so the verified notice can send them back to it.
         body: { native: isNativePlatform, return_path: returnPath, reason },
@@ -183,7 +188,8 @@ export function IdentityCheckHost() {
       // leaves; in the app Stripe opens over the sheet and we refetch on return.
       await openExternalUrl(data.url, () => {
         void refresh();
-        openIdentityCheck("general");
+        // In the app the sheet reopens for the same reason, so an offer's check still says the offer was not sent.
+        openIdentityCheck(reason);
       });
       if (isNativePlatform) closeIdentityCheck();
     } catch (e: unknown) {
@@ -224,7 +230,10 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">{t(copy!.body)}</p>
+            <p className="text-ds-15 text-foreground" data-idv-body={view === "verified" && reason === "post" ? "offer" : undefined}>
+              {/* FTU-1436: verified after an offer was refused: the offer never went out, so say to send it again. */}
+              {t(view === "verified" && reason === "post" ? "idv.verified.bodyOffer" : copy!.body)}
+            </p>
           </div>
         )}
         {canRestart && !staleReview ? (

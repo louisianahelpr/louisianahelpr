@@ -300,4 +300,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.offline": "No tiene conexión. Vuelva a intentarlo cuando tenga conexión de nuevo.",
   "de.check": "Revise los detalles: el título necesita de 3 a 80 caracteres y cada campo debe estar lleno.",
   "de.floor_required": "Primero fije un precio más bajo que su precio. Así podemos responder las ofertas por usted.",
+  "de.new_page_too_late": "Ya no queda tiempo para abrir otra página de pago. Si tiene el pago abierto en otro dispositivo, pague allí.",
+  "de.shipping_quote_needed": "Primero pida un precio de envío para su dirección.",
+  "de.shipping_quote_stale": "Ese precio de envío ya venció. Pida uno nuevo para su dirección.",
 };

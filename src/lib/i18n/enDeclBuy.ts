@@ -401,6 +401,8 @@ export const enDeclBuy = {
   "dso.newTime": "New delivery time",
   "dso.bookThis": "Book this time",
   "dso.askThis": "Ask for this time",
+  // DEC-122: the cart's pay_until has passed (no new payment page starts after a line's hold + 10 minutes).
+  "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
 } as const;
 
 addEnglish(enDeclBuy);

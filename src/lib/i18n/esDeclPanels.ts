@@ -509,4 +509,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dso.newTime": "Nueva hora de entrega",
   "dso.bookThis": "Reservar esta hora",
   "dso.askThis": "Pedir esta hora",
+  "dbuy.co.payTimeOver": "Se acabó el tiempo para pagar esto, así que ya no puede pagar.",
 };

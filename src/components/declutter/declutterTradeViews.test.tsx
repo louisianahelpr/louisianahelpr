@@ -46,7 +46,7 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const chosen = picked ?? offered[0];
  * Slice 5 (Helpr delivery, rows 29-30): offered while Declutter is open, priced by the server.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchOk={lines.every((l) => l.porch_ok !== false)} onBack= | porchOk={true} onBack=
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView />\n      <PaidOrders side="buyer" />\n      <SalesWaiting /> |       <PaidOrders side="buyer" />\n      <SalesWaiting />
@@ -1150,6 +1150,33 @@ describe("Declutter slice 3 screens", () => {
     }
   });
 
+  // DEC-122 (fix queue 1203 Q1-05 review): no new payment page starts after a line's hold + 10 min unless its order already
+  // has one, so the cart's time and Pay follow declutter_my_cart.pay_until (20261203181503), never the stretched hold.
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | ? soonest : payUntilOf(lines); | ? soonest : soonest;
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | !!split?.cardPartTooSmall \|\| payOver} | !!split?.cardPartTooSmall}
+  // @mutate src/components/declutter/payWindow.ts |   return Number.isFinite(at) && at <= now; |   return false;
+  // @mutate src/components/declutter/payWindow.ts |     const iso = l.pay_until ?? l.checkout_by; |     const iso = l.checkout_by;
+  it("DEC-122: the cart's time is pay_until, and Pay turns off with plain words the moment it passes", async () => {
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: new Date(Date.now() + 20.5 * 3_600_000).toISOString(), pay_until: new Date(Date.now() + 2.5 * 3_600_000).toISOString(),
+      order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, source: "offer" };
+    state.cart = [line];
+    const first = show(<CartView />);
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")).not.toBeNull());
+    expect(document.querySelector("[data-cart-hold]")?.textContent).toContain("2 hours left");
+    expect(document.querySelector("[data-cart-hold]")?.textContent).not.toContain("20 hours left");
+    first.unmount();
+    // Pay can still be pressed for a moment, then the time runs out with the screen open.
+    state.cart = [{ ...line, pay_until: new Date(Date.now() + 1500).toISOString() }];
+    show(<CartView />);
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect(document.querySelector("[data-pay-waits-on]")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-pay-waits-on]")?.textContent).toBe("The time to pay for this ran out, so Pay is off."),
+      { timeout: 4000 });
+    expect(pay).toBeDisabled();
+  });
+
   // DB-5 (owner 2026-10-30): a Buy now line (source "buy") is no strike; a checkout holding an accepted offer keeps it.
   // Audit 11-10 F351 (High): the Buy now hold is "Held for you until …. Not ready? Remove it anytime, no strike."
   // @mutate src/components/declutter/DeclutterReserveSheet.tsx |           : noStrike ? t("dbuy.heldUntil", { by }) |           : false ? t("dbuy.heldUntil", { by })
@@ -2155,7 +2182,7 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
  * buyer), the split is shown before Pay, Pay carries the gift and the card part, and a refusal is shown in its words.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               null, asksForEmbeddedCheckout(embeddedOn));
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) }) | t("dbuy.co.pay", { amount: formatPrice(payCents) })
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall} | !pickupTimeReady}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} | !pickupTimeReady \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (giftWords) { |             if (false) {
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); | void 0;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   return !words.startsWith("A card payment for this order is already open"); |   return true;

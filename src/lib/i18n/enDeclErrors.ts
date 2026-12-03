@@ -302,6 +302,9 @@ export const enDeclErrors = {
   "de.offline": "You're offline. Try again when you're back online.",
   "de.check": "Check the details: the title needs 3 to 80 characters and each field must be filled in.",
   "de.floor_required": "Set a lowest price below your price first. Then we can answer offers for you.",
+  "de.new_page_too_late": "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
+  "de.shipping_quote_needed": "Get a shipping price for your address first.",
+  "de.shipping_quote_stale": "That shipping price ran out. Get a new one for your address.",
 } as const;
 
 addEnglish(enDeclErrors);

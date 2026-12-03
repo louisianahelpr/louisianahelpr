@@ -122,6 +122,11 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   handover_unavailable: "Choose porch pickup, pickup at the seller's home, or Helpr delivery.",
   seller_tax_not_ready: "Checkout for this seller isn't available yet.",
   cart_empty: "Nothing from this seller is waiting for checkout.",
+  // DEC-122 (20261203181503): a page can't be replaced in a hold's last minutes (declutter_new_page_in_time).
+  new_page_too_late: "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
+  // Shipping S3 (declutter_start_checkout, restated in 20261203181503): the buyer's shipping price.
+  shipping_quote_needed: "Get a shipping price for your address first.",
+  shipping_quote_stale: "That shipping price ran out. Get a new one for your address.",
   // Row 101 porch default (20261017055504).
   porch_unavailable: "The seller asked to meet at their home for this item, so porch pickup isn't available. Choose pickup at the seller's home.",
   // 20261028235247 (owner 2026-10-28): the ways the seller ticks for each item.

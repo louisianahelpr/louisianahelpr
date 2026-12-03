@@ -1463,6 +1463,11 @@ export interface CartLine {
   closed_at?: string | null;
   /** F372 (20261112054500): the item's first photo (storage path); null once it is gone. Absent before that deploy. */
   photo_path?: string | null;
+  /**
+   * DEC-122 (20261203181503): until when Pay works for this line (the hold on an open order with a page, else the hold
+   * + 10 min, or the hold if that ends first); null once it left the cart. Absent before that deploy: read checkout_by.
+   */
+  pay_until?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {

@@ -1,6 +1,8 @@
 /**
  * Fix queue 1203, packet Q1-05 (Declutter: Buy now, cart and checkout). One test per finding, named by its id.
  * The edge half (DEC-122, DEC-123: Pay again after Back from Stripe) is src/test/fixQueue1203/q1-05.edge.test.ts.
+ * Review 12-03 (20261203181503): DEC-122's SQL window and pay_until, FTU-0767 and FTU-1760 below; the cart half of
+ * DEC-122 is in src/components/declutter/declutterTradeViews.test.tsx.
  * The SQL behaviour (DEC-124, DEC-078, DEC-517) runs verbatim in src/test/pglite/fixQueueQ105.pglite.mjs:
  * ALL PASS on the new migrations, 8 FAILED with NEW_MIGRATION=skip (the previous definitions).
  *
@@ -119,6 +121,72 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
       expect(c).toMatch(/\bv_price\b/);
       expect(c).not.toContain("v_buyer_price");
     }
+  });
+});
+
+// ── FTU-0767 / FTU-1760 / DEC-122 SQL (review 12-03: 20261203181503) ─────────────────────────────────────────────────
+// Behaviour runs verbatim in src/test/pglite/fixQueueQ105Review.pglite.mjs (ALL PASS; 16 FAILED with NEW_MIGRATION=skip).
+// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
+// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
+// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
+// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
+describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the buyer's price", () => {
+  const FIX = "20261203181503";
+  const fee = (x: string) => `${x} + public.declutter_buyer_fee_cents(${x})`;
+
+  it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
+    for (const n of ["declutter_respond_offer", "declutter_make_offer", "declutter_send_saver_offer", "declutter_auto_offer_new_saver"]) {
+      expect(defs.get(n)?.file, n).toContain(FIX);
+    }
+    const respond = def("declutter_respond_offer");
+    const counter = respond.slice(respond.indexOf("'New counteroffer'"), respond.indexOf("RETURN 'countered';"));
+    expect(counter).toContain(`CASE WHEN v_side = 'seller' THEN ${fee("p_amount_cents")}`);
+    // The named branch goes only to the seller (v_side = 'buyer'): the item price.
+    expect(counter).toContain("v_buyer, to_char(p_amount_cents / 100.0, 'FM999990.00'), v_item.title)");
+    const make = def("declutter_make_offer");
+    const autoCounter = make.slice(make.indexOf("declutter_notify(v_uid, 'new_offers', 'New counteroffer'"), make.indexOf("'Offer answered automatically'"));
+    expect(autoCounter).toContain(`(${fee("v_rules.floor_price_cents")}) / 100.0`);
+    const sellerAnswer = make.slice(make.indexOf("'Offer answered automatically'"), make.indexOf("RETURN v_id;", make.indexOf("'Offer answered automatically'")));
+    expect(sellerAnswer).not.toContain("declutter_buyer_fee_cents");
+    for (const n of ["declutter_send_saver_offer", "declutter_auto_offer_new_saver"]) {
+      const f = def(n);
+      const notice = f.slice(f.indexOf("'Offer on an item you saved'"), f.indexOf("'/declutter?tab=buying'"));
+      expect(notice.match(new RegExp(`\\(${fee("v_amount").replace(/[().+]/g, "\\$&")}\\) / 100\\.0`, "g"))?.length, n).toBe(2);
+      expect(notice.match(/declutter_buyer_fee_cents\(v_item\.current_price_cents\)/g)?.length, n).toBe(2);
+      expect(notice, n).not.toContain("to_char(v_amount / 100.0");
+    }
+  });
+
+  it("FTU-1760: the price-drop notice to a watcher says the price plus the buyer fee; the ledger keeps the item price", () => {
+    expect(defs.get("declutter_price_drop_alert")?.file).toContain(FIX);
+    const f = def("declutter_price_drop_alert");
+    expect(f).toContain(`public.declutter_price_text(${fee("NEW.current_price_cents")})`);
+    expect(f).toContain("VALUES (NEW.id, w.user_id, NEW.current_price_cents)");
+  });
+
+  it("FTU-0767 / FTU-1760 (the class): every live notice that quotes a price to a buyer or saver in these words adds the fee", () => {
+    const BUYER_WORDS = /'You got a \$%s counteroffer|offered you "%s" for \$%s|dropped to %s/;
+    const seen: string[] = [];
+    for (const [name, d] of defs) {
+      const body = blankSqlComments(d.stmt);
+      if (!BUYER_WORDS.test(body)) continue;
+      seen.push(name);
+      expect(body, name).toContain("declutter_buyer_fee_cents(");
+    }
+    expect(seen.length).toBeGreaterThan(4);
+  });
+
+  it("DEC-122: start_checkout lets a line on the open order with a page reach its idempotent return; my_cart says pay_until", () => {
+    expect(defs.get("declutter_start_checkout")?.file).toContain(FIX);
+    const start = def("declutter_start_checkout");
+    expect(start.match(/OR \(c2?\.order_id = v_existing\.id AND v_existing\.stripe_checkout_session_id IS NOT NULL\)/g)?.length).toBe(2);
+    // The BUY-1 window itself is kept for every other line.
+    expect(start.match(/now\(\) <= c2?\.created_at \+ public\.declutter_hold_length\(c2?\.price_cents, c2?\.source\) \+ interval '10 minutes'/g)?.length).toBe(2);
+    expect(defs.get("declutter_my_cart")?.file).toContain(FIX);
+    const cart = def("declutter_my_cart");
+    expect(cart).toContain("pay_until timestamp with time zone)");
+    expect(cart).toContain("WHEN o.status = 'awaiting_payment' AND o.stripe_checkout_session_id IS NOT NULL THEN c.checkout_by");
+    expect(DECLUTTER_ERROR_COPY.new_page_too_late).toMatch(/^There isn't time left/);
   });
 });
 

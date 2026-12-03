@@ -30,6 +30,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { OrderTalkButton } from "@/components/declutter/DeclutterOrderTalk";
 import { useFeature } from "@/hooks/useFeature";
 import { FailedPayoutLink, PayoutLineText } from "./FailedPayoutLink";
+import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import type { CartLine } from "@/lib/declutter/api";
 import { invalidate, isTradeOrder, liveSalesFirst, paidOrdersFromCart, when, type PaidOrder } from "./paidOrders";
 import { OrderCardHead } from "./OrderCardHead";
@@ -279,7 +280,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused,
             declinedAt: refundStatus === "declined" ? refund.data?.request?.declined_at ?? null : null,
             refundAgreed: refundStatus === "agreed" ? refund.data?.request?.refund_status ?? "unknown" : null, saleDecided, })} />
-            {payout.status === "failed" && <FailedPayoutLink />}</p>}
+            {/* DEC-274: after the last try "Check your payouts" fixes nothing (the words already say Support). */}
+            {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}</p>}
           {refundRequests && items > 0 && (
             <Suspense fallback={null}>
               <DeclutterRefundPanel orderId={order.orderId} who={who} problemForm={problem ? null : <ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />} />

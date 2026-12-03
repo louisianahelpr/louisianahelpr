@@ -5,6 +5,7 @@
  * Behaviour in real Postgres:
  *   src/test/pglite/payoutSetupCountsManagerShare.pglite.mjs  (DEC-273: 9 PASS applied 3x; 2 FAIL on the body before)
  *   src/test/pglite/listedForMeShowsTheListing.pglite.mjs     (DEC-522: 8 PASS applied 3x; 6 FAIL on the body before)
+ *   src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs    (DEC-274: 12 PASS applied 3x; 7 FAIL on the bodies before)
  *
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | disabled={pick.isPending} onClick={() => setPicking(r)}> | disabled={pick.isPending} onClick={() => pick.mutate(r)}>
  * @mutate src/components/declutter/ManagerPanel.tsx | if (picked && anyPart && valueOk) setConfirming(true); | if (picked && anyPart && valueOk) send.mutate();
@@ -12,6 +13,9 @@
  * @mutate src/components/declutter/DeclutterDonate.tsx | onClick={() => void save()} data-donation-save=""> | onClick={() => window.print()} data-donation-save="">
  * @mutate src/components/declutter/ListedForYouCard.tsx |       await times.saveIfNeeded();\n |
  * @mutate src/components/declutter/ListedForYouCard.tsx | <Link to={`/declutter/item/${r.item_id}?preview=buyer`} | <Link to={`/declutter/item/${r.item_id}`}
+ * @mutate supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql | WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
+ * @mutate src/components/admin/adminPayoutBatches/heldReason.ts |   if (m[1] === "gave_up" && /charge is not whole/.test(detail)) { |   if (false) {
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />} | {payout.status === "failed" && <FailedPayoutLink />}
  * @mutate src/components/declutter/ManagerPanel.tsx | const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"]; | const OFFERED_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -22,7 +26,7 @@ import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { newestFunction } from "@/test/helpers/parityReaders";
-import { blankSqlComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({
   calls: [] as string[],
@@ -80,6 +84,7 @@ import ManagerPanel from "@/components/declutter/ManagerPanel";
 import { DonationReceipts } from "@/components/declutter/DeclutterDonate";
 import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";
 import { donationReceiptLines } from "@/lib/declutter/donationReceiptsDocument";
+import { heldReasonWords } from "@/components/admin/adminPayoutBatches/heldReason";
 
 function mount(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -220,5 +225,22 @@ describe("Q1-03", () => {
     expect(within(parts).getAllByRole("checkbox").length).toBe(3);
     expect(parts.textContent).not.toMatch(/Prices|Pickups|create, edit, post/);
     expect(parts.textContent).toMatch(/Your drafts \(sent to you to approve\)/);
+  });
+  it("DEC-274: a payout's 12th failure is held for review, so staff can release it or record it settled by hand", () => {
+    for (const fn of ["declutter_payout_executed", "declutter_manager_payout_executed"]) {
+      expect(newestFunction(fn).file, fn).toContain("20261203155413_declutter_payout_gave_up_is_held.sql");
+      const body = flat(fn);
+      expect(body, fn).toContain("SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END,");
+      expect(body, fn).toContain("review_reason = CASE WHEN NOT p_succeeded AND attempts + 1 >= 12 THEN left('gave_up: ' || COALESCE(p_error, 'no reason recorded'), 500)");
+    }
+    // Rows already stuck the old way are held once.
+    const sql = blankSqlComments(readFileSync(resolve(__dirname, "../../../supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql"), "utf8"));
+    expect(sql.match(/SET status = 'held_for_review'[\s\S]*?WHERE status = 'failed' AND attempts >= 12;/g)?.length).toBe(2);
+    // The admin words: a charge refunded or disputed is never paid by hand; any other gave_up says send it by hand.
+    expect(heldReasonWords("gave_up: charge is not whole (refunded)")).toMatch(/Do NOT pay it by hand; decide the order first/);
+    expect(heldReasonWords("gave_up: card expired")).toBe("Stopped after 12 failed tries. Send it by hand in Stripe, then mark it settled. Detail: card expired");
+    // The seller's card offers "Check your payouts" only while tries remain.
+    const view = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterHandoverViews.tsx"), "utf8"));
+    expect(view).toContain('{payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}');
   });
 });

@@ -189,7 +189,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then 20261109224952 (Part 3 F193): restated from LIVE, wording only; the payout is as above.
     expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261109224952_notices_card_fee_and_our_team.sql");
     // helpr_task_view: restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line kept.
-    expect(DEFS.get("helpr_task_view")?.file).toBe("20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql");
+    // Then DEC-202 (fix queue 12-03 Q1-07, 20261203175650): stuck_choice for the pickup contact too, every other line kept.
+    expect(DEFS.get("helpr_task_view")?.file).toBe("20261203175650_q1_07_delivery_address_strikes_profile.sql");
     expect(flat(body("helpr_task_confirm"))).toContain("IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN");
     expect(flat(body("helpr_task_view"))).not.toMatch(/dropoff_code|code_locked/);
     expect(flat(body("helpr_task_delivered"))).not.toMatch(/dropoff_code|wrong_code|'confirmed', 'code'/);

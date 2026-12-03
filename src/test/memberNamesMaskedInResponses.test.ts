@@ -97,7 +97,7 @@ const RESTATED_LATER: Record<string, string> = {
   // Whole-dollar delivery take-home (owner 2026-10-21); only take_home_cents changed.
   // Audit 1c #1/#4 (2026-10-29): handed_over_at and problem_open added; the name read is verbatim.
   // BUY-36 (20261031231150): the stuck/return fields added; the name read is verbatim (member_display_name).
-  helpr_task_view: "20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql", // Q2390 packet 13 (ERRCODE-only) after 20261031231150
+  helpr_task_view: "20261203175650_q1_07_delivery_address_strikes_profile.sql", // DEC-202 (12-03 Q1-07, stuck_choice for the pickup contact) after Q2390 packet 13 (20261103061500)
   // Q2399 card hold at post: the offer branch's money gate reads job_payment_is_listed; the name read is verbatim.
   // A2-B15 (2026-10-29): the poster's own reopen files no backout notice; the name read is verbatim.
   // Train 7 (20261103210601): a banned offeree files no declined notice; the name read is verbatim.

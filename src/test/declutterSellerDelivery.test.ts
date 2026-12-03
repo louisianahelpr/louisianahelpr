@@ -36,7 +36,7 @@
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |     PERFORM 1 FROM public.declutter_seller_delivery s WHERE s.seller_id = p_seller_id FOR UPDATE;\n | \n
  * @mutate supabase/migrations/20261103130123_money_card_rent_seller_delivery_setup_fee_not_found_is_404.sql |     'dropoff_address', CASE WHEN v_side = 'buyer' OR o.status = 'paid' THEN d.dropoff_address END, |     'dropoff_address', d.dropoff_address,
  * @mutate supabase/migrations/20261130033223_export_my_data_one_pass.sql |              WHEN t.status IN ('held', 'released') THEN jsonb_build_object('order_id', t.order_id, 'status', t.status, 'created_at', t.created_at)\n | \n
- * @mutate supabase/migrations/20261031004529_declutter_handover_both_confirm.sql |                            AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer' |                            ) THEN 'paid_buyer'
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |                            AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' |                            ) THEN 'paid_buyer'
  * @mutate supabase/migrations/20261103173728_q2390_haul_price_withdraw_guarantee_raise_refund_admin_delivery_cart_shops_rent_not_found_is_404.sql |   PERFORM public.require_feature('declutter_seller_delivery');\n  v_uid := public.declutter_assert_member(false); |   v_uid := public.declutter_assert_member(false);
  * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql |   -- Owner 2026-10-29: the buyer never cancels a paid order; it can be moved once.\n  RAISE EXCEPTION 'paid_order_not_cancellable' | RETURN public.declutter_close_paid_order(o.id, 'buyer_cancelled', NULL, NULL, NULL);\n  RAISE EXCEPTION 'paid_order_not_cancellable'
  * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql |   -- Owner 2026-10-29: the seller never cancels a paid order; it can be moved once.\n  RAISE EXCEPTION 'paid_order_not_cancellable' | RETURN public.declutter_close_paid_order(o.id, 'seller_backed_out', 'seller', 'item_gone_after_sale', 'x');\n  RAISE EXCEPTION 'paid_order_not_cancellable'
@@ -243,7 +243,7 @@ describe("Declutter seller delivery (20261027153244)", () => {
     expect(exp).toContain("ELSE to_jsonb(t) - 'dropoff_address' - 'dropoff_lat' - 'dropoff_lng' END)");
     expect(exp).toContain("WHEN t.status IN ('held', 'released') THEN jsonb_build_object('order_id', t.order_id, 'status', t.status, 'created_at', t.created_at)");
     // Q2425 (20261027204500): a safe-spot meetup is excluded too (no home address for a meetup).
-    expect(flat(body("declutter_address_access"))).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer'");
+    expect(flat(body("declutter_address_access"))).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer'");
   });
 
   it("owner 2026-10-29 (Q2477): a paid order is never cancelled by either side, and moved at most once per side", () => {

@@ -31,7 +31,8 @@ describe("Q2425 safe meetup spots: the server", () => {
     const names = ["declutter_meetup_spots_near", "declutter_set_meetup_spot", "declutter_meetup_here", "admin_declutter_save_meetup_spot",
       "declutter_meetup_spot_near_lines", "declutter_seller_picked_up"];
     // declutter_address_access: restated by handover money (20261031004529_declutter_handover_both_confirm.sql) with the meetup exclusion kept (asserted below).
-    expect(newestFunction("declutter_address_access").file).toContain("20261031004529_declutter_handover_both_confirm.sql");
+    // Then by DEC-195 (fix queue 12-03 Q1-07, 20261203175650): 'delivery' added to the same list, the meetup exclusion kept.
+    expect(newestFunction("declutter_address_access").file).toContain("20261203175650_q1_07_delivery_address_strikes_profile.sql");
     // declutter_start_checkout: restated again by Q2427 (20261027211754) with the meetup lines kept (asserted below).
     expect(newestFunction("declutter_start_checkout").file >= FILE).toBe(true);
     // declutter_seller_picked_up: restated by anti-lying #1 (20261028235709, its photo taken at the spot) with the
@@ -63,7 +64,7 @@ describe("Q2425 safe meetup spots: the server", () => {
   });
 
   it("the home address is never shared for a meetup; Picked up works at a meetup", () => {
-    expect(code("declutter_address_access")).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer'");
+    expect(code("declutter_address_access")).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer'");
     expect(code("declutter_seller_picked_up")).toContain("IF o.handover NOT IN ('pickup_home', 'meetup') THEN RAISE EXCEPTION 'not_a_door_pickup'");
   });
 

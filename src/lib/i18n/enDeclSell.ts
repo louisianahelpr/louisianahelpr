@@ -355,7 +355,7 @@ export const enDeclSell = {
   "ddv.payLarge": "for a large item. Tips are all yours.",
   "ddv.how": "How deliveries work",
   "ddv.howBody": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car, and a truck for large items. Every delivery shows your pay before you take it.",
-  "ddv.rules": "You can have 2 deliveries taken and not yet picked up at a time. If you don't pick it up within 2 hours of the pickup time, it goes to another Helpr and you get a delivery strike.",
+  "ddv.rules": "You can have 2 deliveries taken and not yet picked up at a time. You get a delivery strike if you back out less than 2 hours before the pickup, don't pick it up within 2 hours of the pickup time, can't finish a delivery you picked up because of your vehicle or plans, or an item gets damaged on your watch. Strikes don't go away. The first is a warning, the second is a final warning, and the third puts your whole account under review. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.",
   "ddv.v.title": "Your vehicle",
   "ddv.v.reachAll": "With a truck and a second person you can take every size.",
   "ddv.v.reachTruck": "With a truck you can take small and large items. Extra large items also need a second person.",
@@ -429,6 +429,19 @@ export const enDeclSell = {
   "dsl.mgr.sentBackNote": "{seller} sent it back: \"{note}\"",
   "dsl.mgr.sentOne": "{manager} sent this listing for your OK.",
   "dsl.mgr.sentMany": "{manager} sent these {n} listings for your OK.",
+  "ddv.strikeLadder": "Strikes don't go away. The second is a final warning, and the third puts your whole account under review.",
+  "ddv.backOutWeekly": "It still counts toward the 3 back-outs in 7 days that pause new deliveries.",
+  "ddv.cf.r.wrong_address": "{who} says the address or map pin is wrong.",
+  "ddv.cf.r.cant_get_in": "{who} says they can't get in, like a gate, a code or a locked building.",
+  "ddv.cf.r.nobody_there": "{who} says nobody was there and it can't be left.",
+  "ddv.cf.r.wont_fit": "{who} says it won't fit or isn't safe to leave there.",
+  "ddv.cf.note": "Their note: \"{note}\"",
+  "ddv.cf.backCancelled": "The sale is cancelled and there's no payout for it.",
+  "ddv.cf.backReposted": "The sale goes on. The delivery is posted again for another Helpr, so keep the item ready. We'll tell you the new pickup time.",
+  "ddv.cf.backBuyerChooses": "The buyer now chooses a full refund or another Helpr. Keep the item until we tell you.",
+  "ddv.cf.sellerAwaiting": "It's back with you. We're waiting for the buyer to choose. Keep the item until they do.",
+  "dsl.prof.noJobReviews": "No job reviews yet.",
+  "dsl.prof.seeDeclutter": "See their Declutter reviews ({n})",
 } as const;
 
 addEnglish(enDeclSell);

@@ -25,7 +25,7 @@
  * (78 PASS; NEW_MIGRATION=skip and planted defects red; bbeb5d877's migration, which still had the shop's
  * "Picked up", fails 4, and a planted shop RPC finishing via 'auto' fails 4, measured 2026-10-18 ~21:40Z).
  */
-// @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
+// @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   v_due := public.shop_order_shop_cents(o); |   v_due := o.items_cents;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   VALUES (o.id, v_due, v_debt, |   VALUES (o.id, o.total_cents, v_debt,
@@ -189,7 +189,9 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
     expect(got).toMatch(/public\.shop_complete_handover\(o\.id,\s*'buyer'\)/i);
     expect(body("shop_handover_sweep")).toMatch(/public\.shop_complete_handover\(r\.id,\s*'auto'\)/i);
     // No delayed payout for a shop tap any more: once finished, the shop is owed at once.
-    expect(done).not.toMatch(/interval\s+'24 hours/i);
+    // The one 24 hours left is the Helpr's drop-off clock (SHO-251 review, 20261203155644): the clock finishes a Helpr
+    // delivery only 24 hours after the drop-off, never off a shop tap.
+    expect(done.replace(/v_task\.delivered_at\s*\+\s*interval\s+'24 hours'/gi, "")).not.toMatch(/interval\s+'24 hours/i);
     expect(body("shops_report_not_received")).toMatch(/ur\.role\s*=\s*'admin'/i);
   });
 

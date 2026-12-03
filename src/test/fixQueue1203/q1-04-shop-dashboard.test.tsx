@@ -13,6 +13,8 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {!paused && header | {!paused && header
  * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId, |     queryFn: fetchMyShopId,
  * @mutate src/components/shops/ShopDashboardView.tsx |       {!paused && <div className="min-w-0 space-y-6"> |       {<div className="min-w-0 space-y-6">
+ * @mutate src/components/shops/ShopDashboardView.tsx |                       {!paused && (\n                        <Button | {true && (\n                        <Button
+ * @mutate src/components/shops/ShopDashboardView.tsx |                     {paused && (\n                      <p | {false && (\n                      <p
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -106,6 +108,17 @@ describe("fix queue 12-03 Q1-04 SHO-004, the shop's side", () => {
     expect(screen.queryByTestId("shop-settings")).toBeNull();
     expect(screen.queryByTestId("shop-settings-jump")).toBeNull();
     expect(requests.fetchMyCustomRequests).not.toHaveBeenCalled();
+  });
+
+  it("SHO-004 review: with Shops off, a new order waiting on the shop offers Decline and one line instead of Accept (Accept needs Shops on)", async () => {
+    orders.fetchHasOpenShopOrder.mockResolvedValue(true);
+    orders.fetchShopOrders.mockResolvedValue([accepted({ id: "held1", status: "held", accepted_at: null, captured_at: null,
+      accept_by: new Date(Date.now() + 6 * 3600_000).toISOString() })]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    expect(await screen.findByText("Shops is paused for now")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Decline" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+    expect(screen.getByTestId("shop-paused-held-order").textContent).toBe("New orders are off while Shops is paused. You can still decline it.");
   });
 
   it("SHO-004 /shops/dashboard with Shops off and no open order still says Coming soon", async () => {

@@ -34,7 +34,7 @@ import { timeLeft } from "@/lib/declutter/timeLeft";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { WANTED_CATEGORY_PARAM, WANTED_POST_PARAM, WANTED_WHAT_PARAM } from "@/lib/declutter/sellChooser";
@@ -396,6 +396,9 @@ const STATUS_WORDS: Record<WantedPost["status"], string> = {
   expired: EXPIRED_WORD,
 };
 
+/** DEC-429: the server keeps an open post up only in its last 3 days (declutter_reopen_wanted, 20261203233703). */
+const KEEP_UP_WINDOW_MS = 3 * 86_400_000;
+
 function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string | null; onEdit: (post: WantedPost) => void }) {
   const qc = useQueryClient();
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -407,6 +410,19 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     onSuccess: () => { toast("Posted again for another 30 days."); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // DEC-429: an open post with 3 days or less left is kept up 30 more days from now (declutter_reopen_wanted).
+  const keepUp = useMutation({
+    mutationFn: () => reopenWanted(post.id),
+    onSuccess: (until) => {
+      const d = new Date(until);
+      const date = Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+      toast(t("dsl.wanted.keptUntil", { date }));
+      refresh();
+    },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
+  const leftMs = post.expires_at ? new Date(post.expires_at).getTime() - Date.now() : Number.NaN;
+  const endsSoon = post.status === "open" && leftMs > 0 && leftMs <= KEEP_UP_WINDOW_MS;
   const remove = useMutation({
     mutationFn: () => removeWanted(post.id),
     onSuccess: () => { toast("Removed."); setConfirmRemove(false); refresh(); },
@@ -486,6 +502,11 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
       {post.status === "open" ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onEdit(post)}>Edit</Button>
+          {endsSoon && (
+            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={keepUp.isPending} onClick={() => keepUp.mutate()} data-wanted-keep-up="">
+              {t("dsl.wanted.keepUp")}
+            </Button>
+          )}
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setConfirmStop(true)}>
             Stop looking
           </Button>

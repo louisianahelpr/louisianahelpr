@@ -262,8 +262,8 @@ export const enScreens = {
   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
-  "deleteAccount.keptReviewsWritten": "Reviews you wrote — they stay on that Helpr's profile",
-  "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
+  "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on that Helpr's profile or that shop's page",
+  "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address, and paid Shops orders",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
   "deleteAccount.signedOut": "You’re being signed out on this device. Nothing else is needed.",
@@ -296,6 +296,7 @@ export const enScreens = {
   "profileGate.referralAdded": "Referral code added. You and your friend each get $5 once you've both finished a job or a Declutter sale or purchase.", // FTU-0110
   "profileGate.referralNoSuchCode": "We couldn't find your friend's referral code. Check it with them and add it on the Referrals page.", // FTU-0110
   "profileGate.referralOwnCode": "That's your own referral code. Share it with friends instead.", // FTU-0110
+  "deleteAccount.erasedShop": "Your shop: its page, items, photos and followers", // SHO-486
 } as const;
 
 addEnglish(enScreens);

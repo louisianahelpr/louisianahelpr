@@ -470,6 +470,9 @@ export const enDeclSell = {
   "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
   "ddv.cf.whatHappened": "What happened?",
   "ddv.cf.anythingToAdd": "Anything to add? (optional)",
+  // DEC-429: an open Wanted near its end can be kept up from its card.
+  "dsl.wanted.keepUp": "Keep it up 30 more days",
+  "dsl.wanted.keptUntil": "Kept up until {date}.",
 } as const;
 
 addEnglish(enDeclSell);

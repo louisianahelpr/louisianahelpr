@@ -87,6 +87,7 @@ export const enDeclOffers = {
   "dof.hideClosed": "Hide closed offers",
   "dof.showClosed1": "Show {n} closed offer from the last 30 days",
   "dof.showClosedN": "Show {n} closed offers from the last 30 days",
+  "dof.yourWantedAnswer": "Your answer to a Wanted", // DEC-428
 } as const;
 
 addEnglish(enDeclOffers);

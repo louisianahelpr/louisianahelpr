@@ -418,13 +418,23 @@ function deviceOffline(): boolean {
   return isConfirmedOffline();
 }
 
+/**
+ * DEC-090: the words rpcData put on an error (userMessage) in the reader's language. rpcData keeps the refusal's code
+ * as designedCode; a Spanish reader gets de.<code> when it exists, everyone else the call site's English words.
+ */
+export function designedWords(e: { userMessage?: unknown; designedCode?: unknown } | null | undefined): string | null {
+  if (typeof e?.userMessage !== "string" || !e.userMessage) return null;
+  return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage;
+}
+
 /** The plain-words message for any error a Declutter call threw or returned. */
 export function declutterErrorMessage(err: unknown): string {
   if (!err) return inLang("generic", GENERIC);
   if (err instanceof ListingPhotoError && err.message) return err.message;
-  const e = err as { message?: unknown; code?: unknown; userMessage?: unknown };
-  // Set by src/lib/declutter/api.ts from RPC_ERROR_COPY at the call site.
-  if (typeof e.userMessage === "string" && e.userMessage) return e.userMessage;
+  const e = err as { message?: unknown; code?: unknown; userMessage?: unknown; designedCode?: unknown };
+  // Set by src/lib/declutter/api.ts from RPC_ERROR_COPY at the call site (DEC-090: in Spanish by its code).
+  const designed = designedWords(e);
+  if (designed) return designed;
   const message = typeof e.message === "string" ? e.message.trim() : typeof err === "string" ? err.trim() : "";
   if (message && Object.prototype.hasOwnProperty.call(DECLUTTER_ERROR_COPY, message)) {
     return inLang(message, DECLUTTER_ERROR_COPY[message]);

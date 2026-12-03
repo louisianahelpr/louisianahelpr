@@ -224,6 +224,8 @@ export const enPublic = {
   "ln.sessionLost": "You were signed out on this browser. Log back in and we'll take you right back to where you were.",
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",
+  "pub.pp.reviewFrom": "Review from {name}", // V-182
+  "pub.pp.pickup": "Pickup: {area}", // V-179
 } as const;
 
 addEnglish(enPublic);

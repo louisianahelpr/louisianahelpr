@@ -200,6 +200,8 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
   const underFloor = o.my_side === "seller" && myTurn && o.floor_price_cents !== null && o.floor_price_cents < o.current_price_cents && o.amount_cents < o.floor_price_cents;
   // D4-3: a seller's answer to the buyer's Wanted post (stored as a seller counter) is a reply, never "their counter".
   const wantedReply = o.from_wanted === true && o.my_side === "buyer";
+  // DEC-428: the same thread on the seller's side is their answer to someone's Wanted, never a stray offer on the item.
+  const wantedAnswer = o.from_wanted === true && o.my_side === "seller";
   // Declutter top 5 #1 (owner 11-19): the seller's offer to the people who saved the item is its own, never "their counter".
   const saverOffer = isSaverOffer(o);
   // What accepting really sells for: least(offer, price now) (live declutter_respond_offer -> declutter_take_item).
@@ -214,6 +216,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
           {wantedReply && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-wanted-reply="">{t("dof.wantedReply")}</p>}
+          {wantedAnswer && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-wanted-answer="">{t("dof.yourWantedAnswer")}</p>}
           {saverOffer && <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]" data-saver-offer-card="">{t("dt5.so.cardWhy")}</p>}
           {/* Audit 1110 F408: an offer title wraps to two lines instead of an ellipsis at 375 / Bigger text. */}
           {/* Review of audit 12-1 #142: line-clamp's overflow clip sits on an inner span, never on the link-standard

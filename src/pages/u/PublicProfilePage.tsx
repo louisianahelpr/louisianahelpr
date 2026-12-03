@@ -228,7 +228,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <div className="max-lg:flex max-lg:items-center max-lg:gap-3">
           <UserAvatar userId={p.handle} src={p.photo_url} name={p.name} pixelSize={96} className="mx-auto h-24 w-24 max-lg:mx-0 max-lg:h-16 max-lg:w-16 max-lg:shrink-0" />
           <div className="max-lg:flex max-lg:min-w-0 max-lg:flex-1 max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-0.5 max-lg:text-ds-13">
-            <p className="hidden truncate text-ds-18 font-semibold leading-tight text-foreground max-sm:order-first max-sm:block max-sm:w-full" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
+            {/* V-177: the name is painted here at every width (from lg in bold right under the photo, inside the card), and the
+                title row keeps the h1 for screen readers only (hidesTitle below), so it shows once, beside the face. */}
+            <p className="block truncate text-ds-18 font-semibold leading-tight text-foreground max-lg:order-first max-lg:w-full lg:mt-3 lg:text-ds-22 lg:font-bold" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
             {p.business_name && <p className="text-ds-14 font-medium text-foreground max-lg:-order-3 max-lg:w-full max-lg:truncate max-lg:text-ds-13" data-testid="pp-business">{p.business_name}</p>}
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground max-lg:contents">
               {p.town && (
@@ -346,7 +348,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       <p className="truncate text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
-                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span><span className="max-lg:hidden">{l.area_label ? ` · ${l.area_label}` : ""}</span>
+                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span>{/* V-179: the item's place is where it is picked up, which can differ from the member's town above. */}<span className="max-lg:hidden" data-pp-list-area="">{l.area_label ? ` · ${wordInLang("pub.pp.pickup", `Pickup: ${l.area_label}`, { area: l.area_label })}` : ""}</span>
                       </p>
                     </div>
                   </Link>
@@ -501,6 +503,8 @@ export default function PublicProfilePage() {
     ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
     : null;
   const title = q.data?.name ?? "Profile";
+  // V-177: once the card paints the name under the photo (every width now), the title row paints none of its own.
+  const desktopHidesTitle = !!q.data;
   const body = (
     <>
       {/* The canonical names the current handle, never an old one the link still carries. */}
@@ -521,7 +525,7 @@ export default function PublicProfilePage() {
   // Owner 11-14 (Depop review item 10): on a phone the name is painted beside the photo in the header (pp-name-phone),
   // so the title row keeps the h1 for screen readers only (phoneHidesTitle), once there is a profile to name.
   return guestShell ? (
-    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} bottomPaddingClassName="pb-12 md:pb-16">
+    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle} bottomPaddingClassName="pb-12 md:pb-16">
       {/* F253 (whole-app audit 11-10, measured B3g 11-12): /u/nobody shifted 0.405 when the skeleton gave way to the
           shorter "isn't available" card and the site footer slid up into the first screen. The body holds at least a
           screen's height in every state, so the footer starts below the fold and never moves into view on load
@@ -529,7 +533,7 @@ export default function PublicProfilePage() {
       <div className="min-h-[100dvh]" data-testid="pp-body">{body}</div>
     </PublicHeaderPage>
   ) : (
-    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data}>
+    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle}>
       {body}
     </AppPage>
   );

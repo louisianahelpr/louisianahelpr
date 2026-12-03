@@ -407,8 +407,8 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
-  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr)",
-  "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
+  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr o en la página de esa tienda)",
+  "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección, y los pedidos pagados de Tiendas",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
   "deleteAccount.signedOut": "Estamos cerrando su sesión en este dispositivo. No tiene que hacer nada más.",
@@ -829,4 +829,5 @@ export const es: Record<MsgKey, string> = {
   "jobs.linkJobLoadFailed": "No pudimos abrir ese trabajo. Revise su conexión e intente de nuevo.",
   "postJob.ret.bankTabTitle": "Pago bancario en camino | Helpr",
   "postJob.gift.useHere": "Usarla en este trabajo",
+  "deleteAccount.erasedShop": "Su tienda: su página, artículos, fotos y seguidores",
 };

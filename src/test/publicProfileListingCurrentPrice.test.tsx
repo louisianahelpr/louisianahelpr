@@ -81,7 +81,7 @@ describe("the public profile's listing rows show the current price, with the inc
     const total = `$${(buyNowTotalCents(500) / 100).toFixed(2)}`;
     expect(total).toBe("$5.95");
     expect(rows[0].querySelector("[data-pp-list-price]")?.textContent).toBe(total);
-    expect(rows[0].textContent).toContain(`${total} · Mid City`);
+    expect(rows[0].textContent).toContain(`${total} · Pickup: Mid City`);
     expect(rows[0].textContent).not.toContain("$8");
     expect(rows[0].textContent).not.toMatch(/incl\. fee/);
     expect(rows[1].textContent).toContain("Free");

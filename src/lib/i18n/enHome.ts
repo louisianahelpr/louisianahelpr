@@ -95,6 +95,11 @@ export const enHome = {
   "home.c.openNear": "{n} open near you",
   "home.c.itemNear": "{n} item near you",
   "home.c.itemsNear": "{n} items near you",
+  // SHO-483: Coming up rows for Shops orders that are not a pickup.
+  "home.cu.delivery": "Delivery: {what}",
+  "home.cu.appointment": "Appointment: {what}",
+  "home.cu.deliver": "Deliver {what}",
+  "home.cu.readyForHelpr": "Have {what} ready for the Helpr",
 } as const;
 
 addEnglish(enHome);

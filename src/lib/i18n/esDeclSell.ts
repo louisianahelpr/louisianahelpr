@@ -464,4 +464,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.cf.lastTry": "Este era su último intento, así que vuelve al vendedor y se le paga el viaje.",
   "ddv.cf.whatHappened": "¿Qué pasó?",
   "ddv.cf.anythingToAdd": "¿Algo más que agregar? (opcional)",
+  "dsl.wanted.keepUp": "Mantenerlo 30 días más",
+  "dsl.wanted.keptUntil": "Se mantiene hasta el {date}.",
 };

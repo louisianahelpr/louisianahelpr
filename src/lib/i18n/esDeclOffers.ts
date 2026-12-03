@@ -83,4 +83,5 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.hideClosed": "Ocultar ofertas cerradas",
   "dof.showClosed1": "Mostrar {n} oferta cerrada de los últimos 30 días",
   "dof.showClosedN": "Mostrar {n} ofertas cerradas de los últimos 30 días",
+  "dof.yourWantedAnswer": "Su respuesta a un Se busca",
 };

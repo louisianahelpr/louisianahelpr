@@ -203,4 +203,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "ln.sessionLost": "Se cerró su sesión en este navegador. Vuelva a iniciar sesión y le llevamos de vuelta a donde estaba.",
   "ln.inactivity": "Se cerró su sesión tras 30 minutos sin actividad. Vuelva a iniciar sesión para seguir donde se quedó.",
   "ln.fromSignup": "Si ese correo ya tiene una cuenta, inicie sesión abajo. ¿Olvidó su contraseña? Restablézcala y volverá a entrar.",
+  "pub.pp.reviewFrom": "Reseña de {name}",
+  "pub.pp.pickup": "Se recoge en {area}",
 };

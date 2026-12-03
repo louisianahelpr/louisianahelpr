@@ -5,9 +5,11 @@ import { jobStartTimeLabel } from "@/lib/jobDate";
 import type { CartLine } from "@/lib/declutter/api";
 import type { MyBooking } from "@/lib/declutter/handover";
 import type { ShopOrder } from "@/lib/shops/orders";
+import { isServiceOrder } from "@/lib/shops/handoverWords";
 import { jobOnContinueDay, type ContinueDay } from "@/lib/continueDayWords";
 import "@/lib/i18n/enHome";
 import { getLang, t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /** Day and time words in the member's language (F260q). */
 const locale = () => (getLang() === "es" ? "es-US" : "en-US");
@@ -140,14 +142,25 @@ export function deriveComingUp(i: ComingUpInputs, now: number = Date.now()): Com
   }
 
   // Shops: an ACCEPTED order on its ready day (a date, no time), from either side.
+  // SHO-483: the verb follows how the order reaches the buyer (handoverWords.ts), never "Pick up" on a delivery,
+  // an appointment or a download.
+  const shopVerb = (o: ShopOrder, side: "ordered" | "shop"): MsgKey => {
+    if (isServiceOrder({ shop_order_lines: o.shop_order_lines ?? [] })) return "home.cu.appointment";
+    const helprDelivers = o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at;
+    if (side === "ordered") return o.fulfillment === "shop_delivers" || helprDelivers ? "home.cu.delivery" : "home.cu.pickUp";
+    if (o.fulfillment === "shop_delivers") return "home.cu.deliver";
+    return helprDelivers ? "home.cu.readyForHelpr" : "home.cu.getReady";
+  };
   const shopRow = (o: ShopOrder, side: "ordered" | "shop"): ComingUpItem | null => {
     if (o.status !== "accepted" || !/^\d{4}-\d{2}-\d{2}$/.test(o.ready_date ?? "")) return null;
+    // SHO-483: a download is accepted on the purchase day and has nothing to pick up or get ready.
+    if (o.is_digital) return null;
     const what = itemsTitle((o.shop_order_lines ?? []).map((l) => l.title));
     return {
       id: `${side === "ordered" ? "o" : "s"}-${o.id}`,
       section: "shops",
       role: side,
-      title: t(side === "ordered" ? "home.cu.pickUp" : "home.cu.getReady", { what }),
+      title: t(shopVerb(o, side), { what }),
       at: new Date(`${o.ready_date}T00:00:00`).getTime(),
       day: comingUpDay(parseLocalDate(o.ready_date), now),
       time: null,

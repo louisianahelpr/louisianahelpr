@@ -104,7 +104,7 @@ export function ShopItemsReviewCard() {
   const pending = useQuery({ queryKey: ["shops", "admin-pending-items"], queryFn: loadPendingItems, enabled: on });
   if (!on) return null;
   return (
-    <AdminCard title="Shops: items to review" subtitle="New shops' first 3 items and anything the photo or word check flagged.">
+    <AdminCard title="Items waiting for a check" subtitle="New shops' first 3 items and anything the photo or word check flagged.">
       {pending.isError && !pending.data ? (
         <div className="space-y-2" role="alert">
           <p className="text-sm">{shopsErrorMessage(pending.error)}</p>

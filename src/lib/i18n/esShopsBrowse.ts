@@ -208,4 +208,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.err.acceptedAfterReadyDate": "Este pedido se aceptó después de su fecha de entrega, así que no puede contar como ausencia del comprador. Cancélelo para que se le devuelva el dinero al comprador.",
   "shb.err.customOrdersNeedSetup": "Agregue su dirección de recogida y los días en que prepara pedidos en Editar tienda antes de enviar un precio.",
   "shb.err.serviceNoStock": "Un servicio se reserva, no se guarda en inventario, así que no tiene cantidad que guardar.",
+  // SHO-004
+  "shb.paused.title": "Tiendas está en pausa por ahora",
+  "shb.paused.body": "Sus pedidos abiertos se terminan aquí. Los pedidos nuevos están apagados hasta que Tiendas vuelva a abrir.",
 };

@@ -40,6 +40,8 @@ const NOT_JOB_SURFACES = new Map([
   // Shops slice 1 (20261017061155): hides a test account's SHOP while seeds are hidden; since
   // 20261019042744 (SH2b) through shop_state_ok, the one rule members and link visitors share.
   ["function:shop_state_ok", "gates a shop row, not a job"],
+  // SHO-002 (20261203154420): shop_state_ok for the shop chat RPCs, with the test-shop clause relaxed for an enrolled test account.
+  ["function:shop_state_ok_for", "gates a shop row, not a job"],
   // Q2275 (20261021042132): Declutter saved-search alerts gate a test ITEM while seeds are hidden.
   ["function:deliver_saved_search_item_alerts", "gates a Declutter item, not a job"],
   // Shops H9 (20261105230819): keeps a test account's SHOP REVIEW out of the shop rating while seeds are hidden.

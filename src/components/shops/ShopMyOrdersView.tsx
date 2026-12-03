@@ -16,7 +16,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { ShopsNotice } from "./shopsUi";
+import { ShopsNotice, ShopsPausedNotice } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import { ShopHandoverActions } from "./ShopHandoverActions";
@@ -131,6 +131,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     <Frame>
       {/* Custom orders: the member's asks to shops (shown only when there are some). S2-017: on top, so a price
           waiting to be ordered is not buried under the orders or "No orders yet.". */}
+      {/* SHO-004: "Shops is paused for now" while the switch is off and this member still has an open order. */}
+      <ShopsPausedNotice />
       <ShopCustomRequestsList side="buyer" />
       {orders.isError ? (
         <ErrorState variant="inline" title={t("shb.ord.loadFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />

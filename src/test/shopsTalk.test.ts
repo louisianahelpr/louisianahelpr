@@ -3,9 +3,9 @@
  * EFFECTIVE (newest) definitions and the screen that mounts it; behaviour on a real database is
  * src/test/pglite/shopsTalk.pglite.mjs (3x, Supabase's default anon execute grant emulated).
  *
- * @mutate supabase/migrations/20261105185006_shops_talk.sql |   IF v_owner = v_uid THEN\n    RAISE EXCEPTION 'own_shop' |   IF false THEN\n    RAISE EXCEPTION 'own_shop'
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql |   IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC;
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner = v_uid THEN\n    RAISE EXCEPTION 'own_shop' |   IF false THEN\n    RAISE EXCEPTION 'own_shop'
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC;
  * @mutate src/components/shops/ShopView.tsx | {!s.mine && <ShopMessageButton shopId={s.id} />} | <ShopMessageButton shopId={s.id} />
  * @mutate src/components/shops/ShopView.tsx |         <ShopTalkFromLink />\n |
  */
@@ -42,7 +42,7 @@ describe("a member can message a shop (Shops H1)", () => {
 
   it("never your own shop, never across a block, the leak filter on every message, the notice never carries words", () => {
     expect(flat("shops_open_talk")).toContain("IF v_owner = v_uid THEN RAISE EXCEPTION 'own_shop'");
-    expect(flat("shops_open_talk")).toContain("NOT public.shop_state_ok(p_shop_id)");
+    expect(flat("shops_open_talk")).toContain("NOT public.shop_state_ok_for(p_shop_id, v_uid)");
     expect(flat("shops_send_talk_message")).toContain("IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN RAISE EXCEPTION 'talk_blocked'");
     expect(flat("reject_contact_leak_in_shop_talk")).toContain("public.contact_leak_reason(NEW.body)");
     expect(flat("shops_send_talk_message")).not.toMatch(/declutter_notify\([^;]*v_body/);

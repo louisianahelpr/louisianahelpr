@@ -323,6 +323,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_handover_sweep: "alerts", // 20261105182903 (Shops H5): a test order gets no held-money nudge and no 60-day admin alert; no money moves in that loop
   shop_rows_seed_from_owner: "tags",
   shop_state_ok: "hides",
+  admin_activity_on_shop_item_held: "alerts", // SHO-443 (20261203155011): a test item or a test shop's item never rings the admin bell; no money moves
+  shop_state_ok_for: "hides", // SHO-002 (20261203154420): shop_state_ok for the chat RPCs; a test shop stays hidden unless seed_hidden_for(viewer) is false (an enrolled test account); gates no money
   shops_admin_queue: "tags",
   shops_admin_paperwork: "tags", // 20261110195956 (Q1952): each permit / registration row says is_seed; the admin card drops them
   shops_submit_permit: "tags", // 20261110195956 (Q1952): the permit copies its shop's is_seed

@@ -59,8 +59,9 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
     const hook = blankComments(readFileSync(resolve(__dirname, "../pages/home/homeDashboard/useHomeSummary.ts"), "utf8"));
     expect(hook).toMatch(/cart: \(declutterOn \? cart\.data : undefined\) \?\? \[\]/);
     expect(hook).toMatch(/bookings: bookings\.data \?\? \[\]/);
-    expect(hook).toMatch(/myOrders: \(shopsOn \? orders\.data : undefined\) \?\? \[\]/);
-    expect(hook).toMatch(/shopOrders: \(shopsOn \? shopOrders\.data : undefined\) \?\? \[\]/);
+    // SHO-004 (L91): the shop order reads feed Coming up whatever the Shops switch says (an open order still finishes).
+    expect(hook).toMatch(/myOrders: orders\.data \?\? \[\]/);
+    expect(hook).toMatch(/shopOrders: shopOrders\.data \?\? \[\]/);
   });
 
   it("a booked Declutter pickup shows for the buyer and the seller, with the slot's own day and time", () => {

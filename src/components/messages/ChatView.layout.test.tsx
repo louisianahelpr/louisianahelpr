@@ -148,17 +148,20 @@ describe.each([
 
   it("the safety banner spans the column, uncapped (owner, 2026-09-25: \"fill the space\")", () => {
     renderChat(embedded);
-    const text = screen.getByText(/Keep chats & payments on Helpr/);
+    const text = screen.getByText(/Keep chats and payments on Helpr/);
     expect(ancestorsWithinPane(text).filter(capped)).toEqual([]);
   });
 
   // F308 (audit 11-10): "it feels like I'm being accused before I've typed". The banner says why (the job stays
   // covered, the app's own words for off-Helpr payments), not a threat of an account restriction.
-  // @mutate src/lib/i18n/enChatParts.ts | "cp.safety": "Keep chats & payments on Helpr so your job stays covered.", | "cp.safety": "Keep chats & payments on Helpr — going off-platform risks an account restriction.",
-  it("F308: the safety banner says the job stays covered, not that the account is at risk", () => {
+  // FTU-0462 (12-03): "covered" read like insurance; the banner now says what Helpr actually does (holds the money until
+  // the work is approved, and a problem can be reported from the job).
+  // @mutate src/lib/i18n/enChatParts.ts | "cp.safety": "Keep chats and payments on Helpr. The money is held until the work is approved, and you can report a problem from the job.", | "cp.safety": "Keep chats and payments on Helpr so your job stays covered.",
+  it("F308 + FTU-0462: the safety banner says what Helpr does with the money, not that the account is at risk", () => {
     renderChat(embedded);
     const banner = document.querySelector("[data-off-platform-note]")!;
-    expect(banner.textContent).toBe("Keep chats & payments on Helpr so your job stays covered.");
+    expect(banner.textContent).toBe("Keep chats and payments on Helpr. The money is held until the work is approved, and you can report a problem from the job.");
+    expect(banner.textContent).not.toMatch(/covered/);
     expect(banner.textContent).not.toMatch(/restriction/);
   });
 });

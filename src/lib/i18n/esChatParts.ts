@@ -11,7 +11,7 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.hrAgo": "hace {n} h",
   "cp.dayAgo": "hace {n} d",
   "cp.showProgress": "Ver el progreso",
-  "cp.safety": "Mantenga los chats y los pagos en Helpr para que su trabajo siga protegido.",
+  "cp.safety": "Mantenga los chats y los pagos en Helpr. El dinero se guarda hasta que se apruebe el trabajo, y puede reportar un problema desde el trabajo.",
   "cp.verified": "Vecino verificado",
   "cp.review": "{n} reseña",
   "cp.reviews": "{n} reseñas",
@@ -41,7 +41,7 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.openUntil": " Está abierto hasta {when}.",
   "cp.ot.endedAt": "Este chat terminó {when}, 48 horas después de la entrega.",
   "cp.ot.ended": "Este chat terminó.",
-  "cp.ot.stillRead": " Todavía puede leerlo. Si hay un problema con este pedido, use Reportar un problema en su tarjeta.",
+  "cp.ot.stillRead": " Todavía puede leerlo. ¿Algo sigue mal con este pedido?",
   "cp.ot.none": "Todavía no hay mensajes.",
   "cp.ot.messages": "Mensajes",
   "cp.ot.you": "Usted",
@@ -57,4 +57,5 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.date": "Fecha: {day}",
   "cp.safetyLabel": "Seguridad",
   "cp.thumbsFailed": "No pudimos cargar las vistas previas de las imágenes; sus mensajes están intactos.",
+  "cp.ot.helpLink": "Escríbanos desde el Centro de ayuda.",
 };

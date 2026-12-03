@@ -49,6 +49,8 @@ import {
 import { SellerSideFields, SellerSideShown } from "./DeclutterRefundSellerSide";
 import { decidesBy } from "@/lib/declutter/decideBy";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclPanels";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
@@ -108,36 +110,47 @@ function useRefresh(orderId: string) {
   };
 }
 
+/**
+ * DEC-251 (deep audit 12-03): the buyer read "Louisiana Helpr decided to refund the buyer", a failed or held refund
+ * still said "is coming back", and the seller read "The buyer got $X back" while it was still pending. Each side now
+ * reads its own words, by the refund's real status. No "card": part of it may go back to a gift balance (DEC-232).
+ */
+export function settledRefundWords(side: "buyer" | "seller", r: { refund_cents: number; refund_status?: string | null; admin_decided?: boolean }): string {
+  const amount = refundDollars(r.refund_cents);
+  const status = r.refund_status ?? "pending";
+  const decided = r.admin_decided ? t(side === "buyer" ? "drr.decidedYou" : "drr.decidedBuyer") + " " : "";
+  if (side === "seller") return decided + t(status === "succeeded" ? "drr.sellerGot" : "drr.sellerGetting", { amount });
+  if (status === "succeeded") return decided + t("drr.buyerSent", { amount });
+  if (status === "pending") return decided + t("drr.buyerOnWay", { amount });
+  return decided + t("drr.buyerSlow", { amount });
+}
+
 function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   const r = v.request;
   if (!r || r.refund_cents == null) return null;
-  const sent = r.refund_status === "succeeded";
-  return (
-    <p className="text-sm" data-refund-settled="">
-      {r.admin_decided && "Louisiana Helpr decided to refund the buyer. "}
-      {v.side === "buyer"
-        ? `${refundDollars(r.refund_cents)} ${sent ? "was refunded to your card" : "is coming back to your card"}.`
-        : `The buyer got ${refundDollars(r.refund_cents)} back.`}
-    </p>
-  );
+  return <p className="text-sm" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
 function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; who: string; problemForm: ReactNode }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<RefundReason>("not_as_described");
+  // DEC-258 / FTU-1168: nothing is picked at the start (F387), so a rushed tap never sends the wrong reason.
+  const [reason, setReason] = useState<RefundReason | null>(null);
   const [note, setNote] = useState("");
   // Audit 1028 part 2, D2-11: no "Never got it" once the buyer said they have it ("I got it", or their pickup photo).
   // The same handover row and key the order card reads.
   const handover = useQuery({ queryKey: ["declutter", "handover", v.order_id], queryFn: () => fetchMyHandover(v.order_id) });
-  const buyerHasIt = handover.data?.confirmed_by === "buyer" || !!handover.data?.picked_up_at;
+  // DEC-239 (deep audit 12-03): the SELLER's "Picked up" also writes picked_up_at (with their door photo and
+  // seller_confirmed_at), so picked_up_at alone hid "Never got it" in exactly the case of a seller's false claim. It
+  // counts as the buyer's only when the seller did not confirm it.
+  const buyerHasIt = handover.data?.confirmed_by === "buyer" || (!!handover.data?.picked_up_at && !handover.data?.seller_confirmed_at);
   const reasons = (Object.keys(REFUND_REASON_WORDS) as RefundReason[]).filter((k) => !(buyerHasIt && k === "not_received"));
   // D2-7: up to 3 photos, uploaded when the request is sent (only once the server takes them: REFUND_FORM_PHOTOS_READY).
   const [photos, setPhotos] = useState<File[]>([]);
   const ask = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (picked: RefundReason) => {
       const paths = REFUND_FORM_PHOTOS_READY && photos.length ? await uploadProblemPhotos(v.order_id, photos) : [];
-      return askRefund(v.order_id, reason, note.trim(), paths);
+      return askRefund(v.order_id, picked, note.trim(), paths);
     },
     onSuccess: () => { toast(`Sent. ${cap(who)} answers within 24 hours.`); setOpen(false); setNote(""); setPhotos([]); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -173,25 +186,36 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
     return (
       <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="">
         <legend className="px-1 text-sm font-semibold">Ask for a refund</legend>
-        {/* D2-15: the app's one "pick one reason" list, not browser radios. */}
+        {/* D2-15: the app's one "pick one reason" list, not browser radios. DEC-258: its question is on screen too
+            (the list's own label is for screen readers only), as the problem form shows its own. */}
+        <p className="text-xs font-medium" aria-hidden="true" data-refund-ask-question="">{t("drr.whatsWrong")}</p>
         <RadioCardList
           label="What's wrong?"
           required
           options={reasons.map((k) => ({ value: k, label: REFUND_REASON_WORDS[k] }))}
-          value={reason}
+          value={reason ?? ""}
           onChange={(k, via) => { if (via === "click") hapticLight(); setReason(k as RefundReason); }}
         />
-        <label htmlFor={`${id}-note`} className="block text-xs font-medium">Tell them more</label>
-        <Textarea id={`${id}-note`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+        <label htmlFor={`${id}-note`} className="block text-xs font-medium">{t("drr.tellNeeded", { who })}</label>
+        <Textarea id={`${id}-note`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("drr.notePlaceholder")} />
         {REFUND_FORM_PHOTOS_READY && <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={ask.isPending} />}
-        <p className="text-ds-12 text-muted-foreground">
-          {cap(who)} can refund it all, offer part, or say no. A full refund is {refundDollars(reason === "not_received" ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents)} back to your card
+        {/* DEC-258: the key facts as three short lines, not one 12px paragraph; the 24 hours and "we decide" are said
+            before Send, not only in the toast after it. */}
+        <div className="space-y-1 text-ds-13" data-refund-ask-facts="">
+          <p>{t("drr.answerIn", { who: cap(who) })}</p>
+          <p>
+          A full refund is {refundDollars(reason === "not_received" ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents)}
           {v.delivery_kept_cents > 0 ? " (the delivery stays paid: the Helpr made the trip)" : ""}.{reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "}
           {reason === "not_received" ? `Since you never got it, there's nothing to give back: if ${who} agrees, it is sent right away.` : `For a full refund you give the item back first; it is sent once ${who} confirms they have it.`}
-        </p>
+          </p>
+          <p>{t("drr.heldLine", { who: cap(who) })}</p>
+        </div>
+        {/* DEC-254 / FTU-0817: a dark Send always says why, the problem form's way (DeclutterProblemForm). */}
+        {!reason ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.pickReason")}</p>
+          : !note.trim() ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.writeNote", { who })}</p> : null}
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={ask.isPending} onClick={() => setOpen(false)}>Not now</Button>
-          <Button type="button" variant="primary" size="sm" disabled={ask.isPending || !note.trim()} onClick={() => ask.mutate()}>Send to the seller</Button>
+          <Button type="button" variant="primary" size="sm" disabled={ask.isPending || !reason || !note.trim()} onClick={() => { if (reason) ask.mutate(reason); }}>Send to the seller</Button>
         </div>
       </fieldset>
     );
@@ -305,6 +329,14 @@ function sellerReturnStep(r: NonNullable<RefundRequestView["request"]>, who: str
 
 type Answer = "full" | "part" | "decline";
 
+/** DEC-254: why the seller's Send answer is dark, in the same order as its disabled rule; null when it can be sent. */
+export function sendAnswerWhy(choice: Answer | null, offerCents: number | null, neverGotIt: boolean, picked: boolean, itemsCents: number): string | null {
+  if (!choice) return t("drr.pickAnswer");
+  if (choice === "part" && offerCents === null) return t("drr.enterAmount", { price: refundDollars(itemsCents) });
+  if (choice === "full" && !neverGotIt && !picked) return t("drr.pickWayBack");
+  return null;
+}
+
 function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }) {
   const refresh = useRefresh(v.order_id);
   // BUY-26: nothing is picked for the seller, and sending asks once, naming the money.
@@ -417,6 +449,10 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       )}
       {(choice === "part" || choice === "decline") && (
         <SellerSideFields id={id} note={sideNote} onNote={setSideNote} photos={sidePhotos} onPhotos={setSidePhotos} disabled={send.isPending} />
+      )}
+      {/* DEC-254 / FTU-0817: a dark Send answer says what is missing. */}
+      {!send.isPending && sendAnswerWhy(choice, offerCents, neverGotIt, !!pickArgs, v.items_cents) && (
+        <p className="text-ds-12 text-muted-foreground" data-refund-answer-why="">{sendAnswerWhy(choice, offerCents, neverGotIt, !!pickArgs, v.items_cents)}</p>
       )}
       <Button type="button" variant="primary" size="sm" disabled={send.isPending || !choice || (choice === "part" && offerCents === null) || (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}>
         Send answer

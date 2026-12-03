@@ -140,6 +140,24 @@ export function deliveryStanding(side: "buyer" | "seller", at: number, free: boo
   return { who: "info", text: "Handed over." };
 }
 
+/**
+ * DEC-180 (deep audit 12-03): the seller's line once the booked door or meetup time has passed. With the buyer's
+ * no-show report open it is the seller's deadline; with nothing marked it points at the two buttons that show from
+ * the same moment (pickupTimeOver). The card (PickupStatus) and the order chat (OrderTalkStep) both call this, so the
+ * chat never says "Have it ready at the door" while the card says "Answer the buyer's report".
+ */
+export function sellerPickupStep(base: NextStepValue,
+  row: { no_show_answer_by?: string | null; no_show_reported_at?: string | null } | null | undefined,
+  booking: { slot_start: string | null; pickup_day: string | null },
+  o: { side: "buyer" | "seller"; handover: Pickup; at: number; done: boolean }): NextStepValue {
+  const waitingSeller = o.side === "seller" && o.at === 1 && o.handover !== "porch" && !o.done;
+  if (!waitingSeller) return base;
+  const reportedBy = row?.no_show_answer_by ?? null;
+  if (reportedBy) return { who: "you", text: t("dsl.nx.pickupReported", { by: orderWhen(reportedBy) }) };
+  if (!row?.no_show_reported_at && pickupTimeOver(booking)) return { who: "info", text: t("dsl.nx.pickupPassed") };
+  return base;
+}
+
 export function PickupStatus({
   orderId,
   handover,
@@ -210,11 +228,7 @@ export function PickupStatus({
   // Walk 3 DS3-3 (12-1): a booked pickup or meetup whose time has passed kept saying "Have it ready at the door". With
   // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
   // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
-  const waitingSeller = side === "seller" && at === 1 && handover !== "porch" && !done;
-  const reportedBy = waitingSeller ? h.data?.no_show_answer_by ?? null : null;
-  const doneWhen: NextStepValue = reportedBy ? { who: "you", text: t("dsl.nx.pickupReported", { by: orderWhen(reportedBy) }) }
-    : waitingSeller && !h.data?.no_show_reported_at && pickupTimeOver({ slot_start: slot, pickup_day: day }) ? { who: "info", text: t("dsl.nx.pickupPassed") }
-    : doneWhen1;
+  const doneWhen = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />

@@ -15,6 +15,7 @@ import { invalidate, type PaidOrder } from "./paidOrders";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enDeclPanels";
 
 
 const when = orderWhen; // F367: date and Central time
@@ -56,6 +57,8 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
       <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
+      {/* DEC-254: a dark answer button says why. */}
+      {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
       <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
         {t(delivery ? "dns.delivered" : "dns.wasThere")}
       </Button>

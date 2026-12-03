@@ -94,7 +94,7 @@ export const enDeclBuy = {
   "dbuy.nx.onHold": "On hold until the problem is decided.",
   "dbuy.nx.checkIt": "You have it. Something wrong? Ask for a refund by {when}. After that the sale is final.",
   "dbuy.nx.yours": "Handed over. It's yours.",
-  "dbuy.nx.porchChosen": "Pickup {chosen} · porch",
+  "dbuy.nx.porchChosen": "Pickup {chosen} · porch. Wait for the porch photo before you go.",
   "dbuy.nx.porchOutFor": "The seller puts it out for {when} and posts a photo.",
   "dbuy.nx.porchOutDay": "The seller puts it out on your day and posts a photo.",
   "dbuy.nx.porchPick": "Pick it up from the porch, then tap I got it",
@@ -410,6 +410,10 @@ export const enDeclBuy = {
   // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
   "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
   "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
+  "dbuy.pd.today": "Today",
+  "dbuy.pd.todayAt": "Today, {time}",
+  "dbuy.pd.todayUntil": "Today, until {time}",
+  "dbuy.pd.todayAnyTime": "Today, any time",
 } as const;
 
 addEnglish(enDeclBuy);

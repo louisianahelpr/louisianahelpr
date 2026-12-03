@@ -64,4 +64,6 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.payout.retry": "Reintentar",
   "yp.giftGuides": "Guías de regalos navideños",
   "yp.giftGuidesLine": "Regalos, ofertas y códigos",
+  "yp.giveawayStrip": "25 días de regalos en Luisiana",
+  "yp.giveawayStripLine": "Mira el regalo de hoy",
 };

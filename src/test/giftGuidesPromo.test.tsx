@@ -4,7 +4,7 @@
  * screen's first chunk grows. Declutter's sits LAST in its list; Home's is the slim strip under the greeting (owner
  * 11-21), its slot held while it loads (src/test/homeGiftStripAndSideBox1121.test.tsx).
  *
- * @mutate src/components/GiftGuidesPromo.tsx |       window.localStorage.setItem(GIFT_PROMO_KEY, "1"); |       void GIFT_PROMO_KEY;
+ * @mutate src/components/GiftGuidesPromo.tsx |       window.localStorage.setItem(giveaway ? GIVEAWAY_PROMO_KEY : GIFT_PROMO_KEY, "1"); |       void GIFT_PROMO_KEY;
  * @mutate src/components/GiftGuidesPromo.tsx |   if (closed \|\| giftPromoOver(now)) return null; |   if (closed) return null;
  * @mutate src/components/GiftGuidesPromo.tsx |       <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: "hsl(var(--cat-tint-rose-fg))", | <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: "#b26862",
  * @mutate src/components/declutter/DeclutterBrowseEnd.tsx |       <GiftGuidesPromo where="declutter" />\n |

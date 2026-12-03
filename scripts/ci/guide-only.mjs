@@ -79,6 +79,8 @@ export const RIDE_ALONG = ["docs/**"];
  * More picked tests than this and one job would be slower than the six shards
  * (measured 2026-11-20: 2853 test files over 6 shards, about 475 each; the
  * shards of the newest green PR run took 10-16 min), so the whole suite runs.
+ * 12 shards since 2026-12-03 (owner 12-3, faster land checks), about 240 files
+ * each; the cap stays at 300 until a 12-shard run is measured.
  */
 export const MAX_FAST_TESTS = 300;
 

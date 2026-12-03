@@ -9,6 +9,12 @@
  * @mutate src/components/landing/HeroSection.tsx |                   name={SEARCH_PARAM} |
  * @mutate src/components/landing/FreshDeclutterStrip.tsx |             loading={firstRow ? "eager" : "lazy"} |             loading="lazy"
  * @mutate src/components/profile/profileLanding/SettingsSection.tsx | text-ds-13 lg:text-ds-16 font-semibold | text-ds-13 font-semibold
+ * @mutate src/components/landing/FreshDeclutterStrip.tsx | const FIRST_ROW = 2; | const FIRST_ROW = 6;
+ * @mutate src/components/landing/LandingProof.tsx | export const PROOF_RECORDED_AT = "2026-10-23"; | export const PROOF_RECORDED_AT = "2026-08-01";
+ * @mutate ios/App/App/es.lproj/InfoPlist.strings | "NSCameraUsageDescription" = | "NSCameraUsage" =
+ * @mutate ios/App/App.xcodeproj/project.pbxproj | fileRef = 0A1B2C3D4E5F600000000020 | fileRef = 0A1B2C3D4E5F600000000099
+ * @mutate ios/App/App.xcodeproj/project.pbxproj | path = es.lproj/InfoPlist.strings; | path = es.lproj/Missing.strings;
+ * @mutate src/components/landing/LiveJobsSection.tsx |         const { supabase } = await import("@/integrations/supabase/client"); |         const feeWaits = await feeCentsP; const { supabase } = await import("@/integrations/supabase/client");
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -48,6 +54,8 @@ const { esLanding } = await import("@/lib/i18n/esLanding");
 const { JOBS_SHELL } = await import("@/components/landing/LandingBrowseShell");
 const { default: HeroSection } = await import("@/components/landing/HeroSection");
 const { default: FreshDeclutterStrip } = await import("@/components/landing/FreshDeclutterStrip");
+const { FRESH_GRID } = await import("@/components/landing/FreshDeclutterSection");
+const { PROOF_RECORDED_AT } = await import("@/components/landing/LandingProof");
 
 const ROOT = process.cwd();
 const raw = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -158,6 +166,38 @@ describe("Q4-01 landing", () => {
     expect(live).toContain("fetchOnboardingFeeCents()");
   });
 
+  it("FTU-1691 speed: the landing's fee read runs beside the jobs read, never after it", () => {
+    const live = code("src/components/landing/LiveJobsSection.tsx");
+    const jobsRead = live.indexOf("readJobsAheadOfDb(LIVE_JOBS_SELECT");
+    expect(jobsRead).toBeGreaterThan(0);
+    const before = live.slice(0, jobsRead);
+    // The fee read starts before the jobs read is awaited...
+    expect(before).toContain("fetchOnboardingFeeCents()");
+    // ...and nothing waits on it until the jobs are back.
+    expect(before).not.toMatch(/await\s+(feeCentsP|fetchOnboardingFeeCents)/);
+    expect(live.slice(jobsRead)).toMatch(/await Promise\.all\(\[import\("@\/lib\/helprFlatFee"\), feeCentsP\]\)/);
+    // A failed fee read still leaves the jobs on screen.
+    expect(before).toMatch(/fetchOnboardingFeeCents\(\)\)\s*\.catch\(\(\) => null\)/);
+  });
+
+  it("FTU-0041: the dated proof card is no more than 90 days old", () => {
+    expect(PROOF_RECORDED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const recorded = new Date(`${PROOF_RECORDED_AT}T12:00:00Z`);
+    // The card's label names the same month and year as the record, in both languages.
+    const month = recorded.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    const year = String(recorded.getUTCFullYear());
+    expect(enLanding["landing.proof.doneOn"]).toBe(`Done on Helpr · ${month} ${year}`);
+    expect(esLanding["landing.proof.doneOn"]).toContain(year);
+    const ageDays = (Date.now() - recorded.getTime()) / 86_400_000;
+    expect(ageDays, "PROOF_RECORDED_AT is in the future").toBeGreaterThan(-1);
+    if (ageDays > 90) {
+      throw new Error(
+        `The landing proof card (LandingProof.tsx) shows a job from ${PROOF_RECORDED_AT}, ${Math.floor(ageDays)} days ago. ` +
+          "Swap in the newest real reviewed job, then update PROOF_RECORDED_AT and landing.proof.doneOn in both enLanding and esLanding.",
+      );
+    }
+  });
+
   it("FTU-0038 / FTU-0039 / FTU-0041 / V-054: Buy or sell speaks to buyers, payout timing is the real rule, the proof card is dated, no false 'near you'", () => {
     const how = code("src/components/landing/HowItWorksSection.tsx");
     for (const k of ["sell1Title", "sell1Desc", "sell2Title", "sell2Desc", "sell3Title", "sell3Desc"] as const) {
@@ -184,19 +224,23 @@ describe("Q4-01 landing", () => {
     expect(esLanding["landing.shell.jobsTitle"]).toBe("Trabajos abiertos en Luisiana");
   });
 
-  it("V-049: Popular on Declutter never shows a flat grey box: the couch placeholder sits under every photo, the first row loads at once", () => {
+  it("V-049: Popular on Declutter never shows a flat grey box: the couch placeholder sits under every photo, the phone's first row loads at once", () => {
     const item = (n: number, photo: string | null) => ({
       id: `i${n}`, title: `Item ${n}`, category: "furniture", condition_stars: 4, porch_ok: false,
       price_cents: 1000, current_price_cents: 1000, area_label: "Lafayette", photo, photoFull: photo,
     });
     const items = [item(1, null), ...Array.from({ length: 5 }, (_, i) => item(i + 2, `https://x.test/${i}.jpg`))];
     render(<MemoryRouter><FreshDeclutterStrip items={items} /></MemoryRouter>);
+    // The phone grid is 2 across, so "the first row" is two cards.
+    expect(FRESH_GRID).toMatch(/^grid grid-cols-2 /);
     const tiles = [...document.querySelectorAll("[data-item-card] > span:first-child")];
     expect(tiles.length).toBe(6);
     for (const t of tiles) expect(t.querySelector("[data-photo-placeholder]")).not.toBeNull();
     const imgs = [...document.querySelectorAll("[data-item-card] img")];
     expect(imgs.length).toBe(5);
-    for (const img of imgs) expect(img.getAttribute("loading")).toBe("eager");
+    // Card 1 has no photo; card 2 is the rest of the phone's first row (2 across), so its photo is eager. Cards 3 to 6
+    // are below the fold on a phone and stay lazy.
+    expect(imgs.map((img) => img.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy", "lazy", "lazy"]);
   });
 });
 
@@ -208,6 +252,45 @@ describe("Q4-136 App Store and iOS", () => {
     expect(plist).toContain("<string>Louisiana Helpr uses your photos when you pick them for a listing, your profile, a job or a message.</string>");
     expect(plist).toContain("Louisiana Helpr uses your location to show jobs and items near you.");
     expect(plist).not.toContain("including when your screen is off — until you mark yourself arrived");
+    // The app keeps UIBackgroundModes=location and never asks for Always, so this one prompt must say sharing goes on
+    // with the screen off.
+    expect(plist).toContain("only while you&apos;re on your way, even with the screen off, and stops when you arrive.");
+  });
+
+  it("FTU-0121: a Spanish iPhone gets the three prompts in Spanish, and an English one keeps English", () => {
+    const KEYS = ["NSCameraUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocationWhenInUseUsageDescription"];
+    const strings = (rel: string) => {
+      const out = new Map<string, string>();
+      for (const m of raw(rel).matchAll(/^"(\w+)"\s*=\s*"((?:[^"\\]|\\.)*)";\s*$/gm)) out.set(m[1], m[2]);
+      return out;
+    };
+    const es = strings("ios/App/App/es.lproj/InfoPlist.strings");
+    expect(es.get("NSCameraUsageDescription")).toBe("Louisiana Helpr usa su cámara para tomar fotos de sus artículos, su perfil y sus trabajos.");
+    expect(es.get("NSPhotoLibraryUsageDescription")).toBe("Louisiana Helpr usa sus fotos cuando las elige para un artículo, su perfil, un trabajo o un mensaje.");
+    expect(es.get("NSLocationWhenInUseUsageDescription")).toBe(
+      "Louisiana Helpr usa su ubicación para mostrar trabajos y artículos cerca de usted. Si toma un trabajo, comparte su ubicación con quien lo publicó solo mientras va en camino, aunque la pantalla esté apagada, y deja de compartirla cuando llega.",
+    );
+    // en.lproj equals Info.plist word for word, so a phone set to English then Spanish never falls to the Spanish file.
+    const plist = raw("ios/App/App/Info.plist");
+    const en = strings("ios/App/App/en.lproj/InfoPlist.strings");
+    for (const k of KEYS) {
+      const m = plist.match(new RegExp(`<key>${k}</key>\\s*<string>([^<]*)</string>`));
+      expect(m, k).not.toBeNull();
+      expect(en.get(k), k).toBe(m![1].replace(/&apos;/g, "'"));
+    }
+    // Registered in the App target: es is a known region, and the variant group is copied as a bundle resource.
+    const pbx = raw("ios/App/App.xcodeproj/project.pbxproj");
+    expect(pbx.match(/knownRegions = \(([^)]*)\)/)?.[1]).toMatch(/\bes,/);
+    const group = pbx.match(/(\w{24}) \/\* InfoPlist\.strings \*\/ = \{\s*isa = PBXVariantGroup;\s*children = \(([^)]*)\)/);
+    expect(group).not.toBeNull();
+    expect(group![2]).toMatch(/\/\* es \*\//);
+    expect(group![2]).toMatch(/\/\* en \*\//);
+    expect(pbx).toMatch(/path = es\.lproj\/InfoPlist\.strings;/);
+    expect(pbx).toMatch(/path = en\.lproj\/InfoPlist\.strings;/);
+    const buildFile = pbx.match(new RegExp(`(\\w{24}) /\\* InfoPlist\\.strings in Resources \\*/ = \\{isa = PBXBuildFile; fileRef = ${group![1]} `));
+    expect(buildFile).not.toBeNull();
+    const resources = pbx.match(/\/\* Resources \*\/ = \{\s*isa = PBXResourcesBuildPhase;[^}]*files = \(([^)]*)\)/);
+    expect(resources?.[1]).toContain(`${buildFile![1]} /* InfoPlist.strings in Resources */`);
   });
 
   it("FTU-1569: the App Store copy says when the card is charged, who a Helpr is, who pays, and that joining is free", () => {

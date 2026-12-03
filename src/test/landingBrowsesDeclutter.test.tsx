@@ -105,7 +105,7 @@ describe("the landing lets a guest browse Declutter (owner 11-04)", () => {
     expect(LANDING_CARD_PHOTO).toEqual({ width: 640, height: 800 });
     expect(cards.map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(items.slice(0, FRESH_DECLUTTER_LIMIT).map((i) => `/declutter/item/${i.id}`));
     expect(cards[0].querySelector("img")?.getAttribute("src")).toBe("https://cdn.invalid/item-1.webp");
-    // V-049 (fix queue 12-03): the first row (six from lg) loads at once, never a grey box while scrolled to.
+    // V-049 (fix queue 12-03): the phone's first row (two across) loads at once, never a grey box while scrolled to.
     expect(cards[0].querySelector("img")?.getAttribute("loading")).toBe("eager");
     expect(cards[2].querySelector("img")).toBeNull(); // no photo: the category icon tile, never a broken image
     const all = within(strip).getAllByRole("link", { name: /Shop Declutter/ });

@@ -34,8 +34,12 @@ export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: Brow
  * The Porch pickup tag shows only when the grid mixes porch and non-porch items (porchTagTellsApart), and the town
  * takes the condition's line. Type sizes: FRESH_TITLE / FRESH_TOWN / FRESH_PRICE.
  */
-/** V-049: the first row's photos (6 across from lg) load at once, not when scrolled to, so a full screen is never grey. */
-const FIRST_ROW = 6;
+/**
+ * V-049: the photos in the phone's first row (FRESH_GRID is 2 across on a phone) load at once, so the row a visitor
+ * reaches first is never grey. The rest stay lazy: on a phone they sit below the fold, and on a wide screen the browser
+ * still fetches a lazy photo well before it scrolls into view. The couch placeholder covers any photo still loading.
+ */
+const FIRST_ROW = 2;
 
 function FreshCard({ it, showPorch, firstRow }: { it: FreshItem; showPorch: boolean; firstRow: boolean }) {
   return (

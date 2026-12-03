@@ -74,7 +74,7 @@
 <key>NSFaceIDUsageDescription</key>
 	<string>Helpr uses Face ID to confirm it's you when you unlock the app and before sensitive actions like cashing out.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Louisiana Helpr uses your location to show jobs and items near you. If you take a job, it shares your position with the poster only while you&apos;re on your way, and stops when you arrive.</string>
+	<string>Louisiana Helpr uses your location to show jobs and items near you. If you take a job, it shares your position with the poster only while you&apos;re on your way, even with the screen off, and stops when you arrive.</string>
 	<!--
 	  Present for TWO reasons, neither of which is that the app requests Always.
 	  1. App Store Connect rejected build 7101 (v1.0.4) with ITMS-90683 for its

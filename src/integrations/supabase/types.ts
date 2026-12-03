@@ -17649,6 +17649,7 @@ export type Database = {
           created_at: string
           id: string
           reviewed_at: string
+          is_seed: boolean
           same_count: number
           status: string
           suggester_name: string
@@ -24044,6 +24045,7 @@ export type Database = {
           ai_flag_reason: string
           approved_items: number
           description: string
+          hold_reason: string
           is_seed: boolean
           item_id: string
           kind: string

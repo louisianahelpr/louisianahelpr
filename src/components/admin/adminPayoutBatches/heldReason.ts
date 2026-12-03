@@ -31,3 +31,6 @@ export function heldReasonWords(reason: string | null): string {
   }
   return detail ? `${words}. Detail: ${detail}` : `${words}.`;
 }
+
+/** SHO-456: the Held for review card's anchor, so the Shops queue can link straight to it (/admin?view=payouts#held-for-review). */
+export const HELD_FOR_REVIEW_ID = "held-for-review";

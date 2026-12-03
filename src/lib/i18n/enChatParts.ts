@@ -73,6 +73,22 @@ export const enChatParts = {
   "cp.ht.aboutMore": "About \u201c{title}\u201d and {n} more",
   "cp.ht.empty": "No messages yet. Say how you could get it.",
   "cp.ht.sellerHeading": "Buyers asking how to get an item",
+  // FTU-0821: the rest of the chat about getting an item (DeclutterHandoverTalk.tsx), in both languages.
+  "cp.ht.noWaySeller": "None of the ways this seller offers works for you here. Message the seller to work one out. Your checkout time waits while you talk (up to 3 days), and nobody gets a strike if you can't agree.",
+  "cp.ht.noWayGiver": "None of the ways this giver offers works for you here. Message the giver to work one out. Your checkout time waits while you talk (up to 3 days), and nobody gets a strike if you can't agree.",
+  "cp.ht.msgGiver": "Message the giver",
+  "cp.ht.opening": "Opening\u2026",
+  "cp.ht.listFailed": "We couldn't load your chats about getting items.",
+  "cp.ht.sellerRow": "A buyer can't use any way you offer. The chat is open until {when}.",
+  "cp.ht.openChat": "Open chat",
+  "cp.ht.notAvailable": "This chat isn't available. It may belong to another sale.",
+  "cp.ht.ruleBuyer": "Only you and the buyer can read this. Keep phone numbers, emails and payment out of the chat.",
+  "cp.ht.ruleSeller": "Only you and the seller can read this. Keep phone numbers, emails and payment out of the chat.",
+  "cp.ht.leak": "That looks like contact details or payment (\u201c{match}\u201d). This message won't send with it.",
+  "cp.ht.itemsFailed": "We couldn't load the items.",
+  "cp.ht.porchAsk": "Can the buyer pick it up from your porch? Add porch pickup and they can check out. You can't take it off later.",
+  "cp.ht.porchAdd": "Add porch pickup to {title}",
+  "cp.ht.porchAdded": "Porch pickup added. The buyer is told and has at least a day to check out.",
 } as const;
 
 addEnglish(enChatParts);

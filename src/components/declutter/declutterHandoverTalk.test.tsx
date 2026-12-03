@@ -10,11 +10,11 @@
  *   5. An ended chat keeps its history and has no message box.
  *
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const talkId = params.get("talk"); |   const talkId = params.get("chat");
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? "You" : `The ${other}`} | {mine ? "You" : m.sender_id}
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? tr("cp.ot.you") : theOther} | {mine ? tr("cp.ot.you") : m.sender_id}
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |     onError: (err) => toast.error(declutterErrorMessage(err)),\n  });\n  const t = talk.data?.talk; |     onError: () => toast.error("Something went wrong."),\n  });\n  const t = talk.data?.talk;
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {iAmSeller && !ended && <AddPorchPickup | {!ended && <AddPorchPickup
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {!ended && (\n              <form |             {(\n              <form
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |           {t && !ended && ( |           {t && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         {t && !ended && !talk.isError && ( |         {t && !talk.isError && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const ended = !!t && (t.closed_at !== null \|\| new Date(t.expires_at).getTime() <= Date.now()); |   const ended = false;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
@@ -100,10 +100,12 @@ describe("the handover chat", () => {
   it("shows the whole history oldest first as You and the other side, never a name or id", async () => {
     show();
     const list = await screen.findByRole("list", { name: "Messages" });
+    // FTU-0821: the order chat's look: a day divider, then each bubble with who and when on a line under it.
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toMatch(/^You · .*No spot near me\. Porch\?$/);
-    expect(items[1].textContent).toMatch(/^The seller · .*Sure, I'll add it\.$/);
+    expect(within(list).getAllByRole("separator")).toHaveLength(1);
+    expect(items[0].textContent).toMatch(/^No spot near me\. Porch\?You · .+$/);
+    expect(items[1].textContent).toMatch(/^Sure, I'll add it\.The seller · .+$/);
     expect(document.body.textContent).not.toContain(SELLER);
     expect(screen.getByText(/Only you and the seller can read this/)).toBeInTheDocument();
   });
@@ -143,7 +145,7 @@ describe("the handover chat", () => {
     expect(screen.getByText(/This chat has ended\./)).toBeInTheDocument();
     expect(screen.queryByLabelText("Message")).toBeNull();
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
-    // The footer Close and the sheet's X (every sheet has an X since LEAD-SHEET-X-ONLY, owner 10-31).
-    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(2);
+    // FTU-0821: one way to close, the sheet's X (as the order chat, audit 1122 #137); the footer Close is gone.
+    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
   });
 });

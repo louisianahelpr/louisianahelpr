@@ -6,9 +6,9 @@
  * continue_day_label in America/Chicago, the house style every other dated notice uses.
  * Reads the NEWEST definition of declutter_take_item (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
- * @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
- * @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql | v_title, v_price, v_by_words) END, | v_title, v_price, 'soon') END,
+ * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
+ * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
+ * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql | v_title, v_buyer_price, v_by_words) END, | v_title, v_buyer_price, 'soon') END,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -30,11 +30,12 @@ describe("F481: the reserved notice names the checkout deadline", () => {
     expect(take).toContain(
       `format('%s accepted your %s offer for "%s". Check out by %s to keep it: choose pickup or delivery, pick a day and time, and pay. Your card is not charged until you check out. If you miss it, the item goes back up for sale and that counts as a strike.',`,
     );
-    expect(take).toContain("v_price, v_title, v_by_words)");
+    // DEC-124 (fix queue 1203): the buyer is told the one price the app shows (v_buyer_price).
+    expect(take).toContain("v_buyer_price, v_title, v_by_words)");
     expect(take).toContain(
       `format('"%s" is in your cart for %s. Check out by %s to keep it. Your card is not charged until you check out. If you miss it, the item goes back up for sale and that counts as a strike.',`,
     );
-    expect(take).toContain("v_title, v_price, v_by_words) END,");
+    expect(take).toContain("v_title, v_buyer_price, v_by_words) END,");
     expect(take).not.toContain("Check out within 24 hours");
     expect(take).not.toContain("you get a strike");
   });

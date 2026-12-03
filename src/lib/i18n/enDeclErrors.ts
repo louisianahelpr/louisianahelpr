@@ -303,6 +303,7 @@ export const enDeclErrors = {
   "de.check": "Check the details: the title needs 3 to 80 characters and each field must be filled in.",
   // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522).
   "de.porch_photo_first": "Post the porch photo when you put it out. Without it the buyer couldn't pick it up.",
+  "de.floor_required": "Set a lowest price below your price first. Then we can answer offers for you.",
 } as const;
 
 addEnglish(enDeclErrors);

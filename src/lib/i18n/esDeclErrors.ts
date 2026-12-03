@@ -301,4 +301,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.check": "Revise los detalles: el título necesita de 3 a 80 caracteres y cada campo debe estar lleno.",
   // Fix queue 12-03 Q1-06 (DEC-156).
   "de.porch_photo_first": "Publique la foto del porche cuando lo deje afuera. Sin ella el comprador no podía recogerlo.",
+  "de.floor_required": "Primero fije un precio más bajo que su precio. Así podemos responder las ofertas por usted.",
 };

@@ -46,7 +46,9 @@ export function expiringJobCopy(title: string | null, waiting: number, when: "da
       : { title: "Your job expires soon", message: `${people} applied to ${what}. Pick someone before it expires tomorrow.` };
   }
   // F194 (owner UI audit 11-09, Part 3): the role is "Helpr"; no jargon ("visibility") and no "!".
-  return { title: "Your job expires soon", message: `${what} expires in less than 24 hours and nobody's been picked yet. Boost it so more Helprs see it.` };
+  // FTU-0244 (audit 12-03): never "Boost it". A Boost can't be bought in the iPhone app (create-boost-payment refuses
+  // platform 'ios'), so a phone user who tapped this push found no Boost anywhere. Sharing works on every device.
+  return { title: "Your job expires soon", message: `${what} expires in less than 24 hours and nobody's been picked yet. Share the link so more Helprs see it.` };
 }
 
 /** Pending applications per job, in one read. */

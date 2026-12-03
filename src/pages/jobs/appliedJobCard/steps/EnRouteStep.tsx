@@ -1,4 +1,8 @@
+import { useState } from "react";
+import { Clock } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { JobActionChip } from "@/components/job-card/JobActionRow";
+import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { DirectionsButton } from "../DirectionsButton";
 import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import type { HelperStepProps } from "./stepContract";
@@ -20,9 +24,14 @@ import type { HelperStepProps } from "./stepContract";
  * chips sit beside it. With four buttons at 375 the shell drops the chips to
  * icon-only; this step does not decide that.
  */
-export function EnRouteStep({ app, job, tracker, messageChip, exitChip, reportChip, sosChip, abortedNotice }: HelperStepProps) {
+export function EnRouteStep({ app, job, userId, tracker, messageChip, exitChip, reportChip, sosChip, abortedNotice }: HelperStepProps) {
   const showDirections = !!job.location?.trim();
+  // FTU-0517 (audit 12-03): "Running late" stayed on ConfirmedSection only, so it went away the moment the Helpr
+  // tapped "I'm on my way", which is when traffic happens. Same chip and sheet, until they arrive.
+  const [lateOpen, setLateOpen] = useState(false);
+  const canSayLate = !!job.customer_id && !job.helper_arrived_at;
   return (
+    <>
     <JobStepCard
       side="helper"
       step="en_route"
@@ -41,11 +50,16 @@ export function EnRouteStep({ app, job, tracker, messageChip, exitChip, reportCh
       actions={[
         reportChip,
         sosChip,
+        canSayLate ? <JobActionChip key="late" icon={Clock} label="Running late" tone="neutral" onClick={() => setLateOpen(true)} /> : null,
         showDirections ? <DirectionsButton key="directions" location={job.location} /> : null,
         messageChip,
         exitChip,
       ]}
       escape={abortedNotice}
     />
+    {canSayLate && job.customer_id && (
+      <RunningLateSheet open={lateOpen} onOpenChange={setLateOpen} jobId={job.id} posterId={job.customer_id} posterName={app.posterName ?? ""} userId={userId} />
+    )}
+    </>
   );
 }

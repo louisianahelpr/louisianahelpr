@@ -89,7 +89,8 @@ export function ChangeJobSheet({
           (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
         }}
       >
-        <SheetHero title="Change this job" />
+        {/* FTU-0394: the title says what the chip that opened it says. */}
+        <SheetHero title={t("jw.askNewDateTimeTitle")} />
         <p className="text-ds-13 text-muted-foreground">{[jobTitle, helperName, now].filter(Boolean).join(" · ")}</p>
         <div role="radiogroup" aria-label="What to change" className="mt-3 space-y-2">
           <button type="button" role="radio" aria-checked={choice === "time"} className={card(choice === "time")} onClick={() => setChoice("time")}>
@@ -116,6 +117,8 @@ export function ChangeJobSheet({
               {days.map((d) => (
                 <FilterChip key={d} size="tall" pressed={date === d} className="shrink-0" onClick={() => setDate(d)}>
                   {formatJobDate(d)}
+                  {/* FTU-0394: the job's own day is marked, so moving only the time is clear. */}
+                  {d === dateNeeded ? <span className="ml-1 text-ds-11 font-medium" data-current-day="">{t("jw.currentDay")}</span> : null}
                 </FilterChip>
               ))}
             </div>

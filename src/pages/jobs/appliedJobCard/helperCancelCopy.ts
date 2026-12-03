@@ -21,11 +21,38 @@ export function helperCancelCallout(
   if (start && start.getTime() - nowMs >= DAY_MS) {
     return CANCEL_OVER_24H_NOT_A_STRIKE;
   }
+  return strikeWouldSentence(priorStrikes) ?? CANCEL_LADDER_SENTENCE;
+}
+
+const CANCEL_LADDER_SENTENCE = `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
+
+/** JOB-431 / FTU-0531: which strike this one would be, from the Helpr's strikes on file; undefined while unknown. */
+export function strikeWouldSentence(priorStrikes?: number): string | undefined {
   if (priorStrikes === 0) return wordInLang("jw.strikeWould1", "Inside 24 hours this is your 1st reliability strike. Nothing happens yet, but a 2nd is a final warning.");
   if (priorStrikes === 1) return wordInLang("jw.strikeWould2", "This would be your 2nd strike: a final warning. A 3rd suspends your account for 7 days.");
   if (priorStrikes === 2) return wordInLang("jw.strikeWould3", "This would be your 3rd strike: your account is suspended for 7 days.");
   if (priorStrikes !== undefined && priorStrikes >= 3) return wordInLang("jw.strikeWould4", "This would restrict your account for 7 days while our team reviews it.");
-  return `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
+  return undefined;
+}
+
+/** FTU-0531: cancelling once the job is under way (helper_abort_job always files a strike). The count when it is
+ *  known, else the whole ladder; then why telling us beats going quiet. */
+export function activeCancelCallout(priorStrikes?: number): string {
+  return `${strikeWouldSentence(priorStrikes) ?? CANCEL_LADDER_SENTENCE} Telling us costs exactly the same as going quiet, and going quiet costs the person who posted it their whole day.`;
+}
+
+/** FTU-0531: a crew member leaving after accepting (helper_cancel_booking strikes only inside 24 hours of the start).
+ *  Inside 24 hours with the count known: which strike this would be. Otherwise the rule and the whole ladder. */
+export function crewLeaveCallout(
+  dateNeeded: string | null | undefined,
+  startTime: string | null | undefined,
+  nowMs: number,
+  priorStrikes: number | undefined,
+  lateLeaveRule: string,
+): string {
+  const start = jobStartDateTime(dateNeeded, startTime);
+  const inside = !start || start.getTime() - nowMs < DAY_MS;
+  return (inside ? strikeWouldSentence(priorStrikes) : undefined) ?? `${lateLeaveRule} — ${RELIABILITY_LADDER_SENTENCE}.`;
 }
 
 /** The count apply_job_denial_consequence escalates on: job_denial rows, an Elite-forgiven one excluded. */

@@ -8,6 +8,12 @@
  * @mutate src/components/jobConfirmationWords.ts | ${compactCountdown((deadlineMs - nowMs) / 60_000)} | ${Math.max(1, Math.round((deadlineMs - nowMs) / 3_600_000))}h
  * @mutate src/components/tracker/jobProgressState.ts |       return at(3, false, "Confirmed", helprSetOutLine(job, status, now), held); |       return atBy(3, false, "Confirmed", t("jl.waitConfirm", { name: otherLow }), t("jl.by", { when: posterBy }), held);
  * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   if (priorStrikes === 1) return | if (priorStrikes === 99) return
+ * @mutate src/components/schedule/ChangeJobSheet.tsx |         <SheetHero title={t("jw.askNewDateTimeTitle")} /> |         <SheetHero title="Change this job" />
+ * @mutate src/components/schedule/ChangeJobSheet.tsx |                   {d === dateNeeded ? <span | {d === "never" ? <span
+ * @mutate src/components/jobConfirmationWords.ts |     ? wordInLang("jw.helprWaitingNamed", | ? (() => "")("jw.helprWaitingNamed",
+ * @mutate src/pages/jobs/appliedJobCard/ActiveJobSection.tsx |           text: activeCancelCallout(priorStrikes), |           text: activeCancelCallout(undefined),
+ * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | Date.now(), priorStrikes, CREW_ACCEPT_COPY.lateLeaveStrike), | Date.now(), undefined, CREW_ACCEPT_COPY.lateLeaveStrike),
+ * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   return (inside ? strikeWouldSentence(priorStrikes) : undefined) | return (strikeWouldSentence(priorStrikes))
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -47,7 +53,10 @@ const { confirmationOpensClock } = await import("@/components/job-card/confirmat
 const { JobConfirmation } = await import("@/components/JobConfirmation");
 const { jobProgress } = await import("@/components/tracker/jobProgressState");
 const { useProfileSchedule } = await import("@/hooks/useProfileTabData");
-const { helperCancelCallout, countsTowardStrikes } = await import("@/pages/jobs/appliedJobCard/helperCancelCopy");
+const { helperCancelCallout, countsTowardStrikes, activeCancelCallout, crewLeaveCallout } = await import("@/pages/jobs/appliedJobCard/helperCancelCopy");
+const { usePriorStrikes } = await import("@/pages/jobs/appliedJobCard/usePriorStrikes");
+const { helprWaitingLead } = await import("@/components/jobConfirmationWords");
+const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
 const { enJobWorking } = await import("@/lib/i18n/enJobWorking");
 const { esJobWorking } = await import("@/lib/i18n/esJobWorking");
 const { enCardLines } = await import("@/lib/i18n/enCardLines");
@@ -230,6 +239,79 @@ describe("Q4-08 / Q4-117", () => {
     expect(all).toMatch(/cron\.schedule\('expire-offers-and-time-asks', '6-59\/10 \* \* \* \*',\s*\$c\$SELECT public\.cron_record_work\('expire-offers-and-time-asks', to_jsonb\(public\.expire_lapsed_offers_and_time_asks\(\)\)\);\$c\$\)/);
     expect(all).toMatch(/'offers', public\.expire_unanswered_offers\(\),\s*'direct_offers', public\.expire_pending_direct_offers\(\),\s*'time_asks', public\.expire_unanswered_schedule_changes\(\)\)/);
   });
+  it("FTU-0394 (review): the sheet's title is the chip's own words, and the job's own day is marked Current", () => {
+    sheet(new Date(2026, 9, 20, 12, 0), "2026-10-24", "15:00:00");
+    expect(screen.getByRole("heading", { name: enJobWorking["jw.askNewDateTimeTitle"] })).toBeInTheDocument();
+    expect(enJobWorking["jw.askNewDateTimeTitle"]).toBe("Ask for a new date or time");
+    expect(screen.queryByText("Change this job")).toBeNull();
+    const chips = [...screen.getByRole("group", { name: "New day" }).querySelectorAll("button")];
+    const marked = chips.filter((c) => c.querySelector("[data-current-day]"));
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toBe(chips[4]); // Oct 20 + 4 = the job's day, Oct 24
+    expect(marked[0].textContent).toMatch(/Current$/);
+    expect(marked[0].getAttribute("aria-pressed")).toBe("true");
+    expect(esJobWorking["jw.askNewDateTimeTitle"]).toBeTruthy();
+    expect(esJobWorking["jw.currentDay"]).toBeTruthy();
+  });
+
+  it("JOB-614 (review): the Helpr's 'not confirmed yet' lead is in the reader's language", async () => {
+    try {
+      expect(helprWaitingLead("Sam")).toBe("Sam hasn't confirmed yet. The job is still on unless they cancel");
+      expect(helprWaitingLead(null)).toBe("The person who posted it hasn't confirmed yet. The job is still on unless they cancel");
+      expect(enJobWorking["jw.helprWaitingNamed"]).toBe("{name} hasn't confirmed yet. The job is still on unless they cancel");
+      setLang("es");
+      await ensureLangLoaded();
+      expect(helprWaitingLead("Sam")).toBe("Sam todavía no ha confirmado. El trabajo sigue en pie a menos que lo cancele");
+      expect(helprWaitingLead(undefined)).toBe(esJobWorking["jw.helprWaitingPoster"]);
+      const src = blankSqlComments(readFileSync(join(process.cwd(), "src/components/JobConfirmation.tsx"), "utf8"));
+      expect(src).toContain("isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined");
+      expect(src).not.toMatch(/hasn't confirmed yet\. The job is still on unless they cancel/);
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("FTU-0531 (review): cancelling once under way, and a crew member leaving, say which strike it would be", async () => {
+    // Under way: helper_abort_job always files a strike. The count once read; the whole ladder until then.
+    expect(activeCancelCallout(0)).toBe(`${enJobWorking["jw.strikeWould1"]} Telling us costs exactly the same as going quiet, and going quiet costs the person who posted it their whole day.`);
+    expect(activeCancelCallout(2)).toMatch(/^This would be your 3rd strike: your account is suspended for 7 days\. Telling us/);
+    expect(activeCancelCallout(undefined)).toMatch(/^Cancelling a job you committed to counts as a reliability strike — .+\. Telling us costs/);
+    // Crew: helper_cancel_booking strikes only inside 24 hours.
+    const now = Date.UTC(2026, 9, 31, 12);
+    const rule = "Leaving a crew you accepted within 24 hours of the start counts as a reliability strike";
+    expect(crewLeaveCallout("2026-10-31", "18:00", now, 1, rule)).toBe(enJobWorking["jw.strikeWould2"]);
+    expect(crewLeaveCallout("2026-10-31", "18:00", now, 3, rule)).toBe(enJobWorking["jw.strikeWould4"]);
+    expect(crewLeaveCallout("2026-10-31", "18:00", now, undefined, rule)).toMatch(new RegExp(`^${rule} — `));
+    expect(crewLeaveCallout("2026-11-05", "18:00", now, 1, rule)).toMatch(new RegExp(`^${rule} — `)); // > 24 h: the rule, no count
+    // The count is read when the dialog opens, from the Helpr's own job_denial rows, an Elite-forgiven one left out.
+    tables.user_violations = [
+      { violation_type: "job_denial", action_taken: null },
+      { violation_type: "job_denial", action_taken: "forgiven_elite_shield" },
+      { violation_type: "job_denial", action_taken: "warning" },
+    ];
+    const closed = renderHook(() => usePriorStrikes(false, "me"));
+    expect(closed.result.current).toBeUndefined();
+    expect(calls.some((c) => c.table === "user_violations")).toBe(false); // nothing read until it opens
+    const open = renderHook(() => usePriorStrikes(true, "me"));
+    await waitFor(() => expect(open.result.current).toBe(2));
+    const read = calls.find((c) => c.table === "user_violations");
+    expect(read?.chain).toContainEqual(["eq", ["user_id", "me"]]);
+    expect(read?.chain).toContainEqual(["eq", ["violation_type", "job_denial"]]);
+    // Both dialogs use it.
+    const active = blankSqlComments(readFileSync(join(process.cwd(), "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx"), "utf8"));
+    expect(active).toContain("const priorStrikes = usePriorStrikes(abortOpen, userId);");
+    expect(active).toContain("text: activeCancelCallout(priorStrikes),");
+    const crew = blankSqlComments(readFileSync(join(process.cwd(), "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx"), "utf8"));
+    expect(crew).toContain("const priorStrikes = usePriorStrikes(cancelOpen, userId);");
+    expect(crew).toContain("text: crewLeaveCallout(job.date_needed, job.start_time, Date.now(), priorStrikes, CREW_ACCEPT_COPY.lateLeaveStrike),");
+  });
+
+  it("JOB-612 (review): On my way's refusal names the button as the card shows it", () => {
+    const body = fn("helper_mark_on_the_way");
+    expect(body).toContain(`HINT = 'Tap "Confirm you''ll be at the job" before heading out.'`);
+    expect(body).not.toMatch(/Confirm You''ll Be at the Job/);
+  });
+
   it("FTU-0242: the expired-job notice is titled 'Job expired', a paid job hears its money comes back, the link is the job page; SMS and Repost still match", () => {
     const src = readFileSync(join(process.cwd(), "supabase/functions/auto-expire-jobs/index.ts"), "utf8");
     const at = src.indexOf('title: "Job expired",\n        // Q2399');

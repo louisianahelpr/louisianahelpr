@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
 import { confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
-import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText } from "./jobConfirmationWords";
+import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
@@ -477,7 +477,7 @@ export function JobConfirmation({
   ) : null;
   const nudgeLine = showConfirmation && otherUnconfirmed && jobStatus === "accepted" ? (
     // The poster's one status line carries the Nudge (owner, 2026-10-21): "Waiting on Yusef to confirm, by Sat 7 AM · Nudge".
-    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? `${otherFirstName || "The person who posted it"} hasn't confirmed yet. The job is still on unless they cancel` : undefined} />
+    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
   ) : null;
   // The poster has answered: say what happens next, never a greyed future button (owner, 2026-10-21).
   // While the Helpr still owes theirs, the Nudge line above IS the status line ("Waiting on Yusef … · Nudge").

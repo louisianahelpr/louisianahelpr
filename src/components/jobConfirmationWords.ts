@@ -2,6 +2,7 @@
 import { FLEXIBLE_TIME_LABEL, confirmDeadlineMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { compactCountdown } from "@/components/job-card/DeadlineCountdown";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** How long until the job, for the confirm dialog. */
 export function confirmUrgencyText(hoursUntilJob: number): string {
@@ -37,4 +38,12 @@ export function confirmDeadlineSentence(dateNeeded: string, startTime: string | 
   return startTime
     ? `Confirm by ${when}${left}, or it's reposted to other Helprs.`
     : `Confirm by ${when}, the night before${left}, or it's reposted to other Helprs.`;
+}
+
+
+/** JOB-614: the Helpr confirmed, the poster has not. In the reader's language (jw.helprWaiting*), no period: " · Nudge" follows. */
+export function helprWaitingLead(otherFirstName: string | null | undefined): string {
+  return otherFirstName
+    ? wordInLang("jw.helprWaitingNamed", `${otherFirstName} hasn't confirmed yet. The job is still on unless they cancel`, { name: otherFirstName })
+    : wordInLang("jw.helprWaitingPoster", "The person who posted it hasn't confirmed yet. The job is still on unless they cancel");
 }

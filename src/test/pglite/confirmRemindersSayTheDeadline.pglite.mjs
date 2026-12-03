@@ -245,6 +245,18 @@ check("A JOB-612 (7) 'Time to head out' names I'm on my way", after.headOut.leng
 
 check("A FTU-0242 'Job expired' texts as a cancelled job, and old 'Job auto-cancelled' rows still do", after.smsExpired === "job_cancelled" && after.smsOld === "job_cancelled", `${after.smsExpired} / ${after.smsOld}`);
 
+// Q4-08 review (JOB-612/613/614/616, JOB-239): every notice these functions now write reads in Spanish
+// (noticeEs.ts's shapes), checked on the rows the migration actually wrote, not on hand-typed copies.
+const es = await import(new URL("../../../supabase/functions/_shared/noticeEs.ts", import.meta.url).href).catch(() => null);
+if (es) {
+  const written = ["lateHire", "posterDayBefore", "t12", "flex", "confirmReminder", "posterAtRepost", "helprReposted", "nudgeHelpr", "nudgePoster", "morning", "headOut"]
+    .flatMap((k) => after[k] ?? []);
+  const english = written.flatMap((r) => [r.title, r.message]).filter((t) => es.noticeInSpanish(t) === t);
+  check(`A Q4-08 review: all ${written.length} notices written (titles and messages) have a Spanish shape`, written.length >= 10 && english.length === 0, JSON.stringify(english));
+} else {
+  console.log("SKIP  the Spanish-shape check needs a Node that loads .ts (22.18+ or 24); the vitest guard noticesInSpanish covers the shapes");
+}
+
 await db.close();
 console.log(failures() ? `\n${failures()} FAILED` : "\nALL PASS");
 process.exit(failures() ? 1 : 0);

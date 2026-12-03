@@ -11,7 +11,8 @@ import { toast } from "sonner";
 import { hapticError, hapticLight } from "@/lib/haptics";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Textarea } from "@/components/ui/textarea";
-import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
+import { activeCancelCallout } from "./helperCancelCopy";
+import { usePriorStrikes } from "./usePriorStrikes";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
 import { report } from "@/lib/errorLogger";
 import type { TrackingData } from "@/components/JobTracking";
@@ -138,6 +139,7 @@ export function ActiveJobSection({
   // costs. The client only states it truthfully before the tap.
   const queryClient = useQueryClient();
   const [abortOpen, setAbortOpen] = useState(false);
+  const priorStrikes = usePriorStrikes(abortOpen, userId);
   // The SOS sheet lives HERE, not in its chip: the chip sits inside the row's
   // `More` panel, which unmounts when it closes (see SosShareButton).
   const [sosOpen, setSosOpen] = useState(false);
@@ -372,7 +374,8 @@ export function ActiveJobSection({
         description=""
         callout={{
           icon: CalendarX2,
-          text: `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}. Telling us costs exactly the same as going quiet, and going quiet costs the person who posted it their whole day.`,
+          // FTU-0531: which strike this would be, once the Helpr's strikes on file are read; the whole ladder until then.
+          text: activeCancelCallout(priorStrikes),
         }}
         primaryLabel={aborting ? "Sending…" : "Cancel job"}
         primaryTone="sienna"

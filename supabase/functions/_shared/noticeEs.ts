@@ -328,6 +328,30 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
   ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
   ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // Fix queue 1203 Q4-08 review (JOB-612, JOB-613, JOB-614, JOB-616, JOB-239, FTU-0242): the confirm, repost, start and
+  // expired notices as 20261203192005 and auto-expire-jobs now write them. The shapes above for their old words stay,
+  // for the rows already sent. {wd} {time} is the deadline as the server writes it, to_char(.., 'FMDy FMHH12:MI AM').
+  ["Job reposted", "Trabajo ofrecido de nuevo"],
+  ["Time to head out", "Hora de salir"],
+  ["Your Helpr didn't confirm", "Su Helpr no confirmó"],
+  ['"{q}" starts {date} at {time}. Tap to confirm you\'ll be there by {wd} {time2}, or the job is reposted to other Helprs.', '"{q}" empieza el {date} a las {time}. Toque para confirmar que va a ir antes del {wd} a las {time2}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['"{q}" starts {date}. Tap to confirm you\'ll be there by {wd} {time}, or the job is reposted to other Helprs.', '"{q}" empieza el {date}. Toque para confirmar que va a ir antes del {wd} a las {time}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['"{q}" starts {date} at {time}. Tap to confirm it\'s still on so {name} knows it\'s a go.', '"{q}" empieza el {date} a las {time}. Toque para confirmar que sigue en pie y que {name} sepa que va.'],
+  ['"{q}" starts {date}. Tap to confirm it\'s still on so {name} knows it\'s a go.', '"{q}" empieza el {date}. Toque para confirmar que sigue en pie y que {name} sepa que va.'],
+  ['"{q}" is tomorrow (any time) and {name} hasn\'t confirmed yet. Message {name} from the job. If {name} doesn\'t confirm by {wd} {time}, we\'ll repost your job so other Helprs can apply. No need to cancel.', '"{q}" es mañana (a cualquier hora) y {name} todavía no ha confirmado. Escríbale a {name} desde el trabajo. Si {name} no confirma antes del {wd} a las {time}, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.'],
+  ['"{q}" starts {date} at {time} and {name} hasn\'t confirmed yet. Message {name} from the job. If {name} doesn\'t confirm by {wd} {time2}, we\'ll repost your job so other Helprs can apply. No need to cancel.', '"{q}" empieza el {date} a las {time} y {name} todavía no ha confirmado. Escríbale a {name} desde el trabajo. Si {name} no confirma antes del {wd} a las {time2}, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.'],
+  // nudge_confirm writes "They" when the sender has no name to show: these two come before the {name} ones.
+  ['They asked you to confirm you\'ll be at "{q}". Confirm by {wd} {time}, or the job is reposted to other Helprs.', 'Le pidieron que confirme que va a ir a "{q}". Confirme antes del {wd} a las {time}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['They asked you to confirm "{q}" is still on. Next: tap Confirm it\'s still on so your Helpr knows to come.', 'Le pidieron que confirme que "{q}" sigue en pie. Siguiente: toque Confirmar que sigue en pie para que su Helpr sepa que debe ir.'],
+  ['{name} asked you to confirm you\'ll be at "{q}". Confirm by {wd} {time}, or the job is reposted to other Helprs.', '{name} le pidió que confirme que va a ir a "{q}". Confirme antes del {wd} a las {time}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['{name} asked you to confirm "{q}" is still on. Next: tap Confirm it\'s still on so {name2} knows to come.', '{name} le pidió que confirme que "{q}" sigue en pie. Siguiente: toque Confirmar que sigue en pie para que {name2} sepa que debe ir.'],
+  ['You didn\'t confirm "{q}" by {wd} {time}, so it was reposted to other Helprs. Don\'t go. No strike.', 'No confirmó "{q}" antes del {wd} a las {time}, así que se volvió a ofrecer a otros Helprs. No vaya. Sin falta.'],
+  ['Tap "Confirm you\'ll be at the job" on "{q}" by {wd} {time}, or the job is reposted to other Helprs.', 'Toque "Confirme que estará en el trabajo" en "{q}" antes del {wd} a las {time}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['{name} didn\'t confirm "{q}", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.', '{name} no confirmó "{q}", así que lo volvimos a ofrecer a otros Helprs. Su pago sigue retenido para la persona que contrate después. Si no contrata a nadie antes de la hora de inicio, se le devuelve.'],
+  ['You have a job today at {time}: "{q}". Confirm you\'ll be there by {time2}, or the job is reposted to other Helprs.', 'Tiene un trabajo hoy a las {time}: "{q}". Confirme que va a ir antes de las {time2}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
+  ['"{q}" starts in about {n} minutes. Head out now and tap I\'m on my way.', '"{q}" empieza en unos {n} minutos. Salga ahora y toque Voy en camino.'],
+  ['"{q}" expired: the start time passed with no Helpr hired. You can post it again anytime. Your card was not charged.', '"{q}" venció: pasó la hora de inicio sin contratar a un Helpr. Puede publicarlo de nuevo cuando quiera. No se le cobró a su tarjeta.'],
+  ['"{q}" expired: the start time passed with no Helpr hired. You\'ll get a separate notice showing what comes back to you. You can post it again anytime.', '"{q}" venció: pasó la hora de inicio sin contratar a un Helpr. Recibirá otro aviso con lo que se le devuelve. Puede publicarlo de nuevo cuando quiera.'],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -348,6 +372,9 @@ const TOKEN_RE: Record<string, string> = {
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+
+  // Q4-08 review: a deadline's weekday ("Thu", re-written "jue") and a second clock time in one notice.
+  wd: `(${Object.keys(DAYS).join("|")})`, time2: "(\\d{1,2}:\\d{2} [AP]M)",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
@@ -369,6 +396,7 @@ const NAME_WORDS: Record<string, string> = {
   "someone": "alguien",
   "a former member": "un exmiembro",
   "the seller": "el vendedor",
+  "your helpr": "su Helpr", // Q4-08 review: the confirm notices' fallback when the Helpr has no name to show
 };
 
 type Compiled = { re: RegExp; tokens: string[]; spanish: string };
@@ -403,6 +431,7 @@ export function noticeInSpanish(text: string): string {
     tokens.forEach((tok, i) => {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
       if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
+      if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
     });
     const out = spanish.replace(/\{([a-z0-9]+)\}/g, (all, tok: string, at: number) => {
       const v = vals[tok];

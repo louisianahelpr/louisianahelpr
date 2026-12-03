@@ -47,4 +47,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.strikeWould2": "Esta sería su 2.ª falta: un último aviso. La 3.ª suspende su cuenta por 7 días.",
   "jw.strikeWould3": "Esta sería su 3.ª falta: su cuenta queda suspendida por 7 días.",
   "jw.strikeWould4": "Esto restringiría su cuenta por 7 días mientras nuestro equipo la revisa.",
+  "jw.askNewDateTimeTitle": "Pedir otra fecha u hora",
+  "jw.currentDay": "Actual",
+  "jw.helprWaitingNamed": "{name} todavía no ha confirmado. El trabajo sigue en pie a menos que lo cancele",
+  "jw.helprWaitingPoster": "La persona que lo publicó todavía no ha confirmado. El trabajo sigue en pie a menos que lo cancele",
 };

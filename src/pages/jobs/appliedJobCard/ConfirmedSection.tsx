@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
-import { countsTowardStrikes, helperCancelCallout, helperCancelToast } from "./helperCancelCopy";
+import { helperCancelCallout, helperCancelToast } from "./helperCancelCopy";
+import { usePriorStrikes } from "./usePriorStrikes";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { MessageSquare, CalendarX2, CalendarClock, Clock } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
@@ -33,24 +34,8 @@ interface ConfirmedSectionProps {
 /** Confirmed: show tracking + message */
 export function ConfirmedSection({ app, job, userId, initialTracking, navigate }: ConfirmedSectionProps) {
   const [cancelOpen, setCancelOpen] = useState(false);
-  // JOB-431 / FTU-0531: which strike this cancel would be. Read when the sheet opens (the Helpr's own rows; the
-  // Warnings tab reads the same table). Until it answers, or if the read fails, the callout says the whole ladder.
-  const [priorStrikes, setPriorStrikes] = useState<number | undefined>(undefined);
-  useEffect(() => {
-    if (!cancelOpen) return;
-    let live = true;
-    void supabase
-      .from("user_violations")
-      .select("violation_type, action_taken")
-      .eq("user_id", userId)
-      .eq("violation_type", "job_denial")
-      .then(({ data, error }) => {
-        // A failed read keeps the full ladder sentence, which is still true; nothing to report to the Helpr.
-        if (!live || error || !data) return;
-        setPriorStrikes(data.filter(countsTowardStrikes).length);
-      });
-    return () => { live = false; };
-  }, [cancelOpen, userId]);
+  // JOB-431 / FTU-0531: which strike this cancel would be, read when the sheet opens (undefined: the whole ladder).
+  const priorStrikes = usePriorStrikes(cancelOpen, userId);
   // "Ask for a new date or time" sits under More on the Helpr's card (owner,
   // 2026-10-08), the same form the poster's row opens; only once accepted.
   const [askOpen, setAskOpen] = useState(false);

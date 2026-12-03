@@ -12,7 +12,8 @@ import { hasJobStarted } from "@/lib/dateUtils";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { arrivalVerdictMessage } from "@/lib/arrivalGate";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
-import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
+import { crewLeaveCallout } from "./helperCancelCopy";
+import { usePriorStrikes } from "./usePriorStrikes";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import {
@@ -102,6 +103,7 @@ export function CrewMemberSection({
   const { request: requestPermission } = usePermissionRationale();
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const priorStrikes = usePriorStrikes(cancelOpen, userId);
   // A Confirm recorded while payouts are not set up (pending_setup): the pop-up
   // takes them to Stripe, and the Confirm completes by itself after.
   const [setupMissing, setSetupMissing] = useState<AcceptMissing[] | null>(null);
@@ -408,7 +410,8 @@ export function CrewMemberSection({
                 ? undefined
                 : {
                     icon: CalendarX2,
-                    text: `${CREW_ACCEPT_COPY.lateLeaveStrike} — ${RELIABILITY_LADDER_SENTENCE}.`,
+                    // FTU-0531: inside 24 hours, which strike this would be once the count is read.
+                    text: crewLeaveCallout(job.date_needed, job.start_time, Date.now(), priorStrikes, CREW_ACCEPT_COPY.lateLeaveStrike),
                   }
             }
             primaryLabel={busy ? "Leaving…" : step === "confirm" ? "Turn down" : "Leave crew"}

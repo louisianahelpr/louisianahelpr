@@ -52,6 +52,10 @@ export const enJobWorking = {
   "jw.strikeWould2": "This would be your 2nd strike: a final warning. A 3rd suspends your account for 7 days.",
   "jw.strikeWould3": "This would be your 3rd strike: your account is suspended for 7 days.",
   "jw.strikeWould4": "This would restrict your account for 7 days while our team reviews it.",
+  "jw.askNewDateTimeTitle": "Ask for a new date or time",
+  "jw.currentDay": "Current",
+  "jw.helprWaitingNamed": "{name} hasn't confirmed yet. The job is still on unless they cancel",
+  "jw.helprWaitingPoster": "The person who posted it hasn't confirmed yet. The job is still on unless they cancel",
 } as const;
 
 addEnglish(enJobWorking);

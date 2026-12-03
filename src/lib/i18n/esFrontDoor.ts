@@ -298,4 +298,10 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.oauth.linkingOff": "Conectar {withP} a una cuenta existente aún no está activado. Su cuenta no cambió; inténtelo más tarde.",
   "fd.oauth.multiple": "Más de una cuenta de Helpr usa este correo, así que no pudimos saber cuál es la suya. Contacte a soporte de Helpr desde la página de Ayuda y lo resolveremos.",
   "fd.oauth.failed": "El inicio de sesión con {p} no funcionó. Inténtelo otra vez.",
+  "fd.sup.replyInApp": "Le respondemos en Mensajes (Louisiana Helpr Team) y por correo. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.replyToEmail": "Le respondemos por correo a {email}. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.sentBodyMember": "Nuestro equipo lo leerá y le contestará en Mensajes (Louisiana Helpr Team) y por correo. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.sentBodyGuest": "Le responderemos a {email}. ¿El correo está mal? Toque Enviar otro.",
+  "fd.sup.quickAnswers": "Encuentre respuestas rápidas en la Ayuda",
+  "fd.sup.orEmail": "O escríbanos a",
 };

@@ -326,4 +326,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ref.step2": "Lo escriben al registrarse, o dentro de los 7 días después de unirse",
   "ref.step3": "Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter",
   "ref.step4": "Cobre directamente a su cuenta de Stripe",
+  "acct.help.willReplyInApp": "Nuestro equipo lo leerá y le contestará en Mensajes (Louisiana Helpr Team) y por correo.",
 };

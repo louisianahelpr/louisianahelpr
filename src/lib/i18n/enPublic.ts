@@ -224,6 +224,12 @@ export const enPublic = {
   "ln.sessionLost": "You were signed out on this browser. Log back in and we'll take you right back to where you were.",
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",
+  "pub.town.free": "Posting is free and you set the price. Any service fee is shown before you pay.",
+  "pub.town.trust": "Payments go through Stripe, our payment company, and the Helpr is paid only after you approve the work. A real person answers if something goes wrong.",
+  "pub.town.safetyLink": "How we keep it safe",
+  "pub.sms.exampleTag": "Example",
+  "pub.sms.exampleBefore": "Example: the box before you tick it",
+  "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",
 } as const;
 
 addEnglish(enPublic);

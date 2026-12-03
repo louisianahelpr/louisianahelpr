@@ -121,7 +121,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     steps: [
       `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado), el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto y, en su primer trabajo pagado, ${SETUP_FEE_PHRASE_ES}.`,
       `En Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
-      "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y envíe el recibo. Si el error fue nuestro, se le devuelve todo.",
+      "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y díganos la fecha y el monto del recibo. Si el error fue nuestro, se le devuelve todo.",
     ],
   },
   {
@@ -131,6 +131,15 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
       "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
       "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
       "Si el vendedor no se presenta, reporte un problema desde el pedido antes de que la venta sea definitiva. El dinero sigue retenido mientras revisamos las dos partes, y si el vendedor no se presenta, se le devuelve todo a costa del vendedor.",
+    ],
+  },
+  {
+    id: "wheres-my-pay",
+    title: "¿Dónde está mi pago?",
+    steps: [
+      "Abra el trabajo en Trabajos › Trabajando. Si le pide terminar de configurar sus pagos, toque ese botón. Su pago espera hasta que Stripe tenga los datos de su banco.",
+      `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo apruebe, y su banco lo muestra en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. En Declutter, se le paga cuando la venta es final: 24 horas después de que el comprador toque Lo recibí, o unas 48 horas después de la entrega si no lo toca.`,
+      `¿No lo aprobaron ${APPROVAL_WINDOW_HOURS} horas después de que marcó el trabajo como terminado? Nuestro equipo interviene. ¿Sigue sin resolverse? Comuníquese con soporte abajo.`,
     ],
   },
 ];

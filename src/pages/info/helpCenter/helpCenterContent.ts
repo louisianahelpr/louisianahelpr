@@ -132,7 +132,8 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     steps: [
       `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added), Louisiana sales tax on the labor for taxable job types, and, on your first paid job, ${SETUP_FEE_PHRASE}.`,
       `On Declutter, the buyer pays the item price plus a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`,
-      "If the receipt doesn't match what you were told, contact support below with the receipt. If the mistake was ours, you get everything back.",
+      // FTU-1539: /support takes no attachment, so ask for the receipt's date and amount instead of the receipt.
+      "If the receipt doesn't match what you were told, contact support below and tell us the receipt's date and amount. If the mistake was ours, you get everything back.",
     ],
   },
   // Design audit areas 11-18 #10: every tile was about Jobs. Declutter's commonest problem, in the words of its own
@@ -144,6 +145,17 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
       "Open the order under Declutter › Buying. Every pickup or delivery happens within 7 days of paying.",
       "If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up at the seller's door or cancel the sale for a refund.",
       "If the seller doesn't show, report a problem from the order before the sale is final. The money stays held while we look at both sides, and a seller who doesn't show means everything back at the seller's cost.",
+    ],
+  },
+  // FTU-1536 (first-time audit 12-3): every tile was for someone who paid. A Helpr's or seller's commonest problem,
+  // pay that hasn't arrived, in the words of "When do I get paid?" and the Declutter order screens (dbuy.co.paidPickup).
+  {
+    id: "wheres-my-pay",
+    title: "Where's my pay?",
+    steps: [
+      "Open the job under Jobs › Working. If it says Finish payout setup, tap it. Your pay waits until Stripe has your bank details.",
+      `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it, and your bank shows it ${STANDARD_PAYOUT_WINDOW}. On Declutter, you're paid once the sale is final: 24 hours after the buyer taps I got it, or about 48 hours after the handoff if they don't.`,
+      `Not approved ${APPROVAL_WINDOW_HOURS} hours after you marked the job done? Our team steps in. Still stuck? Contact support below.`,
     ],
   },
 ];

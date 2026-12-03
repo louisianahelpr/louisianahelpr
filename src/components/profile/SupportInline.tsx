@@ -276,7 +276,8 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             {wordInLang("fd.sup.sentTitle", "Message sent")}
           </h1>
           <p className="font-sans max-w-sm" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
+            {/* FTU-0929: a member's answer lands in Messages first, then by email (admin-support-reply). */}
+            {wordInLang("acct.help.willReplyInApp", "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
           </p>
         </div>
         <Button variant="outline" onClick={reset}>

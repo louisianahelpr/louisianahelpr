@@ -203,4 +203,10 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "ln.sessionLost": "Se cerró su sesión en este navegador. Vuelva a iniciar sesión y le llevamos de vuelta a donde estaba.",
   "ln.inactivity": "Se cerró su sesión tras 30 minutos sin actividad. Vuelva a iniciar sesión para seguir donde se quedó.",
   "ln.fromSignup": "Si ese correo ya tiene una cuenta, inicie sesión abajo. ¿Olvidó su contraseña? Restablézcala y volverá a entrar.",
+  "pub.town.free": "Publicar es gratis y usted pone el precio. Cualquier cargo por servicio se muestra antes de pagar.",
+  "pub.town.trust": "Los pagos pasan por Stripe, nuestra compañía de pagos, y al Helpr se le paga solo después de que usted apruebe el trabajo. Una persona de verdad le contesta si algo sale mal.",
+  "pub.town.safetyLink": "Cómo cuidamos su seguridad",
+  "pub.sms.exampleTag": "Ejemplo",
+  "pub.sms.exampleBefore": "Ejemplo: la casilla antes de marcarla",
+  "pub.sms.exampleAfter": "Ejemplo: después de marcar la casilla, ya se puede tocar el botón Activar alertas por texto",
 };

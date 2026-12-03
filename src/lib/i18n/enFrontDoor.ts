@@ -322,6 +322,12 @@ export const enFrontDoor = {
   "fd.oauth.linkingOff": "Connecting {withP} to an existing account isn’t switched on yet. Your account is unchanged; try again later.",
   "fd.oauth.multiple": "More than one Helpr account uses this email, so we couldn’t tell which one is yours. Contact Helpr support from the Help page and we’ll sort it out.",
   "fd.oauth.failed": "{p} sign-in didn’t work — give it another try?",
+  "fd.sup.replyInApp": "We reply in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
+  "fd.sup.replyToEmail": "We reply by email to {email}. We usually answer within a few hours.",
+  "fd.sup.sentBodyMember": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
+  "fd.sup.sentBodyGuest": "We'll reply to {email}. Wrong address? Tap Send another.",
+  "fd.sup.quickAnswers": "Find quick answers in the Help center",
+  "fd.sup.orEmail": "Or email us at",
 } as const;
 
 addEnglish(enFrontDoor);

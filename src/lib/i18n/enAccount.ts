@@ -348,6 +348,7 @@ export const enAccount = {
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
   "ref.step4": "Cash out directly to your Stripe account",
+  "acct.help.willReplyInApp": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.",
 } as const;
 
 addEnglish(enAccount);

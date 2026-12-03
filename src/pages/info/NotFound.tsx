@@ -1,5 +1,6 @@
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { report } from "@/lib/errorLogger";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -7,6 +8,10 @@ import PublicLayout from "@/components/marketing/PublicLayout";
 import { setNotFoundPathname } from "@/hooks/useAppShellViewport";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import { Input } from "@/components/ui/input";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { heroSearchTargets } from "@/components/landing/heroSearch";
+import { suggestFor } from "@/lib/notFoundSuggest";
 
 /**
  * NotFound — the catch-all `path="*"` route.
@@ -19,7 +24,8 @@ import { useLanguage } from "@/lib/i18n/language";
  * how people actually arrive: a 404 is reached by a stale bookmark, a bad
  * external link, or a typo — the visitor's next move is usually "find the
  * real page", and the two CTAs on offer (back, home) cannot serve that.
- * Search, Jobs, Help and the footer's site map can. It was also the ONE
+ * What it draws for that (FTU-1123/FTU-1617, 12-3): a "Did you mean …?" link for a mistyped or cut-off address, a
+ * search box (jobs and Declutter, the landing's /search), a Jobs · Declutter · Gift guides row, and the footer. It was also the ONE
  * public route with bespoke chrome, so a wrong URL made the site look like
  * it had changed identity at the worst possible moment for trust.
  *
@@ -108,6 +114,12 @@ const NotFound = () => {
   useLanguage(); // re-render when the reader switches language or the Spanish words arrive
   const copy = notFoundCopy(location.pathname);
   const meant = useMemo(() => mangledLinkTarget(location.pathname, location.search), [location.pathname, location.search]);
+  // FTU-1123: a link to the page a mistyped or cut-off address most likely meant (never a redirect).
+  const didYouMean = useMemo(() => suggestFor(location.pathname), [location.pathname]);
+  // FTU-1617: the landing's search box, left empty (/search doesn't look in guides or pages, so the bad path is no help).
+  const { user } = useAuthReady();
+  const [query, setQuery] = useState("");
+  const searchLabel = w("hero.searchLabel", "Search jobs and Declutter");
 
   useEffect(() => {
     if (meant !== null) {
@@ -146,6 +158,13 @@ const NotFound = () => {
         <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body="">
           <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
           <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{copy.body}</p>
+          {didYouMean && (
+            <p className="mt-3 font-sans text-ds-15" style={{ color: "hsl(var(--ink-deep))" }} data-not-found-did-you-mean="">
+              {w("signup.didYouMean", "Did you mean")}{" "}
+              <Link to={didYouMean} className="font-semibold underline underline-offset-2">{`louisianahelpr.com${didYouMean}`}</Link>
+              {w("signup.didYouMeanEnd", "?")}
+            </p>
+          )}
           <div className="mt-6 flex flex-col items-center gap-3 w-full">
             {/* Audit 11-30 Low #61: one 48px "Go home", then one quiet link row, no "Go back" (five actions read as
                 a menu). F032 (owner UI audit 11-09) still holds: Jobs and Declutter are one tap away, and the guides
@@ -160,6 +179,30 @@ const NotFound = () => {
               <span aria-hidden className="text-muted-foreground">·</span>
               <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
             </nav>
+            <form
+              role="search"
+              aria-label={searchLabel}
+              className="relative w-full max-w-[360px] mt-1"
+              data-not-found-search=""
+              onSubmit={(e) => {
+                e.preventDefault();
+                const to = heroSearchTargets(query);
+                navigate(user ? to.signedIn : to.signedOut);
+              }}
+            >
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                maxLength={80}
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-12 rounded-full pl-10"
+              />
+            </form>
           </div>
         </div>
       </div>

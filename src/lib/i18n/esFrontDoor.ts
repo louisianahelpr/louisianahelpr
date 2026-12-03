@@ -309,4 +309,10 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.unsub.manageLink": "Perfil › Notificaciones",
   "fd.pend.step2OtherLead": "¿Lo abrió en otro dispositivo?",
   "fd.pend.step2OtherLink": "Inicie sesión aquí",
+  "fd.sup.replyInApp": "Le respondemos en Mensajes (Louisiana Helpr Team) y por correo. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.replyToEmail": "Le respondemos por correo a {email}. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.sentBodyMember": "Nuestro equipo lo leerá y le contestará en Mensajes (Louisiana Helpr Team) y por correo. Por lo general contestamos en unas pocas horas.",
+  "fd.sup.sentBodyGuest": "Le responderemos a {email}. ¿El correo está mal? Toque Enviar otro.",
+  "fd.sup.quickAnswers": "Encuentre respuestas rápidas en la Ayuda",
+  "fd.sup.orEmail": "O escríbanos a",
 };

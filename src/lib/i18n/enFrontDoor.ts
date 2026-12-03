@@ -335,6 +335,12 @@ export const enFrontDoor = {
   "fd.unsub.manageLink": "You › Notifications",
   "fd.pend.step2OtherLead": "Opened it on another device?",
   "fd.pend.step2OtherLink": "Log in here",
+  "fd.sup.replyInApp": "We reply in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
+  "fd.sup.replyToEmail": "We reply by email to {email}. We usually answer within a few hours.",
+  "fd.sup.sentBodyMember": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
+  "fd.sup.sentBodyGuest": "We'll reply to {email}. Wrong address? Tap Send another.",
+  "fd.sup.quickAnswers": "Find quick answers in the Help center",
+  "fd.sup.orEmail": "Or email us at",
 } as const;
 
 addEnglish(enFrontDoor);

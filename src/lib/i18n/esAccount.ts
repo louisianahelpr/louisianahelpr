@@ -387,4 +387,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.meetup": "en un lugar seguro",
   "ss.sellerDelivery": "el vendedor lo entrega",
   "ss.helprDelivery": "entrega con Helpr",
+  "acct.help.willReplyInApp": "Nuestro equipo lo leerá y le contestará en Mensajes (Louisiana Helpr Team) y por correo.",
 };

@@ -24,6 +24,26 @@ export async function askSupportAi(subject: string, message: string): Promise<st
   }
 }
 
+/** FTU-0948: the longest a sender waits on the AI before the ticket goes to the team anyway. */
+export const SUPPORT_AI_WAIT_MS = 6000;
+
+/** FTU-0948: askSupportAi, but no answer within `ms` means none (the ticket is sent as without AI). */
+export async function askSupportAiWithin(subject: string, message: string, ms = SUPPORT_AI_WAIT_MS): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), ms); });
+  try {
+    return await Promise.race([askSupportAi(subject, message), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** FTU-0948: topics only a person can handle, and a subject a screen filled in (Get help now, a suspension appeal). */
+const NO_AI_TOPICS: readonly string[] = ["report_someone", "login"];
+export function skipsAiCheck(topic: string, prefilledSubject: string): boolean {
+  return NO_AI_TOPICS.includes(topic) || prefilledSubject.trim().length > 0;
+}
+
 /**
  * Q2471 (4): the same ask, telling "no answer in the Help Center" (null) apart from "the helper could not be
  * reached" (an error, a rate limit, switched off). Never throws.

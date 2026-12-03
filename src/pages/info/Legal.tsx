@@ -498,7 +498,8 @@ const Legal = () => {
         <AppShell
           ref={scrollRef}
           header={statusBarCap}
-          reserveBottomNav={false}
+          // FTU-0937: signed in, MobileNav draws the dock on /legal (authPages); reserve its space like PublicLayout.
+          reserveBottomNav={!!user}
           className="bg-premium-page"
           contentClassName="bg-premium-page"
         >

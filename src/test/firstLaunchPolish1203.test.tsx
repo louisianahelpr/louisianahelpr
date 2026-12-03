@@ -61,7 +61,7 @@
  * Visual check 12-03 (the H squashed at 320, Declutter's desktop intro under the count row, the zero-jobs screen offering
  * posting twice and the desktop price line over zero jobs):
  * @mutate src/components/sections/AppTopBar.tsx | [&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""} | ${""}
- * @mutate src/lib/browseShellCards.mjs | class="helpr-emblem h-8 w-auto shrink-0 object-contain max-[359px]:hidden select-none" | class="helpr-emblem h-8 w-auto select-none"
+ * @mutate src/lib/browseShellCards.mjs | class="helpr-emblem h-8 w-auto shrink-0 max-[359px]:hidden select-none" style="object-fit:contain" | class="helpr-emblem h-8 w-auto select-none"
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |         <GuestIntro at="declutter" desktop />\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
@@ -287,8 +287,8 @@ describe("the end of a short guest list", () => {
   it("is lazy (out of the first-screen chunk), and zero jobs with no filter gets How it works too", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).not.toMatch(/import \{[^}]*\bGuestListEnd\b|import \{[^}]*\bGuestHowItWorks\b/);
-    expect(dg).toContain('const loadGuestListEnd = () => import("@/components/sections/GuestListEnd");');
-    expect(dg).toContain('const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => ({ default: m.GuestListEnd })), "GuestListEnd");');
+    expect(dg).toContain('const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));');
+    expect(dg).toContain('const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");');
     expect(dg).toMatch(/\{!isError && !filters\.hasFilters && \(\s*<div className=\{appLook \? feedBottomClass : undefined\}>\s*<Suspense fallback=\{null\}><GuestHowItWorks at="jobs" links=\{appLook\} \/>/);
   });
 });
@@ -439,7 +439,7 @@ describe("second review 12-03", () => {
     expect(d.container.querySelector(".invisible")).toBeNull();
     expect(code("src/pages/home/DashboardGuest.tsx")).toContain('const hidePriceLine = phase === "offline-empty" || (feedReady && filters.filteredJobs.length === 0);');
     expect(SHELL_GUEST_TABS_EMPTY_HTML).not.toBe(SHELL_GUEST_TABS_HTML);
-    expect(SHELL_GUEST_TABS_EMPTY_HTML).toContain(`[text-wrap:pretty] invisible">${GUEST_INTRO_EN.jobs}<`);
+    expect(SHELL_GUEST_TABS_EMPTY_HTML).toContain(`text-muted-foreground invisible" style="text-wrap:pretty">${GUEST_INTRO_EN.jobs}<`);
     const empty = browseShellHtml([], Date.parse("2026-12-03T00:00:00Z"));
     expect(empty).toContain("data-shell-empty");
     expect(empty).toContain(SHELL_GUEST_TABS_EMPTY_HTML);
@@ -521,9 +521,10 @@ describe("visual check 12-03", () => {
     const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
     const html = browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"), { src: "/h.webp", srcset: "/h.webp 1x" });
     const top = html.slice(html.indexOf("data-shell-phone-top"), html.indexOf('class="app-top-bar') + 2000);
-    const img = /<img [^>]*class="helpr-emblem[^"]*"/.exec(top)?.[0] ?? "";
+    const img = /<img [^>]*class="helpr-emblem[^>]*>/.exec(top)?.[0] ?? "";
     expect(img).toMatch(/\bshrink-0\b/);
-    expect(img).toMatch(/\bobject-contain\b/);
+    // object-contain as an inline style (same declaration), so /browse's inlined CSS stays under its cap.
+    expect(img).toContain('style="object-fit:contain"');
     expect(img).toContain("max-[359px]:hidden");
   });
 

@@ -37,9 +37,9 @@ const loadGuestJobPreview = () => loadModule(() => import("@/components/dashboar
 const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { default: m.GuestJobPreview } : untilReload())));
 // First launch 12-03: the end of the list (end card + text "How it works") loads after the list is on screen, so it
 // stays out of the first-screen chunk. optionalLazy (review 12-03): a failed load of this extra draws nothing instead of
-// replacing the whole page (job list included) with the error screen. Guard: src/test/firstLaunchPolish1203.test.tsx.
-const loadGuestListEnd = () => import("@/components/sections/GuestListEnd");
-const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => ({ default: m.GuestListEnd })), "GuestListEnd");
+// replacing the whole page (job list included) with the error screen; loadModule, as the loader above. Guard: src/test/firstLaunchPolish1203.test.tsx.
+const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
+const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
 const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";

@@ -424,21 +424,25 @@ export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
 
 // First launch 12-03: the guest screen's rows under the app bar, so the first job does not move when the app takes
 // over: the Jobs | Declutter tab row (GuestSectionSwitch: 44px, "Jobs" underlined, "Declutter" muted, "+ Post a job"
-// in SectionAddLink's tint look) and the two intro lines (GuestIntro). Same classes as those components; English only,
+// in SectionAddLink's tint look) and the two intro lines (GuestIntro). Same look as those components; English only,
 // aria-hidden, like the shell's other words. Guard: src/test/firstLaunchPolish1203.test.tsx.
-const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold rounded-sm";
+// CI 12-03: /browse's inlined CSS is capped at 6,000 B gz (MAX_BROWSE_INLINE_BYTES, never raised), so the declarations
+// only this overlay used are inline styles or svg sizes here (tint border/fill/text, intro padding, text-wrap, the H's
+// object-fit), and classes with no visible effect in this markup are left off (items-end and ml-auto in a two-child
+// justify-between row of equal 44px tabs; rounded-sm on tabs with no fill; ring/hover on an inert overlay). 6,005 -> 5,869 B gz.
+const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold";
 const SHELL_PLUS_SVG =
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>`;
 // mt-1: the page's row sits 4px under the 54px bar (PageScaffold tightPanelGap), so y58 here too.
 export const SHELL_GUEST_TABS_HTML =
   `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1">` +
-  `<div class="flex items-end gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
-  `<div class="ml-auto shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none border border-[hsl(var(--bark)/0.55)] bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))] ctl-tint-on-tint px-4 gap-1.5 font-semibold [&>svg]:w-[18px] [&>svg]:h-[18px] shrink-0">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
-  `<div data-shell-guest-intro="" class="py-2"><p class="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">Hire help, find work, or buy and sell in Louisiana.</p>` +
-  `<p class="text-ds-13 text-muted-foreground [text-wrap:pretty]">Each price is what the job pays. Tap one for details.</p></div>`;
+  `<div class="flex gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
+  `<div class="shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none ctl-tint-on-tint px-4 gap-1.5 font-semibold shrink-0" style="border:1px solid hsl(var(--bark)/.55);background-color:hsl(var(--bark)/.12);color:hsl(var(--bark))">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
+  `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Hire help, find work, or buy and sell in Louisiana.</p>` +
+  `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Each price is what the job pays. Tap one for details.</p></div>`;
 /** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
-const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground [text-wrap:pretty]">';
-export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground [text-wrap:pretty] invisible">');
+const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">';
+export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground invisible" style="text-wrap:pretty">');
 
 /**
  * First launch 12-03: the desktop page's rows between the "Jobs" title and the list (GuestIntroLines desktop, then
@@ -457,7 +461,7 @@ export const SHELL_GUEST_DESK_ROWS_HTML =
  */
 function shellPhoneTopHtml(emblem, empty = false) {
   const h = emblem
-    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 object-contain max-[359px]:hidden select-none" draggable="false">`
+    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 max-[359px]:hidden select-none" style="object-fit:contain" draggable="false">`
     : "";
   return (
     `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +

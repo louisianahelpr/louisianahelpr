@@ -18378,6 +18378,7 @@ export type Database = {
         Returns: Json
       }
       declutter_active_strike_count: { Args: { p_user_id: string }; Returns: number }
+      declutter_alert_held_listing: { Args: { p_item_id: string }; Returns: undefined }
       create_quote_request: {
         Args: {
           p_category: string
@@ -19652,6 +19653,10 @@ export type Database = {
         }[]
       }
       declutter_new_handover_code: { Args: never; Returns: string }
+      declutter_new_page_in_time: {
+        Args: { p_buyer: string; p_seller: string }
+        Returns: undefined
+      }
       declutter_notice_about: { Args: { p_order_id: string }; Returns: undefined }
       declutter_notice_names_item: {
         Args: {

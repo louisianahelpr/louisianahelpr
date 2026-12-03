@@ -5,7 +5,7 @@
  * visitor's More menu (L16), a heart that says its state (L17).
  *
  * @mutate src/components/profile/WarningsTab.tsx |         title={t("acct.warningsTitle")} |         title="Warnings and strikes"
- * @mutate src/pages/profile/BlockedPeopleTab.tsx |               ? t("acct.blockedSome") |               ? "They can't message you."
+ * @mutate src/pages/profile/BlockedPeopleTab.tsx | >{t("acct.blockedSome")}</p> | >They can't message you.</p>
  * @mutate src/components/profile/AccessibilityTab.tsx |   { value: "system", label: t("acct.matchPhone"), | { value: "system", label: "Auto",
  * @mutate src/components/profile/ShowInSearchSwitch.tsx | {t("acct.searchTitle")} | Show my profile in search engines
  * @mutate src/pages/user/VisitorProfileActions.tsx | <DropdownMenuItem onClick={onBlock} className="min-h-11"> | <DropdownMenuItem onClick={onBlock}>
@@ -20,7 +20,7 @@
  * @mutate src/pages/admin/AdminFrame.tsx |         title="Log out?" |         title="Sign out?"
  * @mutate src/lib/i18n/enScreens.ts | "profileGate.signOut": "Log out" | "profileGate.signOut": "Sign out"
  * @mutate src/components/help/HelpEntry.tsx |   if (onHelpScreen(pathname, search)) return null; |
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>
+ * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   return <WhatHappensList lines={WHAT_HAPPENS} extra={<DownloadFirst />} />; |   return <WhatHappensList lines={[...WHAT_HAPPENS, DOWNLOAD_LINE]} />;
  * @mutate src/components/profile/ProfileEditForm.tsx |             Neighbors read this on your public profile. | People read this when deciding who to hire.
  * @mutate src/components/profile/SettingsTab.tsx | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5 truncate" | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5"
@@ -87,10 +87,10 @@ describe("design audit area 09: the account screens follow the member's language
     await spanish();
     const { container } = renderAll();
     const text = container.textContent ?? "";
-    for (const english of ["Warnings and strikes", "Good standing", "of 3 strikes", "Color and text", "Color mode", "Light", "Dark", "Match phone", "Show my profile in search engines"]) {
+    for (const english of ["Warnings and strikes", "Account standing", "Good standing", "of 3 strikes", "Color and text", "Color mode", "Light", "Dark", "Match phone", "Show my profile in search engines"]) {
       expect(text, english).not.toContain(english);
     }
-    expect(text).toContain("Advertencias y faltas");
+    expect(text).toContain("Estado de su cuenta");
     expect(text).toContain("Color y texto");
     expect(text).toContain("Mostrar mi perfil en buscadores");
   });

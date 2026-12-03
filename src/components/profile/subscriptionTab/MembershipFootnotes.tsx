@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { Button } from "@/components/ui/button";
+import { Crown } from "lucide-react";
 
 /**
  * What /profile?tab=subscription shows in the store app, where memberships are
@@ -14,13 +15,21 @@ export function MembershipsUnavailable({ onBack }: { onBack: () => void }) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={wordInLang("acct.mb.title", "Membership")} onBack={onBack} />
-      <p className="text-ds-14 text-muted-foreground" data-testid="memberships-unavailable">
-        {wordInLang("acct.mb.unavailable", "Memberships aren't available right now.")}
-      </p>
-      {/* F097 (owner UI audit 11-09): the page was one line with no next step; it offers the way back to You. */}
-      <div>
+      {/* Fix queue 1203 V-412: the standard card with an icon, saying plainly that no membership is needed and that
+          this page charges nothing (it was one gray line on a blank page that hinted at a future charge). */}
+      <div className="rounded-2xl liquid-glass p-card flex flex-col items-start gap-3" data-memberships-card="">
+        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center" aria-hidden>
+          <Crown className="w-5 h-5 text-primary" />
+        </div>
+        <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))" }}>
+          {wordInLang("acct.mb.noneNeeded", "No membership needed")}
+        </h2>
+        <p className="text-ds-14 text-muted-foreground" data-testid="memberships-unavailable">
+          {wordInLang("acct.mb.noneNeededBody", "You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.")}
+        </p>
+        {/* F097 (owner UI audit 11-09): the page was one line with no next step; it offers the way back to You. */}
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onBack} data-testid="memberships-back-to-you">
-          {wordInLang("acct.mb.back", "Back to You")}
+          {wordInLang("acct.mb.backToAccount", "Back to my account")}
         </Button>
       </div>
     </ProfileTabBody>

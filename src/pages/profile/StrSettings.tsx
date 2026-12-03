@@ -38,6 +38,7 @@ import { ReadyTurnovers } from "./strSettings/ReadyTurnovers";
 import { ConnectionCard } from "./strSettings/ConnectionCard";
 import { AddCalendarForm, validateCleaningBudget } from "./strSettings/AddCalendarForm";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 
 // ---------------------------------------------------------------------------
@@ -295,7 +296,18 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                 variant="inline"
                 icon={CalendarDays}
                 title="Never scramble for a cleaner again"
-                body="Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post — so you can line someone up before the next guest arrives."
+                body={
+                  <>
+                    {wordInLang("acct.str.emptyBody", "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.")}
+                    {/* Fix queue 1203 V-411: cost, how it connects and what it never does, at body size above the button
+                        (it was one 12px line under it). A calendar link is all the add form takes (ical_url). */}
+                    <ul className="mt-3 space-y-1.5 text-left inline-block list-disc pl-5" data-str-promises="">
+                      <li>{wordInLang("acct.str.free", "Free to use. You only pay when you hire a cleaner.")}</li>
+                      <li>{wordInLang("acct.str.link", "You paste a calendar link from Airbnb or VRBO. We never ask for your Airbnb password.")}</li>
+                      <li>{wordInLang("acct.str.notPosted", "Nothing is posted until you post it yourself.")}</li>
+                    </ul>
+                  </>
+                }
                 action={
                   <BarkPillButton onClick={() => setAddOpen(true)}>
                     <Plus className="w-4 h-4 mr-1.5" />

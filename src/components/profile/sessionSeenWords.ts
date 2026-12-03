@@ -13,7 +13,8 @@ export function sessionSeenWords(opts: {
   isThisDevice: boolean;
   lastSeenAt: string | number | Date;
   ipAddress?: string | null;
-  count: number;
+  /** Fix queue 1203 V-404: Account and security no longer passes it ("31 sign-ins" read like a break-in). */
+  count?: number;
   now?: number;
 }): string {
   const now = opts.now ?? Date.now();
@@ -27,7 +28,7 @@ export function sessionSeenWords(opts: {
     lastSeen.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const parts = [opts.isThisDevice ? "Active now" : `Last seen ${when}`];
   if (opts.ipAddress) parts.push(opts.ipAddress);
-  if (opts.count > 1) parts.push(`${opts.count} sign-ins`);
+  if (opts.count !== undefined && opts.count > 1) parts.push(`${opts.count} sign-ins`);
   return parts.join(" · ");
 }
 

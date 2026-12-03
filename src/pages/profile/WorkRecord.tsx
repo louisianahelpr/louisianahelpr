@@ -343,7 +343,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       icon={<DollarSign className="w-4 h-4" />}
                       label="Total earnings"
                       value={`$${formatPriceExact(data.totalEarnings)}`}
-                      money
+                      money={data.totalEarnings > 0}
                     />
                     {/* Active Period — the months WORKED (`date_needed`), not
                         the months the jobs were posted in. `workDays` holds
@@ -576,19 +576,22 @@ interface StatBlockProps {
   icon: React.ReactNode;
   label: string;
   value: string;
+  /** Earnings above $0: shown in the brand colour. */
   money?: boolean;
 }
 
 function StatBlock({ icon, label, value, money = false }: StatBlockProps) {
   return (
     // Spec v2 rebuild (audit 2026-10-21): a plain label/value pair on the
-    // sheet, not a boxed tile with an uppercase tracked label. Money is rust.
+    // sheet, not a boxed tile with an uppercase tracked label.
     <div data-stat className="py-1">
       <div className="flex items-center gap-1.5 mb-0.5">
         <span style={{ color: "hsl(var(--bark))" }}>{icon}</span>
         <span className="text-ds-12 font-sans text-muted-foreground">{label}</span>
       </div>
-      <p className="text-ds-15 font-bold leading-tight tabular-nums" style={{ color: money ? "hsl(var(--accent-ink))" : "hsl(var(--ink-deep))" }}>
+      {/* Fix queue 1203 V-426: never the rust money colour (it read as money owed on a new account's $0). Brand
+          olive only for earnings above $0; otherwise the same dark text as every other figure. */}
+      <p className="text-ds-15 font-bold leading-tight tabular-nums" style={{ color: money ? "hsl(var(--primary))" : "hsl(var(--ink-deep))" }} data-stat-money={money ? "" : undefined}>
         {value}
       </p>
     </div>

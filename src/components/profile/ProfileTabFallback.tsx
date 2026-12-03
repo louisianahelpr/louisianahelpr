@@ -115,7 +115,7 @@ import { MEMBERSHIPS_HIDDEN_IN_THIS_APP } from "@/hooks/useMembershipsOn";
  *     and grows below, never collapses; it drew a screenful (744px) and
  *     collapsed 234-325px.
  */
-type Block = { h: number | "fill"; media?: number; /** The real block is a centred card this wide (px). */ maxW?: number };
+type Block = { h: number | "fill"; media?: number; /** The real block is a centred card this wide (px). */ maxW?: number; /** Fix queue 1203 V-434: that card starts at the left edge, not centred. */ start?: boolean };
 export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // Q2773 (loading-states refresh 2026-11-07 00:57Z, run 42302309191, 375, both test accounts): Available right now
   // 86, Show me in Helprs near you 102, Your weekly hours 636 (rowRect.h 915.6; landmarks show-near-you-row 165.9,
@@ -188,7 +188,7 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // member's history: the block reserves one screenful and a longer list grows below it (owner 09-19 ruling).
   receipts: [{ h: "fill" }],
   // Q2013: the real card is `w-full max-w-[420px]` centred, so at 1440 the bone is too (it drew the full column).
-  wrapped: [{ h: 333, maxW: 420 }],
+  wrapped: [{ h: 333, maxW: 720, start: true }],
   // You › Settings (board 52): Look, Your sections, Updates, Your account, More, Log out. Q1695: re-sized from the
   // loading-states refresh of 2026-11-02 01:07Z (bot PR #3963, 375, both test accounts): each group's height is
   // the gap between its heading and the next one's (12px section gap), Log out kept at 58. Look gained Language,
@@ -299,7 +299,7 @@ const ShapeBlock = ({ block, first }: { block: Block; first: boolean }) => {
       aria-hidden
       data-testid={testId}
       style={{ height, maxWidth: block.maxW }}
-      className={`rounded-2xl liquid-glass p-card space-y-3 overflow-hidden${block.maxW ? " w-full mx-auto" : ""}`}
+      className={`rounded-2xl liquid-glass p-card space-y-3 overflow-hidden${block.maxW ? (block.start ? " w-full" : " w-full mx-auto") : ""}`}
     >
       <Circles n={block.media ?? 0} />
       <Skeleton className="h-4 w-1/3 rounded" />

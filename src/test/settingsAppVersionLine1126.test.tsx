@@ -44,6 +44,7 @@ describe("Settings app version line (OTA)", () => {
 
   it("sits at the very bottom of Settings, after Log out", () => {
     const src = readFileSync(resolve(__dirname, "../components/profile/SettingsTab.tsx"), "utf8");
-    expect(src).toMatch(/testId="logout"[^]*?<\/section>\s*<AppVersionLine \/>\s*<\/ProfileTabBody>/);
+    // Fix queue 1203 V-320: Delete account sits between Log out and this line; the line is still the last thing.
+    expect(src).toMatch(/testId="logout"[^]*?<\/section>\s*\{\/\*[^]*?\*\/\}\s*\{onRequestDelete && \([^]*?\)\}\s*<AppVersionLine \/>\s*<\/ProfileTabBody>/);
   });
 });

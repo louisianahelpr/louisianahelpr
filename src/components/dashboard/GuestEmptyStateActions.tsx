@@ -30,7 +30,9 @@ export function GuestEmptyStateActions({
   /** J10: "Clear search" when only a typed search narrows the feed (browseEmptyCopy.ts). */
   clearLabel?: string;
   onNotify: () => void;
-  onHire: () => void;
+  /** Omitted in the app look (visual check 12-03): its tab row already carries "+ Post a job", so a second way to post
+   *  under "Nothing today" said it twice. Desktop keeps it. */
+  onHire?: () => void;
   /** Omitted while Declutter is closed to everyone (first launch 12-03 review): the link would offer a closed section. */
   onDeclutter?: () => void;
 }) {
@@ -73,9 +75,11 @@ export function GuestEmptyStateActions({
       >
         Notify me when work lands
       </Button>
-      <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
-        Or hire someone for a job
-      </Button>
+      {onHire && (
+        <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
+          Or hire someone for a job
+        </Button>
+      )}
       {onDeclutter && (
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
           Browse Declutter while you wait

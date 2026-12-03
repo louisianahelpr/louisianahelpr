@@ -62,7 +62,13 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
           <span className="h-11 w-11 shrink-0 flex items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
         </div>
       )}
-      tabs={desktop ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : (
+      // Visual check 12-03: a guest's desktop intro sits above the count row (DeclutterGuestHome), so its bones do too.
+      tabs={desktop ? (
+        <div>
+          {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}
+          <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />
+        </div>
+      ) : (
         <>
           {/* F153: a member's phone has the section tabs under the search; a guest's has none. index.html's copy
               (guestJoin) always draws the row, and its guest rule hides it (index.css, data-lh-declutter-guest). */}
@@ -79,7 +85,11 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
       {/* First launch 12-03: a guest's Browse opens with the two intro lines (GuestIntro in its `top` slot, every width).
           Static text, so drawn for real here, and the photos start where Browse puts them. index.html's copy draws them
           hidden, shown by the same phone-only guest rule as the row above. */}
-      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" inGapColumn /></div> : !hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop={desktop} inGapColumn />}
+      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" inGapColumn /></div> : !hasPersistedAuthToken() && !desktop && <GuestIntroLines at="declutter" inGapColumn />}
+      {/* Desktop guest: Browse's zero-height results anchor (data-browse-results-top) sits in this gap-4 column before the
+          photos, and with the intro gone from Browse's top slot nothing above it takes that gap back, so the bones keep
+          the same 16px under it (no jump when Browse arrives). */}
+      {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />}
       <DeclutterBrowseBones map={map} full={desktop && !map} />
     </SectionScreen>
   );

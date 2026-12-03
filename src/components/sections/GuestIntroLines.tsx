@@ -20,7 +20,8 @@ export const GUEST_INTRO_EN = {
  */
 export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapColumn = false, hidePriceLine = false }: {
   at: "jobs" | "declutter"; desktop?: boolean; jobsOnly?: boolean; inGapColumn?: boolean;
-  /** Jobs, phone: line 2 talks about prices, so it is `invisible` (its 19px kept, no shift) while no job is listed. */
+  /** Jobs: line 2 talks about prices, so it is `invisible` (its box kept, no shift) while no job is listed; on desktop
+   *  too since visual check 12-03 (it said "Each price is what the job pays." over zero jobs). */
   hidePriceLine?: boolean;
 }) {
   const lead = jobsOnly
@@ -32,7 +33,7 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
       : wordInLang("pub.guest.intro.declutter", GUEST_INTRO_EN.declutter);
     return (
       <p data-guest-intro="" className={`${inGapColumn ? "" : "mb-3 "}text-ds-15 text-muted-foreground`}>
-        <span className="font-semibold text-foreground">{lead}</span> {line}
+        <span className="font-semibold text-foreground">{lead}</span> {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line}
       </p>
     );
   }

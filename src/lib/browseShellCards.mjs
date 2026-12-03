@@ -445,12 +445,13 @@ export const SHELL_GUEST_DESK_ROWS_HTML =
 
 /**
  * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
- * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8).
+ * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8;
+ * hidden below 360px as AppTopBar's is, never squashed: visual check 12-03).
  * Below 900px only.
  */
 function shellPhoneTopHtml(emblem, empty = false) {
   const h = emblem
-    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto select-none" draggable="false">`
+    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 object-contain max-[359px]:hidden select-none" draggable="false">`
     : "";
   return (
     `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +

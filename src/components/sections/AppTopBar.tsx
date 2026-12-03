@@ -250,7 +250,9 @@ export function AppTopBar({
                   {/* First launch 12-03: a signed-out visitor's H never leads to the "Log in to see your Home" wall.
                       Phone web (backHome) has a landing page, so "/"; the app stays on /browse. Guard:
                       src/test/firstLaunchPolish1203.test.tsx. */}
-                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} />
+                  {/* Visual check 12-03 (problem 2): with the back arrow, a 320 row has no room for the H; it hides below
+                      360px (design rule 4: the logo shrinks first, by hiding, never squashed to ~10px wide). */}
+                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
                 </div>
               </>
             ) : title ? (

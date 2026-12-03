@@ -57,12 +57,17 @@ export function DeclutterGuestHome() {
     tabs: (
       // Owner 11-21 (header polish): the count, search, location and Filters on ONE centre line (items-center), with
       // the same 4px under them as above the hairline.
-      <div data-testid="section-tabs" data-guest-count-row="" className="flex items-center gap-1 pb-1 border-b border-border/60">
-        <p data-testid="browse-count-only" className="flex h-11 min-w-0 flex-1 items-center text-ds-15 font-semibold tabular-nums text-foreground">
-          {browse.count === undefined ? null : browse.count === 1 ? t("decl.results.one") : t("decl.results.many", { n: browse.count })}
-        </p>
-        {guestSell()}
-        {browse.end}
+      // Visual check 12-03 (problem 3): the intro sits where Jobs' does on desktop, under the title and above the count
+      // row (it sat under the row's hairline, just above the photos), with Jobs' 12px (mb-3) under it.
+      <div>
+        <GuestIntro at="declutter" desktop />
+        <div data-testid="section-tabs" data-guest-count-row="" className="flex items-center gap-1 pb-1 border-b border-border/60">
+          <p data-testid="browse-count-only" className="flex h-11 min-w-0 flex-1 items-center text-ds-15 font-semibold tabular-nums text-foreground">
+            {browse.count === undefined ? null : browse.count === 1 ? t("decl.results.one") : t("decl.results.many", { n: browse.count })}
+          </p>
+          {guestSell()}
+          {browse.end}
+        </div>
       </div>
     ),
   } : {
@@ -84,7 +89,7 @@ export function DeclutterGuestHome() {
         chrome={chrome}
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
-        top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}
+        top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /></div>}
         after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />}
       />
     </Suspense>

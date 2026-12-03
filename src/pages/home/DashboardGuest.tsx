@@ -266,7 +266,8 @@ const DashboardGuest = () => {
     {/* Review 12-03: the chip row owns its 8px under the tab row's hairline (design rule 5); nothing when no category is on. */}
     {appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} /></div>}
     {/* First launch 12-03: the intro sentence under the "Jobs" title on the web, above the count row. */}
-    {!appLook && <GuestIntro at="jobs" desktop />}
+    {/* Visual check 12-03: "Each price is what the job pays." is held invisible at zero jobs here too, as on a phone. */}
+    {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
       countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}
@@ -417,7 +418,7 @@ const DashboardGuest = () => {
                 onClearFilters={filters.clearFilters}
                 clearLabel={browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).clearLabel}
                 onNotify={() => navigate(NOTIFY_SIGNUP_URL)}
-                onHire={() => navigate("/post-job")}
+                onHire={appLook ? undefined : () => navigate("/post-job")}
                 onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}
               />
             }

@@ -13,8 +13,8 @@
  *   - ChecklistProgress draws its subtitle only when given, and Get started gives it.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
- * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop />} |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
+ * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />} |
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | {!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
  * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Each price is what the job pays. Tap one for details.", |   jobs: "Each price is what the job pays. Sign up to apply.",
  * @mutate src/components/sections/GuestHowItWorks.tsx |   const sides: Side[] = at === "jobs" ? (declutterClosed ? ["work", "hire"] : ["work", "hire", "sell"]) | const sides: Side[] = at === "jobs" ? ["work", "hire", "sell"]
  * @mutate src/components/sections/GuestHowItWorks.tsx |       {links && ( |       {true && (
@@ -22,7 +22,7 @@
  * @mutate src/components/sections/GuestListEnd.tsx |       {!filters.hasFilters && <GuestHowItWorks | {<GuestHowItWorks
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
- * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} /> | <HelprMark size="sm" emblemOnly to="/home" />
+ * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className= | <HelprMark size="sm" emblemOnly to="/home" className=
  * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 h-11 | text-ds-11 h-11
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
@@ -58,6 +58,16 @@
  * @mutate src/components/sections/GuestSectionSwitch.tsx |       <div className={`${ROW} ${className} border-transparent`} data-guest-section-switch-pending=""> |       <div className={`${ROW} ${className} invisible`} aria-hidden data-guest-section-switch-pending="">
  * @mutate src/components/sections/GuestListEnd.tsx |   if (!card && filters.hasFilters) return null;\n |
  * @mutate src/pages/home/DashboardGuest.tsx |       footer={footerNow \|\| footerShown} |       footer={footerNow}
+ * Visual check 12-03 (the H squashed at 320, Declutter's desktop intro under the count row, the zero-jobs screen offering
+ * posting twice and the desktop price line over zero jobs):
+ * @mutate src/components/sections/AppTopBar.tsx | [&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""} | ${""}
+ * @mutate src/lib/browseShellCards.mjs | class="helpr-emblem h-8 w-auto shrink-0 object-contain max-[359px]:hidden select-none" | class="helpr-emblem h-8 w-auto select-none"
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx |         <GuestIntro at="declutter" desktop />\n |
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
+ * @mutate src/pages/home/DashboardGuest.tsx | onHire={appLook ? undefined : () => navigate("/post-job")} | onHire={() => navigate("/post-job")}
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       {onHire && ( |       {true && (
+ * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line} | {line}
  * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
  * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
  * @mutate src/pages/home/DashboardGuest.tsx | <span className="min-[360px]:hidden [.senior-mode_&]:!inline"> | <span className="min-[360px]:hidden">
@@ -127,8 +137,8 @@ describe("the two intro lines", () => {
   it("sit in guest /browse (app look inside the scrolling list, desktop above the count row) and guest Declutter", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).toMatch(/<PullToRefreshWrapper[\s\S]*?className="flex-1 min-h-0 px-0 pt-0 pb-0"\s*>\s*(\{\s*\}\s*)?<GuestIntro at="jobs" hidePriceLine=\{hidePriceLine\} \/>\s*\{feedList\}/);
-    expect(dg).toMatch(/\{!appLook && <GuestIntro at="jobs" desktop \/>\}\s*(\{\s*\}\s*)?\{!appLook && <GuestBrowseHeaderRow/);
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}');
+    expect(dg).toMatch(/\{!appLook && <GuestIntro at="jobs" desktop hidePriceLine=\{hidePriceLine\} \/>\}\s*(\{\s*\}\s*)?\{!appLook && <GuestBrowseHeaderRow/);
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /></div>}');
   });
 
   it("are in the server shell (after the app bar, before the first card) and the loading frames", () => {
@@ -144,7 +154,7 @@ describe("the two intro lines", () => {
     expect(at).toBeLessThan(html.indexOf("data-feed-card"));
     expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/data-skeleton-section-switch=""><div className="h-11 \[\.senior-mode_&\]:h-12" \/><\/div>\s*<GuestIntroLines at="jobs" \/>/);
     expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<GuestIntroLines at="jobs" desktop />');
-    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<GuestIntroLines at="declutter" desktop={desktop} inGapColumn />');
+    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('!hasPersistedAuthToken() && !desktop && <GuestIntroLines at="declutter" inGapColumn />');
   });
 
   it("never say Sign up", () => {
@@ -271,7 +281,7 @@ describe("the end of a short guest list", () => {
 describe("the header", () => {
   it("the guest H goes to / with backHome (phone web) and /browse in the app; the members' H is unchanged", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
-    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : "\/browse"\} \/>/);
+    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : "\/browse"\} className=/);
     expect(bar.match(/<HelprMark size="sm" emblemOnly to="\/home" \/>/g) ?? []).toHaveLength(2);
   });
 
@@ -485,5 +495,63 @@ describe("second review 12-03", () => {
     expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain("!hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />");
     expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12">');
     expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters');
+  });
+});
+
+// Visual check 12-03 (~/.lh-shots/ftux-1203/first-launch-build, built branch at 375/320/1440): problems 2-4.
+describe("visual check 12-03", () => {
+  it("the guest H keeps its shape: never shrunk in the row, hidden below 360px beside the back arrow (page and shell)", () => {
+    const bar = code("src/components/sections/AppTopBar.tsx");
+    expect(bar).toContain('<HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />');
+    const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
+    const html = browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"), { src: "/h.webp", srcset: "/h.webp 1x" });
+    const top = html.slice(html.indexOf("data-shell-phone-top"), html.indexOf('class="app-top-bar') + 2000);
+    const img = /<img [^>]*class="helpr-emblem[^"]*"/.exec(top)?.[0] ?? "";
+    expect(img).toMatch(/\bshrink-0\b/);
+    expect(img).toMatch(/\bobject-contain\b/);
+    expect(img).toContain("max-[359px]:hidden");
+  });
+
+  it("desktop Declutter's intro sits above the count row, as Jobs' does (page and loading frame); the phone keeps it in top", () => {
+    const home = code("src/components/declutter/DeclutterGuestHome.tsx");
+    const intro = home.indexOf('<GuestIntro at="declutter" desktop />');
+    expect(intro).toBeGreaterThan(0);
+    expect(intro).toBeLessThan(home.indexOf("data-guest-count-row"));
+    expect(home).toContain('{!desktop && <GuestIntro at="declutter" inGapColumn />}');
+    expect(home.match(/<GuestIntro /g) ?? []).toHaveLength(2);
+    const sk = code("src/components/declutter/DeclutterSkeletons.tsx");
+    expect(sk).toMatch(/tabs=\{desktop \? \(\s*<div>\s*\{!hasPersistedAuthToken\(\) && <GuestIntroLines at="declutter" desktop \/>\}\s*<Skeleton className="h-11 w-full rounded-ds-md" aria-hidden \/>/);
+    expect(sk).toContain('{!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />}');
+    // Jobs' desktop intro has the same 12px under it.
+    const d = render(<GuestIntroLines at="declutter" desktop />);
+    expect(d.container.querySelector("p[data-guest-intro]")!.className).toMatch(/\bmb-3\b/);
+  });
+
+  it("zero jobs in the app look offers posting once (the tab row's + Post a job); desktop keeps 'Or hire someone'", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('onHire={appLook ? undefined : () => navigate("/post-job")}');
+    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn() };
+    render(<GuestEmptyStateActions {...props} />);
+    expect(screen.queryByText("Or hire someone for a job")).toBeNull();
+    expect(screen.getByText("Notify me when work lands")).toBeTruthy();
+    cleanup();
+    const onHire = vi.fn();
+    render(<GuestEmptyStateActions {...props} onHire={onHire} />);
+    fireEvent.click(screen.getByText("Or hire someone for a job"));
+    expect(onHire).toHaveBeenCalledTimes(1);
+  });
+
+  it("desktop zero jobs holds 'Each price is what the job pays.' invisible (box kept), as the phone does", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
+    const hidden = render(<GuestIntroLines at="jobs" desktop hidePriceLine />);
+    const span = hidden.container.querySelector("p[data-guest-intro] span.invisible");
+    expect(span?.textContent).toBe(GUEST_INTRO_EN.jobsDesk);
+    expect(hidden.container.querySelector("p[data-guest-intro]")!.textContent).toBe(`${GUEST_INTRO_EN.lead} ${GUEST_INTRO_EN.jobsDesk}`);
+    cleanup();
+    const shown = render(<GuestIntroLines at="jobs" desktop />);
+    expect(shown.container.querySelector(".invisible")).toBeNull();
+    cleanup();
+    // Declutter's line is never held.
+    const decl = render(<GuestIntroLines at="declutter" desktop hidePriceLine />);
+    expect(decl.container.querySelector(".invisible")).toBeNull();
   });
 });

@@ -322,9 +322,9 @@ describe("/help Declutter shipping answers follow the switch", () => {
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "What does the cancellation rate on a profile mean?", | q: "What is the cancellation rate?",
 describe("/help Common problems (F411)", () => {
   // Design audit areas 11-18 #10: Declutter's tile joined the four Jobs ones.
-  const TITLES = ["Cancel a job", "My Helpr did not show up", "I don't like the work", "I was charged too much", "My item never came"];
+  const TITLES = ["Cancel a job", "My Helpr did not show up", "I don't like the work", "I was charged too much", "My item never came", "Where's my pay?"];
 
-  it("five cards, the finding's words, each with exactly three steps that name a real control", () => {
+  it("six cards, the finding's words, each with exactly three steps that name a real control", () => {
     expect(COMMON_PROBLEMS.map((p) => p.title)).toEqual(TITLES);
     for (const p of COMMON_PROBLEMS) expect(p.steps).toHaveLength(3);
     const steps = Object.fromEntries(COMMON_PROBLEMS.map((p) => [p.title, p.steps.join(" ")]));
@@ -333,6 +333,7 @@ describe("/help Common problems (F411)", () => {
     expect(steps["I don't like the work"]).toContain("Something's not right");
     expect(steps["I was charged too much"]).toContain("Receipts");
     expect(steps["My item never came"]).toContain("Declutter › Buying");
+    expect(steps["Where's my pay?"]).toContain("Jobs › Working");
   });
 
   it("the row sits above the topics; a card opens its three steps, one card at a time; a search hides the row", () => {

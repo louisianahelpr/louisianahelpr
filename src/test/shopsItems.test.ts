@@ -279,8 +279,10 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
     // N3: new or removed photos drop the approval, as a word edit does.
     expect(flat(body("shop_item_photos_void_ai_check"))).toMatch(/UPDATE public\.shop_items SET admin_approved_at = NULL WHERE id = \(CASE WHEN TG_OP = 'DELETE' THEN OLD\.item_id ELSE NEW\.item_id END\)/);
     // The contact-leak refusals no longer point at a Message button (the Shops Message button item in docs/OPEN.md).
-    for (const fn of ["reject_contact_leak_in_shop_item", "reject_contact_leak_in_shop"]) {
-      expect(body(fn), fn).toContain("does not allow contact details in Shops.");
+    // Social pages (20261203192627, owner 12-03): the shop text refusal now points at the Social pages box instead.
+    for (const [fn, words] of [["reject_contact_leak_in_shop_item", "does not allow contact details in Shops."],
+      ["reject_contact_leak_in_shop", "Add your social pages under Social pages instead."]] as const) {
+      expect(body(fn), fn).toContain(words);
       expect(body(fn), fn).not.toMatch(/Message button/);
     }
   });

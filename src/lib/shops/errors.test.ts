@@ -14,7 +14,13 @@
  * @mutate src/lib/shops/errors.ts |   if (err instanceof ListingPhotoError && err.message) return err.message;\n | \n
  * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message; |   if (e.code === "23514" && /members reach you with the Message button/.test(message)) return message;
  * @mutate supabase/migrations/20261019072541_shops_faqs.sql | off your items; Louisiana Helpr does not allow contact details in Shops.'; | off your items; members reach you with the Message button.';
- * @mutate supabase/migrations/20261019072541_shops_faqs.sql | v_where \|\| '. Keep phone numbers, emails, websites and social accounts off your shop; Louisiana Helpr does not allow contact details in Shops.'; | v_where \|\| '. Keep phone numbers, emails, websites and social accounts off your shop; members reach you with the Message button.';
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | v_where \|\| '. Keep phone numbers, emails, websites and social accounts out of your shop''s text. Add your social pages under Social pages instead.'; | v_where \|\| '. Keep phone numbers, emails, websites and social accounts off your shop; members reach you with the Message button.';
+ *
+ *  4. Social pages (20261203192627, owner 12-03, no website box: Q3 no): the shop text refusal and both FAQ
+ *     refusals point at the Social pages box, and still show as the server wrote them.
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | ' in a question or answer. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' in a question or answer. Keep phone numbers, emails, websites and social accounts off your shop; Louisiana Helpr does not allow contact details in Shops.';
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | ' across your questions and answers. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' across your questions and answers. Add your website and social pages under Social pages instead.';
+ * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return message; |
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
@@ -50,6 +56,28 @@ describe("shopsErrorMessage", () => {
     }
     expect(shopsErrorMessage({ code: "23514", message: "new row violates check constraint" })).toBe(
       "Check the details: each field must be filled in.",
+    );
+  });
+
+  it("the shop text and FAQ refusals point at Social pages (no website, Q3 no) and show as written", () => {
+    const shop = leakSentence("reject_contact_leak_in_shop", "Social media handle detected", "about");
+    expect(shop).toBe(
+      "Social media handle detected in the about. Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.",
+    );
+    expect(shopsErrorMessage({ code: "23514", message: shop })).toBe(shop);
+    const faqWords = "Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.";
+    for (const [fn, lead] of [["shop_faq_clean_and_check", " in a question or answer. "], ["shop_faqs_check_joined", " across your questions and answers. "]] as const) {
+      const body = blankSqlComments(DEFS.get(fn)?.stmt ?? "");
+      const m = /MESSAGE = v_reason \|\| '((?:[^']|'')*)';/.exec(body);
+      expect(m, `${fn} raises a MESSAGE`).not.toBeNull();
+      const tail = m![1].replace(/''/g, "'");
+      expect(tail, fn).toBe(lead + faqWords);
+      const sentence = `Phone number detected${tail}`;
+      expect(shopsErrorMessage({ code: "23514", message: sentence }), fn).toBe(sentence);
+    }
+    // The item refusal keeps its wording (spec: item and chat wording stay as they are).
+    expect(leakSentence("reject_contact_leak_in_shop_item", "Website link detected", "description")).toMatch(
+      /off your items; Louisiana Helpr does not allow contact details in Shops\.$/,
     );
   });
 

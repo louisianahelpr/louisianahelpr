@@ -327,6 +327,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
   ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
   ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
+  // as written. Wording from the build spec's EN / ES copy. ──
+  ["We took a link off your shop", "Quitamos un enlace de tu tienda"],
+  ["We took links off your shop", "Quitamos enlaces de tu tienda"],
+  ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
+  ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
 ];
 
 const MONTHS: Record<string, string> = {

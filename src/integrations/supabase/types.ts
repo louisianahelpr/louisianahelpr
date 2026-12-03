@@ -14649,6 +14649,44 @@ export type Database = {
           },
         ]
       }
+      shop_link_removals: {
+        Row: {
+          id: string
+          kind: string
+          reason: string
+          removed_at: string
+          removed_by: string | null
+          shop_id: string
+          url: string
+        }
+        Insert: {
+          id?: string
+          kind: string
+          reason: string
+          removed_at?: string
+          removed_by?: string | null
+          shop_id: string
+          url: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          reason?: string
+          removed_at?: string
+          removed_by?: string | null
+          shop_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_link_removals_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_order_delivery_addresses: {
         Row: {
           buyer_id: string
@@ -15564,12 +15602,14 @@ export type Database = {
           delivers: boolean
           delivery_fee_cents: number
           delivery_radius_miles: number
+          facebook_url: string | null
           handover_mode: string
           helpr_delivery: boolean
           hidden_at: string | null
           hidden_by: string | null
           hidden_reason: string | null
           id: string
+          instagram_url: string | null
           is_seed: boolean
           name: string
           offers_quotes: boolean
@@ -15584,6 +15624,7 @@ export type Database = {
           sos_verified_at: string | null
           sos_verified_by: string | null
           storefront: boolean
+          tiktok_url: string | null
           updated_at: string
         }
         Insert: {
@@ -15597,12 +15638,14 @@ export type Database = {
           delivers?: boolean
           delivery_fee_cents?: number
           delivery_radius_miles?: number
+          facebook_url?: string | null
           handover_mode?: string
           helpr_delivery?: boolean
           hidden_at?: string | null
           hidden_by?: string | null
           hidden_reason?: string | null
           id?: string
+          instagram_url?: string | null
           is_seed?: boolean
           name: string
           offers_quotes?: boolean
@@ -15617,6 +15660,7 @@ export type Database = {
           sos_verified_at?: string | null
           sos_verified_by?: string | null
           storefront?: boolean
+          tiktok_url?: string | null
           updated_at?: string
         }
         Update: {
@@ -15630,12 +15674,14 @@ export type Database = {
           delivers?: boolean
           delivery_fee_cents?: number
           delivery_radius_miles?: number
+          facebook_url?: string | null
           handover_mode?: string
           helpr_delivery?: boolean
           hidden_at?: string | null
           hidden_by?: string | null
           hidden_reason?: string | null
           id?: string
+          instagram_url?: string | null
           is_seed?: boolean
           name?: string
           offers_quotes?: boolean
@@ -15650,6 +15696,7 @@ export type Database = {
           sos_verified_at?: string | null
           sos_verified_by?: string | null
           storefront?: boolean
+          tiktok_url?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -23731,6 +23778,8 @@ export type Database = {
         Args: { p_item_id: string; p_variant_id: string }
         Returns: number
       }
+      shop_link_normalize: { Args: { p_kind: string; p_raw: string }; Returns: string }
+      shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
       shop_link_visible: { Args: { p_shop_id: string }; Returns: boolean }
       shop_local_today: { Args: never; Returns: string }
       shop_lock_open_charged_order: {
@@ -24122,9 +24171,15 @@ export type Database = {
       shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
       shops_my_talks: { Args: never; Returns: Json }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
+      shops_admin_clear_links: {
+        Args: { p_kind: string; p_reason: string; p_shop_id: string }
+        Returns: number
+      }
       shops_admin_reported: {
         Args: { p_ids: string[] }
         Returns: {
+          facebook_url: string
+          instagram_url: string
           is_seed: boolean
           kind: string
           label: string
@@ -24133,6 +24188,7 @@ export type Database = {
           shop_hidden: boolean
           shop_id: string
           status: string
+          tiktok_url: string
         }[]
       }
       shops_admin_set_hidden: {
@@ -24331,6 +24387,10 @@ export type Database = {
       }
       shops_set_hours: { Args: { p_hours: Json }; Returns: number }
       shops_set_my_faqs: { Args: { p_faqs: Json }; Returns: number }
+      shops_set_my_links: {
+        Args: { p_facebook: string; p_instagram: string; p_tiktok: string }
+        Returns: Json
+      }
       shops_set_paused: { Args: { p_paused: boolean }; Returns: boolean }
       shops_set_item_at_buyer: {
         Args: { p_at_buyer: boolean; p_item_id: string }

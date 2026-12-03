@@ -388,6 +388,8 @@ function shopsErrorWords(err: unknown): string {
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
+  // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
+  if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return message;
   if (e.code === "23514") return "Check the details: each field must be filled in.";
   return GENERIC;
 }

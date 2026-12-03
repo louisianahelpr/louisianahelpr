@@ -100,6 +100,8 @@ export const enJobLines = {
   // Audit 11-21 (L28): a full sentence, with its full stop.
   "jl.approveLate": "You can still approve. Helpr support will check in, and your payment stays held.",
   "jl.approveLateShort": "you can still approve; Helpr support will check in",
+  // JOB-256 (12-03): on the way with no position on the tracking row, the poster is told why there is no map.
+  "jl.nowNotSharing": "{name} isn't sharing their location right now.",
 } as const;
 
 addEnglish(enJobLines);

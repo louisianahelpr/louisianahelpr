@@ -83,6 +83,10 @@ export function OnTheWayNow({ job, helperFirst, trackingStatus = null }: { job: 
           <p className="text-ds-13 text-muted-foreground">{t("jl.nowConfirmNote")}</p>
         </>
       ) : null}
+      {/* JOB-256 (12-03): on the way, the tracking row read, and no position on it: say why there is no map. */}
+      {!arrived && job.helper_on_the_way_at && pos.isSuccess && (p == null || p.latitude == null || p.longitude == null) && (
+        <p data-not-sharing="" className="text-ds-13 text-muted-foreground">{t("jl.nowNotSharing", { name })}</p>
+      )}
       {mapped && (
         <div data-on-the-way-map="" className="overflow-hidden rounded-2xl">
           <Suspense fallback={null}>

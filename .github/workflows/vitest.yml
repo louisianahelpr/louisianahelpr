@@ -87,8 +87,9 @@ jobs:
   # `Vitest unit tests` job below, the branch-protection check name, only
   # reports whether every shard passed. A shard that fails, is cancelled or is
   # skipped fails the check: it never reads as green.
+  # 12 shards (owner 12-3, faster land checks; public repo so runners are free)
   vitest-shard:
-    name: Vitest shard ${{ matrix.shard }}/6
+    name: Vitest shard ${{ matrix.shard }}/12
     needs: scope
     if: ${{ !cancelled() && needs.scope.outputs.guide_only != 'true' }}
     runs-on: ubuntu-latest
@@ -96,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
     steps:
       - name: Checkout
@@ -156,7 +157,7 @@ jobs:
         # `--passWithNoTests` would mask "I deleted every test" bugs, so
         # we deliberately do NOT pass it.
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
-        run: npx vitest run --reporter=default --shard=${{ matrix.shard }}/6
+        run: npx vitest run --reporter=default --shard=${{ matrix.shard }}/12
 
       - name: Run the tests that read the changed docs
         if: ${{ steps.scope.outputs.docs_only == 'true' && matrix.shard == 1 }}
@@ -267,7 +268,8 @@ jobs:
     # 11:02-11:32Z, last test output 11:30Z), and shards 2-4 took 21-28 min.
     # More shards, not a longer limit: the same suite in six slices, as the
     # Vitest shards have it.
-    name: Coverage shard ${{ matrix.shard }}/6
+    # 12 shards (owner 12-3, faster land checks; public repo so runners are free)
+    name: Coverage shard ${{ matrix.shard }}/12
     # Not in the merge queue: the floor is not a required check, and the PR before
     # it and the push after it both run it. The coverage shards (20-30 min each
     # with four, 2026-11-22) would be the largest part of every queue entry.
@@ -276,13 +278,13 @@ jobs:
     needs: scope
     if: ${{ !cancelled() && github.event_name != 'merge_group' && needs.scope.outputs.guide_only != 'true' }}
     runs-on: ubuntu-latest
-    # 30: a sixth of the suite under coverage (2026-11-22; a quarter outgrew it)
+    # 30: a twelfth of the suite under coverage (2026-12-03; a sixth took 16-28 min)
     # plus install, with headroom.
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
     steps:
       - name: Checkout
@@ -325,7 +327,7 @@ jobs:
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         id: shard_cov
         continue-on-error: true
-        run: npx vitest run --reporter=dot --reporter=blob --outputFile.blob=coverage-blobs/blob-${{ matrix.shard }}-6.json --coverage --testTimeout=60000 --shard=${{ matrix.shard }}/6
+        run: npx vitest run --reporter=dot --reporter=blob --outputFile.blob=coverage-blobs/blob-${{ matrix.shard }}-12.json --coverage --testTimeout=60000 --shard=${{ matrix.shard }}/12
 
       # Fails closed: a shard that wrote no blob (it crashed before reporting)
       # must never merge into a partial, lower coverage figure. The test
@@ -336,20 +338,20 @@ jobs:
           TESTS_OUTCOME: ${{ steps.shard_cov.outcome }}
         run: |
           echo "coverage shard test run outcome: $TESTS_OUTCOME"
-          test -s coverage-blobs/blob-${{ matrix.shard }}-6.json
+          test -s coverage-blobs/blob-${{ matrix.shard }}-12.json
 
       - name: Upload blob
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-blob-${{ matrix.shard }}
-          path: coverage-blobs/blob-${{ matrix.shard }}-6.json
+          path: coverage-blobs/blob-${{ matrix.shard }}-12.json
           retention-days: 3
           if-no-files-found: error
 
   coverage:
     # The check name stays "Coverage floor" (scripts/land-queue.mjs gates on
-    # it). It merges the six coverage shards' blobs and floors the whole suite.
+    # it). It merges the twelve coverage shards' blobs and floors the whole suite.
     name: Coverage floor
     needs: [scope, coverage-shard]
     if: ${{ always() && github.event_name != 'merge_group' }}
@@ -413,11 +415,11 @@ jobs:
           merge-multiple: true
           path: coverage-blobs
 
-      - name: All six blobs arrived
+      - name: All twelve blobs arrived
         if: ${{ steps.scope.outputs.docs_only != 'true' && needs.scope.outputs.guide_only != 'true' }}
         run: |
           ls -l coverage-blobs
-          test "$(ls coverage-blobs/blob-*-6.json | wc -l)" -eq 6
+          test "$(ls coverage-blobs/blob-*-12.json | wc -l)" -eq 12
 
       - name: Merge shard coverage
         if: ${{ steps.scope.outputs.docs_only != 'true' && needs.scope.outputs.guide_only != 'true' }}

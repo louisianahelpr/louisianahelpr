@@ -287,6 +287,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   purge_old_seed_data: "cleanup",
   quote_job_funded_hires_quoter: "alerts",
   refuse_short_notice_job: "safety-skip",
+  refuse_short_notice_job_move: "safety-skip", // JOB-053 (20261203212205): a job posted by an is_seed test account is not judged on a move, as on insert
   rentals_public_listing_visible: "hides",
   report_continue_day_missed: "alerts", // owner #4 (20261108214605): a seed job or seed/test party never alerts the admins
   report_stale_dispute_settlement_claim: "alerts",

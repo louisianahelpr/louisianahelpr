@@ -379,6 +379,8 @@ export interface UseJobSubmitParams {
   uploadAndAttachScopeVideo: (jobId: string) => Promise<void>;
   /** jobs_poster_fee is on for this poster (owner 2026-10-18); absent = off. */
   posterFeeOn?: boolean;
+  /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
+  goToPaidJob?: (jobId: string) => void;
 }
 
 export function useJobSubmit(params: UseJobSubmitParams) {
@@ -540,9 +542,15 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   };
   usePageRestored(backFromCheckout);
   // The app's checkout sheet closed (JOB-096): a fresh tick of the box before paying again, as after a failed hand-off.
-  const onCheckoutSheetClosed = () => {
+  // openExternalUrl's onReturn is a refetch, not "cancelled": a poster who paid and tapped Done before the helpr://
+  // bounce came back here with the job looking unpaid, and a second press posted job #2 behind a new checkout. So the
+  // job this sheet was paying for is read, and a paid (or held) one goes to its payment-success page instead.
+  const onCheckoutSheetClosed = (jobId: string) => {
     backFromCheckout();
     setConfirmed(false);
+    void jobIsFunded(jobId).then((funded) => {
+      if (funded === true) params.goToPaidJob?.(jobId);
+    });
   };
   /**
    * Q267 — ONE post attempt, however many times the poster presses.
@@ -1197,7 +1205,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // Show the blocking overlay before the redirect so the user can't
       // re-tap submit during the navigation delay on slow networks.
       setRedirecting(true);
-      await openExternalUrl(paymentUrl, onCheckoutSheetClosed);
+      await openExternalUrl(paymentUrl, () => onCheckoutSheetClosed(jobId));
       // Handed off: the next press is a new post, not a retry of this one.
       // Cleared only AFTER the redirect opened: if openExternalUrl throws, the
       // catch below keeps this attempt, so the retry pays for the same job

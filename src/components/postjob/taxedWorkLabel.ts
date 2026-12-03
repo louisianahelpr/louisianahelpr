@@ -10,7 +10,7 @@ const TAXED_KIND_WORK: Record<string, string> = {
 /**
  * What the checkout's tax note says is taxed: a taxed category names itself
  * ("Auto Repair is taxable labor"); otherwise the poster's tax_kind answer does.
- * `subject` opens the ZIP-pending note: "This category" or "This job".
+ * `byCategory` picks the ZIP-pending note's subject ("This category" or "This job", dictionary words since JOB-094).
  *
  * Moved from CheckoutStep: the note was hardcoded to "Assembly" until
  * 2026-09-04, though TAXABLE_CATEGORIES covered more than assembly, so a
@@ -21,7 +21,9 @@ const TAXED_KIND_WORK: Record<string, string> = {
 export function taxedWork(category: string, categoryLabel: string, taxKind: string | null) {
   const byCategory = TAXABLE_CATEGORIES.has(category);
   return {
-    subject: byCategory ? "This category" : "This job",
+    byCategory,
+    /** The tax_kind the work words come from ("item_repair" when the answer names none); null for a taxed category. */
+    kind: byCategory ? null : taxKind && Object.prototype.hasOwnProperty.call(TAXED_KIND_WORK, taxKind) ? taxKind : "item_repair",
     work: byCategory ? categoryLabel : TAXED_KIND_WORK[taxKind ?? ""] ?? "Fixing an item",
   };
 }

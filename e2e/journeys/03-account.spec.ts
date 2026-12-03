@@ -513,7 +513,7 @@ test(j8, async ({ browser, request, journey }) => {
     ["/profile?tab=settings", /^Account and security/, "Account Security"],
     ["/profile?tab=settings", /^Color and text/, "Color and text"],
     ["/profile?tab=settings", /^Legal/, "Legal"],
-    ["/profile?tab=settings", /^Warnings and strikes/, "Warnings"],
+    ["/profile?tab=settings", /^Account standing/, "Warnings"],
   ] as const) {
     await test.step(`${heading} opens`, async () => {
       await page.goto(from);

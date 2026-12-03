@@ -98,7 +98,9 @@ describe("Settings › Blocked people", () => {
   it("says how to block someone when the list is empty", async () => {
     db.blocks = [];
     renderTab();
-    expect(await screen.findByText(/You haven't blocked anyone/)).toBeTruthy();
+    // Fix queue 1203 V-341: the empty card says where the menu is and what a block does.
+    expect(await screen.findByText(/If someone makes you uncomfortable, open their profile, tap the three dots/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "No one blocked" })).toBeTruthy();
   });
 });
 

@@ -152,7 +152,9 @@ function ShareJobPhotosRow({ profile }: { profile: Profile | null }) {
     <Row
       testId="share-job-photos"
       label={SHARE_JOB_PHOTOS_LABEL}
-      sub="Before and after photos may show what Helprs do. Faces and addresses are hidden."
+      // Fix queue 1203 V-321: says where the photos go (the Terms "Photos from jobs" clause: website, social media, ads).
+      // The label stays SHARE_JOB_PHOTOS_LABEL: the Terms and Privacy policy name the switch by it.
+      sub="We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names."
       right={<Switch checked={on} disabled={saving} onCheckedChange={(v) => void change(v)} aria-label={word(SHARE_JOB_PHOTOS_LABEL)} />}
     />
   );
@@ -175,7 +177,7 @@ export function SettingsTab({
   profile: Profile | null;
   onSelectTab: (key: string) => void;
   onRequestLogout: () => void;
-  /** Board 120: Delete account sits at the foot of Your account (its dialog does the warning). */
+  /** Fix queue 1203 V-320: Delete account is the last row on the page, below Log out (its dialog does the warning). */
   onRequestDelete?: () => void;
   onBack: () => void;
 }) {
@@ -195,7 +197,7 @@ export function SettingsTab({
   const word = useSettingsWord();
 
   return (
-    <ProfileTabBody>
+    <ProfileTabBody narrow>
       <ProfileTabHeader title={word("Settings")} onBack={onBack} />
 
       <Group title="Look">
@@ -246,6 +248,8 @@ export function SettingsTab({
       <Group title="Your account">
         {/* Only what Edit profile can change (app audit A3-C4: the name is shown there, not editable). Guard: src/test/settingsProfileHintMatchesForm.test.ts. */}
         <Row testId="profile" label={TAB_TITLES.profile} sub="Photo, about you, what you help with" onClick={() => onSelectTab("profile")} />
+        {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
+        <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}
         {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} />}
         {/* Board 120: the row shows what is true now (your email and how you
@@ -258,8 +262,8 @@ export function SettingsTab({
         {idOn && profile && profile.is_seed !== true && ["verified", "checking", "with_team"].includes(identityView(profile.idv_status)) && (
           <Row testId="id" label="ID" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
         )}
-        <Row testId="warnings" label={TAB_TITLES.warnings} sub="Your account standing" onClick={() => onSelectTab("warnings")} />
-        {onRequestDelete && <Row testId="delete-account" label="Delete account" sub="Permanent" danger onClick={onRequestDelete} />}
+        {/* Fix queue 1203 V-319: "Account standing" (TAB_TITLES), a calm name for a new member; strikes are named only on the page it opens. */}
+        <Row testId="warnings" label={TAB_TITLES.warnings} sub="Warnings show here if you ever get one" onClick={() => onSelectTab("warnings")} />
       </Group>
 
       {/* Design audit area 09 M5: one Privacy group (the search-engine switch was hidden in the profile link panel,
@@ -299,6 +303,12 @@ export function SettingsTab({
       <section className="liquid-glass overflow-hidden">
         <Row testId="logout" label="Log out" onClick={onRequestLogout} right={<span />} />
       </section>
+      {/* Fix queue 1203 V-320: Delete account is the last thing on the page, set apart below Log out with no card. */}
+      {onRequestDelete && (
+        <div className="pt-4" data-settings-delete-foot="">
+          <Row testId="delete-account" label="Delete account" sub="Permanent" danger onClick={onRequestDelete} />
+        </div>
+      )}
       <AppVersionLine />
     </ProfileTabBody>
   );

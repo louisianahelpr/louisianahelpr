@@ -18,7 +18,7 @@ export const enAccount = {
   "acct.blockedTitle": "Blocked people",
   "acct.blockedLoadFailed": "We couldn't load the people you blocked.",
   "acct.blockedSome": "They can't message you or apply to your jobs, and you won't see their messages, applications or profile.",
-  "acct.blockedNone": "You haven't blocked anyone. You can block someone from the menu on their profile.",
+  "acct.blockedNone": "If someone makes you uncomfortable, open their profile, tap the three dots (⋮), then Block user. They can't message you, apply to your jobs or offer you a job, and we won't tell them.",
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
   "acct.unblockName": "Unblock {name}",
@@ -30,7 +30,7 @@ export const enAccount = {
   "acct.matchPhone": "Match phone",
   "acct.dark": "Dark",
   // Warnings and strikes
-  "acct.warningsTitle": "Warnings and strikes",
+  "acct.warningsTitle": "Account standing",
   "acct.banned": "Account banned",
   "acct.bannedBody": "Permanently banned due to policy violations.",
   "acct.suspended": "Suspended",
@@ -351,6 +351,23 @@ export const enAccount = {
   // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
   "gc.shopDeclutter": "Shop Declutter",
   "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
+  // Fix queue 1203 Q4-07 / Q4-115.
+  "acct.help.replyWhere": "A real person will reply in your Inbox here and by email, usually within a few hours.",
+  "acct.help.orEmail": "Or email us:",
+  "acct.blockedEmptyTitle": "No one blocked",
+  "acct.blockedReport": "Report a safety problem",
+  "acct.str.emptyBody": "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.",
+  "acct.str.free": "Free to use. You only pay when you hire a cleaner.",
+  "acct.str.link": "You paste a calendar link from Airbnb or VRBO. We never ask for your Airbnb password.",
+  "acct.str.notPosted": "Nothing is posted until you post it yourself.",
+  "acct.mb.noneNeeded": "No membership needed",
+  "acct.mb.noneNeededBody": "You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.",
+  "acct.mb.backToAccount": "Back to my account",
+  "acct.wrapped.jobsDone": "jobs done",
+  "acct.wrapped.people": "people worked with",
+  "acct.wrapped.earned": "earned",
+  "sec.whereLoggedIn": "Where you're logged in",
+  "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
 } as const;
 
 addEnglish(enAccount);

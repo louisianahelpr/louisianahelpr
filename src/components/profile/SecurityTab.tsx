@@ -489,10 +489,11 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-              {t("sec.sessions")}
+              {/* Fix queue 1203 V-404: plain words, and the last-active time only (no sign-in counts). */}
+              {t("sec.whereLoggedIn")}
             </h2>
             <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {t("sec.sessionsBody")}
+              {t("sec.whereLoggedInBody")}
             </p>
           </div>
         </div>
@@ -566,7 +567,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                       className="text-ds-11 font-sans mt-0.5"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress, count: group.count }), lang)}
+                      {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress }), lang)}
                     </p>
                   </div>
                 </div>

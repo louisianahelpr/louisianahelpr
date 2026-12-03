@@ -123,9 +123,12 @@ export function YourActivity() {
                     F260a (11-14): wrapped once its count came in, it grew its row 24 px under the reader at 360-390
                     (cwv-lab 375: 0.0114 of /profile's 0.1518). A tile that can carry a count keeps room for two lines
                     on a phone (2 x line-height 1.5 = 3em); from sm up the longest one fits on one line. */}
-                <span className={`text-ds-15 font-bold text-foreground break-words${t.count ? " min-h-[3em] sm:min-h-0" : ""}`}>
-                  {label}
-                  {status && <><span aria-hidden="true"> ·</span> <span data-activity-status="" className={n > 0 ? undefined : "font-normal text-muted-foreground"}>{status}</span></>}
+                {/* Fix queue 1203 V-302: on a phone the label is line 1 and the status line 2 in gray, with no "·" (it wrapped
+                    mid-phrase: "Posted · None / yet"). From sm up it stays one line, "Posted · 2 live". The two-line room
+                    below is unchanged (15px + 13px lines fit inside 3em). */}
+                <span className={`flex flex-col sm:block text-ds-15 font-bold text-foreground break-words${t.count ? " min-h-[3em] sm:min-h-0" : ""}`}>
+                  <span>{label}</span>
+                  {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> <span data-activity-status="" className={`text-ds-13 sm:text-ds-15 font-normal text-muted-foreground${n > 0 ? " sm:font-bold sm:text-foreground" : ""}`}>{status}</span></>}
                 </span>
               </GlassTileButton>
             );

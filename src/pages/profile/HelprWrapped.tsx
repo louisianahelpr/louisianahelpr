@@ -26,6 +26,14 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 // TAB_TITLES, and this screen reads it.
 import { TAB_TITLES } from "./types";
 import { StatCard, type StatCardProps } from "./WrappedStatCard";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** Fix queue 1203 V-434: the empty year's grayed preview, the same words the stat cards use. */
+const WRAPPED_PREVIEW: ReadonlyArray<readonly [string, string]> = [
+  ["acct.wrapped.jobsDone", "jobs done"],
+  ["acct.wrapped.people", "people worked with"],
+  ["acct.wrapped.earned", "earned"],
+];
 
 const YEAR = new Date().getFullYear();
 // "Wrapped" in December, "so far" the rest of the year (see LH-39).
@@ -439,11 +447,13 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
           column), so this tab adds only the card's own centering. No
           `page-measure`/gutter wrapper here — that would be a second
           max-width inside Profile's. */}
-      <div className="pb-2 flex flex-col items-center">
+      {/* Fix queue 1203 V-434: the card starts at the title's left edge and is 720px wide at most (a 420px card
+          floated mid-page on desktop with most of the screen blank). */}
+      <div className="pb-2 flex flex-col items-start">
         <div
           // Spec v2 rebuild (audit 2026-10-21): the one card; no rust/olive
           // gradient wash, no stacked shadows.
-          className="w-full max-w-[420px] rounded-[20px] border border-border bg-card overflow-hidden"
+          className="w-full max-w-[720px] rounded-[20px] border border-border bg-card overflow-hidden"
         >
           {/* Header band */}
           <div className="px-6 pt-8 pb-4 text-center">
@@ -493,6 +503,16 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                 <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   Post a job or help a neighbor to start building your story.
                 </p>
+                {/* Fix queue 1203 V-434: a grayed preview of what this card will count, so an empty year still has shape.
+                    The zeros are true: there is no activity this year yet. */}
+                <div className="!mt-4 grid grid-cols-3 gap-2.5" data-wrapped-preview="">
+                  {WRAPPED_PREVIEW.map(([key, english]) => (
+                    <div key={key} className="rounded-ds-md border border-dashed border-border px-2 py-3 text-center">
+                      <p className="text-ds-18 font-bold tabular-nums text-muted-foreground">0</p>
+                      <p className="text-ds-12 text-muted-foreground">{wordInLang(key, english)}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="space-y-2.5">

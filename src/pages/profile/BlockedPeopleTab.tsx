@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -87,11 +88,26 @@ export default function BlockedPeopleTab({ onBack }: { onBack: () => void }) {
         <ErrorState variant="inline" title={t("acct.blockedLoadFailed")} onRetry={() => void list.refetch()} />
       ) : (
         <>
-          <p className="font-sans text-ds-13 text-muted-foreground px-1">
-            {rows.length
-              ? t("acct.blockedSome")
-              : t("acct.blockedNone")}
-          </p>
+          {rows.length ? (
+            <p className="font-sans text-ds-13 text-muted-foreground px-1">{t("acct.blockedSome")}</p>
+          ) : (
+            // Fix queue 1203 V-341: what a block does and where to find it (the ⋮ menu on their profile,
+            // VisitorProfileActions; the same three facts as BlockUserDialog's list), and a way to report.
+            <div className="rounded-2xl liquid-glass p-card space-y-2" data-blocked-empty="">
+              <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))" }}>
+                {t("acct.blockedEmptyTitle")}
+              </h2>
+              <p className="font-sans text-ds-14 text-muted-foreground">{t("acct.blockedNone")}</p>
+              <Link
+                to="/profile?tab=support&topic=report_someone"
+                className="inline-flex min-h-11 items-center font-sans text-ds-14 font-semibold underline underline-offset-2"
+                style={{ color: "hsl(var(--bark))" }}
+                data-blocked-report=""
+              >
+                {t("acct.blockedReport")}
+              </Link>
+            </div>
+          )}
           {rows.length > 0 && (
             <ul className="rounded-2xl overflow-hidden" style={card}>
               {rows.map((p) => (

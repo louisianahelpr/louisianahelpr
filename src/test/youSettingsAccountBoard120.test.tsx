@@ -1,11 +1,11 @@
 /**
  * BOARD 120, left screen (You › Settings › Your account): the account row
  * shows what is true now (your email and how you sign in), ID shows only when
- * verified (no flow starts an ID check any more), and Delete account sits at
- * the foot of the group in --alert text, opening the existing delete dialog.
+ * verified (no flow starts an ID check any more), and Delete account (since fix queue 1203 V-320, the last row on
+ * the page, below Log out) is in --alert text, opening the existing delete dialog.
  * No "Pause my account": it does not exist (lead 2026-10-21).
  *
- * @mutate src/components/profile/SettingsTab.tsx | {onRequestDelete && <Row testId="delete-account" | {false && <Row testId="delete-account"
+ * @mutate src/components/profile/SettingsTab.tsx | <Row testId="delete-account" label="Delete account" sub="Permanent" danger onClick={onRequestDelete} /> | {null}
  * @mutate src/components/profile/SettingsTab.tsx |   const NAMES: Record<string, string> = { email: wordInLang("settings.password", "Password"), google: "Google", apple: "Apple" }; |   const NAMES: Record<string, string> = {};
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";

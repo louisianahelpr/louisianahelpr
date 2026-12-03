@@ -67,6 +67,8 @@ export const enJobWorking = {
   "jdn.save": "Save",
   "jdn.saving": "Saving…",
   "jdn.cancel": "Cancel",
+  "jdn.replyFailed": "Couldn't save your reply. Try again?",
+  "jdn.report": "Report",
 } as const;
 
 addEnglish(enJobWorking);

@@ -11,11 +11,12 @@
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { DeclutterItemSkeleton, DeclutterItemUnavailable, isItemId } from "./DeclutterSkeletons";
@@ -23,6 +24,7 @@ import {
   fetchItem,
   fetchItemDropState,
   fetchManageState,
+  fetchMySales,
   fetchMyItemReview,
   fetchPhotos,
   fetchWatching,
@@ -41,11 +43,11 @@ import {
 } from "./declutterUi";
 import { isFreeItem } from "./freeItem";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { DeclutterItem } from "@/lib/declutter/api";
+import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
 import { DeclutterGallery } from "./DeclutterGallery";
-import { ITEM_PHOTO_BLEED } from "./itemPhotoFrame";
+import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
@@ -104,6 +106,29 @@ function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
 /** What a pressed Buy or Offer says in the seller's own preview. */
 const PREVIEW_ACTION_NOTE = "This is your listing. Buyers can press this; you can't buy your own.";
 
+/** The columns every item read returns (ITEM_COLUMNS in src/lib/declutter/myReads.ts): a cached row without them is not used. */
+const SEED_KEYS = ["id", "seller_id", "status", "title", "category", "condition_stars", "delivery_size", "price_cents", "current_price_cents", "area_lat", "area_lng"] as const;
+/**
+ * DEC-061 (fix queue 1203 Q4-17): a card tap from Browse already holds this row in ["declutter","live"] (the same
+ * ITEM_COLUMNS read), so the page paints from it while the fresh read runs, instead of a full skeleton.
+ */
+export function seedItemFromBrowse(qc: QueryClient, itemId: string): DeclutterItem | undefined {
+  const rows = qc.getQueryData<unknown>(["declutter", "live"]);
+  if (!Array.isArray(rows)) return undefined;
+  const row = rows.find((r): r is DeclutterItem => !!r && typeof r === "object" && (r as { id?: unknown }).id === itemId);
+  if (!row || !SEED_KEYS.every((k) => k in row)) return undefined;
+  return row;
+}
+/** DEC-061: Browse's photo read (["declutter","photos","<ids>"]) holds every photo of the items it asked for. */
+export function seedPhotosFromBrowse(qc: QueryClient, itemId: string): DeclutterPhoto[] | undefined {
+  for (const [key, data] of qc.getQueriesData<unknown>({ queryKey: ["declutter", "photos"] })) {
+    const ids = typeof key[2] === "string" ? key[2].split(",") : [];
+    if (!ids.includes(itemId) || !Array.isArray(data)) continue;
+    return (data as DeclutterPhoto[]).filter((p) => p && p.item_id === itemId && typeof p.storage_path === "string");
+  }
+  return undefined;
+}
+
 /** One label / value row of the details list. */
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -124,8 +149,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // A link whose id is not an item id at all can never load one: say so at
   // once instead of asking the server (and showing a skeleton) first.
   const validId = isItemId(itemId);
-  const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: () => fetchItem(itemId), enabled: validId });
-  const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: () => fetchPhotos([itemId]), enabled: validId });
+  const qc = useQueryClient();
+  // DEC-061: from a Browse card the page paints at once from the row Browse already holds; the fresh read replaces it.
+  const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: () => fetchItem(itemId), enabled: validId,
+    placeholderData: () => seedItemFromBrowse(qc, itemId) });
+  const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: () => fetchPhotos([itemId]), enabled: validId,
+    placeholderData: () => seedPhotosFromBrowse(qc, itemId) });
   const watching = useQuery({
     queryKey: ["declutter", "watching", user?.id],
     queryFn: () => fetchWatching(user!.id),
@@ -159,6 +188,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
     queryKey: ["declutter", "manage", itemId],
     queryFn: () => fetchManageState(itemId),
     enabled: isSeller && item.data?.status === "live",
+  });
+  // DEC-050: the seller's own sold listing says what it sold for (the paid cart line), not its list price.
+  const sales = useQuery({
+    queryKey: ["declutter", "sales", user?.id],
+    queryFn: () => fetchMySales(user!.id),
+    enabled: !!user && isSeller && (item.data?.status === "sold" || item.data?.status === "completed"),
   });
   const review = useQuery({
     queryKey: ["declutter", "my-review", itemId],
@@ -213,6 +248,13 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // DA-6 (Declutter audit 2026-10-30): a member who is not the seller reads an item that is no longer for sale only
   // through a PAID cart line of their own (items read policy, 20261030080020): they bought or claimed it.
   const boughtByMe = !ownListing && !forSale;
+  // DEC-050: what a sold listing went for, from the seller's own paid cart line; the list price until that read answers.
+  const soldCents = isSeller && (it.status === "sold" || it.status === "completed") ? sales.data?.get(it.id)?.cents ?? null : null;
+  const sellerNext: { to: string; label: MsgKey } | null = !isSeller ? null
+    : it.status === "draft" ? { to: `/declutter/sell?item=${it.id}`, label: "ip.finishListing" }
+    : it.status === "pending_seller_approval" ? { to: "/declutter?tab=selling", label: "ip.reviewIt" }
+    : it.status === "reserved" || it.status === "sold" || it.status === "completed" ? { to: "/declutter?tab=selling", label: "ip.seeSale" }
+    : null;
 
   const free = isFreeItem(it);
   const dropped = it.current_price_cents < it.price_cents;
@@ -264,7 +306,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
         </Button>
       )}
       {/* Area 06b L2: the seller's live listing already has the Share row in its own card; one share control, not two. */}
-      {!(isSeller && it.status === "live") && (
+      {/* DEC-047: only a listing others can open (live or reserved) is shared; a paused, ended or bought one is a dead link. */}
+      {forSale && !(isSeller && it.status === "live") && (
         <Button
           type="button"
           variant="ghost"
@@ -308,7 +351,15 @@ export default function ItemView({ itemId }: { itemId: string }) {
             and the left side sat empty under a short gallery). */}
         <div className="lg:sticky lg:top-4 lg:self-start [[data-guest-public-frame]_&]:lg:top-[84px]" data-item-gallery-column="">
           <div className={ITEM_PHOTO_BLEED} data-item-photo-bleed="">
-            <DeclutterGallery urls={urls} display={display} category={it.category} title={shownTitle} />
+            {/* DEC-049: a failed photo read says so with Try again, never the empty "no photos" placeholder. */}
+            {photos.isError ? (
+              <div data-item-photos-error="" className={`${ITEM_PHOTO_FRAME_BASE} ${ITEM_PHOTO_ASPECT.item} flex items-center justify-center p-4`}>
+                <ErrorState variant="inline" title={t("ip.photosFailed")} body={t("ip.photosFailedBody")} retryLabel={t("ip.tryAgain")}
+                  retryDisabled={photos.isFetching} onRetry={() => void photos.refetch()} />
+              </div>
+            ) : (
+              <DeclutterGallery urls={urls} display={display} category={it.category} title={shownTitle} />
+            )}
           </div>
         </div>
 
@@ -342,7 +393,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
                   in it (the item page's one t-xl, ink), the same figure as the card; no "incl. fee" line. The seller
                   still reads their own list price, with who pays the total under it. Free stays burnt sienna. */}
               <p data-item-price="" className="flex flex-col leading-tight">
-                {it.current_price_cents > 0 ? (
+                {soldCents !== null ? (
+                  <span data-item-sold-for="" className={`${TYPE.xl} ${PRICE_PAID}`}>{t("ip.soldFor", { price: formatPrice(soldCents) })}</span>
+                ) : boughtByMe && it.current_price_cents > 0 ? (
+                  // DEC-057: the buyer's own bought item shows the list price muted, never as what they paid.
+                  <span data-item-listed-at="" className="text-ds-15 font-medium tabular-nums text-muted-foreground">{t("ip.listedAt", { price: buyerPriceLabel(it.current_price_cents) })}</span>
+                ) : it.current_price_cents > 0 ? (
                   <span data-item-base-price="" className={`${TYPE.xl} ${PRICE_PAID}`}>
                     {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)}
                     {dropped && (
@@ -356,7 +412,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
                   <span className="text-ds-28 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{buyerPriceLabel(it.current_price_cents)}</span>
                 )}
                 {/* Area 06b M9: the seller reads who pays the total ("Buyers pay $26.95 with the fee"), not a bare "incl. fee". */}
-                {it.current_price_cents > 0 && isSeller && (
+                {it.current_price_cents > 0 && isSeller && forSale && (
                   <span data-item-buyers-pay="" className="mt-0.5 text-ds-13 font-medium tabular-nums text-muted-foreground">
                     {t("dsl.item.buyersPay", { amount: oneItemTotalDollars(it.current_price_cents) })}
                   </span>
@@ -375,7 +431,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 how fresh the listing is. */}
             <ul data-item-meta="" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-ds-13 leading-snug text-muted-foreground">
               {/* Owner 11-11 (F229): protection only under a paid price, and never on the seller's own page. */}
-              {it.current_price_cents > 0 && !isSeller && (
+              {it.current_price_cents > 0 && !isSeller && !boughtByMe && (
                 <li data-item-protected="">
                   <Button
                     type="button"
@@ -389,6 +445,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
                   >
                     <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                     {t("ip.buyerProtection")}
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${protectionOpen ? "rotate-180" : ""}`} aria-hidden data-item-protection-chevron="" />
                   </Button>
                 </li>
               )}
@@ -410,10 +467,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 </li>
               )}
             </ul>
-            {it.current_price_cents > 0 && !isSeller && protectionOpen && (
-              <p id="item-protection" data-item-protected-detail="" className="rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
-                {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}
-              </p>
+            {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
+              <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
+                <p>{it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}</p>
+                {/* FTU-0773 / V-210: the full answer is the Help center's Declutter section. */}
+                <Link to="/help#faq-declutter" data-item-protection-how="" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-2">
+                  {t("ip.protectionHow")}
+                </Link>
+              </div>
             )}
             {/* Declutter top 5 #3 (owner 11-19): "3 offers this week · 8 people saved this", real counts past a threshold. */}
             {forSale && <Suspense fallback={null}><DemandLine itemId={it.id} offersOn={it.accepts_offers !== false} /></Suspense>}
@@ -444,19 +505,27 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
-              {statusHelp(it.status)}
+              {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
               {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">Reason: {review.data.review_note}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
               {/* DEC-518 review: an ended listing no haul-away holds can go back on sale from its own page too. */}
               {it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}
+              {/* DEC-050: each of these says what to do next, with the way to do it. */}
+              {sellerNext && (
+                <div className="mt-3">
+                  <Button asChild variant="outline" size="sm" className="rounded-full">
+                    <Link to={sellerNext.to} data-item-seller-next={it.status}>{t(sellerNext.label)}</Link>
+                  </Button>
+                </div>
+              )}
             </DeclutterNotice>
           )}
 
           {boughtByMe && (
             <div data-item-bought="">
               <DeclutterNotice title={free ? t("decl.item.claimed") : t("decl.item.bought")}>
-                {t("decl.item.pickupIn")}{" "}
+                {free ? t("decl.item.pickupIn") : t("ip.paidPickupIn")}{" "}
                 <Link to="/declutter?tab=buying" className="font-semibold underline underline-offset-2">{t("decl.tab.buying")}</Link>.
               </DeclutterNotice>
             </div>
@@ -510,7 +579,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </dl>
           </section>
 
-          {!free && user && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" />}
+          {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" />}
 
           {/* Owner mockup 11-01: ONE pickup block, the ways and cities once, identical hours once. */}
           <ItemPickupBlock
@@ -521,11 +590,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}
-            showAddressNote={!boughtByMe}
+            showAddressNote={forSale && !boughtByMe}
             readTimes={forSale && !!user}
           />
 
-          {user && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false} listingDown={it.status === "withdrawn"} />}
+          {user && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false && it.status === "live"} listingDown={it.status === "withdrawn"} />}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {!ownListing && user && <DeclutterReportListing itemId={itemId} />}

@@ -40,7 +40,7 @@ describe("F260q: the photo-tool panel follows the member's language", () => {
   it("English: the panel's English and the tables' own words", () => {
     render(<SellAiDraftPanel state={{ status: "done", draft }} onRun={noop} />);
     expect(screen.getByText("We wrote your listing. Check it before you post")).toBeTruthy();
-    expect(screen.getByText("Furniture · Lightly used · Large: needs a truck")).toBeTruthy();
+    expect(screen.getByText("Furniture · Lightly used · Large (needs a truck)")).toBeTruthy();
     expect(screen.getByText("Suggested price: $40")).toBeTruthy();
     expect(screen.getByText("Check it and change anything on the next steps.")).toBeTruthy();
   });
@@ -64,7 +64,7 @@ describe("F260q: the photo-tool panel follows the member's language", () => {
     expect(screen.getByText(esAiDraft["aid.hintSteps"])).toBeTruthy();
     expect(screen.getByText("Precio sugerido: $40")).toBeTruthy();
     const line = document.querySelector("[data-ai-title]")?.nextElementSibling?.textContent ?? "";
-    expect(line).not.toMatch(/Lightly used|Large: needs a truck|Furniture/);
+    expect(line).not.toMatch(/Lightly used|Large \(needs a truck\)|Furniture/);
     expect(line.split(" · ")).toHaveLength(3);
     rerender(<SellAiDraftPanel state={{ status: "done", draft }} onRun={noop} oneScreen />);
     expect(screen.getByText(esAiDraft["aid.hintOne"])).toBeTruthy();

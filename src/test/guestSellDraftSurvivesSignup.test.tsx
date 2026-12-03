@@ -138,7 +138,7 @@ async function guestFillsAndAsksToPost() {
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
   fireEvent.click(screen.getByRole("button", { name: "Add size" }));
-  fireEvent.click(screen.getByText("Small: fits in a car"));
+  fireEvent.click(screen.getByText("Small (fits in a car)"));
   await waitFor(() => expect(kept()?.photos.length).toBe(2));
   fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
   await screen.findByRole("heading", { name: "Create your free account to post" });

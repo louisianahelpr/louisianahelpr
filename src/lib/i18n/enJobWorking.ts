@@ -47,6 +47,26 @@ export const enJobWorking = {
   "jw.messageThem": "Message them",
   "jw.messageName": "Message {name}",
   "jw.messagePoster": "Message the person who posted it",
+  // Fix queue 1203 Q4-03: the Job done prompt, the tip field and Reviews about you.
+  "jdn.yourHelpr": "your Helpr",
+  "jdn.them": "them",
+  "jdn.qPoster": "How was working for {name}?",
+  "jdn.qHelpr": "How did {name} do?",
+  "jdn.tipTitle": "Add a tip for {name}?",
+  "jdn.shareTitle": "Know someone who'd like Louisiana Helpr?",
+  "jdn.shareBody": "Send a friend your link. You each get $5 once you have both finished a job or a Declutter sale or purchase.",
+  "jdn.moreJobs": "More jobs",
+  "jdn.moreCatJobs": "More {category} jobs",
+  "jdn.yourTip": "Your tip",
+  "jdn.tipMin": "Tips start at {min}.",
+  "jdn.tipMax": "Tips go up to {max}.",
+  "jdn.yourReply": "Your reply",
+  "jdn.replyAria": "Write a public reply",
+  "jdn.reply": "Reply",
+  "jdn.editReply": "Edit reply",
+  "jdn.save": "Save",
+  "jdn.saving": "Saving…",
+  "jdn.cancel": "Cancel",
 } as const;
 
 addEnglish(enJobWorking);

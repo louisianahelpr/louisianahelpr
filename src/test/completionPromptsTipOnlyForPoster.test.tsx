@@ -2,13 +2,14 @@
  * UX-7 (owner-approved 2026-10-29): the after-completion prompt (CompletionPrompts) now opens for the Helpr
  * too, right after the Mark done that finished the job. Its middle step asks "Add a tip for <name>?", which
  * is a poster's question: a Helpr never tips the poster, and a poster who already tipped is not asked twice.
- * Both go review → share. A poster who has not tipped still sees the tip step (control).
+ * Both skip the tip step. A poster who has not tipped still sees the tip step (control). (JOB-385, 12-03: a skipped
+ * review then ends the flow, so these cases now check the tip never shows rather than reaching the share step.)
  *
  * @mutate src/components/CompletionPrompts.tsx |   const offerTip = !isHelper && !alreadyTipped; |   const offerTip = true;
  */
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -59,7 +60,8 @@ describe("the completion prompt's tip step is the poster's only (UX-7)", () => {
     wrap(<CompletionPrompts jobId="job-1" jobTitle="Kitchen clean" revieweeId={POSTER} revieweeName="Pat Poster" userId={HELPR} onDone={vi.fn()} isHelper />);
     expect(await screen.findByText(/How was working for Pat\?/)).toBeTruthy();
     await skipReview();
-    expect(await screen.findByText("Loved it? Share Helpr")).toBeTruthy();
+    // A skipped review ends the flow (JOB-385: no share step after a skipped review), and never via the tip.
+    await waitFor(() => expect(screen.queryByText(/How was working for Pat\?/)).toBeNull());
     expect(screen.queryByText(/Add a tip for/)).toBeNull();
   });
 
@@ -67,7 +69,7 @@ describe("the completion prompt's tip step is the poster's only (UX-7)", () => {
     wrap(<CompletionPrompts jobId="job-1" jobTitle="Kitchen clean" revieweeId={HELPR} revieweeName="Hallie Helpr" userId={POSTER} onDone={vi.fn()} alreadyTipped />);
     expect(await screen.findByText(/How did Hallie do\?/)).toBeTruthy();
     await skipReview();
-    expect(await screen.findByText("Loved it? Share Helpr")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/How did Hallie do\?/)).toBeNull());
     expect(screen.queryByText(/Add a tip for/)).toBeNull();
   });
 

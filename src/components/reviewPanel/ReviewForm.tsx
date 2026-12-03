@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogHero,
-  DialogBody,
   DialogFooter,
   DialogSecondaryAction,
   DialogPrimaryAction,
@@ -34,6 +33,9 @@ import { insertReviewWithTags } from "@/lib/reviewTags";
 import { userFacingError } from "@/lib/userFacingError";
 import { recordReviewInActivityCache } from "@/lib/reviewActivityCache";
 import { reviewIsLiveNow } from "./reviewLiveNow";
+import { offerTipAfterReview } from "./afterReview";
+import { firstNameOr } from "@/lib/firstNameOr";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, canTip = false, revieweeRole = "helper" }: ReviewFormProps) => {
   // ONE overall star rating. The three sub-criteria this used to collect
@@ -46,10 +48,13 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // When a poster leaves a 5-star review, surface a tip prompt before
-  // closing the form. Tighter than the separate Tip flow — caught at
-  // the moment of peak satisfaction.
-  const [tipPromptOpen, setTipPromptOpen] = useState(false);
+  // After a 4 or 5 star review (offerTipAfterReview, the same rule as the Job
+  // done prompt) the review sheet hides and the tip sheet opens straight away.
+  // FTU-0423: an in-between "Send X a tip?" dialog asked the same question the
+  // tip sheet asks next, with the sent review still open under it. The review
+  // sheet is hidden, not closed: every parent unmounts this form on onClose,
+  // which would take the tip sheet with it.
+  const [reviewDone, setReviewDone] = useState(false);
   const [tipDialogOpen, setTipDialogOpen] = useState(false);
   const takesTips = useHelprTakesTips(revieweeId, open && canTip);
   const { user: viewer } = useAuthReady();
@@ -94,8 +99,11 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   // The tags still adapt to WHO is being rated — "On time" and "Quality work"
   // describe someone who came and did a job. See ./types.
   const quickOptions = quickTagsFor(revieweeRole);
-  // "Andre L." -> "Andre" for the question ("How did Andre do?").
-  const firstName = revieweeName.trim().split(/\s+/)[0] || revieweeName;
+  // "Andre L." -> "Andre" for the question ("How did Andre do?"); an unknown name reads "them" / "your Helpr" (FTU-0425).
+  const firstName = firstNameOr(
+    revieweeName,
+    revieweeRole === "poster" ? wordInLang("jdn.them", "them") : wordInLang("jdn.yourHelpr", "your Helpr"),
+  );
 
   const canSubmit = rating > 0;
 
@@ -240,14 +248,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
       // calling it unconditionally does not nag: submitting a review is a
       // sensible moment to ask, and now it is the SAME moment for every user.
       void maybeRequestInAppReview();
-      // F29: never offer a tip the server will refuse (payout setup not finished).
-      if (rating === 5 && canTip && takesTips !== false) {
-        // 5-star moment — show the tip prompt instead of closing immediately
-        // so the poster can tip while still satisfied.
-        setTipPromptOpen(true);
-        setSubmitting(false);
-        return;
-      }
       // Say what happens next. This form is DOUBLE-BLIND: the review is held
       // until the other side posts theirs or the 14-day window lapses
       // (`set_review_visibility`, 20260506192638). Closing silently made a
@@ -261,13 +261,21 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
           "Review posted. It goes live once they review you too — or in 14 days, whichever comes first.",
         );
       }
+      // F29: never offer a tip the server will refuse (payout setup not finished).
+      // FTU-0422: one rule with the Job done prompt, 4 or 5 stars.
+      if (offerTipAfterReview(rating) && canTip && takesTips !== false) {
+        setReviewDone(true);
+        setTipDialogOpen(true);
+        setSubmitting(false);
+        return;
+      }
       onClose();
     }
     setSubmitting(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open && !reviewDone} onOpenChange={onClose}>
       {/* keepClose: the Job done review is a sheet on a phone and keeps its X (audit 11-01 JA-54). */}
       <DialogContent keepClose>
         {/* Boards 35/36: the Job done moment, then the review card. The same
@@ -281,7 +289,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
             viewerId={viewer?.id ?? ""}
           >
           <ReviewQuestionCard
-            question={revieweeRole === "poster" ? `How was working for ${firstName}?` : `How did ${firstName} do?`}
+            question={revieweeRole === "poster" ? wordInLang("jdn.qPoster", `How was working for ${firstName}?`, { name: firstName }) : wordInLang("jdn.qHelpr", `How did ${firstName} do?`, { name: firstName })}
             rating={rating}
             onRating={setRating}
             tags={quickOptions}
@@ -400,41 +408,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>
-
-      {/* Tip prompt — only opens after a 5-star review. Tighter than
-          waiting for the separate tip flow on Activity. */}
-      <Dialog open={tipPromptOpen} onOpenChange={(o) => { if (!o) { setTipPromptOpen(false); onClose(); } }}>
-        <DialogContent>
-          <DialogHero title={`Send ${revieweeName} a tip?`} />
-          {/* Relocated OUT of DialogHero's `subtitle` (2026-07-25 "one main
-              title": headers show a title and nothing else). Not dropped —
-              this is a fee disclosure, which a sighted
-              user has to be able to read. The `subtitle` prop is gone from the
-              hero above rather than left sr-only, so screen readers hear it
-              once, here, instead of twice. */}
-          <DialogBody>
-            <p>
-              {/* F30 (audit 2026-10-28): "no platform cut" while the poster pays a little more than the tip.
-                  The Helpr does get the whole tip (create-payment: a destination charge whose application fee is
-                  only the added fee); owner rule #20, words only, for the rest. */}
-              Your Helpr gets the whole tip. Includes a small Louisiana Helpr service fee. Most people tip
-              10–15% for great work.
-            </p>
-          </DialogBody>
-          <DialogFooter>
-            <DialogSecondaryAction
-              onClick={() => { setTipPromptOpen(false); onClose(); }}
-            >
-              No thanks
-            </DialogSecondaryAction>
-            <DialogPrimaryAction
-              onClick={() => { setTipPromptOpen(false); setTipDialogOpen(true); }}
-            >
-              Send a tip
-            </DialogPrimaryAction>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <TipDialog
         open={tipDialogOpen}

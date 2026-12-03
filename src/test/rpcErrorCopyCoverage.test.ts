@@ -324,9 +324,6 @@ const UNREACHABLE: Allowlist = {
       reason: "UserAuditLog refuses to submit unless reason.trim() is non-empty and sends the trimmed text.",
     },
   },
-  apply_low_rating_flag: {
-    not_authenticated: { reason: `${ANON_REVOKED} The call is also fire-and-forget: CompletionPrompts only reports a failure.`, anonRevoked: true },
-  },
   apply_message_violation_consequence: {
     not_authenticated: { reason: `${ANON_REVOKED} logViolation returns before calling without a user id.`, anonRevoked: true },
   },

@@ -4,7 +4,7 @@
  * switch off it sends today's request and opens Stripe's hosted page.
  *
  * @mutate src/components/CompletionPrompts.tsx |       {checkoutPage.sheet} |       {null}
- * @mutate src/components/CompletionPrompts.tsx | toast("Your tip went through."); setStep("share"); return; | toast("Your tip went through."); return;
+ * @mutate src/components/CompletionPrompts.tsx | toast("Your tip went through."); setStep(afterTipStep); return; | toast("Your tip went through."); return;
  * @mutate src/components/CompletionPrompts.tsx | const askEmbedded = asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {}; | const askEmbedded = {};
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -94,11 +94,13 @@ describe("CompletionPrompts tip: phase W embedded page on the website", () => {
     expect(state.bodies[0]).not.toHaveProperty("embedded");
   });
 
-  it("a page of this same tip that was already paid: good news, and the prompt moves on to share", async () => {
+  // JOB-385 / FTU-0422 (audit 12-03): the review here was skipped, so the step after the tip is the last one (no
+  // "tell a friend" after a skipped or low review); the tip sheet must still close and move on.
+  it("a page of this same tip that was already paid: good news, and the prompt moves on past the tip", async () => {
     state.embeddedOn = true;
     state.paid = true;
     await tipFromJobDone();
-    expect(await screen.findByText("Loved it? Share Helpr")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText("Add a tip for Hallie?")).toBeNull());
     expect(screen.queryByTestId("embedded-sheet")).toBeNull();
   });
 });

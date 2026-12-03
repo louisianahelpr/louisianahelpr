@@ -57,7 +57,6 @@ import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts"
 import { scanAll, scanDefect } from "../_shared/paginate.ts";
 import { seedBoundaryDropsRow } from "../_shared/seedBoundary.ts";
 import { forEachBounded, SWEEP_CONCURRENCY } from "../_shared/forEachBounded.ts";
-import { fetchFunction, invocationDeadline } from "../_shared/functionFetch.ts";
 
 /**
  * Width of each nag window, in hours. MUST be >= the cron period, or jobs fall
@@ -76,7 +75,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  const startedAt = Date.now();
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -97,57 +95,14 @@ serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceKey, { global: { fetch: boundedFetch() } });
   const defects = defectTracker();
 
-  // send-notification-email handles user pref filtering (email_reviews).
-  //
-  // The response is CHECKED. It used to be `await fetch(...)` with nothing
-  // read off it: a 401 (wrong bearer), a 500, or a 503 suppression-check
-  // failure all fell through the try/catch — `fetch` only rejects on a
-  // transport error, never on an HTTP error status — and the run then counted
-  // the nag as sent. Review nags are the marketplace flywheel, so a silently
-  // broken send loop reported healthy numbers forever.
-  //
-  // Returns "sent" | "skipped" | "failed":
-  //   skipped — the recipient has review emails switched off, or no address.
-  //             A legitimate outcome, not a defect.
-  //   failed  — anything else. Recorded as a defect so the cron sweep sees it.
-  const sendEmail = async (
-    user_id: string,
-    title: string,
-    message: string,
-    link: string,
-    job_id: string,
-  ): Promise<"sent" | "skipped" | "failed"> => {
-    try {
-      const res = await fetchFunction(`${supabaseUrl}/functions/v1/send-notification-email`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": authHeader,
-        },
-        body: JSON.stringify({ user_id, title, message, type: "review", link, job_id }),
-      }, { deadlineAt: invocationDeadline(startedAt) });
-
-      if (!res.ok) {
-        const detail = (await res.text().catch(() => "")).slice(0, 200);
-        console.error(
-          `[review-nag-cron] send-notification-email returned ${res.status}`,
-          { user_id, detail },
-        );
-        defects.record(`send-email ${user_id}: HTTP ${res.status} ${detail}`);
-        return "failed";
-      }
-
-      // A 200 can still mean "nothing was sent" — the function answers
-      // { skipped: true, reason: 'email_disabled' | 'no_email' | 'suppressed' }.
-      const body = await res.json().catch(() => ({} as Record<string, unknown>));
-      if (body && (body as { skipped?: unknown }).skipped === true) return "skipped";
-      return "sent";
-    } catch (e) {
-      console.error("[review-nag-cron] send-email failed:", (e as Error).message);
-      defects.record(`send-email ${user_id}: ${(e as Error).message}`);
-      return "failed";
-    }
-  };
+  // JOB-371 (audit 12-03): no email call from here. Each reminder's in-app row
+  // is emailed by the notifications trigger (trg_email_jobs_notice ->
+  // send_notice_email, pg_net, outside this trace; the two titles are on
+  // jobs_notice_email_type since 20261203183925). One send-notification-email
+  // call per reminder from inside this invocation hit Supabase's per-trace
+  // function limit (Q2734: "Rate limit exceeded for trace", 500), and at
+  // launch volume one run would pass it again. send-notification-email still
+  // reads the Reviews switch and refuses test and seed inboxes.
 
   try {
     const now = new Date();
@@ -167,11 +122,25 @@ serve(async (req) => {
       helper_id: string | null;
       poster_completed_at: string | null;
       helper_completed_at: string | null;
+      completed_at?: string | null;
+      is_group_job?: boolean | null;
+      payment_status?: string | null;
+      has_active_dispute?: boolean | null;
+      dispute_resolved_at?: string | null;
     };
+    // JOB-370 (audit 12-03): the reviews INSERT policy only takes a review once
+    // the money is released (payment_status released / payout_pending) and no
+    // dispute is open (20260925154606), and the cards hide Review on the same
+    // rule. A refunded, charged-back or disputed job used to be nagged twice
+    // anyway, and the tap opened a card with nothing to press.
+    const REVIEWABLE_PAYMENT = ["released", "payout_pending"];
+    const reviewable = (j: NagJob) =>
+      REVIEWABLE_PAYMENT.includes(j.payment_status ?? "") &&
+      (j.has_active_dispute !== true || !!j.dispute_resolved_at);
     const jobScan = await scanAll<NagJob>("completed jobs", (countOpt) =>
       supabase
         .from("jobs")
-        .select("id, title, customer_id, helper_id, poster_completed_at, helper_completed_at", countOpt)
+        .select("id, title, customer_id, helper_id, poster_completed_at, helper_completed_at, completed_at, is_group_job, payment_status, has_active_dispute, dispute_resolved_at", countOpt)
         .order("id", { ascending: true })
         .eq("status", "completed")
         // Fixture jobs are driven by test harnesses: their poster and Helpr are
@@ -182,8 +151,15 @@ serve(async (req) => {
         // arrival-confirm-reminder; stalled-completion-reminder alone sweeps
         // fixtures, by the owner's 2026-09-19 choice for that sweep.
         .eq("is_seed", false)
-        .not("helper_id", "is", null)
-        .gte("poster_completed_at", sevenDaysAgo),
+        // JOB-370: only jobs a review can still be written for.
+        .in("payment_status", REVIEWABLE_PAYMENT)
+        .or("has_active_dispute.eq.false,dispute_resolved_at.not.is.null")
+        // JOB-369 (audit 12-03): completed_at is stamped on EVERY completion
+        // (the status trigger, 20260914201350). poster_completed_at is not set
+        // when auto-release-payment completes an Instant Release job, and a crew
+        // has no helper_id, so `.not("helper_id","is",null)` plus
+        // poster_completed_at skipped both: no reminder ever, for either side.
+        .gte("completed_at", sevenDaysAgo),
     );
     if (jobScan.error) throw jobScan.error;
     // A short scan ABORTS here rather than grading the partial set, and that is
@@ -197,47 +173,42 @@ serve(async (req) => {
     // "were sent".
     const jobScanDefect = scanDefect("completed jobs", jobScan);
     if (jobScanDefect) throw new Error(jobScanDefect);
-    const jobs = jobScan.rows;
+    const jobs = jobScan.rows.filter(reviewable);
 
-    // Seed (test) recipients get the in-app nag but no email call (Q2734, ledger
-    // "cron http failure: review-nag-cron returned 500", 2026-11-04): the
-    // 16:26Z run nagged two shared test seats on 44 journey jobs each, made
-    // ~90 send-notification-email calls, every one a test recipient that
-    // send-notification-email would skip anyway (60 answered skipped), and
-    // the trace limit threw on the last 30 (function_logs "Rate limit exceeded
-    // for trace ... Retry after 55069ms", past invocationDeadline), so the run
-    // reported 30 defects about mail that was never meant to leave. One read
-    // for every party; if it ERRORS the calls go out as before (fail open, the
-    // testRecipient.ts policy: send-notification-email still refuses a seed
-    // inbox) and the error is a defect.
-    const partyIds = [...new Set(jobs.flatMap((j) => [j.customer_id, j.helper_id]).filter((id): id is string => !!id))];
-    const seedRecipients = new Set<string>();
-    if (partyIds.length > 0) {
-      const { data: seedRows, error: seedErr } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .in("user_id", partyIds)
-        .eq("is_seed", true);
-      if (seedErr) {
-        console.error("[review-nag-cron] seed recipient read failed:", seedErr);
-        defects.record(`seed recipient read: ${seedErr.message}; emails sent unfiltered`);
+    // JOB-369: a crew's members, one read for every crew job in the scan. An
+    // errored read skips those crews this run (a defect), never nags blind.
+    const crewIds = jobs.filter((j) => j.is_group_job === true).map((j) => j.id);
+    const crewMembers = new Map<string, string[]>();
+    let crewReadFailed = false;
+    if (crewIds.length > 0) {
+      const { data: crewRows, error: crewErr } = await supabase
+        .from("group_job_helpers")
+        .select("job_id, helper_id")
+        .in("job_id", crewIds);
+      if (crewErr) {
+        crewReadFailed = true;
+        console.error("[review-nag-cron] crew read failed:", crewErr);
+        defects.record(`crew read: ${crewErr.message}; crew jobs skipped`);
       } else {
-        for (const r of (seedRows ?? []) as Array<{ user_id: string }>) seedRecipients.add(r.user_id);
+        for (const r of (crewRows ?? []) as Array<{ job_id: string; helper_id: string | null }>) {
+          if (!r.helper_id) continue;
+          crewMembers.set(r.job_id, [...(crewMembers.get(r.job_id) ?? []), r.helper_id]);
+        }
       }
     }
+    /** The Helprs who worked the job: the crew's members, or the one hired Helpr. */
+    const helprsOf = (j: NagJob): string[] =>
+      j.is_group_job === true ? (crewMembers.get(j.id) ?? []) : j.helper_id ? [j.helper_id] : [];
 
-    // nags_sent counts nags that actually LEFT — an in-app notification plus a
-    // send-notification-email call that did not fail. Emails the recipient has
-    // switched off are counted separately rather than inflating the headline
-    // number or being reported as breakage.
+    // nags_sent counts in-app reminder rows proven written (the trigger emails
+    // each one; email_send_log / notification_logs hold how each email went).
     let nags_sent = 0;
-    let emails_skipped = 0;
-    let email_failures = 0;
-    const results: Array<{ job_id: string; recipient: string; window: string; email: string }> = [];
+    const results: Array<{ job_id: string; recipient: string; window: string }> = [];
 
     await forEachBounded(jobs, SWEEP_CONCURRENCY, async (job) => {
+      if (job.is_group_job === true && crewReadFailed) return;
       const completionTime = new Date(
-        job.poster_completed_at ?? job.helper_completed_at ?? 0,
+        job.completed_at ?? job.poster_completed_at ?? job.helper_completed_at ?? 0,
       ).getTime();
       const hoursSince = (now.getTime() - completionTime) / (1000 * 60 * 60);
 
@@ -255,14 +226,20 @@ serve(async (req) => {
       // people who already did.
       const { data: existingReviews, error: reviewsErr } = await supabase
         .from("reviews")
-        .select("reviewer_id")
+        .select("reviewer_id, reviewee_id")
         .eq("job_id", job.id);
       if (reviewsErr) {
         console.error("[review-nag-cron] reviews read failed:", reviewsErr);
         defects.record(`reviews read for job ${job.id}: ${reviewsErr.message}; skipped`);
         return;
       }
-      const reviewedBy = new Set((existingReviews ?? []).map((r) => r.reviewer_id));
+      // JOB-369: keyed on (reviewer, reviewee) pairs. On a crew the poster owes
+      // one review per member, so "the poster reviewed someone" is not "done".
+      const reviewed = new Set((existingReviews ?? []).map((r) => `${r.reviewer_id}>${r.reviewee_id ?? ""}`));
+      const helprs = helprsOf(job);
+      const crew = job.is_group_job === true;
+      const owesReview = (reviewer: string, reviewees: string[]) =>
+        reviewees.some((rv) => !reviewed.has(`${reviewer}>${rv}`));
 
       // Avoid duplicate nags within the same window. The lookback tracks
       // WINDOW_HOURS rather than being pinned at 12: a dedupe shorter than the
@@ -302,12 +279,19 @@ serve(async (req) => {
       //     (AppliedJobsTab -> onHelperReview -> the sibling ReviewForm).
       // Both routes parse `?job=` (src/components/job-card/JobListPage.tsx) and open on the
       // right bucket for that job.
-      for (const party of [
-        { user_id: job.customer_id, reviewing: "your Helpr", surface: "/posts" },
-        { user_id: job.helper_id, reviewing: "the person who posted this job", surface: "/jobs" },
-      ]) {
+      const parties: Array<{ user_id: string | null; reviewing: string; surface: string; reviewees: string[] }> = [
+        { user_id: job.customer_id, reviewing: crew ? "your crew" : "your Helpr", surface: "/posts", reviewees: helprs },
+        ...helprs.map((h) => ({
+          user_id: h,
+          reviewing: "the person who posted this job",
+          surface: "/jobs",
+          reviewees: job.customer_id ? [job.customer_id] : [],
+        })),
+      ];
+      for (const party of parties) {
         if (!party.user_id) continue;
-        if (reviewedBy.has(party.user_id)) continue;
+        if (party.reviewees.length === 0) continue;
+        if (!owesReview(party.user_id, party.reviewees)) continue;
         if (await alreadyNagged(party.user_id)) continue;
 
         const title = inFirstWindow
@@ -365,20 +349,14 @@ serve(async (req) => {
           continue;
         }
 
-        const emailOutcome = seedRecipients.has(party.user_id)
-          ? "skipped"
-          : await sendEmail(party.user_id, title, message, link, job.id);
-        if (emailOutcome === "skipped") emails_skipped++;
-        if (emailOutcome === "failed") email_failures++;
-        if (emailOutcome !== "failed") nags_sent++;
-
-        results.push({ job_id: job.id, recipient: party.user_id, window: windowLabel, email: emailOutcome });
+        nags_sent++;
+        results.push({ job_id: job.id, recipient: party.user_id, window: windowLabel });
       }
     });
 
     return cronResult(
       "review-nag-cron",
-      { success: true, jobs_checked: jobs.length, nags_sent, emails_skipped, email_failures, results },
+      { success: true, jobs_checked: jobs.length, nags_sent, results },
       defects.defects,
       corsHeaders,
     );

@@ -17,9 +17,9 @@
  * @mutate src/components/TipDialog.tsx |         {takesTips === false ? ( |         {false ? (
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |   const offerTip = tipOpen && takesTips !== false; |   const offerTip = tipOpen;
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       return job.is_group_job \|\| h.tipsReady === false |       return job.is_group_job
- * @mutate src/components/reviewPanel/ReviewForm.tsx |       if (rating === 5 && canTip && takesTips !== false) { |       if (rating === 5 && canTip) {
+ * @mutate src/components/reviewPanel/ReviewForm.tsx |       if (offerTipAfterReview(rating) && canTip && takesTips !== false) { |       if (offerTipAfterReview(rating) && canTip) {
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |   if (!m.tipped && takesTips === false) { |   if (false) {
- * @mutate src/components/CompletionPrompts.tsx |       <Dialog open={step === "tip" && offerTip && takesTips !== false} onOpenChange={() => setStep("share")}> |       <Dialog open={step === "tip" && offerTip} onOpenChange={() => setStep("share")}>
+ * @mutate src/components/CompletionPrompts.tsx |       <Dialog open={step === "tip" && offerTip && takesTips !== false} onOpenChange={() => setStep(afterTipStep)}> |       <Dialog open={step === "tip" && offerTip} onOpenChange={() => setStep(afterTipStep)}>
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -209,10 +209,11 @@ describe("F29: a Helpr whose payout setup is not finished is never offered a tip
   it("the 5-star prompt and the completion prompts skip the tip on the same answer", () => {
     const review = blankComments(readFileSync(join(__dirname, "../components/reviewPanel/ReviewForm.tsx"), "utf8"));
     expect(review).toContain("const takesTips = useHelprTakesTips(revieweeId, open && canTip);");
-    expect(review).toContain("if (rating === 5 && canTip && takesTips !== false) {");
+    // FTU-0422 (12-03): the review form offers the tip on the shared rule (4 or 5 stars), still never past takesTips.
+    expect(review).toContain("if (offerTipAfterReview(rating) && canTip && takesTips !== false) {");
     const prompts = blankComments(readFileSync(join(__dirname, "../components/CompletionPrompts.tsx"), "utf8"));
     expect(prompts).toContain("const takesTips = useHelprTakesTips(revieweeId);");
-    expect(prompts).toMatch(/if \(step === "tip" && \(!offerTip \|\| takesTips === false\)\) setStep\("share"\);/);
+    expect(prompts).toMatch(/if \(step === "tip" && \(!offerTip \|\| takesTips === false\)\) setStep\(afterTipStep\);/);
     expect(prompts).toContain('<Dialog open={step === "tip" && offerTip && takesTips !== false}');
   });
 });

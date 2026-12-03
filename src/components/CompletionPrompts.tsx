@@ -36,7 +36,22 @@ import { quickTagsFor } from "@/components/reviewPanel/types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
-import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
+import { JobPriceTakeHome } from "@/components/dashboard/helprTakeHome";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { firstNameOr } from "@/lib/firstNameOr";
+import { offerTipAfterReview, askToShareAfterReview } from "@/components/reviewPanel/afterReview";
+
+/** "More yard work jobs" from the category's display label; "More jobs" for Other (JOB-302). */
+export function moreJobsHeading(category: Database["public"]["Enums"]["job_category"] | null | undefined): string {
+  if (!category || category === "other") return wordInLang("jdn.moreJobs", "More jobs");
+  const label = JOB_CATEGORY_LABELS[category] ?? "";
+  if (!label) return wordInLang("jdn.moreJobs", "More jobs");
+  // "HVAC" stays capitals; "Yard work" reads "yard work" mid-sentence.
+  const word = label === label.toUpperCase() ? label : label.toLowerCase();
+  const es = wordInLang(`jc.${category}`, label);
+  return wordInLang("jdn.moreCatJobs", `More ${word} jobs`, { category: es === es.toUpperCase() ? es : es.toLowerCase() });
+}
 
 // NpsPrompt is mounted as the final step in the post-completion sequence —
 // after review/tip/share. It self-gates on eligibility (2nd qualifying job
@@ -62,6 +77,9 @@ type CompletionPromptsProps = {
 
 export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onDone, isHelper = false, jobCategory, alreadyTipped = false }: CompletionPromptsProps) => {
   const [step, setStep] = useState<"review" | "tip" | "share" | "nps" | null>("review");
+  // FTU-0422 / JOB-385: the stars just sent (null = skipped). A low rating gets no tip ask and no "tell a friend".
+  const [sentRating, setSentRating] = useState<number | null>(null);
+  const afterTipStep = askToShareAfterReview(sentRating) ? "share" : "nps";
   // F29: the tip step is skipped when the person reviewed can't receive a tip yet.
   const takesTips = useHelprTakesTips(revieweeId);
   // UX-7: the prompt now opens for the Helpr too (review the poster after the
@@ -69,21 +87,25 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   // poster who already tipped is not asked again: both go review → share.
   const offerTip = !isHelper && !alreadyTipped;
   useEffect(() => {
-    if (step === "tip" && (!offerTip || takesTips === false)) setStep("share");
-  }, [step, takesTips, offerTip]);
+    if (step === "tip" && (!offerTip || takesTips === false)) setStep(afterTipStep);
+  }, [step, takesTips, offerTip, afterTipStep]);
 
-  // "More work nearby" — only useful when the viewer is the helper.
-  // Fetches up to 3 open jobs in the same category once the share step opens.
+  // "More jobs" — only useful when the viewer is the helper. Up to 3 open jobs
+  // in the same category once the share step opens, read through Browse's own
+  // view (open_jobs_browse: listed, paid, no test jobs, blocks applied), never
+  // the Helpr's own posts and never an expired listing (JOB-302 / FTU-0085 / FTU-0433).
   const { data: nearbyJobs } = useQuery({
     queryKey: ["more-work-nearby", jobId, jobCategory],
     queryFn: async () => {
       if (!jobCategory) return [];
       const { data, error } = await supabase
-        .from("jobs")
-        .select("id, title, budget, category")
+        .from("open_jobs_browse")
+        .select("id, title, budget, category, urgent_fee, is_group_job, helpers_needed, helper_fee_percent, helper_fee_flat_cents, payment_status, status")
         .eq("status", "open")
         .eq("category", jobCategory)
         .neq("id", jobId)
+        .neq("customer_id", userId)
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .limit(3);
       if (error) {
         report(error, { tags: { source: "CompletionPrompts.nearbyJobs" } });
@@ -107,18 +129,26 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   // The shared, direction-aware tags (reviewPanel/types): the same words the
   // completed card's Review offers.
   const quickOptions = quickTagsFor(isHelper ? "poster" : "helper");
-  const firstName = revieweeName.trim().split(/\s+/)[0] || revieweeName;
+  // FTU-0425: an unknown name reads "your Helpr" / "them", never "the" or "your".
+  const helprWord = wordInLang("jdn.yourHelpr", "your Helpr");
+  const firstName = firstNameOr(revieweeName, isHelper ? wordInLang("jdn.them", "them") : helprWord);
 
   // Lazy-fetch referral code only when we hit the share step. Job-completion
   // is the highest-affinity moment — both parties just had a good experience.
   useEffect(() => {
     if (step !== "share" || referralCode) return;
-    // Best-effort: fetchReferralData now throws on a failed read, so
-    // swallow it here — the share step degrades to no referral link
-    // rather than surfacing an unhandled rejection.
+    // fetchReferralData throws on a failed read. JOB-385: the share step used
+    // to sit on "Loading your invite link…" forever; now a failed read moves
+    // on to the last step (reported, so it is not invisible).
     fetchReferralData(userId)
-      .then((d) => setReferralCode(d.referralCode))
-      .catch(() => { /* referral link unavailable — skip */ });
+      .then((d) => {
+        if (d.referralCode) setReferralCode(d.referralCode);
+        else setStep("nps");
+      })
+      .catch((err) => {
+        report(err, { severity: "warning", tags: { source: "CompletionPrompts.referral" } });
+        setStep("nps");
+      });
   }, [step, referralCode, userId]);
 
   // `/signup?ref=`, NOT `/?ref=`. The landing page has no referral-code reader:
@@ -201,7 +231,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     }
     setSaving(false);
     if (error) {
-      if (error.code === "23505") { recordReviewInActivityCache(jobId); setStep("tip"); }
+      if (error.code === "23505") { recordReviewInActivityCache(jobId); setSentRating(rating); setStep(offerTipAfterReview(rating) ? "tip" : "nps"); }
       else if (error.code === "23514" && error.message) { hapticError(); toast.error(userFacingError(error, "We couldn't submit your review — please try again.")); } // server contact-leak refusal (TS-010)
       else if (error instanceof WriteRejectedError) { hapticError(); toast.error(error.userMessage); }
       else { hapticError(); toast.error("We couldn't submit your review — please try again."); }
@@ -214,41 +244,13 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // prompt that opens right after Done) were never counted (Q2815).
       trackReviewLeft(jobId, rating, userId);
 
-      // Repeat low ratings → auto-flag for the admin fraud queue.
-      //
-      // This whole ladder used to run HERE, in the REVIEWER'S browser: read
-      // every rating the reviewee had ever received, count the <= 2s in JS,
-      // and — if that count crossed 3 — insert a `low_ratings` violation
-      // against ANOTHER USER and fan a notification to every admin it had just
-      // enumerated out of user_roles.
-      //
-      // It never actually worked. `user_violations` only grants "Admins can
-      // manage violations", and `notifications` INSERT needs admin or
-      // service_role, so for an ordinary reviewer both writes were rejected by
-      // RLS and the errors were merely report()ed — the flag has been silently
-      // failing to fire for its entire life. It fired only when the reviewer
-      // happened to be an admin.
-      //
-      // The fix is not to loosen that RLS: it is to stop a client deciding a
-      // consequence for a third party. apply_low_rating_flag() re-counts the
-      // reviewee's low ratings from the source of truth, verifies the caller
-      // actually reviewed them, dedupes to one flag per 30 days, and writes
-      // under its own authority — the same house pattern as
-      // apply_message_violation_consequence.
-      const { error: flagErr } = await supabase.rpc("apply_low_rating_flag", {
-        p_reviewee_id: revieweeId,
-      });
-      if (flagErr) {
-        // PGRST202 = the RPC isn't deployed yet (the window between merge and
-        // db-deploy finishing). The review itself already landed and the next
-        // genuine reviewer re-evaluates the threshold, so degrade quietly
-        // rather than falling back to a client-side flag.
-        report(flagErr, {
-          severity: isMissingRpcNamed(flagErr, "apply_low_rating_flag") ? "warning" : "error",
-          tags: { source: "CompletionPrompts.applyLowRatingFlag" },
-        });
-      }
-      setStep("tip");
+      // Repeat low ratings are flagged to admin by the server now, for EVERY
+      // review whatever screen wrote it (trg_reviews_low_rating_flag,
+      // 20261203184309; JOB-374). This prompt used to be the only caller of
+      // apply_low_rating_flag, so reviews from the card or the job page never
+      // counted.
+      setSentRating(rating);
+      setStep(offerTipAfterReview(rating) ? "tip" : "nps");
     }
   };
 
@@ -302,7 +304,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
       if (data?.error) throw new Error(data.error);
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
-      if (data?.paid === true) { toast("Your tip went through."); setStep("share"); return; }
+      if (data?.paid === true) { toast("Your tip went through."); setStep(afterTipStep); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
       if (page) await checkoutPage.open(page);
       else throw new Error("Couldn't start checkout. Please try again.");
@@ -336,7 +338,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
               viewerId={userId}
             >
             <ReviewQuestionCard
-              question={isHelper ? `How was working for ${firstName}?` : `How did ${firstName} do?`}
+              question={isHelper ? wordInLang("jdn.qPoster", `How was working for ${firstName}?`, { name: firstName }) : wordInLang("jdn.qHelpr", `How did ${firstName} do?`, { name: firstName })}
               rating={rating}
               onRating={setRating}
               tags={quickOptions}
@@ -357,10 +359,10 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       {/* Tip Prompt (board 180) — close advances to share step (peak
           emotional moment for a referral ask). Skipping the tip still hits
           the share step. */}
-      <Dialog open={step === "tip" && offerTip && takesTips !== false} onOpenChange={() => setStep("share")}>
+      <Dialog open={step === "tip" && offerTip && takesTips !== false} onOpenChange={() => setStep(afterTipStep)}>
         <DialogContent
           stepped>
-          <DialogHero moment title={`Add a tip for ${firstName}?`} />
+          <DialogHero moment title={wordInLang("jdn.tipTitle", `Add a tip for ${firstName}?`, { name: firstName })} />
           <div className="space-y-3 min-w-0">
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               Optional.{tipJob ? ` ${tipJob.title} · $${formatPriceExact(tipJob.shareDollars)}` : ""}
@@ -369,29 +371,28 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             {tipValid && <TipCostBreakdown tipDollars={customTip!} receiverName={revieweeName} />}
           </div>
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep("share")}>No tip</DialogSecondaryAction>
-            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0)} disabled={saving || customTip === undefined || customTip <= 0}>
+            <DialogSecondaryAction onClick={() => setStep(afterTipStep)}>No tip</DialogSecondaryAction>
+            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0)} disabled={saving || !tipValid}>
               {saving ? "Opening checkout…" : tipPayLabel(customTip)}
             </DialogPrimaryAction>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Share Prompt — peak emotional moment. Job is done, both parties
-          are happy. Best time to ask for a referral. Hidden if we
-          couldn't load a referral code (offline / first-time edge). */}
+      {/* Share Prompt: only after a 4 or 5 star review (askToShareAfterReview).
+          A failed referral read skips it (the effect above), so it never
+          sits on a loading line. */}
       <Dialog open={step === "share"} onOpenChange={() => setStep("nps")}>
         <DialogContent
           stepped>
           <DialogHero
-            title="Loved it? Share Helpr"
+            title={wordInLang("jdn.shareTitle", "Know someone who'd like Louisiana Helpr?")}
           />
           <div className="space-y-4">
             <DialogBody>
-              <p>
-                Helpr grows by neighbors telling neighbors. Send a friend
-                your link — when they sign up and complete their first job,
-                you both get a credit.
+              {/* The reward is the referral program's own words (ReferralSection, EnterReferralCodeCard). */}
+              <p data-share-reward="">
+                {wordInLang("jdn.shareBody", "Send a friend your link. You each get $5 once you have both finished a job or a Declutter sale or purchase.")}
               </p>
             </DialogBody>
             {referralLink ? (
@@ -407,20 +408,18 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
                   )}
                 </Button>
               </div>
-            ) : (
-              <DialogBody><p>Loading your invite link…</p></DialogBody>
-            )}
+            ) : null}
 
             {/* More work nearby — only shown to helpers once the share step
                 loads. Gives them 1-2 open jobs in the same category so they
                 can jump straight from completion to the next opportunity. */}
             {isHelper && nearbyJobs && nearbyJobs.length > 0 && (
               <div className="pt-3 border-t border-border/40">
-                <p className="text-ds-12 font-medium text-foreground mb-2">
-                  More {jobCategory} work nearby
+                <p className="text-ds-12 font-medium text-foreground mb-2" data-more-jobs-heading="">
+                  {moreJobsHeading(jobCategory)}
                 </p>
                 <div className="space-y-1.5">
-                  {nearbyJobs.slice(0, 2).map((j) => (
+                  {nearbyJobs.filter((j): j is typeof j & { budget: number } => j.budget != null).slice(0, 2).map((j) => (
                     <div key={j.id} className="flex items-center justify-between gap-2 text-ds-12">
                       <span className="truncate text-muted-foreground">{j.title}</span>
                       <Link
@@ -433,7 +432,8 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
                         className="shrink-0 font-semibold"
                         style={{ color: "hsl(var(--sage))" }}
                       >
-                        ${j.budget} →
+                        {/* What THIS Helpr takes home, the figure Home and Browse show (FTU-0085). */}
+                        <JobPriceTakeHome job={j} /> →
                       </Link>
                     </div>
                   ))}

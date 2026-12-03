@@ -9,6 +9,7 @@
  * Which shapes: read-only prod SQL (11-11), the 60 days' notices grouped by title and by message, most-seen first.
  * Tokens: {name} {name2} a person's name; {q} {q2} a quoted title (inside "…"); {amount} {amount2} "$12.34";
  * {date} "Fri, Nov 6" / "Mon Nov 9"; {time} "10:00 PM"; {place} a place or address; {n} a number; {cat} a job type.
+ * {ref} an order's short id (the first 8 hex digits of its uuid, for admin notices).
  * Guard: src/test/noticesInSpanish.test.ts.
  */
 
@@ -339,6 +340,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The buyer comes for {any} at {time} today, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} hoy, a {place}. Téngalo listo en la puerta."],
   ["The buyer comes for {any} at {time} tomorrow, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} mañana, a {place}. Téngalo listo en la puerta."],
   ['A paid porch pickup is 72 hours past its time with no porch photo and no "I got it". The money is held. Check the order.', 'Una recogida pagada en el porche lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Revise el pedido.'],
+  // Fix queue 12-03 Q1-06 review (20261203201745 DEC-160, 20261203201747 DEC-159): the staff alert names the order; a
+  // door pickup's booked notice names the place.
+  ['The porch pickup of {any} (order {ref}) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.', 'La recogida en el porche de {any} (pedido {ref}) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.'],
+  ["Pickup is {date} at {time}, at {place}.", "La recogida es el {date} a las {time}, en {place}."],
+  ["{any}: Pickup is {date} at {time}, at {place}.", "{any}: la recogida es el {date} a las {time}, en {place}."],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -359,6 +365,7 @@ const TOKEN_RE: Record<string, string> = {
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  ref: "([0-9a-f]{8})",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */

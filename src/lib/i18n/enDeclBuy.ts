@@ -405,6 +405,9 @@ export const enDeclBuy = {
   "dns.porchPhotoFirst": "Post the porch photo when you put it out. Then, if the buyer doesn't come, you can say so here.",
   // DEC-158 / FTU-1144: no time to book before the deadline. The buyer reports it; nothing is cancelled meanwhile.
   "dbuy.time.noneOpen": "None of the seller's pickup times are open before your pickup deadline. Report it below and we'll sort it out. Nothing is cancelled and you get no strike while we look.",
+  // Fix queue 12-03 Q1-06 review (DEC-158 / FTU-1144): the seller is told the buyer can't book, with a way to fix it.
+  "dbk.sellerNoTimes": "The buyer can't book: none of your pickup times are open before {by}.",
+  "dbk.addPickupTime": "Add a pickup time",
 } as const;
 
 addEnglish(enDeclBuy);

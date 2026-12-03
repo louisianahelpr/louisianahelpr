@@ -5,6 +5,9 @@
  *   DEC-155, DEC-156, DEC-381  src/test/pglite/declutterPorchNoShowAndFreePause.pglite.mjs (skip -> 19 FAIL)
  *   DEC-159, DEC-160           src/test/pglite/declutterDoorPlaceAndQuietPorch.pglite.mjs (skip -> 6 FAIL)
  *   DEC-158 (server half)      src/test/pglite/declutterNoOpenTimesNoStrike.pglite.mjs
+ * Review follow-ups (12-03): DEC-160's alert names the order + Waiting orders (declutterDoorPlaceAndQuietPorch, and
+ * NEW_MIGRATION=skip-review is red), DEC-155's missed porch photo in the admin case (declutterAdminMissedPorchPhoto),
+ * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
  * Here: the live (newest) bodies keep those lines, and the screens say and show what the server now does.
  *
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
@@ -12,20 +15,29 @@
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
- * @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
- * @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
- * @mutate supabase/migrations/20261203175523_declutter_door_place_and_quiet_porch_alert.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
  * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? | noTimes={order.handover === "porch" && order.side === "buyer" ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |       : noTimes ? t("dbuy.time.noneOpen")\n | \n
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && order.side === "seller" && <OrderPorchPlace | {false && <OrderPorchPlace
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} |       {t("ppk.orderPlace")}
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
+ * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL |        AND h.no_show_reported_at IS NULL
+ * @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |            h.missed_set_out_photo_path\n |            NULL::text\n
+ * @mutate supabase/migrations/20261203201747_declutter_booked_notice_names_door_place.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END), |            ''),
+ * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
+ * @mutate src/components/admin/settings/DeclutterWaitingOrdersCard.tsx | linked={o.order_id === linked} | linked={false}
+ * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -33,6 +45,7 @@ const fx = vi.hoisted(() => ({
   handover: {} as Record<string, unknown>,
   windows: { windows: [] as unknown[], latestPickupAt: null as string | null },
   place: null as null | { label: string | null; area: string; address: string | null },
+  waiting: [] as unknown[] | null,
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/lib/declutter/handover", async (orig) => ({
@@ -40,6 +53,12 @@ vi.mock("@/lib/declutter/handover", async (orig) => ({
   fetchMyHandover: async () => fx.handover,
   fetchOrderPickupWindows: async () => fx.windows,
   reportNoShow: vi.fn(),
+  handoverPhotoUrl: async (path: string) => `https://signed.test/${path}`,
+}));
+vi.mock("@/lib/declutter/adminProblemCase", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/adminProblemCase")>()),
+  fetchProblemCase: async () => null,
+  fetchWaitingOrders: async () => fx.waiting,
 }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()),
@@ -49,6 +68,12 @@ vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
 import { NoShowButton } from "@/components/declutter/DeclutterNoShowAnswer";
 import { PickupSlotPicker } from "@/components/declutter/DeclutterPickupWindows";
 import { OrderPorchPlace } from "@/components/declutter/DeclutterPorchPlaces";
+import { BookingPanel } from "@/components/declutter/DeclutterBookingPanel";
+import { ProblemCaseView } from "@/components/admin/settings/DeclutterProblemCase";
+import { DeclutterWaitingOrdersCard } from "@/components/admin/settings/DeclutterWaitingOrdersCard";
+import type { AdminProblemDetail } from "@/lib/declutter/handover";
+import { MemoryRouter } from "react-router-dom";
+import { STORAGE_REFERENCE_COLUMNS } from "../../../scripts/lib/storageRefs.mjs";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
@@ -82,6 +107,8 @@ beforeEach(() => {
   fx.handover = {};
   fx.windows = { windows: [], latestPickupAt: null };
   fx.place = null;
+  fx.waiting = [];
+  window.history.replaceState(null, "", "/");
 });
 
 describe("fix queue 12-03 Q1-06", () => {
@@ -210,5 +237,111 @@ describe("fix queue 12-03 Q1-06", () => {
     // The claim comes before the alert, so a retry never alerts twice.
     expect(quiet.indexOf("SET porch_quiet_alerted_at = now()")).toBeLessThan(quiet.indexOf("'Porch pickup with no photo'"));
     expect(noticeInSpanish("Porch pickup with no photo")).toBe("Recogida en el porche sin foto");
+  });
+  it("DEC-160 review: the staff alert names the order and opens it in Admin > Declutter, Waiting orders", async () => {
+    const sweep = body("declutter_pickup_reminder_sweep");
+    const quiet = sweep.slice(sweep.indexOf("FOR q IN"), sweep.indexOf("RETURN v_sent;"));
+    const perAdmin = quiet.slice(quiet.indexOf("FOR a IN SELECT DISTINCT ur.user_id"), quiet.indexOf("END LOOP;", quiet.indexOf("FOR a IN SELECT DISTINCT ur.user_id")));
+    // Inside the admin loop: every admin's bell row carries the order (declutter_notify clears the ref after one notice).
+    expect(perAdmin).toContain("PERFORM public.declutter_notice_ref(q.id);");
+    expect(perAdmin).toContain("The porch pickup of %s (order %s) is 72 hours past its time");
+    expect(perAdmin).toContain("'/admin?view=declutter&order=' || q.id::text");
+    expect(quiet).toContain("v_what := public.declutter_order_items_named(q.id);");
+    expect(quiet).toContain("v_what, left(q.id::text, 8)");
+    // The list it opens: admin only, paid pickups past their time with no tap and no open problem, test data on request.
+    const list = body("declutter_admin_waiting_orders");
+    for (const rule of [
+      "IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN RAISE EXCEPTION 'not_admin'",
+      "o.status = 'paid' AND o.handover IN ('porch', 'pickup_home', 'meetup')",
+      "public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '24 hours' <= now()",
+      "h.set_out_at IS NULL AND h.picked_up_at IS NULL AND h.confirmed_at IS NULL AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL",
+      "NOT EXISTS (SELECT 1 FROM public.declutter_problems p WHERE p.order_id = o.id AND p.status = 'open')",
+      "OR (o.is_seed IS NOT TRUE AND NOT public.is_test_subject(o.buyer_id) AND NOT public.is_test_subject(o.seller_id))",
+    ]) expect(list).toContain(rule);
+    expect(src("src/components/admin/AdminDeclutter.tsx")).toContain("<DeclutterWaitingOrdersCard includeTest={showTest} />");
+    expect(noticeInSpanish('The porch pickup of "Crib" (order 1a2b3c4d) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.'))
+      .toBe('La recogida en el porche de "Crib" (pedido 1a2b3c4d) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.');
+    // The screen: the order the alert links to is marked, with its item, both people and the alert time.
+    const oid = "1a2b3c4d-0000-4000-8000-000000000001";
+    fx.waiting = [
+      { order_id: "99999999-0000-4000-8000-000000000002", handover: "pickup_home", items: '"Desk"', buyer_name: "Ann", seller_name: "Sam",
+        booked_for: longAgo, paid_at: longAgo, total_cents: 4000, held_nudged_at: null, porch_quiet_alerted_at: null },
+      { order_id: oid, handover: "porch", items: '"Crib"', buyer_name: "Ann", seller_name: null,
+        booked_for: longAgo, paid_at: longAgo, total_cents: 2500, held_nudged_at: longAgo, porch_quiet_alerted_at: longAgo },
+    ];
+    window.history.replaceState(null, "", `/admin?view=declutter&order=${oid}`);
+    const { container } = wrap(<DeclutterWaitingOrdersCard />);
+    expect(await screen.findByText('"Crib"')).toBeInTheDocument();
+    const linked = container.querySelector(`[data-waiting-order="${oid}"]`);
+    expect(linked?.getAttribute("aria-current")).toBe("true");
+    expect(linked).toHaveTextContent("Porch pickup. Order 1a2b3c4d.");
+    expect(linked).toHaveTextContent(/Paid \$25\. The money is held\./);
+    expect(linked).toHaveTextContent(/Staff alerted .*: no porch photo after 72 hours\./);
+    expect(container.querySelector('[data-waiting-order="99999999-0000-4000-8000-000000000002"]')?.getAttribute("aria-current")).toBeNull();
+    cleanup();
+    fx.waiting = null;
+    const hidden = wrap(<DeclutterWaitingOrdersCard />);
+    // Before the read is on the server (null), the card goes away once the read answers.
+    await waitFor(() => expect(hidden.container.textContent).not.toMatch(/Waiting orders/));
+  });
+
+  it("DEC-155 review: the admin's problem case still shows the porch photo from the missed pickup", async () => {
+    // The admin read returns the archived photo, and an admin may read any handover path.
+    expect(body("declutter_admin_open_problems")).toContain("h.missed_set_out_photo_path");
+    expect(body("declutter_handover_photo_access")).toContain("RETURN public.has_role(v_uid, 'admin')");
+    const d = {
+      handover: "porch", order_status: "paid", items_cents: 2500, bundle_discount_cents: 0, delivery_cents: 0, premium_cents: 0, tax_cents: 0,
+      total_cents: 2500, paid_at: longAgo, item_titles: ["Crib"], item_photo_paths: [], buyer_name: "Ann", seller_name: "Sam",
+      set_out_photo_path: null, set_out_at: null, picked_up_photo_path: null, picked_up_at: null, picked_up_distance_m: null,
+      confirmed_at: null, confirmed_by: null, helpr_delivery: false, missed_set_out_photo_path: "s1/declutter/handover/o1/out-1.jpg",
+    } satisfies AdminProblemDetail;
+    wrap(<ProblemCaseView problemId="p1" d={d} />);
+    expect(await screen.findByAltText("Porch photo (missed pickup)")).toHaveAttribute("src", "https://signed.test/s1/declutter/handover/o1/out-1.jpg");
+    expect(screen.getByText("Porch photo (missed pickup)")).toBeInTheDocument();
+    cleanup();
+    wrap(<ProblemCaseView problemId="p1" d={{ ...d, missed_set_out_photo_path: null }} />);
+    expect(await screen.findAllByText("No photo.")).toHaveLength(2);
+    // Nit: the new storage-path column is checked after a restore (DR-004) and typed.
+    expect(STORAGE_REFERENCE_COLUMNS.some((c: { table: string; column: string; bucket: string }) =>
+      c.table === "declutter_handovers" && c.column === "missed_set_out_photo_path" && c.bucket === "declutter-handover")).toBe(true);
+    expect(src("src/integrations/supabase/types.ts")).toContain("missed_set_out_photo_path: string | null porch_quiet_alerted_at: string | null");
+  });
+
+  it("DEC-158 / FTU-1144 review: the seller is told the buyer can't book, with a way to add a pickup time", async () => {
+    const future = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    const seller = (handover: PaidOrder["handover"]) => (
+      <MemoryRouter><BookingPanel order={order({ handover })} booking={null} /></MemoryRouter>
+    );
+    for (const kind of ["pickup_home", "meetup", "porch"] as const) {
+      fx.windows = { windows: [], latestPickupAt: future };
+      wrap(seller(kind));
+      const line = await screen.findByTestId("declutter-seller-no-open-times");
+      expect(line.textContent).toMatch(/^The buyer can't book: none of your pickup times are open before .+\./);
+      expect(screen.getByRole("link", { name: enDeclBuy["dbk.addPickupTime"] })).toHaveAttribute("href", "/declutter/settings");
+      cleanup();
+    }
+    // A time that is open: nothing to say (the card's own "Waiting on the buyer" line covers it).
+    fx.windows = { windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "00:00", ends: "23:59" })), latestPickupAt: future };
+    wrap(seller("pickup_home"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("declutter-seller-no-open-times")).toBeNull();
+    cleanup();
+    // The buyer never sees the seller's line.
+    fx.windows = { windows: [], latestPickupAt: future };
+    wrap(<MemoryRouter><BookingPanel order={order({ side: "buyer", handover: "pickup_home" })} booking={null} /></MemoryRouter>);
+    expect(await screen.findByTestId("declutter-no-pickup-slots")).toBeInTheDocument();
+    expect(screen.queryByTestId("declutter-seller-no-open-times")).toBeNull();
+    expect(esDeclPanels["dbk.sellerNoTimes"]).toContain("{by}");
+    expect(esDeclPanels["dbk.addPickupTime"]).toBeTruthy();
+  });
+
+  it("DEC-159 review: the seller's \"Pickup booked\" notice names the door place", () => {
+    const fn = body("declutter_book_pickup");
+    expect(fn).toContain("IF v_side = 'buyer' AND o.handover = 'pickup_home' THEN");
+    expect(fn).toContain("FROM public.declutter_order_porch_places pp WHERE pp.order_id = o.id;");
+    expect(fn).toContain("CASE WHEN v_place IS NULL THEN '' ELSE ', at ' || v_place END");
+    expect(noticeInSpanish("Lamp: Pickup is Thu Dec 3 at 3:00 PM, at Office (412 Jefferson St)."))
+      .toBe("Lamp: la recogida es el jue 3 dic a las 3:00 PM, en Office (412 Jefferson St).");
+    expect(noticeInSpanish("Pickup is Thu Dec 3 at 3:00 PM, at 9 Pine St.")).toBe("La recogida es el jue 3 dic a las 3:00 PM, en 9 Pine St.");
   });
 });

@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (order.handover !== "pickup_home" && order.handover !== "meetup") { |     if (true) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (Date.now() < new Date(slotStart).getTime()) { |     if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && !problem && !noShowWaiting && <DoorPickupTips side={order.side} />} |
- * @mutate src/components/declutter/DeclutterBookingPanel.tsx |   if (!booked && order.side === "seller") return null; |   if (false) return null;
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx |   if (!booked && order.side === "seller") return frozen ? null : <SellerNoOpenTimes |   if (false) return frozen ? null : <SellerNoOpenTimes
  * @mutate src/components/declutter/paidOrders.ts |     if (l.status !== "paid" \|\| !l.order_id) continue; |     if (!l.order_id) continue;
  * @mutate src/components/declutter/DeclutterOrderBits.tsx |     queries: lines.map((l) => ({ |     queries: lines.slice(0, 1).map((l) => ({
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       ) : order.handover === "delivery" ? ( |       ) : false ? (
@@ -391,7 +391,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   });
 
   // A3-49 (audit 11-01): the seller's unbooked sale says "waiting on the buyer" ONCE, naming the buyer.
-  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   if (!booked && order.side === "seller") return null; |   if (!booked && order.side === "seller") return <p>Waiting for the buyer to book a pickup time (within 7 days of paying).</p>;
+  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   if (!booked && order.side === "seller") return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; |   if (!booked && order.side === "seller") return <p>Waiting for the buyer to book a pickup time (within 7 days of paying).</p>;
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const buyer = times.buyer \|\| t("dsl.nx.theBuyer"); |   const buyer = t("dsl.nx.theBuyer");
   it("the seller's unbooked sale says the wait once, with the buyer's first name (A3-49)", async () => {
     for (const handover of ["porch", "pickup_home", "meetup"]) {

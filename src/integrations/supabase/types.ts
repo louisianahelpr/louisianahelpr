@@ -2071,6 +2071,8 @@ export type Database = {
           no_show_reported_at: string | null
           no_show_answer_by: string | null
           held_nudged_at: string | null
+          missed_set_out_photo_path: string | null
+          porch_quiet_alerted_at: string | null
           wrong_attempts: number
         }
         Insert: {
@@ -2090,6 +2092,8 @@ export type Database = {
           no_show_reported_at?: string | null
           no_show_answer_by?: string | null
           held_nudged_at?: string | null
+          missed_set_out_photo_path?: string | null
+          porch_quiet_alerted_at?: string | null
           wrong_attempts?: number
         }
         Update: {
@@ -2109,6 +2113,8 @@ export type Database = {
           no_show_reported_at?: string | null
           no_show_answer_by?: string | null
           held_nudged_at?: string | null
+          missed_set_out_photo_path?: string | null
+          porch_quiet_alerted_at?: string | null
           wrong_attempts?: number
         }
         Relationships: [
@@ -18495,6 +18501,7 @@ export type Database = {
           item_photo_paths: string[]
           item_titles: string[]
           items_cents: number
+          missed_set_out_photo_path: string
           note: string
           order_id: string
           order_status: string
@@ -18516,6 +18523,21 @@ export type Database = {
           set_out_at: string
           set_out_photo_path: string
           tax_cents: number
+          total_cents: number
+        }[]
+      }
+      declutter_admin_waiting_orders: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          booked_for: string
+          buyer_name: string
+          handover: string
+          held_nudged_at: string
+          items: string
+          order_id: string
+          paid_at: string
+          porch_quiet_alerted_at: string
+          seller_name: string
           total_cents: number
         }[]
       }

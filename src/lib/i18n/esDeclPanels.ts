@@ -512,4 +512,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   // Fix queue 12-03 Q1-06 (DEC-156, DEC-158).
   "dns.porchPhotoFirst": "Publique la foto del porche cuando lo deje afuera. Después, si el comprador no viene, puede decirlo aquí.",
   "dbuy.time.noneOpen": "Ninguna de las horas de recogida del vendedor está abierta antes de su fecha límite de recogida. Repórtelo abajo y lo resolvemos. No se cancela nada y no recibe una falta mientras lo revisamos.",
+  // Fix queue 12-03 Q1-06 review (DEC-158 / FTU-1144).
+  "dbk.sellerNoTimes": "El comprador no puede reservar: ninguna de sus horas de recogida está abierta antes del {by}.",
+  "dbk.addPickupTime": "Agregar una hora de recogida",
 };

@@ -82,8 +82,8 @@ jobs:
           node -p 'const j=require("./guide.json"); j.guideOnly ? `guide-only PR: ${j.files.length} test file(s) read the changed files` : `${j.changed} changed file(s): the whole suite runs`'
 
   # 2026-10-04 (owner: "how can we get stuff to get on main faster"): the suite
-  # runs in SIX parallel shards (was four; owner 2026-10-05 "how can we make this go
-  # faster": the four took 2-5 min each, so six bring the slowest near 3 min), and the
+  # runs in parallel shards (four at first; six from owner 2026-10-05 "how can we
+  # make this go faster"; twelve since 2026-12-03, see the note below), and the
   # `Vitest unit tests` job below, the branch-protection check name, only
   # reports whether every shard passed. A shard that fails, is cancelled or is
   # skipped fails the check: it never reads as green.

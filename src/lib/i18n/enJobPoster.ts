@@ -46,6 +46,9 @@ export const enJobPoster = {
   "jp.shareJob": "Share job",
   "jp.copyJobLink": "Copy job link",
   "jp.idAtOffer": "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.",
+  // Fix queue 12-03 Q1-14 (JOB-366): back from Stripe's tip page (useTipReturn).
+  "jp.tipReturnSent": "Your tip to {name} is on its way. They get all of it.",
+  "jp.tipReturnSentNoName": "Your tip is on its way. Your Helpr gets all of it.",
 } as const;
 
 addEnglish(enJobPoster);

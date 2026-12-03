@@ -96,6 +96,10 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
           step 1, next to the fields it is judging — not above the total. The
           component and its usePostingQuality hook had no other callers, so both
           were deleted with it. */}
+      {/* JOB-049: back from Stripe's page without paying. */}
+      {form.checkoutCancelled && (
+        <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-cancelled-note">{tr("postJob.leftCheckout")}</p>
+      )}
       {/* First post (B59): the Helpr Guarantee, said plainly, from one shared constant. */}
       <FirstPostGuarantee oneHelpr={!form.isGroupJob} firstPost={form.isFirstPost === true} />
       {form.quoteReview ? <WithQuoteAsk form={form}>{(ask) => checkout(ask)}</WithQuoteAsk> : checkout()}

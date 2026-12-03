@@ -74,11 +74,14 @@ export const isPhoneBrowser = (): boolean => {
  * hook copies it into the confirm link), because the job intent in this
  * browser's storage is gone when the email is opened in another browser.
  */
-export const getSignupConfirmRedirect = (jobId: string | null = null, itemId: string | null = null): string => {
+export const getSignupConfirmRedirect = (jobId: string | null = null, itemId: string | null = null,
+  resume: "post" | "sell" | null = null): string => {
   // 11-07: the Declutter item a guest came for rides along as `?item=` the same way (the hook copies a uuid only).
   const q = new URLSearchParams();
   if (jobId) q.set("job", jobId);
   if (itemId) q.set("item", itemId);
+  // FTU-0141: a guest's kept job post or listing (peekSignupResume), so the link opened elsewhere opens its screen.
+  if (resume) q.set("resume", resume);
   // FTU-1572: a sign-up made in the app says so, so the page the email opens in the phone's browser can send the new
   // member back to the app instead of on into the website.
   if (isInNativeApp()) q.set("from", "app");

@@ -117,6 +117,44 @@ export function withConfirmLinkFromApp(link: string, fromApp: boolean): string {
   return url.toString();
 }
 
+/**
+ * FTU-0141 (first-time audit 12-03): a guest's job post or Declutter listing is kept only in the browser it was typed
+ * in. The usual path opens the confirm email in another browser (Facebook's own browser, then Safari or Gmail), which
+ * landed on /home and never mentioned the post. The sign-up's redirect_to says which (`?resume=post|sell`, set by
+ * getSignupConfirmRedirect), the link carries it, and the page opens the resume screen, which says where the post is
+ * when this browser does not have it.
+ */
+export const CONFIRM_LINK_RESUME_PATHS = { post: "/post-job?resume=draft", sell: "/declutter/sell?resume=draft" } as const;
+export type ConfirmLinkResume = keyof typeof CONFIRM_LINK_RESUME_PATHS;
+
+function asResume(v: string | null): ConfirmLinkResume | null {
+  return v === "post" || v === "sell" ? v : null;
+}
+
+/** FTU-0141: the resume kind on the sign-up's redirect_to, only on the confirm page's own path. */
+export function confirmLinkResumeFromRedirect(redirectTo: unknown): ConfirmLinkResume | null {
+  if (typeof redirectTo !== "string" || !redirectTo) return null;
+  try {
+    const url = new URL(redirectTo);
+    return url.pathname === CONFIRM_LINK_PATH ? asResume(url.searchParams.get("resume")) : null;
+  } catch {
+    return null; // not a URL: nothing to resume
+  }
+}
+
+/** FTU-0141: the resume kind the confirm link carries (`?resume=`), or null. */
+export function confirmLinkResume(search: string): ConfirmLinkResume | null {
+  return asResume(new URLSearchParams(search.replace(/^\?/, "")).get("resume"));
+}
+
+/** FTU-0141: the confirm link names the guest post or listing to resume. */
+export function withConfirmLinkResume(link: string, resume: ConfirmLinkResume | null): string {
+  if (!resume) return link;
+  const url = new URL(link);
+  url.searchParams.set("resume", resume);
+  return url.toString();
+}
+
 /** What the page was opened with. */
 export type ConfirmLinkState =
   | { kind: "none" }

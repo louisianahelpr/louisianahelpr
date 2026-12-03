@@ -37,4 +37,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.shareJob": "Compartir trabajo",
   "jp.copyJobLink": "Copiar enlace del trabajo",
   "jp.idAtOffer": "Verifique su identidad con Stripe antes de enviar una oferta. Toma unos 2 minutos, una sola vez. Luego envíela de nuevo.",
+  "jp.tipReturnSent": "Su propina para {name} va en camino. Recibe todo el dinero.",
+  "jp.tipReturnSentNoName": "Su propina va en camino. Su Helpr recibe todo el dinero.",
 };

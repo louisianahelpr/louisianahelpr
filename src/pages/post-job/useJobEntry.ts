@@ -6,6 +6,8 @@ import type { Step } from "./postJobFormTypes";
 import { parseLocationIntoFields } from "./postJobFormHelpers";
 import { aiDayToDate, aiStartTime } from "./aiJobDay";
 import { todayYmd } from "@/lib/jobDate";
+import { readDraftExtras, type PostTaxKind } from "./draftExtras";
+import { fetchOfferHelperName } from "./offerHelperName";
 
 /**
  * useJobEntry — owns the "populate the form from an external source"
@@ -49,6 +51,15 @@ export interface UseJobEntryParams {
   setMaterialsNote: (v: string) => void;
   /** Clears the form state this hook does not own (photos, video, pets, series days). */
   resetOtherFields?: () => void;
+  /** JOB-047: the answers a draft used to lose (tax answer, pets, photo proof, repeat days, offer window). */
+  setTaxKind?: (v: PostTaxKind | null) => void;
+  setSelectedPetIds?: (v: string[]) => void;
+  /** The poster's own photo-proof choice (marks it touched, so the category default does not move it back). */
+  setRequirePhotoProof?: (v: boolean) => void;
+  setRecurrenceDays?: (v: number[]) => void;
+  setRecurrenceWeeks?: (v: number) => void;
+  setSeriesSplitOk?: (v: boolean) => void;
+  setOfferResponseHours?: (v: number) => void;
 }
 
 export function useJobEntry(params: UseJobEntryParams) {
@@ -87,6 +98,13 @@ export function useJobEntry(params: UseJobEntryParams) {
     setIncludeMaterials,
     setMaterialsNote,
     resetOtherFields,
+    setTaxKind,
+    setSelectedPetIds,
+    setRequirePhotoProof,
+    setRecurrenceDays,
+    setRecurrenceWeeks,
+    setSeriesSplitOk,
+    setOfferResponseHours,
   } = params;
 
   // Apply AI-generated fields to the form. Pure assignment — caller
@@ -146,6 +164,21 @@ export function useJobEntry(params: UseJobEntryParams) {
     if (draft.includeMaterials !== undefined) setIncludeMaterials(draft.includeMaterials);
     if (draft.materialsNote !== undefined) setMaterialsNote(draft.materialsNote);
     if (draft.offerToHelperId !== undefined) setOfferToHelperId(draft.offerToHelperId);
+    // JOB-047: every value is checked on read (readDraftExtras), and set after setIsRecurring, whose own seeding
+    // reads a date that is not restored yet.
+    const extras = readDraftExtras(draft, draft.category);
+    setTaxKind?.(extras.taxKind);
+    if (extras.selectedPetIds) setSelectedPetIds?.(extras.selectedPetIds);
+    if (extras.requirePhotoProof !== undefined) setRequirePhotoProof?.(extras.requirePhotoProof);
+    if (extras.recurrenceDays) setRecurrenceDays?.(extras.recurrenceDays);
+    if (extras.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extras.recurrenceWeeks);
+    if (extras.seriesSplitOk !== undefined) setSeriesSplitOk?.(extras.seriesSplitOk);
+    if (extras.offerResponseHours !== undefined) setOfferResponseHours?.(extras.offerResponseHours);
+    // The offer's name, so the banner says who it goes to (not "this Helpr").
+    const offerId = draft.offerToHelperId;
+    if (offerId) {
+      void fetchOfferHelperName(offerId).then((name) => { if (name) setOfferToHelperName(name); });
+    }
 
     setDraftConsumed(true);
   };

@@ -301,6 +301,7 @@ export const enDeclErrors = {
   "de.generic": "Couldn't do that just now. Check your connection and try again.",
   "de.offline": "You're offline. Try again when you're back online.",
   "de.check": "Check the details: the title needs 3 to 80 characters and each field must be filled in.",
+  "de.floor_required": "Set a lowest price below your price first. Then we can answer offers for you.",
 } as const;
 
 addEnglish(enDeclErrors);

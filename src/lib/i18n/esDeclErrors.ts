@@ -299,4 +299,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.generic": "No se pudo hacer eso ahora. Revise su conexión y vuelva a intentarlo.",
   "de.offline": "No tiene conexión. Vuelva a intentarlo cuando tenga conexión de nuevo.",
   "de.check": "Revise los detalles: el título necesita de 3 a 80 caracteres y cada campo debe estar lleno.",
+  "de.floor_required": "Primero fije un precio más bajo que su precio. Así podemos responder las ofertas por usted.",
 };

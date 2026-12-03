@@ -62,6 +62,7 @@ import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
+  tabFromOldTabLink,
   type DeclutterTab,
   type DeclutterTodo,
   type OldDeclutterView,
@@ -483,7 +484,9 @@ function DeclutterMemberHome() {
   // emails): mine|offers|cart open their tab; deliver and wanted stay sub-views
   // (Wanted only while its switch is on; its tab is hidden, owner 2026-10-19).
   const subView: "deliver" | "wanted" | null = asked === "deliver" ? "deliver" : asked === "wanted" && wantedOn ? "wanted" : null;
-  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : null;
+  // DEC-517 (deep audit 12-03): the manager invite notice linked to ?tab=managing, a tab that never existed (Browse
+  // opened). Its Accept / Decline card is on Selling, so such a link opens Selling and is rewritten to it.
+  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : tabFromOldTabLink(params.get("tab"));
   const view: DeclutterTab = subView ?? fromView ?? sectionTab;
   // An old ?view= link is rewritten to ?tab= once the badges' reads are in
   // (they decide which side an offers/cart link meant), keeping its other params and its router state

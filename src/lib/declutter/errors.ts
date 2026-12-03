@@ -116,6 +116,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Smart offers (20261029162620): the seller turned offers off; Buy still works.
   offers_off: "This seller isn't taking offers. You can still buy it.",
   invalid_offer_rules: "Choose whether you take offers, and whether to answer them automatically.",
+  // DEC-078 (20261203173255): auto answers need a lowest price below the price.
+  floor_required: "Set a lowest price below your price first. Then we can answer offers for you.",
   price_changed: "The price changed. Check the new price and try again.",
   handover_unavailable: "Choose porch pickup, pickup at the seller's home, or Helpr delivery.",
   seller_tax_not_ready: "Checkout for this seller isn't available yet.",

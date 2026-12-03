@@ -79,6 +79,11 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
   if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
+  // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
+  // it until then (porch_photo_first on the server). Nothing is said while the row loads.
+  if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) {
+    return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
+  }
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">

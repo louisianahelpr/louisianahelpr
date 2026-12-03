@@ -15,6 +15,8 @@ export const enPorchPlaces = {
   "ppk.afterPay": "You get the exact address after you pay.",
   "ppk.afterConfirm": "You get the exact address once you confirm.",
   "ppk.orderPlace": "Pickup place:",
+  // Fix queue 12-03 Q1-06 (DEC-159): a door-pickup seller with more than one place sees the one the buyer picked.
+  "ppk.doorPlace": "The buyer comes to:",
 } as const;
 
 addEnglish(enPorchPlaces);

@@ -410,6 +410,10 @@ export const enDeclBuy = {
   // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
   "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
   "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
+  // Fix queue 12-03 Q1-06 (DEC-156): a porch seller reports a missed pickup only after the porch photo is in.
+  "dns.porchPhotoFirst": "Post the porch photo when you put it out. Then, if the buyer doesn't come, you can say so here.",
+  // DEC-158 / FTU-1144: no time to book before the deadline. The buyer reports it; nothing is cancelled meanwhile.
+  "dbuy.time.noneOpen": "None of the seller's pickup times are open before your pickup deadline. Report it below and we'll sort it out. Nothing is cancelled and you get no strike while we look.",
 } as const;
 
 addEnglish(enDeclBuy);

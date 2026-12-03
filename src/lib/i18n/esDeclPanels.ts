@@ -515,4 +515,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.finishesBy": "se cierra sola el {when}",
   "dbuy.end.paidLate": "Pagó después de que terminó la reserva, así que {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
   "dbuy.end.paidCalledOff": "El vendedor canceló la venta. {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
+  // Fix queue 12-03 Q1-06 (DEC-156, DEC-158).
+  "dns.porchPhotoFirst": "Publique la foto del porche cuando lo deje afuera. Después, si el comprador no viene, puede decirlo aquí.",
+  "dbuy.time.noneOpen": "Ninguna de las horas de recogida del vendedor está abierta antes de su fecha límite de recogida. Repórtelo abajo y lo resolvemos. No se cancela nada y no recibe una falta mientras lo revisamos.",
 };

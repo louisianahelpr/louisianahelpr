@@ -937,6 +937,7 @@ export const RPC_ERROR_COPY = {
     refund_amount_unknown: DC.refund_amount_unknown,
     seller_set_out: DC.seller_set_out,
     too_early: DC.too_early,
+    porch_photo_first: DC.porch_photo_first,
   },
   declutter_report_problem: {
     account_restricted: DC.account_restricted,

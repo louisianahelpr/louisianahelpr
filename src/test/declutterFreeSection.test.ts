@@ -82,7 +82,9 @@ describe("the Declutter Free section", () => {
     // Q2259 lost sweep (20261103203204): verbatim plus ship_lost in v_seller_fault (the free-claim branch unchanged).
     // Q2106 S3b step 5 (20261105052751): verbatim plus the gift-share wrap of the buyer's refund notice.
     // Q?giftclose (20261118002340): verbatim plus a gift-only order (no payment intent, gift_cents > 0) counted as paid.
-    expect(newestFunction("declutter_close_paid_order").file).toContain("20261118002340_declutter_gift_only_close_and_refund.sql");
+    // Fix queue 12-03 Q1-06 (20261203175522, DEC-381): verbatim plus, in the free branch, the 30-day pause and its notice
+    // on a missed free pickup; the strike rules below are unchanged.
+    expect(newestFunction("declutter_close_paid_order").file).toContain("20261203175522_declutter_porch_no_show_and_free_pause.sql");
     // declutter_buy_now: owner 11-07 (20261107174801, ONE Stripe page) restated it with only its lock call changed (no
     // saved card needed); the free-item refusal below still reads that newest definition.
     expect(newestFunction("declutter_buy_now").file).toContain("20261107174801_declutter_buy_now_one_page.sql");

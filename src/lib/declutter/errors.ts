@@ -195,6 +195,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   porch_day_not_yet: "Put it out on the day the buyer picked. You can post the porch photo from that day.",
   already_picked_up: "The buyer already picked up this item.",
   seller_set_out: "The seller set the item out. If it isn't there, report a problem.",
+  // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522): the porch seller reports a missed pickup only after the porch photo.
+  porch_photo_first: "Post the porch photo when you put it out. Without it the buyer couldn't pick it up.",
   seller_confirmed: "The seller says it was handed over. If you don't have it, report a problem.",
   already_confirmed: "You said it was handed over. If that's wrong, report a problem.",
   no_show_reported: "The buyer says you didn't show. Answer that report on this order.",

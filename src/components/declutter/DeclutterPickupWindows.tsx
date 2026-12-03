@@ -16,6 +16,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { pickupDays, porchWindowDays, windowsSummary } from "@/lib/declutter/pickupSlots";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 /**
  * Day chips, then that day's time chips. `onPick` gets the slot's ISO start (null while none is chosen).
@@ -53,6 +55,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
    */
   actions?: ReactNode;
 }) {
+  useLanguage();
   const q = useQuery(taskId
     ? { queryKey: ["helpr-tasks", "task-pickup-windows", taskId], queryFn: () => fetchTaskPickupWindows(taskId), enabled }
     : { queryKey: ["declutter", "order-pickup-windows", orderId], queryFn: () => fetchOrderPickupWindows(orderId ?? "") });
@@ -73,6 +76,9 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
       ? "None of the seller's pickup times are open before this delivery's deadline."
+      // DEC-158 / FTU-1144 (12-03): "Message the seller to agree a time" was a dead end (declutter_book_pickup takes no
+      // time outside the windows), so a buyer with a report form below (every pickup kind passes noTimes) is told to use it.
+      : noTimes ? t("dbuy.time.noneOpen")
       : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p>{noTimes}</div>;
   }
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];

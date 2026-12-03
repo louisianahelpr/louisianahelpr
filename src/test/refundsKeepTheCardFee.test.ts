@@ -96,7 +96,7 @@
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
- * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
+ * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
  * @mutate supabase/migrations/20261014224914_declutter_slice3b_payments.sql | round(greatest(p_amount_cents, 0) * 0.029)::integer + 30 | 0
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql | r.refund_cents - r.gift_refund_cents, r.attempts, | r.paid_cents - r.gift_refund_cents, r.attempts,
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | ALTER TABLE public.declutter_refunds ADD COLUMN IF NOT EXISTS payment_livemode boolean; | UPDATE public.declutter_refunds SET card_fee_cents = 0, refund_cents = paid_cents WHERE fee_policy = 'keep_card_fee';\nALTER TABLE public.declutter_refunds ADD COLUMN IF NOT EXISTS payment_livemode boolean;
@@ -644,7 +644,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q?giftclose (20261118002340, Builder giftclose 11-17, lh-money-escrow review): verbatim; only the order_not_paid
       // guard lets a gift-only order (no payment intent, gift_cents > 0) through. Reasons, amounts and fees unchanged
       // (declutter_record_refund decides them). Was 20261105052751 d65267b1f839dcb6.
-      declutter_close_paid_order: "20261118002340_declutter_gift_only_close_and_refund.sql f24e03784deb8cc2",
+      // Fix queue 12-03 Q1-06 (20261203175522, DEC-381): verbatim; only the FREE branch (which records no refund) writes
+      // the 30-day free pause and its notice on a missed booked free pickup (a free claim never booked gets none). The
+      // paid path, reasons, amounts and fees are unchanged. Was 20261118002340 f24e03784deb8cc2.
+      declutter_close_paid_order: "20261203175522_declutter_porch_no_show_and_free_pause.sql b952459bc2e5d001",
       // Q2106 S3b step 5 (20261105052751): reads one refund row's gift share and total to word the buyer notice; it
       // records no refund, changes no amount, card fee or policy, and moves no money.
       declutter_refund_notice_names_gift: "20261105052751_declutter_gift_delivery_refunds.sql e2a84c5dc0583fe1",
@@ -850,7 +853,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       // Seed rows (20261117041858): 20261109224952 verbatim plus `AND o2.is_seed IS NOT TRUE` in every candidate query; no
       // refund reason, amount or fee changed (a seed order is simply never swept).
-      declutter_handover_sweep: "20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql f74db8e876ba297e",
+      // Fix queue 12-03 Q1-06 (20261203191532, DEC-158; money review owed): 20261117041858 verbatim but for step (b): an
+      // unbooked order whose seller had no pickup time open between payment and book_by (declutter_order_had_open_slot)
+      // closes through declutter_close_paid_order as admin_no_fault (keep_card_fee, already pinned) with no strike, in
+      // place of buyer_no_show (keep_buyer_fee). It records no refund itself. Was 20261117041858 f74db8e876ba297e.
+      declutter_handover_sweep: "20261203191532_declutter_no_open_times_no_strike.sql 9805e3e6e7436256",
       // Board 141: the ONE refund after the handover. Full = declutter_record_refund (keep_card_fee for the seller's
       // refund; the admin's fault reasons keep their policy) on the payment minus a delivery fee a Helpr earned (B69);
       // part = EXACTLY the offered amount (agreed_part, below the item price, card_fee_cents 0). Refuses a payout

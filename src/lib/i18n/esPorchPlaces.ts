@@ -11,4 +11,6 @@ export const esPorchPlaces: Record<keyof typeof enPorchPlaces, string> = {
   "ppk.afterPay": "Recibe la dirección exacta después de pagar.",
   "ppk.afterConfirm": "Recibe la dirección exacta cuando confirme.",
   "ppk.orderPlace": "Lugar de recogida:",
+  // Fix queue 12-03 Q1-06 (DEC-159).
+  "ppk.doorPlace": "El comprador viene a:",
 };

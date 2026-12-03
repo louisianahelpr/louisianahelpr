@@ -322,6 +322,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* Q2425: a safe-spot meetup shows the public place, never the seller's home address. */}
           {order.side === "buyer" && order.handover !== "meetup" && <PickupAddresses lines={order.lines} />}
           {order.handover === "porch" && <OrderPorchPlace orderId={order.orderId} side={order.side} />}
+          {/* DEC-159 (12-03): a door-pickup seller with more than one place sees the one the buyer picked at checkout. */}
+          {order.handover === "pickup_home" && order.side === "seller" && <OrderPorchPlace orderId={order.orderId} side="seller" door />}
           {/* LEAD-PLACE-TIMES (owner 2026-10-31): porch day+time inside the checkout place's frozen hours (BookingPanel,
               declutter_order_pickup_windows / declutter_book_pickup); a porch DAY booked under the 10-28 design keeps its card. */}
           {/* D2-2: no booking while a problem is open (the server refuses it: problem_open). */}
@@ -333,7 +335,9 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             ? <PorchDayPanel orderId={order.orderId} side={order.side} booking={booking} fallback={<BookingPanel order={order} booking={booking} />}
                 noDays={<ProblemForm orderId={order.orderId} side={order.side} stage="waiting" />} />
             : <BookingPanel order={order} booking={booking}
-                noTimes={order.handover === "porch" && order.side === "buyer" ? <ProblemForm orderId={order.orderId} side={order.side} stage="waiting" /> : null} />}
+                // DEC-158 (12-03): every buyer who can't book (no open time before the deadline) can report it, not only
+                // porch; an open problem holds the 7-day close, so no strike while Louisiana Helpr looks.
+                noTimes={order.side === "buyer" ? <ProblemForm orderId={order.orderId} side={order.side} stage="waiting" /> : null} />}
           {order.handover === "meetup" && <MeetupPanel orderId={order.orderId} side={order.side} slotStart={booking?.slot_start ?? null} />}
           {/* NIGHT-BUYINGopenpr-7: door tips only for a pickup still to come; a held order says what happens instead. */}
           {order.handover === "pickup_home" && !problem && !noShowWaiting && <DoorPickupTips side={order.side} />}

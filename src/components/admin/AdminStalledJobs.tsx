@@ -21,6 +21,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { formatPriceExact, formatShortDate, formatTimestamp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { jobStartTimeLabel } from "@/lib/jobDate";
+import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
 import {
   awaitingHuman,
   stageLadder,
@@ -346,8 +347,9 @@ const StalledJobRow = ({
             </span>
           </div>
           <p className="text-ds-11 text-muted-foreground tabular-nums">
-            ${formatPriceExact(Number(row.budget ?? 0))} held · payment{" "}
-            {row.payment_status ?? "unknown"} · job {row.status ?? "unknown"}
+            {/* FTU-1671 (fix queue 12-03): plain words, never the raw slugs ("payment escrow · job in_progress"). */}
+            ${formatPriceExact(Number(row.budget ?? 0))} held · {adminPaymentLabel(row.payment_status) || "Payment unknown"} ·{" "}
+            {jobStatusLabel(row.status) || "Status unknown"}
           </p>
           <p className="text-ds-11 font-semibold text-destructive-ink">{stuckLabel(row)}</p>
         </div>

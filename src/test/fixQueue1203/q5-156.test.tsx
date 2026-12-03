@@ -27,19 +27,23 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   }),
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/pages/info/NotFound", () => ({ default: () => <h1 data-testid="not-found-stub">Page not found</h1> }));
 
 const MATCH_USER = "bbbbbbbb-1111-4000-8000-0000000000bb";
 const REVIEW_USER = "aaaaaaaa-0000-4000-8000-0000000000aa";
 vi.mock("@/components/admin/seedRows", async (orig) => ({
   ...(await orig<typeof import("@/components/admin/seedRows")>()),
   withoutTestPeople: async <T,>(rows: T[]) => rows,
+  fetchSeedUserIds: async () => new Set<string>(),
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const chainFor = (table: string) => {
     const result =
       table === "ban_evasion_matches"
         ? { data: [{ id: "n1", user_id: MATCH_USER, matched_on: "phone_near", original_ban_status: "banned", original_reason: "Harassment", original_recorded_at: null, created_at: "2026-10-05T20:00:00Z" }], error: null }
-        : { data: [{ user_id: MATCH_USER, full_name: "Casey Match", email: "casey@example.test" }], error: null };
+        : table === "profiles"
+          ? { data: [{ user_id: MATCH_USER, full_name: "Casey Match", email: "casey@example.test" }], error: null }
+          : { data: [], error: null };
     const chain: Record<string, unknown> = {};
     for (const k of ["select", "eq", "order"]) chain[k] = () => chain;
     chain.in = () => (table === "profiles" ? Promise.resolve(result) : chain);
@@ -50,7 +54,19 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       from: (table: string) => chainFor(table),
       rpc: async (fn: string) =>
-        fn === "admin_ban_settlement_reviews"
+        fn === "admin_stalled_job_queue"
+          ? {
+              data: [
+                {
+                  job_id: "6f1c3d12-0a4c-4f2f-9f2d-5c1f0b8a7e21", title: "Haul off storm debris", customer_id: null, helper_id: null,
+                  budget: 240, date_needed: "2026-11-20", start_time: "09:00:00", estimated_hours: 3,
+                  status: "in_progress", payment_status: "escrow",
+                  first_sent_at: "2026-11-21T14:00:00Z", second_sent_at: null, escalated_at: null, resolved_at: null,
+                },
+              ],
+              error: null,
+            }
+          : fn === "admin_ban_settlement_reviews"
           ? {
               data: [
                 {
@@ -74,6 +90,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 import AdminRoute from "@/components/AdminRoute";
+import AdminStalledJobs from "@/components/admin/AdminStalledJobs";
 import { AdminBanEvasionReview } from "@/components/admin/AdminBanEvasionReview";
 import AdminMarketing from "@/components/admin/AdminMarketing";
 import { DashboardHome } from "@/components/admin/dashboard/DashboardHome";
@@ -97,6 +114,50 @@ describe("Q5-156", () => {
     expect(screen.queryByText(/admin role/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Go to dashboard/)).not.toBeInTheDocument();
     expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
+  });
+
+  it("FTU-1140: a confirmed non-admin gets the 404 page in place, never a silent bounce to /home", async () => {
+    hookState.adminStatus = "not_admin";
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <Routes>
+          <Route path="/admin" element={<AdminRoute><div>ADMIN CONSOLE</div></AdminRoute>} />
+          <Route path="/home" element={<div>HOME SCREEN</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId("not-found-stub")).toBeInTheDocument();
+    expect(screen.queryByText("HOME SCREEN")).not.toBeInTheDocument();
+    expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
+  });
+
+  it("FTU-1140: the failed-lookup card a member can see has Spanish for its title, body and Home button", () => {
+    const en = read("src/lib/i18n/enPublic.ts");
+    const es = read("src/lib/i18n/esPublic.ts");
+    for (const key of ["adm.gate.title", "adm.gate.body", "adm.gate.retry", "adm.gate.retrying", "adm.gate.home"]) {
+      expect(en, key).toContain(`"${key}":`);
+      expect(es, key).toContain(`"${key}":`);
+    }
+    const route = read("src/components/AdminRoute.tsx");
+    expect(route).toContain('w("adm.gate.title", "We couldn’t open this page.")');
+    expect(route).toContain('w("adm.gate.body", "Check your connection and try again.")');
+    expect(route).toContain('w("adm.gate.home", "Go to Home")');
+    expect(route).not.toMatch(/<Navigate to="\/home"/);
+  });
+
+  it("FTU-1671: Stuck jobs rows say Money held and In progress, never the raw slugs", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <AdminStalledJobs />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const line = await screen.findByText(/\$240 held/);
+    expect(line.textContent).toContain("Money held");
+    expect(line.textContent).toContain("In progress");
+    expect(line.textContent).not.toMatch(/escrow|in_progress/);
   });
 
   it("FTU-1671: ban evasion rows name and link the account and use plain words, not raw slugs", async () => {

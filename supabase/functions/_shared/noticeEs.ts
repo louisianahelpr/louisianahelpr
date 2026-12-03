@@ -327,6 +327,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
   ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
   ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // ── Q5-154 (12-03, 20261203210000_q5_154_notice_wording): plain-word confirm, delivery and payout notices. ──
+  ["New delivery near you", "Nueva entrega cerca de usted"],
+  ['Open "{q}" and tap Confirm. If you haven\'t confirmed 2 hours before it starts, it\'s reposted to other Helprs.', 'Abra "{q}" y toque Confirmar. Si no confirma 2 horas antes de que empiece, se vuelve a ofrecer a otros Helprs.'],
+  ['You didn\'t confirm "{q}" 2 hours before it started, so it was reposted to other Helprs. Don\'t go. This isn\'t a strike.', 'No confirmó "{q}" 2 horas antes de que empezara, así que se volvió a ofrecer a otros Helprs. No vaya. Esto no cuenta como una falta.'],
+  ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
+  ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
+  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
 ];
 
 const MONTHS: Record<string, string> = {

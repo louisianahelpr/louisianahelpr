@@ -804,7 +804,6 @@ export const es: Record<MsgKey, string> = {
   "postJob.tax.kind.clothes_cleaning": "Lavar o limpiar ropa",
   "postJob.tax.kind.clothing_alterations": "Arreglar ropa",
   "postJob.tax.kind.item_repair": "Arreglar un artículo",
-  "postJob.ret.bankTitle": "Pago bancario en camino — Helpr",
   "postJob.ret.bankHeading": "Su pago bancario va en camino",
   "postJob.ret.bankBody": "Los pagos bancarios tardan hasta 4 días hábiles. Su trabajo se publica en cuanto llegue el dinero, y mientras tanto lo verá esperando en sus trabajos publicados. Por favor no pague otra vez.",
   "postJob.ret.notHeldBody": "El trabajo no está publicado y no se retiene nada por él. Toque Intentar de nuevo y luego Seguir con su borrador en Publicar un trabajo. Si cree que esto es un error, contacte a soporte.",
@@ -817,4 +816,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.m.saveCardHold": "Stripe guarda esta tarjeta para este trabajo, para poder cobrarla cuando usted contrate. Actívelo para usarla también en su próximo pago.",
   "jobs.linkJobGone": "Ese trabajo ya no está abierto.",
   "jobs.linkJobLoadFailed": "No pudimos abrir ese trabajo. Revise su conexión e intente de nuevo.",
+  "postJob.ret.bankTabTitle": "Pago bancario en camino | Helpr",
 };

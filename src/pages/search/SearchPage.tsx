@@ -92,8 +92,10 @@ function useJobHits(q: string, userId: string | null) {
         "id,title,category,budget,pricing_mode,parish,location,date_needed,date_window_end,urgent_fee,is_group_job,helpers_needed,customer_id,helper_fee_flat_cents,helper_fee_percent",
         (columns) => {
           // JOB-006 / FTU-0195 (fix queue 12-03): Browse's own rule (title, description or the category's name), so a
-          // search finds what Browse lists. Own posts still show here (Q2642 prices them at the set budget).
+          // search finds what Browse lists. Your own posts are left out, as Browse leaves them out
+          // (useDashboardJobsCount), so "See all N jobs" opens a list of the same size.
           let query = supabase.from("open_jobs_browse").select(columns, { count: "exact" }).or(jobSearchOr(q));
+          if (userId) query = query.neq("customer_id", userId);
           if (blocked.length) query = query.not("customer_id", "in", `(${blocked.join(",")})`);
           return query.order("created_at", { ascending: false }).limit(MAX_ROWS);
         },

@@ -3,10 +3,11 @@
  * (`.ilike("title", ...)`), while Browse's list, its header count and the map match the title, the description and
  * the category's name ("yard" finds Yard work, A2-C22). /search "yard" said "Nothing matches" while Browse listed the
  * Yard work jobs, and "See all N" opened a Browse list of a different size. /search also listed the viewer's own
- * open jobs, which Browse hides (left as is: Q2642 prices one's own job in Search on purpose). Both readers now send
- * the same search predicate; this test is shared by both.
+ * open jobs, which Browse hides. Both readers now send the same search predicate and both leave out the viewer's own
+ * posts; this test is shared by both.
  *
  * @mutate src/pages/search/SearchPage.tsx | .or(jobSearchOr(q)) | .ilike("title", `%${q}%`)
+ * @mutate src/pages/search/SearchPage.tsx | if (userId) query = query.neq("customer_id", userId); | if (false) query = query.neq("customer_id", userId);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, renderHook, waitFor } from "@testing-library/react";
@@ -85,5 +86,15 @@ describe("Q1-09 JOB-006 (FTU-0195)", () => {
     expect(await searchPagePredicate("yard")).toMatch(/,category\.in\.\([^)]*yard_work[^)]*\)$/);
     // No title-only search left on the jobs read.
     expect(calls.ilike.filter((c) => c === "open_jobs_browse.title")).toEqual([]);
+  });
+
+  it("JOB-006: signed in, /search leaves out your own posts, the same way Browse does", async () => {
+    await browseCountPredicate("yard");
+    const browseOwn = calls.neq.filter((c) => c.table === "open_jobs_browse" && c.col === "customer_id");
+    expect(browseOwn).toEqual([{ table: "open_jobs_browse", col: "customer_id", val: "viewer-1" }]);
+    await searchPagePredicate("yard");
+    const searchOwn = calls.neq.filter((c) => c.table === "open_jobs_browse" && c.col === "customer_id");
+    expect(searchOwn.length).toBeGreaterThan(0);
+    expect(searchOwn.every((c) => c.val === "viewer-1")).toBe(true);
   });
 });

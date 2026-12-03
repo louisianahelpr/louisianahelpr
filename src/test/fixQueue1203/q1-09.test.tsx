@@ -105,6 +105,8 @@ describe("Q1-09 checkout return", () => {
     // The copy itself: its own heading and title, distinct from every other state; no em dash.
     expect(paymentHeading("bank_pending", false)).toBe("Your bank payment is on its way");
     expect(paymentPageTitle("bank_pending", false)).not.toMatch(/unconfirmed/i);
+    expect(paymentPageTitle("bank_pending", false)).toBe("Bank payment on its way | Helpr");
+    expect(paymentPageTitle("bank_pending", false)).not.toMatch(/\u2014/);
     expect(paymentHeading("bank_pending", false)).not.toBe(paymentHeading("unknown", false));
   });
 

@@ -432,7 +432,14 @@ export const enAccount = {
   "sec.emailLink": "Email me a link",
   "sec.emailLinkAria": "Email me a link to set or reset a password",
   "sim.pwOnCard": "Set or reset it on the Password card",
-  "pef.trustPrivate": "Only Helpr sees your phone and payout bank. They're never on your public profile.",
+  "pef.trustPrivate": "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.",
+  "pef.trustCreds": "Licensed / Insured",
+  "pef.trustCredsBoth": "Verified",
+  "pef.trustCredsLicensed": "Licensed",
+  "pef.trustCredsInsured": "Insured",
+  "pef.trustCredsChecking": "Checking",
+  "pef.trustCredsAdd": "Add",
+  "pef.trustCredsAddAria": "Add a license or insurance",
 } as const;
 
 addEnglish(enAccount);

@@ -162,6 +162,14 @@ describe("Q5-145", () => {
     );
     expect(screen.getByText("They don't need an account. If they're not on Louisiana Helpr yet, just type their email.")).toBeTruthy();
     expect(esW["gc.rp.noAccount"]).toBeTruthy();
+    // The magnifier centres on its positioned parent, so the hint (and every
+    // line below the box) must sit outside it or the icon drops below the input.
+    const input = screen.getByRole("textbox");
+    const iconParent = input.parentElement!;
+    expect(iconParent.className).toContain("relative");
+    expect(iconParent.querySelector("svg")).toBeTruthy();
+    expect(iconParent.querySelector("[data-gift-no-account]")).toBeNull();
+    expect(iconParent.querySelectorAll("p").length).toBe(0);
   });
 
   it("V-353: the gift form's step labels are 14px semibold in dark ink", () => {

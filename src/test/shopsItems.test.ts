@@ -33,7 +33,7 @@
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN v_priv.admin_rejected_at IS NOT NULL THEN 'pending_review'\n | \n
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN v_recent_rejection THEN 'pending_review'\n | \n
 // @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | jsonb_build_object('note', v_note, 'owner_id', v_owner, 'shop_id', v_shop)); | jsonb_build_object('note', v_note));
-// @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql |            rj.created_at, rj.details->>'note', |            NULL::timestamptz, NULL::text,
+// @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql |            rj.created_at, rj.details->>'note', |            NULL::timestamptz, NULL::text,
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     IF public.shop_cottage_cap_reached(v_uid) THEN | IF false THEN
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   IF v_photos < 3 OR v_photos > 12 THEN | IF v_photos < 1 OR v_photos > 12 THEN
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN 'home_food' THEN ARRAY['made_in_my_home_kitchen', 'low_risk_no_meat_fish', 'label_says_home_kitchen', | WHEN 'home_food' THEN ARRAY['made_in_my_home_kitchen', 'low_risk_no_meat_fish',

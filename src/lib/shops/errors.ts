@@ -222,7 +222,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_side: "Pick the buyer or the shop.",
   strike_not_found: "That strike was already removed or has ended. Refresh the list.",
   member_gone: "That member's account is gone, so there is nobody to give a strike to.",
-  strike_exists: "That side already has an admin strike for this order.",
+  strike_exists: "That side already has a strike for this order.",
   // A refund made by hand in Stripe, recorded by an admin (/code-review of shops-m3-v1 #1).
   invalid_stripe_ref: "Paste the Stripe refund id (it starts with re_).",
   invalid_amount: "Enter the amount refunded, at most what the buyer paid.",

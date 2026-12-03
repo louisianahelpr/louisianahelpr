@@ -10,11 +10,12 @@ import {
   type CategorySuggestionRow,
 } from "@/lib/categorySuggestions";
 import { AdminCard } from "../AdminViewShell";
+import { withoutTestRows } from "../seedRows";
 import { Input } from "@/components/ui/input";
 
 /**
  * "Suggest a category" admin queue (owner decision I1, 2026-10-14). Each row
- * shows the words, where it was suggested (Jobs or Declutter), who sent it and
+ * shows the words, where it was suggested (Jobs, Declutter or Shops), who sent it and
  * how many people asked for the same thing. Approve or decline resolves every
  * pending suggestion with the same words in that area at once
  * (admin_review_category_suggestion, audited). Approved suggestions are the
@@ -62,7 +63,8 @@ export function CategorySuggestionsCard() {
   const on = useFeature("suggest_category");
   const pending = useQuery({
     queryKey: ["category-suggestions", "pending"],
-    queryFn: () => fetchCategorySuggestions("pending"),
+    // SHO-451: a test account's suggestion never shows to the owner (owner 10-25 / 10-27); the server marks it is_seed.
+    queryFn: async () => withoutTestRows(await fetchCategorySuggestions("pending")),
     enabled: on,
   });
   if (!on) return null;

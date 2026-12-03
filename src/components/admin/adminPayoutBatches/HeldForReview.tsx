@@ -20,7 +20,7 @@
  * amount, reversed, failed, another payment or group, the other Stripe mode, not found). Warnings
  * never block: the admin may still confirm.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { withoutTestPeople } from "@/components/admin/seedRows";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -34,7 +34,7 @@ import { formatPriceExact } from "@/lib/format";
 import { rpcErrorMessage } from "@/components/admin/adminRpcErrorCopy";
 import { adminSettleHeldShopRefund } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { heldReasonWords } from "./heldReason";
+import { HELD_FOR_REVIEW_ID, heldReasonWords } from "./heldReason";
 
 export type HeldRow = {
   kind: "declutter" | "helpr_task" | "shop" | "declutter_refund" | "delivery_refund" | "shop_refund" | "raise_refund" | "declutter_manager";
@@ -109,6 +109,12 @@ function toCents(v: string): number | null {
 export function HeldForReview() {
   const qc = useQueryClient();
   const { data: rows, isLoading, error } = useQuery({ queryKey: ["admin", "payouts-held-for-review"], queryFn: fetchHeld });
+  // SHO-456: a link from the Shops queue lands here; the list loads after the page, so jump once it has.
+  useEffect(() => {
+    if (!isLoading && window.location.hash === `#${HELD_FOR_REVIEW_ID}`) {
+      document.getElementById(HELD_FOR_REVIEW_ID)?.scrollIntoView({ block: "start" });
+    }
+  }, [isLoading]);
   const payeeIds = Array.from(new Set((rows ?? []).map((r) => r.payee_id).filter((v): v is string => !!v))).sort();
   const { data: names } = useQuery({
     queryKey: ["admin", "payouts-held-for-review", "payee-names", payeeIds],
@@ -175,7 +181,7 @@ export function HeldForReview() {
     : !!d.ref.trim() && (toCents(d.amount) ?? 0) > 0 && d.confirmed);
 
   return (
-    <AdminCard>
+    <AdminCard id={HELD_FOR_REVIEW_ID}>
       <h3 className="text-sm font-semibold">Held for review</h3>
       <p className="text-xs text-muted-foreground">
         These won't pay themselves. Check Stripe first. Release one once the cause is fixed, or pay it by hand and mark it settled.

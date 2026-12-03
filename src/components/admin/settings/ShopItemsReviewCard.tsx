@@ -16,11 +16,15 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { AdminCard } from "../AdminViewShell";
 import { withoutTestRows } from "../seedRows";
 import { Input } from "@/components/ui/input";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 
 /**
  * Shop items waiting for an admin (Shops slice 2; docs/specs/local-shops-prep.md
- * L52): a shop's first 3 items, and any item the photo check flagged or could
- * not check, or whose words the banned-list word check flagged. Approve lists
+ * L52): any item the photo check flagged or could not check, whose words the
+ * banned-list word check flagged, or that waits on the 30-day check after a
+ * rejection (SHO-446: the old "first 3 items" hold ended with the owner's
+ * 11-05 decision, so the card reads the server's hold_reason, never a count). Approve lists
  * it; reject needs a reason, which the owner reads. The server refuses a
  * non-admin, an admin's own item, and approving for a shop that cannot sell
  * right now (shops_admin_review_item), and a decision on a version the admin
@@ -30,11 +34,13 @@ import { Input } from "@/components/ui/input";
  * on for this admin, beside the Declutter review card (the one Shops queue
  * screen, L73, is docs/OPEN.md, the Shops admin queue item).
  */
-function whyWaiting(row: PendingShopItem): string {
+function whyWaiting(row: Pick<PendingShopItem, "hold_reason" | "ai_flag_reason" | "text_flag_reason" | "owner_last_rejected_at">): string {
+  // SHO-446: the server's own reason (shops_admin_pending_items, the same CASE shops_publish_item held it on).
   if (row.ai_flag_reason) return `Photo check flagged it: ${row.ai_flag_reason}`;
   if (row.text_flag_reason) return `Word check flagged it: ${row.text_flag_reason}`;
-  if (row.approved_items < 3) return `New shop (${row.approved_items} of 3 approved items)`;
-  if (!row.ai_checked_at) return "The photo check did not run";
+  if (row.hold_reason === "resent_after_rejection") return "Sent again after it was turned down";
+  if (row.hold_reason === "recent_rejection" || row.owner_last_rejected_at) return "30-day check after a rejection";
+  if (row.hold_reason === "ai_not_run") return "The photo check did not run";
   return "Waiting for a review";
 }
 
@@ -48,6 +54,9 @@ function recentRejectionLine(row: Pick<PendingShopItem, "owner_last_rejected_at"
 
 function PendingItem({ row }: { row: PendingShopItem }) {
   const qc = useQueryClient();
+  // SHO-458: the admin judges the very photo the check flagged, so each one opens full size in the app's viewer.
+  const photoViewer = useSinglePhotoViewer();
+  const n = row.photo_paths.length;
   const [note, setNote] = useState("");
   const decide = useMutation({
     mutationFn: (approve: boolean) => reviewShopItem(row.item_id, row.submitted_at, approve, approve ? null : note.trim()),
@@ -64,10 +73,21 @@ function PendingItem({ row }: { row: PendingShopItem }) {
   return (
     <li className="space-y-2 rounded-xl border border-border p-3">
       <div className="flex gap-2 overflow-x-auto">
-        {row.photo_paths.map((p) => (
-          <img key={p} src={itemPhotoUrl(p)} alt="" className="h-20 w-20 shrink-0 rounded-lg bg-muted object-cover" />
-        ))}
+        {row.photo_paths.map((p, i) => {
+          const alt = `Photo ${i + 1} of ${n} for "${row.title}"`;
+          return (
+            <PhotoOpenButton
+              key={p}
+              className="shrink-0 rounded-lg"
+              aria-label={`Open photo ${i + 1} of ${n} for "${row.title}"`}
+              onClick={() => photoViewer.show(itemPhotoUrl(p), alt)}
+            >
+              <img loading="lazy" src={itemPhotoUrl(p)} alt={alt} className="h-32 w-32 rounded-lg bg-muted object-cover" />
+            </PhotoOpenButton>
+          );
+        })}
       </div>
+      {photoViewer.viewer}
       <p className="font-semibold [overflow-wrap:anywhere]">{row.title} · {formatItemPrice(row.price_cents)}</p>
       <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
         {row.shop_name} · {SHOP_ITEM_KIND_LABEL[row.kind] ?? row.kind}, {SHOP_ITEM_TYPE_LABEL[row.subtype] ?? row.subtype} · {whyWaiting(row)}
@@ -104,7 +124,7 @@ export function ShopItemsReviewCard() {
   const pending = useQuery({ queryKey: ["shops", "admin-pending-items"], queryFn: loadPendingItems, enabled: on });
   if (!on) return null;
   return (
-    <AdminCard title="Items waiting for a check" subtitle="New shops' first 3 items and anything the photo or word check flagged.">
+    <AdminCard title="Items waiting for a check" subtitle="Items the photo or word check flagged, and new items from a seller in their 30-day check.">
       {pending.isError && !pending.data ? (
         <div className="space-y-2" role="alert">
           <p className="text-sm">{shopsErrorMessage(pending.error)}</p>

@@ -143,7 +143,7 @@ export const ADMIN_RPC_ERROR_COPY = {
     invalid_side: "Pick the buyer or the shop.",
     member_gone: "That member's account is gone, so there is nobody to give a strike to.",
     order_not_found: "This order isn't available any more. Refresh the list.",
-    strike_exists: "That side already has an admin strike for this order.",
+    strike_exists: "That side already has a strike for this order.",
   },
   admin_deny_payout_hold: {
     admin_only: "Only admins can deny a payout.",

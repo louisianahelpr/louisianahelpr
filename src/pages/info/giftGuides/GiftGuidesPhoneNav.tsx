@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { createPortal } from "react-dom";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { definitelyGuest } from "@/lib/persistedAuthToken";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -36,6 +37,9 @@ export function GuidesMenuButton({ active, myList = false, page }: { active: Cat
   }, []);
   // The sheet's chunk (the dialog stack) loads on the first tap, never on the page's critical path.
   const [SheetPart, setSheetPart] = useState<SheetModule["GiftGuidesPhoneSheet"] | null>(null);
+  // FTU-0911: a failed load (offline, a flaky in-app browser, a stale deploy) closes the menu again and says so, so the
+  // next tap loads it again instead of doing nothing for the rest of the visit.
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!sheet || SheetPart) return;
     let live = true;
@@ -43,15 +47,33 @@ export function GuidesMenuButton({ active, myList = false, page }: { active: Cat
       .then((m) => m ?? untilReload())
       .then(
         (m) => { if (live) setSheetPart(() => m.GiftGuidesPhoneSheet); },
-        (e) => report(e as Error, { tags: { source: "GuidesMenuButton.loadSheet" } }),
+        (e) => {
+          report(e as Error, { tags: { source: "GuidesMenuButton.loadSheet" } });
+          if (!live) return;
+          setSheet(false);
+          setFailed(true);
+        },
       );
     return () => {
       live = false;
     };
   }, [sheet, SheetPart]);
+  useEffect(() => {
+    if (!failed) return;
+    const t = window.setTimeout(() => setFailed(false), 8000);
+    return () => window.clearTimeout(t);
+  }, [failed]);
+  const tap = () => {
+    setFailed(false);
+    setSheet(true);
+  };
   return (
     <>
-      <RoundIconButton className="gg-icon gg-head-menu" aria-label={G.phoneMenuLabel} aria-haspopup="dialog" aria-expanded={sheet} onClick={() => setSheet(true)} data-gift-head-menu="">
+      {failed && typeof document !== "undefined" && createPortal(
+        <div className="gg-toast" role="alert" data-gift-menu-failed=""><span className="gg-toast-text">{G.menuFailed}</span></div>,
+        document.body,
+      )}
+      <RoundIconButton className="gg-icon gg-head-menu" aria-label={G.phoneMenuLabel} aria-haspopup="dialog" aria-expanded={sheet} onClick={tap} data-gift-head-menu="">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" /></svg>
       </RoundIconButton>
       {SheetPart && <SheetPart open={sheet} onClose={() => setSheet(false)} active={active} myList={myList} page={page} idPrefix={SHEET_PREFIX} join={definitelyGuest() ? wordInLang("g.joinOrLogIn", "Join / Log in") : undefined} />}

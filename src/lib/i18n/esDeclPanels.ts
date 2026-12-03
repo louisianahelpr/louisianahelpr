@@ -556,4 +556,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.movedPickupSeller": "Ya cambió esta recogida una vez. Envíe un mensaje al comprador si la hora no le funciona.",
   "dbk.movedMeetSeller": "Ya cambió este encuentro una vez. Envíe un mensaje al comprador si la hora no le funciona.",
   "dhs.ns.againstTakerFree": "Las recogidas perdidas cuentan en contra de la persona que lo recoge, no de usted. Si esta recogida se cancela por no presentarse, no puede pedir artículos gratis por 30 días.",
+  "dbk.sellerBadSlot": "Elija una hora antes del plazo de 7 días del comprador para recoger ({by}).",
+  "dbk.sellerBadSlotNoDate": "Elija una hora antes del plazo de 7 días del comprador para recoger.",
+  "dbk.before": "antes del {by}",
+  "dbk.noOwnTimes": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador. Elija otra hora abajo.",
 };

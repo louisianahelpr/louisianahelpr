@@ -19,6 +19,7 @@ import { readPushPermission, waitForNoModal } from "@/lib/pushPermissionNudge";
 import { isNativeIos, isNativePlatform } from "@/lib/nativeInit";
 import { hasWebPushApis, isIosOutsideHomeScreen, subscribeWebPushOnUse } from "@/lib/webPushSupport";
 import { JOB_ACTION_EVENT } from "@/hooks/useNotificationPermissionPrompt";
+import { APP_STORE_URL } from "@/lib/appStore";
 
 /**
  * The explainer sheet's module, loaded at the ask (Builder 2, 11-15). SessionManager mounts this hook on every page,
@@ -116,7 +117,9 @@ async function askOnce(kind: "ask" | "home_screen", context: string | null = nul
   // asked and said no, said yes but the save failed, or an iPhone outside the Home Screen.
   const onShown = () => markAskShown(kind);
   if (kind === "home_screen") {
-    await explainPermission("notifications_home_screen", () => {}, { onShown });
+    // FTU-1575: "Get the app" opens the App Store listing (native push, the same account); "Not now" closes.
+    const agreed = await explainPermission("notifications_home_screen", () => { window.location.assign(APP_STORE_URL); }, { onShown });
+    track("web_push_ask", { kind, step: agreed ? "get_app" : "not_now" });
     return;
   }
   const agreed = await explainPermission("notifications", async () => {

@@ -412,4 +412,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.savedToast": "Guardado. Lo encuentra en Comprando › Guardados. El vendedor puede enviarle un precio más bajo.",
   "decl.savedToastSee": "Verlo",
   "decl.empty.noneAnywhere": "Todavía no hay nada a la venta en Declutter.",
+  "homes.gate.inviteTitle": "Únase a su alquiler",
+  "homes.gate.inviteBody": "Su arrendador lo invitó a Casas, que todavía no está abierto en su cuenta. Cuando abra, pídale a su arrendador un enlace nuevo. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
 };

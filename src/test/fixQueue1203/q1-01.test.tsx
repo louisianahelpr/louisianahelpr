@@ -17,17 +17,25 @@
  *   JOB-094  the tax note was English only for a Spanish reader.
  *   JOB-096  a sheet closed on a job that was already paid re-opened the form instead of the payment-success page.
  *
+ * Review round 3 (red on 65c5a7acb9, each measured by running this file against that commit):
+ *   JOB-096  the press after the sheet closed (or after a back-forward-cache restore) posted job #2 behind a second
+ *            checkout instead of paying for job #1; a job paid after the sheet closed went to a second checkout on the
+ *            next press; a paid sheet's close pushed payment-success a second time over the helpr:// bounce's.
+ *
  * @mutate src/components/postjob/CheckoutStep.tsx |   const totalWithTax = totalCharge + (salesTax ?? 0); |   const totalWithTax = hasGift ? totalCharge : totalCharge + (salesTax ?? 0);
  * @mutate src/components/postjob/CheckoutStep.tsx |   const giftCoversEverything = hasGift && totalCharge <= 0 && !(taxableLine && salesTax !== 0); |   const giftCoversEverything = hasGift && totalCharge <= 0;
  * @mutate src/components/postjob/CheckoutStep.tsx | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge \|\| giftTaxTooSmall} | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge}
  * @mutate src/components/postjob/CheckoutStep.tsx |   const taxedUrgent = isUrgent && urgentFeeNum > 0 ? urgentFeeNum : 0; |   const taxedUrgent = 0;
  * @mutate src/components/postjob/CheckoutStep.tsx |                     {taxableLine && !giftCoversEverything ? ( |                     {taxableLine ? (
- * @mutate src/components/postjob/CheckoutStep.tsx | tr("postJob.gift.taxPartial2", { | tr("postJob.gift.taxPartial", {
- * @mutate src/components/postjob/CheckoutStep.tsx |                       tr("postJob.gift.partial", { gift: | tr("postJob.gift.taxPartial", { gift:
+ * @mutate src/components/postjob/CheckoutStep.tsx | tr("postJob.gift.taxPartial2", { | tr("postJob.gift.partial", {
+ * @mutate src/components/postjob/CheckoutStep.tsx |                       tr("postJob.gift.partial", { gift: |                       tr("postJob.gift.taxPartial2", { amount: "$0", gift:
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr("postJob.tax.noteLabor", { work: taxedWorkWords, what: taxedWhat })} | {taxedWorkWords} is taxable labor in Louisiana, so tax applies to the {taxedWhat}.
- * @mutate src/pages/post-job/useJobSubmit.ts |       if (funded === true) params.goToPaidJob?.(jobId); |       if (funded === false) params.goToPaidJob?.(jobId);
+ * @mutate src/pages/post-job/useJobSubmit.ts |       if (funded === true) goToPaidJob(jobId); |       if (funded === false) goToPaidJob(jobId);
  * @mutate src/pages/post-job/useJobSubmit.ts |   usePageRestored(backFromCheckout); |
- * @mutate src/pages/post-job/useJobSubmit.ts |     setRedirecting(false);\n    setSaving(false);\n    submittingRef.current = false;\n  }; |     setSaving(false);\n    submittingRef.current = false;\n  };
+ * @mutate src/pages/post-job/useJobSubmit.ts |     setRedirecting(false);\n    setSaving(false);\n    submittingRef.current = false;\n    // JOB-096 review |     setSaving(false);\n    submittingRef.current = false;\n    // JOB-096 review
+ * @mutate src/pages/post-job/useJobSubmit.ts |     if (handedOffRef.current) attemptRef.current = handedOffRef.current; |
+ * @mutate src/pages/post-job/useJobSubmit.ts |     if (prior?.jobId && prior === handedOffRef.current && (await jobIsFunded(prior.jobId)) === true) { |     if (false) {
+ * @mutate src/pages/post-job/usePostJobForm.ts |       if (window.location.pathname.startsWith("/payment-success")) return; |
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                   (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && ( |                   false) && (
  * @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
  */
@@ -37,7 +45,7 @@ import { readFileSync } from "node:fs";
 import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import type { Job } from "@/components/admin/adminJobs/types";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
-import { blankSqlComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 // ── mocks ───────────────────────────────────────────────────────────────────
@@ -45,6 +53,9 @@ let mockTax: number | null = null;
 /** payment_status every jobs read answers with (undefined = the column is not in the row, as before). */
 let mockPaymentStatus: string | undefined;
 const taxCalls: unknown[][] = [];
+/** Every jobs INSERT, and the job id of every create-payment call (JOB-096 review: one job, one checkout per job). */
+const jobInserts: unknown[] = [];
+const paidJobIds: string[] = [];
 vi.mock("@/hooks/useStripeSalesTax", () => ({
   useStripeSalesTax: (...args: unknown[]) => {
     taxCalls.push(args);
@@ -54,9 +65,10 @@ vi.mock("@/hooks/useStripeSalesTax", () => ({
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("@/integrations/supabase/client", () => {
   let n = 0;
-  const chain = (): Record<string, unknown> => {
+  const chain = (table: string): Record<string, unknown> => {
     const c: Record<string, unknown> = {};
     for (const k of ["insert", "update", "delete", "select", "eq", "not", "is", "in", "order", "limit"]) c[k] = () => c;
+    c.insert = (row: unknown) => { if (table === "jobs") jobInserts.push(row); return c; };
     const res = () => ({ data: { id: `job-${++n}`, idv_status: "verified", payment_status: mockPaymentStatus }, error: null, count: 0 });
     c.single = async () => res();
     c.maybeSingle = async () => res();
@@ -65,9 +77,14 @@ vi.mock("@/integrations/supabase/client", () => {
   };
   return {
     supabase: {
-      from: () => chain(),
+      from: (table: string) => chain(table),
       auth: { getUser: async () => ({ data: { user: { id: "poster-1" } } }) },
-      functions: { invoke: async (_fn: string, { body }: { body: { jobId: string } }) => ({ data: { url: `https://checkout.stripe.com/c/${body.jobId}` }, error: null }) },
+      functions: {
+        invoke: async (_fn: string, { body }: { body: { jobId: string } }) => {
+          paidJobIds.push(body.jobId);
+          return { data: { url: `https://checkout.stripe.com/c/${body.jobId}` }, error: null };
+        },
+      },
     },
   };
 });
@@ -231,24 +248,33 @@ describe("Q1-01: back from checkout", () => {
   beforeEach(() => {
     vi.mocked(openExternalUrl).mockClear();
     safeStorage.removeItem("helpr_last_job_submit");
+    jobInserts.length = 0;
+    paidJobIds.length = 0;
+    mockPaymentStatus = undefined;
   });
+  /** Lets the funded read the sheet's close starts settle. */
+  const settle = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
 
-  it("JOB-096: closing the app's checkout sheet takes the overlay down and lets the poster press again", async () => {
+  it("JOB-096: closing the app's checkout sheet takes the overlay down, and the next press pays for the SAME job", async () => {
     const p = submitParams();
     const { result } = renderHook(() => useJobSubmit(p));
     await act(async () => { await result.current.handleSubmit(); });
     expect(openExternalUrl).toHaveBeenCalledTimes(1);
+    expect(jobInserts).toHaveLength(1);
+    expect(paidJobIds).toHaveLength(1);
     expect(lastCall(p.setRedirecting)).toEqual([true]);
     const onReturn = vi.mocked(openExternalUrl).mock.calls[0][1];
     expect(typeof onReturn, "the hand-off passes no return callback, so nothing clears the overlay").toBe("function");
-    act(() => onReturn!());
+    await act(async () => { onReturn!(); await settle(); });
     expect(lastCall(p.setRedirecting)).toEqual([false]);
     expect(lastCall(p.setSaving)).toEqual([false]);
     expect(lastCall(p.setConfirmed)).toEqual([false]);
-    // The double-press guard is released: a second press reaches checkout again.
+    // The double-press guard is released: a second press reaches checkout again, for job #1, with no second job.
     safeStorage.removeItem("helpr_last_job_submit");
     await act(async () => { await result.current.handleSubmit(); });
     expect(openExternalUrl).toHaveBeenCalledTimes(2);
+    expect(jobInserts, "the press after the sheet closed posted a second job").toHaveLength(1);
+    expect(paidJobIds).toEqual([paidJobIds[0], paidJobIds[0]]);
   });
 
   it("JOB-096: a sheet closed on a job that is already paid goes to its payment-success page, not back to the form", async () => {
@@ -261,20 +287,36 @@ describe("Q1-01: back from checkout", () => {
     const onReturn = vi.mocked(openExternalUrl).mock.calls[0][1];
     // Unpaid: the form re-opens and nothing navigates.
     mockPaymentStatus = "unpaid";
-    try {
-      await act(async () => { onReturn!(); await Promise.resolve(); await Promise.resolve(); });
-      expect(goToPaidJob).not.toHaveBeenCalled();
-      // Paid (the webhook moved it to escrow before the poster tapped Done).
-      mockPaymentStatus = "escrow";
-      await act(async () => { onReturn!(); await Promise.resolve(); await Promise.resolve(); });
-      expect(goToPaidJob).toHaveBeenCalledTimes(1);
-      expect(goToPaidJob).toHaveBeenCalledWith(jobId);
-    } finally {
-      mockPaymentStatus = undefined;
-    }
+    await act(async () => { onReturn!(); await settle(); });
+    expect(goToPaidJob).not.toHaveBeenCalled();
+    // Paid (the webhook moved it to escrow before the poster tapped Done).
+    mockPaymentStatus = "escrow";
+    await act(async () => { onReturn!(); await settle(); });
+    expect(goToPaidJob).toHaveBeenCalledTimes(1);
+    expect(goToPaidJob).toHaveBeenCalledWith(jobId);
   });
 
-  it("JOB-096: a back-forward-cache restore (pageshow, persisted) takes the overlay down; a first load does not", async () => {
+  it("JOB-096: the webhook lands after the sheet closed unpaid; the next press goes to payment-success, no second job or checkout", async () => {
+    const goToPaidJob = vi.fn();
+    const p = submitParams({ goToPaidJob });
+    const { result } = renderHook(() => useJobSubmit(p));
+    await act(async () => { await result.current.handleSubmit(); });
+    const jobId = paidJobIds[0];
+    const onReturn = vi.mocked(openExternalUrl).mock.calls[0][1];
+    mockPaymentStatus = "unpaid";
+    await act(async () => { onReturn!(); await settle(); });
+    expect(goToPaidJob).not.toHaveBeenCalled();
+    mockPaymentStatus = "escrow";
+    safeStorage.removeItem("helpr_last_job_submit");
+    await act(async () => { await result.current.handleSubmit(); });
+    expect(goToPaidJob).toHaveBeenCalledWith(jobId);
+    expect(jobInserts).toHaveLength(1);
+    expect(paidJobIds).toEqual([jobId]);
+    expect(openExternalUrl).toHaveBeenCalledTimes(1);
+    expect(lastCall(p.setSaving)).toEqual([false]);
+  });
+
+  it("JOB-096: a back-forward-cache restore (pageshow, persisted) takes the overlay down, and the next press pays for the same job", async () => {
     const p = submitParams();
     const { result } = renderHook(() => useJobSubmit(p));
     await act(async () => { await result.current.handleSubmit(); });
@@ -289,6 +331,19 @@ describe("Q1-01: back from checkout", () => {
     show(true);
     expect(lastCall(p.setRedirecting)).toEqual([false]);
     expect(lastCall(p.setSaving)).toEqual([false]);
+    safeStorage.removeItem("helpr_last_job_submit");
+    await act(async () => { await result.current.handleSubmit(); });
+    expect(jobInserts, "the press after Back posted a second job").toHaveLength(1);
+    expect(paidJobIds).toEqual([paidJobIds[0], paidJobIds[0]]);
+  });
+
+  it("JOB-096: a paid sheet's close does not push payment-success again when the helpr:// bounce already opened it", () => {
+    const src = blankComments(readFileSync("src/pages/post-job/usePostJobForm.ts", "utf8"));
+    const at = src.indexOf("goToPaidJob:");
+    expect(at).toBeGreaterThan(-1);
+    const body = src.slice(at, src.indexOf("},", at));
+    expect(body).toContain('window.location.pathname.startsWith("/payment-success")');
+    expect(body).toContain("{ replace: true }");
   });
 });
 

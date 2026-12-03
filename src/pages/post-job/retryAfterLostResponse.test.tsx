@@ -26,7 +26,7 @@
 // @mutate src/pages/post-job/useJobSubmit.ts | if (error && (error as { code?: string }).code === "23505") { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | const outcomeUnknown = !paymentData?.error && isNetworkFailure(paymentError); | const outcomeUnknown = false;
 // @mutate src/pages/post-job/useJobSubmit.ts | if (attempt.jobId) { | if (false) {
-// @mutate src/pages/post-job/useJobSubmit.ts | await openExternalUrl(paymentUrl, () => onCheckoutSheetClosed(jobId));\n      // Handed off: | attemptRef.current = null;\n      await openExternalUrl(paymentUrl, () => onCheckoutSheetClosed(jobId));\n      // Handed off:
+// @mutate src/pages/post-job/useJobSubmit.ts | let sheetClosed = false;\n      await openExternalUrl(paymentUrl, () => { | let sheetClosed = false;\n      attemptRef.current = null;\n      await openExternalUrl(paymentUrl, () => {
 // @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload({ withExtras: true }));
 // @mutate src/pages/post-job/useJobSubmit.ts | ? CONNECTION_TROUBLE_COPY\n              : userFacingError( | ? String(error?.message)\n              : userFacingError(
 import { describe, it, expect, vi, beforeEach } from "vitest";

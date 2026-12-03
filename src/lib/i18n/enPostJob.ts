@@ -236,7 +236,6 @@ export const enPostJob = {
   "postJob.gift.taxChecking": "Checking…",
   "postJob.gift.taxAtPayment": "Figured at payment",
   "postJob.gift.taxOnly": "Your gift covers the job. The sales tax on the ${amount} job is paid by card on the next page.",
-  "postJob.gift.taxPartial": "Your ${gift} gift covers most of this job. You pay the ${due} difference plus sales tax on the ${amount} job, by card on the next page.",
   "postJob.gift.taxTooSmall": "This job's sales tax is too small to charge by card, so a gift card can't pay for it alone. Add a little more to the job's pay.",
   "postJob.gift.leftover": "The other ${amount} stays yours as a new gift card.",
   // JOB-093/JOB-094 (fix queue 12-03, Q1-01 review): appended, never renamed (taxPartial said "covers most" of any gift).

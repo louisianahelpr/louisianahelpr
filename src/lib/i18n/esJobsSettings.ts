@@ -1,5 +1,8 @@
 /** Spanish for enJobsSettings.ts (audit 12-1 High #9): /jobs/settings. Plain, "usted". */
 import type { enJobsSettings } from "./enJobsSettings";
+import { wrappedSeasonLabel } from "@/lib/format";
+
+const season = wrappedSeasonLabel();
 
 export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.pageTitle": "Ajustes de trabajos — Helpr",
@@ -8,9 +11,9 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.saved_helpers.label": "Helprs guardados",
   "jset.saved_helpers.desc": "Vuelva a contratar a sus favoritos con una oferta directa",
   "jset.auto-tip.label": "Después de un trabajo",
-  "jset.auto-tip.desc": "Propinas automáticas y liberación inmediata del pago",
+  "jset.auto-tip.desc": "Elija una propina automática, y si quiere aprobar los trabajos en cuanto se marcan como hechos",
   "jset.str-settings.label": "Automatización para anfitriones",
-  "jset.str-settings.desc": "Publique limpiezas solas al salir el huésped de Airbnb / VRBO",
+  "jset.str-settings.desc": "Prepare una limpieza lista para publicar cuando salga el huésped de Airbnb / VRBO",
   "jset.pets.label": "Mis mascotas",
   "jset.pets.desc": "Perfiles de mascotas y notas del veterinario",
   "jset.home-history.label": "Historial de la casa",
@@ -27,4 +30,6 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.work-record.desc": "Documento verificado de ingresos para compartir",
   "jset.job-reminders.label": "Notificaciones",
   "jset.job-reminders.desc": "Elija qué recordatorios de trabajos recibe",
+  "jset.wrapped.label": season.isYearEnd ? `Su resumen de ${season.year}` : `Su ${season.year} hasta ahora`,
+  "jset.wrapped.desc": "Su año en Helpr: trabajos, ganancias y reseñas",
 };

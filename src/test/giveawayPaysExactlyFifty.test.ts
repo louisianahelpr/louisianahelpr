@@ -41,7 +41,7 @@ import { walkSource } from "./helpers/walkSource";
 const owed = vi.hoisted(() => ({ cents: 0 }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({
   useFirstPayoutFeeCents: () => owed.cents,
-  useFirstPayoutFeeDollars: () => owed.cents / 100,
+  useFirstPayoutFeeDollars: () => owed.cents / 100, useJobTakeHomeFeeDollars: () => owed.cents / 100,
   useFirstPayoutFeeKnown: () => true,
 }));
 

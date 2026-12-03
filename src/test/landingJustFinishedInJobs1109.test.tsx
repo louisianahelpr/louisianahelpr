@@ -61,7 +61,7 @@ afterEach(() => {
 /** The finished-job card: inside the grid's FIRST item, and after the section's heading. */
 function expectProofIsFirstCard() {
   const proof = screen.getByTestId("landing-proof");
-  const h2 = screen.getByRole("heading", { level: 2, name: "Open jobs near you" });
+  const h2 = screen.getByRole("heading", { level: 2, name: "Open jobs in Louisiana" });
   const grid = proof.closest("ul")!;
   expect(grid).toBeTruthy();
   expect(grid.firstElementChild?.contains(proof)).toBe(true);
@@ -127,7 +127,7 @@ describe("owner 11-09: browsing Jobs and browsing Declutter look the same", () =
     expect(declutter.line).toBe(true);
     expect(declutter.seeAll).toBe(2);
     expect(screen.getByRole("heading", { level: 2, name: DECLUTTER_SHELL.title })).toBeTruthy();
-    expect(JOBS_SHELL.title).toBe("Open jobs near you");
+    expect(JOBS_SHELL.title).toBe("Open jobs in Louisiana");
   });
 
   it("L002: the Declutter placeholder is that frame with a full grid, hidden from assistive tech", () => {

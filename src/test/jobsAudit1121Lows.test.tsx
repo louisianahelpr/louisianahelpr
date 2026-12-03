@@ -113,7 +113,7 @@ import { GuestJobPreview } from "@/components/dashboard/GuestJobPreview";
 import { jobCardInteractiveProps } from "@/components/dashboard/jobCardInteractiveProps";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 
 // jsdom has no Element.scrollTo (the time wheels centre their row on mount).
 if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {};

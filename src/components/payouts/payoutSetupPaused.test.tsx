@@ -13,7 +13,7 @@
  * @mutate src/components/PayoutSetupForm.tsx |   if (setupBlock === "paused" && !status?.connected) return null; |   if (false) return null;
  * @mutate src/components/PayoutSetupForm.tsx |       {!setupPaused && !isFullyOnboarded && !checking && ( |       {!isFullyOnboarded && !checking && (
  * @mutate src/components/AwardGateDialog.tsx |   const payoutPaused = setupPaused && payoutMissing; |   const payoutPaused = false;
- * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx |   if (prompt.kind === "setup" && setupPaused) return null; |   if (false) return null;
+ * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx |   if (setupPaused) return null; |   if (false) return null;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, fireEvent } from "@testing-library/react";

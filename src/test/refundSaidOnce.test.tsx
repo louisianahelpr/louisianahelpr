@@ -14,7 +14,7 @@ vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }))
 vi.mock("@/hooks/useJobRefundedCents", () => ({ useJobRefundedCents: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 
 import { JobTracker, PosterMoneyNotes } from "@/pages/jobs/jobPage/JobPageParts";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";

@@ -62,7 +62,7 @@ vi.mock("@/hooks/useAwardBlockReason", () => ({
 }));
 const pendingJobs = new Set<string>();
 vi.mock("@/hooks/useAcceptPendingJobs", () => ({ useAcceptPendingJobs: () => pendingJobs }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 vi.mock("@/hooks/useUnsettledDisputeJobIds", () => ({ useUnsettledDisputeJobIds: () => undefined }));
 vi.mock("@/hooks/useCurrentUser", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/useCurrentUser")>()),

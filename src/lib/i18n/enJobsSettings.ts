@@ -5,6 +5,7 @@
  * jobsSettingsGroups.tsx word for word (jobsSettingsInSpanish1201.test.tsx checks it).
  */
 import { addEnglish } from "./enRegistry";
+import { TAB_TITLES } from "@/pages/profile/types";
 
 export const enJobsSettings = {
   "jset.pageTitle": "Jobs settings — Helpr",
@@ -13,9 +14,9 @@ export const enJobsSettings = {
   "jset.saved_helpers.label": "Saved Helprs",
   "jset.saved_helpers.desc": "Rebook favorites with a direct offer",
   "jset.auto-tip.label": "After a job",
-  "jset.auto-tip.desc": "Automatic tips & instant payment release",
+  "jset.auto-tip.desc": "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done",
   "jset.str-settings.label": "Host automation",
-  "jset.str-settings.desc": "Auto-post cleanings on Airbnb / VRBO checkout",
+  "jset.str-settings.desc": "Get a cleaning job ready to post after each Airbnb / VRBO checkout",
   "jset.pets.label": "My pets",
   "jset.pets.desc": "Pet profiles & vet notes",
   "jset.home-history.label": "Home history",
@@ -32,6 +33,9 @@ export const enJobsSettings = {
   "jset.work-record.desc": "Shareable verified earnings document",
   "jset.job-reminders.label": "Notifications",
   "jset.job-reminders.desc": "Choose which job reminders you get",
+  // FTU-0629: the Wrapped row; its title is the screen's own (it names the year), so it is read, not typed.
+  "jset.wrapped.label": TAB_TITLES.wrapped,
+  "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
 } as const;
 
 addEnglish(enJobsSettings);

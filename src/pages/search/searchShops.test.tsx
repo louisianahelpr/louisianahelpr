@@ -26,7 +26,7 @@ vi.mock("@/hooks/useFeature", () => ({ useFeatureStatus: (key: string) => ({ on:
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: state.user, profile: null }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(state.shopsOn ? ["shops"] : []), settled: true }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => undefined }));
 vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: async () => new Set<string>() }));
 vi.mock("@/lib/hideUnopenedInApp", () => ({ hideUnopenedInApp: () => false }));

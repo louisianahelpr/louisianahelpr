@@ -1,0 +1,229 @@
+/**
+ * Fix queue 12-03, Q4-01 (front door, Jobs settings, You payout slot) and Q4-136 (App Store copy, iOS prompts).
+ * One test per finding, each named with its id; the copy-only findings share one test that names all of them.
+ *
+ * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx |   if (setupPaused) return null; |   if (prompt.kind === "setup" && setupPaused) return null;
+ * @mutate src/components/profile/profileLanding/PayoutSlot.tsx |   if (payoutPrompt.kind === "none" \|\| setupPaused) return null; |   if (payoutPrompt.kind === "none") return null;
+ * @mutate src/hooks/useFirstPayoutFee.ts |   if (isReady && !user) return (platformCents ?? 0) / 100; |   if (isReady && !user) return 0;
+ * @mutate src/components/landing/LiveJobsSection.tsx |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, fee, j).netEarnings; |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, 0, j).netEarnings;
+ * @mutate src/components/landing/HeroSection.tsx |                   name={SEARCH_PARAM} |
+ * @mutate src/components/landing/FreshDeclutterStrip.tsx |             loading={firstRow ? "eager" : "lazy"} |             loading="lazy"
+ * @mutate src/components/profile/profileLanding/SettingsSection.tsx | text-ds-13 lg:text-ds-16 font-semibold | text-ds-13 font-semibold
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, renderHook } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { blankComments } from "../helpers/blankNonCode";
+
+const state = vi.hoisted(() => ({
+  paused: true,
+  prompt: { kind: "reserve" } as { kind: "none" | "reserve" | "setup" | "error" },
+  auth: { user: null as null | { id: string }, isReady: true },
+  profile: null as null | { onboarding_fee_paid: boolean | null },
+  feeCents: 200 as number | null,
+}));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => state.paused }));
+vi.mock("@/hooks/useStripeConnectStatus", () => ({
+  useStripeConnectStatus: () => ({ payoutPrompt: state.prompt, refetchStatus: () => {} }),
+}));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => state.auth }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: state.profile }) }));
+vi.mock("@/hooks/useOnboardingFee", () => ({
+  useOnboardingFeeCents: () => state.feeCents,
+  useOnboardingFeeQuery: () => ({ data: state.feeCents, isSuccess: state.feeCents != null }),
+}));
+
+const { PayoutStatusRow } = await import("@/components/profile/profileLanding/PayoutStatusRow");
+const { PayoutSlot } = await import("@/components/profile/profileLanding/PayoutSlot");
+const { useJobTakeHomeFeeDollars } = await import("@/hooks/useFirstPayoutFee");
+const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
+const { SettingsGroup } = await import("@/components/profile/profileLanding/SettingsSection");
+const { TAB_TITLES } = await import("@/pages/profile/types");
+const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
+const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
+const { enLanding } = await import("@/lib/i18n/enLanding");
+const { esLanding } = await import("@/lib/i18n/esLanding");
+const { JOBS_SHELL } = await import("@/components/landing/LandingBrowseShell");
+const { default: HeroSection } = await import("@/components/landing/HeroSection");
+const { default: FreshDeclutterStrip } = await import("@/components/landing/FreshDeclutterStrip");
+
+const ROOT = process.cwd();
+const raw = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+const code = (rel: string) => blankComments(raw(rel));
+const noop = () => {};
+
+beforeEach(() => {
+  state.paused = true;
+  state.prompt = { kind: "reserve" };
+  state.auth = { user: null, isReady: true };
+  state.profile = null;
+  state.feeCents = 200;
+});
+afterEach(() => cleanup());
+
+describe("Q4-01 You payout slot", () => {
+  it("FTU-0600 / FTU-1412: setup not offered draws no reserve band, no error row and no setup row", () => {
+    for (const kind of ["reserve", "error", "setup"] as const) {
+      const { container, unmount } = render(<PayoutStatusRow prompt={{ kind }} onSetUp={noop} onRetry={noop} setupPaused />);
+      expect(container.innerHTML, kind).toBe("");
+      unmount();
+    }
+    // Offered (a hired member): the reserve and the error row still draw, so the guard is not vacuous.
+    for (const kind of ["reserve", "error"] as const) {
+      const { container, unmount } = render(<PayoutStatusRow prompt={{ kind }} onSetUp={noop} onRetry={noop} setupPaused={false} />);
+      expect(container.querySelector("button"), kind).not.toBeNull();
+      unmount();
+    }
+    // The slot itself draws nothing at all (not an empty wrapper that adds a column gap).
+    state.prompt = { kind: "error" };
+    const { container } = render(<PayoutSlot onSetUp={noop} />);
+    expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("Q4-01 Jobs settings", () => {
+  const rows = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items);
+  const row = (key: string) => rows.find((r) => r.key === key);
+
+  it("FTU-0626 / FTU-1399 / V-146: Host automation and After a job say what they really do, in English and Spanish", () => {
+    expect(row("str-settings")?.desc).toBe("Get a cleaning job ready to post after each Airbnb / VRBO checkout");
+    expect(enJobsSettings["jset.str-settings.desc"]).toBe(row("str-settings")?.desc);
+    expect(esJobsSettings["jset.str-settings.desc"]).toBe("Prepare una limpieza lista para publicar cuando salga el huésped de Airbnb / VRBO");
+    const all = JSON.stringify([rows, enJobsSettings, esJobsSettings]);
+    expect(all).not.toMatch(/Auto-post|Publique limpiezas solas|instant payment release|liberación inmediata/);
+    expect(row("auto-tip")?.desc).toBe("Pick an automatic tip, and choose to approve jobs as soon as they’re marked done");
+    expect(enJobsSettings["jset.auto-tip.desc"]).toBe(row("auto-tip")?.desc);
+    const form = code("src/pages/profile/strSettings/AddCalendarForm.tsx");
+    expect(form).toContain("Draft a cleaning job at each checkout");
+    expect(form).not.toContain("Auto-create cleaning job");
+    const str = code("src/pages/profile/StrSettings.tsx");
+    expect(str).toContain("ready to post at the top of this page.");
+    expect(str).not.toContain("(see Notifications)");
+  });
+
+  it("FTU-0629: Jobs settings has a way into Wrapped, named like the screen, in both languages", () => {
+    const wrapped = row("wrapped");
+    expect(wrapped?.href).toBe("/profile?tab=wrapped");
+    expect(wrapped?.label).toBe(TAB_TITLES.wrapped);
+    expect(enJobsSettings["jset.wrapped.label"]).toBe(TAB_TITLES.wrapped);
+    expect(enJobsSettings["jset.wrapped.desc"]).toBe("Your year on Helpr: jobs, earnings and reviews");
+    expect(esJobsSettings["jset.wrapped.desc"]).toBe("Su año en Helpr: trabajos, ganancias y reseñas");
+    expect(esJobsSettings["jset.wrapped.label"]).toMatch(/^Su /);
+  });
+
+  it("V-148: on desktop the row title is 16px, its line 14px and darker, the group label 12px", () => {
+    render(<MemoryRouter><SettingsGroup group={JOBS_SETTINGS_GROUPS[0]} onSelect={noop} /></MemoryRouter>);
+    const label = rows[0].label;
+    const title = [...document.querySelectorAll("p")].find((p) => p.textContent?.startsWith(label));
+    expect(title?.className).toMatch(/\blg:text-ds-16\b/);
+    const line = [...document.querySelectorAll("p")].find((p) => p.textContent === rows[0].desc);
+    expect(line?.className).toMatch(/\blg:text-ds-14\b/);
+    expect(line?.className).toMatch(/\blg:text-foreground\/75\b/);
+    const head = [...document.querySelectorAll("p")].find((p) => p.textContent === JOBS_SETTINGS_GROUPS[0].title);
+    expect(head?.className).toMatch(/\blg:text-ds-12\b/);
+  });
+});
+
+describe("Q4-01 landing", () => {
+  it("FTU-0042: the HTML-drawn hero is not inert, and its search works before the app loads", () => {
+    const html = raw("index.html");
+    expect(html).toContain('<div id="lh-landing-shell" data-lh-shell="start">');
+    expect(html).not.toMatch(/id="lh-landing-shell"[^>]*\b(inert|aria-hidden)\b/);
+    const shell = html.slice(html.indexOf('id="lh-landing-shell"'), html.indexOf('data-lh-shell="end"'));
+    expect(shell).toMatch(/<form action="\/search" method="get"/);
+    expect(shell).toMatch(/<input[^>]*name="q"/);
+    render(<MemoryRouter><HeroSection /></MemoryRouter>);
+    const form = document.querySelector("form[role=search]");
+    expect(form?.getAttribute("action")).toBe("/search");
+    expect(form?.querySelector("input")?.getAttribute("name")).toBe("q");
+  });
+
+  it("FTU-1691: a signed-out visitor's take-home loses the setup fee, the same figure they see after joining", () => {
+    expect(renderHook(() => useJobTakeHomeFeeDollars()).result.current).toBe(2);
+    // A member who already paid it: none. A member who has not: the fee (unchanged).
+    state.auth = { user: { id: "u" }, isReady: true };
+    state.profile = { onboarding_fee_paid: true };
+    expect(renderHook(() => useJobTakeHomeFeeDollars()).result.current).toBe(0);
+    state.profile = { onboarding_fee_paid: false };
+    expect(renderHook(() => useJobTakeHomeFeeDollars()).result.current).toBe(2);
+    // Every Jobs surface a guest sees reads it, and the landing's live jobs pass the fee, not 0.
+    for (const f of ["src/components/dashboard/JobPrice.tsx", "src/components/dashboard/CompactJobCard.tsx", "src/components/dashboard/GuestJobPreview.tsx", "src/components/dashboard/GuestJobPage.tsx", "src/pages/search/SearchPage.tsx"]) {
+      expect(code(f), f).toContain("useJobTakeHomeFeeDollars()");
+      expect(code(f), f).not.toContain("useFirstPayoutFeeDollars()");
+    }
+    const live = code("src/components/landing/LiveJobsSection.tsx");
+    expect(live).toMatch(/computeNet\(budget, 0, Number\(j\.urgent_fee \?\? 0\), helpers, fee, j\)/);
+    expect(live).toContain("fetchOnboardingFeeCents()");
+  });
+
+  it("FTU-0038 / FTU-0039 / FTU-0041 / V-054: Buy or sell speaks to buyers, payout timing is the real rule, the proof card is dated, no false 'near you'", () => {
+    const how = code("src/components/landing/HowItWorksSection.tsx");
+    for (const k of ["sell1Title", "sell1Desc", "sell2Title", "sell2Desc", "sell3Title", "sell3Desc"] as const) {
+      const en = enLanding[`landing.how.${k}`];
+      expect(how, k).toContain(en);
+      expect(esLanding[`landing.how.${k}`], k).not.toBe(en);
+    }
+    expect(enLanding["landing.how.sell2Title"]).toBe("Buy now or make an offer");
+    expect(enLanding["landing.how.sell3Desc"]).toContain("Buyers have 24 hours to report a problem.");
+    expect(enLanding["landing.how.sell3Desc"]).toContain("about a day after the buyer taps “I got it”");
+    expect(how).not.toContain("You’re paid once the buyer says they got it.");
+    const step2 = enLanding["landing.step2Body"];
+    expect(step2).toContain("two days after the handover if the buyer doesn’t answer");
+    expect(code("src/components/landing/SectionsShowcase.tsx")).toContain(step2);
+    expect(step2).not.toMatch(/Nobody is paid out until/);
+    const proof = code("src/components/landing/LandingProof.tsx");
+    expect(proof).toContain('w("landing.proof.doneOn", "Done on Helpr · Oct 2026")');
+    expect(proof).not.toContain('"Just finished"');
+    expect(proof).toContain("✓ ");
+    expect(enLanding["landing.proof.doneOn"]).toBe("Done on Helpr · Oct 2026");
+    expect(esLanding["landing.proof.doneOn"]).toBe("Hecho en Helpr · oct 2026");
+    expect(JOBS_SHELL.title).toBe("Open jobs in Louisiana");
+    expect(enLanding["landing.shell.jobsTitle"]).toBe("Open jobs in Louisiana");
+    expect(esLanding["landing.shell.jobsTitle"]).toBe("Trabajos abiertos en Luisiana");
+  });
+
+  it("V-049: Popular on Declutter never shows a flat grey box: the couch placeholder sits under every photo, the first row loads at once", () => {
+    const item = (n: number, photo: string | null) => ({
+      id: `i${n}`, title: `Item ${n}`, category: "furniture", condition_stars: 4, porch_ok: false,
+      price_cents: 1000, current_price_cents: 1000, area_label: "Lafayette", photo, photoFull: photo,
+    });
+    const items = [item(1, null), ...Array.from({ length: 5 }, (_, i) => item(i + 2, `https://x.test/${i}.jpg`))];
+    render(<MemoryRouter><FreshDeclutterStrip items={items} /></MemoryRouter>);
+    const tiles = [...document.querySelectorAll("[data-item-card] > span:first-child")];
+    expect(tiles.length).toBe(6);
+    for (const t of tiles) expect(t.querySelector("[data-photo-placeholder]")).not.toBeNull();
+    const imgs = [...document.querySelectorAll("[data-item-card] img")];
+    expect(imgs.length).toBe(5);
+    for (const img of imgs) expect(img.getAttribute("loading")).toBe("eager");
+  });
+});
+
+describe("Q4-136 App Store and iOS", () => {
+  it("FTU-0121: iOS permission prompts name listings and the profile, never verification documents", () => {
+    const plist = raw("ios/App/App/Info.plist");
+    expect(plist).not.toContain("verification documents");
+    expect(plist).toContain("<string>Louisiana Helpr uses your camera to take photos for your listings, your profile and your jobs.</string>");
+    expect(plist).toContain("<string>Louisiana Helpr uses your photos when you pick them for a listing, your profile, a job or a message.</string>");
+    expect(plist).toContain("Louisiana Helpr uses your location to show jobs and items near you.");
+    expect(plist).not.toContain("including when your screen is off — until you mark yourself arrived");
+  });
+
+  it("FTU-1569: the App Store copy says when the card is charged, who a Helpr is, who pays, and that joining is free", () => {
+    const main = raw("fastlane/metadata/en-US/description.txt");
+    const poster = raw("fastlane/custom_product_pages/poster/en-US/description.txt");
+    const helper = raw("fastlane/custom_product_pages/helper/en-US/description.txt");
+    const promos = ["helper", "poster"].map((p) => raw(`fastlane/custom_product_pages/${p}/en-US/promotional_text.txt`)).join("\n");
+    for (const [name, txt] of [["main", main], ["poster", poster]] as const) {
+      expect(txt, name).toContain("Pay when you hire. Your card is charged when you pick your Helpr");
+      expect(txt, name).toContain("Helprs are local people who do the jobs.");
+      expect(txt, name).toContain("Joining and posting are free.");
+      expect(txt, name).not.toContain("Pay when it's done.");
+    }
+    for (const txt of [main, helper, promos]) expect(txt).not.toContain("Their payment is held");
+    expect(helper).toContain("The person who hires you pays through the app.");
+    expect(promos).not.toMatch(/pay when it's done/i);
+    for (const p of ["helper", "poster"]) expect(raw(`fastlane/custom_product_pages/${p}/en-US/promotional_text.txt`).trim().length).toBeLessThanOrEqual(170);
+  });
+});

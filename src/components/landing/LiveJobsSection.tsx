@@ -113,6 +113,14 @@ export function LiveJobsSection() {
         // The take-home with the /browse card's own math, loaded here (not at
         // module scope) so the landing's first paint stays as small as before.
         const { computeNet } = await import("@/components/dashboard/JobPrice");
+        // FTU-1691: a visitor has never been paid, so the take-home loses the one-time setup fee as it will after they
+        // join (the same figure the job shows once signed in). fetchOnboardingFeeCents reports its own failure; a
+        // failed read leaves the fee out rather than hiding the jobs.
+        const [{ fetchOnboardingFeeCents }, { isGiveawayFixedPayJob }] = await Promise.all([
+          import("@/hooks/useOnboardingFee"),
+          import("@/lib/helprFlatFee"),
+        ]);
+        const feeDollars = ((await fetchOnboardingFeeCents().catch(() => null)) ?? 0) / 100;
         const jobs = ((data ?? []) as unknown as LiveJob[]).map((j) => {
           const budget = Number(j.budget);
           // A flat-stamped job (5% + 70c, every job since 10-21) prices without a
@@ -120,7 +128,8 @@ export function LiveJobsSection() {
           // the set price.
           if (!Number.isFinite(budget) || budget <= 0 || j.helper_fee_flat_cents == null) return j;
           const helpers = j.is_group_job && j.helpers_needed ? j.helpers_needed : 1;
-          const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, 0, j).netEarnings;
+          const fee = isGiveawayFixedPayJob(j) ? 0 : feeDollars;
+          const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, fee, j).netEarnings;
           return { ...j, take_home: Number.isFinite(net) ? net : null };
         });
         recentJobs = { at: Date.now(), jobs };

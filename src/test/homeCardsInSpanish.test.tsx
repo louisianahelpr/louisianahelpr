@@ -63,7 +63,7 @@ describe("the first-job Home card follows the language (F260q)", () => {
     expect(screen.getByRole("button", { name: /^Next: Pick what you do/ })).toBeTruthy();
     expect(screen.getByText("Get told about new jobs nearby")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Turn on" })).toBeTruthy();
-    expect(document.body.textContent).toContain("it reaches your Helpr account 3 days after the job is approved, and your bank within 2 business days after that.");
+    expect(document.body.textContent).toContain("it reaches your wallet 3 days after the job is approved, and your bank within 2 business days after that.");
   });
 
   it("Spanish: the checklist, the alerts card and How you get paid, with the same day counts", async () => {
@@ -75,7 +75,7 @@ describe("the first-job Home card follows the language (F260q)", () => {
     expect(screen.getByText("Entérese de trabajos nuevos cerca")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Activar" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cómo le pagan" })).toBeTruthy();
-    expect(document.body.textContent).toContain("llega a su cuenta de Helpr 3 días después de que se aprueba el trabajo, y a su banco en 2 días hábiles");
+    expect(document.body.textContent).toContain("llega a su billetera 3 días después de que se aprueba el trabajo, y a su banco en 2 días hábiles");
     expect(document.body.textContent).not.toMatch(/Get your first|Pick what you do|Get told|How you get paid|Read more|Turn on/);
   });
 

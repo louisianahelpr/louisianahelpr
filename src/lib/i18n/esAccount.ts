@@ -345,4 +345,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.wrapped.earned": "ganado",
   "sec.whereLoggedIn": "Dónde tiene la sesión abierta",
   "sec.whereLoggedInBody": "¿No reconoce un dispositivo? Cierre la sesión en todos abajo y luego cambie su contraseña.",
+  "gc.pill.processing": "Procesando",
+  "gc.leftOverFrom": "Lo que quedó de la tarjeta de regalo que {who} le envió. El resto pagó un trabajo o una compra.",
+  "gc.usedLeft": "{used} usado · {left} disponible",
+  "gc.rp.noAccount": "No necesita una cuenta. Si todavía no está en Louisiana Helpr, solo escriba su correo.",
+  "gc.rp.tapName": "Toque un nombre para elegir a esa persona.",
+  "gc.processing": "Su regalo se está procesando. Aparecerá aquí en breve.",
 };

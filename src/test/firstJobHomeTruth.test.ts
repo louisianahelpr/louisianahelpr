@@ -9,7 +9,7 @@
  * - the alerts card shows only while job alerts are really off.
  *
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS } | { days: 2, bankDays: STANDARD_PAYOUT_WINDOW_DAYS }
- * @mutate src/lib/i18n/enHome.ts | it reaches your Helpr account {days} days after the job is approved | it reaches your Helpr account {days} days after approval
+ * @mutate src/lib/i18n/enHome.ts | it reaches your wallet {days} days after the job is approved | it reaches your Helpr account {days} days after approval
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | const payoutsDone = profile?.stripe_payouts_enabled === true; | const payoutsDone = !!profile?.stripe_account_id;
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | feeStamp={{ helper_fee_flat_cents: j.helper_fee_flat_cents, helper_fee_percent: j.helper_fee_percent }} | feeStamp={null}
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {alertsOff && !withGuide && ( |       {true && (
@@ -31,7 +31,7 @@ describe("board 189: the first-job Home says only what is true", () => {
     const paid = src.slice(src.indexOf('aria-label={tr("home.fj.howPaid")}'));
     expect(paid).toContain('tr("home.fj.paidBody", { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })');
     const filled = enHome["home.fj.paidBody"].replace("{days}", String(STANDARD_PAYOUT_DAYS_AFTER_APPROVAL)).replace("{bankDays}", String(STANDARD_PAYOUT_WINDOW_DAYS));
-    expect(filled).toContain(`it reaches your Helpr account ${STANDARD_PAYOUT_PHRASE}, and your bank ${STANDARD_PAYOUT_WINDOW} after that.`);
+    expect(filled).toContain(`it reaches your wallet ${STANDARD_PAYOUT_PHRASE}, and your bank ${STANDARD_PAYOUT_WINDOW} after that.`);
     expect(enHome["home.fj.paidBody"]).not.toMatch(/HELPR_FLAT_FEE|\bfees?\b|\b\d+\s*(days?|%|business)/i);
     // Owner 2026-10-25: no fee rate or name to members.
     expect(paid.slice(0, paid.indexOf("</section>"))).not.toMatch(/HELPR_FLAT_FEE|\bfees?\b/i);

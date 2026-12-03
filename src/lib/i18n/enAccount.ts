@@ -368,6 +368,12 @@ export const enAccount = {
   "acct.wrapped.earned": "earned",
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
+  "gc.pill.processing": "Processing",
+  "gc.leftOverFrom": "Left over from a gift card {who} sent. The rest paid for a job or purchase.",
+  "gc.usedLeft": "{used} used · {left} left",
+  "gc.rp.noAccount": "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.",
+  "gc.rp.tapName": "Tap a name to choose them.",
+  "gc.processing": "Your gift is processing. It will show here shortly.",
 } as const;
 
 addEnglish(enAccount);

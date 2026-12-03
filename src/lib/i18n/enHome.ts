@@ -70,7 +70,7 @@ export const enHome = {
   "home.fj.skills": "Pick what you do",
   "home.fj.skillsWith": "Pick what you do: {skills}",
   "home.fj.about": "Add a photo and a line about you",
-  "home.fj.payouts": "Add your payout bank",
+  "home.fj.payouts": "Add your payout account",
   "home.fj.apply": "Apply to your first job",
   "home.fj.near": "Jobs near you",
   "home.fj.quotes": "Quotes",
@@ -80,7 +80,7 @@ export const enHome = {
   "home.fj.turnOn": "Turn on",
   "home.fj.howPaid": "How you get paid",
   "home.fj.readMore": "Read more",
-  "home.fj.paidBody": "The person who posts the job pays when they hire you. It's held, and released only when they approve the work: it reaches your Helpr account {days} days after the job is approved, and your bank within {bankDays} business days after that. Every job shows what you'll take home before you apply, and tips are paid in full.",
+  "home.fj.paidBody": "The person who posts the job pays when they hire you. It's held, and released only when they approve the work: it reaches your wallet {days} days after the job is approved, and your bank within {bankDays} business days after that. Every job shows what you'll take home before you apply, and tips are paid in full.",
   // Design audit r2 #37: the Home section cards' count words ("15 need you", "241 items near you").
   "home.c.needsYou": "needs you",
   "home.c.needYou": "need you",

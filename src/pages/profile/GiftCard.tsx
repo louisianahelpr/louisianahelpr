@@ -178,6 +178,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // gated apart the empty "sent" block landed at 700ms and the nine received
   // cards at 900ms — the page arriving in two waves. Both lists show their placeholders until BOTH settle, then one paint.
   const listsLoading = loadingReceived || loadingDonated;
+  // FTU-1382: a checkout that was never paid isn't a gift you sent.
+  const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned");
+  // FTU-1383: what a partly used gift's live leftover rows still hold, in cents.
+  const leftOverCents = (id: string) =>
+    myReceived
+      .filter((c) => c.parent_credit_id === id && (c.status === "sent" || c.status === "available" || c.status === "reserved"))
+      .reduce((sum, c) => sum + Math.round(Number(c.amount) * 100), 0);
   useShowReceivedGifts(!listsLoading); // ?show=received (Post a Job's gift banner): scroll to the cards (A2-C26)
   // Q571: offline with nothing loaded is not "no gift cards". Telling someone
   // offline that their unredeemed gift cards do not exist is the false empty
@@ -235,12 +242,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // checkout by create-payment — the client can no longer write the row.
   const handleUseGift = (creditId: string) => {
     hapticMedium();
-    const credit = myReceived.find((c) => c.id === creditId);
-    const budget = credit?.amount ?? 0;
-    navigate(`/post-job?budget=${budget}&gift_card=${creditId}`);
+    // FTU-0698: no ?budget=. The job's price fits the work; the gift just pays first (the price step says so).
+    navigate(`/post-job?gift_card=${creditId}`);
   };
 
   const amountTooLarge = effectiveAmount != null && !isNaN(effectiveAmount) && effectiveAmount > MAX_GIFT;
+  // FTU-1379: a typed amount under the minimum says why Continue is grey.
+  const amountTooSmall = effectiveAmount != null && !isNaN(effectiveAmount) && effectiveAmount > 0 && effectiveAmount < MIN_GIFT;
 
   const canDonate =
     !!effectiveAmount &&
@@ -345,7 +353,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   typing in the custom field clears the preset, and
                   `effectiveAmount` still resolves the same way. */}
               <div>
-                <p id="gift-amount-label" className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                <p id="gift-amount-label" className="font-sans text-ds-14 font-semibold mb-2" style={{ color: "hsl(var(--ink-deep))" }}>
                   {wordInLang("gc.amount", "Amount")}
                 </p>
                 <div role="group" aria-labelledby="gift-amount-label" className="grid grid-cols-3 gap-2">
@@ -383,8 +391,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
 
                 <label
                   htmlFor="gift-custom-amount"
-                  className="block font-sans text-ds-12 mt-3 mb-1.5"
-                  style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+                  className="block font-sans text-ds-14 font-semibold mt-3 mb-1.5"
+                  style={{ color: "hsl(var(--ink-deep))" }}
                 >
                   {wordInLang("gc.custom", "Or enter a custom amount")}
                 </label>
@@ -428,6 +436,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     }}
                   />
                 </div>
+                {amountTooSmall && (
+                  <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--burnt-sienna))" }} data-gift-too-small="">
+                    {wordInLang("gc.tooSmall", `The smallest gift card is $${MIN_GIFT}.`, { min: MIN_GIFT })}
+                  </p>
+                )}
                 {amountTooLarge && (
                   <p
                     className="font-sans text-ds-11 mt-1.5"
@@ -458,8 +471,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                       and one fewer string to keep in sync. */}
                   <label
                     htmlFor="gift-note"
-                    className="font-sans text-ds-12"
-                    style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+                    className="font-sans text-ds-14 font-semibold"
+                    style={{ color: "hsl(var(--ink-deep))" }}
                   >
                     {wordInLang("gc.note", "Personal note — optional")}
                   </label>
@@ -544,6 +557,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     <CreditCard
                       key={credit.id}
                       credit={credit}
+                      leftOverCents={leftOverCents(credit.id)}
                       perspective="received"
                       currentUserId={user?.id ?? null}
                       onRedeem={handleUseGift}
@@ -583,11 +597,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     retryDisabled={donatedFetching}
                   />
                 </div>
-              ) : myDonated.length === 0 ? (
+              ) : sentShown.length === 0 ? (
                 <EmptyState message={wordInLang("gc.sentEmpty", "Gift cards you send will appear here.")} />
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                  {myDonated.map((credit) => (
+                  {sentShown.map((credit) => (
                     <CreditCard key={credit.id} credit={credit} perspective="sent" />
                   ))}
                 </div>

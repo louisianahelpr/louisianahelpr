@@ -15,5 +15,7 @@ export type GiftCardRow = {
   expires_at: string | null;
   created_at: string;
   redeemed_at: string | null;
+  /** FTU-1383: set on the leftover row a partial use splits off; the original is marked redeemed. */
+  parent_credit_id?: string | null;
   donor?: { full_name: string | null } | null;
 };

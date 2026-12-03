@@ -36,7 +36,7 @@ function ItemRows({ items, appUrl, droppedLabel }: { items: EmailItem[]; appUrl:
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: '8px 0 16px' }}>
       <tbody>
         {items.map((i) => {
-          const href = emailLink(i.href, i.guide, appUrl)
+          const href = emailLink(i.href, i.guide, appUrl, i.name)
           const img = emailImage(i.image)
           return (
             <tr key={i.href}>

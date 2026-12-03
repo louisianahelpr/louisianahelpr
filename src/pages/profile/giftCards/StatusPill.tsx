@@ -23,6 +23,9 @@ const MAP: Record<string, { label: string; color: string; bg: string }> = {
   reserved: { label: "Reserved", ...MONEY },
   expired: { label: "Expired", ...MUTED },
   refunded: { label: "Refunded", ...MUTED },
+  // FTU-1382: derived from payment_status 'pending' (the webhook hasn't marked it paid yet). Money on its way, never
+  // "Refunded".
+  processing: { label: "Processing", ...MONEY },
   // Not a DB value — CreditCard derives it for a gift that arrived by email and
   // has never been bound to an account. It is real money, so it must not read
   // as dead; it reads as "one tap away".

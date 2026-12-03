@@ -11,7 +11,8 @@
  * @mutate src/components/profile/AvailabilityTab.tsx |         if (!data) {\n          setTodaysHours({ kind: "unsaved" }); |         if (false) {\n          setTodaysHours({ kind: "unsaved" });
  * @mutate src/components/HelperAvailability.tsx |     setNeverSaved(!data \|\| data.length === 0); |     setNeverSaved(false);
  * @mutate src/components/profile/PasswordResetCard.tsx |   return ids.length > 0 && !ids.some((i) => i.provider === "email"); |   return false;
- * @mutate src/components/profile/SignInMethodsCard.tsx |           action={isLoading \|\| hasEmail ? null : ( |           action={true ? null : (
+ * @mutate src/components/profile/SignInMethodsCard.tsx | hasEmail ? "on" : "unsure"} /> | hasEmail ? "on" : "off"} />
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | {wordInLang("pef.trustPrivate", "Only Helpr sees your phone and payout bank. They're never on your public profile.")} | {null}
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
  * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
@@ -64,6 +65,7 @@ import { CredentialsTab } from "@/components/profile/CredentialsTab";
 import { AvailabilityTab } from "@/components/profile/AvailabilityTab";
 import { PasswordResetCard } from "@/components/profile/PasswordResetCard";
 import { SignInMethodsCard } from "@/components/profile/SignInMethodsCard";
+import { TrustMarksCard } from "@/components/profile/profileEditForm/TrustMarksCard";
 import { SECURITY_AUTH_USER_KEY } from "@/components/profile/securityAuthUser";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
@@ -263,7 +265,10 @@ describe("fix queue 12-3 Q4-09", () => {
     expect(document.querySelector("[data-suggested-hours]")).toBeNull();
   });
 
-  it("FTU-0607 FTU-1422: a Google-only member is offered to set a password, not reset one; email-and-password row says Set up", () => {
+  // FTU-0607 / FTU-1422: identities alone can't prove "no password". GoTrue's recovery-link updateUser({ password })
+  // sets encrypted_password on the user and is not known to add an "email" identity, so a Google-only member who
+  // already set a password still has identities [google]. The copy for that member must be true either way.
+  it("FTU-0607 FTU-1422: a Google-only member gets copy true with or without a password, and no 'Not connected'", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     qc.setQueryData(SECURITY_AUTH_USER_KEY, { id: "u-1", identities: [{ provider: "google", id: "g" }] });
     render(
@@ -274,15 +279,23 @@ describe("fix queue 12-3 Q4-09", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("heading", { name: "Add a password" })).toBeInTheDocument();
-    expect(screen.getByText("We'll email a link to set one, so you can also sign in with your email.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Email me a link to set a password" })).toHaveTextContent("Set one");
+    expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Add a password" })).toBeNull();
+    expect(screen.getByText("No password yet? We'll email a link to set or reset one.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email me a link to set or reset a password" })).toHaveTextContent("Email me a link");
     expect(screen.queryByText("Reset via secure email link.")).toBeNull();
-    expect(screen.getByRole("button", { name: "Set up a password" })).toHaveTextContent("Set up");
-    expect(esAccount["sec.addPw"]).not.toBe(enAccount["sec.addPw"]);
+    const pwRow = screen.getByText("Email and password").closest("li")!;
+    expect(pwRow.textContent).not.toContain("Not connected");
+    expect(pwRow.textContent).toContain("Set or reset it on the Password card");
+    expect(pwRow.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /set up/i })).toBeNull();
+    for (const k of ["sec.pwBodySocial", "sec.emailLink", "sec.emailLinkAria", "sim.pwOnCard"] as const) {
+      expect(esAccount[k]).toBeTruthy();
+      expect(esAccount[k]).not.toBe(enAccount[k]);
+    }
   });
 
-  it("FTU-0607 FTU-1422: a member with an email identity keeps Password / Reset and no Set up link", () => {
+  it("FTU-0607 FTU-1422: a member with an email identity keeps Password / Reset and the row says Connected", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     qc.setQueryData(SECURITY_AUTH_USER_KEY, { id: "u-1", identities: [{ provider: "email", id: "e" }, { provider: "google", id: "g" }] });
     render(
@@ -295,7 +308,26 @@ describe("fix queue 12-3 Q4-09", () => {
     );
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Reset");
-    expect(screen.queryByRole("button", { name: "Set up a password" })).toBeNull();
+    expect(screen.getByText("Reset via secure email link.")).toBeInTheDocument();
+    const pwRow = screen.getByText("Email and password").closest("li")!;
+    expect(pwRow.textContent).toContain("Connected");
+    expect(pwRow.textContent).not.toContain("Password card");
+  });
+
+  it("FTU-1407: Trust marks says Helpr alone sees the phone and payout bank, never the public profile, in both languages", () => {
+    render(
+      <MemoryRouter>
+        <TrustMarksCard profile={SAVED} phone="" />
+      </MemoryRouter>,
+    );
+    const card = document.querySelector("[data-trust-marks]")!;
+    expect(card.textContent).toContain("Trust marks");
+    const line = card.querySelector("[data-trust-private]")!;
+    expect(line.textContent).toBe("Only Helpr sees your phone and payout bank. They're never on your public profile.");
+    // It sits right under the heading, before the rows.
+    expect(line.previousElementSibling?.textContent).toBe("Trust marks");
+    expect(esAccount["pef.trustPrivate"]).toBeTruthy();
+    expect(esAccount["pef.trustPrivate"]).not.toBe(enAccount["pef.trustPrivate"]);
   });
 
   it("V-386: the referral explainer is 16px ink with the $5 at 20px bold, no longer the smallest text on the page", () => {

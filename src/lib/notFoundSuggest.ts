@@ -12,6 +12,7 @@ const ALIASES: Readonly<Record<string, string>> = {
   inbox: "/messages",
   you: "/profile",
   account: "/profile",
+  settings: "/profile?tab=settings",
 };
 
 /** Public pages a mistyped or cut-off address is matched against (top-level routes in App.tsx). */

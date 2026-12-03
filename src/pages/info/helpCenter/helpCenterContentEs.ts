@@ -137,7 +137,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     id: "wheres-my-pay",
     title: "¿Dónde está mi pago?",
     steps: [
-      "Abra el trabajo en Trabajos › Trabajando. Si le pide terminar de configurar sus pagos, toque ese botón. Su pago espera hasta que Stripe tenga los datos de su banco.",
+      "Abra el trabajo en Trabajos › Trabajando. Si le aparece Configurar pagos, tóquelo. Su pago espera hasta que Stripe tenga los datos de su banco.",
       `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo apruebe, y su banco lo muestra en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. En Declutter, se le paga cuando la venta es final: 24 horas después de que el comprador toque Lo recibí, o unas 48 horas después de la entrega si no lo toca.`,
       `¿No lo aprobaron ${APPROVAL_WINDOW_HOURS} horas después de que marcó el trabajo como terminado? Nuestro equipo interviene. ¿Sigue sin resolverse? Comuníquese con soporte abajo.`,
     ],

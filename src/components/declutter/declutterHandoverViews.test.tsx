@@ -763,7 +763,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Audit 1030 DB-12: after Louisiana Helpr paid the seller, the card said only "Handed over."; it now says what was
   // decided (declutter_order_problem's decision, 20261030080104), on the card itself, not only in a notice.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {done && !problem && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}\n |
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}\n |
   // NIGHT-BUYINGopenpr-8: the buyer's card read tracker, then the problem note; the seller's put the note above its
   // tracker. Both now read tracker, then the note (once), then each side's words.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && view && <ProblemOpenNote | {problem && <ProblemOpenNote

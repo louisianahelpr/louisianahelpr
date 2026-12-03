@@ -68,7 +68,7 @@ describe("A3-19: the buyer's order card", () => {
   });
   it("the checkout time booked: the time and the way, no by", () => {
     const w = nextStepWords(buyerNextStep(facts("porch", true), null, null, null, null, chosen));
-    expect(w).toBe("Pickup Sat 11/7, 3–5 PM · porch");
+    expect(w).toBe("Pickup Sat 11/7, 3–5 PM · porch. Wait for the porch photo before you go.");
     const door = orderTimeWords(order({ pickup_slot_start: START, pickup_slot_end: "2026-11-07T21:30:00Z" }), "pickup_home", START);
     expect(nextStepWords(buyerNextStep(facts("pickup_home", true), null, null, null, null, door))).toBe("Pickup Sat 11/7, 3:00 PM · at the door");
   });

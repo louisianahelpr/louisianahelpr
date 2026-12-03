@@ -2,17 +2,19 @@
  * LEAD-LIST-FOR-SELLER (owner 10-31 ~10:30 PM): listings a hired Helpr wrote on the seller's account wait here, on
  * Selling, for the seller's OK. Approve one, or all at once; only then does a listing go live, through the normal
  * publish path (declutter_approve_listed_for_me runs declutter_publish_item as the seller) and the photo check after
- * it. "Not this one" keeps it off sale. Nothing shows when nothing is waiting.
+ * it. "Not this one" keeps it off sale. "Edit before approving" (DEC-522 review) makes it her own draft and opens her
+ * sell form on it, so a wrong price, title, description or photo is fixed before it goes up. Nothing shows when
+ * nothing is waiting.
  */
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/declutter/distance";
 import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
 import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
-import { approveListedForMe, declineListedForMe, fetchListedForMe, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
+import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { CATEGORY_LABEL, CONDITION_LABEL, TaxStatementsCheck } from "./declutterUi";
 import { FallbackImg } from "./FallbackImg";
@@ -76,6 +78,17 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
     },
     onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? declutterErrorMessage(e)),
   });
+  // DEC-522 review: "Edit before approving" makes the listing her own draft and opens her sell form on it.
+  const navigate = useNavigate();
+  const edit = useMutation({
+    mutationFn: (id: string) => editListedForMe(id).then(() => id),
+    onSuccess: (id) => {
+      toast(t("lfs.ap.editing"));
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      navigate(`/declutter/sell?item=${id}`);
+    },
+    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.editFailed")),
+  });
   const decline = useMutation({
     mutationFn: (id: string) => declineListedForMe(id),
     onSuccess: () => { toast("Removed. It won't go on sale."); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
@@ -84,7 +97,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
 
   if (rows.length === 0) return null;
   const who = rows[0].helpr_first_name || "Your Helpr";
-  const busy = approve.isPending || decline.isPending;
+  const busy = approve.isPending || decline.isPending || edit.isPending;
   const canApprove = ticked && times.ready && !times.problem;
 
   return (
@@ -115,6 +128,10 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
               </Link>
               <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => decline.mutate(r.item_id)}>
                 Not this one
+              </Button>
+              <Button variant="outline" className="rounded-full" disabled={busy} aria-label={t("lfs.ap.editAria", { title: r.title })}
+                onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
+                {t("lfs.ap.edit")}
               </Button>
               <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => approve.mutate([r.item_id])}>
                 Approve

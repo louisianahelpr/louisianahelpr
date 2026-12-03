@@ -7,6 +7,11 @@
  *   src/test/pglite/listedForMeShowsTheListing.pglite.mjs     (DEC-522: 8 PASS applied 3x; 6 FAIL on the body before)
  *   src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs    (DEC-274: 12 PASS applied 3x; 7 FAIL on the bodies before)
  *   src/test/pglite/haulAwayPutsBackWithOnePhoto.pglite.mjs   (DEC-518: 7 PASS applied 3x; 4 FAIL on the bodies before)
+ *   Review follow-ups (measured 2026-12-03):
+ *   src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs    part 2 (DEC-274: manager share after settle by hand; 19 PASS; 9 FAIL with NEW_MIGRATION=skip)
+ *   src/test/pglite/listedForMeShowsTheListing.pglite.mjs     (DEC-522 drops_on follows the sweep: 10 PASS; 1 FAIL on the old rule)
+ *   src/test/pglite/editListedForMeBeforeApproving.pglite.mjs (DEC-522 edit before approving: 11 PASS; 3 FAIL with NEW_MIGRATION=helpr_old)
+ *   src/test/pglite/endedListingPutBackOnSale.pglite.mjs      (DEC-518 put back an ended listing: 12 PASS; 3 FAIL with NEW_MIGRATION=skip)
  *
  * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         IF v_photos BETWEEN 1 AND 12 THEN |         IF v_photos BETWEEN 3 AND 12 THEN
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | disabled={pick.isPending} onClick={() => setPicking(r)}> | disabled={pick.isPending} onClick={() => pick.mutate(r)}>
@@ -19,11 +24,20 @@
  * @mutate supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
  * @mutate src/components/admin/adminPayoutBatches/heldReason.ts |   if (m[1] === "gave_up" && /charge is not whole/.test(detail)) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />} | {payout.status === "failed" && <FailedPayoutLink />}
+ * @mutate src/lib/declutter/donationReceiptsDocument.ts |       doc.addPage();\n      y = MARGIN + 16;\n    }\n    doc.setFont | break;\n    }\n    doc.setFont
+ * @mutate src/components/declutter/ManagerPanel.tsx |   const boxes = ALL_PARTS.filter((p) => OFFERED_PARTS.includes(p) \|\| g[`can_${p}` as const]); |   const boxes = OFFERED_PARTS;
+ * @mutate src/components/declutter/ManagerPanel.tsx | const heldParts = (g: ManagerGrant) => ALL_PARTS.filter( | const heldParts = (g: ManagerGrant) => OFFERED_PARTS.filter(
+ * @mutate src/components/declutter/ManagerPanel.tsx |   const on = heldParts(g).map((p) => managerPartLabel(p, g.seller_first_name)); |   const on = heldParts(g).map(partLabel);
+ * @mutate src/components/declutter/ListedForYouCard.tsx |       navigate(`/declutter/sell?item=${id}`); |       navigate(`/declutter?tab=selling`);
+ * @mutate supabase/migrations/20261203171626_edit_listed_for_me_before_approving.sql |   IF v_item.status IS DISTINCT FROM 'draft' OR v_decided IS NOT NULL THEN |   IF v_item.status IS DISTINCT FROM 'draft' THEN
+ * @mutate supabase/migrations/20261203154627_listed_for_me_shows_the_listing.sql |            (i.sale_mode = 'offers' AND i.drop_pct > 0 |            (true
+ * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql |     IF v_photos = 0 THEN | IF false THEN
+ * @mutate src/components/declutter/DeclutterReopenListing.tsx |       if (status === "draft") { |       if (false) {
  * @mutate src/components/declutter/ManagerPanel.tsx | const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"]; | const OFFERED_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
@@ -46,6 +60,9 @@ const st = vi.hoisted(() => ({
   grants: [] as unknown[],
   hits: [] as { user_id: string; full_name: string; avatar_url: string | null }[],
   offered: [] as unknown[],
+  savedParts: [] as unknown[],
+  relistOut: "live" as string,
+  relisted: [] as string[],
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -56,12 +73,14 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMyPickupWindows: vi.fn(async () => st.windows),
   setPickupWindows: vi.fn(async (ws: unknown[]) => { st.calls.push("setPickupWindows"); st.savedWindows = ws; }),
   requestAiCheckWithRetry: vi.fn(async () => {}),
+  relistListing: vi.fn(async (id: string) => { st.relisted.push(id); return st.relistOut; }),
 }));
 vi.mock("@/lib/declutter/listForSeller", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/listForSeller")>()),
   fetchListedForMe: vi.fn(async () => st.listed),
   approveListedForMe: vi.fn(async () => { st.calls.push("approve"); return st.approveOut; }),
   declineListedForMe: vi.fn(async () => {}),
+  editListedForMe: vi.fn(async (id: string) => { st.calls.push(`edit:${id}`); }),
 }));
 vi.mock("@/lib/declutter/donate", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/donate")>()),
@@ -79,6 +98,7 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   useOrderManagerShares: () => ({ data: [] }),
   searchMembers: async (q: string) => (q.trim().length >= 2 ? st.hits : []),
   offerToManage: async (...a: unknown[]) => { st.offered.push(a); return "g9"; },
+  setManagerParts: async (...a: unknown[]) => { st.savedParts.push(a); },
   fetchManagedOverview: async () => ({ grant_id: "g1", seller_first_name: "Kaci", parts: {}, items: [], offers: [], questions: [], orders: [] }),
 }));
 
@@ -86,8 +106,10 @@ import { FreeRequestsForGiver } from "@/components/declutter/DeclutterFreeClaim"
 import ManagerPanel from "@/components/declutter/ManagerPanel";
 import { DonationReceipts } from "@/components/declutter/DeclutterDonate";
 import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";
-import { donationReceiptLines } from "@/lib/declutter/donationReceiptsDocument";
+import { buildDonationReceiptsPdf, donationReceiptLines } from "@/lib/declutter/donationReceiptsDocument";
 import { heldReasonWords } from "@/components/admin/adminPayoutBatches/heldReason";
+import { PutBackOnSaleButton } from "@/components/declutter/DeclutterReopenListing";
+import { toast } from "sonner";
 
 function mount(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -98,7 +120,7 @@ const flat = (fn: string) => blankSqlComments(newestFunction(fn).body ?? "").rep
 
 beforeEach(() => {
   st.calls = []; st.picked = []; st.freeRows = []; st.windows = []; st.savedWindows = []; st.listed = []; st.approveOut = [];
-  st.donations = []; st.shared = []; st.block = null; st.prompt = "none"; st.grants = []; st.offered = [];
+  st.donations = []; st.shared = []; st.block = null; st.prompt = "none"; st.grants = []; st.offered = []; st.savedParts = []; st.relistOut = "live"; st.relisted = [];
   st.hits = [{ user_id: "d1", full_name: "Dana Rivers", avatar_url: null }, { user_id: "d2", full_name: "Dana Rivers", avatar_url: null }];
 });
 
@@ -178,6 +200,18 @@ describe("Q1-03", () => {
     print.mockRestore();
   });
 
+  it("DEC-523: a long receipt list goes on to more pages; no receipt is left off", async () => {
+    const rows = Array.from({ length: 30 }, (_, i) => ({
+      item_id: `i${i}`, item_title: `Donated thing ${i + 1}`, partner_name: "St. Vincent de Paul", partner_address: "100 Main St, Mandeville",
+      chosen_at: "", donated_at: "2026-11-17T18:00:00Z", receipt: true,
+    }));
+    const pdf = await buildDonationReceiptsPdf(rows as never, new Date("2026-12-03T12:00:00Z"));
+    const text = atob(pdf.base64);
+    for (let i = 1; i <= 30; i++) expect(text, `receipt ${i}`).toContain(`(Donated thing ${i})`);
+    expect((text.match(/\/Type \/Page\b(?!s)/g) ?? []).length).toBeGreaterThan(1);
+    expect(text).toContain("It doesn't state a value");
+  });
+
   it("DEC-522: each waiting listing shows its photo, description, facts and price rule, and opens as a buyer sees it", async () => {
     // Server: the newest declutter_listed_for_me returns what the card needs.
     expect(newestFunction("declutter_listed_for_me").file).toContain("20261203154627_listed_for_me_shows_the_listing.sql");
@@ -186,6 +220,8 @@ describe("Q1-03", () => {
     for (const col of ["description text", "category text", "condition_stars integer", "area_label text", "cover_path text", "photo_count integer", "drops_on boolean"]) {
       expect(head, col).toContain(col);
     }
+    // DEC-522 review: drops_on follows the price drop sweep's own conditions (offers mode, a step above 0).
+    expect(flat("declutter_listed_for_me")).toContain("(i.sale_mode = 'offers' AND i.drop_pct > 0 AND pv.floor_price_cents IS NOT NULL AND pv.floor_price_cents < i.price_cents AND NOT COALESCE(i.drops_stopped, false))");
     st.windows = [{ weekday: 1, starts_local: "17:00:00", ends_local: "20:00:00" }];
     st.listed = [{ item_id: "i1", job_id: "j1", title: "Oak dresser", price_cents: 4000, floor_price_cents: 2500, helpr_first_name: "Dana", sent_at: null,
       description: "Solid oak, six drawers.", category: "furniture", condition_stars: 4, delivery_size: "large", area_label: "Mandeville",
@@ -197,6 +233,29 @@ describe("Q1-03", () => {
     expect(within(row).getByText("$40 · drops each evening, never below $25")).toBeTruthy();
     expect(row.querySelector("[data-listed-facts]")?.textContent).toMatch(/Mandeville · 3 photos$/);
     expect(row.querySelector("[data-listed-open]")?.getAttribute("href")).toBe("/declutter/item/i1?preview=buyer");
+  });
+
+  it("DEC-522 review: Edit before approving makes it her draft (server) and opens her sell form on it (app)", async () => {
+    // Server: the seller's own waiting listing, through its link, becomes her draft; the Helpr's paths skip a decided link.
+    expect(newestFunction("declutter_edit_listed_for_me").file).toContain("20261203171626_edit_listed_for_me_before_approving.sql");
+    const take = flat("declutter_edit_listed_for_me");
+    expect(take).toContain("WHERE i.id = p_item_id AND l.item_id = i.id AND i.seller_id = v_uid AND l.seller_id = v_uid AND l.decided_at IS NULL AND i.status = 'pending_seller_approval'");
+    expect(take).toContain("UPDATE public.declutter_listed_for_seller SET decided_at = now()");
+    expect(flat("declutter_list_for_seller_draft")).toContain("IF v_item.status IS DISTINCT FROM 'draft' OR v_decided IS NOT NULL THEN");
+    expect(flat("declutter_helpr_send_listings").match(/l\.decided_at IS NULL/g)?.length).toBe(3);
+    // App: the button is on the waiting row, and opens the sell form on that item.
+    st.windows = [{ weekday: 1, starts_local: "17:00:00", ends_local: "20:00:00" }];
+    st.listed = [{ item_id: "i1", job_id: "j1", title: "Oak dresser", price_cents: 4000, floor_price_cents: 2500, helpr_first_name: "Dana", sent_at: null, photo_count: 1 }];
+    const Where = () => <p data-where="">{useLocation().pathname + useLocation().search}</p>;
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<MemoryRouter initialEntries={["/declutter"]}><QueryClientProvider client={qc}><Routes>
+      <Route path="/declutter" element={<ListedForYouCard userId="s1" />} />
+      <Route path="/declutter/sell" element={<Where />} />
+    </Routes></QueryClientProvider></MemoryRouter>);
+    const row = (await screen.findByText("Oak dresser")).closest("[data-listed-row]") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Edit Oak dresser before approving" }));
+    await waitFor(() => expect(st.calls).toEqual(["edit:i1"]));
+    expect((await screen.findByText("/declutter/sell?item=i1")).hasAttribute("data-where")).toBe(true);
   });
 
   it("DEC-519: a seller with no pickup times sees them on the card, and Approve saves them before publishing", async () => {
@@ -227,7 +286,40 @@ describe("Q1-03", () => {
     const parts = document.querySelector("[data-manager-parts='setup']") as HTMLElement;
     expect(within(parts).getAllByRole("checkbox").length).toBe(3);
     expect(parts.textContent).not.toMatch(/Prices|Pickups|create, edit, post/);
-    expect(parts.textContent).toMatch(/Your drafts \(sent to you to approve\)/);
+    // The label says what the server's 'list' part allows (declutter_manage): drafts for her OK AND changes to live ones.
+    expect(parts.textContent).toContain("Listings (drafts come to you for an OK; they can also edit, pause or take down live ones)");
+  });
+
+  const grant = (over: Record<string, unknown>) => ({ id: "g1", role: "seller", seller_id: "k1", manager_id: "d1", seller_first_name: "Kaci",
+    manager_first_name: "Dana", status: "active", share_type: "percent", share_pct: 20, share_cents: null, can_list: true, can_prices: true,
+    can_offers: false, can_messages: true, can_pickups: false, created_at: "", responded_at: null, ended_at: null, ...over });
+
+  it("FTU-1179 review: an older grant's Prices shows on the seller's card and can be unticked; Save sends prices:false", async () => {
+    st.grants = [grant({})];
+    mount(<ManagerPanel only="status" />);
+    const card = document.querySelector("[data-manager-managed-by]") as HTMLElement;
+    expect(card.textContent).toMatch(/Prices/);
+    expect(card.textContent).toContain("Dana can't put a new listing up. You approve each one first.");
+    expect(card.textContent).not.toMatch(/can't post anything/);
+    fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
+    const picker = document.querySelector("[data-manager-parts='change']") as HTMLElement;
+    expect(within(picker).getAllByRole("checkbox").length).toBe(4);
+    const prices = within(picker).getByText("Prices").closest("label")!.querySelector("[role='checkbox']") as HTMLElement;
+    expect(prices.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(prices);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(st.savedParts.length).toBe(1));
+    expect(st.savedParts[0]).toEqual(["g1", { list: true, prices: false, offers: false, messages: true, pickups: false }]);
+  });
+
+  it("FTU-1179 review: the manager's offer card lists every part held, in the manager's own words", () => {
+    st.grants = [grant({ role: "manager", status: "offered", can_pickups: true })];
+    mount(<ManagerPanel only="status" />);
+    const card = document.querySelector("[data-manager-offer]") as HTMLElement;
+    expect(card.textContent).toContain("Listings (drafts go to Kaci for an OK; you can also edit, pause or take down live ones)");
+    expect(card.textContent).toMatch(/Prices/);
+    expect(card.textContent).toMatch(/Pickups/);
+    expect(card.textContent).not.toMatch(/sent to you to approve|drafts come to you/);
   });
   it("DEC-518: undo, refund and sweep put a 1-12 photo listing back on sale (publish's rule), and nothing else changed", () => {
     // Each restated body is the one before it with only the photo rule (and the two notices' words) changed.
@@ -256,6 +348,39 @@ describe("Q1-03", () => {
         .replace(` It stays off sale until it has 3 to 12 photos: add them in My listings to put it back on sale.', v_title)`, ` It stays off sale until it has a photo.', v_title)`);
       expect(now, fn).toBe(expected);
     }
+  });
+
+  it("DEC-518 review: an ended listing no haul-away holds can be put back on sale (server, Selling row, item page)", async () => {
+    // Server: relist takes an ended listing with no haul-away row and not ended by the fourth round.
+    expect(newestFunction("declutter_relist_listing").file).toContain("20261203171627_ended_listing_put_back_on_sale.sql");
+    const body = flat("declutter_relist_listing");
+    expect(body).toContain("IF v_item.status = 'ended' THEN IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) OR (v_item.relist_count >= 3 AND v_item.listed_until IS NOT NULL AND v_item.listed_until <= now()) THEN");
+    expect(body).toContain("IF v_photos = 0 THEN UPDATE public.declutter_items SET status = 'draft'");
+    expect(newestFunction("declutter_my_ended_put_back").file).toContain("20261203171627_ended_listing_put_back_on_sale.sql");
+    // Both screens draw the button for an ended row the server lists.
+    const src = (f: string) => blankComments(readFileSync(resolve(__dirname, "../../components/declutter", f), "utf8"));
+    expect(src("DeclutterHomeView.tsx")).toContain(`{item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (`);
+    expect(src("DeclutterHomeView.tsx")).toContain("<PutBackOnSaleButton itemId={item.id} quiet />");
+    expect(src("DeclutterItemView.tsx")).toContain(`{it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}`);
+    // App: with a photo it goes live; with none it opens the sell form on her draft.
+    const Where = () => <p data-where="">{useLocation().pathname + useLocation().search}</p>;
+    const put = (entry: string) => {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      return render(<MemoryRouter initialEntries={[entry]}><QueryClientProvider client={qc}><Routes>
+        <Route path="/declutter" element={<PutBackOnSaleButton itemId="e1" />} />
+        <Route path="/declutter/sell" element={<Where />} />
+      </Routes></QueryClientProvider></MemoryRouter>);
+    };
+    const first = put("/declutter");
+    fireEvent.click(screen.getByRole("button", { name: "Put back on sale" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("It's back on sale."));
+    expect(st.relisted).toEqual(["e1"]);
+    first.unmount();
+    st.relistOut = "draft";
+    put("/declutter");
+    fireEvent.click(screen.getByRole("button", { name: "Put back on sale" }));
+    expect(await screen.findByText("/declutter/sell?item=e1")).toBeTruthy();
+    expect(toast).toHaveBeenCalledWith("Add a photo, then post it.");
   });
 
   it("DEC-274: a payout's 12th failure is held for review, so staff can release it or record it settled by hand", () => {

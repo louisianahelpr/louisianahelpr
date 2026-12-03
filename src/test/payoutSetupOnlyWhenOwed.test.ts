@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql |                 WHERE o.seller_id = p_user_id AND o.status IN ('paid', 'handed_over')\n |                 WHERE o.seller_id = p_user_id\n
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql | owes the giver nothing\n                  AND o.paid_with <> 'free') | owes the giver nothing\n                  )
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql |                 WHERE so.seller_id = p_user_id AND so.captured_at IS NOT NULL\n |                 WHERE so.seller_id = p_user_id\n
- * @mutate supabase/migrations/20261103085435_declutter_shops_listing_and_hours_not_found_is_404.sql | -- Publish's own checks (authz review 7): a pickup time on file. (No payout | IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN RAISE EXCEPTION 'payout_setup_incomplete'; END IF;\n  -- (No payout
+ * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql | -- Publish's own checks (authz review 7): a pickup time on file. (No payout | IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN RAISE EXCEPTION 'payout_setup_incomplete'; END IF;\n  -- (No payout
  * @mutate src/components/declutter/DeclutterSellView.tsx |         photoCount >= DECLUTTER_MIN_PHOTOS && ( |         photoCount >= DECLUTTER_MIN_PHOTOS && !payoutBlock && (
  * @mutate src/components/shops/ShopPayoutRow.tsx |   if (setupBlock !== null) return null; |
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (!owed) return null; |   if (false) return null;
@@ -33,7 +33,8 @@ describe("payout setup only when money is owed", () => {
   it("reads the newest definitions (floor)", () => {
     for (const n of ["declutter_relist_listing", "shops_assert_owner_eligible", "shop_owner_sell_block_reason"]) {
       // Q2390 packet 21 restates declutter_relist_listing (ERRCODE-only, md5-verified), keeping this file's body.
-      if (n === "declutter_relist_listing") expect(newestFunction(n).file, n).toContain("20261103085435");
+      // DEC-518 review (20261203171627) restates it again: + an ended listing no haul-away holds; still no payout gate.
+      if (n === "declutter_relist_listing") expect(newestFunction(n).file, n).toContain("20261203171627");
       else expect(newestFunction(n).file, n).toContain("20261027163240");
     }
     // Restated by item B (live on post, 20261030071816), which keeps this file's no-payout-gate body.

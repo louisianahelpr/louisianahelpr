@@ -18209,6 +18209,11 @@ export type Database = {
         Args: { p_job_id: string }
         Returns: string
       }
+      declutter_edit_listed_for_me: { Args: { p_item_id: string }; Returns: string }
+      declutter_my_ended_put_back: {
+        Args: never
+        Returns: { item_id: string; photo_count: number }[]
+      }
       declutter_listed_for_me: {
         Args: never
         Returns: {

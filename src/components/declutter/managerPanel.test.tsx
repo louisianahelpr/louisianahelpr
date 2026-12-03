@@ -138,7 +138,7 @@ describe("the seller's Managed by card", () => {
     mount();
     expect(screen.getByText("Managed by Dana")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ask someone" })).toBeNull();
-    expect(screen.getByText(/20% of each sale · Your drafts \(sent to you to approve\), Messages/)).toBeTruthy();
+    expect(screen.getByText(/20% of each sale · Listings \(drafts come to you for an OK; they can also edit, pause or take down live ones\), Messages/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
     fireEvent.click(screen.getByLabelText("Offers"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

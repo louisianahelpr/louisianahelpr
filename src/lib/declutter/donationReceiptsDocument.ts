@@ -1,5 +1,5 @@
 /**
- * The seller's donation receipts as a one-page PDF (fix queue 12-03, DEC-523).
+ * The seller's donation receipts as a PDF (fix queue 12-03, DEC-523): one page, or more when the list is long.
  *
  * "Save receipt" used to call window.print(). That does nothing in the iPhone app (WKWebView has no print UI; see
  * canPrintDocument in src/lib/fileExport.ts) and on the web it printed the whole Selling tab. This builds real PDF
@@ -54,7 +54,11 @@ export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = n
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.5);
     const bodyLines = doc.splitTextToSize(latin1(r.line), CONTENT_W) as string[];
-    if (y + (itemLines.length + bodyLines.length) * 13 > PAGE_H - 80) break;
+    // DEC-523 review: a full page goes on to a new one (it used to stop, silently leaving receipts off a tax record).
+    if (y + (itemLines.length + bodyLines.length) * 13 > PAGE_H - 80) {
+      doc.addPage();
+      y = MARGIN + 16;
+    }
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
     ink(INK);
@@ -69,6 +73,11 @@ export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = n
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   ink(MUTED);
-  doc.text(doc.splitTextToSize(latin1(t("dsl.don.record")), CONTENT_W) as string[], MARGIN, Math.min(y + 8, PAGE_H - 60));
+  const recordLines = doc.splitTextToSize(latin1(t("dsl.don.record")), CONTENT_W) as string[];
+  if (y + 8 + recordLines.length * 13 > PAGE_H - 60) {
+    doc.addPage();
+    y = MARGIN + 16;
+  }
+  doc.text(recordLines, MARGIN, y + 8);
   return finishPdf(doc, donationReceiptsFileName(now));
 }

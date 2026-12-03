@@ -38,13 +38,20 @@ import {
 } from "@/lib/declutter/managerMode";
 
 /**
- * FTU-1179 / DEC-516 (fix queue 12-03): the parts a manager can actually do in the app today. Prices and Pickups have
- * no screen for the manager yet (only respond_offer, answer_question and submit_for_approval are wired, in
- * ManagerActForSeller), so they are not offered, and "list" says what it does now: send the seller's own drafts to
- * her for her OK. The server's parts are unchanged; a grant that already has them keeps them.
+ * FTU-1179 / DEC-516 (fix queue 12-03): the parts a new grant can offer. Prices and Pickups have no screen for the
+ * manager yet (only respond_offer, answer_question and submit_for_approval are wired, in ManagerActForSeller), so a
+ * new offer does not ask for them. The server's parts are unchanged, so:
+ * - every summary lists EVERY part a grant holds (ALL_PARTS), and "Change parts" draws a box for an older grant's
+ *   Prices or Pickups so the seller can see it and take it away (FTU-1179 review);
+ * - "list" is labelled with what the server lets it do (declutter_manage: drafts for her OK, and edit, pause or take
+ *   down her live listings), on her side and on the manager's.
  */
 const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"];
+const ALL_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
 const partLabel = (p: ManagerPart) => (p === "list" ? t("dsl.mgr.partDrafts") : MANAGER_PART_LABELS[p]);
+const managerPartLabel = (p: ManagerPart, seller: string) =>
+  (p === "list" ? t("dsl.mgr.partDraftsForManager", { seller }) : MANAGER_PART_LABELS[p]);
+const heldParts = (g: ManagerGrant) => ALL_PARTS.filter((p) => g[`can_${p}` as const]);
 const NO_PARTS: ManagerParts = { list: false, prices: false, offers: false, messages: false, pickups: false };
 /** The preview's example sale. */
 const EXAMPLE_CENTS = 4000;
@@ -56,11 +63,13 @@ function firstName(full: string): string {
   return full.trim().split(/\s+/)[0] || full;
 }
 
-function PartsPicker({ id, value, onChange }: { id: string; value: ManagerParts; onChange: (p: ManagerParts) => void }) {
+function PartsPicker({ id, value, onChange, parts = OFFERED_PARTS }: {
+  id: string; value: ManagerParts; onChange: (p: ManagerParts) => void; parts?: ManagerPart[];
+}) {
   return (
     <fieldset className="space-y-1" data-manager-parts={id}>
       <legend className="text-ds-13 font-medium">What they handle</legend>
-      {OFFERED_PARTS.map((p) => (
+      {parts.map((p) => (
         <label key={p} className="flex min-h-11 items-center gap-3 text-ds-15">
           <Checkbox checked={value[p]} onCheckedChange={(c) => onChange({ ...value, [p]: c === true })} />
           {partLabel(p)}
@@ -200,7 +209,9 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
     onSuccess: () => { toast(g.status === "offered" ? "Offer taken back." : `${name} can't manage your Declutter now.`); refresh(); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't do that. Try again.")),
   });
-  const on = OFFERED_PARTS.filter((p) => g[`can_${p}` as const]).map(partLabel);
+  const on = heldParts(g).map(partLabel);
+  // An older grant's Prices or Pickups gets a box too, so it can be seen and unticked.
+  const boxes = ALL_PARTS.filter((p) => OFFERED_PARTS.includes(p) || g[`can_${p}` as const]);
   const offered = g.status === "offered";
   return (
     <section className={card} aria-labelledby="managed-by-title" data-manager-managed-by={g.status}>
@@ -211,10 +222,10 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
       <p className="mt-2 text-ds-14 text-muted-foreground">{shareWords(g)} · {on.join(", ")}</p>
       {editing ? (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-          <PartsPicker id="change" value={parts} onChange={setParts} />
+          <PartsPicker id="change" value={parts} onChange={setParts} parts={boxes} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" className="rounded-full" onClick={() => { setParts(grantParts(g)); setEditing(false); }}>Cancel</Button>
-            <Button type="submit" className="rounded-full" disabled={!OFFERED_PARTS.some((p) => parts[p]) || save.isPending}>Save</Button>
+            <Button type="submit" className="rounded-full" disabled={!boxes.some((p) => parts[p]) || save.isPending}>Save</Button>
           </div>
         </form>
       ) : (
@@ -237,7 +248,7 @@ function OfferCard({ g }: { g: ManagerGrant }) {
     onSuccess: (r) => { toast(r === "active" ? `You're managing for ${g.seller_first_name}.` : "Declined."); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't answer that. Try again.")),
   });
-  const on = OFFERED_PARTS.filter((p) => g[`can_${p}` as const]).map(partLabel);
+  const on = heldParts(g).map((p) => managerPartLabel(p, g.seller_first_name));
   return (
     <section className={card} aria-labelledby={`offer-${g.id}`} data-manager-offer={g.id}>
       <h2 id={`offer-${g.id}`} className="text-base font-semibold">{g.seller_first_name} asked you to help sell</h2>

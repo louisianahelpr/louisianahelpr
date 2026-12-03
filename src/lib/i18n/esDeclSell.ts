@@ -411,10 +411,11 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.mgr.confirmBody": "Revise la foto. Puede encargarse de esto por usted: {parts}.",
   "dsl.mgr.confirmSend": "Enviar oferta",
   "dsl.mgr.confirmBack": "Volver",
-  "dsl.mgr.partDrafts": "Sus borradores (se los envían para que los apruebe)",
+  "dsl.mgr.partDrafts": "Publicaciones (los borradores le llegan para su visto bueno; también puede editar, pausar o quitar las que ya están a la venta)",
   "dsl.mgr.promoLine": "Alguien de confianza responde ofertas y preguntas por usted, y se queda con una parte de cada venta.",
-  "dsl.mgr.approveFirst": "{name} no puede publicar nada. Usted aprueba cada publicación primero.",
+  "dsl.mgr.approveFirst": "{name} no puede subir una publicación nueva. Usted aprueba cada una primero.",
   "dsl.don.pdfItems": "Lo que donó ({n})",
   "dsl.don.saved": "Comprobante guardado",
   "dsl.don.saveFailed": "No pudimos hacer el comprobante. Intente de nuevo.",
+  "dsl.mgr.partDraftsForManager": "Publicaciones (los borradores van a {seller} para su visto bueno; usted también puede editar, pausar o quitar las que ya están a la venta)",
 };

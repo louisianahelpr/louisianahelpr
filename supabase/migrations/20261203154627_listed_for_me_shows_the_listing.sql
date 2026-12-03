@@ -8,8 +8,9 @@
 --
 -- The fix: the same function, the same rows and the same name rule (the Helpr's first word only, '' across a block
 -- or a ban), plus what the card needs to show the listing: description, category, condition_stars, delivery_size,
--- area_label, the cover photo's storage path, the photo count, and drops_on (the price drops each evening: a lowest
--- price under the price and drops not stopped). The seller already reads her own item and its photos through RLS
+-- area_label, the cover photo's storage path, the photo count, and drops_on (the price drops each evening: the price
+-- drop sweep's own conditions, declutter_price_drop_sweep 20261120014036: offers mode, a drop step above 0, a lowest
+-- price under the price, drops not stopped). The seller already reads her own item and its photos through RLS
 -- (items policy seller branch, 20261102022901), so the card's "See it like a buyer" link opens the real page.
 --
 -- Replay-safe: the return shape changes, so DROP FUNCTION IF EXISTS then CREATE. Nothing else calls it (grep of
@@ -36,7 +37,8 @@ BEGIN
            -- ADDED (DEC-522): what the seller needs to see before her OK.
            i.description, i.category, i.condition_stars::integer, i.delivery_size, i.area_label,
            ph.cover_path, COALESCE(ph.n, 0)::integer,
-           (pv.floor_price_cents IS NOT NULL AND pv.floor_price_cents < i.price_cents AND NOT COALESCE(i.drops_stopped, false))
+           (i.sale_mode = 'offers' AND i.drop_pct > 0
+            AND pv.floor_price_cents IS NOT NULL AND pv.floor_price_cents < i.price_cents AND NOT COALESCE(i.drops_stopped, false))
       FROM public.declutter_listed_for_seller l
       JOIN public.declutter_items i ON i.id = l.item_id
       -- The lowest price the Helpr set, so the seller sees it before approving (lh-authz-rls review, 11-01).

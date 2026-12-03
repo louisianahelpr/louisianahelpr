@@ -51,4 +51,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.currentDay": "Actual",
   "jw.helprWaitingNamed": "{name} todavía no ha confirmado. El trabajo sigue en pie a menos que lo cancele",
   "jw.helprWaitingPoster": "La persona que lo publicó todavía no ha confirmado. El trabajo sigue en pie a menos que lo cancele",
+  "jw.confirmBy": "Confirme antes del {when}, o el trabajo se vuelve a ofrecer a otros Helprs.",
+  "jw.confirmByLeft": "Confirme antes del {when} (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
+  "jw.confirmByNight": "Confirme antes del {when}, la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.",
+  "jw.confirmByNightLeft": "Confirme antes del {when}, la noche anterior (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
 };

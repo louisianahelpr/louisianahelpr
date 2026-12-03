@@ -56,6 +56,10 @@ export const enJobWorking = {
   "jw.currentDay": "Current",
   "jw.helprWaitingNamed": "{name} hasn't confirmed yet. The job is still on unless they cancel",
   "jw.helprWaitingPoster": "The person who posted it hasn't confirmed yet. The job is still on unless they cancel",
+  "jw.confirmBy": "Confirm by {when}, or it's reposted to other Helprs.",
+  "jw.confirmByLeft": "Confirm by {when} ({left} left), or it's reposted to other Helprs.",
+  "jw.confirmByNight": "Confirm by {when}, the night before, or it's reposted to other Helprs.",
+  "jw.confirmByNightLeft": "Confirm by {when}, the night before ({left} left), or it's reposted to other Helprs.",
 } as const;
 
 addEnglish(enJobWorking);

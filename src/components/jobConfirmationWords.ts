@@ -34,10 +34,16 @@ function confirmByWhen(deadlineMs: number): string {
 export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number): string {
   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null);
   const when = confirmByWhen(deadlineMs);
-  const left = nowMs === undefined ? "" : ` (${compactCountdown((deadlineMs - nowMs) / 60_000)} left)`;
+  // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
+  if (nowMs === undefined) {
+    return startTime
+      ? wordInLang("jw.confirmBy", `Confirm by ${when}, or it's reposted to other Helprs.`, { when })
+      : wordInLang("jw.confirmByNight", `Confirm by ${when}, the night before, or it's reposted to other Helprs.`, { when });
+  }
+  const left = compactCountdown((deadlineMs - nowMs) / 60_000);
   return startTime
-    ? `Confirm by ${when}${left}, or it's reposted to other Helprs.`
-    : `Confirm by ${when}, the night before${left}, or it's reposted to other Helprs.`;
+    ? wordInLang("jw.confirmByLeft", `Confirm by ${when} (${left} left), or it's reposted to other Helprs.`, { when, left })
+    : wordInLang("jw.confirmByNightLeft", `Confirm by ${when}, the night before (${left} left), or it's reposted to other Helprs.`, { when, left });
 }
 
 

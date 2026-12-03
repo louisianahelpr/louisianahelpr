@@ -1,6 +1,7 @@
 import { confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../../supabase/functions/_shared/cancellationFee";
 import type { CountdownClock } from "./CountdownRows";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Beyond this the words name the date too ("Thu, Nov 12"): a bare weekday 8 days out reads as this week's. */
 const WEEKDAY_ONLY_MS = 6 * 86_400_000;
@@ -54,7 +55,7 @@ export function confirmationOpensClock(
       // JOB-615: the tracker line already says "the day before", so the Helpr's note is only the deadline.
       // JOB-616: no start time means due the night before, never "2 hours before it starts".
       : startTime
-        ? `Confirm by ${confirmBy}, or it's reposted to other Helprs.`
-        : `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`,
+        ? wordInLang("jw.confirmBy", `Confirm by ${confirmBy}, or it's reposted to other Helprs.`, { when: confirmBy })
+        : wordInLang("jw.confirmByNight", `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`, { when: confirmBy }),
   };
 }

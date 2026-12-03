@@ -115,6 +115,28 @@ describe("Q4-08 / Q4-117", () => {
     expect(note).not.toMatch(/hours before it starts/);
   });
 
+  it("JOB-616 (review): the confirm deadline sentence is in the reader's language, all four forms", async () => {
+    const deadline = Date.parse("2037-10-22T12:00:00Z"); // 7:00 AM CDT, 2 hours before a 9:00 AM start
+    try {
+      expect(enJobWorking["jw.confirmByNight"]).toBe("Confirm by {when}, the night before, or it's reposted to other Helprs.");
+      setLang("es");
+      await ensureLangLoaded();
+      expect(confirmDeadlineSentence("2037-10-22", "09:00")).toBe("Confirme antes del Thu 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", "09:00", deadline - 6 * 60_000)).toBe("Confirme antes del Thu 7:00 AM (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirme antes del Wed 10:00 PM, la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", null, Date.parse("2037-10-22T03:00:00Z") - 6 * 60_000)).toBe("Confirme antes del Wed 10:00 PM, la noche anterior (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), null)?.note).toBe(esJobWorking["jw.confirmByNight"].replace("{when}", "Wed 10:00 PM"));
+      expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), "09:00")?.note).toBe(esJobWorking["jw.confirmBy"].replace("{when}", "Thu 7:00 AM"));
+      for (const f of ["src/components/jobConfirmationWords.ts", "src/components/job-card/confirmationOpensClock.ts"]) {
+        const src = readFileSync(join(process.cwd(), f), "utf8");
+        expect(src).not.toMatch(/return startTime\s*\?\s*`Confirm by/);
+        expect(src).not.toMatch(/:\s*startTime\s*\?\s*`Confirm by/);
+      }
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
   it("JOB-615: the day-before rule is not repeated: hideNotYetOpen hides the poster's note, the Helpr's clock note is only the deadline, the collapsed line says you both", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2037-10-20T15:00:00Z"));
@@ -234,7 +256,7 @@ describe("Q4-08 / Q4-117", () => {
     expect(fn("expire_unanswered_schedule_changes")).toMatch(/CONTINUE WHEN NOT \(\s+v_status = 'accepted'/);
   });
 
-  it("JOB-173: lapsed offers are ended every 5 minutes by their own cron job, not only the hourly edge run", () => {
+  it("JOB-173: lapsed offers are ended every 10 minutes by their own cron job, not only the hourly edge run", () => {
     const all = readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort().map((f) => blankSqlComments(readFileSync(join(MIG, f), "utf8"))).join("\n");
     expect(all).toMatch(/cron\.schedule\('expire-offers-and-time-asks', '6-59\/10 \* \* \* \*',\s*\$c\$SELECT public\.cron_record_work\('expire-offers-and-time-asks', to_jsonb\(public\.expire_lapsed_offers_and_time_asks\(\)\)\);\$c\$\)/);
     expect(all).toMatch(/'offers', public\.expire_unanswered_offers\(\),\s*'direct_offers', public\.expire_pending_direct_offers\(\),\s*'time_asks', public\.expire_unanswered_schedule_changes\(\)\)/);

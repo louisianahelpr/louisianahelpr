@@ -1307,6 +1307,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/stalledCompletion.ts";`,
   );
 
+  // Arrival nudge ladder (JOB-255, fix queue 1203 Q1-13): `_shared/arrivalNudge.ts` has ZERO imports, so the REAL
+  // module serves and arrival-confirm-reminder runs against its real stage rule.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/arrivalNudge\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/arrivalNudge.ts";`,
+  );
+
   // Skill-to-category match (Q1832): `_shared/categorySkillMatch.ts` has ZERO
   // imports, so the REAL module serves and instant-job-match's scoring is
   // tested against the real label table.

@@ -96,14 +96,15 @@ export function JobPetCareSheet({ jobId }: { jobId: string }) {
         style={{ color: "hsl(var(--petcare-ink))", letterSpacing: "0.18em" }}
       >
         <PawPrint className="w-3 h-3" />
-        {pets.length === 1 ? "Your charge" : `Your charges · ${pets.length}`}
+        {/* JOB-258: "Your charge" read like a card charge in a money app. */}
+        {pets.length === 1 ? "The pet" : `The pets · ${pets.length}`}
       </p>
 
       {pets.map((p) => {
         const meta = [
           p.breed,
           p.species,
-          p.age_years != null ? `${p.age_years}y` : null,
+          p.age_years != null ? `${p.age_years} ${p.age_years === 1 ? "yr" : "yrs"}` : null,
           p.weight_lbs != null ? `${p.weight_lbs} lb` : null,
         ]
           .filter(Boolean)
@@ -146,7 +147,7 @@ export function JobPetCareSheet({ jobId }: { jobId: string }) {
                   eats, how it behaves, then who to call. */}
               {p.medical_notes && <Line icon={Pill} label="Medical" value={p.medical_notes} tone="warn" />}
               {p.feeding_schedule && <Line icon={Utensils} label="Feeding" value={p.feeding_schedule} />}
-              {p.behavioral_notes && <Line icon={AlertTriangle} label="Behaviour" value={p.behavioral_notes} />}
+              {p.behavioral_notes && <Line icon={AlertTriangle} label="Behavior" value={p.behavioral_notes} />}
               {(p.vet_name || p.vet_phone) && (
                 <Line
                   icon={Stethoscope}

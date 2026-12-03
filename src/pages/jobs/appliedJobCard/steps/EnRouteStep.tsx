@@ -1,5 +1,6 @@
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { DirectionsButton } from "../DirectionsButton";
+import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -19,13 +20,16 @@ import type { HelperStepProps } from "./stepContract";
  * chips sit beside it. With four buttons at 375 the shell drops the chips to
  * icon-only; this step does not decide that.
  */
-export function EnRouteStep({ job, tracker, messageChip, exitChip, reportChip, abortedNotice }: HelperStepProps) {
+export function EnRouteStep({ app, job, tracker, messageChip, exitChip, reportChip, abortedNotice }: HelperStepProps) {
   const showDirections = !!job.location?.trim();
   return (
     <JobStepCard
       side="helper"
       step="en_route"
       header={tracker}
+      /* JOB-258: the pet's care sheet stays on the card from "I'm on my way" through working. Pets attach only to a
+         pet-care job (PetPicker), so other jobs skip the read. */
+      notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined}
       /* CHIP ORDER IS PINNED AT BOTH ENDS (owner, 2026-09-19): "report a
          problem always all the way on the left" (superseded 2026-09-27: Report a Problem now lives inside More — MORE_ONLY_CHIP_KEYS in JobStepCard), and "before and after photos
          should be to the left of the primary buttons". The primary is already

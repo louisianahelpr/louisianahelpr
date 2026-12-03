@@ -2,6 +2,7 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { HelperPhotoAsk } from "./HelperPhotoAsk";
 import { PayoutPrimary, PayoutUnlockNote, SellForMeDoneNote } from "./PayoutPrimary";
 import { ListForSellerPanel } from "./ListForSellerPanel";
+import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -47,6 +48,9 @@ export function WorkingStep({
         <>
           <PayoutUnlockNote hasPhotos={payout.hasPhotos} tooEarly={payout.tooEarly} minutesLeft={payout.minutesLeft} />
           <SellForMeDoneNote job={job} />
+          {/* JOB-258: the pet's care sheet stays while the sitter is with the animal. Pets attach only to a pet-care
+              job (PetPicker), so other jobs skip the read. */}
+          {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />}
           {/* The owed photo is the primary (owner, 2026-10-08: photo first). */}
           <HelperPhotoAsk jobId={app.job_id} job={job} step="working" mode="primary" />
           {/* LEAD-LIST-FOR-SELLER: a Have a Helpr list it job's listings, written on the seller's account. */}

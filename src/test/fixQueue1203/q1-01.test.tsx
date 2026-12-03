@@ -92,6 +92,9 @@ function makeForm(over: Record<string, unknown> = {}): ReturnType<typeof usePost
 }
 const giftCovers = { hasGift: true, giftAppliedAmount: 100, giftCreditAmount: 100, totalCharge: 0 };
 
+/** The last call's arguments (the app's lib has no Array.prototype.at). */
+const lastCall = (fn: unknown) => { const c = vi.mocked(fn as (...a: unknown[]) => unknown).mock.calls; return c[c.length - 1]; };
+
 describe("Q1-01: paying to post", () => {
   beforeEach(() => {
     mockTax = null;
@@ -138,7 +141,7 @@ describe("Q1-01: paying to post", () => {
   it("JOB-094: a taxed urgent job asks the quote for the bonus as its own line and names it in the tax note", () => {
     render(<CheckoutStepView form={makeForm({ isUrgent: true, urgentFeeNum: 20, totalCharge: 120 })} />);
     // (budget, category, zip, taxKind, urgent, serviceFee): the bonus is taxed like labor (Q1843), on its own line.
-    expect(taxCalls.at(-1)).toEqual([100, "auto_repair", "70528", null, 20, 0]);
+    expect(taxCalls[taxCalls.length - 1]).toEqual([100, "auto_repair", "70528", null, 20, 0]);
     expect(screen.getByText(/tax applies to the/i).textContent).toContain("$120 (the job budget and urgent bonus)");
   });
 
@@ -177,13 +180,13 @@ describe("Q1-01: back from checkout", () => {
     const { result } = renderHook(() => useJobSubmit(p));
     await act(async () => { await result.current.handleSubmit(); });
     expect(openExternalUrl).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(p.setRedirecting).mock.calls.at(-1)).toEqual([true]);
+    expect(lastCall(p.setRedirecting)).toEqual([true]);
     const onReturn = vi.mocked(openExternalUrl).mock.calls[0][1];
     expect(typeof onReturn, "the hand-off passes no return callback, so nothing clears the overlay").toBe("function");
     act(() => onReturn!());
-    expect(vi.mocked(p.setRedirecting).mock.calls.at(-1)).toEqual([false]);
-    expect(vi.mocked(p.setSaving).mock.calls.at(-1)).toEqual([false]);
-    expect(vi.mocked(p.setConfirmed).mock.calls.at(-1)).toEqual([false]);
+    expect(lastCall(p.setRedirecting)).toEqual([false]);
+    expect(lastCall(p.setSaving)).toEqual([false]);
+    expect(lastCall(p.setConfirmed)).toEqual([false]);
     // The double-press guard is released: a second press reaches checkout again.
     safeStorage.removeItem("helpr_last_job_submit");
     await act(async () => { await result.current.handleSubmit(); });
@@ -203,8 +206,8 @@ describe("Q1-01: back from checkout", () => {
     show(false);
     expect(p.setRedirecting).not.toHaveBeenCalled();
     show(true);
-    expect(vi.mocked(p.setRedirecting).mock.calls.at(-1)).toEqual([false]);
-    expect(vi.mocked(p.setSaving).mock.calls.at(-1)).toEqual([false]);
+    expect(lastCall(p.setRedirecting)).toEqual([false]);
+    expect(lastCall(p.setSaving)).toEqual([false]);
   });
 });
 

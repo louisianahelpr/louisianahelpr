@@ -320,7 +320,7 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
           onChange={(e) => setNote(e.target.value)}
           placeholder="Flavors, names on a cake, pickup time you'd like"
         />
-        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. Leave out phone numbers, emails, links and payment apps. The shop messages you here.</p>
+        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. Leave out phone numbers, emails, links, payment apps and &apos;text me&apos;. The shop messages you here.</p>
       </div>
 
       {delivers || helprOffered ? (

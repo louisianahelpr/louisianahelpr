@@ -101,6 +101,11 @@ export interface PostedJobsTabProps {
  * "Scheduled", and it called the current filter "this view". Guard:
  * src/test/postedListNoDuplicateTail.test.tsx.
  */
+/** JOB-201: only a settled cancelled post can be long-pressed away; never a dispute or anything in Needs you. */
+function postedJobDismissible(job: Job, pendingApplicantCount: number): boolean {
+  return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";
+}
+
 function ListTail() {
   return <div aria-hidden className="mt-auto" />;
 }
@@ -149,15 +154,17 @@ export const PostedJobsTab = ({
   const { jobAnalyticsMap } = useJobAnalytics(jobs, applicantCounts);
 
   // Filter the incoming jobs through the dismissed set so a previously
-  // hidden cancelled job stays hidden across re-renders. Cancelled jobs
-  // are the only ones that can be dismissed; a non-cancelled job in the
-  // dismissed set is a stale entry and is rendered normally.
+  // hidden cancelled job stays hidden across re-renders. Only a settled
+  // cancelled job can be dismissed; anything else in the dismissed set is a
+  // stale entry and is rendered normally.
+  // JOB-201 (12-03): a DISPUTED job is a live money case (Needs you), and a
+  // cancelled one with a back-out notice still waits on the poster. Neither
+  // can be hidden: the status box and the nav badge kept counting a card
+  // that was gone, with no way to bring it back.
+  const canDismiss = (j: Job) => postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0);
   const visibleJobs = useMemo(
-    () => jobs.filter((j) => {
-      if (j.status !== "cancelled" && j.status !== "disputed") return true;
-      return !bulkDismiss.dismissed.has(j.id);
-    }),
-    [jobs, bulkDismiss.dismissed],
+    () => jobs.filter((j) => !postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0) || !bulkDismiss.dismissed.has(j.id)),
+    [jobs, bulkDismiss.dismissed, pendingApplicantCounts],
   );
 
   // One source of truth for the per-row render so both the flat
@@ -208,8 +215,7 @@ export const PostedJobsTab = ({
         onActionComplete={onActionComplete}
       />
     );
-    const isCancelled = job.status === "cancelled" || job.status === "disputed";
-    if (!isCancelled) return card;
+    if (!canDismiss(job)) return card;
     return (
       <BulkDismissibleWrapper
         selectionMode={bulkDismiss.selectionMode}

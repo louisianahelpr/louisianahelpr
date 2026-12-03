@@ -426,6 +426,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onNavigate={navigate}
               onSelectStatusFilter={setStatusFilter}
               onClearSearch={() => setSearchQuery("")}
+              userId={user?.id}
             />
             </>
           ) : (

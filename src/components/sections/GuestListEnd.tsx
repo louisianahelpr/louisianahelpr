@@ -3,6 +3,7 @@ import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 
 /** Whether the guest list may claim "That's every open job": only when the read was not capped (board 24's truth rule). */
@@ -38,7 +39,7 @@ export function GuestListEnd({ filters, readCount, links }: {
           nearby={nearby}
           narrowed={filters.activeFilterCount - (nearby ? 1 : 0) > 0}
           onWiden={nearby ? () => filters.setLocationFilter(next ? `nearby:${next}` : "") : undefined}
-          widenLabel={next ? `Widen to ${next} mi` : "Any distance"}
+          widenLabel={next ? wordInLang("decl.widenTo", `Widen to ${next} mi`, { miles: next }) : wordInLang("decl.anyDistance", "Any distance")}
           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)}
         />
       )}

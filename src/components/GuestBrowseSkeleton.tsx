@@ -74,13 +74,13 @@ const GuestBrowseSkeleton = () => {
       </div>
     </div>
 
-    <div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-4 space-y-4">
-      {/* First launch 12-03: the page's Jobs | Declutter tab row (held invisible: 44px and its hairline) and the two
-          intro lines (static text, drawn for real), so the bones stand where the rows land. */}
-      <div>
-        <div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" />
-        <GuestIntroLines at="jobs" />
-      </div>
+    {/* First launch 12-03: the page's Jobs | Declutter tab row sits 4px under the 54px bar (y58: tightPanelGap); here
+        the 56px header + pt-0.5 = 58. The row (held invisible: 44px tabs over the 1px hairline, 45px like the page's)
+        and the two intro lines (static text, drawn for real), then the bones straight after, as the list follows the
+        intro on the page (no gap between them), so the bones stand where the rows land. */}
+    <div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-0.5">
+      <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div>
+      <GuestIntroLines at="jobs" />
       {/* Job card list — shape-matched to the real feed cards. */}
       <div className="space-y-list">
         {Array.from({ length: 5 }).map((_, i) => (

@@ -67,8 +67,9 @@ export function DeclutterGuestHome() {
     // M13: the "Jobs | Declutter" switch sits ABOVE the category chips (under them it read as one more filter row).
     search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}{titleRowSell}</div> : browse.search,
     // Owner 11-25: no category chips under it any more (they are in Filters), so the row is the whole strip.
-    // First launch 12-03: underline tabs, 8px up, with "+ Sell" in the switch's end slot.
-    tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />,
+    // First launch 12-03: underline tabs with "+ Sell" in the switch's end slot. No -mt-2: the header's own gap-1 puts
+    // the row at y58 under the 54px bar, the same y as Jobs' row (one up overlapped the bar by 4px).
+    tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,
   };
   // First launch 12-03: the two intro lines on top ("Used things for sale. Buy it or make an offer."), the text "How it
   // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only off desktop
@@ -78,7 +79,9 @@ export function DeclutterGuestHome() {
       <DeclutterBrowse
         userId={null}
         chrome={chrome}
-        top={<><GuestIntro at="declutter" desktop={desktop} /><DeclutterGuestBrowseJoin /></>}
+        // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
+        // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
+        top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}
         after={<Suspense fallback={null}><GuestHowItWorksLazy at="declutter" links={!desktop} /></Suspense>}
       />
     </Suspense>

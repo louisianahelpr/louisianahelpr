@@ -4,11 +4,11 @@
  * the current one marked; Declutter only while it is open.
  *
  * First launch 12-03 (owner: "the chips for jobs and declutter take up too much space"): the switch is underline tabs,
- * the members' SectionTabs look: page links with aria-current (no pressed chips, no FilterChips), 8px higher (-mt-2),
+ * the members' SectionTabs look: page links with aria-current (no pressed chips, no FilterChips), at y58 on both screens (no -mt-2: review 12-03),
  * with the section's "+ add" button in its `end` slot ("+ Post a job" on Jobs, "+ Sell" on Declutter).
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />} |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} /> | <div className="-mt-2">{guestSell(true)}</div>
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />} |
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <div>{guestSell(true)}</div>
  * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !open?.has("declutter")) { |   if (open) {
  * @mutate src/components/sections/GuestSectionSwitch.tsx |               aria-current={sel ? "page" : undefined} |               aria-pressed={sel}
  */
@@ -90,10 +90,10 @@ describe("a guest's first screen is labelled and reaches Declutter (M13, tabs si
     expect(tabs()).toHaveLength(0);
   });
 
-  it("both guest screens draw it, 8px up, with their add button at the end; no FilterChips", () => {
+  it("both guest screens draw it, with no margin of its own, with their add button at the end; no FilterChips", () => {
     const jobs = blankComments(readFileSync("src/pages/home/DashboardGuest.tsx", "utf8"));
-    expect(jobs).toContain('<GuestSectionSwitch at="jobs" className="-mt-2" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />');
-    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />');
+    expect(jobs).toContain('<GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />');
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
     expect(readFileSync("src/components/sections/GuestSectionSwitch.tsx", "utf8")).not.toMatch(/FilterChips|aria-pressed/);
   });
 });

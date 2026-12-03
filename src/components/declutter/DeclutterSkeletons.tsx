@@ -74,7 +74,7 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
       {/* First launch 12-03: a guest's Browse opens with the two intro lines (GuestIntro in its `top` slot, every width).
           Static text, so drawn for real here, and the photos start where Browse puts them. index.html's copy draws them
           hidden, shown by the same phone-only guest rule as the row above. */}
-      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" /></div> : !hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop={desktop} />}
+      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" inGapColumn /></div> : !hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop={desktop} inGapColumn />}
       <DeclutterBrowseBones map={map} full={desktop && !map} />
     </SectionScreen>
   );
@@ -100,14 +100,14 @@ function DeclutterPhoneTabBones() {
 
 /**
  * A guest's phone row while Browse loads: the "Jobs | Declutter" tabs and "+ Sell" (DeclutterGuestHome's row: since
- * first launch 12-03 underline tabs over a hairline, 8px up, "+ Sell" 44px at the end), so the first cards start where
+ * first launch 12-03 underline tabs over a hairline at y58 like Jobs', "+ Sell" 44px at the end), so the first cards start where
  * Browse puts them and nothing moves when the row arrives. It replaced the
  * category chips' bones (Q2705, 11-09) when owner 11-25 moved the chips into Filters. index.html draws this frame with
  * the first photos in it, and they must not jump either.
  */
 function DeclutterGuestSwitchBones() {
   return (
-    <div className="-mt-2 flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
+    <div className="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
       <div className="flex h-11 items-center gap-5">
         <Skeleton className="h-4 w-8 shrink-0 rounded-ds-md" />
         <Skeleton className="h-4 w-16 shrink-0 rounded-ds-md" />

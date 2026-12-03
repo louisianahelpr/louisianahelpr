@@ -14,7 +14,7 @@
  * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !settled) { |   if (false) {
  * First launch 12-03: the switch is underline tabs; the held row is the same tab row (words + hairline), invisible, and
  * the phone chunk skeleton holds an invisible 44px tab row with its hairline.
- * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" /> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
  *
  * G10: Private note, Report and Block were three 32px icon-only buttons on every applicant row, Block in red at the same
  * weight; one labelled 44px "..." menu now (ApplicantMoreMenu), Block last and red.
@@ -61,7 +61,7 @@ describe("P10: the Browse bones are the loaded rows", () => {
   });
   it("the switch row is held while the sections answer is out, and in the chunk skeleton", () => {
     expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?<div className=\{`\$\{ROW\} \$\{className\} invisible`\} aria-hidden data-guest-section-switch-pending="">[\s\S]*?data-guest-section-pending=\{v\}/);
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="-mt-2 invisible flex h-11 items-center border-b border-border/60" aria-hidden data-skeleton-section-switch="" />');
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" /></div>');
   });
 });
 

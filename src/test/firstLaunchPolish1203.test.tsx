@@ -14,7 +14,7 @@
  *
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" />\n |
  * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop />} |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | top={<><GuestIntro at="declutter" desktop={desktop} /><DeclutterGuestBrowseJoin /></>} | top={<DeclutterGuestBrowseJoin />}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
  * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Each price is what the job pays. Tap one for details.", |   jobs: "Each price is what the job pays. Sign up to apply.",
  * @mutate src/components/sections/GuestHowItWorks.tsx |   const sides: Side[] = at === "jobs" ? (declutterClosed ? ["work", "hire"] : ["work", "hire", "sell"]) | const sides: Side[] = at === "jobs" ? ["work", "hire", "sell"]
  * @mutate src/components/sections/GuestHowItWorks.tsx |       {links && ( |       {true && (
@@ -28,6 +28,23 @@
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
  * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/; | )$/;
  * @mutate src/lib/browseShellCards.mjs | <div class="flex min-w-0 flex-1 items-center">${h}</div></div>${SHELL_GUEST_TABS_HTML}</div>` | <div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
+ * Review fixes 12-03 (the row clipped and the Declutter row over the bar, the map-view footer, Declutter's "How it works"
+ * on searches, the intro's language, skeleton/shell geometry, the zero-jobs bottom clearance, Spanish widen words, the
+ * selected tab's no-op, the copy kept equal to the dictionary):
+ * @mutate src/pages/home/DashboardGuest.tsx |         tightPanelGap\n |
+ * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" end= | {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" end=
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />
+ * @mutate src/pages/home/DashboardGuest.tsx | const endExpected = view === "list" && feedReady | const endExpected = feedReady
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | {!preview && itemsPhase !== "offline-empty" && !searched && after} | {!preview && after}
+ * @mutate src/components/sections/GuestIntro.tsx |   useLanguage();\n |
+ * @mutate src/components/GuestBrowseSkeleton.tsx | px-4 pt-0.5"> | px-4 pt-4">
+ * @mutate src/pages/home/DashboardGuest.tsx | <div className={appLook ? feedBottomClass : undefined}> | <div>
+ * @mutate src/lib/browseShellCards.mjs | <div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` | <div class="mx-auto page-measure">`
+ * @mutate src/lib/browseShellCards.mjs | border-b border-border/60 mt-1"> | border-b border-border/60 mt-1.5">
+ * @mutate src/components/sections/GuestListEnd.tsx | wordInLang("decl.anyDistance", "Any distance") | "Any distance"
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |               onClick={sel ? (e) => e.preventDefault() : undefined}\n |
+ * @mutate src/components/sections/GuestIntroLines.tsx | inGapColumn ? "pt-1 -mb-2" : "py-2" | "py-2"
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | top={<div className="flex flex-col gap-4 -mb-4"> | top={<div className="flex flex-col gap-4">
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,7 +64,9 @@ import { GuestListEnd, guestListEndShowsCard } from "@/components/sections/Guest
 import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
-import { browseShellHtml, SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { enPublic } from "@/lib/i18n/enPublic";
+import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 
 afterEach(() => { cleanup(); sections.open = new Set(["declutter"]); sections.settled = true; });
 
@@ -87,7 +106,7 @@ describe("the two intro lines", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).toMatch(/<PullToRefreshWrapper[\s\S]*?className="flex-1 min-h-0 px-0 pt-0 pb-0"\s*>\s*(\{\s*\}\s*)?<GuestIntro at="jobs" \/>\s*\{feedList\}/);
     expect(dg).toMatch(/\{!appLook && <GuestIntro at="jobs" desktop \/>\}\s*(\{\s*\}\s*)?\{!appLook && <GuestBrowseHeaderRow/);
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<><GuestIntro at="declutter" desktop={desktop} /><DeclutterGuestBrowseJoin /></>}');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4"><GuestIntro at="declutter" desktop={desktop} inGapColumn /><DeclutterGuestBrowseJoin /></div>}');
   });
 
   it("are in the server shell (after the app bar, before the first card) and the loading frames", () => {
@@ -101,9 +120,9 @@ describe("the two intro lines", () => {
     const at = html.indexOf(SHELL_GUEST_TABS_HTML);
     expect(at).toBeGreaterThan(html.indexOf('class="app-top-bar'));
     expect(at).toBeLessThan(html.indexOf("data-feed-card"));
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/data-skeleton-section-switch="" \/>\s*<GuestIntroLines at="jobs" \/>/);
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toMatch(/data-skeleton-section-switch=""><div className="h-11" \/><\/div>\s*<GuestIntroLines at="jobs" \/>/);
     expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<GuestIntroLines at="jobs" desktop />');
-    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<GuestIntroLines at="declutter" desktop={desktop} />');
+    expect(code("src/components/declutter/DeclutterSkeletons.tsx")).toContain('<GuestIntroLines at="declutter" desktop={desktop} inGapColumn />');
   });
 
   it("never say Sign up", () => {
@@ -221,7 +240,7 @@ describe("the end of a short guest list", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).not.toMatch(/import \{[^}]*\bGuestListEnd\b|import \{[^}]*\bGuestHowItWorks\b/);
     expect(dg).toContain('const GuestListEnd = lazy(() => loadModule(() => import("@/components/sections/GuestListEnd"))');
-    expect(dg).toMatch(/\{!isError && !filters\.hasFilters && \(\s*<Suspense fallback=\{null\}><GuestHowItWorks at="jobs" links=\{appLook\} \/>/);
+    expect(dg).toMatch(/\{!isError && !filters\.hasFilters && \(\s*<div className=\{appLook \? feedBottomClass : undefined\}>\s*<Suspense fallback=\{null\}><GuestHowItWorks at="jobs" links=\{appLook\} \/>/);
   });
 });
 
@@ -262,5 +281,95 @@ describe("a new member's Get started", () => {
   });
   it("Get started passes it", () => {
     expect(code("src/pages/home/homeDashboard/GetStartedGuide.tsx")).toContain('subtitle={t("home.gs.sub")}');
+  });
+});
+
+describe("review fixes 12-03", () => {
+  it("the copy inlined for the first paint is the dictionary's, and the phone shell carries both lines", () => {
+    expect(GUEST_INTRO_EN.lead).toBe(enPublic["pub.guest.intro.lead"]);
+    expect(GUEST_INTRO_EN.leadJobsOnly).toBe(enPublic["pub.guest.intro.leadJobsOnly"]);
+    expect(GUEST_INTRO_EN.jobs).toBe(enPublic["pub.guest.intro.jobs"]);
+    expect(GUEST_INTRO_EN.jobsDesk).toBe(enPublic["pub.guest.intro.jobsDesk"]);
+    expect(GUEST_INTRO_EN.declutter).toBe(enPublic["pub.guest.intro.declutter"]);
+    expect(SHELL_GUEST_TABS_HTML).toContain(GUEST_INTRO_EN.jobs);
+  });
+
+  it("both tab rows sit at y58 with nothing clipped: the scaffold's 4px gap, no -mt-2 on either row or its bones", () => {
+    const dg = code("src/pages/home/DashboardGuest.tsx");
+    expect(dg).toMatch(/<PageScaffold\s+maxWidth="narrow"\s+animate\s+tightGutter\s+tightPanelGap\s/);
+    expect(dg).toContain('{appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,');
+    for (const f of ["src/pages/home/DashboardGuest.tsx", "src/components/declutter/DeclutterGuestHome.tsx", "src/components/declutter/DeclutterSkeletons.tsx", "src/components/GuestBrowseSkeleton.tsx"]) {
+      expect(code(f), f).not.toMatch(/-mt-2/);
+    }
+    // The shell's row: 54px bar + mt-1 = y58.
+    expect(SHELL_GUEST_TABS_HTML).toContain('border-b border-border/60 mt-1">');
+    // The chunk skeleton: h-14 (56) + pt-0.5 = 58, the row 44 + its 1px hairline, then the intro, then the bones (no gap).
+    const sk = code("src/components/GuestBrowseSkeleton.tsx");
+    expect(sk).toMatch(/<div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-4 pt-0\.5">\s*<div className="invisible flex items-center border-b border-border\/60" aria-hidden data-skeleton-section-switch=""><div className="h-11" \/><\/div>\s*<GuestIntroLines at="jobs" \/>\s*(\{\s*\}\s*)?<div className="space-y-list">/);
+    expect(sk).not.toMatch(/pt-4 space-y-4/);
+  });
+
+  it("the desktop footer does not wait for a list end the map view never draws", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('const endExpected = view === "list" && feedReady && !isError && phase === "ready"');
+  });
+
+  it("Declutter's How it works: not on a search, filter or offline screen", () => {
+    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toContain('{!preview && itemsPhase !== "offline-empty" && !searched && after}');
+    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).not.toMatch(/\{!preview && after\}/);
+  });
+
+  it("the intro follows the language itself (its Declutter parent does not re-render on a switch)", () => {
+    const s = code("src/components/sections/GuestIntro.tsx");
+    expect(s).toContain('import { useLanguage } from "@/lib/i18n/language";');
+    expect(s).toMatch(/export function GuestIntro\([^)]*\)[^{]*\{\s*useLanguage\(\);/);
+  });
+
+  it("in a gap column the intro draws no space of its own under it (Declutter page and skeleton alike)", () => {
+    const { container } = render(<GuestIntroLines at="declutter" inGapColumn />);
+    expect(container.querySelector("[data-guest-intro]")!.className).toBe("pt-1 -mb-2");
+    cleanup();
+    const d = render(<GuestIntroLines at="declutter" desktop inGapColumn />);
+    expect(d.container.querySelector("p[data-guest-intro]")!.className).not.toMatch(/\bmb-3\b/);
+    cleanup();
+    const j = render(<GuestIntroLines at="jobs" />);
+    expect(j.container.querySelector("[data-guest-intro]")!.className).toBe("py-2");
+  });
+
+  it("the desktop server shell holds the intro and the count row above the cards", () => {
+    expect(SHELL_GUEST_DESK_ROWS_HTML).toContain(`<span class="font-semibold text-foreground">${GUEST_INTRO_EN.lead}</span> ${GUEST_INTRO_EN.jobsDesk}</p>`);
+    expect(SHELL_GUEST_DESK_ROWS_HTML).toMatch(/^<div class="hidden min-\[900px\]:block"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground">/);
+    expect(SHELL_GUEST_DESK_ROWS_HTML).toContain('<div class="mb-3 flex min-h-11 items-center invisible"></div></div>');
+    const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
+    const html = browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"));
+    const at = html.indexOf(SHELL_GUEST_DESK_ROWS_HTML);
+    expect(at).toBeGreaterThan(html.indexOf("<h1"));
+    expect(at).toBeLessThan(html.indexOf("data-feed-card"));
+  });
+
+  it("the guest end card's widen words come from the dictionary (Spanish has them)", () => {
+    const s = code("src/components/sections/GuestListEnd.tsx");
+    expect(s).toContain('wordInLang("decl.widenTo", `Widen to ${next} mi`, { miles: next })');
+    expect(s).toContain('wordInLang("decl.anyDistance", "Any distance")');
+    expect(s).not.toMatch(/: "Any distance"\}/);
+  });
+
+  it("tapping the tab you are on keeps the page's query (the old chip did nothing)", () => {
+    function Where() {
+      const l = useLocation();
+      return <span data-testid="where">{l.pathname + l.search}</span>;
+    }
+    render(
+      <MemoryRouter initialEntries={["/browse?q=mow"]}>
+        <GuestSectionSwitch at="jobs" />
+        <Where />
+      </MemoryRouter>,
+    );
+    const tabs = [...document.querySelectorAll<HTMLAnchorElement>("[data-guest-section]")];
+    expect(tabs).toHaveLength(2);
+    fireEvent.click(tabs.find((a) => a.getAttribute("aria-current") === "page")!);
+    expect(screen.getByTestId("where").textContent).toBe("/browse?q=mow");
+    fireEvent.click(tabs.find((a) => a.getAttribute("data-guest-section") === "declutter")!);
+    expect(screen.getByTestId("where").textContent).toBe("/declutter");
   });
 });

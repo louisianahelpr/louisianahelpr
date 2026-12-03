@@ -303,9 +303,9 @@ const DashboardGuest = () => {
     <>
     {/* M13 (iOS audit 11-16): the visible "Jobs | Declutter" switch, the same one guest Declutter starts with. Polish
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
-        header row there; only the app's guest screen (no site bar) keeps them. First launch 12-03: underline tabs, 8px
-        higher, with "+ Post a job" at the row's end (someone who came to hire has a way in; /post-job allows a guest). */}
-    {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />}
+        header row there; only the app's guest screen (no site bar) keeps them. First launch 12-03: underline tabs, 4px
+        under the bar (the scaffold's tightPanelGap, the members' gap), with "+ Post a job" at the row's end (someone who came to hire has a way in; /post-job allows a guest). */}
+    {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />}
     {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
     {appLook && <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />}
     {/* First launch 12-03: the intro sentence under the "Jobs" title on the web, above the count row. */}
@@ -380,8 +380,9 @@ const DashboardGuest = () => {
   // empty state, the error state or the offline notice.
   const feedSettled = feedReady || phase === "offline-empty";
   // First launch 12-03: the list's end (GuestListEnd, or "How it works" under zero jobs) is lazy, so on the web the
-  // footer also waits for it: a footer drawn first and then pushed down by the end would be a layout shift.
-  const endExpected = feedReady && !isError && phase === "ready" && (filters.filteredJobs.length > 0 || !filters.hasFilters);
+  // footer also waits for it: a footer drawn first and then pushed down by the end would be a layout shift. Only in the
+  // list view: the map view draws no end, so waiting there would keep the footer away for good.
+  const endExpected = view === "list" && feedReady && !isError && phase === "ready" && (filters.filteredJobs.length > 0 || !filters.hasFilters);
 
   const feedList = (
     <>
@@ -471,7 +472,10 @@ const DashboardGuest = () => {
           )}
           {/* First launch 12-03: zero jobs (no filter, no error) still says how it works; filtered-to-nothing does not. */}
           {!isError && !filters.hasFilters && (
-            <Suspense fallback={null}><GuestHowItWorks at="jobs" links={appLook} /><OnMount onMount={markEndDrawn} /></Suspense>
+            /* In the app look it is the scroller's last child, so it carries the list's bottom clearance (home indicator). */
+            <div className={appLook ? feedBottomClass : undefined}>
+              <Suspense fallback={null}><GuestHowItWorks at="jobs" links={appLook} /><OnMount onMount={markEndDrawn} /></Suspense>
+            </div>
           )}
         </div>
         );
@@ -530,6 +534,9 @@ const DashboardGuest = () => {
         // The members' gutter (Dashboard, member Declutter): 16px, so the header and the Jobs | Declutter switch sit at
         // the same x on both guest screens and every member one (sim check 11-16: guest Jobs was at 20, the rest at 16).
         tightGutter
+        // The members' 4px between the bar and the Jobs | Declutter tab row (Dashboard; owner 11-12). First launch 12-03:
+        // the row sits at y58 with nothing clipped (a -mt-2 on the row pushed it out of the panel's overflow-hidden box).
+        tightPanelGap
         // No `header` — the guest feed carried a sticky app bar whose only job
         // was to state the brand and hold the two auth actions. Both now live in
         // the title card's single row below, exactly as Home's emblem + bell do,

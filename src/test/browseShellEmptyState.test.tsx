@@ -27,7 +27,7 @@ import fs from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
-import { browseShellHtml, SHELL_EMPTY_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
 
 const TITLE = "Nothing today, neighbor.";
 const BODY = "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.";
@@ -108,8 +108,9 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
 
   it("sits where the cards would, in the same body, the footer after it", () => {
     const html = browseShellHtml([], NOW, EMBLEM);
-    // F017: the body closes inside the one public container, then flex-1, then the footer.
-    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_EMPTY_HTML}</div></div></div></div><div class="hidden min-[900px]:block"><footer `);
+    // F017: the body closes inside the one public container, then flex-1, then the footer. First launch 12-03 (review):
+    // the desktop intro line and the held count row come first, as on the page.
+    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}${SHELL_EMPTY_HTML}</div></div></div></div><div class="hidden min-[900px]:block"><footer `);
     // Owner 11-21: "Jobs", after the back arrow's 44px box (the page's own PageHeader row).
     expect(html).toContain('<div class="flex items-center gap-3"><div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 flex items-center justify-center"');
     expect(html).toContain('<h1 class="text-page-title leading-tight truncate">Jobs</h1>');

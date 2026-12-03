@@ -12,7 +12,13 @@ export const GUEST_INTRO_EN = {
   declutter: "Used things for sale. Buy it or make an offer.",
 } as const;
 
-export function GuestIntroLines({ at, desktop = false, jobsOnly = false }: { at: "jobs" | "declutter"; desktop?: boolean; jobsOnly?: boolean }) {
+/**
+ * `inGapColumn`: the lines sit in a `gap-4` column (Declutter's SectionScreen content), so that gap is the space under
+ * them (design rule 5: never stack a child's spacing on its wrapper's). Phone: 4px on top (the column's own pt-1 makes
+ * it 8 under the tab row's hairline, as on Jobs: lines at y111) and 8px (not 16) to the photos, as Jobs' first row sits
+ * 8px under the lines (y157). Desktop: no margin of its own.
+ */
+export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapColumn = false }: { at: "jobs" | "declutter"; desktop?: boolean; jobsOnly?: boolean; inGapColumn?: boolean }) {
   const lead = jobsOnly
     ? wordInLang("pub.guest.intro.leadJobsOnly", GUEST_INTRO_EN.leadJobsOnly)
     : wordInLang("pub.guest.intro.lead", GUEST_INTRO_EN.lead);
@@ -21,7 +27,7 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false }: { at:
       ? wordInLang("pub.guest.intro.jobsDesk", GUEST_INTRO_EN.jobsDesk)
       : wordInLang("pub.guest.intro.declutter", GUEST_INTRO_EN.declutter);
     return (
-      <p data-guest-intro="" className="mb-3 text-ds-15 text-muted-foreground">
+      <p data-guest-intro="" className={`${inGapColumn ? "" : "mb-3 "}text-ds-15 text-muted-foreground`}>
         <span className="font-semibold text-foreground">{lead}</span> {line}
       </p>
     );
@@ -30,7 +36,7 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false }: { at:
     ? wordInLang("pub.guest.intro.jobs", GUEST_INTRO_EN.jobs)
     : wordInLang("pub.guest.intro.declutter", GUEST_INTRO_EN.declutter);
   return (
-    <div data-guest-intro="" className="py-2">
+    <div data-guest-intro="" className={inGapColumn ? "pt-1 -mb-2" : "py-2"}>
       <p className="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">{lead}</p>
       <p className="text-ds-13 text-muted-foreground [text-wrap:pretty]">{line}</p>
     </div>

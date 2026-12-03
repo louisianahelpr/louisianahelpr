@@ -428,12 +428,22 @@ export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
 const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold rounded-sm";
 const SHELL_PLUS_SVG =
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>`;
+// mt-1: the page's row sits 4px under the 54px bar (PageScaffold tightPanelGap), so y58 here too.
 export const SHELL_GUEST_TABS_HTML =
-  `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1.5">` +
+  `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1">` +
   `<div class="flex items-end gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
   `<div class="ml-auto shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none border border-[hsl(var(--bark)/0.55)] bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))] ctl-tint-on-tint px-4 gap-1.5 font-semibold [&>svg]:w-[18px] [&>svg]:h-[18px] shrink-0">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
   `<div data-shell-guest-intro="" class="py-2"><p class="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">Hire help, find work, or buy and sell in Louisiana.</p>` +
   `<p class="text-ds-13 text-muted-foreground [text-wrap:pretty]">Each price is what the job pays. Tap one for details.</p></div>`;
+
+/**
+ * First launch 12-03: the desktop page's rows between the "Jobs" title and the list (GuestIntroLines desktop, then
+ * GuestBrowseHeaderRow's count row: min-h-11, mb-3, held invisible), so the cards do not drop ~92px when the app
+ * replaces the overlay (design rule 10). From 900px only, like the page (no intro row on the desktop frame below it).
+ */
+export const SHELL_GUEST_DESK_ROWS_HTML =
+  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana.</span> Each price is what the job pays.</p>` +
+  `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
 
 function shellPhoneTopHtml(emblem) {
   const h = emblem
@@ -482,7 +492,7 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     `<div aria-hidden="true" class="${SHELL_DESKTOP_ONLY}" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
     shellPhoneTopHtml(emblem) +
     `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
-    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">` +
+    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` +
     (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4">${jobs.map(cardHtml).join("")}</div>`) +
     `</div></div></div></div>` +
     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") +

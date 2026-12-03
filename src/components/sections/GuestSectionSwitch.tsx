@@ -51,11 +51,13 @@ export function GuestSectionSwitch({ at, className = "", end }: { at: GuestSecti
       <nav aria-label={t("nav.sections")} className="flex items-end gap-5">
         {ORDER.map((v) => {
           const sel = v === at;
-          // A plain push, as the old navigate(PATH[next]) was (no replace).
+          // A plain push, as the old navigate(PATH[next]) was (no replace). The selected tab does nothing when tapped,
+          // as the old chip did: a push to the bare path would drop the page's query (a search in ?q=).
           return (
             <Link
               key={v}
               to={PATH[v]}
+              onClick={sel ? (e) => e.preventDefault() : undefined}
               data-guest-section={v}
               aria-current={sel ? "page" : undefined}
               className={`${TAB} ${sel ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}

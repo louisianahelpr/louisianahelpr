@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         secondary={wanted ? { |         secondary={true ? {
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const guestSell = (short = false) => <SectionAddLink to={SELL_START_PATH} | const guestSell = (short = false) => <SectionAddLink to="/signup"
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" className="-mt-2" />
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" />
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |         {guestSell()}\n        {browse.end} |         {browse.end}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */

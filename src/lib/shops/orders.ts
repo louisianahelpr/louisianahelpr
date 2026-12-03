@@ -14,7 +14,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
-import { NOTE_CONTACT_REFUSAL } from "./errors";
+import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
 
@@ -365,8 +365,11 @@ async function invokeShopCheckout(body: Record<string, unknown>): Promise<Record
     const dbCode = !!code && (/^[0-9A-Z]{5}$/.test(code) || /^PGRST/.test(code));
     // The order note's contact filter (check_violation): only this buyer-ordering path gets the buyer's words. The
     // same SQL sentence from a shop's price note or a Helpr's answer keeps its own words (shopsErrorMessage).
+    // In the member's language (errors.ts noteContactRefusal). With no Shops dictionary loaded it is null: then no
+    // userMessage, and shopsErrorMessage shows the SQL sentence.
     if (code === "23514" && / in the note\. Keep phone numbers/.test(text)) {
-      throw Object.assign(new Error(text), { code, hint, userMessage: NOTE_CONTACT_REFUSAL });
+      const words = noteContactRefusal();
+      throw Object.assign(new Error(text), { code, hint, ...(words ? { userMessage: words } : {}) });
     }
     const refusal = sentence && !dbCode
       ? Object.assign(new Error(code ?? text), { code, hint, userMessage: text })

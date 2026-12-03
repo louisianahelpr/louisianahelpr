@@ -12,6 +12,8 @@
  * fails on one with no line here, and on a line here no shops migration raises.
  */
 import { ListingPhotoError } from "@/lib/declutter/errors";
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /**
  * The most a shop item may cost, in cents (owner 11-05, answer 5: raised for catering and big orders). The SQL holds
@@ -331,14 +333,47 @@ const SHOP_ITEM_AI_COPY: Record<string, string> = {
 
 const GENERIC = "Couldn't do that just now. Check your connection and try again.";
 
-/** SHO-192 (12-03): the order note's contact filter, in the buyer's words (the SQL sentence reads "Off-platform
- * payment intent detected in the note..."). Set as userMessage only on the buyer's order path (invokeShopCheckout in
- * orders.ts); a shop's price note or a Helpr's answer keeps the SQL sentence. */
-export const NOTE_CONTACT_REFUSAL =
-  "Your note can't include a phone number, email, link, payment app, or \"text me\" / \"call me\". The shop can message you here in the app.";
+/**
+ * SHO-191/192/322/108 (12-03 review, "every new string in English and Spanish"): the codes added or reworded in fix
+ * queue 12-03 have Spanish words (enShopsBrowse / esShopsBrowse, shb.err.*). The rest of the table is still English
+ * only. A message that is exactly one of these English lines is shown in the member's language; until the Spanish
+ * arrives (or with no English dictionary loaded) it stays as written. Guard: src/test/fixQueue1203/q1-02.test.tsx.
+ */
+export const SHOPS_ERROR_KEYS = {
+  order_expired: "shb.err.orderExpired",
+  ready_date_passed: "shb.err.readyDatePassed",
+  accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
+  custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
+  service_no_stock: "shb.err.serviceNoStock",
+} as const satisfies Record<string, MsgKey>;
+
+/**
+ * SHO-192 (12-03): the order note's contact filter in the buyer's words and language (the SQL sentence reads
+ * "Off-platform payment intent detected in the note..."). Set as userMessage only on the buyer's order path
+ * (invokeShopCheckout in orders.ts); a shop's price note or a Helpr's answer keeps the SQL sentence. null when the
+ * Shops dictionary is not loaded (t() hands back the key): the caller then keeps the SQL sentence, never a raw key.
+ */
+export function noteContactRefusal(): string | null {
+  const key: MsgKey = "shb.ord.noteContactRefusal";
+  const words = t(key);
+  return words && words !== key ? words : null;
+}
+
+function inMemberLanguage(text: string): string {
+  for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
+    if (SHOPS_ERROR_COPY[code] !== text) continue;
+    const words = t(key);
+    return words && words !== key ? words : text;
+  }
+  return text;
+}
 
 /** The plain-words message for any error a Shops call threw or returned. */
 export function shopsErrorMessage(err: unknown): string {
+  return inMemberLanguage(shopsErrorWords(err));
+}
+
+function shopsErrorWords(err: unknown): string {
   if (!err) return GENERIC;
   // Thrown by cleanListingPhoto (shop and item photos alike) in plain words
   // already, as declutterErrorMessage reads it (lh-silent-failure re-review).

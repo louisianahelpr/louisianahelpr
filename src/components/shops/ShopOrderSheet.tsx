@@ -63,6 +63,24 @@ import { PreorderChargeBox } from "./ShopPreorderBits";
 
 const NOTE_MAX = 500;
 
+/**
+ * SHO-192 (12-03 review): the hint a stock, closed-today or delivery-distance refusal carries, in the member's language.
+ * Only these known sentences: any other hint (or one reworded on the server) shows nothing extra, so no English-only
+ * or database wording reaches the toast. The shapes are the SQL's (shops_request_order, 20261118055433).
+ */
+function orderRefusalDetail(err: unknown): string | null {
+  const e = err as { message?: unknown; hint?: unknown } | null;
+  const hint = typeof e?.hint === "string" ? e.hint.trim() : "";
+  if (!hint) return null;
+  const left = /^Only (\d+) of "(.+)" left\.$/.exec(hint);
+  if (e?.message === "out_of_stock" && left) return tr("shb.ord.hintOnlyLeft", { n: left[1], item: left[2] });
+  if (e?.message === "ready_date_too_soon" && hint === "The shop has closed for today. Pick another day.") return tr("shb.ord.hintClosedToday");
+  const radius = /^This shop delivers within (\d+) miles\. Choose pickup\.$/.exec(hint);
+  if (e?.message === "delivery_too_far" && radius) return tr("shb.ord.hintShopRadius", { n: radius[1] });
+  if (e?.message === "delivery_too_far" && hint === "A Helpr delivers within 50 miles of the shop. Choose pickup.") return tr("shb.ord.hintHelprRadius");
+  return null;
+}
+
 export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
   const setupFeeOwed = useFirstPayoutFeeCents();
@@ -208,8 +226,12 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
       // terms_changed included: the toast says so and the terms above reload before the buyer pays.
       // SHO-192: two codes whose copy speaks to a shop owner get the buyer's words here.
       const why = (err as { message?: unknown } | null)?.message;
-      toast.error(why === "shop_not_selling" ? tr("shb.ord.shopNotSelling")
-        : why === "under_18" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err));
+      const said = why === "shop_not_selling" ? tr("shb.ord.shopNotSelling")
+        : why === "under_18" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err);
+      // SHO-192 (12-03 review): the server's detail (how many are left, closed for today, how far it delivers) after it.
+      // One line, no description: a toast title with a description is a label (toastCopy.test.ts), and these are sentences.
+      const detailMessage = orderRefusalDetail(err);
+      toast.error(detailMessage ? `${said} ${detailMessage}` : said);
       // delivery_rate_changed: the old Helpr price is gone; the buyer looks it up again before sending.
       if ((err as { message?: unknown } | null)?.message === "delivery_rate_changed") setQuote(null);
       // SHO-192: the note filter's refusal puts the buyer back in the note, with what they typed kept.
@@ -320,7 +342,7 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
           onChange={(e) => setNote(e.target.value)}
           placeholder="Flavors, names on a cake, pickup time you'd like"
         />
-        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. Leave out phone numbers, emails, links, payment apps and &apos;text me&apos;. The shop messages you here.</p>
+        <p className="text-ds-11 text-muted-foreground">{tr("shb.ord.noteHint", { n: note.length, max: NOTE_MAX })}</p>
       </div>
 
       {delivers || helprOffered ? (

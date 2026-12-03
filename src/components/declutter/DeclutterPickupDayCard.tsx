@@ -39,7 +39,7 @@ export function timeWords(p: PickupToday, row: OrderPickupTimes | null | undefin
     if (window) return t("dbuy.pd.todayAt", { time: clockOnlyWords(window.start, window.end) });
     return b.porch_mode === "all_day" ? t("dbuy.pd.todayAnyTime") : t("dbuy.pd.today");
   }
-  return b.slot_start && b.slot_end ? `Today, ${clock(b.slot_start)} to ${clock(b.slot_end)}` : "Today";
+  return b.slot_start && b.slot_end ? t("dbuy.pd.slot", { start: clock(b.slot_start), end: clock(b.slot_end) }) : t("dbuy.pd.today");
 }
 
 function OnMyWayButton({ orderId, sent }: { orderId: string; sent: boolean }) {
@@ -109,7 +109,7 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
               <p className="text-ds-15 font-semibold leading-snug line-clamp-2">{p.order.lines.map((l) => l.item_title).join(", ")}</p>
               <p className="text-ds-13">{timeWords(p, porchTimes[i]?.data?.[0])}</p>
               {places[i]?.isError
-                ? <p className="text-ds-13" role="alert">We couldn't load the place. It's on the order below.</p>
+                ? <p className="text-ds-13" role="alert">{t("dbuy.pd.placeFailed")}</p>
                 : (s.name || s.address) && <p className="text-ds-13 font-medium break-words">{[s.name, s.address].filter(Boolean).join(", ")}</p>}
               {notOut ? (
                 <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">Not out yet. Don't go until we tell you it's on the porch.</p>

@@ -414,6 +414,8 @@ export const enDeclBuy = {
   "dbuy.pd.todayAt": "Today, {time}",
   "dbuy.pd.todayUntil": "Today, until {time}",
   "dbuy.pd.todayAnyTime": "Today, any time",
+  "dbuy.pd.slot": "Today, {start} to {end}",
+  "dbuy.pd.placeFailed": "We couldn't load the place. It's on the order below.",
 } as const;
 
 addEnglish(enDeclBuy);

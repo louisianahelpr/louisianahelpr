@@ -119,8 +119,10 @@ export function settledRefundWords(side: "buyer" | "seller", r: { refund_cents: 
   const amount = refundDollars(r.refund_cents);
   const status = r.refund_status ?? "pending";
   const decided = r.admin_decided ? t(side === "buyer" ? "drr.decidedYou" : "drr.decidedBuyer") + " " : "";
-  if (side === "seller") return decided + t(status === "succeeded" ? "drr.sellerGot" : "drr.sellerGetting", { amount });
-  if (status === "succeeded") return decided + t("drr.buyerSent", { amount });
+  // settled_by_hand: the refund was already paid outside Stripe, so it reads as sent, never as slow.
+  const sent = status === "succeeded" || status === "settled_by_hand";
+  if (side === "seller") return decided + t(sent ? "drr.sellerGot" : "drr.sellerGetting", { amount });
+  if (sent) return decided + t("drr.buyerSent", { amount });
   if (status === "pending") return decided + t("drr.buyerOnWay", { amount });
   return decided + t("drr.buyerSlow", { amount });
 }

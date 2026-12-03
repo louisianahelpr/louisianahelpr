@@ -262,8 +262,10 @@ export function SettingsTab({
         {idOn && profile && profile.is_seed !== true && ["verified", "checking", "with_team"].includes(identityView(profile.idv_status)) && (
           <Row testId="id" label="ID" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
         )}
-        {/* Fix queue 1203 V-319: "Account standing" (TAB_TITLES), a calm name for a new member; strikes are named only on the page it opens. */}
-        <Row testId="warnings" label={TAB_TITLES.warnings} sub="Warnings show here if you ever get one" onClick={() => onSelectTab("warnings")} />
+        {/* Fix queue 1203 V-319: "Account standing" (TAB_TITLES), a calm name for a new member; strikes are named only on the page it opens.
+            The subtitle is true for every member: Settings does not load warnings or strikes (that query runs only on the
+            standing page), so it never claims "no warnings" to a member who has one. */}
+        <Row testId="warnings" label={TAB_TITLES.warnings} sub="See any warnings on your account" onClick={() => onSelectTab("warnings")} />
       </Group>
 
       {/* Design audit area 09 M5: one Privacy group (the search-engine switch was hidden in the profile link panel,

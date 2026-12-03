@@ -784,7 +784,7 @@ export const es: Record<MsgKey, string> = {
   "settings.logout": "Cerrar sesión",
   "settings.gettingPaid": "Cómo le pagamos",
   "settings.gettingPaidSub": "Adónde va lo que gana. Cuenta bancaria e historial de pagos.",
-  "settings.standingSub": "Si algún día recibe una advertencia, aparece aquí",
+  "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
   "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
   "postJob.gift.taxRow": "Impuesto de venta",
   "postJob.gift.taxChecking": "Revisando…",

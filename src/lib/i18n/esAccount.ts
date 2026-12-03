@@ -327,7 +327,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ref.step3": "Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter",
   "ref.step4": "Cobre directamente a su cuenta de Stripe",
   // Fix queue 1203 Q4-07 / Q4-115.
-  "acct.help.replyWhere": "Una persona de verdad le responde aquí en su Bandeja y por correo, por lo general en unas pocas horas.",
+  "acct.help.replyWhere": "Una persona de verdad le responde aquí en su Buzón y por correo, por lo general en unas pocas horas.",
   "acct.help.orEmail": "O escríbanos a:",
   "acct.blockedEmptyTitle": "No ha bloqueado a nadie",
   "acct.blockedReport": "Reportar un problema de seguridad",

@@ -12,7 +12,6 @@ import { reviewTagLabel } from "@/lib/declutter/reviewTags";
 import type { ProfileReview } from "@/hooks/useProfileTabData";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -188,7 +187,7 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
     try {
       const { error } = await supabase.rpc("respond_to_review", { _review_id: reviewId, _response_text: text });
       if (error) {
-        toast.error(isMissingRpcNamed(error, "respond_to_review") ? "Couldn't save your reply right now. Try again?" : "Couldn't save your reply. Try again?");
+        toast.error(wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
         return;
       }
       setReply(text);
@@ -281,7 +280,7 @@ export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
             <JobReviewReply reviewId={row.jobReviewId} initial={row.responseText ?? null} />
           </div>
           <Button type="button" variant="ghost" size="sm" className="pl-4 pr-0 font-sans text-ds-13 font-normal" style={{ color: "hsl(var(--olivewood) / 0.8)" }} onClick={() => setReporting(true)} data-report="review">
-            Report
+            {wordInLang("jdn.report", "Report")}
           </Button>
         </div>
       )}

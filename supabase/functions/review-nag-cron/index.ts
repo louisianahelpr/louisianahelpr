@@ -7,14 +7,19 @@
 // to ~50%+ across most marketplaces.
 //
 // Logic:
-//   - Find jobs where status='completed' AND poster_completed_at >= now-7d
-//   - For each (job, party-not-yet-reviewed) pair:
+//   - Find jobs where status='completed' AND completed_at >= now-7d
+//     (completed_at is stamped on every completion, Instant Release and crews
+//     included), whose payment is released or payout_pending, with no open
+//     dispute
+//   - For each (job, party-not-yet-reviewed) pair (a crew job gets one nag
+//     per crew member, plus the poster):
 //     - First nag at 24h after completion (window: 24-48h)
 //     - Second nag at 72h after completion (window: 72-96h)
 //     - Skip if user already reviewed
 //     - Skip if a review notification was already sent this window
-//   - Each nag inserts an in-app notification AND fires
-//     send-notification-email (mapped to email_reviews pref)
+//   - Each nag inserts an in-app notification only. The email goes out
+//     through the notifications trigger (trg_email_jobs_notice, mapped to the
+//     email_reviews pref since 20261203183925); the cron calls no function.
 //
 // Wakes via the same cron pattern as auto-release-payment / auto-resolve-disputes.
 // Runs daily (`26 16 * * *`, migration 20260829010000).

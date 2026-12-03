@@ -74,7 +74,7 @@ export function HelperDoneBands({
                     icon={Star}
                     label="Leave a Review"
                     ariaLabel="Leave a review for the person who posted this job"
-                    onClick={() => onHelperReview(app.job_id, posterId!, app.posterName || "the person who posted this job")}
+                    onClick={() => onHelperReview(app.job_id, posterId!, app.posterName || "")}
                   />
                 )}
               </JobActionRow>

@@ -28,6 +28,7 @@
  */
 import type { ReactElement, ReactNode } from "react";
 import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -41,6 +42,7 @@ const state = vi.hoisted(() => ({
   referralFails: false,
   reads: [] as Array<{ table: string; ops: Array<[string, unknown[]]> }>,
   rpcs: [] as string[],
+  rpcFails: false,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -68,6 +70,7 @@ vi.mock("@/integrations/supabase/client", () => {
       from,
       rpc: async (name: string, args: { user_ids?: string[] }) => {
         state.rpcs.push(name);
+        if (state.rpcFails) return { data: null, error: { message: "boom", code: "PGRST202" } };
         return { data: (args?.user_ids ?? []).map((id) => ({ user_id: id, is_payout_ready: true })), error: null };
       },
       functions: { invoke: vi.fn() },
@@ -118,6 +121,7 @@ beforeEach(() => {
   state.referralFails = false;
   state.reads = [];
   state.rpcs = [];
+  state.rpcFails = false;
 });
 
 describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => {
@@ -199,6 +203,15 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
       expect(src, f).not.toMatch(/revieweeName[^\n]*"the person who posted this job"/);
       expect(src, f).not.toMatch(/\|\| "your Helpr";/);
     }
+    // The Helpr's own My Jobs card (AppliedJobCard, HelperDoneBands) and every other onHelperReview caller:
+    // the name argument is the poster's name or "", never a phrase ReviewForm would cut to "the".
+    const callers = execSync("git grep -l -e onHelperReview -- 'src/**/*.ts' 'src/**/*.tsx'", { encoding: "utf8" })
+      .split("\n").filter((f) => f && !/\.test\.tsx?$/.test(f));
+    expect(callers).toEqual(expect.arrayContaining(["src/pages/jobs/AppliedJobCard.tsx", "src/pages/jobs/appliedJobCard/HelperDoneBands.tsx"]));
+    for (const f of callers) {
+      const src = blankComments(readFileSync(f, "utf8"));
+      expect(src, f).not.toMatch(/onHelperReview\([^\n]*"(the person who posted this job|your Helpr|the poster)"/);
+    }
   });
 
   it("JOB-387: a $2 tip turns Pay off and says the $3 minimum; it is never clamped to $3", async () => {
@@ -273,6 +286,27 @@ describe("Q4-03: Reviews about you (JOB-375 FTU-0429)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Sorry about that, traffic.");
     expect(state.rpcs).toContain("respond_to_review");
+  });
+
+  it("JOB-375 FTU-0429: a failed reply save shows one toast, and the reply and Report words are in English and Spanish", async () => {
+    const { toast } = await import("sonner");
+    const { enJobWorking } = await import("@/lib/i18n/enJobWorking");
+    const { esJobWorking } = await import("@/lib/i18n/esJobWorking");
+    state.rpcFails = true;
+    const rows = aboutYouRows([{ ...(job as unknown as Array<Record<string, unknown>>)[0], responseText: null }] as never, []);
+    render(<AboutYouRowCard row={rows[0]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.change(screen.getByLabelText("Write a public reply"), { target: { value: "Sorry about that." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't save your reply. Try again?"));
+    expect(enJobWorking["jdn.replyFailed"]).toBe("Couldn't save your reply. Try again?");
+    expect(esJobWorking["jdn.replyFailed"]).toBe("No se pudo guardar su respuesta. ¿Intenta otra vez?");
+    expect(enJobWorking["jdn.report"]).toBe("Report");
+    expect(esJobWorking["jdn.report"]).toBe("Reportar");
+    const src = blankComments(readFileSync("src/components/profile/reviewsTab/reviewsAboutYou.tsx", "utf8"));
+    expect(src).toContain('wordInLang("jdn.replyFailed", "Couldn\'t save your reply. Try again?")');
+    expect(src).not.toContain("Couldn't save your reply right now");
+    expect(src).toMatch(/data-report="review">\s*\{wordInLang\("jdn\.report", "Report"\)\}/);
   });
 
   it("JOB-375: the reviews read carries the id and the reply text", () => {

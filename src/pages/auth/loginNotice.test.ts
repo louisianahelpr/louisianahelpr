@@ -37,7 +37,7 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
       ["/shops", "Log in to see Shops."],
       ["/posts", "Log in to see your posts."],
       ["/messages?jobId=j1", "Log in to see your messages."],
-      ["/tips/abc", "Log in to send your tip."],
+      ["/tips/abc", "Log in to see your tip."],
       ["/payment-success?session_id=cs_x", "Log in to see your payment."],
       ["/declutter/item/00000000-0000-4000-8000-000000000001", "Log in to see this item."],
       ["/declutter/sell", "Log in to sell on Declutter."],

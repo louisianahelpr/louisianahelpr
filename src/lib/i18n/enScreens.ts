@@ -77,7 +77,7 @@ export const enScreens = {
   "login.newHere": "New to Helpr?",
   "login.createAccount": "Create an account",
   "login.mfaTitle": "Two-step verification",
-  "login.mfaBody": "Enter the 6-digit code from your authenticator app to finish signing in.",
+  "login.mfaBody": "Enter the 6-digit code from your authenticator app to finish logging in.",
   "login.mfaCode": "Authentication code",
   "login.verify": "Verify",
   "login.verifying": "Verifying…",
@@ -169,7 +169,7 @@ export const enScreens = {
   "signup.tooManyAttempts": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
-  "signup.accountCreatedConfirm": "Your account is created: confirm your email, then sign in to finish.",
+  "signup.accountCreatedConfirm": "Your account is created: confirm your email, then log in to finish.",
   "signup.createFailed": "Couldn’t create your account — try again?",
   "photo.staleAvatar": "Your new photo is saved, but we couldn't remove the previous one — it may still be visible. Please try changing your photo again.",
 

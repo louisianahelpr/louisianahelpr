@@ -3,7 +3,7 @@ import type { enPushAsk } from "./enPushAsk";
 
 export const esPushAsk: Record<keyof typeof enPushAsk, string> = {
   "pushAsk.posted.title": "¿Quiere un aviso cuando alguien aplique?",
-  "pushAsk.posted.body": "Le avisaremos en cuanto un Helpr aplique a su trabajo o le escriba. Puede cambiarlo cuando quiera en Ajustes.",
+  "pushAsk.posted.body": "Le avisaremos en cuanto alguien aplique a su trabajo o le escriba. Puede cambiarlo cuando quiera en Ajustes.",
   "pushAsk.applied.title": "¿Quiere un aviso cuando lo contraten?",
   "pushAsk.applied.body": "Le avisaremos en cuanto la persona que publicó lo contrate o le escriba. Puede cambiarlo cuando quiera en Ajustes.",
   "pushAsk.listed.title": "¿Quiere un aviso cuando alguien haga una oferta?",

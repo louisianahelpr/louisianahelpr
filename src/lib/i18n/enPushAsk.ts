@@ -7,7 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enPushAsk = {
   "pushAsk.posted.title": "Want a ping when someone applies?",
-  "pushAsk.posted.body": "We'll let you know the moment a Helpr applies to your job or messages you. Change it any time in Settings.",
+  "pushAsk.posted.body": "We'll let you know the moment someone applies to your job or messages you. Change it any time in Settings.",
   "pushAsk.applied.title": "Want a ping when you're hired?",
   "pushAsk.applied.body": "We'll let you know as soon as the person who posted the job hires you or messages you. Change it any time in Settings.",
   "pushAsk.listed.title": "Want a ping when someone makes an offer?",

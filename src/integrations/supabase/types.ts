@@ -21794,6 +21794,7 @@ export type Database = {
       helpr_my_tasks: {
         Args: never
         Returns: {
+          amount_cents: number | null
           dropoff_area: string
           ended_at: string | null
           payout_status: string | null

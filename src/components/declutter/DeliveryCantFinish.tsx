@@ -29,16 +29,13 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { NextStep } from "@/components/ui/NextStep";
 import { invalidateTasks } from "./useTaskSteps";
 import { Textarea } from "@/components/ui/textarea";
+import { cantFinishLine, stuckReasonLine } from "@/lib/declutter/cantFinishWords";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 
 const input = "w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
-/** What the buyer gets back when nobody is at fault (owner 10-30: the buyer bears the card fee, and the screen says so). */
-const NOBODYS_FAULT_REFUND =
-  "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.";
 
 /**
  * The reasons and what each leads to, in the member's language (FTU-1262 / DEC-199, fix queue 12-03 Q1-07: the sheet was
@@ -54,16 +51,6 @@ const REASONS: { value: CantFinishReason; then: ThenKey }[] = [
   { value: "damaged", then: "ddv.cf.then.admin" },
   { value: "other", then: "ddv.cf.then.admin" },
 ];
-
-/**
- * FTU-0973 (fix queue 12-03 Q1-07): what the Helpr says is wrong, for the side that has to fix it. Only the four
- * reasons that ask the buyer for a fix (waiting_fix) have a line; null for anything else.
- */
-const FIX_REASONS = ["wrong_address", "cant_get_in", "nobody_there", "wont_fit"] as const;
-function stuckReasonLine(v: TaskView, who: string): string | null {
-  const r = FIX_REASONS.find((x) => x === v.stuck_reason);
-  return r ? t(`ddv.cf.r.${r}`, { who }) : null;
-}
 
 /**
  * FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): which delivery strike the next one would be, from the Helpr's own count
@@ -84,35 +71,9 @@ export function strikeCountLine(n: number): string {
   return t("ddv.strikesN", { n });
 }
 
-/** The buyer's and the seller's line on the delivery card, while it is reported. */
-export function cantFinishLine(v: TaskView, side: "buyer" | "seller", who: string): string | null {
-  const by = (iso?: string | null) => (iso ? when(iso) : "soon");
-  switch (v.stuck_stage) {
-    case "waiting_fix":
-      return side === "buyer"
-        ? `${who} can't finish this delivery yet. Fix it by ${by(v.stuck_fix_by)} and they try once more. If it isn't fixed, it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} can't finish this delivery yet. The buyer has until ${by(v.stuck_fix_by)} to fix it.${stuckReasonLine(v, who) ? ` ${stuckReasonLine(v, who)}` : ""}`;
-    case "retrying":
-      return `${who} is trying the delivery once more.`;
-    case "returning":
-      if (v.stuck_fault === "helpr") {
-        return side === "buyer"
-          ? `${who} can't finish this delivery and has to take it back to the seller by ${by(v.stuck_return_by)}.`
-          : `${who} can't finish this delivery and has to bring it back to you by ${by(v.stuck_return_by)}.`;
-      }
-      return side === "buyer"
-        ? `This delivery couldn't be finished, so it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} couldn't leave it, and brings it back to you by ${by(v.stuck_return_by)}.`;
-    case "returned":
-      return side === "buyer" ? `${who} says it's back with the seller. We're waiting for the seller to confirm.` : null;
-    case "awaiting_choice":
-      return side === "buyer" ? `It's back with the seller. Choose what happens by ${by(v.stuck_choice_by)}, or Louisiana Helpr decides.` : t("ddv.cf.sellerAwaiting");
-    case "collecting":
-      return side === "buyer" ? `You're collecting it from ${who}: "${v.stuck_collect_note ?? ""}". Tap "I got it" once you have it.` : "The buyer is collecting it from the Helpr.";
-    default:
-      return null;
-  }
-}
+/** The buyer's and the seller's line on the delivery card, while it is reported (FTU-1163:
+ * words only, in a lib so the order card's head can say it without loading this panel). */
+export { cantFinishLine };
 
 /** The buyer can only say "I got it" while the item can still reach them. */
 export function buyerMayConfirm(v: TaskView): boolean {

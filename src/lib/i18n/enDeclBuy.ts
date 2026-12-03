@@ -427,6 +427,10 @@ export const enDeclBuy = {
   "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
   // DEC-123: a gift card already set aside on this open order (its page charges what the gift left), offered picked.
   "dbuy.gift.setAside": "Your {amount} gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.",
+  "dbuy.q4.dFindingBy": "Finding a Helpr to bring it. If nobody takes it by {when}, what you paid for delivery comes back and you pick it up at the seller's home instead.",
+  "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
+  "dbuy.q4.dDamaged": "Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.",
+  "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
 } as const;
 
 addEnglish(enDeclBuy);

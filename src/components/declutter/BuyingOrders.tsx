@@ -22,6 +22,7 @@ import { fetchSellerDeliveryBooking, slotLabel, type SellerDeliveryBooking } fro
 import { fetchTaskView, type TaskView } from "@/lib/helprTasks/api";
 import { fetchMyShipTracking, shipByWords, shipTrackingKey, trackingStatusWords, type ShipTracking } from "@/lib/declutter/shipOrder";
 import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
+import { cantFinishLine } from "@/lib/declutter/cantFinishWords";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -229,6 +230,28 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
 }
 
 /**
+ * FTU-1163: inside the buyer's order card the delivery panel prints no status line of its own (OrderDeliveryPanel
+ * `inCard`), so the head's one line carries what only the panel used to say: the deadline while a Helpr is found, the
+ * can't-finish wording, the time it confirms itself after the drop-off, and a delivery decided as damaged. Null:
+ * buyerNextStep's own line says it all.
+ */
+export function deliveryHeadStep(task: TaskView | null): NextStepValue | null {
+  if (!task) return null;
+  const who = task.helpr_first_name ?? t("dbuy.nx.yourHelpr");
+  if (task.status === "open" && task.open_until) return { who: "them", text: t("dbuy.q4.dFindingBy", { when: orderWhen(task.open_until).replace(/\.$/, "") }) };
+  if (task.status === "picked_up") {
+    const stuck = cantFinishLine(task, "buyer", who);
+    if (stuck) return { who: task.stuck_stage === "waiting_fix" || task.stuck_stage === "awaiting_choice" || task.stuck_stage === "collecting" ? "you" : "info", text: stuck };
+  }
+  if (task.status === "delivered" && task.delivered_at) {
+    const by = new Date(new Date(task.delivered_at).getTime() + 24 * 3_600_000).toISOString();
+    return { who: "you", text: t("dbuy.q4.dTapGotItBy", { when: orderWhen(by).replace(/\.$/, "") }) };
+  }
+  if (task.status === "failed") return { who: "info", text: t("dbuy.q4.dDamaged") };
+  return null;
+}
+
+/**
  * Area 05 #3 (design audit 11-18): once the buyer has reported that the seller didn't show (declutter_report_no_show:
  * no_show_reported_at, with the seller's no_show_answer_by), the card said "Next: pick it up, then tap I got it · booked
  * for <a past time>" with an I got it button. It now says where the report stands; Details is the only control. Null
@@ -421,6 +444,11 @@ export function useBuyingTracker(): BuyingTracker {
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
+    // FTU-1163: a Helpr delivery under way says in the head what only its panel used to say (the panel prints no line
+    // inside the card).
+    const headDetail = o.handover === "delivery" && !facts.cancelled && !noShow && !facts.problem && !facts.done ? deliveryHeadStep(task) : null;
+    const shown = views.get(o.orderId);
+    if (headDetail && shown) shown.next = headDetail;
   }
   const checkouts = openCheckouts(lines, Date.now());
   counts.needs_you = homeRows.length;
@@ -501,6 +529,10 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
+      {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
+      {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && (
+        <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>
+      )}
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>

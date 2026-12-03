@@ -40,7 +40,6 @@ import {
   removeShopPhoto,
   saveMyShop,
   setShopHours,
-  shopPhotoUrl,
   type ShopHour,
   type ShopPhotoKind,
 } from "@/lib/shops/api";
@@ -56,6 +55,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import ShopPermitSection from "./ShopPermitSection";
 import ShopOpenIntro from "./ShopOpenIntro";
+import ShopEditPhotos from "./ShopEditPhotos";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, validate } from "./shopEditForm";
 
@@ -83,28 +83,6 @@ function ShopEditSkeleton({ children }: { children: ReactNode }) {
       </div>
       <Skeleton className="absolute inset-0 rounded-xl" />
     </div>
-  );
-}
-
-function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopPhotoKind; onPick: (k: ShopPhotoKind, f: File) => void; busy: boolean }) {
-  return (
-    <label className="inline-flex">
-      <span className="sr-only">{label}</span>
-      <input
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        disabled={busy}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) onPick(kind, f);
-        }}
-      />
-      <span className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-ds-13 cursor-pointer" aria-hidden>
-        {label}
-      </span>
-    </label>
   );
 }
 
@@ -498,36 +476,7 @@ export default function ShopEditView() {
       </Button>
     )}
     {myId.data && (
-      <section id="photos" className="scroll-mt-20 space-y-2" aria-labelledby="shop-edit-photos">
-        <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
-        <div className="flex flex-wrap gap-2">
-          <PhotoPicker label="Choose logo" kind="logo" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-          <PhotoPicker label="Choose cover" kind="cover" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-          <PhotoPicker label="Add a photo" kind="gallery" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-        </div>
-        {photos.length > 0 && (
-          <ul className="grid grid-cols-3 gap-2">
-            {photos.map((p) => (
-              <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-                <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
-                <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-ds-11">
-                  {p.kind === "logo" ? "Logo" : p.kind === "cover" ? "Cover" : "Photo"}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="absolute bottom-1 right-1 px-2 text-ds-11"
-                  disabled={busy}
-                  onClick={() => unphoto.mutate(p.id)}
-                >
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <ShopEditPhotos photos={photos} busy={busy} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
     )}
     <Button type="submit" className="btn-grad-primary w-full" disabled={save.isPending}>
       {save.isPending ? "Saving…" : myId.data ? "Save my shop" : "Open my shop"}

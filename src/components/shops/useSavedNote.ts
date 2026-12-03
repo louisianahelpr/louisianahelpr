@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const SAVED_NOTE_MS = 4000;
+const SAVED_NOTE_MS = 4000;
 
 export function useSavedNote(): [string | null, (words: string) => void] {
   const [note, setNote] = useState<string | null>(null);

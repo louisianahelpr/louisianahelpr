@@ -15,6 +15,7 @@ import { formatPriceExact } from "@/lib/format";
 import { CheckoutPlainYouPay } from "@/components/postjob/CheckoutPlainYouPay";
 import { CheckoutSummaryRow } from "./CheckoutSummaryRow";
 import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
+import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
 import { taxedWork } from "./taxedWorkLabel";
@@ -240,36 +241,7 @@ export function CheckoutStep({
         <div className="p-5 space-y-3">
           {/* What the customer pays. A3-96: only over lines to break down; a plain job's Total stands alone. */}
           {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>}
-          {/* A gift id came through the URL and we could not confirm it —
-              missing, not this account's, unfunded, expired, or already
-              spent. The numbers below are therefore FULL PRICE, and the
-              poster has to be told that before they read them. Silently
-              quoting full price is how "I clicked to use my gift card and
-              the money doesn't transfer" happens; silently quoting $0 would
-              be worse, because the charge would not match. */}
-          {giftUnavailable && (
-            <div
-              className="rounded-ds-md px-3 py-2 text-ds-12 leading-snug"
-              style={{
-                background: "hsl(var(--destructive) / 0.08)",
-                color: "hsl(var(--destructive-ink))",
-              }}
-            >
-              We couldn't apply your gift card to this job — it may already be
-              used, expired, or sent to a different account. The total below is
-              the full price. Check it on your{" "}
-              <a href="/profile?tab=gift_card" className="underline font-semibold">
-                gift cards
-              </a>{" "}
-              before you pay.
-            </div>
-          )}
-          {giftLoading && (
-            <div className="flex items-center gap-2 text-ds-12 text-muted-foreground">
-              <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
-              Checking your gift card…
-            </div>
-          )}
+          <CheckoutGiftNotices unavailable={giftUnavailable} loading={giftLoading} />
           {budgetRowShown && (
             <CheckoutSummaryRow label="Job budget" amount={formatPriceExact(budgetNum)} />
           )}

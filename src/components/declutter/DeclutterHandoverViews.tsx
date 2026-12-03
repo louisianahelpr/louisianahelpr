@@ -86,7 +86,7 @@ import type { CardAsk } from "./SellerDeliveryOrder";
 import { NoShowAnswer, NoShowButton } from "./DeclutterNoShowAnswer";
 import { NoHelprChoice } from "./DeclutterNoHelpr";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
-import { BOOKING_ACTIONS, goToOrderControl } from "./orderControlScroll";
+import { useOrderControlScroll } from "./orderControlScroll";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
@@ -221,17 +221,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   // most common move is two taps (the card's button, then the sheet's), not three. `n` counts taps: a re-tap re-opens it.
   const [askFor, setAskFor] = useState<CardAsk | null>(null);
   const askGot = askFor?.what === "gotIt";
-  const bodyRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open || !view) return;
-    return goToOrderControl(bodyRef.current, BOOKING_ACTIONS.has(view.action ?? ""));
-  }, [open, view]);
-  // DEC-248: "Something wrong?" on the head opens Details at Ask for a refund (the panel loads lazily, so wait for it).
-  const [toRefund, setToRefund] = useState(0);
-  useEffect(() => {
-    if (!open || !toRefund) return;
-    return goToOrderControl(bodyRef.current, true, "[data-refund-request]");
-  }, [open, toRefund]);
+  // Opening Details scrolls to the next action's control; DEC-248's "Something wrong?" opens it at Ask for a refund.
+  const { bodyRef, goToRefund } = useOrderControlScroll(open, view);
   const body = !view || open;
   // NIGHT-SELL-soldstates-3 (B18's order): the seller's open pickup sale leads with what to do next. Tracker and line,
   // the pickup and Move, When will it be out, Take the porch photo; THEN the money note and Message the buyer.
@@ -245,7 +236,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
-        onProblem={refundRequests && items > 0 ? () => { setOpen(true); setToRefund((n) => n + 1); } : undefined}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}
         onAction={() => {
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;

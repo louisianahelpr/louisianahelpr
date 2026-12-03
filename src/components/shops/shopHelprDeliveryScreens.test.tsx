@@ -123,8 +123,9 @@ describe("the order sheet with Helpr delivery", () => {
     expect(send.disabled).toBe(true); // no price yet
     fireEvent.click(screen.getByRole("button", { name: "See the price" }));
     expect(await screen.findByText("Helpr delivery: $10.50 for 3 miles")).toBeTruthy();
-    // $20 + fee $1.70 + Helpr $10.50 = $32.20.
-    expect(screen.getByTestId("shop-order-total").textContent).toBe("$32.20");
+    // A Helpr order's fee is on items + delivery (20261203192728, shopHelprBuyerFeeCents): $20 + fee $2.23
+    // (round(3050 x 5%) + 70) + Helpr $10.50 = $32.73, what shop_set_order_helpr_delivery freezes and Stripe charges.
+    expect(screen.getByTestId("shop-order-total").textContent).toBe("$32.73");
     expect(send.disabled).toBe(false);
     fireEvent.click(send);
     await waitFor(() => expect(orderBodies()).toHaveLength(1));

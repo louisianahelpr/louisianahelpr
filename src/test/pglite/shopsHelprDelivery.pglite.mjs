@@ -10,6 +10,11 @@
  *   - the open task of a closed order is cancelled; the shop is never paid the Helpr's price;
  *   - the payout queues count the app's delivery refunds, so the charge still reads whole;
  *   - members cannot call any of the service functions.
+ *   Parts 9-14 (20261203192728, the $5 rule, applied 3x over it): orders charged before it stay v1_per_mile and keep
+ *   every old figure through accepted -> cancelled / refunded; a v2 order captures (newest shop_order_captured), its task
+ *   takes no Helpr fee and pays the whole $5; unfilled and a late cancel give back the $5 AND the 25c fee share, the
+ *   cancel quote says the same, and a later refund never gives it twice; no tax share goes with a delivery refund.
+ *   MIGRATION5_PATH=<planted copy> node src/test/pglite/shopsHelprDelivery.pglite.mjs   # RED on a broken copy
  *
  *   node src/test/pglite/shopsHelprDelivery.pglite.mjs                     # ALL PASS (the migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsHelprDelivery.pglite.mjs  # RED
@@ -332,6 +337,175 @@ for (const fn of ["shop_delivery_refund(uuid, text)", "shop_delivery_refund_exec
 }
 const tbl = await svc(`SELECT has_table_privilege('authenticated', 'public.shop_delivery_refunds', 'SELECT') AS s`);
 ok(Array.isArray(tbl) && tbl[0].s === false, "members cannot read shop_delivery_refunds");
+
+
+// ============================================================================================================
+// 9-14. 20261203192728_shops_helpr_delivery_5_flat.sql (owner 12-03, "5 per package delivery") over this one, applied
+// 3x, with the newest shop_order_captured (20261112095500) and shop_refund_amounts (20261118060158). Every order made
+// above exists when it runs, so it is 'v1_per_mile'; orders made after are 'v2' ($5 within 5 miles, the buyer fee on
+// items + delivery, no Helpr fee). MIGRATION5_PATH=<planted copy> runs a broken copy (vacuity).
+// ============================================================================================================
+const MIGRATION5 = readFileSync(process.env.MIGRATION5_PATH ?? url("20261203192728_shops_helpr_delivery_5_flat.sql"), "utf8");
+if (!skip) {
+  // Three v1 Helpr orders charged before the $5 rule, each with a booked task (the "old rows").
+  const old = [];
+  for (const st of ["accepted", "accepted", "open"]) old.push(await helprOrder(st));
+  await db.exec(`
+    ALTER TABLE public.shop_orders ADD COLUMN IF NOT EXISTS payment_plan text NOT NULL DEFAULT 'full',
+      ADD COLUMN IF NOT EXISTS balance_cents int, ADD COLUMN IF NOT EXISTS deposit_cents int,
+      ADD COLUMN IF NOT EXISTS balance_captured_at timestamptz, ADD COLUMN IF NOT EXISTS balance_payment_intent_id text,
+      ADD COLUMN IF NOT EXISTS balance_card_fee_cents int, ADD COLUMN IF NOT EXISTS is_digital boolean NOT NULL DEFAULT false,
+      ADD COLUMN IF NOT EXISTS capture_last_error text;
+    ALTER TABLE public.helpr_tasks ADD COLUMN IF NOT EXISTS pickup_area text, ADD COLUMN IF NOT EXISTS pickup_address text,
+      ADD COLUMN IF NOT EXISTS pickup_lat numeric, ADD COLUMN IF NOT EXISTS pickup_lng numeric,
+      ADD COLUMN IF NOT EXISTS dropoff_area text, ADD COLUMN IF NOT EXISTS dropoff_address text,
+      ADD COLUMN IF NOT EXISTS dropoff_lat numeric, ADD COLUMN IF NOT EXISTS dropoff_lng numeric,
+      ADD COLUMN IF NOT EXISTS trip_miles int, ADD COLUMN IF NOT EXISTS dropoff_code text,
+      ADD COLUMN IF NOT EXISTS is_seed boolean NOT NULL DEFAULT false;
+    CREATE TABLE public.shop_order_lines (order_id uuid, kind text, line_cents int);
+    CREATE TABLE public.shop_cottage_sales (owner_id uuid, source_ref uuid UNIQUE, amount_cents int, is_seed boolean);
+    CREATE FUNCTION public.declutter_new_handover_code() RETURNS text LANGUAGE sql AS $$ SELECT '1234' $$;
+    CREATE TABLE IF NOT EXISTS public.declutter_route_health (id boolean PRIMARY KEY DEFAULT true, miss_until timestamptz);
+    UPDATE public.shops SET helpr_delivery = true WHERE id = '${SHOP}';
+    UPDATE public.shop_pickup_addresses SET lat = 30.22412, lng = -92.01987, point_at = now() WHERE shop_id = '${SHOP}';
+    DROP FUNCTION IF EXISTS public.shop_refund_amounts(uuid, text);
+  `);
+  await db.exec([
+    cutFn("20261106212437_shops_custom_deposit_split.sql", "shop_order_balance_open"),
+    cutFn("20261107162454_shops_custom_two_charge_payout.sql", "shop_order_two_charges"),
+    cutFn("20261118060158_shops_refund_tax_on_taxed_base.sql", "shop_refund_tax_kept_on_base"),
+    cutFn("20261118060158_shops_refund_tax_on_taxed_base.sql", "shop_refund_amounts"),
+    cutFn("20261112095500_shops_card_fee_without_setup_fee.sql", "shop_order_captured"),
+    cutFn("20261020024605_shipping_s1_data_model.sql", "declutter_buyer_fee_cents_ship"),
+    cutFn("20261017055505_declutter_helpr_delivery.sql", "helpr_task_fee_cents"),
+  ].join("\n"));
+  const m5 = [];
+  for (let i = 0; i < 3; i++) {
+    try { await db.exec(MIGRATION5); m5.push("ok"); } catch (e) { m5.push(String(e.message)); }
+  }
+  ok(m5.every((r) => r === "ok"), `the $5 migration applies 3x over the 11-06 one (${m5})`);
+
+  // --- 9. the v1 rows keep every rule they were charged under
+  {
+    const rules = await svc(`SELECT DISTINCT delivery_price_rule AS r FROM public.shop_orders`);
+    ok(Array.isArray(rules) && rules.length === 1 && rules[0].r === "v1_per_mile", `every order charged before it is v1_per_mile (${JSON.stringify(rules)})`);
+    const [a, b, c] = old;
+    // A: unfilled -> the delivery price alone, exactly as before.
+    await svc(`SELECT public.shop_delivery_on_task_event('${c.o}', '${c.t}', 'unfilled', 'auto')`);
+    const ra = await deliveryRefunds(c.o);
+    ok(Array.isArray(ra) && ra[0]?.refund_cents === DELIVERY && ra[0]?.reason === "no_helpr", `v1 unfilled still refunds the $12 alone (${JSON.stringify(ra)})`);
+    ok(one(await svc(`SELECT public.shop_delivery_reserved_cents('${c.o}')`)) === DELIVERY, "v1 reserved is still the delivery price");
+    ok((await amounts(c.o, "shop_cancelled")).refund_cents === 2170, "v1 later full refund still leaves the $12 out (2170)");
+    // B: the late-cancel quote, then the cancel: no CHECK fires, $12 back, the shop owed its items.
+    const q = await as("authenticated", BUYER, `SELECT public.shops_order_cancel_quote('${b.o}') AS q`);
+    const qq = Array.isArray(q) ? q[0].q : q;
+    ok(qq?.refund_cents === DELIVERY && qq?.kept_cents === 2170, `v1 late-cancel quote unchanged: $12 back, 2170 kept (${JSON.stringify(qq)})`);
+    const cx = await svc(`UPDATE public.shop_orders SET status = 'cancelled', close_reason = 'buyer_cancelled_late' WHERE id = '${b.o}' RETURNING status`);
+    ok(Array.isArray(cx) && cx[0]?.status === "cancelled", `a v1 order still moves accepted -> cancelled under the new CHECKs (${JSON.stringify(cx)})`);
+    const rb = await deliveryRefunds(b.o);
+    ok(Array.isArray(rb) && rb[0]?.refund_cents === DELIVERY && rb[0]?.reason === "delivery_not_done", `v1 late cancel still refunds $12 (${JSON.stringify(rb)})`);
+    ok(one(await svc(`SELECT public.shop_owe_shop('${b.o}')`)) === 2000, "v1 late cancel: the shop is owed its items, as before");
+    // A: accepted -> refunded (the shop's fault): the whole order back, delivery included, no CHECK fires.
+    const aa = await amounts(a.o, "shop_cancelled");
+    ok(aa.refund_cents === 2170 + DELIVERY, `v1 refund before pickup still gives everything back (${aa.refund_cents})`);
+    const rf = await svc(`UPDATE public.shop_orders SET status = 'refunded', close_reason = 'shop_cancelled' WHERE id = '${a.o}' RETURNING status`);
+    ok(Array.isArray(rf) && rf[0]?.status === "refunded", `a v1 order still moves accepted -> refunded (${JSON.stringify(rf)})`);
+    ok(await taskStatus(a.t) === "cancelled", "and its booked task is cancelled");
+    ok(one(await svc(`SELECT fee_cents FROM public.helpr_tasks WHERE id = '${a.t}'`)) === 130, "a v1 task keeps its Helpr fee");
+  }
+
+  // A v2 Helpr order as shop-checkout leaves it: frozen pickup, then shop_set_order_helpr_delivery's result
+  // (3 mi, $5, fee on items + delivery), the drop-off row, accepted; then shop_order_captured.
+  const V2_DELIVERY = 500;
+  const v2fee = (items, d) => Math.round((items + d) * 0.05) + 70;
+  const SHARE = v2fee(2000, V2_DELIVERY) - (Math.round(2000 * 0.05) + 70);
+  let v = 0;
+  async function v2Order({ tax = 0 } = {}) {
+    v++;
+    const o = one(await svc(`INSERT INTO public.shop_orders (buyer_id, seller_id, shop_id, items_cents, premium_cents, tax_cents, total_cents)
+      VALUES ('${BUYER}', '${OWNER}', '${SHOP}', 2000, 170, ${tax}, ${2170 + tax}) RETURNING id`));
+    const fee = v2fee(2000, V2_DELIVERY);
+    const set = await svc(`UPDATE public.shop_orders SET fulfillment = 'helpr_delivers', delivery_cents = ${V2_DELIVERY}, delivery_miles = 3,
+        premium_cents = ${fee}, total_cents = ${2000 + fee + tax + V2_DELIVERY} WHERE id = '${o}' RETURNING delivery_price_rule`);
+    await svc(`INSERT INTO public.shop_order_delivery_addresses (order_id, buyer_id, line1, city, postal_code, lat, lng)
+        VALUES ('${o}', '${BUYER}', '100 Main St', 'Lafayette', '70501', 30.2400, -92.0300)`);
+    await svc(`UPDATE public.shop_orders SET status = 'accepted', stripe_payment_intent_id = 'pi_v2_${v}' WHERE id = '${o}'`);
+    const cap = await svc(`SELECT public.shop_order_captured('${o}', 100) AS r`);
+    const t = one(await svc(`SELECT id FROM public.helpr_tasks WHERE source_kind = 'shop_delivery' AND source_id = '${o}'`));
+    return { o, t, rule: Array.isArray(set) ? set[0]?.delivery_price_rule : set.error, cap: Array.isArray(cap) ? cap[0].r : cap };
+  }
+
+  // --- 10. capture opens the task with no Helpr fee; unfilled gives back the delivery AND its fee share
+  {
+    const { o, t, rule, cap } = await v2Order();
+    ok(rule === "v2" && cap?.result === "captured", `a new Helpr order is v2 and captures (${rule}, ${JSON.stringify(cap)})`);
+    const task = (await svc(`SELECT pay_cents, fee_cents FROM public.helpr_tasks WHERE id = '${t}'`))[0];
+    ok(task?.pay_cents === V2_DELIVERY && task?.fee_cents === 0, `shop_delivery_open_task: pay $5, Helpr fee 0 (${JSON.stringify(task)})`);
+    // The Helpr's pay screens show take_home_cents = helpr_payout_round_down_cents(pay_cents - fee_cents)
+    // (helpr_tasks_open_near and the Helpr's own list): one figure, no fee row; on a v2 shop task it is the whole $5.
+    ok(one(await svc(`SELECT public.helpr_payout_round_down_cents(pay_cents - fee_cents) FROM public.helpr_tasks WHERE id = '${t}'`)) === 500,
+      "the take-home the Helpr sees on a v2 shop task is $5.00");
+    ok(SHARE === 25, `fixture: the fee share on a $5 delivery is 25c (${SHARE})`);
+    await svc(`SELECT public.shop_delivery_on_task_event('${o}', '${t}', 'unfilled', 'auto')`);
+    const rows = await deliveryRefunds(o);
+    ok(Array.isArray(rows) && rows.length === 1 && rows[0].reason === "no_helpr" && rows[0].refund_cents === V2_DELIVERY + SHARE,
+      `v2 unfilled refunds the $5 AND its 25c fee share: 525 (${JSON.stringify(rows)})`);
+    ok(one(await svc(`SELECT public.shop_delivery_reserved_cents('${o}')`)) === V2_DELIVERY + SHARE, "v2 reserved is the whole delivery share (525)");
+    const paid = 2000 + v2fee(2000, V2_DELIVERY) + V2_DELIVERY;
+    const a = await amounts(o, "shop_cancelled");
+    ok(a.paid_cents === paid - V2_DELIVERY - SHARE && a.refund_cents === paid - V2_DELIVERY - SHARE,
+      `a later full refund leaves the 525 out: ${a.refund_cents} + 525 = ${paid} paid, never more`);
+    const st = (await svc(`SELECT status, helpr_unfilled_at IS NOT NULL AS u FROM public.shop_orders WHERE id = '${o}'`))[0];
+    ok(st?.status === "accepted" && st?.u === true, "the v2 order stays open as a pickup (no CHECK fires)");
+  }
+
+  // --- 11. a late cancel before the pickup: the quote and the refund both carry the share
+  {
+    const { o, t } = await v2Order();
+    await svc(`UPDATE public.helpr_tasks SET status = 'accepted', helpr_id = '${HELPR}' WHERE id = '${t}'`);
+    const q = await as("authenticated", BUYER, `SELECT public.shops_order_cancel_quote('${o}') AS q`);
+    const qq = Array.isArray(q) ? q[0].q : q;
+    const paid = 2000 + v2fee(2000, V2_DELIVERY) + V2_DELIVERY;
+    ok(qq?.refund_cents === V2_DELIVERY + SHARE && qq?.kept_cents === paid - V2_DELIVERY - SHARE,
+      `v2 late-cancel quote: 525 back, ${paid - 525} kept (${JSON.stringify(qq)})`);
+    const cx = await svc(`UPDATE public.shop_orders SET status = 'cancelled', close_reason = 'buyer_cancelled_late' WHERE id = '${o}' RETURNING status`);
+    ok(Array.isArray(cx) && cx[0]?.status === "cancelled", `a v2 order moves accepted -> cancelled (${JSON.stringify(cx)})`);
+    const rows = await deliveryRefunds(o);
+    ok(Array.isArray(rows) && rows[0]?.reason === "delivery_not_done" && rows[0]?.refund_cents === qq?.refund_cents,
+      `the refund written is the quote (${JSON.stringify(rows)})`);
+    ok(await taskStatus(t) === "cancelled", "the booked v2 task is cancelled");
+    ok(one(await svc(`SELECT public.shop_owe_shop('${o}')`)) === 2000, "the shop is owed its items only");
+  }
+
+  // --- 12. the Helpr makes the trip: paid the whole $5; a later refund keeps the delivery share out
+  {
+    const { o, t } = await v2Order();
+    await svc(`UPDATE public.helpr_tasks SET status = 'picked_up', helpr_id = '${HELPR}' WHERE id = '${t}'`);
+    await svc(`UPDATE public.shop_orders SET status = 'refunded', close_reason = 'problem_shop_fault' WHERE id = '${o}'`);
+    ok(await taskStatus(t) === "confirmed", "the v2 Helpr's trip is confirmed by 'admin'");
+    const p = (await svc(`SELECT pay_cents, fee_cents, amount_cents FROM public.helpr_task_payouts WHERE task_id = '${t}'`))[0];
+    ok(p?.pay_cents === 500 && p?.fee_cents === 0 && p?.amount_cents === 500, `the Helpr is paid the whole $5 (${JSON.stringify(p)})`);
+    ok(one(await svc(`SELECT public.shop_delivery_reserved_cents('${o}')`)) === V2_DELIVERY + SHARE, "the made trip's whole share is reserved");
+    ok(refused(await svc(`SELECT public.shop_delivery_refund('${o}', 'delivery_not_done')`), /delivery_made/), "no delivery refund after the trip");
+  }
+
+  // --- 13. tax: a delivery refund carries no tax share (it reverses no Stripe Tax); the order's refund gives all tax back
+  {
+    const { o, t } = await v2Order({ tax: 200 });
+    await svc(`SELECT public.shop_delivery_on_task_event('${o}', '${t}', 'unfilled', 'auto')`);
+    ok((await deliveryRefunds(o))[0]?.refund_cents === V2_DELIVERY + SHARE, "with tax: the delivery refund is still 525 (no tax share)");
+    const paid = 2000 + v2fee(2000, V2_DELIVERY) + V2_DELIVERY + 200;
+    const a = await amounts(o, "shop_cancelled");
+    ok(a.refund_cents === paid - V2_DELIVERY - SHARE && a.tax_cents === 200, `the order's own refund gives every cent of tax back (${a.refund_cents} + 525 = ${paid})`);
+  }
+
+  // --- 14. the new reader is service-only
+  const g = await svc(`SELECT has_function_privilege('authenticated', 'public.shop_delivery_refund_cents(public.shop_orders)', 'EXECUTE') AS m,
+                              has_function_privilege('anon', 'public.shop_delivery_refund_cents(public.shop_orders)', 'EXECUTE') AS a,
+                              has_function_privilege('authenticated', 'public.shops_order_cancel_quote(uuid)', 'EXECUTE') AS q`);
+  ok(Array.isArray(g) && g[0].m === false && g[0].a === false && g[0].q === true,
+    `shop_delivery_refund_cents is service-only; members keep the cancel quote (${JSON.stringify(g)})`);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

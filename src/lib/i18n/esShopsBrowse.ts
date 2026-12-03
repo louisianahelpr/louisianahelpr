@@ -238,4 +238,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.setup.notTakingOrdersBody": "Todavía necesita agregar su dirección de recogida. Vuelva pronto.",
   "shb.setup.itemLiveNoPickup": "Su artículo está publicado. Agregue su dirección de recogida para que los compradores puedan pedirlo.",
   "shb.setup.addPickup": "Agregar dirección de recogida",
+  "shb.ord.helprAbout": "Un Helpr lo recoge en la tienda y se lo lleva. Cuesta $5 a menos de 5 millas. Más lejos son $6 más $1.50 por milla, hasta 50 millas. La tienda y el Helpr ven su dirección solo después de que la tienda acepte.",
+  "shb.set.helprSub5": "Un Helpr recoge el pedido en su dirección de recogida y se lo lleva al comprador. El comprador paga $5 a menos de 5 millas, o $6 más $1.50 por milla si está más lejos, hasta 50 millas. Usted recibe el precio de sus artículos como siempre.",
+  "shb.err.helprTooFar": "Muy lejos para entrega Helpr. Mejor envíalo.",
 };

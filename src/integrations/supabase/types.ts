@@ -14869,6 +14869,7 @@ export type Database = {
           stripe_payment_intent_id: string | null
           tax_cents: number
           total_cents: number
+          shop_delivery_refund_cents: number | null
           shop_order_balance_open: boolean | null
           shop_order_deposit_shop_cents: number | null
           shop_order_shop_cents: number | null
@@ -23677,6 +23678,10 @@ export type Database = {
           payment_intent_id: string
           seller_id: string
         }[]
+      }
+      shop_delivery_refund_cents: {
+        Args: { o: Database["public"]["Tables"]["shop_orders"]["Row"] }
+        Returns: number
       }
       shop_order_balance_open: {
         Args: { o: Database["public"]["Tables"]["shop_orders"]["Row"] }

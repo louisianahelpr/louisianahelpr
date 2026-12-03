@@ -94,6 +94,10 @@ CREATE TABLE public.helpr_task_payouts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid NOT NULL UNIQUE, helpr_id uuid, pay_cents int NOT NULL,
   fee_cents int NOT NULL, debt_cents int NOT NULL DEFAULT 0, amount_cents int NOT NULL, status text NOT NULL);
 CREATE TABLE public.task_log (task_id uuid, event text, note text);
+-- The delivery refund row shop_delivery_reserved_cents reads (20261106194913); its money flow is proved in
+-- shopsHelprDelivery.pglite.mjs (part 9 on).
+CREATE TABLE public.shop_delivery_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid NOT NULL UNIQUE,
+  stripe_payment_intent_id text, reason text, refund_cents int NOT NULL);
 CREATE FUNCTION public.helpr_task_log(p_task uuid, p_event text, p_actor uuid, p_note text) RETURNS void LANGUAGE sql AS
   $$ INSERT INTO public.task_log VALUES (p_task, p_event, p_note) $$;
 CREATE FUNCTION public.helpr_task_source_held(p_kind text, p_source uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;

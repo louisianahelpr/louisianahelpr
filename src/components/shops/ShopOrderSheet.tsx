@@ -14,8 +14,11 @@
  * refuses one past the shop's radius and adds the shop's fee.
  *
  * Helpr delivery (slice 3; shop-checkout 'helpr_quote', 20261106223244): when the shop offers it, the buyer can
- * have a Helpr deliver instead. The price ($6 + $1.50 a road mile from the shop) is looked up on the server for
- * the typed address BEFORE the order; the order sends that price and the server refuses it if it moved.
+ * have a Helpr deliver instead. The price ($5 within 5 road miles of the shop; farther out $6 + $1.50 a road mile,
+ * up to 50; owner 12-03, 20261203192728) is looked up on the server for the typed address BEFORE the order; the
+ * order sends that price and the server refuses it if it moved. The buyer fee on a Helpr order is 5% of items +
+ * delivery + 70c (shopHelprBuyerFeeCents, the fee shop_set_order_helpr_delivery freezes), so the total shown is the
+ * total charged.
  *
  * The server re-checks every rule (shops_request_order): nothing here is the
  * protection. Styling is today's shared components only (no visual pass yet).
@@ -33,7 +36,7 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchShopItems, formatItemPrice } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
-import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, type HelprQuote } from "@/lib/shops/delivery";
+import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, shopHelprBuyerFeeCents, type HelprQuote } from "@/lib/shops/delivery";
 import {
   buyerFeeCents,
   cancelPolicyText,
@@ -158,7 +161,6 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   }
 
   const policy = cancelPolicyText(t.cancel_policy, t.ready_tap_cancel);
-  const feeCents = itemsCents > 0 ? buyerFeeCents(itemsCents) : 0;
   const setupFeeCents = itemsCents > 0 ? setupFeeOwed : 0;
   const atHome = chosen.some((l) => l.item.at_buyer === true);
   // One address per calculation: an at-home cleaning is ordered on its own (the server refuses a mix too).
@@ -175,6 +177,10 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   const addrKey = JSON.stringify(dropoff);
   // The price shown is the price sent: only a quote for the address as typed now counts.
   const helprCents = helpring && quote && quote.for === addrKey ? quote.q.delivery_cents : null;
+  // The fee the server freezes (20261203192728): a Helpr order pays 5% of items + delivery + 70c, every other order 5% of
+  // items + 70c. Shown = charged (review of P1: the sheet showed the items-only fee and Stripe charged more).
+  const feeCents = itemsCents <= 0 ? 0
+    : helpring && helprCents !== null ? shopHelprBuyerFeeCents(itemsCents, helprCents) : buyerFeeCents(itemsCents);
   // Launch pass 1: "pick it up" only when the buyer picks it up (a service is done by the shop; a delivery comes to them).
   const dayPlaceholder = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true) ? "Pick the day"
     : delivering || helpring ? "Pick the delivery day" : "Pick the day you'll pick it up";
@@ -373,7 +379,7 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
             <div className="space-y-2">
               <p className="text-ds-11 text-muted-foreground">
                 {helpring
-                  ? "A Helpr picks it up at the shop and brings it to you: $6 plus $1.50 a mile, within 50 miles. The shop and the Helpr see your address only after the shop accepts."
+                  ? tr("shb.ord.helprAbout")
                   : `The shop delivers within ${offer.data?.radius_miles} miles. It sees your address only after it accepts the order.`}
               </p>
               <div className="space-y-1">

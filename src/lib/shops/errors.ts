@@ -189,6 +189,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   delivery_frozen: "This order's delivery can't change now. Start a new order to change it.",
   // Helpr delivery (20261106194913, 20261106223244): a Helpr delivers at Declutter's price for the road miles.
   shop_no_helpr_delivery: "This shop doesn't offer Helpr delivery. Choose pickup.",
+  // Owner 12-03 (20261203192728): past 5 road miles a shop that ships offers shipping, not a Helpr (not reachable until
+  // shop shipping is live). Spanish: shb.err.helprTooFar.
+  helpr_too_far: "Too far for Helpr delivery. Ship it instead.",
   pickup_point_missing: "Save your pickup address first, so a Helpr knows where to pick up.",
   invalid_choice: "Choose on or off.",
   // The shop reports "the Helpr didn't come" (20261106211136).
@@ -345,6 +348,7 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
+  helpr_too_far: "shb.err.helprTooFar",
 } as const satisfies Record<string, MsgKey>;
 
 /**

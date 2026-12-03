@@ -245,6 +245,10 @@ export const enShopsBrowse = {
   "shb.setup.notTakingOrdersBody": "It still needs to add its pickup address. Check back soon.",
   "shb.setup.itemLiveNoPickup": "Your item is live. Add your pickup address so buyers can order it.",
   "shb.setup.addPickup": "Add pickup address",
+  // Owner 12-03 ("5 per package delivery", 20261203192728): the Helpr delivery price, said where it is chosen.
+  "shb.ord.helprAbout": "A Helpr picks it up at the shop and brings it to you. It's $5 within 5 miles. Farther out it's $6 plus $1.50 a mile, up to 50 miles. The shop and the Helpr see your address only after the shop accepts.",
+  "shb.set.helprSub5": "A Helpr picks the order up at your pickup address and brings it to the buyer. The buyer pays $5 within 5 miles, or $6 plus $1.50 a mile farther out, up to 50 miles. You get your items' price as usual.",
+  "shb.err.helprTooFar": "Too far for Helpr delivery. Ship it instead.",
 } as const;
 
 addEnglish(enShopsBrowse);

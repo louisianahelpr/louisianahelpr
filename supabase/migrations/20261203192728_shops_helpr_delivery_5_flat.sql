@@ -36,14 +36,32 @@
 --      A raise only ever exists for a Declutter task, so its fee is unchanged; the call just reads the right rule.
 --   The payout keeps the Jobs round-down (helpr_payout_round_down_cents): $5 pays $5.00; a v2 fallback past 5 miles
 --   with no fee (e.g. 7 mi = $16.50) pays $16.00.
+--   7. A delivery nobody made gives back its whole share (review of P1, 12-03): shop_delivery_refund_cents(order) is
+--      the delivery price on v1_per_mile (as before) and, on v2, the delivery price plus the 5% the buyer fee took on
+--      it. shop_delivery_refund (unfilled 'no_helpr', and 'delivery_not_done' from the close trigger and from
+--      shop_complete_handover 20261203155644) writes it; shop_delivery_reserved_cents reserves it (refunded, or the
+--      Helpr picked the order up and earned the trip), so shop_refund_amounts never gives it back twice; and
+--      shops_order_cancel_quote quotes it on a late cancel. Restated from 20261106194913 (prod md5 matched). No tax
+--      share: a delivery refund reverses no Stripe Tax (chargeRefunded.ts taxRefunds), so the tax stays as charged.
+--      The notices that name "the $X you paid for delivery" still say the delivery price alone (the refund is that
+--      plus the fee share, never less).
+--
+-- DEPLOY ORDER: this depends on the shop-checkout change in the same commit being live FIRST. db-deploy runs before
+-- functions-deploy, and the OLD shop-checkout compares the order's fee with the fee frozen before the Helpr setter ran:
+-- on a v2 Helpr order (whose fee this setter moves) it closes the checkout with "try again" (500, no money moves).
+-- The NEW shop-checkout works on the old SQL (no premium_cents answered: the frozen fee stands). Dispatch
+-- functions-deploy for shop-checkout before this migration lands, or accept the gap while Shops is testers-only.
 --
 -- Bodies restated: each verified the same as prod's pg_get_functiondef (read-only md5 of prosrc, whitespace removed,
 -- 2026-12-03) before the lines marked NEW were added. No migration after 20261202015407 (prod's newest) touches them.
--- MONEY: yes (lh-money-escrow). AUTHZ: one service-only reader, one pure price function granted like
--- declutter_delivery_price_cents, one new column (SELECT to authenticated, like the other shop_orders columns).
+-- MONEY: yes (lh-money-escrow). AUTHZ: two service-only readers (helpr_task_fee_cents_for, shop_delivery_refund_cents),
+-- one pure price function granted like declutter_delivery_price_cents, one new column (SELECT to authenticated, like
+-- the other shop_orders columns); every restated function keeps the grants its newest CREATE left.
 -- REPLAY-SAFE: ADD COLUMN IF NOT EXISTS (so a replay never resets old rows), SET DEFAULT, DROP CONSTRAINT IF EXISTS
 -- then ADD, CREATE OR REPLACE; grants by role name.
--- PGlite proof: src/test/pglite/shopsHelprDelivery5Flat.pglite.mjs (3x; NEW_MIGRATION=skip red).
+-- PGlite proofs: src/test/pglite/shopsHelprDelivery5Flat.pglite.mjs (3x; NEW_MIGRATION=skip red) and the money flow
+-- in src/test/pglite/shopsHelprDelivery.pglite.mjs (part 9 on: this migration applied 3x over the 11-06 one; capture,
+-- task, unfilled refund, late cancel, cancel quote, refund amounts, Helpr payout on v2; v1 rows through their updates).
 
 -- 1. The rule each order was priced under.
 ALTER TABLE public.shop_orders ADD COLUMN IF NOT EXISTS delivery_price_rule text NOT NULL DEFAULT 'v1_per_mile';
@@ -350,3 +368,129 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_delivery_raise_paid(uuid, uuid, text, text, integer, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.declutter_delivery_raise_paid(uuid, uuid, text, text, integer, boolean) TO service_role;
+
+-- 7. The delivery's whole share of the charge (review of P1, 12-03): what goes back when no Helpr makes the trip, and
+--    what stays out of any later refund once it went back or once the Helpr picked the order up. v1_per_mile: the
+--    delivery price, exactly as before. v2: the delivery price plus the 5% the buyer fee took on it
+--    (premium - (round(items x 5%) + 70c)), so a buyer whose delivery never happened pays no fee on it. No sales tax
+--    share: a delivery refund (metadata.shop_delivery_refund_id) reverses no tax in Stripe Tax (chargeRefunded.ts
+--    taxRefunds, _jobTaxCommit.ts), so the tax stays collected and reported as it was charged; the order's own refund
+--    still gives every cent of tax back (shop_refund_amounts reads paid - reserved, tax included).
+CREATE OR REPLACE FUNCTION public.shop_delivery_refund_cents(o public.shop_orders)
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+  SELECT CASE WHEN o.fulfillment IS DISTINCT FROM 'helpr_delivers' OR COALESCE(o.delivery_cents, 0) <= 0 THEN 0
+              WHEN o.delivery_price_rule = 'v2'
+              THEN o.delivery_cents + greatest(0, o.premium_cents - (round(o.items_cents * 0.05)::integer + 70))
+              ELSE o.delivery_cents END;
+$fn$;
+REVOKE ALL ON FUNCTION public.shop_delivery_refund_cents(public.shop_orders) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shop_delivery_refund_cents(public.shop_orders) TO service_role;
+
+-- 7a. RESTATED from 20261106194913 (prod md5 of prosrc matched, 2026-12-03): the reserved part is the delivery's
+--     whole share (7), so shop_refund_amounts and shops_order_cancel_quote never give a v2 fee share back twice.
+CREATE OR REPLACE FUNCTION public.shop_delivery_reserved_cents(p_order_id uuid)
+RETURNS integer
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+  SELECT CASE
+    WHEN o.fulfillment IS DISTINCT FROM 'helpr_delivers' OR o.delivery_cents <= 0 THEN 0
+    -- NEW (12-03): the delivery's whole share (v1_per_mile: the delivery price, as before).
+    WHEN EXISTS (SELECT 1 FROM public.shop_delivery_refunds d WHERE d.order_id = o.id) THEN public.shop_delivery_refund_cents(o)
+    WHEN EXISTS (SELECT 1 FROM public.helpr_tasks t
+                  WHERE t.source_kind = 'shop_delivery' AND t.source_id = o.id
+                    AND t.status IN ('picked_up', 'delivered', 'confirmed')) THEN public.shop_delivery_refund_cents(o)
+    ELSE 0 END
+    FROM public.shop_orders o WHERE o.id = p_order_id;
+$fn$;
+REVOKE ALL ON FUNCTION public.shop_delivery_reserved_cents(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shop_delivery_reserved_cents(uuid) TO service_role;
+
+-- 7b. RESTATED from 20261106194913 (prod md5 matched): the refund row carries the delivery's whole share (7).
+CREATE OR REPLACE FUNCTION public.shop_delivery_refund(p_order_id uuid, p_reason text)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  o public.shop_orders;
+  v_id uuid;
+BEGIN
+  SELECT * INTO o FROM public.shop_orders WHERE id = p_order_id;
+  IF NOT FOUND OR o.fulfillment <> 'helpr_delivers' OR o.delivery_cents <= 0
+     OR o.captured_at IS NULL OR o.stripe_payment_intent_id IS NULL THEN
+    RAISE EXCEPTION 'no_delivery_fee' USING ERRCODE = '55000';
+  END IF;
+  SELECT id INTO v_id FROM public.shop_delivery_refunds WHERE order_id = o.id;
+  IF v_id IS NOT NULL THEN
+    RETURN v_id;
+  END IF;
+  IF public.shop_delivery_reserved_cents(o.id) > 0 THEN
+    RAISE EXCEPTION 'delivery_made' USING ERRCODE = '55000';
+  END IF;
+  INSERT INTO public.shop_delivery_refunds (order_id, stripe_payment_intent_id, reason, refund_cents)
+  -- NEW (12-03): the delivery's whole share (v1_per_mile: o.delivery_cents, as before).
+  VALUES (o.id, o.stripe_payment_intent_id, p_reason, public.shop_delivery_refund_cents(o))
+  ON CONFLICT (order_id) DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NULL THEN
+    SELECT id INTO v_id FROM public.shop_delivery_refunds WHERE order_id = o.id;
+  END IF;
+  RETURN v_id;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.shop_delivery_refund(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shop_delivery_refund(uuid, text) TO service_role;
+
+-- 7c. RESTATED from 20261106194913 (prod md5 matched): a late cancel quotes what shop_delivery_refund will write.
+CREATE OR REPLACE FUNCTION public.shops_order_cancel_quote(p_order_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  o public.shop_orders;
+  v_until timestamptz;
+  v_free boolean;
+  a record;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO o FROM public.shop_orders WHERE id = p_order_id;
+  IF NOT FOUND OR o.buyer_id IS DISTINCT FROM v_uid THEN
+    RAISE EXCEPTION 'order_not_found' USING ERRCODE = 'PT404';
+  END IF;
+  IF o.status <> 'accepted' OR o.captured_at IS NULL
+     OR EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN
+    RETURN jsonb_build_object('can_cancel', false);
+  END IF;
+  v_until := public.shop_order_free_cancel_until(o.id);
+  v_free := v_until IS NOT NULL AND now() < v_until;
+  -- The free cancel's figures are exactly what shop_write_refund will write.
+  SELECT * INTO a FROM public.shop_refund_amounts(o.id, 'buyer_cancelled');
+  RETURN jsonb_build_object('can_cancel', true, 'free', v_free,
+    'free_until', CASE WHEN v_until IS NULL OR NOT isfinite(v_until) THEN NULL ELSE v_until END,
+    'paid_cents', o.total_cents,
+    -- Helpr delivery (20261106194913): a late cancel gives back the delivery no Helpr picked up yet.
+    -- NEW (12-03): its whole share, as shop_delivery_refund writes it (v1_per_mile: the delivery price, as before).
+    'refund_cents', CASE WHEN v_free THEN a.refund_cents
+                         WHEN o.fulfillment = 'helpr_delivers' AND public.shop_delivery_reserved_cents(o.id) = 0
+                         THEN public.shop_delivery_refund_cents(o) ELSE 0 END,
+    'kept_cents', CASE WHEN v_free THEN a.kept_cents + a.tax_kept_cents
+                       WHEN o.fulfillment = 'helpr_delivers' AND public.shop_delivery_reserved_cents(o.id) = 0
+                       THEN o.total_cents - public.shop_delivery_refund_cents(o) ELSE o.total_cents END);
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.shops_order_cancel_quote(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.shops_order_cancel_quote(uuid) TO authenticated, service_role;

@@ -207,6 +207,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261203154500_shops_service_has_no_stock.sql": ["service_no_stock"],
       "20261203154755_shops_custom_only_and_setup.sql": ["custom_orders_need_setup"],
       "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
+      // Owner 12-03 ($5 Helpr delivery): past 5 road miles a shop that ships sends it (shop-checkout passes it on).
+      "20261203192728_shops_helpr_delivery_5_flat.sql": ["helpr_too_far"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

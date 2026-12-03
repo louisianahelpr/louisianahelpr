@@ -9,7 +9,14 @@
  * @mutate src/lib/shops/delivery.ts | export const SHOP_HELPR_FLAT_MAX_MILES = 5; | export const SHOP_HELPR_FLAT_MAX_MILES = 3;
  * @mutate src/lib/shops/delivery.ts |   if (shopShips) return null; |   if (shopShips) return 600 + 150 * miles;
  * @mutate src/lib/declutter/delivery.ts |   if (opts.feeFree === true) return roundPayoutDownCents(pay); |   if (opts.feeFree === true) return roundPayoutDownCents(pay - 95);
+ *
+ * Review of P1 (12-03): a delivery nobody made gives back its whole share (the v2 fee on it too); the price is said on
+ * the screens that state it, in English and Spanish; helpr_too_far reads in the member's language.
+ * @mutate src/lib/shops/errors.ts |   helpr_too_far: "shb.err.helprTooFar", |
+ * @mutate src/components/shops/ShopDeliveryPicker.tsx | t("shb.set.helprSub5") | t("shb.set.helprSub")
+ * @mutate src/components/shops/ShopOrderSheet.tsx | tr("shb.ord.helprAbout") | tr("shb.set.helprSub")
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -77,5 +84,51 @@ describe("Shops Helpr delivery: $5 a package (owner 12-03)", () => {
     const raise = body("declutter_delivery_raise_paid");
     expect(raise.match(/helpr_task_fee_cents_for\(/g)?.length).toBe(2);
     expect(raise).toContain("the raise comes back with what you paid for delivery.");
+  });
+});
+
+describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
+  it("a delivery nobody made gives back the delivery AND its v2 fee share; v1 keeps the delivery price (newest SQL)", () => {
+    const share = body("shop_delivery_refund_cents");
+    expect(share).toMatch(/delivery_price_rule\s*=\s*'v2'\s+THEN\s+o\.delivery_cents\s*\+\s*greatest\(0,\s*o\.premium_cents\s*-\s*\(round\(o\.items_cents\s*\*\s*0\.05\)::integer\s*\+\s*70\)\)/);
+    expect(share).toMatch(/ELSE\s+o\.delivery_cents\s+END/);
+    expect(body("shop_delivery_refund")).toMatch(/VALUES\s*\(o\.id,\s*o\.stripe_payment_intent_id,\s*p_reason,\s*public\.shop_delivery_refund_cents\(o\)\)/);
+    expect(body("shop_delivery_reserved_cents").match(/public\.shop_delivery_refund_cents\(o\)/g)?.length).toBe(2);
+    expect(body("shops_order_cancel_quote").match(/public\.shop_delivery_refund_cents\(o\)/g)?.length).toBe(2);
+    // The TS mirror of the share on a $5 delivery: fee on items + delivery less the items-only fee = 25c on $20.
+    expect(shopHelprBuyerFeeCents(2000, 500) - (Math.round(2000 * 0.05) + 70)).toBe(25);
+  });
+
+  it("the screens that state the price say $5 within 5 miles, in English and Spanish; the old key stays (append-only)", async () => {
+    const { enShopsBrowse } = await import("@/lib/i18n/enShopsBrowse");
+    const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
+    for (const key of ["shb.ord.helprAbout", "shb.set.helprSub5"] as const) {
+      expect(enShopsBrowse[key], key).toMatch(/\$5 within 5 miles/);
+      expect(enShopsBrowse[key], key).toMatch(/\$6 plus \$1\.50 a mile/);
+      expect(enShopsBrowse[key], key).not.toMatch(/\u2014/); // no em dashes
+      expect(esShopsBrowse[key], key).toMatch(/\$5 a menos de 5 millas/);
+      expect(esShopsBrowse[key], key).toMatch(/\$6 más \$1\.50 por milla/);
+    }
+    expect(enShopsBrowse["shb.set.helprSub"]).toBeTruthy();
+    const sheet = readFileSync("src/components/shops/ShopOrderSheet.tsx", "utf8");
+    expect(sheet).toContain('tr("shb.ord.helprAbout")');
+    expect(sheet).not.toMatch(/\$6 plus \$1\.50 a mile, within 50 miles/);
+    expect(readFileSync("src/components/shops/ShopDeliveryPicker.tsx", "utf8")).toContain('t("shb.set.helprSub5")');
+  });
+
+  it("helpr_too_far reads in the member's language (English, then Spanish)", async () => {
+    const { shopsErrorMessage, SHOPS_ERROR_COPY } = await import("./errors");
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
+    expect(SHOPS_ERROR_COPY.helpr_too_far).toBe("Too far for Helpr delivery. Ship it instead.");
+    expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Too far for Helpr delivery. Ship it instead.");
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Muy lejos para entrega Helpr. Mejor envíalo.");
+      expect(esShopsBrowse["shb.err.helprTooFar"]).toBe("Muy lejos para entrega Helpr. Mejor envíalo.");
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

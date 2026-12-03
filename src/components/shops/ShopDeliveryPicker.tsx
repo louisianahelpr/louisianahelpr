@@ -111,7 +111,7 @@ export default function ShopDeliveryPicker({ shopId }: { shopId: string }) {
           <ShopSettingSaved show={save.isSuccess && !unsaved} />
           <div className="space-y-2 border-t border-border pt-3" data-testid="shop-helpr-delivery">
             <p className="text-ds-13 font-semibold">{t("shb.set.helprTitle")}</p>
-            <p className="text-ds-11 text-muted-foreground">{t("shb.set.helprSub")}</p>
+            <p className="text-ds-11 text-muted-foreground">{t("shb.set.helprSub5")}</p>
             <RadioCardList
               label={t("shb.set.helprTitle")}
               options={[

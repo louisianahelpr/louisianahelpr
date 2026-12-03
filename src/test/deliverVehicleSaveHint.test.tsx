@@ -9,6 +9,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const vehicle = vi.hoisted(() => ({ row: null as unknown }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchMyVehicle: async () => vehicle.row,
   saveVehicle: async () => undefined,
   uploadVehiclePhoto: async () => "p",

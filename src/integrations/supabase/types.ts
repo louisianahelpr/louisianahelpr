@@ -21709,6 +21709,7 @@ export type Database = {
         Returns: number
       }
       helpr_go_online: { Args: { p_hours: number; p_lat: number; p_lng: number; p_on: boolean; p_radius_miles: number }; Returns: Json }
+      helpr_my_delivery_strikes: { Args: never; Returns: number }
       helpr_my_route: { Args: { p_lat: number; p_lng: number }; Returns: Json }
       helpr_my_tasks: {
         Args: never

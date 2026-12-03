@@ -22,6 +22,10 @@ export const HELPR_TASK_RPC_ERROR_COPY = {
   helpr_my_tasks: {
     not_authenticated: DC.not_authenticated,
   },
+  // 20261203193644 (FTU-1262): the caller's own delivery strike count on Deliver and the Back out sheet.
+  helpr_my_delivery_strikes: {
+    not_authenticated: DC.not_authenticated,
+  },
   helpr_go_online: {
     account_restricted: DC.account_restricted,
     declutter_strikes_blocked: DC.declutter_strikes_blocked,

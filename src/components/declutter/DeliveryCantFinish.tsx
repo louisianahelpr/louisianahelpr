@@ -16,6 +16,7 @@ import { geocodeAddress } from "@/lib/geocode";
 import {
   buyerChooseAfterCantFinish,
   buyerFixDelivery,
+  fetchMyDeliveryStrikes,
   fetchTaskView,
   markReturned,
   reportCantFinish,
@@ -39,14 +40,19 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
 const NOBODYS_FAULT_REFUND =
   "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.";
 
-const REASONS: { value: CantFinishReason; label: string; then: string }[] = [
-  { value: "wrong_address", label: "The address or pin is wrong", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "cant_get_in", label: "I can't get in", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "nobody_there", label: "Nobody's there and it can't be left", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "wont_fit", label: "It won't fit or isn't safe to leave", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "cant_finish", label: "My vehicle, or I can't finish", then: "You take it back to the seller within 48 hours. You aren't paid, and it's a delivery strike." },
-  { value: "damaged", label: "It got damaged", then: "Louisiana Helpr looks at it and decides. The money stays held until then." },
-  { value: "other", label: "Something else", then: "Louisiana Helpr looks at it and decides. The money stays held until then." },
+/**
+ * The reasons and what each leads to, in the member's language (FTU-1262 / DEC-199, fix queue 12-03 Q1-07: the sheet was
+ * English with one translated sentence after it). Words in enDeclSell/esDeclSell ddv.cf.l.* and ddv.cf.then.*.
+ */
+type ThenKey = "ddv.cf.then.fix" | "ddv.cf.then.cant_finish" | "ddv.cf.then.admin";
+const REASONS: { value: CantFinishReason; then: ThenKey }[] = [
+  { value: "wrong_address", then: "ddv.cf.then.fix" },
+  { value: "cant_get_in", then: "ddv.cf.then.fix" },
+  { value: "nobody_there", then: "ddv.cf.then.fix" },
+  { value: "wont_fit", then: "ddv.cf.then.fix" },
+  { value: "cant_finish", then: "ddv.cf.then.cant_finish" },
+  { value: "damaged", then: "ddv.cf.then.admin" },
+  { value: "other", then: "ddv.cf.then.admin" },
 ];
 
 /**
@@ -57,6 +63,25 @@ const FIX_REASONS = ["wrong_address", "cant_get_in", "nobody_there", "wont_fit"]
 export function stuckReasonLine(v: TaskView, who: string): string | null {
   const r = FIX_REASONS.find((x) => x === v.stuck_reason);
   return r ? t(`ddv.cf.r.${r}`, { who }) : null;
+}
+
+/**
+ * FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): which delivery strike the next one would be, from the Helpr's own count
+ * (helpr_my_delivery_strikes). Shared by the Back out sheet and "My vehicle, or I can't finish".
+ */
+export function nextStrikeLine(current: number): string {
+  const next = current + 1;
+  if (next === 1) return t("ddv.strikeNext1");
+  if (next === 2) return t("ddv.strikeNext2");
+  return t("ddv.strikeNextN", { n: next });
+}
+
+/** The Helpr's own strike count, as the Deliver tab says it. */
+export function strikeCountLine(n: number): string {
+  if (n <= 0) return t("ddv.strikes0");
+  if (n === 1) return t("ddv.strikes1");
+  if (n === 2) return t("ddv.strikes2");
+  return t("ddv.strikesN", { n });
 }
 
 /** The buyer's and the seller's line on the delivery card, while it is reported. */
@@ -125,6 +150,8 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
     onSuccess: () => { setPhoto(null); done(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // FTU-1262: which strike "My vehicle, or I can't finish" would be (a failed read only leaves the count out).
+  const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
   const v = view.data;
   if (!v || v.status !== "picked_up" || v.problem_open) return null;
   const stage = v.stuck_stage ?? null;
@@ -169,22 +196,30 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
       {stage === "retrying" && (
         <p className="text-sm" role="status">The buyer fixed it. Try once more{v.stuck_fix_note ? <>: <span className="font-medium">"{v.stuck_fix_note}"</span></> : ""}.</p>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)}>I can't deliver this</Button>
-      <ConfirmSheet open={asking} title="What's stopping you?" confirmLabel="Send" pending={report.isPending} confirmDisabled={!reason || (needsWords && !note.trim())}
+      <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)}>{t("ddv.cf.cantDeliver")}</Button>
+      <ConfirmSheet open={asking} title={t("ddv.cf.askTitle")} confirmLabel={t("ddv.cf.send")} pending={report.isPending} confirmDisabled={!reason || (needsWords && !note.trim())}
         onConfirm={() => report.mutate()} onClose={() => setAsking(false)} testId="delivery-cant-finish">
         <div className="space-y-2 text-left">
           <fieldset className="space-y-1">
-            <legend className="sr-only">What's stopping you?</legend>
+            <legend className="sr-only">{t("ddv.cf.askTitle")}</legend>
             {REASONS.map((r) => (
               <label key={r.value} className="flex min-h-11 items-center gap-2 text-sm">
                 <NativeRadio
                   name={`${id}-reason`} checked={reason === r.value} onChange={() => setReason(r.value)} />
-                {r.label}
+                {t(`ddv.cf.l.${r.value}`)}
               </label>
             ))}
           </fieldset>
-          {picked && <p className="text-ds-13 text-muted-foreground" data-cant-finish-then="">{picked.then}{picked.value === "cant_finish" ? ` ${t("ddv.strikeLadder")}` : ""}{stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? " This was your one more try, so it goes back to the seller and you're paid for the trip." : ""}</p>}
-          <label htmlFor={`${id}-note`} className="block text-xs font-medium">{needsWords ? "What happened?" : "Anything to add? (optional)"}</label>
+          {picked && (
+            <p className="text-ds-13 text-muted-foreground" data-cant-finish-then="">
+              {[t(picked.then),
+                picked.value === "cant_finish" && strikes.isSuccess ? nextStrikeLine(strikes.data) : null,
+                picked.value === "cant_finish" ? t("ddv.strikeLadder") : null,
+                stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? t("ddv.cf.lastTry") : null,
+              ].filter(Boolean).join(" ")}
+            </p>
+          )}
+          <label htmlFor={`${id}-note`} className="block text-xs font-medium">{needsWords ? t("ddv.cf.whatHappened") : t("ddv.cf.anythingToAdd")}</label>
           <Textarea id={`${id}-note`} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
         </div>
       </ConfirmSheet>

@@ -23,6 +23,8 @@ vi.mock("@/lib/helprTasks/api", async (orig) => ({
   fetchMyTasks: async () => [],
   fetchOpenTasks: async () => [],
   fetchOpenCount: async () => [],
+  // FTU-1262 (fix queue 12-03 Q1-07): the strike count line reads Spanish too.
+  fetchMyDeliveryStrikes: async () => 0,
 }));
 vi.mock("@/lib/declutter/deliveryTip", async (orig) => ({ ...(await orig<object>()), fetchTipsOnMyDeliveries: async () => new Map() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, loading: false }) }));

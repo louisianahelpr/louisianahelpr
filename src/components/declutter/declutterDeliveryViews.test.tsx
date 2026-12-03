@@ -37,6 +37,8 @@ const state = {
   profile: undefined as undefined | Record<string, unknown>,
   offered: [] as string[],
   tips: [] as unknown[],
+  /** helpr_my_delivery_strikes (FTU-1262); null = the read fails. */
+  strikes: 0 as number | null,
   /** helpr_task_pickup_windows (20261028232930): null = not deployed (the free field). */
   sameSlot: null as string | null,
   taskWindows: null as null | { windows: { weekday: number; starts: string; ends: string }[]; latestPickupAt: string | null; earliestPickupAt?: string | null },
@@ -76,6 +78,8 @@ vi.mock("@/hooks/usePayoutSetupPaused", () => ({
   usePayoutSetupBlock: () => (state.setupPaused ? "needs_hire" : null),
 }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => { if (state.strikes === null) throw new Error("boom"); return state.strikes; },
   fetchTaskView: async () => state.view,
   fetchOpenTasks: async () => { if (state.openError) throw state.openError; return state.open; },
   fetchMyTasks: async () => state.mine,
@@ -148,6 +152,7 @@ beforeEach(() => {
   state.profile = undefined;
   state.offered = [];
   state.tips = [];
+  state.strikes = 0;
   state.taskWindows = null;
   state.sameSlot = null;
   vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -535,6 +540,34 @@ describe("DeliverView (the Helpr's screen)", () => {
 
   // AUD31-26: 40 hours before the pickup the sheet says this back-out is free.
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return !Number.isFinite(t) \|\| now > t - 2 * 3_600_000; |   return true;
+  // FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): the Deliver tab says the Helpr's strike count, and a late back-out says
+  // which strike it would be.
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |           null,
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |         {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
+  it("FTU-1262: the strike count on Deliver and in a late Back out sheet", async () => {
+    state.strikes = 1;
+    state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
+      trip_miles: 9, take_home_cents: 2620, pickup_slot_start: "2026-10-20T15:00:00Z", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2000-01-01T15:00:00Z", pickup_address: "1234 Example St" };
+    show(<DeliverView />);
+    expect(await screen.findByText("You have 1 delivery strike. The next one is a final warning.")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Strikes don't go away.");
+  });
+
+  it("FTU-1262: a failed strike read only leaves the count out", async () => {
+    state.strikes = null;
+    state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
+      trip_miles: 9, take_home_cents: 2620, pickup_slot_start: "2026-10-20T15:00:00Z", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2000-01-01T15:00:00Z", pickup_address: "1234 Example St" };
+    show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet.textContent).toContain("unless the seller moved the time. Strikes don't go away.");
+    expect(screen.queryByText(/You have .* delivery strike/)).toBeNull();
+  });
+
   it("AUD31-26: backing out well before the pickup says it costs no strike", async () => {
     state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
       trip_miles: 9, take_home_cents: 2620, pickup_slot_start: new Date(Date.now() + 40 * 3_600_000).toISOString(), payout_status: null }];

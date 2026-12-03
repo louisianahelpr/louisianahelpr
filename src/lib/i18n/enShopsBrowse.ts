@@ -245,6 +245,9 @@ export const enShopsBrowse = {
   "shb.setup.notTakingOrdersBody": "It still needs to add its pickup address. Check back soon.",
   "shb.setup.itemLiveNoPickup": "Your item is live. Add your pickup address so buyers can order it.",
   "shb.setup.addPickup": "Add pickup address",
+  // Social pages (12-03): the shop text and FAQ refusal tails (errors.ts swaps them after the server's reason).
+  "shb.err.shopTextSocialPages": "Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.",
+  "shb.err.faqSocialPages": "Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -104,6 +104,18 @@
       "input": " \t ",
       "url": null,
       "note": "blank clears"
+    },
+    {
+      "kind": "facebook",
+      "input": "@yourshop",
+      "url": "https://www.facebook.com/yourshop",
+      "note": "review 12-03: a Facebook name typed with '@' loses it, like the other boxes"
+    },
+    {
+      "kind": "facebook",
+      "input": "@your.shop",
+      "url": "https://www.facebook.com/your.shop",
+      "note": "a name with '@' may have dots"
     }
   ],
   "refused": [
@@ -190,14 +202,8 @@
     {
       "kind": "instagram",
       "input": "https://www.instagram.com/@yourshop",
-      "error": "link_has_email",
-      "note": "only TikTok's /@handle may carry an '@'"
-    },
-    {
-      "kind": "facebook",
-      "input": "@yourshop",
-      "error": "link_has_email",
-      "note": "Facebook keeps its '@'"
+      "error": "link_bad_instagram",
+      "note": "an '@' opening an Instagram path is not an email; Instagram links have none"
     },
     {
       "kind": "instagram",
@@ -333,6 +339,54 @@
       "kind": "instagram",
       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "error": "link_too_long"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/@yourshop",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: an '@' opening the path is a bad Facebook link, not an email"
+    },
+    {
+      "kind": "instagram",
+      "input": "call_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "instagram",
+      "input": "@text_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "tiktok",
+      "input": "@call_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/me%40gmail.com/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded email)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/225%2D555%2D1234/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded phone)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/225%20555%201234/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded phone with spaces)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/%32%32%35%35%35%35%31%32%33%34/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (every digit encoded)"
     }
   ]
 }

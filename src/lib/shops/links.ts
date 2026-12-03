@@ -52,8 +52,9 @@ export function normalizeShopLink(kind: ShopLinkKind, raw: string | null | undef
   if ([...v].length > SHOP_LINK_MAX) return fail("link_too_long");
   if (/[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/i.test(v)) return fail("link_has_email");
 
+  // Every box loses ONE leading '@' (most people write a Facebook name as "@yourshop" too).
   let wasAt = false;
-  if ((kind === "instagram" || kind === "tiktok") && v.startsWith("@")) {
+  if (v.startsWith("@")) {
     v = v.slice(1);
     wasAt = true;
   }
@@ -72,7 +73,9 @@ export function normalizeShopLink(kind: ShopLinkKind, raw: string | null | undef
   let out: string | null = null;
   let check: string | null = null;
   if (rest !== null) {
-    const atScan = kind === "tiktok" ? rest.replace(/^([^/?#]*)\/@/, "$1/") : rest;
+    // The only '@' allowed opens the path ('/@handle'): TikTok's paths need it; on Instagram or Facebook it falls
+    // to the box's own refusal below, not link_has_email.
+    const atScan = rest.replace(/^([^/?#]*)\/@/, "$1/");
     if (atScan.includes("@")) return fail("link_has_email");
     const auth = /^[^/?#]*/.exec(rest)?.[0] ?? "";
     const path = (/^[^/?#]*([^?#]*)/.exec(rest)?.[1] ?? "").replace(/\/+$/, "");
@@ -97,7 +100,8 @@ export function normalizeShopLink(kind: ShopLinkKind, raw: string | null | undef
         // A numeric profile id: no phone check on it.
         const id = /(?:^|&)id=([0-9]{5,20})(?:&|$)/.exec(query)?.[1];
         if (id) out = `https://www.facebook.com/profile.php?id=${id}`;
-      } else if (/^\/people\/[A-Za-z0-9._%-]{1,80}\/[0-9]{5,20}$/i.test(path)) {
+      } else if (/^\/people\/[A-Za-z0-9._-]{1,80}\/[0-9]{5,20}$/i.test(path)) {
+        // No '%' in the name: a percent-encoded email or phone would pass the '@' and phone checks.
         const [, , name, id] = path.split("/");
         check = name;
         out = `https://www.facebook.com/people/${name}/${id}`;
@@ -109,6 +113,7 @@ export function normalizeShopLink(kind: ShopLinkKind, raw: string | null | undef
     }
   }
   if (out === null) return fail(bad(kind));
-  if (check !== null && /[0-9]([ .()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone");
+  // '_' counts as a separator: it is the natural one in an Instagram or TikTok handle ("call_225_555_1234").
+  if (check !== null && /[0-9]([ ._()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone");
   return { ok: true, url: out };
 }

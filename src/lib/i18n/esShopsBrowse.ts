@@ -238,4 +238,6 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.setup.notTakingOrdersBody": "Todavía necesita agregar su dirección de recogida. Vuelva pronto.",
   "shb.setup.itemLiveNoPickup": "Su artículo está publicado. Agregue su dirección de recogida para que los compradores puedan pedirlo.",
   "shb.setup.addPickup": "Agregar dirección de recogida",
+  "shb.err.shopTextSocialPages": "Deja los teléfonos, correos, sitios web y redes sociales fuera del texto de tu tienda. Agrega tus redes en Redes sociales.",
+  "shb.err.faqSocialPages": "Deja los teléfonos, correos, sitios web y redes sociales fuera de tus preguntas y respuestas. Agrega tus redes en Redes sociales.",
 };

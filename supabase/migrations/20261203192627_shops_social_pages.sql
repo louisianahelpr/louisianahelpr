@@ -12,8 +12,12 @@
 -- (not restated here). What changes:
 --
 --   * shops gains instagram_url, facebook_url, tiktok_url (text NULL, up to 200 characters, canonical https
---     form only). Clients get SELECT on them (like every shops column grant), never UPDATE: the only write path
---     is shops_set_my_links.
+--     form only). Clients get NO grant on them at all, neither SELECT nor UPDATE (a deliberate break from the
+--     build spec's "GRANT SELECT" line, review 12-03): the shops SELECT policy (shop_publicly_visible, newest
+--     20261019042744) never checks paused, so a column grant would hand any member a paused shop's links straight
+--     from the table. Links reach clients only through shops_get_shop and shops_public_shop, which gate on
+--     paused and hidden (the owner reads their own through shops_get_shop). The only write path is
+--     shops_set_my_links.
 --   * shop_link_normalize(kind, raw): IMMUTABLE and pure. Returns the canonical URL, NULL for an empty box, or
 --     raises a code. src/lib/shops/links.ts mirrors it for instant field errors (this function is the authority)
 --     and both run src/test/fixtures/shopLinkCases.json.
@@ -24,7 +28,7 @@
 --     least 3 characters; writes a shop_link_removals row per link taken off, the admin audit row, and tells the
 --     owner (declutter_notify, kind shops_updates).
 --   * shop_link_removals: admin only, RLS on, no client grants.
---   * Reads restated from their newest CREATE: shops_get_shop (20261203154755_shops_custom_only_and_setup),
+--   * Reads restated from their newest CREATE: shops_get_shop (20261203182427_shops_get_shop_takes_orders),
 --     shops_public_shop (20261112210500_shops_public_items_from_price) and shops_admin_reported
 --     (20261105225245_shops_talk_inbox_and_reports; DROP + CREATE, its RETURNS TABLE gains the three links).
 --     A paused or hidden shop shows no links to anyone but its owner.
@@ -51,8 +55,8 @@ ALTER TABLE public.shops ADD COLUMN IF NOT EXISTS tiktok_url text
 COMMENT ON COLUMN public.shops.instagram_url IS 'Social pages: canonical https://www.instagram.com/<handle>. Written only by shops_set_my_links.';
 COMMENT ON COLUMN public.shops.facebook_url IS 'Social pages: canonical https://www.facebook.com/... Written only by shops_set_my_links.';
 COMMENT ON COLUMN public.shops.tiktok_url IS 'Social pages: canonical https://www.tiktok.com/@<handle>. Written only by shops_set_my_links.';
--- SELECT only, like every other shops column grant. Never UPDATE: a direct write is refused by privileges.
-GRANT SELECT (instagram_url, facebook_url, tiktok_url) ON TABLE public.shops TO authenticated;
+-- No client grant on these three columns, on purpose (see the header): not SELECT, because the shops SELECT
+-- policy lets members read paused shops' rows; not UPDATE, so a direct write is refused by privileges.
 GRANT ALL ON TABLE public.shops TO service_role;
 
 -- ---------------------------------------------------------------------------
@@ -93,9 +97,10 @@ BEGIN
   IF v ~* '[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}' THEN
     RAISE EXCEPTION 'link_has_email' USING ERRCODE = '22023', DETAIL = p_kind;
   END IF;
-  -- A bare handle or name becomes its profile link. Instagram and TikTok lose ONE leading '@'; a handle that
-  -- had one may have dots ("@your.shop"); without it, a dot means a web address ("linktr.ee/x"), not a handle.
-  IF p_kind IN ('instagram', 'tiktok') AND left(v, 1) = '@' THEN
+  -- A bare handle or name becomes its profile link. Every box loses ONE leading '@' (most people write a
+  -- Facebook name as "@yourshop" too); a handle that had one may have dots ("@your.shop"); without it, a dot
+  -- means a web address ("linktr.ee/x"), not a handle.
+  IF left(v, 1) = '@' THEN
     v := substr(v, 2);
     v_was_at := true;
   END IF;
@@ -118,8 +123,9 @@ BEGIN
     v_rest := v;
   END IF;
   IF v_rest IS NOT NULL THEN
-    -- The only '@' allowed is the one that opens TikTok's '/@handle' path.
-    IF strpos(CASE WHEN p_kind = 'tiktok' THEN regexp_replace(v_rest, '^([^/?#]*)/@', '\1/') ELSE v_rest END, '@') > 0 THEN
+    -- The only '@' allowed is one that opens the path ('/@handle'). TikTok's paths need it; on Instagram or
+    -- Facebook it is not an email, so it falls to the box's own refusal below (link_bad_instagram/_facebook).
+    IF strpos(regexp_replace(v_rest, '^([^/?#]*)/@', '\1/'), '@') > 0 THEN
       RAISE EXCEPTION 'link_has_email' USING ERRCODE = '22023', DETAIL = p_kind;
     END IF;
     v_auth := COALESCE(substring(v_rest from '^[^/?#]*'), '');
@@ -155,7 +161,9 @@ BEGIN
         IF v_id IS NOT NULL THEN
           v_out := 'https://www.facebook.com/profile.php?id=' || v_id;
         END IF;
-      ELSIF v_path ~* '^/people/[A-Za-z0-9._%-]{1,80}/[0-9]{5,20}$' THEN
+      -- No '%' in the name: a percent-encoded email or phone ('me%40gmail.com', '225%2D555%2D1234') would pass
+      -- the '@' and phone checks. A name with accents can paste its profile.php?id= link instead.
+      ELSIF v_path ~* '^/people/[A-Za-z0-9._-]{1,80}/[0-9]{5,20}$' THEN
         v_name := split_part(v_path, '/', 3);
         v_id := split_part(v_path, '/', 4);
         v_check := v_name;
@@ -176,8 +184,9 @@ BEGIN
       RAISE EXCEPTION 'link_bad_facebook' USING ERRCODE = '22023', DETAIL = p_kind;
     END IF;
   END IF;
-  -- A phone-shaped run (7 or more digits, with - . ( ) or spaces between them) in the handle or name.
-  IF v_check ~ '[0-9]([ .()-]*[0-9]){6,}' THEN
+  -- A phone-shaped run (7 or more digits, with - . _ ( ) or spaces between them) in the handle or name. '_' is
+  -- the natural separator in an Instagram or TikTok handle ('call_225_555_1234').
+  IF v_check ~ '[0-9]([ ._()-]*[0-9]){6,}' THEN
     RAISE EXCEPTION 'link_has_phone' USING ERRCODE = '22023', DETAIL = p_kind;
   END IF;
   RETURN v_out;
@@ -326,7 +335,8 @@ REVOKE ALL ON FUNCTION public.shops_admin_clear_links(uuid, text, text) FROM PUB
 GRANT EXECUTE ON FUNCTION public.shops_admin_clear_links(uuid, text, text) TO authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 6. shops_get_shop, restated from 20261203154755_shops_custom_only_and_setup.sql. NEW: 'links'. The owner
+-- 6. shops_get_shop, restated from 20261203182427_shops_get_shop_takes_orders.sql (keeps SHO-038's
+--    'takes_orders'). NEW: 'links'. The owner
 --    always sees their own (to edit them); anyone else only while the shop is open (not paused, not hidden).
 CREATE OR REPLACE FUNCTION public.shops_get_shop(p_shop_id uuid)
 RETURNS jsonb
@@ -367,6 +377,9 @@ BEGIN
     'offers_quotes', v_s.offers_quotes,
     -- SHO-322 (12-03): buyers can ask for a custom order (switch on, pickup address and an open day).
     'takes_custom', public.shop_takes_custom(v_s.id),
+    -- SHO-038 (12-03): the shop can take an order at all. The same rule as trg_shop_orders_need_pickup_address,
+    -- which refuses every shop_orders insert (downloads too) while the shop has no pickup address.
+    'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),
     'paused', v_s.paused,
     'badges', public.shop_badges(v_s.id),
     'rating', v_rating,

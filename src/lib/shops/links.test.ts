@@ -5,8 +5,10 @@
  * the newest SQL raises, and that no website box exists (owner Q3 no).
  *
  * @mutate src/lib/shops/links.ts | if (onHost(host, HUBS)) return fail("link_hub"); | if (false) return fail("link_hub");
- * @mutate src/lib/shops/links.ts | if (check !== null && /[0-9]([ .()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone"); | if (false) return fail("link_has_phone");
+ * @mutate src/lib/shops/links.ts | if (check !== null && /[0-9]([ ._()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone"); | if (check !== null && /[0-9]([ .()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone");
  * @mutate src/lib/shops/links.ts | else if (/^http:\/\//i.test(v)) return fail("link_https_only"); | else if (false) return fail("link_https_only");
+ * @mutate src/lib/shops/links.ts | } else if (/^\/people\/[A-Za-z0-9._-]{1,80}\/[0-9]{5,20}$/i.test(path)) { | } else if (/^\/people\/[A-Za-z0-9._%-]{1,80}\/[0-9]{5,20}$/i.test(path)) {
+ * @mutate src/lib/shops/links.ts |   if (v.startsWith("@")) { |   if (kind !== "facebook" && v.startsWith("@")) {
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

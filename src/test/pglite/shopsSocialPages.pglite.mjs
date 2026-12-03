@@ -8,8 +8,11 @@
  *
  * Proves: the owner saves links and reads back canonical https links; every case in
  * src/test/fixtures/shopLinkCases.json gets the same answer from shop_link_normalize as from src/lib/shops/links.ts
- * (links.test.ts runs the same file); a member with no shop, anon and a hidden shop are refused; a direct UPDATE of
- * a link column as the owner is refused (SELECT-only column grant); a paused or hidden shop shows no links;
+ * (links.test.ts runs the same file); a member with no shop, anon and a hidden shop are refused; clients have NO
+ * grant on the link columns (review 12-03: the real shops SELECT policy lets members read paused rows, so a column
+ * grant would leak a paused shop's links), so a direct SELECT or UPDATE of one is refused, and a member cannot read
+ * a paused shop's links from the table even though the policy shows them its row; a paused or hidden shop shows no
+ * links through the RPCs; shops_get_shop keeps SHO-038's takes_orders;
  * shops_admin_reported returns the links; shops_admin_clear_links writes shop_link_removals, the audit row and the
  * owner notice, and a non-admin is refused; shop_contact_leak_reason still refuses handles and links in the shop
  * name, about, area, FAQs and items, and chat keeps its own filter; the shop and FAQ refusals carry the new
@@ -18,11 +21,12 @@
  * Real bodies loaded from their newest migrations before this one: shop_text_clean, shop_contact_leak_reason,
  * reject_contact_leak_in_shop(_item), shop_faq_clean_and_check, shop_faqs_check_joined (20261019072541),
  * contact_leak_reason (20261030150556), reject_contact_leak_in_shop_talk (20261105185006), shops_get_shop
- * (20261203154755), shops_public_shop (20261112210500), shops_admin_reported (20261105225245).
+ * (20261203182427), shops_public_shop (20261112210500), shops_admin_reported (20261105225245).
  * Stubbed, and said so: tables cut to the columns read; auth.uid() from a setting; require_feature,
  * is_caller_banned, shops_assert_owner_eligible (refuses a NULL caller), has_role (a user_roles table),
- * shop_visible_to / shop_link_visible / shop_state_ok (hidden and paused rules), shop_owner_rating, shop_badges,
- * shop_takes_custom, shop_review_rating, attach_unconfirmed_email_gate and declutter_notify (records the notice).
+ * shop_visible_to / shop_link_visible / shop_state_ok (hidden and paused rules), shop_publicly_visible (switch on +
+ * shop_state_ok, which like prod never checks paused), shop_owner_rating, shop_badges, shop_takes_custom,
+ * shop_pickup_addresses (cut to shop_id), shop_review_rating, attach_unconfirmed_email_gate and declutter_notify (records the notice).
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
@@ -85,6 +89,10 @@ REVOKE ALL ON TABLE public.shops FROM PUBLIC, anon, authenticated;
 GRANT SELECT (id, owner_id, name, about, category, parishes_served, area_label, storefront, pin_lat, pin_lng,
               offers_selling, offers_quotes, paused, hidden_at, is_seed, created_at, updated_at)
   ON TABLE public.shops TO authenticated;
+-- The real SELECT policy (20261017061155), with shop_publicly_visible as its newest body (20261019042744) reads:
+-- the switch, then shop_state_ok. Neither checks paused, so members read a paused shop's row.
+ALTER TABLE public.shops ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.shop_pickup_addresses (shop_id uuid);
 CREATE TABLE public.shop_follows (shop_id uuid, user_id uuid);
 CREATE TABLE public.shop_hours (shop_id uuid, weekday smallint, opens_local time, closes_local time);
 CREATE TABLE public.shop_photos (id uuid, shop_id uuid, photo_kind text, storage_path text, position integer);
@@ -103,8 +111,14 @@ CREATE FUNCTION public.shop_visible_to(uuid, uuid) RETURNS boolean LANGUAGE sql 
   $f$ SELECT EXISTS (SELECT 1 FROM public.shops s WHERE s.id = $1 AND (s.owner_id = $2 OR s.hidden_at IS NULL)) $f$;
 CREATE FUNCTION public.shop_link_visible(uuid) RETURNS boolean LANGUAGE sql STABLE AS
   $f$ SELECT EXISTS (SELECT 1 FROM public.shops s WHERE s.id = $1 AND s.hidden_at IS NULL AND NOT s.paused) $f$;
-CREATE FUNCTION public.shop_state_ok(uuid) RETURNS boolean LANGUAGE sql STABLE AS
+CREATE FUNCTION public.shop_state_ok(uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS
   $f$ SELECT EXISTS (SELECT 1 FROM public.shops s WHERE s.id = $1 AND s.hidden_at IS NULL) $f$;
+CREATE FUNCTION public.feature_enabled_for(text) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
+CREATE FUNCTION public.shop_publicly_visible(p_shop_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS
+  $f$ SELECT public.feature_enabled_for('shops') AND public.shop_state_ok(p_shop_id) $f$;
+CREATE POLICY "shops: owner or switched-on members read visible" ON public.shops
+  FOR SELECT TO authenticated
+  USING (owner_id = (SELECT auth.uid()) OR public.shop_publicly_visible(id));
 CREATE FUNCTION public.shop_owner_rating(uuid) RETURNS TABLE (rating numeric, review_count integer) LANGUAGE sql AS 'SELECT NULL::numeric, 0';
 CREATE FUNCTION public.shop_review_rating(uuid) RETURNS TABLE (rating numeric, review_count integer) LANGUAGE sql AS 'SELECT NULL::numeric, 0';
 CREATE FUNCTION public.shop_badges(uuid) RETURNS jsonb LANGUAGE sql AS $f$ SELECT '[]'::jsonb $f$;
@@ -117,7 +131,7 @@ const FAQS = "20261019072541_shops_faqs.sql";
 for (const [file, name] of [[FAQS, "shop_text_clean"], ["20261030150556_contact_leak_call_me_spanish.sql", "contact_leak_reason"],
   [FAQS, "shop_contact_leak_reason"], [FAQS, "reject_contact_leak_in_shop"], [FAQS, "reject_contact_leak_in_shop_item"],
   [FAQS, "shop_faq_clean_and_check"], [FAQS, "shop_faqs_check_joined"], ["20261105185006_shops_talk.sql", "reject_contact_leak_in_shop_talk"],
-  ["20261203154755_shops_custom_only_and_setup.sql", "shops_get_shop"], ["20261112210500_shops_public_items_from_price.sql", "shops_public_shop"],
+  ["20261203182427_shops_get_shop_takes_orders.sql", "shops_get_shop"], ["20261112210500_shops_public_items_from_price.sql", "shops_public_shop"],
   ["20261105225245_shops_talk_inbox_and_reports.sql", "shops_admin_reported"]]) {
   await db.exec(fnFrom(file, name));
 }
@@ -135,6 +149,7 @@ CREATE TRIGGER trg_reject_contact_leak_in_shop_talk BEFORE INSERT OR UPDATE ON p
 INSERT INTO public.shops (id, owner_id, name) VALUES ('${SHOP}', '${OWNER}', 'Sweet Bayou Bakes');
 INSERT INTO public.shops (id, owner_id, name, paused) VALUES ('${PAUSED}', '${PAUSED_OWNER}', 'Paused Pralines', true);
 INSERT INTO public.shops (id, owner_id, name, hidden_at, hidden_reason) VALUES ('${HIDDEN}', '${HIDDEN_OWNER}', 'Hidden Gumbo', now(), 'Review');
+INSERT INTO public.shop_pickup_addresses VALUES ('${SHOP}');
 INSERT INTO public.shop_items (id, shop_id, owner_id, title, description) VALUES ('${ITEM}', '${SHOP}', '${OWNER}', 'King cake', 'Fresh daily');
 INSERT INTO public.shop_talks VALUES ('${TALK}', '${SHOP}', '${OTHER}');
 INSERT INTO public.shop_talk_messages (id, talk_id, sender_id, sender_side, body) VALUES ('${MSG}', '${TALK}', '${OTHER}', 'buyer', 'Is it ready?');
@@ -187,11 +202,13 @@ await sec(async () => {
   check(!saved.error && saved.rows[0].r.instagram === "https://www.instagram.com/sweetbayou"
     && saved.rows[0].r.facebook === "https://www.facebook.com/sweetbayoubakes" && saved.rows[0].r.tiktok === "https://www.tiktok.com/@sweetbayou",
     "shops_set_my_links stores and returns the canonical https links", saved.error ?? JSON.stringify(saved.rows?.[0]?.r));
-  const read = await tryQ(`SELECT instagram_url, facebook_url, tiktok_url FROM public.shops WHERE id = '${SHOP}'`);
-  check(!read.error && read.rows[0].instagram_url === "https://www.instagram.com/sweetbayou", "the owner reads the link columns (SELECT grant)", read.error);
+  // No SELECT grant on the link columns (review 12-03): even the owner reads them only through shops_get_shop.
+  const read = await tryQ(`SELECT instagram_url FROM public.shops WHERE id = '${SHOP}'`);
+  check(/permission denied/.test(read.error ?? ""), "no client grant: SELECT instagram_url FROM shops is refused, even for the owner", read.error ?? JSON.stringify(read.rows));
   const mine = await tryQ(`SELECT public.shops_get_shop('${SHOP}') AS s`);
   check(mine.rows?.[0]?.s?.links?.tiktok === "https://www.tiktok.com/@sweetbayou", "shops_get_shop gives the owner their links", mine.error ?? JSON.stringify(mine.rows?.[0]?.s?.links));
   check(mine.rows?.[0]?.s?.links && !("website" in mine.rows[0].s.links), "shops_get_shop links carry no website key (Q3 no)");
+  check(mine.rows?.[0]?.s?.takes_orders === true, "shops_get_shop keeps SHO-038's takes_orders (true with a pickup address)", JSON.stringify(mine.rows?.[0]?.s?.takes_orders));
   // A refused box saves nothing (all three in one write).
   const badSave = await tryQ("SELECT public.shops_set_my_links('@newname', 'https://linktr.ee/x', NULL) AS r");
   await su();
@@ -231,6 +248,13 @@ await sec(async () => {
   check(open?.links?.instagram === "https://www.instagram.com/sweetbayou", "shops_get_shop shows an open shop's links to a member", JSON.stringify(open?.links));
   const pausedMember = (await tryQ(`SELECT public.shops_get_shop('${PAUSED}') AS s`)).rows?.[0]?.s;
   check(pausedMember && pausedMember.links === null, "shops_get_shop: a paused shop shows a member no links", JSON.stringify(pausedMember?.links));
+  check(pausedMember?.takes_orders === false, "shops_get_shop: takes_orders is false with no pickup address (SHO-038)", JSON.stringify(pausedMember?.takes_orders));
+  // Straight from the table, under the real policy: the member sees the paused shop's row (the policy never checks
+  // paused), but not its links, because no client grant covers those columns.
+  const pausedRow = await tryQ(`SELECT name FROM public.shops WHERE id = '${PAUSED}'`);
+  check(pausedRow.rows?.length === 1, "control: the shops SELECT policy shows a member a paused shop's row", pausedRow.error ?? JSON.stringify(pausedRow.rows));
+  const pausedLinks = await tryQ(`SELECT instagram_url, facebook_url, tiktok_url FROM public.shops WHERE paused`);
+  check(/permission denied/.test(pausedLinks.error ?? ""), "a member cannot read a paused shop's link columns from the table", pausedLinks.error ?? JSON.stringify(pausedLinks.rows));
   const pubOpen = (await tryQ(`SELECT public.shops_public_shop('${SHOP}') AS s`)).rows?.[0]?.s;
   check(pubOpen?.links?.facebook === "https://www.facebook.com/sweetbayoubakes", "shops_public_shop shows an open shop's links", JSON.stringify(pubOpen?.links));
   const pubPaused = (await tryQ(`SELECT public.shops_public_shop('${PAUSED}') AS s`)).rows?.[0]?.s;

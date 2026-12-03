@@ -2,7 +2,7 @@ import { isHelprCancelCopy } from "./helprCancelCopy";
 
 export type QuickAction = { label: string; href: string };
 
-type Row = { type: string; title: string; message: string };
+type Row = { type: string; title: string; message: string; job_id?: string | null };
 
 /**
  * The bell row's inline quick-action pill, if it earns one. Only actionable types get one, so chat, review and
@@ -16,9 +16,13 @@ type Row = { type: string; title: string; message: string };
  * cancelled", and an auto-cancel. Every other cancel row gets "View" when it knows where to go.
  *
  * MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
+ *
+ * FTU-0496 (audit 12-03): the pill reads "Post again" and opens the job already filled in (/post-job?rebook=<id>,
+ * the same prefill the "Finish posting your job" notice uses), not a blank form.
  */
-export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null): QuickAction | null {
-  if (n.type === "expired") return { label: "Repost", href: "/post-job" };
+export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null, postAgainLabel = "Post again"): QuickAction | null {
+  const postAgain = (): QuickAction => ({ label: postAgainLabel, href: n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job" });
+  if (n.type === "expired") return postAgain();
   const cancelled = n.title.toLowerCase().includes("cancelled") || n.message.toLowerCase().includes("cancelled");
   if (!cancelled && !n.message.toLowerCase().includes("auto-cancel")) return null;
   if (isHelprCancelCopy(n)) {
@@ -28,7 +32,7 @@ export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => str
     return to ? { label: "View", href: to } : null;
   }
   if (n.title === "Your Helpr cancelled" || n.message.toLowerCase().includes("auto-cancel")) {
-    return { label: "Repost", href: "/post-job" };
+    return postAgain();
   }
   if (n.type === "warning" || n.type === "job_update") {
     const to = destinationOf(n);

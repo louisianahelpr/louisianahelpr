@@ -24,6 +24,7 @@ import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
+import { posterJobsWithManyThreads } from "./posterJobsWithManyThreads";
 import { HiddenUnreadBar } from "./HiddenUnreadBar";
 import { pinnedKey } from "@/lib/pinnedConversations";
 import type { Conversation } from "./types";
@@ -152,6 +153,8 @@ export function ConversationListBody({
   const nothingToList = noTabMatches && orderTalkRows.length === 0;
   const nothingFound = noSearchMatches && orderTalkRows.length === 0;
   const items = mixInboxItems(filteredConversations, orderTalkRows, pinnedSetForRender);
+  // FTU-0466 (audit 12-03): jobs the viewer posted that have more than one thread here (several applicants).
+  const sharedJobIds = posterJobsWithManyThreads(filteredConversations);
   return (
     <>
           {/* NO horizontal padding on these two branches. EmptyState/ErrorState
@@ -479,7 +482,8 @@ export function ConversationListBody({
                           selected={selected}
                           onToggleSelect={() => toggleSelect(c)}
                           pinned={pinned}
-                          trailing={restore ?? (isWebDesktop && !selectMode && !c.teamThread ? <ConversationRowMenu convo={c} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} /> : undefined)}
+                          sharedJob={!!c.jobId && sharedJobIds.has(c.jobId)}
+                          trailing={restore ?? (isWebDesktop && !selectMode && !c.teamThread ? <ConversationRowMenu convo={c} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} isPinned={pinned} onTogglePin={c.otherUserId === null ? undefined : handleTogglePin} /> : undefined)}
                         />
                       );
                       // Swipe gestures (archive / pin) are inert in select mode, and meaningless in the Recently

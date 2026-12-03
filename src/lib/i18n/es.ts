@@ -136,7 +136,7 @@ export const es: Record<MsgKey, string> = {
   "chat.emptyTitle": "Aún no tiene mensajes",
   "chat.browseJobs": "Ver trabajos",
   "chat.cancelSelection": "Cancelar la selección",
-  "chat.whatNext": "¿Qué desea hacer?",
+  "chat.whatNext": "Opciones del mensaje",
   "chat.reply": "Responder",
   "chat.copy": "Copiar",
   "chat.edit": "Editar",
@@ -828,4 +828,5 @@ export const es: Record<MsgKey, string> = {
   "jobs.linkJobGone": "Ese trabajo ya no está abierto.",
   "jobs.linkJobLoadFailed": "No pudimos abrir ese trabajo. Revise su conexión e intente de nuevo.",
   "postJob.ret.bankTabTitle": "Pago bancario en camino | Helpr",
+  "postJob.gift.useHere": "Usarla en este trabajo",
 };

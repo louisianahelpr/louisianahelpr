@@ -4,9 +4,9 @@
  * src/test/pglite/openJobEditTellsApplicants.pglite.mjs. This pins the trigger the migrations leave, its rules,
  * and the poster's words.
  */
-// @mutate supabase/migrations/20261021111723_open_job_edit_tells_applicants.sql |   IF OLD.last_edit_notice_at > now() - interval '1 hour' AND OLD.last_edit_notice_at <= now() THEN |   IF false THEN
-// @mutate supabase/migrations/20261021111723_open_job_edit_tells_applicants.sql |     NEW.last_edit_notice_at := OLD.last_edit_notice_at;\n |
-// @mutate supabase/migrations/20261021111723_open_job_edit_tells_applicants.sql |     RAISE EXCEPTION 'category_locked_after_applications' |     RAISE NOTICE 'category_locked_after_applications'
+// @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |   IF OLD.last_edit_notice_at > now() - interval '1 hour' AND OLD.last_edit_notice_at <= now() THEN |   IF false THEN
+// @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |     NEW.last_edit_notice_at := OLD.last_edit_notice_at;\n |
+// @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |     RAISE EXCEPTION 'category_locked_after_applications' |     RAISE NOTICE 'category_locked_after_applications'
 // @mutate src/pages/posts/EditJobDialog.tsx | disabled={hasHelper \|\| hasApplicants}> | disabled={hasHelper}>
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

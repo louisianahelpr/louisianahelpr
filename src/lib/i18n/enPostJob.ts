@@ -268,6 +268,7 @@ export const enPostJob = {
   "postJob.m.saveCardHoldLabel": "Use this card next time",
   "postJob.m.saveCardHold": "Stripe keeps this card on file for this job, so it can be charged when you hire. Turn this on to also use it for your next checkout.",
   "postJob.ret.bankTabTitle": "Bank payment on its way | Helpr",
+  "postJob.gift.useHere": "Use it on this job",
 } as const;
 
 addEnglish(enPostJob);

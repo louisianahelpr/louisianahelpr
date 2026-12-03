@@ -3,7 +3,8 @@
  * createRoot), only for a signed-out /browse visit, never longer than SHELL_MAX_MS, and DashboardGuest removes them
  * once its own feed has settled. One id across the renderer, the hand-off and the page.
  *
- * @mutate src/boot/browseShellHandoff.ts |   if (path !== "/browse" \|\| signedIn \|\| filteredEmpty) { |   if (path !== "/browse" \|\| filteredEmpty) {
+ * @mutate src/boot/browseShellHandoff.ts |   if (path !== "/browse" \|\| signedIn \|\| filteredEmpty \|\| startsSpanish(doc)) { |   if (path !== "/browse" \|\| filteredEmpty \|\| startsSpanish(doc)) {
+ * @mutate src/boot/browseShellHandoff.ts | \|\| filteredEmpty \|\| startsSpanish(doc)) { | \|\| filteredEmpty) {
  * @mutate src/boot/browseShellHandoff.ts |   const filteredEmpty = el.hasAttribute("data-shell-empty") && search !== "" && search !== "?"; |   const filteredEmpty = false;
  * @mutate src/boot/browseShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
  * @mutate src/boot/browseShellHandoff.ts |   setTimeout(() => el.remove(), SHELL_MAX_MS); |   void SHELL_MAX_MS;
@@ -59,6 +60,23 @@ describe("adoptBrowseShell", () => {
     page();
     adoptBrowseShell("/browse", false, document, "?cat=moving");
     expect(shell()?.parentElement).toBe(document.body);
+  });
+  it("review 12-03: an app that starts in Spanish gets no English overlay (saved choice first, else the browser's language)", () => {
+    const lang = vi.spyOn(window.navigator, "language", "get");
+    const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", false], ["es", "en-US", false], ["en", "es-MX", true]];
+    try {
+      for (const [saved, browser, kept] of cases) {
+        if (saved) localStorage.setItem("helpr_lang", saved); else localStorage.removeItem("helpr_lang");
+        lang.mockReturnValue(browser);
+        page();
+        adoptBrowseShell("/browse", false);
+        expect(shell()?.parentElement ?? null, `${saved} ${browser}`).toBe(kept ? document.body : null);
+      }
+    } finally {
+      localStorage.removeItem("helpr_lang");
+      lang.mockRestore();
+    }
+    expect(cases.length).toBeGreaterThan(3);
   });
   it("main.tsx adopts before the first createRoot, with the boot token probe", () => {
     const main = blankComments(readFileSync("src/main.tsx", "utf8"));

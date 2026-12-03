@@ -16,6 +16,7 @@
  * @mutate src/components/dashboard/JobActiveFilters.tsx |   if (category) pills.push | if (category && false) pills.push
  * @mutate src/components/dashboard/JobActiveFilters.tsx | isJobCategoryGroupId(value) ? `postJob.group.${value}` : `jc.${value}` | `postJob.group.${value}`
  * @mutate src/pages/home/GuestAuthActions.tsx |         to="/gift-guides" |         to="/browse"
+ * @mutate src/pages/home/GuestAuthActions.tsx | focus-visible:ring-ring group-has-[[data-search-open]]/top:hidden" | focus-visible:ring-ring"
  * @mutate src/components/sections/AppTopBar.tsx |       {guestBar && ( |       {false && (
  * @mutate src/components/dashboard/JobCard.tsx |           {!isGuest && ( |           {(
  * @mutate src/components/job/cardGeometry.ts | export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-10 h-10 | export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-12 h-12
@@ -141,6 +142,13 @@ describe("2. the app's signed-out top bar has the gift guides", () => {
     fireEvent.click(screen.getByRole("button", { name: "Join / Log in" }));
     expect(signup).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Log in")).toBeNull();
+  });
+
+  it("first launch 12-03 (spec section 12): Join reads 13px from 360px; the gift and Join hide while search is open", () => {
+    render(<MemoryRouter><GuestAuthActions onSignup={vi.fn()} /></MemoryRouter>);
+    const join = screen.getByTestId("top-bar-join");
+    expect(join.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-11", "min-[360px]:text-ds-13", "group-has-[[data-search-open]]/top:hidden"]));
+    expect(screen.getByTestId("top-bar-gift-guides").className.split(/\s+/)).toContain("group-has-[[data-search-open]]/top:hidden");
   });
 
   it("AppTopBar draws them on its signed-out bar", () => {

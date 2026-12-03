@@ -19,7 +19,7 @@
  * @mutate src/components/dashboard/JobCard.tsx | <MapPin className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} /> | {!row && <MapPin className="w-2.5 h-2.5 shrink-0" />}
  * @mutate src/components/dashboard/JobCard.tsx | {!row && job.date_needed && timeLabel && <span | {job.date_needed && timeLabel && <span
  * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans whitespace-nowrap sm:hidden">{jobDayLabelShort(job)}</span> | <span className="font-sans whitespace-nowrap sm:hidden">{jobDayLabel(job)}</span>
- * @mutate src/lib/browseShellCards.mjs | <span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">${SHELL_PIN_SVG} | <span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">
+ * @mutate src/lib/browseShellCards.mjs | <span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">${SHELL_PIN_SVG} | <span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">
  * @mutate src/components/job/JobCategoryTab.tsx |       style={tinted ? { color: jobCategoryTint(category).color } : undefined} |       style={undefined}
  */
 import { readFileSync } from "node:fs";

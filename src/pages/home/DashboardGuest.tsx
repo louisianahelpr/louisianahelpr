@@ -35,9 +35,17 @@ const BrowseMap = lazy(() =>
 // loadModule: a prevented preload (recovery reload) answers null, and the tap waits on untilReload() instead of throwing.
 const loadGuestJobPreview = () => loadModule(() => import("@/components/dashboard/GuestJobPreview"));
 const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { default: m.GuestJobPreview } : untilReload())));
+// First launch 12-03: the end of the list (end card + text "How it works") loads after the list is on screen, so it
+// stays out of the first-screen chunk. optionalLazy (review 12-03): a failed load of this extra draws nothing instead of
+// replacing the whole page (job list included) with the error screen; loadModule, as the loader above. Guard: src/test/firstLaunchPolish1203.test.tsx.
+const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
+const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
+const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { optionalLazy } from "@/lib/optionalLazy";
+import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -46,6 +54,8 @@ import { signupUrlFor, NOTIFY_SIGNUP_URL, guestLogInUrl } from "@/lib/jobIntent"
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
+import { SectionAddLink } from "@/components/sections/SectionAddLink";
+import { GuestIntro } from "@/components/sections/GuestIntro";
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -59,6 +69,12 @@ import { useGuestPosterEnrichment } from "./useGuestPosterEnrichment";
 import { useGuestSessionCheck } from "./useGuestSessionCheck";
 import { useGuestJobSheet } from "./useGuestJobSheet";
 
+/** Calls onMount once it is drawn: inside a Suspense beside a lazy part, it says when that part is on screen. */
+function OnMount({ onMount }: { onMount: () => void }) {
+  useEffect(onMount, [onMount]);
+  return null;
+}
+
 /**
  * DashboardGuest — read-only "browse" view shown to logged-out visitors,
  * reached natively (the iOS/Android app's guest home) and on the web at
@@ -68,65 +84,22 @@ import { useGuestJobSheet } from "./useGuestJobSheet";
  * phone web == native app). `appLook` is every screen but the wide desktop browser (useIsWebDesktop), the same axis
  * PublicLayout's `phoneAppChrome` uses for Legal/Help/Support. Guard: src/test/oneLookPhoneAndApp1129.test.tsx.
  *
- *   - Phone web and the app: the in-app dashboard chrome (PageScaffold's two-card layout —
- *     greeting card on top, Browse Tasks card extending to the viewport
- *     bottom) so a guest inside the app sees the actual marketplace surface,
- *     not marketing chrome it can't be part of yet.
- *   - Desktop web: `PublicLayout` — the SAME shell as /legal, /help and /support on desktop
- *     (marketing Navbar with its own Log in / Get Started, and the site
- *     Footer with Company/Legal links). A signed-out visitor landing on
- *     /browse in a browser was getting the app's fixed-viewport dashboard
- *     frame with no footer and no way back to the rest of the site — the
- *     one guest-reachable page that didn't look like it belonged to the same
- *     site as Terms/Rules/Privacy.
+ *   - Phone web and the app: the in-app dashboard chrome (PageScaffold, AppTopBar), so a guest sees the actual
+ *     marketplace surface, not marketing chrome it can't be part of yet.
+ *   - Desktop web: PublicHeaderPage, the SAME shell as /legal, /help and /support (marketing Navbar, site Footer):
+ *     the app's fixed-viewport frame there had no footer and no way back to the rest of the site.
  *
- * Every interactive action still routes to /signup so Apple's "preview
- * before signup" requirement is met without exposing private data.
- *
- * Lives parallel to Dashboard.tsx because Dashboard pervasively assumes
- * an authenticated user (Supabase calls scoped by user.id, approval
- * gating, stripe checks). Sharing layout, not logic, is the cleanest
- * boundary — and the Browse toolbar itself is the SAME component the
- * authenticated dashboard renders (BrowseTasksToolbar driven by
- * useDashboardFilters), so the category picker, the active-filter chip row
- * and the feed itself behave identically. SavedSearches is internally gated
- * on a signed-in user, so it correctly stays hidden for guests.
- *
- * On native, the chrome matches Home too: a brand row — emblem, then
- * "Log in" / "Join free" where Home puts its live-job pill and its bell.
- * There is no app bar. The one deliberate difference from Home is that this
- * row carries NO search or filter icons (see the DashboardTitleBar comment
- * below); Home does. On web, search/filters live in PageHeader's
- * `titleActions` instead — Navbar already owns the brand row and the auth
- * actions there.
+ * Every interactive action routes to /signup (Apple's "preview before signup", no private data). It lives beside
+ * Dashboard.tsx because Dashboard assumes a signed-in user throughout; the Browse toolbar is the SAME component
+ * (BrowseTasksToolbar on useDashboardFilters), so filters and feed behave identically (SavedSearches hides itself).
  */
 
 /**
- * The guest feed's card grid — ONE constant so the loading skeletons and the
- * loaded cards cannot drift out of shape (they did not share a class before,
- * and a skeleton that lays out differently from what replaces it is a
- * guaranteed layout shift the moment the query lands).
- *
- * Two columns from `md` up, matching /jobs (Jobs.tsx renders
- * `grid grid-cols-1 md:grid-cols-2 gap-4`, CARDS_PER_ROW = 2). V9 of the
- * 2026-08-24 visual audit: the two guest browse surfaces rendered the SAME
- * JobCard differently — /jobs in a 2-col grid, /browse as a full-width
- * single-column stack that stranded one narrow column in a wide panel on
- * desktop. The panel really is wide here: PageScaffold's `narrow` column is
- * `max-w-xl ds-desktop-wide`, and `ds-desktop-wide` lifts the cap to
- * `max-width: none` on web-desktop AND in the ≥768 tablet/native band
- * (index.css), so above `md` there was always room for two.
- *
- * `md`, not `lg`, is deliberate and is what makes the two surfaces actually
- * agree: /jobs is web-only (it redirects native visitors here — see the
- * Capacitor guard in Jobs.tsx), so 768–1023px is a band where BOTH are
- * reachable in a browser. Breaking to two columns at `lg` would have left
- * /jobs at two columns and /browse at one across that whole band — the same
- * finding, one breakpoint further along.
- *
- * The mobile rendering is untouched: below `md` this is a single column at
- * the shared 12px `gap-list` pitch (Q213a). Only at `md`+ does it widen to /jobs'
- * `gap-4`, which is the gutter a two-column layout needs.
+ * The guest feed's card grid: ONE constant, so the loading skeletons and the loaded cards cannot drift out of shape (a
+ * skeleton laid out unlike what replaces it is a layout shift the moment the query lands). Two columns from `md` up,
+ * matching /jobs (V9, visual audit 2026-08-24: /browse stranded one narrow column in a panel `ds-desktop-wide` makes
+ * wide). `md`, not `lg`: /jobs is web-only, so 768-1023px is a band where both are reachable and must agree. Below `md`
+ * one column at the shared 12px `gap-list` pitch (Q213a); `gap-4` only for two columns.
  */
 // Defined beside GuestBrowseSkeleton so the chunk-load placeholder lays its
 // bones out on the very grid the cards land on (Q169).
@@ -150,24 +123,10 @@ const DashboardGuest = () => {
   const appLook = !useIsWebDesktop();
 
   // Public open-jobs feed — no auth required (open_jobs_browse view is RLS-public).
-  // TWO queries, deliberately, not one.
-  //
-  // This used to be a single queryFn that awaited the job list and THEN awaited
-  // poster names + rating stats before resolving — so `isLoading` stayed true
-  // for the whole chain and the feed showed a skeleton until every request had
-  // landed. Measured on production: the page painted at 244ms, the job list
-  // arrived at ~1.3s, and the cards did not appear until ~2.3s. That last
-  // second bought nothing the card actually renders.
-  //
-  // JobCard reads exactly ONE enrichment field — the rating badge, and only
-  // when reviewCount > 0. posterName/posterAvatarUrl are not rendered on this
-  // surface at all. So the cards are complete without the second request, and
-  // waiting on it was pure dead time.
-  //
-  // Split, the enrichment starts the moment the list lands, and the list waits
-  // for it for at most ARRIVAL_CAP_MS (see `feedReady` below, Q169) rather than
-  // for the whole chain. Every enrichment field is optional on EnrichedJob and
-  // the card already hides the signals when they are absent.
+  // TWO queries, deliberately, not one. One queryFn that awaited the list THEN poster names + rating stats kept the
+  // skeleton up for the whole chain (prod: paint 244ms, list ~1.3s, cards ~2.3s), for nothing a guest card renders but
+  // the rating badge (reviewCount > 0). Split, the enrichment starts when the list lands, and the list waits for it at
+  // most ARRIVAL_CAP_MS (`feedReady`, Q169); every enrichment field is optional and the card hides absent signals.
   const {
     data: baseJobs = [],
     status: jobsStatus,
@@ -190,23 +149,10 @@ const DashboardGuest = () => {
   const phase = feedPhase({ status: jobsStatus, fetchStatus: jobsFetchStatus }, online);
   const feedReady = useArrivalGate(phase === "ready" || phase === "error", enrichmentSettled);
 
-  // Same filter engine the authenticated dashboard uses — search, category,
-  // budget range, location radius, expiry, sort. Guests pass no user /
-  // profile / availability.
-  //
-  // Guests now WAIT THE FULL 20 MINUTES, like any other free viewer.
-  // This call used to pass `earlyAccessExempt: true`, on the reasoning that a
-  // conversion preview shouldn't impose a subscriber perk's delay on someone
-  // evaluating signup. That exemption was the bypass: Early Access is sold as
-  // "see new jobs before non-subscribers", and a free member could sign out —
-  // or just open a private window — and read the same early jobs for nothing.
-  // A perk anyone can have by clicking Log out is not a perk. Owner decided on
-  // 2026-09-01: guest 20 min, free 20 min, Basic 15, Pro 10, Elite 0.
-  //
-  // The flag is gone entirely rather than left passing `false`: it is enforced
-  // server-side now (`public.early_access_cutoff()`), so a client flag could
-  // not have re-granted the exemption anyway, and a no-op prop that reads as
-  // live is exactly the failure mode this codebase keeps hitting.
+  // Same filter engine the authenticated dashboard uses (search, category, budget, radius, expiry, sort); guests pass no
+  // user, profile or availability. Guests WAIT THE FULL 20 MINUTES like any free viewer (owner 2026-09-01: guest 20,
+  // free 20, Basic 15, Pro 10, Elite 0): the old `earlyAccessExempt: true` let anyone read early jobs by logging out.
+  // The flag is gone, not passed `false`: public.early_access_cutoff() enforces it server-side.
   const filters = useDashboardFilters({
     allJobs: jobs,
     userId: undefined,
@@ -249,6 +195,29 @@ const DashboardGuest = () => {
   // Dashboard does — the sheet is rendered by BrowseTasksToolbar, a different
   // component, so the two are joined by this ref.
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const [endDrawn, setEndDrawn] = useState(false);
+  const markEndDrawn = useCallback(() => setEndDrawn(true), []);
+  // Review 12-03: the end's chunk starts as soon as the feed is in, whatever it holds, so a later change of filter
+  // (filtered-to-nothing, then cleared) finds it loaded. The footer below also stays once it has shown.
+  useEffect(() => { if (feedReady) void loadGuestListEnd().catch(() => { /* optionalLazy reports a failed load */ }); }, [feedReady]);
+  const [footerShown, setFooterShown] = useState(false);
+  // Settled = whatever replaces the loading bones is on screen: the list, the
+  // empty state, the error state or the offline notice.
+  const feedSettled = feedReady || phase === "offline-empty";
+  // First launch 12-03: the list's end (GuestListEnd, or "How it works" under zero jobs) is lazy, so on the web the
+  // footer also waits for it: a footer drawn first and then pushed down by the end would be a layout shift. Only in the
+  // list view: the map view draws no end, so waiting there would keep the footer away for good.
+  const endExpected = view === "list" && feedReady && !isError && phase === "ready" && (filters.filteredJobs.length > 0 || !filters.hasFilters);
+  const footerNow = feedSettled && (!endExpected || endDrawn);
+  // Latched (review 12-03): once shown, a filter change that waits on the end's chunk does not take the footer away.
+  useEffect(() => { if (footerNow) setFooterShown(true); }, [footerNow]);
+  // Review 12-03: line 2 ("Each price is what the job pays. Tap one for details.") points at prices, so it is held
+  // invisible (its 19px kept: nothing moves) while no job is listed: zero jobs, filtered to nothing, error, offline.
+  const hidePriceLine = phase === "offline-empty" || (feedReady && filters.filteredJobs.length === 0);
+  // Review 12-03 (if Declutter is ever closed): the zero-jobs "Browse Declutter while you wait" asks the same answer the
+  // Jobs | Declutter switch does (one shared query), in the app look only, as the switch does (desktop makes no new request).
+  const sectionsOpen = useSectionsOpen(appLook);
+  const declutterClosed = appLook && sectionsOpen.settled && !sectionsOpen.open?.has("declutter");
 
   // Pull-to-refresh: re-runs the guestDashboardJobs query so swiping down on
   // the empty-state / list surface fetches fresh open_jobs_browse rows.
@@ -278,14 +247,27 @@ const DashboardGuest = () => {
   // in each shell's header below. `user={null}` keeps SavedSearches hidden
   // for guests. Identical on both shells; only the surrounding chrome
   // differs.
+  // "+ Post a job"; below 360px "+ Post a job" / "+ Publicar" (the Spanish full label does not fit a 320 row).
+  // Bigger text (html.senior-mode, review 12-03): the short label at every width, or the Spanish row runs off the right edge.
+  const postJobLabel = (
+    <>
+      <span className="min-[360px]:hidden [.senior-mode_&]:!inline">{wordInLang("pub.guest.postShort", "Post a job")}</span>
+      <span className="hidden min-[360px]:inline [.senior-mode_&]:!hidden">{wordInLang("cs.postJob", "Post a job")}</span>
+    </>
+  );
   const toolbar = (
     <>
     {/* M13 (iOS audit 11-16): the visible "Jobs | Declutter" switch, the same one guest Declutter starts with. Polish
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
-        header row there; only the app's guest screen (no site bar) keeps them. */}
-    {appLook && <GuestSectionSwitch at="jobs" className="mb-2" />}
+        header row there; only the app's guest screen (no site bar) keeps them. First launch 12-03: underline tabs, 4px
+        under the bar (the scaffold's tightPanelGap, the members' gap), with "+ Post a job" at the row's end (someone who came to hire has a way in; /post-job allows a guest). */}
+    {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />}
     {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
-    {appLook && <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />}
+    {/* Review 12-03: the chip row owns its 8px under the tab row's hairline (design rule 5); nothing when no category is on. */}
+    {appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} /></div>}
+    {/* First launch 12-03: the intro sentence under the "Jobs" title on the web, above the count row. */}
+    {/* Visual check 12-03: "Each price is what the job pays." is held invisible at zero jobs here too, as on a phone. */}
+    {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
       countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}
@@ -349,10 +331,9 @@ const DashboardGuest = () => {
   // Web: no screen-tall reserve (Q1312: it left a big blank gap above the
   // footer). The Footer waits for the feed instead (the page's footer prop is feedSettled):
   // a footer first painted under settled content is a new node, not a shift.
-  const emptyWrapperClass = appLook ? "flex-1 min-h-full flex" : "flex";
-  // Settled = whatever replaces the loading bones is on screen: the list, the
-  // empty state, the error state or the offline notice.
-  const feedSettled = feedReady || phase === "offline-empty";
+  // First launch 12-03: a column, so the zero-jobs state and the "How it works" under it stack (in the app look with no
+  // stray scroll: min-h-full is gone).
+  const emptyWrapperClass = appLook ? "flex-1 flex flex-col" : "flex flex-col";
 
   const feedList = (
     <>
@@ -414,6 +395,9 @@ const DashboardGuest = () => {
           ) : (
           <EmptyState
             icon={Search}
+            // Review 12-03 (design rule 5): in the app look "How it works" follows the zero-jobs state and carries the
+            // bottom clearance itself, so the state is the bare look (the dock's layout without its bottom padding).
+            variant={appLook && !filters.hasFilters ? "bare" : undefined}
             title={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).title
@@ -434,11 +418,17 @@ const DashboardGuest = () => {
                 onClearFilters={filters.clearFilters}
                 clearLabel={browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).clearLabel}
                 onNotify={() => navigate(NOTIFY_SIGNUP_URL)}
-                onHire={() => navigate("/post-job")}
-                onDeclutter={() => navigate("/declutter")}
+                onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}
               />
             }
           />
+          )}
+          {/* First launch 12-03: zero jobs (no filter, no error) still says how it works; filtered-to-nothing does not. */}
+          {!isError && !filters.hasFilters && (
+            /* In the app look it is the scroller's last child, so it carries the list's bottom clearance (home indicator). */
+            <div className={appLook ? feedBottomClass : undefined}>
+              <Suspense fallback={null}><GuestHowItWorks at="jobs" links={appLook} /><OnMount onMount={markEndDrawn} /></Suspense>
+            </div>
           )}
         </div>
         );
@@ -465,6 +455,11 @@ const DashboardGuest = () => {
               index={idx}
             />
           ))}
+          {/* First launch 12-03: the end card and "How it works" (both columns wide on desktop). */}
+          <Suspense fallback={null}>
+            <GuestListEnd filters={filters} readCount={baseJobs.length} links={appLook} />
+            <OnMount onMount={markEndDrawn} />
+          </Suspense>
         </div>
       )}
     </>
@@ -478,20 +473,17 @@ const DashboardGuest = () => {
 
   if (appLook) {
     return (
-      /* Bottom clearance uses the `pb-safe-nav` token, never a hardcoded 96px.
-         The token resolves to
-         `calc(safe-area-bottom + var(--bottom-nav-h, 96px) + 1rem)`, and
-         MobileNav sets `--bottom-nav-h: 0px` (through the `no-bottom-nav`
-         class) on every surface where the dock does not render. This is one
-         of them: MobileNav.tsx:284 returns null for guests. Inlining the
-         96px opted out of that signal, so the guest feed reserved ~146px of
-         clearance under the last card for a dock that is never there. */
+      /* Bottom clearance is the `pb-safe-nav` token, never a hardcoded 96px: MobileNav sets --bottom-nav-h: 0px where the
+         dock does not render (guests), and an inlined 96px reserved ~146px under the last card for a dock never there. */
       <PageScaffold
         maxWidth="narrow"
         animate
         // The members' gutter (Dashboard, member Declutter): 16px, so the header and the Jobs | Declutter switch sit at
         // the same x on both guest screens and every member one (sim check 11-16: guest Jobs was at 20, the rest at 16).
         tightGutter
+        // The members' 4px between the bar and the Jobs | Declutter tab row (Dashboard; owner 11-12). First launch 12-03:
+        // the row sits at y58 with nothing clipped (a -mt-2 on the row pushed it out of the panel's overflow-hidden box).
+        tightPanelGap
         // No `header` — the guest feed carried a sticky app bar whose only job
         // was to state the brand and hold the two auth actions. Both now live in
         // the title card's single row below, exactly as Home's emblem + bell do,
@@ -537,8 +529,10 @@ const DashboardGuest = () => {
             refreshing={refreshing}
             isPulling={isPulling}
             canTrigger={canTrigger}
-            className="flex-1 min-h-0 px-0 pt-1 pb-0"
+            className="flex-1 min-h-0 px-0 pt-0 pb-0"
           >
+            {/* First launch 12-03: the two intro lines scroll with the list (they carry their own top space). */}
+            <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />
             {feedList}
           </PullToRefreshWrapper>
         )}
@@ -550,21 +544,9 @@ const DashboardGuest = () => {
   // Owner 11-21: the web title row's back arrow always goes Home (see PublicHeaderPage below).
   const goHome = () => navigate("/");
 
-  // Web: the SAME shell as /legal, /help and /support — marketing Navbar
-  // (which already renders Jobs | Log in · Join free for a signed-out visitor)
-  // above, the site Footer (Company/Legal columns) below. See the shell-split
-  // note atop this component for why this diverges from the native branch.
-  // PublicHeaderPage, NOT a hand-rolled PublicLayout + PageHeader + padded
-  // body. This first shipped as that hand-rolled skeleton, which is precisely
-  // the thing PublicHeaderPage was extracted to stop anyone writing again
-  // (owner, 2026-08-30: "legal help center and jobs should all be one
-  // component and share the same shell") — and it drifted immediately and in
-  // exactly the documented way: a stray `pt-3` on the feed wrapper stacked
-  // onto PageHeader's own `pb-6`, so the title-to-content gap here was 36px
-  // while /help and /legal held at 24. That is the SAME defect, to the class
-  // of value, that PublicHeaderPage's own header comment records Legal and
-  // Help Center growing with a stray `pt-4`. The header owns the full gap
-  // above and below the title; a body under it must never add its own.
+  // Web: the SAME shell as /legal, /help and /support (owner 2026-08-30: "one component and share the same shell"):
+  // PublicHeaderPage, never a hand-rolled PublicLayout + PageHeader. The hand-rolled first version drifted at once (a
+  // stray `pt-3` made the title gap 36px, /help 24). The header owns the gap above and below the title; the body adds none.
   return (
     // No `titleActions`: G1 (app audit 1123) puts the count, search icon and Filters in the toolbar's own header row
     // (above), the row member Browse draws, rather than in the title row beside the back arrow.
@@ -579,7 +561,7 @@ const DashboardGuest = () => {
       // Owner 2026-11-17: pb-4, not pb-16. With the feed's own pb-4 a short list left ~80px of blank page above the
       // footer; now 32px. The raw-HTML shell (browseShellCards.mjs) draws the same padding.
       bottomPaddingClassName="pb-4"
-      footer={feedSettled}
+      footer={footerNow || footerShown}
     >
       <div className="mx-auto page-measure">
         {toolbar}

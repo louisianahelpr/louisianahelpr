@@ -1,41 +1,35 @@
 /**
- * The guest "Jobs | Declutter" switch (GuestSectionSwitch, M13 iOS design audit 11-16) is drawn with the shared
- * FilterChips row, whose `.chip-row > button` chips are 36px. On /browse that put two sub-44px controls on a guest's
- * first screen, and e2e-journeys feed-chrome failed "guest sub-44px controls" at 320, 375 and 1440 (run 44101977703,
- * 2026-11-17: "Jobs @36px", "Declutter @36px"). The switch's chips keep the 44px floor (2.75rem) by a rule scoped to
- * the switch, so the Inbox's filter chips are unchanged. Source-scan of index.css: the scoped rule exists, it outranks
- * `.chip-row > button` (an attribute selector on top of the same class + element), and its floor is at least 44px.
+ * The guest "Jobs | Declutter" switch (GuestSectionSwitch, M13 iOS design audit 11-16) once drew the shared FilterChips
+ * row, whose `.chip-row > button` chips are 36px; on /browse that put two sub-44px controls on a guest's first screen
+ * (e2e-journeys feed-chrome "guest sub-44px controls", run 44101977703, 2026-11-17: "Jobs @36px", "Declutter @36px").
+ * A CSS rule scoped to the switch lifted them to 44px.
  *
- * @mutate src/index.css | [data-guest-section-switch] .chip-row > button {\n  min-height: 2.75rem; | [data-guest-section-switch] .chip-row > button {\n  min-height: 2.25rem;
+ * First launch 12-03: the switch is underline tabs (the members' SectionTabs look) and each tab is 44px by its own class
+ * (`h-11 min-h-11`), so the scoped CSS rule is gone. This holds the tap floor on the tabs themselves, the held
+ * (pending) row too, and that the old rule is not left behind.
+ *
+ * @mutate src/components/sections/GuestSectionSwitch.tsx | const TAB = "section-tab relative inline-flex h-11 min-h-11 | const TAB = "section-tab relative inline-flex h-9 min-h-9
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { blankCssComments } from "./helpers/blankNonCode";
+import { blankComments, blankCssComments } from "./helpers/blankNonCode";
 
 const css = blankCssComments(readFileSync(join(__dirname, "..", "index.css"), "utf8"));
-const src = readFileSync(join(__dirname, "..", "components", "sections", "GuestSectionSwitch.tsx"), "utf8");
+const src = blankComments(readFileSync(join(__dirname, "..", "components", "sections", "GuestSectionSwitch.tsx"), "utf8"));
 
-function minHeightPx(block: string): number {
-  const m = /min-height:\s*([\d.]+)(rem|px)/.exec(block);
-  if (!m) throw new Error(`no min-height in: ${block}`);
-  return m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1]);
-}
-
-describe("the guest Jobs | Declutter switch clears the 44px tap floor", () => {
-  it("a rule scoped to the switch gives its chips at least 44px", () => {
-    const rules = [...css.matchAll(/\[data-guest-section-switch\] \.chip-row > button \{([^}]*)\}/g)];
-    // Inventory floor: the scoped rule is found and read.
-    expect(rules.length).toBeGreaterThan(0);
-    expect(minHeightPx(rules[rules.length - 1][1])).toBeGreaterThanOrEqual(44);
+describe("the guest Jobs | Declutter tabs clear the 44px tap floor", () => {
+  it("every tab (and the held row's) wears the 44px tab class", () => {
+    const tab = /const TAB = "([^"]*)"/.exec(src);
+    expect(tab, "the shared tab class").toBeTruthy();
+    expect(tab![1].split(/\s+/)).toEqual(expect.arrayContaining(["h-11", "min-h-11"]));
+    // Both the links and the held row's words use it.
+    const uses = src.match(/className=\{`\$\{TAB\} /g) ?? [];
+    expect(uses.length).toBeGreaterThan(1);
   });
-  it("the shared chip row is still the 36px Inbox chip, so the scoped rule is what lifts the switch", () => {
-    const shared = /\.category-chip-row > button,\s*\.chip-row > button \{([^}]*)\}/.exec(css);
-    expect(shared, "shared chip rule").toBeTruthy();
-    expect(minHeightPx(shared![1])).toBeLessThan(44);
-  });
-  it("the switch still renders inside the element the rule names", () => {
+  it("the switch is not a chip row any more, and the chip-row rule scoped to it is gone", () => {
     expect(src).toContain('data-guest-section-switch=""');
-    expect(src).toContain("<FilterChips");
+    expect(src).not.toContain("<FilterChips");
+    expect(css).not.toMatch(/\[data-guest-section-switch\] \.chip-row/);
   });
 });

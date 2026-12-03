@@ -170,6 +170,11 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // A clock time AND the Flexible tick: on a member's row the tag moves to the poster line (owner 2026-10-23: Helprs
   // must still see "Flexible"; owner: the meta stays ONE line). A guest row has no poster line, so it keeps both inline.
   const flexibleOnPosterLine = row && !isGuest && !!timeLabel && timeLabel.endsWith(` · ${FLEXIBLE_TIME_LABEL}`);
+  // A row's time: "9 AM" for 9:00 AM (owner 11-25). Visual check 2 (12-03): a guest row's "1 PM · Flexible" was cut with
+  // no ellipsis at 360 ("1 PM · Flexibl"); the clock stays whole and the " · Flexible" after it ends in "…" when the
+  // one line runs out (the town gives first: it shrinks before the "when" group).
+  const rowTime = row && timeLabel ? (flexibleOnPosterLine ? timeLabel.slice(0, -` · ${FLEXIBLE_TIME_LABEL}`.length) : timeLabel).replace(/:00(?= [AP]M)/g, "") : null;
+  const rowTimeSplit = rowTime ? rowTime.indexOf(" · ") : -1;
 
   // NO ENTRY ANIMATION (Q169, owner 2026-09-23: "more cards appear ... they
   // don't all load together"). Each card used to fade and rise in on its own
@@ -332,7 +337,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               <JobCategoryTab category={job.category} icon={false} tinted className="shrink-0" />
             )}
             {/* Never hidden (owner, 2026-10-08); floor = pin + ~5 letters, not a city's width (owner, 2026-10-19: even "·" spacing). */}
-            <span className="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">
+            <span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}>
               <MapPin className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
               {/* `min-w-0` + `overflow-hidden` + `truncate`, and NOTHING that
                   sets a width. Two wrong answers were tried here first, and the
@@ -409,7 +414,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                 start_time is set (most posts leave it blank); the duration
                 chip fills that slot from estimated_hours, which every post
                 collects, so the row always answers "how much of my day?". */}
-            <span className={`inline-flex shrink-0 items-center ${row ? "gap-x-2.5" : "gap-x-2"}`}>
+            <span className={`inline-flex items-center ${row ? "min-w-0 gap-x-2.5" : "shrink-0 gap-x-2"}`}>
               {!job.date_needed && !job.start_time ? (
                 <span className="flex items-center gap-1">
                   <Calendar className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
@@ -446,12 +451,19 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                       a flexible-but-timeless job silently lose its "when". */}
                   {!row && job.date_needed && timeLabel && <span className="shrink-0 opacity-30">·</span>}
                   {timeLabel && (
-                    <span data-meta-time className="shrink-0 flex items-center gap-1">
+                    <span data-meta-time className={`${row ? "min-w-0" : "shrink-0"} flex items-center gap-1`}>
                       <Clock className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
                       {/* A row says "9 AM" for 9:00 AM (owner 11-25, one meta line); the shell does the same. */}
                       {/* Phone polish C (11-25): a member's row shows the clock only and "Flexible time" rides the poster
                           line below (at 375 "1 PM · Flexible" was cut to "1 PM · Flexib" and the city to "Baton R…"). */}
-                      <span className="font-sans whitespace-nowrap">{row ? (flexibleOnPosterLine ? timeLabel.slice(0, -` · ${FLEXIBLE_TIME_LABEL}`.length) : timeLabel).replace(/:00(?= [AP]M)/g, "") : timeLabel}</span>
+                      {rowTime && rowTimeSplit > 0 ? (
+                        <>
+                          <span className="font-sans whitespace-nowrap">{rowTime.slice(0, rowTimeSplit)}</span>
+                          <span className="font-sans truncate" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>
+                        </>
+                      ) : (
+                        <span className="font-sans whitespace-nowrap">{rowTime ?? timeLabel}</span>
+                      )}
                     </span>
                   )}
                 </>

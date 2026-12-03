@@ -3,6 +3,7 @@ import type { enNewMember } from "./enNewMember";
 
 export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.gs.title": "Primeros pasos",
+  "home.gs.sub": "Empiece por donde quiera. Todo es una sola cuenta.",
   "home.gs.apply": "Postúlese a su primer trabajo",
   "home.gs.post": "Publique su primer trabajo",
   "home.gs.list": "Publique su primer artículo",

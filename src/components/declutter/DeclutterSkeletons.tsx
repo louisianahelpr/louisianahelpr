@@ -28,6 +28,8 @@ import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { DeclutterNotice } from "./declutterUi";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
+import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
+import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
 
 /**
  * /declutter: the section shell (top bar), the tab row and the first cards.
@@ -39,6 +41,10 @@ import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
  */
 export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } = {}) {
   const desktop = useIsWebDesktop();
+  // Review 12-03: on the web a guest's Declutter wears the site bar and has no tab row (DeclutterGuestHome, owner
+  // 11-27), so no row bones there either, or the first photos jump up when Browse arrives. index.html's copy hides
+  // them with the guest-frame rule (DECLUTTER_GUEST_FRAME_RULE).
+  const guestFrame = useGuestPublicFrame();
   const map = desktop && safeStorage.getItem("helpr.declutterMapVisible") !== "0";
   return (
     // The Browse silhouette, so no "Search all sections" field: Browse draws its own search at the end of the tabs
@@ -56,20 +62,34 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
           <span className="h-11 w-11 shrink-0 flex items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
         </div>
       )}
-      tabs={desktop ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : (
+      // Visual check 12-03: a guest's desktop intro sits above the count row (DeclutterGuestHome), so its bones do too.
+      tabs={desktop ? (
+        <div>
+          {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}
+          <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />
+        </div>
+      ) : (
         <>
           {/* F153: a member's phone has the section tabs under the search; a guest's has none. index.html's copy
               (guestJoin) always draws the row, and its guest rule hides it (index.css, data-lh-declutter-guest). */}
           {(guestJoin || hasPersistedAuthToken()) && <DeclutterPhoneTabBones />}
           {/* A guest's phone has the "Jobs | Declutter ... + Sell" row there instead (DeclutterGuestHome); index.html's
               copy draws it hidden, shown by the same guest rule as the sign-up line. */}
-          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />}
+          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />}
         </>
       )}
     >
       {/* Q2705 (11-09) drew a guest's sign-up line here in index.html's copy, above the cards. Owner 2026-11-27: a plain
           guest visit has no sign-up line any more (the top bar's "Join / Log in" is the one way in), so the copy draws
           none either and a guest's photos still sit where Browse's land. */}
+      {/* First launch 12-03: a guest's Browse opens with the two intro lines (GuestIntro in its `top` slot, every width).
+          Static text, so drawn for real here, and the photos start where Browse puts them. index.html's copy draws them
+          hidden, shown by the same phone-only guest rule as the row above. */}
+      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" inGapColumn /></div> : !hasPersistedAuthToken() && !desktop && <GuestIntroLines at="declutter" inGapColumn />}
+      {/* Desktop guest: Browse's zero-height results anchor (data-browse-results-top) sits in this gap-4 column before the
+          photos, and with the intro gone from Browse's top slot nothing above it takes that gap back, so the bones keep
+          the same 16px under it (no jump when Browse arrives). */}
+      {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />}
       <DeclutterBrowseBones map={map} full={desktop && !map} />
     </SectionScreen>
   );
@@ -94,17 +114,18 @@ function DeclutterPhoneTabBones() {
 }
 
 /**
- * A guest's phone row while Browse loads: the "Jobs | Declutter" switch and "+ Sell" (DeclutterGuestHome's pb-2 row of
- * 44px pills), so the first cards start where Browse puts them and nothing moves when the row arrives. It replaced the
+ * A guest's phone row while Browse loads: the "Jobs | Declutter" tabs and "+ Sell" (DeclutterGuestHome's row: since
+ * first launch 12-03 underline tabs over a hairline at y58 like Jobs', "+ Sell" 44px at the end), so the first cards start where
+ * Browse puts them and nothing moves when the row arrives. It replaced the
  * category chips' bones (Q2705, 11-09) when owner 11-25 moved the chips into Filters. index.html draws this frame with
  * the first photos in it, and they must not jump either.
  */
 function DeclutterGuestSwitchBones() {
   return (
-    <div className="flex items-center justify-between gap-2 pb-2" aria-hidden data-declutter-switch-bones="">
-      <div className="flex gap-2">
-        <Skeleton className="h-11 w-16 shrink-0 rounded-full" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-full" />
+    <div className="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
+      <div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12">
+        <Skeleton className="h-4 w-8 shrink-0 rounded-ds-md" />
+        <Skeleton className="h-4 w-16 shrink-0 rounded-ds-md" />
       </div>
       <Skeleton className="h-11 w-20 shrink-0 rounded-full" />
     </div>

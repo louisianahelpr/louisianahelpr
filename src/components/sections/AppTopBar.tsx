@@ -174,18 +174,22 @@ export function AppTopBar({
   const back = backHome ? { onBack: () => navigate("/"), label: tr("nav.goHome") } : undefined;
   // The visible title, drawn once: alone, or after the back arrow on the same row (owner 11-21).
   const titleEl = title ? <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> : null;
-  const backEl = back && (
-    <div className="shrink-0" data-top-bar-back="">
-      <BackButton onClick={back.onBack} label={back.label} />
-    </div>
-  );
-  const actions = isWebDesktop && showAdd && section && sectionByKey(section).add ? <SectionAddButton section={section} add={add} /> : undefined;
   // The signed-out phone bar (the app; on the web a guest wears the public header instead). Owner 11-25: it carries the
   // gift icon and one "Join / Log in" pill, and leads with the logo as the web phone bar does (owner 11-22: "logo ·
   // Jobs · Declutter · gift icon · Join / Log in"); the page's name stays the screen reader's h1 and the Jobs | Declutter
   // switch under the bar shows which one this is. At 375 "Declutter" was already cut to "Declut..." beside Log in and
   // Join free. Guard: src/test/phoneCompactBrowse1125.test.tsx.
   const guestBar = !user && !hasPersistedAuthToken() && !isWebDesktop && !publicFrame;
+  // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while search is OPEN (words in it or focus, the
+  // field's own data-search-open), as Join and the gift, so the field keeps its width at 320. Visual check 2 (12-03):
+  // focus-only hiding brought Join and the arrow back on the X's pointerdown (the blur), the X jumped x249 -> x144 and
+  // the tap missed; a ?q= arrival had ~37px to type in. Guard: src/test/firstLaunchPolish1203.test.tsx.
+  const backEl = back && (
+    <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back="">
+      <BackButton onClick={back.onBack} label={back.label} />
+    </div>
+  );
+  const actions = isWebDesktop && showAdd && section && sectionByKey(section).add ? <SectionAddButton section={section} add={add} /> : undefined;
   // The phone bar's right side: the Inbox (owner 11-15), then You. Help is INTO You (You > Help, one tap).
   const personal = (
     <>
@@ -245,7 +249,12 @@ export function AppTopBar({
               <>
                 <h1 data-top-bar-title="" className="sr-only">{title}</h1>
                 <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden" data-top-bar-guest-logo="">
-                  <HelprMark size="sm" emblemOnly to="/home" />
+                  {/* First launch 12-03: a signed-out visitor's H never leads to the "Log in to see your Home" wall.
+                      Phone web (backHome) has a landing page, so "/"; the app stays on /browse. Guard:
+                      src/test/firstLaunchPolish1203.test.tsx. */}
+                  {/* Visual check 12-03 (problem 2): with the back arrow, a 320 row has no room for the H; it hides below
+                      360px (design rule 4: the logo shrinks first, by hiding, never squashed to ~10px wide). */}
+                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
                 </div>
               </>
             ) : title ? (

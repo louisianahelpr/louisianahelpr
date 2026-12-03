@@ -328,11 +328,17 @@ export function shellWhenHtml(job) {
   if (!job.date_needed && !job.start_time) inner = `<span class="flex items-center gap-1">${SHELL_CALENDAR_SVG}<span class="font-sans">Flexible</span></span>`;
   else {
     inner = day ? dayHtml(day) : "";
-    if (time) inner += `<span data-meta-time="true" class="shrink-0 flex items-center gap-1">${SHELL_CLOCK_SVG}<span class="font-sans whitespace-nowrap">${escapeShellText(time.replace(/:00(?= [AP]M)/g, ""))}</span></span>`;
+    // Visual check 2 (12-03), as JobCard's row: the clock whole, a " · Flexible" after it ends in "…" when the line runs out.
+    const t = time ? time.replace(/:00(?= [AP]M)/g, "") : "";
+    const cut = t.indexOf(" · ");
+    const label = cut > 0
+      ? `<span class="font-sans whitespace-nowrap">${escapeShellText(t.slice(0, cut))}</span><span class="font-sans truncate" data-meta-time-tail="">${escapeShellText(t.slice(cut))}</span>`
+      : `<span class="font-sans whitespace-nowrap">${escapeShellText(t)}</span>`;
+    if (time) inner += `<span data-meta-time="true" class="min-w-0 flex items-center gap-1">${SHELL_CLOCK_SVG}${label}</span>`;
   }
   return (
     '<span aria-hidden="true" data-meta-break="true" class="hidden max-[359px]:block basis-full h-0.5"></span>' +
-    `<span class="inline-flex shrink-0 items-center gap-x-2.5">${inner}</span>`
+    `<span class="inline-flex items-center min-w-0 gap-x-2.5">${inner}</span>`
   );
 }
 
@@ -351,7 +357,7 @@ function cardHtml(job) {
     `<div class="${c.chip}" style="background:hsl(var(--bark) / 0.1);border:0.5px solid hsl(var(--bark) / 0.28)">` +
     // Owner 2026-11-27: the price stands alone, no "after fees" under it (as the app's chip).
     `<span class="${c.amount}" style="font-weight:800;color:hsl(var(--bark));letter-spacing:-0.02em"><span style="font-size:0.82em;vertical-align:0.02em;margin-right:0.5px">$</span>${net}</span></div>` +
-    `</div><div class="${c.metaWrap}"><div class="${c.metaRow}"><span class="${c.catLabel}" style="color:${jobCategoryTint(job.category).color}"><span class="font-sans truncate">${label}</span></span><span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">${SHELL_PIN_SVG}<span class="truncate font-sans min-w-[2.75rem]">${town}</span></span>${shellWhenHtml(job)}</div></div>` +
+    `</div><div class="${c.metaWrap}"><div class="${c.metaRow}"><span class="${c.catLabel}" style="color:${jobCategoryTint(job.category).color}"><span class="font-sans truncate">${label}</span></span><span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">${SHELL_PIN_SVG}<span class="truncate font-sans min-w-[2.75rem]">${town}</span></span>${shellWhenHtml(job)}</div></div>` +
     `</div></div></div></div></div>`
   );
 }
@@ -391,7 +397,7 @@ export function shellFooterHtml(emblem, now = Date.now()) {
  * Edit the empty state, then paste the string the test prints.
  */
 export const SHELL_EMPTY_HTML =
-  `<div aria-hidden="true" inert="" class="flex"><div class="empty-state-dock flex-1 min-w-0 max-w-full flex flex-col items-center text-center justify-center gap-5 px-5 sm:px-8 py-10" style="border-top-left-radius:0;border-top-right-radius:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none;padding-bottom:calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 2rem)" data-empty-state="dock"><div class="w-[88px] h-[88px] rounded-full flex items-center justify-center" style="background-color:var(--empty-bubble-bg);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid hsl(var(--olivewood) / 0.09);box-shadow:inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 1px 0 hsl(var(--bark) / 0.06), 0 1px 3px hsl(var(--olivewood) / 0.06), 0 6px 18px -4px hsl(var(--olivewood) / 0.10)" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-9 h-9" aria-hidden="true" style="color:hsl(var(--bark))"><path vector-effect="non-scaling-stroke" d="m21 21-4.34-4.34"></path><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="8"></circle></svg></div><div class="w-full min-w-0 flex flex-col items-center gap-3"><div class="w-full min-w-0 space-y-2"><p data-empty-title="" class="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-section" style="color:hsl(var(--ink-deep));letter-spacing:-0.015em">Nothing today, neighbor.</p><p class="font-sans text-ds-13 leading-relaxed max-w-[26rem] mx-auto break-words [text-wrap:balance]" style="color:hsl(var(--olivewood) / 0.8)">New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.</p></div><div class="flex flex-col items-center gap-2.5"><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 ctl-tint border-[1.5px] border-foreground/70 bg-background/70 backdrop-blur-md shadow-none active:scale-[0.97] h-11 px-5 text-ds-16 font-semibold">Notify me when work lands</button><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 link-standard shadow-none h-11 px-4 text-ds-14 text-muted-foreground" type="button">Or hire someone for a job</button><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 link-standard shadow-none h-11 px-4 text-ds-14 text-muted-foreground" type="button">Browse Declutter while you wait</button></div></div></div></div>`;
+  `<div aria-hidden="true" inert="" class="flex flex-col"><div class="empty-state-dock flex-1 min-w-0 max-w-full flex flex-col items-center text-center justify-center gap-5 px-5 sm:px-8 py-10" style="border-top-left-radius:0;border-top-right-radius:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none;padding-bottom:calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 2rem)" data-empty-state="dock"><div class="w-[88px] h-[88px] rounded-full flex items-center justify-center" style="background-color:var(--empty-bubble-bg);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid hsl(var(--olivewood) / 0.09);box-shadow:inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 1px 0 hsl(var(--bark) / 0.06), 0 1px 3px hsl(var(--olivewood) / 0.06), 0 6px 18px -4px hsl(var(--olivewood) / 0.10)" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-9 h-9" aria-hidden="true" style="color:hsl(var(--bark))"><path vector-effect="non-scaling-stroke" d="m21 21-4.34-4.34"></path><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="8"></circle></svg></div><div class="w-full min-w-0 flex flex-col items-center gap-3"><div class="w-full min-w-0 space-y-2"><p data-empty-title="" class="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-section" style="color:hsl(var(--ink-deep));letter-spacing:-0.015em">Nothing today, neighbor.</p><p class="font-sans text-ds-13 leading-relaxed max-w-[26rem] mx-auto break-words [text-wrap:balance]" style="color:hsl(var(--olivewood) / 0.8)">New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.</p></div><div class="flex flex-col items-center gap-2.5"><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 ctl-tint border-[1.5px] border-foreground/70 bg-background/70 backdrop-blur-md shadow-none active:scale-[0.97] h-11 px-5 text-ds-16 font-semibold">Notify me when work lands</button><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 link-standard shadow-none h-11 px-4 text-ds-14 text-muted-foreground" type="button">Browse Declutter while you wait</button></div></div></div></div>`;
 
 /** PublicLayout's root class for a signed-out web visitor (src/test/browseShellFooter.test.tsx holds them equal). */
 export const SHELL_LAYOUT_CLASS =
@@ -416,19 +422,51 @@ const SHELL_BACK_HTML =
  */
 export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
 
+// First launch 12-03: the guest screen's rows under the app bar, so the first job does not move when the app takes
+// over: the Jobs | Declutter tab row (GuestSectionSwitch: 44px, "Jobs" underlined, "Declutter" muted, "+ Post a job"
+// in SectionAddLink's tint look) and the two intro lines (GuestIntro). Same look as those components; English only,
+// aria-hidden, like the shell's other words. Guard: src/test/firstLaunchPolish1203.test.tsx.
+// CI 12-03: /browse's inlined CSS is capped at 6,000 B gz (MAX_BROWSE_INLINE_BYTES, never raised), so the declarations
+// only this overlay used are inline styles or svg sizes here (tint border/fill/text, intro padding, text-wrap, the H's
+// object-fit), and classes with no visible effect in this markup are left off (items-end and ml-auto in a two-child
+// justify-between row of equal 44px tabs; rounded-sm on tabs with no fill; ring/hover on an inert overlay). 6,005 -> 5,869 B gz.
+const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold";
+const SHELL_PLUS_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>`;
+// mt-1: the page's row sits 4px under the 54px bar (PageScaffold tightPanelGap), so y58 here too.
+export const SHELL_GUEST_TABS_HTML =
+  `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1">` +
+  `<div class="flex gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
+  `<div class="shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none ctl-tint-on-tint px-4 gap-1.5 font-semibold shrink-0" style="border:1px solid hsl(var(--bark)/.55);background-color:hsl(var(--bark)/.12);color:hsl(var(--bark))">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
+  `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Hire help, find work, or buy and sell in Louisiana.</p>` +
+  `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Each price is what the job pays. Tap one for details.</p></div>`;
+/** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
+const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">';
+export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground invisible" style="text-wrap:pretty">');
+
+/**
+ * First launch 12-03: the desktop page's rows between the "Jobs" title and the list (GuestIntroLines desktop, then
+ * GuestBrowseHeaderRow's count row: min-h-11, mb-3, held invisible), so the cards do not drop ~92px when the app
+ * replaces the overlay (design rule 10). From 900px only, like the page (no intro row on the desktop frame below it).
+ */
+export const SHELL_GUEST_DESK_ROWS_HTML =
+  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana.</span> Each price is what the job pays.</p>` +
+  `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
+
 /**
  * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
- * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8).
+ * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8;
+ * hidden below 360px as AppTopBar's is, never squashed: visual check 12-03).
  * Below 900px only.
  */
-function shellPhoneTopHtml(emblem) {
+function shellPhoneTopHtml(emblem, empty = false) {
   const h = emblem
-    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto select-none" draggable="false">`
+    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 max-[359px]:hidden select-none" style="object-fit:contain" draggable="false">`
     : "";
   return (
     `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +
     `<div class="app-top-bar flex items-center gap-1 pt-2 pb-0.5">${SHELL_BACK_HTML.replace(' aria-hidden="true"', "")}` +
-    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
+    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div>${empty ? SHELL_GUEST_TABS_EMPTY_HTML : SHELL_GUEST_TABS_HTML}</div>`
   );
 }
 
@@ -466,9 +504,9 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     // arrow to Home, then the H). Before, a phone saw the desktop shape for the moment before the app replaced it.
     `<div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 glass-nav ${SHELL_DESKTOP_ONLY}" style="padding-top:max(var(--safe-area-top, 0px), 0.25rem)"><div class="w-full flex items-center justify-between h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${SHELL_PUBLIC_CONTAINER}">${mark}</div></div>` +
     `<div aria-hidden="true" class="${SHELL_DESKTOP_ONLY}" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
-    shellPhoneTopHtml(emblem) +
+    shellPhoneTopHtml(emblem, empty) +
     `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
-    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">` +
+    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` +
     (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4">${jobs.map(cardHtml).join("")}</div>`) +
     `</div></div></div></div>` +
     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") +

@@ -10,7 +10,7 @@
  * is pin + ~5 letters (58px, 2026-10-19; it was 84px, which left a short
  * city's slack before the "·": the owner saw uneven separator spacing).
  *
- * @mutate src/components/dashboard/JobCard.tsx | <span className="flex items-center gap-1 min-w-[3.625rem] overflow-hidden"> | <span className="flex items-center gap-1 min-w-0 overflow-hidden">
+ * @mutate src/components/dashboard/JobCard.tsx | <span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}> | <span className={`flex items-center gap-1 min-w-0 overflow-hidden${row ? " shrink-[999]" : ""}`}>
  * @mutate src/components/dashboard/JobCard.tsx | className="flex-1 basis-0 min-w-0 h-[1.5em] overflow-hidden flex flex-wrap items-center gap-x-2" | className="shrink-0 flex items-center gap-x-2"
  */
 import { readFileSync } from "node:fs";
@@ -22,12 +22,13 @@ const SRC = blankComments(readFileSync(join(process.cwd(), "src/components/dashb
 
 describe("the browse card keeps place, date and time; the countdown only fills spare room", () => {
   it("the location group has a floor and never shrinks to its pin", () => {
-    expect(SRC).toContain('<span className="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">');
+    expect(SRC).toContain('<span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}>');
   });
 
   it("the start time is never hidden by a width rule", () => {
-    // Owner 11-25: a row says "9 AM" for 9:00 AM, so the label ends `: timeLabel}</span>`.
-    const end = SRC.indexOf(": timeLabel}</span>");
+    // Owner 11-25: a row says "9 AM" for 9:00 AM (rowTime), so the label ends `{rowTime ?? timeLabel}</span>`; visual check
+    // 2 (12-03): only a " · Flexible" tail may end in "…" (truncate), the clock never.
+    const end = SRC.indexOf("{rowTime ?? timeLabel}</span>");
     expect(end).toBeGreaterThan(0);
     const time = SRC.slice(SRC.indexOf("{timeLabel && ("), end);
     expect(time.length).toBeGreaterThan(0);

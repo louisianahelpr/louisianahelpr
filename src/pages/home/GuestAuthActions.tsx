@@ -56,6 +56,9 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * padding still to spare, and documentElement.scrollWidth === clientWidth.
  * Going solid cost the button 6px (82 → 88); the row absorbed it.
  */
+// First launch 12-03: Join reads 13px from 360px (the screen's only way to sign up is never its smallest text), and
+// the gift and Join hide while search is open so the field has room. The hide sits on these two elements, not the
+// top-bar-guest wrapper. Guard: src/test/firstLaunchPolish1203.test.tsx.
 export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
   return (
     <>
@@ -65,7 +68,7 @@ export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
         to="/gift-guides"
         aria-label={wordInLang("pub.giftGuides", "Gift guides")}
         data-testid="top-bar-gift-guides"
-        className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-foreground btn-press hover:text-[hsl(var(--bark))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-foreground btn-press hover:text-[hsl(var(--bark))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-has-[[data-search-open]]/top:hidden"
       >
         <Gift aria-hidden className="h-5 w-5" />
       </Link>
@@ -73,7 +76,7 @@ export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
         size="sm"
         onClick={onSignup}
         data-testid="top-bar-join"
-        className="text-ds-11 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap"
+        className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
         style={{ color: "hsl(var(--parchment))" }}
       >
         {wordInLang("g.joinOrLogIn", "Join / Log in")}

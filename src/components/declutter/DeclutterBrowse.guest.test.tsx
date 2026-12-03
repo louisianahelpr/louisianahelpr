@@ -16,9 +16,9 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx |   // AUD31-67 follow-up (lead 10-31): the desktop guest top bar has the logo; the H stays on the phone only.\n  const barShown = useIsWebDesktop(); |   const barShown = false;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         secondary={wanted ? { |         secondary={true ? {
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | const guestSell = (short = false) => <SectionAddLink to={SELL_START_PATH} | const guestSell = (short = false) => <SectionAddLink to="/signup"
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" className="min-w-0" />{guestSell(true)} | <GuestSectionSwitch at="declutter" className="min-w-0" />
- * @mutate src/components/declutter/DeclutterGuestHome.tsx |         {guestSell()}\n        {browse.end} |         {browse.end}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx |   return <SectionAddLink to={SELL_START_PATH} label= |   return <SectionAddLink to="/signup" label=
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" />
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx |           {guestSell()}\n          {browse.end} |           {browse.end}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

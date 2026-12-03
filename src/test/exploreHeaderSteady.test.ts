@@ -22,9 +22,11 @@
  * while scrolling, nothing in the header moves at 375 or 1440 (before: 69 -> 70.4px at 375, 77.4 -> 79.4px at 1440).
  *
  * @mutate src/index.css | html.page-scrolled .page-title-card:has(.explore-header), | html.page-scrolled .page-title-card:has(.no-such-header),
+ * @mutate src/index.css | html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]), | html.page-scrolled .page-title-card:has([data-no-such-logo]),
+ * @mutate src/components/sections/AppTopBar.tsx | group-has-[[data-search-open]]/top:hidden" data-top-bar-guest-logo="" | group-has-[[data-search-open]]/top:hidden" data-top-bar-guest=""
  * @mutate src/components/sections/ExploreSwitcher.tsx |         track.scrollLeft = picked.offsetLeft + picked.offsetWidth - track.clientWidth; |
  * @mutate src/index.css | .page-title-card:has(.explore-header) { padding: 0 !important; border-width: 0 !important; } | .page-title-card:has(.explore-header) { border-width: 0 !important; }
- * @mutate src/index.css | :root.page-scrolled[data-theme] .page-title-card:has(.explore-header) {\n  transition: none !important; | :root.page-scrolled[data-theme] .page-title-card:has(.explore-header) {
+ * @mutate src/index.css | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {\n  transition: none !important; | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {
  * @mutate src/components/sections/SectionScreen.tsx |         {section && (\n          // py/gap | {false && (\n          // py/gap
  * @mutate src/components/sections/AppTopBar.tsx | <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> | <h1 className="sr-only">{title}</h1>
  * @mutate src/components/rentals/listings/RentBrowse.tsx | title={preview ? "Coming soon" | title={preview ? "Opens soon"
@@ -78,6 +80,21 @@ describe("the Explore header is steady (owner 2026-10-22/23)", () => {
       const covered = new RegExp(`(^|[;\\s])${prop.replace(/-(top|bottom|left|right)$/, "")}(-[a-z]+)?\\s*:`).test(body) || ["position", "border-radius", "border-bottom"].includes(prop);
       expect({ prop, covered }).toEqual({ prop, covered: true });
     }
+  });
+
+  it("1b. the signed-out app-look Jobs card (bar led by the H) is steady too, light and dark (first launch 12-03 check #10)", () => {
+    // Measured 12-03 (~/.lh-shots/ftux-1203/first-launch-build, 375x667 and 320x568): once the short guest list scrolled,
+    // the compact-bar rules moved its header 2.4px down and 4px in and its tab row 58 -> 63.8px.
+    const reset = rulesFor(css, /html\.page-scrolled \.page-title-card:has\(\.explore-header\)/);
+    expect(reset).toHaveLength(1);
+    const start = css.indexOf("html.page-scrolled .page-title-card:has(.explore-header)");
+    const sels = css.slice(start, css.indexOf("{", start));
+    expect(sels).toMatch(/html\.page-scrolled \.page-title-card:has\(\[data-top-bar-guest-logo\]\)/);
+    expect(sels).toMatch(/:root\.page-scrolled\[data-theme\] \.page-title-card:has\(\[data-top-bar-guest-logo\]\)/);
+    // The marker is on the guest bar's logo cell, and DashboardGuest's app look puts that bar in its title card.
+    const bar = code("src/components/sections/AppTopBar.tsx");
+    expect(bar.match(/data-top-bar-guest-logo=""/g) ?? []).toHaveLength(1);
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/titleCard=\{\s*<AppTopBar title=\{tr\("nav\.jobs"\)\}/);
   });
 
   it("2. the four sections draw the header outside the scroll column, chips row then tabs then search", () => {

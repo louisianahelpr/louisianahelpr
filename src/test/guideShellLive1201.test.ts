@@ -97,7 +97,7 @@ describe("the live shell, round 2 (review of audit 12-1 #26/#27)", () => {
   });
 
   it("a visitor whose app starts in Spanish gets no English shell (saved choice first, else the browser's language)", () => {
-    expect(readFileSync("src/boot/guideShellHandoff.ts", "utf8")).toContain(`const LANG_KEY = "${LANG_KEY}";`);
+    expect(readFileSync("src/boot/startsSpanish.ts", "utf8")).toContain(`const LANG_KEY = "${LANG_KEY}";`); // shared since review 12-03
     const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", false], ["es", "en-US", false], ["en", "es-MX", true]];
     for (const [saved, browser, kept] of cases) {
       boot();

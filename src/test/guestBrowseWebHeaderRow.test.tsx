@@ -12,7 +12,7 @@
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |           {countLabel} |           {null}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |   if (readCount >= GUEST_JOBS_LIMIT) return |   if (false) return
- * @mutate vite.config.ts | \|components[\\/]ui[\\/]ScreenHeaderRow\.tsx)$/; | )$/;
+ * @mutate vite.config.ts | \|components[\\/]ui[\\/]ScreenHeaderRow\.tsx\|components[\\/]sections | \|components[\\/]sections
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";

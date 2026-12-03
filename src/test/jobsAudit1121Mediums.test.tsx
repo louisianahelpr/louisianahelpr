@@ -24,7 +24,7 @@
  * P0: guest post / hire entry points still forced sign-up first (owner 11-20/21: sign up at the end).
  * @mutate src/pages/info/HireTownPage.tsx |   const post = form; |   const post = `/signup?redirect=${encodeURIComponent(form)}`;
  * @mutate src/lib/bookMe.ts |   return bookOfferPath(userId); |   return signupUrlFor(bookOfferPath(userId));
- * @mutate src/pages/home/DashboardGuest.tsx | onHire={() => navigate("/post-job")} | onHire={() => navigate("/signup")}
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx | <SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")} | <SectionAddLink to="/signup" label={wordInLang("cs.postJob", "Post a job")}
  *
  * P14: /search and /post-job were indexable with the home description; /helprs had no head of its own.
  * @mutate src/hooks/useNoIndex.ts |     el.setAttribute("content", "noindex, follow"); |     el.setAttribute("content", "index, follow");
@@ -210,8 +210,8 @@ describe("P0: a guest's post / hire entry opens Post a job itself (sign-up comes
     const hits = files.filter((f) => SIGNUP_THEN_POST.test(blankComments(readFileSync(f, "utf8")))).map((f) => relative(ROOT, f));
     expect(hits).toEqual([]);
   });
-  it("the guest empty board's 'hire someone' opens Post a job", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('onHire={() => navigate("/post-job")}');
+  it("the guest board's hire entry (+ Post a job in the desktop count row; visual check 2 12-03 dropped the empty board's second one) opens Post a job", () => {
+    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toContain('<SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")}');
   });
 });
 

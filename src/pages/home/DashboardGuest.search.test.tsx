@@ -11,7 +11,7 @@
  * Walk 12-1 (FINDINGS.md:228): a guest who taps a /search category chip lands on /browse?cat=moving; on the phone the
  * only sign was a "1" on the Filters icon, with no one-tap way off. The phone now shows "Moving ×" (JobActiveFilters,
  * as member phone Browse); tapping × clears it and the ?cat= with it.
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <JobActiveFilters category={filters.selectedCategory} | {false && <JobActiveFilters category={filters.selectedCategory}
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters | {false && <div className="pt-2"><JobActiveFilters
  */
 import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

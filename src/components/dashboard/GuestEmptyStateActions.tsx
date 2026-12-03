@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
  * copy unchanged).
  *
  * Filtered: widen the radius / show all locations, or clear the filters.
- * Unfiltered: "Notify me when work lands", "Or hire someone for a job" and (F019, owner UI audit 11-09: a guest who
- * finds no jobs hit a dead end) "Browse Declutter while you wait".
+ * Unfiltered: "Notify me when work lands" and (F019, owner UI audit 11-09: a guest who finds no jobs hit a dead end)
+ * "Browse Declutter while you wait". No "Or hire someone for a job" (visual check 2, 12-03): the app look's tab row and
+ * the desktop count row both carry "+ Post a job", so a second way to post under "Nothing today" said it twice.
+ * Guard: src/test/firstLaunchPolish1203.test.tsx.
  */
 export function GuestEmptyStateActions({
   hasFilters,
@@ -18,7 +20,6 @@ export function GuestEmptyStateActions({
   onClearFilters,
   clearLabel = "Clear filters",
   onNotify,
-  onHire,
   onDeclutter,
 }: {
   hasFilters: boolean;
@@ -30,8 +31,8 @@ export function GuestEmptyStateActions({
   /** J10: "Clear search" when only a typed search narrows the feed (browseEmptyCopy.ts). */
   clearLabel?: string;
   onNotify: () => void;
-  onHire: () => void;
-  onDeclutter: () => void;
+  /** Omitted while Declutter is closed to everyone (first launch 12-03 review): the link would offer a closed section. */
+  onDeclutter?: () => void;
 }) {
   if (hasFilters) {
     return nearbyActive ? (
@@ -54,7 +55,7 @@ export function GuestEmptyStateActions({
      to go — a dead end at the exact moment they were most curious. The
      signed-in version of this same state offers two ways forward; the guest
      one offered none. They are named for what the visitor wants rather than
-     for the gate: watching for work, or hiring someone. */
+     for the gate: watching for work (hiring is "+ Post a job" beside the list). */
   return (
     <div className="flex flex-col items-center gap-2.5">
       {/* `outline`, not the filled primary. This is an EMPTY state — there is
@@ -72,12 +73,11 @@ export function GuestEmptyStateActions({
       >
         Notify me when work lands
       </Button>
-      <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
-        Or hire someone for a job
-      </Button>
-      <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
-        Browse Declutter while you wait
-      </Button>
+      {onDeclutter && (
+        <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
+          Browse Declutter while you wait
+        </Button>
+      )}
     </div>
   );
 }

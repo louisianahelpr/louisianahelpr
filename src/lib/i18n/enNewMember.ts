@@ -8,6 +8,8 @@ import { addEnglish } from "./enRegistry";
 
 export const enNewMember = {
   "home.gs.title": "Get started",
+  // First launch 12-03: one line under "Get started" (GetStartedGuide -> ChecklistProgress subtitle).
+  "home.gs.sub": "Start anywhere. It’s all one account.",
   "home.gs.apply": "Apply to your first job",
   "home.gs.post": "Post your first job",
   "home.gs.list": "List your first item",

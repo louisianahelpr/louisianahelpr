@@ -2291,6 +2291,10 @@ body[data-scroll-locked] .preview-dock {
   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {
     display: none !important;
   }
+  /* Review 12-03: phone-web guest Declutter has no tab row (site bar, owner 11-27), so its bones hide too. */
+  [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {
+    display: none !important;
+  }
 }
 /* F153 (11-09): a member phone has the section tabs under the search; a guest has none, so the skeleton row hides. */
 [data-lh-declutter-guest] #lh-declutter-shell [data-lh-member-tabs] {
@@ -5293,13 +5297,6 @@ html.web-desktop .chip-row > button {
   background: hsl(var(--card)) !important; background-image: none !important;
   color: hsl(var(--foreground)) !important; box-shadow: none !important;
 }
-/* The guest Jobs | Declutter switch (GuestSectionSwitch, M13 11-16) is a guest's way between the two sections, not a
-   list filter: its chips keep the 44px tap floor at every width (e2e-journeys feed-chrome "guest sub-44px controls",
-   run 44101977703: Jobs and Declutter at 36px on /browse at 320, 375 and 1440). Guard:
-   src/test/guestSectionSwitchTapFloor.test.ts. */
-[data-guest-section-switch] .chip-row > button {
-  min-height: 2.75rem;
-}
 .category-chip-row > button[aria-pressed="true"],
 .chip-row > button[aria-selected="true"],
 .chip-row > button[aria-checked="true"],
@@ -5359,9 +5356,13 @@ html body .app-top-bar h1.text-page-title {
    card into a compact blurred bar on scroll (html.page-scrolled): on Jobs that added 2.4px of padding, a border
    and a centred shrinking h1 under the section header, measured as the header top moving 69 -> 70.4px at 375 and
    77.4 -> 79.4px at 1440 (WebKit, ~/.lh-shots/ui5-explore). A title card holding the Explore header keeps exactly
-   its resting box. Guard: src/test/exploreHeaderSteady.test.ts. */
+   its resting box. First launch 12-03 (visual check #10): the signed-out app-look Jobs card (its bar leads with the
+   H, data-top-bar-guest-logo) is the same steady header; it moved 2.4px down and 4px in, and its Jobs | Declutter
+   tab row 58 -> 63.8px, as soon as a short guest list scrolled on a small phone. Guard: src/test/exploreHeaderSteady.test.ts. */
 html.page-scrolled .page-title-card:has(.explore-header),
-:root.page-scrolled[data-theme] .page-title-card:has(.explore-header) {
+:root.page-scrolled[data-theme] .page-title-card:has(.explore-header),
+html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]),
+:root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {
   transition: none !important;
   padding: 0 !important;
   margin-left: 0 !important;

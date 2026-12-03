@@ -74,6 +74,9 @@ export const enFree = {
   "free.giveBody48": "{name} gets 48 hours to choose a pickup time. Everyone else who asked is told it went to someone else.",
   "free.pickedAt": "{name} knows it's theirs. They asked for pickup: {time}. Have it ready by then.",
   "free.picked48": "{name} has 48 hours to choose a pickup time.",
+  // FTU-1334 (audit 12-03): the giver's list heading; the count only once someone asked (no "Requests (0)").
+  "free.whoAsked": "Who asked",
+  "free.whoAskedN": "Who asked ({n})",
 } as const;
 
 addEnglish(enFree);

@@ -3,7 +3,7 @@ import type { enIdentity } from "./enIdentity";
 
 export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.lead.start": "Antes de salir a un trabajo, Stripe revisa una identificación con foto y una selfie.",
-  "idv.lead.post": "Antes de enviar una oferta, Stripe revisa una identificación con foto y una selfie.",
+  "idv.lead.post": "Su oferta todavía no se ha enviado. Antes de que salga su primera oferta, Stripe revisa una identificación con foto y una selfie.",
   "idv.lead.accept": "Antes de que se reserve su primer trabajo, Stripe revisa una identificación con foto y una selfie.",
   "idv.lead.shop_buy": "Antes de su primer pedido a una tienda, Stripe revisa una identificación con foto y una selfie.",
   "idv.lead.shop_list": "Antes de que se publique su primer artículo de tienda, Stripe revisa una identificación con foto y una selfie.",

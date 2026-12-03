@@ -804,4 +804,10 @@ export const es: Record<MsgKey, string> = {
   "postJob.tax.kind.clothes_cleaning": "Lavar o limpiar ropa",
   "postJob.tax.kind.clothing_alterations": "Arreglar ropa",
   "postJob.tax.kind.item_repair": "Arreglar un artículo",
+  "crash.rootBody": "Vuelva a cargar Helpr para seguir. Ya lo anotamos.",
+  "crash.reload": "Volver a cargar",
+  "crash.routedBody": "Toque Intentar de nuevo. Ya lo anotamos.",
+  "rent.pickHomeTitle": "Primero elija una casa",
+  "rent.pickHomeBody": "Cada anuncio empieza con una de sus casas. Vaya a Homes y toque List this unit for rent.",
+  "rent.backToHomes": "Volver a Homes",
 };

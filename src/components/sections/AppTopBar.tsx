@@ -180,6 +180,10 @@ export function AppTopBar({
   // switch under the bar shows which one this is. At 375 "Declutter" was already cut to "Declut..." beside Log in and
   // Join free. Guard: src/test/phoneCompactBrowse1125.test.tsx.
   const guestBar = !user && !hasPersistedAuthToken() && !isWebDesktop && !publicFrame;
+  // FTU-0137 / FTU-1687 (audit 12-03): a signed-out visitor's H never leads to the "Log in to see your Home" wall, on
+  // every row shape (the guest-title row below picks "/" or "/browse" itself). "/" is the landing on the web, and
+  // NativeRedirect sends an app guest from "/" to /browse. A member (or a stored session still loading) keeps /home.
+  const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";
   // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while search is OPEN (words in it or focus, the
   // field's own data-search-open), as Join and the gift, so the field keeps its width at 320. Visual check 2 (12-03):
   // focus-only hiding brought Join and the arrow back on the X's pointerdown (the blur), the X jumped x249 -> x144 and
@@ -260,7 +264,7 @@ export function AppTopBar({
             ) : title ? (
               <h1 data-top-bar-title="" className="min-w-0 flex-1 truncate text-page-title text-foreground group-has-[[data-search-open]]/top:!sr-only" title={title}>{title}</h1>
             ) : (
-              <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly to="/home" /></div>
+              <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly to={logoTo} /></div>
             )}
             <div data-testid="app-top-bar-search" className="flex min-w-0 shrink-0 justify-end has-[[data-search-open]]:flex-1">{search}</div>
             <div className="flex items-center shrink-0">
@@ -276,7 +280,7 @@ export function AppTopBar({
                 {titleEl}
               </div>
             ) : titleEl ?? (
-              <HelprMark size="sm" emblemOnly to="/home" />
+              <HelprMark size="sm" emblemOnly to={logoTo} />
             )}
             <div className="flex items-center shrink-0 gap-1">
               {personal}

@@ -46,6 +46,8 @@ export const enJobPoster = {
   "jp.shareJob": "Share job",
   "jp.copyJobLink": "Copy job link",
   "jp.idAtOffer": "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.",
+  // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
+  "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
 } as const;
 
 addEnglish(enJobPoster);

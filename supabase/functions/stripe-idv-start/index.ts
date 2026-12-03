@@ -73,6 +73,12 @@ serve(async (req) => {
       ? rawReturn
       : "/home";
     const returnWithFlag = `${returnPath}${returnPath.includes("?") ? "&" : "?"}idv=complete`;
+    // FTU-1436 (audit 12-03): a poster whose first offer was refused for the ID check verified, read "You're all set"
+    // and a link to Home, and took it that the offer went out; it never did. The sheet says why it opened ("post" is
+    // the offer refusal, posterIdAtOffer.ts); the session keeps that and the page to go back to, so the webhook's
+    // verified notice can say "send your offer" and link back there. Only the one known word is kept.
+    const rawReason = (body as { reason?: unknown })?.reason;
+    const offerReason = rawReason === "post" ? "post" : "";
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY")) ?? ""
@@ -349,6 +355,8 @@ serve(async (req) => {
       metadata: {
         user_id: user.id,
         full_name: profile?.full_name ?? "",
+        reason: offerReason,
+        return_path: returnPath,
       },
       options: {
         document: {

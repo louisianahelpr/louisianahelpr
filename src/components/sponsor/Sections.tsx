@@ -106,7 +106,10 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
   return (
     <header className="lh25-hero">
       <div className="lh25-hero-inner">
-        <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
+        {/* FTU-1468 (audit 12-03): the logo is a way home, for a guest too (the page has no header of its own). */}
+        <Link to="/" className="mx-auto block w-fit" data-lh25-logo-home="">
+          <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
+        </Link>
         {greetingBrand ? (
           <p className="lh25-greeting" data-testid="sponsor-greeting">{C.hero.greeting.replace("{brand}", greetingBrand)}</p>
         ) : null}
@@ -145,7 +148,10 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
   return (
     <header className="lh25-hero">
       <div className="lh25-hero-inner">
-        <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
+        {/* FTU-1468 (audit 12-03): the logo is a way home, for a guest too (the page has no header of its own). */}
+        <Link to="/" className="mx-auto block w-fit" data-lh25-logo-home="">
+          <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
+        </Link>
         <h1 className="lh25-h1">
           <span className="lh25-h1-lead">{E.headlineLead}</span>
           <StarRule className="lh25-h1-rule" />
@@ -588,13 +594,15 @@ export function FinalCta() {
 
 /* ── O) FOOTER ───────────────────────────────────────────────────────── */
 
+/* FTU-1088 (audit 12-03): the site link is an in-app Link to "/". As an absolute https link the iOS app handed it to
+   Safari, signed out, so a member who came from the giveaway push left the app to get home. */
 export function Footer() {
   const group = filledUrl(C.links.facebookGroup);
   const show = useShow(C.links.facebookGroup);
   return (
     <footer className="lh25-footer">
       <p className="lh25-footer-brand">
-        <strong>{C.footer.brand}</strong> | <a href={C.links.website}>{C.links.websiteLabel}</a> | <a href={`mailto:${C.links.email}`}>{C.links.email}</a>
+        <strong>{C.footer.brand}</strong> | <Link to="/" data-lh25-footer-home="">{C.links.websiteLabel}</Link> | <a href={`mailto:${C.links.email}`}>{C.links.email}</a>
       </p>
       <p>{C.footer.based}</p>
       <p className="lh25-footer-links">

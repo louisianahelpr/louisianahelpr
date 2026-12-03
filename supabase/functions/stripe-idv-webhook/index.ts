@@ -547,13 +547,20 @@ serve(async (req) => {
       const status = updateData.idv_status as string;
       if (status === "verified") {
         // 1) In-app notification (auto-triggers browser push via useRealtimePush)
+        // FTU-1436 (audit 12-03): when the check opened because a poster's first offer was refused (stripe-idv-start
+        // keeps reason "post" and the page they were on), the offer was NOT sent: say so and link back to send it.
+        const md = (session.metadata ?? {}) as Record<string, string | undefined>;
+        const offerBack = typeof md.return_path === "string" && /^\/(?![\/\\])[A-Za-z0-9/_\-?=&.]*$/.test(md.return_path) && md.return_path.length <= 200
+          ? md.return_path
+          : null;
+        const forOffer = md.reason === "post";
         const { error: notifErr } = await supabase.from("notifications").insert({
           user_id: userId,
           // F202 (Part 3 audit 11-09): one title per event, sentence case, no "!".
           title: "ID check done",
-          message: "Your ID check is done. You're all set.",
+          message: forOffer ? "Your ID is verified. Your offer wasn't sent yet, so go back and send it now." : "Your ID check is done. You're all set.",
           type: "success",
-          link: "/home",
+          link: forOffer && offerBack ? offerBack : "/home",
         });
         if (notifErr) {
           console.error("[stripe-idv-webhook] Failed to insert verified notification:", notifErr);

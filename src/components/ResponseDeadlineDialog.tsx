@@ -24,6 +24,7 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import { posterIdFirstLine, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 type Props = {
   open: boolean;
@@ -83,6 +84,7 @@ function deadlineChoices(hoursLeft: number, startLabel: string | null) {
 }
 
 export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime }: Props) => {
+  const posterIdFirst = usePosterIdComesFirst(open);
   // Hiring someone who suggested another day/time agrees to it, so everything below (the
   // "when" line, the answer-by clamp to the start) reads the job as it will be once hired.
   const job = postedJob && suggestedTime
@@ -338,6 +340,13 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-no-strike="">
             {They} can turn this down or not answer, and it never counts against them.
           </p>
+          {/* FTU-1436 / FTU-1701 (audit 12-03): an unverified poster hears about their ID check here, before they tap
+              Hire, not from a refusal after it. Information only: the server still decides. */}
+          {posterIdFirst && (
+            <p className="font-sans text-ds-13 font-semibold text-foreground" data-offer-poster-id-first="">
+              {posterIdFirstLine()}
+            </p>
+          )}
           {/* Inline failure block in the destructive tokens (text on --destructive-ink), so a refusal
               reads in the dialog instead of a toast lost behind it. */}
           {errorMessage && (

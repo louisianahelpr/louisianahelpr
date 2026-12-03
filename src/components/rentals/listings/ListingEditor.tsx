@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
@@ -28,6 +28,9 @@ import { Checks, Field, Photos, StatusActions } from "./editorParts";
 import { SaleEditorForm } from "./SaleListingEditor";
 import { isListingId, ListingUnavailable } from "./ListingView";
 import { NativeSelect } from "@/components/ui/select";
+import { Home } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -238,6 +241,31 @@ function EditorForm({ listing, unitId, uid }: { listing: RentalListing | null; u
  * a draft first, then takes photos, then shows. The server checks every rule
  * (approved ownership, 5-25 photos, the fair-housing wording check).
  */
+/**
+ * V-483 (visual audit 12-03): /rentals/listings/new with no home named (no ?unit= or ?sell=) said "This listing isn't
+ * available." under "Home for rent", which reads like a broken page on the create route. A listing always starts from
+ * one of the member's homes, so this says that and leads back to Homes.
+ */
+function PickAHomeFirst({ title }: { title: string }) {
+  return (
+    <AppPage title={title} backTo="/rentals">
+      <div data-rentals-pick-home="">
+        <EmptyState
+          variant="inline"
+          icon={Home}
+          title={wordInLang("rent.pickHomeTitle", "Pick a home first")}
+          body={wordInLang("rent.pickHomeBody", "Every listing starts from one of your homes. Go to Homes and tap List this unit for rent.")}
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link to="/rentals">{wordInLang("rent.backToHomes", "Back to Homes")}</Link>
+            </Button>
+          }
+        />
+      </div>
+    </AppPage>
+  );
+}
+
 export default function ListingEditor() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -254,7 +282,7 @@ export default function ListingEditor() {
     queryFn: () => fetchMyListing(id as string),
   });
   const title = sellNew ? "List a home for sale" : isNew ? "List a home for rent" : "Edit listing";
-  if (isNew && !sellNew && !(unitId && UUID.test(unitId))) return <ListingUnavailable />;
+  if (isNew && !sellNew && !(unitId && UUID.test(unitId))) return <PickAHomeFirst title={title} />;
   if (!isNew && (!isListingId(id) || q.isError || q.data === null)) return <ListingUnavailable />;
   if (!isNew && !q.data) {
     return (

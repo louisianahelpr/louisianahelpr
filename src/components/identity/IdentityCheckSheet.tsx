@@ -141,7 +141,8 @@ export function IdentityCheckHost() {
     try {
       const returnPath = `${window.location.pathname}${window.location.search}`;
       const { data, error } = await supabase.functions.invoke("stripe-idv-start", {
-        body: { native: isNativePlatform, return_path: returnPath },
+        // FTU-1436: why it opened ("post" = a refused first offer), so the verified notice can send them back to it.
+        body: { native: isNativePlatform, return_path: returnPath, reason },
       });
       if (error) {
         // Q2316: the request never reached stripe-idv-start (FunctionsFetchError:

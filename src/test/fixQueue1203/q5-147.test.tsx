@@ -1,0 +1,229 @@
+/**
+ * Fix queue 12-3, packet Q5-147 (MobileNav, RouteErrorBoundary, PageTransition and neighbours). One test per finding,
+ * each named with its id.
+ *
+ * @mutate src/components/mobileNav/tabReselect.ts |   if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior }); |
+ * @mutate src/components/MobileNav.tsx | ${badgeKey?.startsWith("todo") ? ` ${tr("nav.toDo")}` : ""} |
+ * @mutate src/components/PageTransition.tsx |     if (e.pointerType !== "touch") return;\n |
+ * @mutate src/components/RouteErrorBoundary.tsx | <div role="alert" className="min-h-[60vh] | <div className="min-h-[60vh]
+ * @mutate src/components/RouteErrorBoundary.tsx |             disabled={offline}\n |
+ * @mutate src/components/ScrollToTop.tsx |   return p === "/25days" \|\| p === "/sponsor"; |   return p === "/25days";
+ * @mutate src/components/StrikeBanner.tsx |   const { pathname: pathNow } = useLocation(); |   const pathNow = window.location.pathname;
+ * @mutate src/components/help/HelpEntry.tsx |   if (pathname === "/support" \|\| pathname === "/help") return true; |   if (pathname === "/support") return true;
+ * @mutate src/components/CompletionPrompts.tsx | <NpsPrompt userId={userId} onClose={closeNps} /> | <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
+ * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet" : | "No saved Helprs yet." :
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "../helpers/blankNonCode";
+import { enCore } from "@/lib/i18n/enCore";
+import { es } from "@/lib/i18n/es";
+
+// RouteErrorBoundary's connection: a switch the test flips, and the subscribers it would notify.
+let offline = false;
+const connSubs = new Set<() => void>();
+vi.mock("@/lib/connectivity", () => ({
+  isConfirmedOffline: () => offline,
+  subscribeConnectivity: (fn: () => void) => { connSubs.add(fn); return () => { connSubs.delete(fn); }; },
+}));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn(), installGlobalErrorHandlers: vi.fn() }));
+vi.mock("@/lib/inAppHistory", () => ({ hasInAppHistory: () => true }));
+vi.mock("@/hooks/useCurrentUser", () => ({
+  useCurrentUser: () => ({ user: { id: "u-1" }, profile: { ban_status: "final_warning", auto_suspended_until: null }, isLoading: false }),
+}));
+
+import { announceTabReselect } from "@/components/mobileNav/tabReselect";
+import PageTransition from "@/components/PageTransition";
+import RouteErrorBoundary from "@/components/RouteErrorBoundary";
+import StrikeBanner from "@/components/StrikeBanner";
+import { onHelpScreen } from "@/components/help/HelpEntry";
+
+const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "../../..", p), "utf8"));
+const raw = (p: string) => readFileSync(resolve(__dirname, "../../..", p), "utf8");
+
+afterEach(() => {
+  cleanup();
+  offline = false;
+  connSubs.clear();
+  window.history.pushState({}, "", "/");
+});
+
+describe("Q5-147", () => {
+  it("FTU-0180: re-tapping the current tab scrolls the page's scroller and the window back to the top", () => {
+    const scroller = document.createElement("div");
+    scroller.setAttribute("data-app-page-scroll", "");
+    const scrollTo = vi.fn();
+    Object.defineProperty(scroller, "scrollTo", { value: scrollTo });
+    document.body.appendChild(scroller);
+    const winScroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    try {
+      announceTabReselect("/jobs");
+      expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+      expect(winScroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    } finally {
+      winScroll.mockRestore();
+      scroller.remove();
+    }
+  });
+
+  it("FTU-0182: a to-do badge's name says 'to do' (dock and rail), in English and Spanish", () => {
+    expect(enCore["nav.toDo"]).toBe("to do");
+    expect(es["nav.toDo"]).toBe("por hacer");
+    const nav = src("src/components/MobileNav.tsx");
+    expect(nav).toContain('const badgeName = `${dockBadgeText(badgeCount)} ${shown}${badgeKey?.startsWith("todo") ? ` ${tr("nav.toDo")}` : ""}`;');
+    expect(nav).toMatch(/showBadge \? badgeName :/);
+    const rail = src("src/components/DesktopSidebarNav.tsx");
+    expect(rail).toContain('"aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,');
+  });
+
+  it("FTU-1622: a desktop mouse drag from the left margin never slides the page or goes Back; a finger still does", () => {
+    function Where() { return <p data-testid="where">{useLocation().pathname}</p>; }
+    const setup = () => {
+      render(
+        <MemoryRouter initialEntries={["/home", "/terms"]} initialIndex={1}>
+          <Routes><Route path="*" element={<PageTransition pageKey="p"><div data-testid="page"><Where /></div></PageTransition>} /></Routes>
+        </MemoryRouter>,
+      );
+      return screen.getByTestId("page").parentElement as HTMLElement;
+    };
+    const pointer = (target: Window | Element, type: string, x: number, t: number, pointerType: string) => {
+      const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 300, button: 0 });
+      Object.defineProperty(ev, "pointerId", { value: 1 });
+      Object.defineProperty(ev, "isPrimary", { value: true });
+      Object.defineProperty(ev, "pointerType", { value: pointerType });
+      Object.defineProperty(ev, "timeStamp", { value: t });
+      fireEvent(target, ev);
+    };
+    const drag = (page: HTMLElement, pointerType: string) => {
+      pointer(page, "pointerdown", 10, 1000, pointerType);
+      for (let i = 1; i <= 8; i++) pointer(window, "pointermove", 10 + (190 * i) / 8, 1000 + 250 * i, pointerType);
+      pointer(window, "pointerup", 200, 3100, pointerType);
+    };
+    let page = setup();
+    pointer(page, "pointerdown", 10, 1000, "mouse");
+    pointer(window, "pointermove", 60, 1500, "mouse");
+    expect(page.style.transform).toBe("");
+    pointer(window, "pointerup", 60, 1600, "mouse");
+    drag(page, "mouse");
+    expect(screen.getByTestId("where").textContent).toBe("/terms");
+    cleanup();
+    page = setup();
+    drag(page, "touch");
+    expect(screen.getByTestId("where").textContent).toBe("/home");
+  });
+
+  let boom = true;
+  function Boom() {
+    if (boom) throw new Error("route broke");
+    return <p>page is back</p>;
+  }
+  const renderBroken = () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<MemoryRouter><RouteErrorBoundary><Boom /></RouteErrorBoundary></MemoryRouter>);
+    spy.mockRestore();
+  };
+
+  it("FTU-1621: the route error card is an alert, its heading is the page's h1, and focus moves to it", () => {
+    boom = true;
+    renderBroken();
+    const alert = screen.getByRole("alert");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(alert.contains(h1)).toBe(true);
+    expect(h1.textContent).toBe("This page hit a problem.");
+    expect(document.activeElement).toBe(h1);
+  });
+
+  it("FTU-1620: offline, Try again waits for a connection, and the card retries by itself when it comes back", () => {
+    boom = true;
+    offline = true;
+    renderBroken();
+    expect(screen.getByText("You're offline.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: /Try again/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Waiting for a connection…")).toBeTruthy();
+    expect(connSubs.size).toBe(1);
+    boom = false;
+    offline = false;
+    act(() => { for (const fn of [...connSubs]) fn(); });
+    expect(screen.getByText("page is back")).toBeTruthy();
+    expect(connSubs.size).toBe(0);
+    expect(enCore["core.waitingForConnection"]).toBe("Waiting for a connection…");
+    expect(es["core.waitingForConnection"]).toBe("Esperando conexión…");
+  });
+
+  it("FTU-1113: the scroll-to-top button's giveaway look covers /sponsor as well as /25days", () => {
+    const file = src("src/components/ScrollToTop.tsx");
+    const start = file.indexOf("function onGiveawayPage(pathname: string): boolean {");
+    expect(start).toBeGreaterThan(0);
+    const body = file.slice(start, file.indexOf("\n}", start)).replace(/^[^{]*\{/, "");
+    const onGiveawayPage = new Function("pathname", body) as (p: string) => boolean;
+    expect(onGiveawayPage("/25days")).toBe(true);
+    expect(onGiveawayPage("/sponsor")).toBe(true);
+    expect(onGiveawayPage("/Sponsor")).toBe(true);
+    expect(onGiveawayPage("/home")).toBe(false);
+  });
+
+  it("FTU-0187: the account-warning banner follows the router's path, not window.location", () => {
+    // The address bar still says /login while the router has moved to /home (a client-side sign-in).
+    window.history.pushState({}, "", "/login");
+    render(<MemoryRouter initialEntries={["/home"]}><StrikeBanner /></MemoryRouter>);
+    expect(document.querySelector(".strike-banner")).not.toBeNull();
+    cleanup();
+    window.history.pushState({}, "", "/home");
+    render(<MemoryRouter initialEntries={["/account-banned"]}><StrikeBanner /></MemoryRouter>);
+    expect(document.querySelector(".strike-banner")).toBeNull();
+  });
+
+  it("FTU-0963: the Help lifebuoy stays off the Help center page itself", () => {
+    expect(onHelpScreen("/help", "")).toBe(true);
+    expect(onHelpScreen("/support", "")).toBe(true);
+    expect(onHelpScreen("/jobs", "")).toBe(false);
+  });
+
+  it("FTU-0094: the NPS sheet asks the question its anchors answer, and its onClose is stable", () => {
+    expect(enCore["nps.title"]).toBe("How likely are you to recommend Louisiana Helpr to a friend?");
+    expect(es["nps.title"]).toBeTruthy();
+    expect(enCore["nps.scaleAria"]).toBe("1 is not likely, 5 is very likely");
+    expect(es["nps.scaleAria"]).toBeTruthy();
+    const nps = src("src/components/feedback/NpsPrompt.tsx");
+    expect(nps).toContain('title={wl("nps.title", "How likely are you to recommend Louisiana Helpr to a friend?")}');
+    expect(nps).not.toContain("How are we doing?");
+    expect(nps).toContain('aria-label={wl("nps.scaleAria", "1 is not likely, 5 is very likely")}');
+    const cp = src("src/components/CompletionPrompts.tsx");
+    expect(cp).toContain("const closeNps = useCallback(() => { setStep(null); onDone(); }, [onDone]);");
+    expect(cp).toContain("<NpsPrompt userId={userId} onClose={closeNps} />");
+  });
+
+  it("FTU-1142: Reviews and Saved Helprs use the olive icon bubble like their siblings; no period on empty titles", () => {
+    const reviews = src("src/components/profile/ReviewsTab.tsx");
+    const saved = src("src/components/profile/SavedHelpersTab.tsx");
+    expect(reviews).toContain("icon={Star}");
+    expect(saved).toContain("icon={Heart}");
+    expect(reviews).not.toMatch(/illustration=/);
+    expect(saved).not.toMatch(/illustration=/);
+    expect(saved).toContain('"No saved Helprs yet"');
+    expect(saved).not.toContain('"No saved Helprs yet."');
+    const homes = src("src/components/rentals/listings/SavedHomes.tsx");
+    expect(homes).toContain('title="No saved homes yet"');
+    expect(homes).not.toContain('title="No saved homes yet."');
+  });
+
+  it("FTU-0179 FTU-0902 FTU-0163: the nav comments no longer describe a dock, Soon tag, GateSheet or top bar that are gone", () => {
+    const dockItems = raw("src/components/mobileNav/dockItems.ts");
+    const nav = raw("src/components/MobileNav.tsx");
+    const help = raw("src/components/help/HelpEntry.tsx");
+    const store = raw("src/components/mobileNav/createSheetStore.ts");
+    expect(dockItems.length).toBeGreaterThan(500);
+    expect(dockItems).not.toMatch(/Shops and Homes wear a "Soon" tag while/);
+    expect(nav).not.toMatch(/Shops and Homes, while not open to everyone, wear a small "Soon" tag/);
+    expect(nav).not.toMatch(/GateSheet is still used elsewhere/);
+    expect(help).not.toMatch(/AppTopBar \(phone\)/);
+    expect(store).not.toMatch(/which lives in AppTopBar/);
+    // The places the comments now name really are true: AppTopBar mounts neither the Help entry nor the Create sheet.
+    const topBar = src("src/components/sections/AppTopBar.tsx");
+    expect(topBar).not.toMatch(/HelpEntry|setCreateSheetOpen/);
+    expect(src("src/components/sections/SectionCreateFab.tsx")).toMatch(/setCreateSheetOpen/);
+  });
+});

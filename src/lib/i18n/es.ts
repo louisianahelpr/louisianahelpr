@@ -815,4 +815,8 @@ export const es: Record<MsgKey, string> = {
   "profileGate.referralAdded": "Código de referido agregado. Usted y su amigo reciben $5 cada uno cuando los dos terminen un trabajo o una venta o compra en Declutter.",
   "profileGate.referralNoSuchCode": "No encontramos el código de referido de su amigo. Revíselo con su amigo y agréguelo en la página de referidos.",
   "profileGate.referralOwnCode": "Ese es su propio código de referido. Compártalo con sus amigos.",
+  "nav.toDo": "por hacer",
+  "nps.title": "¿Qué tan probable es que le recomiende Louisiana Helpr a un amigo?",
+  "nps.scaleAria": "1 es poco probable, 5 es muy probable",
+  "core.waitingForConnection": "Esperando conexión…",
 };

@@ -259,6 +259,9 @@ const DesktopSidebarRail = () => {
               // address on hover); a "Coming soon" row only explains, so it stays a button.
               const rowProps = {
                 "aria-current": active ? ("page" as const) : undefined,
+                // FTU-0182: a to-do count says so to a screen reader ("Jobs 3 to do"), never "3 new jobs". The name
+                // starts with the row's visible words, the label then the count (WCAG 2.5.3).
+                "aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,
                 "data-sidebar-item": path,
                 className: `min-h-11 group relative flex w-full items-center gap-3 rounded-full ${item.nested ? "pl-9 pr-3 py-2" : "px-3 py-2.5"} text-left transition-colors${soon ? " cursor-not-allowed" : ""}`,
                 style: {

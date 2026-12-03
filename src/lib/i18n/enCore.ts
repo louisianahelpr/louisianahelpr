@@ -83,4 +83,8 @@ export const enCore = {
   "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
+  "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
+  "nps.title": "How likely are you to recommend Louisiana Helpr to a friend?", // FTU-0094
+  "nps.scaleAria": "1 is not likely, 5 is very likely", // FTU-0094
+  "core.waitingForConnection": "Waiting for a connection…", // FTU-1620: the offline error card, under its disabled Try again
 } as const;

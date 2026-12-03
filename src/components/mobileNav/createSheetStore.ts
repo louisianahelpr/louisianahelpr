@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Whether the phone's Create sheet ("What are we doing?") is open. The sheet still mounts in MobileNav (its lazy
- * chunk and the dock's lifetime), but since the nav redesign (owner 2026-11-06) the button that opens it is the
- * Dashboard top bar's "+", which lives in AppTopBar. One tiny store joins the two without a context provider over
- * the whole app. Guard: src/test/centerCreateNav.test.tsx.
+ * chunk and the dock's lifetime), but the button that opens it is the section's floating create pill (SectionCreateFab, when a
+ * section has no single add path). One tiny store joins the two without a context provider over the whole app
+ * (FTU-0179). Guard: src/test/centerCreateNav.test.tsx.
  */
 let open = false;
 const listeners = new Set<() => void>();

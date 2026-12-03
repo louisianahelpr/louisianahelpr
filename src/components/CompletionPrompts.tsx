@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -335,6 +335,10 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     }
   };
 
+  // FTU-0094: one stable onClose, so NpsPrompt's eligibility effect does not re-run (and re-log nps_prompt_shown) on
+  // every re-render here.
+  const closeNps = useCallback(() => { setStep(null); onDone(); }, [onDone]);
+
   if (!step) return null;
 
   return (
@@ -474,7 +478,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           Either way the dialog stack closes correctly. */}
       {step === "nps" && (
         <Suspense fallback={null}>
-          <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
+          <NpsPrompt userId={userId} onClose={closeNps} />
         </Suspense>
       )}
       {checkoutPage.sheet}

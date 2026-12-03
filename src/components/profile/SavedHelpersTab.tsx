@@ -21,7 +21,6 @@ import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
@@ -407,12 +406,8 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
           <EmptyState
             variant="inline"
             icon={Heart}
-            illustration={
-              helpers.length === 0 ? (
-                <EmptyStateIllustration variant="saved" />
-              ) : undefined
-            }
-            title={helpers.length === 0 ? "No saved Helprs yet." : "Nothing matches that search."}
+            // FTU-1142: the olive icon bubble every other empty state wears, and no period on the title.
+            title={helpers.length === 0 ? "No saved Helprs yet" : "Nothing matches that search."}
             body={
               helpers.length === 0
                 ? "After your next job, tap the heart on the Helpr's profile — they'll land here for one-tap rebooking."

@@ -75,7 +75,7 @@ export function ApprovePickupTimesRow({ p, id }: { p: ApprovePickupTimes; id: st
         </InlineTextButton>
       </div>
       {changing && <PickupTimesEditor windows={p.windows} setWindows={p.setWindows} />}
-      {p.problem && <p role="alert" className="text-ds-13 font-medium text-destructive">{p.problem}</p>}
+      {p.problem && <p role="alert" className="text-ds-13 font-medium text-destructive-ink">{p.problem}</p>}
     </div>
   );
 }

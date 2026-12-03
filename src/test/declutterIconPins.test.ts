@@ -28,7 +28,8 @@ describe("Declutter and guest icon pins (Q2707/Q2708)", () => {
     // 39 on 2026-11-17: the owner's subtle landing (PR #4696) dropped the Heart and the landing's money/trust step icons.
     expect(guest.size).toBeGreaterThan(35);
     expect(shared.size).toBeGreaterThan(20);
-    expect(own.size).toBeGreaterThan(5);
+    // 5 on 2026-12-03 (train ftux-1203, fix queue Q1-03): chevron-up is now also drawn signed in, so it is a shared icon.
+    expect(own.size).toBeGreaterThan(4);
     expect(declutter.size).toBeGreaterThan(0);
     expect([...shared].filter((i) => own.has(i))).toEqual([]);
     // Train 1120f (2026-11-20): the landing-only icons are their own third pin (icons-landing).

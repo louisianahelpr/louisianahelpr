@@ -14,10 +14,12 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/declutter/distance";
 import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
 import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
-import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
+import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, LISTED_FOR_ME_KEY, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { CATEGORY_LABEL, CONDITION_LABEL, TaxStatementsCheck } from "./declutterUi";
 import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import "@/lib/i18n/enDeclutter";
@@ -25,7 +27,7 @@ import "@/lib/i18n/enListForSeller";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 
-const KEY = ["declutter", "listed-for-me"] as const;
+const KEY = LISTED_FOR_ME_KEY;
 
 /** Why one approval stayed waiting, in the words publishing already uses. */
 function waitingWhy(r: ApprovalResult): string {
@@ -112,17 +114,19 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {/* DEC-522: the cover photo and what the Helpr wrote, and a way to open it, before it goes up under her name. */}
               <Link to={`/declutter/item/${r.item_id}?preview=buyer`} className="flex min-w-[12rem] flex-1 items-start gap-3 rounded-xl" data-listed-open="">
-                <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty" aria-hidden>
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty" aria-hidden>
+                  {/* DA-15: the one missing-photo look, the category icon, under the photo as on every card. */}
+                  <PhotoPlaceholder icon={categoryIcon(r.category)} seed={r.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" />
                   {r.cover_path && (
                     <FallbackImg src={squarePhotoUrl(photoPublicUrl(r.cover_path), 112) ?? photoPublicUrl(r.cover_path)} retrySrc={photoPublicUrl(r.cover_path)}
-                      alt="" loading="lazy" decoding="async" className="h-14 w-14 object-cover" data-listed-thumb="" />
+                      alt="" loading="lazy" decoding="async" className="relative h-14 w-14 object-cover" data-listed-thumb="" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-ds-15 font-medium text-foreground">{r.title}</span>
+                  <span className="block truncate text-ds-15 font-medium text-foreground" title={r.title}>{r.title}</span>
                   <span className="block text-ds-13 text-muted-foreground" data-listed-price="">{listedPriceLine(r)}</span>
-                  {listedFacts(r) && <span className="block truncate text-ds-13 text-muted-foreground" data-listed-facts="">{listedFacts(r)}</span>}
-                  {r.description && <span className="mt-0.5 line-clamp-2 block text-ds-13 text-foreground" data-listed-description="">{r.description}</span>}
+                  {listedFacts(r) && <span className="block truncate text-ds-13 text-muted-foreground" title={listedFacts(r)} data-listed-facts="">{listedFacts(r)}</span>}
+                  {r.description && <span className="mt-0.5 line-clamp-2 block text-ds-13 text-foreground" title={r.description} data-listed-description="">{r.description}</span>}
                   <span className="mt-0.5 block text-ds-13 font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">{t("lfs.ap.see")}</span>
                 </span>
               </Link>
@@ -137,7 +141,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                 Approve
               </Button>
             </div>
-            {why[r.item_id] && <p role="alert" className="mt-2 text-ds-13 font-medium text-destructive" data-listed-why="">{why[r.item_id]}</p>}
+            {why[r.item_id] && <p role="alert" className="mt-2 text-ds-13 font-medium text-destructive-ink" data-listed-why="">{why[r.item_id]}</p>}
           </li>
         ))}
       </ul>

@@ -16,7 +16,6 @@ import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { getLang, t } from "@/lib/i18n/language";
-import { buildDonationReceiptsPdf } from "@/lib/declutter/donationReceiptsDocument";
 import { shareFileNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enDeclSell";
@@ -83,6 +82,8 @@ export function DonationReceipts() {
     if (saving) return;
     setSaving(true);
     try {
+      // Q178 (12-03 train): the PDF code (jsPDF and the letterhead, ~25 KB gz) loads on this press, never with Selling.
+      const { buildDonationReceiptsPdf } = await import("@/lib/declutter/donationReceiptsDocument");
       const file = await buildDonationReceiptsPdf(receipts);
       const outcome = await shareFileNative({ ...file, title: t("dsl.don.receipts"), dialogTitle: t("dsl.don.save"), source: "declutterDonationReceipts", suppressDownloadConfirmation: true });
       if (outcome === "downloaded") toast(t("dsl.don.saved"), { description: file.fileName });

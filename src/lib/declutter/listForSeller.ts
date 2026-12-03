@@ -156,6 +156,9 @@ export async function helprSendListings(jobId: string): Promise<number> {
     (e) => rpcErrorMessage("declutter_helpr_send_listings", e)) as number;
 }
 
+/** The seller's waiting Helpr-written listings (Selling's approval card and its gate in DeclutterHomeView share it). */
+export const LISTED_FOR_ME_KEY = ["declutter", "listed-for-me"] as const;
+
 export async function fetchListedForMe(): Promise<ListedForMe[]> {
   const rows = rpcData(await supabase.rpc("declutter_listed_for_me"), (e) => rpcErrorMessage("declutter_listed_for_me", e));
   return (rows ?? []) as ListedForMe[];

@@ -59,6 +59,7 @@ const RELY_ON_PARENT = [
   "src/pages/auth/completeProfile/StillNeededList.tsx enScreens",
   "src/pages/auth/completeProfile/saveCompletedProfile.ts enScreens",
   "src/pages/auth/loginForgotNudge.tsx enScreens",
+  "src/lib/shops/handover.ts enShopsBrowse", // payoutText: drawn only by ShopHandoverActions, which imports it (Q178, 12-03)
   "src/pages/messages/Messages.tsx enMessages",
 ];
 

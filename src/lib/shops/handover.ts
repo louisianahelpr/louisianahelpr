@@ -18,8 +18,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { t } from "@/lib/i18n/language";
-// SHO-441: the by-hand payout lines are screen words (shb.payout.*), registered here for whoever draws payoutText.
-import "@/lib/i18n/enShopsBrowse";
+// SHO-441: the by-hand payout lines are screen words (shb.payout.*, shb.pickupErr.*). Their dictionary rides with the
+// screen that draws them (ShopHandoverActions imports enShopsBrowse), not here: this module sits in signed-in-deep, and
+// a register-on-import there gave that chunk a side effect every importer had to fetch (Q178, 12-03 train).
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { isStorageObjectPath } from "@/lib/storagePath";

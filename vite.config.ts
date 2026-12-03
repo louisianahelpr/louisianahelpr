@@ -1739,7 +1739,11 @@ export default defineConfig(({ mode, command }) => ({
                 || /[\\/]src[\\/]components[\\/]tracker[\\/]nextLineCode\.ts$/.test(id.split("?")[0])
                 // payoutAccountReady (11-11, Q178): one dependency-free check the Declutter Selling cards and the job
                 // payout notices share; in signed-in-pages it put that whole chunk on /declutter?tab=selling (+18 KB gz).
-                || /[\\/]src[\\/]lib[\\/]payoutAccountReady\.ts$/.test(id.split("?")[0]),
+                || /[\\/]src[\\/]lib[\\/]payoutAccountReady\.ts$/.test(id.split("?")[0])
+                // usePageRestored (12-03 train, Q178): a dependency-free hook Declutter's Buying trades and Post a Job's
+                // checkout hand-off share (JOB-096); in signed-in-pages it put that chunk, signed-in-dock and shared-late
+                // on /declutter?tab=buying (555 -> 589 KB gz).
+                || /[\\/]src[\\/]hooks[\\/]usePageRestored\.ts$/.test(id.split("?")[0]),
               priority: 15.8,
               minSize: 0,
               includeDependenciesRecursively: false

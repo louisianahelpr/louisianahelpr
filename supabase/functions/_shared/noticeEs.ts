@@ -340,7 +340,10 @@ const FULL_MONTHS: Record<string, string> = {
   January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio",
   July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre",
 };
-const DAY_RE = `(?:${Object.keys(FULL_MONTHS).join("|")}) \\d{1,2}`;
+// Written out, not Object.keys(FULL_MONTHS).join("|"): a call at module scope is a side effect to the bundler, and the
+// app's Spanish bundle (src/lib/i18n/es.ts re-exports noticeInSpanish) then had to fetch signed-in-deep and its whole
+// closure first, +1.4 KB gz on every route (Q178, 12-03 train).
+const DAY_RE = "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}";
 
 const TOKEN_RE: Record<string, string> = {
   name: "(.+?)", name2: "(.+?)", q: "(.+)", q2: "(.+)", place: "(.+?)", any: "(.+?)", cat: "([a-z_]+)",

@@ -444,6 +444,7 @@ export const enDeclSell = {
   "ddv.q4.pickFirst": "Pick a pickup time above.",
   "ddv.q4.verifiedTap": "You're verified. Tap Accept delivery to take it.",
   "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
+  "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it.",
 } as const;
 
 addEnglish(enDeclSell);

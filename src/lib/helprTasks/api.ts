@@ -109,6 +109,9 @@ export interface MyTask {
   payout_status: "pending" | "succeeded" | "failed" | "nothing_due" | "held_for_review" | "settled_by_hand" | null;
   /** AUD31-27 (20261031202929): when a finished task ended; null while it is under way. Absent before that migration. */
   ended_at?: string | null;
+  /** DEC-206 (20261203200820): what the payout row really sends (after any fee debt and the one-time setup fee); null
+   *  until the payout row exists. Absent before that migration. */
+  amount_cents?: number | null;
 }
 
 export interface MyVehicle {

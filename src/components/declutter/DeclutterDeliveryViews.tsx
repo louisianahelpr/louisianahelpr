@@ -60,6 +60,7 @@ import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
+import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
 import {
   acceptTask,
   confirmReceived,
@@ -110,7 +111,7 @@ export function deliveryProblemTimeCame(v: Pick<TaskView, "status" | "pickup_slo
  */
 /** `askGot` (D3-7): opened from the card's "I got it", so the confirm sheet opens once the task says it can. */
 /** `problemForm`: the order card's "Report a problem" lives here, so it can wait for the task (deliveryProblemTimeCame). */
-/** `inCard` (FTU-1163): the order card's head already draws the one tracker, so this panel draws none of its own. */
+/** `inCard` (FTU-1163): the order card's head already draws the one tracker and the one status line, so this panel draws neither. */
 export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, askGot: askOnOpen = false, problemForm = false, inCard = false }: { taskId: string; side: "buyer" | "seller"; orderId: string; tipOnly?: boolean; askGot?: boolean; problemForm?: boolean; inCard?: boolean }) {
   const qc = useQueryClient();
   const task = useQuery({ queryKey: ["helpr-tasks", "view", taskId], queryFn: () => fetchTaskView(taskId), meta: { persist: false } });
@@ -197,8 +198,10 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* Area 06 M11 (design audit 11-18): the order card's head already names the item, so the delivery panel inside it
           says only the route and size (the title was repeated). */}
       <p className="text-ds-13 text-muted-foreground" data-delivery-route="">{v.pickup_area} to {v.dropoff_area} · {SIZE_WORDS[v.size]}</p>
+      {/* FTU-1163: inside the order card the head's one line says where it stands (deliveryHeadStep carries the
+          deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
       {at !== undefined && !inCard && <StepTracker steps={DELIVERY_STEPS} at={at} />}
-      <p className="text-sm">{line}</p>
+      {!inCard && <p className="text-sm">{line}</p>}
       {events.length > 0 && (
         <ul className="flex flex-col items-center gap-1.5" aria-label="What happened">
           {events.map((e) => (
@@ -272,12 +275,6 @@ function OpenTaskRow({ t }: { t: OpenTask }) {
   const [picking, setPicking] = useState(restored !== null);
   const [showWay, setShowWay] = useState(false);
   const [taken, setTaken] = useState(false);
-  useEffect(() => {
-    // FTU-0754: back from the ID check with the time still picked: say what is left to do, once.
-    if (restored === null) return;
-    clearPendingPick();
-    toast(tl("ddv.q4.verifiedTap"));
-  }, [restored]);
   const take = useMutation({
     mutationFn: (iso: string) => acceptTask(t.task_id, iso),
     onSuccess: () => {
@@ -289,6 +286,8 @@ function OpenTaskRow({ t }: { t: OpenTask }) {
         action: { label: "See it", onClick: () => (document.querySelector('[aria-label="Your route"]') ?? document.querySelector("[data-your-deliveries]"))?.scrollIntoView({ block: "start" }) },
       });
       setChosen(null);
+      // FTU-0754: a time kept from before the ID check is spent once the delivery is taken.
+      clearPendingPick();
       invalidateTasks(qc);
       if (user?.id) void hiredPayout.offer(user.id);
     },
@@ -343,6 +342,8 @@ function OpenTaskRow({ t }: { t: OpenTask }) {
         </p>
       </div>
       <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p>
+      {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}
+      {restored !== null && <RestoredPickNote />}
       {picking ? (
         <div className="space-y-2">
           <p className="block text-ds-13 font-semibold">Pickup time</p>
@@ -423,8 +424,9 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2">
       <p className="font-semibold truncate" title={t.title}>{t.title}</p>
       {/* AUD31-27: a delivery that ended unpaid (closed, unfilled, damaged) promises no pay; the line under says why. */}
-      {/* DEC-206: no "for you" figure when nothing is sent (the pay covered a debt). */}
-      <p className="text-sm text-muted-foreground">{SIZE_WORDS[t.size]}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {formatPrice(t.take_home_cents)} for you</> : null}</p>
+      {/* DEC-206: no "for you" figure when nothing is sent (the pay covered a debt); once the payout row exists, the
+          figure is what it really sends (myTaskPayCents). */}
+      <p className="text-sm text-muted-foreground">{SIZE_WORDS[t.size]}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {formatPrice(myTaskPayCents(t))} for you</> : null}</p>
       {!active && (
         <p className="text-sm">
           {t.status === "confirmed"
@@ -488,6 +490,15 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
 }
 
 /**
+ * DEC-206: the "for you" figure. Before the payout row exists, the take-home (the rounded-down pay less the job fee);
+ * once it exists, its amount_cents (helpr_my_tasks, 20261203200820), which also takes off any fee debt and the one-time
+ * setup fee, so the card never promises more than is sent.
+ */
+export function myTaskPayCents(t: Pick<MyTask, "take_home_cents" | "payout_status" | "amount_cents">): number {
+  return t.payout_status != null && typeof t.amount_cents === "number" ? t.amount_cents : t.take_home_cents;
+}
+
+/**
  * DEC-206: every helpr_task_payouts.status a confirmed delivery can have (the table's CHECK), in words. Only "succeeded"
  * and "settled_by_hand" say paid; a fee debt that took the whole pay, and a pay held for review, say so.
  */
@@ -539,6 +550,22 @@ function clearPendingPick(): void {
   } catch {
     // Storage off: nothing was kept.
   }
+}
+
+/**
+ * FTU-0754: back from the ID sheet with a time still kept. Says "You're verified" only when the identity status read
+ * (useMyIdentityProfile, the profile's idv_status the ID sheet itself reads) says verified; then the kept time is
+ * spent. Anything else (closed the sheet, still checking, unreadable) keeps the time and says nothing.
+ */
+function RestoredPickNote() {
+  const me = useMyIdentityProfile();
+  const verified = !!me && identityView(me.idv_status) === "verified";
+  useEffect(() => {
+    if (!verified) return;
+    clearPendingPick();
+    toast(tl("ddv.q4.verifiedTap"));
+  }, [verified]);
+  return null;
 }
 
 /** helpr_task_release's late rule: under 2 hours before the booked pickup (or no time read yet: say the worst). */

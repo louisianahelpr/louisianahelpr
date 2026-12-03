@@ -28,14 +28,11 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { NextStep } from "@/components/ui/NextStep";
 import { invalidateTasks } from "./useTaskSteps";
 import { Textarea } from "@/components/ui/textarea";
+import { cantFinishLine } from "@/lib/declutter/cantFinishWords";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 
 const input = "w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
-/** What the buyer gets back when nobody is at fault (owner 10-30: the buyer bears the card fee, and the screen says so). */
-const NOBODYS_FAULT_REFUND =
-  "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.";
 
 const REASONS: { value: CantFinishReason; label: string; then: string }[] = [
   { value: "wrong_address", label: "The address or pin is wrong", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
@@ -47,35 +44,9 @@ const REASONS: { value: CantFinishReason; label: string; then: string }[] = [
   { value: "other", label: "Something else", then: "Louisiana Helpr looks at it and decides. The money stays held until then." },
 ];
 
-/** The buyer's and the seller's line on the delivery card, while it is reported. */
-export function cantFinishLine(v: TaskView, side: "buyer" | "seller", who: string): string | null {
-  const by = (iso?: string | null) => (iso ? when(iso) : "soon");
-  switch (v.stuck_stage) {
-    case "waiting_fix":
-      return side === "buyer"
-        ? `${who} can't finish this delivery yet. Fix it by ${by(v.stuck_fix_by)} and they try once more. If it isn't fixed, it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} can't finish this delivery yet. The buyer has until ${by(v.stuck_fix_by)} to fix it.`;
-    case "retrying":
-      return `${who} is trying the delivery once more.`;
-    case "returning":
-      if (v.stuck_fault === "helpr") {
-        return side === "buyer"
-          ? `${who} can't finish this delivery and has to take it back to the seller by ${by(v.stuck_return_by)}.`
-          : `${who} can't finish this delivery and has to bring it back to you by ${by(v.stuck_return_by)}.`;
-      }
-      return side === "buyer"
-        ? `This delivery couldn't be finished, so it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} couldn't leave it, and brings it back to you by ${by(v.stuck_return_by)}.`;
-    case "returned":
-      return side === "buyer" ? `${who} says it's back with the seller. We're waiting for the seller to confirm.` : null;
-    case "awaiting_choice":
-      return side === "buyer" ? `It's back with the seller. Choose what happens by ${by(v.stuck_choice_by)}, or Louisiana Helpr decides.` : "It's back with you. We're waiting for the buyer to choose.";
-    case "collecting":
-      return side === "buyer" ? `You're collecting it from ${who}: "${v.stuck_collect_note ?? ""}". Tap "I got it" once you have it.` : "The buyer is collecting it from the Helpr.";
-    default:
-      return null;
-  }
-}
+/** The buyer's and the seller's line on the delivery card, while it is reported (FTU-1163: words only, in a lib so the
+ * order card's head can say it without loading this panel). */
+export { cantFinishLine };
 
 /** The buyer can only say "I got it" while the item can still reach them. */
 export function buyerMayConfirm(v: TaskView): boolean {

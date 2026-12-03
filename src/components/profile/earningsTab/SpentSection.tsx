@@ -206,7 +206,7 @@ export function SpentSection() {
             {t("mny.s.purchases")}
           </h3>
           {bought.map((p) => (
-            <Link key={p.id} to="/declutter?view=cart" data-spent-purchase="" className="rounded-ds-md liquid-glass p-3.5 flex items-start justify-between gap-3 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link key={p.id} to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} data-spent-purchase="" className="rounded-ds-md liquid-glass p-3.5 flex items-start justify-between gap-3 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex-1 min-w-0">
                 <h4 className="font-display font-bold leading-tight truncate text-ds-15" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }} title={t("mny.s.bought", { title: p.title })}>
                   {t("mny.s.bought", { title: p.title })}

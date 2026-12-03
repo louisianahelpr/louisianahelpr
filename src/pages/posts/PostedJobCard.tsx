@@ -356,7 +356,7 @@ function PostedJobCardInner({
               <div className="-mx-4">{/* these two draw their own px-4 */}
                 {cardPaymentProblem(job) && (
                   <div className="px-4 pt-3 pb-3 border-t border-border/30">
-                    <PaymentProblemNotice job={job} />
+                    <PaymentProblemNotice job={job} posterJobId={job.id} />
                   </div>
                 )}
                 <PostedJobDetails description={hasDescription ? job.description : null} notes={notes} photos={job.photos || []} />

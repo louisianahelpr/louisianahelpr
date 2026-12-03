@@ -1,5 +1,5 @@
 import { BadgeDollarSign, Loader2 } from "lucide-react";
-import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
+import { Button } from "@/components/ui/button";
 import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
@@ -35,13 +35,11 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
         <NextStep value={jobPayoutNextStep(amountLabel)} />
         {!setupPaused && (
           <div className="mt-3">
-            <JobStepPrimaryButton
-              icon={loading ? Loader2 : BadgeDollarSign}
-              iconClassName={loading ? "animate-spin" : undefined}
-              label={SET_UP_PAYOUTS_LABEL}
-              onClick={() => void start()}
-              disabled={loading}
-            />
+            {/* FTU-1455/1745: the outline pill, not a second solid primary; the job step's button stays the card's one primary. */}
+            <Button type="button" variant="outline" className="w-full" onClick={() => void start()} disabled={loading} data-payout-setup-button="">
+              {loading ? <Loader2 className="animate-spin" aria-hidden /> : <BadgeDollarSign aria-hidden />}
+              {SET_UP_PAYOUTS_LABEL}
+            </Button>
           </div>
         )}
       </div>

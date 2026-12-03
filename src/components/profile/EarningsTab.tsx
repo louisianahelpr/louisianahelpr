@@ -28,6 +28,7 @@ import type { EarningsTabProps } from "@/components/profile/earningsTab/types";
 import {
   completedWithin,
   firstPayoutFeeDueFrom,
+  formatCents,
   earnedDollarsWithLedger,
   isEarnedJob,
   paidOutDollars,
@@ -239,6 +240,11 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
     );
   };
 
+  /* FTU-0557: "Update payout method" on the payout-failed card opens this tab with ?focus=payout; once the page has
+     settled (so the account card is drawn), go to the payout account once, the same place "Payout settings" goes. */
+  const focusPayout = searchParams.get("focus") === "payout";
+  const focusedPayoutRef = useRef(false);
+
   /* Stripe-backed bones: each part holds its own slot while Stripe answers.
      Drawn only for a profile with a Stripe account (data-aware, owner
      2026-10-03): without one there is no wallet and no bank payouts. */
@@ -247,6 +253,11 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const settled = !!profile && !holdBody && !money.pending && !stripeLoading && (view === "spent" || (pageReady && (!showConnect || connectSettled)));
   useEffect(() => { onSettled?.(settled); }, [settled, onSettled]);
   useEffect(() => () => onSettled?.(false), [onSettled]);
+  useEffect(() => {
+    if (!focusPayout || !settled || focusedPayoutRef.current) return;
+    focusedPayoutRef.current = true;
+    scrollToPayoutAccount();
+  }, [focusPayout, settled]); // runs once per visit; scrollToPayoutAccount only sets state and scrolls
 
   return (
     <ProfileTabBody>
@@ -439,7 +450,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               2026-10-08: "remove payout", "delete sent to your bank"). */}
           {feeDue > 0 && (
             <p className="text-ds-12 px-1" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              {t("mny.feeDue", { amount: `$${feeDue % 1 === 0 ? feeDue : feeDue.toFixed(2)}` })}
+              {t("mny.feeDue", { amount: formatCents(Math.round(feeDue * 100)) })}
             </p>
           )}
 

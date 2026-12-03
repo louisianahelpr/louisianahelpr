@@ -388,7 +388,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           </div>
           <DialogFooter>
             <DialogSecondaryAction onClick={() => setStep("share")}>No tip</DialogSecondaryAction>
-            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0)} disabled={saving || customTip === undefined || customTip <= 0}>
+            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0)} disabled={saving || !tipValid}>
               {saving ? "Opening checkout…" : tipPayLabel(customTip)}
             </DialogPrimaryAction>
           </DialogFooter>

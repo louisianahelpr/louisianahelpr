@@ -70,6 +70,10 @@ export function EarningsSummaryCard({
   // Audit 11-30 High #8: the range caption and counts in the member's language (earnedRangeLabel's English, en.ts).
   const rangeLabel = t(range === "lifetime" ? "mny.e.lifetime" : range === "week" ? "mny.e.week" : range === "month" ? "mny.e.month" : "mny.e.year");
   const jobs = (n: number) => (n === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n }));
+  // FTU-1378: a Declutter-only seller (sales, no jobs) is not told "0 jobs", and with no tips either the tips column
+  // goes and the earned figure takes the full width.
+  const sellerOnly = saleCount > 0 && jobCount === 0;
+  const showTips = !(sellerOnly && tipCount === 0 && tipsDollars === 0);
   return (
     <div className="rounded-2xl liquid-glass p-card">
       {/* Design audit r3 #29: the Earned | Spent tab right above already says "Earned", so the card's own icon +
@@ -94,7 +98,7 @@ export function EarningsSummaryCard({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className={showTips ? "grid grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               {/* Sighted readers get the label from the caption under the
@@ -118,10 +122,11 @@ export function EarningsSummaryCard({
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {/* Area 06b M8 (design audit 11-18): "· 0 sales" told every non-seller about Declutter; the count shows once there is one. */}
-              {rangeLabel} · {jobs(jobCount)}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
+              {rangeLabel}{sellerOnly ? null : <> · {jobs(jobCount)}</>}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
             </p>
           </div>
-          <div className="border-l border-border/40 pl-4">
+          {showTips && (
+          <div className="border-l border-border/40 pl-4" data-earned-tips="">
             {/* Design audit r3 #30: no lone gift icon here (the left column has none, so the two amounts sat at
                 different heights). Same empty eyebrow row as the left column. */}
             <div className="flex items-center gap-1.5 mb-1">
@@ -137,6 +142,7 @@ export function EarningsSummaryCard({
               {tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}
             </p>
           </div>
+          )}
         </div>
       )}
 

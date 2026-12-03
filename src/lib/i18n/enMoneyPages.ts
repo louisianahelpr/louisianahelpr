@@ -202,6 +202,17 @@ export const enMoneyPages = {
   "mny.ps.failed": "We couldn't check your payout status",
   "mny.ps.failedBody": "Your account may be fine — we just couldn't reach Stripe. Try again in a moment.",
   "mny.retry": "Retry",
+  // Fix queue 12-3 Q5-144: tip range hint, the Money help box's too-short hint, the payment-problem notice's actions,
+  // and the Money tools menu.
+  "mny.tip.range": "From {min} to {max}.",
+  "mny.h.tooShort": "Type a few more words (at least 10 letters).",
+  "mny.pp.payAgain": "Pay again",
+  "mny.pp.support": "Helpr support",
+  "mny.tools.label": "Money tools",
+  "mny.tools.taxPdf": "Download for taxes (PDF)",
+  "mny.tools.csv": "Download payouts (CSV)",
+  "mny.tools.print": "Print or save as PDF",
+  "mny.tools.payout": "Payout settings",
 } as const;
 
 addEnglish(enMoneyPages);

@@ -188,4 +188,13 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.failed": "No pudimos revisar el estado de sus pagos",
   "mny.ps.failedBody": "Puede que su cuenta esté bien; solo no pudimos comunicarnos con Stripe. Intente de nuevo en un momento.",
   "mny.retry": "Reintentar",
+  "mny.tip.range": "Desde {min} hasta {max}.",
+  "mny.h.tooShort": "Escriba unas palabras más (al menos 10 letras).",
+  "mny.pp.payAgain": "Pagar de nuevo",
+  "mny.pp.support": "Ayuda de Helpr",
+  "mny.tools.label": "Herramientas de dinero",
+  "mny.tools.taxPdf": "Descargar para impuestos (PDF)",
+  "mny.tools.csv": "Descargar pagos (CSV)",
+  "mny.tools.print": "Imprimir o guardar como PDF",
+  "mny.tools.payout": "Configuración de pagos",
 };

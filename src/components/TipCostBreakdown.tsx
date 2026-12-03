@@ -9,6 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { CurrencyInput } from "@/components/ui/currency-input";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 import { tipChargeBreakdown, TIP_MAX_CENTS, TIP_MIN_CENTS, type TipChargeBreakdown } from "../../supabase/functions/_shared/tipFees";
 
 /** The server's breakdown for a tip entered in dollars (rounded to whole cents, as create-payment does). */
@@ -106,9 +108,13 @@ export function TipPicker({ jobPriceDollars, valueDollars, onChange }: {
   const pct = jobPriceDollars && jobPriceDollars > 0
     ? [10, 15, 20].map((p) => ({ label: `${p}%`, cents: Math.round(jobPriceDollars * p) }))
     : [];
+  // FTU-0436: a small job (price known, under $30) gets $3 / $5 / $10, never a preset bigger than the job;
+  // $5 / $10 / $20 only when there is no price to go by (delivery tips).
+  const dollarPresets = jobPriceDollars && jobPriceDollars > 0 && jobPriceDollars < 30 ? [3, 5, 10] : [5, 10, 20];
   const presets = pct.length > 0 && pct.every((x) => inBounds(x.cents))
     ? pct
-    : [5, 10, 20].map((d) => ({ label: `$${d}`, cents: d * 100 }));
+    : dollarPresets.map((d) => ({ label: `$${d}`, cents: d * 100 }));
+  const { t } = useLanguage();
   const valueCents = valueDollars === undefined ? undefined : Math.round(valueDollars * 100);
   const presetHit = presets.find((x) => x.cents === valueCents);
   const [other, setOther] = useState(valueCents !== undefined && !presetHit);
@@ -149,7 +155,14 @@ export function TipPicker({ jobPriceDollars, valueDollars, onChange }: {
           onChange={onChange}
           min={TIP_MIN_CENTS / 100}
           aria-label="Tip amount in dollars"
+          aria-describedby="tip-other-range"
         />
+      )}
+      {/* FTU-0435: the bounds create-payment holds a tip to, shown before Pay (Pay stays off outside them). */}
+      {other && (
+        <p id="tip-other-range" className="text-ds-12 text-muted-foreground" data-tip-range="">
+          {t("mny.tip.range", { min: `$${TIP_MIN_CENTS / 100}`, max: `$${(TIP_MAX_CENTS / 100).toLocaleString("en-US")}` })}
+        </p>
       )}
     </div>
   );

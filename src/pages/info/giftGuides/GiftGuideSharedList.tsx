@@ -69,7 +69,7 @@ export function SharedPerson({ list, index }: { list: SharedPersonList; index: n
           {(list.any ?? []).map((row) => <SharedAnyRow key={row.id} item={row} />)}
         </ol>
       )}
-      {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.missing(missing)}</p>}
+      {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.sharedMissingGifts(missing)}</p>}
     </section>
   );
 }
@@ -125,13 +125,13 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
       ) : items.length === 0 ? (
         <>
           <p className="gg-soon" data-gift-shared-empty="">{WISH.sharedEmpty}</p>
-          {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.missing(missing)}</p>}
+          {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.sharedMissingGifts(missing)}</p>}
         </>
       ) : (
         <>
           <p className="gg-price-note">{WISH.sharedIntro}</p>
           <ol className="gg-list gg-wish-list" data-gift-list="">{items.map((it) => <WishRow key={it.id} item={it} />)}</ol>
-          {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.missing(missing)}</p>}
+          {missing > 0 && <p className="gg-wish-missing" data-gift-wish-missing="">{WISH.sharedMissingGifts(missing)}</p>}
         </>
       )}
       {/* Owner 11-21: the affiliate disclosure, on every list someone shared. */}

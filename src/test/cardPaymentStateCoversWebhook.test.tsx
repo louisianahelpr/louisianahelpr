@@ -1,7 +1,7 @@
 // @mutate src/lib/jobPaymentCardState.ts | chargeback: "chargeback", | chargeback: "paid_out",
 // @mutate src/lib/jobPaymentCardState.ts |   failed: "failed",\n  chargeback | failed: "unfunded",\n  chargeback
 // @mutate src/components/job-card/jobStatusLine.ts | if (problem) return problem;\n  if (completedAndRefunded(job)) return "done_refunded";\n  switch (job.status) { | if (completedAndRefunded(job)) return "done_refunded";\n  switch (job.status) {
-// @mutate src/pages/posts/PostedJobCard.tsx | <PaymentProblemNotice job={job} /> | {null}
+// @mutate src/pages/posts/PostedJobCard.tsx | <PaymentProblemNotice job={job} posterJobId={job.id} /> | {null}
 // @mutate src/pages/jobs/appliedJobCard/HelperMoneyNotices.tsx | {problem && <PaymentProblemNotice job={job} />} | {null}
 // @mutate src/pages/jobs/AppliedJobCard.tsx | <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={null} only="problem" />} | <div data-x={job} />}
 // @mutate src/components/job-card/activityFilters.ts | if (cardPaymentProblem(j)) return "needs_you"; | if (false) return "needs_you";
@@ -250,7 +250,7 @@ describe("C. both parties' cards show the money problem, in the same words", () 
   it("both cards mount the notice in their expanded body", () => {
     for (const [side, file] of Object.entries(CARDS)) {
       const src = blankComments(readFileSync(file, "utf8"));
-      expect(src, `${side} card no longer renders PaymentProblemNotice`).toMatch(/<PaymentProblemNotice job=\{job\} \/>/);
+      expect(src, `${side} card no longer renders PaymentProblemNotice`).toMatch(/<PaymentProblemNotice job=\{job\}(?: posterJobId=\{job\.id\})? \/>/);
       expect(src, `${side} card no longer gates the notice on cardPaymentProblem`).toMatch(/cardPaymentProblem\(job\)/);
     }
     expect(blankComments(readFileSync(HELPER_CARD, "utf8")), "the Helpr's card no longer mounts its money band").toMatch(/<HelperMoneyNotices job=\{job\}[^>]*only="problem"/);

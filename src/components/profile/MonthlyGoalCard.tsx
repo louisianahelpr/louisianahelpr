@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
+import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { Input } from "@/components/ui/input";
 
 interface MonthlyGoalCardProps {
@@ -231,7 +232,7 @@ export function MonthlyGoalCard({ completedJobs }: MonthlyGoalCardProps) {
                   : "hsl(var(--ink-deep))",
               }}
             >
-              ${formatPriceFloor(thisMonthEarnings)}
+              {formatCents(Math.floor(thisMonthEarnings * 100 + 1e-6))}
             </span>
             <span className="text-ds-12 text-muted-foreground">
               {/* The GOAL keeps ordinary rounding — it is a target the helpr
@@ -261,8 +262,8 @@ export function MonthlyGoalCard({ completedJobs }: MonthlyGoalCardProps) {
               /* "over" is surplus TAKE-HOME, so it floors like the headline.
                  "to go" is the distance left to earn — not a payout — and
                  keeps ordinary rounding. */
-              ? `Goal reached! $${formatPriceFloor(thisMonthEarnings - goal)} over`
-              : `$${formatPrice(goal - thisMonthEarnings)} to go`}
+              ? `Goal reached! ${formatCents(Math.floor((thisMonthEarnings - goal) * 100 + 1e-6))} over`
+              : `${formatCents(Math.round((goal - thisMonthEarnings) * 100))} to go`}
           </p>
         </div>
       ) : (

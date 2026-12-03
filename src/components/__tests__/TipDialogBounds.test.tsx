@@ -3,7 +3,8 @@
  * tip round-tripped to create-payment and came back as a server error toast.
  * The dialog now refuses it with the server's own wording and sends nothing.
  *
- * @mutate src/components/TipDialog.tsx | if (tipAmount * 100 < TIP_MIN_CENTS \|\| tipAmount * 100 > TIP_MAX_CENTS) { | if (false) {
+ * FTU-0435 (fix queue 12-3): Pay is now off outside the bounds, so the out-of-range amount never reaches the tap.
+ * @mutate src/components/TipDialog.tsx | disabled={sending \|\| !tipValid}> | disabled={sending}>
  *
  * A3-41 (audit 11-01): the button said "Tip $18.00" while the poster is charged $18.85; it now says "Pay $18.85"
  * (the "You pay" figure). A3-42: no divider over "You pay", the card's only row.
@@ -39,12 +40,14 @@ describe("TipDialog custom amount bounds (ME-017 #2)", () => {
     toastError.mockReset();
   });
 
-  it("refuses $5,000 locally with the server's wording and never calls create-payment", () => {
+  it("refuses $5,000 locally: Pay stays off, the bounds are shown, and create-payment is never called", () => {
     render(<TipDialog jobId="job-1" open onClose={() => {}} />);
     openOther();
     fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Pay \$/ }));
-    expect(toastError).toHaveBeenCalledWith("Tips must be between $3 and $1,000.");
+    const pay = screen.getByRole("button", { name: /^Pay \$/ }) as HTMLButtonElement;
+    expect(pay.disabled).toBe(true);
+    expect(document.body.textContent).toContain("From $3 to $1,000.");
+    fireEvent.click(pay);
     expect(invoke).not.toHaveBeenCalled();
   });
 

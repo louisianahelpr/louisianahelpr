@@ -180,7 +180,7 @@ describe("the one-page Earnings tab states the same money for the same data (Q11
 
   it("the one-time setup fee is stated once, as its own line", async () => {
     await renderTab();
-    expect(count(await pageText(), "Your next payout is $2 less: the one-time payout setup fee.")).toBe(1);
+    expect(count(await pageText(), "Your next payout is $2.00 less: the one-time payout setup fee.")).toBe(1);
   });
 
   it("wallet balances", async () => {
@@ -274,7 +274,7 @@ describe("Money: wallet, then Earned | Spent, no payouts list (owner, 2026-10-08
       at("$245.00"), // wallet first
       at("EarnedSpent"), // the switcher
       at("$264.00"), // the Earned summary
-      at("Your next payout is $2 less"),
+      at("Your next payout is $2.00 less"),
       at("More insights"),
       at("bank account section"),
       at("Tax reporting:"),

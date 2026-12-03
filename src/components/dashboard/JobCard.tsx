@@ -83,14 +83,19 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
 
   // Distance pill — uses the viewer's cached session location (lifted in
   // from Dashboard via useUserLocation, which caches at the module level
-  // for 5 minutes) and the job's parish centroid. open_jobs_browse masks
-  // precise coords, so we fall back to parish-level granularity ("~X mi")
-  // rather than a misleading street-precise number. Renders silently as
+  // for 5 minutes) and the job's own point. JOB-153 (12-03): open_jobs_browse
+  // publishes latitude/longitude rounded to 2 places (~0.7 mi), so those are
+  // used when present; the parish centroid only when they are null. Still
+  // approximate either way, so the label keeps its "~". Renders silently as
   // null when either side is missing.
+  const jobLat = job.latitude;
+  const jobLng = job.longitude;
   const destCentroid =
     userLat != null && userLng != null
-      ? getParishCentroid((job as { parish?: string | null }).parish) ??
-        getCentroidFromLocation(job.location)
+      ? jobLat != null && jobLng != null
+        ? { lat: jobLat, lng: jobLng }
+        : getParishCentroid((job as { parish?: string | null }).parish) ??
+          getCentroidFromLocation(job.location)
       : null;
   // THE PILL IS A COMMUTE PILL, SO IT ONLY RENDERS FOR A COMMUTE.
   //

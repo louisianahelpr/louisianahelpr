@@ -46,7 +46,7 @@ export function NoApplicantsYet({ job }: { job: JobPageRow }) {
       </p>
       <h3 className="sr-only">{t("jobPage.repliesSooner")}</h3>
       <div className="space-y-2 text-left">
-        <ShareJobButton job={{ id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, category: job.category, city: city ?? undefined }} />
+        <ShareJobButton job={{ id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, category: job.category, city: city ?? undefined, is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee }} />
         {rows.length > 0 && (
           <ul className="-mx-4 divide-y divide-border border-t border-border">
             {rows.map((r) => (

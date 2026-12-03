@@ -105,4 +105,7 @@ export const esReport: Record<keyof typeof enReport, string> = {
   "rep.r.unsafe_or_threatening_behavior": "Conducta peligrosa o amenazante",
   "rep.r.wrong_category_or_misleading": "Categoría equivocada o engañoso",
   "rep.r.wrong_or_misleading_details": "Datos equivocados o engañosos",
+  "rep.listingAria": "Reportar este anuncio",
+  "rep.hiredNote": "¿Un problema con el trabajo o el pago? Use Reportar un problema en la tarjeta del trabajo, en Trabajos, Trabajando.",
+  "rep.hiredGo": "Abrir mi trabajo",
 };

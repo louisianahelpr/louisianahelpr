@@ -7,7 +7,7 @@
  * @mutate src/components/job-card/embeddedActivity.tsx | tab === "posted" ? postedGroupWords(t) : Object.fromEntries | tab === "posted" ? POSTED_GROUP_LABEL : Object.fromEntries
  * @mutate src/components/job-card/ActivityBucketGroups.tsx | {all ? t("jp.showLess") : t("jp.seeAll", { n: list.length })} | {all ? "Show less" : `See all ${list.length}`}
  * @mutate src/lib/i18n/es.ts |   ...esJobPoster,\n |
- * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | no Helpr has opened it yet. Share the link or boost it to reach more Helprs.` | no Helpr has opened it yet. Getting it in front of people is the first problem to solve.`
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | no Helpr has opened it yet. ${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.` | no Helpr has opened it yet. Getting it in front of people is the first problem to solve.`
  * @mutate src/lib/i18n/enSuggest.ts | “Something else” and post right now. | “Other” and post right now.
  * @mutate src/components/job-card/ActivityEmptyState.tsx |     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]\n | 
  * @mutate src/components/TipDialog.tsx |       <DialogContent keepClose>\n        <DialogHero moment title={first |       <DialogContent>\n        <DialogHero moment title={first
@@ -77,7 +77,8 @@ describe("Area 03: Jobs > Posted and the poster's job page in Spanish", () => {
   it("M12 plain empty words; M16 names the real tile; L11 the tip sheet has its X", () => {
     const states = code("src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx");
     expect(states).not.toMatch(/first problem to solve/);
-    expect(states).toMatch(/Share the link or boost it to reach more Helprs\./);
+    // FTU-0244 (12-03): "boost it" only where a Boost can be bought; plain words either way.
+    expect(states).toContain('${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.');
     const suggest = code("src/components/SuggestCategory.tsx");
     expect(suggest).not.toMatch(/&ldquo;Other&rdquo;|Pick \\"Other\\"/);
     // The dialog's body reads the dictionary since design audit r2 (sug.body), so the two places are the toast and enSuggest.

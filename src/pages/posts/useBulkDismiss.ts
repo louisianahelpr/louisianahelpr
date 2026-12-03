@@ -5,10 +5,10 @@ import type { Tab } from "@/components/job-card/activityConstants";
  * useBulkDismiss — local-only "dismiss from view" mechanism for the
  * Cancelled section of Activity. Lets the user long-press a cancelled
  * row to enter selection mode and bulk-hide the noise. The dismissed
- * IDs persist in sessionStorage keyed by tab so a navigation away and
- * back keeps the cleared view; a fresh app launch starts over (these
- * are UI-only hides, not server-side deletes — audit history must
- * remain intact).
+ * IDs persist in localStorage keyed by tab (FTU-0247, audit 12-03: they
+ * were in sessionStorage, so hidden posts came back on the next launch).
+ * These are UI-only hides, not server-side deletes; audit history must
+ * remain intact.
  *
  * The hook is tab-scoped because the dismissal namespace differs
  * (posted-job ids vs. applied-application ids should never collide,
@@ -19,7 +19,7 @@ export function useBulkDismiss(tab: Tab) {
   const [dismissed, setDismissed] = useState<Set<string>>(() => {
     if (typeof window === "undefined") return new Set();
     try {
-      const raw = sessionStorage.getItem(storageKey);
+      const raw = localStorage.getItem(storageKey);
       if (!raw) return new Set();
       const parsed = JSON.parse(raw) as unknown;
       if (!Array.isArray(parsed)) return new Set();
@@ -34,7 +34,7 @@ export function useBulkDismiss(tab: Tab) {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify([...dismissed]));
+      localStorage.setItem(storageKey, JSON.stringify([...dismissed]));
     } catch {
       /* private mode / quota — ignore */
     }
@@ -74,6 +74,14 @@ export function useBulkDismiss(tab: Tab) {
     exitSelectionMode();
   }, [dismissIds, selected, exitSelectionMode]);
 
+  const undismissIds = useCallback((ids: string[]) => {
+    setDismissed((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) next.delete(id);
+      return next;
+    });
+  }, []);
+
   const undismissAll = useCallback(() => {
     setDismissed(new Set());
   }, []);
@@ -99,6 +107,7 @@ export function useBulkDismiss(tab: Tab) {
     toggleSelected,
     dismissSelected,
     dismissIds,
+    undismissIds,
     undismissAll,
     filterDismissed,
     stats,

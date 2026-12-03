@@ -46,6 +46,19 @@ export const enJobPoster = {
   "jp.shareJob": "Share job",
   "jp.copyJobLink": "Copy job link",
   "jp.idAtOffer": "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.",
+  // FTU-0388 (audit 12-03): the fix-request notice on a Posted card, by name, naming only buttons that exist.
+  "jp.fixSaysDone": "{name} says it's fixed",
+  "jp.fixCheckIt": "Check it, then tap Approve and release. If you don't answer in time, Helpr support steps in. Your payment stays held.",
+  "jp.fixAnswerPassed": "The time to answer ran out. Helpr support will reach out. Your payment stays held.",
+  "jp.fixWaiting": "That's how long {name} has to fix it. After that you can open a dispute, or approve if you're happy.",
+  "jp.fixLate": "{name} didn't fix it in time. You can open a dispute or approve.",
+  // FTU-0247 (audit 12-03): hiding cancelled posts from the Posted list (this device only, never a delete).
+  "jp.bulkSelect": "Hide cancelled posts",
+  "jp.bulkHide": "Hide",
+  "jp.bulkHideAria1": "Hide 1 post from this list",
+  "jp.bulkHideAria": "Hide {n} posts from this list",
+  "jp.bulkHidden": "Hidden from this list",
+  "jp.bulkUndo": "Undo",
 } as const;
 
 addEnglish(enJobPoster);

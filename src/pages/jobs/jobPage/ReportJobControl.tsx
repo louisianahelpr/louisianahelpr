@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from "react";
 import { Flag } from "lucide-react";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enReport";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
@@ -11,13 +13,16 @@ const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((
  * "job"), with "Also block <name>" when the poster is still on the job; that hands over to the Block sheet.
  * Kept out of JobPage.tsx (near the 600-line cap).
  */
-export function ReportJobControl({ jobId, posterId, posterFirst }: { jobId: string; posterId: string | null; posterFirst: string | null }) {
+export function ReportJobControl({ jobId, posterId, posterFirst, hired = false }: { jobId: string; posterId: string | null; posterFirst: string | null; hired?: boolean }) {
+  const { t } = useLanguage();
   const [reportOpen, setReportOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
   const name = posterFirst ?? "the person who posted it";
   return (
     <>
-      <IconActionButton ariaLabel="Report this job" onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
+      {/* FTU-0528 (audit 12-03): for the hired Helpr this flag reports the LISTING; a pay or work problem is the job
+          card's Report a problem (a dispute), and the dialog says so with a link to that card. */}
+      <IconActionButton ariaLabel={hired ? t("rep.listingAria") : "Report this job"} onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
       <Suspense fallback={null}>
         {reportOpen && (
           <ReportDialog
@@ -26,6 +31,7 @@ export function ReportJobControl({ jobId, posterId, posterFirst }: { jobId: stri
             reportedType="job"
             reportedId={jobId}
             alsoBlock={posterId ? { name, onBlock: () => setBlockOpen(true) } : undefined}
+            note={hired ? { text: t("rep.hiredNote"), linkLabel: t("rep.hiredGo"), to: `/jobs?tab=working&job=${jobId}&open=1` } : undefined}
           />
         )}
         {blockOpen && posterId && (

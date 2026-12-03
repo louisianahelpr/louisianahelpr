@@ -85,7 +85,8 @@ export function RunningLateSheet({
             </FilterChip>
           )}
         </div>
-        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} a message right away with your new arrival time.</p>
+        {/* FTU-0517: the message says how late, not a new arrival time (runningLateMessage). */}
+        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} a message right away saying you're about {minutes} minutes late.</p>
         <SheetFooter>
           <SheetPrimaryAction disabled={sending} onClick={() => void send()}>
             {sending ? "Sending…" : first ? `Tell ${first}` : "Send it"}

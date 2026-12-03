@@ -20,6 +20,8 @@ import { ApplicantsPanel } from "./postedJobs/ApplicantsPanel";
 import { RecurringVisitPayments } from "./postedJobs/RecurringVisitPayments";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useLanguage } from "@/lib/i18n/language";
+import { toast } from "sonner";
+import "@/lib/i18n/enJobPoster";
 
 export interface PostedJobsTabProps {
   jobs: Job[];
@@ -154,7 +156,8 @@ export const PostedJobsTab = ({
   // dismissed set is a stale entry and is rendered normally.
   const visibleJobs = useMemo(
     () => jobs.filter((j) => {
-      if (j.status !== "cancelled" && j.status !== "disputed") return true;
+      // FTU-0247 (audit 12-03): only a cancelled post can be hidden. A disputed one has a live clock and money on hold.
+      if (j.status !== "cancelled") return true;
       return !bulkDismiss.dismissed.has(j.id);
     }),
     [jobs, bulkDismiss.dismissed],
@@ -208,7 +211,7 @@ export const PostedJobsTab = ({
         onActionComplete={onActionComplete}
       />
     );
-    const isCancelled = job.status === "cancelled" || job.status === "disputed";
+    const isCancelled = job.status === "cancelled";
     if (!isCancelled) return card;
     return (
       <BulkDismissibleWrapper
@@ -312,6 +315,12 @@ export const PostedJobsTab = ({
       {/* Q210(b): $300+ recurring visits the payer must confirm on-session. */}
       {/* "Post a job" is the Jobs & Posts top bar's "+" (owner, 2026-10-19); no second pill here. */}
       <RecurringVisitPayments userId={userId} />
+      {/* FTU-0247: a visible way in, not only a long-press (a mouse can't long-press). */}
+      {!groupByStatus && !bulkDismiss.selectionMode && visibleJobs.some((j) => j.status === "cancelled") && (
+        <Button type="button" variant="link" size="sm" data-bulk-hide-start="" onClick={() => bulkDismiss.enterSelectionMode()} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
+          {t("jp.bulkSelect")}
+        </Button>
+      )}
       {listView}
 
       {/* Fills the panel's leftover height on a short list. */}
@@ -322,7 +331,12 @@ export const PostedJobsTab = ({
       {bulkDismiss.selectionMode && (
         <BulkDismissBar
           selectedCount={bulkDismiss.stats.selectedCount}
-          onDismiss={bulkDismiss.dismissSelected}
+          onDismiss={() => {
+            // FTU-0247: say what happened and let it be taken back.
+            const ids = [...bulkDismiss.selected];
+            bulkDismiss.dismissSelected();
+            toast(t("jp.bulkHidden"), { action: { label: t("jp.bulkUndo"), onClick: () => bulkDismiss.undismissIds(ids) } });
+          }}
           onCancel={bulkDismiss.exitSelectionMode}
         />
       )}

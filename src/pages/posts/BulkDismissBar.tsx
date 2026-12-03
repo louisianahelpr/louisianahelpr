@@ -1,13 +1,13 @@
-import { Trash2 } from "lucide-react";
+import { EyeOff } from "lucide-react"; import { t } from "@/lib/i18n/language"; import "@/lib/i18n/enJobPoster";
 import { hapticLight } from "@/lib/haptics";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
 
 /**
  * BulkDismissBar — sticky bottom action bar shown when the user enters
  * selection mode on the Cancelled section. Reports the selection count
- * and offers Dismiss + Cancel. "Dismiss" here is a UI-only hide
- * (sessionStorage-persisted), not a server-side delete — cancellation
- * records stay intact for audit.
+ * and offers Hide + Cancel: a UI-only hide (localStorage, this device), never a server delete.
+ * FTU-0247 (audit 12-03): it was "Dismiss" on a red trash button, which read like a permanent delete;
+ * now a neutral "Hide" with EyeOff.
  */
 interface BulkDismissBarProps {
   selectedCount: number;
@@ -55,17 +55,17 @@ export function BulkDismissBar({
             type="button"
             onClick={onDismiss}
             disabled={selectedCount === 0}
-            aria-label={`Dismiss ${selectedCount} ${selectedCount === 1 ? "post" : "posts"}`}
+            aria-label={t(selectedCount === 1 ? "jp.bulkHideAria1" : "jp.bulkHideAria", { n: selectedCount })}
             className="h-9 px-3 rounded-ds-md inline-flex items-center gap-1.5 text-ds-13 font-semibold btn-press transition disabled:opacity-40"
             style={{
               color: "hsl(var(--parchment))",
               background: selectedCount === 0
                 ? "hsl(var(--parchment) / 0.10)"
-                : "hsl(var(--destructive))",
+                : "hsl(var(--parchment) / 0.20)",
             }}
           >
-            <Trash2 className="w-4 h-4" />
-            Dismiss
+            <EyeOff className="w-4 h-4" aria-hidden />
+            {t("jp.bulkHide")}
           </button>
         </div>
       </div>

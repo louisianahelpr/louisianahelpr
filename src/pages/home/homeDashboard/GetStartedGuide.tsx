@@ -53,7 +53,7 @@ type GuideStepKey = "apply" | "post" | "list" | "save" | "photo" | "alerts";
 interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; alertsOn: boolean }
 
 /** The steps for these picks, in order: the picked ones first (in the picker's order), then photo and alerts. */
-export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideStepKey[] {
+export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff: boolean | null = null): GuideStepKey[] {
   const by: Record<StartPick, GuideStepKey> = { earn: "apply", hire: "post", sell: "list", deal: "save" };
   const chosen = (picks.length ? picks : (["earn", "sell", "hire"] as StartPick[]))
     .filter((p) => declutterOpen || (p !== "sell" && p !== "deal"))
@@ -61,7 +61,9 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideSte
   const out: GuideStepKey[] = chosen.length ? chosen : ["apply", "post"];
   out.push("photo");
   // Job alerts help whoever came to find work (or picked nothing): they tell them about new jobs near them.
-  if (picks.length === 0 || picks.includes("earn")) out.push("alerts");
+  // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
+  // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
+  if (alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
   return out;
 }
 
@@ -120,14 +122,20 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, alerts
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown);
-  const keys = useMemo(() => guideSteps(picks, declutterOpen), [picks, declutterOpen]);
+  // FTU-0078 (audit 12-03): Home's first-job read (alertsOff) failing left it null for good, and the placeholder below
+  // with it. Its query's own state says when it has failed; then alerts count as on (their default).
+  const firstJobRead = useQuery({ queryKey: ["home", "first-job-state", userId], enabled: false });
+  const alertsKnown = alertsOff !== null || firstJobRead.isError;
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff), [picks, declutterOpen, alertsOff]);
 
   if (!shown) return null;
-  if (!facts.data || alertsOff === null) {
+  if (facts.isPending || !alertsKnown) {
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
   }
-  const f: GuideFacts = { ...facts.data, photo: hasPhoto, alertsOn: !alertsOff };
+  // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
+  const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false };
+  const f: GuideFacts = { ...read, photo: hasPhoto, alertsOn: alertsOff !== true };
   const go: Record<GuideStepKey, () => void> = {
     apply: () => navigate("/jobs"),
     post: gate.gate("post", () => navigate("/post-job")),

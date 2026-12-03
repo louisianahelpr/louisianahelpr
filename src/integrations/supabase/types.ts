@@ -18325,6 +18325,16 @@ export type Database = {
         Returns: string
       }
       declutter_public_item_card: { Args: { p_item_id: string }; Returns: Json }
+      declutter_public_item_questions: {
+        Args: { p_item_id: string }
+        Returns: {
+          answer: string
+          answered_at: string
+          created_at: string
+          id: string
+          question: string
+        }[]
+      }
       declutter_order_slot_in_windows: {
         Args: { p_order_id: string; p_seller: string; p_start: string }
         Returns: boolean
@@ -18658,6 +18668,7 @@ export type Database = {
       }
       declutter_buy_now_last_call_sweep: { Args: { p_now?: string }; Returns: number }
       declutter_buyer_fee_cents: { Args: { p_items_cents: number }; Returns: number }
+      declutter_buyer_price_text: { Args: { p_price_cents: number }; Returns: string }
       declutter_buyer_cancel_delivery: { Args: { p_order_id: string }; Returns: Json }
       declutter_buyer_fee_cents_seller_delivery: { Args: { p_delivery_cents: number; p_items_cents: number }; Returns: number }
       declutter_buyer_fee_cents_ship: {

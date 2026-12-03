@@ -10,6 +10,7 @@
  * as the seller card, and falls back to "the seller".
  */
 import { lazy, Suspense, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
-import { answerQuestion, askQuestion, fetchMyQuestionIds, fetchQuestions, fetchSellerCard, type DeclutterQuestion } from "@/lib/declutter/api";
+import { answerQuestion, askQuestion, fetchMyQuestionIds, fetchPublicQuestions, fetchQuestions, fetchSellerCard, type DeclutterQuestion } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useManagerLabels } from "@/lib/declutter/managerMode";
 import { DeclutterSuggestedReply } from "./DeclutterSuggestedReply";
@@ -42,9 +43,9 @@ export function askedWhen(iso: string, nowMs: number = Date.now()): string {
 }
 
 /** The seller's first name for "— Marie" / "waiting for Marie"; null when the profile has none. */
-function useSellerFirstName(sellerId: string): string | null {
-  // Same key as DeclutterSellerCard: one read for both.
-  const card = useQuery({ queryKey: ["declutter", "seller-card", sellerId], queryFn: () => fetchSellerCard(sellerId) });
+function useSellerFirstName(sellerId: string, enabled = true): string | null {
+  // Same key as DeclutterSellerCard: one read for both. DEC-044: a guest reads no seller name (BUY-16).
+  const card = useQuery({ queryKey: ["declutter", "seller-card", sellerId], queryFn: () => fetchSellerCard(sellerId), enabled });
   const first = (card.data?.name ?? "").trim().split(/\s+/)[0];
   return first || null;
 }
@@ -194,6 +195,19 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
   );
 }
 
+/** DEC-044: a guest's one way to ask: sign up, then come back to this item (the page's own route, ?redirect). */
+function GuestAskLine() {
+  const { t } = useLanguage();
+  const location = useLocation();
+  return (
+    <p className="text-ds-13 text-muted-foreground" data-guest-ask="">
+      <Link to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="font-semibold text-foreground underline underline-offset-2">
+        {t("dq.guestSignUp")}
+      </Link>
+    </p>
+  );
+}
+
 export function DeclutterQuestions({
   itemId,
   sellerId,
@@ -204,10 +218,16 @@ export function DeclutterQuestions({
   preview = false,
   onMakeOffer,
   listingDown = false,
+  guest = false,
 }: {
   itemId: string;
   sellerId: string;
   isSeller: boolean;
+  /**
+   * DEC-044 (deep audit 12-03): a signed-out visitor from a shared link reads the public questions and answers
+   * (declutter_public_item_questions), with no seller name, no Report link and no Ask box: one line to sign up and ask.
+   */
+  guest?: boolean;
   /**
    * Q2579 (audit 1102a): the seller's own listing is taken down (withdrawn): no buyer sees it, so an unanswered
    * question asks for no answer (no Answer button, no "waiting for your answer"); the Selling To answer count already
@@ -227,10 +247,13 @@ export function DeclutterQuestions({
 }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const sellerName = useSellerFirstName(sellerId);
+  const sellerName = useSellerFirstName(sellerId, !guest);
   const [question, setQuestion] = useState("");
   const [answering, setAnswering] = useState<DeclutterQuestion | null>(null);
-  const questions = useQuery({ queryKey: ["declutter", "questions", itemId], queryFn: () => fetchQuestions(itemId) });
+  const questions = useQuery({
+    queryKey: guest ? ["declutter", "public-questions", itemId] : ["declutter", "questions", itemId],
+    queryFn: () => (guest ? fetchPublicQuestions(itemId) : fetchQuestions(itemId)),
+  });
   // AUD31-15: the viewer's own questions say "Your question". Same key prefix, so asking one refreshes it too. The
   // seller never asks on their own listing and a guest asks nothing, so neither reads it; a failed read only leaves the
   // label off.
@@ -248,7 +271,7 @@ export function DeclutterQuestions({
   });
   const askError = ask.isError ? declutterErrorMessage(ask.error) : null;
   const list = questions.data ?? [];
-  const labels = useManagerLabels("answer", list.filter((x) => x.answer).map((x) => x.id));
+  const labels = useManagerLabels("answer", guest ? [] : list.filter((x) => x.answer).map((x) => x.id));
   // AUD31-28: Selling's "Questions to answer" links here with #declutter-questions; once the questions are in, the
   // page scrolls to them (the item page opened at its top, the question ~2 screens down at 375).
   const loaded = questions.isSuccess;
@@ -269,7 +292,7 @@ export function DeclutterQuestions({
         <ErrorState variant="inline" title={t("dq.loadFailed")} body={declutterErrorMessage(questions.error)} onRetry={() => void questions.refetch()} />
       ) : questions.isLoading ? null : list.length === 0 ? (
         // Owner mockup 11-01: the one-line box says it already; "No questions yet" only where nobody can ask here.
-        canAsk ? null : <p className="text-sm text-muted-foreground">{t("dq.none")}</p>
+        canAsk && !guest ? null : <p className="text-sm text-muted-foreground">{t("dq.none")}</p>
       ) : (
         <ul className="space-y-2">
           {list.map((q) => (
@@ -277,7 +300,8 @@ export function DeclutterQuestions({
           ))}
         </ul>
       )}
-      {canAsk && (
+      {guest && <GuestAskLine />}
+      {canAsk && !guest && (
         <form
           className="space-y-2 pb-[var(--bottom-nav-h,0px)] [&_*]:scroll-mb-[calc(var(--bottom-nav-h,0px)+1rem)]"
           onSubmit={(e) => {

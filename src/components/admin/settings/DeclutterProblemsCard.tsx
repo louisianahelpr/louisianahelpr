@@ -18,6 +18,7 @@ import { fetchProblemCase } from "@/lib/declutter/adminProblemCase";
 import { HelprPhoto, ProblemCaseView } from "./DeclutterProblemCase";
 import { ProblemTalk } from "./DeclutterProblemTalk";
 import { NativeSelect } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -243,8 +244,12 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           This Helpr already has a strike for this delivery. Ticking the box won't give them a second one.
         </p>
       ) : null}
-      <label htmlFor={id("note")} className="block text-xs font-medium">Note (both sides see it)</label>
-      <input id={id("note")} maxLength={1000}
+      {/* DEC-229 (deep audit 12-03): the note is stored in declutter_problems.admin_note and never shown to either side
+          (the decision notices and declutter_order_problem keep it internal on purpose, guarded by
+          declutterProblemDecisionNotices.test.ts and declutterOrderProblemDecision.test.ts), so the label says who reads
+          it. It was a bare <input> that preflight drew with no border; now the shared Textarea. */}
+      <label htmlFor={id("note")} className="block text-xs font-medium">Note for our records (only admins see it)</label>
+      <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
         value={note} onChange={(e) => setNote(e.target.value)} />
       <div data-admin-decide="" className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => decide.mutate("pay_seller")} disabled={decide.isPending || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>

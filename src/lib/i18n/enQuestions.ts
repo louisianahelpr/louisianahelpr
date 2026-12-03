@@ -36,6 +36,7 @@ export const enQuestions = {
   "dq.makeOffer": "Make an offer",
   "dq.wantDealPlain": " Want to make a deal? Make an offer.",
   "dq.previewNote": "Buyers ask here. You'll get a notice and answer from this page.",
+  "dq.guestSignUp": "Sign up to ask the seller a question.",
 } as const;
 
 addEnglish(enQuestions);

@@ -131,7 +131,13 @@ function DeclutterGuestTopBar() {
  * says joining is free, with a Log in link for members on another device.
  * AUD31-68: a listing that takes no offers (accepts_offers false, Buy now only) never mentions an offer.
  */
-export function DeclutterGuestJoin({ free, offers = true, trades = false }: { free: boolean; offers?: boolean; trades?: boolean }) {
+export function DeclutterGuestJoin({ free, offers = true, trades = false, footer = null }: {
+  free: boolean;
+  offers?: boolean;
+  trades?: boolean;
+  /** DEC-045 (deep audit 12-03): the item page's "Helpr can bring it" line and delivery prices, the same block a member sees under the offer card. */
+  footer?: ReactNode;
+}) {
   const location = useLocation();
   // AUD31-67 follow-up (lead 10-31): at desktop width the guest top bar already carries the logo, so the brand shows
   // only on a phone.
@@ -169,6 +175,7 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false }: { fr
       </div>
       {/* Trades audit 11-08 #3: a trade is one of the member's own listings, so a guest needs both. */}
       {trades && <p data-guest-trades="" className="text-xs text-muted-foreground">{gw("g.trades")}</p>}
+      {footer}
     </section>
   );
 }

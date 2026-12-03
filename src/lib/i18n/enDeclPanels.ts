@@ -93,6 +93,7 @@ export const enDeclPanels = {
   "dbuy.step.Problem reported": "Problem reported",
   "dbuy.step.Refund asked": "Refund asked",
   "dbuy.step.Refund offered": "Refund offered",
+  "dp.dropRuleBuyer": "Each evening it can drop about {pct}% until it reaches a price the seller chose.",
 } as const;
 
 addEnglish(enDeclPanels);

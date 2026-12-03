@@ -5,9 +5,12 @@
  * stop is private, so only the server knows whether the drop happens. Not "as low as" either (deep audit
  * 2026-10-28 #19): that read as the item's lowest price, when it is only the next step.
  * Money tint, money ink (HELPR-DESIGN-SPEC v2 §1.1: rust is for money).
+ * DEC-043 (deep audit 12-03): a buyer reads the drop in their one price, fee included (oneItemTotalDollars, the
+ * figure the page shows above it: $23 -> "$24.85"); only the seller reads their own item price.
  */
 import { ArrowDown } from "lucide-react";
 import { formatPrice } from "@/lib/declutter/distance";
+import { oneItemTotalDollars } from "./BuyerPrice";
 import { dropWhenLabel } from "@/lib/declutter/priceDrop";
 import "@/lib/i18n/enDeclPanels";
 import { useLanguage } from "@/lib/i18n/language";
@@ -22,11 +25,12 @@ export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false }: { lo
       <ArrowDown className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div className="min-w-0">
         <p className="text-ds-15 font-bold leading-snug">
-          {t("dp.nextDrop", { price: formatPrice(lowestCents), when: dropWhenLabel(at) })}
+          {t("dp.nextDrop", { price: mine ? formatPrice(lowestCents) : oneItemTotalDollars(lowestCents), when: dropWhenLabel(at) })}
         </p>
         <p className="text-sm leading-snug">
           {/* The seller reads about their own rule; never "the seller chose" (lead, 2026-10-20). */}
-          {t(mine ? "dp.dropRuleMine" : "dp.dropRule", { pct })}
+          {/* DEC-043: "rounded down to a whole dollar" is true only of the seller's price, so a buyer reads dp.dropRuleBuyer. */}
+          {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })}
         </p>
       </div>
     </div>

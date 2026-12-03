@@ -13,12 +13,14 @@ import { useLanguage } from "@/lib/i18n/language";
  * The fair-price hint for one category + condition near a point. `at` null
  * (place unknown) or the switch off: nothing at all.
  */
-export default function PriceHint({ category, conditionStars, at, place }: {
+export default function PriceHint({ category, conditionStars, at, place, buyer = false }: {
   category: string;
   conditionStars: number;
   at: { lat: number; lng: number } | null;
   /** "near_you" only where the point is the member's own (the sell flow); a listing's page says "in this area". */
   place: HintPlace;
+  /** DEC-043: a buyer reads the range fee included, like the price above it. */
+  buyer?: boolean;
 }) {
   const on = useFeature("declutter_price_hint");
   const { t } = useLanguage();
@@ -36,7 +38,7 @@ export default function PriceHint({ category, conditionStars, at, place }: {
   // rather than a number we do not have (W10). The failed query is reported
   // to error_logs by the app's QueryCache, so it is not silent to us.
   if (hint.isError) return null;
-  const words = priceHintWords(hint.data, place);
+  const words = priceHintWords(hint.data, place, buyer);
   if (!on || !words) return null;
   return (
     <div className="rounded-xl border border-border bg-muted/40 p-3" role="note" aria-label={t("dp.hintAria")}>

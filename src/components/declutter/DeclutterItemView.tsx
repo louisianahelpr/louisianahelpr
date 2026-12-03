@@ -239,7 +239,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
     {canAct && user && !free && it.status === "live" && <Suspense fallback={null}><OfferTradeButton item={it} userId={user.id} /></Suspense>}
     {/* BUY-16: a guest signs up (or logs in) to buy, offer or ask, and comes back here. */}
     {signedOutOwner && <DeclutterSignedOutOwner />}
-    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} />}
+    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
   </>);
   const urls = (photos.data ?? []).map((p) => photoPublicUrl(p.storage_path));
   // B67 (DECL-ITEM-SPEED): the frame shows a resized WebP (462 -> 124 KB measured on a live photo), the viewer the original.
@@ -510,7 +510,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </dl>
           </section>
 
-          {!free && user && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" />}
+          {!free && user && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" buyer={!isSeller} />}
 
           {/* Owner mockup 11-01: ONE pickup block, the ways and cities once, identical hours once. */}
           <ItemPickupBlock
@@ -525,16 +525,24 @@ export default function ItemView({ itemId }: { itemId: string }) {
             readTimes={forSale && !!user}
           />
 
-          {user && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false} listingDown={it.status === "withdrawn"} />}
+          {/* DEC-044 (deep audit 12-03): a guest from a shared link reads the public questions and answers too (guest). */}
+          {(user || !signedOutOwner) && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false} listingDown={it.status === "withdrawn"} guest={!user} />}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {!ownListing && user && <DeclutterReportListing itemId={itemId} />}
         </div>
       </div>
       {/* Owner 11-07: the rows load after the item has painted, and guests see them too (they land here from Facebook). */}
-      {!isSeller && afterPaint && (
-        <div className="mt-8">
-          <DeclutterItemRows item={it} viewerId={user?.id ?? null} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+      {/* DEC-042 (deep audit 12-03): "Bundle and save" > "See <name>'s items" scrolls to this wrapper, so it is drawn for
+          every non-seller from the first paint (holding the rows' room until they mount). Scrolling to it brings the
+          rows near, which loads them; before, the id lived only on the loaded row and the tap did nothing. */}
+      {!isSeller && (
+        <div id="declutter-more-from-seller" data-item-rows-mount="" className="mt-8 scroll-mt-20">
+          {afterPaint ? (
+            <DeclutterItemRows item={it} viewerId={user?.id ?? null} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+          ) : (
+            <div className="min-h-48" aria-hidden="true" />
+          )}
         </div>
       )}
     </AppPage>

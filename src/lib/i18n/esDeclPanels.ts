@@ -515,4 +515,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.finishesBy": "se cierra sola el {when}",
   "dbuy.end.paidLate": "Pagó después de que terminó la reserva, así que {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
   "dbuy.end.paidCalledOff": "El vendedor canceló la venta. {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
+  "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
 };

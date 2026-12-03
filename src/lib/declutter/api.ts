@@ -471,6 +471,21 @@ export async function fetchQuestions(itemId: string): Promise<DeclutterQuestion[
 }
 
 /**
+ * DEC-044 (deep audit 12-03): a guest's read of an item's public questions and answers
+ * (declutter_public_item_questions, 20261203231451): never who asked, never the seller; nothing for an item a guest
+ * may not read. Before that migration is live, PGRST202 reads as no questions (the section says "No questions yet").
+ */
+export async function fetchPublicQuestions(itemId: string): Promise<DeclutterQuestion[]> {
+  const res = await supabase.rpc("declutter_public_item_questions", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_public_item_questions")) {
+    console.warn("[declutter] declutter_public_item_questions not deployed yet; guests see no questions");
+    return [];
+  }
+  const rows = rpcData(res, (e) => rpcErrorMessage("declutter_public_item_questions", e)) ?? [];
+  return rows.map((r) => ({ ...r, item_id: itemId }));
+}
+
+/**
  * AUD31-15: which of this item's questions the caller asked, so the page can say "Your question" on them. Read through
  * declutter_my_question_ids (20261031183631, SECURITY DEFINER): it answers only the caller's own question ids, so who
  * asked any other question stays hidden (Q2278). Until that migration is on prod (PGRST202 naming it), none are marked.

@@ -332,7 +332,8 @@ const SHOP_ITEM_AI_COPY: Record<string, string> = {
 const GENERIC = "Couldn't do that just now. Check your connection and try again.";
 
 /** SHO-192 (12-03): the order note's contact filter, in the buyer's words (the SQL sentence reads "Off-platform
- * payment intent detected in the note..."). */
+ * payment intent detected in the note..."). Set as userMessage only on the buyer's order path (invokeShopCheckout in
+ * orders.ts); a shop's price note or a Helpr's answer keeps the SQL sentence. */
 export const NOTE_CONTACT_REFUSAL =
   "Your note can't include a phone number, email, link, payment app, or \"text me\" / \"call me\". The shop can message you here in the app.";
 
@@ -351,7 +352,6 @@ export function shopsErrorMessage(err: unknown): string {
   if (message && Object.prototype.hasOwnProperty.call(SHOP_CHECKOUT_COPY, message)) return SHOP_CHECKOUT_COPY[message];
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
-  if (e.code === "23514" && / in the note\. Keep phone numbers/.test(message)) return NOTE_CONTACT_REFUSAL;
   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
   if (e.code === "23514") return "Check the details: each field must be filled in.";
   return GENERIC;

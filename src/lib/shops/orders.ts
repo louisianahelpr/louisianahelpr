@@ -14,6 +14,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { NOTE_CONTACT_REFUSAL } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
 
@@ -352,14 +353,22 @@ async function invokeShopCheckout(body: Record<string, unknown>): Promise<Record
           return null;
         })
       : null;
-    // SHO-192 (12-03): keep the code and hint. Some refusals put a sentence written for people in `error` (the note
-    // filter, stripe_mode_refused, an unconfirmed email, the rate limit); a code lookup can't read a sentence, so the
-    // buyer saw "Check your connection". A sentence is shown as it is (the note filter's gets the buyer's words).
+    // SHO-192 (12-03): keep the code and hint. Some refusals put a sentence written for people in `error` (the
+    // stripe_mode_refused, an unconfirmed email, the rate limit, TRY_AGAIN); a code lookup can't read a sentence, so
+    // the buyer saw "Check your connection". Such a sentence (no code, or a lowercase app code) is shown as it is.
+    // A database code (SQLSTATE or PostgREST: duplicate key, timeout, missing function) carries the database's own
+    // wording with table and function names, so it stays on the code lookup and reads the generic message.
     const text = typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable";
     const code = typeof parsed?.code === "string" && parsed.code ? parsed.code : undefined;
     const hint = typeof parsed?.hint === "string" && parsed.hint ? parsed.hint : undefined;
     const sentence = /\s/.test(text.trim());
-    const refusal = sentence && code !== "23514"
+    const dbCode = !!code && (/^[0-9A-Z]{5}$/.test(code) || /^PGRST/.test(code));
+    // The order note's contact filter (check_violation): only this buyer-ordering path gets the buyer's words. The
+    // same SQL sentence from a shop's price note or a Helpr's answer keeps its own words (shopsErrorMessage).
+    if (code === "23514" && / in the note\. Keep phone numbers/.test(text)) {
+      throw Object.assign(new Error(text), { code, hint, userMessage: NOTE_CONTACT_REFUSAL });
+    }
+    const refusal = sentence && !dbCode
       ? Object.assign(new Error(code ?? text), { code, hint, userMessage: text })
       : Object.assign(new Error(text), { code, hint });
     throw refusal;

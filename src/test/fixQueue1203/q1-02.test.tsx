@@ -10,8 +10,10 @@
  * @mutate src/components/shops/ShopItemsList.tsx | onOrder={orderable && sharesOrder ? setOpenId : undefined} | onOrder={orderable ? goToOrderRow : undefined}
  * @mutate src/components/shops/ShopProfile.tsx | ) : onOrder && (!orderableIds \|\| orderableIds.has(item.id)) && ( | ) : onOrder && (
  * @mutate src/components/shops/ShopProfile.tsx | className="flex min-h-11 w-full items-center text-left text-ds-13 | className="block w-full text-left text-ds-13
- * @mutate src/lib/shops/orders.ts |     const refusal = sentence && code !== "23514" | const refusal = false
- * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && / in the note\. Keep phone numbers/.test(message)) return NOTE_CONTACT_REFUSAL; |
+ * @mutate src/lib/shops/orders.ts |     const refusal = sentence && !dbCode | const refusal = false
+ * @mutate src/lib/shops/orders.ts |     const dbCode = !!code && | const dbCode = false &&
+ * @mutate src/lib/shops/orders.ts |     if (code === "23514" && / in the note\. Keep phone numbers/.test(text)) { | if (false) {
+ * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message; |
  * @mutate supabase/functions/shop-checkout/index.ts |   return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status); |   return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT o.is_digital\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.shop_local_today() > o.ready_date THEN | IF false THEN
@@ -149,6 +151,23 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
     expect(shopsErrorMessage(err)).toBe(NOTE_CONTACT_REFUSAL);
   });
 
+  it("SHO-192: the note filter's buyer words stay on the order path; a shop's price note or a Helpr's answer keeps the SQL sentence", () => {
+    const sql = "Phone number in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.";
+    expect(shopsErrorMessage({ code: "23514", message: sql })).toBe(sql);
+    expect(shopsErrorMessage(Object.assign(new Error(sql), { code: "23514" }))).not.toBe(NOTE_CONTACT_REFUSAL);
+  });
+
+  it("SHO-192: database wording (duplicate key, missing function) never reaches the buyer's screen", async () => {
+    refuse(409, { error: 'duplicate key value violates unique constraint "x"', code: "23505" });
+    const dup = await send();
+    expect((dup as { code?: string }).code).toBe("23505");
+    expect(shopsErrorMessage(dup)).toBe(GENERIC);
+    refuse(404, { error: "Could not find the function public.shops_request_order(p_shop_id) in the schema cache", code: "PGRST202" });
+    expect(shopsErrorMessage(await send())).toBe(GENERIC);
+    refuse(500, { error: "canceling statement due to statement timeout", code: "57014" });
+    expect(shopsErrorMessage(await send())).toBe(GENERIC);
+  });
+
   it("SHO-192: a sentence the server wrote for people (test/live mix, rate limit, unconfirmed email) is shown as it is", async () => {
     const sentence = "This pairs a test account with a real account, so no money can move.";
     refuse(409, { error: sentence, code: "stripe_mode_refused" });
@@ -173,7 +192,7 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
     const mode = readFileSync(join(process.cwd(), "supabase/functions/_shared/stripeMode.ts"), "utf8");
     expect(mode).toContain('mixed_parties: "This pairs a test account with a real account, so no money can move.",');
     const sheet = readFileSync(join(process.cwd(), "src/components/shops/ShopOrderSheet.tsx"), "utf8");
-    expect(sheet).toContain("Leave out phone numbers, emails, links and payment apps. The shop messages you here.");
+    expect(sheet).toContain("Leave out phone numbers, emails, links, payment apps and &apos;text me&apos;. The shop messages you here.");
     expect(sheet).toMatch(/why === "shop_not_selling" \? tr\("shb\.ord\.shopNotSelling"\)/);
     expect(SHOPS_ERROR_COPY.under_18_to_order).toMatch(/to order from Shops/);
   });

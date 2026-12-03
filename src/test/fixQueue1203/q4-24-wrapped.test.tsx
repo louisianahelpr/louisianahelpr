@@ -1,0 +1,109 @@
+/**
+ * Fix queue 1203, Q4-24 FTU-0645: Wrapped's money tile is what the card was charged for the year's completed jobs
+ * (posterPaidDollars: budget + service fee + urgent tip + sales tax + setup fee), the figure Home history shows per
+ * job, labelled "paid for help". It summed bare budgets as "spent on help".
+ *
+ * @mutate src/pages/profile/HelprWrapped.tsx |     .reduce((acc, j) => acc + posterPaidDollars(j), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import HelprWrapped from "@/pages/profile/HelprWrapped";
+
+const USER = { id: "u-1", email: "both@helpr.test" };
+
+/** Rows keyed by the shape of the query the page issues. */
+interface Rows {
+  posted: unknown[];
+  helped: unknown[];
+  reviewsGiven: unknown[];
+  reviewsReceived: unknown[];
+  /** The review ids get_public_profile_reviews shows (F093); undefined = every received review. */
+  shownIds?: string[];
+}
+let rows: Rows;
+
+vi.mock("@/hooks/useAuthReady", () => ({
+  useAuthReady: () => ({ user: USER, isReady: true, session: null }),
+}));
+
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+
+const shareNativeMock = vi.fn();
+vi.mock("@/lib/nativeShare", () => ({
+  shareNative: (...args: unknown[]) => shareNativeMock(...args),
+}));
+
+vi.mock("@/integrations/supabase/client", () => {
+  /** A chainable PostgREST stub that resolves to whatever `pick` selects. */
+  function builder(pick: () => unknown) {
+    const self: Record<string, unknown> = {};
+    for (const m of ["select", "eq", "gte", "lte", "neq", "order", "in"]) {
+      self[m] = () => self;
+    }
+    self.maybeSingle = () => Promise.resolve({ data: null, error: null });
+    self.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: pick(), error: null }).then(res);
+    return self;
+  }
+  return {
+    supabase: {
+      from: (table: string) => {
+        const calls = { table, filters: {} as Record<string, string> };
+        const b = builder(() => {
+          if (calls.table === "profiles") return null;
+          if (calls.table === "reviews") {
+            return calls.filters.reviewer_id ? rows.reviewsGiven : rows.reviewsReceived;
+          }
+          return calls.filters.helper_id ? rows.helped : rows.posted;
+        }) as Record<string, unknown>;
+        b.eq = (col: string, val: string) => {
+          calls.filters[col] = val;
+          return b;
+        };
+        return b;
+      },
+      // F093: Wrapped keeps only the received reviews the public-reviews RPC shows (Q2759 same-person rule).
+      rpc: (fn: string) => {
+        if (fn !== "get_public_profile_reviews") return Promise.resolve({ data: [], error: null });
+        const ids = rows.shownIds ?? (rows.reviewsReceived as { id: string }[]).map((r) => r.id);
+        return Promise.resolve({ data: ids.map((id) => ({ id, total_count: ids.length })), error: null });
+      },
+      auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
+    },
+  };
+});
+
+function renderWrapped() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/profile?tab=wrapped"]}>
+        <HelprWrapped />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("Q4-24 Wrapped", () => {
+  beforeEach(() => {
+    rows = {
+      posted: [
+        // $100 work + $11 service fee + $5 urgent + $2.50 tax + $2 setup = $120.50 charged.
+        { id: "p1", budget: 100, category: "moving", helper_id: "x1", status: "completed", payment_status: "released", customer_fee_amount: 11, urgent_fee: 5, sales_tax_amount: 2.5, onboarding_fee_amount: 2 },
+        { id: "p2", budget: 300, category: "cleaning", helper_id: null, status: "open", payment_status: "escrow", customer_fee_amount: 33 },
+      ],
+      helped: [],
+      reviewsGiven: [],
+      reviewsReceived: [],
+    };
+  });
+
+  it("FTU-0645: the money tile is what the card was charged, labelled paid for help", async () => {
+    renderWrapped();
+    expect(await screen.findByText("paid for help")).toBeTruthy();
+    expect(screen.getByText("$121")).toBeTruthy(); // formatPrice rounds $120.50
+    expect(screen.queryByText("$100")).toBeNull();
+    expect(screen.queryByText("spent on help")).toBeNull();
+  });
+});

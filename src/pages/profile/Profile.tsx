@@ -34,6 +34,7 @@ import { useProfileEarlyReads } from "./useProfileEarlyReads";
 import SectionBoundary from "@/components/SectionBoundary";
 import { ProfileTabPanels } from "./ProfileTabPanels";
 import type { Profile, Tab } from "./types";
+import { currentSearch, profileTabTitle } from "./types";
 import { useProfileTabNav } from "./useProfileTabNav";
 import { useProfileLandingScroller } from "./useProfileLandingScroller";
 import { ProfileLoadingShell } from "./ProfileLoadingShell";
@@ -517,7 +518,7 @@ const ProfilePage = () => {
               pop-up): shrink it from 48px to 24px at desktop — done app-wide as
               `px-5 lg:px-6 xl:px-6`, never one screen at a time. */
           <div className="page-measure w-[calc(100%+1.5rem)] h-full overflow-y-auto px-3 -mx-3 pb-safe-nav">
-          <SectionBoundary key={tab} label={`the ${tab.replace(/_/g, " ")} section`}>
+          <SectionBoundary key={tab} label={profileTabTitle(tab, currentSearch())} alone>
           {/* No entrance animation (owner, 2026-10-08: pages appear in
               place, like Messages; see PageScaffold). */}
           <div className={PAGE_COLUMN}>

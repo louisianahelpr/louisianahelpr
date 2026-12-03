@@ -499,9 +499,9 @@ const Messages = () => {
       {twoPane ? (
         <MessagesTwoPane list={listEl} chat={chatEl} hasConversations={conversations.length > 0} empty={!loading && !loadError && allConversations?.length === 0} />
       ) : !activeConvo ? (
-        <SectionBoundary label="conversations">{listEl}</SectionBoundary>
+        <SectionBoundary label="conversations" alone>{listEl}</SectionBoundary>
       ) : (
-        <SectionBoundary label="chat">{chatEl}</SectionBoundary>
+        <SectionBoundary label="this conversation" alone>{chatEl}</SectionBoundary>
       )}
 
       {reportTarget && (

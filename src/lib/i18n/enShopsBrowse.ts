@@ -194,6 +194,9 @@ export const enShopsBrowse = {
   "shb.prod.live": "Listed",
   "shb.prod.withdrawn": "Taken down",
   "shb.prod.rejected": "Not approved",
+  // SHO-004: Shops switched off while the member has an open order (ShopsGate allowOpenOrders).
+  "shb.paused.title": "Shops is paused for now",
+  "shb.paused.body": "Your open orders still finish here. New orders are off until Shops opens again.",
 } as const;
 
 addEnglish(enShopsBrowse);

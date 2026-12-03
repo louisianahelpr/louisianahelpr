@@ -187,4 +187,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.prod.live": "Publicado",
   "shb.prod.withdrawn": "Retirado",
   "shb.prod.rejected": "No aprobado",
+  // SHO-004
+  "shb.paused.title": "Tiendas está en pausa por ahora",
+  "shb.paused.body": "Sus pedidos abiertos se terminan aquí. Los pedidos nuevos están apagados hasta que Tiendas vuelva a abrir.",
 };

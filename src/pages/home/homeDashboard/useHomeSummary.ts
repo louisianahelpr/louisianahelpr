@@ -100,11 +100,10 @@ export function useHomeSummary(user: SupaUser | null) {
   const posted = useActivityData(user, "posted", { lean: true });
   const applied = useActivityData(user, "applied", { lean: true });
   const { on: declutterOn, settled: declutterSettled } = useFeatureStatus("declutter");
-  const shopsOn = useFeature("shops");
   const homesOn = useFeature("rentals");
   const uid = user?.id ?? "";
   const declutter = useQuery({ queryKey: ["declutter", "mine", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyItems(uid) : untilReload())), enabled: !!uid && declutterOn });
-  const orders = useQuery({ queryKey: ["shops", "my-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchMyOrders(uid) : untilReload())), enabled: !!uid && shopsOn });
+  const orders = useQuery({ queryKey: ["shops", "my-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchMyOrders(uid) : untilReload())), enabled: !!uid });
   // The to-do list is the ONE the nav badges count (badge = To-do, owner 2026-10-20).
   // onOldCall: the badge's one read (my_badge_reads) seeds the cart and shop-order keys; Home reads them from
   // the cache and fetches them itself only when that section is on its old single call (Blockers 8, 2026-11-03).
@@ -117,7 +116,7 @@ export function useHomeSummary(user: SupaUser | null) {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyCart() : untilReload())), enabled: !!uid && declutterOn && onOldCall("cart") });
   const paidIds = [...new Set((cart.data ?? []).filter((l) => l.status === "paid" && l.order_id).map((l) => l.order_id!))];
   const bookings = useQuery({ queryKey: ["declutter", "bookings", paidIds.join(",")], queryFn: () => handoverApi().then((m) => (m ? m.fetchMyBookings(paidIds) : untilReload())), enabled: paidIds.length > 0 });
-  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && shopsOn && onOldCall("shop_orders") });
+  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && onOldCall("shop_orders") });
   // Continue another day (Auditor 11, 11-01): the jobs under way that continue on another day, one shared read.
   const continueDays = useContinueDays(inProgressJobIds([...(posted.postedJobs ?? []), ...(applied.appliedApps ?? []).map((a) => a.job)]));
   // Live "near you" counts for the Jobs and Declutter cards: head-only count reads, started after first paint.
@@ -156,8 +155,9 @@ export function useHomeSummary(user: SupaUser | null) {
       appliedApps: aa,
       cart: (declutterOn ? cart.data : undefined) ?? [],
       bookings: bookings.data ?? [],
-      myOrders: (shopsOn ? orders.data : undefined) ?? [],
-      shopOrders: (shopsOn ? shopOrders.data : undefined) ?? [],
+      // SHO-004 (L91): an open shop order still shows with Shops switched off; the shop_orders reads need no switch.
+      myOrders: orders.data ?? [],
+      shopOrders: shopOrders.data ?? [],
       continueDays,
     }, now);
     const thisWeek = upcoming.filter((c) => c.at < now + 7 * DAY).length;
@@ -237,5 +237,5 @@ export function useHomeSummary(user: SupaUser | null) {
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),
       },
     };
-  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, shopsOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey]);
+  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey]);
 }

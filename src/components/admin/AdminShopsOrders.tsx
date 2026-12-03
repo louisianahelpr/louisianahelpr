@@ -50,6 +50,8 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { HelprPhoto } from "./settings/DeclutterProblemCase";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
+import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
+import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 
 interface Problem {
   order_id: string; seller_id: string | null; shop_name: string | null; ready_date: string; total_cents: number;
@@ -59,6 +61,11 @@ interface Problem {
    * or S018 (20261112090512) the buyer's own problem photo (shop-handover bucket, `<buyer>/shops/problem/<order>/<file>`).
    */
   problem_photo_path?: string | null;
+  /**
+   * SHO-442: the shop's own photo of the order left out or marked ready (shop-handover bucket), which shops_admin_queue
+   * has returned since 20261107035259. On a "Left out" order it is the shop's proof, so it sits beside the buyer's side.
+   */
+  ready_photo_path?: string | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
@@ -202,7 +209,6 @@ function RecordHandRefund({ onDone }: { onDone: () => void }) {
 }
 
 const short = (id: string | null) => (id ? id.slice(0, 8) : "gone");
-const when = (iso: string) => new Date(iso).toLocaleString();
 
 export default function AdminShopsOrders() {
   const qc = useQueryClient();
@@ -252,6 +258,9 @@ export default function AdminShopsOrders() {
           The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
         </p>
       )}
+      {/* SHO-443: items the photo or word check held, in the one Shops queue (spec L73), above Problems. */}
+      <ShopItemsReviewCard />
+
       <AdminCard title="Problems" subtitle="A buyer says they didn't get a paid order. The shop's payout waits for you.">
         {q.problems.length === 0 ? <p className="text-sm text-muted-foreground">No open problems.</p> : (
           <ul className="space-y-3">
@@ -259,15 +268,9 @@ export default function AdminShopsOrders() {
               <li key={p.order_id} className="space-y-1 rounded-xl border border-border p-3" data-testid="admin-shops-problem">
                 <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {p.ready_date}</p>
                 <p className="text-sm [overflow-wrap:anywhere]">"{p.problem_note}"</p>
-                {p.problem_photo_path && (
-                  <div data-testid="admin-shops-problem-photo">
-                    {isShopProblemPhotoPath(p.problem_photo_path)
-                      ? <BuyerProblemPhoto path={p.problem_photo_path} />
-                      : <HelprPhoto path={p.problem_photo_path} alt="The Helpr's photo with their answer" />}
-                  </div>
-                )}
+                <ProblemSides p={p} />
                 <p className="text-xs text-muted-foreground">
-                  Reported {when(p.problem_at)}. {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
+                  {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "pay", orderId: p.order_id })}>Pay the shop</Button>
@@ -369,10 +372,62 @@ export default function AdminShopsOrders() {
   );
 }
 
-/** S018: the buyer's problem photo (private shop-handover bucket; an admin reads it with a 10-minute link). */
-function BuyerProblemPhoto({ path }: { path: string }) {
+/** "Tue, Dec 5, 4:10 PM": the moment each side's photo was taken, in the member's own locale. */
+const whenShort = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/**
+ * A photo in the private shop-handover bucket (the shop's ready photo, S018 the buyer's problem photo; an admin reads it
+ * with a 10-minute link). A tap opens it in the app's own viewer.
+ */
+function ShopHandoverPhoto({ path, alt, failText, onOpen }: { path: string; alt: string; failText: string; onOpen: (src: string, alt: string) => void }) {
   const url = useQuery({ queryKey: ["shops", "problem-photo", path], queryFn: () => readyPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError || url.data === null) return <p className="text-xs" role="alert">The buyer's photo couldn't load.</p>;
-  if (!url.data) return null;
-  return <img loading="lazy" src={url.data} alt="The buyer's photo with their report" className="h-32 w-32 rounded-lg object-cover" />;
+  if (url.isError || url.data === null) return <p className="text-xs" role="alert">{failText}</p>;
+  if (!url.data) return <div className="aspect-square w-full max-w-40 rounded-lg bg-muted" aria-hidden />;
+  const src = url.data;
+  return (
+    <button type="button" className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
+      <img loading="lazy" src={src} alt={alt} className="aspect-square w-full rounded-lg object-cover" />
+    </button>
+  );
+}
+
+/**
+ * SHO-442: the two sides of an "I didn't get it", side by side as DeclutterProblemCase draws them. The shop's side is
+ * when it marked the order ready and its ready (or left-out) photo; the buyer's side is when they reported it and their
+ * photo. The Helpr's answer photo (20261107035259), when there is one, stays under the buyer's side.
+ */
+function ProblemSides({ p }: { p: Problem }) {
+  const single = useSinglePhotoViewer();
+  const buyerPhoto = p.problem_photo_path && isShopProblemPhotoPath(p.problem_photo_path) ? p.problem_photo_path : null;
+  const helprPhoto = p.problem_photo_path && !buyerPhoto ? p.problem_photo_path : null;
+  return (
+    <section className="grid max-w-md grid-cols-2 gap-3" aria-label="Both sides, side by side" data-testid="admin-shops-problem-sides">
+      <div className="min-w-0 space-y-1">
+        <h5 className="text-xs font-semibold">Shop's side</h5>
+        <p className="text-xs text-muted-foreground">{p.ready_at ? `Marked ready ${whenShort(p.ready_at)}` : "Never marked ready"}</p>
+        {p.ready_photo_path ? (
+          <div data-testid="admin-shops-ready-photo">
+            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" failText="The shop's photo couldn't load." onOpen={single.show} />
+          </div>
+        ) : <p className="text-xs text-muted-foreground">No photo from the shop.</p>}
+      </div>
+      <div className="min-w-0 space-y-1">
+        <h5 className="text-xs font-semibold">Buyer's side</h5>
+        <p className="text-xs text-muted-foreground">Reported {whenShort(p.problem_at)}</p>
+        {buyerPhoto && (
+          <div data-testid="admin-shops-problem-photo">
+            <ShopHandoverPhoto path={buyerPhoto} alt="The buyer's photo with their report" failText="The buyer's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {!buyerPhoto && !helprPhoto && <p className="text-xs text-muted-foreground">No photo from the buyer.</p>}
+        {helprPhoto && (
+          <div data-testid="admin-shops-problem-photo">
+            <HelprPhoto path={helprPhoto} alt="The Helpr's photo with their answer" />
+          </div>
+        )}
+      </div>
+      {single.viewer}
+    </section>
+  );
 }

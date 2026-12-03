@@ -238,6 +238,18 @@ export async function fetchMyOrders(userId: string): Promise<ShopOrder[]> {
   return (rows ?? []) as unknown as ShopOrder[];
 }
 
+/**
+ * SHO-004 (L91): whether the member has an order still to finish (held or accepted), as buyer or as shop. The
+ * shop_orders read needs no Shops switch, so ShopsGate asks it once the switch has settled off.
+ */
+export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
+  const rows = unwrap(
+    await supabase.from("shop_orders").select("id").or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+      .in("status", ["held", "accepted"]).limit(1),
+  );
+  return (rows ?? []).length > 0;
+}
+
 /** The orders of the member's own shop (the dashboard), newest first. */
 /**
  * S028 (Shops audit 11-12, dashboard CLS 0.63): the shop dashboard's OWN key for the full order rows. The nav badge's

@@ -34,7 +34,7 @@ export function donationReceiptLines(rows: MyDonation[]): DonationReceiptLine[] 
 }
 
 /** `donation-receipts-2026-12-03.pdf`. */
-export function donationReceiptsFileName(now: Date): string {
+function donationReceiptsFileName(now: Date): string {
   return `donation-receipts-${now.toISOString().slice(0, 10)}.pdf`;
 }
 

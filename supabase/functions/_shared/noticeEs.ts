@@ -359,7 +359,7 @@ export function dateInSpanish(d: string): string {
 }
 
 /** "December 10" -> "10 de diciembre". */
-export function dayInSpanish(d: string): string {
+function dayInSpanish(d: string): string {
   const m = d.match(/^(\w+) (\d{1,2})$/);
   return m && FULL_MONTHS[m[1]] ? `${m[2]} de ${FULL_MONTHS[m[1]]}` : d;
 }

@@ -11,6 +11,7 @@ import {
   Share2,
   RotateCcw,
   AlertTriangle,
+  Landmark,
   Loader2,
 } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -36,6 +37,8 @@ import { shareNative } from "@/lib/nativeShare";
 import { PaymentLifecycleSteps, lifecycleStepFor } from "@/components/postjob/PaymentLifecycleSteps";
 import { fetchJobOfferTargets } from "@/lib/jobOfferTargets";
 import {
+  bankPendingBody,
+  notHeldBody,
   paymentHeading,
   paymentPageTitle,
   unknownPaymentBody,
@@ -45,6 +48,8 @@ import {
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useTellPendingSetupLink } from "./useTellPendingSetupLink";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
+import { t } from "@/lib/i18n/language";
 
 /**
  * TRUTHFULNESS CONTRACT FOR THIS SCREEN
@@ -68,6 +73,9 @@ import { optionalLazy } from "@/lib/optionalLazy";
  *               and the page must not imply the money was taken OR that it
  *               wasn't. It says plainly that it can't confirm, tells the user
  *               not to pay twice, and points at My Posts + support.
+ *   bank_pending — 'unpaid' with the PaymentIntent stored (jobAwaitsBankPayment):
+ *               a bank payment the poster finished, still settling. Says so;
+ *               claims no money held (fix queue 12-03 JOB-097).
  *   checking  — the lookup is still in flight.
  *   not_yours — the signed-in account did not post this job (owner bug,
  *               2026-10-05: an admin account was shown another account's
@@ -243,6 +251,13 @@ const PaymentSuccess = () => {
     }
   };
 
+  // FTU-0268: a payment that didn't go through is retried from Post a job, where the draft card is. Posts never
+  // shows a job that isn't paid (neverPaidStatuses.ts), so "See your posted jobs" was a dead end here.
+  const handleTryPaymentAgain = () => {
+    void hapticLight();
+    navigate("/post-job");
+  };
+
   const handleRetryConfirm = useCallback(() => {
     void hapticLight();
     setConfirmAttempt((n) => n + 1);
@@ -319,7 +334,7 @@ const PaymentSuccess = () => {
         }
         const { data, error } = await supabase
           .from("jobs")
-          .select("budget, category, payment_status, customer_id, status")
+          .select("budget, category, payment_status, customer_id, status, stripe_payment_intent_id")
           .eq("id", resolvedJobId)
           .maybeSingle();
         if (cancelled) return;
@@ -376,6 +391,12 @@ const PaymentSuccess = () => {
           setConfirmState("not_held");
           return;
         }
+        // JOB-097 (FTU-0267): a bank (ACH) Checkout completes with the job still 'unpaid' and its PaymentIntent
+        // stored; the bank settles in up to 4 business days. Not a webhook race, so stop polling and say so.
+        if (jobAwaitsBankPayment(data)) {
+          setConfirmState("bank_pending");
+          return;
+        }
         // 'unpaid' / null → the webhook hasn't landed yet. Keep polling.
       }
       if (cancelled) return;
@@ -423,6 +444,14 @@ const PaymentSuccess = () => {
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
               aria-hidden="true"
             />
+          ) : confirmState === "bank_pending" ? (
+            // JOB-097: a bank payment on its way is not a problem, so no alert mark (the bank, as Posts shows it).
+            <Landmark
+              className="w-11 h-11"
+              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
+              aria-hidden="true"
+              data-testid="payment-bank-pending-mark"
+            />
           ) : (
             // Olive, not rust (spec v2 §1.1: rust is money only). The words say
             // what went wrong; the mark only says "look here".
@@ -463,10 +492,9 @@ const PaymentSuccess = () => {
             ) : confirmState === "checking" ? (
               <>Hang tight — we're checking this payment against our records.</>
             ) : confirmState === "not_held" ? (
-              <>
-                This job isn't funded, so no money is being held for it. You can start payment
-                again from your posted jobs, or contact support if you think this is wrong.
-              </>
+              notHeldBody()
+            ) : confirmState === "bank_pending" ? (
+              bankPendingBody()
             ) : confirmState === "not_yours" ? (
               <>
                 You're signed in to an account that didn't post this job, so its payment isn't shown
@@ -545,10 +573,11 @@ const PaymentSuccess = () => {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={handleViewApplicants}
+                onClick={confirmState === "not_held" ? handleTryPaymentAgain : handleViewApplicants}
                 className="w-full rounded-full"
               >
-                See your posted jobs
+                {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}
+                {confirmState === "not_held" ? t("postJob.ret.tryAgain") : "See your posted jobs"}
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}
@@ -563,7 +592,7 @@ const PaymentSuccess = () => {
                   See your Declutter orders
                 </Button>
               )}
-              {resolvedJobId && (
+              {resolvedJobId && confirmState !== "not_held" && confirmState !== "bank_pending" && (
                 <Button
                   type="button"
                   variant="outline"
@@ -575,7 +604,7 @@ const PaymentSuccess = () => {
                   {confirmState === "checking" ? "Checking…" : "Try again"}
                 </Button>
               )}
-              {confirmState !== "checking" && <ContactSupportButton />}
+              {confirmState !== "checking" && confirmState !== "bank_pending" && <ContactSupportButton />}
             </>
           )}
           {/* "You might need" (affiliate list): after the job is posted and paid,

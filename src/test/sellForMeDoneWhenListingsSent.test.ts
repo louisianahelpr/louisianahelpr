@@ -6,7 +6,7 @@
 // @mutate supabase/functions/create-payment/index.ts |           if (sentErr) { | if (false) {
 // @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx |           <ListForSellerPanel jobId={app.job_id} job={job} posterName={app.posterName} /> | {null}
 // @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx |           <ListForSellerPanel jobId={app.job_id} job={job} posterName={app.posterName} /> | {null}
-// @mutate src/components/declutter/DeclutterHomeView.tsx |       <ListedForYouCard /> | {null}
+// @mutate src/components/declutter/DeclutterHomeView.tsx |       <ListedForYouCard userId={userId} /> | {null}
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql | STABLE\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $function$ | STABLE\nSECURITY DEFINER\nSET search_path TO 'public'\nAS $function$
 // @mutate supabase/migrations/20261103083559_shops_declutter_owner_actions_not_found_is_404.sql | PERFORM public.require_feature('declutter');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  SELECT item_id INTO v_item | PERFORM public.require_feature('declutter');\n  SELECT item_id INTO v_item
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  PERFORM public.declutter_list_for_seller_draft(p_item_id);\n  DELETE FROM | PERFORM public.declutter_list_for_seller_draft(p_item_id);\n  DELETE FROM
@@ -126,6 +126,6 @@ describe("a Have a Helpr list it job is done once its listings are sent", () => 
     for (const f of steps) expect(src(f), f).toMatch(/<ListForSellerPanel jobId=\{app\.job_id\} job=\{job\} posterName=\{app\.posterName\} \/>/);
     expect(steps.length).toBeGreaterThan(1);
     const home = src("src/components/declutter/DeclutterHomeView.tsx");
-    expect(home.slice(home.indexOf("function SellingView"))).toMatch(/<ListedForYouCard \/>/);
+    expect(home.slice(home.indexOf("function SellingView"))).toMatch(/<ListedForYouCard userId={userId} \/>/);
   });
 });

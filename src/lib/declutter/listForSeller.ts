@@ -38,7 +38,7 @@ interface HelprListingFields {
 }
 
 /** A listing waiting for the seller's OK. */
-interface ListedForMe {
+export interface ListedForMe {
   item_id: string;
   job_id: string;
   title: string;
@@ -47,6 +47,16 @@ interface ListedForMe {
   floor_price_cents: number | null;
   helpr_first_name: string;
   sent_at: string | null;
+  // DEC-522 (20261203154627): what the seller sees before her OK. Absent before that migration deploys.
+  description?: string | null;
+  category?: string | null;
+  condition_stars?: number | null;
+  delivery_size?: string | null;
+  area_label?: string | null;
+  cover_path?: string | null;
+  photo_count?: number | null;
+  /** The price drops each evening, down to the lowest price. */
+  drops_on?: boolean | null;
 }
 
 /** One row of an approval: live / pending_review, or why it stays waiting. */

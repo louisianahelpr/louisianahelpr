@@ -24,7 +24,8 @@ describe("no name across a block or a ban: My Wanted, Listed for you, Shops chat
   it("reads the newest definitions (floor)", () => {
     // shops_talk_view was restated by S2-018/S2-026 (20261112223654: the closed-chat flag) and SHO-002 (20261203154420: the
     // test-account shop rule); the name rule below still reads it.
-    const NEWER: Record<string, RegExp> = { shops_talk_view: /20261203154420_shops_talk_test_accounts_and_read_aware_notices\.sql$/ };
+    // declutter_listed_for_me: DEC-522 (20261203154627) restated it with the listing's own fields; the name rule is unchanged.
+    const NEWER: Record<string, RegExp> = { shops_talk_view: /20261203154420_shops_talk_test_accounts_and_read_aware_notices\.sql$/, declutter_listed_for_me: /20261203154627_listed_for_me_shows_the_listing\.sql$/ };
     for (const fn of ["declutter_my_wanted", "declutter_listed_for_me", "shops_my_talks", "shops_talk_view"]) {
       expect(defs.get(fn)?.file, fn).toMatch(NEWER[fn] ?? MIG);
       expect(body(fn).length, fn).toBeGreaterThan(600);

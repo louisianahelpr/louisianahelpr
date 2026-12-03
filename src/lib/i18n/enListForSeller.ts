@@ -42,6 +42,14 @@ export const enListForSeller = {
   "lfs.edit": "Edit",
   "lfs.delete": "Delete",
   "lfs.deleteAria": "Delete {title}",
+  "lfs.ap.timesWhy": "You haven't set pickup times yet. These are saved when you approve. Change them if they don't work for you.",
+  "lfs.ap.see": "See it like a buyer",
+  "lfs.ap.free": "Free",
+  "lfs.ap.drops": "{price} · drops each evening, never below {floor}",
+  "lfs.ap.steady": "{price} · price stays the same",
+  "lfs.ap.photo1": "1 photo",
+  "lfs.ap.photos": "{n} photos",
+  "lfs.ap.someWaiting": "{n} listings are still waiting. The reason is under each one.",
 } as const;
 
 addEnglish(enListForSeller);

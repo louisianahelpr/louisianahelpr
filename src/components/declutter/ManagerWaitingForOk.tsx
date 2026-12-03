@@ -14,6 +14,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { userFacingError } from "@/lib/userFacingError";
 import { approveManagerDraft, fetchWaitingDrafts, sendManagerDraftBack, useMyManagerGrants } from "@/lib/declutter/managerMode";
 import { TaxStatementsCheck } from "./declutterUi";
+import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
 
 const WAITING_DRAFTS_KEY = ["declutter", "manager-waiting"] as const;
 
@@ -27,8 +28,13 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
   const manager = (grants.data ?? []).find((g) => g.role === "seller" && g.status === "active")?.manager_first_name || "Your manager";
 
   const done = () => void qc.invalidateQueries({ queryKey: ["declutter"] });
+  // DEC-519: Approve publishes as her, and publishing refuses a seller with no pickup times; the card asks for them.
+  const times = useApprovePickupTimes(userId);
   const approve = useMutation({
-    mutationFn: (id: string) => approveManagerDraft(id, { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true }),
+    mutationFn: async (id: string) => {
+      await times.saveIfNeeded();
+      return approveManagerDraft(id, { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true });
+    },
     onSuccess: () => { toast("Approved. It's on sale now."); done(); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't approve that. Try again.")),
   });
@@ -60,7 +66,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
               <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => { setNoteFor(noteFor === r.item_id ? null : r.item_id); setNote(""); }}>
                 Send back
               </Button>
-              <Button className="rounded-full" disabled={busy || !ticked} onClick={() => approve.mutate(r.item_id)}>
+              <Button className="rounded-full" disabled={busy || !ticked || !times.ready || !!times.problem} onClick={() => approve.mutate(r.item_id)}>
                 Approve
               </Button>
             </div>
@@ -78,6 +84,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+      <ApprovePickupTimesRow p={times} id="manager-waiting" />
       <div className="mt-3 rounded-2xl bg-muted/50 p-3">
         <TaxStatementsCheck id="manager-waiting-tax" checked={ticked} onChange={setTicked} />
       </div>

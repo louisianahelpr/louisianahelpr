@@ -4,6 +4,7 @@
  * Job pre-filled to drop them there. When that job is completed, each item has a receipt: the item, the date, the
  * charity. No value is ever stated.
  */
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { HeartHandshake } from "lucide-react";
@@ -15,6 +16,9 @@ import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { getLang, t } from "@/lib/i18n/language";
+import { buildDonationReceiptsPdf } from "@/lib/declutter/donationReceiptsDocument";
+import { shareFileNative } from "@/lib/nativeShare";
+import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enDeclSell";
 
 /** The charity choice for the items on the card, and the way to post the donation job. Nothing when none is near. */
@@ -69,9 +73,26 @@ export function DonatePicker({ itemIds }: { itemIds: string[] }) {
 /** The seller's donation receipts. Nothing until there is one. */
 export function DonationReceipts() {
   const mine = useQuery({ queryKey: ["declutter", "my-donations"], queryFn: () => fetchMyDonations() });
+  const [saving, setSaving] = useState(false);
   // An error with a retry (audit 2026-10-28: "Pull to refresh" with no button, and a desktop page cannot be pulled).
   if (mine.isError) return <ErrorState variant="inline" title={t("dsl.don.loadError")} body={haulAwayErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />;
   const receipts = (mine.data ?? []).filter((d) => d.receipt && d.donated_at);
+  // DEC-523 (fix queue 12-03): window.print() did nothing in the iPhone app and printed the whole Selling tab on the
+  // web. A one-page PDF of just these receipts goes to the share sheet in the app, or downloads on the web.
+  async function save() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const file = await buildDonationReceiptsPdf(receipts);
+      const outcome = await shareFileNative({ ...file, title: t("dsl.don.receipts"), dialogTitle: t("dsl.don.save"), source: "declutterDonationReceipts", suppressDownloadConfirmation: true });
+      if (outcome === "downloaded") toast(t("dsl.don.saved"), { description: file.fileName });
+    } catch (err) {
+      report(err, { severity: "error", tags: { source: "declutterDonationReceipts.buildPdf" } });
+      toast.error(t("dsl.don.saveFailed"));
+    } finally {
+      setSaving(false);
+    }
+  }
   if (receipts.length === 0) return null;
   return (
     <section aria-labelledby="donation-receipts-title" className="space-y-2 rounded-2xl border border-border bg-card p-4" data-donation-receipts="">
@@ -91,8 +112,8 @@ export function DonationReceipts() {
         ))}
       </ul>
       <p className="text-ds-13 text-muted-foreground">{t("dsl.don.record")}</p>
-      {/* L12: the receipt can be kept (the browser's print sheet saves it as a PDF). */}
-      <Button type="button" variant="outline" size="sm" onClick={() => window.print()} data-donation-save="">{t("dsl.don.save")}</Button>
+      {/* L12: the receipt can be kept, as a PDF of just these receipts (DEC-523). */}
+      <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void save()} data-donation-save="">{t("dsl.don.save")}</Button>
     </section>
   );
 }

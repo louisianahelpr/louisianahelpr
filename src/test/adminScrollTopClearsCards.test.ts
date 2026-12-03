@@ -13,7 +13,7 @@
  * @mutate src/components/ui/RoundIconButton.tsx | md: "w-11 h-11" | md: "w-20 h-20"
  * Design audit area 10 #2 (11-18): the Declutter cards now have their own view (AdminDeclutter, under Queues); none
  * is left among the Settings cards, and the stage preview is still with them.
- * @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |     <ShopItemsReviewCard />\n |     <ShopItemsReviewCard />\n    <MeetupSpotsCard />\n
+ * @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |     <CategorySuggestionsCard />\n |     <MeetupSpotsCard />\n    <CategorySuggestionsCard />\n
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterPreviewCard />\n |
  */
 import { readFileSync } from "node:fs";

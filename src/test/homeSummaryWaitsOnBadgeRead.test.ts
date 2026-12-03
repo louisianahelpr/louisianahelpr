@@ -8,7 +8,7 @@
  *   2. the one read is not deployed (PGRST202): Home's cart and shop-order reads run, as before.
  * Sibling guard: src/test/badgeReadsOneRequest.test.ts (the to-do hook's own fallback).
  *
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | enabled: !!uid && shopsOn && onOldCall("shop_orders") }); | enabled: !!uid && shopsOn });
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | enabled: !!uid && onOldCall("shop_orders") }); | enabled: !!uid });
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | enabled: !!uid && declutterOn && onOldCall("cart") }); | enabled: !!uid && declutterOn });
  */
 import { describe, it, expect, vi, afterEach } from "vitest";

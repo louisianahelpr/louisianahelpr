@@ -930,7 +930,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q1931 raise refunds (builder 148, 20261102054153): + a delivery pay-raise refund that used its 12 tries
       // ('refunding', refund_attempts >= 12; kind 'raise_refund', gave_up), listed with refund_cents as recorded (a read).
       // Builder 187 (11-02, PR #3990): moved to 20261102150413_declutter_manager_admin_held_after_gave_up.sql: the newest train body (20261102054153) + the manager's 'declutter_manager' kind.
-      admin_payouts_held_for_review: "20261106203016_shops_helpr_delivery_reads.sql c429a48b18e89175", // Shops Helpr delivery: only the shop_order_<id> group text added; a read-only list
+      admin_payouts_held_for_review: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql 82a4eebafc967f6f", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
       // puts a held refund back to 'pending' with its recorded refund_cents (the fee kept at record time is kept).
       // 20261019112103: + a held Shops refund / payout, refused while a refund made in Stripe stands (refunded_in_stripe)
       // or when the queue would not send it; a released Shops row starts its tries at 0. No amount changes.
@@ -948,7 +948,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // only, for EXACTLY refund_cents (settle_amount_differs), whose amount the raise CHECK _refund_amount already fixed
       // by reason (the card fee kept on delivery_cancelled_buyer); refund_cents never changed, no money sent.
       // Builder 187 (11-02, PR #3990): moved to 20261102150413_declutter_manager_admin_held_after_gave_up.sql: the newest train body (20261102054153) + the manager's 'declutter_manager' kind.
-      admin_payout_settle_by_hand: "20261106203016_shops_helpr_delivery_reads.sql b3cc1d19482347cc", // restated verbatim beside the list (same hash)
+      admin_payout_settle_by_hand: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql b56f574bf370f575", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents
       // Manager mode phase 2b (20261101233256 / 20261101234732, B120, lead PASS 266e149865): the admin tools, defer,
       // hold-for-review, prune and the held check take the kind 'declutter_manager' (the manager's share row). The
       // manager branches touch only declutter_manager_payouts; the declutter_refunds lines are unchanged.
@@ -1105,8 +1105,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q1931 (builder 144): restated to also settle / list gave-up Declutter delivery rows; Shops branches unchanged.
       // Q1931 raise refunds (builder 148, 20261102054153): + the 'raise_refund' kind; Shops branches unchanged.
       // Manager mode phase 2b (20261101234732): release and the held check take 'declutter_manager'; list and settle: 20261102150413_declutter_manager_admin_held_after_gave_up.sql (Builder 187).
-      admin_payout_settle_by_hand: "20261106203016_shops_helpr_delivery_reads.sql b3cc1d19482347cc", // restated verbatim beside the list (same hash)
-      admin_payouts_held_for_review: "20261106203016_shops_helpr_delivery_reads.sql c429a48b18e89175", // Shops Helpr delivery: only the shop_order_<id> group text added; a read-only list
+      admin_payout_settle_by_hand: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql b56f574bf370f575", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents
+      admin_payouts_held_for_review: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql 82a4eebafc967f6f", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
       payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
       shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",
@@ -1149,7 +1149,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shops_admin_record_hand_refund: "20261103142625_q2390_deposit_wanted_dispute_sold_elsewhere_hand_refund_fault_fee_not_found_is_404.sql 7cde81860e51c366",
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_admin_refund_order: "20261109224952_notices_card_fee_and_our_team.sql 879b8d45f720051c",
-      shops_admin_settle_held_refund: "20261019071055_shops_refunds_cancels_strikes.sql 6d0001f095b1ff76",
+      shops_admin_settle_held_refund: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql ac7a044a9705fc4f", // SHO-441: also a gave-up refund (failed, attempts >= 12); still at least the whole refund_cents
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_buyer_cancel_order: "20261118055756_shops_cancel_notices_refund_words.sql e60d9bad27c396b9", // 11-18 pass 2: four notice strings say refund time (wording only). Before: Q2390 11-04: ERRCODE P0002 -> PT404 only
       shops_order_cancel_quote: "20261106194913_shops_helpr_delivery.sql 68b55433d93cc393", // Q2390 p22 read-only quote; Helpr delivery (20261106194913, money review owed): a late cancel quotes the delivery no Helpr picked up coming back

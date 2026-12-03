@@ -23852,6 +23852,10 @@ export type Database = {
         Returns: undefined
       }
       shop_state_ok: { Args: { p_shop_id: string }; Returns: boolean }
+      shop_state_ok_for: {
+        Args: { p_shop_id: string; p_viewer: string }
+        Returns: boolean
+      }
       shop_talk_side: { Args: { p_talk_id: string; p_uid: string }; Returns: string }
       shop_text_clean: { Args: { p_text: string }; Returns: string }
       shop_visible_to: {

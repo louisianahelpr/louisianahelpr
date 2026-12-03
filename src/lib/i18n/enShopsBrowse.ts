@@ -197,6 +197,9 @@ export const enShopsBrowse = {
   // SHO-004: Shops switched off while the member has an open order (ShopsGate allowOpenOrders).
   "shb.paused.title": "Shops is paused for now",
   "shb.paused.body": "Your open orders still finish here. New orders are off until Shops opens again.",
+  // SHO-441: a shop payout the money job stopped trying (12 tries), and one an admin sent by hand.
+  "shb.payout.byHand": "{amount} is owed to you. Louisiana Helpr is sending this by hand.",
+  "shb.payout.sentByHand": "{amount} was sent to you by Louisiana Helpr.",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -4,6 +4,7 @@
  *   SHO-002, SHO-384  src/test/pglite/shopsTalkTestAccountsAndReadNotices.pglite.mjs
  *   SHO-251           src/test/pglite/shopsHelprDeliveryPaysTheHelpr.pglite.mjs
  *   SHO-443           src/test/pglite/shopsHeldItemRingsAdminBell.pglite.mjs
+ *   SHO-441           src/test/pglite/shopsGaveUpPayoutsSettleByHand.pglite.mjs
  * Here: the EFFECTIVE (newest) definitions say the same, and the two screens are mounted.
  *
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |             OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer))) |             OR false)
@@ -17,6 +18,11 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
  * @mutate src/pages/shops/ShopOrdersPage.tsx |  backTo="/shops" allowOpenOrders> |  backTo="/shops">
+ * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
+ * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
+ * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
+ * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
+ * @mutate src/components/admin/AdminShopsOrders.tsx |                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && ( |                 {false && (
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -52,6 +58,7 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "buy
 vi.mock("@/lib/featureSwitchQuery", async (orig) => ({ ...(await orig<Record<string, unknown>>()), featureSwitchSettled: () => true }));
 
 import AdminShopsOrders from "@/components/admin/AdminShopsOrders";
+import { payoutText } from "@/lib/shops/handover";
 import { ShopsGate, ShopsPausedNotice } from "@/components/shops/shopsUi";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -175,5 +182,38 @@ describe("fix queue 12-03 Q1-04", () => {
     // Home's shop order reads no longer wait on the switch.
     const home = src("src/pages/home/homeDashboard/useHomeSummary.ts");
     expect(home).toContain("m.fetchMyOrders(uid) : untilReload())), enabled: !!uid });");
+  });
+
+  it("SHO-441 a shop payout or Shops refund past its 12 tries is listed in Payouts held for review and can be settled by hand", async () => {
+    const held = flat("admin_payouts_held_for_review");
+    expect(held).toContain("SELECT 'shop', p.id, o.seller_id, p.amount_cents, 'gave_up: ' || COALESCE(p.last_error, 'no error recorded'), p.created_at, 'shop_order_' || p.order_id::text, true FROM public.shop_payouts p JOIN public.shop_orders o ON o.id = p.order_id WHERE p.status = 'failed' AND p.attempts >= 12");
+    expect(held).toContain("SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, 'gave_up: ' || COALESCE(r.last_error, 'no error recorded'), r.created_at, r.stripe_payment_intent_id, true FROM public.shop_refunds r JOIN public.shop_orders o ON o.id = r.order_id WHERE r.status = 'failed' AND r.attempts >= 12");
+    const settle = flat("admin_payout_settle_by_hand");
+    expect(settle).toContain("SELECT status, attempts INTO v_status, v_attempts FROM public.shop_payouts WHERE id = p_id FOR UPDATE;");
+    expect(settle).toContain("SELECT status, refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
+    expect(settle).toContain("AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12)");
+    expect(flat("shops_admin_settle_held_refund")).toContain("IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN");
+    const grant = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql"), "utf8"));
+    expect(grant).toContain("GRANT SELECT (attempts) ON TABLE public.shop_payouts TO authenticated;");
+    // The shop's line: still retrying says so; past 12 tries, Louisiana Helpr sends it by hand; settled by hand says sent.
+    expect(payoutText({ status: "failed", amount_cents: 1800, debt_cents: 0, attempts: 11 })).toMatch(/we keep trying/);
+    expect(payoutText({ status: "failed", amount_cents: 1800, debt_cents: 0, attempts: 12 })).toBe("$18.00 is owed to you. Louisiana Helpr is sending this by hand.");
+    expect(payoutText({ status: "settled_by_hand", amount_cents: 1800, debt_cents: 0 })).toBe("$18.00 was sent to you by Louisiana Helpr.");
+    expect(src("src/lib/shops/handover.ts")).toContain("amount_cents, status, attempts, created_at, executed_at");
+    // Admin > Shops: a payout past its tries points at Payouts held for review; one still retrying does not.
+    rpc.mockImplementation(async (name: string) => (name === "shops_admin_queue" ? { data: {
+      problems: [], refunds: [], strikes: [],
+      payouts: [
+        { payout_id: "p1", order_id: "o1", seller_id: "s1", shop_name: "Bayou Bakes", amount_cents: 1800, status: "failed", attempts: 12,
+          last_error: "account_closed", review_reason: null, created_at: "2026-12-01T00:00:00Z", on_hold: false, hold_reason: null, is_seed: false },
+        { payout_id: "p2", order_id: "o2", seller_id: "s2", shop_name: "Teche Crafts", amount_cents: 900, status: "failed", attempts: 4,
+          last_error: "rate_limited", review_reason: null, created_at: "2026-12-01T00:00:00Z", on_hold: false, hold_reason: null, is_seed: false },
+      ] }, error: null } : { data: null, error: null }));
+    wrap(<AdminShopsOrders />);
+    const note = await screen.findByTestId("admin-shops-payout-gave-up");
+    expect(note.textContent).toBe("Stopped after 12 tries. Pay it in Stripe, then mark it settled in Payouts held for review.");
+    expect(screen.getByRole("link", { name: "Payouts held for review" }).getAttribute("href")).toBe("/admin?view=payouts");
+    expect(screen.getAllByTestId("admin-shops-payout-gave-up")).toHaveLength(1);
+    expect(screen.getByText(/Retried every 10 minutes for up to 12 tries\. After that, settle it in Payouts held for review\./)).toBeTruthy();
   });
 });

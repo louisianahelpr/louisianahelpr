@@ -52,6 +52,7 @@ import {
 } from "@/lib/shops/items";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyDigitalFiles } from "@/lib/shops/digitalFiles";
+import { fetchMyPickupAddress } from "@/lib/shops/pickupAddress";
 import { ShopsNotice } from "./shopsUi";
 import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
@@ -132,6 +133,25 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 }) {
   const qc = useQueryClient();
   const { t: tr } = useLanguage();
+  /**
+   * SHO-038 (deep audit 12-03): an item can go live before the shop has a pickup address, and then every buyer is
+   * refused at Pay. Right after it goes live, a shop with no address is told so, with a way to the address (publishing
+   * ends on Edit my shop, where #pickup is: the #add-item screen goes back there on done). A toast with an action is one the toast policy shows.
+   * A failed read says nothing: the setup card on the shop page still asks.
+   */
+  const nudgePickupAddress = async () => {
+    let address: unknown;
+    try {
+      address = await qc.fetchQuery({ queryKey: ["shops", "my-pickup-address"], queryFn: fetchMyPickupAddress, staleTime: 30_000 });
+    } catch (err) {
+      console.warn("[shops] pickup address check after publishing did not run", err instanceof Error ? err.name : "unknown");
+      return;
+    }
+    if (address !== null) return;
+    toast.success(tr("shb.setup.itemLiveNoPickup"), {
+      action: { label: tr("shb.setup.addPickup"), onClick: () => document.getElementById("pickup")?.scrollIntoView({ block: "start" }) },
+    });
+  };
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
   const [d, setD] = useState<Draft>(() => fromItem(item));
@@ -331,6 +351,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
       onDone();
+      if (next === "live") void nudgePickupAddress();
     },
     onError: errorUnderFieldOrToast,
   });

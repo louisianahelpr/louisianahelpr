@@ -35,11 +35,28 @@ export async function fetchShopFaqs(shopId: string): Promise<ShopFaq[]> {
   return Array.isArray(data) ? (data as unknown as ShopFaq[]) : [];
 }
 
-/** Replace the caller's own shop's FAQs; blank rows are dropped first. Returns how many were saved. */
-export async function saveMyShopFaqs(faqs: ShopFaq[]): Promise<number> {
-  const rows = faqs
+/**
+ * SHO-039: what the server keeps of a list: each question and answer trimmed, blank rows dropped. The editor puts
+ * this back into its rows after a save, so the form matches what was stored.
+ */
+export function cleanFaqs(faqs: readonly ShopFaq[]): ShopFaq[] {
+  return faqs
     .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
     .filter((f) => f.question !== "" || f.answer !== "");
+}
+
+/**
+ * SHO-039: two lists hold the same questions, field by field. Never JSON.stringify: shops_shop_faqs builds its rows
+ * with jsonb_build_object, and jsonb sends the keys as {answer, question}, while a row added on the form is
+ * {question, answer}, so the strings never matched again after a save.
+ */
+export function sameFaqs(a: readonly ShopFaq[], b: readonly ShopFaq[]): boolean {
+  return a.length === b.length && a.every((r, i) => r.question === b[i].question && r.answer === b[i].answer);
+}
+
+/** Replace the caller's own shop's FAQs; blank rows are dropped first. Returns how many were saved. */
+export async function saveMyShopFaqs(faqs: ShopFaq[]): Promise<number> {
+  const rows = cleanFaqs(faqs);
   const { data, error } = await supabase.rpc("shops_set_my_faqs", { p_faqs: rows });
   if (error) rpcFail(error, rpcErrorMessage("shops_set_my_faqs", error));
   // The count is the proof of the write: no number means nothing we can trust was saved.

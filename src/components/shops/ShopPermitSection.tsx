@@ -6,6 +6,9 @@
  */
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useReportUnsaved } from "./unsavedSections";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,12 +33,15 @@ function statusLine(p: MyPermit): string {
 
 export default function ShopPermitSection({ userId }: { userId: string }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const ids = { kind: useId(), file: useId(), date: useId() };
   const current = useQuery({ queryKey: KEY, queryFn: fetchMyPermits });
   const [kind, setKind] = useState<PermitKind>("food_permit");
   const [file, setFile] = useState<File | null>(null);
   const [expires, setExpires] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  // SHO-039: a chosen copy or date not sent yet is named before the main save leaves the page, like the other parts.
+  useReportUnsaved(t("shb.unsaved.permit"), !!file || expires !== "");
 
   const send = useMutation({
     mutationFn: () => submitPermit(userId, kind, file as File, expires),

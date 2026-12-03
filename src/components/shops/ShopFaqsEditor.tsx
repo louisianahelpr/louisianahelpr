@@ -14,11 +14,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { FAQ_ANSWER_MAX, FAQ_MAX, FAQ_QUESTION_MAX, fetchShopFaqs, saveMyShopFaqs, type ShopFaq } from "@/lib/shops/faqs";
+import { cleanFaqs, FAQ_ANSWER_MAX, FAQ_MAX, FAQ_QUESTION_MAX, fetchShopFaqs, sameFaqs, saveMyShopFaqs, type ShopFaq } from "@/lib/shops/faqs";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
+import { useSavedNote } from "./useSavedNote";
 
 export default function ShopFaqsEditor({ shopId }: { shopId: string }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const key = ["shops", "faqs", shopId];
   const current = useQuery({ queryKey: key, queryFn: () => fetchShopFaqs(shopId) });
   const [rows, setRows] = useState<ShopFaq[]>([]);
@@ -29,16 +33,26 @@ export default function ShopFaqsEditor({ shopId }: { shopId: string }) {
     setLoaded(true);
   }, [current.data, loaded]);
 
+  // SHO-039: a success toast never shows (toastPolicy), so the section says "Saved." under its button for a moment.
+  const [savedNote, showSaved] = useSavedNote();
   const save = useMutation({
-    mutationFn: () => saveMyShopFaqs(rows),
-    onSuccess: (n) => {
-      toast.success(n === 0 ? "Questions removed." : "Questions saved.");
+    mutationFn: async () => {
+      const sent = cleanFaqs(rows);
+      return { n: await saveMyShopFaqs(sent), sent };
+    },
+    onSuccess: ({ n, sent }) => {
+      // SHO-039: the form and the cache now hold what the server kept (trimmed, blank rows gone), so the section is
+      // no longer "unsaved" while the refetch is on its way.
+      setRows(sent);
+      qc.setQueryData(key, sent);
+      showSaved(n === 0 ? t("shb.faqs.removed") : t("shb.faqs.saved"));
       void qc.invalidateQueries({ queryKey: key });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
-  // S2-041: unsaved questions are named before the main save leaves the page.
-  useReportUnsaved("Questions buyers ask", loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
+  // S2-041: unsaved questions are named before the main save leaves the page. SHO-039: compared field by field on
+  // the cleaned rows (never JSON.stringify: the server sends the keys in another order).
+  useReportUnsaved("Questions buyers ask", loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? [])));
   const setRow = (i: number, patch: Partial<ShopFaq>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   return (
@@ -90,6 +104,7 @@ export default function ShopFaqsEditor({ shopId }: { shopId: string }) {
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending}>
             {save.isPending ? "Saving…" : "Save questions"}
           </Button>
+          {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-faqs-saved">{savedNote}</p>}
         </form>
       )}
     </section>

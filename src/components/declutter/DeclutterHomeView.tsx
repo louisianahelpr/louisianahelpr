@@ -394,7 +394,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
       {!searching && <>
         <YourPageLink slim />
         <ListedWhatNext />
-        <ListedForYouCard />
+        <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
         <TabletSellRow />

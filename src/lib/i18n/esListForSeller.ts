@@ -38,4 +38,12 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.edit": "Editar",
   "lfs.delete": "Eliminar",
   "lfs.deleteAria": "Eliminar {title}",
+  "lfs.ap.timesWhy": "Todavía no ha puesto horas de recogida. Se guardan cuando apruebe. Cámbielas si no le funcionan.",
+  "lfs.ap.see": "Verla como comprador",
+  "lfs.ap.free": "Gratis",
+  "lfs.ap.drops": "{price} · baja cada tarde, nunca menos de {floor}",
+  "lfs.ap.steady": "{price} · el precio no cambia",
+  "lfs.ap.photo1": "1 foto",
+  "lfs.ap.photos": "{n} fotos",
+  "lfs.ap.someWaiting": "{n} publicaciones siguen esperando. La razón está debajo de cada una.",
 };

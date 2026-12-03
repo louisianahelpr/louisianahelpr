@@ -88,7 +88,9 @@ describe("the Declutter Free section", () => {
     expect(newestFunction("declutter_buy_now").file).toContain("20261107174801_declutter_buy_now_one_page.sql");
     const names = ["declutter_free_rules",
       "payout_setup_hire_allowed"];
-    for (const n of names) expect(newestFunction(n).file, n).toContain(FILE);
+    // payout_setup_hire_allowed: DEC-273 (20261203154639) restated it verbatim plus a manager's share; its free line
+    // (read below) is unchanged.
+    for (const n of names) expect(newestFunction(n).file, n).toContain(n === "payout_setup_hire_allowed" ? "20261203154639" : FILE);
     // declutter_update_draft: Q2390 p38 (20261103224137) restated it verbatim with its not-found as PT404 only.
     expect(newestFunction("declutter_update_draft").file).toContain("20261103224137");
     expect(names.length).toBeGreaterThan(1);

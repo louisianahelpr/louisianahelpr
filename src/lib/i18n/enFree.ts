@@ -67,6 +67,13 @@ export const enFree = {
   "free.confirming": "Confirming…",
   "free.confirmPick": "Confirm and pick a time",
   "free.howTitle": "How free items work",
+  "free.giveTitle": "Give it to {name}?",
+  "free.giveConfirm": "Give it to {name}",
+  "free.giveNotYet": "Not yet",
+  "free.giveBodyAt": "They asked for pickup: {time}. Everyone else who asked is told it went to someone else.",
+  "free.giveBody48": "{name} gets 48 hours to choose a pickup time. Everyone else who asked is told it went to someone else.",
+  "free.pickedAt": "We told {name}. They asked for pickup: {time}. Have it ready by then.",
+  "free.picked48": "{name} has 48 hours to choose a pickup time.",
 } as const;
 
 addEnglish(enFree);

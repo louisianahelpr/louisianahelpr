@@ -196,6 +196,10 @@ export const enJobsHelpr = {
   "jh.ss.on": "Notifications on",
   "jh.ss.off": "Notifications off",
   "jh.ss.delete": "Delete saved search",
+  "jh.ap.addrAfterAccept": "You'll get the street address after you accept the job.",
+  "jh.s.appliedView": "Applied · View application",
+  "jh.ap.timeSameAsJob": "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
+  "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",
 } as const;
 
 addEnglish(enJobsHelpr);

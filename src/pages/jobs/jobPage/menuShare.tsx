@@ -21,6 +21,7 @@ export const MenuShareProvider = MenuShareCtx.Provider;
 const shareable = (job: JobPageRow): ShareableJob => ({
   id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents,
   helper_fee_percent: job.helper_fee_percent, category: job.category, city: job.location ? getCity(job.location) : undefined,
+  is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee,
 });
 
 /** The page's share action and whether a "..." menu holds it (then the top bar draws no share icon). */

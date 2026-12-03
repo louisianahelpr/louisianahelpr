@@ -8,6 +8,8 @@ import { signupUrlFor, rememberPendingSave } from "@/lib/jobIntent";
 import { askQuestionCounterpart } from "./askQuestionCounterpart";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
+import type { ViewerApplication } from "./useJobDetailData";
 
 interface JobDetailFooterProps {
   job: EnrichedJob;
@@ -16,6 +18,8 @@ interface JobDetailFooterProps {
   navigate: (to: string) => void;
   viewerUserId: string | null;
   viewerAppPosition: number | null;
+  /** JOB-149 (12-03): the viewer's own application's status, so a declined one never reads as a green "Applied". */
+  viewerApp?: ViewerApplication | null;
   viewerTier: number;
   onAskQuestion: () => void;
 }
@@ -28,7 +32,7 @@ interface JobDetailFooterProps {
    account, so we surface one clear next step. */
 export const JobDetailFooter = ({
   job, guest, onApply, navigate,
-  viewerUserId, viewerAppPosition, viewerTier, onAskQuestion,
+  viewerUserId, viewerAppPosition, viewerApp = null, viewerTier, onAskQuestion,
 }: JobDetailFooterProps) => {
   // Q1586(c): a saved birthday under 18 greys Apply now out; the tap says why.
   const { gate, gatedProps } = useAgeGate();
@@ -148,6 +152,25 @@ export const JobDetailFooter = ({
             {wordInLang("jh.s.yourPost", "This is your post")}
           </span>
         </div>
+      ) : viewerAppPosition !== null && viewerApp && (viewerApp.status === "rejected" || viewerApp.closed_reason) ? (
+        // JOB-149 (12-03): declined, expired or cancelled. A muted pill in the words the Working tab uses, never green.
+        <div
+          className="flex-1 rounded-ds-md h-11 sm:h-12 px-3 flex items-center justify-center bg-muted"
+          data-viewer-app-closed=""
+        >
+          <span className="font-sans font-semibold text-ds-14 text-muted-foreground">{closedCardLabel(viewerApp)}</span>
+        </div>
+      ) : viewerAppPosition !== null && viewerApp ? (
+        // JOB-149 (12-03): still open. One tap to the application, where Withdraw lives (the job page's own target).
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 min-w-0 h-11 sm:h-12 px-3"
+          onClick={() => navigate(`/jobs?tab=working&job=${encodeURIComponent(job.id)}&open=1`)}
+        >
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{wordInLang("jh.s.appliedView", "Applied · View application")}</span>
+        </Button>
       ) : viewerAppPosition !== null ? (
         <div
           className="flex-1 rounded-ds-md h-11 sm:h-12 px-3 flex items-center justify-center gap-2"

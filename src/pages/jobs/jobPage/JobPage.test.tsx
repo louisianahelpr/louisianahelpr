@@ -470,7 +470,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
   });
 
   // Jobs audit 1102b row 9 (Q2595): an applicant of a listing that expired read "Not paid · This job was cancelled,
-  // so there's nothing to pay out." and "The street address is shared once you're offered the job.", with no way on.
+  // so there's nothing to pay out." and "You'll get the street address after you accept the job.", with no way on.
   // @mutate src/pages/jobs/jobPage/viewerState.ts |   if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: EXPIRED_BEFORE_HIRE }; |
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const helprPrice = isPoster \|\| closedToMe ? null : |   const helprPrice = isPoster ? null :
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |     : closedToMe ? null : <HelprMoneyNotes |     : <HelprMoneyNotes
@@ -503,7 +503,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     expect(document.querySelector("[data-helpr-money]")?.textContent ?? "").not.toMatch(/fee|%/i);
     expectWhenWhere();
     expect(document.body.textContent).not.toContain("123 Main St");
-    expect(screen.getByText("The street address is shared once you're offered the job.")).toBeTruthy();
+    expect(screen.getByText("You'll get the street address after you accept the job.")).toBeTruthy();
     expect(screen.getByText("Home · Pressure washing")).toBeTruthy();
     // A Helpr browsing an open job is not on it yet: no tracker.
     expect(document.querySelector("[data-job-tracker]")).toBeNull();
@@ -945,7 +945,7 @@ describe("job page, the hired Helpr", () => {
     renderPage();
     expect(screen.getByLabelText(/^Job progress, step 5 of 6: Working, waiting on you\./)).toBeTruthy();
     expect(screen.getByText("Next: mark it done when you finish")).toBeTruthy();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open in Jobs" }));
     // F10: Working's own card for THIS job, in its bucket and opened (`?job=`; `?highlight=` there is an application id).
     expect(screen.getByTestId("where").textContent).toBe(`/jobs?tab=working&job=${row().id}&open=1`);
@@ -1125,7 +1125,7 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
     expect(screen.queryByRole("button", { name: "See the offer" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
     expect(document.querySelector("[data-viewer-status]")).toBeNull();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   // B80 / B111: after the Helpr answers, the pending-offer row is gone (offeredToMe false, so the viewer is no longer
@@ -1139,7 +1139,7 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
     state.instantUntil = new Date(Date.now() + 60 * 60_000).toISOString();
     renderPage();
     expect(document.querySelector(`[data-instant-booking="${row().id}"]`)).not.toBeNull();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   it("past the 2 hours: the card says they're booked, with no buttons", () => {
@@ -1196,7 +1196,7 @@ describe("job page, the street address follows the Working card", () => {
     expect(document.body.textContent).not.toMatch(/offered you this job/);
     expectAddressRow();
     expectWhenWhere(true);
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   it("the hired, working Helpr sees the street too", () => {
@@ -1213,7 +1213,7 @@ describe("job page, the street address follows the Working card", () => {
     renderPage();
     await screen.findByText("You applied · Waiting on Rhonda");
     expectWhenWhere(true);
-    expect(screen.getByText("The street address is shared once you're offered the job.")).toBeTruthy();
+    expect(screen.getByText("You'll get the street address after you accept the job.")).toBeTruthy();
   });
 
   it("the poster's page is unchanged (the city in the meta line)", () => {
@@ -2174,7 +2174,7 @@ describe("job page, an offered Helpr is not told the address comes with an offer
     state.offeredToMe = true;
     renderPage();
     expect(screen.getByRole("button", { name: "See the offer" })).toBeTruthy();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 });
 

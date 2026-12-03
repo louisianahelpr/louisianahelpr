@@ -308,6 +308,20 @@ export function useMyInstantBooking(jobId: string | undefined, enabled: boolean)
   return live ?? (seen && seen.jobId === jobId ? seen.until : null);
 }
 
+/**
+ * JOB-008 (12-03): /jobs/:id is where share links, push taps and My Jobs land, so it counts a view too (the Browse
+ * sheet's useJobDetailData does the same). Once per job and viewer, never the poster, fire-and-forget; the RPC is
+ * idempotent (ON CONFLICT DO NOTHING).
+ */
+export function useRecordJobPageView(jobId: string | null, posterId: string | null, userId: string | undefined): void {
+  useEffect(() => {
+    if (!jobId || !userId || userId === posterId) return;
+    void Promise.resolve(supabase.rpc("record_job_view", { p_job_id: jobId })).catch(() => {
+      // Non-critical: a missed view count is not worth a message to the reader.
+    });
+  }, [jobId, posterId, userId]);
+}
+
 export function useJobPage(id: string | undefined, userId: string | undefined) {
   const job = useQuery({
     queryKey: [...queryKeys.jobs.all, "page", id ?? "", userId ?? ""],
@@ -349,5 +363,6 @@ export function useJobPage(id: string | undefined, userId: string | undefined) {
     enabled: job.data === null && !!id && !!userId,
     staleTime: 30 * 1000,
   });
+  useRecordJobPageView(job.data?.job.id ?? null, job.data?.job.customer_id ?? null, userId);
   return { job, applicants, isPoster, myApplication, tracking, onCrew: onCrew.data?.on === true, crewConfirmed: onCrew.data?.confirmed === true, closedForMe };
 }

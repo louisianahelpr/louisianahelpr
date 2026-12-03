@@ -5,7 +5,14 @@ import { getParishCentroid } from "@/lib/parishCentroids";
 import { report } from "@/lib/errorLogger";
 import { useDrivingTime } from "@/hooks/useDrivingTime";
 import { useViewerCredentialTier } from "@/hooks/useViewerCredentialTier";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import type { EnrichedJob } from "../types";
+
+/** JOB-149 (12-03): the viewer's own application, so the sheet can tell pending from declined. */
+export interface ViewerApplication {
+  status: string | null;
+  closed_reason: string | null;
+}
 
 interface UseJobDetailDataArgs {
   job: EnrichedJob | null;
@@ -35,9 +42,13 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
   // `applicant_count`, which `open_jobs_browse` projects; use that if a count
   // is ever wanted here.
   const [viewerAppPosition, setViewerAppPosition] = useState<number | null>(null);
+  const [viewerApp, setViewerApp] = useState<ViewerApplication | null>(null);
   // The auth'd user's ID — used to hide the Share button for jobs the
   // current user posted (they're the owner, not a potential helper).
-  const [viewerUserId, setViewerUserId] = useState<string | null>(null);
+  // JOB-147 (12-03): read synchronously from the auth snapshot (ApplyBody's own source), never three
+  // supabase.auth.getUser() network calls, so the pay figure and "This is your post" are right on frame one.
+  const { user: authUser } = useAuthReady();
+  const viewerUserId = guest ? null : authUser?.id ?? null;
   // Repeat-customer count — number of completed jobs between this
   // helper and this poster. Drives the "Worked with you N times"
   // badge that surfaces emotional re-booking trust.
@@ -61,7 +72,7 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
   useEffect(() => {
     setLightboxIndex(null);
     setViewerAppPosition(null);
-    setViewerUserId(null);
+    setViewerApp(null);
     setDescExpanded(false);
   }, [job?.id]);
 
@@ -70,12 +81,11 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
   // idempotent (ON CONFLICT DO NOTHING) so repeated opens are safe.
   // Skip recording if the viewer is the poster (customer_id matches).
   useEffect(() => {
-    if (guest || !job?.id) return;
+    if (guest || !job?.id || !viewerUserId) return;
+    // Don't record the poster viewing their own job
+    if (viewerUserId === job.customer_id) return;
     (async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        // Don't record the poster viewing their own job
-        if (!user || user.id === job.customer_id) return;
         // PGRST202 (the migration has merged but db-deploy has not finished)
         // is swallowed by the surrounding try/catch, same as a network error.
         await supabase.rpc("record_job_view", { p_job_id: job.id });
@@ -83,12 +93,12 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
         // Non-critical — PGRST202 (not yet deployed) or network error
       }
     })();
-  }, [guest, job?.id, job?.customer_id]);
+  }, [guest, job?.id, job?.customer_id, viewerUserId]);
 
   // Establish whether the viewer has already applied to this job, and pick up
   // their user id while we're here.
   useEffect(() => {
-    if (guest || !job?.id) return;
+    if (guest || !job?.id || !viewerUserId) return;
     let cancelled = false;
     (async () => {
       // This reads as a list fetch but RLS makes it a membership test: the
@@ -96,32 +106,23 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
       // `rows` is either empty or a single self row. It is NOT a census of the
       // queue and must not be counted or indexed for display — see the
       // viewerAppPosition comment above.
-      const [{ data: apps, error }, { data: userRes }] = await Promise.all([
-        supabase
-          .from("applications")
-          .select("id, helper_id, created_at")
-          .eq("job_id", job.id)
-          .order("created_at", { ascending: true }),
-        supabase.auth.getUser(),
-      ]);
+      const { data: apps, error } = await supabase
+        .from("applications")
+        .select("id, helper_id, created_at, status, closed_reason")
+        .eq("job_id", job.id)
+        .order("created_at", { ascending: true });
       if (cancelled) return;
       if (error) {
         report(error, { tags: { source: "JobDetailDialog.viewerApplied" } });
         return;
       }
       const rows = apps ?? [];
-      const helperId = userRes?.user?.id;
-      if (helperId) {
-        setViewerUserId(helperId);
-        const idx = rows.findIndex((a) => a.helper_id === helperId);
-        setViewerAppPosition(idx >= 0 ? idx + 1 : null);
-      } else {
-        setViewerUserId(null);
-        setViewerAppPosition(null);
-      }
+      const idx = rows.findIndex((a) => a.helper_id === viewerUserId);
+      setViewerAppPosition(idx >= 0 ? idx + 1 : null);
+      setViewerApp(idx >= 0 ? { status: rows[idx].status ?? null, closed_reason: rows[idx].closed_reason ?? null } : null);
     })();
     return () => { cancelled = true; };
-  }, [guest, job?.id]);
+  }, [guest, job?.id, viewerUserId]);
 
   // Fetch how many completed jobs the current helper has done for this
   // poster. Drives the repeat-customer badge in the poster card —
@@ -133,8 +134,7 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
     }
     let cancelled = false;
     (async () => {
-      const { data: userRes } = await supabase.auth.getUser();
-      const helperId = userRes?.user?.id;
+      const helperId = viewerUserId;
       const posterId = job?.customer_id;
       // No poster means no repeat-work relationship to count.
       if (!helperId || !posterId || cancelled) return;
@@ -148,22 +148,25 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
       if (!cancelled) setRepeatJobs(count ?? 0);
     })();
     return () => { cancelled = true; };
-  }, [guest, job?.customer_id]);
+  }, [guest, job?.customer_id, viewerUserId]);
 
   // Distance + driving-time estimate for the Where tile. Computed up
   // here (not inside the IIFE below) so the useDrivingTime hook can
   // run at the top level. Falls back to null on either axis when the
   // parish centroid or helpr coords are missing.
-  const parishCentroidForDriving = getParishCentroid(job?.parish);
+  // JOB-153 (12-03): the job's own (rounded, ~0.7 mi) point when the row has it; the parish centre only when not.
+  const jobPoint = job?.latitude != null && job?.longitude != null
+    ? { lat: job.latitude, lng: job.longitude }
+    : getParishCentroid(job?.parish);
   const distMilesForDriving =
-    userLat != null && userLng != null && parishCentroidForDriving
-      ? haversineMiles(userLat, userLng, parishCentroidForDriving.lat, parishCentroidForDriving.lng)
+    userLat != null && userLng != null && jobPoint
+      ? haversineMiles(userLat, userLng, jobPoint.lat, jobPoint.lng)
       : null;
   const drivingMinutes = useDrivingTime(
     userLat,
     userLng,
-    parishCentroidForDriving?.lat ?? null,
-    parishCentroidForDriving?.lng ?? null,
+    jobPoint?.lat ?? null,
+    jobPoint?.lng ?? null,
     distMilesForDriving,
   );
   const drivingLabel = drivingMinutes == null
@@ -177,6 +180,7 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
     lightboxIndex, setLightboxIndex,
     gridOpenNonce, setGridOpenNonce,
     viewerAppPosition,
+    viewerApp,
     viewerUserId,
     repeatJobs,
     viewerTier,

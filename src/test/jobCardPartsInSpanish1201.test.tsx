@@ -1,12 +1,12 @@
 /**
  * Audit 12-1 High #3 and #10 (jobs-helpr, gap-walk-4): after round 1 the Working cards still drew English in Español:
  * the More button and its "More options" sheet, the expanded Applied card's "Edit application" / "Withdraw", the
- * tracker's "The day passed without a confirm. Message E2E or cancel the job.", and the address row's hidden
+ * tracker's "The day passed without a confirm. Message E2E to sort out what happens next.", and the address row's hidden
  * "Job address:" and "Open <city> in Maps". Each now reads enJobWorking/esJobWorking through useLanguage(). This
  * mounts each real component in English (word for word as before) and in Spanish.
  *
  * @mutate src/components/job-card/JobActionRow.tsx | <SheetHero title={t("jw.moreTitle")} /> | <SheetHero title="More options" />
- * @mutate src/components/TrackerConfirmNote.tsx | {t("jw.dayPassed", { name: posterFirst })} | The day passed without a confirm. Message {posterFirst} or cancel the job.
+ * @mutate src/components/TrackerConfirmNote.tsx | {t("jw.dayPassed", { name: posterFirst })} | The day passed without a confirm. Message {posterFirst} to sort out what happens next.
  * @mutate src/pages/jobs/appliedJobCard/HelperPendingActions.tsx | label={withdrawingAppId === app.id ? t("jw.withdrawing") : t("jw.withdraw")} | label={withdrawingAppId === app.id ? "Withdrawing…" : "Withdraw"}
  * @mutate src/components/job-card/JobCardMetaRow.tsx | {t("jw.openMaps", { city })} | Open {city} in Maps
  * @mutate src/pages/jobs/appliedJobCard/DirectionsButton.tsx | {wordInLang("jw.directions", "Directions")} | Directions
@@ -66,7 +66,7 @@ describe("audit 12-1 #3/#10: the Working card's expanded parts", () => {
     expect(moreSheet()).toBe("More — 2 more actions for this job More More actions for this job More optionsx");
     cleanup();
     render(<TrackerConfirmNote dayPassed posterName="E2E Poster" />);
-    expect(document.body.textContent).toBe("The day passed without a confirm. Message E2E or cancel the job.");
+    expect(document.body.textContent).toBe("The day passed without a confirm. Message E2E to sort out what happens next.");
     cleanup();
     render(<TrackerConfirmNote dayPassed={false} />);
     expect(document.body.textContent).toBe("Confirm the job below to unlock the next step");
@@ -86,7 +86,7 @@ describe("audit 12-1 #3/#10: the Working card's expanded parts", () => {
     expect(sheet).toBe("Más — 2 acciones más para este trabajo Más Más acciones para este trabajo Más opcionesx");
     cleanup();
     render(<TrackerConfirmNote dayPassed posterName="E2E Poster" />);
-    expect(document.body.textContent).toBe("El día pasó sin confirmar. Envíe un mensaje a E2E o cancele el trabajo.");
+    expect(document.body.textContent).toBe("El día pasó sin confirmar. Envíe un mensaje a E2E para acordar qué sigue.");
     cleanup();
     render(<HelperPendingActions {...pending()} />);
     expect(screen.getByRole("button", { name: /Editar postulación/ })).toBeTruthy();

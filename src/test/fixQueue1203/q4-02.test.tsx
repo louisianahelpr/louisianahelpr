@@ -1,0 +1,280 @@
+/**
+ * Fix queue 12-03, Q4-02 (Declutter delivery: Helpr delivery and seller delivers). One test per finding, tagged with
+ * its id; the copy/style-only findings share tests named with all their ids.
+ *
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
+ * @mutate src/components/declutter/RouteSuggestions.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
+ * @mutate src/components/declutter/DeliveryOnlinePill.tsx |   if (q.has("checkout")) return true; |   if (q.has("checkoutX")) return true;
+ * @mutate supabase/migrations/20261203190109_declutter_deliver_off_falls_back_to_pickup.sql |       v_ways := CASE WHEN COALESCE(r.porch_ok, false) OR v_has_place THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[]; |       v_ways := ARRAY['delivery']::text[];
+ * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03).
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx |       {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>} |
+ * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by") | reporter_side, reason, buyer_wants")
+ * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { ReactNode } from "react";
+import { readdirSync } from "@/test/helpers/trackedFiles";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+
+const h = vi.hoisted(() => ({
+  paused: false,
+  feature: false,
+  choice: null as null | { refund_cents: number; card_fee_cents: number; delivery_refunded_cents: number; pickup_by: string },
+  setupDetails: [] as Array<{ category: string; delivery_size: string }>,
+}));
+
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => h.paused, usePayoutSetupBlock: () => null }));
+vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: vi.fn(), loading: false }) }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => h.feature }));
+vi.mock("@/lib/declutter/noHelpr", () => ({
+  fetchNoHelprChoice: async () => h.choice,
+  cancelAfterNoHelpr: async () => ({ result: "refunding" }),
+  fetchHelprNoShowReport: async () => null,
+  reportHelprNoShow: async () => ({ result: "helpr_told", answer_by: "" }),
+  answerHelprNoShow: async () => "p1",
+}));
+vi.mock("@/lib/declutter/setupHelpr", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/setupHelpr")>()),
+  fetchSetupHelpr: async () => ({ item_details: h.setupDetails, handover: "pickup_home", jobs: [] }),
+}));
+vi.mock("@/components/declutter/DeclutterPickupTimes", () => ({ PickupTimesEditor: () => <div data-testid="times-editor" /> }));
+vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
+  const real = await orig<typeof import("@/lib/declutter/sellerDelivery")>();
+  return {
+    ...real,
+    fetchMySellerDelivery: async () => ({ enabled: true, rate_cents: 1000, free_over_cents: null, radius_miles: 10, windows: [], days_off: [], items_off: [], rules: real.SELLER_DELIVERY_RULES }),
+  };
+});
+
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { HIRED_PAYOUT_TITLE } from "@/lib/payoutAfterHire";
+import { NoHelprChoice } from "@/components/declutter/DeclutterNoHelpr";
+import { SellerDeliveryCard } from "@/components/declutter/SellerDeliverySettings";
+import { PriceNudgeSummary } from "@/components/declutter/DeclutterPriceNudge";
+import { dockPillHiddenOn } from "@/components/declutter/DeliveryOnlinePill";
+import { HANDOVER_WORDS } from "@/components/declutter/handoverCopy";
+import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
+import { enDeclPanels } from "@/lib/i18n/enDeclPanels";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enListingParts } from "@/lib/i18n/enListingParts";
+import { esListingParts } from "@/lib/i18n/esListingParts";
+import type { DeclutterItem } from "@/lib/declutter/api";
+import { ProblemOpenNote } from "@/components/declutter/DeclutterProblemOpen";
+
+const REPO = resolve(__dirname, "..", "..", "..");
+const code = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8"));
+const wrap = (ui: ReactNode) => render(
+  <MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider></MemoryRouter>,
+);
+
+beforeEach(() => { h.paused = false; h.feature = false; h.choice = null; h.setupDetails = []; });
+afterEach(() => { cleanup(); __resetLangForTests(); });
+
+describe("Q4-02 Declutter delivery", () => {
+  it("DEC-210 / FTU-0974: after taking a delivery the payout prompt names a delivery, never a hire or a job", () => {
+    render(<HiredPayoutSetupDialog open kind="delivery" onOpenChange={() => {}} />);
+    expect(screen.getByText("Delivery booked. Add your bank to get paid.")).toBeTruthy();
+    expect(screen.getByText(/Your pay for this delivery is held safely until then\./)).toBeTruthy();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/hired|the job|checks your ID/i);
+    cleanup();
+    h.paused = true;
+    render(<HiredPayoutSetupDialog open kind="delivery" onOpenChange={() => {}} />);
+    expect(screen.getByText("Delivery booked.")).toBeTruthy();
+    cleanup();
+    h.paused = false;
+    // Jobs keep their words.
+    render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+    expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
+    // Both delivery screens that open it say it is a delivery.
+    for (const f of ["src/components/declutter/DeclutterDeliveryViews.tsx", "src/components/declutter/RouteSuggestions.tsx"]) {
+      const opens = code(f).match(/<HiredPayoutSetupDialog\b[^>]*>/g) ?? [];
+      expect(opens.length, f).toBeGreaterThan(0);
+      for (const tag of opens) expect(tag, f).toContain('kind="delivery"');
+    }
+  });
+
+  it("DEC-209: checkout's Helpr delivery says it is left at the door with a photo, when the day is told, and that you can offer more", () => {
+    const words = enDeclPanels["ho.words.delivery"];
+    expect(words).toMatch(/leaves it at your door with a photo/);
+    expect(words).toMatch(/You don't need to be home/);
+    expect(words).toMatch(/told the day once a Helpr takes it/);
+    expect(HANDOVER_WORDS.delivery).toBe(words);
+    expect(esDeclPanels["ho.words.delivery"]).toMatch(/puerta con una foto/);
+    expect(enDeclBuy["dbuy.co.noHelprRefund"]).toMatch(/You can offer the Helpr more while you wait\.$/);
+    expect(esDeclPanels["dbuy.co.noHelprRefund"]).toMatch(/ofrecerle más al Helpr\.$/);
+  });
+
+  it("DEC-217: the empty open-deliveries state points to Go online above", () => {
+    expect(enDeclSell["ddv.noneTruck"]).toContain("Go online above and we'll send you each new one near you.");
+    expect(enDeclSell["ddv.noneCar"]).toContain("Go online above and we'll send you each new one near you.");
+    expect(esDeclSell["ddv.noneTruck"]).toContain("Conéctese arriba");
+    expect(esDeclSell["ddv.noneCar"]).toContain("Conéctese arriba");
+  });
+
+  it("DEC-216: the I can deliver note says no cancelling, one move, the 24-hour rule and the real payout timing", async () => {
+    const note = enListingParts["lp.sd.note"];
+    expect(note).toMatch(/A booked delivery can't be cancelled, and either of you can move it once\./);
+    expect(note).toMatch(/if you don't answer within 24 hours they get everything back\./);
+    expect(note.endsWith(sellerPayoutRule("seller_delivery"))).toBe(true);
+    expect(note).not.toMatch(/You're paid with the item/);
+    h.feature = true;
+    wrap(<SellerDeliveryCard />);
+    fireEvent.click(await screen.findByRole("button", { name: /I can deliver/ }));
+    expect((await screen.findByText(note)).hasAttribute("data-sd-signup-note")).toBe(true);
+    // The seller's "Ask for a new time" says it can be done once.
+    expect(enDeclBuy["dso.moveOnce"]).toBe("You can ask for a new time once.");
+    expect(code("src/components/declutter/SellerDeliveryOrder.tsx")).toMatch(/data-move-once="">\{t\("dso\.moveOnce"\)\}/);
+  });
+
+  it("DEC-357: seller delivery settings, the price nudge and the review reason follow the member's language", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    h.feature = true;
+    wrap(<SellerDeliveryCard />);
+    fireEvent.click(await screen.findByRole("button", { name: /Puedo entregar/ }));
+    expect(await screen.findByText(esListingParts["lp.sd.priceLabel"])).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.sd.radiusLabel"])).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.sd.daysOff"])).toBeTruthy();
+    expect(screen.getByRole("button", { name: esListingParts["lp.sd.save"] })).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.sd.note"])).toBeTruthy();
+    expect(document.body.textContent ?? "").not.toMatch(/Save delivery|How far you'll go|Days off|Your delivery price/);
+    cleanup();
+    const due = [{ id: "a" }, { id: "b" }] as DeclutterItem[];
+    render(<PriceNudgeSummary due={due} onOpen={() => {}} />);
+    expect(screen.getByText(/2 publicaciones no se han vendido en 2 semanas\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bajar los precios" })).toBeTruthy();
+    // Every word the seller delivery card draws comes from t(): no English JSX text or quoted sentence is left.
+    const sds = code("src/components/declutter/SellerDeliverySettings.tsx");
+    expect(sds).not.toMatch(/>\s*(?:Free|A set price|Days off|Remove|Add day off|Cancel|or more)\s*</);
+    expect(sds).not.toMatch(/"(?:Loading…|Saving…|Save delivery|I can deliver|Delivery is off\.)"/);
+    expect(code("src/components/declutter/DeclutterItemView.tsx")).not.toContain(">Reason: ");
+  });
+
+  it("V-244 / V-247: Listing defaults' Save is full size with an all-saved line, and Pickup places opens with the hidden-address line", () => {
+    const ld = code("src/components/declutter/DeclutterListingDefaults.tsx");
+    const saveBtn = ld.match(/<Button type="button"[^>]*onClick=\{\(\) => save\.mutate\(\)\}>/)?.[0];
+    expect(saveBtn).toBeDefined();
+    expect(saveBtn!).not.toMatch(/size="sm"/);
+    expect(ld).toMatch(/data-defaults-all-saved="">\{t\("lp\.ld\.allSaved"\)\}/);
+    expect(enListingParts["lp.ld.allSaved"]).toBe("All saved. Change anything above, then tap Save.");
+    expect(esListingParts["lp.ld.allSaved"]).toBeTruthy();
+    const pp = code("src/components/declutter/SellPorchPlaces.tsx");
+    const hidden = pp.indexOf('data-address-hidden=""');
+    expect(hidden).toBeGreaterThan(0);
+    expect(hidden).toBeLessThan(pp.indexOf("{placesWords(places.length"));
+    expect(pp).toMatch(/<Lock className=/);
+    expect(enListingParts["lp.pp.hidden"]).toMatch(/^Your address stays hidden\./);
+    expect(esListingParts["lp.pp.hidden"]).toMatch(/^Su dirección queda oculta\./);
+  });
+
+  it("DEC-218 / FTU-0173: the phone Online chip stays off screens with their own bottom bar and sits left of the FAB", () => {
+    expect(dockPillHiddenOn("/declutter", "?tab=cart&checkout=seller-1")).toBe(true);
+    expect(dockPillHiddenOn("/messages", "?chat=abc")).toBe(true);
+    expect(dockPillHiddenOn("/declutter/sell", "")).toBe(true);
+    expect(dockPillHiddenOn("/declutter/settings", "")).toBe(true);
+    expect(dockPillHiddenOn("/messages", "")).toBe(false);
+    expect(dockPillHiddenOn("/home", "")).toBe(false);
+    expect(dockPillHiddenOn("/declutter", "?tab=buying")).toBe(false);
+    const src = code("src/components/declutter/DeliveryOnlinePill.tsx");
+    expect(src).toMatch(/className="pointer-events-none fixed left-4 z-40 flex"/);
+    expect(src).not.toMatch(/fixed inset-x-0 z-40 flex justify-center/);
+    expect(src).toMatch(/placement === "dock" && \(isWebDesktop \|\| dockPillHiddenOn\(pathname, search\)\)/);
+  });
+
+  it("DEC-211 / FTU-1164: the no-Helpr card shows the refund on the button, says why it is less, no strike, and that booking ends the choice", async () => {
+    h.choice = { refund_cents: 4287, card_fee_cents: 213, delivery_refunded_cents: 1800, pickup_by: "2026-11-06T18:00:00Z" };
+    wrap(<NoHelprChoice orderId="o1" />);
+    expect(await screen.findByText(/Once you book a time, the sale goes ahead\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
+    expect(await screen.findByText(/You get \$42\.87 back: what you paid for the item, less the card cost\. The \$18 you paid for delivery is already on its way back\. No strike\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Keep the sale" })).toBeTruthy();
+    // membersSeeNoFeeWords (owner 2026-10-25): no fee named, no fee number.
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/fee/i);
+    expect(text).not.toContain("$2.13");
+    // The waiting line says cancelling will be a choice too.
+    expect(enDeclSell["ddv.findingBuyer"]).toMatch(/you can pick it up at the seller's home or cancel the sale\.$/);
+  });
+
+  it("DEC-208: unticking I'll deliver falls back to the seller's pickup way, never Helpr-delivery-only, and the toast says so", () => {
+    const dir = resolve(REPO, "supabase/migrations");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    expect(files.length).toBeGreaterThan(100);
+    const name = "FUNCTION public.declutter_stop_my_seller_delivery(";
+    const newestFile = [...files].reverse().find((f) => blankSqlComments(readFileSync(resolve(dir, f), "utf8")).includes(name));
+    expect(newestFile).toBe("20261203190109_declutter_deliver_off_falls_back_to_pickup.sql");
+    const body = blankSqlComments(readFileSync(resolve(dir, newestFile!), "utf8"));
+    expect(body).not.toMatch(/ARRAY\['delivery'\]/);
+    expect(body).toMatch(/THEN ARRAY\['porch'\] ELSE ARRAY\['pickup_home'\] END::text\[\];/);
+    expect(body).toMatch(/v_has_place := EXISTS \(SELECT 1 FROM public\.declutter_porch_places p WHERE p\.seller_id = v_uid\)/);
+    expect(body).toMatch(/REVOKE ALL ON FUNCTION public\.declutter_stop_my_seller_delivery\(\) FROM PUBLIC, anon;/);
+    expect(enListingParts["lp.ld.savedStopN"]).toMatch(/Any with no other way are now pickup\.$/);
+    expect(esListingParts["lp.ld.savedStopN"]).toMatch(/ahora son para recoger\.$/);
+  });
+
+  it("FTU-0985: 'No truck? Book a Helpr to move it' shows only with the Add a Helpr switch on and a large item", async () => {
+    h.choice = { refund_cents: 4287, card_fee_cents: 213, delivery_refunded_cents: 1800, pickup_by: "2026-11-06T18:00:00Z" };
+    h.feature = true;
+    h.setupDetails = [{ category: "furniture", delivery_size: "large" }];
+    wrap(<NoHelprChoice orderId="o1" />);
+    const link = await screen.findByRole("link", { name: "No truck? Book a Helpr to move it" });
+    expect(link.getAttribute("href")).toBe("/post-job?declutterOrder=o1&help=move");
+    cleanup();
+    // A small item: no move, so no link.
+    h.setupDetails = [{ category: "books", delivery_size: "small" }];
+    wrap(<NoHelprChoice orderId="o2" />);
+    await screen.findByText("No Helpr took your delivery.");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("link", { name: /No truck\?/ })).toBeNull();
+    cleanup();
+    // Switch off: no link, even for a large item.
+    h.feature = false;
+    h.setupDetails = [{ category: "furniture", delivery_size: "large" }];
+    wrap(<NoHelprChoice orderId="o3" />);
+    await screen.findByText("No Helpr took your delivery.");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("link", { name: /No truck\?/ })).toBeNull();
+  });
+
+  it("FTU-0820: an open problem says when we usually decide, and asks the other side to add theirs before then", () => {
+    // Every new problem gets decide_by 48 h after it opens (column default), and the cards read it.
+    const mig = blankSqlComments(readFileSync(resolve(REPO, "supabase/migrations/20261203201500_declutter_problems_decide_by_on_every_problem.sql"), "utf8"));
+    expect(mig).toMatch(/ALTER TABLE public\.declutter_problems ALTER COLUMN decide_by SET DEFAULT \(now\(\) \+ interval '48 hours'\);/);
+    expect(code("src/lib/declutter/handover.ts")).toContain('select("id, order_id, reporter_side, reason, buyer_wants, decide_by")');
+    const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
+    const problem = { id: "p1", order_id: "o1", reporter_side: "buyer" as const, reason: "damaged" as const, decide_by: soon };
+    // The side that reported it: the date only.
+    const mine = render(<ProblemOpenNote problem={problem} side="buyer" />);
+    const line = mine.container.querySelector("[data-problem-decide-by]")!;
+    expect(line.textContent).toMatch(/^We usually decide within 2 days, by \w{3} \d{1,2}\/\d{1,2}, \d{1,2}(:\d{2})? [AP]M\.$/);
+    cleanup();
+    // The other side: add yours before then.
+    const theirs = render(<ProblemOpenNote problem={problem} side="seller" />);
+    expect(theirs.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/Add your side before then so we can read it\.$/);
+    cleanup();
+    // Past the time: no date behind us.
+    const late = render(<ProblemOpenNote problem={{ ...problem, decide_by: "2020-01-01T00:00:00Z" }} side="seller" />);
+    expect(late.container.querySelector("[data-problem-decide-by]")!.textContent).toBe("This is taking longer than usual. We'll message you both.");
+    cleanup();
+    // An older problem with no time: nothing made up.
+    const none = render(<ProblemOpenNote problem={{ ...problem, decide_by: null }} side="seller" />);
+    expect(none.container.querySelector("[data-problem-decide-by]")).toBeNull();
+    for (const k of ["dpr.decideBy", "dpr.decideByAddSide", "dpr.decideLate"] as const) {
+      expect(esDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
+      expect(enDeclSell[k]).not.toMatch(/\u2014/);
+    }
+  });
+});

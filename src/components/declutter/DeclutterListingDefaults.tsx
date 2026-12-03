@@ -182,11 +182,14 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
           changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. */}
       <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-safe-nav z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}
         data-defaults-save-bar={unsaved ? "sticky" : ""}>
-        <Button type="button" size="sm" disabled={save.isPending || noWay || !unsaved} onClick={() => save.mutate()}>
+        {/* V-244 (audit 12-03): a tiny greyed Save at the end of a long page read as broken. It is full size, and at rest
+            a line says nothing is waiting, so the grey reads as "saved", not "off". */}
+        <Button type="button" disabled={save.isPending || noWay || !unsaved} onClick={() => save.mutate()}>
           {save.isPending ? t("lp.f.saving") : t("lp.ld.save")}
         </Button>
         {noWay && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-no-way="">{t("lp.ld.noWay")}</p>}
         {unsaved && !noWay && !save.isPending && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-unsaved="">{t("lp.ld.unsaved")}</p>}
+        {!unsaved && !noWay && !save.isPending && <p role="note" className="text-ds-13 text-muted-foreground" data-defaults-all-saved="">{t("lp.ld.allSaved")}</p>}
       </div>
       <OffersForAllListings userId={userId} />
     </div>

@@ -18,7 +18,7 @@
  * @mutate supabase/migrations/20261031170803_declutter_no_helpr_notice_offers_refund.sql |  or cancel the sale for a refund. Buying shows how much comes back before you choose.', | .',
  * AUD31-24 part: the Terms and the checkout's delivery line say the same.
  * @mutate src/pages/info/legal/TermsSection.tsx | , or cancel the sale for a refund. Buying shows how much comes back before you choose.</p> | .</p>
- * @mutate src/lib/i18n/enDeclBuy.ts | , or cancel for a refund.", | .",
+ * @mutate src/lib/i18n/enDeclBuy.ts | , or cancel for a refund. You can offer the Helpr more while you wait.", | . You can offer the Helpr more while you wait.",
  * @mutate supabase/migrations/20261031170803_declutter_no_helpr_notice_offers_refund.sql | The buyer can book a pickup at your home or cancel the sale. If they cancel, your item goes back on sale.' | The buyer will book a pickup at your home.'
  */
 import { readFileSync } from "node:fs";
@@ -104,6 +104,6 @@ describe("AUD31-24 part: the Terms and checkout say the buyer may cancel after n
     // Audit 12-1 #6: the line reads the dictionary now (dbuy.co.noHelprRefund), the same English words.
     expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain('{t("dbuy.co.noHelprRefund")}</p>');
     expect(src("src/lib/i18n/enDeclBuy.ts")).toContain(
-      "what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund.\",");
+      "what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund. You can offer the Helpr more while you wait.\",");
   });
 });

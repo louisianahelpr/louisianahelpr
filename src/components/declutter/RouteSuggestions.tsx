@@ -48,7 +48,7 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
         disabled={take.isPending} onClick={() => take.mutate()}>
         {take.isPending ? "Adding…" : "Add to my route"}
       </Button>
-      {hiredPayout.open && <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
     </li>
   );
 }

@@ -287,6 +287,10 @@ function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: s
   if (!shown) return <p className="text-sm text-muted-foreground" role="status">{t("dso.noOtherTimes")}</p>;
   return (
     <div className="space-y-2 rounded-xl border border-border p-3">
+      {/* DEC-216 (audit 12-03): each side can move a booked delivery once (rules.proposals_per_side 1). */}
+      {!(current.status === "needs_time" && current.side === "buyer") && (
+        <p className="text-xs text-muted-foreground" data-move-once="">{t("dso.moveOnce")}</p>
+      )}
       <div role="radiogroup" aria-label={t("dso.newDay")} className="flex flex-wrap gap-2">
         {days.map((d) => <ChoicePill key={d.day} selected={d.day === shown.day} onClick={() => { setDay(d.day); setSlot(null); }}>{d.label}</ChoicePill>)}
       </div>

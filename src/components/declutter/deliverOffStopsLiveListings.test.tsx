@@ -59,7 +59,7 @@ describe("LEAD-DELIVER-OFF-ALL: I'll deliver off stops it on live listings", () 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(h.stops).toBe(1));
     expect((h.saved as SellerDefaults).handovers).toEqual(["porch"]);
-    expect(h.toasts).toEqual(["Listing defaults saved. 2 listings no longer offer your delivery."]);
+    expect(h.toasts).toEqual(["Listing defaults saved. 2 listings no longer offer your delivery. Any with no other way are now pickup."]);
   });
 
   it("the stop fails: nothing is saved, and the error is shown", async () => {

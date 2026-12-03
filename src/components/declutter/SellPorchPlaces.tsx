@@ -8,7 +8,7 @@
 import { type ReactNode, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Trash2 } from "lucide-react";
+import { Lock, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/input";
@@ -231,6 +231,13 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
       {card
         ? <h2 className="text-base font-semibold text-foreground" data-porch-places-title="">{t("lp.pp.title")}</h2>
         : <p className="text-ds-14 font-semibold text-foreground">{t("lp.pp.title")}</p>}
+      {/* V-247 (audit 12-03): a first-time seller's biggest worry, said first and plainly, not at the end of a sentence. */}
+      {card && (
+        <p className="flex items-start gap-2 text-ds-14 font-semibold text-foreground" data-address-hidden="">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>{t("lp.pp.hidden")}</span>
+        </p>
+      )}
       <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>
       {places.length > 0 && <p className="text-ds-13 text-muted-foreground" data-place-days-rule="">{t("lp.pp.daysRule")}</p>}
       {noPlaces && !usualRead.isLoading && !usualRead.isError && !last.isLoading && (

@@ -141,7 +141,7 @@ export const enDeclBuy = {
   "dbuy.co.free": "Free",
   "dbuy.co.pricing": "Pricing…",
   "dbuy.co.getPrice": "Get price",
-  "dbuy.co.noHelprRefund": "If no Helpr takes it within 48 hours, what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund.",
+  "dbuy.co.noHelprRefund": "If no Helpr takes it within 48 hours, what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund. You can offer the Helpr more while you wait.",
   "dbuy.co.noPorch": "The seller asked buyers to meet at their home for this order, so porch pickup isn't available.",
   "dbuy.co.sellerGets": "The seller gets the full {amount}.",
   "dbuy.co.sellerGetsSd": "The seller gets the full {amount} and the {rate} delivery.",
@@ -401,6 +401,16 @@ export const enDeclBuy = {
   "dso.newTime": "New delivery time",
   "dso.bookThis": "Book this time",
   "dso.askThis": "Ask for this time",
+  "dso.moveOnce": "You can ask for a new time once.",
+  // DEC-211 / FTU-0985 / FTU-1164 (audit 12-03): the buyer's choice after no Helpr took the delivery (DeclutterNoHelpr).
+  "dnh.title": "No Helpr took your delivery.",
+  "dnh.body": "The {delivery} you paid for delivery is coming back to your card. Now book a time to pick it up at the seller's home by {date}, or cancel the sale. Once you book a time, the sale goes ahead.",
+  "dnh.noTruck": "No truck? Book a Helpr to move it",
+  "dnh.cancelBtn": "Cancel and get {refund} back",
+  "dnh.sheetTitle": "Cancel this sale?",
+  "dnh.sheetConfirm": "Cancel the sale",
+  "dnh.sheetKeep": "Keep the sale",
+  "dnh.sheetBody": "You get {refund} back: what you paid for the item, less the card cost. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
 } as const;
 
 addEnglish(enDeclBuy);

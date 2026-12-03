@@ -445,7 +445,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
               {statusHelp(it.status)}
-              {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">Reason: {review.data.review_note}</p> : null}
+              {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">{t("decl.reviewReason", { note: review.data.review_note })}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
               {/* DEC-518 review: an ended listing no haul-away holds can go back on sale from its own page too. */}

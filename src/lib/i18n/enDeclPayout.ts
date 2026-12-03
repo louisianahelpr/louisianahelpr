@@ -45,6 +45,12 @@ export const enDeclPayout = {
   "dpo.br.afterRefundAnd": "after the {refund} refund and {owed}",
   "dpo.br.delivery": "{items} + {rate} delivery",
   "dpo.br.minus": "{parts} minus {owed}",
+  // DEC-210 / FTU-0974 (audit 12-03): the payout prompt after a Helpr takes a delivery. Nobody hired them and it is
+  // not a job, and the ID check already ran at accept, so these words name neither.
+  "dpo.hiredDelivery.title": "Delivery booked. Add your bank to get paid.",
+  "dpo.hiredDelivery.body": "It's yours. Stripe adds your bank in one short step, a few minutes, once. Your pay for this delivery is held safely until then.",
+  "dpo.hiredDelivery.pausedTitle": "Delivery booked.",
+  "dpo.hiredDelivery.pausedBody": "It's yours. Your pay for this delivery is held safely until your payout account is ready.",
 } as const;
 
 addEnglish(enDeclPayout);

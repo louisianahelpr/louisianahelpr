@@ -12,6 +12,8 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import { dropOutlook, type DropState } from "@/lib/declutter/browseFilters";
 import { priceNudgeDue, readPriceNudgeLink } from "@/lib/declutter/priceNudge";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 
 /** The listings the nudge is for, in list order. "Drops on" is a drop the nightly sweep has planned (the screen's own
  *  rule, dropOutlook): with no drop planned the price stays where it is, and the nudge is the way down. */
@@ -24,9 +26,9 @@ export function PriceNudgeSummary({ due, onOpen }: { due: DeclutterItem[]; onOpe
   return (
     // Q2638 (audit 1102c R13): a neutral hint, not the warning ink.
     <p className="text-ds-13 text-muted-foreground" data-price-nudge={due.length}>
-      {due.length === 1 ? "1 listing hasn't" : `${due.length} listings haven't`} sold in 2 weeks.{" "}
+      {due.length === 1 ? t("dsl.nudge.one") : t("dsl.nudge.many", { n: due.length })}{" "}
       <InlineTextButton className="font-semibold underline underline-offset-2" onClick={() => onOpen(due[0].id)}>
-        {due.length === 1 ? "Drop the price" : "Drop prices"}
+        {due.length === 1 ? t("dsl.nudge.dropOne") : t("dsl.nudge.dropMany")}
       </InlineTextButton>
     </p>
   );

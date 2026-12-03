@@ -89,8 +89,8 @@ describe("the buying audit's small findings", () => {
     // Q2577: the empty card says it; the truck line only for a Helpr with no truck.
     // Audit 11-30 #41: the words moved to enDeclSell (ddv.noneTruck / ddv.noneCar) with Spanish twins.
     expect(views).toContain('{vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")}');
-    expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneTruck": "New ones show here as buyers book them.",');
-    expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneCar": "New ones show here as buyers book them. Large items only show once you add a truck.",');
+    expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneTruck": "New ones show here as buyers book them. Go online above and we\'ll send you each new one near you.",');
+    expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneCar": "New ones show here as buyers book them. Go online above and we\'ll send you each new one near you. Large items only show once you add a truck.",');
     expect(views).toContain("Delivered. Your pay didn't go through yet.");
     expect(code(`${D}DeliverVehicleForm.tsx`)).not.toContain("small, medium");
     expect(code("src/lib/i18n/enDeclSell.ts")).not.toContain("small, medium");

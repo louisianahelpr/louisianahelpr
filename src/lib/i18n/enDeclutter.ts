@@ -310,6 +310,8 @@ export const enDeclutter = {
   "decl.end.putting": "Putting it back…",
   "decl.end.back": "It's back on sale.",
   "decl.end.addPhoto": "Add a photo, then post it.",
+  // DEC-357 (audit 12-03): the item page's line under a rejected or taken-down listing.
+  "decl.reviewReason": "Reason: {note}",
 } as const;
 
 addEnglish(enDeclutter);

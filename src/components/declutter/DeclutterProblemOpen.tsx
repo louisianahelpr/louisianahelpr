@@ -1,6 +1,7 @@
 import type { OpenProblem, ProblemReason } from "@/lib/declutter/handover";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { decideByWords } from "@/lib/declutter/decideBy";
 // Audit 11-30 #7 (High): every word on the note comes from the dictionary (enDeclSell.ts / esDeclSell.ts "dpr.*").
 import "@/lib/i18n/enDeclSell";
 
@@ -63,6 +64,12 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
     : problem.reason === "other" || !REASON_WORDS[problem.reason] ? t(REPORTED_KEY[by])
     : t("dpr.reasonBy", { reason: t(REASON_WORDS[problem.reason]), by: t(BY_KEY[by]) });
   const PROBLEM_NEXT = t("dpr.next");
+  // FTU-0820 (audit 12-03): when we usually decide (decide_by, 48 h after it opened, display only), so both sides know
+  // how long the money waits and by when to add their side. Once that time has passed it says so instead of a date.
+  const decideAt = problem.decide_by ? Date.parse(problem.decide_by) : NaN;
+  const decideLine = !Number.isFinite(decideAt) ? null
+    : decideAt < Date.now() ? t("dpr.decideLate")
+    : t(problem.reporter_side === side ? "dpr.decideBy" : "dpr.decideByAddSide", { when: decideByWords(problem.decide_by!) });
   return (
     <div role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-problem-open="">
       <p className="font-semibold">{t(PROBLEM_OPEN_HEADLINE)}</p>
@@ -77,6 +84,7 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
         <p className="text-foreground" data-problem-wants="">{t(side === "buyer" ? "dpr.youAskedFor" : "dpr.buyerAsksFor", { wants: t(WANTS_WORDS[problem.buyer_wants]) })}</p>
       )}
       <p className="text-muted-foreground" data-problem-next="">{PROBLEM_NEXT}</p>
+      {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>}
     </div>
   );
 }

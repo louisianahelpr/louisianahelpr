@@ -110,6 +110,7 @@ export function deliveryProblemTimeCame(v: Pick<TaskView, "status" | "pickup_slo
 /** `problemForm`: the order card's "Report a problem" lives here, so it can wait for the task (deliveryProblemTimeCame). */
 export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, askGot: askOnOpen = false, problemForm = false }: { taskId: string; side: "buyer" | "seller"; orderId: string; tipOnly?: boolean; askGot?: boolean; problemForm?: boolean }) {
   const qc = useQueryClient();
+  const { t: tr } = useLanguage();
   const task = useQuery({ queryKey: ["helpr-tasks", "view", taskId], queryFn: () => fetchTaskView(taskId), meta: { persist: false } });
   // A2-7: the buyer's raise read starts NOW, beside the task read, not once the task has loaded and the panel mounts.
   useQuery({ ...deliveryRaiseQuery(orderId), enabled: side === "buyer" });
@@ -138,7 +139,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   let line: string;
   if (v.status === "open") {
     line = side === "buyer"
-      ? `Finding a Helpr. If nobody takes it by ${when(v.open_until)}, what you paid for delivery comes back and you pick it up at the seller's home instead.`
+      ? tr("ddv.findingBuyer", { when: when(v.open_until) })
       : "Finding a Helpr. You'll be told the pickup time.";
   } else if (v.status === "accepted" && v.pickup_slot_start) {
     line = side === "buyer"
@@ -316,7 +317,7 @@ function OpenTaskRow({ t }: { t: OpenTask }) {
         {showWay ? "Hide deliveries on the way" : "Deliveries on the way"}
       </Button>
       {showWay && <RouteSuggestions withTaskId={t.task_id} />}
-      {hiredPayout.open && <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
     </li>
   );
 }

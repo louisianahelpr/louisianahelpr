@@ -13,6 +13,7 @@ import { useChromeReadsMayStart } from "@/hooks/usePageReadsSettled";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { fetchOnlineStatus, isOnline, type OnlineStatus } from "@/lib/helprTasks/online";
 import { takeOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
+import { useHasOwnBottomBar } from "@/lib/ownBottomBar";
 
 const ONLINE_STALE_MS = 60_000;
 
@@ -93,8 +94,10 @@ export function DeliveryOnlinePill({ placement }: { placement: "header" | "dock"
   // The same split DesktopTopNav uses (never a Tailwind width class: a wide native WebView is not desktop).
   const isWebDesktop = useIsWebDesktop();
   const { pathname, search } = useLocation();
+  // DEC-218 (review): checkout's Pay bar also pins itself on plain /declutter?tab=buying; it marks the page while pinned.
+  const ownBottomBar = useHasOwnBottomBar();
   if (!online) return null;
-  if (placement === "dock" && (isWebDesktop || dockPillHiddenOn(pathname, search))) return null;
+  if (placement === "dock" && (isWebDesktop || ownBottomBar || dockPillHiddenOn(pathname, search))) return null;
   const body = (
     <Link to="/declutter?view=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">
       <span aria-hidden className="h-2 w-2 rounded-full bg-white" />

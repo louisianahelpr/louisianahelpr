@@ -9,6 +9,7 @@
  * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |       {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>} |
  * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by") | reporter_side, reason, buyer_wants")
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = problem.reason === "no_show" && !answered; |   const noShowWaiting = false;
  * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
  */
@@ -27,6 +28,8 @@ const h = vi.hoisted(() => ({
   feature: false,
   choice: null as null | { refund_cents: number; card_fee_cents: number; delivery_refunded_cents: number; pickup_by: string },
   setupDetails: [] as Array<{ category: string; delivery_size: string }>,
+  freeOver: null as number | null,
+  daysOff: [] as string[],
 }));
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
@@ -49,7 +52,7 @@ vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
   const real = await orig<typeof import("@/lib/declutter/sellerDelivery")>();
   return {
     ...real,
-    fetchMySellerDelivery: async () => ({ enabled: true, rate_cents: 1000, free_over_cents: null, radius_miles: 10, windows: [], days_off: [], items_off: [], rules: real.SELLER_DELIVERY_RULES }),
+    fetchMySellerDelivery: async () => ({ enabled: true, rate_cents: 1000, free_over_cents: h.freeOver, radius_miles: 10, windows: [], days_off: h.daysOff, items_off: [], rules: real.SELLER_DELIVERY_RULES }),
   };
 });
 
@@ -71,6 +74,8 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { ProblemOpenNote } from "@/components/declutter/DeclutterProblemOpen";
+import { deliveryTermsLabel } from "@/lib/declutter/sellerDelivery";
+import { dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const code = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8"));
@@ -79,7 +84,7 @@ const wrap = (ui: ReactNode) => render(
 );
 
 beforeEach(() => { h.paused = false; h.feature = false; h.choice = null; h.setupDetails = []; });
-afterEach(() => { cleanup(); __resetLangForTests(); });
+afterEach(() => { cleanup(); __resetLangForTests(); h.freeOver = null; h.daysOff = []; });
 
 describe("Q4-02 Declutter delivery", () => {
   it("DEC-210 / FTU-0974: after taking a delivery the payout prompt names a delivery, never a hire or a job", () => {
@@ -162,6 +167,41 @@ describe("Q4-02 Declutter delivery", () => {
     expect(code("src/components/declutter/DeclutterItemView.tsx")).not.toContain(">Reason: ");
   });
 
+  // @mutate src/lib/declutter/sellerDelivery.ts |   if (getLang() === "es") { |   if (getLang() === "xx") {
+  // @mutate src/lib/declutter/daysOff.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString("en-US", {
+  it("DEC-357 review: the card's terms and day-off chips are Spanish for a Spanish seller, and English is unchanged", async () => {
+    // English: the code's words are the same as the dictionary's English keys.
+    expect(deliveryTermsLabel(0, null)).toBe(enListingParts["lp.sd.terms.free"]);
+    expect(deliveryTermsLabel(1000, 5000)).toBe(enListingParts["lp.sd.terms.freeOver"].replace("{over}", "$50").replace("{rate}", "$10"));
+    expect(deliveryTermsLabel(1000, null)).toBe(enListingParts["lp.sd.terms.rate"].replace("{rate}", "$10"));
+    for (const k of ["lp.sd.terms.free", "lp.sd.terms.freeOver", "lp.sd.terms.rate"] as const) {
+      expect(esListingParts[k]).toBeTruthy();
+      expect(esListingParts[k]).not.toBe(enListingParts[k]);
+      expect(esListingParts[k]).not.toMatch(/\u2014/);
+    }
+    const { min } = dayOffBounds();
+    const day = new Date(`${min}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + 3);
+    const dayKey = day.toISOString().slice(0, 10);
+    const enChip = dayOffLabel(dayKey);
+    setLang("es");
+    await ensureLangLoaded();
+    h.feature = true;
+    h.freeOver = 5000;
+    h.daysOff = [dayKey];
+    wrap(<SellerDeliveryCard />);
+    // The closed card's summary.
+    expect(await screen.findByText("Encendido · Entrega gratis en pedidos de $50 o más; si no, $10 · hasta 10 millas")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Puedo entregar/ }));
+    expect(await screen.findByText("Los compradores ven: Entrega gratis en pedidos de $50 o más; si no, $10")).toBeTruthy();
+    const esChip = dayOffLabel(dayKey);
+    expect(esChip).not.toBe(enChip);
+    expect(screen.getByText(esChip)).toBeTruthy();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/Free delivery|otherwise|\$10 delivery/);
+    expect(text).not.toContain(enChip);
+  });
+
   it("V-244 / V-247: Listing defaults' Save is full size with an all-saved line, and Pickup places opens with the hidden-address line", () => {
     const ld = code("src/components/declutter/DeclutterListingDefaults.tsx");
     const saveBtn = ld.match(/<Button type="button"[^>]*onClick=\{\(\) => save\.mutate\(\)\}>/)?.[0];
@@ -190,7 +230,7 @@ describe("Q4-02 Declutter delivery", () => {
     const src = code("src/components/declutter/DeliveryOnlinePill.tsx");
     expect(src).toMatch(/className="pointer-events-none fixed left-4 z-40 flex"/);
     expect(src).not.toMatch(/fixed inset-x-0 z-40 flex justify-center/);
-    expect(src).toMatch(/placement === "dock" && \(isWebDesktop \|\| dockPillHiddenOn\(pathname, search\)\)/);
+    expect(src).toMatch(/placement === "dock" && \(isWebDesktop \|\| ownBottomBar \|\| dockPillHiddenOn\(pathname, search\)\)/);
   });
 
   it("DEC-211 / FTU-1164: the no-Helpr card shows the refund on the button, says why it is less, no strike, and that booking ends the choice", async () => {
@@ -276,5 +316,20 @@ describe("Q4-02 Declutter delivery", () => {
       expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
       expect(enDeclSell[k]).not.toMatch(/\u2014/);
     }
+  });
+
+  it("FTU-0820 review: an unanswered buyer no-show report shows no 2-day line (the 24-hour answer rule covers it)", () => {
+    const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
+    const noShow = { id: "p2", order_id: "o2", reporter_side: "buyer" as const, reason: "no_show" as const, decide_by: soon };
+    // Nobody answered yet: neither side sees the 2-day date (the seller has 24 hours to answer).
+    for (const side of ["seller", "buyer"] as const) {
+      const r = render(<ProblemOpenNote problem={noShow} side={side} />);
+      expect(r.container.querySelector("[data-problem-open]")).not.toBeNull();
+      expect(r.container.querySelector("[data-problem-decide-by]")).toBeNull();
+      cleanup();
+    }
+    // Once the seller answered, the 2-day line comes back for both sides.
+    const answered = render(<ProblemOpenNote problem={noShow} side="seller" answered />);
+    expect(answered.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/^We usually decide within 2 days/);
   });
 });

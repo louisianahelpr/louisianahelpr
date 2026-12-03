@@ -66,8 +66,11 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
   const PROBLEM_NEXT = t("dpr.next");
   // FTU-0820 (audit 12-03): when we usually decide (decide_by, 48 h after it opened, display only), so both sides know
   // how long the money waits and by when to add their side. Once that time has passed it says so instead of a date.
+  // A no-show report nobody has answered runs on the 24-hour answer rule (dpr.noShow.*, and the buyer gets it all back
+  // if no answer comes), not the 2-day one, so the 2-day line waits until it is answered.
   const decideAt = problem.decide_by ? Date.parse(problem.decide_by) : NaN;
-  const decideLine = !Number.isFinite(decideAt) ? null
+  const noShowWaiting = problem.reason === "no_show" && !answered;
+  const decideLine = !Number.isFinite(decideAt) || noShowWaiting ? null
     : decideAt < Date.now() ? t("dpr.decideLate")
     : t(problem.reporter_side === side ? "dpr.decideBy" : "dpr.decideByAddSide", { when: decideByWords(problem.decide_by!) });
   return (

@@ -20,7 +20,7 @@ export function MinSupportedBuildCard({
 }) {
   return (
     <AdminCard
-      title={<span className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> Minimum Supported Build</span>}
+      title={<span className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> Minimum supported build</span>}
       subtitle={
         <>
           {/* ENFORCED as of 2026-09-01. This copy said "nothing enforces it

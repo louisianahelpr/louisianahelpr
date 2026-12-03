@@ -4,13 +4,14 @@
  * src/test/pglite/q416NoticesAndOfferEdits.pglite.mjs; the tests here pin the migration's text.
  *
  * @mutate src/components/notificationPanel/quickActions.ts | href: n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job" | href: "/post-job"
+ * @mutate src/components/notificationPanel/quickActions.ts |     if (!NOT_POSTER_EXPIRED_TITLES.has(n.title)) return postAgain(); |     return postAgain();
  * @mutate supabase/functions/send-push-notification/index.ts | const webTag = payload.link ?? crypto.randomUUID() | const webTag = payload.thread_id ?? null
- * @mutate src/components/NotificationPanelView.tsx |       {headerActions}\n | {markAllButton}\n
+ * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {markAllButton}\n
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
  * @mutate src/components/messages/ConversationRowMenu.tsx |         {onTogglePin && ( |         {false && onTogglePin && (
  * @mutate src/pages/post-job/GiftCardTeaser.tsx | {count === 1 && useHereId && onUseHere ? ( | {false ? (
- * @mutate src/pages/posts/EditJobDialog.tsx |     if (movedTooSoon()) {\n      toast.error(SCHEDULE_TOO_SOON_COPY);\n      return;\n    }\n    // JOB-069 |     // JOB-069
- * @mutate src/pages/posts/EditJobDialog.tsx |     if (pendingApplicants > 0) setShowConfirm(true); |     if (true) setShowConfirm(true);
+ * @mutate src/pages/posts/EditJobDialog.tsx |     if (movedTooSoon()) {\n      toast.error(SCHEDULE_TOO_SOON_COPY);\n      return;\n    }\n    setShowConfirm(true); |     setShowConfirm(true);
+ * @mutate supabase/migrations/20261203212205_open_job_move_needs_two_hours.sql |   BEFORE UPDATE OF date_needed, start_time, date_window_end ON public.jobs |   BEFORE UPDATE OF title ON public.jobs
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (keyboardOpen && !shownOverKeyboard) { |   if (false) {
  * @mutate src/components/messages/posterJobsWithManyThreads.ts | .filter(([, n]) => n > 1) | .filter(([, n]) => n > 99)
  */
@@ -69,12 +70,37 @@ describe("Q4-16 messages and notifications", () => {
   it("FTU-0496: the Post again pill opens the job filled in, not a blank form", async () => {
     const { quickActionFor } = await import("@/components/notificationPanel/quickActions");
     const none = () => null;
-    expect(quickActionFor({ type: "expired", title: "Job expired", message: '"Rake" expired.', job_id: "j-9" }, none))
+    expect(quickActionFor({ type: "expired", title: "Listing expired", message: '"Rake" expired.', job_id: "j-9" }, none))
       .toEqual({ label: "Post again", href: "/post-job?rebook=j-9" });
     expect(quickActionFor({ type: "warning", title: "Your Helpr cancelled", message: "x", job_id: "j-9" }, none, "Publicar de nuevo"))
       .toEqual({ label: "Publicar de nuevo", href: "/post-job?rebook=j-9" });
+    expect(quickActionFor({ type: "job_updates", title: "Job auto-cancelled", message: '"Rake" was auto-cancelled: nobody was hired.', job_id: "j-9" }, none)?.href)
+      .toBe("/post-job?rebook=j-9");
     // No job id on the row: the plain form, never a broken link.
-    expect(quickActionFor({ type: "expired", title: "Job expired", message: "x", job_id: null }, none)?.href).toBe("/post-job");
+    expect(quickActionFor({ type: "expired", title: "Listing expired", message: "x", job_id: null }, none)?.href).toBe("/post-job");
+  });
+
+  it("FTU-0496 review: a Helpr's 'expired' row WITH the poster's job_id never gets a rebook link", async () => {
+    const { quickActionFor, NOT_POSTER_EXPIRED_TITLES } = await import("@/components/notificationPanel/quickActions");
+    const toJob = () => "/jobs?job=j-9";
+    const none = () => null;
+    // The titles every 'expired' producer writes today, none to the poster (migrations + auto-expire-jobs).
+    const helprRows = [
+      { type: "expired", title: "You lost a job offer", message: 'The deadline passed on "Rake" and it went back to everyone.', job_id: "j-9" },
+      { type: "expired", title: "Your offer closed", message: 'The rest of the crew finished "Rake" before you confirmed your spot.', job_id: "j-9" },
+      { type: "expired", title: "Job expired", message: 'You didn\'t finish accepting "Rake" by 2 hours before it started.', job_id: "j-9" },
+      { type: "expired", title: "Offer expired", message: "Your offer on Lamp expired.", job_id: "j-9" },
+    ];
+    expect(helprRows.length).toBe(NOT_POSTER_EXPIRED_TITLES.size);
+    for (const n of helprRows) {
+      const withDest = quickActionFor(n, toJob);
+      expect(withDest, n.title).toEqual({ label: "View", href: "/jobs?job=j-9" });
+      expect(withDest?.href ?? "", n.title).not.toContain("rebook");
+      expect(quickActionFor(n, none), n.title).toBeNull();
+    }
+    // The producers really write these titles as type 'expired' (so the list is not made up).
+    const expire = src("supabase/functions/auto-expire-jobs/index.ts");
+    expect(expire).toMatch(/title: "Job expired",[\s\S]{0,1200}type: "expired"/);
     expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"))');
   });
 
@@ -222,23 +248,12 @@ describe("Q4-129 posting a job", () => {
     expect(db.updates).toEqual([]);
   });
 
-  it("JOB-069: with nobody waiting, Save saves on the first tap; with applicants the confirm says who is told", async () => {
-    Element.prototype.scrollTo = () => {};
-    const { EditJobDialog } = await import("@/pages/posts/EditJobDialog");
-    render(<EditJobDialog job={editJob()} onClose={() => {}} onSaved={() => {}} />);
-    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Shelves and a mirror" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(db.updates.length).toBe(1));
-    expect(screen.queryByText("Save these changes?")).toBeNull();
-    cleanup();
-    db.updates.length = 0;
-    db.pending = 3;
-    render(<EditJobDialog job={editJob()} onClose={() => {}} onSaved={() => {}} />);
-    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Shelves and a mirror" } });
-    // The pending count arrives a tick after open.
-    await new Promise((r) => setTimeout(r, 0));
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByText("3 people applied. We'll tell them what changed.")).toBeTruthy();
-    expect(db.updates).toEqual([]);
+  it("JOB-053: the server refuses a moved start under 2 hours away on an open job, whatever client sent it", () => {
+    // Real Postgres proof: src/test/pglite/openJobMoveNeedsTwoHours.pglite.mjs (3 FAIL with NEW_MIGRATION=skip).
+    const sql = src("supabase/migrations/20261203212205_open_job_move_needs_two_hours.sql");
+    expect(sql).toMatch(/CREATE TRIGGER trg_jobs_short_notice_move\s+BEFORE UPDATE OF date_needed, start_time, date_window_end ON public\.jobs/);
+    expect(sql).toContain("IF NEW.status IS DISTINCT FROM 'open' OR NEW.helper_id IS NOT NULL THEN");
+    expect(sql).toContain("IF public.is_server_context() THEN");
+    expect(sql).toMatch(/v_start < now\(\) \+ interval '2 hours' THEN\s+RAISE EXCEPTION 'job_start_too_soon'/);
   });
 });

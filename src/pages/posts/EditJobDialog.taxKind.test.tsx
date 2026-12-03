@@ -61,8 +61,9 @@ async function saveAfterPicking(category: string, j: Job) {
   writes.length = 0;
   const { unmount } = render(<EditJobDialog job={j} onClose={() => {}} onSaved={() => {}} />);
   fireEvent.click(document.querySelector(`li[data-value="${category}"]`)!);
-  // JOB-069 (audit 12-03): nobody waiting on the job, so the first tap saves.
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  const confirm = await screen.findAllByRole("button", { name: "Save changes" });
+  fireEvent.click(confirm[confirm.length - 1]);
   await waitFor(() => expect(writes.length).toBeGreaterThan(0));
   unmount();
   return writes[0];
@@ -90,6 +91,8 @@ describe("Edit job never keeps a stale taxed-kind answer (owner 11-06)", () => {
     fireEvent.click(document.querySelector('li[data-value="yard_work"]')!);
     fireEvent.click(screen.getByRole("switch", { name: "Require before and after photos" }));
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    const confirm = await screen.findAllByRole("button", { name: "Save changes" });
+    fireEvent.click(confirm[confirm.length - 1]);
     await waitFor(() => expect(writes.length).toBeGreaterThan(0));
     expect(writes[0]).toEqual({ require_photo_proof: false });
   });

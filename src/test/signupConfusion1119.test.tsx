@@ -21,7 +21,7 @@
  * @mutate src/pages/auth/Login.tsx | <div className="w-full mt-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div> | <div className="w-full mt-3" />
  * @mutate src/pages/auth/signup/useSignupDraftField.ts |     setEmail(carried.trim()); |     setEmail(email);
  * @mutate src/pages/auth/signup/SignupStep1.tsx | <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div> | <div className="w-full mt-3" />
- * @mutate src/pages/auth/signup/SignupStep1.tsx |   const loginHref = pendingRedirect ? `/login?redirect=${encodeURIComponent(pendingRedirect)}` : "/login"; |   const loginHref = "/login";
+ * @mutate src/pages/auth/signup/SignupStep1.tsx |   const loginHref = pendingRedirect ? loginUrlFor(pendingRedirect) : "/login"; |   const loginHref = "/login";
  * @mutate src/pages/auth/ForgotPassword.tsx |               <Link to="/signup" state={{ email: email.trim() }} | <Link to="/login" state={{ email: email.trim() }}
  * @mutate src/components/Navbar.tsx |                 to="/signup" |                 to="/login"
  * @mutate src/components/mobileNav/GateSheet.tsx |               navigate("/signup"); |               navigate("/login");

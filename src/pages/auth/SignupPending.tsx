@@ -15,7 +15,7 @@ import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
 import { report } from "@/lib/errorLogger";
-import { clearPendingSignup } from "@/lib/pendingSignup";
+import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
 import "@/lib/i18n/enVerify";
 import { useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 High #1: the card stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
@@ -38,7 +38,7 @@ const VERIFY_POLL_INTERVAL_MS = 5000;
 // confirmation made on another device reaches this tab (Q193).
 const REFRESH_INTERVAL_MS = 15000;
 // Survives a reload of this screen; cleared once verification lands.
-const PENDING_EMAIL_KEY = "helpr.pendingSignupEmail";
+const PENDING_EMAIL_KEY = PENDING_SIGNUP_EMAIL_SESSION_KEY;
 
 const SignupPending = () => {
   // The only routed page that set no title. It therefore kept whatever the
@@ -426,7 +426,8 @@ const SignupPending = () => {
               practical fix once the auth row exists against a typo. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {wl("fd.pend.wrongAddress", "Wrong address?")}{" "}
-            <Link to="/signup" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+            {/* FTU-0012: forget the mistyped address first, or /signup opens its "Check your email" card for it. */}
+            <Link to="/signup" onClick={forgetPendingAddress} data-pending-start-over="" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.pend.startOver", "Start over")}
             </Link>
           </p>

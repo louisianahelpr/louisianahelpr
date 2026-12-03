@@ -31,7 +31,7 @@ import {
 import { SignupStep1 } from "./signup/SignupStep1";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
 import { userFacingError } from "@/lib/userFacingError";
-import { isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
+import { isAuthNetworkFailure, isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
 import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
 import { getLang, useLanguage } from "@/lib/i18n/language";
 import { joinName } from "@/lib/splitName";
@@ -232,7 +232,9 @@ const Signup = () => {
       try { captureLead(email); } catch (leadErr) { report(leadErr, { tags: { source: "Signup.captureLead" } }); } // never blocks signUp
       const { data: authData, error: authError } = await signingUp;
       // A refused security check (Q1314) is not a real attempt: lift the cooldown.
-      if (authError && isCaptchaError(authError.message)) safeStorage.removeItem(SIGNUP_COOLDOWN_KEY);
+      // FTU-0009: nor is a request that never arrived, or a server weak_password refusal: the fix-and-retry right after
+      // must not read "please wait".
+      if (authError && (isCaptchaError(authError.message) || isAuthNetworkFailure(authError) || isWeakPasswordError(authError))) safeStorage.removeItem(SIGNUP_COOLDOWN_KEY);
 
       if (authError && isAlreadyRegistered(authError.message)) {
         // Privacy-first: never confess whether an email is registered (see

@@ -20,6 +20,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { LATEST_PRIVACY_VERSION, LATEST_TERMS_VERSION } from "@/lib/consent";
 import { report } from "@/lib/errorLogger";
+import { clearPendingReferral, readPendingReferral } from "@/lib/pendingReferral";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { mutationErrorMessage, unwrapMutationRow } from "@/lib/mutationResult";
 import { queryKeys } from "@/lib/queryKeys";
@@ -71,6 +72,35 @@ export async function saveConsent(args: {
     profile: savedRow,
     isAdmin: current?.isAdmin ?? false,
   }));
+  // FTU-0110: never awaited, so Continue never waits on it.
+  void claimPendingReferral(t);
+}
+
+/**
+ * FTU-0110: an Apple/Google sign-up from a friend's `?ref=` link claims the saved code here, right after consent, instead
+ * of leaving it in a card on Profile > Referrals they may never open. The server decides (claim_my_referral_code); a
+ * code it refuses stays saved so the Referrals card still starts filled with it.
+ */
+export async function claimPendingReferral(t: T): Promise<void> {
+  const code = readPendingReferral();
+  if (!code) return;
+  try {
+    const { data, error } = await supabase.rpc("claim_my_referral_code", { p_code: code });
+    if (error) throw error;
+    if (data === "recorded") {
+      clearPendingReferral();
+      toast.success(t("profileGate.referralAdded"));
+    } else if (data === "already_referred") {
+      clearPendingReferral();
+    } else if (data === "no_such_code") {
+      toast(t("profileGate.referralNoSuchCode"));
+    } else if (data === "own_code") {
+      toast(t("profileGate.referralOwnCode"));
+    }
+  } catch (err) {
+    // The code stays saved for the Referrals card; ops hears about the failure.
+    report(err, { severity: "warning", tags: { source: "ConsentStep.claimPendingReferral" } });
+  }
 }
 
 export function ConsentStep({
@@ -130,7 +160,7 @@ export function ConsentStep({
           480px (.auth-card), and English / Español under it. The two boxes stay (owner 10-14 18+ box). */}
       <div className="pb-12" data-testid="complete-profile-consent-step">
         <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5">
-          <AuthCardHead title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")} sub={t(moreToCome ? "profileGate.consentIntroTwo" : "profileGate.consentIntro")} />
+          <AuthCardHead title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")} sub={t(moreToCome ? "profileGate.consentIntroTwo" : "profileGate.consentIntro")} noBack />
           <label htmlFor="accept-policies" className="flex min-h-11 items-start gap-2.5 text-ds-13 cursor-pointer" style={{ color: "hsl(var(--olivewood))" }}>
             <Checkbox id="accept-policies" aria-labelledby="accept-policies-label" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-px shrink-0" />
             <span id="accept-policies-label" className="leading-relaxed">

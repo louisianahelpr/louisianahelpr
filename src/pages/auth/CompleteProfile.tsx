@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { LATEST_TERMS_VERSION } from "@/lib/consent";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { hasInAppHistory } from "@/lib/inAppHistory";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,6 +53,7 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
   const { lang, t } = useLanguage();
   usePageTitle(t("profileGate.pageTitle"));
   const navigate = useNavigate();
+  const routerLocation = useLocation();
   const { signingOut, signOut } = useSignOutAction();
   const queryClient = useQueryClient();
   const { user, profile, isLoading, refresh } = useCurrentUser();
@@ -545,6 +547,12 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
             >
               {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
               {submitting ? t("profileGate.saving") : t("profileGate.finish")}
+            </Button>
+
+            {/* FTU-0112: a way out for a member sent here by Inbox, Post or Sell: back where they were, else Home. */}
+            <Button type="button" variant="ghost" size="sm" className="w-full" data-profile-not-now=""
+              onClick={() => (hasInAppHistory(routerLocation.key) ? navigate(-1) : navigate("/home", { replace: true }))}>
+              {t("profileGate.notNow")}
             </Button>
 
             {/* Audit 11-30 Medium #16: Log out is a quiet text button (as on the Terms step), not a second 60px button. */}

@@ -108,6 +108,13 @@ export function isInvalidCredentials(err: { code?: string; message?: string } | 
   return err.code === "invalid_credentials" || (err.message ?? "").toLowerCase().includes("invalid login credentials");
 }
 
+/** FTU-0007: GoTrue's "Email not confirmed" refusal (code email_not_confirmed). Not a wrong password, so Login never
+ *  counts it toward the lockout. */
+export function isEmailNotConfirmedError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return err.code === "email_not_confirmed" || (err.message ?? "").toLowerCase().includes("email not confirmed");
+}
+
 export function friendlyAuthError(raw: string | undefined | null): string {
   return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t sign you in. Give it another try.");
 }

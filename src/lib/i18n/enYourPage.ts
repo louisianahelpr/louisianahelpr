@@ -70,6 +70,7 @@ export const enYourPage = {
   // Audit 11-30 High #8: the gift guides way in on Home and You (GiftGuidesPromo, YouMenu). The guides page itself is English.
   "yp.giftGuides": "Holiday gift guides",
   "yp.giftGuidesLine": "Gifts, deals and codes",
+  "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
 } as const;
 
 addEnglish(enYourPage);

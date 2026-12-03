@@ -138,6 +138,15 @@ export function signupUrlFor(path?: string | null): string {
  *  GuestJobPreview.tsx, so guest /browse can name it without loading the dialog (Q2705, 11-17). */
 export const guestLogInUrl = (jobId: string) => `/login?redirect=${encodeURIComponent(`/jobs/${jobId}`)}&reason=apply`;
 
+/** FTU-0145: the `/login` URL for Sign up's "Log in" tab. A job's own page keeps `reason=apply`, so Login says "Log in to
+ *  apply for this job", never the private-job notice meant for hired or closed jobs. */
+export function loginUrlFor(path?: string | null): string {
+  const safe = safeInternalRedirect(path);
+  if (!safe) return "/login";
+  const apply = /^\/jobs\/[0-9a-f-]{36}(?:[?#]|$)/i.test(safe) ? "&reason=apply" : "";
+  return `/login?redirect=${encodeURIComponent(safe)}${apply}`;
+}
+
 /** Signed-out "Notify Me When Work Lands" (Q1313): quick sign-up, back to the feed. */
 export const NOTIFY_SIGNUP_URL = `${signupUrlFor("/jobs")}&reason=notify`;
 

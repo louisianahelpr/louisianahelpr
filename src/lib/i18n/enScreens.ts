@@ -84,7 +84,7 @@ export const enScreens = {
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
   "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
-  "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
+  "login.tooManyAttempts": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).
@@ -166,7 +166,7 @@ export const enScreens = {
   "signup.emailToast": "Add your email address.",
   "signup.termsToast": "Check the box to agree to the terms and platform rules.",
   "signup.ageToast": "Check the box to confirm you’re 18 or older.",
-  "signup.tooManyAttempts": "Too many attempts — try again in {seconds}s.",
+  "signup.tooManyAttempts": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then sign in to finish.",
@@ -289,6 +289,13 @@ export const enScreens = {
   "deleteAccount.newCode": "Send a new code",
   "deleteAccount.emailCode": "Email me a code",
   "deleteAccount.usePassword": "Use my password instead",
+  // Fix queue 12-03 Q4-14.
+  "login.socialHint": "Signed up with Apple or Google? Use those buttons below.", // FTU-0008
+  "login.newHereLink": "New here? Create an account", // FTU-0008: the text link when this browser has signed in before
+  "profileGate.notNow": "Not now", // FTU-0112: the way back out of the full profile form
+  "profileGate.referralAdded": "Referral code added. You and your friend each get $5 once you've both finished a job or a Declutter sale or purchase.", // FTU-0110
+  "profileGate.referralNoSuchCode": "We couldn't find your friend's referral code. Check it with them and add it on the Referrals page.", // FTU-0110
+  "profileGate.referralOwnCode": "That's your own referral code. Share it with friends instead.", // FTU-0110
 } as const;
 
 addEnglish(enScreens);

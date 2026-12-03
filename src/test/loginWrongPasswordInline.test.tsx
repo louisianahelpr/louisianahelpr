@@ -139,7 +139,7 @@ describe("F028: a wrong email or password is said above Log in, not in a corner 
     }
     writeAttemptState({ attempts: [], lockedUntil: Date.now() + 4 * 60 * 1000 });
     const { container } = renderLogin();
-    expect(await attempt(container)).toHaveTextContent(/Too many attempts/);
+    expect(await attempt(container)).toHaveTextContent(/Too many tries/); // FTU-0007 copy (fixQueue1203/q4-14)
     expect(toastError).not.toHaveBeenCalled();
     localStorage.clear();
   });

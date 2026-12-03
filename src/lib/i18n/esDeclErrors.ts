@@ -303,4 +303,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.new_page_too_late": "Ya no queda tiempo para abrir otra página de pago. Si tiene el pago abierto en otro dispositivo, pague allí.",
   "de.shipping_quote_needed": "Primero pida un precio de envío para su dirección.",
   "de.shipping_quote_stale": "Ese precio de envío ya venció. Pida uno nuevo para su dirección.",
+  "de.gift_set_aside_on_page": "Su tarjeta de regalo está apartada en la página de pago que ya abrió, y no queda tiempo para abrir otra. Elija su tarjeta de regalo y toque Pagar para terminar.",
 };

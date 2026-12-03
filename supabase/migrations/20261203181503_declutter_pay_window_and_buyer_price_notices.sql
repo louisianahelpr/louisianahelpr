@@ -8,9 +8,13 @@
 -- which skipped every check the RPC's idempotent return makes (drop-off address and miles, seller delivery address,
 -- porch place and hours, ban and member gates, the door choice). Fixed here in SQL instead:
 --   1. declutter_start_checkout: a line on the buyer's open order that already has a page passes the window too, so
---      Pay again reaches the idempotent return (the same page, every check intact). A changed address, place or time
---      still supersedes the order as before. The stretch cap and declutter_mark_order_paid's full refund for a page
---      paid after its lines left the cart are unchanged.
+--      Pay again reaches the idempotent return (the same page, every check intact). That exception reaches the
+--      idempotent return ONLY (review 2, DEC-122): when anything changed (handover, drop-off, delivery price, slot,
+--      spot, pickup time, quote, bundle, a line added) and a line of the checkout is past its hold + 10 min, it raises
+--      new_page_too_late before the old order is superseded, so no replacement page starts past the window and the
+--      open order and its page are left alone. Inside the window a changed order still supersedes as before. The
+--      stretch cap and declutter_mark_order_paid's full refund for a page paid after its lines left the cart are
+--      unchanged.
 --   2. declutter_new_page_in_time (new, service_role only): raises new_page_too_late when a line of this checkout is
 --      past its hold + 10 min. The edge asks before it closes a page it means to replace (a page of the other kind, or
 --      a gift order's remainder page), so a buyer is never left with no page at all.
@@ -350,6 +354,14 @@ BEGIN
                         v_existing.total_cents, NULL::text, v_existing.stripe_checkout_session_id, v_existing.delivery_cents,
                         v_existing.shipping_cents;
     RETURN;
+  END IF;
+  -- CHANGED 20261203181503 (DEC-122 review 2): the window exception above reaches the idempotent return only. A line past
+  -- its hold + 10 min never gets a NEW page: the open order (and its page) is left as it is, the change is refused.
+  IF EXISTS (SELECT 1 FROM public.declutter_cart_items c
+              WHERE c.id = ANY (v_lines)
+                AND now() > c.created_at + public.declutter_hold_length(c.price_cents, c.source) + interval '10 minutes') THEN
+    RAISE EXCEPTION 'new_page_too_late' USING ERRCODE = '55000',
+      HINT = 'There isn''t time left to open a new payment page. If checkout is open on another device, pay there.';
   END IF;
   IF v_existing.id IS NOT NULL THEN
     UPDATE public.declutter_orders SET status = 'superseded', close_reason = 'superseded', closed_at = now()

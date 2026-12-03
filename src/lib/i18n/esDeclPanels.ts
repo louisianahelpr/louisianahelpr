@@ -510,4 +510,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dso.bookThis": "Reservar esta hora",
   "dso.askThis": "Pedir esta hora",
   "dbuy.co.payTimeOver": "Se acabó el tiempo para pagar esto, así que ya no puede pagar.",
+  "dbuy.gift.setAside": "Su tarjeta de regalo de {amount} está apartada para este pedido. Toque Pagar para terminar, o elija Pagar solo con tarjeta.",
 };

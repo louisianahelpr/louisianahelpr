@@ -2,8 +2,10 @@
 /**
  * PGlite proof for fix queue 1203, packet Q1-05 review: 20261203181503_declutter_pay_window_and_buyer_price_notices.sql
  *   DEC-122   declutter_start_checkout: Pay again at the hold + 15 min, with the order's page open and nothing changed,
- *             returns that same order and page (no cart_empty). A changed Helpr drop-off address at the same price still
- *             supersedes the order. With no page on the order, the BUY-1 window still refuses (cart_empty).
+ *             returns that same order and page (no cart_empty). Review 2: a changed Helpr drop-off address at the
+ *             hold + 15 min is refused (new_page_too_late) and the open order and its page are left alone: the window
+ *             exception reaches the idempotent return only. Inside the window a changed drop-off still supersedes the
+ *             order. With no page on the order, the BUY-1 window still refuses (cart_empty).
  *             declutter_new_page_in_time: new_page_too_late for a line past its hold + 10 min; service_role only.
  *             declutter_my_cart.pay_until: the hold on an order with a page, else the hold + 10 min (or the hold).
  *   FTU-0767  the counter to the buyer, the automatic counter and both offer-to-saver notices say item + buyer fee;
@@ -179,7 +181,7 @@ await db.exec(`
     ('${I(3)}', '${SAL}', 'reserved', 'Chair', 3000),
     ('${I(4)}', '${SAM}', 'live', 'Desk', 4000), ('${I(5)}', '${SAM}', 'live', 'Mirror', 4000),
     ('${I(6)}', '${SAM}', 'live', 'Quilt', 2500), ('${I(7)}', '${SAM}', 'live', 'Bike', 2500),
-    ('${I(8)}', '${SAM}', 'live', 'Table', 1500);
+    ('${I(8)}', '${SAM}', 'live', 'Table', 1500), ('${I(9)}', '${SAL}', 'reserved', 'Vase', 2500);
   INSERT INTO public.declutter_item_private (item_id, floor_price_cents, auto_offers) VALUES ('${I(5)}', 3000, true);
   INSERT INTO public.declutter_auto_liker_offers (item_id, percent_off) VALUES ('${I(7)}', 10);
 
@@ -198,6 +200,14 @@ await db.exec(`
   VALUES ('${O(2)}', '${CAL}', '${SAL}', 'pickup_home', NULL, 3000, 220, 0, 3220, 0);
   INSERT INTO public.declutter_cart_items (id, item_id, buyer_id, seller_id, price_cents, source, checkout_by, order_id, created_at)
   VALUES ('${L(2)}', '${I(3)}', '${CAL}', '${SAL}', 3000, 'buy', now() + interval '16 minutes', '${O(2)}', now() - interval '45 minutes');
+  -- Gus's Buy now on the Vase (review 2): 5 minutes old, its order's page open, Helpr delivery to 12 Oak St, 4 miles, $9.
+  INSERT INTO public.declutter_orders (id, buyer_id, seller_id, handover, stripe_checkout_session_id, items_cents, premium_cents,
+                                       tax_cents, total_cents, delivery_cents)
+  VALUES ('${O(3)}', '${GUS}', '${SAL}', 'delivery', 'cs_test_gus', 2500, 195, 0, 3595, 900);
+  INSERT INTO public.declutter_order_deliveries (order_id, dropoff_address, road_miles, delivery_cents)
+  VALUES ('${O(3)}', '12 Oak St, Lafayette', 4, 900);
+  INSERT INTO public.declutter_cart_items (id, item_id, buyer_id, seller_id, price_cents, source, checkout_by, order_id, created_at)
+  VALUES ('${L(4)}', '${I(9)}', '${GUS}', '${SAL}', 2500, 'buy', now() + interval '25 minutes', '${O(3)}', now() - interval '5 minutes');
   -- Eve's Buy now on the Rug: 5 minutes old, no order yet (inside every window).
   INSERT INTO public.declutter_cart_items (id, item_id, buyer_id, seller_id, price_cents, source, checkout_by, created_at)
   VALUES ('${L(3)}', '${I(2)}', '${EVE}', '${SAM}', 4000, 'buy', now() + interval '25 minutes', now() - interval '5 minutes');
@@ -222,14 +232,25 @@ check(!a.error && a[0]?.order_id === O(1) && a[0]?.checkout_session_id === "cs_t
 const st1 = (await q(`SELECT status FROM public.declutter_orders WHERE id = '${O(1)}'`))[0]?.status;
 check(st1 === "awaiting_payment", `DEC-122 the order stays open -> ${st1}`);
 
-// DEC-122 (b): Back, a new drop-off address at the same $9, then Pay: the old order is superseded, never handed back.
+// DEC-122 (b), review 2: Back, a new drop-off address at the same $9, then Pay at the hold + 15 min. A changed order would
+// get a NEW page past the BUY-1 window, so it is refused, and the open order and its page are left alone.
 await q(`UPDATE public.t_dropoff SET address = '400 Pine Ave, Lafayette'`);
 const b = await start(ANN, SAM, "delivery");
-check(!b.error && b[0]?.order_id && b[0].order_id !== O(1) && b[0]?.superseded_session_id === "cs_test_open" && b[0]?.checkout_session_id === null,
-  `DEC-122 changed drop-off: a new order, the old page superseded -> ${JSON.stringify(b)}`);
-const st2 = (await q(`SELECT status FROM public.declutter_orders WHERE id = '${O(1)}'`))[0]?.status;
-check(st2 === "superseded", `DEC-122 changed drop-off: the old order -> ${st2}`);
-const addr = (await q(`SELECT dropoff_address FROM public.declutter_order_deliveries WHERE order_id = '${b[0]?.order_id}'`))[0]?.dropoff_address;
+check(b?.error === "new_page_too_late", `DEC-122 changed drop-off past the window: new_page_too_late -> ${JSON.stringify(b)}`);
+const st2 = (await q(`SELECT status, stripe_checkout_session_id AS s FROM public.declutter_orders WHERE id = '${O(1)}'`))[0];
+check(st2?.status === "awaiting_payment" && st2?.s === "cs_test_open", `DEC-122 changed drop-off past the window: the open order and its page stay -> ${JSON.stringify(st2)}`);
+const annOrders = (await q(`SELECT count(*)::int AS n FROM public.declutter_orders WHERE buyer_id = '${ANN}'`))[0]?.n;
+check(annOrders === 1, `DEC-122 changed drop-off past the window: no new order -> ${annOrders}`);
+const annLine = (await q(`SELECT order_id FROM public.declutter_cart_items WHERE id = '${L(1)}'`))[0]?.order_id;
+check(annLine === O(1), `DEC-122 changed drop-off past the window: the line stays on the open order -> ${annLine}`);
+
+// DEC-122 (b2): the same change for Gus, 5 minutes into his hold: the old order is superseded and a new one made.
+const b2 = await start(GUS, SAL, "delivery");
+check(!b2.error && b2[0]?.order_id && b2[0].order_id !== O(3) && b2[0]?.superseded_session_id === "cs_test_gus" && b2[0]?.checkout_session_id === null,
+  `DEC-122 changed drop-off inside the window: a new order, the old page superseded -> ${JSON.stringify(b2)}`);
+const st3 = (await q(`SELECT status FROM public.declutter_orders WHERE id = '${O(3)}'`))[0]?.status;
+check(st3 === "superseded", `DEC-122 changed drop-off inside the window: the old order -> ${st3}`);
+const addr = (await q(`SELECT dropoff_address FROM public.declutter_order_deliveries WHERE order_id = '${b2[0]?.order_id}'`))[0]?.dropoff_address;
 check(addr === "400 Pine Ave, Lafayette", `DEC-122 the new order holds the new address -> ${addr}`);
 
 // DEC-122 (c): an order with no page keeps the BUY-1 window: no new page after the hold + 10 min.
@@ -246,8 +267,7 @@ const priv = await q(`SELECT has_function_privilege('authenticated', 'public.dec
                              has_function_privilege('service_role', 'public.declutter_new_page_in_time(uuid,uuid)', 'EXECUTE') s`);
 check(priv?.[0]?.a === false && priv?.[0]?.b === false && priv?.[0]?.s === true, `DEC-122 new_page_in_time is service_role only -> ${JSON.stringify(priv)}`);
 
-// declutter_my_cart.pay_until. Ann's line is on the new order with a page attached; Cal's order has none; Eve has no order.
-await q(`UPDATE public.declutter_orders SET stripe_checkout_session_id = 'cs_test_new' WHERE id = '${b[0]?.order_id}'`);
+// declutter_my_cart.pay_until. Ann's line is on her open order with a page; Cal's order has none; Eve has no order.
 const cartOf = async (uid) => as(uid, `SELECT line_id, checkout_by, pay_until,
   extract(epoch FROM (pay_until - checkout_by))::integer AS d FROM public.declutter_my_cart() WHERE status = 'in_cart'`);
 const annCart = await cartOf(ANN);

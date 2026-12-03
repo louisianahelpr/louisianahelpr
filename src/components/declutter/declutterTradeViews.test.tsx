@@ -124,6 +124,9 @@ const state = {
   /** Q2106 S5: the buyer's spendable gift cards (useSpendableGiftCards), the gift each Pay carried, and the answer. */
   gifts: [] as { id: string; amountCents: number; expiresAt: string | null; claimed: boolean }[],
   giftSent: [] as (string | null | undefined)[],
+  /** DEC-123: gifts set aside on an open order (useSpendableGiftCards().setAside), and a refusal for a card-only Pay. */
+  setAside: [] as { id: string; amountCents: number; expiresAt: string | null; claimed: boolean; orderId: string }[],
+  cardOnlyRefusal: null as string | null,
   giftRefusal: null as string | null,
   giftCoversCents: 0,
   /** Phase W: embedded_checkout for this account, what each Pay asked for, and whether the server answers embedded. */
@@ -221,6 +224,7 @@ vi.mock("@/lib/declutter/api", () => ({
     state.embeddedAsked.push(embedded);
     // Q2106 S5: the redeem's refusal sentence (declutter-checkout passes it as the error), or a gift that covers it all.
     if (giftCardId && state.giftRefusal) throw new Error(state.giftRefusal);
+    if (!giftCardId && state.cardOnlyRefusal) throw new Error(state.cardOnlyRefusal);
     if (giftCardId && state.giftCoversCents > 0) return { page: null, paid: true, giftCents: state.giftCoversCents };
     if (handover === "delivery") {
       state.payRates.push(_rate);
@@ -256,7 +260,7 @@ vi.mock("@/lib/openExternalUrl", () => ({
   },
 }));
 vi.mock("@/hooks/useSpendableGiftCards", () => ({
-  useSpendableGiftCards: () => ({ userId: "b1", ids: state.gifts.map((g) => g.id), cards: state.gifts, settled: true }),
+  useSpendableGiftCards: () => ({ userId: "b1", ids: state.gifts.map((g) => g.id), cards: state.gifts, settled: true, setAside: state.setAside }),
 }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
 
@@ -2202,6 +2206,8 @@ describe("Q2106 S5: paying with a gift card", () => {
     state.giftSent = [];
     state.giftRefusal = null;
     state.giftCoversCents = 0;
+    state.setAside = [];
+    state.cardOnlyRefusal = null;
     sessionStorage.clear();
   });
 
@@ -2293,5 +2299,81 @@ describe("Q2106 S5: paying with a gift card", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pay $3.05" }));
     expect((await screen.findByRole("alert")).textContent).toBe(state.giftRefusal);
     expect(screen.getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+  });
+});
+
+/**
+ * DEC-123 (fix queue 1203 Q1-05 review 2): after Back from Stripe, a gift set aside on the open order no longer counted
+ * as spendable, so the screen said the full price while the order's page charged only what the gift left. It is now
+ * offered first, picked, under a line that says it is set aside; the split matches that page and Pay sends the gift.
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards); |   const gifts = giftsForCheckout(spendable.cards);
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |               setGiftPick(undefined); |               void 0;
+ * @mutate src/components/declutter/DeclutterGiftPicker.tsx |       {setAside && ( |       {false && setAside && (
+ */
+describe("DEC-123: a gift set aside on the open order", () => {
+  const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+    checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: "o1", order_status: "awaiting_payment", handover: "porch",
+    premium_cents: null, total_cents: null };
+  const setAside = (orderId: string) => ({ id: "g9", amountCents: 500, expiresAt: null, claimed: true, orderId });
+  beforeEach(() => {
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400 }];
+    state.paid = [];
+    state.opened = [];
+    state.sellerPlaces = [];
+    state.setupFeeCents = 0;
+    state.gifts = [];
+    state.giftSent = [];
+    state.giftRefusal = null;
+    state.giftCoversCents = 0;
+    state.setAside = [];
+    state.cardOnlyRefusal = null;
+    sessionStorage.clear();
+  });
+
+  it("is offered first and picked, says it is set aside, shows the split the open page charges, and Pay sends it", async () => {
+    state.setAside = [setAside("o1")];
+    show(<CartView />);
+    const group = await screen.findByRole("radiogroup", { name: "Gift card" });
+    expect(document.querySelector('[data-gift-set-aside="g9"]')?.textContent)
+      .toBe("Your $5 gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.");
+    expect(within(group).getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+    expect(screen.getByText("$5 from your gift card, $3.05 on your card.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $3.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $3.05" }));
+    await waitFor(() => expect(state.opened).toEqual(["https://checkout.stripe.test/pay"]));
+    expect(state.giftSent).toEqual(["g9"]);
+  });
+
+  it("the buyer can still choose card only, and the full price shows", async () => {
+    state.setAside = [setAside("o1")];
+    show(<CartView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Pay by card only" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
+    await waitFor(() => expect(state.opened).toEqual(["https://checkout.stripe.test/pay"]));
+    expect(state.giftSent).toEqual([null]);
+  });
+
+  it("a gift set aside on another order is not offered here", async () => {
+    state.setAside = [setAside("o-other")];
+    show(<CartView />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    expect(screen.queryByRole("radiogroup", { name: "Gift card" })).toBeNull();
+    expect(document.querySelector("[data-gift-set-aside]")).toBeNull();
+  });
+
+  it("card only refused in the last minutes (gift_set_aside_on_page): the words say so and the gift is picked again", async () => {
+    state.setAside = [setAside("o1")];
+    state.cardOnlyRefusal = "gift_set_aside_on_page";
+    show(<CartView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Pay by card only" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
+    const { toast } = await import("sonner");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish."));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked());
+    expect(screen.getByRole("button", { name: "Pay $3.05" })).toBeTruthy();
   });
 });

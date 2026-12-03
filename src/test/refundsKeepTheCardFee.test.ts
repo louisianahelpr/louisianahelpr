@@ -412,8 +412,8 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q2403 (builder 144): READS the open order's frozen setup fee too, to close its page first when the fee changed; no write.
   // Q2259 S3 (ship checkout): also READS the order's shipping_quote_id to price the shipping line from the frozen quote;
   // no fee column, no write.
-  // Fix queue 1203 Q1-05 (DEC-123): orderGiftCents READS the order's gift_cents (reads only).
-  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("gift_cents").eq("id", orderId).maybeSingle()',
+  // Fix queue 1203 Q1-05 (DEC-123): orderGift READS the order's gift_cents and gift_card_id (reads only).
+  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("gift_cents, gift_card_id").eq("id", orderId).maybeSingle()',
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("id, handover, stripe_checkout_session_id, delivery_cents, bundle_discount_cents, pickup_slot_start, setup_fee_cents, shipping_quote_id") .eq("buyer_id", user.id).eq("seller_id", sellerId).eq("status", "awaiting_payment").maybeSingle()',
   // Q2352: READS the setup fee the order froze, to put it on its own Stripe line; no refund, no write.
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("setup_fee_cents") .eq("id", order.order_id).maybeSingle()',

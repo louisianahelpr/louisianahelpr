@@ -374,6 +374,8 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   location_far_from_address: "You seem to be far from that address. Check the address, or try again when you're there.",
   // The buyer's read of a seller's pickup places missed its deadline (useSellerPorchPlaces).
   porch_places_slow: "The pickup places are taking too long to load. Check your connection and try again.",
+  // DEC-123 (declutter-checkout): Pay by card only in a hold's last minutes while a gift card is set aside on the open page.
+  gift_set_aside_on_page: "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish.",
   // declutter-checkout (seller delivery, 20261027153244; Helpr delivery, Q1930): the price the screen showed changed.
   delivery_rate_changed: "The delivery price just changed. Check the new price, then tap Pay again.",
   ai_unavailable: "The photo tool isn't available right now. You can fill in the details yourself.",

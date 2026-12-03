@@ -343,7 +343,8 @@ export function ApplicantsEmptyState({
         // The honest read of "looked at and passed over". Stated as the two
         // things the poster can change, not as a verdict on the job.
         ? `It has been up ${upFor}, and ${openedBy(views)} opened it without applying.${budget ? ` When a post gets looked at and skipped, it is usually the ${budget} or a description that doesn't say enough to price the work.` : ""}`
-        : `It has been up ${upFor} and no Helpr has opened it yet. Share the link or boost it to reach more Helprs.`;
+        // FTU-0244: "boost it" only where a Boost can be bought (onBoost is undefined in the iPhone app).
+        : `It has been up ${upFor} and no Helpr has opened it yet. ${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.`;
       if (editLever) levers.push(editLever);
       if (boostLever) levers.push(boostLever);
       break;

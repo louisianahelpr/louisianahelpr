@@ -21,8 +21,9 @@ describe("hire nudge", () => {
     expect(expiringJobCopy("Clean a house", 1, "final")).toEqual({ title: "Pick someone today", message: '1 person has applied to "Clean a house", and it expires in a few hours. Pick someone before it closes.' });
   });
 
-  it("a job nobody applied to keeps the boost reminder", () => {
-    expect(expiringJobCopy("Mow", 0, "day").message).toMatch(/nobody's been picked yet\. Boost it/);
+  it("a job nobody applied to asks for a share, never a Boost the iPhone app can't sell (FTU-0244)", () => {
+    expect(expiringJobCopy("Mow", 0, "day").message).toMatch(/nobody's been picked yet\. Share the link so more Helprs see it\./);
+    expect(expiringJobCopy("Mow", 0, "day").message).not.toMatch(/boost/i);
   });
 
   it("the final reminder only goes when someone applied, is marked before it is sent, and is emailed", () => {

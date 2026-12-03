@@ -7,7 +7,9 @@ import type { MsgKey } from "./en";
 import { getLang, t } from "./language";
 
 export function wordInLang(key: string, english: string, vars?: Record<string, string | number>): string {
-  if (getLang() !== "es") return english;
+  // JOB-341: the English is filled with the same vars as the Spanish ({days} etc.), so neither shows a raw placeholder.
+  const en = vars ? english.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : english;
+  if (getLang() !== "es") return en;
   const w = t(key as MsgKey, vars);
-  return w === key ? english : w;
+  return w === key ? en : w;
 }

@@ -26,6 +26,8 @@ export type PayoutAccountStatus = {
   payouts_enabled: boolean;
   transfers_status: string;
   requirements: string[];
+  /** DEC-285: this very check cleared an account Stripe no longer accepts, so the member is told why setup is back. */
+  cleared?: boolean;
 };
 
 export type PayoutMethod = {
@@ -91,7 +93,7 @@ export async function fetchPayoutStatus(): Promise<PayoutAccountStatus | null> {
   } catch (err: unknown) {
     // A cleared account is the no-account answer (the set-up flow), never null:
     // useStripeConnectStatus's select reports and throws on null.
-    if (await payoutAccountWasCleared(err)) return NO_PAYOUT_ACCOUNT;
+    if (await payoutAccountWasCleared(err)) return { ...NO_PAYOUT_ACCOUNT, cleared: true };
     // The edge function's own reason, not the SDK's generic non-2xx message
     // (Sentry JAVASCRIPT-1Q: its 2026-10-26 event came from this path).
     const detail = await functionErrorMessage(err, "(no edge-fn body)");

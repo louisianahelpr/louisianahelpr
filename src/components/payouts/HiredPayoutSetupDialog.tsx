@@ -9,6 +9,11 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
+import { usePayoutBusinessChoice } from "@/hooks/usePayoutBusinessChoice";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enMoneyPages";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import {
@@ -33,6 +38,14 @@ import {
 export function HiredPayoutSetupDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const setupPaused = usePayoutSetupPaused();
   const { start, loading } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
+  // JOB-340 / FTU-0683: an LLC picks a business account here, before any account exists (an account keeps its type).
+  const { profile } = useCurrentUser();
+  const biz = usePayoutBusinessChoice();
+  const offerBusiness = !setupPaused && !profile?.stripe_account_id;
+  const onStart = () => {
+    const business = offerBusiness ? biz.body() : {};
+    if (business) void start(business);
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} data-hired-payout-setup="">
@@ -40,13 +53,20 @@ export function HiredPayoutSetupDialog({ open, onOpenChange }: { open: boolean; 
         <DialogBody>
           <p>{setupPaused ? HIRED_PAYOUT_PAUSED_BODY : HIRED_PAYOUT_BODY}</p>
           {setupPaused && <PayoutSetupPausedNotice compact className="mt-3" />}
+          {offerBusiness && (
+            <div className="mt-3 space-y-2">
+              <PayoutBusinessFields isBusiness={biz.isBusiness} onIsBusiness={biz.setIsBusiness} businessName={biz.businessName}
+                onBusinessName={biz.setBusinessName} disabled={loading} />
+              {biz.nameMissing && <p role="alert" className="text-ds-13" data-payout-business-error="">{wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers.")}</p>}
+            </div>
+          )}
         </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction onClick={() => onOpenChange(false)} disabled={loading}>
             {setupPaused ? "OK" : "Later"}
           </DialogSecondaryAction>
           {!setupPaused && (
-            <DialogPrimaryAction onClick={() => void start()} disabled={loading}>
+            <DialogPrimaryAction onClick={onStart} disabled={loading}>
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
               {FINISH_PAYOUT_SETUP_LABEL}
             </DialogPrimaryAction>

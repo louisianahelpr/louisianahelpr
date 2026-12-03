@@ -1,4 +1,6 @@
 import { getLang } from "@/lib/i18n/language";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
 import { useFeature } from "@/hooks/useFeature";
 
 /** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
@@ -7,8 +9,15 @@ import { useFeature } from "@/hooks/useFeature";
 export const PAYOUT_START_POINTS = [
   ["mny.ps.pt1", "Your bank login or routing and account number"],
   ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
-  ["mny.ps.pt3", "Payouts go out on the regular payout schedule"],
+  ["mny.ps.pt3", "Paid {days} days after the job is approved. Your bank shows it within {window} business days."],
 ] as const;
+
+/**
+ * JOB-341: the real two steps, from the one source of each number: the pay reaches the Stripe balance
+ * STANDARD_PAYOUT_DAYS_AFTER_APPROVAL days after approval (escrowTiming), then the bank within
+ * STANDARD_PAYOUT_WINDOW_DAYS business days (payoutTiming). Filled into mny.ps.pt3 and mny.ps.autoRun.
+ */
+export const PAYOUT_TIMING_VARS = { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, window: STANDARD_PAYOUT_WINDOW_DAYS } as const;
 
 /**
  * "Add a bank once. Every payout from ... goes there." names only the sections

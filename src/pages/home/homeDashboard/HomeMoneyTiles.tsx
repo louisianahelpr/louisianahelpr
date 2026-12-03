@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyTiles";
 import type { HomeMoney } from "./homeMoney";
@@ -25,7 +26,7 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
   if (!c.hasPayoutAccount && setupPaused) return t("mt.kept");
   if (!c.hasPayoutAccount) return t("mt.addPayout");
   if (c.overdue) return t("mt.notSent");
-  if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at) });
+  if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at), window: STANDARD_PAYOUT_WINDOW_DAYS });
   // escrowTiming's STANDARD_PAYOUT_PHRASE, in the dictionary with the same day count.
   return t("mt.sentAfter", { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL });
 }

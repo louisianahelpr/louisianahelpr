@@ -310,6 +310,9 @@ export const enDeclutter = {
   "decl.end.putting": "Putting it back…",
   "decl.end.back": "It's back on sale.",
   "decl.end.addPhoto": "Add a photo, then post it.",
+  // DEC-277: Selling's row for a payout held for review, and one the payout run stopped trying.
+  "decl.pay.onHold": "Payout on hold",
+  "decl.pay.stopped": "Payout stopped. Message Support",
 } as const;
 
 addEnglish(enDeclutter);

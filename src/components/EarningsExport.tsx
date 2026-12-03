@@ -53,7 +53,22 @@ interface ExportRow {
   net_payout: number;
 }
 
-type RangeMode = "month" | "ytd" | "custom";
+type RangeMode = "lastYear" | "month" | "ytd" | "custom";
+
+/**
+ * JOB-343: tax season is for LAST year, so from Jan 1 to Apr 15 (the federal filing day) the export opens on it;
+ * the rest of the year it opens on this year so far.
+ */
+export function defaultExportRange(now: Date = new Date()): RangeMode {
+  const m = now.getMonth();
+  return m < 3 || (m === 3 && now.getDate() <= 15) ? "lastYear" : "ytd";
+}
+
+/** JOB-343: the whole of last year, Jan 1 to Dec 31. */
+export function lastYearRange(now: Date = new Date()): { start: string; end: string; label: string } {
+  const y = now.getFullYear() - 1;
+  return { start: `${y}-01-01`, end: `${y}-12-31`, label: `${y}` };
+}
 
 type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
@@ -68,7 +83,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (onOpenChange) onOpenChange(v);
     else setInternalOpen(v);
   };
-  const [mode, setMode] = useState<RangeMode>("ytd");
+  const [mode, setMode] = useState<RangeMode>(() => defaultExportRange());
   const [month, setMonth] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -101,10 +116,11 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         label: start.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
       };
     }
+    if (mode === "lastYear") return lastYearRange();
     if (mode === "ytd") {
       const y = new Date().getFullYear();
       const today = new Date().toISOString().slice(0, 10);
-      return { start: `${y}-01-01`, end: today, label: `${y} Year-to-Date` };
+      return { start: `${y}-01-01`, end: today, label: `${y} year to date` };
     }
     if (!customStart || !customEnd) {
       toast.error("Pick both a start and end date.");
@@ -298,13 +314,14 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
 
         <div className="space-y-4 py-2">
           <div>
-            <label className="text-ds-11 font-semibold text-foreground mb-2 block">Date Range</label>
+            <label className="text-ds-11 font-semibold text-foreground mb-2 block">Date range</label>
             <Select value={mode} onValueChange={(v) => setMode(v as RangeMode)}>
-              <SelectTrigger aria-label="Date Range"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Date range"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="ytd">Year-to-Date</SelectItem>
-                <SelectItem value="month">Specific Month</SelectItem>
-                <SelectItem value="custom">Custom Range</SelectItem>
+                <SelectItem value="lastYear">{`Last year (${new Date().getFullYear() - 1})`}</SelectItem>
+                <SelectItem value="ytd">Year to date</SelectItem>
+                <SelectItem value="month">A month</SelectItem>
+                <SelectItem value="custom">Pick dates</SelectItem>
               </SelectContent>
             </Select>
           </div>

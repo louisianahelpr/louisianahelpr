@@ -409,4 +409,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.end.putting": "Volviendo a ponerlo…",
   "decl.end.back": "Ya está a la venta otra vez.",
   "decl.end.addPhoto": "Agregue una foto y luego publíquelo.",
+  "decl.pay.onHold": "Pago en espera",
+  "decl.pay.stopped": "El pago se detuvo. Escriba a Soporte",
 };

@@ -32,7 +32,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
-import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
+import { PAYOUT_START_POINTS, PAYOUT_TIMING_VARS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
 
 export function PayoutSetupForm({ onSettled }: {
   /** Fires once the account status and the saved methods have both answered,
@@ -387,6 +387,8 @@ export function PayoutSetupForm({ onSettled }: {
             >
               {wordInLang("mny.ps.whereTitle", "Where should we send your money?")}
             </p>
+            {/* DEC-285: a cleared account says why setup is back, instead of reading like a new member's card. */}
+            {status?.cleared && <p data-payout-cleared="" className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("mny.ps.cleared", "Set up payouts again to get paid. Your earlier payout account can no longer be used.")}</p>}
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {payoutSources}
             </p>
@@ -394,7 +396,7 @@ export function PayoutSetupForm({ onSettled }: {
               {PAYOUT_START_POINTS.map(([key, english]) => (
                 <li key={key} className="flex items-start gap-1.5 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-                  {wordInLang(key, english)}
+                  {wordInLang(key, english, PAYOUT_TIMING_VARS)}
                 </li>
               ))}
             </ul>
@@ -568,7 +570,7 @@ export function PayoutSetupForm({ onSettled }: {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
               <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wordInLang("mny.ps.autoRun", "Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.")}
+                {wordInLang("mny.ps.autoRun", "Your pay reaches your Stripe balance {days} days after a job is approved, and Stripe sends it to your default bank within {window} business days. Nothing to press.", PAYOUT_TIMING_VARS)}
               </p>
             </div>
           </div>

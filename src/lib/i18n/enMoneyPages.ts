@@ -167,7 +167,7 @@ export const enMoneyPages = {
   // Payout account status read failed (PayoutSetupForm)
   "mny.ps.pt1": "Your bank login or routing and account number",
   "mny.ps.pt2": "Handled by our payments partner. Helpr never sees your login",
-  "mny.ps.pt3": "Payouts go out on the regular payout schedule",
+  "mny.ps.pt3": "Paid {days} days after the job is approved. Your bank shows it within {window} business days.",
   "mny.ps.refreshing": "Refreshing…",
   "mny.ps.refresh": "Refresh status",
   "mny.ps.whereTitle": "Where should we send your money?",
@@ -191,7 +191,7 @@ export const enMoneyPages = {
   "mny.ps.default": "Default",
   "mny.ps.removeAria": "Remove payout method ending in {last4}",
   "mny.ps.manage": "Manage payouts on Stripe",
-  "mny.ps.autoRun": "Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.",
+  "mny.ps.autoRun": "Your pay reaches your Stripe balance {days} days after a job is approved, and Stripe sends it to your default bank within {window} business days. Nothing to press.",
   "mny.ps.resetTitle": "Reset your payout account?",
   "mny.ps.resetBody": "This deletes your current payout account and starts a new one. You'll need to finish setting up again before payouts can run. Only do this if setup is stuck.",
   "mny.ps.resetGo": "Reset and start over",
@@ -205,6 +205,16 @@ export const enMoneyPages = {
   "mny.rc.noJobUnpaid": "This job hasn't been paid yet.",
   "mny.rc.paidWithGift": "Paid with gift card",
   "mny.rc.onYourCard": "On your card",
+  // FTU-0670 / DEC-291: the line at the top of Money after Stripe sends the member back (ConnectReturnBanner).
+  "mny.back.success": "Welcome back. Stripe is checking your bank. Money you're owed goes out as soon as it's ready.",
+  "mny.back.refresh": "Stripe needs a little more. Tap Complete Stripe verification below to finish.",
+  // DEC-292: the Declutter sale row's fix, which scrolls Money to the payout account.
+  "mny.addMyBank": "Add my bank",
+  "mny.checkMyPayoutAccount": "Check my payout account",
+  // JOB-340 / FTU-0683: the business box on the after-hire payout buttons, ticked with no legal name.
+  "mny.ps.bizNameNeeded": "Enter your business's legal name, as it appears on its tax papers.",
+  // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
+  "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
 } as const;
 
 addEnglish(enMoneyPages);

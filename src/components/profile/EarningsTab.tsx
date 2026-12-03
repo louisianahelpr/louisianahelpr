@@ -39,6 +39,7 @@ import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsTool
 import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
+import { ConnectReturnBanner } from "@/components/profile/earningsTab/ConnectReturnBanner";
 import { salesEarnedIn } from "@/lib/declutter/salePayouts";
 import { ThresholdBanner } from "@/components/profile/earningsTab/ThresholdBanner";
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
@@ -270,6 +271,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         hideTrigger
       />
 
+      {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
+      <ConnectReturnBanner />
+
       {/* One-time "you got paid" celebration. Pulls from the
           payout_transfers ledger already loaded above, so no extra
           Supabase read. Suppression is per-device via safeStorage. */}
@@ -405,7 +409,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             inProgressCount={inProgressJobs.length}
           />
 
-          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} />
+          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} />
 
           {range === "week" && (
             <EarningsForecastCard

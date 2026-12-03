@@ -4,6 +4,10 @@ import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
+import { usePayoutBusinessChoice } from "@/hooks/usePayoutBusinessChoice";
+import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enMoneyPages";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { NextStep } from "@/components/ui/NextStep";
 import { jobPayoutNextStep, payoutAccountReady, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
@@ -24,7 +28,14 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
   const { profile } = useCurrentUser();
   const setupPaused = usePayoutSetupPaused();
   const { start, loading } = useStartPayoutSetup("job_card");
+  const biz = usePayoutBusinessChoice();
   if (!on || !profile || payoutAccountReady(profile)) return null;
+  // JOB-340 / FTU-0683: the business choice, only before any account exists (an account keeps its type).
+  const offerBusiness = !profile.stripe_account_id;
+  const onStart = () => {
+    const business = offerBusiness ? biz.body() : {};
+    if (business) void start(business);
+  };
   return (
     <div role="status" data-payout-setup-job="" className="space-y-2">
       <div
@@ -34,12 +45,19 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
       >
         <NextStep value={jobPayoutNextStep(amountLabel)} />
         {!setupPaused && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
+            {offerBusiness && (
+              <PayoutBusinessFields isBusiness={biz.isBusiness} onIsBusiness={biz.setIsBusiness} businessName={biz.businessName}
+                onBusinessName={biz.setBusinessName} disabled={loading} />
+            )}
+            {offerBusiness && biz.nameMissing && (
+              <p role="alert" className="text-ds-13" data-payout-business-error="">{wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers.")}</p>
+            )}
             <JobStepPrimaryButton
               icon={loading ? Loader2 : BadgeDollarSign}
               iconClassName={loading ? "animate-spin" : undefined}
               label={SET_UP_PAYOUTS_LABEL}
-              onClick={() => void start()}
+              onClick={onStart}
               disabled={loading}
             />
           </div>

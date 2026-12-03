@@ -401,6 +401,10 @@ export const enDeclBuy = {
   "dso.newTime": "New delivery time",
   "dso.bookThis": "Book this time",
   "dso.askThis": "Ask for this time",
+  // Fix queue 12-03 Q1-06 (DEC-156): a porch seller reports a missed pickup only after the porch photo is in.
+  "dns.porchPhotoFirst": "Post the porch photo when you put it out. Then, if the buyer doesn't come, you can say so here.",
+  // DEC-158 / FTU-1144: no time to book before the deadline. The buyer reports it; nothing is cancelled meanwhile.
+  "dbuy.time.noneOpen": "None of the seller's pickup times are open before your pickup deadline. Report it below and we'll sort it out. Nothing is cancelled and you get no strike while we look.",
 } as const;
 
 addEnglish(enDeclBuy);

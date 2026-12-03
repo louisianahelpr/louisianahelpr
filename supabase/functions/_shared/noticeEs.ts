@@ -327,6 +327,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
   ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
   ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
+  ["You missed your free pickup", "No vino a recoger su artículo gratis"],
+  ["Porch pickup with no photo", "Recogida en el porche sin foto"],
+  // Fix queue 12-03 Q1-06 (20261203191532, DEC-158): an unbooked order whose seller had no pickup time open.
+  ["No pickup time was open", "No había ninguna hora de recogida abierta"],
+  ["None of the seller's pickup times were open before your pickup deadline, so the order is cancelled. You get no strike.", "Ninguna de las horas de recogida del vendedor estaba abierta antes de su fecha límite de recogida, así que el pedido se canceló. No recibe una falta."],
+  ["None of your pickup times were open before the buyer's pickup deadline, so the order is cancelled. Add more pickup times in your selling settings.", "Ninguna de sus horas de recogida estaba abierta antes de la fecha límite de recogida del comprador, así que el pedido se canceló. Agregue más horas de recogida en sus ajustes de venta."],
+  ['The giver says you didn\'t come for "{q}". You can pick one new time. Miss again and it goes back up, you get a strike, and you can\'t ask for free items for 30 days.', 'Quien lo regala dice que usted no vino por "{q}". Puede elegir una hora nueva. Si falta otra vez, vuelve a estar disponible, recibe una falta y no puede pedir artículos gratis por 30 días.'],
+  ['"{q}": you didn\'t come at your pickup time, so it went back up for others. You can ask for free items again on {day}.', '"{q}": no vino a su hora de recogida, así que volvió a estar disponible para otros. Puede pedir artículos gratis otra vez el {day}.'],
+  ["The buyer comes for {any} at {time} today, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} hoy, a {place}. Téngalo listo en la puerta."],
+  ["The buyer comes for {any} at {time} tomorrow, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} mañana, a {place}. Téngalo listo en la puerta."],
+  ['A paid porch pickup is 72 hours past its time with no porch photo and no "I got it". The money is held. Check the order.', 'Una recogida pagada en el porche lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Revise el pedido.'],
 ];
 
 const MONTHS: Record<string, string> = {

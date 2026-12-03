@@ -166,7 +166,8 @@ export function PorchPlacePicker({ sellerId, cartKey, places, loadError, onRetry
  * item out. The buyer's address line is PickupAddresses (declutter_item_address answers with this same frozen place),
  * so here they get the place's name. An order with no place shows nothing.
  */
-export function OrderPorchPlace({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
+/** `door` (DEC-159): a door pickup's seller reads "The buyer comes to:" before the place. */
+export function OrderPorchPlace({ orderId, side, door }: { orderId: string; side: "buyer" | "seller"; door?: boolean }) {
   const q = useQuery({ queryKey: ["declutter", "order-porch-place", orderId], queryFn: () => fetchOrderPorchPlace(orderId) });
   useLanguage();
   if (q.isError) return <ErrorState variant="inline" title={t("ppk.loadOneErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
@@ -177,7 +178,7 @@ export function OrderPorchPlace({ orderId, side }: { orderId: string; side: "buy
   if (!name) return null;
   return (
     <p className="text-sm [overflow-wrap:anywhere]" data-order-porch-place="">
-      {t("ppk.orderPlace")} <span className="font-medium">{name}</span>
+      {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} <span className="font-medium">{name}</span>
       {side === "seller" && place.address ? <> ({place.address})</> : null}
     </p>
   );

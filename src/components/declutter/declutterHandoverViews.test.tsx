@@ -1391,7 +1391,8 @@ describe("#2: the buyer books from the seller's pickup times", () => {
   it("no open slot before the deadline: says so, and offers no Book", async () => {
     state.windows = { windows, latestPickupAt: new Date(Date.now() + 60_000).toISOString() };
     show([line()]);
-    expect(await screen.findByTestId("declutter-no-pickup-slots")).toHaveTextContent("Message the seller to agree a time.");
+    // DEC-158 (fix queue 12-03 Q1-06): the door buyer is told to report it below (no dead "Message the seller").
+    expect(await screen.findByTestId("declutter-no-pickup-slots")).toHaveTextContent("Report it below and we'll sort it out.");
     expect(screen.queryByRole("button", { name: "Book" })).toBeNull();
   });
 
@@ -1426,7 +1427,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.handover === "porch" && order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
   const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const now = new Date();
@@ -1500,7 +1501,11 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
       // until <time>" is not repeated (the Out until button stays to change it).
       expect(screen.getByRole("button", { name: /Out until a time/ })).toBeInTheDocument();
       expect(screen.queryByText(/You said it's out until/)).toBeNull();
-      expect(`${mins}: ${!!screen.queryByRole("button", { name: "They didn't show" })}`).toBe(`${mins}: ${offered}`);
+      // DEC-156 (fix queue 12-03 Q1-06): with no porch photo yet, the no-show moment shows "post the porch photo first"
+      // in place of They didn't show (porch_photo_first on the server); before it, neither.
+      if (offered) expect(await screen.findByText(/Post the porch photo when you put it out\. Then/)).toBeInTheDocument();
+      else expect(screen.queryByText(/Post the porch photo when you put it out\. Then/)).toBeNull();
+      expect(screen.queryByRole("button", { name: "They didn't show" })).toBeNull();
       expect(`${mins}: ${!!screen.queryByRole("button", { name: "Report a problem" })}`).toBe(`${mins}: ${offered}`);
       checked++;
       unmount();
@@ -1516,7 +1521,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
     state.windows = { windows: [], latestPickupAt: new Date(Date.now() + 60_000).toISOString() };
     state.bookings = [];
     show([line({ handover: "porch", porch_ok: true })]);
-    expect(await screen.findByText(/No pickup times are open before the pickup deadline/)).toBeInTheDocument();
+    expect(await screen.findByText(/None of the seller's pickup times are open before your pickup deadline/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
     expect(await screen.findByLabelText("What went wrong?")).toBeInTheDocument();
   });

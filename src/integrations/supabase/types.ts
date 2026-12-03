@@ -18328,6 +18328,10 @@ export type Database = {
         Args: { p_order_id: string; p_seller: string; p_start: string }
         Returns: boolean
       }
+      declutter_order_had_open_slot: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       declutter_pair_needs_talk: {
         Args: { p_buyer: string; p_seller: string }
         Returns: boolean

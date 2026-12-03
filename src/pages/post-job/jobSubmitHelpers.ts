@@ -230,7 +230,8 @@ export function buildJobInsertPayload(input: BuildJobInsertPayloadInput): JobIns
     // only for a category that asks it (owner 2026-11-06): otherwise NULL.
     ...(taxKind ? { tax_kind: taxKind } : {}),
     is_recurring: isRecurring,
-    recurrence_interval: isRecurring ? recurrenceInterval : null,
+    // JOB-517: a day-set series has no interval word (its days are the shape); only a day-less draft keeps one.
+    recurrence_interval: isRecurring && seriesDays.length === 0 ? recurrenceInterval : null,
     // DERIVED from the schedule, not typed. The poster picks weekdays and a
     // number of weeks; the last visit's date is where the series ends, so
     // asking them for it separately could only produce a value that disagrees

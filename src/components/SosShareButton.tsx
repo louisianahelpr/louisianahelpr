@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { helpSupportSubject } from "@/lib/supportSubject";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useState } from "react";
@@ -114,11 +115,14 @@ async function readCurrentPosition(jobId: string): Promise<{ lat: number; lng: n
  * the Helpr's card both read this, so they cannot disagree about the moment.
  */
 export function sosOffered(job: {
+  helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
   helper_completed_at?: string | null;
   poster_completed_at?: string | null;
 }): boolean {
-  return !!job.helper_arrived_at && !job.helper_completed_at && !job.poster_completed_at;
+  // JOB-265 (audit 12-03): from "I'm on my way", not only from arrival. JOB-LIFECYCLE step 7 lists SOS under More
+  // while on the way: a Helpr driving to a stranger's address, or stopped on the roadside, needs it too.
+  return (!!job.helper_on_the_way_at || !!job.helper_arrived_at) && !job.helper_completed_at && !job.poster_completed_at;
 }
 
 /**
@@ -316,7 +320,7 @@ export function SosShareSheet({
             sub="Sends where you are right now to someone you pick. It does not alert us or emergency services."
           />
           <div aria-hidden className="mx-4" style={{ borderTop: "1px solid hsl(var(--border))" }} />
-          <TalkToHelprRow disabled={locating} onGo={() => setOpen(false)} />
+          <TalkToHelprRow jobId={jobId} disabled={locating} onGo={() => setOpen(false)} />
         </div>
 
         {/* ONE dismiss, through the shared footer: "I'm safe now" closes the
@@ -333,6 +337,11 @@ export function SosShareSheet({
 
 const SUPPORT_TALK_PATH = "/support?topic=message";
 
+/** JOB-265: Talk to Helpr names the job ("Help with job #1a2b3c4d"), so support can tell which job without asking. */
+export function sosSupportPath(jobId: string): string {
+  return `${SUPPORT_TALK_PATH}&subject=${encodeURIComponent(helpSupportSubject({ id: jobId }))}`;
+}
+
 /**
  * Talk to Helpr: the support form's "Talk to a real person" topic. Board 156
  * says "A real person, now"; the real process is a person reading every
@@ -340,18 +349,21 @@ const SUPPORT_TALK_PATH = "/support?topic=message";
  * Router-optional: the sheet also renders in harnesses with no router, where
  * it falls back to a plain page load of the same path.
  */
-function TalkToHelprRow({ disabled, onGo }: { disabled: boolean; onGo: () => void }) {
+function TalkToHelprRow({ jobId, disabled, onGo }: { jobId: string; disabled: boolean; onGo: () => void }) {
   const inRouter = useInRouterContext();
   return inRouter ? (
-    <TalkToHelprRouted disabled={disabled} onGo={onGo} />
+    <TalkToHelprRouted path={sosSupportPath(jobId)} disabled={disabled} onGo={onGo} />
   ) : (
-    <TalkToHelprButton disabled={disabled} onClick={() => { onGo(); window.location.assign(SUPPORT_TALK_PATH); }} />
+    <TalkToHelprButton
+      disabled={disabled}
+      onClick={() => { onGo(); window.location.assign(`/support?topic=message&subject=${encodeURIComponent(helpSupportSubject({ id: jobId }))}`); }}
+    />
   );
 }
 
-function TalkToHelprRouted({ disabled, onGo }: { disabled: boolean; onGo: () => void }) {
+function TalkToHelprRouted({ path, disabled, onGo }: { path: string; disabled: boolean; onGo: () => void }) {
   const navigate = useNavigate();
-  return <TalkToHelprButton disabled={disabled} onClick={() => { onGo(); navigate(SUPPORT_TALK_PATH); }} />;
+  return <TalkToHelprButton disabled={disabled} onClick={() => { onGo(); navigate(path); }} />;
 }
 
 function TalkToHelprButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {

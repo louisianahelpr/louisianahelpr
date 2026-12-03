@@ -11,7 +11,7 @@
  *    applicant, and the admin queue resolves it to the applicant's name and job
  *    instead of treating the application id as a person.
  */
-// @mutate src/components/SosShareButton.tsx | return !!job.helper_arrived_at && !job.helper_completed_at && !job.poster_completed_at; | return !!job.helper_arrived_at;
+// @mutate src/components/SosShareButton.tsx | return (!!job.helper_on_the_way_at \|\| !!job.helper_arrived_at) && !job.helper_completed_at && !job.poster_completed_at; | return (!!job.helper_on_the_way_at \|\| !!job.helper_arrived_at);
 // @mutate src/pages/jobs/appliedJobCard/ActiveJobSection.tsx | sosChip: sosOffered(job) ? <SosShareButton key="sos" onOpen={() => setSosOpen(true)} /> : null, | sosChip: null,
 // @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx | actions={[reportChip, sosChip, | actions={[reportChip,
 // @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | actions={[reportChip, sosChip, | actions={[reportChip,

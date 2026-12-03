@@ -10,6 +10,7 @@ import { arrivalEstablished } from "@/lib/arrivalGate";
 import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
+import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
 import {
   BUCKET_ORDER,
   BUCKET_LABEL,
@@ -339,6 +340,10 @@ export function postedActivityBucket(
     date_needed?: string | null;
     expires_at?: string | null;
     payment_status?: string | null;
+    parent_job_id?: string | null;
+    recurrence_days?: readonly number[] | null;
+    recurrence_weeks?: number | null;
+    series_ended_on?: string | null;
   },
   /** Applications still AWAITING a decision — not every application ever filed. */
   pendingApplicantCount = 0,
@@ -355,7 +360,9 @@ export function postedActivityBucket(
   // A cancelled job the poster's support filed under Done (owner 2026-10-25,
   // jobs.poster_marked_done_at): it sits in Done; status and money unchanged.
   if (j.status === "cancelled") return jobMarkedDone(j) ? "done" : "cancelled";
-  if (j.status === "completed") return "done";
+  // JOB-523 (audit 12-03): a running series parent is visit 1. Its later visits are still ahead, so it stays under
+  // Scheduled (where its strip, visit dates and End series live) until the series ends or its last date passes.
+  if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
   // Work submitted and not yet approved, a revision I asked for, or an open
   // dispute — all three are a decision sitting with me.
   if (j.status === "revision_requested" || j.status === "disputed") return "needs_you";

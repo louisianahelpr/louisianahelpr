@@ -146,7 +146,7 @@ export function arrivalMapLabel(state: ArrivalState): string | null {
 export type ArrivalBasis =
   /** Within 500 ft of the job. `helper_arrival_verified_at` was stamped. */
   | "gps_verified"
-  /** The job never geocoded, so there was nothing to measure against; the fix was accepted. */
+  /** The job never geocoded, so there was nothing to measure against. A claim: the poster confirms (JOB-253). */
   | "no_job_coordinates"
   /** >500 ft but within a mile — the map pin is the likely culprit. Near-miss columns recorded. */
   | "near_miss"
@@ -229,10 +229,12 @@ export function arrivalVerdictMessage(v: ArrivalVerdict): string {
     case "already_confirmed":
       return "You're checked in — the person who posted this job confirmed you arrived.";
     case "gps_verified":
-    case "no_job_coordinates":
     case "already_verified":
       // GPS SKIPS THE POSTER'S TAP (owner pop-up 2026-10-08).
       return "You're checked in and your location is confirmed at the job. You can start working.";
+    case "no_job_coordinates":
+      // JOB-253: the job has no map pin, so nothing was checked and the poster confirms (20261203220648).
+      return `You're checked in. This job's address has no map pin, so your location can't be matched to it. ${thenPoster}`;
     case "near_miss":
       return v.distanceFt != null
         ? `You're checked in. Your location is about ${formatArrivalDistance(v.distanceFt)} from the job's map pin, which often just means the pin is off. ${thenPoster}`

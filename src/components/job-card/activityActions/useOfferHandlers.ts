@@ -456,7 +456,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         window.setTimeout(() => setPaymentHeldSide("helpr"), SUCCESS_MOMENT_LIFETIME_MS + 250);
       }
       await refresh();
-      setStatusFilter("accepted");
+      // FTU-0318: the Active chip, never the hidden legacy "accepted" filter (All lit, other cards gone).
+      setStatusFilter("active");
     } else {
       await refresh();
     }
@@ -495,7 +496,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     }
   } catch { /* analytics must never break the flow */ }
   await refresh();
-  setStatusFilter("accepted");
+  // FTU-0318: the Active chip, never the hidden legacy "accepted" filter.
+  setStatusFilter("active");
   };
 
   const handleHelperResponse = async (app: Application, accept: boolean) => {

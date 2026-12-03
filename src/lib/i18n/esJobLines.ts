@@ -92,4 +92,5 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.approveLeft": "Le quedan {left} para aprobar o pedir un cambio; después interviene el soporte de Helpr",
   "jl.approveLate": "Todavía puede aprobar. El soporte de Helpr se comunicará con usted, y su pago sigue retenido.",
   "jl.approveLateShort": "aún puede aprobar; el soporte de Helpr se comunicará",
+  "jl.nowNotSharing": "{name} no está compartiendo su ubicación ahora.",
 };

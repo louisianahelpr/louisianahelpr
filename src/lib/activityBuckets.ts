@@ -160,8 +160,13 @@ export const WORKING_CHIP_LABEL: Record<WorkingChip, string> = {
 export function workingChipForFilter(filter: string): string {
   if (filter === "scheduled") return "active";
   if (filter === "done") return "completed";
-  if (filter === "waiting" || filter === "cancelled") return "all";
-  return filter;
+  // FTU-0318 (12-03): every legacy Working filter lands on the chip it lives under. "accepted" (what both accept
+  // paths set) passed through, so 'All' lit while only booked jobs showed and tapping All did nothing.
+  if (filter === "accepted" || filter === "in_progress") return "active";
+  if (filter === "offered" || filter === "direct_offer") return "needs_you";
+  if (filter === "pending") return "applied";
+  // Anything that is not a chip (waiting, cancelled, not_selected, an unknown value) shows All, which is what lights.
+  return filter === "all" || (WORKING_CHIPS as readonly string[]).includes(filter) ? filter : "all";
 }
 
 export const WORKING_GROUP_LABEL: Record<ActivityBucket, string> = {

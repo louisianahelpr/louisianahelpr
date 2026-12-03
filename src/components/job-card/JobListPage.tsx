@@ -51,10 +51,15 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // Filter + search seed from URL params (deep links, back/forward); local mirror for typing latency.
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
   // F107: an old Working link's bucket (?filter=scheduled) opens the chip it lives under now.
-  const [statusFilter, setStatusFilter] = useState<string>(() => {
+  const [statusFilter, setStatusFilterRaw] = useState<string>(() => {
     const f = searchParams.get("filter") ?? defaultFilter;
     return tab === "applied" ? workingChipForFilter(f) : f;
   });
+  // FTU-0318: on Working, every filter set later (accept, a ?job= bucket, back/forward) also lands on a real chip.
+  const setStatusFilter = useCallback(
+    (f: string) => setStatusFilterRaw(tab === "applied" ? workingChipForFilter(f) : f),
+    [tab],
+  );
 
   // Deep-link highlight (/jobs?highlight=<applicationId>): read once, pulse the card, then strip it
   // from the URL (replace) so Back doesn't re-trigger the animation.

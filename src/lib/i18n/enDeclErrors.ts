@@ -304,6 +304,9 @@ export const enDeclErrors = {
   // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522).
   "de.porch_photo_first": "Post the porch photo when you put it out. Without it the buyer couldn't pick it up.",
   "de.floor_required": "Set a lowest price below your price first. Then we can answer offers for you.",
+  "de.new_page_too_late": "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
+  "de.shipping_quote_needed": "Get a shipping price for your address first.",
+  "de.shipping_quote_stale": "That shipping price ran out. Get a new one for your address.",
 } as const;
 
 addEnglish(enDeclErrors);

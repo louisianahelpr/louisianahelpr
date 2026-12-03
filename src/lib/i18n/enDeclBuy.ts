@@ -423,6 +423,8 @@ export const enDeclBuy = {
   "dbuy.pd.todayAnyTime": "Today, any time",
   "dbuy.pd.slot": "Today, {start} to {end}",
   "dbuy.pd.placeFailed": "We couldn't load the place. It's on the order below.",
+  // DEC-122: the cart's pay_until has passed (no new payment page starts after a line's hold + 10 minutes).
+  "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
 } as const;
 
 addEnglish(enDeclBuy);

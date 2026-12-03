@@ -416,9 +416,7 @@ const TS_MONEY_TOUCHES: string[] = [
   // no fee column, no write.
   // Fix queue 1203 Q1-05 (DEC-123): orderGiftCents READS the order's gift_cents (reads only).
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("gift_cents").eq("id", orderId).maybeSingle()',
-  // Fix queue 1203 Q1-05 (DEC-122/DEC-123): READS gift_cents too, so a gift order's remainder page is never handed back to
-  // a Pay with no gift. Reads only; nothing here writes a refund or the card fee.
-  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("id, handover, stripe_checkout_session_id, delivery_cents, bundle_discount_cents, pickup_slot_start, setup_fee_cents, shipping_quote_id, gift_cents") .eq("buyer_id", user.id).eq("seller_id", sellerId).eq("status", "awaiting_payment").maybeSingle()',
+  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("id, handover, stripe_checkout_session_id, delivery_cents, bundle_discount_cents, pickup_slot_start, setup_fee_cents, shipping_quote_id") .eq("buyer_id", user.id).eq("seller_id", sellerId).eq("status", "awaiting_payment").maybeSingle()',
   // Q2352: READS the setup fee the order froze, to put it on its own Stripe line; no refund, no write.
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("setup_fee_cents") .eq("id", order.order_id).maybeSingle()',
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders").select("stripe_checkout_session_id, status") .eq("id", order.order_id).maybeSingle()',

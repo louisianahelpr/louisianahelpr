@@ -302,4 +302,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   // Fix queue 12-03 Q1-06 (DEC-156).
   "de.porch_photo_first": "Publique la foto del porche cuando lo deje afuera. Sin ella el comprador no podía recogerlo.",
   "de.floor_required": "Primero fije un precio más bajo que su precio. Así podemos responder las ofertas por usted.",
+  "de.new_page_too_late": "Ya no queda tiempo para abrir otra página de pago. Si tiene el pago abierto en otro dispositivo, pague allí.",
+  "de.shipping_quote_needed": "Primero pida un precio de envío para su dirección.",
+  "de.shipping_quote_stale": "Ese precio de envío ya venció. Pida uno nuevo para su dirección.",
 };

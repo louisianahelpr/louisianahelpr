@@ -1,24 +1,26 @@
 /**
  * Fix queue 1203, packet Q1-05 (edge half): declutter-checkout's Pay after Back from Stripe.
  *
- * DEC-122 (deep audit 12-03): attaching a page stretches the hold to the page's end (the cart shows that time), but
- * declutter_start_checkout starts nothing after the line's hold + 10 min. Pay again with nothing changed went on to
- * start_checkout, which refused it as cart_empty ("Nothing from this seller is waiting for checkout") for the last
- * ~16 minutes of a Buy now hold (and of a 24-hour accepted-offer hold, ending in a strike). The same open page is now
- * handed back first, while every cart line from this seller is still on that order.
+ * DEC-122 (deep audit 12-03; review 12-03): attaching a page stretches the hold to the page's end (the cart shows that
+ * time), but declutter_start_checkout starts nothing after the line's hold + 10 min. The window is now fixed in SQL
+ * (20261203181503: a line on the open order with a page passes it, so the RPC's idempotent return hands the same page
+ * back with every check intact; src/test/pglite/fixQueueQ105Review.pglite.mjs). The edge no longer hands the page back
+ * on its own. Before it closes a page to replace it (a page of the other kind, a gift order's remainder page), it asks
+ * declutter_new_page_in_time; when no new page can start, the buyer keeps the page they have.
  *
  * DEC-123: a gift + card order's open page charges only what the gift left. After Back from Stripe the reserved gift no
  * longer shows, so the screen says the full price; a Pay without the gift reused the remainder page. That page is now
  * closed and its order retired (the trigger gives the gift back), and a new page charges the full amount.
  *
- * Red before (origin/train/ftux-1203 61f104da82), each measured by running this file against that tree:
- *   DEC-122  the unchanged open page answered 409 cart_empty (start_checkout ran and refused).
- *   DEC-123  the gift order's remainder page (https://x/rest) was handed back for a Pay with no gift.
+ * Red before, each measured by running this file against the tree named:
+ *   DEC-122  (28ea91030e, the first fix) the gift remainder page in the last window was closed and the order retired
+ *            (no new_page_in_time ask); the other-kind embedded page too.
+ *   DEC-123  (61f104da82) the gift order's remainder page (https://x/rest) was handed back for a Pay with no gift.
  *
- * @mutate supabase/functions/declutter-checkout/index.ts |       if (held.length > 0 && held.every((l) => l.order_id === open.id)) return json({ ...pageAnswer(page, surface), order_id: open.id }); |       void held;
- * @mutate supabase/functions/declutter-checkout/index.ts |       if (held.length > 0 && held.every((l) => l.order_id === open.id)) return | if (held.length > 0) return
  * @mutate supabase/functions/declutter-checkout/index.ts |     if (reuse && !giftCardId && giftOnOrder === 0) return json({ ...reuse, order_id: row!.order_id }); |     if (reuse && !giftCardId) return json({ ...reuse, order_id: row!.order_id });
- * @mutate supabase/functions/declutter-checkout/index.ts | if (page.status === "open" && !anyChanged && !giftCardId && Number(open.gift_cents ?? 0) === 0 && pageServes(page, surface)) { | if (page.status === "open" && !anyChanged && !giftCardId && pageServes(page, surface)) {
+ * @mutate supabase/functions/declutter-checkout/index.ts |       if (lateErr) { |       if (false) {
+ * @mutate supabase/functions/declutter-checkout/index.ts |         if (reuse) return json({ ...reuse, order_id: row!.order_id }); |         void reuse;
+ * @mutate supabase/functions/declutter-checkout/index.ts |       if (lateErr && lateErr.message !== "new_page_too_late") { |       if (false) {
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "../edge/harness";
@@ -69,50 +71,74 @@ async function load() {
 }
 
 describe("Q1-05: Pay again after Back from Stripe", () => {
-  it("DEC-122: the unchanged open page is handed back, even after start_checkout's window (no cart_empty)", async () => {
+  it("DEC-122: Pay again with nothing changed goes through start_checkout and gets the same open page back", async () => {
     const fn = await load();
-    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_open", setup_fee_cents: 0, gift_cents: 0 }] };
-    // Both cart lines from this seller are on the open order (nothing added since the page was made).
-    scenario.reads.declutter_cart_items = { rows: [{ order_id: ORDER }, { order_id: ORDER }] };
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_open", setup_fee_cents: 0 }] };
+    scenario.reads.declutter_cart_items = { rows: [{ order_id: ORDER }] };
+    scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_open" });
     stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_open", "open", "https://x/open"));
-    // T0+45 on a Buy now: the line's hold + 10 min is over, so the RPC would refuse.
-    scenario.rpcErrors = { declutter_start_checkout: { message: "cart_empty", code: "55000" } };
     const res = await fn.fetch(payReq(fn));
     expect(res.status).toBe(200);
     expect(await json(res)).toMatchObject({ url: "https://x/open", order_id: ORDER });
-    expect(rpcs("declutter_start_checkout")).toHaveLength(0);
+    // Every check of the RPC's idempotent return ran (the edge hands nothing back on its own any more).
+    expect(rpcs("declutter_start_checkout")).toHaveLength(1);
+    expect(rpcs("declutter_new_page_in_time")).toHaveLength(0);
     expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
     expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
-    const read = (scenario.readQueries ?? []).find((q) => q.table === "declutter_cart_items" && q.cols.includes("order_id"));
-    expect(read?.filters).toEqual(expect.arrayContaining([
-      expect.objectContaining({ op: "eq", column: "buyer_id", value: BUYER }),
-      expect.objectContaining({ op: "eq", column: "seller_id", value: SELLER }),
-      expect.objectContaining({ op: "eq", column: "status", value: "in_cart" }),
-    ]));
   });
 
-  it("DEC-122: a line added since the page was made still goes through checkout (the order is remade with it)", async () => {
+  it("DEC-122: in the last minutes a gift order's remainder page is kept, never closed with no page to replace it", async () => {
     const fn = await load();
-    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_open", setup_fee_cents: 0, gift_cents: 0 }] };
-    scenario.reads.declutter_cart_items = { rows: [{ order_id: ORDER }, { order_id: null }] };
-    stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_open", "open", "https://x/open"));
-    scenario.rpc.declutter_start_checkout = orderRow({ order_id: ORDER2, superseded_session_id: "cs_live_open" });
-    scenario.rpc.declutter_attach_checkout_session = null;
-    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_new", url: "https://x/new", amount_total: 3745 });
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_rest", setup_fee_cents: 0, gift_cents: 2500 }] };
+    scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_rest" });
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_rest", "open", "https://x/rest"));
+    scenario.rpcErrors = { declutter_new_page_in_time: { message: "new_page_too_late", code: "55000" } };
     const res = await fn.fetch(payReq(fn));
-    expect(rpcs("declutter_start_checkout")).toHaveLength(1);
-    expect((await json(res)).url).toBe("https://x/new");
+    expect(res.status).toBe(200);
+    expect(await json(res)).toMatchObject({ url: "https://x/rest", order_id: ORDER });
+    expect(rpcs("declutter_new_page_in_time")[0]?.args).toEqual({ p_buyer: BUYER, p_seller: SELLER });
+    expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
+    expect(rpcs("declutter_retire_order")).toHaveLength(0);
   });
 
-  it("DEC-122: a cart read that fails says try again and changes nothing", async () => {
+  it("DEC-122: on the website (embedded), a gift order's embedded remainder page is handed back in the last minutes", async () => {
     const fn = await load();
-    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_open", setup_fee_cents: 0, gift_cents: 0 }] };
-    scenario.reads.declutter_cart_items = { error: { message: "boom", code: "XX000" } };
-    stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_open", "open", "https://x/open"));
+    setEnv({ STRIPE_PUBLISHABLE_KEY: "pk_live_helprTest1" });
+    scenario.rpc.feature_enabled_for_user = (args: { p_key: string }) => args.p_key === "embedded_checkout";
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_emb", setup_fee_cents: 0, gift_cents: 2500 }] };
+    scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_emb" });
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_live_emb", status: "open", ui_mode: "embedded", url: null, client_secret: "cs_live_emb_secret_x" });
+    scenario.rpcErrors = { declutter_new_page_in_time: { message: "new_page_too_late", code: "55000" } };
+    const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer buyer-jwt" }, body: { action: "pay", seller_id: SELLER, handover: "porch", embedded: true } }));
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ client_secret: "cs_live_emb_secret_x", publishable_key: "pk_live_helprTest1", order_id: ORDER });
+    expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
+    expect(rpcs("declutter_retire_order")).toHaveLength(0);
+  });
+
+  it("DEC-122: in the last minutes an embedded page asked for from the app is not closed; the buyer is told why", async () => {
+    const fn = await load();
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_emb", setup_fee_cents: 0, gift_cents: 0 }] };
+    scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_emb" });
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_live_emb", status: "open", ui_mode: "embedded", client_secret: "cs_secret" });
+    scenario.rpcErrors = { declutter_new_page_in_time: { message: "new_page_too_late", code: "55000" } };
+    const res = await fn.fetch(payReq(fn));
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toBe("new_page_too_late");
+    expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
+    expect(rpcs("declutter_retire_order")).toHaveLength(0);
+  });
+
+  it("DEC-122: a window check that fails says try again and closes nothing", async () => {
+    const fn = await load();
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_rest", setup_fee_cents: 0, gift_cents: 2500 }] };
+    scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_rest" });
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_rest", "open", "https://x/rest"));
+    scenario.rpcErrors = { declutter_new_page_in_time: { message: "boom", code: "XX000" } };
     const res = await fn.fetch(payReq(fn));
     expect(res.status).toBe(503);
-    expect(rpcs("declutter_start_checkout")).toHaveLength(0);
     expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
+    expect(rpcs("declutter_retire_order")).toHaveLength(0);
   });
 
   it("DEC-123: a gift order's remainder page is never handed back to a Pay with no gift; a full-price page replaces it", async () => {
@@ -123,6 +149,7 @@ describe("Q1-05: Pay again after Back from Stripe", () => {
     stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_rest", "open", "https://x/rest"));
     let n = 0;
     scenario.rpc.declutter_start_checkout = () => (++n === 1 ? orderRow({ checkout_session_id: "cs_live_rest" }) : orderRow({ order_id: ORDER2 }));
+    scenario.rpc.declutter_new_page_in_time = null; // inside the window: a new page can start
     scenario.rpc.declutter_retire_order = null;
     scenario.rpc.declutter_attach_checkout_session = null;
     stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_full", url: "https://x/full", amount_total: 3745 });
@@ -140,8 +167,6 @@ describe("Q1-05: Pay again after Back from Stripe", () => {
   it("DEC-123: an order with no gift keeps its open page (the plain reuse is unchanged)", async () => {
     const fn = await load();
     scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_open", setup_fee_cents: 0, gift_cents: 0 }] };
-    // No cart lines read back: the early hand-back does not apply, so the RPC's own idempotent return is used.
-    scenario.reads.declutter_cart_items = { rows: [] };
     scenario.rpc.declutter_start_checkout = orderRow({ checkout_session_id: "cs_live_open" });
     stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_open", "open", "https://x/open"));
     const body = await json(await fn.fetch(payReq(fn)));

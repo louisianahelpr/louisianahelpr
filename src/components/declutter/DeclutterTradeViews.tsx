@@ -55,6 +55,7 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
+import { payUntilOf, usePayOver } from "./payWindow";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
 import { SalesWaiting } from "./DeclutterSalesWaiting";
@@ -86,9 +87,9 @@ export { OffersSection } from "./DeclutterOffersSection";
 export { StrikeCount } from "./DeclutterTabHeads";
 
 /** Q2427: the seller's bundle discount on these lines (useBundleDiscount), then the ordinary checkout panel. */
-function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null }) {
+function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {
   const b = useBundleDiscount(sellerId, lines);
-  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst}
+  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
     ways={waysEveryLineAllows(lines)} itemId={lines.find((l) => l.item_id)?.item_id ?? null}
     itemIds={lines.map((l) => l.item_id).filter((id): id is string => !!id)} />;
 }
@@ -102,7 +103,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * the drop-off address, the SERVER geocodes it and prices the trip ($6 + $1.50 per
  * road mile + size), and the Pay button carries that price.
  */
-function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null }: {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null }: {
   sellerId: string; itemsTotalCents: number; totalCents: number; porchOk: boolean; onBack: () => void;
   /**
    * Audit 11-10 F350 (High): the title of this seller's trade still waiting in the cart. declutter_start_checkout
@@ -111,6 +112,8 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
    * and says why until the trade is confirmed, with a jump to its card.
    */
   tradeFirst?: string | null;
+  /** DEC-122: until when Pay works (payUntilOf); after it Pay is off and says so. */
+  payUntil?: string | null;
   /** B-1: this checkout was just paid and the cart has not caught up: Pay stays off. */
   held?: boolean;
   /** Owner 2026-10-28: the ways every item in this checkout allows (null = older items: every way). */
@@ -246,8 +249,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const sdReady = sellerDelivering && sdState === "pick" && !!slot && !!handoff && sdChecked !== null;
   // BUY-8 (audit 10-30): Pay was grey with nothing saying why, and at 375 the choice it waited on was far above it,
   // past the bill. The first thing it waits on, in the buyer's words, right above it.
-  const payWaitsOn =
-    tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
+  const payOver = usePayOver(payUntil);
+  const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
+    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
     : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
       : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
         : shipping && !shipQuote ? t("dbuy.co.waitShip")
@@ -387,7 +391,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {!held && !opening && payWaitsOn && (
         <p id={`${addressId}-pay-waits`} className="text-ds-14 font-semibold text-foreground max-lg:px-2" data-pay-waits-on="">
           {payWaitsOn}
-          {tradeFirst && (
+          {tradeFirst && !payOver && (
             <>
               {" "}
               <InlineTextButton data-go-to-trade=""
@@ -403,7 +407,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         variant="primary"
         aria-describedby={!held && !opening && payWaitsOn ? `${addressId}-pay-waits` : undefined}
         className="w-full px-5 text-ds-16 font-semibold"
-        disabled={held || opening || !!tradeFirst || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall}
+        disabled={held || opening || !!tradeFirst || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall || payOver}
         onClick={async () => {
           setOpening(true);
           setGiftError(null);
@@ -547,6 +551,8 @@ export function CartView() {
           // line into the order and refuses it); it names the trade and points at its card.
           const tradeWaiting = !trade && tradeSellers.has(sellerId) ? waiting.find((l) => l.seller_id === sellerId && isTradeLine(l))?.item_title ?? null : null;
           const soonest = lines.map((l) => l.checkout_by).sort()[0];
+          // DEC-122: a paid checkout's time is when Pay stops working (declutter_my_cart.pay_until).
+          const payBy = lines.every((l) => l.price_cents === 0) ? soonest : payUntilOf(lines);
           // The Free section (20261027170717): an all-free group never reaches a payment page.
           const allFree = lines.every((l) => l.price_cents === 0);
           return (
@@ -574,12 +580,12 @@ export function CartView() {
                   </li>
                 ))}
               </ul>
-              <CartHold sellerId={sellerId} checkoutBy={soonest} allFree={allFree} lines={lines} timeLeft={timeLeft(soonest)} />
+              <CartHold sellerId={sellerId} checkoutBy={payBy} allFree={allFree} lines={lines} timeLeft={timeLeft(payBy)} />
               {allFree ? (
                 <FreeCheckoutForSeller sellerId={sellerId} porchOk={lines.every((l) => l.porch_ok !== false)} ways={waysEveryLineAllows(lines)} onDone={() => void cart.refetch()} trade={lines.every((l) => l.source === "swap")} />
               ) : (
                 <PayWithBundle sellerId={sellerId} lines={lines} porchOk={lines.every((l) => l.porch_ok !== false)} onBack={() => void cart.refetch()}
-                  held={settling.settling && (settling.sellerId === null || settling.sellerId === sellerId)} tradeFirst={tradeWaiting} />
+                  held={settling.settling && (settling.sellerId === null || settling.sellerId === sellerId)} tradeFirst={tradeWaiting} payUntil={payBy} />
               )}
             </section>
           );

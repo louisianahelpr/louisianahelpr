@@ -360,15 +360,14 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
   // can never be paid next to the new one. A page that cannot be closed
   // stays the buyer's page.
   const { data: openOrder, error: openErr } = await admin.from("declutter_orders")
-    .select("id, handover, stripe_checkout_session_id, delivery_cents, bundle_discount_cents, pickup_slot_start, setup_fee_cents, shipping_quote_id, gift_cents")
+    .select("id, handover, stripe_checkout_session_id, delivery_cents, bundle_discount_cents, pickup_slot_start, setup_fee_cents, shipping_quote_id")
     .eq("buyer_id", user.id).eq("seller_id", sellerId).eq("status", "awaiting_payment").maybeSingle();
   if (openErr) {
     console.error(`[declutter-checkout] open order read failed: ${openErr.message}`);
     return json({ error: TRY_AGAIN }, 503);
   }
   const open = openOrder as { id: string; handover: string; stripe_checkout_session_id: string | null; delivery_cents?: number | null;
-    bundle_discount_cents?: number | null; pickup_slot_start?: string | null; setup_fee_cents?: number | null; shipping_quote_id?: string | null;
-    gift_cents?: number | null } | null;
+    bundle_discount_cents?: number | null; pickup_slot_start?: string | null; setup_fee_cents?: number | null; shipping_quote_id?: string | null } | null;
   // lh-money-escrow review #4: a seller delivery whose TIME changed replaces the open order
   // too, so its page is closed first exactly as for a changed handover.
   let slotChanged = false;
@@ -436,24 +435,6 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     // (buyer_restarted_checkout keeps the card fee). Owner 2026-11-20: a Declutter checkout never carries the fee
     // (declutter_start_checkout freezes 0), so only an open order made before that, with a fee, is replaced.
     const feeChanged = page.status === "open" && Number(open.setup_fee_cents ?? 0) !== 0;
-    // DEC-122: the same changes as the close-first test just below (keep the two lists the same).
-    const anyChanged = open.handover !== handover || slotChanged || spotChanged || bundleChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged;
-    // DEC-122 (deep audit 12-03): Back from Stripe, then Pay again with nothing changed, hands back the SAME open page
-    // here. Going on to declutter_start_checkout refused it as cart_empty in the hold's last minutes (it starts no page
-    // after the line's hold + 10 min, while attaching the page stretched the hold to the page's end, which the cart
-    // shows). Only while every line still in this buyer's cart from this seller is on this order (nothing added since
-    // the page was made), with no gift card asked for and none set aside on the order (DEC-123: a gift page charges
-    // only the rest, and the screen then shows the full price).
-    if (page.status === "open" && !anyChanged && !giftCardId && Number(open.gift_cents ?? 0) === 0 && pageServes(page, surface)) {
-      const { data: lines, error: linesErr } = await admin.from("declutter_cart_items")
-        .select("order_id").eq("buyer_id", user.id).eq("seller_id", sellerId).eq("status", "in_cart");
-      if (linesErr) {
-        console.error(`[declutter-checkout] cart lines read failed: ${linesErr.message}`);
-        return json({ error: TRY_AGAIN }, 503);
-      }
-      const held = (lines ?? []) as { order_id?: string | null }[];
-      if (held.length > 0 && held.every((l) => l.order_id === open.id)) return json({ ...pageAnswer(page, surface), order_id: open.id });
-    }
     if (page.status === "open" && (open.handover !== handover || slotChanged || spotChanged || bundleChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged)) {
       // Owner 2026-10-28: a way the seller did not tick must not cost the buyer their open page either
       // (declutter_start_checkout refuses it: handover_not_offered; the RPC stays the protection).
@@ -527,6 +508,23 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
       retiredSession = row!.checkout_session_id;
     } else {
     if (existing.status === "open") {
+      // DEC-122 (deep audit 12-03): declutter_start_checkout hands back the open order's page even after the line's
+      // hold + 10 min, but once this order is retired a new one starts only for lines inside that window. So before a
+      // page is closed to be replaced (a page of the other kind, or a gift order's remainder page), ask whether a new
+      // page can still start; if not, the buyer keeps the page they have.
+      const { error: lateErr } = await admin.rpc("declutter_new_page_in_time", { p_buyer: user.id, p_seller: sellerId });
+      if (lateErr && lateErr.message !== "new_page_too_late") {
+        console.error(`[declutter-checkout] new page window check failed: ${lateErr.message}`);
+        return json({ error: TRY_AGAIN }, 503);
+      }
+      if (lateErr) {
+        // A gift order's remainder page (DEC-123) still pays the order in full with the gift set aside on it.
+        if (reuse) return json({ ...reuse, order_id: row!.order_id });
+        // A hosted page opens on any device (the website takes {url} as well as an embedded page).
+        const hosted = existing.ui_mode !== "embedded" ? pageAnswer(existing, "hosted") : null;
+        if (hosted) return json({ ...hosted, order_id: row!.order_id });
+        return rpcRefusal(lateErr);
+      }
       // Phase W: an open page of the OTHER kind (the buyer opened Pay on the website after the app, or the other way
       // round). Close it FIRST, as for a changed time or spot, so it can never be paid next to the new one; a page
       // Stripe refuses to close was paid meanwhile.

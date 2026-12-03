@@ -16,7 +16,7 @@ import { seriesSummary } from "@/lib/format";
 import { fetchJobSeriesState } from "@/lib/jobSeriesState";
 import { queryKeys } from "@/lib/queryKeys";
 import { recurringVisitDates, seriesHasFutureVisit } from "@/lib/recurringSchedule";
-import { seriesMoneySentence } from "@/lib/seriesMoneyCopy";
+import { seriesMoneySentence, seriesVisitTotal } from "@/lib/seriesMoneyCopy";
 import { hasTaxableLine } from "@/lib/salesTax";
 import type { JobPageRow } from "./useJobPage";
 
@@ -69,7 +69,7 @@ export function HiredSeriesSection({ job, userId, isPoster = false, leaveInMenu 
   const visits = posterRunning && job.date_needed && job.recurrence_weeks
     ? recurringVisitDates(job.date_needed, job.recurrence_days ?? [], job.recurrence_weeks).length
     : 0;
-  const money = posterRunning && visits > 1 && job.budget > 0 ? seriesMoneySentence(job.budget, visits, hasTaxableLine(job.category)) : null;
+  const money = posterRunning && visits > 1 && job.budget > 0 ? seriesMoneySentence(job.budget, visits, hasTaxableLine(job.category), seriesVisitTotal(job)) : null;
   return (
     <div data-job-series="" className="space-y-2">
       <div className="flex items-center gap-1.5 text-ds-14 text-muted-foreground">

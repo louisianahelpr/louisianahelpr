@@ -110,7 +110,7 @@ async function readCurrentPosition(jobId: string): Promise<{ lat: number; lng: n
  */
 /**
  * WHEN SOS IS OFFERED — one rule for BOTH sides of the job (Q366, TS-007).
- * Gated on the Helpr actually BEING on site, and it ENDS when the job does: a
+ * Gated on the Helpr being on the way or on site (JOB-265), and it ENDS when the job does: a
  * safety control that outlives the situation is noise. The poster's card and
  * the Helpr's card both read this, so they cannot disagree about the moment.
  */
@@ -159,7 +159,7 @@ export function SosShareButton({ onOpen }: { onOpen: () => void }) {
 /**
  * Board 156's entry: the round shield button for a live job's header (the
  * deal-room chat header), owning its own sheet. Renders nothing unless SOS is
- * offered for this job (`sosOffered`: the Helpr is on site and the job is not
+ * offered for this job (`sosOffered`: the Helpr is on the way or on site and the job is not
  * done), so a header can mount it unconditionally. Same sheet, same handler as
  * the job card's SOS chip.
  */

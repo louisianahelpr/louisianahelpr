@@ -12,6 +12,10 @@
  * @mutate src/index.css | [data-job-face-meta] .job-cat-label { padding: 0; } | [data-job-face-meta] .job-cat-label { }
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const bucketEmpty = isTrulyEmpty && isPosted && !hasSearch && statusFilter === "done"; |   const bucketEmpty = false;
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const quotesEmpty = isPosted && isTrulyEmpty && !hasSearch && noQuoteRequests; |   const quotesEmpty = false;
+ * @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const visitTotal = seriesVisitTotal(job); |   const visitTotal = budget;
+ * @mutate src/lib/seriesMoneyCopy.ts |   const taxCents = stampedCents(job.sales_tax_amount) ?? 0; |   const taxCents = 0;
+ * @mutate src/components/job-card/jobStatusLine.ts |   const firstVisitDone = job.status === "completed" && bucket === "scheduled" && !copy.eyebrow; |   const firstVisitDone = false;
+ * @mutate src/components/job-card/ActivityEmptyState.tsx |           bucketEmpty && workingDoneCount > 0 ? ( |           bucketEmpty && appliedAppsCount > 0 ? (
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -20,8 +24,16 @@ import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn: () => void) => fn, gatedProps: () => ({}) }) }));
+// FTU-0398: the posted card's strip is captured, not drawn (it reads the network); the visit dates likewise.
+const stripProps = vi.hoisted(() => ({ last: null as null | { paidByHand?: boolean } }));
+vi.mock("@/pages/posts/SeriesStrip", () => ({ SeriesStrip: (p: { paidByHand?: boolean }) => { stripProps.last = p; return null; } }));
+vi.mock("@/components/series/JobSeriesCardControls", () => ({ SeriesDatesForJob: () => null }));
 
-import { seriesMoneySentence, seriesVisitPaidByHand } from "@/lib/seriesMoneyCopy";
+import { seriesMoneySentence, seriesVisitPaidByHand, seriesVisitTotal } from "@/lib/seriesMoneyCopy";
+import { posterCardCostFeeCents } from "@/lib/posterFees";
+import { PostedJobSeriesControls } from "@/pages/posts/PostedJobSeriesControls";
+import { posterStatusLine } from "@/components/job-card/jobStatusLine";
+import type { Job } from "@/components/job-card/activityConstants";
 import { CheckoutBudgetLine } from "@/components/postjob/CheckoutBudgetLine";
 import { seriesSummary } from "@/lib/format";
 import { buildJobInsertPayload, type BuildJobInsertPayloadInput } from "@/pages/post-job/jobSubmitHelpers";
@@ -63,9 +75,39 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     expect(document.body.textContent).not.toContain("charged to your saved card");
     unmount();
     // The posted card's strip says the next visit needs their OK, never "next funds", at that size.
-    expect(read("src/pages/posts/PostedJobSeriesControls.tsx")).toMatch(/paidByHand=\{seriesVisitPaidByHand\(budget\)\}/);
+    expect(read("src/pages/posts/PostedJobSeriesControls.tsx")).toMatch(/paidByHand=\{seriesVisitPaidByHand\(visitTotal\)\}/);
     expect(read("src/pages/posts/SeriesStrip.tsx")).toMatch(/paidByHand\s*\?\s*` · \$\{wordInLang\("jw\.seriesNeedsOk"/);
     expect(read("src/components/postjob/CheckoutStep.tsx")).toMatch(/visitTotal=\{budgetNum \+ customerFeeAmount \+ \(salesTax \?\? 0\)\}/);
+  });
+
+  it("FTU-0398: the posted card decides pay-by-hand on budget + fee + tax, as Review and the cron do", () => {
+    // A $280 budget whose stamped fee and tax take the visit past $300: the cron parks it, so the card says tap Pay.
+    const job = {
+      id: "s1", title: "Clean the house", status: "open", parent_job_id: null, recurrence_days: [1], recurrence_weeks: 4,
+      date_needed: "2026-12-07", series_ended_on: null, budget: 280, customer_fee_amount: 9.06, sales_tax_amount: 26.6,
+      recurring_helper_id: "h1", category: "cleaning",
+    };
+    stripProps.last = null;
+    const { unmount } = render(<PostedJobSeriesControls job={job} userId="p1" />);
+    const said = document.querySelector("[data-series-money]")?.textContent ?? "";
+    expect(said).toContain("tap Pay");
+    expect(said).not.toContain("charged to your saved card");
+    expect(stripProps.last?.paidByHand).toBe(true);
+    unmount();
+    // The same budget with a small stamped total keeps the saved-card words, and the strip its "next funds".
+    stripProps.last = null;
+    const small = render(<PostedJobSeriesControls job={{ ...job, customer_fee_amount: 8.42, sales_tax_amount: 0 }} userId="p1" />);
+    expect(document.querySelector("[data-series-money]")?.textContent ?? "").toContain("charged to your saved card");
+    expect(stripProps.last?.paidByHand).toBe(false);
+    small.unmount();
+    // No stamp on the row: the cron's own fee rule (card cost on budget + tax; flat model 0).
+    expect(seriesVisitTotal({ budget: 295 })).toBe((29500 + posterCardCostFeeCents(29500, 0)) / 100);
+    expect(seriesVisitPaidByHand(seriesVisitTotal({ budget: 295 }))).toBe(true);
+    expect(seriesVisitTotal({ budget: 295, helper_fee_flat_cents: 70 })).toBe(295);
+    expect(seriesVisitTotal({ budget: 280, customer_fee_amount: 9.06, sales_tax_amount: 26.6 })).toBe(315.66);
+    // The poster's job page reads the same total, and selects the columns it needs.
+    expect(read("src/pages/jobs/jobPage/HiredSeriesSection.tsx")).toMatch(/seriesMoneySentence\(job\.budget, visits, hasTaxableLine\(job\.category\), seriesVisitTotal\(job\)\)/);
+    expect(read("src/pages/jobs/jobPage/useJobPage.ts")).toMatch(/const PARTY_COLUMNS =[^;]*customer_fee_amount, sales_tax_amount, platform_fee_percent/);
   });
 
   it("JOB-517: a Mon/Wed/Fri series names its days, not \"Weekly\", and the post stops writing the interval word", () => {
@@ -159,6 +201,14 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     const page = read("src/pages/jobs/jobPage/HiredSeriesSection.tsx");
     expect(page).toMatch(/<EndSeriesControl[^>]*mode="end"/);
     expect(page).toMatch(/seriesMoneySentence\(job\.budget, visits/);
+    // The card's eyebrow says the first visit is done, not "Scheduled" over a "Done" line.
+    const row = { ...parent, id: "p1", title: "Mow", customer_id: "c1", payment_status: "released", budget: 40 } as unknown as Job;
+    const running = posterStatusLine(row, 0, now);
+    expect(running.eyebrow).toBe("First visit done");
+    expect(running.detail).toMatch(/^Done/);
+    expect(posterStatusLine({ ...row, series_ended_on: "2026-12-01" } as Job, 0, now).eyebrow).toBe("Done");
+    expect(enCardLines["cl.firstVisitDone"]).toBe("First visit done");
+    expect(esCardLines["cl.firstVisitDone"]).toBeTruthy();
   });
 
   it("V-126: the card face's category label has no indent or drop", () => {
@@ -178,9 +228,17 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     expect(screen.getByText("No finished jobs yet")).toBeTruthy();
     expect(screen.getByText("Jobs move here once they're marked done.")).toBeTruthy();
     expect(document.body.textContent).not.toContain("Nothing posted yet");
+    // Applications that were never hired are no done jobs: no button that opens an empty Working > Done.
+    expect(screen.queryByRole("button", { name: "See jobs you've done" })).toBeNull();
+    unmount();
+    const done = render(
+      <ActivityEmptyState tab="posted" loadError={false} postedJobsCount={0} appliedAppsCount={3} statusFilter="done"
+        hasSearch={false} onRetry={() => {}} onNavigate={go} workingDoneCount={2} />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "See jobs you've done" }));
     expect(go).toHaveBeenCalledWith("/jobs?tab=working&filter=done");
-    unmount();
+    done.unmount();
+    expect(read("src/components/job-card/JobListPage.tsx")).toMatch(/workingDoneCount=\{appliedCounts\.done \?\? 0\}/);
   });
 
   it("V-132: no posts and no quote requests draw ONE empty state, not two", () => {

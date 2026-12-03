@@ -431,6 +431,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onSelectStatusFilter={setStatusFilter}
               onClearSearch={() => setSearchQuery("")}
               noQuoteRequests={noQuoteRequests}
+              workingDoneCount={appliedCounts.done ?? 0}
             />
             </>
           ) : (

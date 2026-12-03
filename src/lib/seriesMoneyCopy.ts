@@ -1,5 +1,8 @@
 import { formatPriceExact } from "@/lib/format";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { posterCardCostFeeCents } from "@/lib/posterFees";
+import { isPosterFeeJob, posterJobFeeCents, type PosterFeeStamp } from "@/lib/posterJobFee";
+import { isFlatFeeJob, type FlatFeeStamp } from "@/lib/helprFlatFee";
 import { THREE_D_SECURE_MIN_CENTS } from "../../supabase/functions/_shared/threeDSecure";
 
 /**
@@ -28,6 +31,35 @@ const SERIES_LATER_VISITS_PAID_BY_HAND = "visits this size are paid one at a tim
 /** True when a visit of this total (dollars) is parked for the payer to pay by hand, never charged on its own. */
 export function seriesVisitPaidByHand(visitTotal: number): boolean {
   return Number.isFinite(visitTotal) && Math.round(visitTotal * 100) >= THREE_D_SECURE_MIN_CENTS;
+}
+
+/** A series parent's money columns: the per-visit budget, what its first visit was charged, and its fee-model stamps. */
+export type SeriesVisitMoneyJob = PosterFeeStamp & FlatFeeStamp & {
+  budget?: number | string | null;
+  customer_fee_amount?: number | string | null;
+  sales_tax_amount?: number | string | null;
+};
+
+const stampedCents = (v: number | string | null | undefined): number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.round(n * 100)) : null;
+};
+
+/**
+ * FTU-0398 (review 12-03): what one later visit costs in all, in dollars, worked out the way charge-recurring-visits
+ * does before it decides to park a visit (totalCents = budget + fee + tax). The fee and tax the post's own payment
+ * stamped on the row (customer_fee_amount, sales_tax_amount) are read first: the cron re-runs the same calculation per
+ * visit. A row with no stamp falls back to the cron's own fee rule (poster-fee model, flat model = 0, else the card
+ * cost on budget + tax). An unstamped tax is not guessed (no parish rate here), so it counts as 0.
+ */
+export function seriesVisitTotal(job: SeriesVisitMoneyJob): number {
+  const budgetCents = Math.round(Number(job.budget ?? 0) * 100);
+  if (!Number.isFinite(budgetCents) || budgetCents <= 0) return 0;
+  const taxCents = stampedCents(job.sales_tax_amount) ?? 0;
+  const feeCents = stampedCents(job.customer_fee_amount) ??
+    (isPosterFeeJob(job) ? posterJobFeeCents(budgetCents, job) : isFlatFeeJob(job) ? 0 : posterCardCostFeeCents(budgetCents, taxCents));
+  return (budgetCents + feeCents + taxCents) / 100;
 }
 
 /** The later-visits clause for this job: with "plus its sales tax" only when the category's labor is taxed; the

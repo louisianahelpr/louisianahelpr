@@ -19,6 +19,8 @@ import {
   splitReviewTags,
 } from "@/components/profile/reviewCard";
 import { Textarea } from "@/components/ui/textarea";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 type RatingFilter = "all" | "5" | "4" | "low";
 
@@ -62,6 +64,10 @@ type Props = {
   onRetryReviews?: () => void;
   loadMoreReviews: () => void;
   loadingMoreReviews: boolean;
+  /** DEC-491 (fix queue 12-03 Q1-07): this member's Declutter reviews. The rating tile counts them, this list holds job
+   *  reviews only, so an empty list over Declutter reviews points to them instead of saying "No reviews yet". */
+  declutterReviews?: number;
+  onSeeDeclutterReviews?: () => void;
 };
 
 export const ReviewsSection = ({
@@ -90,7 +96,10 @@ export const ReviewsSection = ({
   onRetryReviews,
   loadMoreReviews,
   loadingMoreReviews,
+  declutterReviews: declutterReviewCount = 0,
+  onSeeDeclutterReviews,
 }: Props) => {
+  useLanguage();
   // Which review the report dialog is open for (null = closed).
   const [reportingReviewId, setReportingReviewId] = useState<string | null>(null);
   const PAGE_SIZE = 5;
@@ -401,18 +410,30 @@ export const ReviewsSection = ({
         // wants the extra breathing room, matching the other empty cards.
         <div className="rounded-2xl liquid-glass p-6 text-center">
           <Star className="w-5 h-5 text-muted-foreground/30 mx-auto mb-2" />
-          <p className="text-ds-11 text-muted-foreground">
-            {hasActiveFilter
-              ? "No reviews match this filter"
-              : /* THE DISTINCTION THAT MATTERS. An empty list means one of two
-                   completely different things, and saying the wrong one is a
-                   trust claim made without knowing it is true. Reviews EXIST
-                   but their prose is members-only → say that. Nothing exists →
-                   say that. Never print "No reviews yet" over five reviews. */
-                !canReadReviewText && trueReviewCount > 0
-              ? `Sign in to read ${trueReviewCount === 1 ? "the review" : `all ${trueReviewCount} reviews`}`
-              : "No reviews yet"}
-          </p>
+          {!hasActiveFilter && canReadReviewText && declutterReviewCount > 0 ? (
+            /* DEC-491: no job reviews, but Declutter reviews exist further on this page. Never "No reviews yet". */
+            <div className="space-y-1" data-reviews-declutter-pointer="">
+              <p className="text-ds-11 text-muted-foreground">{t("dsl.prof.noJobReviews")}</p>
+              {onSeeDeclutterReviews && (
+                <InlineTextButton className="text-ds-13 font-semibold underline" onClick={onSeeDeclutterReviews}>
+                  {t("dsl.prof.seeDeclutter", { n: declutterReviewCount })}
+                </InlineTextButton>
+              )}
+            </div>
+          ) : (
+            <p className="text-ds-11 text-muted-foreground">
+              {hasActiveFilter
+                ? "No reviews match this filter"
+                : /* THE DISTINCTION THAT MATTERS. An empty list means one of two
+                     completely different things, and saying the wrong one is a
+                     trust claim made without knowing it is true. Reviews EXIST
+                     but their prose is members-only → say that. Nothing exists →
+                     say that. Never print "No reviews yet" over five reviews. */
+                  !canReadReviewText && trueReviewCount > 0
+                ? `Sign in to read ${trueReviewCount === 1 ? "the review" : `all ${trueReviewCount} reviews`}`
+                : "No reviews yet"}
+            </p>
+          )}
         </div>
       )}
 

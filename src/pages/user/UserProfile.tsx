@@ -527,6 +527,8 @@ const UserProfile = () => {
                 onRetryReviews={() => void refetch()}
                 loadMoreReviews={loadMoreReviews}
                 loadingMoreReviews={loadingMoreReviews}
+                declutterReviews={declutterReviewCount}
+                onSeeDeclutterReviews={() => document.getElementById(`profile-declutter-${userId}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
               />
             )}
 

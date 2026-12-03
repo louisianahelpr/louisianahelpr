@@ -20,6 +20,7 @@ import {
   type NpsRole,
 } from "@/lib/nps";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /**
  * NpsPrompt — bottom-sheet Net Promoter Score survey.
@@ -152,7 +153,8 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           so it read as a different material from every dialog and every other
           sheet. */}
       <SheetContent side="bottom">
-        <SheetHero title="How are we doing?" />
+        {/* FTU-0094: the anchors ("Not likely" / "Very likely") answer this question, so the title asks it. */}
+        <SheetHero title={wl("nps.title", "How likely are you to recommend Louisiana Helpr to a friend?")} />
 
         <div className="mt-5 space-y-4">
           {/* 0..10 row. On narrow viewports the row stays one line because
@@ -162,7 +164,7 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           <div
             className="flex w-full gap-1"
             role="radiogroup"
-            aria-label="Rate your experience, 1 to 5"
+            aria-label={wl("nps.scaleAria", "1 is not likely, 5 is very likely")}
           >
             {/* 1-5, not the NPS standard 0-10 (owner, 2026-09-02). Eleven targets
                 on a phone row were 30px each; five are wide enough to hit, and a

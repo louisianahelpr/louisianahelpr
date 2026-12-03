@@ -849,4 +849,8 @@ export const es: Record<MsgKey, string> = {
   "chat.emptyBody": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí.",
   "chat.emptyBodyDeclutter": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí. Los chats sobre artículos de Declutter también aparecen aquí.",
   "chat.postJob": "Publicar un trabajo",
+  "nav.toDo": "por hacer",
+  "nps.title": "¿Qué tan probable es que le recomiende Louisiana Helpr a un amigo?",
+  "nps.scaleAria": "1 es poco probable, 5 es muy probable",
+  "core.waitingForConnection": "Esperando conexión…",
 };

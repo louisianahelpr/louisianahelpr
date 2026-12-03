@@ -83,10 +83,9 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   // the activity reads (MobileNav is a first-screen root).
   const todo = useNeedsYouCounts(user?.id);
   // THE PHONE BOTTOM BAR (owner 11-14): Home, Jobs, Declutter, Shops, Homes, no center "+"; Messages and You are on
-  // the top row (AppTopBar). Shops and Homes, while not open to everyone, wear a small "Soon" tag on the website ("just
-  // have those 2 listed as coming soon"); a tap opens the section, which for anyone it is closed to is its own
-  // coming-soon screen (ShopsGate, RentalsGate). Owner 2026-11-17: a tester's preview tab is not
-  // listed either, until the section launches (useSectionTabs `listed`). The Create sheet still mounts here.
+  // the top row (AppTopBar). Owner 11-16/11-17: Shops and Homes are not listed at all until they launch, for members
+  // and testers alike (useSectionTabs `listed`), so no dock tab ever shows the "Soon" tag today; the `soon` branch
+  // below is unreachable (FTU-0902, reported for removal, not removed here). The Create sheet still mounts here.
   const sectionTabs = useSectionTabs();
   const dock = phoneDockItems()
     .map((item) => {
@@ -214,8 +213,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   //
   // Everything below still branches on `isGuest` (tab remapping to
   // /browse and /login, the lock icons, GateSheet). That is unreachable now
-  // rather than removed — reinstating the guest dock is a matter of deleting
-  // this guard, and GateSheet is still used elsewhere.
+  // rather than removed (FTU-0163/FTU-0179, reported for removal). GateSheet's
+  // only importer is this dock's sheets, so it is unreachable too.
   if (isGuest) return null;
   // Same condition as `dockHidden` above: nowhere to go until the email is
   // confirmed, and /signup-pending carries Resend + Start over itself.
@@ -308,6 +307,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
     // for a real signed-in account — guests never navigate has-status
     // filters or conversations. handleClick above already double-checks
     // `isGuest`, so this is belt-and-braces, not the only guard.
+    const badgeName = `${dockBadgeText(badgeCount)} ${shown}${badgeKey?.startsWith("todo") ? ` ${tr("nav.toDo")}` : ""}`;
     const longPress =
       !locked && path === "/posts"
         ? postsLongPress
@@ -324,7 +324,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
         // WCAG 2.5.3 (axe label-content-name-mismatch, Q1816): the name starts with the only visible text, the badge's
         // count ("3 Jobs"); the tabs are icons only since 2026-11-06, so the word lives in the name alone.
         // A "Soon" tab's name is its visible words in DOM order, the name then the tag ("Shops, Soon").
-        ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? `${dockBadgeText(badgeCount)} ${shown}` : soon ? `${shown}, ${tr("soon.short")}` : shown}
+        // FTU-0182: a to-do count says so ("3 Jobs to do"), so it never reads as 3 new jobs.
+        ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? badgeName : soon ? `${shown}, ${tr("soon.short")}` : shown}
         ariaCurrent={isActive ? "page" : undefined}
         className={`relative flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[48px] h-full transition-[color,transform] duration-200 active:scale-[0.95] [-webkit-tap-highlight-color:transparent] select-none ${locked ? "opacity-50" : ""}`}
         style={{ color: isActive ? "hsl(var(--bark))" : "hsl(var(--muted-foreground))" }}

@@ -1,6 +1,7 @@
 import React from "react";
 import { dropHomeShell } from "@/components/landing/homeShell";
-import { isConfirmedOffline } from "@/lib/connectivity";
+import { isConfirmedOffline, subscribeConnectivity } from "@/lib/connectivity";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -70,9 +71,42 @@ interface InnerState {
 }
 
 class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
+  /** FTU-1621: the card's h1 takes focus when it appears, so a screen reader hears what happened. */
+  private headingRef = React.createRef<HTMLHeadingElement>();
+  /** FTU-1620: while the card shows it listens for the connection, and retries by itself when it comes back. */
+  private unsubscribeConnectivity: (() => void) | null = null;
+  private wasOffline = false;
+
   constructor(props: InnerProps) {
     super(props);
     this.state = { hasError: false, error: null };
+  }
+
+  private syncErrorCard(justShown: boolean) {
+    const showing = this.state.hasError && !this.state.recovering;
+    if (showing && !this.unsubscribeConnectivity) {
+      this.wasOffline = isConfirmedOffline();
+      this.unsubscribeConnectivity = subscribeConnectivity(this.onConnectivity);
+    } else if (!showing && this.unsubscribeConnectivity) {
+      this.unsubscribeConnectivity();
+      this.unsubscribeConnectivity = null;
+    }
+    if (showing && justShown) this.headingRef.current?.focus();
+  }
+
+  private onConnectivity = () => {
+    const nowOffline = isConfirmedOffline();
+    if (this.wasOffline && !nowOffline) {
+      this.wasOffline = false;
+      this.handleReset();
+      return;
+    }
+    this.wasOffline = nowOffline;
+    this.forceUpdate(); // the offline card and its disabled Try again follow the connection
+  };
+
+  componentDidMount() {
+    this.syncErrorCard(this.state.hasError);
   }
 
   static getDerivedStateFromError(error: Error): InnerState {
@@ -130,13 +164,15 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
   }
 
   componentWillUnmount() {
+    this.unsubscribeConnectivity?.();
+    this.unsubscribeConnectivity = null;
     // Q982 (2): every route mounts its own boundary, so leaving a broken route
     // unmounts this one. A retry it scheduled must not reload the page the
     // visitor has moved to.
     if (this.state.recovering) cancelPendingChunkRetry();
   }
 
-  componentDidUpdate(prevProps: InnerProps) {
+  componentDidUpdate(prevProps: InnerProps, prevState: InnerState) {
     // Navigating away from a crashed route should clear the error so the
     // user doesn't get trapped on the fallback if they hit "Go home" or
     // any other in-app link.
@@ -145,7 +181,11 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
       // page the visitor has since moved to.
       if (this.state.recovering) cancelPendingChunkRetry();
       this.setState({ hasError: false, error: null, recovering: false });
+      return;
     }
+    const shownNow = this.state.hasError && !this.state.recovering;
+    const shownBefore = prevState.hasError && !prevState.recovering;
+    this.syncErrorCard(shownNow && !shownBefore);
   }
 
   handleReset = () => {
@@ -174,7 +214,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
     const offline = isConfirmedOffline();
 
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-5 p-8 text-center">
+      <div role="alert" className="min-h-[60vh] flex flex-col items-center justify-center gap-5 p-8 text-center">
         <div
           className="w-16 h-16 rounded-full flex items-center justify-center"
           style={{
@@ -188,15 +228,17 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
           <AlertTriangle className="h-7 w-7" />
         </div>
         <div className="space-y-1.5 max-w-md">
-          <h3
-            className="font-display font-bold leading-tight text-headline-section"
+          <h1
+            ref={this.headingRef}
+            tabIndex={-1}
+            className="font-display font-bold leading-tight text-headline-section outline-none"
             style={{
               color: "hsl(var(--ink-deep))",
               letterSpacing: "-0.025em",
             }}
           >
             {offline ? "You're offline." : "This page hit a problem."}
-          </h3>
+          </h1>
           <p
             className="font-sans leading-relaxed text-ds-15"
             style={{
@@ -219,11 +261,17 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
           <Button
             variant="primary"
             onClick={this.handleReset}
+            disabled={offline}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
             Try again
           </Button>
         </div>
+        {offline && (
+          <p data-route-error-waiting className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {wl("core.waitingForConnection", "Waiting for a connection…")}
+          </p>
+        )}
       </div>
     );
   }

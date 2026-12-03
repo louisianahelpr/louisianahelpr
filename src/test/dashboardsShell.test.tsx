@@ -198,8 +198,9 @@ describe("the bottom nav", () => {
   it("is Home, Jobs (with its to-do share as a badge), Declutter, Shops, Homes", () => {
     wrap(<MobileNav />);
     // A tab with a badge is named with its visible count first (WCAG 2.5.3, axe label-content-name-mismatch, Q1816).
-    expect(dockLabels()).toEqual(["Home", "3 Jobs", "Declutter", "Shops", "Homes"]);
-    const jobs = screen.getByRole("button", { name: "3 Jobs" });
+    // FTU-0182: the to-do count says so in the name ("3 Jobs to do"), never reading as 3 new jobs.
+    expect(dockLabels()).toEqual(["Home", "3 Jobs to do", "Declutter", "Shops", "Homes"]);
+    const jobs = screen.getByRole("button", { name: "3 Jobs to do" });
     // The badge's count, then the name under the icon (F147).
     expect(jobs.textContent?.replace(/\s+/g, " ").trim()).toBe("3 Jobs");
     // Messages and You are on the top row now (owner 11-14), not in the dock.
@@ -218,7 +219,7 @@ describe("the bottom nav", () => {
     ["/rentals", "Homes"],
   ])("%s lights %s, not Home (a section tab is lit anywhere inside its section)", (at, tab) => {
     wrap(<MobileNav />, at);
-    const lit = [...document.querySelectorAll('nav[aria-label="Bottom navigation"] button[aria-current="page"]')].map((b) => b.getAttribute("aria-label")?.replace(/^\d+\+? /, ""));
+    const lit = [...document.querySelectorAll('nav[aria-label="Bottom navigation"] button[aria-current="page"]')].map((b) => b.getAttribute("aria-label")?.replace(/^\d+\+? /, "").replace(/ to do$/, "")); // FTU-0182 "3 Jobs to do"
     expect(lit).toEqual([tab]);
   });
 

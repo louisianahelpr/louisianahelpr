@@ -92,7 +92,7 @@ interface MarketingRedirectProps {
  */
 const MarketingRedirect = ({
   children,
-  to = "/home",
+  to,
   fallback = <div className="min-h-screen bg-premium-page" />,
   keepQuery = false,
 }: MarketingRedirectProps) => {
@@ -103,9 +103,13 @@ const MarketingRedirect = ({
   // and no redirect can flash, because none is mounted.
   if (!maybeSignedIn) return <>{children}</>;
 
+  // A shared /#declutter link (Facebook posts) should open Declutter for a
+  // signed-in member, not drop the intent on Home. Only when `to` is defaulted.
+  const target = to ?? (typeof window !== "undefined" && window.location.hash === "#declutter" ? "/declutter" : "/home");
+
   return (
     <Suspense fallback={fallback}>
-      <SignedInRedirect to={to} pendingFallback={fallback} keepQuery={keepQuery}>{children}</SignedInRedirect>
+      <SignedInRedirect to={target} pendingFallback={fallback} keepQuery={keepQuery}>{children}</SignedInRedirect>
     </Suspense>
   );
 };

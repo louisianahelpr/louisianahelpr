@@ -19,6 +19,7 @@ import {
 } from "@/lib/appLock";
 import { ensureHydrated } from "@/lib/safeStorage";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * AppLockGate — Face ID / Touch ID cover over the whole app.
@@ -68,6 +69,10 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
   const [locked, setLocked] = useState(() => supported && shouldLockOnFreshStart());
   const [covered, setCovered] = useState(false);
   const [checking, setChecking] = useState(false);
+  // FTU-1139: the last prompt came back false (cancelled, or Face ID and the
+  // passcode both dismissed). Without a line the screen looked unchanged.
+  const [failed, setFailed] = useState(false);
+  const { t } = useLanguage();
   const [biometryLabel, setBiometryLabel] = useState<string | null>(null);
 
   // Has durable storage been mirrored back into localStorage yet? Until it
@@ -152,8 +157,10 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
     if (promptOpen.current) return;
     promptOpen.current = true;
     setChecking(true);
+    setFailed(false);
     try {
       const ok = await requireBiometric("Unlock Louisiana Helpr");
+      setFailed(!ok);
       // The default `onUnsecurableDevice: "allow"` is deliberate HERE, and it
       // is a narrower pass than it used to be. A user who enabled the lock and
       // later dropped Face ID is not bricked out — but they are now asked for
@@ -354,10 +361,14 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
 
 
   const email = user?.email ?? null;
-  const unlockLabel = biometryLabel ? `Unlock with ${biometryLabel}` : "Unlock";
+  const unlockLabel = biometryLabel ? t("lock.unlockWith", { method: biometryLabel }) : t("lock.unlock");
   const explainer = biometryLabel
-    ? `You're still signed in — ${biometryLabel} reopens your account without a password.`
-    : "You're still signed in — unlocking reopens your account without a password.";
+    ? t("lock.explainerNamed", { method: biometryLabel })
+    : t("lock.explainer");
+  const failedLine = biometryLabel ? t("lock.failedNamed", { method: biometryLabel }) : t("lock.failed");
+  // FTU-1582: the dark-iron H vanishes on charcoal; #boot-loader swaps to the
+  // light art in dark mode, and so does this dialog.
+  const darkTheme = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
 
   return (
     <>
@@ -518,13 +529,13 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
             <div className="flex w-full max-w-sm shrink-0 flex-col items-center text-center">
               {/* The real Helpr mark, not a generic padlock glyph. */}
               <img
-                src="/helpr-splash-icon.png"
+                src={darkTheme ? "/boot-h-dark.webp" : "/helpr-splash-icon.png"}
                 alt=""
                 aria-hidden
                 className="h-16 w-16 object-contain"
               />
               <h1 id="app-lock-title" className="text-page-title mt-4">
-                Louisiana Helpr is locked
+                {t("lock.title")}
               </h1>
               <p
                 className="mt-2 max-w-[30ch] font-sans text-ds-13"
@@ -548,7 +559,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
                   className="max-w-full break-words text-center font-sans text-ds-12"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                 >
-                  Signed in as{" "}
+                  {t("lock.signedInAs")}{" "}
                   <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
                     {email}
                   </span>
@@ -562,8 +573,18 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
                 onClick={() => void attemptUnlock()}
                 disabled={checking}
               >
-                {checking ? "Unlocking…" : unlockLabel}
+                {checking ? t("lock.unlocking") : unlockLabel}
               </Button>
+              {failed && !checking && (
+                <p
+                  role="status"
+                  data-app-lock-failed
+                  className="max-w-[32ch] text-center font-sans text-ds-12"
+                  style={{ color: "hsl(var(--olivewood) / 0.85)" }}
+                >
+                  {failedLine}
+                </p>
+              )}
             </div>
           </div>
         </div>

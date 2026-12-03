@@ -473,7 +473,8 @@ export function CheckoutStep({
             <div data-testid="checkout-total-notes">
               <CheckoutBudgetLine budgetNum={budgetNum} totalWithTax={budgetNum} hasGift={false} giftAppliedAmount={0}
                 isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0}
-                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine} />
+                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine}
+                visitTotal={budgetNum + customerFeeAmount + (salesTax ?? 0)} />
             </div>
           )}
           {/* Escrow was explained FIVE times on this one screen: this pill and

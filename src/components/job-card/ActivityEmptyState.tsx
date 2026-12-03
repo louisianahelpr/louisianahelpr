@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Tab } from "@/components/job-card/activityConstants";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
@@ -56,6 +57,8 @@ export interface ActivityEmptyStateProps {
   onSelectStatusFilter?: (key: string) => void;
   /** Clears the search query — the only useful action on a search miss. */
   onClearSearch?: () => void;
+  /** V-132: a link asked for the poster's quote requests (?quotes=1) and they have none. */
+  noQuoteRequests?: boolean;
 }
 
 export function ActivityEmptyState({
@@ -72,6 +75,7 @@ export function ActivityEmptyState({
   onNavigate,
   onSelectStatusFilter,
   onClearSearch,
+  noQuoteRequests = false,
 }: ActivityEmptyStateProps) {
   // Q1586(c): the "Post a Job" pointer is greyed out under 18; a tap says why.
   const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
@@ -94,12 +98,19 @@ export function ActivityEmptyState({
   // Q2609: "All" is empty and nothing narrows it, so there is nothing live to show, even if a bucket All leaves out
   // (Not picked) holds a row. That is an empty tab, not a filtered one: "No jobs match the current view" read as if a
   // filter hid the jobs, and the only button sent the Helpr to the jobs they lost.
-  const isLiveEmpty = isTrulyEmpty || (statusFilter === "all" && !hasSearch);
+  // V-130 (audit 12-03): the Done link (/posts?filter=done) on an empty tab read "Nothing posted yet" and told a Helpr
+  // to post a job. It names Done and says how jobs get there.
+  const bucketEmpty = isTrulyEmpty && isPosted && !hasSearch && statusFilter === "done";
+  const isLiveEmpty = !bucketEmpty && (isTrulyEmpty || (statusFilter === "all" && !hasSearch));
   // No eyebrow: "Nothing yet" / "No matches" said exactly what the title
   // below it already says ("Nothing posted yet" / "No jobs in this view"),
   // so it read as the same sentence twice in two type sizes.
   // Area 03 L13 (design audit 11-18): an empty Posted chip names itself ("No upcoming jobs"), not a generic "this view".
-  const title = isLiveEmpty
+  // V-132 (audit 12-03): /posts?quotes=1 with no posts and no quote requests drew two empty boxes. One says both.
+  const quotesEmpty = isPosted && isTrulyEmpty && !hasSearch && noQuoteRequests;
+  const title = quotesEmpty
+    ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
+    : isLiveEmpty
     ? (isPosted ? "Nothing posted yet" : "No jobs yet")
     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]
     : "No jobs in this view";
@@ -144,7 +155,11 @@ export function ActivityEmptyState({
     searchElsewhereText.length <= 1
       ? searchElsewhereText[0]
       : `${searchElsewhereText.slice(0, -1).join(", ")} and ${searchElsewhereText[searchElsewhereText.length - 1]}`;
-  const body = isLiveEmpty
+  const body = quotesEmpty
+    ? wordInLang("jw.emptyQuotesBody", "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.")
+    : bucketEmpty
+    ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
+    : isLiveEmpty
     ? (isPosted
         ? "Post a job and Helprs near you can apply."
         : "Apply to jobs near you.")
@@ -215,7 +230,12 @@ export function ActivityEmptyState({
              is clearing the search. */
           /* With matches in another bucket the jump is safe again: it reads
              the SEARCH counts, so it lands on the matches it names. */
-          hasSearch && searchJumpTo && onSelectStatusFilter ? (
+          /* V-130: a Helpr with Working jobs who opened Posted's Done is taken to the jobs they did. */
+          bucketEmpty && appliedAppsCount > 0 ? (
+            <BarkPillButton onClick={() => onNavigate("/jobs?tab=working&filter=done")}>
+              {wordInLang("jw.emptyDoneWorking", "See jobs you've done")}
+            </BarkPillButton>
+          ) : hasSearch && searchJumpTo && onSelectStatusFilter ? (
             <BarkPillButton onClick={() => onSelectStatusFilter(searchJumpTo.key)}>
               Show {searchJumpTo.label} ({searchMatchCounts?.[searchJumpTo.key] ?? 0})
             </BarkPillButton>

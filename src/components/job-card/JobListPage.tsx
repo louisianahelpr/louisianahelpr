@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { EmbeddedActivityHeader, EmbeddedActivityLoading, boxLabelledFilters, type EmbeddedHeader } from "@/components/job-card/embeddedActivity";
 import { deepLinkReady, useActivitySettled } from "./deepLinkWait";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -334,6 +335,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
      nothing here needs to hold it any more. */
 
   const isWebDesktop = useIsWebDesktop();
+  const quoteRequests = useQuery<unknown[]>({ queryKey: ["quotes", "my-requests"], enabled: false });
   const skeletonShownRef = useRef(false);
 
   // The entrance animation is for arriving on a page that is already there.
@@ -355,6 +357,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // One source of truth for "this tab has nothing to list" — the scroll
   // wrapper's padding and the empty-state branch must agree, or the empty
   // card gets inset inside the panel card and doubles the frame.
+  // V-132: the quote requests JobListQuotes read (same key), watched only: this never fetches them itself.
+  const noQuoteRequests = tab === "posted" && searchParams.get("quotes") === "1" && quoteRequests.data?.length === 0;
   const showEmptyState =
     (tab === "posted" && filteredPostedJobs.length === 0) ||
     (tab === "applied" && filteredAppliedApps.length === 0);
@@ -409,7 +413,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
             {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mx-4 mt-3" />}
             {/* F280a (audit 11-10, offline on Working): a failed tab read already shows the page's one ErrorState below; the
                 quotes block's own inline error stacked a second box above it saying the same thing. */}
-            {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" />}
+            {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
             {/* Empty state — a liquid-glass card that fills the panel and bleeds beneath the
                 dock (flat bottom, no hard edge), matching the Dashboard / Messages pattern. */}
             <ActivityEmptyState
@@ -426,6 +430,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onNavigate={navigate}
               onSelectStatusFilter={setStatusFilter}
               onClearSearch={() => setSearchQuery("")}
+              noQuoteRequests={noQuoteRequests}
             />
             </>
           ) : (

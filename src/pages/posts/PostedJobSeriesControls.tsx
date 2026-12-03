@@ -1,7 +1,7 @@
 import { SeriesStrip } from "@/pages/posts/SeriesStrip";
 import { SeriesDatesForJob, type SeriesCardJob } from "@/components/series/JobSeriesCardControls";
-import { recurringVisitDates } from "@/lib/recurringSchedule";
-import { seriesMoneySentence } from "@/lib/seriesMoneyCopy";
+import { recurringVisitDates, seriesHasFutureVisit } from "@/lib/recurringSchedule";
+import { seriesMoneySentence, seriesVisitPaidByHand } from "@/lib/seriesMoneyCopy";
 import { hasTaxableLine } from "@/lib/salesTax";
 
 /**
@@ -16,7 +16,8 @@ export function PostedJobSeriesControls({ job, userId }: { job: SeriesCardJob; u
   const visits = !job.parent_job_id && job.recurrence_days?.length && job.recurrence_weeks && job.date_needed
     ? recurringVisitDates(job.date_needed, job.recurrence_days, job.recurrence_weeks).length
     : 0;
-  const running = !job.series_ended_on && job.status !== "cancelled" && job.status !== "completed";
+  // JOB-523: visit 1 completing does not end the series; it runs while a later visit is still ahead.
+  const running = !job.series_ended_on && job.status !== "cancelled" && seriesHasFutureVisit(job);
   const budget = Number(job.budget ?? 0);
   const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) : null;
   return (
@@ -32,6 +33,7 @@ export function PostedJobSeriesControls({ job, userId }: { job: SeriesCardJob; u
           canEnd={!!job.recurring_helper_id && job.status !== "cancelled"}
           jobTitle={job.title}
           userId={userId}
+          paidByHand={seriesVisitPaidByHand(budget)}
         />
       )}
       {seriesMoney && (

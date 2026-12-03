@@ -8,7 +8,7 @@
 // @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const seriesMoney = visits > 1 && running && budget > 0 ? seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) : null; |   const seriesMoney = null;
 // JOBS-28: a taxable category's card adds "plus its sales tax" (charge-recurring-visits taxes each later visit).
 // @mutate src/pages/posts/PostedJobSeriesControls.tsx | seriesMoneySentence(budget, visits, hasTaxableLine(job.category)) | seriesMoneySentence(budget, visits)
-// @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const running = !job.series_ended_on && job.status !== "cancelled" && job.status !== "completed"; |   const running = true;
+// @mutate src/pages/posts/PostedJobSeriesControls.tsx |   const running = !job.series_ended_on && job.status !== "cancelled" && seriesHasFutureVisit(job); |   const running = true;
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
@@ -41,12 +41,18 @@ describe("A2-C36: the poster's series card says the budget is per visit and when
     expect(line()).toBeNull();
   });
 
-  it("an ended, cancelled or completed series has no charge ahead, so no line", () => {
-    for (const over of [{ series_ended_on: jobLocalDateISO(11) }, { status: "cancelled" }, { status: "completed" }]) {
+  // JOB-523 (audit 12-03): visit 1 completing (status 'completed') does not end the series; only its last date passing does.
+  it("an ended, cancelled or finished series has no charge ahead, so no line", () => {
+    for (const over of [{ series_ended_on: jobLocalDateISO(11) }, { status: "cancelled" }, { status: "completed", date_needed: jobLocalDateISO(-40) }]) {
       const { unmount } = render(<PostedJobSeriesControls job={{ ...series, ...over }} userId="p1" />);
       expect(line(), JSON.stringify(over)).toBeNull();
       unmount();
     }
+  });
+
+  it("JOB-523: a series whose first visit is done still has later visits charged, so the line stays", () => {
+    render(<PostedJobSeriesControls job={{ ...series, status: "completed" }} userId="p1" />);
+    expect(line()).toBe(SAID);
   });
 
   it("a one-off job has no line", () => {

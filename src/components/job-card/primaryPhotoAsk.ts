@@ -39,6 +39,18 @@ export function primaryPhotoAsk(args: {
  * tracking row knows: the caller asks only then). The owed after photo is that
  * step's primary on a one-Helpr job until it is taken.
  */
+/**
+ * FTU-0537 (audit 12-03): A CREW MEMBER'S OWED PHOTO IS THEIR ROW'S PRIMARY. primaryPhotoAsk gives a crew null (the
+ * job's photo columns belong to nobody on a crew), so a member whose photos were missing saw only "More", with the
+ * photo the status line asked for hidden inside it. This reads the member's OWN roster-row counts (HelperPhotoAsk's
+ * slot query), in the single-Helpr order: on site the Before; at work the After first, then a missing Before.
+ */
+export function crewPrimaryPhotoAsk(args: { step: PhotoStep; beforeCount: number; afterCount: number }): PhotoAsk | null {
+  if (args.step === "working") return args.afterCount === 0 ? "after" : args.beforeCount === 0 ? "before" : null;
+  if (args.step === "on_site") return args.beforeCount === 0 ? "before" : null;
+  return null;
+}
+
 export function afterPhotoIsThePrimary(job: Job): boolean {
   if (!photoProofRequired(job) || !job.helper_arrived_at) return false;
   return (

@@ -424,7 +424,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
           className="bg-premium-page pointer-events-none fixed inset-0 z-[100] flex items-center justify-center"
         >
           <img
-            src="/helpr-splash-icon.png"
+            src={darkTheme ? "/boot-h-dark.webp" : "/helpr-splash-icon.png"}
             alt=""
             /* `boot-h-mark` (src/index.css): the native splash's H, same size,
                same centre, full opacity. On a fresh start with App Lock on,

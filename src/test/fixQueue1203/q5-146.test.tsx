@@ -134,6 +134,14 @@ describe("Q5-146", () => {
       expect(code, f).toMatch(/darkTheme \? "\/boot-h-dark\.webp" : "\/helpr-splash-icon\.png"/);
     }
     const lock = blankComments(read("src/components/AppLockGate.tsx"));
+    // The privacy shield is its own cover (React's first paint on a locked
+    // fresh start): its img must swap too, not just the lock dialog's.
+    const shieldAt = lock.indexOf('data-app-lock="shield"');
+    expect(shieldAt).toBeGreaterThan(-1);
+    const shieldImg = lock.slice(shieldAt).match(/<img[\s\S]*?\/>/)?.[0] ?? "";
+    expect(shieldImg).toMatch(/src=\{darkTheme \? "\/boot-h-dark\.webp" : "\/helpr-splash-icon\.png"\}/);
+    expect(lock.match(/darkTheme \? "\/boot-h-dark\.webp"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(lock).not.toMatch(/src="\/helpr-splash-icon\.png"/);
     expect(lock).not.toMatch(/>\s*Louisiana Helpr is locked\s*</);
     expect(lock).not.toMatch(/Signed in as\{/);
     const update = blankComments(read("src/components/ForceUpdateGate.tsx"));
@@ -157,6 +165,10 @@ describe("Q5-146", () => {
     const update = blankComments(read("src/components/ForceUpdateGate.tsx"));
     expect(update).not.toMatch(/data version \$\{/);
     expect(update).toMatch(/t\("update\.diagnosis"/);
+    // The admin card describes the members' block screen by its title.
+    const card = read("src/components/admin/settings/MinSupportedBuildCard.tsx");
+    expect(card).toContain("“Update Louisiana Helpr to continue”");
+    expect(card).not.toContain("“Update Helpr to continue”");
   });
 
   it("FTU-1626: after 8 s on Loading… the page offers Still loading. and a Reload now button", () => {

@@ -202,4 +202,12 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.checkMyPayoutAccount": "Revisar mi cuenta de pagos",
   "mny.ps.cleared": "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar.",
   "mny.saleChecking": "Sale en cuanto Stripe termine de revisar su banco.",
+  "mny.h.tooShort": "Escriba unas palabras más (al menos 10 letras).",
+  "mny.pp.payAgain": "Pagar de nuevo",
+  "mny.pp.support": "Ayuda de Helpr",
+  "mny.tools.label": "Herramientas de dinero",
+  "mny.tools.taxPdf": "Descargar para impuestos (PDF)",
+  "mny.tools.csv": "Descargar pagos (CSV)",
+  "mny.tools.print": "Imprimir o guardar como PDF",
+  "mny.tools.payout": "Configuración de pagos",
 };

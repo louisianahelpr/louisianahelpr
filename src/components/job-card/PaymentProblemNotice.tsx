@@ -1,4 +1,7 @@
+import { Link } from "react-router-dom";
 import { MoneyNote } from "@/components/money/MoneyNote";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 import { PAYMENT_PROBLEM_COPY, cardPaymentProblem } from "@/lib/jobPaymentCardState";
 
 /**
@@ -9,7 +12,13 @@ import { PAYMENT_PROBLEM_COPY, cardPaymentProblem } from "@/lib/jobPaymentCardSt
  * are reading the same fact about the same job, so the copy never addresses
  * one role. Renders nothing when `cardPaymentProblem` finds none.
  */
-export function PaymentProblemNotice({ job }: { job: { payment_status?: string | null; status?: string | null } }) {
+export function PaymentProblemNotice({ job, posterJobId }: {
+  job: { payment_status?: string | null; status?: string | null };
+  /** FTU-0414: the poster's own job: a declined payment offers "Pay again" (the job page's Pay to post checkout), a
+   *  chargeback Helpr support. The Helpr's card passes none (the words stay the same on both sides). */
+  posterJobId?: string;
+}) {
+  const { t } = useLanguage();
   const problem = cardPaymentProblem(job);
   if (!problem) return null;
   const copy = PAYMENT_PROBLEM_COPY[problem];
@@ -27,6 +36,27 @@ export function PaymentProblemNotice({ job }: { job: { payment_status?: string |
         <p className="mt-0.5 text-ds-13 text-muted-foreground leading-snug">{copy.body}</p>
       </div>
       {copy.money ? <MoneyNote>{copy.money}</MoneyNote> : null}
+      {/* FTU-0414: one next step. A declined payment: the poster pays again (the same /post-job?rebook= checkout the
+          job page's "Pay to post" opens). A bank taking the payment back: Helpr support. */}
+      {problem === "failed" && posterJobId ? (
+        <Link
+          to={`/post-job?rebook=${encodeURIComponent(posterJobId)}`}
+          className="inline-flex items-center min-h-11 text-ds-14 font-semibold underline underline-offset-2"
+          style={{ color: "hsl(var(--primary))" }}
+          data-payment-problem-action="pay-again"
+        >
+          {t("mny.pp.payAgain")}
+        </Link>
+      ) : problem === "chargeback" && posterJobId ? (
+        <Link
+          to="/support"
+          className="inline-flex items-center min-h-11 text-ds-14 font-semibold underline underline-offset-2"
+          style={{ color: "hsl(var(--primary))" }}
+          data-payment-problem-action="support"
+        >
+          {t("mny.pp.support")}
+        </Link>
+      ) : null}
     </div>
   );
 }

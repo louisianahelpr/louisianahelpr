@@ -70,7 +70,7 @@ describe("EarningsForecastCard", () => {
       </Wrapper>,
     );
     // Projected: 90 (settled) + (90 - 2) = 178. Earned so far: 90, untouched.
-    await waitFor(() => expect(screen.getByText("$178")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("$178.00")).toBeInTheDocument());
     expect(screen.getByText(/Earned so far · \$90/)).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe("EarningsForecastCard", () => {
         <EarningsForecastCard helperId="helper-1" enabled={true} feeFallbackPercent={10} />
       </Wrapper>,
     );
-    await waitFor(() => expect(screen.getByText("$50")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("$50.00")).toBeInTheDocument());
     expect(screen.queryByText("$48")).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe("EarningsForecastCard", () => {
       </Wrapper>,
     );
     // Projected: (90 + 90) - 2 = 178. Earned so far: 90 - 2 = 88.
-    await waitFor(() => expect(screen.getByText("$178")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("$178.00")).toBeInTheDocument());
     expect(screen.getByText(/Earned so far · \$88/)).toBeInTheDocument();
   });
 
@@ -176,7 +176,7 @@ describe("EarningsForecastCard", () => {
       </Wrapper>,
     );
     await waitFor(() => {
-      expect(screen.getByText("$180")).toBeInTheDocument();
+      expect(screen.getByText("$180.00")).toBeInTheDocument();
     });
     expect(screen.getByText(/by Sunday/i)).toBeInTheDocument();
     expect(
@@ -214,7 +214,7 @@ describe("EarningsForecastCard", () => {
       </Wrapper>,
     );
     await waitFor(() => {
-      expect(screen.getByText("$180")).toBeInTheDocument();
+      expect(screen.getByText("$180.00")).toBeInTheDocument();
     });
     // 90 / 180 = 50%
     const bar = screen.getByRole("progressbar");

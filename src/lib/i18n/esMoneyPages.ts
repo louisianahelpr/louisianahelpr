@@ -196,4 +196,12 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.finishSetup": "Terminar la configuración de pagos",
   "mny.ps.fixBank": "Arregle su banco en Stripe",
   "mny.ins.sales": "Ventas de Declutter",
+  "mny.h.tooShort": "Escriba unas palabras más (al menos 10 letras).",
+  "mny.pp.payAgain": "Pagar de nuevo",
+  "mny.pp.support": "Ayuda de Helpr",
+  "mny.tools.label": "Herramientas de dinero",
+  "mny.tools.taxPdf": "Descargar para impuestos (PDF)",
+  "mny.tools.csv": "Descargar pagos (CSV)",
+  "mny.tools.print": "Imprimir o guardar como PDF",
+  "mny.tools.payout": "Configuración de pagos",
 };

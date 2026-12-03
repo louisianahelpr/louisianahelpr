@@ -129,7 +129,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     <Dialog open={open} onOpenChange={onClose}>
       {/* Area 03 L11 (design audit 11-18): the tip sheet has its close X, like every other sheet with a choice in it. */}
       <DialogContent keepClose>
-        <DialogHero moment title={first ? `Add a tip for ${first}?` : "Add a tip?"} />
+        <DialogHero moment title={takesTips === false ? `Tips aren't open for ${first || "this Helpr"} yet` : first ? `Add a tip for ${first}?` : "Add a tip?"} />
         {takesTips === false ? (
           <>
             <p className="font-sans text-ds-13 text-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>

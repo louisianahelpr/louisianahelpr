@@ -159,7 +159,7 @@ export function orderReceipts(
         lines,
         chargedCents: charged,
         refundedCents: Math.min(back, charged),
-        detailLink: { to: "/declutter?view=buying", label: "See the order" },
+        detailLink: { to: `/declutter?tab=buying&order=${encodeURIComponent(o.id)}`, label: "See the order" }, // FTU-0699: that order, not the whole Buying list
       };
     });
 }

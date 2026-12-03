@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { formatPriceFloor } from "@/lib/format";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { queryKeys } from "@/lib/queryKeys";
 import type { Database } from "@/integrations/supabase/types";
@@ -87,7 +86,8 @@ interface ForecastData {
   weekEnd: Date;
 }
 
-const formatUsd = (n: number) => "$" + formatPriceFloor(n);
+// FTU-1374: two decimals like every other amount on Money (formatCents); floored to the cent so it never overstates.
+const formatUsd = (n: number) => formatCents(Math.floor(n * 100 + 1e-6));
 
 interface EarningsForecastCardProps {
   helperId: string;

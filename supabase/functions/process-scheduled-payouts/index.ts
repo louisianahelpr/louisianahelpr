@@ -1347,7 +1347,7 @@ serve(async (req) => {
           user_id: helperId,
           job_id: job.id,
           title: PAYOUT_ACCOUNT_REQUIRED_TITLE,
-          message: `$${formatPayoutDollars(helperPayout)} from "${job.title}" is ready, but your payout account isn't set up yet. Add it in Profile → Payments.`,
+          message: `$${formatPayoutDollars(helperPayout)} from "${job.title}" is ready, but your payout account isn't set up yet. Tap to add your bank so we can send it.`,
           // User-facing and about money the helpr is owed — `financial_alerts`,
           // the category the prefs screen calls "Payments & Tips". As `warning`
           // it was gated by `system_alerts` instead.

@@ -213,6 +213,16 @@ export const enMoneyPages = {
   "mny.ps.fixBank": "Fix your bank on Stripe",
   // FTU-0673: More insights' bucket for paid Declutter sales.
   "mny.ins.sales": "Declutter sales",
+  // Fix queue 12-3 Q5-144: the Money help box's too-short hint, the payment-problem notice's actions,
+  // and the Money tools menu.
+  "mny.h.tooShort": "Type a few more words (at least 10 letters).",
+  "mny.pp.payAgain": "Pay again",
+  "mny.pp.support": "Helpr support",
+  "mny.tools.label": "Money tools",
+  "mny.tools.taxPdf": "Download for taxes (PDF)",
+  "mny.tools.csv": "Download payouts (CSV)",
+  "mny.tools.print": "Print or save as PDF",
+  "mny.tools.payout": "Payout settings",
 } as const;
 
 addEnglish(enMoneyPages);

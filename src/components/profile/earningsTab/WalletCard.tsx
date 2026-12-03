@@ -104,7 +104,8 @@ export function WalletCard({
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      {/* FTU-1378: no "$0.00 clearing soon" column; with nothing clearing, Available takes the full width. */}
+      <div className={pendingTotal > 0 ? "grid grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <Banknote className="w-3 h-3 text-primary" />
@@ -136,7 +137,8 @@ export function WalletCard({
             </p>
           )}
         </div>
-        <div className="border-l border-border/40 pl-4">
+        {pendingTotal > 0 && (
+        <div className="border-l border-border/40 pl-4" data-wallet-pending="">
           <div className="flex items-center gap-1.5 mb-1">
             {/* Audit 11-30 #93: a clock, not a spinner (Loader2 read as "still loading"). */}
             <Clock className="w-3 h-3" style={{ color: "hsl(var(--olivewood) / 0.8)" }} aria-hidden />
@@ -150,6 +152,7 @@ export function WalletCard({
             {t("mny.w.clearing")}
           </p>
         </div>
+        )}
       </div>
 
       {/* THE "Released, on its way" ROW MOVED TO <EarningsSummaryCard /> on

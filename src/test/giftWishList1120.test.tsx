@@ -470,7 +470,7 @@ describe("security review 2026-11-20 (findings 2, 3, 6) and the UX audit fixes",
   it("M7: gifts the guides no longer carry are counted on a shared list, never silently dropped", async () => {
     getSharedList.mockResolvedValue({ name: "L", items: [{ g: g().slug, i: id(0) }, { g: "her", i: "gone00" }, { g: "her", i: "gone01" }] });
     const view = renderAt("/gift-guides/list/abc123defghi");
-    await waitFor(() => expect(view.container.querySelector("[data-gift-wish-missing]")?.textContent).toBe(WISH.missing(2)));
+    await waitFor(() => expect(view.container.querySelector("[data-gift-wish-missing]")?.textContent).toBe(WISH.sharedMissingGifts(2)));
     // The sender's name is the title, under a line that says it is someone's own list (security review #4).
     expect(view.container.querySelector("[data-gift-shared-lead]")?.textContent).toBe(WISH.sharedLead);
     expect(document.title).toBe("L — Helpr");

@@ -28,6 +28,7 @@ import type { EarningsTabProps } from "@/components/profile/earningsTab/types";
 import {
   completedWithin,
   firstPayoutFeeDueFrom,
+  formatCents,
   earnedDollarsWithLedger,
   isEarnedJob,
   paidOutDollars,
@@ -442,7 +443,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               2026-10-08: "remove payout", "delete sent to your bank"). */}
           {feeDue > 0 && (
             <p className="text-ds-12 px-1" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              {t("mny.feeDue", { amount: `$${feeDue % 1 === 0 ? feeDue : feeDue.toFixed(2)}` })}
+              {t("mny.feeDue", { amount: formatCents(Math.round(feeDue * 100)) })}
             </p>
           )}
 

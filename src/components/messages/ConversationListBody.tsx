@@ -143,9 +143,15 @@ export function ConversationListBody({
                 body={mainEmptyBody}
                 bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
                 action={
-                  <BarkPillButton onClick={() => navigate("/jobs")}>
-                    {t("chat.browseJobs")}
-                  </BarkPillButton>
+                  // JOB-546: post a job first, browse jobs beside it (never one role only).
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <BarkPillButton onClick={() => navigate("/post-job")}>
+                      {t("chat.postJob")}
+                    </BarkPillButton>
+                    <BarkPillButton variant="outline" onClick={() => navigate("/jobs")}>
+                      {t("chat.browseJobs")}
+                    </BarkPillButton>
+                  </div>
                 }
               />
               </InboxLeadOr>

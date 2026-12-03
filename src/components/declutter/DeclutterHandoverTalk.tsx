@@ -27,6 +27,7 @@ import {
   addHandover,
   fetchHandoverTalk,
   fetchMyOpenHandoverTalks,
+  fetchTalkItemPhoto,
   fetchTalkItems,
   openHandoverTalk,
   sendHandoverMessage,
@@ -34,6 +35,9 @@ import {
 import { talkTime } from "@/lib/declutter/talkTime";
 import { focusSheetItself } from "./focusSheetItself";
 import { Textarea } from "@/components/ui/textarea";
+import { FallbackImg } from "./FallbackImg";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enChatParts";
 
 // AUD31-12: the weekday alone only within 6 days; older lines carry their date.
 const when = (iso: string) => talkTime(iso);
@@ -85,8 +89,8 @@ export function SellerTalks() {
   const mine = (talks.data ?? []).filter((t) => t.seller_id === user?.id);
   if (mine.length === 0) return null;
   return (
-    <section className="space-y-2" aria-label="Buyers who want to agree a handover">
-      <h2 className="text-base font-semibold">Agree a handover</h2>
+    <section className="space-y-2" aria-label={tr("cp.ht.sellerHeading")}>
+      <h2 className="text-base font-semibold">{tr("cp.ht.sellerHeading")}</h2>
       <ul className="space-y-3">
         {mine.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
@@ -135,11 +139,34 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
   const iAmSeller = !!t && t.seller_id === user?.id;
   const other = iAmSeller ? "buyer" : "seller";
   const ended = !!t && (t.closed_at !== null || new Date(t.expires_at).getTime() <= Date.now());
+  // FTU-0821: say which item this is about, with its photo (the same read AddPorchPickup makes, one request).
+  const items = useQuery({
+    queryKey: ["declutter", "handover-talk-items", t?.seller_id, t?.buyer_id] as const,
+    queryFn: () => fetchTalkItems(t!.seller_id, t!.buyer_id),
+    enabled: !!t,
+  });
+  const firstItem = items.data?.[0] ?? null;
+  const photo = useQuery({
+    queryKey: ["declutter", "handover-talk-item-photo", firstItem?.item_id] as const,
+    queryFn: () => fetchTalkItemPhoto(firstItem!.item_id),
+    enabled: !!firstItem,
+  });
+  const moreItems = (items.data?.length ?? 0) - 1;
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-handover-talk="">
-        <SheetHero title="Agree the handover" />
+        <SheetHero title={tr("cp.ht.title")} />
+        {firstItem && (
+          <div className="mt-1 flex items-center gap-3" data-handover-talk-head="">
+            {photo.data && <FallbackImg src={photo.data} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-photo-empty object-cover" data-handover-talk-photo="" />}
+            <p className="min-w-0 break-words text-ds-14 text-muted-foreground" data-handover-talk-item="">
+              {moreItems > 0
+                ? tr("cp.ht.aboutMore", { title: firstItem.title, n: moreItems })
+                : tr("cp.ot.about", { title: firstItem.title })}
+            </p>
+          </div>
+        )}
         {talk.isError ? (
           <ErrorState variant="inline" title="We couldn't load this chat." body={declutterErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending ? (
@@ -153,7 +180,7 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
               {ended ? " This chat has ended." : ` It's open until ${when(t.expires_at)}.`}
             </p>
             <ol className="space-y-2" aria-label="Messages">
-              {talk.data!.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">No messages yet. Say which way could work for you.</li>}
+              {talk.data!.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">{tr("cp.ht.empty")}</li>}
               {talk.data!.messages.map((m) => {
                 const mine = m.sender_id === user?.id;
                 return (

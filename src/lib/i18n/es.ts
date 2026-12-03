@@ -846,4 +846,7 @@ export const es: Record<MsgKey, string> = {
   "jobs.linkJobLoadFailed": "No pudimos abrir ese trabajo. Revise su conexión e intente de nuevo.",
   "postJob.ret.bankTabTitle": "Pago bancario en camino | Helpr",
   "postJob.gift.useHere": "Usarla en este trabajo",
+  "chat.emptyBody": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí.",
+  "chat.emptyBodyDeclutter": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí. Los chats sobre artículos de Declutter también aparecen aquí.",
+  "chat.postJob": "Publicar un trabajo",
 };

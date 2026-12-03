@@ -237,4 +237,10 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.pin": "Fijar",
   "msg.unpin": "Quitar de fijadas",
   "msg.dc.show": "Mostrar",
+  "msg.closed.notice": "Este chat se cerró 24 horas después de terminar el trabajo. Todavía puede leer todo aquí. ¿Necesita ayuda con este trabajo? Abra el trabajo y toque el ícono de ayuda arriba.",
+  "msg.closed.viewJob": "Ver trabajo",
+  "msg.closes.inHours": "Este chat se cierra en {n} h, 24 horas después de terminar el trabajo.",
+  "msg.closes.soon": "Este chat se cierra en menos de una hora, 24 horas después de terminar el trabajo.",
+  "msg.offer.askNamed": "Escribirle a {name}",
+  "msg.offer.ask": "Hacer una pregunta primero",
 };

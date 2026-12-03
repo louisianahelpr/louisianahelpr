@@ -54,6 +54,7 @@ vi.mock("@/lib/declutter/handoverTalk", () => ({
     state.sent.push(body);
     return "m9";
   },
+  fetchTalkItemPhoto: async () => null,
   fetchTalkItems: async () => { state.itemsAsked += 1; return [
     { item_id: "i1", title: "Lamp", handovers: ["meetup"], price_cents: 1000 },
     { item_id: "i2", title: "Rug", handovers: ["porch", "meetup"], price_cents: 2000 },
@@ -123,8 +124,9 @@ describe("the handover chat", () => {
   it("only the seller is offered Add porch pickup, on the items without it", async () => {
     show();
     await screen.findByText("No spot near me. Porch?");
-    // The buyer's chat never even asks for the items (the panel is the seller's), so no button can follow.
-    expect(state.itemsAsked).toBe(0);
+    // FTU-0821: the buyer's chat reads the items only to name them in its head ("About …"); the porch panel is the
+    // seller's, so no button follows.
+    expect(await screen.findByText("About \u201cLamp\u201d and 1 more")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add porch pickup/ })).toBeNull();
     state.me = SELLER;
     show("/declutter?tab=selling&talk=t1");

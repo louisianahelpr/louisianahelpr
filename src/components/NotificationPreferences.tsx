@@ -104,7 +104,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
       }
       setUserId(user.id);
       // Independent reads, fired together (sequential awaits caused the long blank before the toggles hydrated).
-      const [tokenRead, { data, error }, consentRead] = await Promise.all([
+      const [tokenRead, { data, error }, consentRead, webSubRead] = await Promise.all([
         // Push tokens count — head:true so we only get the count, not rows.
         supabase
           .from("push_tokens")
@@ -120,14 +120,19 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
           .select("marketing_consent")
           .eq("user_id", user.id)
           .maybeSingle(),
+        // JOB-543: browser push lives in push_subscriptions, and send-push-notification sends there too.
+        supabase
+          .from("push_subscriptions")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", user.id),
       ]);
       if (cancelled) return;
       // Q2321: a failed count read is "don't know", not zero devices.
-      if (tokenRead.error) {
-        console.error("[NotificationPreferences] failed to count registered devices:", tokenRead.error);
+      if (tokenRead.error || webSubRead.error) {
+        console.error("[NotificationPreferences] failed to count registered devices:", tokenRead.error ?? webSubRead.error);
         setPushTokenCount(null);
       } else {
-        setPushTokenCount(tokenRead.count ?? 0);
+        setPushTokenCount((tokenRead.count ?? 0) + (webSubRead.count ?? 0));
       }
       // Display only: a failed read shows a never-chosen Promotions switch off; pressing it writes the member's ON. Logged.
       if (consentRead.error) {

@@ -16,6 +16,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { pickupDays, porchWindowDays, windowsSummary } from "@/lib/declutter/pickupSlots";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 /**
  * Day chips, then that day's time chips. `onPick` gets the slot's ISO start (null while none is chosen).
@@ -70,6 +72,11 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   if (q.isError) return <ErrorState variant="inline" title="We couldn't load the seller's pickup times." body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading the seller's pickup times…</p>;
   if (q.data === null) return <>{fallback}{actions}</>;
+  // DEC-182: the seller moving their own booking with none of their times open before the buyer's deadline keeps
+  // the free picker (their one move is never lost), under a line saying why.
+  if (days.length === 0 && own && !taskId) {
+    return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{t("dbk.noOwnTimes")}</p>{fallback}{actions}</div>;
+  }
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
       ? "None of the seller's pickup times are open before this delivery's deadline."
@@ -78,7 +85,9 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];
   return (
     <div className="space-y-2" data-testid="declutter-slot-picker">
-      <p className="text-xs text-muted-foreground">{own ? "Your pickup times" : "The seller's pickup times"}: {windowsSummary(q.data?.windows ?? [])}</p>
+      <p className="text-xs text-muted-foreground">{own ? "Your pickup times" : "The seller's pickup times"}: {windowsSummary(q.data?.windows ?? [])}
+        {/* DEC-182: the seller sees the buyer's 7-day deadline their move must beat. */}
+        {own && !taskId && q.data?.latestPickupAt ? ` · ${t("dbk.before", { by: formatDeadline(q.data.latestPickupAt) })}` : null}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Pickup day">
         {days.map((d) => (
           <Chip key={d.ymd} on={d.ymd === chosenDay.ymd} onClick={() => { setDayPick(d.ymd); onPick(null); }}>{d.label}</Chip>
@@ -127,4 +136,9 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true }: { 
       </>} />
     </div>
   );
+}
+
+/** DEC-182: "Tue, Dec 8, 3:00 PM", the buyer's pickup deadline on the seller's move. */
+export function formatDeadline(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }

@@ -369,6 +369,8 @@ export const enAccount = {
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
   "ref.cashedOut": "${amount} is on its way to your bank.",
+  // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
+  "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
 } as const;
 
 addEnglish(enAccount);

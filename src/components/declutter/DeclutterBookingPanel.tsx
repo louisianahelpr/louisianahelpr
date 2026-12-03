@@ -11,8 +11,7 @@ import { DateTimeField } from "@/components/DateTimeField";
 import { bookPickup, type MyBooking } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { BookedTimeLine, usePorchWindowWords } from "./DeclutterBookedTimeLine";
-import { FoldedTimePicker } from "./DeclutterFoldedTime";
-import { PickupSlotPicker } from "./DeclutterPickupWindows";
+import { PickupSlotPicker, formatDeadline } from "./DeclutterPickupWindows";
 import { invalidate, localInputToIso, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -21,7 +20,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   useLanguage();
   const qc = useQueryClient();
   const [value, setValue] = useState("");
-  // Deep audit #2: the buyer picks from the seller's own times (day + time chips); the seller's one move stays free.
+  // Deep audit #2: the buyer picks from the seller's own times (day + time chips); DEC-182: so does the seller's move.
   const [slot, setSlot] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);
   const book = useMutation({
@@ -33,7 +32,15 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
       setMoving(false);
       invalidate(qc, order.orderId);
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => {
+      // DEC-182: the seller's refused move gets the seller's sentence (the deadline is the buyer's), not the buyer's.
+      if (order.side === "seller" && (err as { message?: unknown } | null)?.message === "invalid_slot") {
+        const by = qc.getQueryData<{ latestPickupAt: string | null } | null>(["declutter", "order-pickup-windows", order.orderId])?.latestPickupAt;
+        toast.error(by ? t("dbk.sellerBadSlot", { by: formatDeadline(by) }) : t("dbk.sellerBadSlotNoDate"));
+        return;
+      }
+      toast.error(declutterErrorMessage(err));
+    },
   });
   const booked = booking?.slot_start;
   const movedAlready = !!booked && ((order.side === "buyer" ? booking?.buyer_reschedules : booking?.seller_reschedules) ?? 0) >= 1;
@@ -67,13 +74,14 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
       {/* Each side moves a booked time once (deep audit #25: "Move it" was still offered after the move was used). */}
       {movedAlready ? (
         <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
-      ) : booked && order.side === "seller" ? (
+      ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? (
         // Night audit sold states #3: once the booked time has started the seller's next step is "Picked up" or
         // "They didn't show", so "Move the pickup" goes.
-        // Deep audit #32: folded behind one button, so a booked card is not two full pickers deep at 390.
-        Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker id={id} openLabel={meet ? t("dbk.moveMeet") : t("dbk.movePickup")} title={t("dbk.moveOnce")} fieldLabel={meet ? t("dbk.newMeetTime") : t("dbk.newPickupTime")}
-          confirmLabel={t("dbk.move")} pending={book.isPending} onConfirm={(iso) => book.mutate(iso)} />
+        null
       ) : booked && !moving ? (
+        // Deep audit #32: folded behind one button, so a booked card is not two full pickers deep at 390.
+        // DEC-182: the seller's move opens their OWN times as chips (with the buyer's deadline), like the buyer's, and
+        // stays open until the server answers (onSuccess closes it), never a free 2 AM box that closes on tap.
         // The buyer's move folds the same way (#32), and opens the seller's own times (#2).
         <Button type="button" variant="outline" size="sm" aria-expanded={false} disabled={book.isPending} onClick={() => setMoving(true)}>{meet ? t("dbk.moveMeet") : t("dbk.movePickup")}</Button>
       ) : (
@@ -84,6 +92,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
         {/* Deep audit 11-22 #48: a first booking's Book rides in the picker's `actions`, so no dead "Book" shows when no
             times are open. A move keeps its row outside: its Cancel is the way out of the picker even with no times. */}
         <PickupSlotPicker orderId={order.orderId} value={slot} onPick={setSlot} noTimes={booked ? null : noTimes} porch={porch}
+          own={order.side === "seller"} current={order.side === "seller" ? booked ?? null : null}
           fallback={<DateTimeField id={id} label={booked ? t("dbk.newPickupTime") : t("dbk.pickupTime")} value={value} onChange={setValue} />}
           actions={booked ? null : buttons} />
         {booked && buttons}

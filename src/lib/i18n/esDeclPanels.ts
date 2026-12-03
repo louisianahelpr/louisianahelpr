@@ -515,4 +515,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.finishesBy": "se cierra sola el {when}",
   "dbuy.end.paidLate": "Pagó después de que terminó la reserva, así que {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
   "dbuy.end.paidCalledOff": "El vendedor canceló la venta. {amount} vuelve a su tarjeta. Aparece en 5 a 10 días hábiles.",
+  "dbk.sellerBadSlot": "Elija una hora antes del plazo de 7 días del comprador para recoger ({by}).",
+  "dbk.sellerBadSlotNoDate": "Elija una hora antes del plazo de 7 días del comprador para recoger.",
+  "dbk.before": "antes del {by}",
+  "dbk.noOwnTimes": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador. Elija otra hora abajo.",
 };

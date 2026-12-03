@@ -410,6 +410,11 @@ export const enDeclBuy = {
   // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
   "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
   "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
+  // DEC-182: the seller's own move. The server refuses a time past the buyer's 7-day deadline (invalid_slot).
+  "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
+  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
+  "dbk.before": "before {by}",
+  "dbk.noOwnTimes": "None of your pickup times are open before the buyer's deadline. Pick another time below.",
 } as const;
 
 addEnglish(enDeclBuy);

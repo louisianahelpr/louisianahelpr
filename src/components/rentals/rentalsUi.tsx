@@ -6,13 +6,14 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { Link } from "react-router-dom";
 import { KeyRound } from "lucide-react";
-import NotFound from "@/pages/info/NotFound";
+import AppPage from "@/components/AppPage";
+import "@/lib/i18n/enSections";
 import { Button } from "@/components/ui/button";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 
 /**
- * Every Rentals page renders the 404 (the section's own root /rentals: "Opens soon", below) unless the hidden 'rentals' switch is on
+ * Every Rentals page renders "Coming soon" (the section's root in its section frame, a sub-screen under its own title) unless the hidden 'rentals' switch is on
  * for the member (the DeclutterGate pattern). While the server's answer is
  * loading it renders the screen's own `skeleton` (RentalsSkeletons.tsx: the
  * page's real AppPage shell and title), never a
@@ -20,14 +21,28 @@ import { SectionScreen } from "@/components/sections/SectionScreen";
  * regardless (require_feature in every rentals_* RPC); this only keeps the
  * screens hidden.
  */
-export function RentalsGate({ children, skeleton, sectionRoot = false }: { children: ReactNode; skeleton: ReactNode; sectionRoot?: boolean }) {
+export function RentalsGate({ children, skeleton, sectionRoot = false, title = "Homes", backTo = "/rentals", invite = false }: {
+  children: ReactNode; skeleton: ReactNode; sectionRoot?: boolean;
+  /** FTU-0899: a sub-screen's own title and back link, kept on its "Coming soon" screen (the ShopsGate Q2005 pattern). */
+  title?: string; backTo?: string;
+  /** FTU-0899: the tenant invite link gets words written for the tenant a landlord sent it to. */
+  invite?: boolean;
+}) {
   const enabled = useFeature("rentals");
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();
   if (enabled) return <>{children}</>;
   const settled = isReady && (!user || featureSwitchSettled(qc, "rentals", user.id));
   if (!settled) return <>{skeleton}</>;
-  return sectionRoot ? <HomesOpensSoon /> : <NotFound />;
+  if (sectionRoot) return <HomesOpensSoon />;
+  // FTU-0899 (first-time user audit 12-03): an invite, listing or repair link opened by a member Homes is closed to
+  // keeps the page's own title and back link over the same "Coming soon", never a bare "Page not found" that says
+  // the link "may be old" (ShopsGate does this on every Shops sub-route, Q2005).
+  return (
+    <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}>
+      <HomesComingSoon body={invite ? t("homes.gate.inviteBody") : HOMES_OPENS_SOON_BODY} />
+    </AppPage>
+  );
 }
 
 /** The words a member sees on the Homes tab while Homes has not opened to them. */
@@ -40,19 +55,26 @@ export const HOMES_OPENS_SOON_BODY = "Homes opens here soon. Until then, hire he
  * Create sheet and Settings use (owner's UI audit 11-09, F139; it said "Opens soon").
  */
 function HomesOpensSoon() {
+  // FTU-0898: no "+ Add a property" in the bar: for a member Homes is closed to it only reloaded this screen.
   return (
-    <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
-      <BrowseEmptyState
-        icon={KeyRound}
-        title="Coming soon"
-        body={HOMES_OPENS_SOON_BODY}
-        action={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/home">{t("nav.goHome")}</Link>
-          </Button>
-        }
-      />
+    <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}>
+      <HomesComingSoon body={HOMES_OPENS_SOON_BODY} />
     </SectionScreen>
+  );
+}
+
+function HomesComingSoon({ body }: { body: string }) {
+  return (
+    <BrowseEmptyState
+      icon={KeyRound}
+      title="Coming soon"
+      body={body}
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link to="/home">{t("nav.goHome")}</Link>
+        </Button>
+      }
+    />
   );
 }
 

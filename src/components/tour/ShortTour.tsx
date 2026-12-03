@@ -62,7 +62,7 @@ export function tourSteps(picks: Pick[], declutterOpen: boolean, desktop = false
     { target: "home", text: "Home shows what needs you, and what's new near you" },
     ...sections,
     { target: "create", text: create },
-    { target: "messages", text: desktop ? "Chats live here. Money and settings are under You" : "Chats live up here. Money and settings are under your photo" },
+    { target: "messages", text: desktop ? "Chats live here. Money and settings are under You" : "Chats live up here. Money and settings are under You (tap your photo)" },
   ];
 }
 

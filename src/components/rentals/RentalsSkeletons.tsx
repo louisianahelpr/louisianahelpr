@@ -36,10 +36,11 @@ import { LISTING_GRID, ListingCardBone } from "./listings/listingBones";
  */
 export function RentalsHomeSkeleton() {
   const desktop = useIsWebDesktop();
-  // Phone (owner 11-08, the Vinted header): the search row's bone sits in the bar; no tabs bone (they live in My Homes).
+  // Phone (owner 11-08, the Vinted header): the search row's bone sits in the bar. The tabs row's bone shows on every
+  // width (V-482: the phone draws the Browse | Renting | Owning row too).
   return (
     <SectionScreen section="homes" title="Homes" search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
-      tabs={desktop ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : undefined}>
+      tabs={<Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />}>
       <div className="space-y-4" role="status" aria-label="Loading Homes">
         <div className="space-y-4">
           {desktop && <Skeleton className="h-10 w-full rounded-full" aria-hidden />}

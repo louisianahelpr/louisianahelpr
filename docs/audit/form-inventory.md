@@ -328,7 +328,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx` | input×2, date/calendar×2 | date, time |  | apply-time-question · apply-time-window · apply-time-yes · apply-time-suggest · apply-time-date · apply-time-time |
+| `src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx` | input×2, date/calendar×2 | date, time |  | apply-time-question · apply-time-window · apply-time-yes · apply-time-suggest · apply-time-date · apply-time-time · apply-time-problem |
 
 ## /jobs, /admin/preview/job, /jobs/:id
 

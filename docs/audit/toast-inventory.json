@@ -4696,7 +4696,7 @@
     },
     {
       "file": "src/components/dashboard/applyConfirmDialog/ApplyBody.tsx",
-      "line": 263,
+      "line": 277,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -15771,7 +15771,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 126,
+      "line": 128,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15781,7 +15781,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 278,
+      "line": 280,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -15791,7 +15791,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 307,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15801,7 +15801,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 312,
+      "line": 314,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -15811,7 +15811,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 318,
+      "line": 320,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15821,7 +15821,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 325,
+      "line": 327,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15831,7 +15831,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 336,
+      "line": 338,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -15855,7 +15855,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 486,
+      "line": 491,
       "kind": "toast.loading",
       "title": {
         "form": "literal",

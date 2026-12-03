@@ -117,3 +117,33 @@ export function normalizeShopLink(kind: ShopLinkKind, raw: string | null | undef
   if (check !== null && /[0-9]([ ._()-]*[0-9]){6,}/.test(check)) return fail("link_has_phone");
   return { ok: true, url: out };
 }
+
+/** A shop's three links as the server stores them (shops_get_shop / shops_public_shop 'links'; null = no link). */
+export type ShopLinks = Record<ShopLinkKind, string | null>;
+
+const CANONICAL: Record<ShopLinkKind, RegExp> = {
+  instagram: /^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]{1,30}$/,
+  facebook: /^https:\/\/www\.facebook\.com\/(?:[A-Za-z0-9.-]{5,50}|profile\.php\?id=[0-9]{5,20}|people\/[A-Za-z0-9._-]{1,80}\/[0-9]{5,20})$/,
+  tiktok: /^https:\/\/www\.tiktok\.com\/@[A-Za-z0-9._]{2,24}$/,
+};
+
+/**
+ * The link a shop page may open: the stored value only when it is exactly the canonical https shape
+ * shop_link_normalize writes for that box (the column CHECKs hold the same prefixes), else null. A second line of
+ * defence so a value that somehow is not one of ours (a javascript: or another host) is never bound to an href.
+ */
+export function safeShopLinkHref(kind: ShopLinkKind, url: string | null | undefined): string | null {
+  return typeof url === "string" && CANONICAL[kind].test(url) ? url : null;
+}
+
+/**
+ * What the edit box shows for a stored link, in the short form the placeholders teach ("@yourshop",
+ * "facebook.com/yourshop"). normalizeShopLink turns each one back into the same stored link.
+ */
+export function shopLinkForBox(kind: ShopLinkKind, url: string | null | undefined): string {
+  const safe = safeShopLinkHref(kind, url);
+  if (!safe) return url ?? "";
+  if (kind === "instagram") return `@${safe.slice("https://www.instagram.com/".length)}`;
+  if (kind === "tiktok") return safe.slice("https://www.tiktok.com/".length);
+  return safe.slice("https://www.".length);
+}

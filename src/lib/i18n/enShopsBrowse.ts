@@ -248,6 +248,26 @@ export const enShopsBrowse = {
   // Social pages (12-03): the shop text and FAQ refusal tails (errors.ts swaps them after the server's reason).
   "shb.err.shopTextSocialPages": "Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.",
   "shb.err.faqSocialPages": "Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.",
+  // Social pages (12-03, slice L2): the edit section (ShopSocialPagesFields) and the shop page's row (ShopSocialRow).
+  // Never the word "Follow": the shop's in-app Follow button already uses it. No website box (owner Q3 no).
+  "shb.social.title": "Social pages",
+  "shb.social.help": "Add your shop's Instagram, Facebook or TikTok so people can find you there. Phone numbers and emails still stay off your shop.",
+  "shb.social.instagram": "Instagram",
+  "shb.social.facebook": "Facebook",
+  "shb.social.tiktok": "TikTok",
+  "shb.social.phInstagram": "@yourshop",
+  "shb.social.phFacebook": "facebook.com/yourshop",
+  "shb.social.phTiktok": "@yourshop",
+  "shb.social.findUs": "Find us on",
+  "shb.social.saved": "Social pages saved",
+  "shb.social.err.badInstagram": "That doesn't look like an Instagram profile.",
+  "shb.social.err.badFacebook": "That doesn't look like a Facebook profile.",
+  "shb.social.err.badTiktok": "That doesn't look like a TikTok profile.",
+  "shb.social.err.httpsOnly": "Use the full https:// link.",
+  "shb.social.err.shortener": "Short links like bit.ly can't be used. Paste the full link.",
+  "shb.social.err.hub": "Link pages like Linktree can't be used. Paste your own profile link.",
+  "shb.social.err.contact": "Links can't have phone numbers or emails in them.",
+  "shb.social.err.tooLong": "Keep links under 200 characters.",
 } as const;
 
 addEnglish(enShopsBrowse);

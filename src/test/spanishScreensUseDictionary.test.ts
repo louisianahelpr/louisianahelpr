@@ -144,6 +144,9 @@ const CONVERTED = [
   "src/components/shops/PublicShopView.tsx",
   // Area 07 pass 2: the shop owner's dashboard, its Products and its settings (the option words themselves come from
   // orders.ts / handover.ts, which PR #4702 rewrites; ShopHandoverModePicker also holds the buyer's HandoverModeNote).
+  // Social pages (12-03, L2): the edit section's boxes and the shop page's "Find us on" row (shb.social.*).
+  "src/components/shops/ShopSocialPagesFields.tsx",
+  "src/components/shops/ShopSocialRow.tsx",
   "src/components/shops/ShopDashboardView.tsx",
   "src/components/shops/ShopDashboardProducts.tsx",
   // Polish 12-02 (audit 12-01 #190 slice): the Shops page titles. (ShopItemsList keeps its pinned "Loading items"
@@ -185,6 +188,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
+  // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.
+  "src/components/shops/ShopSocialRow.tsx": ["ShopSocialRow.openInApp"],
   // The keyboard key name the price box listens for; never shown.
   "src/components/declutter/DeclutterBunchRow.tsx": ["Enter"],
   // Placeholder values postProblems feeds formProblem while the AI is still writing; never shown.

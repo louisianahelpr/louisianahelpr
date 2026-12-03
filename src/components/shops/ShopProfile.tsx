@@ -20,6 +20,8 @@ import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import type { ShopLinks } from "@/lib/shops/links";
+import { ShopSocialRow } from "./ShopSocialRow";
 
 /** A member's read carries storage paths; the public read carries ids only (publicPhotoUrl). */
 type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
@@ -62,6 +64,21 @@ export function ShopCard({ id, title, children, action }: { id: string; title: s
       </div>
       {children}
     </section>
+  );
+}
+
+/**
+ * The about card, with the shop's "Find us on" row below the text (Social pages, 12-03 L2). Shown when the shop has
+ * about text or at least one link; ShopView and PublicShopView both use it so the two pages never drift apart.
+ */
+export function ShopAboutCard({ title, about, links }: { title: string; about: string; links?: Partial<ShopLinks> | null }) {
+  const anyLink = !!links && Object.values(links).some(Boolean);
+  if (!about && !anyLink) return null;
+  return (
+    <ShopCard id="shop-about" title={title}>
+      {about ? <p className="text-ds-13 whitespace-pre-line break-words">{about}</p> : null}
+      <ShopSocialRow links={links} />
+    </ShopCard>
   );
 }
 

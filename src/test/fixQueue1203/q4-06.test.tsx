@@ -212,20 +212,20 @@ describe("Q4-06 Browse sheet viewer state", () => {
 });
 
 describe("Q4-06 suggested time", () => {
-  // 10:00 AM in Louisiana (CST, UTC-6) on 2026-12-03.
-  const now = new Date("2026-12-03T16:00:00Z");
-  const job = { date_needed: "2026-12-05", start_time: "09:00:00" };
+  // 10:00 AM in Louisiana (CST, UTC-6) on 2099-01-08 (far future: jobDayFixtureTimezone refuses a present-era job day).
+  const now = new Date("2099-01-08T16:00:00Z");
+  const job = { date_needed: "2099-01-10", start_time: "09:00:00" };
   it("JOB-144 (JOB-135 client half): the job's own time and a time under 2 hours away are caught before Apply", () => {
-    expect(suggestionProblem(job, { date: "2026-12-05", time: "09:00" }, now)).toBe("same_as_job");
-    expect(suggestionProblem(job, { date: "2026-12-05", time: null }, now)).toBe("same_as_job");
-    expect(suggestionProblem(job, { date: "2026-12-05", time: "13:00" }, now)).toBeNull();
-    expect(suggestionProblem(job, { date: "2026-12-03", time: "11:30" }, now)).toBe("too_soon");
-    expect(suggestionProblem(job, { date: "2026-12-03", time: "08:00" }, now)).toBe("too_soon");
-    expect(suggestionProblem(job, { date: "2026-12-02", time: "15:00" }, now)).toBe("too_soon");
-    expect(suggestionProblem(job, { date: "2026-12-03", time: "12:30" }, now)).toBeNull();
+    expect(suggestionProblem(job, { date: "2099-01-10", time: "09:00" }, now)).toBe("same_as_job");
+    expect(suggestionProblem(job, { date: "2099-01-10", time: null }, now)).toBe("same_as_job");
+    expect(suggestionProblem(job, { date: "2099-01-10", time: "13:00" }, now)).toBeNull();
+    expect(suggestionProblem(job, { date: "2099-01-08", time: "11:30" }, now)).toBe("too_soon");
+    expect(suggestionProblem(job, { date: "2099-01-08", time: "08:00" }, now)).toBe("too_soon");
+    expect(suggestionProblem(job, { date: "2099-01-07", time: "15:00" }, now)).toBe("too_soon");
+    expect(suggestionProblem(job, { date: "2099-01-08", time: "12:30" }, now)).toBeNull();
     expect(suggestionProblem(job, null, now)).toBeNull();
-    expect(suggestionMinTime("2026-12-03", now)).toBe("12:00");
-    expect(suggestionMinTime("2026-12-04", now)).toBeNull();
+    expect(suggestionMinTime("2099-01-08", now)).toBe("12:00");
+    expect(suggestionMinTime("2099-01-09", now)).toBeNull();
   });
 
   function Sheet({ start, onApply }: { start: ApplyTimeSuggestion | null; onApply: () => void }) {

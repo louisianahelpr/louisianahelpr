@@ -14,6 +14,9 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ isAdmin: false, user: null }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// FTU-0600: the payout reserve is drawn only while payout setup is offered (the real slot draws nothing otherwise).
+const payout = vi.hoisted(() => ({ paused: false }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => payout.paused }));
 
 /**
  * /profile's FIRST FRAME HAS WORDS IN IT (Q1173, the owner's data-aware
@@ -43,6 +46,17 @@ describe("the Profile landing skeleton draws what is known before data (Q1173)",
   it("paints the landing's real title as the page's h1", () => {
     renderSkeleton();
     expect(screen.getByRole("heading", { level: 1, name: PROFILE_PAGE_TITLE })).toBeTruthy();
+  });
+
+  it("FTU-0600: no payout reserve while payout setup is paused, so nothing flashes and collapses", () => {
+    payout.paused = true;
+    try {
+      const { container } = renderSkeleton();
+      expect(container.querySelectorAll("[data-payout-copy]").length).toBe(0);
+      expect(container.querySelectorAll("button").length).toBe(YOU_ROWS.length);
+    } finally {
+      payout.paused = false;
+    }
   });
 
   it("paints board 18's four rows and their known captions, inert", () => {

@@ -322,6 +322,10 @@ export const enFrontDoor = {
   "fd.oauth.linkingOff": "Connecting {withP} to an existing account isn’t switched on yet. Your account is unchanged; try again later.",
   "fd.oauth.multiple": "More than one Helpr account uses this email, so we couldn’t tell which one is yours. Contact Helpr support from the Help page and we’ll sort it out.",
   "fd.oauth.failed": "{p} sign-in didn’t work — give it another try?",
+  // FTU-1572: the confirm link of a sign-up made in the app, opened in Safari.
+  "fd.pend.appTitle": "You’re confirmed",
+  "fd.pend.appBody": "Go back to the Louisiana Helpr app to finish.",
+  "fd.pend.appOpen": "Open the app",
 } as const;
 
 addEnglish(enFrontDoor);

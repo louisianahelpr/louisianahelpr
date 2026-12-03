@@ -67,6 +67,25 @@ export function confirmLinkItem(search: string): string | null {
   return JOB_ID.test(item) ? item.toLowerCase() : null;
 }
 
+/**
+ * FTU-1572: true when the sign-up started in the iOS/Android app (`?from=app` on the sign-up's redirect_to, set by
+ * getSignupConfirmRedirect). Only on the confirm page's own path, the same rule as the job and item.
+ */
+export function confirmLinkFromAppRedirect(redirectTo: unknown): boolean {
+  if (typeof redirectTo !== "string" || !redirectTo) return false;
+  try {
+    const url = new URL(redirectTo);
+    return url.pathname === CONFIRM_LINK_PATH && url.searchParams.get("from") === "app";
+  } catch {
+    return false; // not a URL: not from the app
+  }
+}
+
+/** FTU-1572: the confirm link says the sign-up started in the app (`?from=app`). */
+export function confirmLinkFromApp(search: string): boolean {
+  return new URLSearchParams(search.replace(/^\?/, "")).get("from") === "app";
+}
+
 /** Q2496: the job id the confirm link carries (`?job=`), or null. */
 export function confirmLinkJob(search: string): string | null {
   const job = new URLSearchParams(search.replace(/^\?/, "")).get("job") ?? "";
@@ -87,6 +106,14 @@ export function confirmLinkUrl(appUrl: string, tokenHash: string, type: ConfirmL
   // 11-07: the Declutter item a guest came for (a shared Facebook post opens Facebook's own browser; the email opens
   // in Safari or Chrome, where the stored ?redirect= is not).
   if (itemId && JOB_ID.test(itemId)) url.searchParams.set("item", itemId);
+  return url.toString();
+}
+
+/** FTU-1572: the confirm link of a sign-up made in the app says so, so the page (opened in Safari) sends the person back. */
+export function withConfirmLinkFromApp(link: string, fromApp: boolean): string {
+  if (!fromApp) return link;
+  const url = new URL(link);
+  url.searchParams.set("from", "app");
   return url.toString();
 }
 

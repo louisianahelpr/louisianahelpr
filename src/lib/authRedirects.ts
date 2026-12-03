@@ -57,6 +57,9 @@ export const getSignupConfirmRedirect = (jobId: string | null = null, itemId: st
   const q = new URLSearchParams();
   if (jobId) q.set("job", jobId);
   if (itemId) q.set("item", itemId);
+  // FTU-1572: a sign-up made in the app (capacitor:// origin) says so, so the page the email opens in Safari can send
+  // the new member back to the app instead of on into the website.
+  if (typeof window !== "undefined" && !window.location.protocol.startsWith("http")) q.set("from", "app");
   const qs = q.toString();
   return `${getPublicOrigin()}/signup-pending${qs ? `?${qs}` : ""}`;
 };

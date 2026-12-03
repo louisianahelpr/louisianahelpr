@@ -55,7 +55,7 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
-import { payUntilOf, usePayOver } from "./payWindow";
+import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
 import { SalesWaiting } from "./DeclutterSalesWaiting";
@@ -535,6 +535,11 @@ export function CartView() {
     .map((l) => l.item_id as string))].sort(), [cart.data]);
   const photos = useQuery({ queryKey: ["declutter", "photos", lineItemIds.join(",")], queryFn: () => fetchPhotos(lineItemIds), enabled: lineItemIds.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
+  // DEC-122 (Q1-05 review 3): when a line's hold or pay time ends with the cart open, it re-renders then (the line leaves
+  // its checkout, Pay follows the lines left) and reads the cart again.
+  const lineTimes = useMemo(() => (cart.data ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
+    .flatMap((l) => [l.checkout_by, l.pay_until]), [cart.data]);
+  useTickAt(lineTimes, () => void cart.refetch());
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
@@ -553,14 +558,18 @@ export function CartView() {
     const key = tradeSellers.has(l.seller_id) ? `${l.seller_id}:${l.price_cents === 0 ? "trade" : "paid"}` : l.seller_id;
     bySeller.set(key, [...(bySeller.get(key) ?? []), l]);
   }
+  // DEC-122 (Q1-05 review 3): a paid checkout shows only the lines Pay still covers; a line past its pay_until leaves it
+  // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
+  const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
+  const shown = groups.flatMap(([, lines]) => lines);
   return (
-    <section className="space-y-3" aria-label={cartSectionWords(waiting).title /* DA-4: "Claimed" when all free */}>
-      <SectionHeading title={cartSectionWords(waiting).title} todo={waiting.length} todoWords={cartSectionWords(waiting).todoWords} />
+    <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
+      <SectionHeading title={cartSectionWords(shown).title} todo={shown.length} todoWords={cartSectionWords(shown).todoWords} />
       <PaySettlingNotice s={settling} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>
       ) : (
-        [...bySeller.entries()].map(([key, lines], i) => {
+        groups.map(([key, lines], i) => {
           const sellerId = key.split(":")[0];
           const trade = lines.some(isTradeLine);
           // F350: the paid card of a seller whose trade is still waiting cannot pay yet (the server links the trade

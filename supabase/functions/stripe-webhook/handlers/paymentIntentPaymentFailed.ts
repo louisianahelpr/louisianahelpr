@@ -187,6 +187,30 @@ async function unfundFailedEscrow(
     throw new Error(`cancel_job_after_failed_bank_payment returned an unknown outcome for job ${job.id}: ${JSON.stringify(cancelVerdict)}`);
   }
 
+  // JOB-499 (fix queue 12-03, Q1972): a crew has no jobs.helper_id, so the
+  // single-Helpr `hired` below was always false on one: no member was told
+  // their part's pay is on hold, and the poster read "Helprs can't see it"
+  // about a crew that was working or done. The confirmed members are read
+  // here, BEFORE the un-fund write, so a read error throws and Stripe retries
+  // with nothing written (after the write the job is 'failed' and a retry
+  // would no longer reach this path).
+  const crew: Array<{ helper_id: string; helper_completed_at: string | null }> = [];
+  if (job.is_group_job === true) {
+    const { data: members, error: crewErr } = await supabase
+      .from("group_job_helpers")
+      .select("helper_id, helper_completed_at")
+      .eq("job_id", job.id)
+      .not("helper_id", "is", null)
+      .not("helper_confirmed_at", "is", null);
+    if (crewErr) throw new Error(`group_job_helpers read failed for job ${job.id}: ${crewErr.message}`);
+    const seen = new Set<string>();
+    for (const m of (members ?? []) as Array<{ helper_id?: string | null; helper_completed_at?: string | null }>) {
+      if (!m.helper_id || seen.has(m.helper_id)) continue;
+      seen.add(m.helper_id);
+      crew.push({ helper_id: m.helper_id, helper_completed_at: m.helper_completed_at ?? null });
+    }
+  }
+
   // Pinned to the PI and to the funded state we read: a concurrent refund,
   // cancel or release that moved the job first wins, and this matches 0 rows.
   // stripe_session_id is cleared (as for an unpaid ACH bounce) so the poster
@@ -237,7 +261,9 @@ async function unfundFailedEscrow(
       user_id: job.customer_id,
       job_id: job.id,
       title: "Your bank payment failed",
-      message: hired
+      message: crew.length > 0
+        ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your crew know.`
+        : hired
         ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your Helpr know.`
         : `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for and Helprs can't see it or be hired for it. You haven't been charged.`,
       type: "warning",
@@ -246,20 +272,27 @@ async function unfundFailedEscrow(
   }
   // Only a Helpr who had confirmed is told: an unconfirmed offer is refused
   // by the funding gate on accept, and telling them would only confuse.
-  if (hired) {
-    const ask = workDone
+  // A crew member whose own part is done is told the payout is on hold, as a
+  // finished single job is (JOB-499).
+  const helperNotice = (userId: unknown, partDone: boolean) => {
+    const ask = partDone
       ? "so the payout for it is on hold. We'll let you know what happens next."
       : job.status === "in_progress"
         ? "so the job isn't paid for. Please stop work on it for now; we'll let you know if it's paid again."
         : "so the job isn't paid for. Please don't start work on it; we'll let you know if it's paid again.";
     notices.push({
-      user_id: job.helper_id,
+      user_id: userId,
       job_id: job.id,
       title: "Job payment failed",
       message: `The payment for "${job.title}" didn't go through, ${ask}`,
       type: "warning",
       link: `/jobs?job=${job.id}`,
     });
+  };
+  if (hired) helperNotice(job.helper_id, workDone);
+  for (const m of crew) {
+    if (hired && m.helper_id === job.helper_id) continue;
+    helperNotice(m.helper_id, workDone || m.helper_completed_at !== null);
   }
   if (notices.length > 0) await insertNotifications(supabase, notices);
 
@@ -267,7 +300,7 @@ async function unfundFailedEscrow(
     kind: "money_at_risk",
     severity: "critical",
     title: "A funded job's payment failed — taken out of escrow",
-    message: `Job ${job.id} ("${job.title}") was '${job.payment_status}' but its PaymentIntent ${piId} is ${liveStatus}. It is now payment_status='failed'; the poster${hired ? " and the confirmed Helpr were" : " was"} told. Its job status ('${job.status}') was left as it is.${!giftCardId ? "" : giftAsked ? ` Gift card ${giftCardId} its checkout spent is being returned (return_bounced_gift_card); a separate gift alert follows only if it is not.` : ` Its checkout spent gift card ${giftCardId}, which is NOT returned on this path (Q1975): run return_bounced_gift_card for this job and gift.`}`,
+    message: `Job ${job.id} ("${job.title}") was '${job.payment_status}' but its PaymentIntent ${piId} is ${liveStatus}. It is now payment_status='failed'; the poster${crew.length > 0 ? ` and ${crew.length} confirmed crew member${crew.length === 1 ? "" : "s"} were` : hired ? " and the confirmed Helpr were" : " was"} told. Its job status ('${job.status}') was left as it is.${!giftCardId ? "" : giftAsked ? ` Gift card ${giftCardId} its checkout spent is being returned (return_bounced_gift_card); a separate gift alert follows only if it is not.` : ` Its checkout spent gift card ${giftCardId}, which is NOT returned on this path (Q1975): run return_bounced_gift_card for this job and gift.`}`,
     fields: { job_id: job.id, payment_intent: piId, pi_status: liveStatus, job_status: job.status ?? null, gift_card_id: giftCardId, gift_return_asked: giftAsked ? "yes" : "no" },
     oncePerDayKey: `funded-job-payment-failed:${job.id}`,
     seed: job.is_seed ?? false,
@@ -568,7 +601,7 @@ export async function handlePaymentIntentPaymentFailed(
   const { data: failedJob, error: failedJobErr } = jobId
     ? await supabase
         .from("jobs")
-        .select("id, customer_id, title, status, payment_status, stripe_session_id, stripe_payment_intent_id, helper_id, helper_confirmed_at, is_seed")
+        .select("id, customer_id, title, status, payment_status, stripe_session_id, stripe_payment_intent_id, helper_id, helper_confirmed_at, is_group_job, is_seed")
         .eq("id", jobId)
         .maybeSingle()
     : { data: null, error: null };

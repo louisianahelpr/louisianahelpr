@@ -92,6 +92,9 @@ interface CheckoutStepProps {
   /** Opt-in to saving the card for off-session future use (Stripe `setup_future_usage`). */
   saveCardForFuture?: boolean;
   setSaveCardForFuture?: (v: boolean) => void;
+  /** card_hold_at_post is on (Q2399): the hold checkout keeps the card off-session anyway (cardHoldPlan.ts), so the
+   *  save row says that and offers only "next time" (fix queue 12-03 JOB-100). */
+  cardHoldOn?: boolean;
   saving: boolean;
   uploading: boolean;
   uploadProgress?: { done: number; total: number } | null;
@@ -145,6 +148,7 @@ export function CheckoutStep({
   setConfirmed,
   saveCardForFuture,
   setSaveCardForFuture,
+  cardHoldOn = false,
   saving,
   uploading,
   uploadProgress,
@@ -152,6 +156,7 @@ export function CheckoutStep({
   quoteAsk,
 }: CheckoutStepProps) {
   const { t: tr } = useLanguage();
+  const holdSave = cardHoldOn && !isRecurring;
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();
@@ -519,15 +524,19 @@ export function CheckoutStep({
 
       {/* "Save card for next time": opt-in to create-payment, sticky in localStorage. Q2143: it is the ONE wallet card
           (owner 2026-10-18), also used by automatic charges; a repeating job forces the save (useJobSubmit), so on+locked. */}
+      {/* JOB-100: under a card hold the card is kept for the hire whatever the switch says, so "It's charged only
+          when you pay" was false; the row says so and offers next time. A repeating job keeps its own line. */}
       {setSaveCardForFuture && (
         <label
           htmlFor="save-card"
           className="flex items-center justify-between gap-3 rounded-ds-md liquid-glass p-card cursor-pointer"
         >
           <span className="text-ds-13 text-foreground leading-snug">
-            <span className="font-semibold block">{tr("postJob.m.saveCard")}</span>
+            <span className="font-semibold block">{tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")}</span>
             <span className="text-ds-11 text-muted-foreground">
-              {isRecurring
+              {holdSave
+                ? tr("postJob.m.saveCardHold")
+                : isRecurring
                 ? tr("postJob.m.saveCardRepeat")
                 : tr("postJob.m.saveCardStripe")}
             </span>

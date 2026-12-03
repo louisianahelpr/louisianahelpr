@@ -1,21 +1,33 @@
 import { useState, useCallback, useEffect, useRef, type SetStateAction } from "react";
 import type { useSearchParams } from "react-router-dom";
 import type { EnrichedJob } from "@/components/dashboard/types";
+import { toast } from "sonner";
+import { loadModule, untilReload } from "@/lib/loadModule";
+import { report } from "@/lib/errorLogger";
+import "@/lib/i18n/enJobs";
+import { t } from "@/lib/i18n/language";
 
 type SetSearchParams = ReturnType<typeof useSearchParams>[1];
+
+// The pin read loads on use (Q2705 pass 3: it stays off /jobs' first-screen download), as openJobFromPin does.
+const fetchJobForPin = (jobId: string): Promise<EnrichedJob | null> =>
+  loadModule(() => import("@/components/browseMap/fetchJobForPin")).then((m) => (m ? m.fetchJobForPin(jobId) : untilReload()));
 
 type UseDetailJobArgs = {
   containerRef: React.RefObject<HTMLDivElement>;
   searchParams: URLSearchParams;
   setSearchParams: SetSearchParams;
   allJobs: EnrichedJob[];
+  /** The feed's first page has settled (Dashboard's `!loading`). Only then is a `?job=` id missing from `allJobs`
+   *  worth one direct read (fix queue 12-03 JOB-001). */
+  feedSettled?: boolean;
 };
 
 // The job-detail dialog's open/close lifecycle: which job is open, the
 // feed-scroll snapshot restored on close, the ?job=<id> URL mirroring, and
 // the one-shot restore of the dialog from that URL param on mount. Extracted
 // verbatim from Dashboard so the page focuses on composition.
-export function useDetailJob({ containerRef, searchParams, setSearchParams, allJobs }: UseDetailJobArgs) {
+export function useDetailJob({ containerRef, searchParams, setSearchParams, allJobs, feedSettled = false }: UseDetailJobArgs) {
   const [detailJob, setDetailJob] = useState<EnrichedJob | null>(null);
   // Scroll-position snapshot — captured the moment a detail dialog opens,
   // then restored to the same scrollTop on close. Without it the dashboard
@@ -80,6 +92,12 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
   // one-shot: it restores the dialog after returning from a sub-route like
   // /subscription, but never clears the param (close handles that), so it can't
   // race the open/close writers above. Retries until the job feed has loaded.
+  //
+  // JOB-001 (fix queue 12-03): every job alert ("New job posted", saved searches, native push) links
+  // /home?job=<id>, and allJobs holds only the feed pages loaded so far. A job past page 1, or one that was filled,
+  // cancelled or expired, opened nothing and said nothing. Once the first page has settled and the id is not on it,
+  // the job is read once from open_jobs_browse (fetchJobForPin, the map's same read): open it, or say it isn't open
+  // and drop the param.
   const restoredJobParam = useRef(false);
   useEffect(() => {
     if (restoredJobParam.current) return;
@@ -92,8 +110,31 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
     if (match) {
       setDetailJob(match);
       restoredJobParam.current = true;
+      return;
     }
-  }, [searchParams, allJobs]);
+    if (!feedSettled) return;
+    restoredJobParam.current = true;
+    const dropParam = () => setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("job");
+      return next;
+    }, { replace: true });
+    void fetchJobForPin(id).then(
+      (job) => {
+        if (job) {
+          setDetailJob(job);
+          return;
+        }
+        toast.error(t("jobs.linkJobGone"));
+        dropParam();
+      },
+      (err: unknown) => {
+        report(err, { severity: "warning", tags: { source: "useDetailJob.linkedJobLookup" }, context: { job_id: id } });
+        toast.error(t("jobs.linkJobLoadFailed"));
+        dropParam();
+      },
+    );
+  }, [searchParams, allJobs, feedSettled, setSearchParams]);
 
   return { detailJob, openDetailJob, closeDetailJob };
 }

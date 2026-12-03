@@ -1,7 +1,7 @@
 /**
  * Fix queue 12-03, packet Q4-17 (Declutter item page, DeclutterItemView). One test per finding, each named by its id.
  * The item page renders for real; its reads and the heavy child panels are stubbed, so each test checks what one state
- * draws. V-214's seller cards render for real with their reads stubbed.
+ * draws. V-214's guest and member seller cards render for real with their reads stubbed.
  *
  * @mutate src/components/declutter/DeclutterItemView.tsx | offers={it.accepts_offers !== false && it.status === "live"} listingDown | offers={it.accepts_offers !== false} listingDown
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {forSale && !(isSeller && it.status === "live") && ( |       {!(isSeller && it.status === "live") && (
@@ -15,7 +15,8 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx |                 <Link to="/help#faq-declutter" data-item-protection-how="" | <Link to="/help" data-item-protection-how=""
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (askSignal === 0 \|\| offersOff \|\| item.status !== "live" \|\| underAge) return; |     if (askSignal === 0 \|\| offersOff) return;
  * @mutate src/components/declutter/DeclutterGuest.tsx |         {avatarInitials(c.name)} |         {c.name.charAt(0).toUpperCase()}
- * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {noun === "seller" && reviews === 0 && !pickups.isLoading | {false && reviews === 0 && !pickups.isLoading
+ * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {noun === "seller" && reviews === 0 && !stats.isError && | {false && reviews === 0 && !stats.isError &&
+ * @mutate src/components/declutter/DeclutterSellerCard.tsx | reviews === 0 && !stats.isError && !pickups.isLoading | reviews === 0 && !pickups.isLoading
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
@@ -41,6 +42,7 @@ const st = vi.hoisted(() => ({
   priceHint: 0,
   guestCard: null as unknown,
   rating: { avg: 0, count: 0 },
+  ratingFails: false,
   pickups: 0,
 }));
 
@@ -62,6 +64,8 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchGuestSellerCard: async () => st.guestCard,
   fetchSellerCard: async () => ({ name: "Courtney Broussard", avatarUrl: null, joinedAt: "2026-10-01T12:00:00Z" }),
   fetchSellerPickupCount: async () => st.pickups,
+  fetchSellerRating: () => (st.ratingFails ? Promise.reject(new Error("network")) : Promise.resolve(st.rating)),
+  fetchSellerReviewTags: async () => [],
   photoPublicUrl: (p: string) => `https://x/${p}`,
 }));
 // The heavy child panels: stubs that show which props the page passed.
@@ -85,7 +89,7 @@ vi.mock("@/components/declutter/DeclutterOfferTrade", () => ({ OfferTradeButton:
 vi.mock("@/components/declutter/DeclutterTradeOffers", () => ({ ItemTradeOffers: () => null }));
 vi.mock("@/components/declutter/DeclutterReopenListing", () => ({ PutBackOnSaleButton: () => null, ReopenListingButton: () => null, useEndedPutBack: () => ({ data: undefined }) }));
 vi.mock("@/components/declutter/DeclutterManageListing", () => ({ SellerListingPanel: () => <div data-manage="" /> }));
-// The member seller card reads profile stats and reviews; its "New seller" line is checked from source below.
+// The item page's member seller card is stubbed; V-214 renders the real one through the import below.
 vi.mock("@/components/declutter/DeclutterSellerCard", () => ({ DeclutterSellerCard: () => <div data-seller-card-stub="" /> }));
 vi.mock("@/components/declutter/DeliveryPriceList", () => ({ DeliveryPriceList: () => null }));
 
@@ -127,6 +131,8 @@ beforeEach(() => {
   st.priceHint = 0;
   st.guestCard = null;
   st.pickups = 0;
+  st.rating = { avg: 0, count: 0 };
+  st.ratingFails = false;
 });
 
 describe("fix queue 1203 Q4-17: Declutter item page", () => {
@@ -292,10 +298,33 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     );
     await screen.findByText("Courtney B.");
     expect(screen.queryByText("New seller")).toBeNull();
-    // The member card has the same line, Declutter sellers only.
-    const card = SRC("src/components/declutter/DeclutterSellerCard.tsx");
-    expect(card).toMatch(/noun === "seller" && reviews === 0 && !pickups\.isLoading && !pickups\.isError && pickupCount === 0/);
-    expect(card).toContain('wordInLang("ip.newSeller", "New seller")');
+    // The member card has the same line, Declutter sellers only, and never on a failed rating read.
+    const { DeclutterSellerCard } = await vi.importActual<typeof import("@/components/declutter/DeclutterSellerCard")>(
+      "@/components/declutter/DeclutterSellerCard",
+    );
+    const member = async () => {
+      cleanup();
+      render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter><DeclutterSellerCard sellerId="seller" /></MemoryRouter>
+        </QueryClientProvider>,
+      );
+      await screen.findByText("Courtney B.");
+      // The name shows once the rating read settles; one more tick lets the pickup read settle too.
+      await new Promise((r) => setTimeout(r, 0));
+    };
+    st.rating = { avg: 0, count: 0 };
+    st.pickups = 0;
+    await member();
+    expect(await screen.findByText("New seller")).toBeTruthy();
+    st.ratingFails = true;
+    await member();
+    expect(screen.queryByText("New seller")).toBeNull();
+    st.ratingFails = false;
+    st.rating = { avg: 4.9, count: 12 };
+    await member();
+    await screen.findByText(/12 reviews/);
+    expect(screen.queryByText("New seller")).toBeNull();
     expect(esItemPage["ip.newSeller"]).toBe("Vendedor nuevo");
   });
 });

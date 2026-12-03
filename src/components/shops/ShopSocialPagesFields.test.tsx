@@ -8,6 +8,10 @@
  * @mutate src/components/shops/shopEditForm.tsx |     if (!r.ok) out[kind] = shopLinkErrorWords(r.code) ?? SHOP_LINK_ERROR_COPY[r.code]; |
  * @mutate src/lib/shops/api.ts |         Object.assign(thrown as object, { linkKind: kind, linkCode: code }); |
  * @mutate src/components/shops/shopEditForm.tsx |   link_hub: "shb.social.err.hub", |   link_hub: "shb.social.err.shortener",
+ * @mutate src/components/shops/ShopEditView.tsx |       await saveLinksIfChanged(form, myId.data ? shop.data?.links : null); |
+ * @mutate src/components/shops/shopEditForm.tsx |     return !r.ok \|\| r.url !== (saved?.[k] ?? null); |     return false;
+ * @mutate src/components/shops/PublicShopView.tsx | links={shop.links} |
+ * @mutate src/components/shops/ShopView.tsx | links={s.links} |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -18,7 +22,7 @@ const rpc = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
-import { EMPTY, FIELD_ORDER, linkErrorOf, shopLinkErrorWords, validate } from "./shopEditForm";
+import { EMPTY, FIELD_ORDER, linkErrorOf, linksOnlyChange, saveLinksIfChanged, shopLinkErrorWords, validate, withSavedLinks } from "./shopEditForm";
 import { setMyShopLinks } from "@/lib/shops/api";
 import { SHOP_LINK_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
 import { normalizeShopLink, SHOP_LINK_ERROR_CODES, shopLinkForBox, type ShopLinkKind } from "@/lib/shops/links";
@@ -141,5 +145,54 @@ describe("setMyShopLinks", () => {
     const err = await setMyShopLinks({ instagram: "", facebook: "", tiktok: "" }).catch((e: unknown) => e);
     expect(linkErrorOf(err)).toBeNull();
     expect((err as { userMessage?: string }).userMessage).toMatch(/hidden by Louisiana Helpr/);
+  });
+});
+
+describe("saveLinksIfChanged: the Edit my shop save adds, edits and clears the links", () => {
+  const saved = { instagram: "https://www.instagram.com/yourshop", facebook: null, tiktok: null };
+  beforeEach(() => rpc.mockResolvedValue({ data: {}, error: null }));
+
+  it("unchanged boxes send nothing", async () => {
+    await saveLinksIfChanged({ ...valid, instagram: "@yourshop" }, saved);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("an edited box sends all three boxes", async () => {
+    await saveLinksIfChanged({ ...valid, instagram: "@yourshop", tiktok: "@new.shop" }, saved);
+    expect(rpc).toHaveBeenCalledWith("shops_set_my_links", { p_instagram: "@yourshop", p_facebook: "", p_tiktok: "@new.shop" });
+  });
+
+  it("a cleared box sends the empty box", async () => {
+    await saveLinksIfChanged({ ...valid, instagram: "" }, saved);
+    expect(rpc).toHaveBeenCalledWith("shops_set_my_links", { p_instagram: "", p_facebook: "", p_tiktok: "" });
+  });
+
+  it("a new shop with empty boxes sends nothing", async () => {
+    await saveLinksIfChanged({ ...valid }, null);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("linksOnlyChange and withSavedLinks", () => {
+    const loaded = { ...valid, instagram: "@yourshop" };
+    const json = JSON.stringify(loaded);
+    expect(linksOnlyChange({ ...loaded, tiktok: "@new.shop" }, json)).toBe(true);
+    expect(linksOnlyChange({ ...loaded, name: "Other Name" }, json)).toBe(false);
+    expect(linksOnlyChange({ ...loaded, tiktok: "@new.shop" }, null)).toBe(false);
+    const back = JSON.parse(withSavedLinks({ ...loaded, name: "Other Name", instagram: "", tiktok: "@new.shop" }, json));
+    expect(back).toMatchObject({ name: "Other Name", instagram: "@yourshop", facebook: "", tiktok: "" });
+  });
+
+  it("ShopEditView saves the shop first, then the links", () => {
+    const src = readFileSync(join(process.cwd(), "src/components/shops/ShopEditView.tsx"), "utf8");
+    const shopAt = src.indexOf("await saveMyShop(");
+    const linksAt = src.indexOf("await saveLinksIfChanged(form");
+    expect(shopAt).toBeGreaterThan(-1);
+    expect(linksAt).toBeGreaterThan(shopAt);
+  });
+
+  it("both shop pages pass the links to the About card", () => {
+    const read = (f: string) => readFileSync(join(process.cwd(), "src/components/shops", f), "utf8");
+    expect(read("PublicShopView.tsx")).toContain("links={shop.links}");
+    expect(read("ShopView.tsx")).toContain("links={s.links}");
   });
 });

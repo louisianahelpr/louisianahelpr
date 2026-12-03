@@ -188,6 +188,9 @@ export const SEED_GATED_SURFACES = [
   { surface: "shop state rule (members and anyone with the link)", object: "public.shop_state_ok" },
   { surface: "shop visibility (shops read policy, browse, shop page)", object: "public.shop_publicly_visible", via: "public.shop_state_ok" },
   { surface: "public shop page for anyone with the link (SH2b)", object: "public.shop_link_visible", via: "public.shop_state_ok" },
+  // SHO-002 (20261203154420): the shop chat RPCs' copy of shop_state_ok, with the test-shop clause relaxed only for an
+  // enrolled test account (seed_hidden_for); a real member still gets shop_not_found on a test shop.
+  { surface: "shop chat state rule (every shops_* chat RPC)", object: "public.shop_state_ok_for" },
   // Shops H9 (20261105230819): a test order's review stays out of every shop review reader while seeds are hidden.
   { surface: "shop review blind rule (every shop review reader)", object: "public.shop_review_public" },
 ] as const;

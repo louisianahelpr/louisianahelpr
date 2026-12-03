@@ -150,6 +150,28 @@ export function closedGiveawayDays(days: readonly number[], nowMs: number): numb
   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs);
 }
 
+/** Every giveaway day, December 1-25. */
+const ALL_GIVEAWAY_DAYS: readonly number[] = Array.from({ length: 25 }, (_, i) => i + 1);
+
+/**
+ * FTU-1093 (audit 12-3): true once every December day is closed (from Louisiana midnight on Dec 25). Sign-ups never
+ * close (owner 2026-11-18), so the page then asks for next December, and sponsor-25days saves it as any day with
+ * NEXT_YEAR_NOTE on the notes' first line and sends the next-year thank-you.
+ */
+export function giveawaysOver(nowMs: number): boolean {
+  return closedGiveawayDays(ALL_GIVEAWAY_DAYS, nowMs).length === ALL_GIVEAWAY_DAYS.length;
+}
+
+/** FTU-1093: the notes' first line on a sign-up saved after every December day is done. */
+export const NEXT_YEAR_NOTE = "Next year's giveaways";
+
+/** FTU-1093: the notes with NEXT_YEAR_NOTE first (once). */
+export function withNextYearNote(notes: string | null): string {
+  const n = (notes ?? "").trim();
+  if (n.startsWith(NEXT_YEAR_NOTE)) return n;
+  return (n ? `${NEXT_YEAR_NOTE}\n${n}` : NEXT_YEAR_NOTE).slice(0, SPONSOR_LIMITS.notes);
+}
+
 export function validateSponsorSignup(raw: Record<string, unknown>): SponsorValidation {
   const errors: Partial<Record<keyof SponsorSignupInput, SponsorFieldError>> = {};
   const req = (key: keyof SponsorSignupInput, input: unknown, max: number, multi = false): string => {

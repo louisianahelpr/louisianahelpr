@@ -32,6 +32,8 @@ export interface SponsorEmailSignup {
   daysLabel: string
   showOnWall: boolean
   ref: string | null
+  /** FTU-1093 (audit 12-3): signed up after every December day was done, so it's for next December. */
+  nextYear?: boolean
 }
 
 const labelCell = { padding: '4px 0', width: '120px', fontSize: '14px', color: brand.footerOlive, verticalAlign: 'top' as const }
@@ -53,7 +55,7 @@ const DeliveryRow = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: str
 
 export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: string }) => (
   <BaseLayout
-    preheader={`You're in for the 25 Days of Louisiana Giveaways: ${s.daysLabel}`}
+    preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `You're in for the 25 Days of Louisiana Giveaways: ${s.daysLabel}`}
     footer={
       <TransactionalFooter>
         You're getting this because {s.brandName} signed up to sponsor a day of the 25 Days of Louisiana Giveaways
@@ -61,18 +63,20 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
       </TransactionalFooter>
     }
   >
-    <Heading className="e-h1" style={h1}>You're in! 🎉</Heading>
+    <Heading className="e-h1" style={h1}>{s.nextYear ? 'Thanks!' : "You're in! 🎉"}</Heading>
     <Text className="e-text" style={textStyle}>
       Hi {s.contactName}, thank you for signing {s.brandName} up for the 25 Days of Louisiana Giveaways!
     </Text>
     <Section style={{ width: '100%', margin: '0 0 16px' }}>
-      <Detail label="Your day(s)">{s.daysLabel}</Detail>
+      {s.nextYear ? null : <Detail label="Your day(s)">{s.daysLabel}</Detail>}
       <Detail label="Your prize">{s.prizeDescription}</Detail>
       <DeliveryRow s={s} adminEmail={adminEmail} />
     </Section>
     <Heading as="h2" className="e-h1" style={{ ...h1, fontSize: '18px' }}>What happens next</Heading>
     <Text className="e-text" style={textStyle}>
-      1. Lexi will be in touch within 48 hours to confirm your day and the prize details.
+      {s.nextYear
+        ? "1. We'll reach out before next December's giveaways to pick your day and go over the prize details."
+        : '1. Lexi will be in touch within 48 hours to confirm your day and the prize details.'}
       <br />
       2. We design your graphics, write and publish your post, tag and link your brand, run the entries and pick the winners.
       <br />

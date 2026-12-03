@@ -10,7 +10,7 @@
 // @mutate src/content/sponsorPage.ts | Brands share days, and every partner is featured and tagged on our socials. | More than one brand can share a day, and every sponsor gets their own spotlight post.
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
-// @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup /> | <div className="lh25-main">\n            {null}
+// @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup shopLink /> | <div className="lh25-main">\n            {null}
 // @mutate src/components/sponsor/Sections.tsx |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
 /**
  * 25 Days of Louisiana Giveaways: the final lineup (owner 2026-11-16, "update the page ... you'll need to
@@ -139,9 +139,10 @@ describe("the final lineup", () => {
     // <Lineup />" stayed green with the brand page's mount removed (Vacuity survivor, 2026-12-01). Each mount is
     // pinned by its place, and the count says there is no third.
     const src = blankComments(fs.readFileSync(path.resolve(__dirname, "../pages/sponsor/SponsorPage.tsx"), "utf8"));
-    expect(src.match(/<Lineup \/>/g) ?? []).toHaveLength(2);
+    // FTU-1091 (audit 12-3): the entrant page's mount adds the sponsors' gift guide link (shopLink).
+    expect(src.match(/<Lineup( shopLink)? \/>/g) ?? []).toHaveLength(2);
     expect(src).toMatch(/<HowItWorks \/>\s*<Lineup \/>\s*<BrandGets \/>/);
-    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup \/>\s*<SponsorWall /);
+    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup shopLink \/>\s*<SponsorWall /);
   });
 
   it("carries brand names and prizes only: no email address or phone number", () => {
@@ -189,7 +190,8 @@ describe("owner 2026-11-17: entry rules and the days-may-change note", () => {
 
   it("the sample post says no entry method (owner 2026-11-19: don't say exactly what the plan is)", () => {
     render(<MemoryRouter><PreviewCard /></MemoryRouter>);
-    expect(document.body.textContent).toContain("Entry details are on our Facebook post.");
+    // FTU-1476, FTU-1109 (audit 12-3): the sample is itself the post, so it thanks the sponsor instead of pointing at "our Facebook post".
+    expect(document.body.textContent).toContain("Thank you so much for making today possible!");
     expect(document.body.textContent).not.toMatch(/to enter:|share this post|tag 2/i);
     expect(document.body.textContent).not.toMatch(/favorite holiday tradition/);
   });
@@ -230,7 +232,8 @@ describe("no copy promises a brand its own day or its own spotlight (owner 2026-
     expect(text.length).toBeGreaterThan(2000);
     expect(text).not.toMatch(PROMISE);
     // The shared-day FAQ is open about it.
-    expect(text).toContain("each brand's prize has its own winner");
+    // FTU-1473 (audit 12-3): prizes are bundled now, so it no longer promises each brand its own winner.
+    expect(text).toContain("every brand is featured and tagged in that day's post");
   });
 
   it("every string in the content file and the link previews", () => {
@@ -277,7 +280,7 @@ describe("lineup polish (design audit r2 #18, #19; display only, the owner's dat
     expect(checked).toBeGreaterThan(50);
   });
 
-  it("on a phone only the first 12 partners show at first; one button shows the rest", () => {
+  it("only the first 12 partners show at first, at every width; one button shows the rest", () => {
     render(<MemoryRouter><Lineup /></MemoryRouter>);
     const cards = () => screen.getAllByTestId("lineup-partner");
     const later = () => cards().filter((c) => c.classList.contains("lh25-lineup-later")).length;
@@ -286,9 +289,9 @@ describe("lineup polish (design audit r2 #18, #19; display only, the owner's dat
     fireEvent.click(screen.getByRole("button", { name: `Show all ${cards().length} sponsors` }));
     expect(later()).toBe(0);
     expect(screen.queryByRole("button", { name: /^Show all/ })).toBeNull();
-    // The hiding is phone-only CSS: under 640px a later card is hidden; from 640px the button is.
-    expect(CSS).toMatch(/@media \(max-width: 639\.98px\) \{\s*\.lh25-lineup-day\.lh25-lineup-later \{ display: none; \}/);
-    expect(CSS).toMatch(/@media \(min-width: 640px\) \{(?:[^{}]*\{[^{}]*\})*?\s*\.lh25-lineup-more-row \{ display: none; \}/);
+    // V-572, V-582 (audit 12-3): a later card is hidden at every width (desktop was a 6,000px wall), and the button row is never hidden.
+    expect(CSS).toMatch(/(^|\n)\.lh25-lineup-day\.lh25-lineup-later \{ display: none; \}/);
+    expect(CSS).not.toMatch(/\.lh25-lineup-more-row \{ display: none; \}/);
   });
 
   it("each business name links to its own page (website, Facebook or Instagram) in a new tab; no contact details", () => {

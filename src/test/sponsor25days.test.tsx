@@ -379,7 +379,9 @@ describe("sign-ups never close (owner 2026-11-18; the Nov 22 ask retired once th
     const shared = blankComments(fs.readFileSync(path.join(ROOT, "supabase/functions/_shared/sponsorSignup.ts"), "utf8"));
     expect(shared).not.toMatch(/SPONSOR_SIGNUP_DEADLINE|sponsorSignupsOpen/);
   });
-  it("the form and the ask still show long after Nov 22 and after Nov 28 (Dec 20, 2026 and 2027)", () => {
+  // FTU-1093 (audit 12-3): from Dec 25 every day is done, so the form stays but asks for next December
+  // (src/test/fixQueue1203/q4-04.test.tsx); the late-sponsor ask shows only while a day is still to come.
+  it("the form and the ask still show long after Nov 22 and after Nov 28 (Dec 20, 2026; the form in 2027)", () => {
     const st: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
@@ -387,10 +389,12 @@ describe("sign-ups never close (owner 2026-11-18; the Nov 22 ask retired once th
         vi.setSystemTime(now);
         const r = render(<ClaimSection state={st} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
         expect(r.container.querySelector("form"), new Date(now).toISOString()).not.toBeNull();
-        expect(r.container.textContent).toContain(ASK);
+        const nextYear = now >= Date.UTC(2026, 11, 25, 6);
+        if (nextYear) expect(r.container.textContent).toContain(sponsorPage.claim.nextYear.intro);
+        else expect(r.container.textContent).toContain(ASK);
         r.unmount();
         const h = render(<MemoryRouter><Hero greetingBrand={null} /></MemoryRouter>);
-        expect(h.container.textContent).toContain(sponsorPage.hero.deadline);
+        if (!nextYear) expect(h.container.textContent).toContain(sponsorPage.hero.deadline);
         h.unmount();
       }
     } finally {

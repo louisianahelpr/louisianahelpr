@@ -112,6 +112,9 @@ div.lh25.lh25 {
 .lh25-eyebrow { margin: 16px 0 12px; color: var(--on-green); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
 .lh25-subhead { font-size: 17px; font-style: italic; color: var(--on-green); margin: 0 auto 28px; max-width: 560px; }
 .lh25-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; }
+/* FTU-1099, V-583 (audit 12-3): the sponsor count under the subhead and the cost under the buttons. */
+.lh25-partner-count { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -14px auto 24px; max-width: 560px; }
+.lh25-hero-ctas + .lh25-free { margin: -16px auto 26px; font-size: 15px; color: var(--on-green); max-width: 560px; }
 .lh25-hero-ctas .lh25-btn { flex: 1 1 220px; max-width: 280px; }
 
 .lh25-countdown { display: inline-block; padding: 0; }
@@ -122,7 +125,9 @@ div.lh25.lh25 {
 .lh25-countdown-unit { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--on-green); margin-top: 6px; }
 .lh25-deadline { margin: 14px auto 0; font: italic 400 16px/1.4 var(--body); color: var(--ox); text-wrap: balance; }
 .lh25-hero .lh25-deadline { color: var(--gold-text); margin-top: 20px; }
-.lh25-countdown-live { display: inline-block; font: italic 400 19px/1.3 var(--head); color: var(--cream); border: 1px solid var(--gold); padding: 10px 20px; }
+/* V-570 (audit 12-3): a plain status line with a dot, no box, so it never looks like a button. */
+.lh25-countdown-live { display: inline-flex; align-items: center; gap: 8px; font: italic 400 19px/1.3 var(--head); color: var(--cream); margin: 0; }
+.lh25-countdown-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
 
 /* ── Trust strip ─────────────────────────────────────────────────────── */
 .lh25-trust {
@@ -216,9 +221,11 @@ div.lh25.lh25 {
 .lh25-wall-name { font: italic 400 16px/1.2 var(--head); color: var(--green); text-align: center; overflow-wrap: anywhere; }
 
 /* Lineup (owner 11-19): one undated card per partner, A-Z: name (a link to its Facebook Page when known) and prizes */
-.lh25-lineup { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; /* r2 #29: a 2-brand card does not stretch its row-mates into blank space */ }
+/* V-571 (audit 12-3): one brand per card now, so the cards in a row are the same height (was align-items: start, r2 #29). */
+.lh25-lineup { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
 .lh25-lineup-day { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--gold); padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-a.lh25-lineup-brand { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+/* V-571, V-585 (audit 12-3): a linked name looks like the others (same colour, no underline); its ↗ marks the link. */
+a.lh25-lineup-brand { color: var(--ink); text-decoration: none; }
 .lh25-lineup-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .lh25-lineup-date { font: italic 400 19px/1.2 var(--head); color: var(--ox); }
 /* Design audit r2 #23: the dot sat against the italic "Dec"; upright, with room each side. */
@@ -226,18 +233,19 @@ a.lh25-lineup-brand { text-decoration: underline; text-decoration-color: var(--g
 .lh25-lineup-winners { flex: none; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); border: 1px solid var(--gold); padding: 2px 8px; }
 .lh25-lineup-partners { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .lh25-lineup-partners li { display: flex; flex-direction: column; min-width: 0; }
-.lh25-lineup-brand { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
-/* Guides audit 1122 #24: a sponsor name that links is a 44px tap target. */
-a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44px; }
+/* Guides audit 1122 #24: a sponsor name that links is a 44px tap target. V-571, V-585 (audit 12-3): every name, linked
+   or not, has the same box, colour and gap above the prize; a linked one adds a small ↗ (not read aloud). */
+.lh25-lineup-brand { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; }
+a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weight: 400; font-size: .9em; color: var(--green); }
+.lh25-shop-guide { margin: -10px auto 24px; }
 .lh25-lineup-prize { font-size: 14.5px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* Design audit r2 #18: the recurring brand's one line above the cards, and the phone-only week buttons
    (Sections.tsx Lineup). Under 640px a week not yet opened is hidden; from 640px every day shows and no button does. */
 .lh25-lineup-recurring { max-width: 640px; margin: 0 auto 18px; font-size: 15px; color: var(--green); }
 .lh25-lineup-more-row { grid-column: 1 / -1; display: flex; justify-content: center; }
-@media (max-width: 639.98px) {
-  .lh25-lineup-day.lh25-lineup-later { display: none; }
-}
+/* V-572, V-582 (audit 12-3): every width opens with 12 cards and the "Show all" button (desktop was a 6,000px wall). */
+.lh25-lineup-day.lh25-lineup-later { display: none; }
 
 /* /25days: the one line that the entry method and rules are on Facebook (owner 2026-11-21; Sections.tsx EntrantHero),
    and the one line for businesses (BusinessAsk). */
@@ -374,7 +382,6 @@ a.lh25-lineup-brand { display: inline-flex; align-items: center; min-height: 44p
   .lh25-grid-gets { grid-template-columns: repeat(2, 1fr); }
   .lh25-steps { grid-template-columns: repeat(2, 1fr); }
   .lh25-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lh25-lineup-more-row { display: none; }
   .lh25-hero { padding: 56px 24px 60px; }
 }
 @media (min-width: 960px) {

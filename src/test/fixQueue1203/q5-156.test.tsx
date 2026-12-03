@@ -1,0 +1,220 @@
+/**
+ * Fix queue 12-03, packet Q5-156 (Admin: AdminRoute, ban review, ban evasion, marketing, stage previews, dashboard,
+ * admin sign-out, guest support reply). One test per finding, each named with its id.
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { DashboardStats } from "@/components/admin/dashboard/types";
+
+const ROOT = join(__dirname, "..", "..", "..");
+const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
+
+// ── shared mocks ───────────────────────────────────────────────────────────
+const hookState: { adminStatus: "admin" | "not_admin" | "unknown" } = { adminStatus: "unknown" };
+vi.mock("@/hooks/useCurrentUser", () => ({
+  useCurrentUser: () => ({
+    user: { id: "u1" },
+    profile: null,
+    isAdmin: hookState.adminStatus === "admin",
+    adminStatus: hookState.adminStatus,
+    isLoading: false,
+    isError: false,
+    refresh: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+
+const MATCH_USER = "bbbbbbbb-1111-4000-8000-0000000000bb";
+const REVIEW_USER = "aaaaaaaa-0000-4000-8000-0000000000aa";
+vi.mock("@/components/admin/seedRows", async (orig) => ({
+  ...(await orig<typeof import("@/components/admin/seedRows")>()),
+  withoutTestPeople: async <T,>(rows: T[]) => rows,
+}));
+vi.mock("@/integrations/supabase/client", () => {
+  const chainFor = (table: string) => {
+    const result =
+      table === "ban_evasion_matches"
+        ? { data: [{ id: "n1", user_id: MATCH_USER, matched_on: "phone_near", original_ban_status: "banned", original_reason: "Harassment", original_recorded_at: null, created_at: "2026-10-05T20:00:00Z" }], error: null }
+        : { data: [{ user_id: MATCH_USER, full_name: "Casey Match", email: "casey@example.test" }], error: null };
+    const chain: Record<string, unknown> = {};
+    for (const k of ["select", "eq", "order"]) chain[k] = () => chain;
+    chain.in = () => (table === "profiles" ? Promise.resolve(result) : chain);
+    chain.limit = async () => result;
+    return chain;
+  };
+  return {
+    supabase: {
+      from: (table: string) => chainFor(table),
+      rpc: async (fn: string) =>
+        fn === "admin_ban_settlement_reviews"
+          ? {
+              data: [
+                {
+                  review_id: "r1",
+                  user_id: REVIEW_USER,
+                  email: "pat@example.test",
+                  full_name: "Pat Evader",
+                  ban_status: "permanently_banned",
+                  matched_on: "card",
+                  created_at: "2026-10-05T20:00:00Z",
+                  matches: [],
+                  jobs: [{ id: "j1", title: "Moving help", status: "in_progress", payment_status: "escrow", role: "helpr" }],
+                },
+              ],
+              error: null,
+            }
+          : { data: null, error: null },
+      functions: { invoke: vi.fn() },
+    },
+  };
+});
+
+import AdminRoute from "@/components/AdminRoute";
+import { AdminBanEvasionReview } from "@/components/admin/AdminBanEvasionReview";
+import AdminMarketing from "@/components/admin/AdminMarketing";
+import { DashboardHome } from "@/components/admin/dashboard/DashboardHome";
+
+beforeEach(() => {
+  hookState.adminStatus = "unknown";
+});
+
+describe("Q5-156", () => {
+  it("FTU-1140: a role lookup that fails says the page could not open, never 'your admin role', and offers Home", () => {
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <Routes>
+          <Route path="/admin" element={<AdminRoute><div>ADMIN CONSOLE</div></AdminRoute>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("We couldn’t open this page.")).toBeInTheDocument();
+    expect(screen.getByText("Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to Home" })).toBeInTheDocument();
+    expect(screen.queryByText(/admin role/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Go to dashboard/)).not.toBeInTheDocument();
+    expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
+  });
+
+  it("FTU-1671: ban evasion rows name and link the account and use plain words, not raw slugs", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <AdminBanEvasionReview />
+      </QueryClientProvider>,
+    );
+    const review = await screen.findByTestId("ban-settlement-review");
+    expect(within(review).getByText("Same card")).toBeInTheDocument();
+    expect(within(review).queryByText(/Matched on card/)).not.toBeInTheDocument();
+    expect(review.textContent).toMatch(/they are the Helpr, in progress, money held/);
+    expect(review.textContent).not.toMatch(/in_progress|escrow/);
+    expect(within(review).getByRole("link", { name: "Pat Evader" }).getAttribute("href")).toBe(`/admin?view=people&user=${REVIEW_USER}`);
+
+    const match = await screen.findByTestId("ban-evasion-name-match");
+    const link = await within(match).findByRole("link", { name: "Casey Match" });
+    expect(link.getAttribute("href")).toBe(`/admin?view=people&user=${MATCH_USER}`);
+    expect(within(match).getByText("casey@example.test")).toBeInTheDocument();
+    expect(match.textContent).not.toContain(MATCH_USER);
+  });
+
+  it("FTU-1670 FTU-1675: admin card titles are sentence case, and the ban review subtitle names no-shows in plain words", () => {
+    const titles: Array<[string, string, string]> = [
+      ["src/components/admin/AdminBanReview.tsx", 'title="Pending ban reviews"', "Pending Ban Reviews"],
+      ["src/components/admin/AdminIDVReview.tsx", 'title="Pending identity reviews"', "Pending Identity Reviews"],
+      ["src/components/admin/AdminCredentialQueue.tsx", 'title="Pending credentials"', "Pending Credentials"],
+      ["src/components/admin/AdminExceptionQueue.tsx", 'title="Open exceptions"', "Open Exceptions"],
+      ["src/components/admin/AdminPayoutBatches.tsx", 'title="Payout queue"', "Payout Queue"],
+      ["src/components/admin/AdminStalledJobs.tsx", 'title="Jobs awaiting a decision"', "Jobs Awaiting a Decision"],
+      ["src/components/admin/adminNavGroups.tsx", 'label: "Stuck jobs"', "Stuck Jobs"],
+      ["src/pages/admin/Admin.tsx", 'stalled: "Stuck jobs"', '"Stuck Jobs"'],
+    ];
+    for (const [file, now, old] of titles) {
+      const src = read(file);
+      expect(src, file).toContain(now);
+      expect(src, file).not.toContain(old === '"Stuck Jobs"' ? old : `"${old}"`);
+    }
+    const ban = read("src/components/admin/AdminBanReview.tsx");
+    expect(ban).toContain(
+      'subtitle="Accounts our automatic rules paused: flagged messages, late cancellations, dropped jobs or no-show reports. Each is restricted for 7 days; nothing is permanent until you decide."',
+    );
+    expect(ban).not.toMatch(/subtitle="[^"]*consequence ladder/);
+  });
+
+  it("FTU-1672: the audience line names the real filter, and the composer writes plain text with a live preview", () => {
+    render(<AdminMarketing />);
+    expect(screen.getByText("Goes to members who confirmed their email, said yes to promotional email and haven't turned it off.")).toBeInTheDocument();
+    expect(screen.queryByText(/approved users/)).not.toBeInTheDocument();
+    expect(screen.queryByText("HTML body")).not.toBeInTheDocument();
+
+    const box = screen.getByLabelText("Message") as HTMLTextAreaElement;
+    expect(box.id).toBe("plain");
+    fireEvent.change(box, { target: { value: "Hi {{name}},\n\nNew jobs <today>." } });
+    const preview = screen.getByTestId("marketing-preview") as HTMLIFrameElement;
+    expect(preview.getAttribute("sandbox")).toBe("");
+    expect(preview.getAttribute("srcdoc")).toBe("<p>Hi Sam,</p>\n<p>New jobs &lt;today&gt;.</p>");
+
+    fireEvent.click(screen.getByRole("button", { name: "HTML" }));
+    expect((screen.getByLabelText("Message") as HTMLTextAreaElement).id).toBe("html");
+  });
+
+  it("FTU-1666: the onboarding preview entry says it starts after sign-up", () => {
+    const src = read("src/components/admin/AdminStagePreviews.tsx");
+    expect(src).toContain('title: "After sign-up: Terms and profile"');
+    expect(src).not.toContain('title: "Sign-up", body: "Each sign-up step a new member walks through."');
+  });
+
+  it("FTU-1677: Priority Alerts show Stuck jobs and Ban reviews, and disputes are 'Open disputes' in both places", () => {
+    const stats: DashboardStats = {
+      totalUsers: 0, activeJobs: 0, completedJobs: 0, totalRevenue: 0, totalFees: 0, lateCancellationRevenue: 0,
+      newUsersInRange: 0, newUsersPrev: 0, revenueInRange: 0, revenuePrev: 0, completedJobsInRange: 0, completedJobsPrev: 0,
+      feesThisQuarter: 0, newUsersSeries: [], revenueSeries: [], completedJobsSeries: [], activeJobsSeries: [],
+      openReports: 0, supportTickets: 0, disputedJobs: 2,
+    };
+    const onNavigate = vi.fn();
+    render(
+      <MemoryRouter>
+        <DashboardHome
+          stats={stats}
+          statsLoading={false}
+          onNavigate={onNavigate}
+          dateRange="7d"
+          setDateRange={() => {}}
+          customDays={7}
+          setCustomDays={() => {}}
+          rangeLabel="last 7d"
+          prevLabel="prior 7d"
+          standing="attention"
+          seriousAlerts={0}
+          stuckJobs={3}
+          banReviews={1}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText(/Open disputes/).length).toBe(2);
+    expect(screen.queryByText(/Active disputes|Pending Disputes/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Stuck jobs"));
+    expect(onNavigate).toHaveBeenLastCalledWith("stalled");
+    fireEvent.click(screen.getByText("Ban reviews"));
+    expect(onNavigate).toHaveBeenLastCalledWith("banreview");
+    const admin = read("src/pages/admin/Admin.tsx");
+    expect(admin).toContain("stuckJobs={openQueues.stalled ?? 0}");
+    expect(admin).toContain("banReviews={openQueues.banreview ?? 0}");
+  });
+
+  it("FTU-1667: the admin Log out confirm is the member app's own dialog", () => {
+    const src = read("src/pages/admin/AdminFrame.tsx");
+    expect(src).toMatch(/<LogOutConfirmDialog\s/);
+    expect(src).not.toContain("Your posts and messages stay safe.");
+    expect(src).not.toMatch(/<SignOutConfirmDialog\s/);
+  });
+
+  it("FTU-0968 FTU-1556: the guest reply's 'Write back to us' opens the form with the topic already picked", () => {
+    const src = read("supabase/functions/admin-support-reply/index.ts");
+    expect(src).toContain("`${appUrl}/support?topic=message&subject=${encodeURIComponent(`Follow-up on ticket ${supportTicketRef(reportId)}`)}`");
+    const topics = read("src/lib/supportTopics.ts");
+    expect(topics).toContain('key: "message"');
+  });
+});

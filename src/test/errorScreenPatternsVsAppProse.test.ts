@@ -55,6 +55,7 @@ const REAL_ERROR_COPY: { text: string; expect: string }[] = [
   { text: "Couldn't load this section", expect: "section/data load failure" },
   { text: "Page Not Found", expect: "404 on a real route" },
   { text: "We couldn't verify your access", expect: "admin access gate (AdminRoute unknown)" },
+  { text: "We couldn’t open this page.", expect: "admin access gate (AdminRoute unknown)" },
 ];
 
 describe("error-screen patterns vs the app's own prose", () => {

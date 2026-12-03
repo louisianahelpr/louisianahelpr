@@ -53,7 +53,7 @@ vi.mock("@/components/auth/SignOutConfirmDialog", () => ({ SignOutConfirmDialog:
 const VIEWS = ["support", "reports", "disputes", "stalled", "people", "settings"];
 const LABELS: Record<string, string> = {
   home: "Dashboard", support: "Support", reports: "Reports", disputes: "Disputes",
-  stalled: "Stuck Jobs", people: "Users", settings: "Settings",
+  stalled: "Stuck jobs", people: "Users", settings: "Settings",
   credentials: "License & insurance", exceptions: "Exception queue",
 };
 

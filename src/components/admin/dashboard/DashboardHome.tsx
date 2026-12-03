@@ -38,6 +38,9 @@ interface DashboardHomeProps {
   alertsPending?: boolean;
   /** What needs attention, named (attentionLine); shown in place of the generic line when standing is "attention". */
   attention?: string | null;
+  /** FTU-1677: open Stuck jobs (held escrow) and Ban review cases, shown as Priority Alerts beside disputes. */
+  stuckJobs?: number;
+  banReviews?: number;
   /** Cards that read their own data, shown last (Admin.tsx passes the App sign-ins card, owner 2026-11-20). */
   children?: ReactNode;
 }
@@ -45,13 +48,13 @@ interface DashboardHomeProps {
 export const DashboardHome = ({
   stats, statsLoading, onNavigate,
   dateRange, setDateRange, customDays, setCustomDays,
-  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, children,
+  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, stuckJobs = 0, banReviews = 0, children,
 }: DashboardHomeProps) => {
   // Design audit r2 #47: "There are items needing attention today." named nothing; the line names what is waiting.
   const standingLine = standing === "attention" && attention ? attention : HOME_STANDING_LINE[standing];
   const v = (val: number | string) => statsLoading ? "—" : val;
   const healthAlerts = seriousAlerts ?? 0;
-  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts].filter((n) => n > 0).length;
+  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts, stuckJobs, banReviews].filter((n) => n > 0).length;
   const hasAlerts = alertCount > 0;
   // A SUM OF NULLS IS NOT ZERO PROFIT.
   // `totalFees` adds up `jobs.platform_fee_amount + customer_fee_amount` across
@@ -169,7 +172,13 @@ export const DashboardHome = ({
         ) : (
           <div className={cn("grid gap-2.5 sm:gap-3", alertCount > 1 && "sm:grid-cols-2")}>
             {stats.disputedJobs > 0 && (
-              <PriorityAlert label="Active disputes" count={stats.disputedJobs} color="destructive" onClick={() => onNavigate("disputes")} />
+              <PriorityAlert label="Open disputes" count={stats.disputedJobs} color="destructive" onClick={() => onNavigate("disputes")} />
+            )}
+            {stuckJobs > 0 && (
+              <PriorityAlert label="Stuck jobs" count={stuckJobs} color="destructive" onClick={() => onNavigate("stalled")} />
+            )}
+            {banReviews > 0 && (
+              <PriorityAlert label="Ban reviews" count={banReviews} color="destructive" onClick={() => onNavigate("banreview")} />
             )}
             {stats.openReports > 0 && (
               <PriorityAlert label="Open reports" count={stats.openReports} color="destructive" onClick={() => onNavigate("reports")} />
@@ -234,7 +243,7 @@ export const DashboardHome = ({
           onClick={() => onNavigate("analytics")}
         />
         <KpiCard
-          label="Pending Disputes"
+          label="Open disputes"
           value={v(stats.disputedJobs.toLocaleString())}
           icon={ShieldAlert}
           accent="destructive"

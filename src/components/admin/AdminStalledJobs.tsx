@@ -202,7 +202,7 @@ const StalledJobsInner = () => {
   return (
     <AdminViewShell>
       <AdminCard
-        title="Jobs Awaiting a Decision"
+        title="Jobs awaiting a decision"
         subtitle={STALLED_NO_MONEY_NOTE}
         action={
           open.length > 0 ? (

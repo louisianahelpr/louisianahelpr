@@ -312,7 +312,7 @@ describe("error-surface inventory", () => {
 // its own report(..., { kind: USER_ERROR_SCREEN }). The only other way out is
 // EXCUSED_INLINE, for one-line rows that are not a screen, and that list is
 // two-way (an excused file that stops matching is stale).
-const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|This page hit a problem|Something went sideways|We couldn't verify your access/;
+const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|This page hit a problem|Something went sideways|We couldn't verify your access|We couldn[’']t open this page/;
 
 function errorCopyLines(src: string): number[] {
   const hits: number[] = [];

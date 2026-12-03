@@ -90,11 +90,11 @@ describe("a job with no start time is any time that day: never late, never 'It's
   // Q2602 (Jobs audit 1102b row 16, A3-33): the crew member read "It's time — tap I'm on my way" with no such button.
   // JOB-515 (audit 12-03): the line names the crew card, whose own "I'm on my way" is a real button (CrewMemberSection
   // set_out), never a bare "tap I'm on my way" with no place to tap it.
-  it("a crew member's line names the crew card, never a bare I'm on my way", () => {
+  it("a crew member's progress line never says I'm on my way; the crew card line names the crew card", () => {
     at(AT_3AM);
     const crew = { ...confirmed, is_group_job: true, helper_id: null, status: "in_progress", start_time: "02:00" } as unknown as ProgressJob;
     const line = jobProgress(crew, { viewer: "helpr", otherFirst: "Lexi", now: AT_3AM }).next;
-    if (/I'm on my way/.test(line ?? "")) expect(line).toMatch(/crew card/);
+    expect(line).not.toMatch(/I'm on my way/);
     const card = helperStatusLine({ id: "a", job: { ...crew, status: "accepted" } as unknown as Job, job_id: "j1", helper_id: "h", status: "accepted", closed_reason: null, posterName: "Lexi" } as unknown as AppliedApp).detail;
     expect(card).toBe("It's today. Open your crew card and tap I'm on my way when you leave");
   });

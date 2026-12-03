@@ -2361,6 +2361,91 @@ describe("charge-recurring-visits edge function", () => {
     expect((asks[0].payload as Record<string, unknown>).user_id).toBe(POSTER_ID);
   });
 
+  // JOB-506 (audit 12-03): the Helpr holding a $300+ date heard nothing when it
+  // was parked or when it lapsed unpaid, so they could head out for a visit that
+  // was never booked; and the notices printed the raw 2026-09-04.
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |   if (v.holderId) { |   if (false) {
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |         if (row.helper_id && !overIds.has(row.id) && !releasedIds.has(String(row.id))) { |         if (false) {
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |   const day = listVisitDates([n.visitDate]); |   const day = n.visitDate;
+  // @mutate supabase/functions/charge-recurring-visits/index.ts | : `The visit on ${expiredDay} wasn't paid in time | : `The visit on ${row.visit_date} wasn't paid in time
+  // @mutate supabase/functions/charge-recurring-visits/index.ts | "${parent.title}" on ${listVisitDates([v.visitDate])} is $${dollars}. | "${parent.title}" on ${v.visitDate} is $${dollars}.
+  function noticesTo(userId: string) {
+    return scenario.writes
+      .filter((w) => w.table === "notifications" && w.op === "insert" && (w.payload as Record<string, unknown>).user_id === userId)
+      .map((w) => w.payload as Record<string, unknown>);
+  }
+
+  it("JOB-506: a parked $300 visit tells its Helpr it isn't booked yet, and both notices show Fri Sep 4", async () => {
+    const fn = await loadConfigured();
+    seedHappyPath();
+    wireJobsReads({ series: { rows: [seriesParent({ budget: 300 })] } });
+    wireVisitPayments({});
+
+    const b = await body(await runOn(fn, "2026-09-01"));
+
+    expect(b.awaitingPayment).toBe(1);
+    const helpr = noticesTo(HELPER_ID);
+    expect(helpr).toHaveLength(1);
+    expect(helpr[0]).toMatchObject({
+      job_id: PARENT_ID,
+      title: "Your next visit isn't booked yet",
+      link: `/jobs?job=${PARENT_ID}`,
+    });
+    expect(helpr[0].message).toBe(
+      "The Fri Sep 4 visit for \"Weekly clean\" isn't booked yet. It's waiting on the poster to pay for it. Don't head out for it until it's on your schedule. We'll let you know when it's booked.",
+    );
+    const poster = noticesTo(POSTER_ID);
+    expect(poster).toHaveLength(1);
+    expect(String(poster[0].message)).toContain("\"Weekly clean\" on Fri Sep 4 is $");
+    expect(JSON.stringify([...helpr, ...poster])).not.toContain(VISIT_DATE);
+    expect(reasons(b)).toBe("");
+  });
+
+  it("JOB-506: a lapsed visit tells its Helpr not to head out, with the date as Tue Sep 1", async () => {
+    const fn = await loadConfigured();
+    seedHappyPath();
+    wireJobsReads({ series: { rows: [] }, existing: { rows: [{ title: "Weekly clean" }] } });
+    wireVisitPayments({
+      sweep: {
+        rows: [
+          { id: "vp-late", parent_job_id: PARENT_ID, visit_date: "2026-09-01", status: "pending", payer_id: POSTER_ID, helper_id: HELPER_ID, stripe_payment_intent_id: null, stripe_session_id: null },
+        ],
+      },
+    });
+    scenario.writeSelectRows.notifications = [{ id: "n1" }];
+
+    const b = await body(await runOn(fn, "2026-09-01"));
+
+    expect(visitPaymentWrites("update").map((w) => (w.payload as Record<string, unknown>).status)).toEqual(["expired"]);
+    const helpr = noticesTo(HELPER_ID);
+    expect(helpr).toHaveLength(1);
+    expect(helpr[0]).toMatchObject({ job_id: PARENT_ID, title: "A visit wasn't booked", link: `/jobs?job=${PARENT_ID}` });
+    expect(helpr[0].message).toBe("The Tue Sep 1 visit for \"Weekly clean\" wasn't paid, so it isn't booked. Don't head out for it.");
+    const poster = noticesTo(POSTER_ID);
+    expect(poster).toHaveLength(1);
+    expect(poster[0].message).toBe("The visit on Tue Sep 1 wasn't paid in time, so it wasn't booked and you weren't charged.");
+    expect(JSON.stringify([...helpr, ...poster])).not.toContain("2026-09-01");
+    expect(reasons(b)).toBe("");
+  });
+
+  it("JOB-506: a lapsed visit whose series title cannot be read still tells its Helpr, without a title", async () => {
+    const fn = await loadConfigured();
+    seedHappyPath();
+    wireJobsReads({ series: { rows: [] } });
+    wireVisitPayments({
+      sweep: {
+        rows: [
+          { id: "vp-late", parent_job_id: PARENT_ID, visit_date: "2026-09-01", status: "pending", payer_id: POSTER_ID, helper_id: HELPER_ID, stripe_payment_intent_id: null, stripe_session_id: null },
+        ],
+      },
+    });
+    scenario.writeSelectRows.notifications = [{ id: "n1" }];
+
+    await body(await runOn(fn, "2026-09-01"));
+
+    expect(noticesTo(HELPER_ID).map((n) => n.message)).toEqual(["Your Tue Sep 1 visit wasn't paid, so it isn't booked. Don't head out for it."]);
+  });
+
   // Q1338 (lh-money-escrow review, 2026-10-05): the earlier-charge lookup ran
   // only after the $300 park, so an earlier run's unbooked off-session charge
   // of this visit was parked and the payer asked to pay it a second time.
@@ -3819,8 +3904,12 @@ describe("charge-recurring-visits edge function", () => {
     expect(expired[0].filters).toEqual(expect.arrayContaining([expect.objectContaining({ column: "status", value: "pending" })]));
     expect(stripeMock.checkout.sessions.expire).toHaveBeenCalledWith("cs_ahead");
     const told = JSON.stringify(scenario.writes.filter((w) => w.table === "notifications"));
-    expect(told).toContain("The Helpr gave up the visit on 2026-09-04");
+    // JOB-506: the date reads like a person wrote it, never 2026-09-04.
+    expect(told).toContain("The Helpr gave up the visit on Fri Sep 4");
+    expect(told).not.toContain("2026-09-04");
     expect(told).not.toContain("The series ended");
+    // The Helpr gave this date up: they get no "don't head out" notice for it.
+    expect(scenario.writes.filter((w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === HELPER_ID)).toHaveLength(0);
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();
     expect(b.errors).toBe(0);
     // Holds were read for that series only, from tomorrow on.

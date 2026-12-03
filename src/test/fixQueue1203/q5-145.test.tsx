@@ -8,7 +8,9 @@
  * @mutate src/pages/profile/GiftCard.tsx |     navigate(`/post-job?gift_card=${creditId}`); |     navigate(`/post-job?budget=10&gift_card=${creditId}`);
  * @mutate src/pages/profile/giftCards/RecipientPicker.tsx | !searching && results.length > 0 && ( | !searching && results.length > 99 && (
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx |               Louisiana Helpr\n | Helpr\n
- * @mutate src/pages/profile/giftCards/CreditCard.tsx | {perspective === "received" && credit.parent_credit_id && ( | {perspective === "sent" && credit.parent_credit_id && (
+ * @mutate src/pages/profile/giftCards/CreditCard.tsx | {perspective === "received" && isSplitLeftover(credit) && ( | {perspective === "sent" && isSplitLeftover(credit) && (
+ * @mutate src/pages/profile/giftCards/giftSplit.ts |   return !!row.parent_credit_id && !row.restored_from_job_id && !row.restored_from_declutter_order_id; |   return !!row.parent_credit_id;
+ * @mutate src/pages/profile/giftCards/giftSplit.ts |   const usedCents = cents(parent.amount) - keptFace; |   const usedCents = cents(parent.amount);
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |     : credit.payment_status === "pending" && spendableStatus | : credit.payment_status === "never" && spendableStatus
  * @mutate src/pages/profile/giftCards/useGiftClaimAndReturn.ts |       setWatchSent(true); |       setWatchSent(false);
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |   const anchor = okGuide && name?.trim() ? `#${pickAnchor(name)}` : ""; |   const anchor = "";
@@ -33,6 +35,7 @@ import { ALERT_WORDS, alertItemsFromPlan, pastedLinkCount } from "@/lib/giftPric
 import { emailLink, pickAnchor as edgePickAnchor } from "../../../supabase/functions/_shared/giftPriceAlerts";
 import { payoutNextStep } from "@/pages/profile/PayoutHistory";
 import { CreditCard } from "@/pages/profile/giftCards/CreditCard";
+import { giftSplitSummary } from "@/pages/profile/giftCards/giftSplit";
 import { GiftCardPreview } from "@/pages/profile/giftCards/GiftCardPreview";
 import { GIFT_OCCASIONS } from "@/pages/profile/giftCards/giftCardDesigns";
 import { RecipientPicker } from "@/pages/profile/giftCards/RecipientPicker";
@@ -193,12 +196,39 @@ describe("Q5-145", () => {
     render(<CreditCard credit={gift({ id: "child", parent_credit_id: "parent" })} currentUserId="me" />);
     expect(screen.getByText("Left over from a gift card Jane D. sent. The rest paid for a job or purchase.")).toBeTruthy();
     cleanup();
-    render(<CreditCard credit={gift({ id: "parent", amount: 30, status: "redeemed" })} currentUserId="me" leftOverCents={2000} />);
+    // Tax-due / Shops / Declutter split: the parent was lowered to what it paid.
+    const lowered = gift({ id: "parent", amount: 30, status: "redeemed" });
+    const loweredKid = gift({ id: "child", amount: 20, parent_credit_id: "parent", split_for_job_id: "job-1" });
+    render(<CreditCard credit={lowered} currentUserId="me" split={giftSplitSummary(lowered, [lowered, loweredKid])} />);
     expect(screen.getByText("$30 used · $20 left")).toBeTruthy();
     const page = read("src/pages/profile/GiftCard.tsx");
-    expect(page).toContain("leftOverCents={leftOverCents(credit.id)}");
+    expect(page).toContain("split={giftSplitSummary(credit, myReceived)}");
     expect(esW["gc.leftOverFrom"]).toContain("{who}");
     expect(esW["gc.usedLeft"]).toContain("{left}");
+  });
+
+  it("FTU-1383: the settled job split keeps the parent at face value, so used is face minus leftover", () => {
+    const parent = gift({ id: "parent", amount: 50, status: "redeemed" });
+    const kid = gift({ id: "child", amount: 20, parent_credit_id: "parent" });
+    expect(giftSplitSummary(parent, [parent, kid])).toEqual({ usedCents: 3000, leftCents: 2000 });
+    render(<CreditCard credit={parent} currentUserId="me" split={giftSplitSummary(parent, [parent, kid])} />);
+    expect(screen.getByText("$30 used · $20 left")).toBeTruthy();
+    expect(screen.queryByText("$50 used · $20 left")).toBeNull();
+  });
+
+  it("FTU-1383: a gift put back after a cancel is not a leftover and adds nothing to left", () => {
+    const parent = gift({ id: "parent", amount: 50, status: "redeemed" });
+    const backFromJob = gift({ id: "r1", amount: 50, parent_credit_id: "parent", restored_from_job_id: "job-1" });
+    const backFromOrder = gift({ id: "r2", amount: 50, parent_credit_id: "parent", restored_from_declutter_order_id: "ord-1" });
+    expect(giftSplitSummary(parent, [parent, backFromJob, backFromOrder])).toBeNull();
+    render(<CreditCard credit={backFromJob} currentUserId="me" />);
+    expect(screen.queryByText(/Left over from a gift card/)).toBeNull();
+    cleanup();
+    render(<CreditCard credit={backFromOrder} currentUserId="me" />);
+    expect(screen.queryByText(/Left over from a gift card/)).toBeNull();
+    cleanup();
+    render(<CreditCard credit={parent} currentUserId="me" split={giftSplitSummary(parent, [parent, backFromJob])} />);
+    expect(screen.queryByText(/used ·/)).toBeNull();
   });
 
   it("FTU-1382: a pending gift reads Processing, abandoned checkouts are hidden, and the sent list is re-read for 20 s", async () => {

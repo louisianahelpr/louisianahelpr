@@ -286,7 +286,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
   };
   // AUD31-15: "Make an offer" in the Questions hint opens the same box (or your offer's box) and brings it into view.
   useEffect(() => {
-    if (askSignal === 0 || offersOff) return;
+    // DEC-046: a reserved item or an under-age member has no offer box to open; no false DeclutterOfferStarted.
+    if (askSignal === 0 || offersOff || item.status !== "live" || underAge) return;
     if (myOffer) setOpen(true);
     else tap("offer");
     showPanel();

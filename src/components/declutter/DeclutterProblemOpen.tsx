@@ -49,8 +49,12 @@ const BY_KEY: Record<By, MsgKey> = { you: "dpr.by.you", buyer: "dpr.by.buyer", s
 /** F360a: the buyer's choice in a sentence (the form says "Refund me" / "Swap / fix it"). */
 const WANTS_WORDS: Record<NonNullable<OpenProblem["buyer_wants"]>, MsgKey> = { refund: "dpr.wants.refund", swap_fix: "dpr.wants.swap_fix" };
 
-export function ProblemOpenNote({ problem, side, answered = false, delivery = false }: { problem: OpenProblem; side: "buyer" | "seller"; answered?: boolean; delivery?: boolean }) {
-  const { t } = useLanguage();
+/**
+ * `otherSideAdded`: the side that did not report has already added its side (declutter_order_problem's other_side_at
+ * or other_side_note), so the 2-day line stops asking for it.
+ */
+export function ProblemOpenNote({ problem, side, answered = false, delivery = false, otherSideAdded = false }: { problem: OpenProblem; side: "buyer" | "seller"; answered?: boolean; delivery?: boolean; otherSideAdded?: boolean }) {
+  const { t, lang } = useLanguage();
   // NIGHT-BUYINGopenpr-8: "the helpr" was written with a small h; Helpr is a name (the next box says "The Helpr").
   const by: By = problem.reporter_side === side ? "you" : problem.reporter_side === "helpr" ? "helpr" : problem.reporter_side === "buyer" ? "buyer" : "seller";
   // A buyer's no-show report the seller answered (declutter_answer_no_show): whose report it is, and who answered it.
@@ -72,7 +76,8 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
   const noShowWaiting = problem.reason === "no_show" && !answered;
   const decideLine = !Number.isFinite(decideAt) || noShowWaiting ? null
     : decideAt < Date.now() ? t("dpr.decideLate")
-    : t(problem.reporter_side === side ? "dpr.decideBy" : "dpr.decideByAddSide", { when: decideByWords(problem.decide_by!) });
+    // FTU-0820 review: "Add your side before then" only while this side still owes it; the date in the reader's language.
+    : t(problem.reporter_side === side || otherSideAdded ? "dpr.decideBy" : "dpr.decideByAddSide", { when: decideByWords(problem.decide_by!, lang) });
   return (
     <div role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-problem-open="">
       <p className="font-semibold">{t(PROBLEM_OPEN_HEADLINE)}</p>

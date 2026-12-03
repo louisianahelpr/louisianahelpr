@@ -11,6 +11,12 @@
  * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by") | reporter_side, reason, buyer_wants")
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = problem.reason === "no_show" && !answered; |   const noShowWaiting = false;
  * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
+ * @mutate src/lib/declutter/decideBy.ts |   const locale = lang === "es" ? "es-US" : "en-US"; |   const locale = "en-US";
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === side \|\| otherSideAdded ? "dpr.decideBy" | problem.reporter_side === side ? "dpr.decideBy"
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at \|\| openProblemRow.data.other_side_note); |   const otherSideAdded = false;
+ * @mutate supabase/migrations/20261203210500_declutter_delivery_fell_through_names_amounts.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
+ * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
+ * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -331,5 +337,56 @@ describe("Q4-02 Declutter delivery", () => {
     // Once the seller answered, the 2-day line comes back for both sides.
     const answered = render(<ProblemOpenNote problem={noShow} side="seller" answered />);
     expect(answered.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/^We usually decide within 2 days/);
+  });
+
+  it("FTU-1164: the 'Your delivery fell through' notice names the delivery refund and the item refund, less the card cost", () => {
+    const f = "supabase/migrations/20261203210500_declutter_delivery_fell_through_names_amounts.sql";
+    // It is the newest definition of the function that sends the notice.
+    const newest = readdirSync(resolve(REPO, "supabase/migrations")).filter((x: string) => x.endsWith(".sql")).sort()
+      .filter((x: string) => /FUNCTION public\.declutter_delivery_on_task_event\(/.test(readFileSync(resolve(REPO, "supabase/migrations", x), "utf8"))).pop();
+    expect(newest).toBe(f.split("/").pop());
+    const sql = blankSqlComments(readFileSync(resolve(REPO, f), "utf8"));
+    const at = sql.indexOf("'Your delivery fell through'");
+    expect(at).toBeGreaterThan(0);
+    const notice = sql.slice(at, sql.indexOf("'/declutter?tab=buying'", at));
+    expect(notice).toContain("No Helpr could deliver %s in time, so this sale is cancelled. $%s for delivery comes back in full, and $%s for the item%s.");
+    expect(notice).toContain("to_char(o.delivery_cents / 100.0, 'FM999990.00')");
+    expect(notice).toContain("(v_out->>'refund_cents')::integer");
+    expect(notice).toContain("' (less the card cost)'");
+    expect(notice).not.toMatch(/most of the rest|\bfees?\b|card network/i);
+    // The close runs before the notice, so the item amount is the one it records.
+    expect(sql.lastIndexOf("v_out := public.declutter_close_paid_order(o.id, 'admin_no_fault'", at)).toBeGreaterThan(sql.lastIndexOf("IF o.paid_at + interval '7 days'", at));
+  });
+
+  it("FTU-0820 review: the decide-by date is Spanish for a Spanish member", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
+    const problem = { id: "p3", order_id: "o3", reporter_side: "buyer" as const, reason: "damaged" as const, decide_by: soon };
+    for (const side of ["buyer", "seller"] as const) {
+      const r = render(<ProblemOpenNote problem={problem} side={side} />);
+      const line = r.container.querySelector("[data-problem-decide-by]")!.textContent ?? "";
+      expect(line).toMatch(/^Por lo general decidimos en 2 días, para el /);
+      expect(line).not.toMatch(/Mon|Tue|Wed|Thu|Fri|Sat|Sun|\b[AP]M\b/);
+      expect(line).toMatch(/(lun|mar|mié|jue|vie|sáb|dom)/);
+      cleanup();
+    }
+  });
+
+  it("FTU-0820 review: the side that did not report stops being asked to add its side once it has", () => {
+    const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
+    const problem = { id: "p4", order_id: "o4", reporter_side: "buyer" as const, reason: "damaged" as const, decide_by: soon };
+    const owed = render(<ProblemOpenNote problem={problem} side="seller" />);
+    expect(owed.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/Add your side before then/);
+    cleanup();
+    const added = render(<ProblemOpenNote problem={problem} side="seller" otherSideAdded />);
+    const line = added.container.querySelector("[data-problem-decide-by]")!.textContent ?? "";
+    expect(line).toMatch(/^We usually decide within 2 days, by /);
+    expect(line).not.toMatch(/Add your side/);
+    cleanup();
+    // The order card reads the other side from the same problem read as the sides box (other_side_at / other_side_note).
+    const views = code("src/components/declutter/DeclutterHandoverViews.tsx");
+    expect(views).toMatch(/openProblemRow\.data\.other_side_at \|\| openProblemRow\.data\.other_side_note/);
+    expect(views.match(/otherSideAdded=\{otherSideAdded\}/g)?.length).toBe(2);
   });
 });

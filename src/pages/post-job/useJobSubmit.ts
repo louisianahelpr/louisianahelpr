@@ -32,6 +32,7 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import { usePageRestored } from "@/hooks/usePageRestored";
 import { requestEscrowCheckout } from "@/lib/escrowCheckout";
 import { buildFeeQuote } from "@/lib/jobCheckout";
 import { removeJobPhotos } from "@/lib/storageCleanup";
@@ -528,6 +529,21 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   };
 
   const submittingRef = useRef(false);
+  // JOB-096 (audit 12-03): "Taking you to secure checkout" stayed over Post a Job when the poster backed out of
+  // Stripe: in the app the sheet closes on this same mounted page (Done, or the cancel link's helpr:// bounce, which
+  // reuses the route), and on the web Back can restore the page from the back-forward cache with the overlay up.
+  // Either way the hand-off is over, so the form is usable again (Declutter's M2 fix, usePageRestored).
+  const backFromCheckout = () => {
+    setRedirecting(false);
+    setSaving(false);
+    submittingRef.current = false;
+  };
+  usePageRestored(backFromCheckout);
+  // The app's checkout sheet closed (JOB-096): a fresh tick of the box before paying again, as after a failed hand-off.
+  const onCheckoutSheetClosed = () => {
+    backFromCheckout();
+    setConfirmed(false);
+  };
   /**
    * Q267 — ONE post attempt, however many times the poster presses.
    *
@@ -1181,7 +1197,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // Show the blocking overlay before the redirect so the user can't
       // re-tap submit during the navigation delay on slow networks.
       setRedirecting(true);
-      await openExternalUrl(paymentUrl);
+      await openExternalUrl(paymentUrl, onCheckoutSheetClosed);
       // Handed off: the next press is a new post, not a retry of this one.
       // Cleared only AFTER the redirect opened: if openExternalUrl throws, the
       // catch below keeps this attempt, so the retry pays for the same job

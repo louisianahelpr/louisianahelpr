@@ -46,8 +46,8 @@ const RENAMES: Array<[string, string, string]> = [
   ["helpr_task_sweep", "Louisiana Helpr is looking at this delivery", "Our team is looking at this delivery"],
   ["notify_helpr_of_booking_clash", "You''re booked for two jobs at the same time", "Two jobs booked at the same time"],
   ["open_dispute_as", "Revision deadline passed — dispute opened", "Revision deadline passed: dispute opened"],
-  ["sweep_dayof_confirm_reminders", "A Helpr on your crew hasn''t confirmed yet", "A crew Helpr hasn''t confirmed yet"],
-  ["sweep_dayof_confirm_reminders", "Helprs on your crew haven''t confirmed yet", " crew Helprs haven''t confirmed yet"],
+  // The crew's T-12h "hasn't confirmed" alert (renamed here 11-10) is gone since JOB-605 (20261203154839): a crew owes
+  // no day-of confirm. Its old and new titles are pinned as never sent below.
 ];
 
 describe("11-10 push titles fit a lock screen", () => {
@@ -58,6 +58,13 @@ describe("11-10 push titles fit a lock screen", () => {
       expect(s, `${fn} sends '${newT}'`).toContain(`'${newT}'`);
       expect(s, `${fn} still sends '${oldT}'`).not.toContain(`'${oldT}'`);
     }
+  });
+
+  it("JOB-605: the day-of sweep sends neither crew 'hasn't confirmed' title, old or renamed", () => {
+    const s = code("sweep_dayof_confirm_reminders");
+    expect(s.length).toBeGreaterThan(200);
+    for (const t of ["A Helpr on your crew hasn''t confirmed yet", "Helprs on your crew haven''t confirmed yet",
+      "A crew Helpr hasn''t confirmed yet", " crew Helprs haven''t confirmed yet"]) expect(s, t).not.toContain(t);
   });
 
   it("F508: declutter_notice_type keeps the renamed Declutter titles on their pre-rename email type", () => {

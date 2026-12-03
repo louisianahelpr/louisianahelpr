@@ -166,6 +166,10 @@ export const enNotifPrefs = {
   "np.jr.d.two_hours": "2 hours before, with the address and directions.",
   "np.jr.l.head_out": "Time to head out",
   "np.jr.d.head_out": "When it's time to leave: your drive time before the start, or 30 minutes with no estimate, if you haven't tapped On my way. Comes as Starting soon when that is at the same time.",
+  "np.jr.l.dayof_crew": "Your crew job is tomorrow",
+  "np.jr.d.dayof_crew": "The day before a crew job you're on.",
+  "np.jr.l.dayof_crew_poster": "Your crew comes tomorrow",
+  "np.jr.d.dayof_crew_poster": "The day before a crew you hired comes.",
 } as const;
 
 addEnglish(enNotifPrefs);

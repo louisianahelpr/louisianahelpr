@@ -26,7 +26,7 @@
 // @mutate src/pages/post-job/useJobSubmit.ts | if (error && (error as { code?: string }).code === "23505") { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | const outcomeUnknown = !paymentData?.error && isNetworkFailure(paymentError); | const outcomeUnknown = false;
 // @mutate src/pages/post-job/useJobSubmit.ts | if (attempt.jobId) { | if (false) {
-// @mutate src/pages/post-job/useJobSubmit.ts | await openExternalUrl(paymentUrl);\n      // Handed off: | attemptRef.current = null;\n      await openExternalUrl(paymentUrl);\n      // Handed off:
+// @mutate src/pages/post-job/useJobSubmit.ts | await openExternalUrl(paymentUrl, onCheckoutSheetClosed);\n      // Handed off: | attemptRef.current = null;\n      await openExternalUrl(paymentUrl, onCheckoutSheetClosed);\n      // Handed off:
 // @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload({ withExtras: true }));
 // @mutate src/pages/post-job/useJobSubmit.ts | ? CONNECTION_TROUBLE_COPY\n              : userFacingError( | ? String(error?.message)\n              : userFacingError(
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -226,7 +226,7 @@ describe("Q267 (a): the INSERT landed, its response was lost, the poster presses
     expect(server.jobInserts).toBe(2); // the retry really re-sent the INSERT
     expect(server.jobs, "a retry after a lost INSERT response posted a second job").toHaveLength(1);
     expect(server.paymentCalls).toEqual(["job-1"]);
-    expect(openExternalUrl).toHaveBeenCalledWith("https://checkout.stripe.com/c/job-1");
+    expect(openExternalUrl).toHaveBeenCalledWith("https://checkout.stripe.com/c/job-1", expect.any(Function));
   });
 
   it("two separate posts of identical details are still two jobs (the key is per attempt, not per content)", async () => {
@@ -251,7 +251,7 @@ describe("Q267 (b): the job landed, create-payment's response was lost, the post
     await press(result.current.handleSubmit);
     expect(server.jobs, "the retry posted a NEW job behind a new Checkout Session").toHaveLength(1);
     expect(server.paymentCalls, "the retry paid for a job the first press never created").toEqual(["job-1", "job-1"]);
-    expect(openExternalUrl).toHaveBeenCalledWith("https://checkout.stripe.com/c/job-1");
+    expect(openExternalUrl).toHaveBeenCalledWith("https://checkout.stripe.com/c/job-1", expect.any(Function));
     // Only the payment hand-off is retried: re-running the INSERT would also
     // re-run everything after it (pet links, photo uploads, funnel events).
     expect(server.jobInserts, "the retry re-ran the job INSERT and its follow-ups").toBe(1);

@@ -23,6 +23,7 @@ import { hapticSuccess, hapticError } from "@/lib/haptics";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
 import { TipDialog } from "@/components/TipDialog";
 import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
+import { usePosterTipState } from "@/hooks/usePosterTipState";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { pickImagesNative, pickerFailure } from "@/lib/nativeCamera";
 import { report } from "@/lib/errorLogger";
@@ -52,6 +53,9 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   const [tipPromptOpen, setTipPromptOpen] = useState(false);
   const [tipDialogOpen, setTipDialogOpen] = useState(false);
   const takesTips = useHelprTakesTips(revieweeId, open && canTip);
+  // JOB-363 (audit 12-03): after a tip already sent (by hand, or the automatic tip charged or being charged), or while
+  // the automatic tip still covers this job, a 5-star review never asks for another tip (tips are final).
+  const posterTip = usePosterTipState(jobId, revieweeId, open && canTip);
   const { user: viewer } = useAuthReady();
 
   const MAX_PHOTOS = 3;
@@ -241,7 +245,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
       // sensible moment to ask, and now it is the SAME moment for every user.
       void maybeRequestInAppReview();
       // F29: never offer a tip the server will refuse (payout setup not finished).
-      if (rating === 5 && canTip && takesTips !== false) {
+      if (rating === 5 && canTip && takesTips !== false && posterTip?.state === "ask") {
         // 5-star moment — show the tip prompt instead of closing immediately
         // so the poster can tip while still satisfied.
         setTipPromptOpen(true);

@@ -117,7 +117,7 @@ serve(async (req) => {
       throw new Error(`auto_tip_candidates failed: ${candErr.message}`);
     }
 
-    const results = { considered: candidates?.length ?? 0, charged: 0, prompted: 0, failed: 0, held: 0, heldAgedOut: 0, closed: 0 };
+    const results = { considered: candidates?.length ?? 0, charged: 0, prompted: 0, failed: 0, held: 0, heldAgedOut: 0, closed: 0, manualTipSent: 0 };
     /** Q1224: jobs whose poster was already told this run that a held tip aged out. */
     const agedOutNotified = new Set<string>();
     // `results.failed` is NOT the page-worthy counter. It mixes real defects
@@ -717,6 +717,37 @@ serve(async (req) => {
           await giveUp("no_saved_card", true);
           results.prompted++;
           walletGaps.push(`${jobId} (no default card on the ${mode} wallet)`);
+          continue;
+        }
+
+        // JOB-363 (audit 12-03): the poster may have tipped this member by hand
+        // (CompletionPrompts' tip step, the Done card, the review prompt) after
+        // the candidate list was read. auto_tip_candidates leaves out a
+        // (job, member) with a paid non-auto tip from the poster
+        // (20261203200340); the same predicate is read again here, before the
+        // charge. Found: the claim becomes a terminal 'failed' auto row
+        // (manual_tip_sent), no notice (the poster did tip), nothing charged.
+        // Unreadable: the claim is released and retried next tick.
+        const { data: manualTips, error: manualTipErr } = await supabase
+          .from("tips")
+          .select("id")
+          .eq("job_id", jobId)
+          .eq("helper_id", c.helper_id)
+          .eq("tipper_id", c.customer_id)
+          .neq("source", "auto")
+          .eq("payment_status", "paid")
+          .limit(1);
+        if (manualTipErr) {
+          await releaseClaimForRetry(`manual tip read before the charge: ${manualTipErr.message}`);
+          log("ERROR reading the poster's manual tips before the charge — not charging", { jobId, error: manualTipErr.message });
+          results.failed++;
+          defects.record(`manual tip read before charge ${jobId}: ${manualTipErr.message}`);
+          continue;
+        }
+        if ((manualTips ?? []).length > 0) {
+          log("Poster already tipped this Helpr by hand — automatic tip not charged", { jobId });
+          await giveUp("manual_tip_sent: the poster tipped this Helpr by hand; nothing was charged", false);
+          results.manualTipSent++;
           continue;
         }
 

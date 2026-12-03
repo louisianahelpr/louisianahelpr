@@ -5,6 +5,7 @@
  *   DEC-155, DEC-156, DEC-381  src/test/pglite/declutterPorchNoShowAndFreePause.pglite.mjs (skip -> 19 FAIL)
  *   DEC-159, DEC-160           src/test/pglite/declutterDoorPlaceAndQuietPorch.pglite.mjs (skip -> 6 FAIL)
  *   DEC-158 (server half)      src/test/pglite/declutterNoOpenTimesNoStrike.pglite.mjs
+ *   DEC-158 review follow-up   src/test/pglite/declutterOpenSlotCountsFromSave.pglite.mjs (skip -> 2 FAIL)
  * Review follow-ups (12-03): DEC-160's alert names the order + Waiting orders (declutterDoorPlaceAndQuietPorch, and
  * NEW_MIGRATION=skip-review is red), DEC-155's missed porch photo in the admin case (declutterAdminMissedPorchPhoto),
  * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
@@ -19,6 +20,7 @@
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
  * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
+ * @mutate supabase/migrations/20261203222802_declutter_open_slot_counts_times_from_their_save.sql |        AND (v_live_from IS NULL OR s.t >= v_live_from)); |        );
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? | noTimes={order.handover === "porch" && order.side === "buyer" ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |       : noTimes ? t("dbuy.time.noneOpen")\n | \n
@@ -196,6 +198,10 @@ describe("fix queue 12-03 Q1-06", () => {
     expect(closeUnbooked).toContain("ELSE PERFORM public.declutter_close_paid_order(o.id, 'admin_no_fault', NULL, NULL, NULL);");
     // The open-time check is the booking check itself, stepped through paid_at .. book_by.
     expect(body("declutter_order_had_open_slot")).toContain("WHERE public.declutter_order_slot_in_windows(o.id, o.seller_id, s.t)");
+    // Review follow-up: the seller's live times count only from their last save (a time added on day 6 is not open
+    // for days 1 to 5); frozen place hours and seller spot hours are read as they were.
+    expect(body("declutter_order_had_open_slot")).toContain("SELECT max(w.created_at) INTO v_live_from FROM public.declutter_pickup_windows w WHERE w.seller_id = o.seller_id;");
+    expect(body("declutter_order_had_open_slot")).toContain("AND (v_live_from IS NULL OR s.t >= v_live_from)");
     expect(noticeInSpanish("No pickup time was open")).toBe("No había ninguna hora de recogida abierta");
     expect(noticeInSpanish("None of the seller's pickup times were open before your pickup deadline, so the order is cancelled. You get no strike."))
       .toMatch(/^Ninguna de las horas de recogida del vendedor/);

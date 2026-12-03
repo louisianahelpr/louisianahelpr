@@ -342,5 +342,12 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.emailLink": "Envíenme un enlace",
   "sec.emailLinkAria": "Envíenme un enlace para crear o cambiar la contraseña",
   "sim.pwOnCard": "Créela o cámbiela en la tarjeta Contraseña",
-  "pef.trustPrivate": "Solo Helpr ve su teléfono y su banco de pagos. Nunca salen en su perfil público.",
+  "pef.trustPrivate": "Solo el equipo de Louisiana Helpr ve su teléfono y su banco de pagos. Nunca salen en su perfil público.",
+  "pef.trustCreds": "Con licencia / Asegurado",
+  "pef.trustCredsBoth": "Verificado",
+  "pef.trustCredsLicensed": "Con licencia",
+  "pef.trustCredsInsured": "Asegurado",
+  "pef.trustCredsChecking": "En revisión",
+  "pef.trustCredsAdd": "Agregar",
+  "pef.trustCredsAddAria": "Agregar una licencia o un seguro",
 };

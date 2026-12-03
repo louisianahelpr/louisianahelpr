@@ -12,7 +12,10 @@
  * @mutate src/components/HelperAvailability.tsx |     setNeverSaved(!data \|\| data.length === 0); |     setNeverSaved(false);
  * @mutate src/components/profile/PasswordResetCard.tsx |   return ids.length > 0 && !ids.some((i) => i.provider === "email"); |   return false;
  * @mutate src/components/profile/SignInMethodsCard.tsx | hasEmail ? "on" : "unsure"} /> | hasEmail ? "on" : "off"} />
- * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | {wordInLang("pef.trustPrivate", "Only Helpr sees your phone and payout bank. They're never on your public profile.")} | {null}
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     credsRow,\n  ]; |   ];
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |           onClick: () => navigate("/profile?tab=credentials"), |           onClick: () => navigate("/profile?tab=earnings"),
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |   const licVerified = !!profile?.is_licensed && profile.license_status === "verified"; |   const licVerified = !!profile?.is_licensed;
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | {wordInLang("pef.trustPrivate", "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.")} | {null}
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
  * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
@@ -314,7 +317,7 @@ describe("fix queue 12-3 Q4-09", () => {
     expect(pwRow.textContent).not.toContain("Password card");
   });
 
-  it("FTU-1407: Trust marks says Helpr alone sees the phone and payout bank, never the public profile, in both languages", () => {
+  it("FTU-1407: Trust marks says the Louisiana Helpr team alone sees the phone and payout bank, never the public profile, in both languages", () => {
     render(
       <MemoryRouter>
         <TrustMarksCard profile={SAVED} phone="" />
@@ -323,11 +326,65 @@ describe("fix queue 12-3 Q4-09", () => {
     const card = document.querySelector("[data-trust-marks]")!;
     expect(card.textContent).toContain("Trust marks");
     const line = card.querySelector("[data-trust-private]")!;
-    expect(line.textContent).toBe("Only Helpr sees your phone and payout bank. They're never on your public profile.");
+    expect(line.textContent).toBe("Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.");
     // It sits right under the heading, before the rows.
     expect(line.previousElementSibling?.textContent).toBe("Trust marks");
     expect(esAccount["pef.trustPrivate"]).toBeTruthy();
     expect(esAccount["pef.trustPrivate"]).not.toBe(enAccount["pef.trustPrivate"]);
+  });
+
+  it("FTU-1407: Trust marks has a Licensed / Insured row: Add opens Licenses & insurance, a check under way says Checking, verified says so", () => {
+    const go: string[] = [];
+    function Where() {
+      const loc = useLocation();
+      go.push(loc.pathname + loc.search);
+      return null;
+    }
+    const row = () => {
+      const label = screen.getByText("Licensed / Insured");
+      return label.closest("li")!;
+    };
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/profile?tab=profile"]}>
+        <TrustMarksCard profile={SAVED} phone="(337) 555-0142" />
+        <Where />
+      </MemoryRouter>,
+    );
+    // The phone's own Add is gone (phone saved), so this Add is the credentials one, named for screen readers.
+    fireEvent.click(screen.getByRole("button", { name: "Add a license or insurance" }));
+    expect(row().textContent).toContain("Add");
+    expect(go[go.length - 1]).toBe("/profile?tab=credentials");
+    unmount();
+
+    const P = (extra: Record<string, unknown>) => ({ ...SAVED, ...extra }) as unknown as Profile;
+    const { unmount: u2 } = render(
+      <MemoryRouter><TrustMarksCard profile={P({ is_licensed: true, license_status: "pending", insurance_status: "none" })} phone="" /></MemoryRouter>,
+    );
+    expect(row().textContent).toContain("Checking");
+    expect(screen.queryByRole("button", { name: "Add a license or insurance" })).toBeNull();
+    u2();
+
+    const { unmount: u3 } = render(
+      <MemoryRouter><TrustMarksCard profile={P({ is_licensed: true, license_status: "verified", is_insured: false, insurance_status: "none" })} phone="" /></MemoryRouter>,
+    );
+    expect(row().textContent).toBe("Licensed / InsuredLicensed");
+    u3();
+
+    // A license marked verified but switched off (is_licensed false) is not a public badge, same as CredentialBadge.
+    const { unmount: u4 } = render(
+      <MemoryRouter><TrustMarksCard profile={P({ is_licensed: false, license_status: "verified", insurance_status: "none" })} phone="" /></MemoryRouter>,
+    );
+    expect(row().textContent).toContain("Add");
+    u4();
+
+    render(
+      <MemoryRouter><TrustMarksCard profile={P({ is_licensed: true, license_status: "verified", is_insured: true, insurance_status: "verified" })} phone="" /></MemoryRouter>,
+    );
+    expect(row().textContent).toBe("Licensed / InsuredVerified");
+    for (const k of ["pef.trustCreds", "pef.trustCredsBoth", "pef.trustCredsLicensed", "pef.trustCredsInsured", "pef.trustCredsChecking", "pef.trustCredsAdd", "pef.trustCredsAddAria"] as const) {
+      expect(esAccount[k]).toBeTruthy();
+      expect(esAccount[k]).not.toBe(enAccount[k]);
+    }
   });
 
   it("V-386: the referral explainer is 16px ink with the $5 at 20px bold, no longer the smallest text on the page", () => {

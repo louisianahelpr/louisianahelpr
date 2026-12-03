@@ -19,7 +19,7 @@ import { stillInHandLine } from "@/lib/declutter/stillInHand";
 import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
 import { useEffect, useState } from "react";
 import { DeliveryTalkButton } from "./DeliveryTalk";
-import { BuyerCantFinishPanel, buyerMayConfirm, cantFinishLine, HelprCantFinish, SellerReturnPanel } from "./DeliveryCantFinish";
+import { BuyerCantFinishPanel, buyerMayConfirm, cantFinishLine, HelprCantFinish, nextStrikeLine, SellerReturnPanel, strikeCountLine } from "./DeliveryCantFinish";
 import { invalidateTasks, useTaskSteps } from "./useTaskSteps";
 import { DeliveryRoute } from "./DeliveryRoute";
 import { SellerHandedOver } from "./SellerHandedOver";
@@ -62,6 +62,7 @@ import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
 import {
   acceptTask,
   confirmReceived,
+  fetchMyDeliveryStrikes,
   fetchMyTasks,
   fetchMyVehicle,
   fetchOpenCount,
@@ -364,7 +365,10 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
     onSuccess: (r) => done(r.strike ? "You backed out less than 2 hours before the pickup, so you got a delivery strike." : "You backed out. Another Helpr can take it."),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // FTU-1262: which strike backing out late would be (the Helpr's own count; a failed read only leaves it out).
+  const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: active && !!userId });
   const v = view.data;
+  const late = backOutCostsStrike(v?.pickup_slot_start);
   const toRoute = (
     <InlineTextButton className="text-left text-ds-13 font-semibold underline" data-task-steps-on-route=""
       onClick={() => document.querySelector('[aria-label="Your route"]')?.scrollIntoView({ block: "start" })}>
@@ -417,7 +421,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={backOut.isPending}
                   onClick={() => setAsk({ kind: "backOut" })}>
-                  Back out
+                  {tr("ddv.bo.confirm")}
                 </Button>
               </div>
             </>
@@ -429,13 +433,16 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           <TaskPhotos view={v} />
         </>
       )}
-      <ConfirmSheet open={ask?.kind === "backOut"} title="Back out of this delivery?" confirmLabel="Back out" pending={backOut.isPending}
+      <ConfirmSheet open={ask?.kind === "backOut"} title={tr("ddv.bo.title")} confirmLabel={tr("ddv.bo.confirm")} pending={backOut.isPending}
         onConfirm={() => backOut.mutate()} onClose={() => setAsk(null)} testId="delivery-back-out">
         {/* AUD31-26: say whether THIS back-out costs a strike (helpr_task_release: late = under 2 hours before the
-            pickup, and free whenever the seller moved the time, which this view cannot see). */}
-        Another Helpr can take it. {backOutCostsStrike(v?.pickup_slot_start)
-          ? `It's less than 2 hours before the pickup, so backing out now costs a delivery strike, unless the seller moved the time. ${tr("ddv.strikeLadder")}`
-          : `It's more than 2 hours before the pickup, so backing out now costs no strike. ${tr("ddv.backOutWeekly")}`}
+            pickup, and free whenever the seller moved the time, which this view cannot see). FTU-1262 / DEC-199: all of
+            it in the member's language, with which strike it would be. */}
+        {[tr("ddv.bo.anotherTakes"),
+          late ? tr("ddv.bo.late") : tr("ddv.bo.early"),
+          late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null,
+          late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"),
+        ].filter(Boolean).join(" ")}
       </ConfirmSheet>
     </li>
   );
@@ -497,6 +504,8 @@ export function DeliverView() {
   const open = useQuery({ queryKey: ["helpr-tasks", "open", where?.lat ?? null, where?.lng ?? null], queryFn: () => fetchOpenTasks(where), enabled: !!userId });
   // Audit 1c D3-6: every open delivery, whatever the vehicle, by area (a failed read only hides the count and the map).
   const counts = useQuery({ queryKey: ["helpr-tasks", "open-count"], queryFn: fetchOpenCount, enabled: !!userId });
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (a failed read only hides the line).
+  const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
   const locate = useMutation({
     mutationFn: currentPosition,
     onSuccess: (p) => setWhere(p),
@@ -557,6 +566,7 @@ export function DeliverView() {
       </section>
       <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
         <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
+        {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>}
         {mine.isError ? (
           <ErrorState variant="inline" title={tr("ddv.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
         ) : mine.isLoading ? (

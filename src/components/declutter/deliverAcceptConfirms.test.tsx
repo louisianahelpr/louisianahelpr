@@ -38,6 +38,8 @@ vi.mock("@/components/busyAreas/BusyAreasCard", () => ({ BusyAreasCard: () => nu
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.5, lng: -91.15 }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchTaskView: async () => null,
   fetchOpenTasks: async () => state.open,
   fetchMyTasks: async () => state.mine,

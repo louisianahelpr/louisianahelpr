@@ -33,6 +33,8 @@ vi.mock("@/components/TrackingMap", () => ({
   TrackingMap: (p: { helperLat: number; destLat: number }) => <div data-testid="tracking-map">{`${p.helperLat}->${p.destLat}`}</div>,
 }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchLivePosition: async (id: string) => { state.fetched.push(id); return state.pos; },
   shareMyPosition: async (lat: number, lng: number) => { state.shared.push([lat, lng]); return 1; },
   stopSharingPosition: async () => { state.stopped++; },

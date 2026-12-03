@@ -166,6 +166,14 @@ export async function fetchMyTasks(): Promise<MyTask[]> {
   return data<MyTask[] | null>(await supabase.rpc("helpr_my_tasks"), (e) => rpcErrorMessage("helpr_my_tasks", e)) ?? [];
 }
 
+/**
+ * FTU-1262 (fix queue 12-03 Q1-07): how many delivery strikes the signed-in Helpr has (helpr_my_delivery_strikes,
+ * 20261203193644): the same count helpr_task_give_job_strike reads to pick the rung. Their own count only.
+ */
+export async function fetchMyDeliveryStrikes(): Promise<number> {
+  return data<number | null>(await supabase.rpc("helpr_my_delivery_strikes"), (e) => rpcErrorMessage("helpr_my_delivery_strikes", e)) ?? 0;
+}
+
 /** One stop of the Helpr's route (helpr_my_route): exact address and point only where helpr_task_view shows them. */
 export interface RouteStop {
   seq: number;

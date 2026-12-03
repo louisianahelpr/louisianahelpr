@@ -11,7 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
-  DialogBody,
   DialogCallout,
   DialogContent,
   DialogFooter,
@@ -99,9 +98,6 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // category_locked_after_applications). Read here only to grey the picker and say why; a failed read leaves the
   // picker open and the server still holds the rule, so the error is deliberately not surfaced.
   const [hasApplicants, setHasApplicants] = useState(false);
-  // JOB-069 (audit 12-03): how many are still waiting to hear (pending), the people jobs_open_edit_tells_applicants
-  // tells. The "Save these changes?" step shows only when there is someone to tell, and says so.
-  const [pendingApplicants, setPendingApplicants] = useState(0);
   useEffect(() => {
     if (!job?.id || job.helper_id) return;
     let live = true;
@@ -110,11 +106,6 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
         supabase.from("applications").select("id", { count: "exact", head: true }).eq("job_id", job.id),
       ).then((res) => {
         if (live && res && !res.error) setHasApplicants((res.count ?? 0) > 0);
-      }).catch(() => {});
-      void Promise.resolve(
-        supabase.from("applications").select("id", { count: "exact", head: true }).eq("job_id", job.id).eq("status", "pending"),
-      ).then((res) => {
-        if (live && res && !res.error) setPendingApplicants(res.count ?? 0);
       }).catch(() => {});
     } catch {
       // Best-effort read (see above): the server holds the rule either way.
@@ -260,9 +251,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       toast.error(SCHEDULE_TOO_SOON_COPY);
       return;
     }
-    // JOB-069: nobody to tell, nothing to confirm; save on the first tap.
-    if (pendingApplicants > 0) setShowConfirm(true);
-    else void save();
+    setShowConfirm(true);
   };
 
   // Dirty check — did the user actually edit anything? Compares current
@@ -512,9 +501,6 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
         <DialogHero
           title="Save these changes?"
         />
-        <DialogBody>
-          {pendingApplicants === 1 ? "1 person applied. We'll tell them what changed." : `${pendingApplicants} people applied. We'll tell them what changed.`}
-        </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction>Cancel</DialogSecondaryAction>
           <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction>

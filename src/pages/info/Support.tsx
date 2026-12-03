@@ -1,6 +1,6 @@
 // /support — the contact form every screen links to.
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 // Audit 11-30 High #1: /support stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
 // esFrontDoor.ts) and useLanguage() re-renders the form when that dictionary arrives or the language changes.
 import { wordInLang as wl } from "@/lib/i18n/inLang";
@@ -21,7 +21,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldError, SupportSuggestions, SupportTopicField } from "./support/SupportFormParts";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useFeature } from "@/hooks/useFeature";
-import { AiSuggestion, askSupportAi } from "./SupportAi";
+import { AiSuggestion, askSupportAiWithin, skipsAiCheck } from "./SupportAi";
+import { FORM_HEADER_COLUMN } from "@/lib/publicContainer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useProfile } from "@/hooks/useProfile";
@@ -146,6 +147,10 @@ const PANEL_STYLE = {
 
 /** The reply line's English, the fallback while the Spanish loads (the form states the promise once, in English, inline). */
 const REPLY_LINE_EN = `We reply by email. ${SUPPORT_REPLY_PROMISE}`;
+/** FTU-0929/FTU-1537: a member's answer lands in Messages first (admin-support-reply), then by email. */
+const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`;
+/** V-646: the support inbox, the same address the Terms name (TermsSection). Shown as text: mailto does nothing in the app. */
+export const SUPPORT_EMAIL = "admin@louisianahelpr.com";
 
 const Support = () => {
   const { lang } = useLanguage();
@@ -243,11 +248,13 @@ const Support = () => {
     }
 
     const key = `${draft.subject.trim()}\n${draft.message.trim()}`;
-    if (aiOn && askedKey !== key) {
+    // FTU-0948: a report about someone, a lockout, or a prefilled subject (Get help now, a suspension appeal) goes
+    // straight to a person; the Help center can't answer those.
+    if (aiOn && askedKey !== key && !skipsAiCheck(draft.topic, initialSubject)) {
       setAskedKey(key);
       setSending(true);
       setChecking(true);
-      const answer = await askSupportAi(draft.subject.trim(), draft.message.trim());
+      const answer = await askSupportAiWithin(draft.subject.trim(), draft.message.trim());
       setChecking(false);
       setSending(false);
       if (answer) {
@@ -318,7 +325,7 @@ const Support = () => {
     // the header above it and stopped growing past `sm`, instead of filling
     // the same column. The shell fixes both the gutter and the double-gap
     // bug at once.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8" headerWrapperClassName={FORM_HEADER_COLUMN}>
       <section>
         <div className="page-measure mx-auto">
 
@@ -369,7 +376,9 @@ const Support = () => {
                     className="font-sans text-ds-13 sm:text-ds-15 leading-relaxed max-w-md"
                     style={{ color: "hsl(var(--olivewood) / 0.85)" }}
                   >
-                    {lang === "es" ? wl("fd.sup.sentBody", `Our team will read it and reply by email. ${SUPPORT_REPLY_PROMISE} Nothing else to do on your end.`) : <>Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing else to do on your end.</>}
+                    {identified
+                      ? wl("fd.sup.sentBodyMember", `Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`)
+                      : wl("fd.sup.sentBodyGuest", `We'll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })}
                   </p>
                 </div>
                 <Button variant="outline" onClick={reset} className="mt-2">
@@ -388,6 +397,12 @@ const Support = () => {
                 {/* Area 08 L15 (design audit 11-18): the reply time is said once, under Send (F414); it was here too. */}
                 <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">
                   {wl("fd.sup.realPerson", "A real person reads every message.")}
+                </p>
+                {/* V-646: quick answers before writing in. */}
+                <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-quick-answers="">
+                  <Link to="/help" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--ink-deep))" }}>
+                    {wl("fd.sup.quickAnswers", "Find quick answers in the Help center")}
+                  </Link>
                 </p>
                 {/* Identity — asked of guests, shown read-only to signed-in users. */}
                 {identityPending ? (
@@ -569,7 +584,16 @@ const Support = () => {
                     now also sits under the Send button. */}
                 {!suggestion && (
                   <p className="text-center font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-support-reply-promise="">
-                    {lang === "es" ? wl("fd.sup.replyByEmail", REPLY_LINE_EN) : <>We reply by email. {SUPPORT_REPLY_PROMISE}</>}
+                    {identified
+                      ? wl("fd.sup.replyInApp", REPLY_LINE_MEMBER_EN)
+                      : EMAIL_RE.test(draft.email.trim())
+                        ? wl("fd.sup.replyToEmail", `We reply by email to ${draft.email.trim()}. ${SUPPORT_REPLY_PROMISE}`, { email: draft.email.trim() })
+                        : wl("fd.sup.replyByEmail", REPLY_LINE_EN)}
+                  </p>
+                )}
+                {!suggestion && (
+                  <p className="text-center font-sans text-ds-13 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-support-email="">
+                    {wl("fd.sup.orEmail", "Or email us at")} <span className="font-semibold select-all" style={{ color: "hsl(var(--ink-deep))" }}>{SUPPORT_EMAIL}</span>
                   </p>
                 )}
 

@@ -1,6 +1,16 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { SMS_CONSENT_TEXT_BEFORE_LINKS } from "@/lib/smsConsent";
+import { wordInLang as w } from "@/lib/i18n/inLang";
+
+/** V-652 (first-time audit 12-3): a corner tag, so a screenshot never reads as a form to type in. */
+function ExampleTag() {
+  return (
+    <span className="absolute top-3 left-3 rounded-full bg-background/90 border border-border px-2.5 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-sms-example-tag="">
+      {w("pub.sms.exampleTag", "Example")}
+    </span>
+  );
+}
 
 /** F417 (audit 11-10): the one action on this page; signed-out readers log in and land on the Text alerts box. */
 export const SMS_OPT_IN_ACTION_HREF = `/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`;
@@ -42,6 +52,12 @@ export function SmsOptInBody() {
           Signed-in members turn on text alerts in Profile, Notifications, Text alerts: they type their mobile number and
           tick the consent box, which is never pre-checked and is not a condition of using Louisiana Helpr.
         </p>
+        {/* V-652: labelled as an example, and not clickable, so nobody tries to type in it. */}
+        <p className="text-ds-13 font-semibold text-muted-foreground" data-sms-example-caption="before">
+          {w("pub.sms.exampleBefore", "Example: the box before you tick it")}
+        </p>
+        <div className="relative w-full max-w-xl pointer-events-none select-none" data-sms-example="">
+        <ExampleTag />
         <img
           loading="lazy"
           src="/sms-opt-in-form.png"
@@ -51,6 +67,7 @@ export function SmsOptInBody() {
           decoding="async"
           className="w-full max-w-xl h-auto rounded-2xl border border-border"
         />
+        </div>
         <p>
           The box reads: <q data-sms-consent-text="">{SMS_CONSENT_TEXT_BEFORE_LINKS} Terms and Privacy Policy.</q>
         </p>
@@ -61,6 +78,11 @@ export function SmsOptInBody() {
           start only after the member replies YES with the 4-digit code in that text (for example, YES 1234). Reply
           STOP to cancel or HELP for help.
         </p>
+        <p className="text-ds-13 font-semibold text-muted-foreground" data-sms-example-caption="after">
+          {w("pub.sms.exampleAfter", "Example: after you tick the box, the Turn on text alerts button can be tapped")}
+        </p>
+        <div className="relative w-full max-w-xl pointer-events-none select-none" data-sms-example="">
+        <ExampleTag />
         <img
           loading="lazy"
           src="/sms-opt-in-confirmed.png"
@@ -70,6 +92,7 @@ export function SmsOptInBody() {
           decoding="async"
           className="w-full max-w-xl h-auto rounded-2xl border border-border"
         />
+        </div>
       </section>
       <p>
         Read the <Link to="/terms/full" className="underline">Terms of Service</Link> (SMS Terms) and the{" "}

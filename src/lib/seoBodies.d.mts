@@ -64,6 +64,7 @@ export function giftGuideItemListLd(slug: string, guide: SeoGuide, today: string
 export function dealsItemListLd(name: string, deals: NonNullable<SeoData["deals"]>, today: string, slug: string, day?: SeoDealsDay | null): Record<string, unknown> | null;
 export function giftGuidesLandingBody(groups: SeoData["groups"]): string;
 export function giftGuidesLandingLd(groups: SeoData["groups"]): Record<string, unknown>;
+export const HIRE_STEP_WORDS: ReadonlyArray<readonly [string, string]>;
 export function hireBody(service: TownService, town: Town): string;
 export function hireBreadcrumbLd(service: TownService, town: Town): Record<string, unknown>;
 export const TWENTY_FIVE_DAYS: { name: string; startDate: string; endDate: string };

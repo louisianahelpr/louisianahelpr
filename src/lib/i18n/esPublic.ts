@@ -213,4 +213,10 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "ln.d.buy": "Inicie sesión para comprar este artículo o hacer una oferta.",
   "ln.d.buyOnly": "Inicie sesión para comprar este artículo.",
   "ln.d.ask": "Inicie sesión para pedir este artículo.",
+  "pub.town.free": "Publicar es gratis y usted pone el precio. Cualquier cargo por servicio se muestra antes de pagar.",
+  "pub.town.trust": "Los pagos pasan por Stripe, nuestra compañía de pagos, y al Helpr se le paga solo después de que usted apruebe el trabajo. Una persona de verdad le contesta si algo sale mal.",
+  "pub.town.safetyLink": "Cómo cuidamos su seguridad",
+  "pub.sms.exampleTag": "Ejemplo",
+  "pub.sms.exampleBefore": "Ejemplo: la casilla antes de marcarla",
+  "pub.sms.exampleAfter": "Ejemplo: después de marcar la casilla, ya se puede tocar el botón Activar alertas por texto",
 };

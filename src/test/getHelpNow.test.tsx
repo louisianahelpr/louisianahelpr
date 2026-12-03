@@ -21,8 +21,8 @@
  * Then (owner 2026-10-31, LEAD-JOBPAGE-LAYOUT): the JOB PAGE's "Get help now" and its reply line came off; help is
  * the top-right icon every back-arrow screen already carries (PageHeader's HelpEntry). Declutter orders keep the button.
  * @mutate src/components/PageHeader.tsx |               {titleActions}\n              <HelpEntry /> |               {titleActions}
- * @mutate src/pages/info/Support.tsx | Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing | Our team will read it and reply by email, usually within one business day. Nothing
- * @mutate src/components/profile/SupportInline.tsx | "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)} | "Our team will review and get back to you soon.")}
+ * @mutate src/pages/info/Support.tsx | answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`) | answer in Messages (Louisiana Helpr Team) and by email, usually within one business day.`)
+ * @mutate src/components/profile/SupportInline.tsx | "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)} | "Our team will review and get back to you soon.")}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -111,8 +111,9 @@ describe("Get help now (Q2478 part 3)", () => {
     expect(page, "the page keeps its back-arrow header").toMatch(/<AppPage\b/);
     expect(read("src/components/PageHeader.tsx"), "the back-arrow header carries the help icon").toContain("{titleActions} <HelpEntry />");
     const support = read("src/pages/info/Support.tsx");
-    expect(support).toContain("Our team will read it and reply by email. {SUPPORT_REPLY_PROMISE} Nothing else to do on your end.");
+    // FTU-0929 (12-3): a member's sent card names Messages and email, with the one shared promise.
+    expect(support).toContain("Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`");
     expect(support).not.toMatch(/business day/);
-    expect(read("src/components/profile/SupportInline.tsx")).toContain('"Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}');
+    expect(read("src/components/profile/SupportInline.tsx")).toContain('"Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}');
   });
 });

@@ -415,6 +415,7 @@ export const enAccount = {
   "ss.meetup": "meet at a safe spot",
   "ss.sellerDelivery": "seller delivers",
   "ss.helprDelivery": "Helpr delivery",
+  "acct.help.willReplyInApp": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.",
 } as const;
 
 addEnglish(enAccount);

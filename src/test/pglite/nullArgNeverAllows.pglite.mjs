@@ -220,7 +220,12 @@ CREATE TABLE public.payout_send_marks (payout_kind text, payout_id uuid);
 -- 20261101230509 (manager mode phase 2): the newest declutter_payout_unsent also checks the manager's share has
 -- not started to go (columns as that migration creates them).
 CREATE TABLE public.declutter_manager_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid UNIQUE,
-  status text, stripe_transfer_id text, attempts integer NOT NULL DEFAULT 0);
+  status text, stripe_transfer_id text, attempts integer NOT NULL DEFAULT 0,
+  -- 20261203154639: payout_setup_hire_allowed also counts a manager's own share.
+  manager_id uuid);
+-- 20261203154639: payout_setup_hire_allowed also reads the manager share frozen on an order.
+CREATE TABLE public.declutter_order_manager_shares (order_id uuid PRIMARY KEY, seller_id uuid, manager_id uuid, share_type text,
+  share_pct integer, share_cents integer);
 -- 20261031204932: the newest declutter_payout_unsent also reads an admin's manual release from the audit log.
 CREATE TABLE IF NOT EXISTS public.admin_audit_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), admin_id uuid, action text,
   target_id text, target_type text, details jsonb, created_at timestamptz NOT NULL DEFAULT now());

@@ -78,7 +78,9 @@ export function PhotoNameSection({
 
   return (
     <div className="rounded-2xl liquid-glass p-card space-y-4">
-      <div className="flex items-center gap-4">
+      {/* V-376 (fix queue 12-3 Q4-09): the three notes were 11-12px and, beside the avatar on a phone, wrapped into a
+          six-line column. Now 13px (the scale step above 11), and on a phone the avatar sits above them, centered, so they use the full width. */}
+      <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left">
         {/* Avatar always shows the actual photo (previously hidden behind
             a full-coverage Camera overlay at opacity-100 on mobile).
             Upload trigger moved to a small floating chip at the bottom-
@@ -143,14 +145,14 @@ export function PhotoNameSection({
             <HiddenFileInput accept="image/*" onChange={handlePick} disabled={avatarUploading} />
           </label>
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 w-full sm:w-auto sm:flex-1">
           <p className="font-display font-bold leading-tight truncate text-headline-section" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
             {`${firstName} ${lastName}`.trim() || "Your name"}
           </p>
           {/* Board 41: what neighbors see of the name (First L., the same formatName every public
               surface uses). The full name is not editable here: it is the name the ID check matched. */}
           {`${firstName} ${lastName}`.trim() && (
-            <p data-public-name="" className="font-sans mt-1 leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            <p data-public-name="" className="font-sans mt-1 leading-snug text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               Neighbors see &ldquo;{formatName(`${firstName} ${lastName}`)}&rdquo; Your full name stays private.
             </p>
           )}
@@ -161,7 +163,7 @@ export function PhotoNameSection({
               never interrupts. */}
           <p
             aria-live="polite"
-            className="font-sans mt-1 leading-snug text-ds-12"
+            className="font-sans mt-1 leading-snug text-ds-13"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
             {avatarCaption(photoRejection, uploadedThisVisit)}
@@ -190,10 +192,11 @@ export function PhotoNameSection({
               Always rendered, not only when a photo exists: the moment it
               needs to be read is BEFORE the first upload. */}
           <p
-            className="font-sans mt-1.5 leading-snug text-ds-11 flex items-start gap-1"
+            data-photo-public=""
+            className="font-sans mt-1.5 leading-snug text-ds-13 flex items-start justify-center sm:justify-start gap-1.5"
             style={{ color: "hsl(var(--olivewood) / 0.75)" }}
           >
-            <Globe className="w-3 h-3 shrink-0 mt-[2px]" aria-hidden />
+            <Globe className="w-3.5 h-3.5 shrink-0 mt-[3px]" aria-hidden />
             <span className="min-w-0">
               Anyone can see this photo — never use a photo of an ID, license or document.
             </span>

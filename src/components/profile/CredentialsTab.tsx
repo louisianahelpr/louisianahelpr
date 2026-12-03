@@ -18,6 +18,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { CredentialsLoadFailed, credentialsTitle } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { userFacingError } from "@/lib/userFacingError";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
@@ -79,7 +80,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   const [renameConfirm, setRenameConfirm] = useState(false);
 
   // React Query cache — renders instantly on revisit, refetches in background.
-  const { data: fetched } = useQuery({
+  const { data: fetched, isError: loadFailed, refetch } = useQuery({
     queryKey: queryKeys.credentials.byUser(userId),
     queryFn: async () => {
       const result = await supabase
@@ -87,7 +88,6 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         .select(SELECT_COLS)
         .eq("user_id", userId)
         .maybeSingle();
-      if (result.error) toast.error("Couldn't load credentials.");
       const row = unwrap(result);
       return (row as CredentialFields) ?? EMPTY;
     },
@@ -419,14 +419,13 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     );
   };
 
+  // FTU-1404 (fix queue 12-3 Q4-09): a failed read is unknown, never the empty "Add license" cards.
+  if (loadFailed && !fetched) return <CredentialsLoadFailed onBack={onBack} onRetry={() => { void refetch(); }} />;
 
   return (
     <ProfileTabBody>
-      {/* Header lives HERE, like every other Profile tab. It used to be
-          rendered by ProfileTabPanels on this tab's behalf — same pixels, but a
-          second ownership model for the same element, which is why the tabs
-          read as differently built. */}
-      <ProfileTabHeader title="Licensed &amp; Insured" onBack={onBack} />
+      {/* Header lives HERE, like every other Profile tab (ProfileTabPanels used to draw it on this tab's behalf). */}
+      <ProfileTabHeader title={credentialsTitle()} onBack={onBack} />
       {photoViewer.viewer}
       {docs.viewer}
 

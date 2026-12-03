@@ -213,6 +213,10 @@ export const enJobsHelpr = {
   "jh.mapKeyShadedClusters": "Shaded areas have jobs waiting. A number means a few jobs close together.",
   // JOB-202 / FTU-0316: Working's foot row also holds expired, withdrawn and poster-cancelled jobs, so not just "Not picked".
   "jh.w.g.closed": "Closed",
+  // Fix queue 12-3 Q4-09 (FTU-1739): a Helpr who never saved their hours.
+  "jh.a.unsaved": "Save your hours below to show when you're available. Or turn on for {n} hours now.",
+  "jh.a.suggested": "These are suggested hours. Tap Save availability to use them.",
+  "jh.a.save": "Save availability",
 } as const;
 
 addEnglish(enJobsHelpr);

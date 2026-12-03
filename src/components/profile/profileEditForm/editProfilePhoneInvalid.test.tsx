@@ -77,7 +77,8 @@ describe("Edit profile, an invalid phone (Q2654)", () => {
     const input = typePhone("555");
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a 10-digit phone number.");
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input.getAttribute("aria-describedby")).toBe("phone-error");
+    // The privacy line (fix queue 12-3 FTU-0599) stays described too; the error comes first.
+    expect(input.getAttribute("aria-describedby")).toBe("phone-error phone-private");
     const save = screen.getByRole("button", { name: "Save changes" });
     expect(save).toBeDisabled();
     fireEvent.click(save);

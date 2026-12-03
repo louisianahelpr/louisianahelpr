@@ -5,7 +5,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User, UserIdentity } from "@supabase/supabase-js";
-import { SECURITY_AUTH_USER_KEY, identitiesOf, readSecurityAuthUser } from "./securityAuthUser";
+import { PASSWORD_CARD_ID, SECURITY_AUTH_USER_KEY, identitiesOf, readSecurityAuthUser } from "./securityAuthUser";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -130,7 +130,24 @@ export function SignInMethodsCard() {
       {!unknown && (
       // Design audit r3 #39: the rows start under the title (32 px tile + 8 px gap), not 40 px left of it.
       <ul className="mt-3 space-y-2 pl-10" data-sign-in-rows="">
-        <MethodRow label={t("sim.emailPassword")} state={isLoading ? "loading" : hasEmail ? "on" : "off"} />
+        <MethodRow
+          label={t("sim.emailPassword")}
+          state={isLoading ? "loading" : hasEmail ? "on" : "off"}
+          // FTU-0607 / FTU-1422 (fix queue 12-3 Q4-09): "Not connected" had no action. "Set up" goes to the Password
+          // card above, which offers a social-only member a link to set a password.
+          action={isLoading || hasEmail ? null : (
+            <Button
+              size="sm"
+              variant="link"
+              data-set-up-password=""
+              className="shrink-0 px-0 text-ds-15 font-semibold text-[hsl(var(--bark))]"
+              aria-label={t("sim.setUpAria")}
+              onClick={() => document.getElementById(PASSWORD_CARD_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
+              {t("sim.setUp")}
+            </Button>
+          )}
+        />
         {CONNECTABLE_PROVIDERS.map((p) => {
           const identity = (identities ?? []).find((i) => i.provider === p);
           return (

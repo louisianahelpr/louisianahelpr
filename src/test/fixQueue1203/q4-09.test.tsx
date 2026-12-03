@@ -1,0 +1,309 @@
+/**
+ * Fix queue 12-3 Q4-09 (You, profiles, settings). One test per finding, named by its id.
+ *
+ * @mutate src/components/profile/ProfileEditForm.tsx | {wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.")} | {null}
+ * @mutate src/components/profile/ProfileEditForm.tsx |     if (dirty) setConfirmPreview(true);\n    else navigate | navigate
+ * @mutate src/components/profile/ProfileEditForm.tsx |     if (!dirty && profile?.user_id) navigate(memberProfilePath(profile.user_id)); |     if (profile?.user_id) navigate(memberProfilePath(profile.user_id));
+ * @mutate src/components/profile/ProfileEditForm.tsx |   if (n === 0) return wordInLang("pef.bioHint", "A sentence or two works best"); |   if (n < 20) return `At least 20 characters (${20 - n} to go)`;
+ * @mutate src/components/profile/CredentialsTab.tsx |   if (loadFailed && !fetched) return | if (false) return
+ * @mutate src/components/profile/credentialsTab/CredentialsLoadFailed.tsx | export const credentialsTitle = () => wordInLang("jset.credentials.label", TAB_TITLES.credentials); | export const credentialsTitle = () => "Licensed & Insured";
+ * @mutate src/components/profile/LegalTab.tsx |         title={wordInLang("settings.legal", TAB_TITLES.legal)} |         title="Legal &amp; policies"
+ * @mutate src/components/profile/AvailabilityTab.tsx |         if (!data) {\n          setTodaysHours({ kind: "unsaved" }); |         if (false) {\n          setTodaysHours({ kind: "unsaved" });
+ * @mutate src/components/HelperAvailability.tsx |     setNeverSaved(!data \|\| data.length === 0); |     setNeverSaved(false);
+ * @mutate src/components/profile/PasswordResetCard.tsx |   return ids.length > 0 && !ids.some((i) => i.provider === "email"); |   return false;
+ * @mutate src/components/profile/SignInMethodsCard.tsx |           action={isLoading \|\| hasEmail ? null : ( |           action={true ? null : (
+ * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
+ * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
+ * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
+ */
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { forwardRef, useState, type FormEvent } from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "@/test/helpers/blankNonCode";
+
+// ── Supabase: one programmable mock for every screen in this file ──────────
+const db = vi.hoisted(() => ({
+  credentials: { data: null as unknown, error: null as unknown },
+  todayRow: { data: null as unknown, error: null as unknown },
+  week: { data: [] as unknown[], error: null as unknown },
+}));
+vi.mock("@/integrations/supabase/client", () => {
+  const chain = (table: string) => {
+    const q: Record<string, unknown> = {};
+    const self = () => q;
+    for (const m of ["select", "eq", "is", "update", "insert", "delete"]) q[m] = vi.fn(self);
+    q.order = vi.fn(() => Promise.resolve(table === "helper_availability" ? db.week : { data: [], error: null }));
+    q.maybeSingle = vi.fn(() => Promise.resolve(table === "profiles" ? db.credentials : db.todayRow));
+    q.single = vi.fn(() => Promise.resolve({ data: { available_until: null, show_near_you: false }, error: null }));
+    return q;
+  };
+  return {
+    supabase: {
+      from: vi.fn((t: string) => chain(t)),
+      rpc: vi.fn(() => Promise.resolve({ data: null, error: null })),
+      auth: { getUser: vi.fn(() => new Promise(() => {})), resetPasswordForEmail: vi.fn() },
+      storage: { from: vi.fn() },
+    },
+  };
+});
+vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/useParishForZip", () => ({ useParishForZip: () => ({ parish: null, unknownZip: false }), UNKNOWN_ZIP_MESSAGE: "x" }));
+vi.mock("@/components/auth/TurnstileField", () => ({ TurnstileField: forwardRef(() => null) }));
+vi.mock("@/hooks/useCaptcha", () => ({ useCaptcha: () => ({ ref: { current: null }, run: vi.fn() }) }));
+
+import { ProfileEditForm, bioCounterText } from "@/components/profile/ProfileEditForm";
+import type { Profile } from "@/components/profile/profileEditForm/types";
+import { PhotoNameSection } from "@/components/profile/profileEditForm/PhotoNameSection";
+import { RecentWorkSection } from "@/components/profile/profileEditForm/RecentWorkSection";
+import { CredentialsTab } from "@/components/profile/CredentialsTab";
+import { AvailabilityTab } from "@/components/profile/AvailabilityTab";
+import { PasswordResetCard } from "@/components/profile/PasswordResetCard";
+import { SignInMethodsCard } from "@/components/profile/SignInMethodsCard";
+import { SECURITY_AUTH_USER_KEY } from "@/components/profile/securityAuthUser";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
+import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+
+const ROOT = resolve(__dirname, "..", "..", "..");
+const code = (rel: string) => blankComments(readFileSync(resolve(ROOT, rel), "utf8"));
+
+beforeEach(() => {
+  db.credentials = { data: null, error: null };
+  db.todayRow = { data: null, error: null };
+  db.week = { data: [], error: null };
+});
+
+// ── Edit profile harness: real field state, a save that lands (or fails) a tick later ──
+const SAVED = { user_id: "u-1", avatar_url: null, idv_status: null, stripe_payouts_enabled: false, phone: null, location: "Delcambre", zip_code: "70528", bio: "I mow lawns and trim hedges.", skills: "" } as unknown as Profile;
+
+function PublicPage() {
+  const loc = useLocation();
+  return <p data-testid="public">{loc.pathname}</p>;
+}
+
+function EditHarness({ saveFails = false, onSaveSpy = vi.fn() }: { saveFails?: boolean; onSaveSpy?: (e: FormEvent) => void }) {
+  const [profile, setProfile] = useState<Profile>(SAVED);
+  const [bio, setBio] = useState(SAVED.bio ?? "");
+  const [saving, setSaving] = useState(false);
+  const onSave = (e: FormEvent) => {
+    e.preventDefault();
+    onSaveSpy(e);
+    setSaving(true);
+    setTimeout(() => {
+      setSaving(false);
+      if (!saveFails) setProfile((p) => ({ ...p, bio }));
+    }, 0);
+  };
+  return (
+    <ProfileEditForm
+      profile={profile}
+      firstName="Lexi" lastName="Lombas"
+      phone="" setPhone={vi.fn()}
+      location="Delcambre" setLocation={vi.fn()} zipCode="70528" setZipCode={vi.fn()}
+      bio={bio} setBio={setBio} skills="" setSkills={vi.fn()} initials="LL"
+      avatarUploading={false} saving={saving} justSaved={false}
+      onSave={onSave} onAvatarUpload={vi.fn()} onBack={vi.fn()}
+    />
+  );
+}
+
+function renderEdit(props: Parameters<typeof EditHarness>[0] = {}) {
+  return render(
+    <MemoryRouter initialEntries={["/profile?tab=profile"]}>
+      <Routes>
+        <Route path="/profile" element={<EditHarness {...props} />} />
+        <Route path="*" element={<PublicPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const bioBox = () => document.getElementById("bio") as HTMLTextAreaElement;
+
+describe("fix queue 12-3 Q4-09", () => {
+  it("FTU-0599 FTU-1407 V-374: Phone says neighbors never see it and what it is used for, in both languages", () => {
+    renderEdit();
+    const line = document.querySelector("[data-phone-private]")!;
+    expect(line.textContent).toBe("Never shown to neighbors. We use it to fill in text alerts and payout setup for you.");
+    expect(line.className).toContain("text-ds-13");
+    expect(document.getElementById("phone")!.getAttribute("aria-describedby")).toContain("phone-private");
+    expect(esAccount["pef.phonePrivate"]).toMatch(/^Nunca se muestra a los vecinos/);
+  });
+
+  it("FTU-0594 FTU-1409: About you claims no 20-character minimum, and a short bio still saves", () => {
+    expect(bioCounterText("")).toBe("A sentence or two works best");
+    expect(bioCounterText("Retired nurse")).toBe("13 characters");
+    const onSaveSpy = vi.fn();
+    renderEdit({ onSaveSpy });
+    fireEvent.change(bioBox(), { target: { value: "Retired nurse" } });
+    expect(document.body.textContent).toContain("13 characters");
+    expect(document.body.textContent).not.toMatch(/At least 20|to go\)/);
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(onSaveSpy).toHaveBeenCalledTimes(1);
+    fireEvent.change(bioBox(), { target: { value: "" } });
+    expect(document.body.textContent).toContain("A sentence or two works best");
+  });
+
+  it("FTU-0593: Preview with unsaved edits asks first; Save and preview saves, then opens the profile", async () => {
+    const onSaveSpy = vi.fn();
+    renderEdit({ onSaveSpy });
+    fireEvent.change(bioBox(), { target: { value: "I mow lawns and trim hedges. Also gutters." } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    expect(screen.queryByTestId("public")).toBeNull();
+    expect(screen.getByText("Save before you preview?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByTestId("public")).toBeNull();
+    expect(bioBox().value).toContain("Also gutters.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and preview" }));
+    expect(onSaveSpy).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId("public")).toHaveTextContent("/user/u-1");
+  });
+
+  it("FTU-0593: a failed save never opens the preview; a clean form previews at once; the web asks before unload", async () => {
+    renderEdit({ saveFails: true });
+    fireEvent.change(bioBox(), { target: { value: "Changed bio here, long enough." } });
+    const ev = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and preview" }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    expect(screen.queryByTestId("public")).toBeNull();
+    expect(bioBox().value).toBe("Changed bio here, long enough.");
+  });
+
+  it("FTU-0593: with nothing changed, Preview opens the profile straight away and nothing blocks unload", () => {
+    renderEdit();
+    const ev = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    expect(screen.getByTestId("public")).toHaveTextContent("/user/u-1");
+  });
+
+  it("V-376: the name and photo notes are 13px, and on a phone the avatar sits above them", () => {
+    render(<PhotoNameSection profile={SAVED} firstName="Eli" lastName="Hebert" initials="EH" avatarUploading={false} onAvatarUpload={vi.fn()} />);
+    const row = document.querySelector("[data-photo-name-row]")!;
+    expect(row.className.split(" ")).toEqual(expect.arrayContaining(["flex-col", "items-center", "text-center", "sm:flex-row"]));
+    const notes = [document.querySelector("[data-public-name]")!, document.querySelector("[aria-live='polite']")!, document.querySelector("[data-photo-public]")!];
+    for (const n of notes) {
+      expect(n.className).toContain("text-ds-13");
+      expect(n.className).not.toMatch(/text-ds-1[012]\b/);
+    }
+  });
+
+  it("V-378: Recent work is a row of six tiles of at most 140px on a computer, with a clear Add photo and 'Up to 6 photos'", () => {
+    render(<RecentWorkSection portfolioUrls={[]} portfolioUploading={false} portfolioInputRef={{ current: null }} handlePortfolioPick={vi.fn()} removePortfolioAt={vi.fn()} />);
+    const grid = document.querySelector("[data-portfolio-grid]")!;
+    expect(grid.className).toContain("grid-cols-3");
+    expect(grid.className).toContain("sm:grid-cols-[repeat(6,minmax(0,8.75rem))]");
+    expect(document.querySelector("[data-portfolio-limit]")!.textContent).toBe("Up to 6 photos");
+    expect(document.body.textContent).not.toContain("0/6");
+    const add = document.querySelector("[data-portfolio-add]")!;
+    expect(add.textContent).toBe("Add photo");
+    expect(add.className).toContain("text-ds-13");
+    expect(add.className).not.toContain("text-ds-10");
+  });
+
+  it("FTU-1404 FTU-0656: a failed credentials read says so with Try again, never 'Add license'; the title matches the row", async () => {
+    db.credentials = { data: null, error: { message: "boom" } };
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <CredentialsTab userId="u-1" onBack={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("We couldn't load your documents.")).toBeInTheDocument();
+    expect(screen.getByText("Anything you sent is still on file.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Add license|Add insurance/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Licenses & insurance");
+    expect(screen.queryByText("Licensed & Insured")).toBeNull();
+  });
+
+  it("FTU-0656 FTU-1406: Licenses and Legal headers draw the TAB_TITLES title (Spanish through the dictionary)", () => {
+    const cred = code("src/components/profile/CredentialsTab.tsx");
+    expect(cred).toContain("<ProfileTabHeader title={credentialsTitle()} onBack={onBack} />");
+    expect(cred).not.toContain("Licensed &amp; Insured");
+    expect(code("src/components/profile/credentialsTab/CredentialsLoadFailed.tsx")).toContain('wordInLang("jset.credentials.label", TAB_TITLES.credentials)');
+    expect(cred).not.toContain("Couldn't load credentials.");
+    const legal = code("src/components/profile/LegalTab.tsx");
+    expect(legal).toContain('title={wordInLang("settings.legal", TAB_TITLES.legal)}');
+    expect(legal).not.toContain("Legal &amp; policies");
+  });
+
+  it("FTU-1739: a Helpr who never saved hours is told to save them; the 9-5 grid is labelled suggested", async () => {
+    db.todayRow = { data: null, error: null };
+    db.week = { data: [], error: null };
+    render(<MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter>);
+    expect(await screen.findByText("Save your hours below to show when you're available. Or turn on for 2 hours now.")).toBeInTheDocument();
+    expect(await screen.findByText("These are suggested hours. Tap Save availability to use them.")).toBeInTheDocument();
+    expect(screen.queryByText(/Your hours today start at|show you're free until/)).toBeNull();
+    expect(enJobsHelpr["jh.a.unsaved"]).toContain("{n}");
+    expect(esJobsHelpr["jh.a.suggested"]).toContain("Guardar disponibilidad");
+    expect(esJobsHelpr["jh.a.save"]).toBe("Guardar disponibilidad");
+  });
+
+  it("FTU-1739: a Helpr with saved hours sees no suggested-hours note and today's real hours", async () => {
+    db.todayRow = { data: { is_available: true, start_time: "00:00", end_time: "23:59" }, error: null };
+    db.week = { data: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ id: `r${d}`, day_of_week: d, is_available: true, start_time: "00:00", end_time: "23:59" })), error: null };
+    render(<MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter>);
+    expect(await screen.findByText(/show you're free until 11:59 PM/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save availability" })).toBeInTheDocument());
+    expect(document.querySelector("[data-suggested-hours]")).toBeNull();
+  });
+
+  it("FTU-0607 FTU-1422: a Google-only member is offered to set a password, not reset one; email-and-password row says Set up", () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(SECURITY_AUTH_USER_KEY, { id: "u-1", identities: [{ provider: "google", id: "g" }] });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <PasswordResetCard email="eli@example.com" />
+          <SignInMethodsCard />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Add a password" })).toBeInTheDocument();
+    expect(screen.getByText("We'll email a link to set one, so you can also sign in with your email.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email me a link to set a password" })).toHaveTextContent("Set one");
+    expect(screen.queryByText("Reset via secure email link.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Set up a password" })).toHaveTextContent("Set up");
+    expect(esAccount["sec.addPw"]).not.toBe(enAccount["sec.addPw"]);
+  });
+
+  it("FTU-0607 FTU-1422: a member with an email identity keeps Password / Reset and no Set up link", () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(SECURITY_AUTH_USER_KEY, { id: "u-1", identities: [{ provider: "email", id: "e" }, { provider: "google", id: "g" }] });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <PasswordResetCard email="eli@example.com" />
+          <SignInMethodsCard />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Reset");
+    expect(screen.queryByRole("button", { name: "Set up a password" })).toBeNull();
+  });
+
+  it("V-386: the referral explainer is 16px ink with the $5 at 20px bold, no longer the smallest text on the page", () => {
+    const src = code("src/components/ReferralSection.tsx");
+    const rule = src.slice(src.indexOf("data-referral-rule"), src.indexOf('wordInLang("ref.ruleC"'));
+    expect(rule).toContain('className="font-sans leading-snug text-ds-16"');
+    expect(rule).toContain('color: "hsl(var(--ink-deep))"');
+    expect(rule).not.toMatch(/text-ds-1[012]\b/);
+    expect(rule).toMatch(/className="font-bold not-italic text-ds-20"[^>]*>\{wordInLang\("ref\.ruleB", "you each get \$5"\)\}/);
+  });
+});

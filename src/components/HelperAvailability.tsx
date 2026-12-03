@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { TimeRangeField } from "@/components/TimeRangeField";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ type HelperAvailabilityInsert = Database["public"]["Tables"]["helper_availabilit
 const getErrorMessage = (error: unknown) =>
   userFacingError(error, "Couldn't save that — try again?");
 
-export function HelperAvailability({ userId, compact = false }: { userId: string; compact?: boolean }) {
+export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
   const [slots, setSlots] = useState<AvailabilitySlot[]>(
     DAYS.map((_, i) => ({ day_of_week: i, is_available: true, start_time: "09:00", end_time: "17:00" }))
   );
@@ -40,6 +41,9 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
   // a starting shape; when the fetch fails the helper was shown that week as
   // if it were theirs, and one tap on Save overwrote their real hours with it.
   const [loadFailed, setLoadFailed] = useState(false);
+  // FTU-1739 (fix queue 12-3 Q4-09): no saved week at all, so the 9-5 drawn below is only a suggestion. Said so
+  // above the days until the first save; the Jobs filter treats this Helpr as having no hours.
+  const [neverSaved, setNeverSaved] = useState(false);
 
   useEffect(() => {
     loadAvailability();
@@ -66,6 +70,7 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
       return;
     }
     setLoadFailed(false);
+    setNeverSaved(!data || data.length === 0);
 
     if (data && data.length > 0) {
       const existingSlots = DAYS.map((_, i) => {
@@ -187,6 +192,8 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
         throw new Error("Only part of your week was saved. Please try again.");
       }
       hapticSuccess();
+      setNeverSaved(false);
+      onSaved?.();
       // The screen cannot answer "did that work?" on its own: the grid already
       // showed the typed state before the save, so a successful save leaves
       // the page byte-identical. `toast.success` would be swallowed by
@@ -299,6 +306,11 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
       <h2 className="text-ds-12 font-sans font-semibold uppercase tracking-[0.08em] text-muted-foreground px-1">
         Your weekly hours
       </h2>
+      {neverSaved && (
+        <p data-suggested-hours="" role="status" className="text-ds-13 leading-snug px-1" style={{ color: "hsl(var(--ink-deep))" }}>
+          {wordInLang("jh.a.suggested", "These are suggested hours. Tap Save availability to use them.")}
+        </p>
+      )}
       {/* The presets WRAP (a hidden-scrollbar scroller clipped "Weekends o"
           at 375 and hid the third pill). */}
       <div className="flex flex-wrap items-center gap-2">
@@ -366,7 +378,7 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
         size="lg"
         className="w-full h-12 rounded-full text-ds-15 font-semibold"
       >
-        {saving ? "Saving…" : "Save availability"}
+        {saving ? "Saving…" : wordInLang("jh.a.save", "Save availability")}
       </Button>
     </div>
   );

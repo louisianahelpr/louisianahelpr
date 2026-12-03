@@ -22,8 +22,9 @@
  * carried one. The Done line now uses the house dated style, "Finished Mon, Nov 9 at 12:28 PM".
  * @mutate src/components/tracker/jobProgressState.ts | t("jl.finishedAt", { when: whenDated(doneMs) }) | t("jl.finishedAt", { when: when(doneMs) })
  *
- * F261a (counter): "2 more characters to go" never said what the minimum was; now "At least 20 characters (2 to go)".
- * @mutate src/components/profile/ProfileEditForm.tsx | return `At least 20 characters (${left} to go)`; | return `${left} more characters to go`;
+ * F261a (counter): "2 more characters to go" never said what the minimum was. Fix queue 12-3 FTU-0594 then dropped the
+ * minimum itself (nothing enforced it): the counter is a plain "18 characters", with a hint while the box is empty.
+ * @mutate src/components/profile/ProfileEditForm.tsx | return wordInLang("pef.bioCount", `${n} characters`, { n }); | return `${n} more characters to go`;
  *
  * F279a (placeholder part): under Bigger text the yard-work title placeholder was cut ("e.g. Mow and edge my yarc");
  * the audit asked for "e.g. Mow my yard". The sticky-bar padding and tile stacking asks of F279a are layout work, not here.
@@ -56,7 +57,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { jobProgress } from "@/components/tracker/jobProgressState";
-import { bioCharsToGo } from "@/components/profile/ProfileEditForm";
+import { bioCounterText } from "@/components/profile/ProfileEditForm";
 import { titlePlaceholders } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { onTheWaySince } from "@/pages/jobs/jobPage/OnTheWayNow";
 import { applicantsNextStep } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantsNextStep";
@@ -103,9 +104,9 @@ describe("audit 11-10 W2: Jobs in-app copy", () => {
     expect(done.next).toBe("Finished Wed, Oct 21 at 9:20 AM");
   });
 
-  it("F261a: the About-you counter names the 20-character minimum", () => {
-    expect(bioCharsToGo("a".repeat(18))).toBe("At least 20 characters (2 to go)");
-    expect(bioCharsToGo("")).toMatch(/^At least 20 characters/);
+  it("F261a: the About-you counter names its unit (FTU-0594: and no minimum it cannot enforce)", () => {
+    expect(bioCounterText("a".repeat(18))).toBe("18 characters");
+    expect(bioCounterText("")).toBe("A sentence or two works best");
   });
 
   it("F279a: the yard-work title placeholder is the short example the audit asked for", () => {

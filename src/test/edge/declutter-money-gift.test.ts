@@ -49,7 +49,7 @@ import { resetEmailMocks, queuedEmails, emailRenders } from "./mocks/email";
 /**
  * F154 (owner's message review 11-09): the refund email is the branded notice email now (declutterEmailParts), so its
  * words are the rendered element's message, not a hand-built text part.
- * @mutate supabase/functions/declutter-money/index.ts |       message: body,\n      path: "/declutter?tab=buying",\n      actionLabel: "Open your Declutter cart", |       message: "Your refund is on its way.",\n      path: "/declutter?tab=buying",\n      actionLabel: "Open your Declutter cart",
+ * @mutate supabase/functions/declutter-money/index.ts |       message: body,\n      path: "/declutter?tab=buying",\n      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart", |       message: "Your refund is on its way.",\n      path: "/declutter?tab=buying",\n      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart",
  */
 const refundMessage = (): string => {
   const r = (emailRenders as Array<{ type: { name: string }; props: Record<string, string> }>)

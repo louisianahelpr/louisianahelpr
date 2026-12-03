@@ -69,7 +69,7 @@ describe("F365 / F375: the buyer's 24 hours to check it", () => {
   it("the row says until when, and the order is not Done while it runs", () => {
     const f: OrderFacts = { handover: "pickup_home", side: "buyer", booked: true, pickedUp: true, done: true, checkOpen: true };
     expect(buyerNextStep(f, null, null, null, null, undefined, null, "2026-11-11T20:00:00.000Z").text)
-      .toBe("You have it. Check it over: you can report a problem until Wed, Nov 11, 2:00 PM, then the sale is final.");
+      .toBe("You have it. Something wrong? Ask for a refund by Wed, Nov 11, 2:00 PM. After that the sale is final.");
     expect(orderBucket(f)).toBe("needs_you");
     expect(orderBucket({ ...f, checkOpen: false })).toBe("done");
     expect(buyerNextStep({ ...f, checkOpen: false }, null).text).toBe("Handed over. It's yours.");

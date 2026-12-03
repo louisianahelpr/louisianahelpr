@@ -11,7 +11,7 @@ export const BOOKING_ACTIONS = new Set(["Book a pickup time", "Pick a pickup tim
  * seller's times load after the body opens. A booking action now waits (up to 3 s) for the picker itself
  * ([data-booking-picker], BookingPanel) and scrolls to it. Returns the cleanup.
  */
-export function goToOrderControl(body: HTMLElement | null, booking: boolean): (() => void) | undefined {
+export function goToOrderControl(body: HTMLElement | null, booking: boolean, target = "[data-booking-picker]"): (() => void) | undefined {
   if (!body) return undefined;
   const scroll = (el: HTMLElement) => { el.scrollIntoView?.({ block: "center" }); el.focus({ preventScroll: true }); };
   if (!booking) {
@@ -20,7 +20,7 @@ export function goToOrderControl(body: HTMLElement | null, booking: boolean): ((
     return undefined;
   }
   const tryPicker = () => {
-    const picker = body.querySelector<HTMLElement>("[data-booking-picker]");
+    const picker = body.querySelector<HTMLElement>(target);
     if (!picker) return false;
     scroll(picker);
     return true;

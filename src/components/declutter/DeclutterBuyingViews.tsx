@@ -128,7 +128,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           {/* "Ended", not "Ended before paying": an order cancelled after it was paid or claimed is kept here too (A2-4). */}
           <SectionHeading title={t("decl.mv.ended")} />
           {endedOrders > 0 && <PaidOrders side="buyer" views={trk.views} scope={refunded} ended />}
-          {ended.length > 0 && <ul className="space-y-3">{ended.map((l) => <EndedLine key={l.line_id} line={l} />)}</ul>}
+          {ended.length > 0 && <ul className="space-y-3">{ended.map((l) => <EndedLine key={l.line_id} line={l} back={l.order_id ? trk.endedBack?.get(l.order_id) ?? null : null} />)}</ul>}
           {/* Q2569: only ended orders, nothing on the way and no offer out: the way back to shopping is above the list. */}
         </section>
       )}

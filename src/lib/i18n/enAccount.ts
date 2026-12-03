@@ -215,7 +215,7 @@ export const enAccount = {
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
   "gc.title": "Gift card",
-  "gc.intro": "Send credit toward any job on Helpr. Find them by name or email, pick an amount, and we'll send a link to claim it.",
+  "gc.intro": "Send someone credit toward a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",
   "gc.occasion": "Occasion",
@@ -238,7 +238,7 @@ export const enAccount = {
   "gc.expiredOn": "Expired {date}",
   "gc.expiresOn": "Expires {date}",
   "gc.pickAmount": "Pick an amount",
-  "gc.goodToward": "Good toward any job on Helpr.",
+  "gc.goodToward": "Good toward a job or a Declutter buy on Louisiana Helpr.",
   "gc.rp.searchFailed": "Couldn't search right now. Try again, or type their email address instead.",
   "gc.rp.clear": "Clear selected recipient",
   "gc.rp.placeholder": "Name or email address…",
@@ -348,6 +348,9 @@ export const enAccount = {
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
   "ref.step4": "Cash out directly to your Stripe account",
+  // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
+  "gc.shopDeclutter": "Shop Declutter",
+  "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
 } as const;
 
 addEnglish(enAccount);

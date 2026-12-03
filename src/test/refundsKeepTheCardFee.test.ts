@@ -322,7 +322,9 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
       calls: { executeRefund: 1, chargeFacts: 1 },
       mentions: [
         "result: \"refund\"; refund_id: string; reason: string; fee_policy: string; refund_cents: number; refund_status: string;",
-        "`${dollars(answer.refund_cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.`);",
+        // Fix queue 1203 Q4-10 DEC-468: the refund email's words in English and Spanish; the amount is still answer.refund_cents.
+        "en: `${dollars(answer.refund_cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.`,",
+        "es: `${dollars(answer.refund_cents)} va de regreso a su tarjeta. Los reembolsos a tarjeta suelen aparecer en 5 a 10 días hábiles.`,",
         "amount: refund.refund_cents,",
         "message: `Refund ${refund.refund_id} (${refund.reason}, ${dollars(refund.refund_cents)}) for order ${orderId} could not be created; the webhook asks Stripe to redeliver.`,",
       ],
@@ -760,7 +762,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // A3-112 (20261102033426, read by Builder 151): STABLE read of the CALLER's own orders (buyer_id = auth.uid(), at
       // most 200): sums what came back (succeeded declutter_refunds not settled by hand + live hand refunds + succeeded
       // delivery refunds) on the order's own payment. Writes nothing; decides no amount or fee.
-      declutter_my_refunded_cents: "20261102033426_declutter_my_refunded_cents.sql 3cf5c4330e5afdc0",
+      // Fix queue 1203 Q4-10 DEC-137 (20261203191951): restated with ONE more read-only branch, the caller's own EXPIRED order
+      // with no payment intent, summing its pending/succeeded/settled-by-hand declutter_refunds (a payment recorded after
+      // the order closed). Still writes nothing; decides no amount or fee. PGlite: declutterRefundedCentsLatePay.pglite.mjs.
+      declutter_my_refunded_cents: "20261203191951_declutter_refunded_cents_late_pay.sql 06e8404a0fe7ce7a",
       // Q1928 gap 1 (20261102065446, lead PASS 067e16c1a5): the admin's read of a member's Declutter fee debts (names
       // declutter_refunds only to label each debt's reason) and the admin waiver, which clears a debt's REMAINING
       // amount under consume_fee_debt's lock. Neither records a refund nor decides a refund amount or fee.

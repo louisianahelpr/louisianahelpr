@@ -62,6 +62,9 @@ export type OrderFacts = {
   problemAwaitsYou?: boolean;
   /** Audit 11-10 F375: a handed-over order still in the buyer's 24 hours to check it (never Done while it runs). */
   checkOpen?: boolean;
+  /** DEC-165, door pickup or meetup: the seller tapped Picked up / Handed over (seller_confirmed_at) and the buyer has not
+   *  tapped I got it yet. "I got it" is then the buyer's move, whatever the clock says. */
+  sellerConfirmed?: boolean;
 };
 
 export type OrderBucket = "needs_you" | "waiting" | "upcoming" | "done" | "cancelled";
@@ -135,7 +138,7 @@ export function orderWaitsOnYou(f: OrderFacts): boolean {
     case "pickup_home":
     case "meetup":
       // BUY-7: at the handover time "I got it" is the buyer's move, on the card, not under Details.
-      return buyer && (!f.booked || (!!f.gotItOpen && !f.pickedUp));
+      return buyer && (!f.booked || ((!!f.gotItOpen || !!f.sellerConfirmed) && !f.pickedUp));
     case "seller_delivery":
       // AUD31-3: before the drop-off, a time to pick or a move to answer is the buyer's move too.
       return buyer && (!!f.delivered || (!f.delivered && (!!f.needsTime || !!f.moveAsked || !!f.late)));

@@ -226,6 +226,12 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
     if (!open || !view) return;
     return goToOrderControl(bodyRef.current, BOOKING_ACTIONS.has(view.action ?? ""));
   }, [open, view]);
+  // DEC-248: "Something wrong?" on the head opens Details at Ask for a refund (the panel loads lazily, so wait for it).
+  const [toRefund, setToRefund] = useState(0);
+  useEffect(() => {
+    if (!open || !toRefund) return;
+    return goToOrderControl(bodyRef.current, true, "[data-refund-request]");
+  }, [open, toRefund]);
   const body = !view || open;
   // NIGHT-SELL-soldstates-3 (B18's order): the seller's open pickup sale leads with what to do next. Tracker and line,
   // the pickup and Move, When will it be out, Take the porch photo; THEN the money note and Message the buyer.
@@ -239,6 +245,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); setToRefund((n) => n + 1); } : undefined}
         onAction={() => {
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;

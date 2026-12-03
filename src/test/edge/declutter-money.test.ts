@@ -235,7 +235,7 @@ describe("declutter-money: seller payouts (B53)", () => {
     // AUD31-35: rendered from the branded notice email (the mock records the element).
     const r = (emailRenders as Array<{ type: { name: string }; props: Record<string, string> }>).find((e) => e.props.title === "Your payout is on its way");
     expect(r?.type.name).toBe("NotificationEmail");
-    expect(r?.props.message).toMatch(/^Your \$38\.50 payout for "Lamp" was sent\. It lands in your bank on your usual payout schedule, usually within 2 business days\.$/);
+    expect(r?.props.message).toMatch(/^Your \$38\.50 for "Lamp" was sent to your Stripe account\. Your first payout to a new bank can take 7 to 14 days\. After that, it usually shows in about 2 business days\.$/);
     expect(JSON.stringify({ sent: sent[0], message: r?.props.message })).not.toMatch(/fee|%/i);
   });
   // F260q: a seller who picked Spanish reads the payout email in Spanish, with the same amount.
@@ -249,7 +249,7 @@ describe("declutter-money: seller payouts (B53)", () => {
     const sent = queuedEmails.filter((e: any) => e.templateName === "declutter_payout_sent") as Array<Record<string, string>>;
     expect(sent.map((e) => e.subject)).toEqual(["Su pago va en camino"]);
     const r = (emailRenders as Array<{ type: { name: string }; props: Record<string, string> }>).find((e) => e.props.title === "Su pago va en camino");
-    expect(r?.props.message).toBe('Se envió su pago de $38.50 por "Lamp". Llega a su banco según su calendario de pagos habitual, normalmente en 2 días hábiles.');
+    expect(r?.props.message).toBe('Se enviaron sus $38.50 por "Lamp" a su cuenta de Stripe. Su primer pago a un banco nuevo puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.');
     expect(r?.props.lang).toBe("es");
   });
   it("a reconciled payout (sent earlier, recorded now) is emailed once; a failed or unrecorded one is not emailed", async () => {

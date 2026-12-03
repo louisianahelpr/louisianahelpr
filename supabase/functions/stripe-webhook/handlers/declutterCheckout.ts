@@ -40,7 +40,7 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { queueEmail } from "../../_shared/resend.ts";
-import { declutterEmailParts, declutterReceiptFor, emailSeller } from "../../_shared/declutterSellerEmail.ts";
+import { declutterEmailParts, declutterReceiptFor, emailSeller, memberEmailLang } from "../../_shared/declutterSellerEmail.ts";
 import type { EmailReceipt } from "../../_shared/email-templates/notification.tsx";
 import { recordDeclutterFunnel } from "./_declutterFunnel.ts";
 import { recordDeclutterCardAsWalletDefault, recordDeclutterOrderCardAsWalletDefault } from "./_walletDefaultCard.ts";
@@ -239,8 +239,10 @@ async function settleRaise(
     return;
   }
   if (answer.result === "applied") {
-    await sendMoneyEmail(ctx, buyer, "declutter_receipt", "Your Declutter receipt",
-      `You paid ${dollars(amount)} to raise your delivery's Helpr pay. Helprs now see the higher pay. If no Helpr takes it in time, the raise comes back with what you paid for delivery.`);
+    await sendMoneyEmail(ctx, buyer, "declutter_receipt", { en: "Your Declutter receipt", es: "Su recibo de Declutter" }, {
+      en: `You paid ${dollars(amount)} to raise your delivery's Helpr pay. Helprs now see the higher pay. If no Helpr takes it in time, the raise comes back with what you paid for delivery.`,
+      es: `Pagó ${dollars(amount)} para subir el pago del Helpr de su entrega. Los Helprs ya ven el pago más alto. Si ningún Helpr la toma a tiempo, lo que subió vuelve con lo que pagó por la entrega.`,
+    });
   }
 }
 
@@ -500,8 +502,10 @@ async function settleOrder(
   if (answer.result === "paid" && shipHeld) {
     // F179 (owner's message review 11-09): the held amount's lines (item, service fee, shipping), display only; no
     // breakdown when they do not add up to the hold.
-    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_receipt", "Your Declutter order",
-      `Your card has a hold for ${dollars(amount)} for your Declutter order; it isn't a charge yet. You're charged only after the shipping label is made. If no label can be made, the hold is released and you pay nothing. You'll get tracking in the app.`,
+    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_receipt", { en: "Your Declutter order", es: "Su pedido de Declutter" }, {
+      en: `Your card has a hold for ${dollars(amount)} for your Declutter order; it isn't a charge yet. You're charged only after the shipping label is made. If no label can be made, the hold is released and you pay nothing. You'll get tracking in the app.`,
+      es: `Su tarjeta tiene una retención de ${dollars(amount)} por su pedido de Declutter; todavía no es un cobro. Se le cobra solo cuando se hace la etiqueta de envío. Si no se puede hacer la etiqueta, la retención se libera y no paga nada. Recibirá el seguimiento en la app.`,
+    },
       await declutterReceiptFor(supabase, orderId, amount, 0, logStep, "Held"));
     await emailSeller(supabase, parties?.seller_id, orderId, "sold", parties?.items_cents, logStep, 0);
     await saveOrderCard(event, session.id, paymentIntentId, meta.buyer_id, ctx);
@@ -517,24 +521,36 @@ async function settleOrder(
     const setupFeeCents = feeClaimed ? Number.parseInt(meta.setup_fee_cents ?? "0", 10) : 0;
     // Q2106: a gift card paid part of this order (declutter-checkout stamps gift_cents; the page charged the rest).
     const giftCents = Number.parseInt(meta.gift_cents ?? "0", 10);
-    const giftPart = Number.isInteger(giftCents) && giftCents > 0 ? ` (${dollars(giftCents)} from your gift card, ${dollars(amount)} on your card)` : "";
+    const gifted = Number.isInteger(giftCents) && giftCents > 0;
+    const giftPart = gifted ? ` (${dollars(giftCents)} from your gift card, ${dollars(amount)} on your card)` : "";
+    const giftPartEs = gifted ? ` (${dollars(giftCents)} de su tarjeta de regalo, ${dollars(amount)} en su tarjeta)` : "";
+    const paidTotal = amount + (gifted ? giftCents : 0);
     // F179 (owner's message review 11-09): the receipt's lines (items, service fee, delivery, setup fee) and the
     // pickup time, from the order's recorded figures; display only, and none when they do not add up to what was paid.
-    const receipt = await declutterReceiptFor(supabase, orderId, amount + (giftPart ? giftCents : 0), setupFeeCents, logStep);
-    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_receipt", "Your Declutter receipt",
-      `You paid ${dollars(amount + (giftPart ? giftCents : 0))}${giftPart} for your Declutter order${
+    const receipt = await declutterReceiptFor(supabase, orderId, paidTotal, setupFeeCents, logStep);
+    // DEC-134: the app's own rule for when the seller is paid (dbuy.co.paidPickup / paidSd / paidOnDelivery), never
+    // "held until you have your items" (the seller is paid without the buyer's tap after a while; lh-money-escrow).
+    const handover = parties?.handover ?? null;
+    const whenPaid = handover === "delivery"
+      ? { en: "It's paid to the seller once the delivery is done.", es: "Se le paga al vendedor cuando se completa la entrega." }
+      : handover === "seller_delivery"
+      ? { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered.",
+          es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que lo marque como entregado." }
+      : { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it.",
+          es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que el vendedor diga que usted lo tiene." };
+    // DEC-134: the next step is the one the "Payment received" bell gives (declutter_paid_next_step), not a fixed guess.
+    // A failed read gives no next line rather than a stale one. Its words are English, so a Spanish receipt points to Buying.
+    const { data: nextStep, error: nextErr } = await supabase.rpc("declutter_paid_next_step", { p_order_id: orderId });
+    if (nextErr) logStep("Declutter receipt: next step unreadable, left out", { orderId, error: nextErr.message });
+    const next = !nextErr && typeof nextStep === "string" && nextStep.trim() ? ` ${nextStep.trim()}` : "";
+    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_receipt", { en: "Your Declutter receipt", es: "Su recibo de Declutter" }, {
+      en: `You paid ${dollars(paidTotal)}${giftPart} for your Declutter order${
         setupFeeCents > 0 ? `, including the one-time ${dollars(setupFeeCents)} account setup fee (charged once per account)` : ""
-      }. The money is held until you have your items; then the seller is paid. ${
-        parties?.handover === "delivery"
-          // Slice 5 (lh-money-escrow #8): a delivery order has no pickup to make.
-          ? "Next: a Helpr picks your items up from the seller and leaves them at your door with a photo. Tap \"I got it\" in the app when you have them."
-          : parties?.handover === "seller_delivery"
-          // 20261027153244: the seller brings them at the time the buyer picked.
-          ? "Next: the seller delivers your items at the time you picked. Tap \"I got it\" in the app when you have them."
-          : parties?.handover === "meetup"
-          // Q2425 (20261027204500): a public meeting spot, never the seller's home; the spot is in the app.
-          ? "Next: book a time in the app and meet the seller at the safe spot you picked. Tap \"I'm here\" when you arrive."
-          : "Next: pick up your items at the time you chose."}`, receipt);
+      }. ${whenPaid.en}${next}`,
+      es: `Pagó ${dollars(paidTotal)}${giftPartEs} por su pedido de Declutter${
+        setupFeeCents > 0 ? `, incluida la tarifa única de ${dollars(setupFeeCents)} para configurar la cuenta (se cobra una vez por cuenta)` : ""
+      }. ${whenPaid.es} El siguiente paso está en Comprando.`,
+    }, receipt);
     // Deep audit #57 / audit 2 SH2-3: the seller is emailed too ("You sold ..."), once, on the same 'paid' answer
     // (a redelivery answers already_paid and sends nothing).
     // AUD31-35: a seller who delivers is told the delivery money too (their payout is items + delivery).
@@ -562,8 +578,10 @@ async function settleOrder(
   const refunded = await executeRefund(ctx, paymentIntentId, answer, orderId);
   // Only a refund Stripe took is announced (lh-money-escrow review 3b #4).
   if (refunded === "sent") {
-    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_refund", "Your Declutter refund",
-      `${dollars(answer.refund_cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.`);
+    await sendMoneyEmail(ctx, meta.buyer_id, "declutter_refund", { en: "Your Declutter refund", es: "Su reembolso de Declutter" }, {
+      en: `${dollars(answer.refund_cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.`,
+      es: `${dollars(answer.refund_cents)} va de regreso a su tarjeta. Los reembolsos a tarjeta suelen aparecer en 5 a 10 días hábiles.`,
+    });
   }
 }
 
@@ -741,17 +759,23 @@ async function executeRefund(
   return succeeded ? "sent" : "failed";
 }
 
+/** A money email's words: one English string, or both languages (DEC-468). */
+type MoneyWords = string | { en: string; es: string };
+
 /** Best-effort money email (row 44). Never throws: the payment is already recorded. */
 async function sendMoneyEmail(
   { supabase, logStep }: WebhookContext,
   userId: string | undefined,
   templateName: string,
-  subject: string,
-  body: string,
+  subject: MoneyWords,
+  body: MoneyWords,
   receipt?: EmailReceipt | null,
 ): Promise<void> {
   if (!userId) return;
   try {
+    // DEC-468: the buyer's money emails follow profiles.language, as the seller's do.
+    const lang = await memberEmailLang(supabase, userId, logStep);
+    const say = (w: MoneyWords) => (typeof w === "string" ? w : w[lang]);
     const { data: profile, error } = await supabase.from("profiles").select("email, full_name").eq("user_id", userId).maybeSingle();
     const to = (profile as { email?: string | null } | null)?.email;
     if (error || !to) {
@@ -760,10 +784,10 @@ async function sendMoneyEmail(
     }
     // AUD31-35: the branded notice email (greeting, sign-off, settings footer), not one raw paragraph.
     const { html, text } = await declutterEmailParts({
-      title: subject, message: body, path: "/declutter?tab=buying", actionLabel: "Open Buying",
-      fullName: (profile as { full_name?: string | null } | null)?.full_name, receipt,
+      title: say(subject), message: say(body), path: "/declutter?tab=buying", actionLabel: lang === "es" ? "Abrir Comprando" : "Open Buying",
+      fullName: (profile as { full_name?: string | null } | null)?.full_name, receipt, lang,
     });
-    const result = await queueEmail(supabase, { to, subject, templateName, html, text });
+    const result = await queueEmail(supabase, { to, subject: say(subject), templateName, html, text });
     if (!result.ok) {
       logStep("Declutter email not queued", { template: templateName, error: String(result.error) });
     }

@@ -30,6 +30,7 @@ import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 // @two-way src/test/declutterGiftOnlyClose.test.ts:ALLOWED is exact both ways
 const ALLOWED: Record<string, string> = {
   declutter_refund_gift_split: "a CASE branch that SIZES the gift share of a gift-only order (all of it), not a refusal",
+  declutter_my_refunded_cents: "DEC-137 (20261203191951): a read-only branch that SUMS the refunds on the caller's closed (expired) order that never got a payment intent, not a refusal",
   declutter_refund_paid_order: "no caller: no newest SQL definition, edge function or src/ file calls it (grep 2026-11-17); left as is, reported",
 };
 

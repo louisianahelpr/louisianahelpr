@@ -65,7 +65,8 @@ function SellerStep({ orderId }: { orderId: string }) {
     const facts: OrderFacts = {
       handover: kind, side: "seller", free, booked: !!b?.slot_start,
       out: !!handover.data?.set_out_at,
-      pickedUp: !!(handover.data?.picked_up_at || handover.data?.confirmed_at),
+      // DEC-165: the seller's Picked up / Handed over counts, photo or not (door pickup, meetup).
+      pickedUp: !!(handover.data?.picked_up_at || handover.data?.confirmed_at || (kind !== "porch" && handover.data?.seller_confirmed_at)),
       done: done || handover.data?.status === "handed_over",
     };
     step = standing(kind, "seller", orderStepAt(facts), b?.pickup_day ?? null, free,

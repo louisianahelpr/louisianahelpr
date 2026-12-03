@@ -11,7 +11,7 @@
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   NEW.item_title := COALESCE(v_title, NEW.item_title); |   NEW.item_title := NEW.item_title;
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   BEFORE INSERT OR UPDATE OF item_id, status ON public.declutter_cart_items |   BEFORE UPDATE OF item_id ON public.declutter_cart_items
  * @mutate supabase/migrations/20261112054500_declutter_my_cart_photo_path.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
- * @mutate src/components/declutter/BuyingOrders.tsx | {endedOnPrefix(line.closed_at)}{endedWords(line)} | {endedWords(line)}
+ * @mutate src/components/declutter/BuyingOrders.tsx | {endedOnPrefix(line.closed_at)}{endedWords(line, back)} | {endedWords(line, back)}
  * @mutate src/components/declutter/BuyingOrders.tsx | text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | text-muted-foreground"></span>}
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | {endedOnPrefix(l.closed_at)}{endedSaleWords(l)} | {endedSaleWords(l)}
  */

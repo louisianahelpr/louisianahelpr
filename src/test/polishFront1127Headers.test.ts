@@ -29,9 +29,9 @@ describe("one header row on a signed-out phone (polish audit 11-27 #7)", () => {
   it("guest Declutter on the web: no chip row, '+ Sell' in the title row; the app keeps the switch row", () => {
     const s = src("src/components/declutter/DeclutterGuestHome.tsx");
     expect(s).toContain("const siteBar = useGuestPublicFrame();");
-    expect(s).toMatch(/search: siteBar \? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">\{browse\.search\}\{titleRowSell\}<\/div> : browse\.search,/);
+    expect(s).toMatch(/search: siteBar \? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">\{browse\.search\}<GuestTitleRowSell \/><\/div> : browse\.search,/);
     // A text button, not a pill (a pill cut the title to "Declu…" at 375).
-    expect(s).toMatch(/const titleRowSell = \(\s*<Link to=\{SELL_START_PATH\} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center px-2 text-ds-15 font-semibold/);
+    expect(s).toMatch(/export function GuestTitleRowSell\(\) \{\s*const \{ t \} = useLanguage\(\);\s*return \(\s*<Link to=\{SELL_START_PATH\} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center px-2 text-ds-15 font-semibold/);
     expect(s).toMatch(/tabs: siteBar \? undefined : <GuestSectionSwitch at="declutter"/);
   });
 });

@@ -46,7 +46,8 @@ export function GuestListEnd({ filters, readCount, links }: {
           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)}
         />
       )}
-      {!filters.hasFilters && <GuestHowItWorks at="jobs" links={links} />}
+      {/* Visual check 2 (12-03): with no end card the last row's own bottom border is the rule above it. */}
+      {!filters.hasFilters && <GuestHowItWorks at="jobs" links={links} rule={card} />}
     </div>
   );
 }

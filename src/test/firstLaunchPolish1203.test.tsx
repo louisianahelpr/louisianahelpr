@@ -48,13 +48,13 @@
  * Second review 12-03 (optional lazies, one Suspense on Declutter, the price line, focus-only hides, Spanish/Bigger text):
  * @mutate src/pages/home/DashboardGuest.tsx | const GuestListEnd = optionalLazy( | const GuestListEnd = lazy(
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const GuestHowItWorksLazy = optionalLazy( | const GuestHowItWorksLazy = lazy(
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />} | after={<GuestHowItWorksLazy at="declutter" links={!desktop} />}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />} | after={<GuestHowItWorksLazy at="declutter" links={!desktop} oneLine={desktop} />}
  * @mutate src/components/sections/GuestIntroLines.tsx | ${hidePriceLine && at === "jobs" ? " invisible" : ""} | ${""}
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} /> |             <GuestIntro at="jobs" />
  * @mutate src/pages/home/DashboardGuest.tsx |   const hidePriceLine = phase === "offline-empty" \|\| (feedReady && filters.filteredJobs.length === 0); |   const hidePriceLine = false;
  * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, empty) + |     shellPhoneTopHtml(emblem) +
- * @mutate src/pages/home/GuestAuthActions.tsx | whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden" | whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
- * @mutate src/components/sections/AppTopBar.tsx | <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back=""> | <div className="shrink-0" data-top-bar-back="">
+ * @mutate src/pages/home/GuestAuthActions.tsx | whitespace-nowrap group-has-[[data-search-open]]/top:hidden" | whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden"
+ * @mutate src/components/sections/AppTopBar.tsx | <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back=""> | <div className="shrink-0" data-top-bar-back="">
  * @mutate src/components/sections/GuestSectionSwitch.tsx |       <div className={`${ROW} ${className} border-transparent`} data-guest-section-switch-pending=""> |       <div className={`${ROW} ${className} invisible`} aria-hidden data-guest-section-switch-pending="">
  * @mutate src/components/sections/GuestListEnd.tsx |   if (!card && filters.hasFilters) return null;\n |
  * @mutate src/pages/home/DashboardGuest.tsx |       footer={footerNow \|\| footerShown} |       footer={footerNow}
@@ -65,8 +65,7 @@
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |         <GuestIntro at="declutter" desktop />\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
- * @mutate src/pages/home/DashboardGuest.tsx | onHire={appLook ? undefined : () => navigate("/post-job")} | onHire={() => navigate("/post-job")}
- * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       {onHire && ( |       {true && (
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         Notify me when work lands\n |         Notify me when work lands · Or hire someone for a job\n
  * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line} | {line}
  * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
  * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
@@ -75,6 +74,15 @@
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones /> | !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />
  * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="h-11 [.senior-mode_&]:h-12" /> | <div className="h-11" />
  * @mutate src/pages/home/DashboardGuest.tsx | filters.selectedCategory && <div className="pt-2"><JobActiveFilters | filters.selectedCategory && <div><JobActiveFilters
+ * Visual check 2 12-03 (one tap on Close search closes it, Spanish "Sell", the row's time ellipsis, the shell's empty
+ * state, two facts on a phone, one rule above a capped list's How it works):
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx |       {t("decl.hv.sell")}\n    </Link> |       {"Sell"}\n    </Link>
+ * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans truncate" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
+ * @mutate src/components/dashboard/JobCard.tsx | overflow-hidden${row ? " shrink-[999]" : ""}`}> | overflow-hidden${""}`}>
+ * @mutate src/lib/browseShellCards.mjs | <span class="font-sans truncate" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">
+ * @mutate src/components/sections/GuestListEnd.tsx | links={links} rule={card} /> | links={links} />
+ * @mutate src/components/sections/GuestHowItWorks.tsx | className={`mt-2 ${rule ? "border-t border-border/60 " : ""}pt-4 pb-2`}> | className={`mt-2 border-t border-border/60 pt-4 pb-2`}>
+ * @mutate src/components/sections/GuestHowItWorks.tsx | export function GuestHowItWorks({ at, links, oneLine = !links, rule = true } | export function GuestHowItWorks({ at, links, oneLine = true, rule = true }
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -86,6 +94,7 @@ import { blankComments } from "./helpers/blankNonCode";
 const sections = vi.hoisted(() => ({ open: new Set<string>(["declutter"]) as Set<string> | null, settled: true }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: sections.open, settled: sections.settled, failed: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 
 import { GuestIntro } from "@/components/sections/GuestIntro";
 import { GUEST_INTRO_EN, GuestIntroLines } from "@/components/sections/GuestIntroLines";
@@ -94,11 +103,17 @@ import { GuestListEnd, guestListEndShowsCard } from "@/components/sections/Guest
 import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
-import { browseShellHtml, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_EMPTY_HTML, SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_EMPTY_HTML, SHELL_GUEST_TABS_HTML, shellWhenHtml } from "@/lib/browseShellCards.mjs";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
+import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
+import { GuestTitleRowSell } from "@/components/declutter/DeclutterGuestHome";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
+import { useState } from "react";
+import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 
 afterEach(() => { cleanup(); sections.open = new Set(["declutter"]); sections.settled = true; });
 
@@ -285,12 +300,12 @@ describe("the header", () => {
     expect(bar.match(/<HelprMark size="sm" emblemOnly to="\/home" \/>/g) ?? []).toHaveLength(2);
   });
 
-  it("Join reads 13px from 360px; the gift hides while search is open, Join only while the field has focus", () => {
+  it("Join reads 13px from 360px; the gift and Join hide while search is open (words in it or focus)", () => {
     const s = code("src/pages/home/GuestAuthActions.tsx");
-    // Review 12-03: a ?q= arrival (field open, unfocused) or a dismissed keyboard keeps "Join / Log in" on screen.
-    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]:focus-within]/top:hidden"');
-    expect(s.match(/group-has-\[\[data-search-open\]\]\/top:hidden/g) ?? []).toHaveLength(1);
-    expect(s.match(/group-has-\[\[data-search-open\]:focus-within\]\/top:hidden/g) ?? []).toHaveLength(1);
+    // Visual check 2 (12-03): focus-only hiding made Join come back on the X's pointerdown, so the X moved and the tap missed.
+    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"');
+    expect(s.match(/group-has-\[\[data-search-open\]\]\/top:hidden/g) ?? []).toHaveLength(2);
+    expect(s).not.toContain("focus-within]/top:hidden");
   });
 });
 
@@ -447,12 +462,12 @@ describe("second review 12-03", () => {
     const b = code("src/components/declutter/DeclutterBrowseEnd.tsx").replace(/\s+/g, " ");
     expect(b).toContain('<Suspense fallback={null}> {after && <div className={gap === "column" ? "-mt-4" : "!mt-2"} data-browse-after="">{after}</div>} <GiftGuidesPromo where="declutter" /> </Suspense>');
     const g = code("src/components/declutter/DeclutterGuestHome.tsx");
-    expect(g).toContain('after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />}');
+    expect(g).toContain('after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />}');
     expect(g).not.toMatch(/<Suspense fallback=\{null\}><GuestHowItWorksLazy/);
   });
 
-  it("the back arrow hides on a guest bar while the field has focus; the pending tab row still shows + Post a job", () => {
-    expect(code("src/components/sections/AppTopBar.tsx")).toContain('<div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back="">');
+  it("the back arrow hides on a guest bar while search is open; the pending tab row still shows + Post a job", () => {
+    expect(code("src/components/sections/AppTopBar.tsx")).toContain('<div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back="">');
     sections.settled = false;
     inRouter(<GuestSectionSwitch at="jobs" end={<a href="/post-job" data-testid="end">Post a job</a>} />);
     const row = document.querySelector("[data-guest-section-switch-pending]")!;
@@ -476,7 +491,7 @@ describe("second review 12-03", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).toContain('variant={appLook && !filters.hasFilters ? "bare" : undefined}');
     expect(dg).toContain('onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}');
-    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn(), onHire: vi.fn() };
+    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn() };
     render(<GuestEmptyStateActions {...props} onDeclutter={vi.fn()} />);
     expect(screen.getByText("Browse Declutter while you wait")).toBeTruthy();
     cleanup();
@@ -527,17 +542,15 @@ describe("visual check 12-03", () => {
     expect(d.container.querySelector("p[data-guest-intro]")!.className).toMatch(/\bmb-3\b/);
   });
 
-  it("zero jobs in the app look offers posting once (the tab row's + Post a job); desktop keeps 'Or hire someone'", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('onHire={appLook ? undefined : () => navigate("/post-job")}');
-    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn() };
-    render(<GuestEmptyStateActions {...props} />);
-    expect(screen.queryByText("Or hire someone for a job")).toBeNull();
+  it("zero jobs offers posting once: the tab row's / count row's + Post a job, never 'Or hire someone' (visual check 2)", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).not.toContain("onHire=");
+    const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn(), onDeclutter: vi.fn() };
+    const { container } = render(<GuestEmptyStateActions {...props} />);
+    expect(container.textContent).not.toContain("hire someone");
     expect(screen.getByText("Notify me when work lands")).toBeTruthy();
-    cleanup();
-    const onHire = vi.fn();
-    render(<GuestEmptyStateActions {...props} onHire={onHire} />);
-    fireEvent.click(screen.getByText("Or hire someone for a job"));
-    expect(onHire).toHaveBeenCalledTimes(1);
+    expect(container.querySelectorAll("button")).toHaveLength(2);
+    // Desktop's way in stays: "+ Post a job" in the count row, to /post-job.
+    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toContain('<SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")}');
   });
 
   it("desktop zero jobs holds 'Each price is what the job pays.' invisible (box kept), as the phone does", () => {
@@ -555,3 +568,112 @@ describe("visual check 12-03", () => {
     expect(decl.container.querySelector(".invisible")).toBeNull();
   });
 });
+
+// Visual check 2 12-03 (lead, built branch @d51542c1d9): the items the second visual check left open.
+describe("visual check 2 12-03", () => {
+  it("1. Join, the gift and the back arrow hide while search is OPEN (words or focus), never on focus alone", () => {
+    // Focus-only: the X's pointerdown blurred the field, Join and the arrow came back, the X jumped x249 -> x144 and
+    // the tap missed; a ?q= arrival had ~37px to type in.
+    for (const f of ["src/pages/home/GuestAuthActions.tsx", "src/components/sections/AppTopBar.tsx"]) expect(code(f)).not.toMatch(/data-search-open\]:focus-within\]/);
+    const bar = code("src/components/sections/AppTopBar.tsx");
+    expect(bar).toContain('<div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back="">');
+    render(<MemoryRouter><GuestAuthActionsProbe /></MemoryRouter>);
+    for (const id of ["top-bar-join", "top-bar-gift-guides"]) expect(screen.getByTestId(id).className.split(/\s+/)).toContain("group-has-[[data-search-open]]/top:hidden");
+  });
+
+  it("1. the open state those classes read: words keep data-search-open with no focus (a ?q= arrival) and through a blur", () => {
+    function Bar({ initial }: { initial: string }) {
+      const [v, setV] = useState(initial);
+      return <SectionSearchBar noun="jobs" home="/browse" value={v} onChange={setV} />;
+    }
+    inRouter(<Bar initial="move" />);
+    const form = () => document.querySelector("[data-search-open]");
+    expect(form()).not.toBeNull();
+    expect(form()!.contains(document.activeElement)).toBe(false);
+    const input = screen.getByRole("searchbox");
+    fireEvent.focus(input);
+    fireEvent.blur(input, { relatedTarget: null });
+    // Still open after the blur, so nothing in the bar moves under the finger on its way to the X.
+    expect(form()).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /close search/i }));
+    expect(form()).toBeNull();
+  });
+
+  it("2. the title-row Sell reads Spanish once es.ts lands, though its module loaded in English", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      inRouter(<GuestTitleRowSell />);
+      expect(document.querySelector("[data-guest-sell]")!.textContent).toBe(esDeclutterSell());
+      expect(esDeclutterSell()).toBe("Vender");
+    } finally {
+      __resetLangForTests();
+    }
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).not.toMatch(/^const \w+ = \(\s*</m);
+  });
+
+  it("3. a row's time keeps the clock whole and ends ' · Flexible' in an ellipsis; the town gives first (page and shell)", () => {
+    const html = shellWhenHtml({ date_needed: "2032-12-05", start_time: "13:00", is_flexible_schedule: true });
+    expect(html).toContain('<span data-meta-time="true" class="min-w-0 flex items-center gap-1">');
+    expect(html).toContain('<span class="font-sans whitespace-nowrap">1 PM</span><span class="font-sans truncate" data-meta-time-tail=""> · Flexible</span>');
+    expect(html).toContain('<span class="inline-flex items-center min-w-0 gap-x-2.5">');
+    // A time alone is one unbroken label, as before.
+    expect(shellWhenHtml({ date_needed: "2032-12-05", start_time: "09:00" })).toContain('<span class="font-sans whitespace-nowrap">9 AM</span></span>');
+    const card = code("src/components/dashboard/JobCard.tsx");
+    expect(card).toContain('<span className="font-sans truncate" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>');
+    expect(card).toContain('<span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}>');
+    const row = { id: "j1", title: "Wrap gifts", category: "errands", budget: 35, location: "Baton Rouge, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
+    expect(browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"))).toContain('<span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">');
+  });
+
+  it("4. the server-drawn empty state is the client's: no 'Or hire someone for a job'", () => {
+    expect(SHELL_EMPTY_HTML).not.toContain("hire someone");
+    expect(SHELL_EMPTY_HTML).toContain(">Notify me when work lands<");
+    expect(SHELL_EMPTY_HTML.match(/<button /g) ?? []).toHaveLength(2);
+  });
+
+  it("5. Declutter's line 2 names the item page's real button: 'Buy now' (en), 'Compre ya' beside 'Comprar ahora' (es)", () => {
+    expect(GUEST_INTRO_EN.declutter).toBe("Used things for sale. Buy now or make an offer.");
+    expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
+    expect(esPublic["pub.guest.intro.declutter"]).toBe("Cosas usadas a la venta. Compre ya o haga una oferta.");
+    // The guest item page's button and the member's both say exactly "Buy now".
+    expect(code("src/lib/i18n/enGuest.ts")).toContain('"g.buyNow": "Buy now",');
+    expect(code("src/lib/i18n/enDeclutter.ts")).toContain('"decl.buy.now": "Buy now",');
+    expect(code("src/components/declutter/DeclutterGuest.tsx")).toContain('gw("g.buyNow")');
+  });
+
+  it("6a. How it works: two facts are two <p> on a phone (phone-web Declutter too), one line on desktop", () => {
+    inRouter(<GuestHowItWorks at="declutter" links={false} oneLine={false} />);
+    expect([...document.querySelectorAll("[data-guest-how] > p")].map((p) => p.textContent)).toEqual([
+      "Checkout is built in. The seller is paid once the buyer says they got it.",
+      "A Helpr is the neighbor who does the job.",
+    ]);
+    cleanup();
+    inRouter(<GuestHowItWorks at="declutter" links={false} oneLine />);
+    expect(document.querySelectorAll("[data-guest-how] > p")).toHaveLength(1);
+    cleanup();
+    // Jobs keeps its default: two <p> with links (the app look), one line without (desktop).
+    inRouter(<GuestHowItWorks at="jobs" links />);
+    expect(document.querySelectorAll("[data-guest-how] > p")).toHaveLength(2);
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />}');
+  });
+
+  it("6b. a capped list (no end card) draws one rule above How it works: the last row's own border", () => {
+    const f = (n: number) => ({ filteredJobs: Array.from({ length: n }, (_, i) => ({ id: `j${i}` })), nearbyApplied: false, nearbyMiles: null, activeFilterCount: 0, hasFilters: false, setLocationFilter: vi.fn() }) as never;
+    const mount = (n: number, read: number) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f(n)} readCount={read} links /></MemoryRouter></QueryClientProvider>);
+    mount(GUEST_JOBS_LIMIT, GUEST_JOBS_LIMIT);
+    expect(document.querySelector("[data-guest-how]")!.className).not.toMatch(/\bborder-t\b/);
+    cleanup();
+    // Under the cap the end card sits between the last row and How it works, so its rule stays.
+    mount(2, 2);
+    expect(screen.getByText("That's every open job for now.")).toBeTruthy();
+    expect(document.querySelector("[data-guest-how]")!.className).toMatch(/\bborder-t border-border\/60\b/);
+  });
+});
+
+function GuestAuthActionsProbe() {
+  return <GuestAuthActions onSignup={vi.fn()} />;
+}
+function esDeclutterSell(): string {
+  return esDeclutter["decl.hv.sell"];
+}

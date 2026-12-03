@@ -17,7 +17,7 @@ import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import type { DeclutterBrowseHeader, DeclutterChrome } from "./DeclutterBrowseView";
 import { DeclutterGuestBrowseJoin } from "./DeclutterGuest";
 import { DeclutterHomeSkeleton } from "./DeclutterSkeletons";
@@ -36,14 +36,25 @@ const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/Gue
  * member's soft add button: at the end of the count row on desktop, at the end of the Jobs | Declutter row on a phone.
  */
 // On a phone the short "+ Sell" (the member's floating button's words), at the end of the Jobs | Declutter tab row.
-const guestSell = (short = false) => <SectionAddLink to={SELL_START_PATH} label={t(short ? "decl.hv.sell" : "decl.sellSomething")} data-guest-sell="" />;
+// Components, not elements made once: each reads t() when it draws and re-draws when Spanish lands (useLanguage).
+// Visual check 2 (12-03): the title-row "Sell" was a module-level element, so its words were fixed at import, before
+// es.ts arrived; Spanish phone web at 375 read "Sell" (320 happened to read "Vender"). Guard:
+// src/test/firstLaunchPolish1203.test.tsx.
+function GuestSell({ short = false }: { short?: boolean }) {
+  const { t } = useLanguage();
+  return <SectionAddLink to={SELL_START_PATH} label={t(short ? "decl.hv.sell" : "decl.sellSomething")} data-guest-sell="" />;
+}
+const guestSell = (short = false) => <GuestSell short={short} />;
 
 // Polish audit 11-27 #7: in the title row "Sell" is a plain text button (a pill there cut the title to "Declu…" at 375).
-const titleRowSell = (
-  <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center px-2 text-ds-15 font-semibold text-[hsl(var(--bark))] link-standard">
-    {t("decl.hv.sell")}
-  </Link>
-);
+export function GuestTitleRowSell() {
+  const { t } = useLanguage();
+  return (
+    <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center px-2 text-ds-15 font-semibold text-[hsl(var(--bark))] link-standard">
+      {t("decl.hv.sell")}
+    </Link>
+  );
+}
 
 export function DeclutterGuestHome() {
   const desktop = useIsWebDesktop();
@@ -72,7 +83,7 @@ export function DeclutterGuestHome() {
     ),
   } : {
     // M13: the "Jobs | Declutter" switch sits ABOVE the category chips (under them it read as one more filter row).
-    search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}{titleRowSell}</div> : browse.search,
+    search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}<GuestTitleRowSell /></div> : browse.search,
     // Owner 11-25: no category chips under it any more (they are in Filters), so the row is the whole strip.
     // First launch 12-03: underline tabs with "+ Sell" in the switch's end slot. No -mt-2: the header's own gap-1 puts
     // the row at y58 under the 54px bar, the same y as Jobs' row (one up overlapped the bar by 4px).
@@ -90,7 +101,7 @@ export function DeclutterGuestHome() {
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
         top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /></div>}
-        after={<GuestHowItWorksLazy at="declutter" links={!siteBar} />}
+        after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />}
       />
     </Suspense>
   );

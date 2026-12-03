@@ -418,7 +418,6 @@ const DashboardGuest = () => {
                 onClearFilters={filters.clearFilters}
                 clearLabel={browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).clearLabel}
                 onNotify={() => navigate(NOTIFY_SIGNUP_URL)}
-                onHire={appLook ? undefined : () => navigate("/post-job")}
                 onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}
               />
             }

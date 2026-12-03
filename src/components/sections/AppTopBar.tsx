@@ -180,10 +180,12 @@ export function AppTopBar({
   // switch under the bar shows which one this is. At 375 "Declutter" was already cut to "Declut..." beside Log in and
   // Join free. Guard: src/test/phoneCompactBrowse1125.test.tsx.
   const guestBar = !user && !hasPersistedAuthToken() && !isWebDesktop && !publicFrame;
-  // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while someone types in search (focus, as Join),
-  // so the field keeps its width at 320.
+  // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while search is OPEN (words in it or focus, the
+  // field's own data-search-open), as Join and the gift, so the field keeps its width at 320. Visual check 2 (12-03):
+  // focus-only hiding brought Join and the arrow back on the X's pointerdown (the blur), the X jumped x249 -> x144 and
+  // the tap missed; a ?q= arrival had ~37px to type in. Guard: src/test/firstLaunchPolish1203.test.tsx.
   const backEl = back && (
-    <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]:focus-within]/top:hidden" : ""}`} data-top-bar-back="">
+    <div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back="">
       <BackButton onClick={back.onBack} label={back.label} />
     </div>
   );

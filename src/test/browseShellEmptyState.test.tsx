@@ -53,7 +53,6 @@ function realEmptyState(): string {
               onShowAllLocations={noop}
               onClearFilters={noop}
               onNotify={noop}
-              onHire={noop}
               onDeclutter={noop}
             />
           }

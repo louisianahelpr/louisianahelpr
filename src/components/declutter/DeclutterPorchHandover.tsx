@@ -191,7 +191,8 @@ export function PickupStatus({
   const facts: OrderFacts = {
     handover, side, free, booked: !!slot,
     out: !!h.data?.set_out_at,
-    pickedUp: !!(h.data?.picked_up_at || h.data?.confirmed_at),
+    // DEC-165: the seller's own Picked up / Handed over moves their tracker, photo or not (door pickup, meetup).
+    pickedUp: !!(h.data?.picked_up_at || h.data?.confirmed_at || (side === "seller" && handover !== "porch" && h.data?.seller_confirmed_at)),
     done: h.data?.status === "handed_over",
   };
   const at = orderStepAt(facts);

@@ -23,7 +23,7 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.onUnlessRefund": "{gets}, que se paga el {day}, salvo que el comprador pida un reembolso.",
   "dpo.st.pending": "Lo enviamos cuando la venta sea definitiva: 24 horas después de la entrega, salvo que el comprador pida un reembolso.",
   "dpo.st.failed": "Su pago todavía no se pudo enviar. Lo intentaremos de nuevo por nuestra cuenta. Si aun así no llega, escriba a Soporte.",
-  "dpo.st.succeeded": "Enviado a su cuenta de pagos. Los bancos suelen mostrarlo en 2 días hábiles.",
+  "dpo.st.succeeded": "Enviado a su banco por Stripe. Un primer pago puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.",
   "dpo.st.nothing_due": "No hay nada que pagar.",
   "dpo.st.held_for_review": "En espera mientras Louisiana Helpr revisa este pago. Si no llega pronto, escriba a Soporte.",
   "dpo.st.settled_by_hand": "Louisiana Helpr se lo pagó directamente.",

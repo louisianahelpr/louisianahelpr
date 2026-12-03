@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/OrderSteps.tsx | !!f.needsTime \|\| !!f.moveAsked \|\| !!f.late))); | !!f.needsTime \|\| !!f.moveAsked)));
  * @mutate src/components/declutter/BuyingOrders.tsx |       if (at === 1 && f.late) return | if (at === 1 && false) return
  * BUY-7 (buying audit 10-30 #7): from an hour before a door pickup or meetup, "I got it" is the card's action (Needs you).
- * @mutate src/components/declutter/OrderSteps.tsx |      return buyer && (!f.booked \|\| (!!f.gotItOpen && !f.pickedUp)); |      return buyer && !f.booked;
+ * @mutate src/components/declutter/OrderSteps.tsx |      return buyer && (!f.booked \|\| ((!!f.gotItOpen \|\| !!f.sellerConfirmed) && !f.pickedUp)); |      return buyer && !f.booked;
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (f.handover === "meetup") return f.booked ? "I got it" : "Book a time to meet"; |   if (f.handover === "meetup") return "Book a time to meet";
  * @mutate src/components/declutter/OrderSteps.tsx |   return Number.isFinite(t) && now >= t - GOT_IT_OPENS_MINUTES_BEFORE * 60_000; |   return Number.isFinite(t) && now >= t;
  * @mutate src/components/declutter/BuyingOrders.tsx |       money: facts.free ? t("dbuy.order.free") : null, |       money: null,
@@ -236,7 +236,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
 
   // Audit DB-6 (2026-10-30): Buying showed history above action (cart order). Needs you first, Done and Cancelled last.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const shown = views ? byBucket(chosen, views) : liveSalesFirst(chosen); |   const shown = liveSalesFirst(chosen);
-  // @mutate src/components/declutter/BuyingOrders.tsx |   return orders.map((o, i) => ({ o, i, r: rank(o) })).sort((a, b) => a.r - b.r \|\| a.i - b.i).map((x) => x.o); |   return orders.map((o, i) => ({ o, i, r: rank(o) })).sort((a, b) => a.i - b.i).map((x) => x.o);
+  // @mutate src/components/declutter/BuyingOrders.tsx |   return orders.map((o, i) => ({ o, i, r: rank(o), n: newest(o) })).sort((a, b) => a.r - b.r \|\| b.n - a.n \|\| a.i - b.i).map((x) => x.o); |   return orders.map((o, i) => ({ o, i, r: rank(o), n: newest(o) })).sort((a, b) => a.i - b.i).map((x) => x.o);
   it("DB-6: orders run Needs you, Waiting, Upcoming, Done, Cancelled, whatever the cart order", async () => {
     const pick = (ids: string[]) => ids.map((id) => CASES.find((c) => c.id === id)!);
     load(pick(["refunded", "done", "home1", "porch3", "porch0"]));

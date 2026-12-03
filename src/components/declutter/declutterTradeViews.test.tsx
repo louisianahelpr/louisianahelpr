@@ -1048,7 +1048,7 @@ describe("Declutter slice 3 screens", () => {
     expect(bill.querySelector("dl")?.querySelector("p")).toBeNull();
     expect(bill.querySelector("dl dd")).not.toBeNull();
     const rows = Array.from(bill.querySelectorAll("dt")).map((dt) => dt.textContent ?? "");
-    expect(rows).toEqual(["2 items", "Service fee", "Pickup", "Sales tax", "Total"]);
+    expect(rows).toEqual(["Seller's price (2 items)", "Service fee", "Pickup", "Sales tax", "Total"]);
     const cents = (k: string) => Math.round(Number((bill.querySelector(`[data-summary-line="${k}"] dd`)?.textContent ?? "").replace(/[^0-9.]/g, "") || "0") * 100);
     expect(cents("service-fee")).toBe(105);
     expect(cents("items") + cents("service-fee") + cents("tax")).toBe(cents("total"));
@@ -1211,7 +1211,7 @@ describe("Declutter slice 3 screens", () => {
     // Board 161: two items, one checkout, ONE service fee. Owner 11-07 ~5:10 PM (Vinted review, Declutter only): every
     // line shown, the service fee named "Service fee" with its amount, pickup Free, sales tax $0.00, then the Total.
     // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |       <Line data="tax" label={t("dbuy.sum.tax")} tip={tipWords("tax")} value={exact(taxCents)} /> | {null}
-    expect(bill.textContent).toMatch(/^2 items\$7\.00Service fee\$1\.05PickupFreeSales tax\$0\.00Total\$8\.05$/);
+    expect(bill.textContent).toMatch(/^Seller's price \(2 items\)\$7\.00Service fee\$1\.05PickupFreeSales tax\$0\.00Total\$8\.05$/);
     // Lead 2026-10-28: the card says it once, the heading the checkout, the line what the items share.
     // @mutate src/lib/i18n/enDeclBuy.ts | "dbuy.card.paidShared": "From the same seller: one pickup, one payment.", | "dbuy.card.paidShared": "One checkout, one pickup, one payment.",
     expect(screen.getByText("From the same seller: one pickup, one payment.")).toBeInTheDocument();
@@ -1644,7 +1644,7 @@ describe("Declutter slice 3 screens", () => {
     // @mutate src/components/declutter/useBundleDiscount.ts | totalCents: checkoutAmounts([itemsCents - discountCents]).totalCents | totalCents: checkoutAmounts([itemsCents]).totalCents
     const bill = await screen.findByText("Bundle discount");
     const rows = bill.closest("[data-checkout-breakdown]")!.textContent!;
-    expect(rows).toMatch(/2 items\$65\.00/);
+    expect(rows).toMatch(/Seller's price \(2 items\)\$65\.00/);
     expect(rows).toMatch(/Bundle discount−\$6\.50/);
     // $58.50 after the discount, plus the fee on $58.50 (5% + 70¢ = $3.63): $62.13.
     expect(rows).toMatch(/Service fee\$3\.63/);
@@ -1700,7 +1700,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByRole("button", { name: "Pay $24.85" })).toBeDisabled();
     fireEvent.click(screen.getByRole("radio", { name: /Leave it at my door/ }));
     const bill = document.querySelector("[data-checkout-breakdown]")!;
-    expect(bill.textContent).toMatch(/^Item\$3\.00Service fee\$1\.85Seller delivery\$20\.00Sales tax\$0\.00Total\$24\.85$/);
+    expect(bill.textContent).toMatch(/^Seller's price\$3\.00Service fee\$1\.85Seller delivery\$20\.00Sales tax\$0\.00Total\$24\.85$/);
     fireEvent.click(screen.getByRole("button", { name: "Pay $24.85" }));
     await waitFor(() => expect(state.paid).toEqual([{ sellerId: "s2", handover: "seller_delivery", slot: slots[0], handoff: "leave" }]));
   });

@@ -68,7 +68,7 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
     setLang("es");
     await ensureLangLoaded();
     render(<><WhatIsThis /><CreditCard credit={gift} currentUserId="me" onRedeem={() => {}} /><OccasionChips occasionId="birthday" setOccasionId={() => {}} /><StatusPill status="nonsense" /></>);
-    expect(screen.getByText(/Envíe crédito para cualquier trabajo en Helpr/)).toBeTruthy();
+    expect(screen.getByText(/Envíe crédito para un trabajo o una compra en Declutter en Louisiana Helpr/)).toBeTruthy();
     expect(screen.getByText("Nunca vence")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Usar este regalo" })).toBeTruthy();
     expect(screen.getByText("Listo para usar")).toBeTruthy();
@@ -100,7 +100,7 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
     expect(screen.getByText("de Ann L.")).toBeTruthy();
     expect(screen.getByText("para b@x.co")).toBeTruthy();
     expect(screen.getByText("Elija una cantidad")).toBeTruthy();
-    expect(screen.getByText("Válido para cualquier trabajo en Helpr.")).toBeTruthy();
+    expect(screen.getByText("Válido para un trabajo o una compra en Declutter en Louisiana Helpr.")).toBeTruthy();
     expect(document.body.textContent ?? "").not.toMatch(/\bfrom \b|\bto b@|Good toward|Pick an amount|You'll be charged|Name or email/);
     for (const o of GIFT_OCCASIONS) expect(Object.keys(esAccount), o.id).toContain(`gc.note.${o.id}`);
   });

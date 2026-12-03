@@ -76,7 +76,7 @@ const kindOf = (h: string | null): OrderHandover => (KINDS as readonly string[])
 /** What the order's rows say, per handover kind. Pure: the rule is tested apart from the screen. */
 export function buyerOrderFacts(
   order: { handover: string | null; status: string | null; lines: Pick<CartLine, "price_cents" | "source">[] },
-  rows: { slotStart?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> | null;
+  rows: { slotStart?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
     sellerDelivery?: Pick<SellerDeliveryBooking, "status" | "slot_start" | "delivered_at">
       & Partial<Pick<SellerDeliveryBooking, "proposed_start" | "proposed_by" | "not_delivered_from">> | null;
     task?: Pick<TaskView, "accepted_at" | "picked_up_at" | "delivered_at"> | null;
@@ -117,8 +117,39 @@ export function buyerOrderFacts(
       return { ...base, packed: !!sh?.packed_at, pickedUp: !!sh?.accepted_at, delivered: !!sh?.delivered_at };
     }
     default:
-      return { ...base, booked: !!rows.slotStart, pickedUp: tookIt, gotItOpen: gotItOpen(rows.slotStart, now) };
+      // DEC-165: at a door pickup or meetup only the seller sets picked_up_at (declutter_seller_picked_up, with a photo),
+      // so it never means the buyer has it: their own "I got it" (confirmed_at) does. The seller's tap is sellerConfirmed.
+      return { ...base, booked: !!rows.slotStart, pickedUp: !!h?.confirmed_at,
+        sellerConfirmed: !!h?.seller_confirmed_at && !h?.confirmed_at, gotItOpen: gotItOpen(rows.slotStart, now) };
   }
+}
+
+/** The instant a Louisiana calendar day ("2026-12-04") ends: midnight Central at the start of the next day. */
+function centralDayEnd(day: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return null;
+  for (const offset of [6, 5]) {
+    const at = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1, offset);
+    const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(new Date(at));
+    if (Number(hour) === 0) return at;
+  }
+  return null;
+}
+
+/**
+ * DEC-165: when a paid pickup finishes by itself (declutter_handover_sweep, 20261117041858): 24 hours after the later of
+ * the pickup time (declutter_pickup_anchor: a porch day's end, else the booked start) and the seller's tap (door,
+ * meetup: seller_confirmed_at) or porch photo (set_out_at). Null when the sweep would not finish it on its own yet.
+ */
+export function finishesByItself(handover: string | null, slotStart: string | null, pickupDay: string | null,
+  row: { set_out_at?: string | null; seller_confirmed_at?: string | null; confirmed_at?: string | null } | null | undefined): string | null {
+  if (!row || row.confirmed_at || !slotStart) return null;
+  const mark = handover === "porch" ? row.set_out_at : handover === "pickup_home" || handover === "meetup" ? row.seller_confirmed_at : null;
+  if (!mark) return null;
+  const anchor = pickupDay ? centralDayEnd(pickupDay) : Date.parse(slotStart);
+  const markMs = Date.parse(mark);
+  if (anchor == null || Number.isNaN(anchor) || Number.isNaN(markMs)) return null;
+  return new Date(Math.max(anchor, markMs) + 24 * 3_600_000).toISOString();
 }
 
 /**
@@ -151,7 +182,8 @@ export function buyerNextAction(f: OrderFacts): string | null {
  */
 export function buyerNextStep(f: OrderFacts, when: string | null, helprName: string | null = null, taskPickedUpAt: string | null = null,
   taskStatus: string | null = null, times: { chosen: string | null; by: string | null } = { chosen: null, by: null },
-  ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null): NextStepValue {
+  ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null,
+  finishes: string | null = null): NextStepValue {
   const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null });
   const them = (text: string): NextStepValue => ({ who: "them", text });
   const info = (text: string): NextStepValue => ({ who: "info", text });
@@ -164,20 +196,25 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   const at = orderStepAt(f);
   // A3-19 (lead 11-01 5:01 PM): nothing booked says "by <book_by>"; a checkout time once booked is named, no "by".
   const { chosen, by } = times;
+  // DEC-165: once the seller says it changed hands (or the porch photo is in), when the sale finishes by itself.
+  const finishBy = finishes ? t("dbuy.nx.finishesBy", { when: orderWhen(finishes).replace(/\.$/, "") }) : null;
+  const sellerSays = (): NextStepValue => ({ who: "you", text: t("dbuy.nx.sellerSaysTap"), by: finishBy, body: t("dbuy.nx.sellerSays") });
   switch (f.handover) {
     case "porch":
       return at === 0 ? you(t("dbuy.act.pickPorch"), by)
         : at === 1 && chosen ? info(t("dbuy.nx.porchChosen", { chosen }))
         : at === 1 ? them(when ? t("dbuy.nx.porchOutFor", { when }) : t("dbuy.nx.porchOutDay"))
-          : at === 2 ? you(t("dbuy.nx.porchPick"))
+          : at === 2 ? you(t("dbuy.nx.porchPick"), finishBy)
             : info(t("dbuy.nx.pickedUp"));
     case "pickup_home":
       if (at === 0) return you(t("dbuy.act.bookPickup"), by);
+      if (at === 1 && f.sellerConfirmed) return sellerSays();
       if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosen", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.doorPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.pickupBookedFor", { when }) : t("dbuy.nx.pickupBooked"));
       return info(t("dbuy.nx.pickedUp"));
     case "meetup":
       if (at === 0) return you(t("dbuy.nx.bookMeet"), by);
+      if (at === 1 && f.sellerConfirmed) return sellerSays();
       if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.meetChosen", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.meetPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.meetBookedFor", { when }) : t("dbuy.nx.meetBooked"));
       return info(t("dbuy.nx.met"));
@@ -316,6 +353,8 @@ export type BuyingTracker = {
   bookings: MyBooking[] | undefined;
   /** F409: the bookings and open-problem reads behind the pickup-day card have answered (or failed). */
   pickupsSettled: boolean;
+  /** DEC-137: what is coming back to the card on an ended line whose closed order was paid anyway (by order id). */
+  endedBack?: Map<string, number> | null;
 };
 
 export function useBuyingTracker(): BuyingTracker {
@@ -423,7 +462,8 @@ export function useBuyingTracker(): BuyingTracker {
       action: noShow ? null : buyerNextAction(facts),
       next: facts.cancelled ? cancelledStep(back, o.lines[0]?.closed_at ?? null) : noShow ?? buyerNextStep(facts, when, o.handover === "delivery" ? task?.helpr_first_name ?? null : null, o.handover === "delivery" ? task?.picked_up_at ?? null : null,
         o.handover === "delivery" ? task?.status ?? null : null,
-        orderTimeWords(orderTimes, o.handover, slot), shipRows[shipOrders.indexOf(o)]?.data ?? null, checkUntil),
+        orderTimeWords(orderTimes, o.handover, slot), shipRows[shipOrders.indexOf(o)]?.data ?? null, checkUntil,
+        finishesByItself(o.handover, slot, bookingRow?.pickup_day ?? null, handovers[pickups.indexOf(o)]?.data ?? null)),
       // #6: a free item never reads like a paid order ("You paid $0").
       // Audit 12-1 #151: the card head already shows what was paid (paidCents, the card charge), so no second
       // "You paid $X." line repeats the same figure under the status.
@@ -435,8 +475,12 @@ export function useBuyingTracker(): BuyingTracker {
   const checkouts = openCheckouts(lines, Date.now());
   counts.needs_you = homeRows.length;
   const ended = endedLines(lines);
+  // DEC-137: a closed order that was paid anyway (late, or after the seller called it off) is refunded while the order
+  // stays expired; declutter_my_refunded_cents (20261203191951) says how much, so its line never says "Nothing was charged".
+  const lateIds = [...new Set(ended.filter((l) => l.order_id && l.order_status === "expired" && l.price_cents > 0 && l.source !== "swap").map((l) => l.order_id as string))].sort();
+  const endedBack = useQuery({ queryKey: ["declutter", "my-refunded-cents", lateIds.join(",")], queryFn: () => fetchMyRefundedCents(lateIds), enabled: lateIds.length > 0 });
   counts.cancelled += ended.length;
-  return { ready: !!cart.data, loading: cart.isLoading, failed: cart.isError && !cart.data, error: cart.error, retry() { void cart.refetch(); }, views, checkouts, ended, counts, live, bookings: bookings.data, pickupsSettled: !bookings.isLoading && problemsRead.answered };
+  return { ready: !!cart.data, loading: cart.isLoading, failed: cart.isError && !cart.data, error: cart.error, retry() { void cart.refetch(); }, views, checkouts, ended, counts, live, bookings: bookings.data, pickupsSettled: !bookings.isLoading && problemsRead.answered, endedBack: endedBack.data ?? null };
 }
 
 /**
@@ -453,16 +497,19 @@ function cancelledStep(cents: number | null, closedAt: string | null): NextStepV
 
 /**
  * Audit DB-6 (2026-10-30): Buying listed orders in cart order, so a Done order could sit above one that Needs you.
- * Orders now follow ORDER_BUCKETS (Needs you, Waiting, Upcoming, Done, Cancelled), keeping cart order inside a group;
- * an order with no view yet goes last.
+ * Orders now follow ORDER_BUCKETS (Needs you, Waiting, Upcoming, Done, Cancelled), newest first inside a group
+ * (FTU-1777); an order with no view yet goes last.
  */
-export function byBucket<T extends { orderId: string }>(orders: readonly T[], views: ReadonlyMap<string, BuyerOrderView>): T[] {
+export function byBucket<T extends { orderId: string; lines?: readonly { checkout_by?: string | null }[] }>(orders: readonly T[], views: ReadonlyMap<string, BuyerOrderView>): T[] {
   const rank = (o: T) => {
     const b = views.get(o.orderId)?.bucket;
     const i = ORDER_BUCKETS.findIndex((x) => x.key === b);
     return i < 0 ? ORDER_BUCKETS.length : i;
   };
-  return orders.map((o, i) => ({ o, i, r: rank(o) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.o);
+  // FTU-1777: newest first inside a group. The cart comes oldest first (declutter_my_cart orders by checkout_by), so a
+  // just-paid order that needs a pickup time sat under a dozen older ones. A line's checkout_by is set when it was added.
+  const newest = (o: T) => Math.max(0, ...(o.lines ?? []).map((l) => (l.checkout_by ? Date.parse(l.checkout_by) || 0 : 0)));
+  return orders.map((o, i) => ({ o, i, r: rank(o), n: newest(o) })).sort((a, b) => a.r - b.r || b.n - a.n || a.i - b.i).map((x) => x.o);
 }
 
 /** The chips that hold orders, in ORDER_BUCKETS order. */
@@ -475,8 +522,10 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * the card (the pickup panel, the address, reporting a problem, the review) opens under "Details", and the next
  * action opens it at that control.
  */
-export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen }: {
+export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem }: {
   view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void;
+  /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
+  onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
   refundOpen?: boolean;
   /** Area 05 #5: the seller offered part of the refund; the card's button is "See the offer" (it opens Details). */
@@ -496,6 +545,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   );
   // Area 05 #13: with no main button, Details sits at the end of the money line instead of on a row of its own.
   const lone = !action || open;
+  const askRefund = !!onProblem && !open && !refundOpen && view.facts.done && !!view.facts.checkOpen && !view.facts.problem && !view.facts.cancelled;
   return (
     <div className="space-y-2" data-buyer-order={view.bucket}>
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
@@ -504,7 +554,14 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>
-          {details}
+          <div className="flex items-center gap-3">
+            {askRefund && (
+              <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onProblem} data-order-something-wrong="">
+                {t("dbuy.order.somethingWrong")}
+              </Button>
+            )}
+            {details}
+          </div>
         </div>
       ) : (
         <>
@@ -544,13 +601,18 @@ const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[act
  * free order its card left Buying with no record; the record now kept here must not read like an unpaid checkout
  * ("The time to check out ran out. Nothing was charged." on a paid sale that is being refunded would be false).
  */
-function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }): string {
+function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }, back: number | null = null): string {
   const closedAfterPaying = !!line.order_id && line.order_status === "refunded";
   const sellerFault = line.status === "cancelled_by_seller";
   // Area 05 #17 (design audit 11-18): a free claim or a trade never had a charge, so it never says "Nothing was
   // charged", and it says what really ended it.
   const trade = line.source === "swap";
   const free = !trade && line.price_cents === 0;
+  // DEC-137: paid after the order had closed, so the card was charged and the money is on its way back.
+  if (!closedAfterPaying && back != null && back > 0 && !trade && !free) {
+    const amount = formatPrice(back);
+    return line.status === "missed" ? t("dbuy.end.paidLate", { amount }) : t("dbuy.end.paidCalledOff", { amount });
+  }
   if (!closedAfterPaying) {
     if (trade) return sellerFault ? t("dbuy.end.tradeCalledOff") : t("dbuy.end.tradeNoPickup");
     if (free) return sellerFault ? t("dbuy.end.giverCalledOff") : t("dbuy.end.notPickedUp");
@@ -564,7 +626,7 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   return sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled");
 }
 
-export function EndedLine({ line }: { line: CartLine }) {
+export function EndedLine({ line, back = null }: { line: CartLine; back?: number | null }) {
   return (
     <li className="rounded-[20px] border border-border bg-card p-4" data-ended-line="">
       {/* DB-19: the price and the day it ended, as on the seller's ended rows. */}
@@ -576,7 +638,7 @@ export function EndedLine({ line }: { line: CartLine }) {
           ? <span className="shrink-0 self-center rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-ended-trade="">{t("dbuy.end.tradeOffer")}</span>
           : <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>}
       </div>
-      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line)}</p>
+      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line, back)}</p>
     </li>
   );
 }

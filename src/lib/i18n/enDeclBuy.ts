@@ -32,8 +32,8 @@ export const enDeclBuy = {
   "dbuy.card.paidMany": "One checkout for {n} items",
   "dbuy.card.paidOne": "Checkout",
   "dbuy.card.paidShared": "From the same seller: one pickup, one payment.",
-  "dbuy.sum.items": "{n} items",
-  "dbuy.sum.item": "Item",
+  "dbuy.sum.items": "Seller's price ({n} items)",
+  "dbuy.sum.item": "Seller's price",
   "dbuy.sum.discount": "Bundle discount",
   "dbuy.sum.serviceFee": "Service fee",
   "dbuy.sum.pickup": "Pickup",
@@ -92,7 +92,7 @@ export const enDeclBuy = {
   "dbuy.tip.gift": "Your gift card pays first. Anything left on it stays yours.",
   "dbuy.nx.addSide": "Add your side to the problem",
   "dbuy.nx.onHold": "On hold until the problem is decided.",
-  "dbuy.nx.checkIt": "You have it. Check it over: you can report a problem until {when}, then the sale is final.",
+  "dbuy.nx.checkIt": "You have it. Something wrong? Ask for a refund by {when}. After that the sale is final.",
   "dbuy.nx.yours": "Handed over. It's yours.",
   "dbuy.nx.porchChosen": "Pickup {chosen} · porch",
   "dbuy.nx.porchOutFor": "The seller puts it out for {when} and posts a photo.",
@@ -401,6 +401,15 @@ export const enDeclBuy = {
   "dso.newTime": "New delivery time",
   "dso.bookThis": "Book this time",
   "dso.askThis": "Ask for this time",
+  // Fix queue 1203 Q4-10 DEC-248: the head's quiet way into Ask for a refund.
+  "dbuy.order.somethingWrong": "Something wrong?",
+  // DEC-165: the seller tapped Picked up / Handed over; the buyer's card says so and when it finishes by itself.
+  "dbuy.nx.sellerSaysTap": "Tap I got it, or report a problem",
+  "dbuy.nx.sellerSays": "The seller says you have it.",
+  "dbuy.nx.finishesBy": "it finishes by itself {when}",
+  // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
+  "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
+  "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
 } as const;
 
 addEnglish(enDeclBuy);

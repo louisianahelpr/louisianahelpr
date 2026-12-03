@@ -10,6 +10,7 @@ import { formatName } from "@/lib/utils";
 export function CreditCard({
   credit,
   onRedeem,
+  onShop,
   onClaim,
   claiming = false,
   currentUserId,
@@ -17,6 +18,8 @@ export function CreditCard({
 }: {
   credit: GiftCardRow;
   onRedeem?: (id: string) => void;
+  /** DEC-138: a spendable gift also works at Declutter checkout. */
+  onShop?: () => void;
   /** Bind an emailed-but-unclaimed gift to this account. */
   onClaim?: (token: string) => void;
   claiming?: boolean;
@@ -134,6 +137,22 @@ export function CreditCard({
         >
           {wordInLang("gc.use", "Use this gift")}
         </Button>
+      )}
+
+      {onShop && redeemable && (
+        <>
+          <Button
+            size="sm"
+            onClick={onShop}
+            variant="outline"
+            className="mt-2 w-full rounded-full font-sans font-semibold text-ds-13"
+          >
+            {wordInLang("gc.shopDeclutter", "Shop Declutter")}
+          </Button>
+          <p className="font-sans mt-2 text-ds-12 text-muted-foreground">
+            {wordInLang("gc.atCheckout", "At Declutter checkout, pick Use my gift card.")}
+          </p>
+        </>
       )}
 
       {onClaim && needsClaim && credit.claim_token && (

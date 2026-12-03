@@ -90,6 +90,7 @@ export { StrikeCount } from "./DeclutterTabHeads";
 function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {
   const b = useBundleDiscount(sellerId, lines);
   return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
+    openOrderId={lines.find((l) => l.order_status === "awaiting_payment" && l.order_id)?.order_id ?? null}
     ways={waysEveryLineAllows(lines)} itemId={lines.find((l) => l.item_id)?.item_id ?? null}
     itemIds={lines.map((l) => l.item_id).filter((id): id is string => !!id)} />;
 }
@@ -103,7 +104,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * the drop-off address, the SERVER geocodes it and prices the trip ($6 + $1.50 per
  * road mile + size), and the Pay button carries that price.
  */
-function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null }: {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: {
   sellerId: string; itemsTotalCents: number; totalCents: number; porchOk: boolean; onBack: () => void;
   /**
    * Audit 11-10 F350 (High): the title of this seller's trade still waiting in the cart. declutter_start_checkout
@@ -114,6 +115,8 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   tradeFirst?: string | null;
   /** DEC-122: until when Pay works (payUntilOf); after it Pay is off and says so. */
   payUntil?: string | null;
+  /** DEC-123: this buyer's open order with this seller (awaiting payment), whose page may carry a gift set aside. */
+  openOrderId?: string | null;
   /** B-1: this checkout was just paid and the cart has not caught up: Pay stays off. */
   held?: boolean;
   /** Owner 2026-10-28: the ways every item in this checkout allows (null = older items: every way). */
@@ -262,8 +265,14 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).
-  const gifts = giftsForCheckout(useSpendableGiftCards().cards);
-  const [giftPick, setGiftPick] = useState<string | null>(null);
+  const spendable = useSpendableGiftCards();
+  // DEC-123: a gift already set aside on this open order (its page charges only what the gift left). It is offered first
+  // and picked until the buyer chooses otherwise, so the screen shows the split that page charges and Pay sends the gift.
+  const setAside = openOrderId ? (spendable.setAside ?? []).find((g) => g.orderId === openOrderId) ?? null : null;
+  const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards);
+  // undefined: the buyer has not chosen yet (the set-aside gift, if any); null: card only.
+  const [giftChoice, setGiftPick] = useState<string | null | undefined>(undefined);
+  const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice;
   const [giftError, setGiftError] = useState<string | null>(null);
   // Lead 12:36 AM: a gift the server refused stays unavailable here, so Pay never repeats the refusal.
   const [giftRefused, setGiftRefused] = useState<Record<string, string>>({});
@@ -350,6 +359,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         checkout (choices included), not only within the summary's own height. */}
     <div className="min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4" data-checkout-summary="">
       <DeclutterGiftPicker gifts={gifts} refused={giftRefused} value={gift?.id ?? null} split={split} error={giftError}
+        setAside={setAside && !(setAside.id in giftRefused) ? setAside : null}
         onChange={(id) => { setGiftPick(id); setGiftError(null); }} />
       {/* BUY-34: the notes sit beside the <dl>; a <p> inside one fails axe's definition-list rule. */}
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border
@@ -473,6 +483,12 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             }
             // porch_place_needed after a read that stalled, or a place saved since: show the picker it asks for.
             if (needsPlace) void porchPlaces.reread(err);
+            // DEC-123: a Pay by card only in a hold's last minutes, with a gift set aside on the open page: the gift is
+            // picked again (the server's words say to choose it) and the gifts are read again.
+            if ((err as { message?: string } | null)?.message === "gift_set_aside_on_page") {
+              setGiftPick(undefined);
+              void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+            }
             setOpening(false);
           }
         }}

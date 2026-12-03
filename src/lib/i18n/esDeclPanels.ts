@@ -548,4 +548,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.pd.slot": "Hoy, de {start} a {end}",
   "dbuy.pd.placeFailed": "No pudimos cargar el lugar. Está en el pedido de abajo.",
   "dbuy.co.payTimeOver": "Se acabó el tiempo para pagar esto, así que ya no puede pagar.",
+  "dbuy.gift.setAside": "Su tarjeta de regalo de {amount} está apartada para este pedido. Toque Pagar para terminar, o elija Pagar solo con tarjeta.",
 };

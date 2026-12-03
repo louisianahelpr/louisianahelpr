@@ -425,6 +425,8 @@ export const enDeclBuy = {
   "dbuy.pd.placeFailed": "We couldn't load the place. It's on the order below.",
   // DEC-122: the cart's pay_until has passed (no new payment page starts after a line's hold + 10 minutes).
   "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
+  // DEC-123: a gift card already set aside on this open order (its page charges what the gift left), offered picked.
+  "dbuy.gift.setAside": "Your {amount} gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.",
 } as const;
 
 addEnglish(enDeclBuy);

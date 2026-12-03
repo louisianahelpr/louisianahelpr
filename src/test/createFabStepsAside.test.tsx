@@ -15,7 +15,7 @@
  * @mutate src/components/sections/SectionCreateFab.tsx |   const shown = !desktop && !hidden && !(section && !add); |   const shown = !desktop && !(section && !add);
  * @mutate src/components/sections/createFabHidden.tsx |     return () => {\n      hiders -= 1; |     return () => {\n      hiders -= 0;
  * @mutate src/components/sections/createFabHidden.tsx |     if (!active) return; |     void active;
- * @mutate src/components/job-card/ActivityEmptyState.tsx | <>{isPosted && <HideSectionCreateFab />}{ctaButton}</> | <>{ctaButton}</>
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | <>{isPosted && <HideSectionCreateFab />}{ctaButton} | <>{ctaButton}
  * @mutate src/components/NeedsYouBridge.tsx | t.section === "jobs" && t.id.startsWith("p-") | t.section === "jobs"
  * @mutate src/components/rentals/homesTabs.ts | r.landlord_id === uid && r.status === "submitted" | r.landlord_id === uid
  * @mutate src/components/rentals/homesTabs.ts | count: t.value === "own" ? ownNeeds : undefined | count: undefined

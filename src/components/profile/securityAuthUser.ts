@@ -24,9 +24,6 @@ import { unwrap } from "@/lib/supabaseResult";
  */
 export const SECURITY_AUTH_USER_KEY = ["security", "auth-user"] as const;
 
-/** The Password card's DOM id: Sign-in methods' "Set up" on the Email and password row scrolls there (FTU-1422). */
-export const PASSWORD_CARD_ID = "password-card";
-
 export async function readSecurityAuthUser(): Promise<User> {
   const user = unwrap<{ user: User | null }>(await supabase.auth.getUser()).user;
   // getUser pairs a null user with an error, which unwrap() has thrown; a

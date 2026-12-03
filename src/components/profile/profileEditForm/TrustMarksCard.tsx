@@ -6,6 +6,7 @@ import { identityView } from "@/lib/identityCheck";
 import type { Profile } from "./types";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Board 41, TRUST MARKS: the three things that make neighbors trust a profile,
@@ -53,6 +54,11 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
     <div data-trust-marks="" className="rounded-2xl liquid-glass p-card">
       <p className="font-sans uppercase tracking-wider text-ds-11 font-semibold mb-1" style={{ color: "hsl(var(--olivewood) / 0.75)", letterSpacing: "0.14em" }}>
         Trust marks
+      </p>
+      {/* FTU-1407 (fix queue 12-3 Q4-09): a new member read Phone and Payout bank as public badges. They aren't.
+          A checked photo ID IS shown publicly ("ID verified", PublicProfilePage), so the line names only these two. */}
+      <p data-trust-private="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {wordInLang("pef.trustPrivate", "Only Helpr sees your phone and payout bank. They're never on your public profile.")}
       </p>
       <ul className="divide-y" style={{ borderColor: "hsl(var(--border))" }}>
         {rows.map((r) => (

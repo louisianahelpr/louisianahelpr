@@ -154,7 +154,8 @@ export function RecipientPicker({
 
   return (
     <div>
-      <p className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+      {/* V-353: the form's step labels read as headings (14px semibold, dark ink), not faint 12px gray. */}
+      <p className="font-sans text-ds-14 font-semibold mb-2" style={{ color: "hsl(var(--ink-deep))" }}>
         {wordInLang("gc.whoFor", "Who's this for?")}
       </p>
 
@@ -225,6 +226,12 @@ export function RecipientPicker({
               // keyboard focus.
             }}
           />
+          {/* V-352: say up front that the recipient doesn't need an account. */}
+          {!trimmed && (
+            <p className="font-sans text-ds-12 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-no-account="">
+              {wordInLang("gc.rp.noAccount", "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.")}
+            </p>
+          )}
 
           {looksLikeEmail ? (
             <>
@@ -299,6 +306,12 @@ export function RecipientPicker({
                     ))
                   )}
                 </div>
+              )}
+              {/* FTU-1379: Continue stays grey until a name is picked, so say how to pick one. */}
+              {trimmed.length >= MIN_QUERY_LEN && !searchFailed && !searching && results.length > 0 && (
+                <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-tap-name="">
+                  {wordInLang("gc.rp.tapName", "Tap a name to choose them.")}
+                </p>
               )}
             </>
           )}

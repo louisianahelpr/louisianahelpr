@@ -15,6 +15,7 @@ export function CreditCard({
   claiming = false,
   currentUserId,
   perspective = "received",
+  leftOverCents,
 }: {
   credit: GiftCardRow;
   onRedeem?: (id: string) => void;
@@ -27,6 +28,8 @@ export function CreditCard({
   currentUserId?: string | null;
   /** "received" shows who it's from; "sent" shows who it went to. */
   perspective?: "received" | "sent";
+  /** FTU-1383: on a partly used gift, what its live leftover rows still hold, in cents. */
+  leftOverCents?: number;
 }) {
   // AL-011: format the NAME, never the fallback ("A neighbor" split to "from A").
   // Q369: a NULL donor_id is a donor who deleted their account.
@@ -75,7 +78,9 @@ export function CreditCard({
     !isExpired && isFunded && spendableStatus && !credit.recipient_id && !!credit.claim_token;
   const effectiveStatus = isExpired
     ? "expired"
-    : !isFunded && spendableStatus
+    : credit.payment_status === "pending" && spendableStatus
+      ? "processing"
+      : !isFunded && spendableStatus
       ? "refunded"
       : needsClaim
         ? "unclaimed"
@@ -104,6 +109,21 @@ export function CreditCard({
           >
             {subline}
           </p>
+          {/* FTU-1383: a partial use splits the gift in two; each half says how it links to the other. */}
+          {perspective === "received" && credit.parent_credit_id && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-leftover="">
+              {wordInLang("gc.leftOverFrom", `Left over from a gift card ${donorFirst} sent. The rest paid for a job or purchase.`, { who: donorFirst })}
+            </p>
+          )}
+          {perspective === "received" && !!leftOverCents && leftOverCents > 0 && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-used-left="">
+              {(() => {
+                const used = `$${formatPriceExact(credit.amount * 1)}`;
+                const left = `$${formatPriceExact(leftOverCents / 100)}`;
+                return wordInLang("gc.usedLeft", `${used} used · ${left} left`, { used, left });
+              })()}
+            </p>
+          )}
         </div>
         <StatusPill status={effectiveStatus} />
       </div>

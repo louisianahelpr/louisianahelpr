@@ -383,6 +383,12 @@ export const enAccount = {
   "str.edit.saving": "Saving…",
   "str.edit.saved": "Calendar saved",
   "str.edit.failed": "Couldn't save that calendar. Try again.",
+  "gc.pill.processing": "Processing",
+  "gc.leftOverFrom": "Left over from a gift card {who} sent. The rest paid for a job or purchase.",
+  "gc.usedLeft": "{used} used · {left} left",
+  "gc.rp.noAccount": "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.",
+  "gc.rp.tapName": "Tap a name to choose them.",
+  "gc.processing": "Your gift is processing. It will show here shortly.",
 } as const;
 
 addEnglish(enAccount);

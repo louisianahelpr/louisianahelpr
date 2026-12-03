@@ -70,7 +70,7 @@ export const enHome = {
   "home.fj.skills": "Pick what you do",
   "home.fj.skillsWith": "Pick what you do: {skills}",
   "home.fj.about": "Add a photo and a line about you",
-  "home.fj.payouts": "Add your payout bank",
+  "home.fj.payouts": "Add your payout account",
   "home.fj.apply": "Apply to your first job",
   "home.fj.near": "Jobs near you",
   "home.fj.quotes": "Quotes",

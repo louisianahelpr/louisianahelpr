@@ -360,4 +360,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "str.edit.saving": "Guardando…",
   "str.edit.saved": "Calendario guardado",
   "str.edit.failed": "No se pudo guardar ese calendario. Intente de nuevo.",
+  "gc.pill.processing": "Procesando",
+  "gc.leftOverFrom": "Lo que quedó de la tarjeta de regalo que {who} le envió. El resto pagó un trabajo o una compra.",
+  "gc.usedLeft": "{used} usado · {left} disponible",
+  "gc.rp.noAccount": "No necesita una cuenta. Si todavía no está en Louisiana Helpr, solo escriba su correo.",
+  "gc.rp.tapName": "Toque un nombre para elegir a esa persona.",
+  "gc.processing": "Su regalo se está procesando. Aparecerá aquí en breve.",
 };

@@ -64,7 +64,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.fj.skills": "Elija lo que hace",
   "home.fj.skillsWith": "Elija lo que hace: {skills}",
   "home.fj.about": "Agregue una foto y una línea sobre usted",
-  "home.fj.payouts": "Agregue su banco para cobrar",
+  "home.fj.payouts": "Agregue su cuenta de pagos",
   "home.fj.apply": "Solicite su primer trabajo",
   "home.fj.near": "Trabajos cerca de usted",
   "home.fj.quotes": "Cotizaciones",

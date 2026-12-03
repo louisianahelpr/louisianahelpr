@@ -10,7 +10,7 @@
  * the server's words when it refuses. A first item, or one the photo or word
  * check flags, waits for an admin (L52), and the form says so.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
 import { cents, dollars, itemFieldOfError, wholeNumber, type ItemField } from "./shopItemEditorInputs";
@@ -57,6 +57,8 @@ import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { NativeSelect } from "@/components/ui/select";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 interface Draft {
   kind: ShopItemKind;
@@ -114,7 +116,7 @@ export function publishBlockers(x: {
  * null for a new item; the parent remounts this form (key) when it changes
  * which item is open, and `onCreated` hands it the new item's id.
  */
-export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false }: {
+export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [] }: {
   /** The item has option lists: its stock is set per combination in the Options section (20261106165310). */
   hasOptions?: boolean;
   ownerId: string;
@@ -123,8 +125,13 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   onDone: () => void;
   /** The page itself is titled "Add an item" / "Edit item" (shops audit 11-10 F4): the heading stays for screen readers only. */
   titleHidden?: boolean;
+  /** SHO-109 (12-03): the Options and Preorder cards, shown after Photos and before "Before you publish, confirm". */
+  beforePublish?: ReactNode;
+  /** SHO-109: sections below the fields with typed changes not saved yet; each holds Publish and Cancel asks first. */
+  publishHolds?: string[];
 }) {
   const qc = useQueryClient();
+  const { t: tr } = useLanguage();
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
   const [d, setD] = useState<Draft>(() => fromItem(item));
@@ -142,7 +149,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   // stock too, from Save, Publish and "Save stock and ready time" alike.
   const [fieldError, setFieldError] = useState<{ field: ItemField; msg: string } | null>(null);
   // S2-007 (Shops audit 2): leaving with typed changes or held photos asks first (Cancel), and closing the tab warns.
-  const unsaved = held.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item));
+  const unsaved = held.length > 0 || publishHolds.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item));
   const [confirmLeave, setConfirmLeave] = useState(false);
   useEffect(() => {
     if (!unsaved) return;
@@ -159,7 +166,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   };
   const errorUnderFieldOrToast = (err: unknown) => {
     const field = itemFieldOfError(err);
-    if (field) {
+    // SHO-108: a field that isn't on the screen can't show its error, so the toast says it.
+    if (field && document.getElementById(`item-${field}`)) {
       setFieldError({ field, msg: shopsErrorMessage(err) });
       const el = document.getElementById(`item-${field}`);
       el?.scrollIntoView?.({ block: "center", behavior: "smooth" });
@@ -195,7 +203,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     priceCents: cents(d.price),
     // A download is ready at once and never runs out (20261108182917).
     leadTimeDays: digital ? 0 : wholeNumber(d.lead, "invalid_lead_time"),
-    stockCount: !digital && d.readyNow ? wholeNumber(d.stock, "invalid_stock") : null,
+    // SHO-108: a service is booked, never kept ready, so it never sends a count (its stock box is hidden).
+    stockCount: !digital && d.kind !== "service" && d.readyNow ? wholeNumber(d.stock, "invalid_stock") : null,
   });
 
   const save = useMutation({
@@ -230,7 +239,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       return setShopItemStock(id as string, f.stockCount, f.leadTimeDays);
     },
     onSuccess: () => {
-      toast.success("Stock and ready time saved.");
+      toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");
       refresh();
     },
     onError: errorUnderFieldOrToast,
@@ -351,7 +360,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     unticked: need.filter((k) => !ticked.includes(k)).length,
     cottageNeedsTick: cottageNeedsTick && !underCap,
     cottageUnknown,
-  });
+  }).concat(publishHolds);
 
   return (
     <section className="space-y-4 rounded-2xl border border-border p-4" aria-labelledby="item-editor-title">
@@ -381,7 +390,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           value={d.kind}
           onChange={(e) => {
             const kind = e.target.value as ShopItemKind;
-            setD((x) => ({ ...x, kind, subtype: SHOP_ITEM_TYPES[kind][0] }));
+            // SHO-108: a service has no "ready now" count, so switching to one clears it.
+            setD((x) => ({ ...x, kind, subtype: SHOP_ITEM_TYPES[kind][0], ...(kind === "service" ? { readyNow: false, stock: "" } : {}) }));
             setTicked([]);
             setKindPicked(true);
           }}
@@ -514,7 +524,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         </Button>
         {id && !draft && status !== "rejected" && !digital && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
-            {hasOptions ? "Save ready time" : "Save stock and ready time"}
+            {d.kind === "service" ? tr("shb.edit.saveNotice") : hasOptions ? "Save ready time" : "Save stock and ready time"}
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>Cancel</Button>
@@ -535,6 +545,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       )}
 
       {id && digital && item?.kind === "digital" && status !== "rejected" && <ShopDigitalFiles itemId={id} />}
+
+      {beforePublish}
 
       {id && draft && (
         <fieldset className="space-y-2">

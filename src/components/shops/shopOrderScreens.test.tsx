@@ -360,7 +360,7 @@ describe("/shops/orders", () => {
     orders.cancelOrderRequest.mockResolvedValue(undefined);
     renderAt("/shops/orders?sent=1", "/shops/orders", <ShopOrdersPage />);
     expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(2);
-    expect(toast.success).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer; your card is held, not charged.");
+    expect(toast.success).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged.");
     const withdraw = screen.getAllByRole("button", { name: "Withdraw order" });
     expect(withdraw).toHaveLength(1);
     fireEvent.click(withdraw[0]);
@@ -392,7 +392,7 @@ describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () 
   // @mutate src/lib/i18n/esShopsBrowse.ts |   "shb.ord.paidToast": "El resto de su pedido personalizado está pagado.", |   "shb.ord.paidToast": "The rest of your custom order is paid.",
   afterEach(() => __resetLangForTests());
   for (const [url, words] of [
-    ["/shops/orders?sent=1", "Pedido enviado. La tienda tiene 24 horas para responder; su tarjeta queda retenida, no cobrada."],
+    ["/shops/orders?sent=1", "Pedido enviado. La tienda tiene 24 horas para responder, o hasta que termine su fecha de entrega si eso llega antes. Su tarjeta queda retenida, no cobrada."],
     ["/shops/orders?paid=1", "El resto de su pedido personalizado está pagado."],
   ] as const) {
     it(`${url} speaks Spanish to a Spanish-speaking buyer`, async () => {

@@ -27,6 +27,8 @@ import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
 import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import ShopDailyCap from "./ShopDailyCap";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 const STATUS_LABEL: Record<ShopItemStatus, string> = {
   draft: "Draft",
@@ -71,6 +73,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
 }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
   // Which items have option lists (the Options section below the editor reads the same query).
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
@@ -82,6 +85,13 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   }, [startAdding, editing, onTitle]);
   // Done on the "Add an item" screen: back to "Edit my shop" (its list shows the new item).
   const stopEditing = () => (startAdding && onLeave ? onLeave() : setEditing(null));
+  // SHO-109 (12-03): typed options or preorder settings not saved yet hold Publish (the editor names them).
+  const [optionsDirty, setOptionsDirty] = useState(false);
+  const [preorderDirty, setPreorderDirty] = useState(false);
+  const publishHolds = [
+    ...(optionsDirty ? [t("shb.edit.holdOptions")] : []),
+    ...(preorderDirty ? [t("shb.edit.holdPreorder")] : []),
+  ];
   const [takeDown, setTakeDown] = useState<ShopItem | null>(null);
   const withdraw = useMutation({
     mutationFn: (itemId: string) => withdrawShopItem(itemId),
@@ -149,12 +159,19 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             onCreated={(itemId) => setEditing(itemId)}
             onDone={stopEditing}
             titleHidden={startAdding}
+            publishHolds={publishHolds}
+            beforePublish={open ? (
+              <>
+                {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
+                    charges one price and never asks for an option. SHO-109: above Publish, so they are seen first. */}
+                {open.kind !== "digital" && (
+                  <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} />
+                )}
+                {/* Preorders (20261108184654): sell a made, home-food or farm item before it is made. */}
+                <ShopItemPreorderEditor shopId={shopId} item={open} hasOptions={!!options.data?.has(open.id)} onDirtyChange={setPreorderDirty} />
+              </>
+            ) : null}
           />
-          {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
-              charges one price and never asks for an option. */}
-          {open && open.kind !== "digital" && <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} />}
-          {/* Preorders (20261108184654): sell a made, home-food or farm item before it is made. */}
-          {open && <ShopItemPreorderEditor shopId={shopId} item={open} hasOptions={!!options.data?.has(open.id)} />}
         </>
       ) : (
         <>

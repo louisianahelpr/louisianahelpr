@@ -4,12 +4,14 @@
  * never changes what a buyer was offered. Its own file and query so it loads on its own.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PICKABLE_CUSTOM_ORDER_MODES, CUSTOM_ORDER_TEXT, fetchCustomOrders, setCustomOrders, type CustomOrderMode } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { fetchShop } from "@/lib/shops/api";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -28,6 +30,9 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
   });
   // A shop still on the hidden half-up-front choice is paid in full (the server moved it).
   const current = choice.data === "deposit_50" ? "full_hold" : choice.data ?? "";
+  // SHO-322 (12-03): custom orders are on, but buyers can't ask until the shop has a pickup address and an open day.
+  const page = useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId), enabled: current === "full_hold" });
+  const needsSetup = current === "full_hold" && page.data?.takes_custom === false;
   return (
     <section className="space-y-2" aria-labelledby="shop-custom-orders">
       <h3 id="shop-custom-orders" className="text-ds-13 font-semibold">{t("shb.set.customTitle")}</h3>
@@ -38,6 +43,12 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
         <ErrorState variant="inline" title={t("shb.set.loadFailed")} body={shopsErrorMessage(choice.error)} onRetry={() => void choice.refetch()} />
       ) : (
         <div className="space-y-2">
+          {needsSetup && (
+            <p className="text-ds-13 text-destructive-ink" role="note" data-testid="custom-orders-need-setup">
+              {t("shb.set.customNeedsSetup")}{" "}
+              <Link to="/shops/mine" className="link-standard font-semibold underline underline-offset-2">{t("shb.set.customNeedsSetupLink")}</Link>
+            </p>
+          )}
           {choice.data === "deposit_50" ? (
             <p className="text-ds-11 text-muted-foreground" role="note">
               {t("shb.set.customHalfClosed")}

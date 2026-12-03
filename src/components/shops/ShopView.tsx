@@ -113,8 +113,10 @@ export default function ShopView() {
   const shareable = { id: s.id, name: s.name, category_label: catLabel, area_label: s.area_label };
   // S030 (Shops audit 11-12; lead 11-06: quotes ARE the custom-order request sheet): "gives quotes" shows only while
   // the shop takes custom orders, and then points at that sheet. The old "Quotes open here soon." promise is gone.
-  // S2-034 (Shops audit 2): the custom-order picker is the one switch (the server's request check reads only it).
-  const takesCustom = !!customOrders.data && customOrders.data !== "off";
+  // S2-034 (Shops audit 2): the custom-order picker is the one switch. SHO-153 (12-03): the server's request check
+  // reads it whether or not the shop also sells. SHO-322: and it needs a pickup address and an open day
+  // (takes_custom), so the page never invites a request the shop could not be paid for.
+  const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false;
   const offersLine = s.offers_selling && takesCustom ? t("shv.sellsAndCustom")
     : s.offers_selling ? t("shv.sells") : takesCustom ? t("shv.custom") : null;
   const ownerEmpty = s.mine && s.offers_selling && ownItems.isSuccess && !ownItems.data.some((i) => i.status === "live");
@@ -235,9 +237,10 @@ export default function ShopView() {
         {s.offers_selling && !s.mine && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
         {s.offers_selling && !s.mine && !s.paused && <ShopReviewOrderBar shopId={s.id} />}
         {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
-        {!s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
+        {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
         {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}
-        {s.offers_selling && <ShopReviewsCard shopId={s.id} />}
+        {/* SHO-153: a custom-only shop shows its reviews and cancel rule too. */}
+        {(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}
         <ShopHoursCard hours={s.hours} />
         {s.parishes_served.length > 0 && (
           <ShopCard id="shop-parishes" title={t("shv.parishes")}>
@@ -249,7 +252,7 @@ export default function ShopView() {
           </ShopCard>
         )}
         <ShopGallery photos={s.photos} />
-        {s.offers_selling && <ShopPolicies shopId={s.id} />}
+        {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
         <ShopFaqs shopId={s.id} />
         {!s.mine && <ShopReportShop shopId={s.id} />}
         {s.mine && (

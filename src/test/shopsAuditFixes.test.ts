@@ -19,8 +19,8 @@
  * src/test/pglite/shopsOrderEmails.pglite.mjs (13 PASS; skip -> 9 FAIL).
  *
  * @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |   IF p_mode = 'deposit_50' THEN\n    RAISE EXCEPTION 'deposit_orders_closed' |   IF p_mode = 'deposit_5O' THEN\n    RAISE EXCEPTION 'deposit_orders_closed'
- * @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND (o.fulfillment = 'pickup'\n                  OR (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NOT NULL))\n |
- * @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = o.id AND l.at_buyer)\n |
+ * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup'\n                  OR (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NOT NULL))\n |
+ * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = o.id AND l.at_buyer)\n |
  * @mutate supabase/migrations/20261108200421_shops_services_in_person.sql |   IF NEW.kind IN ('service', 'rental') OR NEW.at_buyer THEN |   IF NEW.kind IN ('rental') THEN
  * @mutate supabase/migrations/20261108200421_shops_services_in_person.sql |     AND NOT (OLD.handover_mode = 'porch' AND NEW.handover_mode = 'in_person' AND OLD.status = 'awaiting_hold' |     AND NOT (OLD.handover_mode = 'porch' AND NEW.handover_mode = 'in_person'
  * @mutate supabase/migrations/20261111000957_shops_notice_kinds_reconcile.sql |     WHEN p_link LIKE '/shops%' THEN | WHEN p_link LIKE '/shopz%' THEN

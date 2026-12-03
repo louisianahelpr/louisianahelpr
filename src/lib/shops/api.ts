@@ -66,6 +66,9 @@ export interface ShopPage {
   pin_lng: number;
   offers_selling: boolean;
   offers_quotes: boolean;
+  /** SHO-322 (20261203154755): buyers can ask for a custom order (switch on, a pickup address and an open day).
+   * Missing from an older server: read as unknown. */
+  takes_custom?: boolean;
   paused: boolean;
   badges: ShopBadges;
   rating: number | null;

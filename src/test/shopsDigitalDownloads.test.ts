@@ -33,10 +33,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { readdirSync } from "./helpers/trackedFiles";
 
 const ROOT = resolve(__dirname, "../..");
 const EDGE = blankComments(readFileSync(resolve(ROOT, "supabase/functions/shop-digital/index.ts"), "utf8"));
-const SQL = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261108182917_shops_digital_downloads.sql"), "utf8"));
+// The newest migration that sets up the shop-digital bucket and its file grants (20261108182917 today), found by
+// content, not by name: its functions are read through effectiveDefs, and a later restatement of one of them
+// (SHO-108, 20261203154500) must not leave this file pinned to a superseded copy.
+const MIG_DIR = resolve(ROOT, "supabase/migrations");
+const SQL = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => blankSqlComments(readFileSync(resolve(MIG_DIR, f), "utf8")))
+  .filter((sql) => sql.includes("VALUES ('shop-digital', 'shop-digital',")).pop() ?? "";
 
 describe("Shops digital downloads: private files, short links, checked bytes", () => {
   it("every action runs behind the Shops switch, after the token is read", () => {

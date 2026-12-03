@@ -3,9 +3,9 @@
  * (photos, description, quantity, "Add to order"); the order it builds is the SAME order the order sheet below shows,
  * and a sticky "Review order (n) $X" bar appears once the order holds something.
  * @mutate src/components/shops/ShopReviewOrderBar.tsx |   const cents = itemsCents > 0 ? itemsCents + buyerFeeCents(itemsCents) + setupFeeOwed : 0; |   const cents = itemsCents; Follow is secondary (outline).
- * The card's "Order" button (7795fae173) keeps going to the item's row in the order sheet.
+ * The card's "Order" button (7795fae173) opens the same item sheet (SHO-154, 12-03).
  *
- * @mutate src/components/shops/ShopItemsList.tsx |           onOpen={orderable && sharesOrder ? setOpenId : undefined} /> |           onOpen={undefined} />
+ * @mutate src/components/shops/ShopItemsList.tsx |           onOpen={orderable && sharesOrder ? setOpenId : undefined} orderableIds= |           onOpen={undefined} orderableIds=
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const { qty, setQty } = useShopCart(); |   const [qty, setQty] = useState<Record<string, number>>({});
  * @mutate src/components/shops/ShopView.tsx |             variant="outline"\n            disabled={follow.isPending} |             variant="default"\n            disabled={follow.isPending}
  */
@@ -120,9 +120,9 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     expect(document.querySelector("[data-shop-review-bar]")?.textContent).toBe("Review order (1)$21.70");
   });
 
-  it("the card's Order button stays; Follow is secondary; the page shares one order", () => {
+  it("the card's Order button stays (SHO-154: it opens the item sheet); Follow is secondary; the page shares one order", () => {
     const src = (f: string) => blankComments(readFileSync(resolve(__dirname, f), "utf8"));
-    expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable \? goToOrderRow : undefined\}/);
+    expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable && sharesOrder \? setOpenId : undefined\}/);
     const view = src("ShopView.tsx");
     expect(view).toMatch(/<ShopCartProvider>/);
     expect(view).toMatch(/<ShopReviewOrderBar shopId=\{s\.id\} \/>/);

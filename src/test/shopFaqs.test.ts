@@ -13,7 +13,7 @@
 // @mutate src/lib/shops/errors.ts |   shop_hidden: "This shop is hidden by Louisiana Helpr right now, so it can't be changed. Contact support.", |   shop_hidden: "Louisiana Helpr hid your shop, so it can't be closed here. Contact support.",
 // @mutate src/components/shops/PublicShopView.tsx |       <ShopFaqs shopId={shop.id} />\n |
 // @mutate src/components/shops/ShopView.tsx |         <ShopFaqs shopId={s.id} />\n |
-// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept; your card is charged only if it does.</p>
+// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
 // @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: "Cancelling", text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: "Cancelling", text: "Free to cancel until the shop accepts" },
 // @mutate src/components/shops/PublicShopView.tsx |       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}\n |
 // @mutate src/components/shops/ShopDashboardView.tsx |         <ShopPayoutRow />\n |
@@ -217,8 +217,9 @@ describe("SH12 FAQs: both shop pages show them, at the end", () => {
       const faq = src.indexOf(`<ShopFaqs shopId={${id}} />`);
       expect(faq, file).toBeGreaterThan(0);
       expect(faq, `${file}: after the gallery`).toBeGreaterThan(src.indexOf("<ShopGallery"));
-      // The policies card, for a shop that sells, just before the FAQs.
-      const sells = id === "s.id" ? "s.offers_selling" : "shop.offers_selling";
+      // The policies card, for a shop that sells, just before the FAQs. SHO-153 (12-03): on ShopView a custom-only
+      // shop shows it too.
+      const sells = id === "s.id" ? "(s.offers_selling || takesCustom)" : "shop.offers_selling";
       const pol = src.indexOf(`{${sells} && <ShopPolicies shopId={${id}} />}`);
       expect(pol, `${file}: ShopPolicies behind offers_selling`).toBeGreaterThan(0);
       expect(pol).toBeLessThan(faq);

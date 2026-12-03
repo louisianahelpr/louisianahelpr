@@ -49,7 +49,9 @@ import {
 } from "@/lib/shops/orders";
 import { isLouisianaZip } from "@/lib/shipping/policy";
 import type { ShopHour } from "@/lib/shops/api";
-import { shopsErrorMessage } from "@/lib/shops/errors";
+import { SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
@@ -204,9 +206,14 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
       });
     } catch (err) {
       // terms_changed included: the toast says so and the terms above reload before the buyer pays.
-      toast.error(shopsErrorMessage(err));
+      // SHO-192: two codes whose copy speaks to a shop owner get the buyer's words here.
+      const why = (err as { message?: unknown } | null)?.message;
+      toast.error(why === "shop_not_selling" ? tr("shb.ord.shopNotSelling")
+        : why === "under_18" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err));
       // delivery_rate_changed: the old Helpr price is gone; the buyer looks it up again before sending.
       if ((err as { message?: unknown } | null)?.message === "delivery_rate_changed") setQuote(null);
+      // SHO-192: the note filter's refusal puts the buyer back in the note, with what they typed kept.
+      if ((err as { code?: unknown } | null)?.code === "23514") document.getElementById("shop-order-note")?.focus();
       setOpening(false);
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
@@ -313,7 +320,7 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
           onChange={(e) => setNote(e.target.value)}
           placeholder="Flavors, names on a cake, pickup time you'd like"
         />
-        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. No phone numbers, emails or links.</p>
+        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. Leave out phone numbers, emails, links and payment apps. The shop messages you here.</p>
       </div>
 
       {delivers || helprOffered ? (

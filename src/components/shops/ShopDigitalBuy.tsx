@@ -32,7 +32,7 @@ import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirst
 
 export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const headId = useId();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   const downloads = (items.data ?? []).filter((i) => i.kind === "digital" && i.status === "live");
   const [picked, setPicked] = useState<ShopItem | null>(null);
@@ -44,11 +44,16 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const setupFeeKnown = useFirstPayoutFeeKnown();
   // The app's link-out lands here with ?buy=<item>: open that item's address step.
   const buyParam = params.get("buy");
+  // SHO-154 (12-03): the item card's "Buy" sets the same param, so a second card's Buy switches the open step.
   useEffect(() => {
-    if (!buyParam || picked || isNativePlatform) return;
+    if (!buyParam || picked?.id === buyParam || isNativePlatform) return;
     const hit = downloads.find((d) => d.id === buyParam);
     if (hit) setPicked(hit);
   }, [buyParam, downloads, picked]);
+  const cancel = () => {
+    setPicked(null);
+    if (buyParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
+  };
 
   if (downloads.length === 0) return null;
 
@@ -58,6 +63,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
       return;
     }
     setPicked(item);
+    // A card's ?buy= would pull the step back to its item; the list's own Buy wins.
+    if (buyParam && buyParam !== item.id) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
   };
 
   const pay = async () => {
@@ -119,7 +126,7 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" onClick={() => setPicked(null)} disabled={opening}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={cancel} disabled={opening}>Cancel</Button>
             <Button type="button" className="btn-grad-primary" onClick={() => void pay()} disabled={opening}>
               {opening ? "Opening…" : "Continue to payment"}
             </Button>

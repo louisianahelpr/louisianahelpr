@@ -54,7 +54,8 @@ describe("Shops audit 2 (Builder 1)", () => {
   it("S2-034: one switch for custom orders", async () => {
     const { readFileSync } = await import("node:fs");
     const view = readFileSync("src/components/shops/ShopView.tsx", "utf8");
-    expect(view).toContain('const takesCustom = !!customOrders.data && customOrders.data !== "off";');
+    // SHO-322 (12-03): the switch, and the server's takes_custom (a pickup address and an open day).
+    expect(view).toContain('const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false;');
     expect(view).not.toMatch(/takesCustom = s\.offers_quotes/);
     const edit = readFileSync("src/components/shops/ShopEditView.tsx", "utf8");
     expect(edit).not.toContain("Quotes for work");

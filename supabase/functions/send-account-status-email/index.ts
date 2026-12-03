@@ -7,6 +7,7 @@ import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient
 import { AccountStatusEmail } from '../_shared/email-templates/account-status.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
+import { idCheckDoneNext, type IdCheckDoneNext } from '../_shared/idCheckDoneNext.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
 function getGreetingName(fullName?: string | null): string {
@@ -116,10 +117,12 @@ async function renderAccountStatusEmail(
   status: keyof typeof EMAIL_TYPE,
   fullName: string,
   userId: string,
+  next: IdCheckDoneNext,
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const emailType = EMAIL_TYPE[status]
-  const destination = `${siteUrl}/home`
+  // FTU-0747: the same next step as the in-app notice (open posts to resend an offer, or my jobs), not /home.
+  const destination = `${siteUrl}${next.path}`
   const ctaUrl = await trackedLink(userId, emailType, destination)
   const pixelUrl = await trackingPixelUrl(userId, emailType)
 
@@ -128,6 +131,7 @@ async function renderAccountStatusEmail(
       status,
       greetingName: getGreetingName(fullName),
       ctaUrl,
+      ctaLabel: next.cta,
       pixelUrl,
     }),
   )
@@ -230,11 +234,14 @@ serve(async (req) => {
     }
 
     // F166/F202 (owner's message review 11-09): the app's words, "ID check".
-    const subject = 'Your ID check is done: welcome to Louisiana Helpr'
+    // FTU-0747: no "welcome" to a member who signed up weeks ago and verified at their first offer or hire.
+    const subject = 'Your ID check is done'
+    const next = await idCheckDoneNext(supabaseAdmin, userId)
     const { html, text } = await renderAccountStatusEmail(
       'verified',
       profile.full_name || '',
       userId,
+      next,
     )
 
     const messageId = crypto.randomUUID()

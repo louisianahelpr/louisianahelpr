@@ -24,5 +24,8 @@ export type GiftCardRow = {
   split_for_job_id?: string | null;
   split_for_shop_order_id?: string | null;
   split_for_declutter_order_id?: string | null;
+  /** FTU-1350: what the sender picked on the form (gift_cards.occasion / design_id), so the recipient sees it too. */
+  occasion?: string | null;
+  design_id?: string | null;
   donor?: { full_name: string | null } | null;
 };

@@ -18,7 +18,7 @@ export function authEmailLang(metaLang: unknown, profileLang?: unknown): EmailLa
 /** Subjects, per Supabase email_action_type. */
 export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
   en: {
-    signup: 'Confirm your email',
+    signup: 'Confirm your email for Louisiana Helpr', // FTU-0155
     // F188 (owner's message review 11-09): "Louisiana Helpr" in every subject.
     invite: "You've been invited to Louisiana Helpr",
     magiclink: 'Your Louisiana Helpr code',
@@ -29,7 +29,7 @@ export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
     reauthentication: 'Your confirmation code',
   },
   es: {
-    signup: 'Confirme su correo',
+    signup: 'Confirme su correo para Louisiana Helpr', // FTU-0155
     // Invite mail goes to someone with no account and no language yet: it stays English (no Spanish key).
     magiclink: 'Su código de Louisiana Helpr',
     recovery: 'Restablezca su contraseña de Louisiana Helpr',

@@ -30,6 +30,10 @@ const MAP: Record<string, { label: string; color: string; bg: string }> = {
   // has never been bound to an account. It is real money, so it must not read
   // as dead; it reads as "one tap away".
   unclaimed: { label: "Claim it", ...MONEY },
+  // FTU-0680: the SENDER's view of a live gift. "Ready to use" said the same thing whether or not the
+  // recipient ever claimed it, so a sender couldn't tell a lost email from a gift waiting to be spent.
+  sentUnclaimed: { label: "Not claimed yet", ...MONEY },
+  sentClaimed: { label: "Claimed", ...MONEY },
 };
 
 // An unrecognised status used to fall back to `available` — the most permissive

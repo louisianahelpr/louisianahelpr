@@ -374,4 +374,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.resentBody": "Enviamos el enlace para reclamarla a la misma dirección.",
   "gc.resendFailed": "No pudimos enviar el correo",
   "gc.resendFailedBody": "No pudimos enviarlo ahora. Inténtelo de nuevo.",
+  "sec.sendAgain": "Enviar de nuevo",
 };

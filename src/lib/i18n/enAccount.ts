@@ -397,6 +397,7 @@ export const enAccount = {
   "gc.resentBody": "We sent the claim link to the same address.",
   "gc.resendFailed": "Couldn't send the email",
   "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
+  "sec.sendAgain": "Send again",
 } as const;
 
 addEnglish(enAccount);

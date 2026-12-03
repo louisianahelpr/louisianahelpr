@@ -30,6 +30,7 @@ import type { PayoutPrompt } from "@/hooks/useStripeConnectStatus";
 // this file tests the setup flow itself; the paused state is
 // src/components/payouts/payoutSetupPaused.test.tsx.
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => "offered" }));
 vi.mock("@/components/sections/AppTopBar", () => ({ AppTopBar: () => <header /> }));
 
 const noop = () => {};

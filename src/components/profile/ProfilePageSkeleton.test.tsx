@@ -14,9 +14,10 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ isAdmin: false, user: null }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
-// FTU-0600: the payout reserve is drawn only while payout setup is offered (the real slot draws nothing otherwise).
-const payout = vi.hoisted(() => ({ paused: false }));
-vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => payout.paused }));
+// FTU-0600 / FTU-1412: the payout reserve is drawn while payout setup is offered or the hire answer is still loading,
+// and not once we know setup is not offered (the real slot draws nothing then).
+const payout = vi.hoisted(() => ({ row: "offered" as "hidden" | "pending" | "offered" }));
+vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => payout.row }));
 
 /**
  * /profile's FIRST FRAME HAS WORDS IN IT (Q1173, the owner's data-aware
@@ -34,6 +35,7 @@ vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => pay
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | <YouMenuList captions={youStaticCaptions()} /> | <Skeleton className="h-[224px] rounded-ds-lg" />
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | <AppTopBar title={profilePageTitle()} showProfile={false} /> | <AppTopBar title=" " showProfile={false} />
 // @mutate src/components/profile/profileLanding/YouMenu.tsx | disabled={!onSelect} | disabled={false}
+// @mutate src/components/profile/ProfilePageSkeleton.tsx | const payoutHidden = usePayoutRowState() === "hidden"; | const payoutHidden = usePayoutRowState() !== "offered";
 
 const renderSkeleton = () =>
   render(
@@ -48,14 +50,26 @@ describe("the Profile landing skeleton draws what is known before data (Q1173)",
     expect(screen.getByRole("heading", { level: 1, name: PROFILE_PAGE_TITLE })).toBeTruthy();
   });
 
-  it("FTU-0600: no payout reserve while payout setup is paused, so nothing flashes and collapses", () => {
-    payout.paused = true;
+  it("FTU-0600: no payout reserve once we know payout setup is not offered, so nothing flashes and collapses", () => {
+    payout.row = "hidden";
     try {
       const { container } = renderSkeleton();
       expect(container.querySelectorAll("[data-payout-copy]").length).toBe(0);
       expect(container.querySelectorAll("button").length).toBe(YOU_ROWS.length);
     } finally {
-      payout.paused = false;
+      payout.row = "offered";
+    }
+  });
+
+  it("FTU-1412: the payout reserve stays while the hire answer is still loading", () => {
+    payout.row = "pending";
+    try {
+      const { container } = renderSkeleton();
+      const reserve = [...container.querySelectorAll("button")].filter((b) => b.querySelector("[data-payout-copy]"));
+      expect(reserve.length).toBe(1);
+      expect(container.querySelectorAll("button").length).toBe(YOU_ROWS.length + 1);
+    } finally {
+      payout.row = "offered";
     }
   });
 

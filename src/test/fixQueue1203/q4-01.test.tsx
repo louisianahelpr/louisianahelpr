@@ -3,7 +3,8 @@
  * One test per finding, each named with its id; the copy-only findings share one test that names all of them.
  *
  * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx |   if (setupPaused) return null; |   if (prompt.kind === "setup" && setupPaused) return null;
- * @mutate src/components/profile/profileLanding/PayoutSlot.tsx |   if (payoutPrompt.kind === "none" \|\| setupPaused) return null; |   if (payoutPrompt.kind === "none") return null;
+ * @mutate src/components/profile/profileLanding/PayoutSlot.tsx |   if (payoutPrompt.kind === "none" \|\| row === "hidden") return null; |   if (payoutPrompt.kind === "none") return null;
+ * @mutate src/components/profile/profileLanding/PayoutSlot.tsx |   const prompt = row === "pending" ? RESERVE : payoutPrompt; |   const prompt = payoutPrompt;
  * @mutate src/hooks/useFirstPayoutFee.ts |   if (isReady && !user) return (platformCents ?? 0) / 100; |   if (isReady && !user) return 0;
  * @mutate src/components/landing/LiveJobsSection.tsx |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, fee, j).netEarnings; |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, 0, j).netEarnings;
  * @mutate src/components/landing/HeroSection.tsx |                   name={SEARCH_PARAM} |
@@ -11,6 +12,9 @@
  * @mutate src/components/profile/profileLanding/SettingsSection.tsx | text-ds-13 lg:text-ds-16 font-semibold | text-ds-13 font-semibold
  * @mutate src/components/landing/FreshDeclutterStrip.tsx | const FIRST_ROW = 2; | const FIRST_ROW = 6;
  * @mutate src/components/landing/LandingProof.tsx | export const PROOF_RECORDED_AT = "2026-10-23"; | export const PROOF_RECORDED_AT = "2026-08-01";
+ * @mutate scripts/check-staleness.mjs |   if (days < LANDING_PROOF_MAX_DAYS - LANDING_PROOF_WARN_DAYS) return [];\n |
+ * @mutate scripts/check-staleness.mjs |   stale.push(...checkLandingProof(readLandingProofDate(readFileSync(LANDING_PROOF_FILE, "utf8")), now));\n |
+ * @mutate src/App.tsx | <Route path="/fees" | <Route path="/fees-moved"
  * @mutate ios/App/App/es.lproj/InfoPlist.strings | "NSCameraUsageDescription" = | "NSCameraUsage" =
  * @mutate ios/App/App.xcodeproj/project.pbxproj | fileRef = 0A1B2C3D4E5F600000000020 | fileRef = 0A1B2C3D4E5F600000000099
  * @mutate ios/App/App.xcodeproj/project.pbxproj | path = es.lproj/InfoPlist.strings; | path = es.lproj/Missing.strings;
@@ -25,12 +29,14 @@ import { blankComments } from "../helpers/blankNonCode";
 
 const state = vi.hoisted(() => ({
   paused: true,
+  row: "hidden" as "hidden" | "pending" | "offered",
   prompt: { kind: "reserve" } as { kind: "none" | "reserve" | "setup" | "error" },
   auth: { user: null as null | { id: string }, isReady: true },
   profile: null as null | { onboarding_fee_paid: boolean | null },
   feeCents: 200 as number | null,
 }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => state.paused }));
+vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => state.row }));
 vi.mock("@/hooks/useStripeConnectStatus", () => ({
   useStripeConnectStatus: () => ({ payoutPrompt: state.prompt, refetchStatus: () => {} }),
 }));
@@ -56,6 +62,7 @@ const { default: HeroSection } = await import("@/components/landing/HeroSection"
 const { default: FreshDeclutterStrip } = await import("@/components/landing/FreshDeclutterStrip");
 const { FRESH_GRID } = await import("@/components/landing/FreshDeclutterSection");
 const { PROOF_RECORDED_AT } = await import("@/components/landing/LandingProof");
+const { checkLandingProof, readLandingProofDate, LANDING_PROOF_FILE, LANDING_PROOF_MAX_DAYS, LANDING_PROOF_WARN_DAYS } = await import("../../../scripts/check-staleness.mjs");
 
 const ROOT = process.cwd();
 const raw = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -64,6 +71,7 @@ const noop = () => {};
 
 beforeEach(() => {
   state.paused = true;
+  state.row = "hidden";
   state.prompt = { kind: "reserve" };
   state.auth = { user: null, isReady: true };
   state.profile = null;
@@ -88,6 +96,22 @@ describe("Q4-01 You payout slot", () => {
     state.prompt = { kind: "error" };
     const { container } = render(<PayoutSlot onSetUp={noop} />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("FTU-1412: while the hire answer loads, the slot holds its reserve and offers nothing", () => {
+    state.row = "pending";
+    for (const kind of ["setup", "error", "reserve"] as const) {
+      state.prompt = { kind };
+      const { container, unmount } = render(<PayoutSlot onSetUp={noop} />);
+      const button = container.querySelector("button");
+      expect(button, kind).not.toBeNull();
+      expect(button?.disabled, `${kind}: the reserve is inert`).toBe(true);
+      expect(container.querySelector("[data-payout-copy]"), kind).not.toBeNull();
+      unmount();
+    }
+    // Already set up: nothing to hold.
+    state.prompt = { kind: "none" };
+    expect(render(<PayoutSlot onSetUp={noop} />).container.innerHTML).toBe("");
   });
 });
 
@@ -180,7 +204,7 @@ describe("Q4-01 landing", () => {
     expect(before).toMatch(/fetchOnboardingFeeCents\(\)\)\s*\.catch\(\(\) => null\)/);
   });
 
-  it("FTU-0041: the dated proof card is no more than 90 days old", () => {
+  it("FTU-0041: the dated proof card's label matches its date, and the nightly staleness watch flags it before 90 days", () => {
     expect(PROOF_RECORDED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     const recorded = new Date(`${PROOF_RECORDED_AT}T12:00:00Z`);
     // The card's label names the same month and year as the record, in both languages.
@@ -188,14 +212,18 @@ describe("Q4-01 landing", () => {
     const year = String(recorded.getUTCFullYear());
     expect(enLanding["landing.proof.doneOn"]).toBe(`Done on Helpr · ${month} ${year}`);
     expect(esLanding["landing.proof.doneOn"]).toContain(year);
-    const ageDays = (Date.now() - recorded.getTime()) / 86_400_000;
-    expect(ageDays, "PROOF_RECORDED_AT is in the future").toBeGreaterThan(-1);
-    if (ageDays > 90) {
-      throw new Error(
-        `The landing proof card (LandingProof.tsx) shows a job from ${PROOF_RECORDED_AT}, ${Math.floor(ageDays)} days ago. ` +
-          "Swap in the newest real reviewed job, then update PROOF_RECORDED_AT and landing.proof.doneOn in both enLanding and esLanding.",
-      );
-    }
+    // The age check is NOT here (a date-based unit test would fail every unrelated PR on that day): the nightly
+    // staleness watch (scripts/check-staleness.mjs, nightly-red issue) goes red 14 days before the 90-day mark.
+    expect(readLandingProofDate(raw(LANDING_PROOF_FILE))).toBe(PROOF_RECORDED_AT);
+    const day = (n: number) => new Date(recorded.getTime() + n * 86_400_000);
+    expect(checkLandingProof(PROOF_RECORDED_AT, day(LANDING_PROOF_MAX_DAYS - LANDING_PROOF_WARN_DAYS - 1))).toEqual([]);
+    const warn = checkLandingProof(PROOF_RECORDED_AT, day(LANDING_PROOF_MAX_DAYS - LANDING_PROOF_WARN_DAYS));
+    expect(warn).toHaveLength(1);
+    expect(warn[0]).toContain(`swap it by ${day(LANDING_PROOF_MAX_DAYS).toISOString().slice(0, 10)}`);
+    expect(warn[0]).toContain("The owner picks the newest real reviewed job");
+    expect(checkLandingProof(PROOF_RECORDED_AT, day(LANDING_PROOF_MAX_DAYS + 30))).toHaveLength(1);
+    expect(checkLandingProof(null, day(0))).toHaveLength(1);
+    expect(code("scripts/check-staleness.mjs")).toMatch(/stale\.push\(\.\.\.checkLandingProof\(readLandingProofDate\(readFileSync\(LANDING_PROOF_FILE, "utf8"\)\), now\)\)/);
   });
 
   it("FTU-0038 / FTU-0039 / FTU-0041 / V-054: Buy or sell speaks to buyers, payout timing is the real rule, the proof card is dated, no false 'near you'", () => {
@@ -308,5 +336,11 @@ describe("Q4-136 App Store and iOS", () => {
     expect(helper).toContain("The person who hires you pays through the app.");
     expect(promos).not.toMatch(/pay when it's done/i);
     for (const p of ["helper", "poster"]) expect(raw(`fastlane/custom_product_pages/${p}/en-US/promotional_text.txt`).trim().length).toBeLessThanOrEqual(170);
+    // Every louisianahelpr.com page the store copy names is a real route in the app, so nobody lands on a not-found page.
+    const routes = new Set([...code("src/App.tsx").matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]));
+    expect(routes.size, "no routes read from App.tsx: this guard has rotted").toBeGreaterThan(20);
+    const named = [main, poster, helper, promos].flatMap((txt) => [...txt.matchAll(/louisianahelpr\.com(\/[a-z0-9\-/]+)/gi)].map((m) => m[1].replace(/[./]+$/, "")));
+    expect(named, "FTU-1569: the copy names the fees page").toContain("/fees");
+    for (const path of named) expect(routes.has(path), `${path} named in the App Store copy is not a route in src/App.tsx`).toBe(true);
   });
 });

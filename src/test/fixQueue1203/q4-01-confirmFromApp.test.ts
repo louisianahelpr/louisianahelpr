@@ -2,7 +2,8 @@
  * Fix queue 12-03, Q4-136 / FTU-1572: a sign-up made in the app carries `from=app` from the redirect into the email's
  * confirm link, so the page that opens in Safari can send the new member back to the app.
  *
- * @mutate src/lib/authRedirects.ts |   if (typeof window !== "undefined" && !window.location.protocol.startsWith("http")) q.set("from", "app"); |
+ * @mutate src/lib/authRedirects.ts |   if (isInNativeApp()) q.set("from", "app"); |
+ * @mutate src/lib/authRedirects.ts | return cap?.isNativePlatform?.() === true \|\| !window.location.protocol.startsWith("http"); | return !window.location.protocol.startsWith("http");
  * @mutate supabase/functions/_shared/confirmLink.ts |   url.searchParams.set("from", "app"); |
  */
 import { readFileSync } from "node:fs";
@@ -15,7 +16,10 @@ import { blankComments } from "../helpers/blankNonCode";
 // vitest's jsdom environment exposes its JSDOM instance; reconfigure moves window.location to another origin.
 const dom = (globalThis as unknown as { jsdom: { reconfigure: (o: { url: string }) => void } }).jsdom;
 const startUrl = window.location.href;
-afterEach(() => dom.reconfigure({ url: startUrl }));
+afterEach(() => {
+  dom.reconfigure({ url: startUrl });
+  delete (window as { Capacitor?: unknown }).Capacitor;
+});
 
 describe("FTU-1572: the confirm link knows the sign-up started in the app", () => {
   it("FTU-1572 the app's redirect says from=app; the website's does not", () => {
@@ -29,6 +33,14 @@ describe("FTU-1572: the confirm link knows the sign-up started in the app", () =
     const web = new URL(getSignupConfirmRedirect());
     expect(web.origin).toBe("https://www.louisianahelpr.com");
     expect(web.searchParams.get("from")).toBeNull();
+  });
+
+  it("FTU-1572 an Android app sign-up (https://localhost, Capacitor native) says from=app too", () => {
+    dom.reconfigure({ url: "https://localhost/signup" });
+    (window as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true };
+    expect(new URL(getSignupConfirmRedirect()).searchParams.get("from")).toBe("app");
+    (window as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => false };
+    expect(new URL(getSignupConfirmRedirect()).searchParams.get("from")).toBeNull();
   });
 
   it("FTU-1572 the scanner-safe confirm link carries from=app from the redirect", () => {

@@ -76,9 +76,9 @@ const HeroSection = () => {
             {/* FTU-0042: action/method/name let the HTML-drawn copy of this form (index.html #lh-landing-shell) search
                 before the app loads: a plain submit opens /search?q=. React's onSubmit still prevents it. */}
             <form
+              onSubmit={search}
               action="/search"
               method="get"
-              onSubmit={search}
               role="search"
               aria-label="Search Helpr"
               className="landing-search mt-8 lg:mt-10 w-full max-w-xl lg:max-w-[640px] text-left flex items-center gap-1.5 p-1.5"

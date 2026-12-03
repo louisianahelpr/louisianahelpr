@@ -5,6 +5,8 @@ import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { GiftCardRow } from "./types";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { formatName } from "@/lib/utils";
+import { GiftCardPreview } from "./GiftCardPreview";
+import { storedGiftDesign } from "./giftCardDesigns";
 
 // ─── Credit card ──────────────────────────────────────────────────────────────
 export function CreditCard({
@@ -15,6 +17,8 @@ export function CreditCard({
   claiming = false,
   currentUserId,
   perspective = "received",
+  onResend,
+  resending = false,
 }: {
   credit: GiftCardRow;
   onRedeem?: (id: string) => void;
@@ -27,6 +31,9 @@ export function CreditCard({
   currentUserId?: string | null;
   /** "received" shows who it's from; "sent" shows who it went to. */
   perspective?: "received" | "sent";
+  /** FTU-0680: re-send the claim email of a gift nobody has claimed yet (sender's list only). */
+  onResend?: (id: string) => void;
+  resending?: boolean;
 }) {
   // AL-011: format the NAME, never the fallback ("A neighbor" split to "from A").
   // Q369: a NULL donor_id is a donor who deleted their account.
@@ -73,23 +80,40 @@ export function CreditCard({
   const needsClaim =
     perspective === "received" &&
     !isExpired && isFunded && spendableStatus && !credit.recipient_id && !!credit.claim_token;
+  // FTU-0680: on the sender's list, a live gift says whether it was claimed ("Used" stays "redeemed").
+  const sentLive = perspective === "sent" && !isExpired && isFunded && spendableStatus;
   const effectiveStatus = isExpired
     ? "expired"
     : !isFunded && spendableStatus
       ? "refunded"
       : needsClaim
         ? "unclaimed"
-        : credit.status;
+        : sentLive
+          ? credit.recipient_id ? "sentClaimed" : "sentUnclaimed"
+          : credit.status;
   // All four conditions the server checks, in the same order. Anything less
   // offers a button that is going to be refused.
   const redeemable = !isExpired && isFunded && isMine && spendableStatus;
   // Moot once the money is spent, and never said of a card whose purchase was
   // refunded or never paid. No date = "Never expires", said on the card.
   const showExpiry = isFunded && credit.status !== "redeemed";
+  // FTU-1350: the card the sender picked reaches the recipient. Received cards show it on top.
+  const picked = perspective === "received" ? storedGiftDesign(credit.occasion, credit.design_id) : null;
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card (white, 20px, 1px
     // line border). The amount is money, so it is rust; no green box.
     <div className="rounded-[20px] border border-border bg-card p-4">
+      {picked && (
+        <div className="mb-3 max-w-[320px]">
+          <GiftCardPreview
+            compact
+            design={picked.design}
+            amount={Number(credit.amount)}
+            senderName={donorFirst}
+            occasionLabel={wordInLang(`gc.occ.${picked.occasion.id}`, picked.occasion.label)}
+          />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <p
@@ -153,6 +177,18 @@ export function CreditCard({
             {wordInLang("gc.atCheckout", "At Declutter checkout, pick Use my gift card.")}
           </p>
         </>
+      )}
+
+      {onResend && effectiveStatus === "sentUnclaimed" && (
+        <Button
+          size="sm"
+          disabled={resending}
+          onClick={() => onResend(credit.id)}
+          variant="outline"
+          className="w-full rounded-full font-sans font-semibold text-ds-13"
+        >
+          {resending ? wordInLang("gc.resending", "Sending…") : wordInLang("gc.resend", "Send the email again")}
+        </Button>
       )}
 
       {onClaim && needsClaim && credit.claim_token && (

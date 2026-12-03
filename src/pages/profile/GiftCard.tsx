@@ -64,6 +64,7 @@ import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
 import { CreditCard } from "./giftCards/CreditCard";
+import { useResendGiftEmail } from "./giftCards/useResendGiftEmail";
 import { EmptyState } from "./giftCards/EmptyState";
 import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton";
 import { RecipientPicker, type RecipientMatch } from "./giftCards/RecipientPicker";
@@ -90,6 +91,9 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
 
   const { user, profile, isLoading: authLoading } = useCurrentUser();
   const myEmail = user?.email?.toLowerCase() ?? "";
+
+  // FTU-0680: the sender's "Send the email again" on a gift nobody has claimed yet.
+  const { resend: resendGiftEmail, resendingId } = useResendGiftEmail();
 
   // ── Give a gift form state ────────────────────────────────────────────────
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
@@ -369,8 +373,10 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                           active
                             ? { color: "hsl(var(--parchment))" }
                             : {
-                                background: "var(--surface-premium)",
-                                border: "1px solid hsl(var(--bark) / 0.18)",
+                                // V-348: a white card with a firm olive outline, so an unpicked
+                                // amount reads as a choice to tap, not a greyed-out field.
+                                background: "hsl(var(--card))",
+                                border: "1.5px solid hsl(var(--bark))",
                                 color: "hsl(var(--bark))",
                               }
                         }
@@ -587,7 +593,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
                   {myDonated.map((credit) => (
-                    <CreditCard key={credit.id} credit={credit} perspective="sent" />
+                    <CreditCard
+                      key={credit.id}
+                      credit={credit}
+                      perspective="sent"
+                      onResend={resendGiftEmail}
+                      resending={resendingId === credit.id}
+                    />
                   ))}
                 </div>
               )}

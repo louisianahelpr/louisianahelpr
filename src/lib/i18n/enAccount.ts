@@ -215,7 +215,7 @@ export const enAccount = {
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
   "gc.title": "Gift card",
-  "gc.intro": "Send someone credit toward a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
+  "gc.intro": "Send someone a gift card for a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",
   "gc.occasion": "Occasion",
@@ -369,6 +369,14 @@ export const enAccount = {
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
   "ref.cashedOut": "${amount} is on its way to your bank.",
+  "gc.pill.sentUnclaimed": "Not claimed yet", // FTU-0680
+  "gc.pill.sentClaimed": "Claimed", // FTU-0680
+  "gc.resend": "Send the email again",
+  "gc.resending": "Sending…",
+  "gc.resent": "Email sent again",
+  "gc.resentBody": "We sent the claim link to the same address.",
+  "gc.resendFailed": "Couldn't send the email",
+  "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
 } as const;
 
 addEnglish(enAccount);

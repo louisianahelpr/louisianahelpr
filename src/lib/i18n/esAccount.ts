@@ -197,7 +197,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "dl.title": "Descargado",
   "dl.where": "{file} está en las descargas de su navegador.",
   "gc.title": "Tarjeta de regalo",
-  "gc.intro": "Envíe crédito para un trabajo o una compra en Declutter en Louisiana Helpr. Busque a la persona por nombre o correo, elija una cantidad y le mandaremos a esa persona un enlace para reclamarlo.",
+  "gc.intro": "Envíe una tarjeta de regalo para un trabajo o una compra en Declutter en Louisiana Helpr. Busque a la persona por nombre o correo, elija una cantidad y le mandaremos a esa persona un enlace para reclamarla.",
   "gc.claimingBanner": "Reclamando su tarjeta de regalo…",
   "gc.whoFor": "¿Para quién es?",
   "gc.occasion": "Ocasión",
@@ -346,4 +346,12 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.whereLoggedIn": "Dónde tiene la sesión abierta",
   "sec.whereLoggedInBody": "¿No reconoce un dispositivo? Cierre la sesión en todos abajo y luego cambie su contraseña.",
   "ref.cashedOut": "Sus ${amount} van en camino a su banco.",
+  "gc.pill.sentUnclaimed": "Sin reclamar todavía", // FTU-0680
+  "gc.pill.sentClaimed": "Reclamada", // FTU-0680
+  "gc.resend": "Enviar el correo otra vez",
+  "gc.resending": "Enviando…",
+  "gc.resent": "Correo enviado otra vez",
+  "gc.resentBody": "Enviamos el enlace para reclamarla a la misma dirección.",
+  "gc.resendFailed": "No pudimos enviar el correo",
+  "gc.resendFailedBody": "No pudimos enviarlo ahora. Inténtelo de nuevo.",
 };

@@ -28,6 +28,9 @@ export interface GiftCardEmailOpts {
   claimToken: string;
   /** The gift_cards row's expires_at (ISO); the email tells the recipient the day (F497). Null: no expiry line. */
   expiresAt?: string | null;
+  /** FTU-1350: gift_cards.occasion / design_id, what the sender picked. Null: no band. */
+  occasion?: string | null;
+  designId?: string | null;
 }
 
 /**
@@ -70,10 +73,13 @@ async function renderGiftCardEmail(
       claimUrl,
       note: note || null,
       expiresOn,
+      occasion: opts.occasion ?? null,
+      designId: opts.designId ?? null,
     }),
   );
 
-  return { html, text, subject: `${donorSafe} sent you a ${amount} Helpr credit` };
+  // FTU-0569 / FTU-1348: the full brand name and the one noun the app uses ("gift card").
+  return { html, text, subject: `${donorSafe} sent you a ${amount} Louisiana Helpr gift card` };
 }
 
 /**

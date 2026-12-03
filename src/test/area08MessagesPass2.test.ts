@@ -137,6 +137,6 @@ describe("L17: one contact line across the emails, the full name first", () => {
     expect((drip.match(/Questions\? Write to us at admin@louisianahelpr\.com\./g) ?? []).length).toBe(2);
     for (const src of [changed, drip]) expect(src).not.toMatch(/Reach out any time at|Just reply to this email|Questions\? Contact us at|Questions\? admin@/);
     expect(code(`${T}confirmReminder.tsx`)).toContain("create an account on Louisiana Helpr");
-    expect(code(`${T}gift-card.tsx`)).toContain("sent you a {amount} Louisiana Helpr credit");
+    expect(code(`${T}gift-card.tsx`)).toContain("sent you a {amount} Louisiana Helpr gift card");
   });
 });

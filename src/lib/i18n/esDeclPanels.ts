@@ -551,6 +551,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.gift.setAside": "Su tarjeta de regalo de {amount} está apartada para este pedido. Toque Pagar para terminar, o elija Pagar solo con tarjeta.",
   "dbuy.q4.dFindingBy": "Buscando un Helpr que se lo lleve. Si nadie la toma antes de {when}, le devolvemos lo que pagó por la entrega y usted lo recoge en casa del vendedor.",
   "dbuy.q4.dTapGotItBy": "Toque Lo recibí cuando lo tenga. Si algo está mal, reporte un problema antes de {when}. Después de eso cuenta como recibido.",
-  "dbuy.q4.dDamaged": "Louisiana Helpr decidió que esta entrega se dañó en el camino. Lo que pasa con su dinero aparece en este pedido.",
+  "dbuy.q4.dDamaged": "Louisiana Helpr determinó que el artículo se dañó en el camino. Lo que pasa con su dinero aparece en este pedido.",
   "dbuy.q4.helprIs": "Un Helpr es una persona de la zona que hace entregas por un pago.",
 };

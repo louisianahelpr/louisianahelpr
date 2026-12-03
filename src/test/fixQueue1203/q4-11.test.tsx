@@ -20,7 +20,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && ( | false && (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -68,7 +68,7 @@ vi.mock("@/lib/helprTasks/api", async () => {
     fetchTaskView: async () => state.view,
     fetchOpenTasks: async () => state.open,
     fetchMyTasks: async () => state.mine,
-    fetchMyRoute: async () => ({ stops: [], miles: 0, drive_minutes: 0, finish_at: null }),
+    fetchMyRoute: async () => ({ stops: [], miles: 1, drive_minutes: 0, finish_at: null }),
     fetchRouteSuggestions: async () => (state.suggest ? state.suggest() : { suggestions: [], reason: "none_near" }),
     fetchMyVehicle: async () => { if (state.vehicleError) throw new Error("network down"); return state.vehicle; },
     fetchOpenCount: async () => null,
@@ -100,6 +100,9 @@ import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enIdentity } from "@/lib/i18n/enIdentity";
 import { esIdentity } from "@/lib/i18n/esIdentity";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const realAcceptTask = (api as unknown as { realAcceptTask: typeof api.acceptTask }).realAcceptTask;
 
@@ -252,6 +255,36 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     const settings = src("src/components/declutter/SellerDeliverySettings.tsx");
     expect(settings).toContain('"Hand it to me". {sellerPayoutRule("seller_delivery")}');
     expect(settings).not.toContain("You're paid with the item, when the buyer has it.");
+  });
+
+  it("DEC-212 (review): a Spanish seller reads the picked-up line all in Spanish", async () => {
+    expect(enDeclSell["ddv.q4.ruleDelivery"]).toBe(sellerPayoutRule("delivery"));
+    expect(esDeclSell["ddv.q4.ruleDelivery"]).toBe("Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si el Helpr lo deja y el comprador no dice nada, se le paga unas 48 horas después de la entrega.");
+    state.view = { ...VIEW, role: "pickup_contact", status: "picked_up", picked_up_at: "2026-10-29T01:09:00Z", helpr_first_name: "Hallie", handed_over_at: "2026-10-29T01:05:00Z" };
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
+      expect(await screen.findByText(`Hallie lo recogió. ${esDeclSell["ddv.q4.ruleDelivery"]}`)).toBeInTheDocument();
+      expect(screen.queryByText(/You're paid/)).toBeNull();
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("DEC-212 (review): the seller's 'Picked up' notice and overdue nudge say the same payout rule on the server", () => {
+    const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
+    const rule = "You''re paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you''re paid about 48 hours after the drop-off.";
+    for (const fn of ["declutter_delivery_on_task_event", "declutter_delivery_still_in_hand"]) {
+      const body = defs.get(fn)?.stmt ?? "";
+      expect(body, fn).toContain(rule);
+      expect(body, fn).not.toMatch(/You''re paid (when|once) the buyer has it/);
+    }
+  });
+
+  it("FTU-1163 (review): the damaged-delivery line reads plainly in both languages", () => {
+    expect(enDeclBuy["dbuy.q4.dDamaged"]).toBe("Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.");
+    expect(esDeclPanels["dbuy.q4.dDamaged"]).toBe("Louisiana Helpr determinó que el artículo se dañó en el camino. Lo que pasa con su dinero aparece en este pedido.");
   });
 
   it("DEC-213: the seller waiting for a Helpr is told the deadline and what happens if nobody takes it", async () => {

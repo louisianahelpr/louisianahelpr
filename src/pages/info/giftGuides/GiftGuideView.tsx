@@ -98,7 +98,26 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
     );
   }
   // Lead 2026-11-18: a clean white tile with the store's name ("Amazon", "Walmart"), never a blank gap.
-  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{storeLabel(pick)}</span>;
+  const label = storeLabel(pick);
+  const ini = (pick.store === "louisiana" || pick.store === "sponsor") ? letterInitials(label) : "";
+  // V-546: a shop's long name broke mid-word in the phone's small tile ("Photograp / hy"); a phone shows its initials.
+  if (ini) {
+    return (
+      <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">
+        <span className="gg-letter-full">{label}</span>
+        <span className="gg-letter-ini" data-gift-letter-ini="">{ini}</span>
+      </span>
+    );
+  }
+  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{label}</span>;
+}
+
+/** V-546: "Summar T. Photography" -> "ST"; a one-word name ("TABASCO") gives "" and keeps its full name. */
+export function letterInitials(name: string): string {
+  const words = name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w));
+  const main = words.length > 2 && /^the$/i.test(words[0]) ? words.slice(1) : words;
+  if (main.length < 2) return "";
+  return (main[0][0] + main[1][0]).toUpperCase();
 }
 
 const SPONSORS_PAGE = "25-days-sponsors";

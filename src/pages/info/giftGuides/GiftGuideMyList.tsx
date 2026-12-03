@@ -13,6 +13,8 @@ import { GiftGuideTile } from "./GiftGuideTile";
 import { PickThumb } from "./GiftGuideView";
 import { GiftOut } from "./GiftOut";
 import { GiftWishShare } from "./GiftWishShare";
+import { KeepItLinks } from "./KeepItLinks";
+import { usePlan } from "./fun/plannerStore";
 import { DeleteMyList } from "./DeleteMyList";
 import { DEFAULT_LIST_NAME, Heart, listName, listRefs, pickId, putBackInWishList, removeFromWishList, setListName, useGiftList, type SavedPick } from "./giftList";
 import { useWishItems, type WishItem } from "./wishListItems";
@@ -112,6 +114,8 @@ export function GiftGuideMyList() {
     if (!giftNameProblem(v)) setListName(v);
   };
   const listRef = useRef<HTMLOListElement>(null);
+  // FTU-1500: gifts saved for someone else live on that person's list (the planner), never here; say where they are.
+  const others = usePlan().people.filter((p) => p.ideas.length > 0 && p.name.trim()).map((p) => p.name.trim());
   const remove = (it: WishItem) => {
     const index = list.picks.findIndex((p) => pickId(p) === it.id);
     const pick = list.picks[index];
@@ -149,6 +153,11 @@ export function GiftGuideMyList() {
           </small>
         </label>
       )}
+      {others.length > 0 && (
+        <p className="gg-price-note" data-gift-wish-others="">
+          {G.alsoSaved(others.join(", "))} <Link to="/gift-guides/planner" className="gg-link" data-gift-wish-others-link="">{G.alsoSavedLink} ›</Link>
+        </p>
+      )}
       {empty && (
         <div className="gg-soon" data-gift-my-list-empty="">
           <p>{WISH.empty}</p>
@@ -157,10 +166,10 @@ export function GiftGuideMyList() {
       )}
       {(list.picks.length > 0 || gone.length > 0) && (
         <>
-          <GiftWishShare name={listName(list)} refs={listRefs(list)} save={saveWishList} signedIn={!!user} />
+          <GiftWishShare name={listName(list)} refs={listRefs(list)} save={saveWishList} signedIn={!!user} snapshot={!user} />
           {user && syncProblem
             ? <p className="gg-price-note" role="alert"><span data-gift-wish-sync-problem="">{syncProblem}</span> <Button type="button" variant="link" size="inline" className="gg-link" onClick={retryWishListSync} data-gift-wish-sync-retry="">{WISH.syncRetry}</Button></p>
-            : <p className="gg-price-note" data-gift-wish-where="">{user ? WISH.syncedNote : WISH.deviceNote}</p>}
+            : <p className="gg-price-note" data-gift-wish-where="">{user ? WISH.syncedNote : <>{G.keep.deviceSaved} <KeepItLinks back="/gift-guides/my-list" tail={G.keep.allDevices} /></>}</p>}
           {user && <DeleteMyList />}
           <div className="gg-rowhead"><h3>{WISH.giftsTitle(items.length)}</h3></div>
           {loading && items.length === 0 ? (

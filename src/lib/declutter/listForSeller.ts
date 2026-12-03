@@ -27,6 +27,19 @@ export interface HelprJobListing {
   sent_at: string | null;
 }
 
+/**
+ * DEC-522 second review (20261203175350): a listing the seller took over to edit herself ("Edit before approving")
+ * and has not posted. It is her private draft, so the server sends none of its fields, only that she took it over.
+ */
+export interface HelprTakenOverListing {
+  item_id: string;
+  title: null;
+  status: "taken_over";
+  sent_at: string | null;
+}
+
+export type HelprJobListingRow = HelprJobListing | HelprTakenOverListing;
+
 interface HelprListingFields {
   title: string;
   description: string;
@@ -66,10 +79,10 @@ export interface ApprovalResult {
   error?: string;
 }
 
-export async function fetchHelprJobListings(jobId: string): Promise<HelprJobListing[]> {
+export async function fetchHelprJobListings(jobId: string): Promise<HelprJobListingRow[]> {
   const rows = rpcData(await supabase.rpc("declutter_helpr_job_listings", { p_job_id: jobId }),
     (e) => rpcErrorMessage("declutter_helpr_job_listings", e));
-  return (rows ?? []) as HelprJobListing[];
+  return (rows ?? []) as unknown as HelprJobListingRow[];
 }
 
 export async function helprCreateListing(jobId: string, f: HelprListingFields, areaLabel: string): Promise<string> {

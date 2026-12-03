@@ -8061,7 +8061,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 24,
+      "line": 28,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8081,7 +8081,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 25,
+      "line": 29,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8091,7 +8091,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 40,
+      "line": 44,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8101,7 +8101,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 41,
+      "line": 45,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8111,7 +8111,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 62,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8121,7 +8121,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 63,
+      "line": 69,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8131,7 +8131,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 106,
+      "line": 107,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8141,7 +8141,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 107,
+      "line": 108,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8151,7 +8151,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 204,
+      "line": 205,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8161,7 +8161,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 205,
+      "line": 206,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8171,7 +8171,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8191,7 +8191,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 210,
+      "line": 211,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8201,7 +8201,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 248,
+      "line": 249,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8221,7 +8221,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 249,
+      "line": 250,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8231,7 +8231,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 38,
+      "line": 42,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8241,7 +8241,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 39,
+      "line": 43,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8251,7 +8251,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 43,
+      "line": 47,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8261,7 +8261,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 44,
+      "line": 48,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16375,7 +16375,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 88,
+      "line": 92,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16429,7 +16429,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 89,
+      "line": 93,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16439,7 +16439,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 163,
+      "line": 167,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16493,7 +16493,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 164,
+      "line": 168,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16503,7 +16503,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 169,
+      "line": 173,
       "kind": "toast",
       "title": {
         "form": "dynamic",

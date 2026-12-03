@@ -34,7 +34,6 @@ const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const dayWord = (d: number) => t(`lp.day.${d}` as MsgKey);
 const dayShort = (d: number) => t(`lp.dayShort.${d}` as MsgKey);
 
-/** Half-hour steps from 6:00 AM to 10:00 PM, as "HH:MM". */
 /** "Saturdays", "Saturdays and Sundays", "Mondays, Wednesdays and Saturdays", "Every day". */
 export function dayWords(days: readonly number[]): string {
   const uniq = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
@@ -58,6 +57,7 @@ export function daysAndHours(windows: readonly PickupWindow[] | null | undefined
 /** Every day, 5:00-8:00 PM: after work, before dark most of the year. Seven windows (the server takes 1-21). */
 export const FIRST_SALE_WINDOWS: PickupWindow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" }));
 
+/** Half-hour steps from 6:00 AM to 10:00 PM, as "HH:MM". */
 export const TIME_STEPS: string[] = Array.from({ length: 33 }, (_, i) => {
   const m = 6 * 60 + i * 30;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;

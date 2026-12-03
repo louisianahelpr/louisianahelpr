@@ -54,6 +54,8 @@ export const enListForSeller = {
   "lfs.ap.editAria": "Edit {title} before approving",
   "lfs.ap.editing": "It's your draft now. Change what you need, then post it.",
   "lfs.ap.editFailed": "We couldn't open that to edit. Try again.",
+  "lfs.takenOverTitle": "A listing you wrote",
+  "lfs.st.taken_over": "{name} took this one over to edit it.",
 } as const;
 
 addEnglish(enListForSeller);

@@ -50,4 +50,6 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.editAria": "Editar {title} antes de aprobar",
   "lfs.ap.editing": "Ahora es su borrador. Cambie lo que necesite y luego publíquelo.",
   "lfs.ap.editFailed": "No pudimos abrirlo para editar. Intente de nuevo.",
+  "lfs.takenOverTitle": "Una publicación que usted escribió",
+  "lfs.st.taken_over": "{name} la tomó para editarla.",
 };

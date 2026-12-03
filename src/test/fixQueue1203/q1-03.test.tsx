@@ -12,6 +12,10 @@
  *   src/test/pglite/listedForMeShowsTheListing.pglite.mjs     (DEC-522 drops_on follows the sweep: 10 PASS; 1 FAIL on the old rule)
  *   src/test/pglite/editListedForMeBeforeApproving.pglite.mjs (DEC-522 edit before approving: 11 PASS; 3 FAIL with NEW_MIGRATION=helpr_old)
  *   src/test/pglite/endedListingPutBackOnSale.pglite.mjs      (DEC-518 put back an ended listing: 12 PASS; 3 FAIL with NEW_MIGRATION=skip)
+ *   Second review (measured 2026-12-03):
+ *   src/test/pglite/helprJobListingsHideTakenOver.pglite.mjs  (DEC-522 the Helpr can't read a taken-over draft: 10 PASS; 4 FAIL with NEW_MIGRATION=skip)
+ *   src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs    part 3 (DEC-274 only a gave-up hold unblocks the manager: 21 PASS; part 3's 'banned' case FAILs with NEW_MIGRATION=gate_any)
+ *   src/test/pglite/managedOverviewShowsSentBackNotes.pglite.mjs (DEC-516 point b, submissions in the overview: 10 PASS; 4 FAIL with NEW_MIGRATION=skip)
  *
  * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         IF v_photos BETWEEN 1 AND 12 THEN |         IF v_photos BETWEEN 3 AND 12 THEN
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | disabled={pick.isPending} onClick={() => setPicking(r)}> | disabled={pick.isPending} onClick={() => pick.mutate(r)}>
@@ -34,6 +38,14 @@
  * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql |     IF v_photos = 0 THEN | IF false THEN
  * @mutate src/components/declutter/DeclutterReopenListing.tsx |       if (status === "draft") { |       if (false) {
  * @mutate src/components/declutter/ManagerPanel.tsx | const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"]; | const OFFERED_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
+ * @mutate src/lib/i18n/enDeclSell.ts |   "dsl.mgr.partSendDrafts": "Send your drafts to you for an OK", |   "dsl.mgr.partSendDrafts": "Listings (they can also edit, pause or take down live ones)",
+ * @mutate src/lib/i18n/enDeclSell.ts |   "dsl.mgr.partSendDraftsForManager": "Send {seller}'s drafts for their OK", |   "dsl.mgr.partSendDraftsForManager": "Listings (you can also edit, pause or take down live ones)",
+ * @mutate supabase/migrations/20261203175350_helpr_job_listings_hide_taken_over.sql |                 WHEN x.taken THEN 'taken_over' |                 WHEN false THEN 'taken_over'
+ * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |           {rows.map((r) => isTakenOver(r) ? ( |           {rows.map((r) => false ? (
+ * @mutate supabase/migrations/20261203175351_manager_share_waits_unless_gave_up.sql |  AND sp.review_reason LIKE 'gave_up:%')) | ))
+ * @mutate supabase/migrations/20261203175352_managed_overview_shows_sent_back_notes.sql |        WHERE sub.seller_id = p_seller AND sub.manager_id = v_g.manager_id) |        WHERE sub.seller_id = p_seller)
+ * @mutate src/components/declutter/ManagerActForSeller.tsx |       {sub?.status !== "waiting" && ( |       {true && (
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })} | {manager} wrote this listing for you.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
@@ -63,6 +75,10 @@ const st = vi.hoisted(() => ({
   savedParts: [] as unknown[],
   relistOut: "live" as string,
   relisted: [] as string[],
+  overview: null as unknown,
+  helprRows: [] as unknown[],
+  fakeUser: null as null | { id: string },
+  waiting: [] as unknown[],
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -81,7 +97,13 @@ vi.mock("@/lib/declutter/listForSeller", async (orig) => ({
   approveListedForMe: vi.fn(async () => { st.calls.push("approve"); return st.approveOut; }),
   declineListedForMe: vi.fn(async () => {}),
   editListedForMe: vi.fn(async (id: string) => { st.calls.push(`edit:${id}`); }),
+  fetchHelprJobListings: vi.fn(async () => st.helprRows),
 }));
+vi.mock("@/hooks/useCurrentUser", async (orig) => {
+  const real = await orig<typeof import("@/hooks/useCurrentUser")>();
+  // Only the Helpr panel test sets fakeUser; every other test keeps the real hook.
+  return { ...real, useCurrentUser: ((...a: Parameters<typeof real.useCurrentUser>) => (st.fakeUser ? { user: st.fakeUser } : real.useCurrentUser(...a))) as typeof real.useCurrentUser };
+});
 vi.mock("@/lib/declutter/donate", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/donate")>()),
   fetchMyDonations: vi.fn(async () => st.donations),
@@ -99,16 +121,19 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   searchMembers: async (q: string) => (q.trim().length >= 2 ? st.hits : []),
   offerToManage: async (...a: unknown[]) => { st.offered.push(a); return "g9"; },
   setManagerParts: async (...a: unknown[]) => { st.savedParts.push(a); },
-  fetchManagedOverview: async () => ({ grant_id: "g1", seller_first_name: "Kaci", parts: {}, items: [], offers: [], questions: [], orders: [] }),
+  fetchManagedOverview: async () => st.overview ?? ({ grant_id: "g1", seller_first_name: "Kaci", parts: {}, items: [], offers: [], questions: [], orders: [] }),
+  fetchWaitingDrafts: async () => st.waiting,
 }));
 
 import { FreeRequestsForGiver } from "@/components/declutter/DeclutterFreeClaim";
 import ManagerPanel from "@/components/declutter/ManagerPanel";
+import ManagerWaitingForOk from "@/components/declutter/ManagerWaitingForOk";
 import { DonationReceipts } from "@/components/declutter/DeclutterDonate";
 import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";
 import { buildDonationReceiptsPdf, donationReceiptLines } from "@/lib/declutter/donationReceiptsDocument";
 import { heldReasonWords } from "@/components/admin/adminPayoutBatches/heldReason";
 import { PutBackOnSaleButton } from "@/components/declutter/DeclutterReopenListing";
+import ListForSellerPanelOpen from "@/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen";
 import { toast } from "sonner";
 
 function mount(ui: ReactNode) {
@@ -121,6 +146,7 @@ const flat = (fn: string) => blankSqlComments(newestFunction(fn).body ?? "").rep
 beforeEach(() => {
   st.calls = []; st.picked = []; st.freeRows = []; st.windows = []; st.savedWindows = []; st.listed = []; st.approveOut = [];
   st.donations = []; st.shared = []; st.block = null; st.prompt = "none"; st.grants = []; st.offered = []; st.savedParts = []; st.relistOut = "live"; st.relisted = [];
+  st.overview = null; st.helprRows = []; st.fakeUser = null; st.waiting = [];
   st.hits = [{ user_id: "d1", full_name: "Dana Rivers", avatar_url: null }, { user_id: "d2", full_name: "Dana Rivers", avatar_url: null }];
 });
 
@@ -286,8 +312,9 @@ describe("Q1-03", () => {
     const parts = document.querySelector("[data-manager-parts='setup']") as HTMLElement;
     expect(within(parts).getAllByRole("checkbox").length).toBe(3);
     expect(parts.textContent).not.toMatch(/Prices|Pickups|create, edit, post/);
-    // The label says what the server's 'list' part allows (declutter_manage): drafts for her OK AND changes to live ones.
-    expect(parts.textContent).toContain("Listings (drafts come to you for an OK; they can also edit, pause or take down live ones)");
+    // FTU-1179 second review: the label says only what the app lets the manager do today (send her drafts for an OK).
+    expect(parts.textContent).toContain("Send your drafts to you for an OK");
+    expect(parts.textContent).not.toMatch(/\bedit\b|pause|take down|create|post\b/i);
   });
 
   const grant = (over: Record<string, unknown>) => ({ id: "g1", role: "seller", seller_id: "k1", manager_id: "d1", seller_first_name: "Kaci",
@@ -316,7 +343,9 @@ describe("Q1-03", () => {
     st.grants = [grant({ role: "manager", status: "offered", can_pickups: true })];
     mount(<ManagerPanel only="status" />);
     const card = document.querySelector("[data-manager-offer]") as HTMLElement;
-    expect(card.textContent).toContain("Listings (drafts go to Kaci for an OK; you can also edit, pause or take down live ones)");
+    expect(card.textContent).toContain("Send Kaci's drafts for their OK");
+    // No promise without a screen behind it: the manager has no edit, pause, take down or new-listing screen yet.
+    expect(card.querySelector("p.text-ds-13")?.textContent).not.toMatch(/\bedit\b|pause|take down|create|write/i);
     expect(card.textContent).toMatch(/Prices/);
     expect(card.textContent).toMatch(/Pickups/);
     expect(card.textContent).not.toMatch(/sent to you to approve|drafts come to you/);
@@ -399,5 +428,85 @@ describe("Q1-03", () => {
     // The seller's card offers "Check your payouts" only while tries remain.
     const view = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterHandoverViews.tsx"), "utf8"));
     expect(view).toContain('{payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}');
+  });
+
+  it("DEC-522 second review: the Helpr can't read a listing the seller took over, and is told she has it (not 'Approved')", async () => {
+    // Server: the newest declutter_helpr_job_listings sends nothing of a taken-over draft and reads 'taken_over'.
+    expect(newestFunction("declutter_helpr_job_listings").file).toContain("20261203175350_helpr_job_listings_hide_taken_over.sql");
+    const body = flat("declutter_helpr_job_listings");
+    expect(body).toContain("CROSS JOIN LATERAL (SELECT (i.status = 'draft' AND l.decided_at IS NOT NULL) AS taken) x");
+    expect(body).toContain("WHEN x.taken THEN 'taken_over'");
+    for (const col of ["i.title", "i.description", "i.category", "i.condition_stars", "i.delivery_size", "i.price_cents", "i.area_label"]) {
+      expect(body, col).toContain(`CASE WHEN x.taken THEN NULL ELSE ${col} END`);
+    }
+    // App: the Helpr's panel words it truthfully and shows no title or price for it.
+    st.fakeUser = { id: "helpr-1" };
+    st.helprRows = [
+      { item_id: "i1", title: null, status: "taken_over", sent_at: "2026-12-03T10:00:00Z" },
+      { item_id: "i2", title: "Brass lamp", description: "", category: "home", condition_stars: 3, delivery_size: "small", price_cents: 1500,
+        floor_price_cents: 1000, area_label: "Covington", status: "pending_seller_approval", photo_count: 1, sent_at: "2026-12-03T10:00:00Z" },
+    ];
+    mount(<ListForSellerPanelOpen jobId="j1" job={{ category: "declutter_help" }} posterName="Ann Guidry" />);
+    const taken = (await screen.findByText("Ann took this one over to edit it.")).closest("[data-list-for-seller-taken-over]") as HTMLElement;
+    expect(taken.textContent).toBe("A listing you wroteAnn took this one over to edit it.");
+    expect(taken.textContent).not.toMatch(/Approved|\$/);
+    expect(screen.getByText("Brass lamp")).toBeTruthy();
+    // A taken-over row is never counted as one of his drafts to send.
+    expect(screen.queryByRole("button", { name: /^Send/ })).toBeNull();
+  });
+
+  it("DEC-274 second review: only a seller payout that gave up, once settled, lets the manager's share go out by itself", () => {
+    expect(newestFunction("declutter_manager_payouts_due").file).toContain("20261203175351_manager_share_waits_unless_gave_up.sql");
+    expect(flat("declutter_manager_payouts_due")).toContain(
+      "AND (sp.review_held_at IS NULL OR (sp.status IN ('succeeded', 'settled_by_hand') AND sp.review_reason LIKE 'gave_up:%'))");
+  });
+
+  it("DEC-516 point b (partial): the manager sees a draft waiting for her OK, and her note when she sends one back", async () => {
+    // Server: the overview returns this manager's submissions to this seller, only while 'list' is on.
+    expect(newestFunction("declutter_managed_overview").file).toContain("20261203175352_managed_overview_shows_sent_back_notes.sql");
+    const body = flat("declutter_managed_overview");
+    expect(body).toContain("'submissions', CASE WHEN v_g.can_list THEN");
+    expect(body).toContain("WHERE sub.seller_id = p_seller AND sub.manager_id = v_g.manager_id)");
+    // App: the manager's "Kaci's" view.
+    st.grants = [{ id: "g1", role: "manager", seller_id: "k1", manager_id: "d1", seller_first_name: "Kaci", manager_first_name: "Dana",
+      status: "active", share_type: "percent", share_pct: 20, share_cents: null, can_list: true, can_prices: false, can_offers: false,
+      can_messages: false, can_pickups: false, created_at: "", responded_at: null, ended_at: null }];
+    st.overview = { grant_id: "g1", seller_first_name: "Kaci", parts: { list: true, prices: false, offers: false, messages: false, pickups: false },
+      items: [
+        { id: "a", title: "Oak dresser", status: "draft", price_cents: 4000, updated_at: "", photo_path: null },
+        { id: "b", title: "Lamp", status: "draft", price_cents: 1500, updated_at: "", photo_path: null },
+        { id: "c", title: "Rug", status: "draft", price_cents: 2000, updated_at: "", photo_path: null },
+      ],
+      offers: [], questions: [], orders: [],
+      submissions: [
+        { item_id: "a", status: "sent_back", note: "Price is too high, try 30", decided_at: "2026-12-03T10:00:00Z" },
+        { item_id: "b", status: "waiting", note: null, decided_at: null },
+      ] };
+    mount(<ManagerPanel only="status" />);
+    fireEvent.click(screen.getByRole("tab", { name: "Kaci's" }));
+    const sentBack = (await screen.findByText("Kaci sent it back: \"Price is too high, try 30\"")).closest("[data-act-draft]") as HTMLElement;
+    expect(within(sentBack).getByRole("button", { name: "Send to Kaci for OK" })).toBeTruthy();
+    const waiting = document.querySelector("[data-act-draft='b']") as HTMLElement;
+    expect(within(waiting).getByText("Waiting for Kaci to OK it")).toBeTruthy();
+    expect(within(waiting).queryByRole("button")).toBeNull();
+    const fresh = document.querySelector("[data-act-draft='c']") as HTMLElement;
+    expect(within(fresh).getByRole("button", { name: "Send to Kaci for OK" })).toBeTruthy();
+    expect(fresh.querySelector("[data-act-draft-waiting],[data-act-draft-sent-back]")).toBeNull();
+  });
+
+  it("DEC-516 (fold): the seller's Waiting for your OK says the manager sent it, never that the manager wrote it", async () => {
+    st.grants = [{ id: "g1", role: "seller", seller_id: "k1", manager_id: "d1", seller_first_name: "Kaci", manager_first_name: "Dana",
+      status: "active", share_type: "percent", share_pct: 20, share_cents: null, can_list: true, can_prices: false, can_offers: false,
+      can_messages: false, can_pickups: false, created_at: "", responded_at: null, ended_at: null }];
+    st.windows = [{ weekday: 1, starts_local: "17:00:00", ends_local: "20:00:00" }];
+    st.waiting = [{ item_id: "a", title: "Oak dresser", price_cents: 4000, submitted_at: "" }];
+    mount(<ManagerWaitingForOk userId="k1" />);
+    const line = (await screen.findByText(/Dana sent this listing for your OK\./)) as HTMLElement;
+    expect(line.textContent).not.toMatch(/wrote/);
+  });
+
+  it("DEC-519 nit: the half-hour steps comment sits on TIME_STEPS again", () => {
+    const src = readFileSync(resolve(__dirname, "../../components/declutter/DeclutterPickupTimes.tsx"), "utf8");
+    expect(src).toContain('/** Half-hour steps from 6:00 AM to 10:00 PM, as "HH:MM". */\nexport const TIME_STEPS: string[] =');
   });
 });

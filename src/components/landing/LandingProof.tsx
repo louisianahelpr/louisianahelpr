@@ -29,7 +29,7 @@ import { useGuestSpanish } from "./useGuestSpanish";
 
 /**
  * FTU-0041: the day the finished job above was checked on prod (job 7c6deb77). The card says "Done on Helpr · Oct 2026"
- * (landing.proof.doneOn), so it goes stale; src/test/fixQueue1203/q4-01.test.tsx fails once this is more than 90 days
+ * (landing.proof.doneOn), so it goes stale; the nightly staleness watch (scripts/check-staleness.mjs) goes red 14 days before it is 90 days
  * old. Swap in the newest real reviewed job, then update this date and landing.proof.doneOn in enLanding and esLanding.
  */
 export const PROOF_RECORDED_AT = "2026-10-23";

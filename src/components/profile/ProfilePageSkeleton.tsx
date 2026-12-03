@@ -1,5 +1,5 @@
 import { AppTopBar } from "@/components/sections/AppTopBar";
-import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutRowState } from "@/hooks/usePayoutRowState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatusRow";
 import { useLanguage } from "@/lib/i18n/language";
@@ -30,9 +30,10 @@ const YouCardSkeleton = () => (
  */
 export const ProfilePageSkeleton = () => {
   useLanguage();
-  // No reserve while payout setup is not offered (FTU-0600): the real slot
-  // draws nothing for that member, so the skeleton draws nothing either.
-  const setupPaused = usePayoutSetupPaused();
+  // No reserve once we know payout setup is not offered (FTU-0600): the real
+  // slot draws nothing for that member, so the skeleton draws nothing either.
+  // While the hire answer is still loading the reserve stays (FTU-1412).
+  const payoutHidden = usePayoutRowState() === "hidden";
   return (
     <div className="flex flex-col gap-3 lg:gap-4" data-testid="profile-landing-skeleton">
       {/* ProfileLanding's top bar, with the same `-mb-3 lg:-mb-4` that cancels the column gap under it. */}
@@ -41,9 +42,9 @@ export const ProfilePageSkeleton = () => {
       </div>
       <YouCardSkeleton />
       {/* The payout row's own RESERVE: every state of that row is one height (StackedCopy). */}
-      {!setupPaused && (
+      {!payoutHidden && (
         <div className="space-y-2">
-          <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={setupPaused} />
+          <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={payoutHidden} />
         </div>
       )}
       <div className="flex flex-col gap-2" aria-hidden>

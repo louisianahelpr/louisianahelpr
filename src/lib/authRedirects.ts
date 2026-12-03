@@ -42,6 +42,28 @@ export const getPublicOrigin = (): string => {
 };
 
 /**
+ * FTU-1572: true inside the shipped app. Capacitor's own isNativePlatform() is the test (Android serves the app from
+ * https://localhost, so the page protocol alone misses it); a non-http origin (iOS capacitor://) counts too, in case
+ * the Capacitor global is not there yet. Read at call time, so it never goes stale.
+ */
+export const isInNativeApp = (): boolean => {
+  if (typeof window === "undefined") return false;
+  const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return cap?.isNativePlatform?.() === true || !window.location.protocol.startsWith("http");
+};
+
+/**
+ * FTU-1572: a phone's web browser (iPhone, iPad or Android), not the app. Only there can the "Open the app" link on
+ * /signup-pending open the app; on a computer it does nothing, so the page goes on into the website instead.
+ */
+export const isPhoneBrowser = (): boolean => {
+  if (typeof navigator === "undefined" || isInNativeApp()) return false;
+  const ua = navigator.userAgent || "";
+  // iPadOS 13+ says it is a Mac; a touch screen tells them apart (same test as webPushSupport.ts).
+  return /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1);
+};
+
+/**
  * Where the signup-confirmation link lands: `/signup-pending`, the 3-step
  * "Check Your Email" page. It is public (no ProtectedRoute to bounce a
  * still-arriving session to /login), supabase-js consumes the session in the
@@ -57,9 +79,9 @@ export const getSignupConfirmRedirect = (jobId: string | null = null, itemId: st
   const q = new URLSearchParams();
   if (jobId) q.set("job", jobId);
   if (itemId) q.set("item", itemId);
-  // FTU-1572: a sign-up made in the app (capacitor:// origin) says so, so the page the email opens in Safari can send
-  // the new member back to the app instead of on into the website.
-  if (typeof window !== "undefined" && !window.location.protocol.startsWith("http")) q.set("from", "app");
+  // FTU-1572: a sign-up made in the app says so, so the page the email opens in the phone's browser can send the new
+  // member back to the app instead of on into the website.
+  if (isInNativeApp()) q.set("from", "app");
   const qs = q.toString();
   return `${getPublicOrigin()}/signup-pending${qs ? `?${qs}` : ""}`;
 };

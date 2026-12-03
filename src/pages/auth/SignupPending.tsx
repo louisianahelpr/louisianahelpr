@@ -12,7 +12,7 @@ import { runWithCaptcha } from "@/hooks/useCaptcha";
 import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, recognizedAuthError } from "@/lib/authErrors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { getSignupConfirmRedirect } from "@/lib/authRedirects";
+import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
 import { report } from "@/lib/errorLogger";
 import { clearPendingSignup } from "@/lib/pendingSignup";
@@ -58,8 +58,8 @@ const SignupPending = () => {
   // FTU-1572: a sign-up made in the app has its confirm link open here in Safari (the AASA excludes this page). Once
   // the account is confirmed, this browser sends the person back to the app instead of on into the website.
   const [backToApp, setBackToApp] = useState(false);
-  const sendBackToApp = () =>
-    confirmLinkFromApp(location.search) && typeof window !== "undefined" && window.location.protocol.startsWith("http");
+  // Only on a phone's browser: on a computer the helpr:// link does nothing, so that sign-up goes on to /home as before.
+  const sendBackToApp = () => confirmLinkFromApp(location.search) && isPhoneBrowser();
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))

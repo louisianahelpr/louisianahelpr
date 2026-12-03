@@ -13,11 +13,20 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { readdirSync } from "./helpers/trackedFiles";
 import { newestFunction } from "./helpers/parityReaders";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { isSaverOffer, saverOfferAllowed, saverOfferCents, SAVER_OFFER_PERCENTS } from "@/lib/declutter/sellerTools";
 
-const FILE = "supabase/migrations/20261120010630_declutter_offer_to_savers.sql";
+/** The migration that creates a table (its RLS and policies sit beside it). */
+const tableFile = (table: string) => {
+  const dir = "supabase/migrations";
+  const f = readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()
+    .find((x) => readFileSync(join(dir, x), "utf8").includes(`CREATE TABLE IF NOT EXISTS public.${table} (`));
+  if (!f) throw new Error(`no migration creates ${table}`);
+  return join(dir, f);
+};
 const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 
 describe("Declutter top 5 #1: offer to savers (server)", () => {
@@ -69,8 +78,10 @@ describe("Declutter top 5 #1: offer to savers (server)", () => {
   });
 
   it("grants: members only; the send log is RLS, seller reads own, unconfirmed-email gate attached", () => {
-    const sql = flat(readFileSync(FILE, "utf8"));
-    expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_send_saver_offer(uuid, integer, integer) FROM PUBLIC, anon;");
+    // The function's grant from its newest migration (restated by 20261203181503); the table's from the one creating it.
+    const fnSql = flat(readFileSync(join("supabase/migrations", basename(newestFunction("declutter_send_saver_offer").file)), "utf8"));
+    expect(fnSql).toContain("REVOKE ALL ON FUNCTION public.declutter_send_saver_offer(uuid, integer, integer) FROM PUBLIC, anon;");
+    const sql = flat(readFileSync(tableFile("declutter_saver_offer_sends"), "utf8"));
     expect(sql).toContain("ALTER TABLE public.declutter_saver_offer_sends ENABLE ROW LEVEL SECURITY;");
     expect(sql).toContain("USING (seller_id = (SELECT auth.uid()));");
     expect(sql).toContain("PERFORM public.attach_unconfirmed_email_gate();");

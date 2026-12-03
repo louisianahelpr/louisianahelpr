@@ -298,3 +298,51 @@ describe("DEC-082: an automatic answer is said as it happened", () => {
     expect(panel).toContain("onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }}");
   });
 });
+
+// ── DEC-568 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// Red before (origin/train/ftux-1203 bfbc69668f): no trigger, notice, close rule or badge count existed for a held
+// listing. The behaviour runs verbatim in src/test/pglite/fixQueueQ105Held.pglite.mjs (ALL PASS; 11 FAILED with
+// NEW_MIGRATION=skip).
+// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER INSERT OR UPDATE OF status ON public.declutter_items |   AFTER INSERT ON public.declutter_items
+// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER UPDATE OF ai_flag_reason, ai_check_attempts ON public.declutter_item_private |   AFTER UPDATE OF ai_checked_at ON public.declutter_item_private
+// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |                         AND n.read = false); |                         AND true);
+// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
+// @mutate src/components/admin/adminRailBadges.ts | + (declutterOn ? (held.data ?? 0) : 0); | ;
+describe("DEC-568: a listing held for an admin reaches the admin", () => {
+  const HELD_FILE = "20261203191654_declutter_held_listings_reach_the_admin.sql";
+  const HELD = `supabase/migrations/${HELD_FILE}`;
+  const TITLE = "'Declutter listings waiting for you'";
+
+  it("DEC-568: every path that holds a listing (the class) is caught by a trigger that tells the admins", () => {
+    // Inventory: every live function that moves a declutter listing to pending_review.
+    const holders = [...defs].filter(([, d]) => /UPDATE public\.declutter_items[\s\S]{0,200}?SET status = 'pending_review'/.test(blankSqlComments(d.stmt)))
+      .map(([n]) => n);
+    expect(holders.length).toBeGreaterThan(4);
+    // They are all covered by one trigger on the status column (any path, today's or later), plus one on the check
+    // columns for a listing already held for its re-check.
+    const m = sql(HELD).replace(/\s+/g, " ");
+    expect(m).toContain("CREATE TRIGGER trg_declutter_held_listing_alert AFTER INSERT OR UPDATE OF status ON public.declutter_items FOR EACH ROW EXECUTE FUNCTION public.declutter_held_listing_alert_on_item();");
+    expect(m).toContain("CREATE TRIGGER trg_declutter_held_listing_alert_on_check AFTER UPDATE OF ai_flag_reason, ai_check_attempts ON public.declutter_item_private FOR EACH ROW EXECUTE FUNCTION public.declutter_held_listing_alert_on_check();");
+    expect(def("declutter_held_listing_alert_on_item")).toContain("PERFORM public.declutter_alert_held_listing(NEW.id);");
+    expect(def("declutter_held_listing_alert_on_check")).toContain("PERFORM public.declutter_alert_held_listing(NEW.item_id);");
+    const n = def("declutter_alert_held_listing").replace(/\s+/g, " ");
+    expect(n).toContain(TITLE);
+    expect(n).toContain("'admin_alert', '/admin?view=declutter' FROM public.user_roles ur WHERE ur.role = 'admin'");
+    expect(n).toContain(`AND n.title = ${TITLE} AND n.read = false`);
+    expect(n).toContain("(pv.ai_flag_reason IS NOT NULL OR (pv.ai_checked_at IS NULL AND pv.ai_check_attempts >= 3))");
+    expect(n).toContain("AND NOT public.is_test_subject(i.seller_id)");
+    expect(n).toContain("Photo checks are failing:");
+  });
+
+  it("DEC-568: the alert closes itself once no real listing is held, and the Declutter badge counts held listings", () => {
+    expect(defs.get("admin_alert_close_rule")?.file).toContain(HELD_FILE);
+    expect(def("admin_alert_close_rule")).toMatch(/\('declutter listings waiting for you',\s+'declutter-held-listings'\)/);
+    expect(defs.get("admin_queue_still_pending")?.file).toContain(HELD_FILE);
+    expect(def("admin_queue_still_pending")).toMatch(/ELSIF p_rule = 'declutter-held-listings' THEN\s+RETURN EXISTS \(/);
+    const rail = code("src/components/admin/adminRailBadges.ts");
+    const hook = rail.slice(rail.indexOf("function useDeclutterQueueCount("), rail.indexOf("export function useAdminPendingCounts("));
+    expect(hook).toContain('queryKey: ["declutter", "admin-pending", "rail-count"]');
+    expect(hook).toContain("(await m.fetchPendingForAdmin(false)).length");
+    expect(hook).toContain("+ (declutterOn ? (held.data ?? 0) : 0)");
+  });
+});

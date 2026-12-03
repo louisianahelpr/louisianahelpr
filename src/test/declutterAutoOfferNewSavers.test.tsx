@@ -18,6 +18,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { newestFunction } from "./helpers/parityReaders";
@@ -33,7 +34,9 @@ import { AutoLikerOfferRow, SaverOfferLine, saverOfferPriceLine } from "@/compon
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { blankComments } from "./helpers/blankNonCode";
 
-const FILE = "supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql";
+// The setter's newest migration also creates the rule table and the watchlist trigger (the trigger function itself was
+// restated by 20261203181503, FTU-0767, with its grant).
+const FILE = join("supabase/migrations", basename(newestFunction("declutter_set_auto_liker_offer").file));
 const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 
 describe("Auto-offer new savers (server)", () => {

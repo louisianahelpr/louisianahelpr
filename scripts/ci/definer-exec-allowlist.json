@@ -712,7 +712,7 @@
     "declutter_popular_items(integer)": "client",
     "declutter_my_item_view_counts()": "client",
     "shops_admin_reported(uuid[])": "client",
-    "shops_set_my_links(text, text, text)": "client",
+    "shops_set_my_links(text, text, text)": "reviewed 2026-12-03 (Q14): Social pages (20261203192627): the owner's own shop only (shops_assert_owner_eligible, shops.owner_id = the caller, row-locked), writes only the three link columns, each checked by shop_link_normalize, and refuses a hidden shop; the app caller comes in slice L2.",
     "shops_admin_clear_links(uuid, text, text)": "reviewed 2026-12-03 (Q14): Social pages (20261203192627): admin only (has_role(auth.uid(), 'admin'), else require_feature('shops') then not_admin, the shops_admin_set_hidden gate), not their own shop; reason of at least 3 characters; clears only the named link columns of the one shop it is handed, writes shop_link_removals and admin_audit_log, and tells the owner.",
     "shops_admin_take_down_item(uuid, text, uuid)": "client",
     "shops_open_talk(uuid)": "client",

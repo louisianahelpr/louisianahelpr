@@ -15,8 +15,9 @@
  * links through the RPCs; shops_get_shop keeps SHO-038's takes_orders;
  * shops_admin_reported returns the links; shops_admin_clear_links writes shop_link_removals, the audit row and the
  * owner notice, and a non-admin is refused; shop_contact_leak_reason still refuses handles and links in the shop
- * name, about, area, FAQs and items, and chat keeps its own filter; the shop and FAQ refusals carry the new
- * Social pages wording.
+ * name, about, area, FAQs and items; the shop and FAQ refusals carry the new Social pages wording. Chat keeps its
+ * own filter (contact_leak_reason), unchanged and pinned here: a phone is refused, a bare handle and 'linktr.ee/x'
+ * are allowed today; link/hub refusal in chat is a separate follow-up.
  *
  * Real bodies loaded from their newest migrations before this one: shop_text_clean, shop_contact_leak_reason,
  * reject_contact_leak_in_shop(_item), shop_faq_clean_and_check, shop_faqs_check_joined (20261019072541),
@@ -330,9 +331,16 @@ await sec(async () => {
     const r = await q("SELECT public.shop_contact_leak_reason($1) AS r", [s]);
     check(r[0].r !== null, `shop_contact_leak_reason still refuses ${JSON.stringify(s)}`, "null");
   }
-  // Measured, not a check: chat runs contact_leak_reason (20261105185006), which has never refused a bare handle.
-  const chatHandle = await tryQ(`INSERT INTO public.shop_talk_messages (talk_id, sender_id, sender_side, body) VALUES ('${TALK}', '${OTHER}', 'buyer', 'ig @sweetbayou')`);
-  console.log(`INFO  chat with a bare handle: ${chatHandle.error ? "refused" : "allowed"} (chat's filter is contact_leak_reason, unchanged here)`);
+  // Pinned, not changed here: chat runs contact_leak_reason (20261105185006), its own filter. It refuses a phone
+  // (above) and today lets a bare handle and a link-hub link through. Link/hub refusal in chat is a separate follow-up.
+  for (const body of ["ig @sweetbayou", "linktr.ee/x"]) {
+    const r = await q("SELECT public.contact_leak_reason($1) AS r", [body]);
+    check(r[0].r === null, `contact_leak_reason lets ${JSON.stringify(body)} through today (chat filter unchanged)`, r[0].r ?? "");
+    const sent = await tryQ(`INSERT INTO public.shop_talk_messages (talk_id, sender_id, sender_side, body) VALUES ('${TALK}', '${OTHER}', 'buyer', $1)`, [body]);
+    check(!sent.error, `chat allows ${JSON.stringify(body)} today (chat filter unchanged)`, sent.error ?? "");
+  }
+  const phoneReason = await q("SELECT public.contact_leak_reason($1) AS r", ["text me 337-555-1234"]);
+  check(phoneReason[0].r !== null, "contact_leak_reason refuses a phone in chat", "null");
 });
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

@@ -182,26 +182,26 @@ export function HeldForReview() {
 
   return (
     <AdminCard id={HELD_FOR_REVIEW_ID}>
-      <h3 className="text-sm font-semibold">Held for review</h3>
-      <p className="text-xs text-muted-foreground">
+      <h3 className="text-ds-13 font-semibold">Held for review</h3>
+      <p className="text-ds-11 text-muted-foreground">
         These won't pay themselves. Check Stripe first. Release one once the cause is fixed, or pay it by hand and mark it settled.
       </p>
-      {isLoading && <p className="text-xs text-muted-foreground" data-testid="held-loading">Loading…</p>}
-      {error && <p className="text-xs text-destructive-ink" role="alert">{(error as { userMessage?: string }).userMessage ?? "Couldn't load the held payouts."}</p>}
-      {!isLoading && !error && (rows ?? []).length === 0 && <p className="text-xs text-muted-foreground">Nothing is held for review.</p>}
+      {isLoading && <p className="text-ds-11 text-muted-foreground" data-testid="held-loading">Loading…</p>}
+      {error && <p className="text-ds-11 text-destructive-ink" role="alert">{(error as { userMessage?: string }).userMessage ?? "Couldn't load the held payouts."}</p>}
+      {!isLoading && !error && (rows ?? []).length === 0 && <p className="text-ds-11 text-muted-foreground">Nothing is held for review.</p>}
       <ul className="mt-2 space-y-2">
         {(rows ?? []).map((r) => (
-          <li key={`${r.kind}-${r.id}`} className="rounded border p-2 text-sm" data-testid="held-row">
+          <li key={`${r.kind}-${r.id}`} className="rounded border p-2 text-ds-13" data-testid="held-row">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>{KIND_LABEL[r.kind]} · {money(r.amount_cents)}</span>
-              <span className="text-xs text-muted-foreground">{r.stripe_group ?? "no Stripe group"}</span>
+              <span className="text-ds-11 text-muted-foreground">{r.stripe_group ?? "no Stripe group"}</span>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-ds-11 text-muted-foreground">
               Payee {r.payee_id ? `${names?.[r.payee_id] ?? "name not loaded"} (${r.payee_id})` : "deleted"} · payout account {r.payee_account ?? "none"}
             </p>
-            <p className="text-xs text-muted-foreground break-words">{heldReasonWords(r.reason)}</p>
+            <p className="text-ds-11 text-muted-foreground break-words">{heldReasonWords(r.reason)}</p>
             {(r.sibling_refs ?? []).length > 0 && (
-              <p className="text-xs" data-testid="held-siblings">
+              <p className="text-ds-11" data-testid="held-siblings">
                 Already used by this payee's other payouts (never reuse): {(r.sibling_refs ?? []).map((s) => `${s.ref} (${money(s.amount_cents)})`).join(", ")}
               </p>
             )}
@@ -226,27 +226,27 @@ export function HeldForReview() {
                           {refCheck?.state === "checking" ? "Checking…" : "Check this id in Stripe"}
                         </Button>
                         {refCheck?.state === "done" && refCheck.warnings.length === 0 && (
-                          <p className="text-xs text-muted-foreground" data-testid="settle-ref-ok">Stripe shows this id matches the row.</p>
+                          <p className="text-ds-11 text-muted-foreground" data-testid="settle-ref-ok">Stripe shows this id matches the row.</p>
                         )}
                         {refCheck?.state === "done" && refCheck.warnings.length > 0 && (
-                          <ul className="list-disc pl-4 text-xs text-destructive-ink" role="alert" data-testid="settle-ref-warnings">
+                          <ul className="list-disc pl-4 text-ds-11 text-destructive-ink" role="alert" data-testid="settle-ref-warnings">
                             {refCheck.warnings.map((w) => <li key={w.code}>{w.text}</li>)}
                           </ul>
                         )}
                         {refCheck?.state === "error" && (
-                          <p className="text-xs text-destructive-ink" role="alert">{refCheck.text}</p>
+                          <p className="text-ds-11 text-destructive-ink" role="alert">{refCheck.text}</p>
                         )}
                       </div>
                     )}
                     <Input aria-label="Amount" inputMode="decimal" value={draft.amount} readOnly={WHOLE_AMOUNT_ONLY.has(r.kind)}
                       onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
                     {WHOLE_AMOUNT_ONLY.has(r.kind) && (
-                      <p className="text-xs text-muted-foreground">This refund is settled only for its whole amount.</p>
+                      <p className="text-ds-11 text-muted-foreground">This refund is settled only for its whole amount.</p>
                     )}
                   </>
                 )}
                 <Textarea aria-label="Note" placeholder="Why" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
-                <label className="flex min-h-11 items-start gap-2 text-xs">
+                <label className="flex min-h-11 items-start gap-2 text-ds-11">
                   <input type="checkbox" className="h-[18px] w-[18px] min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} checked={draft.confirmed} onChange={(e) => setDraft({ ...draft, confirmed: e.target.checked })} />
                   {draft.action === "release"
                     ? "I confirmed in Stripe that no transfer or refund for this row was made outside the app"

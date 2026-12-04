@@ -435,6 +435,6 @@ export const HOLIDAY_WORDS = {
   undated: "Dates not announced yet",
   undatedNote: "Most house displays are lit most evenings in December.",
   // V-567 (audit 12-3): the count up top is the whole season, so the day's list says where the rest are.
-  dayMore: "This is one day. Tap another day above to see the rest of the season.",
+  dayMore: "Showing one day. Pick another day above to see the rest.",
   checkFirst: "Dates and times can change, so check with the organizer before you go. Dates TBA means the 2026 dates are not announced yet; most house displays are lit most evenings in December.",
 };

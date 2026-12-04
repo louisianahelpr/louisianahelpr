@@ -1,7 +1,7 @@
 /**
  * The Small Business Saturday "Featured local" review card (owner 2026-11-20: "we review and then it gets added").
  * Top of /admin/sponsors. Each request waits here, pending, until an admin taps Approve (it shows on
- * /gift-guides/small-business-saturday under the 25 Days sponsors) or Reject. The contact email shows only here.
+ * /gift-guides/25-days-sponsors#louisiana-shops, where the old Small Business Saturday page now redirects) or Reject. The contact email shows only here.
  * Server: sbs_admin_list / sbs_admin_review (each checks the admin role; review writes admin_audit_log). Test
  * addresses' requests are left out by the server. Guard: src/test/sbsFeaturedLocal1120.test.tsx.
  */
@@ -113,9 +113,19 @@ export function SbsReviewPanel() {
   const pending = rows.filter((r) => r.status === "pending");
   const reviewed = rows.filter((r) => r.status !== "pending");
   const list = showDone ? rows : pending;
-  // FTU-1494 (audit 12-3): Small Business Saturday is over, so the panel stays out of the way of the 25 Days panels
-  // unless a request is still waiting (or it couldn't load, which it says).
-  if ((q.isPending || q.isSuccess) && pending.length === 0) return null;
+  // FTU-1494 (audit 12-3): the sign-up is still live and approved listings still show on the 25 Days sponsors page.
+  // Nothing loaded or nothing at all: stay out of the way. Nothing waiting but some reviewed: a one-line panel that
+  // keeps "Show reviewed" in reach, so a live listing can still be un-approved or rejected.
+  if (q.isPending || (q.isSuccess && rows.length === 0)) return null;
+  const compact = q.isSuccess && pending.length === 0 && !showDone;
+  if (compact) {
+    return (
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 py-2 shadow-sm" data-admin-sbs-review="" data-admin-sbs-compact="">
+        <p className="text-ds-13 text-muted-foreground">Shop Small requests: nothing waiting.</p>
+        <Button size="sm" variant="ghost" onClick={() => setShowDone(true)}>{`Show reviewed (${reviewed.length})`}</Button>
+      </section>
+    );
+  }
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" data-admin-sbs-review="">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -125,7 +135,8 @@ export function SbsReviewPanel() {
         )}
       </div>
       <p className="mb-3 text-ds-11 text-muted-foreground" data-admin-sbs-ended="">
-        Free "Featured local" listings from Small Business Saturday, which is over now. The email is private.
+        Free "Featured local" listings. Approved ones show on{" "}
+        <a href="/gift-guides/25-days-sponsors#louisiana-shops" className="font-semibold text-primary underline">25 Days sponsors, Louisiana shops</a>. The email is private.
       </p>
       {q.isPending ? (
         <p className="text-ds-13 text-muted-foreground" role="status">Loading…</p>

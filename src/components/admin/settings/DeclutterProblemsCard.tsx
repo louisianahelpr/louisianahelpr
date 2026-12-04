@@ -71,15 +71,15 @@ function ProblemDetail({ d }: { d: AdminProblemDetail }) {
         <div className="min-w-0 space-y-0.5">
           <p className="font-semibold [overflow-wrap:anywhere]">{title}{more > 0 ? ` and ${more} more` : ""}</p>
           {d.total_cents != null && (
-            <p className="text-sm">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
+            <p className="text-ds-13">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
           )}
-          <p className="text-sm text-muted-foreground">
+          <p className="text-ds-13 text-muted-foreground">
             Buyer: {endSentence(d.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL)} Seller: {endSentence(d.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL)}
           </p>
         </div>
       </div>
       {d.confirmed_at ? (
-        <p className="text-xs text-muted-foreground">Handover confirmed {when(d.confirmed_at)}{d.confirmed_by ? ` (${CONFIRMED_BY_WORDS[d.confirmed_by] ?? d.confirmed_by})` : ""}.</p>
+        <p className="text-ds-11 text-muted-foreground">Handover confirmed {when(d.confirmed_at)}{d.confirmed_by ? ` (${CONFIRMED_BY_WORDS[d.confirmed_by] ?? d.confirmed_by})` : ""}.</p>
       ) : null}
     </div>
   );
@@ -176,13 +176,13 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
       <p className="font-semibold">{row.reporter_side === "system" ? "Held 60 days · nobody has said anything" : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
-      <p className="text-xs text-muted-foreground">Order {row.order_id.slice(0, 8)} · {new Date(row.created_at).toLocaleString()}</p>
+      <p className="text-ds-11 text-muted-foreground">Order {row.order_id.slice(0, 8)} · {new Date(row.created_at).toLocaleString()}</p>
       {row.decide_by && (
-        <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-xs font-semibold text-destructive-ink" : "text-xs text-muted-foreground"} data-decide-by="">
+        <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}
         </p>
       )}
-      <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.note}</p>
+      <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{row.note}</p>
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
       {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
       {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
@@ -191,7 +191,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo`} />)}
       {row.detail?.other_side_note ? (
         <div className="space-y-1" data-admin-other-side="">
-          <p className="text-sm [overflow-wrap:anywhere]">
+          <p className="text-ds-13 [overflow-wrap:anywhere]">
             <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
           </p>
           {(row.detail.other_side_photo_paths ?? []).map((p) => <SidePhoto key={p} path={p} alt="The other side's photo" />)}
@@ -201,24 +201,24 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       <ProblemTalk problemId={row.id} />
       {reporter ? (
         <fieldset className="space-y-1">
-          <legend className="text-xs font-medium">Was the report true?</legend>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <legend className="text-ds-11 font-medium">Was the report true?</legend>
+          <label className="flex min-h-11 items-center gap-2 text-ds-13">
             <input type="radio" className="h-4 w-4 min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} name={id("truth")} checked={!falseReport} onChange={() => setFalseReport(false)} />
             Yes, or I can't tell
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-ds-13">
             <input type="radio" className="h-4 w-4 min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} name={id("truth")} checked={falseReport} onChange={() => { setFalseReport(true); setStrike(false); }} />
             No, it was false: the {reporter} gets a strike for a false report
           </label>
           {falseReport ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-ds-11 text-muted-foreground">
               The fault is the {reporter}'s, and only "{againstReporter === "pay_seller" ? "Pay the seller" : "Refund the buyer"}" is left.
               3 strikes lock them out of Declutter.
             </p>
           ) : null}
         </fieldset>
       ) : null}
-      <label htmlFor={id("fault")} className="block text-xs font-medium">Whose fault?</label>
+      <label htmlFor={id("fault")} className="block text-ds-11 font-medium">Whose fault?</label>
       <NativeSelect id={id("fault")}
         value={falseOn ? (reporter as string) : fault} disabled={falseOn}
         onChange={(e) => { const f = e.target.value as "seller" | "buyer" | "none" | "helpr"; setFault(f); if (f === "none") setStrike(false); }}>
@@ -227,23 +227,23 @@ function ProblemItem({ row }: { row: ProblemRow }) {
         <option value="buyer">The buyer's</option>
         {helprNeverPickedUp ? <option value="helpr">The Helpr's</option> : null}
       </NativeSelect>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-ds-11 text-muted-foreground">
         If you refund: the seller's fault = the whole payment back (the seller owes the card fee); the buyer's fault = the
         item price back (the buyer's fee is kept); nobody's = the payment back minus the card fee.
         {helprNeverPickedUp ? " The Helpr's fault (they took it and never picked it up) = the whole payment back, delivery included; the Helpr isn't paid and owes the card fee." : ""}
       </p>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-ds-13">
         <input type="checkbox" className="h-[18px] w-[18px] min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} checked={strike && !falseOn} disabled={fault === "none" || falseOn} onChange={(e) => setStrike(e.target.checked)} />
         Give the at-fault side a strike
       </label>
       {/* B48 (lead 10-31): the seller's no-show report already struck this Helpr for this delivery (one per delivery),
           so a Helpr strike here adds nothing. Shown whenever the Helpr's fault is the choice. */}
       {helprFault && kase.data?.helpr_has_delivery_strike ? (
-        <p role="note" data-helpr-already-struck="" className="text-xs font-medium text-amber-700 dark:text-amber-300">
+        <p role="note" data-helpr-already-struck="" className="text-ds-11 font-medium text-[hsl(var(--amber-ink))]">
           This Helpr already has a strike for this delivery. Ticking the box won't give them a second one.
         </p>
       ) : null}
-      <label htmlFor={id("note")} className="block text-xs font-medium">Note (both sides see it)</label>
+      <label htmlFor={id("note")} className="block text-ds-11 font-medium">Note (both sides see it)</label>
       <input id={id("note")} maxLength={1000}
         value={note} onChange={(e) => setNote(e.target.value)} />
       <div data-admin-decide="" className="flex flex-wrap gap-2">
@@ -252,22 +252,22 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       </div>
       {canPart && !falseOn && !helprFault && (
         <div className="space-y-1" data-admin-part-refund="">
-          <label htmlFor={id("part")} className="block text-xs font-medium">Or refund part of the price (the buyer keeps the item)</label>
-          {offer ? <p className="text-xs text-muted-foreground">The seller offered {formatPrice(offer)}.</p> : null}
+          <label htmlFor={id("part")} className="block text-ds-11 font-medium">Or refund part of the price (the buyer keeps the item)</label>
+          {offer ? <p className="text-ds-11 text-muted-foreground">The seller offered {formatPrice(offer)}.</p> : null}
           <div data-admin-part-row="" className="flex flex-wrap gap-2">
-            <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-sm"
+            <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
               value={part} onChange={(e) => setPart(e.target.value)} placeholder="$" />
             <Button variant="outline" onClick={() => decide.mutate("refund_part")} disabled={decide.isPending || !partOk}>Refund part</Button>
           </div>
           {part.trim() && !partOk ? (
-            <p className="text-xs text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
+            <p className="text-ds-11 text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
           ) : null}
         </div>
       )}
       {/* BUY-36: a delivery the Helpr still has and can't finish is decided by fault. */}
       {helprHasIt && !falseOn && (
         <div className="space-y-1" data-admin-stuck-delivery="">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-ds-11 text-muted-foreground">
             If the Helpr has it and can't finish. Nobody's fault: the sale is cancelled, the buyer gets back all but the delivery fee and the card fee, the
             Helpr is paid for the trip. The Helpr's fault: the sale is cancelled, the buyer gets everything back, the Helpr isn't paid, owes the card fee and gets a strike. The seller isn't paid either way.
           </p>
@@ -279,7 +279,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       )}
       {deliveryReason && !falseOn && (
         <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-ds-11 text-muted-foreground">
             On a Helpr delivery the Helpr already has, decide damage here: the buyer gets everything back, the seller is
             still paid, the Helpr is not paid and gets a strike.
           </p>
@@ -309,11 +309,11 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
       ? "Reported problems on paid sales, test accounts' included. The money waits for your decision."
       : "Reported problems on paid sales. The money waits for your decision."}>
       {open.isError ? (
-        <p className="text-sm" role="alert">{declutterErrorMessage(open.error)}</p>
+        <p className="text-ds-13" role="alert">{declutterErrorMessage(open.error)}</p>
       ) : open.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">Loading…</p>
+        <p className="text-ds-13 text-muted-foreground" role="status">Loading…</p>
       ) : (open.data ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No open problems.</p>
+        <p className="text-ds-13 text-muted-foreground">No open problems.</p>
       ) : (
         <ul className="space-y-3">
           {(open.data ?? []).map((row) => <ProblemItem key={row.id} row={row} />)}

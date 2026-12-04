@@ -12,7 +12,11 @@
  * @mutate src/components/sponsor/Sections.tsx |   if (countdown(Date.now()).phase === "over") { |   if (false) {
  * @mutate src/components/sponsor/Sections.tsx |   if (done) return null; |   void done;
  * @mutate src/components/sponsor/Sections.tsx |   if (parts.length === 1) return <Txt text={text} />; |   return <Txt text={text} />;
- * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx |   if ((q.isPending \|\| q.isSuccess) && pending.length === 0) return null; |   void q;
+ * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx |   const compact = q.isSuccess && pending.length === 0 && !showDone; |   const compact = false;
+ * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx |   if (q.isPending \|\| (q.isSuccess && rows.length === 0)) return null; |   if (q.isPending \|\| (q.isSuccess && pending.length === 0)) return null;
+ * @mutate src/content/holidayHub/lights.mjs | "format":"drive-through","url":"https://themerriestmile.com/" | "format":"drive-through","url":null
+ * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx | <h3 className="text-ds-13 font-semibold">Held for review</h3> | <h3 className="text-sm font-semibold">Held for review</h3>
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | text-[hsl(var(--amber-ink))] | text-amber-700
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -86,6 +90,10 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
     expect(fete.length).toBe(2);
     expect(new Set(fete).size).toBe(2);
     expect(fete.every((n) => n !== "Alex Winter Fête")).toBe(true);
+    // "See calendar" must point somewhere: every such row carries its website link.
+    const dangling = all.filter((i) => /see calendar/i.test(i.hours ?? "") && !i.url).map((i) => i.name);
+    expect(dangling).toEqual([]);
+    expect(HOLIDAY_LIGHTS.find((l) => l.id === "L019")?.url).toBe("https://themerriestmile.com/");
   });
 
   it("V-565: the lights answers name places from different regions, not only the first few Lafayette spots", () => {
@@ -98,26 +106,37 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
   });
 
   it("V-567: the day's list says the count up top covers the whole season", () => {
-    expect(HOLIDAY_WORDS.dayMore).toBe("This is one day. Tap another day above to see the rest of the season.");
+    expect(HOLIDAY_WORDS.dayMore).toBe("Showing one day. Pick another day above to see the rest.");
     expect(code("src/pages/info/holidays/HolidayHub.tsx")).toContain('note={days.length > 1 ? <span data-holiday-day-more="">{W.dayMore}</span> : undefined}');
   });
 
-  it("FTU-1669: admin sponsors uses the app's confirm dialog and the ds type scale", () => {
-    for (const f of ["src/pages/admin/sponsors/AdminSponsorsPage.tsx", "src/pages/admin/sponsors/SbsReviewPanel.tsx"]) {
+  it("FTU-1669: admin sponsors, Held for review and the Declutter problem cards use the app's confirm and the ds type scale", () => {
+    const files = [
+      "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
+      "src/pages/admin/sponsors/SbsReviewPanel.tsx",
+      "src/components/admin/adminPayoutBatches/HeldForReview.tsx",
+      "src/components/admin/settings/DeclutterProblemsCard.tsx",
+      "src/components/admin/settings/DeclutterProblemCase.tsx",
+      "src/components/admin/settings/DeclutterProblemTalk.tsx",
+    ];
+    for (const f of files) {
       const src = code(f);
       expect(src, f).not.toMatch(/(?<![\w-])text-(xs|sm|base|lg)(?![\w-])/);
+      // The black LOCAL PREVIEW banner on the sponsors page keeps its yellow on purpose; the other screens use tone tokens.
+      if (!f.includes("/sponsors/")) expect(src, f).not.toMatch(/(?<![\w-])text-(amber|yellow|orange)-\d{3}/);
       expect(src, f).not.toContain("window.confirm");
     }
+    expect(code("src/components/admin/settings/DeclutterProblemsCard.tsx")).toContain("text-[hsl(var(--amber-ink))]");
     const page = code("src/pages/admin/sponsors/AdminSponsorsPage.tsx");
     expect(page).toContain('title="Delete this link?"');
     expect(page).toContain('primaryLabel="Delete link" primaryTone="sienna"');
   });
 
-  it("FTU-1494: the ended Shop Small panel hides with nothing waiting and no longer links the retired page", () => {
+  it("FTU-1494: the Shop Small panel says where approved listings show and keeps 'Show reviewed' in reach", () => {
     const panel = code("src/pages/admin/sponsors/SbsReviewPanel.tsx");
-    expect(panel).toContain("if ((q.isPending || q.isSuccess) && pending.length === 0) return null;");
     expect(panel).not.toContain('href="/gift-guides/small-business-saturday"');
-    expect(panel).toContain("which is over now");
+    expect(panel).not.toContain("over now");
+    expect(panel).toContain('href="/gift-guides/25-days-sponsors#louisiana-shops"');
   });
 });
 

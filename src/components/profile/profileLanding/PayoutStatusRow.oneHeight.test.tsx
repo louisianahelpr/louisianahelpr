@@ -31,6 +31,8 @@ import type { PayoutPrompt } from "@/hooks/useStripeConnectStatus";
 // src/components/payouts/payoutSetupPaused.test.tsx.
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => "offered" }));
+// FTU-0601: the tile count's own rule (useOpenActivitySections) is covered in fixQueue1203/q4-41; this file draws none.
+vi.mock("@/components/profile/profileLanding/openActivitySections", () => ({ useOpenActivitySections: () => ({ open: [], closed: [] }), TILES_PER_SECTION: 2 }));
 vi.mock("@/components/sections/AppTopBar", () => ({ AppTopBar: () => <header /> }));
 
 const noop = () => {};

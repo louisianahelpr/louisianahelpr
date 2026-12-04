@@ -414,4 +414,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.trustCredsAddAria": "Agregar una licencia o un seguro",
   // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
   "ref.howItWorks": "Cómo funciona",
+  "acct.help.backToYou": "Volver a Perfil",
+  "acct.help.danger": "Si está en peligro, llame primero al 911.",
+  "acct.help.blockHint": "También puede bloquear a esta persona desde el menú de su perfil.",
+  "acct.help.blockedLink": "Ver a quién ha bloqueado",
+  "profile.photo.addCaption": "Agregue una foto para que los vecinos sepan con quién tratan.",
+  "profile.recentWork.onlyIfWork": "Solo si quiere hacer trabajos.",
 };

@@ -14,6 +14,8 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ isAdmin: false, user: null }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// FTU-0601: the tile count's own rule (useOpenActivitySections) is covered in fixQueue1203/q4-41; this file draws none.
+vi.mock("@/components/profile/profileLanding/openActivitySections", () => ({ useOpenActivitySections: () => ({ open: [], closed: [] }), TILES_PER_SECTION: 2 }));
 // FTU-0600 / FTU-1412: the payout reserve is drawn while payout setup is offered or the hire answer is still loading,
 // and not once we know setup is not offered (the real slot draws nothing then).
 const payout = vi.hoisted(() => ({ row: "offered" as "hidden" | "pending" | "offered" }));
@@ -32,7 +34,7 @@ vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => payout.ro
  * (YouMenuList itself, inert); the card and tiles (data) stay as bones.
  */
 
-// @mutate src/components/profile/ProfilePageSkeleton.tsx | <YouMenuList captions={youStaticCaptions()} /> | <Skeleton className="h-[224px] rounded-ds-lg" />
+// @mutate src/components/profile/ProfilePageSkeleton.tsx | <YouMenuList captions={youStaticCaptions()} last={GIFT_GUIDES_ROW} /> | <Skeleton className="h-[224px] rounded-ds-lg" />
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | <AppTopBar title={profilePageTitle()} showProfile={false} /> | <AppTopBar title=" " showProfile={false} />
 // @mutate src/components/profile/profileLanding/YouMenu.tsx | disabled={!onSelect} | disabled={false}
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | const payoutHidden = usePayoutRowState() === "hidden"; | const payoutHidden = usePayoutRowState() !== "offered";

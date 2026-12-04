@@ -37,7 +37,7 @@ export const enJobPoster = {
   // M8: the confirm before "Confirm" arrival on the Posted card.
   "jp.arriveTitle": "Did {name} arrive?",
   "jp.arriveTitleNoName": "Did your Helpr arrive?",
-  "jp.arriveBody": "Only confirm once they're at the job.",
+  "jp.arriveBody": "Only confirm if you know they're there, in person or on a call. This lets them start working.",
   "jp.arriveYes": "Yes, they're here",
   "jp.arriveNo": "Not yet",
   // M12: the applicants list with nobody in it yet.

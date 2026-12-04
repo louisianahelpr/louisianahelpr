@@ -12,9 +12,9 @@
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> | {<><span aria-hidden="true" className="hidden sm:inline"> ·</span>
  * F088 (owner UI audit 11-09): each count carries its status word ("2 live").
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |   posted: "live", |   posted: "",
- * @mutate src/components/profile/profileLanding/YourActivity.tsx |   const open = visible.filter((s) => isOn(s) && isListedHere(s)); |   const open = visible;
+ * @mutate src/components/profile/profileLanding/openActivitySections.ts |   const open = visible.filter((s) => isOn(s) && isListedHere(s)); |   const open = visible;
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |       {soon && <p |       {true && <p
- * @mutate src/components/profile/profileLanding/YourActivity.tsx | visible.filter((s) => !isOn(s) && isListedHere(s)) | visible.filter((s) => !isOn(s))
+ * @mutate src/components/profile/profileLanding/openActivitySections.ts | visible.filter((s) => !isOn(s) && isListedHere(s)) | visible.filter((s) => !isOn(s))
  * @mutate src/pages/home/HomeDashboard.tsx |               {visible.filter(isLive).map((s) => { |               {visible.map((s) => {
  * @mutate src/components/profile/profileLanding/headingContract.ts | export const PROFILE_PAGE_TITLE = "You"; | export const PROFILE_PAGE_TITLE = "Profile";
  * @mutate src/components/profile/ProfileLanding.tsx |       <YourActivity /> |       {null}

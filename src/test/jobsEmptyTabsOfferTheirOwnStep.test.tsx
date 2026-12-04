@@ -43,7 +43,7 @@ describe("Q2609: an empty Working tab is empty, not filtered", () => {
     expect(screen.getByText("Apply to jobs near you.")).toBeTruthy();
     expect(screen.queryByText(/No jobs match the current view/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Browse jobs" }));
-    expect(nav).toHaveBeenCalledWith("/home");
+    expect(nav).toHaveBeenCalledWith("/jobs");
     expect(document.querySelector("[data-empty-jump]")).toBeNull();
     expect(screen.queryByText(/Show Not picked/)).toBeNull();
     expect(pick).not.toHaveBeenCalled();

@@ -47,6 +47,8 @@ export function RecentWorkSection({
         {/* V-378 (fix queue 12-3 Q4-09): "0/6" alone never said what it counted. */}
         <span data-portfolio-limit="" className="text-ds-13 text-muted-foreground">{wordInLang("pef.upToPhotos", `Up to ${MAX_PORTFOLIO} photos`, { n: MAX_PORTFOLIO })}</span>
       </div>
+      {/* FTU-0597: the skills card's own note; everyone posts and works, so this card is optional for a poster. */}
+      <p className="text-ds-11 text-muted-foreground -mt-2" data-recent-work-hint="">{t("profile.recentWork.onlyIfWork")}</p>
       {/* One paragraph, ONE typeface. The emphasis span used to carry
           `not-italic font-sans`, so the sentence broke mid-paragraph from
           serif italic into upright sans — two fonts inside one block of copy.

@@ -115,6 +115,8 @@ export function usePosterPageActions({
   // An open job's details (a crew's change only through a request once a member is hired: the card's own rule).
   // JA-48 / JA-49: not while an offer or a booking is out to a Helpr (they are answering the job as it stands).
   const canEdit = !draft && status === "open" && !job.is_group_job && job.direct_offer_status !== "pending";
+  // JOB-209: the Posted card's Boost (OpenStep) on the page too (flows.canBoost reads the card's own row).
+  const canBoost = !draft && status === "open" && flows.canBoost;
 
   // Q2594 (Jobs audit 1102b row 8): while a dispute is open the money stays held and Louisiana Helpr decides, so the
   // poster's lead is never Approve (its sheet does not know about the case); Message leads and "See the case" sits
@@ -142,6 +144,7 @@ export function usePosterPageActions({
   // the left. Every other action is the one button beside it, or "More options" opening them all in one tap.
   const pageExtras = (): RowAction[] => [
     canEdit && { key: "edit", label: t("jobPage.editJob"), go: flows.edit, disabled: !flows.ready },
+    canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready },
     canChange && { key: "change", label: tr("jp.changeDate"), go: () => setChangeOpen(true) },
     withdrawOffer.action,
     canCancel && { key: "cancel", label: t("jobPage.cancelJob"), go: flows.cancel, disabled: !flows.ready, danger: true },

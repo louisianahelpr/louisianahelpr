@@ -345,7 +345,7 @@ test.describe.serial("marketplace chain", () => {
       await page.getByRole("checkbox", { name: /checked the details above/i }).click();
       const [resp] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST", { timeout: 60_000 }),
-        page.getByRole("button", { name: /Continue to payment|Post job/i }).click(),
+        page.getByRole("button", { name: /Continue to secure checkout|Post job/i }).click(),
       ]);
       const body = await resp.json().catch(() => ({}));
       const jobs = await request.get(

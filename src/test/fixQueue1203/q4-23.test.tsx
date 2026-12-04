@@ -11,6 +11,9 @@
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |   if (side === "seller" && q.isError) { |   if (false) {
  * @mutate src/lib/declutter/bundleRequest.ts |       if (inCart.length === 0 && lines.some((i) => i.line_status === "paid")) return t("dof.br.paid", { a: accepted, n }); |
  * @mutate src/lib/declutter/bundleRequest.ts |   if (i.line_status === "paid") return t("dof.br.chipPaid"); |
+ * @mutate src/lib/declutter/bundleRequest.ts |   if (i.line_status === "cancelled_by_seller") return t("dof.br.chipSellerCanceled"); |
+ * @mutate src/lib/declutter/bundleRequest.ts | lines.some((i) => i.line_status === "missed")) | lines.length > 0)
+ * @mutate src/lib/declutter/bundleRequest.ts | t("dof.br.acceptedHead", { a: accepted, n }) | `The seller accepted ${accepted} of ${n}.`
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -31,6 +34,7 @@ const h = vi.hoisted(() => ({
   raiseStatus: null as unknown,
 }));
 
+vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
@@ -65,6 +69,9 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const src = (rel: string) => blankComments(readFileSync(resolve(REPO, rel), "utf8"));
@@ -167,14 +174,18 @@ describe("Q4-23 / Q4-53", () => {
     expect(tip).toContain('{busy ? "Opening checkout…" : valid ? tipPayLabel(dollars) : "Tip"}');
     expect(tip).not.toContain("`Tip ${centsLabel(cents)}`");
     const map = src("src/components/declutter/DeliveryRouteMap.tsx");
-    expect(map).toContain('{tracking ? "Stop sharing" : "Start driving"}');
-    expect(map).toContain("Each seller sees you until you pick up their item, and each buyer until you deliver theirs.");
-    expect(map).toContain("they stop seeing you while you're in another maps app.");
+    expect(map).toContain('{tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}');
+    expect(enDeclSell["ddv.map.start"]).toBe("Start driving");
+    expect(enDeclSell["ddv.map.stop"]).toBe("Stop sharing");
+    expect(enDeclSell["ddv.map.consent"]).toContain("Each seller sees you until you pick up their item, and each buyer until you deliver theirs.");
+    expect(enDeclSell["ddv.map.consent"]).toContain("they stop seeing you while you're in another maps app.");
+    expect(enDeclSell["ddv.map.consent"]).not.toContain("Apple Maps");
     expect(map).not.toContain("Apple Maps");
     // The consent line sits above the button in body size, not 12px muted under it.
-    expect(map.indexOf('<p className="text-ds-13">Start driving shows your next turn')).toBeLessThan(map.indexOf('{tracking ? "Stop sharing" : "Start driving"}'));
+    expect(map.indexOf('<p className="text-ds-13">{tr("ddv.map.consent")}</p>')).toBeGreaterThan(-1);
+    expect(map.indexOf('<p className="text-ds-13">{tr("ddv.map.consent")}</p>')).toBeLessThan(map.indexOf('{tracking ? tr("ddv.map.stop")'));
     // A location refusal stops sharing (the button goes back to Start driving).
-    expect(map).toMatch(/PERMISSION_DENIED\) \{ setLocError\([^)]*\); setTracking\(false\); \}/);
+    expect(map).toContain('if (e.code === e.PERMISSION_DENIED) { setLocError(tr("ddv.map.locOff")); setTracking(false); }');
   });
 
   it("FTU-0778 + FTU-1057: Bundle and save says Buy now on each joins one checkout; the ask says how it differs; no discount = the one-line rule above the ask", async () => {
@@ -249,6 +260,54 @@ describe("Q4-23 / Q4-53", () => {
     expect(buyerStatusWords(removed)).toBe("The seller accepted 1 of 2. You took them out of your cart.");
     expect(esDeclOffers["dof.br.removed"]).toBe("El vendedor aceptó {a} de {n}. Los sacó de su carrito.");
     expect(src("src/lib/declutter/bundleRequest.ts")).toContain("declutter_cart_items(status,checkout_by)");
+  });
+
+  it("DEC-097: a seller cancel never reads like the buyer missed paying (all seller-canceled, and mixed with missed)", () => {
+    const lines = (...st: ("missed" | "cancelled_by_seller" | "removed")[]) => req({ status: "answered", items: [
+      ...st.map((status, k) => ({ item_id: `a${k}`, price_cents: 2000, outcome: "accepted" as const, title: `Item ${k}`, line_status: status, checkout_by: null })),
+      { item_id: "z", price_cents: 1500, outcome: "not_picked" as const, title: "Rug" },
+    ] });
+    const all = lines("cancelled_by_seller", "cancelled_by_seller");
+    expect(buyerStatusWords(all)).toBe("The seller accepted 2 of 3, then canceled. Nothing was charged.");
+    expect(bundleItemChip(all.items[0])).toBe("The seller canceled it");
+    expect(buyerStatusWords(lines("cancelled_by_seller", "removed"))).toBe("The seller accepted 2 of 3, then canceled. Nothing was charged.");
+    // A line the buyer let lapse is still theirs: the mix says they missed paying, and each chip says its own story.
+    const mix = lines("missed", "cancelled_by_seller");
+    expect(buyerStatusWords(mix)).toBe("The seller accepted 2 of 3. You didn't pay in time, so they went back up.");
+    expect(mix.items.map(bundleItemChip)).toEqual(["Went back up", "The seller canceled it", "Not picked"]);
+    expect(esDeclOffers["dof.br.chipSellerCanceled"]).toBe("El vendedor lo canceló");
+    expect(esDeclOffers["dof.br.sellerCanceled"]).toBe("El vendedor aceptó {a} de {n} y luego canceló. No se cobró nada.");
+  });
+
+  it("DEC-097: in Spanish the still-in-cart line is all Spanish, head included", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const inCart = (by: string | null, gone = false) => req({ status: "answered", items: [
+        { item_id: "i1", price_cents: 2000, outcome: "accepted", title: "Lamp", line_status: "in_cart", checkout_by: by },
+        { item_id: "i2", price_cents: 1500, outcome: gone ? "unavailable" : "not_picked", title: "Rug" },
+      ] });
+      expect(buyerStatusWords(inCart("2026-12-04T21:15:00Z"))).toMatch(/^El vendedor aceptó 1 de 2\. Están en su carrito: pague antes de .+\.$/);
+      expect(buyerStatusWords(inCart(null, true))).toBe("El vendedor aceptó 1 de 2 (vendidos mientras tanto: 1). Están en su carrito: pague dentro de 24 horas.");
+      expect(buyerStatusWords(inCart(null))).not.toMatch(/The seller|They are/);
+    } finally {
+      __resetLangForTests();
+    }
+    expect(enDeclOffers["dof.br.acceptedHeadGone"]).toBe("The seller accepted {a} of {n} ({g} sold meanwhile).");
+  });
+
+  it("FTU-0984 + FTU-1276: the raise button and line and the route map words have Spanish", () => {
+    for (const k of ["ddv.raise.open", "ddv.raise.line", "ddv.map.start", "ddv.map.stop", "ddv.map.consent", "ddv.map.tapStart", "ddv.map.locOff"] as const) {
+      expect(enDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
+    }
+    expect(esDeclSell["ddv.map.consent"]).toContain(esDeclSell["ddv.map.stop"]);
+    expect(esDeclSell["ddv.map.tapStart"]).toContain(esDeclSell["ddv.map.start"]);
+    const raise = src("src/components/declutter/DeliveryRaisePanel.tsx");
+    expect(raise).toContain('{tr("ddv.raise.open")}');
+    expect(raise).toContain('{tr("ddv.raise.line")}');
+    expect(raise).not.toContain("No Helpr yet? Offer more pay");
   });
 
   it("DEC-084 + DEC-096: the offer words say a missed checkout is a strike and say plainly what 'at most' means (English and Spanish)", () => {

@@ -19,6 +19,8 @@ import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { useFeature } from "@/hooks/useFeature";
 import { Button } from "@/components/ui/button";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const money = "font-semibold tabular-nums text-[hsl(var(--accent-ink))]";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -83,7 +85,7 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
         <h3 className="text-ds-15 font-semibold">{s.can_raise ? "Raise the pay" : "Delivery pay"}</h3>
         {s.can_raise && (
           <p className="text-ds-13 text-muted-foreground">
-            No Helpr has taken this yet. Offering more can help: Helprs looking at deliveries see the new pay as soon as you pay.
+            {tr("ddv.raise.line")}
           </p>
         )}
       </div>
@@ -94,7 +96,7 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
       )}
       {s.can_raise && !formOpen && (
         <Button type="button" variant="outline" size="sm" onClick={() => setFormOpen(true)}>
-          No Helpr yet? Offer more pay
+          {tr("ddv.raise.open")}
         </Button>
       )}
       {s.can_raise && formOpen && (

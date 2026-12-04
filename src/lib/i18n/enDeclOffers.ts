@@ -106,6 +106,11 @@ export const enDeclOffers = {
   "dof.br.chipRemoved": "Taken out of your cart",
   "dof.br.confirmTitle1": "Accept 1 item for {sum}?",
   "dof.br.removed": "The seller accepted {a} of {n}. You took them out of your cart.",
+  "dof.br.chipSellerCanceled": "The seller canceled it",
+  "dof.br.sellerCanceled": "The seller accepted {a} of {n}, then canceled. Nothing was charged.",
+  "dof.br.acceptedHead": "The seller accepted {a} of {n}.",
+  "dof.br.acceptedHeadGone": "The seller accepted {a} of {n} ({g} sold meanwhile).",
+  "dof.br.payWithin": "They are in your cart: pay within 24 hours.",
 } as const;
 
 addEnglish(enDeclOffers);

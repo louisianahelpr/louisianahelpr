@@ -135,7 +135,9 @@ export function bundleItemChip(i: BundleRequestItem): string | null {
   if (i.outcome === "unavailable") return "Sold meanwhile";
   if (i.outcome === "not_picked") return "Not picked";
   if (i.line_status === "paid") return t("dof.br.chipPaid");
-  if (i.line_status === "missed" || i.line_status === "cancelled_by_seller") return t("dof.br.chipBack");
+  if (i.line_status === "missed") return t("dof.br.chipBack");
+  // The seller backed out (their strike, not the buyer's), so the chip never reads like the buyer missed paying.
+  if (i.line_status === "cancelled_by_seller") return t("dof.br.chipSellerCanceled");
   if (i.line_status === "removed") return t("dof.br.chipRemoved");
   return "In your cart";
 }
@@ -157,10 +159,12 @@ export function buyerStatusWords(r: BundleRequest): string {
       if (inCart.length === 0 && lines.some((i) => i.line_status === "paid")) return t("dof.br.paid", { a: accepted, n });
       // The buyer took every accepted line out themselves: no strike, so it never says they missed paying.
       if (inCart.length === 0 && lines.length > 0 && lines.every((i) => i.line_status === "removed")) return t("dof.br.removed", { a: accepted, n });
-      if (inCart.length === 0 && lines.length > 0) return t("dof.br.missed", { a: accepted, n });
+      // Only lines the buyer let lapse count as missed; a seller cancel is the seller's strike.
+      if (inCart.length === 0 && lines.some((i) => i.line_status === "missed")) return t("dof.br.missed", { a: accepted, n });
+      if (inCart.length === 0 && lines.some((i) => i.line_status === "cancelled_by_seller")) return t("dof.br.sellerCanceled", { a: accepted, n });
       const by = inCart.map((i) => i.checkout_by).filter((x): x is string => !!x).sort()[0];
-      const head = `The seller accepted ${accepted} of ${n}${gone > 0 ? ` (${gone} sold meanwhile)` : ""}.`;
-      return by ? `${head} ${t("dof.br.payBy", { when: whenWords(by) })}` : `${head} They are in your cart: pay within 24 hours.`;
+      const head = gone > 0 ? t("dof.br.acceptedHeadGone", { a: accepted, n, g: gone }) : t("dof.br.acceptedHead", { a: accepted, n });
+      return `${head} ${by ? t("dof.br.payBy", { when: whenWords(by) }) : t("dof.br.payWithin")}`;
     }
     case "declined":
       return gone > 0 && accepted === 0 && r.items.every((i) => i.outcome !== "not_picked")

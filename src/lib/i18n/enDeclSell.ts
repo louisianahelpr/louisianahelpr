@@ -488,6 +488,13 @@ export const enDeclSell = {
   "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it.",
   "ddv.q4.ruleDelivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
   "dsl.tr.loadFailed": "Couldn't load trade offers",
+  "ddv.raise.line": "No Helpr has taken this yet. Offering more can help: Helprs looking at deliveries see the new pay as soon as you pay.",
+  "ddv.raise.open": "No Helpr yet? Offer more pay",
+  "ddv.map.start": "Start driving",
+  "ddv.map.stop": "Stop sharing",
+  "ddv.map.consent": "Start driving shows your next turn and shares your location. Each seller sees you until you pick up their item, and each buyer until you deliver theirs. Only while this screen is open: they stop seeing you while you're in another maps app. It's deleted when you tap Stop sharing or deliver.",
+  "ddv.map.tapStart": "Tap Start driving to see your next turn here.",
+  "ddv.map.locOff": "Location is off for Louisiana Helpr. Turn it on in your phone or browser settings to see your next turn.",
 } as const;
 
 addEnglish(enDeclSell);

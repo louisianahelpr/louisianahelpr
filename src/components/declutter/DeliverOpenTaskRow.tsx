@@ -91,7 +91,8 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           <div className="min-w-0">
             <p className="text-ds-15 font-semibold">Pick up in {t.pickup_area}</p>
             <p className="text-ds-13 text-muted-foreground">
-              From the seller{t.miles_to_pickup !== null ? ` · ${miles(t.miles_to_pickup)} from you` : ""}
+              {/* SHO-288: a Helpr going to a bakery is looking for a shop, not "the seller". */}
+              {t.source_kind === "shop_delivery" ? tl("ddv.shop.from") : "From the seller"}{t.miles_to_pickup !== null ? ` · ${miles(t.miles_to_pickup)} from you` : ""}
             </p>
           </div>
         </li>

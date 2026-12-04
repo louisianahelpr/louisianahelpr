@@ -519,6 +519,11 @@ export const enDeclSell = {
   "ddv.map.consent": "Start driving shows your next turn and shares your location. Each seller sees you until you pick up their item, and each buyer until you deliver theirs. Only while this screen is open: they stop seeing you while you're in another maps app. It's deleted when you tap Stop sharing or deliver.",
   "ddv.map.tapStart": "Tap Start driving to see your next turn here.",
   "ddv.map.locOff": "Location is off for Louisiana Helpr. Turn it on in your phone or browser settings to see your next turn.",
+  "ddv.shop.from": "From the shop",
+  "ddv.shop.pickItUp": "Pick it up from the shop",
+  "ddv.shop.handedOver": "The shop says they handed it over.",
+  "ddv.stop.awayLabelShop": "The shop wasn't there: a photo of the door, taken at the pickup address",
+  "ddv.stop.awayQShop": "Report that the shop wasn't there?",
 } as const;
 
 addEnglish(enDeclSell);

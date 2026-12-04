@@ -302,6 +302,7 @@ export const enScreens = {
   "chat.postJob": "Post a job",
   // FTU-0029 (audit 12-3): /signup?intent=helper, the helper install funnel (cppRouting).
   "signup.helperSubtitle": "Sign up to find paid work near you.",
+  "deleteAccount.erasedListings": "Your Declutter listings, Wanted posts and shop come down",
 } as const;
 
 addEnglish(enScreens);

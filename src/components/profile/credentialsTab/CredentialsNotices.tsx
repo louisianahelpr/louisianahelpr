@@ -5,6 +5,7 @@
  */
 import { ShieldCheck, RefreshCcw, Send } from "lucide-react";
 import CredentialBadge from "@/components/CredentialBadge";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { KIND_NOUN, KIND_NOUN_TITLE, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
@@ -38,7 +39,8 @@ export function ReverifyBanner({ kind }: { kind: "both" | Kind }) {
           className="font-sans mt-1 leading-snug text-ds-12"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
-          Attach a clearer copy and send it — we review within one business day. Until then, your verified badge isn't visible to people hiring.
+          {/* FTU-0660: the reason is not always image clarity (expired, wrong name), so point at the reason instead. */}
+          {wordInLang("cred.rejectedBody", "Send a new copy that fixes the reason below.")}
         </p>
       </div>
     </div>

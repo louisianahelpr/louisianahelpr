@@ -194,6 +194,9 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     t("deleteAccount.erasedMessages"),
     t("deleteAccount.erasedReviewsAbout"),
     t("deleteAccount.erasedUnusedJobs"),
+    // FTU-1427: a seller could not tell what happens to their listings. Declutter items, Wanted posts and the shop
+    // all cascade off auth.users (declutter_foundation, declutter_wanted_price_hint, shops_profiles).
+    t("deleteAccount.erasedListings"),
     // Referral credit is real spendable value and it does not survive the
     // account, so the person deciding deserves to know before they decide.
     t("deleteAccount.erasedCredit"),

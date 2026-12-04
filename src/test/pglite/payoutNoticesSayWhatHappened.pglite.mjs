@@ -164,7 +164,17 @@ ok(w1.length === 1 && w1[0].title === "Add your bank to get your $40.00" && !/fi
 await db.query(`SELECT public.payout_payee_wait_seen('declutter', $1, $2, 2500, 'setup_unfinished', 'details due')`, [U(41), HALFWAY]);
 const w2 = await notices(HALFWAY);
 ok(w2.length === 1 && w2[0].title === "Finish payout setup to get paid", `DEC-290: setup_unfinished keeps "Finish payout setup" (${JSON.stringify(w2)})`);
-const all = [...w1, ...w2];
+ok(w1.length === 1 && /from your sale/.test(w1[0].message), `DEC-290: a seller's no_account reminder says it is from their sale (${JSON.stringify(w1)})`);
+// DEC-290 review: unpayableNow skips helpr_task and declutter_manager rows as no_account too; neither is a sale.
+const DRIVER = U(8), MANAGER = U(9);
+await db.query(`SELECT public.payout_payee_wait_seen('helpr_task', $1, $2, 1200, 'no_account', 'no account')`, [U(42), DRIVER]);
+const w3 = await notices(DRIVER);
+ok(w3.length === 1 && !/sale/i.test(w3[0].message) && w3[0].message.startsWith("$12.00 is waiting for you. Add your bank"),
+  `DEC-290: a delivery Helpr's no_account reminder never calls their pay a sale (${JSON.stringify(w3)})`);
+await db.query(`SELECT public.payout_payee_wait_seen('declutter_manager', $1, $2, 900, 'no_account', 'no account')`, [U(43), MANAGER]);
+const w4 = await notices(MANAGER);
+ok(w4.length === 1 && !/sale/i.test(w4[0].message), `DEC-290: a manager's share no_account reminder never says sale (${JSON.stringify(w4)})`);
+const all = [...w1, ...w2, ...w3, ...w4];
 ok(all.every((n) => !/Earnings tab/.test(n.message) && !/right away/.test(n.message) && n.message.includes("You › Money")),
   `DEC-290: the reminders name You › Money, never an Earnings tab or "right away" (${all.map((n) => n.message).join(" | ")})`);
 

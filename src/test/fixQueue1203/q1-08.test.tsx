@@ -17,7 +17,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261203182427_shops_get_shop_takes_orders.sql |     'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),\n |
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'takes_orders', EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = v_s.id),\n |
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

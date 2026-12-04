@@ -87,6 +87,10 @@ export const STORAGE_REFERENCE_COLUMNS = [
  * object, each with the reason. Two-way with types.ts in the test.
  */
 export const NOT_STORAGE_COLUMNS = {
+  "shops.instagram_url": "Shops social pages (20261203192627): the canonical https://www.instagram.com/<handle> link the owner saved (shop_link_normalize), not an object in our storage",
+  "shops.facebook_url": "Shops social pages (20261203192627): the canonical https://www.facebook.com/... link the owner saved (shop_link_normalize), not an object in our storage",
+  "shops.tiktok_url": "Shops social pages (20261203192627): the canonical https://www.tiktok.com/@<handle> link the owner saved (shop_link_normalize), not an object in our storage",
+  "shop_link_removals.url": "Shops social pages (20261203192627): the social page link an admin took off a shop, kept for the audit record, not an object in our storage",
   "wish_link_requests.url": "Santa wish links (20261121221514): the public https product link a member pasted (wish_link_url_ok checks it), not an object in our storage",
   "wish_link_requests.affiliate_url": "Santa wish links (20261121221514): the https store link an admin fills in for a queued request, not an object in our storage",
   "wish_link_requests.page_image": "Wish list link page details (20261122034304): the https photo link a shop's product page names (og:image), read by the admin-only wish-link-pages function and shown to admins only, not an object in our storage",

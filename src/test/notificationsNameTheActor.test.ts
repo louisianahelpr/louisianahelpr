@@ -188,7 +188,7 @@ describe("a notification with a known actor names them, never 'Someone' (owner 2
   });
 
   // Q2328 (owner 2026-10-21, issue #3515): the held notice names the reviewer too; the rating stays out of it.
-  // @mutate supabase/migrations/20261108201000_jobs_notices_email.sql |     v_msg := v_reviewer_name \|\| ' reviewed you for "' | v_msg := 'Someone reviewed you for "'
+  // @mutate supabase/migrations/20261203200338_review_notice_pairs_the_reciprocal.sql |     v_msg := v_reviewer_name \|\| ' reviewed you for "' | v_msg := 'Someone reviewed you for "'
   it("both review notices name the reviewer; the held one gives no rating", () => {
     const body = blankSqlComments(defs.get("notify_user_on_review")!.stmt);
     expect(sqlSomeoneOffences(body)).toEqual([]);

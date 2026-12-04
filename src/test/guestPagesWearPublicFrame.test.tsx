@@ -98,7 +98,7 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
       })
       .map(({ path }) => path);
     expect([...new Set(unframed)].sort()).toEqual([...NOT_YET_FRAMED].sort());
-    for (const p of ["/declutter", "/declutter/item/:id", "/hire/:service/:town", "/helprs", "/search", "/jobs/:id", "/shops/:id", "/book/:userId"]) {
+    for (const p of ["/declutter", "/declutter/item/:id", "/hire/:service/:town", "/helprs", "/search", "/jobs/:id", "/shops/:id", "/book/:userId", "/rentals"]) {
       expect(isGuestPublicFrameRoute(sample(p)), p).toBe(true);
     }
     // /declutter/sell is listed in NOT_YET_FRAMED above, so it stays off the frame until it is framed on purpose.
@@ -107,7 +107,8 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     expect(isGuestPublicFrameRoute("/jobs/settings")).toBe(false);
     expect(isGuestPublicFrameRoute("/jobs")).toBe(false);
     for (const p of ["/shops", "/shops/mine", "/shops/orders", "/shops/dashboard", "/book/"]) expect(isGuestPublicFrameRoute(p), p).toBe(false);
-    expect(GUEST_PUBLIC_FRAME_ROUTES.length).toBe(9); // owner 11-20: /post-job (a guest starts a post)
+    expect(isGuestPublicFrameRoute("/rentals/listings/x1")).toBe(false);
+    expect(GUEST_PUBLIC_FRAME_ROUTES.length).toBe(10); // owner 11-20: /post-job (a guest starts a post); FTU-0903: /rentals (Coming soon)
     } finally {
       window.matchMedia = realMatchMedia;
     }

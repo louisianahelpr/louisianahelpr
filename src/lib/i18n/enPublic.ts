@@ -249,6 +249,27 @@ export const enPublic = {
   "pub.pp.listItem": "list an item",
   "pub.pp.or": ", or ",
   "pub.pp.addSkills": "add your skills",
+  // FTU-0162: guest wall and state words a Spanish reader saw in English.
+  "pub.empty.widen": "Widen to {miles} mi",
+  "pub.empty.allLocations": "Show all locations",
+  "pub.empty.notify": "Notify me when work lands",
+  "pub.empty.declutter": "Browse Declutter while you wait",
+  "pub.job.offlineBody": "This job will load here as soon as you’re back online.",
+  "pub.job.signedOutTitle": "You’ve been signed out.",
+  "pub.job.signedOutBody": "Log in again to see this job and apply. It’s still here.",
+  "pub.job.loadFailTitle": "We couldn’t load this job.",
+  "pub.job.loadFailBody": "It may have been taken down, or our end is having a hiccup. Try again, or browse everything that’s open.",
+  "pub.seller.soldBy": "Sold by",
+  "pub.seller.givenBy": "Given by",
+  "pub.seller.review1": "1 review",
+  "pub.seller.reviewN": "{n} reviews",
+  "pub.helprs.townPh": "e.g. Lafayette",
+  "pub.helprs.search": "Search",
+  "pub.helprs.new": "New",
+  "pub.helprs.moreSkills": "+{n} more",
+  "pub.loadingJobs": "Loading jobs…",
+  // FTU-0159: the guest job page's report link.
+  "pub.job.report": "Report this job",
 } as const;
 
 addEnglish(enPublic);

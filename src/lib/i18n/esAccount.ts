@@ -361,4 +361,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "str.edit.saving": "Guardando…",
   "str.edit.saved": "Calendario guardado",
   "str.edit.failed": "No se pudo guardar ese calendario. Intente de nuevo.",
+  "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
 };

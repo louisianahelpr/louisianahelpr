@@ -384,6 +384,7 @@ export const enAccount = {
   "str.edit.saving": "Saving…",
   "str.edit.saved": "Calendar saved",
   "str.edit.failed": "Couldn't save that calendar. Try again.",
+  "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
 } as const;
 
 addEnglish(enAccount);

@@ -850,4 +850,6 @@ export const es: Record<MsgKey, string> = {
   "nps.title": "¿Qué tan probable es que le recomiende Louisiana Helpr a un amigo?",
   "nps.scaleAria": "1 es poco probable, 5 es muy probable",
   "core.waitingForConnection": "Esperando conexión…",
+  "core.routeErr.title": "No pudimos cargar esta página.",
+  "core.routeErr.body": "Ya lo registramos. Intente de nuevo o vaya al inicio.",
 };

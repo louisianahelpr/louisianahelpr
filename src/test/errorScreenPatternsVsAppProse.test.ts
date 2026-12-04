@@ -45,7 +45,7 @@ const HEALTHY_PROSE = [
 
 /** Copy that IS an error surface. Every one of these must still be caught. */
 const REAL_ERROR_COPY: { text: string; expect: string }[] = [
-  { text: "This page hit a problem. Try again.", expect: "route crash (RouteErrorBoundary)" },
+  { text: "We couldn’t load this page. Try again.", expect: "route crash (RouteErrorBoundary)" },
   { text: "Something went sideways. We have logged it.", expect: "app crash (ErrorBoundary)" },
   { text: "Something went wrong. Please try again.", expect: "generic failure copy" },
   { text: "Your payout is on the way. Something went wrong. Please try again.", expect: "generic failure copy" },

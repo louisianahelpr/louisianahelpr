@@ -562,7 +562,7 @@ const UserProfile = () => {
         </div>
 
         {/* Every member can be invited, a new one included: every account posts and does jobs (app audit A3-C9). */}
-        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />}
+        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={profile.full_name?.trim() ? displayName.split(" ")[0] : null} />}
       </div>
 
       {showReport && userId && (

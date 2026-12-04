@@ -495,4 +495,10 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.stop.dropLabel": "Foto en la dirección de entrega",
   "ddv.stop.leftAtDoor": "Lo dejé en la puerta",
   "ddv.online.addZip": "Agregar código postal",
+  "ddv.q415.movedOnce": "Ya usó su único cambio de hora de recogida. Escríbale a {who} para cambiarla.",
+  "ddv.q415.started": "La hora de recogida ya empezó. Escríbale a {who} para cambiarla.",
+  "up.q415.hire": "Contratar a {name}",
+  "up.q415.invite": "Invitar a un trabajo",
+  "up.q415.hireNote": "Publique un trabajo y ofrézcaselo primero a {name}. Si no lo acepta, queda abierto para todos.",
+  "up.q415.inviteNote": "Publique un trabajo y ofrézcaselo primero. Si no lo acepta, queda abierto para todos.",
 };

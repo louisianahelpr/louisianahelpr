@@ -17,8 +17,8 @@
  * button, owner).
  * @mutate src/pages/user/ProfileDeclutterSections.tsx |       <SellingNowRow sellerId={userId} /> |
  * @mutate src/components/declutter/SellingNowRow.tsx | const SELLING_NOW_FIRST = 2; | const SELLING_NOW_FIRST = 12;
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />} |
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} />}
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={profile.full_name?.trim() ? displayName.split(" ")[0] : null} />} |
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={profile.full_name?.trim() ? displayName.split(" ")[0] : null} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={profile.full_name?.trim() ? displayName.split(" ")[0] : null} />}
  * F359i (owner 11-12): opened from a Declutter listing (?from=declutter), the seller's Declutter (moving sale, Selling
  * now, Declutter reviews) sits ABOVE the masthead; from anywhere else it stays below it. The item page's seller card,
  * the reserve sheet and the moving-sale note link with ?from=declutter; the job page's poster/Helpr card does not.
@@ -190,17 +190,17 @@ describe("board 40: selling now, helps with, invite to a job", () => {
     expect(screen.queryByText("Skills")).toBeNull();
   });
 
-  it("someone who has done work gets the Invite to a job bar (no Message button); it opens a direct offer", () => {
+  it("someone who has done work gets the Hire <name> bar (V-188, was Invite to a job) (no Message button); it opens a direct offer", () => {
     page.worked = [{ id: "j1" }];
     renderProfile();
     expect(screen.queryByRole("button", { name: /message/i })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Invite to a job" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hire Sam" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 
   it("a new member with no work on record gets the same bar (A3-C9)", () => {
     renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: "Invite to a job" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hire Sam" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 });

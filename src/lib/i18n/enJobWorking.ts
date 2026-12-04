@@ -94,6 +94,7 @@ export const enJobWorking = {
   "jw.addCertOrSample": "Add a certificate or work sample",
   "jw.upToFiveFiles": "Up to 5 files.",
   "jw.photoOfFix": "Add photo of the fix",
+  "jw.notPaid": "Not paid",
 } as const;
 
 addEnglish(enJobWorking);

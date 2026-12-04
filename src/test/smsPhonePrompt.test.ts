@@ -74,7 +74,7 @@ describe("the one-time add-your-phone prompt", () => {
 
   it("on Home for members who already gave a phone: worded as turning texts on, never over the Help tour", () => {
     const home = read("src/pages/home/HomeDashboard.tsx");
-    expect(home).toContain('{!tourActive && !customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}');
+    expect(home).toContain('{!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}');
     expect(home).toContain("<TourReplayHost userId={user?.id} onActiveChange={setTourActive} />");
     expect(home).toContain('const [tourActive, setTourActive] = useState(() => new URLSearchParams(window.location.search).get("tour") === "1");');
     const prompt = readPrompt();

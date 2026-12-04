@@ -316,4 +316,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.stripe_mode_test_key_not_test": "Los pagos de prueba no funcionan ahora. Vuelva a intentarlo más tarde. No se cobró nada.",
   "de.declutter_rate_limited": "Demasiados intentos seguidos. Espere un minuto y vuelva a intentarlo. No se cobró nada.",
   "de.shipping_test_only": "El envío todavía no está abierto. Elija otra forma de recibirlo. No se cobró nada.",
+  "de.card_page_unavailable": "La página de la tarjeta no está disponible ahora. Vuelva a intentarlo en un minuto. No se cobró nada.",
 };

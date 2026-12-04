@@ -283,8 +283,9 @@ export default function SwipeGifts() {
           {santa && <p className="m-0 font-semibold" data-swipe-santa="">{W.santaFinding(santa.match)}</p>}
           {santa?.budget && <p className="gg-fun-note mt-1" data-swipe-santa-budget="">{W.santaWithin(santa.budget)}</p>}
           <p className="gg-fun-lead">{W.swipeHelp}</p>
-          <div role="group" aria-label={W.swipeWho} className="gg-finder-step">
-            <p className="gg-finder-q">{W.swipeWho}</p>
+          {/* FTU-1039 (fix queue 12-03): after "Finding a gift for Bob", never "Who's it for?". */}
+          <div role="group" aria-label={santa ? W.santaWhichGuide(santa.match) : W.swipeWho} className="gg-finder-step">
+            <p className="gg-finder-q" data-swipe-who-q="">{santa ? W.santaWhichGuide(santa.match) : W.swipeWho}</p>
             <span className="gg-chips">
               {/* Owner 11-21: only people whose guide is live (src/content/giftGuideLive.mjs); a retired guide dealt an empty deck. */}
               {SWIPE_WHO.filter((o) => o.guides.every((g) => guideBySlug(g.slug))).map((o) => (
@@ -313,6 +314,10 @@ export default function SwipeGifts() {
             </span>
           </div>}
           <Button type="button" className="btn-grad-primary mt-4 w-full" disabled={!who || (who === "kids" && !age) || (!santa && budget === null)} onClick={() => setStarted(true)} data-swipe-start="">{W.swipeStart}</Button>
+          {/* V-525 (fix queue 12-03): the desktop page was blank under the button; three short steps say how it goes. */}
+          <ol className="gg-fun-note mt-4 list-decimal pl-5" aria-label={W.swipeStepsLabel} data-swipe-steps="">
+            {W.swipeSteps.map((s) => <li key={s}>{s}</li>)}
+          </ol>
         </section>
       ) : loadFailed ? (
         <div className="gg-fun-card" data-swipe-load-failed="">

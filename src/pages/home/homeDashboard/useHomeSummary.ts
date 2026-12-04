@@ -181,6 +181,8 @@ export function useHomeSummary(user: SupaUser | null) {
       // FTU-0077 (fix queue 12-03): a to-do read failed, so an empty list means nothing; Needs you says it could not check.
       todosFailed: !!(posted.loadError || applied.loadError),
       todos,
+      /** FTU-0086 (fix queue 12-03): jobs I applied to; the quiet-day "Jobs near you" leaves them out, like the chip count. */
+      appliedJobIds: appliedIds,
       // Page settle /home at 375 (builder3g-1115 handoff, shift 2): the section chips' "near you" counts are asked after
       // the page settles, so they land late and a longer line wrapped a chip onto a new row. True until each count the
       // chips would show has answered (data or error); HomeDashboard holds the chips row on it, capped.

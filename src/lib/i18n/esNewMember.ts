@@ -39,4 +39,6 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.messagesDesktop": "Aquí llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil",
   "home.tour.messagesPhone": "Aquí arriba llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil (toque su foto)",
   "home.gs.town": "Agregue su ciudad para que le mostremos lo que está cerca.",
+  "home.gs.hidden": "Primeros pasos está oculto.",
+  "home.gs.undo": "Deshacer",
 };

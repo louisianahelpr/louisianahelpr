@@ -274,6 +274,8 @@ describe("My Wish List page", () => {
   });
 
   it("Share sends only the name and refs, and shows a link with only the code (copy, text)", async () => {
+    // FTU-1037 (fix queue 12-03): the Text chip is a phone's (sms: does nothing on a desktop).
+    const phone = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148");
     const g = pickedGuides[0];
     addToWishList({ href: g.picks[0].href, name: g.picks[0].name, guide: g.slug });
     const view = (await renderMine("/gift-guides/my-list"));
@@ -284,6 +286,7 @@ describe("My Wish List page", () => {
     expect(link).toMatch(/\/gift-guides\/list\/abc123defghi$/);
     expect(view.container.querySelector("[data-gift-wish-text]")?.getAttribute("href")).toContain(encodeURIComponent(link));
     expect(view.container.querySelector("[data-gift-wish-copy]")).not.toBeNull();
+    phone.mockRestore();
   });
 
   it("a refused share says so and keeps the button", async () => {

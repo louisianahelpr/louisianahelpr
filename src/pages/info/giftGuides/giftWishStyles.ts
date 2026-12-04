@@ -39,7 +39,10 @@ export const GIFT_WISH_CSS = `
 .gg-deal .gg-heart-deal[aria-pressed="false"] path{fill:#fff}
 .gg-deal .gg-heart-deal svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .gg-sb{position:relative}
-.gg-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(calc(100vw - 32px),30rem);box-sizing:border-box;padding:6px 6px 6px 16px;border-radius:999px;background:hsl(var(--ink-deep));color:hsl(var(--background));font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:auto}
+.gg-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(calc(100vw - 32px),30rem);box-sizing:border-box;padding:6px 6px 6px 16px;border-radius:999px;background:hsl(var(--ink-deep));color:hsl(var(--background));font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:auto}
+/* FTU-1045 / FTU-1522 (fix queue 12-03): the toast clears the signed-in phone dock (the My lists pill's own offset; the
+   variable is 0 where no dock is drawn), and while one shows the My lists pill steps up out of its way. */
+body:has(.gg-toast) .gg-mylists-pill{bottom:calc(72px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px))}
 .gg-toast-text{flex:1 1 auto;min-width:0;line-height:1.3}
 .gg-toast-short{display:none}
 @media (max-width:400px){.gg-toast{gap:6px;padding:4px 4px 4px 14px}.gg-toast-text,.gg-toast-link{white-space:nowrap}}

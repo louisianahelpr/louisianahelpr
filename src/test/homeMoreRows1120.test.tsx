@@ -142,7 +142,9 @@ describe("Your active listings and jobs (owner polish 11-20)", () => {
     cleanup();
     draw(<ActiveRows active={[...active, { kind: "item", id: "item-i2", title: "Lamp", to: "/declutter/item/i2", priceCents: 0 }]} />);
     expect(document.querySelectorAll("[data-home-active-kind]").length).toBe(3);
-    fireEvent.click(screen.getByText("See all"));
+    // FTU-0096 (fix queue 12-03): jobs AND listings, so each kind has its own link in place of one See all.
+    expect(screen.queryByText("See all")).toBeNull();
+    fireEvent.click(screen.getByText("Listings"));
     expect(screen.getByTestId("where").textContent).toBe("/declutter?tab=selling");
   });
 
@@ -157,7 +159,7 @@ describe("Your active listings and jobs (owner polish 11-20)", () => {
     await ensureLangLoaded();
     preview.recent = [convo(1)];
     draw(<HomeMoreRows user={user} from={{ postedJobs: [{ id: "a", title: "Cortar césped", status: "open" }], pendingApplicantCounts: { a: 1 }, items: [] }} />);
-    expect(screen.getByText("Mensajes recientes")).toBeTruthy();
+    expect(screen.getByText("Lo reciente en su Buzón")).toBeTruthy();
     expect(screen.getByText("Sus anuncios y trabajos activos")).toBeTruthy();
     expect(screen.getByText("Abierto · 1 solicitante")).toBeTruthy();
   });

@@ -135,7 +135,8 @@ export function deriveComingUp(i: ComingUpInputs, now: number = Date.now()): Com
       at: at.getTime(),
       day: comingUpDay(at, now),
       time: timeOf(at),
-      to: `/declutter?tab=${buyer ? "buying" : "selling"}`,
+      // FTU-0097 (fix queue 12-03): one tap opens the order itself (BUY-30's &order= deep link), not the list.
+      to: `/declutter?tab=${buyer ? "buying" : "selling"}&order=${encodeURIComponent(orderId)}`,
     });
   }
 

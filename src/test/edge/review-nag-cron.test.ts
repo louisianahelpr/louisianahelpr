@@ -60,6 +60,7 @@ function seedJob(hoursAgo: number) {
         helper_id: "helper-1",
         poster_completed_at: new Date(Date.now() - hoursAgo * 3600_000).toISOString(),
         helper_completed_at: null,
+        payment_status: "released",
       },
     ],
   };
@@ -163,7 +164,7 @@ describe("review-nag-cron edge function", () => {
   it("does not nag a party who already reviewed", async () => {
     const fn = await loadConfigured();
     seedJob(30);
-    scenario.reads.reviews = { rows: [{ reviewer_id: "poster-1" }] };
+    scenario.reads.reviews = { rows: [{ reviewer_id: "poster-1", reviewee_id: "helper-1" }] };
 
     const b = await body(await fn.fetch(cronRequest(fn)));
 
@@ -183,6 +184,7 @@ describe("review-nag-cron edge function", () => {
         helper_id: `helper-${i}`,
         poster_completed_at: new Date(Date.now() - 30 * 3600_000).toISOString(),
         helper_completed_at: null,
+        payment_status: "released",
       })),
     };
     scenario.reads.reviews = { rows: [] };
@@ -273,12 +275,12 @@ describe("review-nag-cron edge function", () => {
 
 // @mutate supabase/functions/review-nag-cron/index.ts |         .eq("is_seed", false) |         .eq("status", "completed")
 // @mutate supabase/functions/review-nag-cron/index.ts | const WINDOW_HOURS = 24; | const WINDOW_HOURS = 12;
-// @mutate supabase/functions/review-nag-cron/index.ts |         const emailOutcome = seedRecipients.has(party.user_id) |         const emailOutcome = false
-// @mutate supabase/functions/review-nag-cron/index.ts |         defects.record(`seed recipient read: ${seedErr.message}; emails sent unfiltered`); |         void seedErr;
 
-// Q2734, ledger "cron http failure: review-nag-cron returned 500" (2026-11-04 16:26Z run): ~90 email calls to two shared
-// test seats, the last 30 thrown by the trace limit, 30 defects for mail that was never meant to leave.
-describe("review-nag-cron: seed recipients", () => {
+// Q2734, ledger "cron http failure: review-nag-cron returned 500" (2026-11-04 16:26Z run): ~90 email calls from inside
+// one run, the last 30 thrown by the per-trace function limit. JOB-371 (audit 12-03) removes the cause: the cron makes
+// no send-notification-email call at all; the notifications trigger emails each reminder (20261203183925). The old
+// "seed recipients get no email call" cases are covered by that: nobody gets an email call from here.
+describe("review-nag-cron: no email calls from inside the run (JOB-371)", () => {
   beforeEach(() => {
     resetEnv();
     resetSupabaseMock();
@@ -292,29 +294,29 @@ describe("review-nag-cron: seed recipients", () => {
     (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls
       .filter(([u]) => String(u).includes("/functions/v1/send-notification-email"));
 
-  it("a seed recipient gets the in-app nag but no email call, and is no defect", async () => {
+  it("JOB-371: both reminders are written and the run makes zero send-notification-email fetches", async () => {
     const fn = await loadConfigured();
     seedJob(30);
-    scenario.reads.profiles = { rows: [{ user_id: "helper-1" }] };
     const res = await fn.fetch(cronRequest(fn));
     const b = await body(res);
     expect(res.status).toBe(200);
     expect(nagWrites()).toHaveLength(2);
     expect(b.nags_sent).toBe(2);
-    expect(b.emails_skipped).toBe(1);
-    expect(b.email_failures).toBe(0);
-    expect(emailCalls()).toHaveLength(1);
-    expect(String((emailCalls()[0][1] as RequestInit).body)).toContain('"user_id":"poster-1"');
+    expect(emailCalls()).toHaveLength(0);
   });
 
-  it("an unreadable seed list sends the emails as before and reports the read", async () => {
+  it("JOB-371: 1,200 jobs (2,400 reminders) still make zero function calls, so no trace limit to hit", async () => {
     const fn = await loadConfigured();
-    seedJob(30);
-    scenario.reads.profiles = { error: { message: "statement timeout" } };
-    const res = await fn.fetch(cronRequest(fn));
-    const b = await body(res);
-    expect(res.status).toBe(500);
-    expect(b.nags_sent).toBe(2);
-    expect(emailCalls()).toHaveLength(2);
+    scenario.reads.jobs = {
+      rows: Array.from({ length: 1200 }, (_, i) => ({
+        id: `job-${i}`, title: "Job", customer_id: `poster-${i}`, helper_id: `helper-${i}`,
+        poster_completed_at: new Date(Date.now() - 30 * 3600_000).toISOString(), helper_completed_at: null, payment_status: "released",
+      })),
+    };
+    scenario.reads.reviews = { rows: [] };
+    scenario.reads.notifications = { rows: [] };
+    const b = await body(await fn.fetch(cronRequest(fn)));
+    expect(b.nags_sent).toBe(2400);
+    expect(emailCalls()).toHaveLength(0);
   });
 });

@@ -141,7 +141,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
         </div>
         <DialogFooter>
           <DialogSecondaryAction onClick={onClose}>No tip</DialogSecondaryAction>
-          <DialogPrimaryAction onClick={() => handleSend(amount ?? 0)} disabled={sending || amount === undefined || amount <= 0}>
+          <DialogPrimaryAction onClick={() => handleSend(amount ?? 0)} disabled={sending || !tipValid}>
             {sending ? "Opening checkout…" : tipPayLabel(amount)}
           </DialogPrimaryAction>
         </DialogFooter>

@@ -21,8 +21,8 @@ export function OccasionChips({ occasionId, setOccasionId }: { occasionId: strin
           <div>
             <p
               id="gift-occasion-label"
-              className="font-sans text-ds-12 mb-2"
-              style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+              className="font-sans text-ds-14 font-semibold mb-2"
+              style={{ color: "hsl(var(--ink-deep))" }}
             >
               {wordInLang("gc.occasion", "Occasion")}
             </p>

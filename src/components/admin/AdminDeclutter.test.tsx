@@ -22,6 +22,10 @@ vi.mock("./settings/DeclutterShippingClaimsCard", () => ({ DeclutterShippingClai
 vi.mock("./settings/DonationPartnersCard", () => ({ DonationPartnersCard: () => <p>Partners (probe)</p> }));
 vi.mock("./settings/DeclutterFunnelCard", () => ({ DeclutterFunnelCard: () => <p>Funnel (probe)</p> }));
 vi.mock("./settings/DeclutterPreviewCard", () => ({ DeclutterPreviewCard: () => <p>Preview (probe)</p> }));
+// DEC-160 (fix queue 12-03 Q1-06 review): paid pickups past their time with no tap.
+vi.mock("./settings/DeclutterWaitingOrdersCard", () => ({
+  DeclutterWaitingOrdersCard: ({ includeTest }: { includeTest?: boolean }) => <p>Waiting orders include test: {String(includeTest)}</p>,
+}));
 
 import AdminDeclutter from "./AdminDeclutter";
 
@@ -30,7 +34,7 @@ afterEach(() => cleanup());
 describe("AdminDeclutter", () => {
   it("renders every Declutter card", () => {
     render(<AdminDeclutter />);
-    for (const t of ["Meetup spots (probe)", "Claims (probe)", "Partners (probe)", "Funnel (probe)", "Preview (probe)"]) {
+    for (const t of ["Meetup spots (probe)", "Claims (probe)", "Partners (probe)", "Funnel (probe)", "Preview (probe)", "Waiting orders include test: false"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
   });
@@ -40,6 +44,7 @@ describe("AdminDeclutter", () => {
     expect(await screen.findByText("Problems include test: false")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show test listings (probe)" }));
     expect(await screen.findByText("Problems include test: true")).toBeTruthy();
+    expect(screen.getByText("Waiting orders include test: true")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Show test listings (probe)" }).getAttribute("aria-pressed")).toBe("true");
   });
 });

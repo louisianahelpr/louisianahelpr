@@ -293,7 +293,7 @@ export function NoShowSheet({
           <ul className="space-y-2 text-ds-14" data-no-show-rules="seller">
             <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li>
             <li>{free ? t("dhs.ns.secondFree") : t("dhs.ns.secondPaid", { Who: WhoWords(who) })}</li>
-            <li className="text-ds-13 text-muted-foreground">{t("dhs.ns.againstBuyer")}</li>
+            <li className="text-ds-13 text-muted-foreground">{free ? t("dhs.ns.againstTakerFree") : t("dhs.ns.againstBuyer")}</li>
           </ul>
         ) : (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="buyer">

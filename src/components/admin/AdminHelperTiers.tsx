@@ -119,7 +119,7 @@ const AdminHelperTiers = () => {
           this queue, so it becomes the card's subtitle, and the six chips
           become one scrollable strip. */}
       <AdminCard
-        title="Approved Helprs by Tier"
+        title="Approved Helprs by tier"
         subtitle="Rising Star = recent review momentum (last 30 days). Reach out to feature them."
         contentClassName="space-y-4"
       >

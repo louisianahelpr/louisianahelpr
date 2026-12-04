@@ -188,7 +188,7 @@ export function ChatTimeline({
               className="font-display font-bold text-ds-17"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              {composerLocked ? t("msg.noneYet") : t("msg.sayHello")}
+              {composerLocked ? t("msg.noneYet") : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : t("msg.sayHello")}
             </p>
             <p
               className="font-sans text-ds-13 max-w-[260px]"

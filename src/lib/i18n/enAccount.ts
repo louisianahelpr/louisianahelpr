@@ -215,7 +215,7 @@ export const enAccount = {
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
   "gc.title": "Gift card",
-  "gc.intro": "Send someone credit toward a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
+  "gc.intro": "Send someone a gift card for a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",
   "gc.occasion": "Occasion",
@@ -369,6 +369,37 @@ export const enAccount = {
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
   "ref.cashedOut": "${amount} is on its way to your bank.",
+  "acct.wrapped.paidForHelp": "paid for help",
+  "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
+  "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
+  "sect.err.aloneBody": "Tap Try again to load it again.",
+  "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
+  "str.card.syncFailed": "Sync failed",
+  "str.card.fixLink": "Fix link",
+  "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",
+  "str.card.edit": "Edit",
+  "str.edit.title": "Edit calendar",
+  "str.edit.cancel": "Cancel",
+  "str.edit.save": "Save changes",
+  "str.edit.saving": "Saving…",
+  "str.edit.saved": "Calendar saved",
+  "str.edit.failed": "Couldn't save that calendar. Try again.",
+  "gc.pill.processing": "Processing",
+  "gc.leftOverFrom": "Left over from a gift card {who} sent. The rest paid for a job or purchase.",
+  "gc.usedLeft": "{used} used · {left} left",
+  "gc.rp.noAccount": "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.",
+  "gc.rp.tapName": "Tap a name to choose them.",
+  "gc.processing": "Your gift is processing. It will show here shortly.",
+  "gc.pill.sentUnclaimed": "Not claimed yet", // FTU-0680
+  "gc.pill.sentClaimed": "Claimed", // FTU-0680
+  "gc.resend": "Send the email again",
+  "gc.resending": "Sending…",
+  "gc.resent": "Email sent again",
+  "gc.resentBody": "We sent the claim link to the same address.",
+  "gc.resendFailed": "Couldn't send the email",
+  "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
+  "sec.sendAgain": "Send again",
+  "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
   // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
   "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
 } as const;

@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { CurrencyInput } from "@/components/ui/currency-input";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { tipChargeBreakdown, TIP_MAX_CENTS, TIP_MIN_CENTS, type TipChargeBreakdown } from "../../supabase/functions/_shared/tipFees";
 
 /** The server's breakdown for a tip entered in dollars (rounded to whole cents, as create-payment does). */
@@ -88,6 +89,13 @@ export function TipCostBreakdown({ tipDollars, receiverName, feeSplit = false }:
   );
 }
 
+/** A typed amount outside create-payment's bounds (nothing typed yet is not "out"). */
+function tipOutOfRange(cents: number | undefined): boolean {
+  return cents !== undefined && cents > 0 && (cents < TIP_MIN_CENTS || cents > TIP_MAX_CENTS);
+}
+const TIP_MIN_LABEL = "$" + String(TIP_MIN_CENTS / 100);
+const TIP_MAX_LABEL = "$" + (TIP_MAX_CENTS / 100).toLocaleString("en-US");
+
 /**
  * The tip amount picker (board 180): 10 / 15 / 20% of the job price, or Other.
  * Percent presets need a price they can be a percent OF, and every one of them
@@ -142,14 +150,31 @@ export function TipPicker({ jobPriceDollars, valueDollars, onChange }: {
         </button>
       </div>
       {other && (
-        <CurrencyInput
-          id="tip-other-amount"
-          className="text-ds-17 font-semibold"
-          value={valueDollars}
-          onChange={onChange}
-          min={TIP_MIN_CENTS / 100}
-          aria-label="Tip amount in dollars"
-        />
+        // JOB-387: validate, never clamp. A `min` here made CurrencyInput turn a typed $2 into $3.00 on blur, so
+        // "Pay $2.34" charged $3.40. The Pay button stays off until the amount is in range, and the line under the
+        // field says the limit (sienna once a typed amount is outside it).
+        <div className="space-y-1.5">
+          <label htmlFor="tip-other-amount" className="block font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
+            {wordInLang("jdn.yourTip", "Your tip")}
+          </label>
+          <CurrencyInput
+            id="tip-other-amount"
+            className="text-ds-17 font-semibold"
+            value={valueDollars}
+            onChange={onChange}
+            aria-describedby="tip-other-limit"
+          />
+          <p
+            id="tip-other-limit"
+            data-tip-limit={tipOutOfRange(valueCents) ? "out" : "ok"}
+            className="font-sans text-ds-12"
+            style={{ color: tipOutOfRange(valueCents) ? "hsl(var(--sienna))" : "hsl(var(--olivewood) / 0.8)" }}
+          >
+            {valueCents !== undefined && valueCents > TIP_MAX_CENTS
+              ? wordInLang("jdn.tipMax", `Tips go up to ${TIP_MAX_LABEL}.`, { max: TIP_MAX_LABEL })
+              : wordInLang("jdn.tipMin", `Tips start at ${TIP_MIN_LABEL}.`, { min: TIP_MIN_LABEL })}
+          </p>
+        </div>
       )}
     </div>
   );

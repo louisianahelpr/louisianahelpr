@@ -18,6 +18,14 @@ describe("A3-88: the thread chip names the stage with the tracker's word", () =>
     expect(words).toEqual(["Hired", "Working", "Done"]);
     for (const w of words) expect(JOB_PROGRESS_STEPS as readonly string[]).toContain(w);
   });
+  it("JOB-548: with a known viewer the chip STARTS with the tracker word and adds that viewer's next step", () => {
+    const poster = threadJobChipLabel("pending_approval", { viewerIsPoster: true });
+    const helpr = threadJobChipLabel("pending_approval", { viewerIsPoster: false });
+    expect(poster).toBe("Done · Approve");
+    expect(helpr).toBe("Done · Awaiting approval");
+    for (const w of [poster, helpr]) expect(w.startsWith("Done")).toBe(true);
+    expect(JOB_PROGRESS_STEPS as readonly string[]).toContain("Done");
+  });
   it("off the path keeps its own word", () => {
     expect(threadJobChipLabel("open", null)).toBe("Open");
     expect(threadJobChipLabel("disputed", null)).toBe("Disputed");

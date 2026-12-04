@@ -144,7 +144,7 @@ describe("Q1-01: paying to post", () => {
     expect(page).toContain("The sales tax on the $100 job is paid by card on the next page.");
     // The Total is the tax the card pays, not $0.00.
     expect(page).toMatch(/Total\s*\$10(?!\d)/);
-    expect(screen.getByRole("button", { name: /Continue to payment/i })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: /Continue to secure checkout/i })).not.toBeDisabled();
   });
 
   it("JOB-093: a partial gift on a taxed job pays the difference plus the tax", () => {
@@ -159,7 +159,7 @@ describe("Q1-01: paying to post", () => {
     mockTax = 0.3;
     render(<CheckoutStepView form={makeForm({ ...giftCovers, budgetNum: 3 })} />);
     expect(document.body.textContent).toContain("This job's sales tax is too small to charge by card");
-    expect(screen.getByRole("button", { name: /Continue to payment/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Continue to secure checkout/i })).toBeDisabled();
   });
 
   it("JOB-093: an untaxed gift job is still covered in full with nothing on a card", () => {

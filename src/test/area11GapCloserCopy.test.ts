@@ -10,7 +10,7 @@
 //
 // @mutate src/components/admin/FormalWarningDialog.tsx | Note to the member (they'll see it)</p> | Internal note (sent to user)</p>
 // @mutate src/lib/i18n/enScreens.ts | "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.", | "login.confirmEmailFirst": "Check your inbox first — you'll need to confirm your email before signing in.",
-// @mutate src/lib/i18n/enMoneyTiles.ts | "mt.pf.update": "Update payout method", | "mt.pf.update": "Fix bank",
+// @mutate src/lib/i18n/enMoneyTiles.ts | "mt.pf.update": "Update payout account", | "mt.pf.update": "Fix bank",
 // @mutate src/content/sponsorPage.ts | your sign-up wasn't saved. | your sign-up was NOT saved.
 // @mutate src/pages/profile/Receipts.tsx | "Card cost owed after a ruling on one of your jobs" | "Amount owed from a job you were ruled at fault on"
 // @mutate src/pages/auth/SignupPending.tsx | toast.error(wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE)); | toast.error("Too many requests — try again in a minute.");
@@ -48,7 +48,7 @@ describe("area 11 gap-closer copy", () => {
     expect(files.payout).not.toMatch(/>\s*Fix bank\s*</);
     // The words moved to enMoneyTiles.ts with Area 11 M13 (Spanish); the button reads them by key.
     expect(files.payout).toMatch(/h-11 px-5[^>]*>\s*\{t\("mt\.pf\.update"\)\}\s*</);
-    expect(enMoneyTiles["mt.pf.update"]).toBe("Update payout method");
+    expect(enMoneyTiles["mt.pf.update"]).toBe("Update payout account");
   });
   it("L16: the sponsor error doesn't shout", () => {
     expect(sponsorPage.claim.errors.generic).not.toMatch(/\bNOT\b/);

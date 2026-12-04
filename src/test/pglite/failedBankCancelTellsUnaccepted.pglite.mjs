@@ -47,6 +47,10 @@ CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, helper_confi
 CREATE TABLE public.payout_transfers (id uuid primary key default gen_random_uuid(), job_id uuid, status text);
 CREATE TABLE public.dispute_settlement_claims (job_id uuid primary key, action text);
 CREATE TABLE public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid, job_id uuid, title text, message text, type text, link text, created_at timestamptz NOT NULL DEFAULT clock_timestamp());
+-- The money gate the offeree arm reads (Q2093), as 20261027185146_card_hold_at_post.sql defines it on prod.
+CREATE OR REPLACE FUNCTION public.job_payment_is_listed(p_payment_status text)
+RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = public, pg_temp
+AS $fn$ SELECT COALESCE(p_payment_status, '') = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text]); $fn$;
 `;
 
 async function world(applyNew) {

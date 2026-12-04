@@ -5115,6 +5115,9 @@ label[for].bg-card,
 .job-cat-label { padding-left: 1rem; padding-top: 0.75rem; }
 [data-activity-card] div.pt-6 { padding-top: 2.25rem !important; }
 [data-feed-card] .job-cat-label { padding-left: 0.875rem; }
+/* V-126 (audit 12-03): the card face's one details row (JobFaceMeta) starts flush with the title and sits on the
+   place, day and time's line; the global label padding above pushed the category 16px right and 12px down. */
+[data-job-face-meta] .job-cat-label { padding: 0; }
 
 /* T4 — iOS large titles that shrink into the bar on scroll
    (html.page-scrolled is set by src/lib/largeTitles.ts). */

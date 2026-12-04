@@ -109,7 +109,7 @@ export const CohortRetentionCard = ({
   monthLabel: (d: Date) => string;
 }) => (
   <AdminCard
-    title="Cohort Retention"
+    title="Cohort retention"
     subtitle="Of users who signed up in each month, how many had any job activity in the last 30 days."
   >
     <div className="space-y-2">

@@ -1,0 +1,392 @@
+{
+  "_about": "Social pages link cases (build spec L1, owner 12-03; no website box: owner Q3 no). Each case is run by src/lib/shops/links.test.ts against normalizeShopLink and by src/test/pglite/shopsSocialPages.pglite.mjs against public.shop_link_normalize, so the client and the SQL agree on every one. 'url' is the stored canonical link (null = box cleared); 'error' is the refusal code.",
+  "pass": [
+    {
+      "kind": "instagram",
+      "input": "@yourshop",
+      "url": "https://www.instagram.com/yourshop",
+      "note": "spec"
+    },
+    {
+      "kind": "instagram",
+      "input": "@tutienda",
+      "url": "https://www.instagram.com/tutienda",
+      "note": "spec"
+    },
+    {
+      "kind": "tiktok",
+      "input": "yourshop",
+      "url": "https://www.tiktok.com/@yourshop",
+      "note": "spec"
+    },
+    {
+      "kind": "facebook",
+      "input": "facebook.com/yourshop",
+      "url": "https://www.facebook.com/yourshop",
+      "note": "spec"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/profile.php?id=100089123456789",
+      "url": "https://www.facebook.com/profile.php?id=100089123456789",
+      "note": "spec: numeric id, no phone check"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/Name/100089123456789",
+      "url": "https://www.facebook.com/people/Name/100089123456789",
+      "note": "spec: people form"
+    },
+    {
+      "kind": "tiktok",
+      "input": "https://www.tiktok.com/@your.shop",
+      "url": "https://www.tiktok.com/@your.shop",
+      "note": "spec: the one '@' allowed"
+    },
+    {
+      "kind": "instagram",
+      "input": "@your.shop",
+      "url": "https://www.instagram.com/your.shop",
+      "note": "a handle with '@' may have dots"
+    },
+    {
+      "kind": "instagram",
+      "input": "yourshop",
+      "url": "https://www.instagram.com/yourshop"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://instagram.com/your.shop/",
+      "url": "https://www.instagram.com/your.shop",
+      "note": "trailing slash dropped"
+    },
+    {
+      "kind": "instagram",
+      "input": "  instagram.com/yourshop?igsh=abc123  ",
+      "url": "https://www.instagram.com/yourshop",
+      "note": "trimmed; share query dropped"
+    },
+    {
+      "kind": "tiktok",
+      "input": "@yourshop",
+      "url": "https://www.tiktok.com/@yourshop"
+    },
+    {
+      "kind": "tiktok",
+      "input": "tiktok.com/@yourshop/",
+      "url": "https://www.tiktok.com/@yourshop"
+    },
+    {
+      "kind": "facebook",
+      "input": "yourshop",
+      "url": "https://www.facebook.com/yourshop",
+      "note": "bare page name"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://m.facebook.com/your.shop-nola?ref=bookmarks",
+      "url": "https://www.facebook.com/your.shop-nola"
+    },
+    {
+      "kind": "facebook",
+      "input": "fb.com/profile.php?id=2255551234",
+      "url": "https://www.facebook.com/profile.php?id=2255551234",
+      "note": "a numeric id that looks like a phone is still an id"
+    },
+    {
+      "kind": "instagram",
+      "input": "",
+      "url": null,
+      "note": "empty clears"
+    },
+    {
+      "kind": "tiktok",
+      "input": " \t ",
+      "url": null,
+      "note": "blank clears"
+    },
+    {
+      "kind": "facebook",
+      "input": "@yourshop",
+      "url": "https://www.facebook.com/yourshop",
+      "note": "review 12-03: a Facebook name typed with '@' loses it, like the other boxes"
+    },
+    {
+      "kind": "facebook",
+      "input": "@your.shop",
+      "url": "https://www.facebook.com/your.shop",
+      "note": "a name with '@' may have dots"
+    }
+  ],
+  "refused": [
+    {
+      "kind": "instagram",
+      "input": "me@x.com",
+      "error": "link_has_email",
+      "note": "spec"
+    },
+    {
+      "kind": "instagram",
+      "input": "http://instagram.com/x",
+      "error": "link_https_only",
+      "note": "spec"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://linktr.ee/x",
+      "error": "link_hub",
+      "note": "spec"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://beacons.ai/x",
+      "error": "link_hub",
+      "note": "spec"
+    },
+    {
+      "kind": "tiktok",
+      "input": "https://wa.me/12255551234",
+      "error": "link_hub",
+      "note": "spec"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://cash.app/$yourshop",
+      "error": "link_hub"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://bit.ly/x",
+      "error": "link_shortener",
+      "note": "spec"
+    },
+    {
+      "kind": "instagram",
+      "input": "instagram.com/call2255551234",
+      "error": "link_has_phone",
+      "note": "spec"
+    },
+    {
+      "kind": "instagram",
+      "input": "192.168.1.1",
+      "error": "link_bad_instagram",
+      "note": "spec: an IP"
+    },
+    {
+      "kind": "instagram",
+      "input": "mailto:me@x.com",
+      "error": "link_has_email"
+    },
+    {
+      "kind": "facebook",
+      "input": "tel:2255551234",
+      "error": "link_bad_facebook",
+      "note": "other schemes fall to the box's own refusal"
+    },
+    {
+      "kind": "instagram",
+      "input": "javascript:alert(1)",
+      "error": "link_bad_instagram"
+    },
+    {
+      "kind": "tiktok",
+      "input": "data:text/html,hi",
+      "error": "link_bad_tiktok"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://user@instagram.com/x",
+      "error": "link_has_email",
+      "note": "an '@' left after the handle step"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.instagram.com/@yourshop",
+      "error": "link_bad_instagram",
+      "note": "an '@' opening an Instagram path is not an email; Instagram links have none"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://tinyurl.com/abc",
+      "error": "link_shortener"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.linktr.ee/yourshop",
+      "error": "link_hub",
+      "note": "subdomain of a hub"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://yourshop.carrd.co",
+      "error": "link_hub",
+      "note": "*.carrd.co"
+    },
+    {
+      "kind": "tiktok",
+      "input": "https://venmo.com/u/yourshop",
+      "error": "link_hub"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://paypal.me/yourshop",
+      "error": "link_hub"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://api.whatsapp.com/send?phone=12255551234",
+      "error": "link_hub"
+    },
+    {
+      "kind": "facebook",
+      "input": "facebook.com/225-555-1234",
+      "error": "link_has_phone",
+      "note": "phone-shaped page name"
+    },
+    {
+      "kind": "tiktok",
+      "input": "tiktok.com/@shop2255551234",
+      "error": "link_has_phone"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/Call-225.555.1234/100089123456789",
+      "error": "link_has_phone",
+      "note": "phone in the people name, not the id"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.instagram.com/p",
+      "error": "link_bad_instagram",
+      "note": "reserved word"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.instagram.com/explore",
+      "error": "link_bad_instagram",
+      "note": "reserved word"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.instagram.com/yourshop/reels",
+      "error": "link_bad_instagram",
+      "note": "two path parts"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://www.facebook.com/yourshop",
+      "error": "link_bad_instagram",
+      "note": "another site in the Instagram box"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/sharer.php?u=x",
+      "error": "link_bad_facebook"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/groups/123456",
+      "error": "link_bad_facebook"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/login",
+      "error": "link_bad_facebook"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/profile.php?id=12",
+      "error": "link_bad_facebook",
+      "note": "id too short"
+    },
+    {
+      "kind": "facebook",
+      "input": "facebook.com/abc",
+      "error": "link_bad_facebook",
+      "note": "page name under 5"
+    },
+    {
+      "kind": "tiktok",
+      "input": "https://www.tiktok.com/yourshop",
+      "error": "link_bad_tiktok",
+      "note": "no /@"
+    },
+    {
+      "kind": "tiktok",
+      "input": "@a",
+      "error": "link_bad_tiktok",
+      "note": "handle under 2"
+    },
+    {
+      "kind": "tiktok",
+      "input": "https://yourshop.com",
+      "error": "link_bad_tiktok",
+      "note": "a website in the TikTok box"
+    },
+    {
+      "kind": "instagram",
+      "input": "your.shop",
+      "error": "link_bad_instagram",
+      "note": "no '@' and a dot reads as a web address"
+    },
+    {
+      "kind": "instagram",
+      "input": "https://instagram.com:8443/x",
+      "error": "link_bad_instagram",
+      "note": "a port"
+    },
+    {
+      "kind": "instagram",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error": "link_too_long"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/@yourshop",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: an '@' opening the path is a bad Facebook link, not an email"
+    },
+    {
+      "kind": "instagram",
+      "input": "call_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "instagram",
+      "input": "@text_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "tiktok",
+      "input": "@call_225_555_1234",
+      "error": "link_has_phone",
+      "note": "review 12-03: '_' splits a phone in a handle"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/me%40gmail.com/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded email)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/225%2D555%2D1234/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded phone)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/225%20555%201234/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (an encoded phone with spaces)"
+    },
+    {
+      "kind": "facebook",
+      "input": "https://www.facebook.com/people/%32%32%35%35%35%35%31%32%33%34/100089123456789",
+      "error": "link_bad_facebook",
+      "note": "review 12-03: no '%' in a people name (every digit encoded)"
+    }
+  ]
+}

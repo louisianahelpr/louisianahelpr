@@ -12,7 +12,7 @@
  * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((j) => j.status === "open" && !neverPaid(j)) |     .filter((j) => j.status !== "completed" && !neverPaid(j))
  * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((j) => j.status === "open" && !neverPaid(j)) |     .filter((j) => j.status === "open")
  * @mutate src/pages/home/homeDashboard/homeActive.ts |     .filter((i) => i.status === "live") |     .filter(() => true)
- * @mutate src/pages/home/HomeDashboard.tsx |             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>} |             <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>
+ * @mutate src/pages/home/HomeDashboard.tsx |             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>} |             <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>
  * @mutate src/components/mobileNav/useRecentConversationsPreview.ts |     meta: { persist: false }, |
  */
 import { readFileSync } from "node:fs";
@@ -134,7 +134,7 @@ describe("Your active listings and jobs (owner polish 11-20)", () => {
     const block = document.querySelector("[data-home-active]") as HTMLElement;
     expect(block.textContent).toContain("Your active listings and jobs");
     expect(block.textContent).toContain("Open · 2 applicants");
-    expect(block.textContent).toContain("Open · waiting for applicants");
+    expect(block.textContent).toContain("No applicants yet"); // FTU-0075 (fix queue 12-03): one phrase with Needs you
     expect(block.textContent).toContain("$15");
     expect(screen.queryByText("See all")).toBeNull();
     fireEvent.click(screen.getByText("Chair"));
@@ -168,7 +168,7 @@ describe("Home loads the rows lazily, after the page settles", () => {
   it("a lazy chunk, never a static import, drawn only once pageSettled, under Coming up in the main column", () => {
     expect(home).not.toMatch(/^import .*HomeMoreRows/m);
     expect(home).toContain('lazy(() => loadModule(() => import("./homeDashboard/HomeMoreRows"))');
-    const at = home.indexOf("<HomeMoreRows user={user} from={summary.activeFrom} />");
+    const at = home.indexOf("<HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} />");
     expect(at).toBeGreaterThan(home.indexOf('<GroupSection title={t("home.comingUp")}>'));
     expect(at).toBeLessThan(home.indexOf("<section data-home-side"));
     expect(home.slice(at - 60, at)).toContain("{pageSettled && <Suspense fallback={null}>");

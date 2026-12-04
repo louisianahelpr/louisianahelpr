@@ -183,7 +183,7 @@ describe("FTU-0117: no win-back after the founder's last note", () => {
         { includes: "email, last_drip_at", result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null }] } },
       ],
     };
-    // No come-back claim in the last 20 hours (the base read); step 2 answered per test (eqOverrides on email_step).
+    // No come-back claim in the last 20 hours (the base read); step 2 answered per test (eqOverrides on email_step). As of 2026-12-03.
     scenario.reads.come_back_email_sends = { rows: [] };
   });
 

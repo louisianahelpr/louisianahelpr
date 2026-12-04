@@ -3,16 +3,15 @@
  * SHO-038: id="photos" is where ShopSetupCard's /shops/mine#photos link lands.
  */
 import { Button } from "@/components/ui/button";
+import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { shopPhotoUrl, type ShopPhotoKind } from "@/lib/shops/api";
 
 function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopPhotoKind; onPick: (k: ShopPhotoKind, f: File) => void; busy: boolean }) {
   return (
     <label className="inline-flex">
       <span className="sr-only">{label}</span>
-      <input
-        type="file"
+      <HiddenFileInput
         accept="image/*"
-        className="sr-only"
         disabled={busy}
         onChange={(e) => {
           const f = e.target.files?.[0];

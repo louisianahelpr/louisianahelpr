@@ -27,7 +27,7 @@ import { isConsentAcceptance, newUserContext, sessionFor, settle, SUPABASE_URL }
 
 const TITLE_VIEWS: [string, string][] = [
   ["support", "Support"], ["reports", "Reports"], ["disputes", "Disputes"],
-  ["stalled", "Stuck Jobs"], ["subscriptions", "Subscriptions"], ["people", "Users"],
+  ["stalled", "Stuck jobs"], ["subscriptions", "Subscriptions"], ["people", "Users"],
 ];
 
 async function adminPage(browser: Browser, request: APIRequestContext, width: number): Promise<{ page: Page; blocked: string[]; close: () => Promise<void> }> {
@@ -141,7 +141,7 @@ test("pills carry counts, and the nav badges, pills and Priority Alerts are one 
     const alerts = await page.evaluate(() => {
       const out: Record<string, number> = {};
       for (const b of document.querySelectorAll("button")) {
-        const m = /^(\d+)\s*(Active disputes|Open reports|Support tickets)/.exec((b.textContent ?? "").trim());
+        const m = /^(\d+)\s*(Open disputes|Open reports|Support tickets)/.exec((b.textContent ?? "").trim());
         if (m) out[m[2]] = Number(m[1]);
       }
       return out;
@@ -152,7 +152,7 @@ test("pills carry counts, and the nav badges, pills and Priority Alerts are one 
     expect(alerts["Support tickets"] ?? 0, ctx).toBe(support.Pending);
     expect(nav.rows.reports ?? 0, ctx).toBe(reports.New);
     expect(alerts["Open reports"] ?? 0, ctx).toBe(reports.New);
-    expect(nav.rows.disputes ?? 0, ctx).toBe(alerts["Active disputes"] ?? 0);
+    expect(nav.rows.disputes ?? 0, ctx).toBe(alerts["Open disputes"] ?? 0);
   } finally {
     await close();
   }

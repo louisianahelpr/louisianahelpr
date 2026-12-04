@@ -38,6 +38,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
     count: 1,
     why: "pre-hire itemised receipt (the apply sheet, and board 77 after applying); each line is shown, and the one-time first-payout fee comes off after",
   },
+  "src/lib/jobShareContent.ts": {
+    count: 1,
+    why: "pre-hire public share text (JOB-150): a stranger's quote at the guest rate, the same whole dollars as the link preview's shellTakeHomeDollars (browseShellCards.mjs), held equal by src/test/fixQueue1203/q4-06.test.tsx; no viewer tier or first-payout fee applies",
+  },
   "src/pages/jobs/appliedJobCard/CancellationFeePill.tsx": {
     count: 1,
     why: "net of a cancellation fee, not a job take-home",

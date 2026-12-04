@@ -29,8 +29,8 @@ export const enMoneyTiles = {
   "mt.pf.cameBack": "came back",
   "mt.pf.moreOne": ", and {n} more payout too",
   "mt.pf.moreMany": ", and {n} more payouts too",
-  "mt.pf.back": "It's back in your payout balance. Update your bank or card so it can be sent again.",
-  "mt.pf.update": "Update payout method",
+  "mt.pf.back": "It's back in your wallet. Update your bank or card so it can be sent again.",
+  "mt.pf.update": "Update payout account",
   "mt.pf.account_closed": "The bank account is closed.",
   "mt.pf.account_frozen": "The bank account is frozen.",
   "mt.pf.bank_account_restricted": "The bank account can't take this payout.",
@@ -41,6 +41,9 @@ export const enMoneyTiles = {
   "mt.pf.invalid_account_number": "The account number isn't right.",
   "mt.pf.invalid_currency": "The bank account can't take US dollars.",
   "mt.pf.no_account": "The bank couldn't find that account.",
+  // Fix queue 12-03 Q4-21 (V-083).
+  "mt.holdingFor": "We're holding this safely for {title}",
+  "mt.getsPaidAfter": "{name} gets paid after you confirm the job is done",
 } as const;
 
 addEnglish(enMoneyTiles);

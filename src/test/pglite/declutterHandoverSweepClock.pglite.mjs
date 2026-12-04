@@ -68,6 +68,8 @@ CREATE FUNCTION public.declutter_pickup_remind(p_user uuid, p_title text, p_body
 CREATE FUNCTION public.declutter_delivery_when(t timestamptz) RETURNS text LANGUAGE sql AS $$ SELECT 'tomorrow' $$;
 CREATE FUNCTION public.declutter_new_handover_code() RETURNS text LANGUAGE sql AS $$ SELECT '1234' $$;
 CREATE FUNCTION public.declutter_held_address_closed(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+-- Step (b)'s open-time check (20261203191532, DEC-158) has its own proof (declutterNoOpenTimesNoStrike.pglite.mjs).
+CREATE FUNCTION public.declutter_order_had_open_slot(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.is_test_subject(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('defect:' || c) $$;
 `);

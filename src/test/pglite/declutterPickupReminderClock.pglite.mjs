@@ -47,6 +47,19 @@ CREATE TABLE public.error_logs (severity text, message text, tags jsonb, context
 CREATE TABLE public.sent (user_id uuid, title text, body text);
 CREATE FUNCTION public.declutter_pickup_remind(p_user uuid, p_title text, p_body text, p_link text, p_other uuid)
 RETURNS void LANGUAGE sql AS $$ INSERT INTO public.sent VALUES (p_user, p_title, p_body) $$;
+-- 20261203175523 (Q1-06): the door place (DEC-159) and the quiet-porch staff alert (DEC-160) read these; their own
+-- proof is declutterDoorPlaceAndQuietPorch.pglite.mjs. Empty here: this proof reads the reminder windows only.
+ALTER TABLE public.declutter_orders ADD COLUMN buyer_id uuid, ADD COLUMN seller_id uuid, ADD COLUMN is_seed boolean DEFAULT false;
+ALTER TABLE public.declutter_bookings ADD COLUMN pickup_day date;
+CREATE TABLE public.declutter_order_porch_places (order_id int PRIMARY KEY, label text, address text);
+CREATE TABLE public.declutter_handovers (order_id int PRIMARY KEY, set_out_at timestamptz, picked_up_at timestamptz,
+  confirmed_at timestamptz, no_show_reported_at timestamptz, porch_quiet_alerted_at timestamptz);
+CREATE TABLE public.declutter_problems (order_id int, status text);
+CREATE TABLE public.user_roles (user_id uuid, role text);
+CREATE FUNCTION public.is_test_subject(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.declutter_pickup_anchor(s timestamptz, d date) RETURNS timestamptz LANGUAGE sql AS $$ SELECT s $$;
+CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
+RETURNS void LANGUAGE sql AS $$ INSERT INTO public.sent VALUES (p_user, p_title, p_message) $$;
 `);
 const { file, stmt } = newestFunction("declutter_pickup_reminder_sweep");
 const base = onFixedClock(stmt);

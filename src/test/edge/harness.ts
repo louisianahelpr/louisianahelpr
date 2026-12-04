@@ -164,6 +164,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/noticeEs.ts";`,
   );
 
+  // FTU-0747: `_shared/idCheckDoneNext.ts` has ZERO imports (it reads through the
+  // supabase client it is handed), so point at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/idCheckDoneNext\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/idCheckDoneNext.ts";`,
+  );
+
   // F466/F502: `_shared/strikeRule.ts` has ZERO imports (one wording constant), so
   // point at the REAL module.
   out = out.replace(

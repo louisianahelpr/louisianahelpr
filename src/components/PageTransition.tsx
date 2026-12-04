@@ -66,7 +66,9 @@ const PageTransition = ({ children, pageKey }: PageTransitionProps) => {
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // Only a primary pointer starting inside the left edge zone arms the
-    // gesture; anything else is the page's own input.
+    // gesture; anything else is the page's own input. FTU-1622: touch only, so a desktop mouse drag in the left
+    // margin (selecting a paragraph of Terms) never slides the page or goes Back.
+    if (e.pointerType !== "touch") return;
     if (reducedMotion || !e.isPrimary || e.button !== 0) return;
     if (e.clientX > EDGE_ZONE_PX) return;
     endGesture.current?.();

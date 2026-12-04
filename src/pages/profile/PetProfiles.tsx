@@ -23,6 +23,7 @@ import { PetRailRow } from "./petProfiles/PetRailRow";
 import { PetDetail } from "./petProfiles/PetDetail";
 import { fetchPetProfiles, petProfilesQueryKey } from "./petProfiles/petProfilesQuery";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
@@ -219,7 +220,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
               variant="inline"
               icon={PawPrint}
               title="No pets yet"
-              body="Add your pets' profiles so Helprs know their needs."
+              body={wordInLang("acct.pets.emptyBody", "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.")}
               action={
                 <Button variant="primary" onClick={openAddMobile}>
                   <Plus className="w-4 h-4 mr-1" /> Add a pet
@@ -309,7 +310,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                     variant="bare"
                     icon={PawPrint}
                     title="No pets yet"
-                    body="Add your first pet to get started."
+                    body={wordInLang("acct.pets.emptyBody", "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.")}
                     action={
                       <Button variant="primary" size="sm" onClick={openAddDesktop}>
                         <Plus className="w-4 h-4 mr-1" /> Add a pet

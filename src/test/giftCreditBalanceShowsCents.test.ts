@@ -20,7 +20,7 @@
  */
 // @mutate src/pages/profile/giftCards/CreditCard.tsx | ${formatPriceExact(Number(credit.amount))} | ${formatPrice(Number(credit.amount))}
 // @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | `$${formatPriceExact(amount!)}` | `$${formatPrice(amount!)}`
-// @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts | sent you a ${exactDollars(amountCents)} credit | sent you a $${(amountCents / 100).toFixed(0)} credit
+// @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts | sent you a ${exactDollars(amountCents)} gift card | sent you a $${(amountCents / 100).toFixed(0)} gift card
 // @mutate supabase/functions/_shared/giftCardEmail.ts |   const amount = exactDollars(opts.amountCents); |   const amount = `$${(opts.amountCents / 100).toFixed(0)}`;
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -414,7 +414,7 @@ const AdminSettings = () => {
 
       {/* Social Webhook URL */}
       <AdminCard
-        title="Social Webhook URL"
+        title="Social webhook URL"
         subtitle={`Where the Facebook Post Generator's "Send to Social" posts go for scheduling.`}
         contentClassName="space-y-4"
       >
@@ -461,7 +461,7 @@ const AdminSettings = () => {
           Owner, 2026-09-11: keep the groups, drop the outer card. */}
       <AdminCard
         surface="none"
-        title={<span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> Admin Users</span>}
+        title={<span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> Admin users</span>}
         subtitle={adminsLoading ? undefined : `${admins.length} ${admins.length === 1 ? "account holds" : "accounts hold"} the admin role`}
         action={
           <Button size="sm" onClick={() => { setShowAddDialog(true); setSearchQuery(""); setSearchResults([]); }}>

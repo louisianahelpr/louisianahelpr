@@ -94,7 +94,7 @@ export const enDeclBuy = {
   "dbuy.nx.onHold": "On hold until the problem is decided.",
   "dbuy.nx.checkIt": "You have it. Something wrong? Ask for a refund by {when}. After that the sale is final.",
   "dbuy.nx.yours": "Handed over. It's yours.",
-  "dbuy.nx.porchChosen": "Pickup {chosen} · porch",
+  "dbuy.nx.porchChosen": "Pickup {chosen} · porch. Wait for the porch photo before you go.",
   "dbuy.nx.porchOutFor": "The seller puts it out for {when} and posts a photo.",
   "dbuy.nx.porchOutDay": "The seller puts it out on your day and posts a photo.",
   "dbuy.nx.porchPick": "Pick it up from the porch, then tap I got it",
@@ -278,7 +278,7 @@ export const enDeclBuy = {
   "dhs.didntPickUp": "{Who} didn't pick up?",
   "dhs.didntShow": "{Who} didn't show?",
   "dhs.ns.firstMiss": "The first missed pickup: {who} can book one new time before the 7-day pickup deadline.",
-  "dhs.ns.secondFree": "A second miss cancels the claim, and your item goes back on sale.",
+  "dhs.ns.secondFree": "A second miss cancels this pickup, and your item is free to ask for again.",
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
@@ -295,12 +295,12 @@ export const enDeclBuy = {
   "dbk.changed": "Pickup time changed.",
   "dbk.move": "Move",
   "dbk.book": "Book",
-  "dbk.cancel": "Cancel",
+  "dbk.cancel": "Keep the current time",
   "dbk.pickup": "Pickup",
   "dbk.meeting": "Meeting",
   "dbk.remind": "We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time, and a second miss cancels the sale with a strike.",
-  "dbk.movedPickup": "You've already moved this pickup once. Message the other side if the time doesn't work.",
-  "dbk.movedMeet": "You've already moved this meeting once. Message the other side if the time doesn't work.",
+  "dbk.movedPickup": "You've already moved this pickup once. Message the seller if the time doesn't work.",
+  "dbk.movedMeet": "You've already moved this meeting once. Message the seller if the time doesn't work.",
   "dbk.movePickup": "Move the pickup",
   "dbk.moveMeet": "Move the meeting",
   "dbk.moveOnce": "Move it (you can do this once)",
@@ -313,7 +313,7 @@ export const enDeclBuy = {
   "dbk.addrFailed": "We couldn't load the pickup address.",
   "dbk.address": "Pickup address:",
   "dbk.differentAddresses": "These items are picked up at different addresses:",
-  "dbk.door": "Pickup at the door",
+  "dbk.door": "Before you meet",
   "dbk.daytime": "Pick a daytime slot.",
   "dbk.someoneHome": "Have someone home with you.",
   "dbk.bringSomeone": "Bring someone with you.",
@@ -410,6 +410,32 @@ export const enDeclBuy = {
   // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
   "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
   "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
+  // Fix queue 12-03 Q1-06 (DEC-156): a porch seller reports a missed pickup only after the porch photo is in.
+  "dns.porchPhotoFirst": "Post the porch photo when you put it out. Then, if the buyer doesn't come, you can say so here.",
+  // DEC-158 / FTU-1144: no time to book before the deadline. The buyer reports it; nothing is cancelled meanwhile.
+  "dbuy.time.noneOpen": "None of the seller's pickup times are open before your pickup deadline. Report it below and we'll sort it out. Nothing is cancelled and you get no strike while we look.",
+  // Fix queue 12-03 Q1-06 review (DEC-158 / FTU-1144): the seller is told the buyer can't book, with a way to fix it.
+  "dbk.sellerNoTimes": "The buyer can't book: none of your pickup times are open before {by}.",
+  "dbk.addPickupTime": "Add a pickup time",
+  "dbuy.pd.today": "Today",
+  "dbuy.pd.todayAt": "Today, {time}",
+  "dbuy.pd.todayUntil": "Today, until {time}",
+  "dbuy.pd.todayAnyTime": "Today, any time",
+  "dbuy.pd.slot": "Today, {start} to {end}",
+  "dbuy.pd.placeFailed": "We couldn't load the place. It's on the order below.",
+  // DEC-122: the cart's pay_until has passed (no new payment page starts after a line's hold + 10 minutes).
+  "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
+  // DEC-123: a gift card already set aside on this open order (its page charges what the gift left), offered picked.
+  "dbuy.gift.setAside": "Your {amount} gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.",
+  "dbuy.q4.dFindingBy": "Finding a Helpr to bring it. If nobody takes it by {when}, what you paid for delivery comes back and you pick it up at the seller's home instead.",
+  "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
+  "dbuy.q4.dDamaged": "Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.",
+  "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
+  // FTU-0830: the seller's card names the buyer (the buyer's card names the seller, dbk.movedPickup / dbk.movedMeet).
+  "dbk.movedPickupSeller": "You've already moved this pickup once. Message the buyer if the time doesn't work.",
+  "dbk.movedMeetSeller": "You've already moved this meeting once. Message the buyer if the time doesn't work.",
+  // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
+  "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
   // DEC-182: the seller's own move. The server refuses a time past the buyer's 7-day deadline (invalid_slot).
   "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
   "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
@@ -422,6 +448,8 @@ export const enDeclBuy = {
   // DEC-182 reviewer nit: on a Helpr pickup move the person to agree a time with is the Helpr, not the buyer.
   "dbk.noOwnTimesHelpr": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the Helpr to agree on a new time.",
   "dbk.noOwnTimesHelprBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the Helpr to agree on a new time.",
+  "dbuy.cancelled.nothing": "Nothing to pick up.",
+  "dbuy.nx.doorChosenHome": "Pickup {chosen} · seller's home",
 } as const;
 
 addEnglish(enDeclBuy);

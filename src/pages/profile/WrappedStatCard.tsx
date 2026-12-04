@@ -1,4 +1,5 @@
 import { statValueSize } from "@/lib/statValueSize";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // One stat tile of the Profile "Wrapped" tab, moved out of HelprWrapped.tsx
 // unchanged (Q806, god-component ratchet).
@@ -24,4 +25,23 @@ export const StatCard = ({ label, value, money = false }: StatCardProps) => (
       {label}
     </p>
   </div>
+);
+
+/** Fix queue 1203 V-434: the empty year's grayed preview, the same words the stat cards use (moved out of
+ *  HelprWrapped.tsx, god-component ratchet). The zeros are true: there is no activity this year yet. */
+const WRAPPED_PREVIEW: ReadonlyArray<readonly [string, string]> = [
+  ["acct.wrapped.jobsDone", "jobs done"],
+  ["acct.wrapped.people", "people worked with"],
+  ["acct.wrapped.earned", "earned"],
+];
+
+export const WrappedPreviewTiles = () => (
+  <>
+    {WRAPPED_PREVIEW.map(([key, english]) => (
+      <div key={key} className="rounded-ds-md border border-dashed border-border px-2 py-3 text-center">
+        <p className="text-ds-18 font-bold tabular-nums text-muted-foreground">0</p>
+        <p className="text-ds-12 text-muted-foreground">{wordInLang(key, english)}</p>
+      </div>
+    ))}
+  </>
 );

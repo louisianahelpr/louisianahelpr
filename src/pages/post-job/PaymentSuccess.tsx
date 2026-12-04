@@ -7,16 +7,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
 import { cardHoldSentence, readCardHoldLine, type CardHoldLine } from "@/lib/cardHoldRead";
 import { Button } from "@/components/ui/button";
-import {
-  Share2,
-  RotateCcw,
-  AlertTriangle,
-  Landmark,
-  Loader2,
-} from "lucide-react";
+import { Share2, RotateCcw } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
-import { InlineSuccessCheck } from "@/components/feedback/SuccessMoment";
+import { PaymentStateMark } from "./PaymentStateMark";
 import AuthShell from "@/components/auth/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
@@ -50,6 +44,7 @@ import { useTellPendingSetupLink } from "./useTellPendingSetupLink";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 
 /**
  * TRUTHFULNESS CONTRACT FOR THIS SCREEN
@@ -432,36 +427,7 @@ const PaymentSuccess = () => {
     // Audit 11-21 (L30): at 1440 the card sat on soft grey blobs while the phone page is white. A plain white page.
     <AuthShell hideBack hideHeader centerColumn maxWidth="md">
       <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
-        {/* The badge is a claim too — it only draws its checkmark when the
-            payment is confirmed held. Every other state gets an honest mark
-            (spinner while checking, alert once we know we don't know). */}
-        <div className="flex justify-center">
-          {isHeld ? (
-            <InlineSuccessCheck size={88} />
-          ) : confirmState === "checking" ? (
-            <Loader2
-              className="w-11 h-11 animate-spin"
-              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-              aria-hidden="true"
-            />
-          ) : confirmState === "bank_pending" ? (
-            // JOB-097: a bank payment on its way is not a problem, so no alert mark (the bank, as Posts shows it).
-            <Landmark
-              className="w-11 h-11"
-              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-              aria-hidden="true"
-              data-testid="payment-bank-pending-mark"
-            />
-          ) : (
-            // Olive, not rust (spec v2 §1.1: rust is money only). The words say
-            // what went wrong; the mark only says "look here".
-            <AlertTriangle
-              className="w-11 h-11"
-              style={{ color: "hsl(var(--bark))" }}
-              aria-hidden="true"
-            />
-          )}
-        </div>
+        <PaymentStateMark isHeld={isHeld} confirmState={confirmState} />
 
         <div className="space-y-2">
           {/* mt-2: the space-y-2 gap the hidden eyebrow span gave it, which

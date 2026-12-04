@@ -29,6 +29,8 @@ export interface AccountStatusEmailProps {
   greetingName: string
   /** Absolute, click-tracked destination for the CTA. */
   ctaUrl: string
+  /** FTU-0747: the button's words for that destination ("Open my posts" / "Open my jobs"); the default otherwise. */
+  ctaLabel?: string
   /** Open-rate beacon URL. Rendered outside the card so it cannot take layout space. */
   pixelUrl: string
 }
@@ -55,6 +57,7 @@ export const AccountStatusEmail = ({
   status,
   greetingName,
   ctaUrl,
+  ctaLabel,
   pixelUrl,
 }: AccountStatusEmailProps) => {
   const copy = COPY[status]
@@ -78,7 +81,7 @@ export const AccountStatusEmail = ({
         Declutter.
       </Text>
 
-      <BrandButton href={ctaUrl} label={copy.cta} widthPx={copy.ctaWidthPx} />
+      <BrandButton href={ctaUrl} label={ctaLabel ?? copy.cta} widthPx={copy.ctaWidthPx} />
     </BaseLayout>
   )
 }

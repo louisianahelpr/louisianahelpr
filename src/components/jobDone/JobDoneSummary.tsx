@@ -21,6 +21,8 @@ import { paidWaitsOnBankLine, useHelprPayoutWaitsOnBank } from "@/hooks/useHelpr
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
+import { firstNameOr, capitalizeFirst } from "@/lib/firstNameOr";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The top of the Job done screen (boards 35 poster / 36 Helpr), under the
@@ -131,7 +133,9 @@ export function JobDoneSummary({
   if (!job) return children ? <div className="space-y-3 min-w-0"><Fragment key="review">{children}</Fragment></div> : null;
 
   const released = job.status === "completed" && RELEASED.has(job.payment_status ?? "");
-  const firstName = otherName.split(" ")[0] || otherName;
+  // FTU-0425: an unknown name ("") reads "your Helpr" / "them", never a first word of a phrase.
+  const named = otherName.trim().length > 0;
+  const firstName = firstNameOr(otherName, side === "poster" ? wordInLang("jdn.yourHelpr", "your Helpr") : wordInLang("jdn.them", "them"));
   const photos = [
     before ? { label: "Before", src: beforeSrc } : null,
     after ? { label: "After", src: afterSrc } : null,
@@ -140,7 +144,7 @@ export function JobDoneSummary({
   return (
     <div className="space-y-3 min-w-0">
       <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        {side === "poster" ? `${job.title} · ${otherName}` : `${job.title} · for ${otherName}`}
+        {!named ? job.title : side === "poster" ? `${job.title} · ${otherName}` : `${job.title} · for ${otherName}`}
       </p>
 
       {photos.length > 0 && (
@@ -190,12 +194,12 @@ export function JobDoneSummary({
           </div>
           <p className="font-sans text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {job.payment_status === "released"
-              ? (job.is_group_job ? "It's on its way to their banks." : waitsOnBank ? paidWaitsOnBankLine(waitsOnBank.firstName || firstName) : "It's on its way to their bank.")
+              ? (job.is_group_job ? "It's on its way to their banks." : waitsOnBank ? paidWaitsOnBankLine(waitsOnBank.firstName || (named ? firstName : null)) : "It's on its way to their bank.")
               : waitsOnBank && !job.is_group_job
-                ? t("jw.payout.posterWaitsOnBank", { name: waitsOnBank.firstName || firstName })
+                ? t("jw.payout.posterWaitsOnBank", { name: capitalizeFirst(waitsOnBank.firstName || firstName) })
               : job.payout_scheduled_at
-                ? `${job.is_group_job ? "Your crew's" : `${firstName}'s`} pay is scheduled to go out ${formatPayoutTime(job.payout_scheduled_at)}.`
-                : `${job.is_group_job ? "Your crew's" : `${firstName}'s`} pay goes out with the next payout.`}
+                ? `${job.is_group_job ? "Your crew's" : `${capitalizeFirst(firstName)}'s`} pay is scheduled to go out ${formatPayoutTime(job.payout_scheduled_at)}.`
+                : `${job.is_group_job ? "Your crew's" : `${capitalizeFirst(firstName)}'s`} pay goes out with the next payout.`}
           </p>
         </div>
       )}
@@ -211,7 +215,7 @@ export function JobDoneSummary({
       {/* Area 11b M4: the review card (children) comes right after the job and its money note, so the rating is the
           first thing to do; "Book <Helpr> again" waits under it instead of standing between the poster and the stars. */}
       <Fragment key="review">{children}</Fragment>
-      {side === "poster" && !job.is_group_job && job.helper_id && (
+      {side === "poster" && !job.is_group_job && job.helper_id && named && (
         // Board 185: hire the same Helpr again, for any job. A blank post
         // sent to this Helpr first as a direct offer (the saved-Helpr card's
         // path); owner 2026-10-25: not prefilled from this job, since the

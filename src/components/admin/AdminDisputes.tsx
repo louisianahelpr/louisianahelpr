@@ -530,7 +530,7 @@ const AdminDisputes = () => {
           it IS the card. */}
       <AdminCard
         surface="none"
-        title={filter === "open" ? "Open Queue" : "Decided"}
+        title={filter === "open" ? "Open queue" : "Decided"}
         subtitle={
           list.length === 0
             ? undefined

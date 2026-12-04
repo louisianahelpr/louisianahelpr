@@ -7,9 +7,9 @@
  * Reads the EFFECTIVE definition. Backend proof: src/test/pglite/declutterReservedNoticeSaysWhoAccepted.pglite.mjs
  * (3x; 8 FAIL without the migration; 3 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('You accepted |       CASE WHEN false THEN\n        format('You accepted
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('%s accepted your %s price |       CASE WHEN false THEN\n        format('%s accepted your %s price
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |        WHERE e.offer_id = p_offer_id AND e.action = 'accept' ORDER BY |        WHERE e.offer_id = p_offer_id AND e.action = 'offer' ORDER BY
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('You accepted |       CASE WHEN false THEN\n        format('You accepted
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('%s accepted your %s price |       CASE WHEN false THEN\n        format('%s accepted your %s price
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |        WHERE e.offer_id = p_offer_id AND e.action = 'accept' ORDER BY |        WHERE e.offer_id = p_offer_id AND e.action = 'offer' ORDER BY
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -21,7 +21,8 @@ const take = blankSqlComments(defs.get("declutter_take_item")?.stmt ?? "").repla
 describe("take_item: each side reads who accepted", () => {
   it("reads the newest definition (floor)", () => {
     expect(take.length).toBeGreaterThan(3000);
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261112023602_declutter_reserved_notice_says_who_accepted\.sql$/);
+    // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261203173255_declutter_checkout_offer_fixes\.sql$/);
   });
 
   it("who accepted comes from the offer's accept event", () => {

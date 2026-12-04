@@ -218,7 +218,8 @@ describe("Q4-14 complete profile", () => {
     await claimPendingReferral(t);
     expect(rpcMock).toHaveBeenCalledWith("claim_my_referral_code", { p_code: "FUHNW3" });
     expect(localStorage.getItem(PENDING_REF_KEY)).toBeNull();
-    expect(toastFn.success).toHaveBeenCalledWith(enScreens["profileGate.referralAdded"]);
+    expect(toastFn).toHaveBeenCalledWith(enScreens["profileGate.referralAdded"]);
+    expect(toastFn.success, "toast.success renders nothing (toastPolicy)").not.toHaveBeenCalled();
 
     localStorage.setItem(PENDING_REF_KEY, "NOPE12");
     rpcMock.mockResolvedValueOnce({ data: "no_such_code", error: null });

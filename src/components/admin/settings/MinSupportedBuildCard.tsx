@@ -20,7 +20,7 @@ export function MinSupportedBuildCard({
 }) {
   return (
     <AdminCard
-      title={<span className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> Minimum Supported Build</span>}
+      title={<span className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> Minimum supported build</span>}
       subtitle={
         <>
           {/* ENFORCED as of 2026-09-01. This copy said "nothing enforces it
@@ -50,7 +50,7 @@ export function MinSupportedBuildCard({
                   and lands on a backgrounded install when it next comes to
                   the foreground — not only on a cold start. */}
           Blocks native installs older than this build with an{" "}
-          <strong className="text-foreground">“Update Helpr to continue”</strong> screen —
+          <strong className="text-foreground">“Update Louisiana Helpr to continue”</strong> screen —
           the one lever that works while a bad build is stuck in App Review. Takes
           effect within a minute on running apps.{" "}
           <code className="text-foreground">0</code> is the off value.

@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { formatTimestamp } from "@/lib/format";
 import { reviewTagLabel } from "@/lib/declutter/reviewTags";
 import type { ProfileReview } from "@/hooks/useProfileTabData";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -67,6 +70,10 @@ interface AboutYouRow {
   tags: string[];
   /** The Declutter review's id, for Report (job rows: none). */
   declutterReviewId?: string;
+  /** JOB-375: the job review's id, for Report ('review') and Reply (respond_to_review). Declutter rows: none. */
+  jobReviewId?: string;
+  /** The member's public reply to a job review, if any. */
+  responseText?: string | null;
 }
 
 const RELATION: Record<AboutYouSide, string> = {
@@ -92,6 +99,8 @@ export function aboutYouRows(jobs: ProfileReview[], declutter: DeclutterReviewAb
       relation: r.side ? RELATION[r.side] : null,
       about: r.jobTitle,
       tags: [],
+      jobReviewId: r.id,
+      responseText: r.responseText,
     })),
     ...declutter.map((r) => {
       // reviewer_side 'buyer' = a buyer reviewed this member, who sold.
@@ -162,6 +171,75 @@ export function AboutYouChips({
   );
 }
 
+/**
+ * JOB-375 / FTU-0429 (audit 12-03): a job review about you can be answered in public (respond_to_review, the same
+ * RPC and 500-character limit as the public profile's ReviewsSection) right here, where a member reads it.
+ */
+function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: string | null }) {
+  const [reply, setReply] = useState<string | null>(initial && initial.trim() ? initial : null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    const text = draft.trim();
+    if (!text) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc("respond_to_review", { _review_id: reviewId, _response_text: text });
+      if (error) {
+        toast.error(wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
+        return;
+      }
+      setReply(text);
+      setEditing(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="space-y-2">
+      {reply && !editing && (
+        <div className="pt-2 border-t border-[hsl(var(--bark)/0.10)]" data-review-reply="">
+          <p className="font-sans font-semibold text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{wordInLang("jdn.yourReply", "Your reply")}</p>
+          <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--ink-deep))" }}>{reply}</p>
+        </div>
+      )}
+      {editing ? (
+        <div className="space-y-2">
+          <Textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label={wordInLang("jdn.replyAria", "Write a public reply")}
+            maxLength={500}
+            rows={3}
+            className="w-full text-ds-13 font-sans resize-none"
+          />
+          <div className="flex gap-2">
+            <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
+              {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
+              {wordInLang("jdn.cancel", "Cancel")}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="px-0 font-sans text-ds-13 font-semibold"
+          style={{ color: "hsl(var(--bark))" }}
+          onClick={() => { setDraft(reply ?? ""); setEditing(true); }}
+          data-review-reply-button=""
+        >
+          {reply ? wordInLang("jdn.editReply", "Edit reply") : wordInLang("jdn.reply", "Reply")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
   const [reporting, setReporting] = useState(false);
   return (
@@ -195,6 +273,21 @@ export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
         <p className="font-sans text-ds-12 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           {row.about}
         </p>
+      )}
+      {row.jobReviewId && (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <JobReviewReply reviewId={row.jobReviewId} initial={row.responseText ?? null} />
+          </div>
+          <Button type="button" variant="ghost" size="sm" className="pl-4 pr-0 font-sans text-ds-13 font-normal" style={{ color: "hsl(var(--olivewood) / 0.8)" }} onClick={() => setReporting(true)} data-report="review">
+            {wordInLang("jdn.report", "Report")}
+          </Button>
+        </div>
+      )}
+      {reporting && row.jobReviewId && (
+        <Suspense fallback={null}>
+          <ReportDialog open onClose={() => setReporting(false)} reportedType="review" reportedId={row.jobReviewId} />
+        </Suspense>
       )}
       {row.declutterReviewId && (
         <div className="flex justify-end">

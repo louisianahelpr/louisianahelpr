@@ -90,7 +90,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
 
   it("control: signed in, the same step reviews and pays as before", () => {
     const { finishAsGuest, handleReview } = renderLastStep(false);
-    fireEvent.click(screen.getByRole("button", { name: /Review, then pay/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Review your post/ }));
     expect(handleReview).toHaveBeenCalledTimes(1);
     expect(finishAsGuest).not.toHaveBeenCalled();
   });

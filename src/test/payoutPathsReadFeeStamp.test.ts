@@ -220,6 +220,7 @@ describe("payout paths read the jobs fee-model stamp (F3)", () => {
     const MEASURED_LISTS = [
       "src/boot/guestJobsPrefetch.ts",
       "src/boot/jobsPrefetch.ts", // B43 (11-03): the signed-in /jobs entry prefetch reads the same feed columns
+      "src/components/CompletionPrompts.tsx", // JOB-302 / FTU-0085 (12-03): the Helpr's "More jobs" rows show the take-home price
       "src/components/admin/AdminDisputes.tsx",
       "src/components/admin/AdminDisputes.tsx",
       "src/components/admin/AdminDisputes.tsx",

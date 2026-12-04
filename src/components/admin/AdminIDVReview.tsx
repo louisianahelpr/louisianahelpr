@@ -243,7 +243,7 @@ const AdminIDVReview = () => {
   return (
     <AdminViewShell>
       <AdminCard
-        title="Pending Identity Reviews"
+        title="Pending identity reviews"
         subtitle="Helprs Stripe billed and could not verify. Approving grants access as an Admin Verified account — it does not claim Stripe passed them."
         action={
           waiting > 0 ? (

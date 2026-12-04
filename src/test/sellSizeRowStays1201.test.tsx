@@ -65,7 +65,7 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
   it("the seller picked Large: the row stays and shows it, so it can be changed", () => {
     const { container } = mount(true, false);
     expect(sizeRow(container)).not.toBeNull();
-    expect(container.textContent).toContain("Large: needs a truck");
+    expect(container.textContent).toContain("Large (needs a truck)");
   });
 
   it("the photo tool answered the size and the seller never picked: no row", () => {

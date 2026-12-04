@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { APP_STORE_URL, APP_STORE_LISTING_LIVE } from "@/lib/appStore";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * ForceUpdateGate — "Update Helpr to continue", the one lever that works while
@@ -40,6 +41,7 @@ import { useVersionCheck } from "@/hooks/useVersionCheck";
  */
 export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
   const check = useVersionCheck();
+  const { t } = useLanguage();
 
   // `checking` renders the app. The gate must never be the reason a launch
   // feels slow, and it must never flash a block screen at someone who turns
@@ -51,10 +53,11 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
   // The numbers a user reads out to support. "build": the operator raised
   // min_supported_build. "compat": a migration narrowed what this bundle reads
   // (client_compat_floor, src/lib/clientCompat.ts).
-  const diagnosis =
-    reason === "compat" && compat
-      ? `Build ${installedBuild ?? "unknown"} · data version ${compat.epoch}, requires ${compat.floor}`
-      : `Installed build ${installedBuild ?? "unknown"} · requires ${requiredBuild}`;
+  // FTU-1583: one plain line for both reasons; "data version" meant nothing to
+  // a member. The compat detail stays in the support email body below.
+  const diagnosis = t("update.diagnosis", { build: installedBuild ?? t("update.unknownBuild") });
+  // FTU-1582: the dark-iron H vanishes on charcoal, as #boot-loader knows.
+  const darkTheme = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
 
   const supportSubject = encodeURIComponent("Helpr update required");
   const supportBody = encodeURIComponent(
@@ -99,13 +102,13 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
           {/* The real Helpr mark, same asset the lock and the splash use, so a
               user who lands here still recognises the app they opened. */}
           <img
-            src="/helpr-splash-icon.png"
+            src={darkTheme ? "/boot-h-dark.webp" : "/helpr-splash-icon.png"}
             alt=""
             aria-hidden
             className="h-16 w-16 object-contain"
           />
           <h1 id="force-update-title" className="text-page-title mt-4">
-            Update Helpr to continue
+            {t("update.title")}
           </h1>
           <p
             className="mt-2 max-w-[32ch] font-sans text-ds-13"
@@ -117,7 +120,7 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
                 be told to use an app they never installed (audit NL-05,
                 2026-11-23). Nothing in the app can tell a TestFlight install
                 from a store install, so there is one message, for the store. */}
-            This version of Louisiana Helpr is no longer supported. Install the latest update from the App Store and you’ll pick up right where you left off.
+            {t("update.body")}
           </p>
         </div>
 
@@ -131,7 +134,7 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
           {APP_STORE_LISTING_LIVE && (
             <Button variant="primary" className="w-full" asChild>
               <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
-                Update on the App Store
+                {t("update.cta")}
               </a>
             </Button>
           )}
@@ -140,7 +143,7 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
             className="text-center font-sans text-ds-12"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            Can’t update?{" "}
+            {t("update.cantUpdate")}{" "}
             <a
               href={`mailto:admin@louisianahelpr.com?subject=${supportSubject}&body=${supportBody}`}
               className="underline underline-offset-2 transition-colors hover:opacity-80"

@@ -23,7 +23,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | becameEnabled = nowEnabled && !wasEnabled; | becameEnabled = nowEnabled;
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | if (becameEnabled) { | if (nowEnabled) {
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | let becameEnabled = false; | let becameEnabled = nowEnabled && !wasEnabled;
- * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | } else if (!nowEnabled && account.requirements | } else if (account.requirements
+ * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | } else if (\n    !nowEnabled && | } else if (\n
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | if (current?.stripe_account_id !== account.id) { | if (true) {
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | throw new Error(`Cached payout flags for | return; throw new Error(`Cached payout flags for
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | if (isUnusableConnectAccountError(err)) {\n      // The account is gone | if (true) {\n      // The account is gone

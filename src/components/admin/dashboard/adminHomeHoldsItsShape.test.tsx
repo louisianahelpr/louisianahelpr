@@ -59,7 +59,7 @@ describe("the admin dashboard holds its shape while it loads (Admin CLS)", () =>
   it("holds one Priority Alerts row while the counts are out", () => {
     const { unmount } = home({ statsLoading: true, alertsPending: true, seriousAlerts: undefined });
     expect(screen.getByTestId("priority-alerts-reserved")).toBeTruthy();
-    expect(screen.getByText("Priority Alerts")).toBeTruthy();
+    expect(screen.getByText("Priority alerts")).toBeTruthy();
     unmount();
   });
 
@@ -70,7 +70,7 @@ describe("the admin dashboard holds its shape while it loads (Admin CLS)", () =>
     a.unmount();
     const b = home({ statsLoading: false, alertsPending: false, seriousAlerts: 0 });
     expect(screen.queryByTestId("priority-alerts-reserved")).toBeNull();
-    expect(screen.getByText("Priority Alerts")).toBeTruthy();
+    expect(screen.getByText("Priority alerts")).toBeTruthy();
     expect(screen.getByTestId("priority-alerts-none").textContent).toBe("No priority alerts right now");
     b.unmount();
   });

@@ -19,7 +19,7 @@
  * the mocked harness (2026-11-02, 375): every label's scrollWidth <= its
  * clientWidth.
  */
-// @mutate src/components/admin/AdminIDVReview.tsx | title="Pending Identity Reviews" | title="Identity Review"
+// @mutate src/components/admin/AdminIDVReview.tsx | title="Pending identity reviews" | title="Identity Review"
 // @mutate src/components/admin/AdminIDVReview.tsx | className="flex-1 min-w-max"\n                      disabled={busy === r.user_id \|\| bulkRunning}\n                      onClick={() => {\n                        setConfirming({ row: r, decision: "request_id_reupload" }); | className="flex-1 min-w-[8rem]"\n                      disabled={busy === r.user_id \|\| bulkRunning}\n                      onClick={() => {\n                        setConfirming({ row: r, decision: "request_id_reupload" });
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

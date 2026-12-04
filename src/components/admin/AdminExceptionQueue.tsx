@@ -239,7 +239,7 @@ const ExceptionQueueInner = () => {
           above an untitled list. They describe the queue, so they become its
           card's subtitle and header action. */}
       <AdminCard
-        title="Open Exceptions"
+        title="Open exceptions"
         subtitle="Verification cases flagged for manual review — adverse actions, name mismatches, boards with no API."
         action={
           rows.length > 0 ? (

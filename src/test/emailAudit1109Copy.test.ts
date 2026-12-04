@@ -170,7 +170,7 @@ describe("email copy, owner's message review 11-09", () => {
     expect(day7).toContain('label="Open Louisiana Helpr"');
     expect(day7).not.toMatch(/Helprs who get rebooked|platform|Start Now/);
     const fn = blankComments(readFileSync(join(ROOT, "supabase/functions/engagement-automations/index.ts"), "utf8"));
-    expect(fn).toContain("subject: 'Four tips from neighbors who use Helpr a lot',");
+    expect(fn).toContain("subject: 'Four tips for your first job or sale',"); // FTU-0131 retitled it
     const gift = T("gift-card.tsx");
     expect(gift).toContain("{donorFirstName(donorName)} wants to help you get something done.");
     expect(gift).toContain("and on Declutter buys.");

@@ -54,7 +54,7 @@ export const HOMES_OPENS_SOON_BODY = "Homes opens here soon. Until then, hire he
  * shared Browse empty state (the Shops Q2005 screen), never the bare 404. It says "Coming soon", the word the menu, the
  * Create sheet and Settings use (owner's UI audit 11-09, F139; it said "Opens soon").
  */
-function HomesOpensSoon() {
+export function HomesOpensSoon() {
   // FTU-0898: no "+ Add a property" in the bar: for a member Homes is closed to it only reloaded this screen.
   return (
     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}>

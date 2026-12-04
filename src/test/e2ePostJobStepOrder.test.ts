@@ -7,9 +7,9 @@ import { blankComments } from "./helpers/blankNonCode";
  * BEFORE the budget (FormStep page 3 = "where", page 4 = "price"), but e2e/journeys/postJobForm.ts still filled the
  * budget first, so every leg that posts waited 20 s for "What will you pay?" while "When and where?" was showing.
  * The e2e driver must walk the screens in the app's order: When and where, its Continue, then the budget, whose
- * screen carries "Review, then pay".
+ * screen carries "Review your post".
  */
-// @mutate e2e/journeys/postJobForm.ts |   await next.click();\n  return fillBudget(page, dollars); |   return page.getByRole("button", { name: /Review, then pay/ });
+// @mutate e2e/journeys/postJobForm.ts |   await next.click();\n  return fillBudget(page, dollars); |   return page.getByRole("button", { name: /Review your post/ });
 // @mutate src/pages/post-job/FormStep.tsx | <div data-form-page="3" hidden={page !== 3} className="space-y-section"> | <div data-form-page="5" hidden={page !== 5} className="space-y-section">
 const driver = blankComments(readFileSync("e2e/journeys/postJobForm.ts", "utf8"));
 const form = blankComments(readFileSync("src/pages/post-job/FormStep.tsx", "utf8"));
@@ -33,10 +33,10 @@ describe("the e2e post-a-job driver walks the form in the app's order", () => {
     const logistics = body(driver, "fillLogistics");
     expect(logistics).toMatch(/name: "Continue", exact: true[\s\S]*\.click\(\);\s*return fillBudget\(page, dollars\);/);
   });
-  it("fillBudget waits for the budget screen and returns Review, then pay", () => {
+  it("fillBudget waits for the budget screen and returns Review your post", () => {
     const budget = body(driver, "fillBudget");
     expect(budget).toMatch(/What will you pay\?/);
-    expect(budget).toMatch(/Review, then pay/);
+    expect(budget).toMatch(/Review your post/);
     expect(budget).not.toMatch(/\.click\(\)/);
   });
 });

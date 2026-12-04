@@ -18,8 +18,7 @@ import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
 import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
-import { taxedWork } from "./taxedWorkLabel";
-import { wordInLang } from "@/lib/i18n/inLang";
+import { taxedWork, taxNoteWords } from "./taxedWorkLabel";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
 import { HelprActivityNote } from "./HelprActivityNote";
@@ -180,13 +179,8 @@ export function CheckoutStep({
   const taxedFee = taxableLine ? customerFeeAmount : 0;
   const taxedAmount = budgetNum + taxedUrgent + taxedFee;
   const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(budgetNum, category, zipCode, taxKind, taxedUrgent, taxedFee);
-  // J3: the tax note names what is taxed, from the SAME taxedAmount the quote is asked for.
-  // JOB-094: the note and what it names are dictionary words, so a Spanish reader gets them in Spanish.
-  const taxedWhat = tr(taxedUrgent > 0
-    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
-    : (taxableLine && customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount: formatPriceExact(taxedAmount) });
-  const taxedSubject = tr(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
-  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
+  // J3 + JOB-094: the tax note's words (taxNoteWords), from the SAME taxedAmount the quote is asked for.
+  const { taxedWhat, taxedSubject, taxedWorkWords } = taxNoteWords(taxed, category, taxedUrgent, taxedFee, taxableLine && customerFeeAmount > 0, formatPriceExact(taxedAmount));
   // Sales tax, resolved ONCE. Both the summary card at the top of the screen
   // and the payment breakdown at the bottom read this — the two used to be
   // computed independently (summary showed `totalCharge`, breakdown added an
@@ -450,7 +444,8 @@ export function CheckoutStep({
             <div data-testid="checkout-total-notes">
               <CheckoutBudgetLine budgetNum={budgetNum} totalWithTax={budgetNum} hasGift={false} giftAppliedAmount={0}
                 isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0}
-                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine} />
+                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine}
+                visitTotal={budgetNum + customerFeeAmount + (salesTax ?? 0)} />
             </div>
           )}
           {/* Escrow was explained FIVE times on this one screen: this pill and

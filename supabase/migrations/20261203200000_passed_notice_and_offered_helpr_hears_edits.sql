@@ -172,9 +172,9 @@ BEGIN
       -- so "They went with someone else" was false. Say who passed; keep "went with someone else" only once a
       -- Helpr holds the job.
       IF job_helper IS NULL THEN
-        SELECT public.member_display_name(p.full_name, 'The poster') INTO v_poster
+        SELECT public.member_display_name(p.full_name, 'The person who posted this job') INTO v_poster
           FROM public.profiles p WHERE p.user_id = job_owner;
-        v_message := COALESCE(v_poster, 'The poster') || ' passed on your application for "' || COALESCE(job_title, 'this job') || '"';
+        v_message := COALESCE(v_poster, 'The person who posted this job') || ' passed on your application for "' || COALESCE(job_title, 'this job') || '"';
       ELSE
         v_message := 'They went with someone else for "' || COALESCE(job_title, 'this job') || '"';
       END IF;

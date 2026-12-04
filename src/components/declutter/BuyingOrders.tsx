@@ -22,6 +22,7 @@ import { fetchSellerDeliveryBooking, slotLabel, type SellerDeliveryBooking } fro
 import { fetchTaskView, type TaskView } from "@/lib/helprTasks/api";
 import { fetchMyShipTracking, shipByWords, shipTrackingKey, trackingStatusWords, type ShipTracking } from "@/lib/declutter/shipOrder";
 import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
+import { deliveryHeadStep } from "@/lib/declutter/deliveryHeadStep";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -185,7 +186,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
     case "pickup_home":
       if (at === 0) return you(t("dbuy.act.bookPickup"), by);
       if (at === 1 && f.sellerConfirmed) return sellerSays();
-      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosen", { chosen }));
+      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosenHome", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.doorPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.pickupBookedFor", { when }) : t("dbuy.nx.pickupBooked"));
       return info(t("dbuy.nx.pickedUp"));
     case "meetup":
@@ -421,6 +422,9 @@ export function useBuyingTracker(): BuyingTracker {
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
+    // FTU-1163: a Helpr delivery under way says in the head what only its panel used to say.
+    const headDetail = o.handover === "delivery" && !facts.cancelled && !noShow && !facts.problem && !facts.done ? deliveryHeadStep(task) : null, shown = views.get(o.orderId);
+    if (headDetail && shown) shown.next = headDetail;
   }
   const checkouts = openCheckouts(lines, Date.now());
   counts.needs_you = homeRows.length;
@@ -501,6 +505,8 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
+      {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
+      {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>

@@ -296,6 +296,10 @@ export const enScreens = {
   "profileGate.referralAdded": "Referral code added. You and your friend each get $5 once you've both finished a job or a Declutter sale or purchase.", // FTU-0110
   "profileGate.referralNoSuchCode": "We couldn't find your friend's referral code. Check it with them and add it on the Referrals page.", // FTU-0110
   "profileGate.referralOwnCode": "That's your own referral code. Share it with friends instead.", // FTU-0110
+  // JOB-546: the empty inbox names both sides and how a chat really starts.
+  "chat.emptyBody": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here.",
+  "chat.emptyBodyDeclutter": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here. Chats about Declutter items show up here too.",
+  "chat.postJob": "Post a job",
 } as const;
 
 addEnglish(enScreens);

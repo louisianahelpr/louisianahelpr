@@ -21,6 +21,10 @@ export const enPushAsk = {
   "pushAsk.app.title": "Get the app for notifications",
   "pushAsk.app.line": "On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.",
   "pushAsk.app.cta": "Get the app",
+  "pushAsk.online.title": "Want a ping when a delivery near you is posted?",
+  "pushAsk.online.body": "We'll let you know the moment one comes in while you're online. Change it any time in Settings.",
+  "pushAsk.delivery.title": "Want a ping about this delivery?",
+  "pushAsk.delivery.body": "We'll let you know if the pickup time changes or the seller messages you. Change it any time in Settings.",
 } as const;
 
 addEnglish(enPushAsk);

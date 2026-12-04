@@ -28,6 +28,9 @@ export interface GiftCardEmailOpts {
   claimToken: string;
   /** The gift_cards row's expires_at (ISO); the email tells the recipient the day (F497). Null: no expiry line. */
   expiresAt?: string | null;
+  /** FTU-1350: gift_cards.occasion / design_id, what the sender picked. Null: no band. */
+  occasion?: string | null;
+  designId?: string | null;
 }
 
 /**
@@ -70,10 +73,13 @@ async function renderGiftCardEmail(
       claimUrl,
       note: note || null,
       expiresOn,
+      occasion: opts.occasion ?? null,
+      designId: opts.designId ?? null,
     }),
   );
 
-  return { html, text, subject: `${donorSafe} sent you a ${amount} Helpr credit` };
+  // FTU-0569 / FTU-1348: the full brand name and the one noun the app uses ("gift card").
+  return { html, text, subject: `${donorSafe} sent you a ${amount} Louisiana Helpr gift card` };
 }
 
 /**
@@ -85,8 +91,9 @@ async function renderGiftCardEmail(
  *
  * This used to call `sendWithResend` directly: one synchronous shot from inside
  * the Stripe webhook, with NO retry, NO `email_send_log` row, and — because
- * there is no resend path anywhere in the codebase and no admin gift surface —
- * no way to ever try again. The only trace of a failure was a `logStep` line.
+ * there was no resend path then and no admin gift surface —
+ * no way to ever try again. (Since FTU-0680 the donor can resend an unclaimed
+ * gift once an hour: the claim-gift-card "resend" action.) The only trace of a failure was a `logStep` line.
  *
  * That matters more here than almost anywhere else in the product. The headline
  * use of this feature is gifting somebody who does NOT have an account yet, and

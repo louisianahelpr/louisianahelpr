@@ -218,7 +218,7 @@ const AdminExport = () => {
   return (
     <AdminViewShell>
       <AdminCard
-        title="Data Exports"
+        title="Data exports"
         subtitle="Platform data as CSV files for reporting, accounting, and compliance."
         contentClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
       >

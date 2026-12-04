@@ -39,6 +39,7 @@
  * @mutate src/lib/messagingLockout.ts | jobStatus === "cancelled"\n    ? { notice: THREAD_CANCELLED_NOTICE, toast: THREAD_CANCELLED_TOAST }\n    : | false\n    ? { notice: THREAD_CANCELLED_NOTICE, toast: THREAD_CANCELLED_TOAST }\n    :
  * @mutate src/components/messages/chatView/ChatComposer.tsx |   if (draft.trim().length === 0) return null; |   if (draft.length >= 0) return null;
  */
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -133,6 +134,7 @@ const CANCELLED_CONVO: Conversation = {
 
 function renderClosedComposer(over: Partial<Conversation>, draft: string) {
   return render(
+    <MemoryRouter>
     <ChatComposer
       threadClosed
       composerLocked={false}
@@ -145,7 +147,8 @@ function renderClosedComposer(over: Partial<Conversation>, draft: string) {
       setDraft={vi.fn()}
       sendMessage={vi.fn(async () => true)}
       broadcastTyping={vi.fn()}
-    />,
+    />
+    </MemoryRouter>,
   );
 }
 

@@ -4,7 +4,7 @@
  *
  * @mutate src/components/rentals/rentalsUi.tsx |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}> |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
  * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} showAdd={false} | globalSearch={false}
- * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop || section === "homes"; | const tabsBone = desktop;
+ * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes"; | const tabsBone = desktop;
  * @mutate src/components/rentals/rentalsUi.tsx |     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}> |     <AppPage title={title} backTo={backTo}>
  * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/sections/MySectionSheet.tsx |               <span className="block text-ds-16 font-semibold text-foreground">{tr("nav.you")}</span> |               <span className="block text-ds-16 font-semibold text-foreground">Your profile</span>
@@ -12,7 +12,7 @@
  * @mutate src/components/ui/pairLabel.ts |   [/^Marcar como hecho y pagar$/, "Liberar"], |
  * @mutate src/hooks/useAppShellViewport.ts |   const path = pathname.toLowerCase(); |   const path = pathname;
  * @mutate src/components/declutter/DeclutterMeetup.tsx | <section className="space-y-2 border-t border-border pt-3" data-meetup-panel="" | <section className="space-y-2 rounded-xl border border-border p-3" data-meetup-panel=""
- * @mutate src/lib/i18n/enPushAsk.ts | messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings." | messages you. Change it any time in Settings."
+ * @mutate src/lib/i18n/enPushAsk.ts | applies to your job or messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings." | applies to your job or messages you. Change it any time in Settings."
  * @mutate supabase/migrations/20261203231300_giveaway_reminder_title_todays_giveaway.sql |    SET title = 'Today''s giveaway', |    SET title = 'Louisiana Helpr',
  * FTU-1574's data change in real Postgres: src/test/pglite/giveawayReminders.pglite.mjs (ALL PASS applied 3x;
  * TITLE_MIGRATION=skip FAILs "every reminder's title is \"Today's giveaway\"").
@@ -179,7 +179,7 @@ describe("Q4-29: small fixes", () => {
     for (const [source, destination] of [["/25Days", "/25days"], ["/25DAYS", "/25days"], ["/Sponsor", "/sponsor"], ["/SPONSOR", "/sponsor"]]) {
       expect(redirects.find((r) => r.source === source), source).toMatchObject({ destination, permanent: true });
     }
-    expect(blankComments(read("src/components/ScrollToTop.tsx"))).toContain('return pathname.toLowerCase() === "/25days";');
+    expect(blankComments(read("src/components/ScrollToTop.tsx"))).toContain('const p = pathname.toLowerCase();\n  return p === "/25days" || p === "/sponsor";');
   });
 });
 

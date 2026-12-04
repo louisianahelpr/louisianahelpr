@@ -333,7 +333,14 @@ export async function handleAccountUpdated(
       link: "/profile?tab=payment",
     });
     logStep("Helper payout account verified", { userId: helperProfile.user_id, email_verified: helperProfile.email_verified });
-  } else if (!nowEnabled && account.requirements?.currently_due && account.requirements.currently_due.length > 0) {
+  } else if (
+    !nowEnabled &&
+    // FTU-1445: a brand-new account is "not enabled with requirements due" until the member finishes Stripe's
+    // setup. Only warn once they HAVE submitted it and Stripe came back wanting more.
+    account.details_submitted === true &&
+    account.requirements?.currently_due &&
+    account.requirements.currently_due.length > 0
+  ) {
     // Q874 — Stripe sends account.updated in bursts while an account is
     // restricted (every requirement, capability and person change), and this
     // used to insert a fresh "needs attention" notice for each one. Send it
@@ -358,7 +365,8 @@ export async function handleAccountUpdated(
     await insertNotifications(supabase, {
       user_id: helperProfile.user_id,
       title: NEEDS_ATTENTION_TITLE,
-      message: "Your payout account requires additional information. Please update your details to continue receiving payments.",
+      // FTU-1445: plain words, and no "continue receiving" to someone who may not have been paid yet.
+      message: "Stripe needs a few more details before your pay can be sent. Open Money to finish. It takes a few minutes.",
       type: "warning",
       // "Please update your details" has to land ON the details.
       link: "/profile?tab=payment",

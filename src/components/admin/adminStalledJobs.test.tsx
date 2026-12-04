@@ -110,7 +110,7 @@ describe("AdminStalledJobs — a row an admin can decide from", () => {
 
     expect(await screen.findByText("Haul off storm debris")).toBeInTheDocument();
     // The money and the state it is in.
-    expect(screen.getByText(/\$240 held · payment escrow/)).toBeInTheDocument();
+    expect(screen.getByText(/\$240 held · Money held · In progress/)).toBeInTheDocument();
     // How late, from the sweep's own arithmetic.
     expect(screen.getByText(/past the scheduled end/)).toBeInTheDocument();
     // Both parties, each linked to their profile — no leaving the screen to

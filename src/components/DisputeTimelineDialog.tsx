@@ -430,7 +430,7 @@ export const DisputeTimelineDialog = ({
                 {decidedAt ? ` · decided ${format(new Date(decidedAt), "MMM d")}` : ""}
                 {" · "}
                 {isAdminReopened(dispute)
-                  ? "re-opened by Helpr Support for a new decision"
+                  ? "re-opened by our team for a new decision"
                   : dispute && dispute.opener_id === null
                     // No opener and not a re-open: the filer's account is gone.
                     ? "filed on this job"

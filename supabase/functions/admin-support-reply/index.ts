@@ -271,11 +271,11 @@ serve(async (req) => {
         const appUrl = getAppUrl()
         const { html, text } = await renderEmail(
           React.createElement(AdminActionEmail, {
-            preheader: subject ? `A reply about "${subject}"` : 'A reply from Helpr support',
+            preheader: subject ? `A reply about "${subject}"` : 'A reply from the Louisiana Helpr team',
             title: 'Louisiana Helpr Team replied',
             greetingName: guest ? undefined : greetingOf(member?.full_name),
             paragraphs: [
-              ...(subject ? [[`About your message "`, { b: subject }, `":`]] : ['About your message to Helpr support:']),
+              ...(subject ? [[`About your message "`, { b: subject }, `":`]] : ['About your message to our team:']),
               // One paragraph per line the admin wrote, so their line breaks survive.
               ...message.split(/\n+/).map((line: string) => line.trim()).filter(Boolean),
             ],
@@ -295,7 +295,7 @@ serve(async (req) => {
         )
         const emailResult = await queueEmail(admin, {
           to: mailTo,
-          subject: subject ? `Re: ${subject}` : 'A reply from Helpr support',
+          subject: subject ? `Re: ${subject}` : 'A reply from the Louisiana Helpr team',
           html,
           text,
           templateName: 'admin_support_reply',

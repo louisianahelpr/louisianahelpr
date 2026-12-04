@@ -381,6 +381,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["We took links off your shop", "Quitamos enlaces de tu tienda"],
   ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
   ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
+  // ── FTU-1649 / FTU-1668 (12-03): the one "account open again" notice (_shared/accountReopenedNotice.ts and
+  // 20261204003000_account_reopened_one_notice), and the admin message title in our team's words. ──
+  ["Your account is open again", "Su cuenta está abierta de nuevo"],
+  ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Message from our team", "Mensaje de nuestro equipo"],
 ];
 
 const MONTHS: Record<string, string> = {

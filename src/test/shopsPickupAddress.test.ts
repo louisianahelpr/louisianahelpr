@@ -92,7 +92,10 @@ describe("Shops pickup address stays private (20261018210400)", () => {
         "shops_mark_pickup_address_refused", "shops_clear_pickup_address_refused", "shops_my_pickup_address_problem",
         // SHO-322 (20261203154755): service-only yes/no "does this shop have a pickup address and an open day" for
         // custom orders; it returns a boolean, never the address.
-        "shop_takes_custom"], name).toContain(name);
+        "shop_takes_custom",
+        // SHO-038 (20261203182427, moved into a helper by 20261204072422): service-only yes/no "does this shop have a
+        // pickup address" (the order trigger's own rule) that shops_get_shop calls for takes_orders; a boolean, never the address.
+        "shop_takes_orders"], name).toContain(name);
     }
   });
 

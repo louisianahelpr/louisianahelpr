@@ -99,6 +99,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_state_ok',                 'allow',    'SH2b (20261019042744): the shared shop-state rule (not hidden, no seed shop while seeds hidden, owner in good standing)'),
   ('shop_state_ok_for',             'allow',    'SHO-002 (20261203154420): shop_state_ok for the shop chat RPCs, with the test-shop clause relaxed only for a viewer who sees test rows; a NULL shop or NULL viewer is FALSE (20261203181624); service_role only'),
   ('shop_takes_custom',             'allow',    'SHO-322 (20261203154755): TRUE = this shop can take a custom order (switch on, a pickup address, an open day); the custom request and price RPCs refuse without it; a NULL shop matches no row (FALSE); service_role only'),
+  ('shop_takes_orders',             'allow',    'SHO-038 (20261204072422): TRUE = this shop has a pickup address, so it takes orders (the order trigger''s own rule); shops_get_shop reports it as takes_orders; a NULL shop matches no row (FALSE); service_role only'),
   ('shop_link_visible',             'allow',    'SH2b (20261019042744): anyone with the link may see this shop (shop_state_ok, not paused, Shops not switched off)'),
   ('shop_extras_readable',          'allow',    'SH12 (20261019072541): this caller may read the shop FAQs and policies (owner, admin, or shop_link_visible)'),
   ('shop_digital_access_ok',        'allow',    'Shops digital downloads (20261108182917): this buyer may download what this order bought (charged, not refunded by hand, no chargeback); service_role only'),
@@ -423,6 +424,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('shop_state_ok_for',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
   -- SHO-322: the 'shop' fixture step gives S custom orders (full_hold), a pickup address and a Monday open day.
   ('shop_takes_custom',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
+  -- SHO-038: the 'shop' fixture step gives S a pickup address.
+  ('shop_takes_orders',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   ('shop_link_visible',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   -- SH12: S is link-visible (above), so even a caller with no uid reads it.
   ('shop_extras_readable',          NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),

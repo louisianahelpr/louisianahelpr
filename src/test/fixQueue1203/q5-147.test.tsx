@@ -13,6 +13,9 @@
  * @mutate src/components/CompletionPrompts.tsx | <NpsPrompt userId={userId} onClose={closeNps} /> | <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
  * @mutate src/components/CompletionPrompts.tsx | onDoneRef.current(); }, []); | onDone(); }, [onDone]);
  * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet" : | "No saved Helprs yet." :
+ * @mutate src/components/RouteErrorBoundary.tsx | {wl("pub.goHome", "Go home")} | Go Home
+ * @mutate src/components/RouteErrorBoundary.tsx | className="w-[88px] h-[88px] rounded-full | className="w-16 h-16 rounded-full
+ * @mutate src/components/SectionBoundary.tsx | className="h-11 text-ds-13" | className="h-8 text-ds-13"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -22,6 +25,8 @@ import { resolve } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
 
 // RouteErrorBoundary's connection: a switch the test flips, and the subscribers it would notify.
 let offline = false;
@@ -279,5 +284,24 @@ describe("Q5-147 review round 2", () => {
       expect(text).not.toMatch(/reported for removal/);
       expect(text).toMatch(/see FTU-0179/);
     }
+  });
+});
+
+describe("Q5-147 FTU-1134", () => {
+  it("FTU-1134: the route crash card wears ErrorState's look (88px bubble, pill button, sentence-case Go home); the section card drops 'Tap retry' and its button is 44px", () => {
+    const route = src("src/components/RouteErrorBoundary.tsx");
+    expect(route).toContain('className="w-[88px] h-[88px] rounded-full');
+    expect(route).toContain("var(--empty-bubble-bg)");
+    expect(route).toContain("<BarkPillButton");
+    expect(route).toContain('wl("pub.goHome", "Go home")');
+    expect(route).not.toMatch(/>\s*Go Home\s*</);
+    expect(route).not.toContain("font-display");
+    const section = src("src/components/SectionBoundary.tsx");
+    expect(section).not.toMatch(/give this section another shot/);
+    expect(section).toContain('wordInLang("sect.err.restStillWorks", "The rest of the page still works.")');
+    expect(section).toContain('className="h-11 text-ds-13"');
+    expect(section).not.toContain('className="h-8 text-ds-13"');
+    expect(enAccount["sect.err.restStillWorks"]).toBe("The rest of the page still works.");
+    expect(esAccount["sect.err.restStillWorks"]).toBe("El resto de la página sigue funcionando.");
   });
 });

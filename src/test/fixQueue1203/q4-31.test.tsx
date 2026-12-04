@@ -9,6 +9,7 @@
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx | && (p.attempts ?? 0) < PAYOUT_TRIES; | ;
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (checking) { |   if (false) {
  * @mutate src/components/declutter/declutterPayoutWords.ts |   if (ctx.payoutReady === false && ctx.payoutChecking) return t("dpo.onceChecked", { gets }); |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | usePayoutChecking(!payoutReady && orders.some((o) => o.side === "seller")) | usePayoutChecking(!payoutReady)
  * @mutate src/hooks/usePayoutChecking.ts | && (s.requirements?.length ?? 0) === 0; | ;
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
  */
@@ -23,7 +24,7 @@ import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({
-  handoverFails: false, cart: [] as unknown[], payouts: [] as unknown[], checking: false, start: vi.fn(async () => {}),
+  handoverFails: false, cart: [] as unknown[], payouts: [] as unknown[], checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -33,7 +34,7 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => true }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" } }) }));
-vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<Record<string, unknown>>()), usePayoutChecking: () => st.checking }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<Record<string, unknown>>()), usePayoutChecking: (on: boolean) => { st.checkingAsked.push(on); return st.checking; } }));
 vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: st.start, loading: false, setupPaused: false }) }));
 vi.mock("@/components/payouts/PayoutSetupPausedNotice", () => ({ PayoutSetupPausedNotice: () => <p>paused</p> }));
 vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => st.cart }));
@@ -47,6 +48,8 @@ vi.mock("@/components/declutter/useOrderOtherPerson", () => ({ useOrderOtherPers
 vi.mock("@/components/declutter/useMyPaidCents", () => ({ useMyPaidCents: () => null }));
 
 import { PickupStatus, SellerDeliveryMoney } from "@/components/declutter/DeclutterPorchHandover";
+import { PaidOrdersSection } from "@/components/declutter/DeclutterHandoverViews";
+import type { CartLine } from "@/lib/declutter/api";
 import { SellerPayoutPrompt, declutterMoneyWaiting } from "@/components/declutter/SellerPayoutPrompt";
 import { payoutLine } from "@/components/declutter/declutterPayoutWords";
 import { payoutCheckingOf } from "@/hooks/usePayoutChecking";
@@ -78,6 +81,7 @@ beforeEach(() => {
   st.cart = [];
   st.payouts = [];
   st.checking = false;
+  st.checkingAsked = [];
   st.start.mockClear();
 });
 
@@ -151,6 +155,17 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(src("src/components/profile/EarningsTab.tsx")).toContain("payoutChecking={salesPayoutChecking}");
   });
 
+  it("DEC-287 review: a buyer's paid orders never ask Stripe whether a bank is being checked; a seller's do", () => {
+    const bought = { ...SOLD, my_side: "buyer", seller_id: "u2" } as unknown as CartLine;
+    const first = wrap(<PaidOrdersSection cart={[bought]} />);
+    expect(st.checkingAsked.length).toBeGreaterThan(0);
+    expect(st.checkingAsked.every((on) => on === false), JSON.stringify(st.checkingAsked)).toBe(true);
+    first.unmount();
+    st.checkingAsked = [];
+    wrap(<PaidOrdersSection cart={[SOLD as unknown as CartLine]} />);
+    expect(st.checkingAsked[0]).toBe(true);
+  });
+
   it("DEC-471: a shop delivery's chat notice goes to the buyer and the shop as shops_messages", () => {
     const f = flat("helpr_task_send_message");
     expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
@@ -172,6 +187,9 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(f).not.toContain("Finish payout setup in your profile");
     expect(f).toContain("Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.");
     expect(f).toContain("in You › Money");
+    // DEC-290 review: only a seller's payout is "from your sale"; a delivery Helpr's pay or a manager's share is not.
+    expect(f).toContain("WHEN 'no_account' THEN CASE WHEN p_kind IN ('declutter', 'shop') THEN format('$%s from your sale is waiting for you.");
+    expect(f).toContain("ELSE format('$%s is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount) END");
   });
 
   it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {

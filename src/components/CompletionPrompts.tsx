@@ -335,9 +335,11 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     }
   };
 
-  // FTU-0094: one stable onClose, so NpsPrompt's eligibility effect does not re-run (and re-log nps_prompt_shown) on
-  // every re-render here.
-  const closeNps = useCallback(() => { setStep(null); onDone(); }, [onDone]);
+  // FTU-0094: one stable onClose. ActivityDialogs passes a new inline onDone on every render, so onDone is read
+  // through a ref; closeNps never changes and NpsPrompt does not re-check eligibility or re-log nps_prompt_shown.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const closeNps = useCallback(() => { setStep(null); onDoneRef.current(); }, []);
 
   if (!step) return null;
 

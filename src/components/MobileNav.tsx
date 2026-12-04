@@ -85,7 +85,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   // THE PHONE BOTTOM BAR (owner 11-14): Home, Jobs, Declutter, Shops, Homes, no center "+"; Messages and You are on
   // the top row (AppTopBar). Owner 11-16/11-17: Shops and Homes are not listed at all until they launch, for members
   // and testers alike (useSectionTabs `listed`), so no dock tab ever shows the "Soon" tag today; the `soon` branch
-  // below is unreachable (FTU-0902, reported for removal, not removed here). The Create sheet still mounts here.
+  // below is unreachable (FTU-0902; see FTU-0179). The Create sheet still mounts here.
   const sectionTabs = useSectionTabs();
   const dock = phoneDockItems()
     .map((item) => {
@@ -213,7 +213,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   //
   // Everything below still branches on `isGuest` (tab remapping to
   // /browse and /login, the lock icons, GateSheet). That is unreachable now
-  // rather than removed (FTU-0163/FTU-0179, reported for removal). GateSheet's
+  // rather than removed (FTU-0163; unreachable, see FTU-0179). GateSheet's
   // only importer is this dock's sheets, so it is unreachable too.
   if (isGuest) return null;
   // Same condition as `dockHidden` above: nowhere to go until the email is

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -60,12 +60,12 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // Runs once per open. The deps include `onClose`, and CompletionPrompts
-  // passes a useCallback-stable onClose (closeNps, FTU-0094), so a re-render
-  // while this sheet is open does not re-run checkNpsEligibility or re-fire
-  // nps_prompt_shown. If the user qualifies, the sheet opens; otherwise we
-  // silently call onClose so the parent can move on without a flash of an
-  // empty prompt.
+  // Runs once per mount (keyed on userId only). onClose is read through a ref, so a parent that passes a new
+  // inline onClose on every render (ActivityDialogs does) does not re-run checkNpsEligibility or re-fire
+  // nps_prompt_shown (FTU-0094). If the user qualifies, the sheet opens; otherwise we silently call onClose so
+  // the parent can move on without a flash of an empty prompt.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -82,20 +82,20 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           track("nps_prompt_shown", { role: result.role, jobs_completed: result.jobsCompleted });
         } else {
           setState({ stage: "hidden", reason: result.reason });
-          onClose?.();
+          onCloseRef.current?.();
         }
       } catch {
         // Treat any unexpected failure as "not eligible" — analytics surveys
         // must never block a job-completion flow.
         if (cancelled) return;
         setState({ stage: "hidden", reason: "error" });
-        onClose?.();
+        onCloseRef.current?.();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [userId, onClose]);
+  }, [userId]);
 
   const dismiss = (reason: "maybe-later" | "overlay") => {
     setNpsLocalCooldown();

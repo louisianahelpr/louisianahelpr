@@ -11,6 +11,7 @@
  * @mutate src/components/StrikeBanner.tsx |   const { pathname: pathNow } = useLocation(); |   const pathNow = window.location.pathname;
  * @mutate src/components/help/HelpEntry.tsx |   if (pathname === "/support" \|\| pathname === "/help") return true; |   if (pathname === "/support") return true;
  * @mutate src/components/CompletionPrompts.tsx | <NpsPrompt userId={userId} onClose={closeNps} /> | <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
+ * @mutate src/components/CompletionPrompts.tsx | onDoneRef.current(); }, []); | onDone(); }, [onDone]);
  * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet" : | "No saved Helprs yet." :
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -192,7 +193,9 @@ describe("Q5-147", () => {
     expect(nps).not.toContain("How are we doing?");
     expect(nps).toContain('aria-label={wl("nps.scaleAria", "1 is not likely, 5 is very likely")}');
     const cp = src("src/components/CompletionPrompts.tsx");
-    expect(cp).toContain("const closeNps = useCallback(() => { setStep(null); onDone(); }, [onDone]);");
+    // onDone comes in as a new inline arrow from ActivityDialogs on every render, so it is read through a ref.
+    expect(cp).toContain("onDoneRef.current = onDone;");
+    expect(cp).toContain("const closeNps = useCallback(() => { setStep(null); onDoneRef.current(); }, []);");
     expect(cp).toContain("<NpsPrompt userId={userId} onClose={closeNps} />");
   });
 
@@ -263,7 +266,18 @@ describe("Q5-147 review round 2", () => {
     const nps = raw("src/components/feedback/NpsPrompt.tsx");
     expect(nps).not.toMatch(/fresh inline arrow every render/);
     expect(nps).not.toMatch(/not made in this comment-only pass/);
-    expect(nps).toMatch(/useCallback-stable onClose \(closeNps, FTU-0094\)/);
+    expect(nps).not.toMatch(/useCallback-stable onClose \(closeNps, FTU-0094\)/);
+    expect(nps).toMatch(/onClose is read through a ref/);
+    expect(nps).toContain("}, [userId]);");
+    expect(nps).not.toContain("}, [userId, onClose]);");
     expect(src("src/components/CompletionPrompts.tsx")).toMatch(/onClose=\{closeNps\}/);
+  });
+
+  it("FTU-0179: the nav comments do not point at a removal report that docs/OPEN.md does not hold", () => {
+    for (const f of ["src/components/MobileNav.tsx", "src/components/mobileNav/dockItems.ts"]) {
+      const text = raw(f);
+      expect(text).not.toMatch(/reported for removal/);
+      expect(text).toMatch(/see FTU-0179/);
+    }
   });
 });

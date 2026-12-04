@@ -53,7 +53,7 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 
 const DAY = 24 * 60 * 60 * 1000;
 const booked = new Date(Date.now() + 2 * DAY).toISOString();
-const order: PaidOrder = { orderId: "o1", side: "seller", handover: "door", status: "paid", lines: [], deliveryTaskId: null };
+const order: PaidOrder = { orderId: "o1", side: "seller", handover: "pickup_home", status: "paid", lines: [], deliveryTaskId: null };
 const booking: MyBooking = { order_id: "o1", slot_start: booked, slot_end: null, porch_mode: null, porch_until: null, buyer_reschedules: 0, seller_reschedules: 0 };
 
 function show(ui: ReactNode) {

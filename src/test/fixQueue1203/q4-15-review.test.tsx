@@ -75,7 +75,7 @@ const OPEN = {
   miles_to_pickup: 2, take_home_cents: 1600, latest_pickup_at: "2099-11-06T15:00:00Z", open_until: "2099-11-01T15:00:00Z",
 };
 const SUGGESTION = {
-  task_id: "t2", title: "Oak chair", size: "medium", pickup_area: "Mid-City", dropoff_area: "Zachary", trip_miles: 6,
+  task_id: "t2", title: "Oak chair", size: "large", pickup_area: "Mid-City", dropoff_area: "Zachary", trip_miles: 6,
   take_home_cents: 1800, extra_minutes: 9, extra_miles: 3, pickup_slot_start: "2099-11-06T15:00:00Z", latest_pickup_at: "2099-11-06T18:00:00Z",
 };
 

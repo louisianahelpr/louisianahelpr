@@ -100,4 +100,10 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.saved": "Guardado",
   "home.savedWhere": "Lo encuentra en Filtros › Solo trabajos guardados.",
   "home.seeSaved": "Ver guardados",
+  "home.boost.unconfirmed": "No pudimos confirmar que se destacó. Revise el trabajo en Trabajos › Publicados.",
+  "home.boost.otherAccount": "Ese trabajo destacado es de otra cuenta.",
+  "home.boost.switchingOn": "El pago se hizo. El destacado aparecerá en el trabajo en un minuto.",
+  "home.boost.live": "Su trabajo está destacado. Está arriba en la lista por las próximas {hours} horas.",
+  "home.boost.cancelled": "Se canceló el destacado. Su trabajo sigue publicado, solo que sin destacar.",
+  "home.boost.view": "Ver",
 };

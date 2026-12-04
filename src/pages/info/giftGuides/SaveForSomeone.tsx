@@ -83,7 +83,8 @@ function AddPerson({ item, ready, onAdded }: { item: SaveItem; ready: boolean; o
     if (!ready) return;
     if (!name.trim()) return setErr(LISTS.nameFirst);
     const b = budget.trim() ? parseDollars(budget) : undefined;
-    if (budget.trim() && b === undefined) return setErr("Type an amount like 25 or 25.50.");
+    // FTU-1044 (fix queue 12-03): the edit form's own words, not a second hard-coded English line.
+    if (budget.trim() && b === undefined) return setErr(WISH.editBadBudget);
     const id = planActions.addPerson(name.trim());
     if (!id) return setErr(LISTS.peopleFull);
     if (b !== undefined) planActions.setBudget(id, b);
@@ -101,7 +102,9 @@ function AddPerson({ item, ready, onAdded }: { item: SaveItem; ready: boolean; o
     <form className="gg-savefor-form" onSubmit={submit} data-savefor-form="">
       <Input aria-label={WISH.saveForName} placeholder={WISH.saveForName} value={name} maxLength={40} autoFocus aria-invalid={err === LISTS.nameFirst || undefined}
         aria-describedby={err ? "gg-savefor-add-err" : undefined} onChange={(e) => { setName(e.target.value); if (err === LISTS.nameFirst) setErr(null); }} data-savefor-name="" />
-      <Input aria-label={WISH.saveForBudget} placeholder={WISH.budgetPlaceholder} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-savefor-budget="" />
+      {/* FTU-1044 (fix queue 12-03): a $ inside the box, like the planner's. */}
+      <span className="gg-money-box"><span className="gg-money-sign" aria-hidden="true">$</span>
+        <Input aria-label={WISH.saveForBudget} placeholder={WISH.budgetPlaceholder} inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} data-savefor-budget="" /></span>
       <Button type="submit" className="btn-grad-primary" data-savefor-add-submit="">{WISH.saveForAddButton}</Button>
       {err && <p id="gg-savefor-add-err" className="gg-price-note" role="alert" data-savefor-add-err="">{err}</p>}
     </form>
@@ -121,7 +124,8 @@ function Picker({ item, ready }: { item: SaveItem | null; ready: boolean }) {
   const close = () => {
     const s = [...saved.current];
     if (s.length > 0) {
-      successToast(WISH.savedFor(s.map(([, n]) => n).join(", ")), { action: { label: WISH.viewList, onClick: () => { openMyLists(s.length === 1 ? s[0][0] : null); } } });
+      const others = s.filter(([id]) => id !== "me").map(([, n]) => n).join(", ");
+      successToast(s.some(([id]) => id === "me") ? WISH.savedToMine(others) : WISH.savedFor(others), { action: { label: WISH.viewList, onClick: () => { openMyLists(s.length === 1 ? s[0][0] : null); } } });
     }
     closeSaveFor();
   };
@@ -262,6 +266,9 @@ export const SAVE_FOR_CSS = `
 .gg-savefor-addbtn{align-self:flex-start}
 .gg-savefor-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gg-savefor-form input{flex:1 1 140px;min-width:0;min-height:44px}
+.gg-savefor-form .gg-money-box{position:relative;display:inline-flex;flex:1 1 140px;min-width:0;align-items:center}
+.gg-savefor-form .gg-money-sign{position:absolute;left:11px;top:50%;transform:translateY(-50%);font:500 15px Montserrat,sans-serif;color:var(--gg-muted);pointer-events:none}
+.gg-savefor-form .gg-money-box input{width:100%;padding-left:22px}
 .gg-mylists-person{border:1px solid var(--gg-line);border-radius:14px;padding:12px;background:hsl(var(--card))}
 .gg-mylists-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .gg-mylists-head b{font-size:16px;overflow-wrap:anywhere}

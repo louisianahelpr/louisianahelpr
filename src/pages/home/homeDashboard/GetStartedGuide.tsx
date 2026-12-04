@@ -152,8 +152,26 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   const firstJobFailed = useFirstJobReadFailed(userId);
   const alertsKnown = alertsOff !== null || firstJobFailed;
   const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
+  // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
+  const [justHid, setJustHid] = useState(false);
 
-  if (!shown) return null;
+  if (!shown) {
+    if (!justHid || !state) return null;
+    const undo = () => {
+      const back = { startedAt: state.startedAt };
+      writeState(userId!, back);
+      setState(back);
+      setJustHid(false);
+    };
+    return (
+      <p role="status" data-get-started-hidden="" className="flex items-center gap-2 px-1 text-ds-13 text-muted-foreground">
+        {t("home.gs.hidden")}
+        <Button type="button" variant="link" size="sm" data-get-started-undo="" onClick={undo} className="px-1 -my-2 text-ds-13 font-semibold">
+          {t("home.gs.undo")}
+        </Button>
+      </p>
+    );
+  }
   if (facts.isPending || !alertsKnown) {
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
@@ -177,6 +195,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
     const next = { startedAt: state?.startedAt ?? Date.now(), dismissed: true };
     writeState(userId!, next);
     setState(next);
+    setJustHid(true);
   };
   return (
     <section data-testid="get-started" aria-label={t("home.gs.title")} className="liquid-glass p-card">

@@ -1,0 +1,183 @@
+/**
+ * Fix queue 1203, packets Q5-135 (Home dashboard, Jobs) and Q5-131 (gift guides tools). Low findings, smallest fixes.
+ *
+ * @mutate src/pages/home/homeDashboard/comingUp.ts | &order=${encodeURIComponent(orderId)}` | `
+ * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx | more && hasJobs && hasItems ? [ | false ? [
+ * @mutate src/pages/home/homeDashboard/NewMemberHome.tsx | .filter((j) => !appliedJobIds.includes(j.id)) | .filter(() => true)
+ * @mutate src/pages/home/HomeDashboard.tsx | (firstJob?.isNew === false \|\| summary.usesDeclutter) && <Suspense | <Suspense
+ * @mutate src/pages/home/HomeDashboard.tsx | size="sm" variant="outline" data-testid="live-now-action" | size="sm" data-testid="live-now-action"
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | aria-label={tr("home.fj.title")} className="liquid-glass p-card flex flex-col gap-1"> | aria-label={tr("home.fj.title")} className="flex flex-col gap-1 px-1">
+ * @mutate src/pages/home/homeDashboard/homeFirstExtras.tsx | text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-next-up-meta | text-muted-foreground truncate" data-next-up-meta
+ * @mutate src/pages/jobs/AppliedJobCard.tsx | moneyVoid={isCancelled ? | moneyVoid={false ?
+ * @mutate src/pages/jobs/JobsSection.tsx | showAdd={tab !== "working"} | showAdd
+ * @mutate src/pages/info/giftGuides/GiftWishShare.tsx | {isMobileUa(ua) && !native && ( | {isMobileUa(ua) && (
+ * @mutate src/pages/info/giftGuides/giftWishStyles.ts | bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));transform | bottom:calc(16px + env(safe-area-inset-bottom));transform
+ * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | return setErr(WISH.editBadBudget); | return setErr("Type an amount like 25 or 25.50.");
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |     setJustHid(true); |     void 0;
+ * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {ideas.length > 0 && (\n            <div className="gg-fun-card" data-reveal-ideas=""> | {(ideas.length > 0 \|\| user) && (\n            <div className="gg-fun-card" data-reveal-ideas="">
+ */
+import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { blankComments } from "@/test/helpers/blankNonCode";
+import { deriveComingUp } from "@/pages/home/homeDashboard/comingUp";
+import { ActiveRows } from "@/pages/home/homeDashboard/HomeMoreRows";
+import { enHomeMore } from "@/lib/i18n/enHomeMore";
+import { esHomeMore } from "@/lib/i18n/esHomeMore";
+import { WISH } from "@/content/giftWishList";
+import { FUN_WORDS } from "@/content/giftGuideFun1120";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { GetStartedGuide, getStartedKey } from "@/pages/home/homeDashboard/GetStartedGuide";
+import { enNewMember } from "@/lib/i18n/enNewMember";
+import { esNewMember } from "@/lib/i18n/esNewMember";
+
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("react-router-dom")>()), useNavigate: () => navigate }));
+
+vi.mock("@/integrations/supabase/client", () => {
+  const chain = (): Record<string, unknown> => {
+    const c: Record<string, unknown> = {};
+    for (const op of ["select", "eq", "neq", "in", "order", "limit", "or", "is"]) c[op] = () => c;
+    c.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], count: 0, error: null, status: 200 }).then(ok);
+    return c;
+  };
+  return { supabase: { from: () => chain(), rpc: () => Promise.resolve({ data: [], error: null }) } };
+});
+vi.mock("@/hooks/useAgeGate", () => ({
+  useAgeGate: () => ({ underAge: false, explain: vi.fn(), gate: (_k: string, go: () => void) => go, gatedProps: () => ({}) }),
+}));
+
+const code = (rel: string) => blankComments(readFileSync(join(process.cwd(), rel), "utf8"));
+
+describe("Q5-135 Home dashboard", () => {
+  it("FTU-0097: a Declutter pickup row in Coming up opens its order, not the tab", () => {
+    const at = new Date(Date.now() + 86_400_000).toISOString();
+    const rows = deriveComingUp({
+      postedJobs: [], appliedApps: [], myOrders: [], shopOrders: [],
+      cart: [{ status: "paid", order_id: "ord-1", order_status: "paid", handover: "pickup", my_side: "buyer", item_title: "Oak rocking chair" }] as never,
+      bookings: [{ order_id: "ord-1", slot_start: at }] as never,
+    });
+    expect(rows.find((r) => r.id === "d-ord-1")?.to).toBe("/declutter?tab=buying&order=ord-1");
+  });
+
+  it("FTU-0096: with jobs AND listings, the header names each list instead of one See all to Declutter", () => {
+    navigate.mockClear();
+    const job = (n: number) => ({ id: `job-${n}`, kind: "job", title: `Job ${n}`, applicants: 0, to: `/jobs/${n}` });
+    const item = (n: number) => ({ id: `item-${n}`, kind: "item", title: `Item ${n}`, priceCents: 500, to: `/declutter/${n}` });
+    render(<MemoryRouter><ActiveRows active={[item(1), item(2), item(3), job(1), job(2)] as never} /></MemoryRouter>);
+    expect(screen.queryByText("See all")).toBeNull();
+    fireEvent.click(screen.getByText(enHomeMore["home.more.seeJobs"]));
+    expect(navigate).toHaveBeenLastCalledWith("/jobs?tab=posted");
+    fireEvent.click(screen.getByText(enHomeMore["home.more.seeListings"]));
+    expect(navigate).toHaveBeenLastCalledWith("/declutter?tab=selling");
+    expect(esHomeMore["home.more.seeJobs"]).toBeTruthy();
+    expect(esHomeMore["home.more.seeListings"]).toBeTruthy();
+  });
+
+  it("FTU-0090: Home's messages row names the same place as its Customize sheet (Inbox)", () => {
+    expect(enHomeMore["home.more.messages"]).toBe("Recent in your Inbox");
+    expect(esHomeMore["home.more.messages"]).toContain("Buzón");
+  });
+
+  it("FTU-0086: the quiet-day Jobs near you leaves out jobs the member applied to", () => {
+    expect(code("src/pages/home/homeDashboard/NewMemberHome.tsx")).toContain(".filter((j) => !appliedJobIds.includes(j.id))");
+    expect(code("src/pages/home/HomeDashboard.tsx")).toContain("appliedJobIds={summary.appliedJobIds}");
+    expect(code("src/pages/home/homeDashboard/useHomeSummary.ts")).toContain("appliedJobIds: appliedIds");
+  });
+
+  it("FTU-0087: the has_phone texts prompt waits until the member has done something", () => {
+    expect(code("src/pages/home/HomeDashboard.tsx")).toMatch(/\(firstJob\?\.isNew === false \|\| summary\.usesDeclutter\) && <Suspense fallback=\{null\}><SmsPhonePrompt moment="has_phone"/);
+  });
+
+  it("FTU-0103 FTU-0098 FTU-0102: one primary button, one checklist card, the to-do meta wraps", () => {
+    expect(code("src/pages/home/HomeDashboard.tsx")).toContain('size="sm" variant="outline" data-testid="live-now-action"');
+    expect(code("src/pages/home/homeDashboard/FirstJobHome.tsx")).toContain('aria-label={tr("home.fj.title")} className="liquid-glass p-card flex flex-col gap-1">');
+    expect(code("src/pages/home/homeDashboard/homeFirstExtras.tsx")).toContain('text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-next-up-meta');
+  });
+
+  it("FTU-1750: a cancelled job's price is struck through, with Not paid unless a fee applies", () => {
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 ? "" : "Not paid") : null}');
+    const face = code("src/components/job-card/MineJobFace.tsx");
+    expect(face).toContain('text-muted-foreground line-through">{money}</span>');
+  });
+
+  it("FTU-0095: an accidental Hide on Get started can be undone on the spot", async () => {
+    localStorage.removeItem(getStartedKey("u-gs"));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><GetStartedGuide userId="u-gs" fresh declutterOpen hasPhoto={false} alertsOff={false} /></MemoryRouter></QueryClientProvider>);
+    await screen.findByTestId("get-started");
+    fireEvent.click(screen.getByText(enNewMember["home.gs.hide"]));
+    expect(screen.queryByTestId("get-started")).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(enNewMember["home.gs.hidden"]);
+    fireEvent.click(screen.getByText(enNewMember["home.gs.undo"]));
+    expect(await screen.findByTestId("get-started")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(getStartedKey("u-gs"))!).dismissed).toBeUndefined();
+    expect(esNewMember["home.gs.hidden"]).toBeTruthy();
+    expect(esNewMember["home.gs.undo"]).toBeTruthy();
+  });
+
+  it("FTU-0186 FTU-1752: the desktop top bar draws no + Post a job on Jobs > Working", () => {
+    expect(code("src/pages/jobs/JobsSection.tsx")).toContain('section="jobs" desktopGap={false} showAdd={tab !== "working"} />');
+  });
+});
+
+describe("Q5-131 gift guide tools", () => {
+  it("FTU-1037: Text message shows only on phones; Messenger only where there is no share sheet", () => {
+    const src = code("src/pages/info/giftGuides/GiftWishShare.tsx");
+    expect(src).toMatch(/\{isMobileUa\(ua\) && \(\s*<Button asChild variant="outline" size="sm" className="gg-chip">\s*<a href=\{smsHref/);
+    expect(src).toContain("{isMobileUa(ua) && !native && (");
+  });
+
+  it("FTU-1524: the guide's intro sits under its own About this guide heading", () => {
+    const src = code("src/pages/info/giftGuides/GuideQa.tsx");
+    expect(src).toContain('const QA_ABOUT = "About this guide";');
+    expect(src.indexOf("{QA_ABOUT}")).toBeLessThan(src.indexOf('className="gqa-intro"'));
+  });
+
+  it("FTU-1044: both budget boxes carry the planner's $ and the one shared bad-amount line", () => {
+    const save = code("src/pages/info/giftGuides/SaveForSomeone.tsx");
+    expect(save).toContain("return setErr(WISH.editBadBudget);");
+    expect(save).not.toContain("Type an amount like 25 or 25.50.");
+    expect(save).toMatch(/<span className="gg-money-box"><span className="gg-money-sign" aria-hidden="true">\$<\/span>\s*<Input aria-label=\{WISH\.saveForBudget\}/);
+    expect(code("src/pages/info/giftGuides/fun/SecretSanta.tsx")).toMatch(/gg-money-box w-full"><span className="gg-money-sign" aria-hidden="true">\$<\/span>\s*<Input id="santa-budget"/);
+  });
+
+  it("FTU-1515: saved TO My Wish List, and your own empty list uses the wish list's words", () => {
+    expect(WISH.savedToMine("")).toBe("Saved to My Wish List");
+    expect(WISH.savedToMine("Mom")).toBe("Saved to My Wish List and for Mom");
+    expect(code("src/pages/info/giftGuides/SaveForSomeone.tsx")).toContain('s.some(([id]) => id === "me") ? WISH.savedToMine(others) : WISH.savedFor(others)');
+    expect(code("src/pages/info/giftGuides/ManageList.tsx")).toContain('data-my-wish-empty="">{WISH.empty}</p>');
+  });
+
+  it("FTU-1045 FTU-1522: the heart's toast clears the phone dock and lifts the My lists pill", () => {
+    const css = readFileSync(join(process.cwd(), "src/pages/info/giftGuides/giftWishStyles.ts"), "utf8");
+    expect(css).toContain(".gg-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));");
+    expect(css).toContain("body:has(.gg-toast) .gg-mylists-pill{bottom:calc(72px");
+  });
+
+  it("V-527 FTU-1043 FTU-1039 V-525: planner lead, planner row labels, the Santa guide question and the swipe steps", () => {
+    expect(FUN_WORDS.plannerLead).toBe("Keep track of who you're shopping for, your budget and what you've already bought. Only you can see this list.");
+    const planner = code("src/pages/info/giftGuides/fun/GiftPlanner.tsx");
+    expect(planner).toContain("placeholder={W.plannerIdeaPrice}");
+    expect(planner).toContain("{W.plannerBoughtKey}");
+    expect(FUN_WORDS.santaWhichGuide("Bob")).toBe("Which guide fits Bob?");
+    const swipe = code("src/pages/info/giftGuides/fun/SwipeGifts.tsx");
+    expect(swipe).toContain("{santa ? W.santaWhichGuide(santa.match) : W.swipeWho}");
+    expect(swipe).toContain("{W.swipeSteps.map((s) => <li key={s}>{s}</li>)}");
+    expect(FUN_WORDS.swipeSteps.length).toBe(3);
+  });
+
+  it("FTU-1040 FTU-1517: the reveal drops the repeat list button, the empty ideas card and the organiser links", () => {
+    const src = code("src/pages/info/giftGuides/fun/SecretSantaReveal.tsx");
+    expect(src).toContain("{state.r.matchWishList ? (theirDrawn ? null :");
+    expect(src).toContain("onDrawn={setTheirDrawn}");
+    expect(src).toContain("{ideas.length > 0 && (");
+    expect(src).not.toContain("(ideas.length > 0 || user)");
+    expect(src).toContain('<Link to="/gift-guides" className="gg-link" data-reveal-missing-browse="">');
+    expect(src).not.toContain("{W.santaTitle} ›</Link>");
+    expect(src).toContain("banner={G.pageBanners.reveal} unmarked>");
+    expect(code("src/pages/info/giftGuides/fun/FunPage.tsx")).toContain("page: unmarked ? undefined : path");
+  });
+});

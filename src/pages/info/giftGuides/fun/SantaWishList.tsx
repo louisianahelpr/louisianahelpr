@@ -107,8 +107,12 @@ export function SantaMyList({ code, token, me, sentCode, onSent }: { code: strin
 }
 
 /** The match's list, in place on their Santa's reveal page (a lists share; an older single wish list keeps its link). */
-export function SantaTheirList({ listCode, read = getSharedList }: { listCode: string; read?: (code: string) => Promise<SharedList | null> }) {
+export function SantaTheirList({ listCode, read = getSharedList, onDrawn }: { listCode: string; read?: (code: string) => Promise<SharedList | null>; /** FTU-1040: told whether the list drew in place. */ onDrawn?: (drawn: boolean) => void }) {
   const [list, setList] = useState<SharedList | null | undefined>(undefined);
+  const drawn = !!list?.lists?.length;
+  useEffect(() => {
+    if (list !== undefined) onDrawn?.(drawn);
+  }, [list, drawn, onDrawn]);
   useEffect(() => {
     let live = true;
     read(listCode).then(

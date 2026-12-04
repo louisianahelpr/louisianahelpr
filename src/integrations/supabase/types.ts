@@ -13243,6 +13243,8 @@ export type Database = {
           drops_only: boolean
           free_only: boolean
           porch_only: boolean
+          trades_only: boolean
+          ways: string[]
           id: string
           last_emailed_at: string | null
           last_notified_at: string | null
@@ -13268,6 +13270,8 @@ export type Database = {
           drops_only?: boolean
           free_only?: boolean
           porch_only?: boolean
+          trades_only?: boolean
+          ways?: string[]
           id?: string
           last_emailed_at?: string | null
           last_notified_at?: string | null
@@ -13293,6 +13297,8 @@ export type Database = {
           drops_only?: boolean
           free_only?: boolean
           porch_only?: boolean
+          trades_only?: boolean
+          ways?: string[]
           id?: string
           last_emailed_at?: string | null
           last_notified_at?: string | null
@@ -18751,6 +18757,7 @@ export type Database = {
       }
       declutter_buy_now_last_call_sweep: { Args: { p_now?: string }; Returns: number }
       declutter_buyer_fee_cents: { Args: { p_items_cents: number }; Returns: number }
+      declutter_buyer_total_cents: { Args: { p_price_cents: number }; Returns: number }
       declutter_buyer_cancel_delivery: { Args: { p_order_id: string }; Returns: Json }
       declutter_buyer_fee_cents_seller_delivery: { Args: { p_delivery_cents: number; p_items_cents: number }; Returns: number }
       declutter_buyer_fee_cents_ship: {

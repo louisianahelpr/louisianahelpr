@@ -38,6 +38,8 @@ export const enSearch = {
   "srch.byCategory": "Browse by category",
   "srch.save": "Save this search",
   "srch.savedPill": "Search saved",
+  "srch.seeAllDeclutter": "See all {n} in Declutter",
+  "srch.onHold": "On hold",
 } as const;
 
 addEnglish(enSearch);

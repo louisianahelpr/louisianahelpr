@@ -34,6 +34,7 @@ import { CategoryIcon } from "@/components/job/CategoryIcon";
 import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
 import { getCity } from "@/lib/locationUtils";
 import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
+import { browseDestinationFor } from "@/lib/browseDestination";
 import { jobSearchOr, type SearchSection } from "./searchQuery";
 import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
@@ -71,7 +72,7 @@ function jobPlace(j: JobHit): string | null {
   const town = getCity(j.location ?? "");
   return town || (j.parish ? t("srch.parish", { parish: j.parish }) : null);
 }
-type ItemHit = { id: string; title: string; description: string | null; category: string | null; current_price_cents: number | null; price_cents: number | null; area_label: string | null };
+type ItemHit = { id: string; title: string; description: string | null; category: string | null; current_price_cents: number | null; price_cents: number | null; area_label: string | null; status?: string | null };
 
 function useJobHits(q: string, userId: string | null) {
   return useQuery({
@@ -117,7 +118,7 @@ function useItemHits(q: string, on: boolean) {
       // when every candidate came back the count is the re-checked count, else the database's.
       const read = (filter: string) => supabase
         .from("declutter_items")
-        .select("id,title,description,category,current_price_cents,price_cents,area_label", { count: "exact" })
+        .select("id,title,description,category,current_price_cents,price_cents,area_label,status", { count: "exact" })
         .in("status", ["live", "reserved"])
         .or(filter)
         .order("live_at", { ascending: false })
@@ -399,11 +400,13 @@ export default function SearchPage() {
     </Group>
   );
   const declutterGroup = q && declutterOn && itemCount > 0 && show("declutter") && (
-    <Group title={t("nav.declutter")} count={itemCount} onSeeAll={section === "all" ? () => setSection("declutter") : undefined}>
+    // DEC-011: past 20 rows the chip still shows 20, so "See more" opens Declutter's Browse on the same words.
+    <Group title={t("nav.declutter")} count={itemCount} onSeeAll={section === "all" ? () => (itemCount > MAX_ROWS ? navigate(`/declutter?q=${encodeURIComponent(q)}`) : setSection("declutter")) : undefined}>
       {items.data!.rows.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((it) => {
         const cents = it.current_price_cents ?? it.price_cents;
         return (
-          <Row key={it.id} to={`/declutter/item/${it.id}`} title={it.title} sub={it.area_label} thumb={<Thumb photo={cover.get(it.id) ?? null} icon={categoryIcon(it.category)} seed={it.category} />} price={typeof cents === "number" ? buyerPriceLabel(cents) : null} />
+          // DEC-007: an item on hold for another buyer says so on its row.
+          <Row key={it.id} to={`/declutter/item/${it.id}`} title={it.title} sub={[it.area_label, it.status === "reserved" ? t("srch.onHold") : null].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={cover.get(it.id) ?? null} icon={categoryIcon(it.category)} seed={it.category} />} price={typeof cents === "number" ? buyerPriceLabel(cents) : null} />
         );
       })}
     </Group>
@@ -497,7 +500,8 @@ export default function SearchPage() {
             // AUD31-32: it searched Declutter too, so it offers Declutter's Browse as well.
             action={
               <span className="inline-flex flex-wrap justify-center gap-x-4 gap-y-2">
-                <Link to="/jobs" className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseJobs")}</Link>
+                {/* FTU-0043 / FTU-0157: /jobs is members only; a guest goes to the public board. */}
+                <Link to={browseDestinationFor(user)} className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseJobs")}</Link>
                 {declutterOn && (
                   <Link to="/declutter" className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseDeclutter")}</Link>
                 )}
@@ -520,6 +524,12 @@ export default function SearchPage() {
         {q && section === "jobs" && jobCount > MAX_ROWS && (
           <Link to={user ? `/jobs?tab=browse&${qs}` : `/browse?${qs}`} className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
             {t("srch.seeAllJobs", { n: jobCount })}
+          </Link>
+        )}
+
+        {q && section === "declutter" && itemCount > MAX_ROWS && (
+          <Link to={`/declutter?q=${encodeURIComponent(q)}`} data-search-see-all-declutter="" className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
+            {t("srch.seeAllDeclutter", { n: itemCount })}
           </Link>
         )}
 

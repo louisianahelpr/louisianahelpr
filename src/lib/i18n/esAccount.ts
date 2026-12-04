@@ -383,4 +383,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "str.addr.label": "Dirección de la propiedad",
   "str.addr.placeholder": "Calle Main 123, Lafayette",
   "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr al que le ofrece el trabajo.",
+  "ss.trades": "acepta cambios",
+  "ss.meetup": "en un lugar seguro",
+  "ss.sellerDelivery": "el vendedor lo entrega",
+  "ss.helprDelivery": "entrega con Helpr",
 };

@@ -410,6 +410,11 @@ export const enAccount = {
   "str.addr.label": "Property street address",
   "str.addr.placeholder": "123 Main St, Lafayette",
   "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  // DEC-009: a saved Declutter search keeps Open to trades and the ways.
+  "ss.trades": "open to trades",
+  "ss.meetup": "meet at a safe spot",
+  "ss.sellerDelivery": "seller delivers",
+  "ss.helprDelivery": "Helpr delivery",
 } as const;
 
 addEnglish(enAccount);

@@ -38,7 +38,7 @@ export type DeclutterOrigin =
  * shown again; asking again then gives the same Settings message, which is
  * still the honest answer.
  */
-export function useDeclutterOrigin(): {
+export function useDeclutterOrigin(savedNear?: { lat: number; lng: number } | null): {
   origin: DeclutterOrigin;
   askDevice: () => void;
   asked: boolean;
@@ -49,6 +49,8 @@ export function useDeclutterOrigin(): {
   deviceNote: string | null;
   /** The ZIP code on the profile, so Browse can say "Miles from 70501" when the miles come from it (DA-10). */
   zip: string | null;
+  /** DEC-010: the miles come from where a saved search was saved (`near=`), until the device gives a fix. */
+  fromSavedSearch: boolean;
 } {
   const [attempts, setAttempts] = useState(0);
   const asked = attempts > 0;
@@ -91,10 +93,12 @@ export function useDeclutterOrigin(): {
     };
   }, [hasProfile, isLoading, lat, lng, zip, parish]);
 
+  // DEC-010: a saved search opened from its row measures from where it was saved, as its count and alerts do.
+  const fromSavedSearch = device.status !== "ready" && !!savedNear;
   const origin: DeclutterOrigin =
     device.status === "ready"
       ? { status: "ready", lat: device.lat, lng: device.lng, source: device.source, approximate: device.approximate }
-      : known;
+      : savedNear ? { status: "ready", lat: savedNear.lat, lng: savedNear.lng, source: "profile", approximate: true } : known;
   // A failed read must SAY so (silent-failure review), beside the button
   // that asks again: `useUserLocation` already words the reason (denied in Settings,
   // timed out, permission declined); a read that fell back to the ZIP/parish
@@ -108,5 +112,5 @@ export function useDeclutterOrigin(): {
   const asking = asked && device.status === "loading";
   const gotDeviceFix = device.status === "ready" && device.source === "device";
   const canAskAgain = asked && !asking && (device.status === "error" || (device.status === "ready" && !gotDeviceFix));
-  return { origin, askDevice: () => setAttempts((n) => n + 1), asked, asking, canAskAgain, deviceNote, zip };
+  return { fromSavedSearch, origin, askDevice: () => setAttempts((n) => n + 1), asked, asking, canAskAgain, deviceNote, zip };
 }

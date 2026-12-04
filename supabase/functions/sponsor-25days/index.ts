@@ -332,33 +332,58 @@ async function handleSignup(req: Request): Promise<Response> {
   return json({ ok: true, id: signupId, days: s.days, any_day: s.anyDay })
 }
 
+/**
+ * FTU-1491 (audit 12-3): a saved sign-up whose confirmation (with our shipping address) could not go out gets one
+ * error_logs row, so someone sends the address by hand. Brand name only, never the email (public repo, no contact
+ * details in logs). The bot-flagged honeypot path is not logged here: the admin notice already flags it.
+ */
+async function logConfirmationNotSent(admin: SupabaseClient, why: string, brand: string): Promise<void> {
+  try {
+    const { error } = await admin.from('error_logs').insert({
+      message: 'sponsor confirmation not sent',
+      severity: 'error' as const,
+      tags: { source: 'sponsor-25days', origin: 'server', reason: 'sponsor_confirmation_not_sent' },
+      context: { why, brand },
+    })
+    if (error) console.error('[sponsor-25days] could not log the unsent confirmation:', error.message)
+  } catch (e) {
+    console.error('[sponsor-25days] could not log the unsent confirmation:', caughtMessage(e))
+  }
+}
+
 async function sendEmails(admin: SupabaseClient, s: SponsorEmailSignup, logoPath: string | null, honeypotFilled: boolean): Promise<void> {
   const key = Deno.env.get('RESEND_API_KEY')
   if (!key) {
     console.error('[sponsor-25days] RESEND_API_KEY not configured; no emails sent')
+    await logConfirmationNotSent(admin, 'resend_key_missing', s.brandName)
     return
   }
+  let confirmed = true
   if (honeypotFilled) console.warn('[sponsor-25days] honeypot filled; confirmation not sent, admin notice flagged')
-  else await sendConfirmation(admin, key, s)
-  await sendAdminNotice(admin, key, s, logoPath, honeypotFilled)
+  else confirmed = await sendConfirmation(admin, key, s)
+  if (!confirmed) await logConfirmationNotSent(admin, 'send_failed', s.brandName)
+  await sendAdminNotice(admin, key, s, logoPath, honeypotFilled, confirmed)
 }
 
 // Q840: a fixture/test address is never mailed (each send asks for itself).
-async function sendConfirmation(admin: SupabaseClient, key: string, s: SponsorEmailSignup): Promise<void> {
+// Resolves false only when the send failed (a test address skipped on purpose counts as handled).
+async function sendConfirmation(admin: SupabaseClient, key: string, s: SponsorEmailSignup): Promise<boolean> {
   try {
     if (await isTestRecipient(admin, s.email)) {
       console.log('[sponsor-25days] test address; confirmation not sent (Q840)')
-      return
+      return true
     }
     const { html, text } = await renderEmail(React.createElement(SponsorConfirmationEmail, { s, adminEmail: SUPPORT_EMAIL }))
     await sendWithResend(key, { to: s.email, from: FROM_DEFAULT, subject: s.nextYear ? "Thanks! 25 Days of Louisiana Giveaways 🎄" : "You're in! 25 Days of Louisiana Giveaways 🎄", html, text, replyTo: SUPPORT_EMAIL })
+    return true
   } catch (e) {
     console.error('[sponsor-25days] confirmation email failed:', caughtMessage(e))
+    return false
   }
 }
 
 // Q840 / Q137: a test address's sign-up is not sent to admin@ either.
-async function sendAdminNotice(admin: SupabaseClient, key: string, s: SponsorEmailSignup, logoPath: string | null, honeypotFilled: boolean): Promise<void> {
+async function sendAdminNotice(admin: SupabaseClient, key: string, s: SponsorEmailSignup, logoPath: string | null, honeypotFilled: boolean, confirmed: boolean): Promise<void> {
   try {
     if (await isTestRecipient(admin, s.email)) {
       console.log('[sponsor-25days] test address; admin notice not sent (Q840)')
@@ -370,7 +395,7 @@ async function sendAdminNotice(admin: SupabaseClient, key: string, s: SponsorEma
       logoUrl = signed.data?.signedUrl ?? null
     }
     const { html, text } = await renderEmail(React.createElement(SponsorAdminEmail, { s, logoUrl }))
-    await sendWithResend(key, { to: SUPPORT_EMAIL, from: FROM_DEFAULT, subject: `${honeypotFilled ? '[Check: hidden field filled, maybe a bot; no confirmation sent] ' : ''}New 25 Days sponsor: ${s.brandName} (${s.daysLabel})`, html, text, replyTo: s.email })
+    await sendWithResend(key, { to: SUPPORT_EMAIL, from: FROM_DEFAULT, subject: `${honeypotFilled ? '[Check: hidden field filled, maybe a bot; no confirmation sent] ' : ''}${confirmed ? '' : '[Confirmation NOT sent] '}New 25 Days sponsor: ${s.brandName} (${s.daysLabel})`, html, text, replyTo: s.email })
   } catch (e) {
     console.error('[sponsor-25days] admin email failed:', caughtMessage(e))
   }

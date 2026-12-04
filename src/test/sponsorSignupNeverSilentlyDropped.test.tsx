@@ -7,7 +7,7 @@
 // @mutate supabase/functions/sponsor-25days/index.ts |     logNotCreated('switch_off') |     void 0
 // @mutate supabase/functions/sponsor-25days/index.ts |     await alertNotCreated(admin, 'save_failed', { error: error?.message ?? JSON.stringify(result), brand: s.brandName }) |     logNotCreated('save_failed')
 // @mutate supabase/functions/sponsor-25days/index.ts |         await alertNotCreated(serviceClient(), 'crashed', { error: caughtMessage(e) }) |         void 0
-// @mutate supabase/functions/sponsor-25days/index.ts |   else await sendConfirmation(admin, key, s) |   await sendConfirmation(admin, key, s)
+// @mutate supabase/functions/sponsor-25days/index.ts |   else confirmed = await sendConfirmation(admin, key, s) |   confirmed = await sendConfirmation(admin, key, s)
 // @mutate supabase/functions/sponsor-25days/index.ts |       severity: 'error', |       severity: 'info',
 // @mutate supabase/functions/sponsor-25days/index.ts |   return json({ ok: true, id: signupId, days: s.days, any_day: s.anyDay }) |   return json({ ok: true, days: s.days, any_day: s.anyDay })
 // @mutate supabase/functions/sponsor-25days/index.ts |       tags: { source: 'sponsor-25days', origin: 'server', reason }, |       tags: { source: 'sponsor-25days', origin: 'server' },
@@ -103,7 +103,7 @@ describe("sponsor-25days: every sign-up outcome that saves nothing is non-2xx an
   it("a filled honeypot sends no confirmation to the given address and flags the admin email", () => {
     expect(body).toContain("await sendEmails(admin, emailSignup, logoPath, honeypotFilled)");
     const send = code.slice(code.indexOf("async function sendEmails("), code.indexOf("async function sendConfirmation("));
-    expect(send).toMatch(/if \(honeypotFilled\)[^\n]*\n\s*else await sendConfirmation\(admin, key, s\)/);
+    expect(send).toMatch(/if \(honeypotFilled\)[^\n]*\n\s*else confirmed = await sendConfirmation\(admin, key, s\)/);
     expect(code).toContain("${honeypotFilled ? '[Check: hidden field filled");
   });
 });

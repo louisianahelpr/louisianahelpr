@@ -161,8 +161,9 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
             an inline underlined word it measured 36x14px; it is a 44px (h-11) outline pill now, like the Browse card's. */}
         {!loginShown && (
           <div className="flex shrink-0 items-center gap-2" data-guest-login="">
+            {/* FTU-0161 (audit 12-3): the guest already sees the item; Log in names what they came to do. */}
             <Button asChild size="sm" variant="outline" className="rounded-full">
-              <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>
+              <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link>
             </Button>
             <GuestBrand />
           </div>

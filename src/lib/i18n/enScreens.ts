@@ -177,7 +177,7 @@ export const enScreens = {
   "profileGate.pageTitle": "Complete your profile — Helpr",
   "profileGate.alreadyComplete": "Your profile is already complete.",
   "profileGate.zipMismatch": "That ZIP usually maps to {zipParish} Parish, not where {city} is ({cityParish} Parish) — double check it.",
-  "profileGate.fileType": "{label} — that file type isn't supported.",
+  "profileGate.fileType": "{label}: that file type isn't supported. Try a JPG or PNG.",
   "profileGate.fileSize": "{label} is over 5 MB — try a smaller file.",
   "profileGate.photoLabel": "Profile picture",
   "profileGate.needName": "Full name",
@@ -195,7 +195,7 @@ export const enScreens = {
   "profileGate.photoChange": "Change profile picture",
   "profileGate.photoUpload": "Upload profile picture",
   "profileGate.photoTapChange": "Tap to change · JPG, PNG, WebP (5MB max)",
-  "profileGate.photoTapAdd": "Profile photo (optional) · tap to add",
+  "profileGate.photoTapAdd": "Profile photo (optional) · tap to add · JPG, PNG or WebP",
   "profileGate.photoPublic": "Public: shown on your profile to anyone on Helpr.", // walk 12-1 #98: no em dash (es "Pública: …")
   "profileGate.bioPlaceholder": "A short intro neighbors will see on your profile.",
   "profileGate.bioLater": "You can always add this later from your profile.",

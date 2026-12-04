@@ -36,7 +36,9 @@ export function StillNeededList({ checklist, allComplete, t }: { checklist: Item
           2026-10-12, Q1288), so a label written with it rendered nothing.
           Caught here by reading the computed page text, not the
           class name — same trap as asserting gloss by class. */}
-      <ProfileNextStep checklist={checklist} t={t} />
+      {/* FTU-0125 (audit 12-3): with one item left, "Next: add your full name" over "Still needed · Full name" said it
+          twice; the list alone says it. */}
+      {checklist.filter((c) => !c.done).length > 1 && <ProfileNextStep checklist={checklist} t={t} />}
       <p className="mt-2 text-ds-11 font-semibold" style={{ color: "hsl(var(--sienna-ink))" }}>{t("profileGate.stillNeeded")}</p>
       <ul className="mt-2 space-y-1.5" aria-live="polite">
         {checklist

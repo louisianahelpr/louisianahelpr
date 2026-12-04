@@ -209,4 +209,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "adm.gate.retrying": "Intentando otra vez…",
   "adm.gate.home": "Ir al inicio",
   "pub.helprs.capped": "Mostrando 30. Agregue su pueblo o una habilidad para acotar la lista.",
+  // FTU-0161 (audit 12-3).
+  "ln.d.buy": "Inicie sesión para comprar este artículo o hacer una oferta.",
+  "ln.d.buyOnly": "Inicie sesión para comprar este artículo.",
+  "ln.d.ask": "Inicie sesión para pedir este artículo.",
 };

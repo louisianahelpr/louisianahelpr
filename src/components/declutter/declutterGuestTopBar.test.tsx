@@ -13,7 +13,7 @@
  * Lead 10-31 (follow-up): at 1440 a guest then saw the logo and Sign up / Log in twice (the bar and the item's join
  * panel). At desktop width the item panel keeps only its item-specific message; phone widths are unchanged.
  * @mutate src/components/declutter/DeclutterGuest.tsx |   // only on a phone.\n  const barShown = useIsWebDesktop(); |   // only on a phone.\n  const barShown = false;
- * @mutate src/components/declutter/DeclutterGuest.tsx |               <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>\n            </Button> |               <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>\n            </Button><Link to="/signup">{gw("g.signUp")}</Link>
+ * @mutate src/components/declutter/DeclutterGuest.tsx |               <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link>\n            </Button> |               <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link>\n            </Button><Link to="/signup">{gw("g.signUp")}</Link>
  * @mutate src/components/declutter/DeclutterGuest.tsx |         {!loginShown && (\n          <div className="flex shrink-0 items-center gap-2" data-guest-login=""> |         {loginShown && (\n          <div className="flex shrink-0 items-center gap-2" data-guest-login="">
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -136,7 +136,7 @@ describe("the item's join panel does not repeat the bar at desktop width (lead 1
 
   // Audit 1110 F318: the phone's Log in was an inline underlined word (36x14px measured). It is a 44px outline pill
   // now (Button size sm = h-11), the same control as the Browse card's Log in.
-  // @mutate src/components/declutter/DeclutterGuest.tsx |             <Button asChild size="sm" variant="outline" className="rounded-full">\n              <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link> |             <Button asChild size="sm" variant="link" className="rounded-full">\n              <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>
+  // @mutate src/components/declutter/DeclutterGuest.tsx |             <Button asChild size="sm" variant="outline" className="rounded-full">\n              <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link> |             <Button asChild size="sm" variant="link" className="rounded-full">\n              <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link>
   it("F318 phone: Log in is a 44px outline pill, not an inline underlined word", () => {
     state.desktop = false;
     const join = panel();
@@ -152,7 +152,7 @@ describe("the item's join panel does not repeat the bar at desktop width (lead 1
     expect(within(join).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
       "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1",
       "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1",
-      "/login?redirect=%2Fdeclutter%2Fitem%2Fi1",
+      "/login?redirect=%2Fdeclutter%2Fitem%2Fi1&reason=buy", // FTU-0161: Log in names buying
       "/",
     ]);
   });

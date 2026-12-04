@@ -4,7 +4,7 @@
  * @mutate src/components/dashboard/PhotoLightbox.tsx |       {mode === "single" && photos.length > 1 && ( |       {mode === "single" && (
  * @mutate src/pages/posts/EditJobDialog.tsx | <Input aria-label="Location" className="text-ellipsis" value={location} | <Input aria-label="Location" value={location}
  * @mutate src/lib/i18n/enSellForm.ts | "sf.taxHead": "Before you post", | "sf.taxHead": "Confirm about this item",
- * @mutate src/pages/auth/ResetPassword.tsx | ready \|\| verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password") | wl("fd.reset.setNew", "Set a new password")
+ * @mutate src/pages/auth/ResetPassword.tsx | (ready && !linkError) \|\| verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password") | wl("fd.reset.setNew", "Set a new password")
  * @mutate src/pages/auth/ResetPassword.tsx | <Button asChild variant="primary" size="authMain" className="w-full rounded-full"> | <Button asChild variant="outline" size="authMain" className="w-full rounded-full">
  * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx | className="py-2 flex flex-col gap-0.5"> | className="py-2 flex items-baseline justify-between gap-3 text-ds-13">
  * @mutate src/components/profile/SignInMethodsCard.tsx | <ul className="mt-3 space-y-2 pl-10" data-sign-in-rows=""> | <ul className="mt-3 space-y-2" data-sign-in-rows="">
@@ -35,7 +35,7 @@ describe("design audit round 3, Lows", () => {
   it("#47 Reset password with no usable link: titled like /forgot-password, the request button is primary", () => {
     const reset = code("src/pages/auth/ResetPassword.tsx");
     // Audit 11-30 High #1: the titles go through wl() for a Spanish reader; the English is unchanged.
-    expect(reset).toMatch(/ready \|\| verifying \? wl\("fd\.reset\.setNew", "Set a new password"\) : wl\("fd\.reset\.title", "Reset your password"\)/);
+    expect(reset).toMatch(/\(ready && !linkError\) \|\| verifying \? wl\("fd\.reset\.setNew", "Set a new password"\) : wl\("fd\.reset\.title", "Reset your password"\)/);
     expect(reset).toMatch(/<Button asChild variant="primary"(?: size="authMain")? className="w-full rounded-full">\s*<Link to="\/forgot-password">/);
   });
 

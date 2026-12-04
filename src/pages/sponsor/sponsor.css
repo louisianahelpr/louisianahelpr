@@ -41,7 +41,10 @@
   line-height: 1.65;
   overflow-x: clip;
   color-scheme: light;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* FTU-1114 (audit 12-3): the iOS app draws the status bar over the page, and env() reads 0 inside the transformed
+     route wrapper, so use the insets resolved at :root (index.css). */
+  padding-top: var(--safe-area-top, 0px);
+  padding-bottom: var(--safe-area-bottom, 0px);
 }
 /* The page root also carries the app's document-scroll wrapper classes (min-h-screen bg-premium-page); this page
    paints its own cream canvas in every theme, so it outranks .bg-premium-page and its dark-theme rule. */

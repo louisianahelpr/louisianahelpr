@@ -231,6 +231,10 @@ export const enPublic = {
   "adm.gate.retrying": "Trying again…",
   "adm.gate.home": "Go to Home",
   "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
+  // FTU-0161 (audit 12-3): Log in from an open Declutter item's panel.
+  "ln.d.buy": "Log in to buy this item or make an offer.",
+  "ln.d.buyOnly": "Log in to buy this item.",
+  "ln.d.ask": "Log in to ask for this item.",
 } as const;
 
 addEnglish(enPublic);

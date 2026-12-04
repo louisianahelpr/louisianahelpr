@@ -125,7 +125,17 @@ const RETURNING_PAGE_LINES: readonly [prefix: string, line: string][] = [
   ["/quotes", "Log in to see your quote."],
 ];
 
+/** FTU-0161 (audit 12-3): Log in from an open Declutter item's panel (DeclutterGuestJoin's reason=). */
+const DECLUTTER_ITEM_REASON_LINES: Readonly<Record<string, string>> = {
+  buy: "Log in to buy this item or make an offer.",
+  buy_only: "Log in to buy this item.",
+  ask: "Log in to ask for this item.",
+};
+
 export function gatedPageNotice(redirect: string | null | undefined, reason?: string | null): string | null {
+  if (redirect && reason && DECLUTTER_ITEM_REASON_LINES[reason] && new URL(redirect, "https://x.invalid").pathname.startsWith("/declutter/item/")) {
+    return DECLUTTER_ITEM_REASON_LINES[reason];
+  }
   const declutter = declutterGatedNotice(redirect);
   if (declutter || !redirect) return declutter;
   const path = new URL(redirect, "https://x.invalid").pathname;
@@ -200,6 +210,9 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see your tip.", "ln.r.tips"],
   ["Log in to see your quote.", "ln.r.quotes"],
   ["Log in to see this item.", "ln.d.item"],
+  ["Log in to buy this item or make an offer.", "ln.d.buy"],
+  ["Log in to buy this item.", "ln.d.buyOnly"],
+  ["Log in to ask for this item.", "ln.d.ask"],
   ["Log in to sell on Declutter.", "ln.d.sell"],
   ["Log in to see your Declutter settings.", "ln.d.settings"],
   ["Log in to plan a moving sale.", "ln.d.move"],

@@ -15,7 +15,7 @@
  *  #67 admin onboarding preview: the form is keyed by the stage, so a chip shows that stage (it turned green, the form
  *      stayed put).
  *
- * @mutate src/pages/auth/signup/ReferralCodeField.tsx | className="flex items-center gap-1 min-h-11 text-ds-12 underline" | className="flex items-center gap-1 text-ds-12 underline"
+ * @mutate src/pages/auth/signup/ReferralCodeField.tsx | className="flex items-center gap-1 min-h-11 text-ds-14 underline text-primary" | className="flex items-center gap-1 text-ds-14 underline text-primary"
  * @mutate src/pages/auth/Unsubscribe.tsx | className="tap-44 underline underline-offset-2" data-unsub-profile-link="" | className="underline underline-offset-2" data-unsub-profile-link=""
  * @mutate src/pages/info/NotFound.tsx | <Button asChild variant="primary" size="authMain" className="w-full max-w-[280px] rounded-full"> | <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
  * @mutate src/pages/info/NotFound.tsx |                 </nav>\n | </nav><button>{w("pub.goBack", "Go back")}</button>\n

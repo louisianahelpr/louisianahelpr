@@ -2,8 +2,9 @@
  * Save for someone, My lists and sharing every list (owner 2026-11-21: "they should also be able to save items per
  * person, like add a list or something, and it shows the total amount they have added, and they can add/remove stuff
  * as they are browsing the guides"; "they should also be able to share all lists").
- *   - A guide card's heart saves the gift to My Wish List at once, then opens the picker with "Me" ticked (fix queue
- *     1203 Q4-13, FTU-0906: before, a tap then Done saved nothing) and each planner person with their total;
+ *   - A guide card's heart saves the gift to My Wish List at once and never opens the picker by itself (fix queue
+ *     1203 Q4-13, FTU-0906/FTU-1499); its note's "Save for someone else" opens the picker with "Me" ticked and each
+ *     planner person with their total;
  *     a tap adds the gift to that person's list (name, photo, shown price, link, guide) and a second tap takes it off.
  *   - "Add a person" (a name, an optional budget) adds someone and saves the gift for them.
  *   - The heart is filled while the gift is on anyone's list; the My lists pill shows the total across lists and its
@@ -13,7 +14,7 @@
  *     link still opens as before.
  *
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const saved = isSaved(wish, itemId(pick.href)) \|\| onAnyList(plan, pick.href); |   const saved = isSaved(wish, itemId(pick.href));
- * @mutate src/pages/info/giftGuides/saveForPeople.ts |   if (r === "added") requestSaveFor(item); |   void item;
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |     requestSaveFor(gift);\n  }; |     void gift;\n  };
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |   if (have) {\n    planActions.removeIdea(personId, have.id);\n    return "removed";\n  } |   if (have) {\n    return "removed";\n  }
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |   amount: Math.round(p.ideas.reduce((t, i) => t + (i.price ?? 0), 0) * 100) / 100, |   amount: 0,
  * @mutate src/pages/info/giftGuides/saveForPeople.ts | (i): ShareRef[] => (i.guide && i.href ? [{ g: i.guide, i: itemId(i.href) }] | (i): ShareRef[] => (i.href ? [{ g: i.guide ?? "", i: itemId(i.href) }]
@@ -90,7 +91,15 @@ const renderAt = (url: string) => render(
 const stored = () => cleanPlan((JSON.parse(window.localStorage.getItem(PLANNER_KEY) ?? "{}") as { plan?: unknown }).plan);
 const picker = () => document.querySelector<HTMLElement>("[data-savefor-picker]");
 /** The picker's chunk loads after the guide draws (off the critical path); a heart before that saves to My Wish List. */
-const pickerLoaded = () => waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull());
+// It loads once the page settles (1 s quiet), so a loaded machine needs longer than waitFor's 1 s (as holidayListsLows1121, #4986).
+const pickerLoaded = () => waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 10_000 });
+/** FTU-0906: a heart only saves; the "Saved" note's "Save for someone else" opens the picker for that gift. */
+const forSomeone = () => {
+  expect(picker()).toBeNull();
+  const b = document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]");
+  expect(b).not.toBeNull();
+  fireEvent.click(b!);
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -122,6 +131,9 @@ describe("save for someone from a guide", () => {
     expect(heart.getAttribute("aria-label")).toBe(`Save ${her[0].name} to My Wish List`);
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(heart);
+    // FTU-0906: the tap saved it and opened nothing; the note's link opens the sheet.
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+    forSomeone();
     const sheet = picker()!;
     expect(sheet).not.toBeNull();
     expect(sheet.querySelector("[data-savefor-gift]")!.textContent).toBe(her[0].name);
@@ -167,6 +179,7 @@ describe("save for someone from a guide", () => {
     const her = guideBySlug("her")!.picks;
     const hearts = view.container.querySelectorAll<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]");
     fireEvent.click(hearts[0]);
+    forSomeone();
     fireEvent.click(await waitFor(() => {
       const b = picker()!.querySelector<HTMLButtonElement>("[data-savefor-add]")!;
       expect(b.disabled).toBe(false);
@@ -181,6 +194,7 @@ describe("save for someone from a guide", () => {
     // A second gift for her, from another card.
     fireEvent.click(picker()!.querySelector("[data-savefor-done]")!);
     fireEvent.click(hearts[1]);
+    forSomeone();
     fireEvent.click(picker()!.querySelector(`[data-savefor-person="${p.id}"]`)!);
     fireEvent.click(picker()!.querySelector("[data-savefor-done]")!);
     const total = shownDollars(her[0].price) + shownDollars(her[1].price);
@@ -204,6 +218,7 @@ describe("save for someone from a guide", () => {
     fireEvent.click(view.container.querySelector("[data-gift-pick] [data-gift-heart]")!);
     expect(giftListNow().picks.map((p) => p.href)).toEqual([her[0].href]);
     expect(stored().people).toHaveLength(0);
+    forSomeone();
     fireEvent.click(picker()!.querySelector("[data-savefor-me]")!);
     expect(giftListNow().picks).toHaveLength(0);
   });
@@ -215,6 +230,7 @@ describe("save for someone from a guide", () => {
     const view = renderAt("/gift-guides/her");
     await pickerLoaded();
     fireEvent.click(view.container.querySelector("[data-gift-pick] [data-gift-heart]")!);
+    forSomeone();
     expect(picker()!.querySelector<HTMLButtonElement>("[data-savefor-add]")!.disabled).toBe(true);
     release(null);
     await waitFor(() => expect(picker()!.querySelector<HTMLButtonElement>("[data-savefor-add]")!.disabled).toBe(false));

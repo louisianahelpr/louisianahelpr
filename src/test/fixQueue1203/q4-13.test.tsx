@@ -10,7 +10,9 @@
  * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (live) setOpen(false); |           void live;
  * @mutate src/pages/info/GiftGuides.tsx |   if (mod === "failed") { |   if (mod === "never") {
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   if (ini) { |   if (false) {
- * @mutate src/pages/info/giftGuides/saveForPeople.ts |   tapped(r, r === "added" && hosts > 0);\n  if (r === "added") requestSaveFor(item); |   if (requestSaveFor(item)) return;\n  tapped(r);
+ * @mutate src/pages/info/giftGuides/saveForPeople.ts |   tapped(toggleMe(), false, item); |   const r = toggleMe();\n  tapped(r, r === "added" && hosts > 0, item);\n  if (r === "added") requestSaveFor(item);
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |       {forOther && ( |       {false && forOther && (
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |     requestSaveFor(gift);\n  }; |     void gift;\n  };
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {sortable && sectionCount.size > 1 && <BackToTop />} |       {null}
  * @mutate src/pages/info/giftGuides/GuideJumpNav.tsx |   if (sections.length < 2) return null; |   return null;
  */
@@ -64,6 +66,7 @@ import { addToWishList, giftListNow, resetGiftListForTests, togglePick } from "@
 import { closeSaveFor, heartTap, useSaveForHost, useSaveForRequest } from "@/pages/info/giftGuides/saveForPeople";
 import { renderHook } from "@testing-library/react";
 import { resetHintsForTests } from "@/pages/info/giftGuides/GiftHint";
+import { FirstHeartHint, heartTapped, resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints";
 import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
 import { giftGuides as G } from "@/content/giftGuides";
 import { giftGuidesEs } from "@/content/giftGuidesEs";
@@ -295,33 +298,83 @@ describe("Q4-13: 25 Days sponsors page", () => {
 });
 
 describe("Q4-13: one heart, one job", () => {
+  const must = <T,>(x: T | null): T => { if (x === null) throw new Error("not there yet"); return x; };
   const GIFT = { href: AMAZON, name: "Test mug", guide: "her" };
   const tap = (filled: boolean, tapped = vi.fn()) => { heartTap(GIFT, filled, () => togglePick({ href: GIFT.href, name: GIFT.name, guide: GIFT.guide }), tapped); return tapped; };
 
   it("FTU-0906 FTU-1499: with no picker on the page, a tap saves to My Wish List and a second takes it off", () => {
     const t = tap(false);
     expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
-    expect(t).toHaveBeenCalledWith("added", false);
+    expect(t).toHaveBeenCalledWith("added", false, GIFT);
     tap(true);
     expect(giftListNow().picks).toHaveLength(0);
   });
 
-  it("FTU-0906 FTU-1499: with the picker loaded, a tap still saves at once, then opens the sheet; Done keeps it saved", () => {
+  it("FTU-0906 FTU-1499: with the picker loaded, a tap still only saves and shows the note; no sheet opens by itself", () => {
+    resetFirstHeartForTests();
     const host = renderHook(() => { useSaveForHost(); return useSaveForRequest(); });
-    const t = vi.fn();
-    act(() => { tap(false, t); });
+    const note = render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
     expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
-    // Quiet: the sheet's Me row already shows the tick (the note covered Done, holiday audit 1121 #7).
-    expect(t).toHaveBeenCalledWith("added", true);
-    expect(host.result.current).toMatchObject({ href: AMAZON, name: "Test mug" });
-    act(() => closeSaveFor());
     expect(host.result.current).toBeNull();
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")!.textContent).toContain("Saved to your wish list");
+    // The note's "Save for someone else" is the only way the sheet opens after a save, for the gift just saved.
+    const other = document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!;
+    expect(other.textContent).toContain(G.saveForOther);
+    act(() => { fireEvent.click(other); });
+    expect(host.result.current).toMatchObject({ href: AMAZON, name: "Test mug" });
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")).toBeNull();
+    act(() => closeSaveFor());
     expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
     // A filled heart opens the sheet to change who has it, and takes nothing off by itself.
     act(() => { tap(true); });
     expect(host.result.current).toMatchObject({ href: AMAZON });
     expect(giftListNow().picks).toHaveLength(1);
+    act(() => closeSaveFor());
+    // Every save while the picker is on the page shows the note again (not once ever), with the same link.
+    const second = { href: `${AMAZON}&x=2`, name: "Second mug", guide: "her" };
+    act(() => { heartTap(second, false, () => togglePick({ href: second.href, name: second.name, guide: second.guide }), heartTapped); });
+    expect(host.result.current).toBeNull();
+    act(() => { fireEvent.click(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!); });
+    expect(host.result.current).toMatchObject({ href: second.href });
+    act(() => closeSaveFor());
+    note.unmount();
     host.unmount();
+  });
+
+  it("FTU-0906 FTU-1499: with no picker on the page the note has no 'Save for someone else'", () => {
+    resetFirstHeartForTests();
+    render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")).not.toBeNull();
+    expect(document.body.querySelector("[data-gift-hint-save-for]")).toBeNull();
+  });
+
+  it("FTU-0906 FTU-1499: on a guide, after the picker loads a heart saves and the note opens the sheet with Me ticked", async () => {
+    resetFirstHeartForTests();
+    await loadAllGuidePicks();
+    const her = guideBySlug("her")!.picks;
+    const view = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 10_000 }); // the picker loads once the page settles (1 s quiet)
+    const heart = view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
+    fireEvent.click(heart);
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([her[0].href]);
+    expect(document.querySelector("[data-savefor-picker]")).toBeNull();
+    fireEvent.click(await waitFor(() => must(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]"))));
+    const me = await waitFor(() => must(document.querySelector<HTMLButtonElement>("[data-savefor-picker] [data-savefor-me]")));
+    expect(me.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector("[data-savefor-gift]")!.textContent).toBe(her[0].name);
+  });
+
+  it("FTU-0906: the new words are in English and Spanish", () => {
+    expect(G.saveForOther).toBe("Save for someone else");
+    expect(giftGuidesEs.saveForOther).toBe("Guardar para otra persona");
+    expect(giftGuidesEs.saveForOtherShort).toBe("Otra persona");
   });
 
   it("FTU-1499: a guide card's heart says it saves to My Wish List, and a tap fills it at once", async () => {

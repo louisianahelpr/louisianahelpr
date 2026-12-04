@@ -1,11 +1,14 @@
+import { Button } from "@/components/ui/button";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { HINTS, WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { track } from "@/lib/analytics";
+import { giftGuides as G } from "@/content/giftGuides";
 import { dismissHint, useHint } from "./GiftHint";
 import { MY_LIST_SLUG } from "./giftList";
+import { hasSaveForHost, requestSaveFor, useSaveForRequest, type SaveItem } from "./saveForPeople";
 
 /**
  * The gift guides' how-to hints that are more than one line (owner 2026-11-20: "add hints or things so they know how to
@@ -15,11 +18,14 @@ import { MY_LIST_SLUG } from "./giftList";
  */
 
 // The note a heart tap shows: the first tap that SAVED something (once ever: "Saved to your wish list"), or a tap on a
-// full list (every time: "Your list is full", UX audit M2). A tap that unsaves shows nothing.
-type Note = "first" | "full" | null;
+// full list (every time: "Your list is full", UX audit M2). A tap that unsaves shows nothing. "saved" (fix queue 1203
+// Q4-13, FTU-0906/FTU-1499): while the Save for someone picker is on the page, EVERY save shows the note, and it
+// offers "Save for someone else" for the gift just saved (`lastSaved`): the only way the picker opens after a save.
+type Note = "first" | "saved" | "full" | null;
 let note: Note = null;
 let noteId = 0;
 let savedOnce = false;
+let lastSaved: SaveItem | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -35,10 +41,15 @@ const setNote = (n: Note) => {
 
 /** A heart was tapped; `result` is what the tap did (togglePick's answer). */
 /** `quiet`: from the Save for someone sheet, whose row check already says it (holiday audit 1121: the note covered Done). */
-export function heartTapped(result: "added" | "removed" | "full", quiet = false) {
+/** `item`: the gift a guide heart saved, kept for the note's "Save for someone else". */
+export function heartTapped(result: "added" | "removed" | "full", quiet = false, item?: SaveItem) {
   track("gift_wish_heart", { result });
   if (result === "full") setNote("full");
-  else if (result === "added" && !savedOnce && !quiet) {
+  else if (result === "added" && !quiet && item && hasSaveForHost()) {
+    savedOnce = true;
+    lastSaved = item;
+    setNote("saved");
+  } else if (result === "added" && !savedOnce && !quiet) {
     savedOnce = true;
     setNote("first");
   }
@@ -48,6 +59,7 @@ export function heartTapped(result: "added" | "removed" | "full", quiet = false)
 export const resetFirstHeartForTests = () => {
   savedOnce = false;
   note = null;
+  lastSaved = null;
 };
 
 /** How long a heart's note stays before it hides itself (the first one then counts as seen). */
@@ -61,22 +73,29 @@ export function FirstHeartHint() {
   const [firstShowing] = useHint("first-heart");
   const current = useSyncExternalStore(subscribe, () => note, () => null);
   const id = useSyncExternalStore(subscribe, () => noteId, () => 0);
-  const on = current === "full" || (current === "first" && firstShowing);
+  // The note never sits over the open Save for someone sheet (holiday audit 1121 #7: it covered Done).
+  const sheetOpen = useSaveForRequest() !== null;
+  const on = !sheetOpen && (current === "full" || current === "saved" || (current === "first" && firstShowing));
   useEffect(() => {
     if (!on) return;
     const t = window.setTimeout(() => {
-      if (current === "first") dismissHint("first-heart");
+      if (current !== "full") dismissHint("first-heart");
       setNote(null);
     }, NOTE_MS);
     return () => window.clearTimeout(t);
   }, [on, current, id]);
   if (!on || typeof document === "undefined") return null;
   const close = () => {
-    if (current === "first") dismissHint("first-heart");
+    if (current !== "full") dismissHint("first-heart");
     setNote(null);
   };
+  const forOther = current === "saved" && hasSaveForHost() ? lastSaved : null;
+  const openForOther = (gift: SaveItem) => {
+    close();
+    requestSaveFor(gift);
+  };
   return createPortal(
-    <div className="gg-toast" role="status" data-gift-hint={current === "full" ? "list-full" : "first-heart"}>
+    <div className={forOther ? "gg-toast gg-toast-3" : "gg-toast"} role="status" data-gift-hint={current === "full" ? "list-full" : "first-heart"}>
       {/* Verify audit H1: at 320 the full words wrapped to 2 lines; a narrow screen gets the short ones (one line). */}
       <span className="gg-toast-text">
         <span className="gg-toast-long">{current === "full" ? WISH.listFull : HINTS.firstHeart}</span>
@@ -86,6 +105,12 @@ export function FirstHeartHint() {
         <span className="gg-toast-long">{HINTS.seeList} ›</span>
         <span className="gg-toast-short" aria-hidden="true">{HINTS.seeListShort} ›</span>
       </Link>
+      {forOther && (
+        <Button type="button" variant="link" size="inline" className="gg-toast-link gg-toast-undo" onClick={() => openForOther(forOther)} data-gift-hint-save-for="">
+          <span className="gg-toast-long">{G.saveForOther} ›</span>
+          <span className="gg-toast-short" aria-hidden="true">{G.saveForOtherShort} ›</span>
+        </Button>
+      )}
       <RoundIconButton size="sm" className="gg-hint-x" onClick={close} aria-label="Hide this tip" data-gift-hint-close="first-heart">
         <span aria-hidden="true">×</span>
       </RoundIconButton>

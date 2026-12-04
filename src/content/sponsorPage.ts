@@ -777,6 +777,7 @@ export const sponsorPage = {
       logoSize: "That logo is over 5 MB. Try a smaller file.",
       url: "Enter a full web address that starts with https://",
       full: "Sorry, {days} just filled up. Pick another day?",
+      closed: "Sorry, {days} is no longer open. That day's post is already up. Pick another day?",
       rateLimited: "Too many tries in a short time. Please wait a few minutes and try again.",
       generic: "Something went wrong and your sign-up wasn't saved. Please try again, or email admin@louisianahelpr.com.",
       /** FTU-1104: a picked day whose giveaway started while the form was open (not full: over). */

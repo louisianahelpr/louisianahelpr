@@ -213,6 +213,11 @@ export function ClaimSection({
           filled.length ? E.full.replace("{days}", daysLabel(filled)) : null,
           started.length ? E.started.replace("{days}", daysLabel(started)) : null,
         ].filter(Boolean).join(" "));
+      } else if (res.kind === "closed") {
+        // FTU-1474 (audit 12-3): the day's post went up while the form was open; say so, not "just filled up".
+        setExtraClosed((x) => [...new Set([...x, ...res.closedDays])]);
+        setForm((f) => ({ ...f, days: f.days.filter((d) => !res.closedDays.includes(d)) }));
+        setBanner(E.closed.replace("{days}", daysLabel(res.closedDays)));
       } else if (res.kind === "rateLimited") {
         setBanner(E.rateLimited);
       } else if (res.kind === "invalid") {

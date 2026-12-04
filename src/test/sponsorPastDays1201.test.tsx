@@ -59,12 +59,12 @@ describe("audit 12-1 #12: past days and today are closed", () => {
     expect(ALL.length).toBeGreaterThan(24);
   });
 
-  it("sponsor-25days refuses a closed day before it saves anything (answered as full)", () => {
+  it("sponsor-25days refuses a closed day before it saves anything (answered as closed, FTU-1474)", () => {
     const fn = blankComments(fs.readFileSync(path.join(ROOT, "supabase/functions/sponsor-25days/index.ts"), "utf8"));
     const check = fn.indexOf("closedGiveawayDays(s.days, Date.now())");
     expect(check).toBeGreaterThan(0);
     expect(check).toBeLessThan(fn.indexOf("sponsor_create_signup"));
-    expect(fn.slice(check, check + 400)).toMatch(/if \(closed\.length > 0\) \{[\s\S]*error: 'full', full_days: closed/);
+    expect(fn.slice(check, check + 400)).toMatch(/if \(closed\.length > 0\) \{[\s\S]*error: 'day_closed', closed_days: closed/);
   });
 });
 

@@ -557,7 +557,7 @@ const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[act
  * free order its card left Buying with no record; the record now kept here must not read like an unpaid checkout
  * ("The time to check out ran out. Nothing was charged." on a paid sale that is being refunded would be false).
  */
-function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }, back: number | null = null): string {
+function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }, back: number | null = null, struck = false): string {
   const closedAfterPaying = !!line.order_id && line.order_status === "refunded";
   const sellerFault = line.status === "cancelled_by_seller";
   // Area 05 #17 (design audit 11-18): a free claim or a trade never had a charge, so it never says "Nothing was
@@ -572,7 +572,9 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   if (!closedAfterPaying) {
     if (trade) return sellerFault ? t("dbuy.end.tradeCalledOff") : t("dbuy.end.tradeNoPickup");
     if (free) return sellerFault ? t("dbuy.end.giverCalledOff") : t("dbuy.end.notPickedUp");
-    return line.status === "missed" ? t("dbuy.end.ranOut") : t("dbuy.end.sellerCalledOff");
+    // FTU-1175: the cart warned a missed checkout is a strike; the record says when it was one.
+    if (line.status === "missed") return struck ? `${t("dbuy.end.ranOut")} ${t("dbuy.end.struck")}` : t("dbuy.end.ranOut");
+    return t("dbuy.end.sellerCalledOff");
   }
   if (trade) return sellerFault ? t("dbuy.end.tradeCancelledBy") : t("dbuy.end.tradeCancelled");
   if ((line.total_cents ?? 0) === 0) {
@@ -582,7 +584,7 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   return sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled");
 }
 
-export function EndedLine({ line, back = null }: { line: CartLine; back?: number | null }) {
+export function EndedLine({ line, back = null, struck = false }: { line: CartLine; back?: number | null; struck?: boolean }) {
   return (
     <li className="rounded-[20px] border border-border bg-card p-4" data-ended-line="">
       {/* DB-19: the price and the day it ended, as on the seller's ended rows. */}
@@ -594,7 +596,7 @@ export function EndedLine({ line, back = null }: { line: CartLine; back?: number
           ? <span className="shrink-0 self-center rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-ended-trade="">{t("dbuy.end.tradeOffer")}</span>
           : <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>}
       </div>
-      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line, back)}</p>
+      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line, back, struck)}</p>
     </li>
   );
 }

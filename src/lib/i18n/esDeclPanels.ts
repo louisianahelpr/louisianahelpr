@@ -567,4 +567,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.cancelled.nothing": "No hay nada que recoger.",
   "dbuy.step.Checking it": "Revisándolo",
   "dbuy.nx.doorChosenHome": "Recogida {chosen} · casa del vendedor",
+  "dbuy.end.struck": "Esto contó como una falta.",
 };

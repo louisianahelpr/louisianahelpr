@@ -8,7 +8,7 @@
  * waiting card, in no bucket and no count, on both the empty branch and the
  * list branch.
  *
- * @mutate src/components/job-card/JobListPage.tsx |             {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mx-4 mt-3" />} |
+ * @mutate src/components/job-card/JobListPage.tsx |             {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mt-3" />} |
  * @mutate src/components/job-card/JobListPage.tsx |           {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mb-3" />} |
  * @mutate src/lib/pendingBankPayment.ts |   return j.payment_status === "unpaid" && !!j.stripe_payment_intent_id && j.status !== "cancelled"; |   return j.payment_status === "unpaid" && j.status !== "cancelled";
  * @mutate src/lib/pendingBankPayment.ts |   return j.payment_status === "unpaid" && !!j.stripe_payment_intent_id && j.status !== "cancelled"; |   return j.payment_status === "unpaid" && !!j.stripe_payment_intent_id;

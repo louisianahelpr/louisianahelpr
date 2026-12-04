@@ -37,3 +37,21 @@ export async function fetchMyActiveStrikeReasons(userId: string): Promise<{ reas
   );
   return (rows ?? []) as { reason: string; expires_at: string }[];
 }
+
+/**
+ * FTU-1175: which of these items gave this member a missed-checkout strike (not removed), so an ended line can say
+ * the miss counted. Read only while an ended line ran out.
+ */
+export async function fetchMyMissedCheckoutStrikeItems(userId: string, itemIds: string[]): Promise<Set<string>> {
+  if (itemIds.length === 0) return new Set();
+  const rows = unwrap(
+    await supabase
+      .from("declutter_strikes")
+      .select("item_id")
+      .eq("user_id", userId)
+      .eq("reason", "missed_checkout")
+      .is("removed_at", null)
+      .in("item_id", itemIds),
+  ) as { item_id: string | null }[] | null;
+  return new Set((rows ?? []).map((r) => r.item_id).filter((id): id is string => !!id));
+}

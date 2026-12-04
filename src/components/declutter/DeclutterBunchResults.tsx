@@ -47,7 +47,7 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
     : review > 0 ? { who: "info", text: `${t("lp.rs.beingChecked")} ${beingChecked()}` } : null;
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-done" data-bunch-results="">
-      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{t("lp.rs.head")}</h2>
+      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")}</h2>
       {failed.length > 0 && (
         <ul className="space-y-2 text-sm" data-bunch-failed="">
           {failed.map((f) => (

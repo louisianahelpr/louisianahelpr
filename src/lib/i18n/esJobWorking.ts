@@ -81,4 +81,10 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jdn.cancel": "Cancelar",
   "jdn.replyFailed": "No se pudo guardar su respuesta. ¿Lo intenta otra vez?",
   "jdn.report": "Reportar",
+  "jw.crewDeclineNoStrike": "Rechazarlo no cuenta como falta.",
+  "jw.crewStay": "Seguir en el equipo",
+  "jw.noMessageYet": "Todavía no hay mensaje. Toque Editar postulación para agregar uno.",
+  "jw.addCertOrSample": "Agregar un certificado o una muestra de trabajo",
+  "jw.upToFiveFiles": "Hasta 5 archivos.",
+  "jw.photoOfFix": "Agregar foto del arreglo",
 };

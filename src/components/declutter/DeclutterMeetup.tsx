@@ -20,6 +20,7 @@ import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
 import { NativeRadio } from "@/components/ui/NativeRadio";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // A3-52 (audit 11-01): only the spots Louisiana Helpr curated are called checked; a seller's own spot never is.
 const KIND_WORDS: Record<MeetupSpotNear["kind"], string> = {
@@ -29,6 +30,8 @@ const KIND_WORDS: Record<MeetupSpotNear["kind"], string> = {
   // B110: a public place the seller added themselves (not reviewed).
   seller: "Seller's spot · public place",
 };
+/** FTU-1784: the same words in the member's language (decl.mk.* in enDeclutter / esDeclutter). */
+const kindWords = (kind: MeetupSpotNear["kind"]) => wordInLang(`decl.mk.${kind}`, KIND_WORDS[kind]);
 
 export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: string; spots: MeetupSpotNear[]; onChosen: () => void }) {
   const choose = useMutation({
@@ -54,7 +57,7 @@ export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: stri
           <span className="min-w-0 flex-1">
             <span className="block text-ds-14 font-semibold [overflow-wrap:anywhere]">{s.name}</span>
             <span className="block text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
-              {KIND_WORDS[s.kind]} · {s.address}
+              {kindWords(s.kind)} · {s.address}
             </span>
             {s.note && <span className="block text-ds-12 text-muted-foreground [overflow-wrap:anywhere]">{s.note}</span>}
           </span>

@@ -88,6 +88,12 @@ export const enJobWorking = {
   "jdn.cancel": "Cancel",
   "jdn.replyFailed": "Couldn't save your reply. Try again?",
   "jdn.report": "Report",
+  "jw.crewDeclineNoStrike": "Turning it down isn't a strike.",
+  "jw.crewStay": "Stay on crew",
+  "jw.noMessageYet": "No message yet. Tap Edit application to add one.",
+  "jw.addCertOrSample": "Add a certificate or work sample",
+  "jw.upToFiveFiles": "Up to 5 files.",
+  "jw.photoOfFix": "Add photo of the fix",
 } as const;
 
 addEnglish(enJobWorking);

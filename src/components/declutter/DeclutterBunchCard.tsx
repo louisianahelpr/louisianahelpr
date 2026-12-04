@@ -23,6 +23,7 @@ import { BunchPhotos, type BunchOther } from "./DeclutterBunchPhotos";
 import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/select";
+import { ChipGroup } from "./DeclutterSellSteps";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -171,11 +172,9 @@ export function BunchCard({ item, offersDefault, tradesDefault, index, others, u
             </div>
           );
         })()}
-        <div className="min-w-0">
-          <label className="block text-ds-13 font-medium" htmlFor={`cond-${id}`}>{t("lp.bc.condition")}</label>
-          <NativeSelect id={`cond-${id}`} value={item.conditionStars} onChange={(e) => onChange({ conditionStars: Number(e.target.value) })}>
-            {[5, 4, 3, 2, 1].map((s) => <option key={s} value={s}>{t(`decl.cond.${s}` as MsgKey)}</option>)}
-          </NativeSelect>
+        {/* FTU-1243: the same condition chips as the one-item form, not a dropdown. */}
+        <div className="min-w-0 sm:col-span-2" data-bunch-condition="">
+          <ChipGroup label={t("lp.bc.condition")} options={[5, 4, 3, 2, 1].map((s) => ({ value: String(s), label: t(`decl.cond.${s}` as MsgKey) }))} value={String(item.conditionStars)} onChange={(v) => onChange({ conditionStars: Number(v) })} />
         </div>
         {item.sizeUnknown && (
           <div className="min-w-0 sm:col-span-2" data-bunch-size="">

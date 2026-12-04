@@ -21,10 +21,14 @@ import { ItemCard, firstPhotos } from "./DeclutterItemCard";
 import { DeclutterMilesFrom } from "./DeclutterMilesFrom";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { DECLUTTER_GRID, DeclutterBrowseBones } from "./DeclutterSkeletons";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBrowse";
 
 const FREE_ONLY = { ...NO_FILTERS, freeOnly: true };
 
+
 export function FreeView({ userId }: { userId: string }) {
+  const { t } = useLanguage(); // FTU-0732
   const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useDeclutterOrigin();
   const lat = origin.status === "ready" ? origin.lat : null;
   const lng = origin.status === "ready" ? origin.lng : null;
@@ -43,12 +47,12 @@ export function FreeView({ userId }: { userId: string }) {
   const toggleWatch = useWatchToggle(userId);
   const phase = useFeedPhase(items);
 
-  if (items.isError) return <ErrorState variant="inline" title="We couldn't load free items." body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
+  if (items.isError) return <ErrorState variant="inline" title={t("decl.fv.failed")} body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
   // ONE gate for the list and its cover photos (oneLoadingGatePerScreen.test.ts).
   if (items.isLoading || photos.isLoading || watching.isLoading || origin.status === "pending") return <DeclutterBrowseBones />;
-  if (phase === "offline-empty") return <OfflineEmptyState body="Free items will show here once you're back online." onRetry={() => void items.refetch()} />;
+  if (phase === "offline-empty") return <OfflineEmptyState body={t("decl.fv.offline")} onRetry={() => void items.refetch()} />;
   if (rows.length === 0) {
-    return <BrowseEmptyState icon={Gift} title="Nothing free right now." body="Check back soon, or give something away yourself." />;
+    return <BrowseEmptyState icon={Gift} title={t("decl.empty.free")} body={t("decl.emptyBody.free")} />;
   }
   const approximate = origin.status === "ready" && origin.approximate;
   return (

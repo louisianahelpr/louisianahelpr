@@ -64,7 +64,7 @@ describe("CheckoutPickupTime", () => {
     render(<CheckoutPickupTime days={porchWindowDays(wed("15:00", "17:00"), now, null)} porch value={null} onPick={onPick} />);
     expect(screen.getByText("When you'll pick it up")).toBeTruthy();
     expect(screen.getByText(/leaves it out on the porch/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "3–5 PM" }));
+    fireEvent.click(screen.getByRole("radio", { name: "3–5 PM" }));
     expect(onPick).toHaveBeenCalledWith("2026-10-28T20:00:00.000Z");
   });
   // A3-54 (audit 11-01): with no time open the picker no longer vanishes; the buyer is told they book after paying,

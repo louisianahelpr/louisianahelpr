@@ -483,7 +483,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       <div className="space-y-2">
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-map-back="" onClick={() => setPhoneView("list")}>
-            Show list
+            {t("decl.showList")}
           </Button>
         </div>
         {/* Deep audit 11-22 #8: the floating "+ Sell" covered the map's main cluster of pins; it steps aside on the map. */}

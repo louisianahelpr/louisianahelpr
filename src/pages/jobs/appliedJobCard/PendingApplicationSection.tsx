@@ -5,6 +5,7 @@ import { AttachmentLink } from "@/components/AttachmentLink";
 import { JobCardPhotoStrip } from "../../../components/job-card/JobCardPhotoStrip";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface PendingApplicationSectionProps {
   app: AppliedApp;
@@ -133,7 +134,7 @@ export function PendingApplicationSection({
           /* Read-back: the sentence only. The pencil that rode its end duplicated the "Edit application" button
              right under it (design audit area 04 #25, 11-18): one control opens the editor, the button. */
           <p className="font-sans text-ds-14 leading-relaxed text-foreground min-w-0">
-            {app.message || <span className="text-muted-foreground">No message yet — add one</span>}
+            {app.message || <span className="text-muted-foreground">{wordInLang("jw.noMessageYet", "No message yet. Tap Edit application to add one.")}</span>}
           </p>
         )}
       </section>
@@ -187,7 +188,7 @@ export function PendingApplicationSection({
             onClick={(e) => e.stopPropagation()}
           >
             <Paperclip className="w-3.5 h-3.5" />
-            <span>{uploadingAttachment === app.id ? "Uploading…" : "Add cert or work sample"}</span>
+            <span>{uploadingAttachment === app.id ? "Uploading…" : wordInLang("jw.addCertOrSample", "Add a certificate or work sample")}</span>
             <HiddenFileInput
               accept="image/*,application/pdf"
               disabled={uploadingAttachment === app.id}
@@ -198,6 +199,9 @@ export function PendingApplicationSection({
               }}
             />
           </label>
+        )}
+        {editing && (app.attachment_urls || []).length >= 5 && (
+          <p className="text-ds-13 text-muted-foreground">{wordInLang("jw.upToFiveFiles", "Up to 5 files.")}</p>
         )}
       </section>
       )}

@@ -26,7 +26,7 @@ describe("job page: what each viewer is offered", () => {
     ["applied, waiting", run(open, { status: "pending", closed_reason: null }), "view_application", "You applied · Waiting on Lexi"],
     ["offered to me", run({ status: "accepted", helper_id: ME, helper_confirmed_at: null }, { status: "pending", closed_reason: null }), "see_offer", null],
     ["hired", run({ status: "accepted", helper_id: ME, helper_confirmed_at: "t" }, { status: "accepted", closed_reason: null }), "open_working", null],
-    ["declined", run(open, { status: "rejected", closed_reason: null }), "none", "Not selected this time"],
+    ["declined", run(open, { status: "rejected", closed_reason: null }), "none", "Not picked this time"],
     ["job cancelled", run({ status: "cancelled", helper_id: null }, { status: "rejected", closed_reason: "job_cancelled" }), "none", "This job is no longer available"],
     ["filled by someone else", run({ status: "accepted", helper_id: "other", helper_confirmed_at: "t" }, { status: "pending", closed_reason: null }), "none", "This job is no longer available"],
     ["closed, never applied", run({ status: "completed", helper_id: "other" }, null), "none", "This job is no longer available"],

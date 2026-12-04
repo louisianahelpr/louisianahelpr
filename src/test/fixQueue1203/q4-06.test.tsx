@@ -192,7 +192,7 @@ describe("Q4-06 Browse sheet viewer state", () => {
   }
   it("JOB-149: a declined applicant sees a muted 'Not selected', a pending one a way to the application", async () => {
     footer({ status: "rejected", closed_reason: null });
-    expect(document.querySelector("[data-viewer-app-closed]")?.textContent).toBe("Not selected");
+    expect(document.querySelector("[data-viewer-app-closed]")?.textContent).toBe("Not picked this time");
     expect(document.body.innerHTML).not.toContain("success-tint");
     cleanup();
     footer({ status: "rejected", closed_reason: "job_cancelled" });

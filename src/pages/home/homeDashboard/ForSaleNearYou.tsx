@@ -11,7 +11,7 @@
  * requires one), so the strip shows only listings whose photo is known.
  * Guard: src/test/newMemberHome1114.test.tsx.
  */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -40,12 +40,11 @@ function coverPhotos(photos: { item_id: string; storage_path: string }[]): Map<s
   return out;
 }
 
-function ForSaleTile({ item, photoPath, className }: { item: DeclutterItem; photoPath: string; className: string }) {
+function ForSaleTile({ item, photoPath, className, onPhotoFailed }: { item: DeclutterItem; photoPath: string; className: string; onPhotoFailed: (id: string) => void }) {
   const { t } = useLanguage();
-  // V-081 (fix queue 12-03): a tile whose photo fails to load drops out of the row, so Home's row never shows a run of
-  // tan boxes with a small couch icon (the shop looked empty). The placeholder only holds the room while it loads.
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
+  // V-081 (fix queue 12-03): a tile whose photo fails to load tells the strip, which leaves it out of the row, so Home's
+  // row never shows a run of tan boxes with a small couch icon (the shop looked empty). The placeholder only holds the
+  // room while it loads.
   return (
     <li data-for-sale-item="" className={className}>
     <Link to={`/declutter/item/${item.id}`} data-for-sale-tile="" className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -53,7 +52,7 @@ function ForSaleTile({ item, photoPath, className }: { item: DeclutterItem; phot
         {/* Phone polish C #13 (11-25): the same ground as every Declutter card, the category icon on its tint, so a
             photo loading, failed or transparent never reads as a plain grey box. */}
         <PhotoPlaceholder icon={categoryIcon(item.category)} seed={item.category} className="absolute inset-0 h-full w-full" />
-        <img loading="lazy" decoding="async" src={photoCardUrl(photoPath)} alt={item.title} onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" decoding="async" src={photoCardUrl(photoPath)} alt={item.title} onError={() => onPhotoFailed(item.id)} className="absolute inset-0 h-full w-full object-cover" />
       </span>
       <span className={`mt-1.5 block text-ds-15 ${PRICE_PAID}`}>{buyerPriceLabel(item.current_price_cents, t("home.ns.free"))}</span>
       <span className="block truncate text-ds-13 text-foreground" title={item.title}>{item.title}</span>
@@ -91,7 +90,13 @@ export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userI
       return { shown, cover };
     },
   });
-  const shown = (near.data?.shown ?? []).slice(0, max);
+  // V-081: ids whose photo failed to load. They leave the row, and when none is left the whole strip (heading and
+  // "See all" included) is not drawn, so Home never shows a section title over an empty row.
+  const [failedIds, setFailedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const onPhotoFailed = useCallback((id: string) => {
+    setFailedIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+  }, []);
+  const shown = (near.data?.shown ?? []).filter(({ item }) => !failedIds.has(item.id)).slice(0, max);
   if (shown.length === 0) return null;
   const whole = shown.length <= 4;
   return (
@@ -107,7 +112,7 @@ export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userI
         ? "flex gap-3 overflow-x-auto snap-x pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible"
         : "flex gap-3 overflow-x-auto snap-x pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_85%,transparent)]"}>
         {shown.map(({ item }) => (
-          <ForSaleTile key={item.id} item={item} photoPath={near.data!.cover.get(item.id)!} className={whole ? "w-[148px] shrink-0 snap-start lg:w-auto" : "w-[148px] shrink-0 snap-start lg:w-[176px]"} />
+          <ForSaleTile key={item.id} item={item} photoPath={near.data!.cover.get(item.id)!} className={whole ? "w-[148px] shrink-0 snap-start lg:w-auto" : "w-[148px] shrink-0 snap-start lg:w-[176px]"} onPhotoFailed={onPhotoFailed} />
         ))}
       </ul>
     </section>

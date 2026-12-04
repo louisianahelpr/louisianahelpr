@@ -160,3 +160,19 @@ export function deriveComingUp(i: ComingUpInputs, now: number = Date.now()): Com
   const from = startOfDay(now);
   return rows.filter((r) => r.at >= from).sort((x, y) => x.at - y.at);
 }
+
+/**
+ * V-080 (fix queue 12-03): a Coming up row already listed under Needs you is not repeated. A to-do and its Coming up
+ * row share an id for the same job or shop order (`p-<job>`, `a-<application>`, `s-<order>`), and the waiting card
+ * names its job, whose Coming up row opens `/jobs/<job>`. Returns the rows left and how many were left out.
+ */
+export function notInNeedsYou(
+  rows: readonly ComingUpItem[],
+  todoIds: readonly string[],
+  waitingJobId: string | null,
+): { rows: ComingUpItem[]; inNeedsYou: number } {
+  const ids = new Set(todoIds);
+  const waitingTo = waitingJobId ? `/jobs/${waitingJobId}` : null;
+  const kept = rows.filter((r) => !ids.has(r.id) && !(waitingTo && r.section === "jobs" && r.to === waitingTo));
+  return { rows: kept, inNeedsYou: rows.length - kept.length };
+}

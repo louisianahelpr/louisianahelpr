@@ -103,6 +103,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_extras_readable',          'allow',    'SH12 (20261019072541): this caller may read the shop FAQs and policies (owner, admin, or shop_link_visible)'),
   ('shop_digital_access_ok',        'allow',    'Shops digital downloads (20261108182917): this buyer may download what this order bought (charged, not refunded by hand, no chargeback); service_role only'),
   ('shop_visible_to',               'allow',    'Shops slice 1: this viewer may see this shop (owner, or publicly visible)'),
+  ('shop_order_review_window_open', 'allow',    'SHO-428 (20261204071406): TRUE = either side may still review this Shops order (handed over at most 30 days ago, no open problem report, no open or lost chargeback); opens with IF NULL THEN RETURN false; service_role only'),
   ('shop_review_public',            'allow',    'Shops H9 (20261105230819): TRUE = this shop review may be shown (not removed; handed over 14+ days ago or both sides reviewed; no test review while test data is hidden)'),
   ('job_is_funded',                 'allow',    'job is listed: funded or its card held (applications WITH CHECK; Q2399 20261027185146)'),
   ('job_payment_is_funded',         'allow',    'payment_status counts as funded (award + apply gates)'),
@@ -430,6 +431,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   -- A owns S, so the non-NULL call is TRUE (the owner branch).
   ('shop_visible_to',               NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
   -- Shops H9: B's review 0403 of order 0402 (handed over 20 days ago, the 'shop' fixture step) is public.
+  -- SHO-428: order 0402 was handed over 20 days ago (inside 30) with no problem report or chargeback.
+  ('shop_order_review_window_open', NULL, ARRAY['''00000000-0000-4000-8140-000000000402''::uuid'], ARRAY[1]),
   ('shop_review_public',            NULL, ARRAY['''00000000-0000-4000-8140-000000000403''::uuid'], ARRAY[1]);
 
 DO $q140$

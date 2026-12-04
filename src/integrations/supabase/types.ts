@@ -14007,6 +14007,7 @@ export type Database = {
           quote_cents: number | null
           quote_note: string | null
           quoted_at: string | null
+          reopened_at: string | null
           shop_id: string
           statements: string[] | null
           statements_at: string | null
@@ -14028,6 +14029,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          reopened_at?: string | null
           shop_id: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14049,6 +14051,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          reopened_at?: string | null
           shop_id?: string
           statements?: string[] | null
           statements_at?: string | null
@@ -15139,6 +15142,8 @@ export type Database = {
           created_at: string
           document_path: string
           expires_on: string
+          expiry_reminder_1_for: string | null
+          expiry_reminder_30_for: string | null
           id: string
           is_seed: boolean
           kind: string
@@ -15154,6 +15159,8 @@ export type Database = {
           created_at?: string
           document_path: string
           expires_on: string
+          expiry_reminder_1_for?: string | null
+          expiry_reminder_30_for?: string | null
           id?: string
           is_seed?: boolean
           kind: string
@@ -15169,6 +15176,8 @@ export type Database = {
           created_at?: string
           document_path?: string
           expires_on?: string
+          expiry_reminder_1_for?: string | null
+          expiry_reminder_30_for?: string | null
           id?: string
           is_seed?: boolean
           kind?: string
@@ -18801,6 +18810,7 @@ export type Database = {
       }
       shop_preorder_sweep: { Args: never; Returns: Json }
       shop_custom_request_sweep: { Args: never; Returns: Json }
+      shop_permit_expiry_reminders: { Args: never; Returns: Json }
       setup_fee_other_payout_first: { Args: { p_user: string; p_except: string; p_fee: number }; Returns: boolean }
       setup_fee_later_words: { Args: { p_fee: number }; Returns: string }
       shops_admin_remove_review: { Args: { p_review_id: string; p_note: string; p_report_id: string }; Returns: string }
@@ -24219,6 +24229,7 @@ export type Database = {
         Returns: { first_name: string; order_id: string }[]
       }
       shop_review_public: { Args: { p_review_id: string }; Returns: boolean }
+      shop_order_review_window_open: { Args: { p_order_id: string }; Returns: boolean }
       shop_review_rating: { Args: { p_shop_id: string }; Returns: { rating: number; review_count: number }[] }
       shops_open_order_talk: { Args: { p_order_id: string }; Returns: string }
       shops_open_request_talk: { Args: { p_request_id: string }; Returns: string }

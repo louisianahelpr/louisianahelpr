@@ -339,7 +339,14 @@ describe("Q4-136 App Store and iOS", () => {
     // Every louisianahelpr.com page the store copy names is a real route in the app, so nobody lands on a not-found page.
     const routes = new Set([...code("src/App.tsx").matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]));
     expect(routes.size, "no routes read from App.tsx: this guard has rotted").toBeGreaterThan(20);
-    const named = [main, poster, helper, promos].flatMap((txt) => [...txt.matchAll(/louisianahelpr\.com(\/[a-z0-9\-/]+)/gi)].map((m) => m[1].replace(/[./]+$/, "")));
+    // Each word of the copy parsed as a URL; only a link whose host is exactly ours counts (no other host can pass).
+    const linkPaths = (txt: string) => txt.split(/\s+/).flatMap((tok) => {
+      const t = tok.replace(/^[^\w]+|[^\w/]+$/g, "");
+      let u: URL;
+      try { u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`); } catch { return []; }
+      return /^(?:www\.)?louisianahelpr\.com$/i.test(u.hostname) && u.pathname.length > 1 ? [u.pathname.replace(/[./]+$/, "")] : [];
+    });
+    const named = [main, poster, helper, promos].flatMap(linkPaths);
     expect(named, "FTU-1569: the copy names the fees page").toContain("/fees");
     for (const path of named) expect(routes.has(path), `${path} named in the App Store copy is not a route in src/App.tsx`).toBe(true);
   });

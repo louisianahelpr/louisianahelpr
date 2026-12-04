@@ -102,7 +102,7 @@ describe("Q5-154 stripe-idv-start return path", () => {
     expect(await returnUrlFor("/post-job?haulAway=a,b")).toMatch(/\/post-job\?haulAway=a,b&idv=complete$/);
     expect(await returnUrlFor("/jobs?q=yard+work&near=Mid%20City&t=10:00")).toMatch(/\/jobs\?q=yard\+work&near=Mid%20City&t=10:00&idv=complete$/);
     const long = `/jobs?job=${"a".repeat(300)}`;
-    expect(await returnUrlFor(long)).toMatch(new RegExp(`${long.replace(/[?]/g, "\\?")}&idv=complete$`));
+    expect(await returnUrlFor(long)).toMatch(new RegExp(`${long.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}&idv=complete$`));
   });
 
   it("FTU-0765 FTU-1457: another origin, a scheme or a too-long path still goes Home", async () => {

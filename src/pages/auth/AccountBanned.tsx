@@ -138,8 +138,8 @@ const AccountBanned = () => {
   // one, which reads as two different explanations for the same ban.
   const subline = isPermanent
     ? banReason
-      ? wordInLang("fd.ban.permBodyReason", "Your access to Helpr has been permanently revoked.")
-      : wordInLang("fd.ban.permBody", "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules.")
+      ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
+      : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
     : isTemp
       ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
       : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");

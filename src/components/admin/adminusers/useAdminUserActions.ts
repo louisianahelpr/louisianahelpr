@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import type { Profile } from "../adminUserHelpers";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
+import { ACCOUNT_REOPENED_LINK, ACCOUNT_REOPENED_TITLE, accountReopenedMessage } from "../../../../supabase/functions/_shared/accountReopenedNotice";
 
 interface ActionDeps {
   loadProfiles: () => void;
@@ -129,9 +130,10 @@ export const makeAdminUserActions = ({
     // point, so a failed notify must not report the unban as failed. Reported,
     // not silent.
     const { error: notifyErr } = await supabase.from("notifications").insert({
-      user_id: profile.user_id, title: "✅ Ban lifted",
-      message: "Your account ban has been lifted. Please follow community guidelines going forward.",
-      type: "success", link: "/home",
+      // FTU-1649: the one shared "account open again" notice.
+      user_id: profile.user_id, title: ACCOUNT_REOPENED_TITLE,
+      message: accountReopenedMessage("Our team lifted the ban on your account"),
+      type: "success", link: ACCOUNT_REOPENED_LINK,
     });
     if (notifyErr) report(notifyErr, { tags: { source: "AdminUsers.unbanUser.notify" } });
 

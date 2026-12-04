@@ -877,4 +877,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.urgent": "Urgente",
   "postJob.f.urgentYes": "Sí",
   "postJob.f.editRow": "Cambiar {row}",
+  "signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
 };

@@ -221,7 +221,9 @@ describe("Q5-121 front door", () => {
 
   it("FTU-0029: helper sign-ups get their line, Log in keeps the typed email, the reset form names the account, and 'Use a different account' is 13px", async () => {
     const signup = code("src/pages/auth/Signup.tsx");
-    expect(signup).toContain('(searchParams.get("intent") === "helper" ? wordInLang("fd.signup.helperSubtitle", "Sign up to find paid work near you.") : undefined)');
+    expect(signup).toContain('(searchParams.get("intent") === "helper" ? t("signup.helperSubtitle") : undefined)');
+    expect(enScreens["signup.helperSubtitle"]).toBe("Sign up to find paid work near you.");
+    expect(es["signup.helperSubtitle"]).toBeTruthy();
     expect(signup).toContain('navigate("/login", { state: { email: email.trim() } });');
     expect(code("src/pages/auth/Login.tsx")).toMatch(/data-login-different-account=""\s+className="w-full text-center text-ds-13/);
     session.value = { user: { email: "me@example.com" } };
@@ -305,7 +307,7 @@ describe("Q5-121 front door", () => {
   });
 
   it("every new front-door and notice key has its Spanish twin", () => {
-    for (const k of ["fd.reset.signedInAs", "fd.signup.helperSubtitle", "fd.unsub.manageLink", "fd.pend.step2OtherLead", "fd.pend.step2OtherLink"] as const) {
+    for (const k of ["fd.reset.signedInAs", "fd.unsub.manageLink", "fd.pend.step2OtherLead", "fd.pend.step2OtherLink"] as const) {
       expect(enFrontDoor[k], k).toBeTruthy();
       expect((esFrontDoor as Record<string, string>)[k], k).toBeTruthy();
     }

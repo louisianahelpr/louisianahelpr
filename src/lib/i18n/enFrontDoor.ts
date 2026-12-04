@@ -332,7 +332,6 @@ export const enFrontDoor = {
   "fd.ban.replyPromise": "We usually answer within a few hours.",
   // Fix queue 1203 Q5-121 (audit 12-3).
   "fd.reset.signedInAs": "You’re logged in as {email}. To change this account’s password, use You › Settings › Account and security.",
-  "fd.signup.helperSubtitle": "Sign up to find paid work near you.",
   "fd.unsub.manageLink": "You › Notifications",
   "fd.pend.step2OtherLead": "Opened it on another device?",
   "fd.pend.step2OtherLink": "Log in here",

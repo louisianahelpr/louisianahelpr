@@ -34,7 +34,6 @@ import { userFacingError } from "@/lib/userFacingError";
 import { isAuthNetworkFailure, isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
 import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
 import { getLang, useLanguage } from "@/lib/i18n/language";
-import { wordInLang } from "@/lib/i18n/inLang";
 import { joinName } from "@/lib/splitName";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { clearPendingSignup, readPendingSignup, rememberPendingSignup } from "@/lib/pendingSignup";
@@ -390,7 +389,7 @@ const Signup = () => {
   // card's default.
   // FTU-0029 (1): the helper install funnel lands on /signup?intent=helper (cppRouting); say what they came for.
   const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect"))
-    ?? (searchParams.get("intent") === "helper" ? wordInLang("fd.signup.helperSubtitle", "Sign up to find paid work near you.") : undefined);
+    ?? (searchParams.get("intent") === "helper" ? t("signup.helperSubtitle") : undefined);
 
   // No `desktopBrandPanel`: the AuthBrandPane (deleted unused 2026-08-25) was only the H emblem, stacked ABOVE the form
   // at lg+ with the heading row's own emblem below: two marks, and the Google button pushed off a 922px-tall window.

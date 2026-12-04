@@ -12,14 +12,20 @@ import { t, useLanguage } from "@/lib/i18n/language";
  * Post-a-Job's Continue.
  *
  * V-188 (fix queue 12-03 Q4-15): it says who it hires ("Hire Eli", the /u page's Hire me from the visitor's side) and,
- * in one small line, what the tap does. From lg up it is not a 1,144px banner: it sits in the column at 360px.
+ * in one small line, what the tap does. From lg up the sticky bar is hidden and the same button sits inside the masthead
+ * card, right under the bio (`inline`, rendered by UserProfileMasthead), so each width shows one button.
  */
-export function InviteToJobBar({ userId, firstName = null }: { userId: string; firstName?: string | null }) {
+export function InviteToJobBar({
+  userId, firstName = null, inline = false,
+}: { userId: string; firstName?: string | null; inline?: boolean }) {
   const navigate = useNavigate();
   useLanguage();
   const name = firstName?.trim() || null;
   return (
-    <div data-invite-bar className="sticky bottom-safe-nav z-10 bg-premium-page pt-3 pb-2 mt-6 lg:static lg:mt-4 lg:max-w-[360px]">
+    <div
+      {...(inline ? { "data-invite-inline": "" } : { "data-invite-bar": "" })}
+      className={inline ? "hidden lg:block lg:max-w-[360px] mt-4" : "sticky bottom-safe-nav z-10 bg-premium-page pt-3 pb-2 mt-6 lg:hidden"}
+    >
       <Button
         variant="primary"
         type="button"

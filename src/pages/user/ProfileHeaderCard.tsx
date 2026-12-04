@@ -56,6 +56,8 @@ type Props = {
   lastActiveLabel?: LastActiveLabel | null;
   /** The "At a glance" metric grid, rendered inside this same card. */
   atAGlance?: ReactNode;
+  /** V-188: the desktop Hire button, right under the bio (hidden below lg; phones keep the sticky bar). */
+  afterBio?: ReactNode;
 };
 
 /**
@@ -122,6 +124,7 @@ export const ProfileHeaderCard = ({
   recognition,
   lastActiveLabel,
   atAGlance,
+  afterBio,
 }: Props) => {
   /* ── AVATAR: MIGRATED ONTO THE SHARED `<UserAvatar>` (2026-09-01) ───────
      This card was the LAST holdout of the owner's original defect — an avatar
@@ -187,6 +190,7 @@ export const ProfileHeaderCard = ({
   return (
     <div
       className={PROFILE_HERO_CARD}
+      data-profile-masthead=""
     >
       <div className={PROFILE_HERO_PAD}>
         <div className={PROFILE_HERO_ROW}>
@@ -345,6 +349,7 @@ export const ProfileHeaderCard = ({
                 {profile.bio}
               </p>
             )}
+            {afterBio}
 
             {/* ── WHAT THEY DO — PILLS, like every other labelled group on
                 this card (owner, 2026-09-19: "i also dont like how the

@@ -4,18 +4,20 @@
  * FTU-0982 / FTU-1208: "Move pickup time" is gone once the seller's one move is used or the pickup time has started.
  *   The SQL half is proved red/green in PGlite: src/test/pglite/q415SellerMovedPickup.pglite.mjs
  *   (NEW_MIGRATION=skip -> 4 FAIL).
- * V-188: the profile's bottom bar says who it hires and what the tap does, and is 360px wide from lg up.
+ * V-188: the profile's bottom bar says who it hires and what the tap does; it is phones only, and from lg up the same
+ * button sits (360px, not sticky) inside the masthead card under the bio (placement: userProfileMounts.test.tsx).
  *
  * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql |                  AND e.created_at >= t.accepted_at) END); |                  ) END);
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx |   if (movedAlready \|\| started) { |   if (false) {
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | movedAlready={v.seller_moved_pickup} quiet | quiet
  * @mutate src/pages/user/InviteToJobBar.tsx | {name ? t("up.q415.hire", { name }) : t("up.q415.invite")} | {t("up.q415.invite")}
- * @mutate src/pages/user/InviteToJobBar.tsx | lg:static lg:mt-4 lg:max-w-[360px] | lg:mt-4
+ * @mutate src/pages/user/InviteToJobBar.tsx | pt-3 pb-2 mt-6 lg:hidden | pt-3 pb-2 mt-6
+ * @mutate src/pages/user/InviteToJobBar.tsx | "hidden lg:block lg:max-w-[360px] mt-4" | "sticky bottom-safe-nav z-10 hidden lg:block mt-4"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -73,13 +75,19 @@ describe("fix queue 12-03 Q4-15 (second pass)", () => {
     expect(screen.getByRole("button", { name: "Move pickup time" })).toBeInTheDocument();
   });
 
-  it("V-188: the bar says Hire <name> with what the tap does, and is 360px wide from lg up", () => {
+  it("V-188: the bar says Hire <name> with what the tap does; the sticky bar is phones only, the inline one lg only at 360px", () => {
     wrap(<InviteToJobBar userId="u1" firstName="Eli" />);
     expect(screen.getByRole("button", { name: "Hire Eli" })).toBeInTheDocument();
     expect(screen.getByText("Post a job and offer it to Eli first. If they pass, it opens to everyone.")).toBeInTheDocument();
     const bar = document.querySelector("[data-invite-bar]")!;
-    expect(bar.className).toContain("lg:max-w-[360px]");
-    expect(bar.className).toContain("lg:static");
+    expect(bar.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "lg:hidden"]));
+    cleanup();
+    wrap(<InviteToJobBar userId="u1" firstName="Eli" inline />);
+    const inline = document.querySelector("[data-invite-inline]")!;
+    expect(document.querySelector("[data-invite-bar]")).toBeNull();
+    expect(inline.className.split(" ")).toEqual(expect.arrayContaining(["hidden", "lg:block", "lg:max-w-[360px]", "mt-4"]));
+    expect(inline.className).not.toContain("sticky");
+    expect(screen.getByRole("button", { name: "Hire Eli" })).toBeInTheDocument();
   });
 
   it("V-188: with no name on the profile it keeps Invite to a job", () => {

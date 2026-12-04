@@ -6,7 +6,7 @@
  * picker.
  *
  * @mutate src/lib/savedSearches.ts |   else if (s.max_budget) out.push(wordInLang("ss.under", `under $${s.max_budget}`, { max: s.max_budget })); |   else if (s.max_budget) out.push(`under $${s.max_budget}`);
- * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |         {wordInLang("acct.mb.unavailable", "Memberships aren't available right now.")} |         Memberships aren't available right now.
+ * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx | {wordInLang("acct.mb.noneNeededBody", "You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.")} | You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.
  * @mutate src/components/profile/AccessibilityTab.tsx | {wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p> | {BIGGER_TEXT_LABEL}</p>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -59,9 +59,9 @@ describe("audit 12-1 #46 (part): account screens in Spanish", () => {
     expect(rowSummary(saved)).toBe("Alertas apagadas · a menos de 25 mi · menos de $400");
     render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><MembershipsUnavailable onBack={() => {}} /></MemoryRouter></QueryClientProvider>);
     expect(screen.getByRole("heading", { name: "Membresía" })).toBeTruthy();
-    expect(screen.getByText("Las membresías no están disponibles en este momento.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeTruthy();
-    expect(document.body.textContent ?? "").not.toMatch(/Memberships aren't|Back to You/);
+    expect(screen.getByText("No necesita una membresía para usar Louisiana Helpr. Nada en esta página le va a cobrar.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Volver a mi cuenta" })).toBeTruthy();
+    expect(document.body.textContent ?? "").not.toMatch(/Memberships aren't|Back to You|No membership needed|Back to my account/);
   });
 
   it("the bigger-text row and Help's links go through the dictionary", () => {

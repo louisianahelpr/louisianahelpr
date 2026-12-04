@@ -1,5 +1,5 @@
 import { UserAvatar } from "@/components/UserAvatar";
-import { typeIcons, MONEY_TYPES } from "./notificationPanelHelpers";
+import { typeIcons, MONEY_TYPES, goodMoneyGlyph } from "./notificationPanelHelpers";
 import type { NotificationFace } from "./useNotificationFaces";
 import type { Notification } from "./types";
 
@@ -25,20 +25,26 @@ export function NotificationLeading({ n, face }: { n: Notification; face: Notifi
   // Design audit 11-17 #28: every non-money notice sat on the same grey circle. A warning wears the warning tone; the
   // rest a light olive tint. Money keeps rust (rust is money).
   const warn = n.type === "warning";
-  const tint = money ? "money" : warn ? "warn" : "plain";
+  // V-280: good money news (refund, hold released, not charged, card saved) wears the success tone and its own glyph.
+  const goodGlyph = money ? goodMoneyGlyph(n.title ?? "") : null;
+  const good = goodGlyph !== null;
+  const tint = good ? "good" : money ? "money" : warn ? "warn" : "plain";
+  // FTU-0505: the bare 18px glyph sits in the same 40px box as a member's face, so every row's title starts at one edge.
   return (
     <div
-      className="shrink-0 w-5 h-5 mt-0.5 flex items-center justify-center [&>svg]:h-[18px] [&>svg]:w-[18px]"
+      className="shrink-0 w-10 h-10 flex items-center justify-center [&>svg]:h-[18px] [&>svg]:w-[18px]"
       data-notif-tint={tint}
       style={
-        money
+        good
+          ? { color: "hsl(var(--success-ink))" }
+          : money
           ? { color: "hsl(var(--burnt-sienna))" }
           : warn
             ? { color: "hsl(var(--alert-ink))" }
             : { color: "hsl(var(--bark))" }
       }
     >
-      {typeIcons[n.type] || typeIcons.info}
+      {goodGlyph ?? (typeIcons[n.type] || typeIcons.info)}
     </div>
   );
 }

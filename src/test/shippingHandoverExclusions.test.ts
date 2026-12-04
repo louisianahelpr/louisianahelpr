@@ -12,8 +12,8 @@
  *
  * Behaviour: src/test/pglite/shippingS2ShipHandover.pglite.mjs (sweep, booking, address, "I got it", fee rule).
  *
- * @mutate supabase/migrations/20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql |      WHERE o2.status = 'paid' AND o2.handover NOT IN ('delivery', 'seller_delivery', 'ship') AND o2.paid_at | WHERE o2.status = 'paid' AND o2.handover NOT IN ('delivery', 'seller_delivery') AND o2.paid_at
- * @mutate supabase/migrations/20261031004529_declutter_handover_both_confirm.sql |                            AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer' |                            AND o.handover NOT IN ('seller_delivery', 'meetup')) THEN 'paid_buyer'
+ * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |      WHERE o2.status = 'paid' AND o2.handover NOT IN ('delivery', 'seller_delivery', 'ship') AND o2.paid_at | WHERE o2.status = 'paid' AND o2.handover NOT IN ('delivery', 'seller_delivery') AND o2.paid_at
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |                            AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' |                            AND o.handover NOT IN ('seller_delivery', 'meetup', 'delivery')) THEN 'paid_buyer'
  * @mutate supabase/migrations/20261030000030_shipping_s2_ship_handover.sql |                        WHEN NEW.handover = 'ship' THEN 'f1_ship' | WHEN NEW.handover = 'shipX' THEN 'f1_ship'
  * @mutate supabase/migrations/20261030000030_shipping_s2_ship_handover.sql |   IF EXISTS (SELECT 1 FROM public.declutter_orders o WHERE o.id = NEW.order_id AND o.handover = 'ship') THEN | IF false THEN
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF o.handover = 'ship' AND NOT EXISTS ( | IF false AND NOT EXISTS (
@@ -62,7 +62,7 @@ describe("every handover NOT IN list knows about 'ship' (shipping S2, must-fix 1
   it("the paths that reach money or an address exclude 'ship' explicitly", () => {
     const sweep = flat(DEFS.get("declutter_handover_sweep")!.stmt);
     expect(sweep.split("handover NOT IN ('delivery', 'seller_delivery', 'ship')").length - 1).toBe(4);
-    expect(flat(DEFS.get("declutter_address_access")!.stmt)).toContain("o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer'");
+    expect(flat(DEFS.get("declutter_address_access")!.stmt)).toContain("o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer'");
     expect(flat(DEFS.get("declutter_orders_fee_rule_f1")!.stmt)).toContain("WHEN NEW.handover = 'ship' THEN 'f1_ship'");
     expect(flat(DEFS.get("declutter_bookings_not_delivery")!.stmt)).toContain("o.handover = 'ship') THEN RAISE EXCEPTION 'delivery_order'");
     expect(flat(DEFS.get("declutter_confirm_handover")!.stmt)).toContain(

@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({ raiseReads: [] as string[] }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   // The task read never lands: only a read started beside it can have begun.
   fetchTaskView: () => new Promise(() => {}),
   confirmReceived: vi.fn(),

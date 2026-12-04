@@ -4,7 +4,7 @@
  * is a poster's question: a Helpr never tips the poster, and a poster who already tipped is not asked twice.
  * Both go review → share. A poster who has not tipped still sees the tip step (control).
  *
- * @mutate src/components/CompletionPrompts.tsx |   const offerTip = !isHelper && !alreadyTipped; |   const offerTip = true;
+ * @mutate src/components/CompletionPrompts.tsx |   const offerTip = !isHelper && !alreadyTipped && tipState?.state === "ask"; |   const offerTip = true;
  */
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";

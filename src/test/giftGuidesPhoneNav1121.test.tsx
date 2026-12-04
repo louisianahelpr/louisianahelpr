@@ -8,7 +8,7 @@
  *
  * @mutate src/pages/info/giftGuides/GuidesTop.tsx | <GuidesMenuButton active={nav.active} myList={nav.myList} page={nav.page} /> | {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | <GiftGuidesMenu active={active} myList={myList} page={page} idPrefix={idPrefix} wishList /> | {null}
- * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx | onClick={() => setSheet(true)} | onClick={() => setSheet(false)}
+ * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |     setFailed(false);\n    setSheet(true);\n  }; |     setFailed(false);\n    setSheet(false);\n  };
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |         {wishList && <li> |         {false && <li>
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | idPrefix={idPrefix} wishList /> | idPrefix={idPrefix} />
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <GiftGuidesMenu active={active} myList={myList} mine={mine} page={page} wishList /> | <GiftGuidesMenu active={active} myList={myList} mine={mine} page={page} />

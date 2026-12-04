@@ -29,6 +29,8 @@ vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "ready" }));
 vi.mock("@/lib/declutter/api", () => ({ photoPublicUrl: (p: string) => `https://cdn.test/${p}`, photoCardUrl: (p: string) => `https://cdn.test/${p}`, CARD_PHOTO_PX: 480 }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchMyRoute: async () => state.route,
   fetchRouteSuggestions: async () => ({ suggestions: [], reason: "none_near" }),
   markPickedUp: vi.fn(),

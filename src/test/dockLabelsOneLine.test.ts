@@ -9,7 +9,8 @@
  * @mutate src/components/MobileNav.tsx | text-ds-10 leading-none whitespace-nowrap | text-ds-10 leading-none truncate
  * @mutate src/index.css | html.senior-mode .text-ds-10[data-dock-label] { font-size: 11px | html.senior-mode .text-ds-10[data-dock-label] { font-size: 13px
  * @mutate src/index.css | html.senior-mode .text-ds-10[data-dock-label] | html.senior-mode .text-ds-10[data-dock-labels]
- * @mutate src/components/MobileNav.tsx | ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? `${dockBadgeText(badgeCount)} ${shown}` : soon ? `${shown}, ${tr("soon.short")}` : shown} | ariaLabel={locked ? `${label} — locked until your account is approved` : showBadge ? `${dockBadgeText(badgeCount)} ${label}` : soon ? `${label}, Soon` : label}
+ * @mutate src/components/MobileNav.tsx | ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? badgeName : soon ? `${shown}, ${tr("soon.short")}` : shown} | ariaLabel={locked ? `${label} — locked until your account is approved` : showBadge ? badgeName : soon ? `${label}, Soon` : label}
+ * @mutate src/components/MobileNav.tsx | const badgeName = `${dockBadgeText(badgeCount)} ${shown} | const badgeName = `${dockBadgeText(badgeCount)} ${label}
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -38,6 +39,8 @@ describe("dock labels (F147)", () => {
   });
   it("the accessible name is the same word, in the member's language", () => {
     expect(tab).toMatch(/ariaLabel=\{[^\n]*\bshown\b[^\n]*\}/);
+    // With a badge the name is "3 Trabajos", the translated word, never the English label.
+    expect(nav).toMatch(/const badgeName = `\$\{dockBadgeText\(badgeCount\)\} \$\{shown\}/);
   });
   it("F462: under Bigger text the names keep their default 11px (13px made Declutter and Messages touch)", () => {
     const css = blankComments(readFileSync(resolve(__dirname, "../index.css"), "utf8"));

@@ -41,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AdminCard, AdminViewShell } from "./AdminViewShell";
 import { withoutTestRows } from "./seedRows";
@@ -54,6 +55,18 @@ import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
+import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
+
+/** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
+const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
+
+/**
+ * SHO-456: a payout a person has to act on: on hold, held for review, or failed 3 times or more. Anything else is
+ * pending or retrying on its own and pays on the next run.
+ */
+function payoutNeedsAdmin(p: Pick<PayoutRow, "status" | "attempts" | "on_hold">): boolean {
+  return p.on_hold || p.status === "held_for_review" || (p.status === "failed" && p.attempts >= 3);
+}
 
 interface Problem {
   order_id: string; seller_id: string | null; shop_name: string | null; ready_date: string; total_cents: number;
@@ -162,7 +175,7 @@ function parseDollarsToCents(text: string): number | null {
 const HAND_OUTCOME: Record<string, string> = {
   closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
   closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
-  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payouts held for review.",
+  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payout batches > Held for review.",
   recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
   recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
   recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
@@ -260,6 +273,8 @@ export default function AdminShopsOrders() {
   }
   const q = queue.data;
   const needsReason = action?.kind === "refund";
+  const needsYou = q.payouts.filter(payoutNeedsAdmin);
+  const onTheirWay = q.payouts.filter((p) => !payoutNeedsAdmin(p));
   return (
     <AdminViewShell>
       {q.notDeployed && (
@@ -267,8 +282,10 @@ export default function AdminShopsOrders() {
           The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
         </p>
       )}
-      {/* SHO-443: items the photo or word check held, in the one Shops queue (spec L73), above Problems. */}
-      <ShopItemsReviewCard />
+      {/* SHO-459: one line saying what this screen is for, under its title. */}
+      <p className="text-sm text-muted-foreground" data-testid="admin-shops-intro">
+        Everything in Shops that waits on a person. Reports about shops, items and reviews are in Reports.
+      </p>
 
       <AdminCard title="Problems" subtitle="A buyer says they didn't get a paid order. The shop's payout waits for you.">
         {q.problems.length === 0 ? <p className="text-sm text-muted-foreground">No open problems.</p> : (
@@ -293,7 +310,60 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
-      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. Retried every 10 minutes for up to 12 tries. After that, settle it in Payouts held for review. Settling with a Stripe refund id the app hasn't seen also holds the order's other unsent payouts until you release them.">
+      {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
+      <ShopItemsReviewCard />
+
+      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
+      <ShopsPaperworkCard />
+
+      <AdminCard title="Payouts that need you" subtitle="On hold, held for review, or failed 3 times or more.">
+        {needsYou.length === 0 ? <p className="text-sm text-muted-foreground">Nothing needs you.</p> : (
+          <ul className="space-y-2">
+            {needsYou.map((p) => (
+              <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
+                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
+                {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
+                  <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
+                    Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
+                    <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
+                  </span>
+                )}
+                {p.status === "held_for_review" && p.review_reason && (
+                  <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                    Held for review: {p.review_reason}. Decide it in{" "}
+                    <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
+                  </span>
+                )}
+                {p.seller_id && (p.on_hold ? (
+                  <Button type="button" size="sm" variant="outline" onClick={() => void holds.releaseHold(p.seller_id!).then(() => qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }))}>Release hold</Button>
+                ) : (
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )}
+        {onTheirWay.length > 0 && (
+          <>
+            <p className="mt-3 text-sm text-muted-foreground" data-testid="admin-shops-payouts-on-their-way">
+              {onTheirWay.length === 1 ? "1 payout on its way (nothing to do)." : `${onTheirWay.length} payouts on their way (nothing to do).`}
+            </p>
+            {/* Still holdable (a fraud worry, say) before the next run pays it. */}
+            <ul className="mt-2 space-y-2">
+              {onTheirWay.map((p) => (
+                <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="admin-shops-payout-on-way">
+                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}</span>
+                  {p.seller_id && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </AdminCard>
+
+      <AdminCard title="Refunds not finished" subtitle="Refunds we started that Stripe hasn't finished. We try again every 10 minutes, so most clear on their own. Act only on one that keeps failing or is held for review. After 12 tries, settle it in Payout batches > Held for review.">
         {q.refunds.length === 0 ? <p className="text-sm text-muted-foreground">Every refund went through.</p> : (
           <ul className="space-y-2">
             {q.refunds.map((r) => (
@@ -305,43 +375,6 @@ export default function AdminShopsOrders() {
           </ul>
         )}
       </AdminCard>
-
-      <AdminCard title="Shop payouts waiting" subtitle="Pending, failed, on hold, or held for review.">
-        {q.payouts.length === 0 ? <p className="text-sm text-muted-foreground">No payouts waiting.</p> : (
-          <ul className="space-y-2">
-            {q.payouts.map((p) => (
-              <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
-                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
-                {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
-                  <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
-                    Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
-                    <Link to="/admin?view=payouts" className="underline">Payouts held for review</Link>.
-                  </span>
-                )}
-                {p.status === "held_for_review" && p.review_reason && (
-                  <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">Held for review: {p.review_reason}. Decide it in Payouts held for review.</span>
-                )}
-                
-                {p.seller_id && (p.on_hold ? (
-                  <Button type="button" size="sm" variant="outline" onClick={() => void holds.releaseHold(p.seller_id!).then(() => qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }))}>Release hold</Button>
-                ) : (
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
-                ))}
-              </li>
-            ))}
-          </ul>
-        )}
-      </AdminCard>
-
-      <AdminCard
-        title="Record a refund made in Stripe"
-        subtitle="Refunded a Shops order by hand in the Stripe Dashboard? Record it here. No new refund is made; the order closes and the shop is not paid for it."
-      >
-        <RecordHandRefund onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
-      </AdminCard>
-
-      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
-      <ShopsPaperworkCard />
 
       <AdminCard title="Active Shops strikes" subtitle="Shops has its own count; 3 active strikes pause Shops for that member. Each ends after a year.">
         {q.strikes.length === 0 ? <p className="text-sm text-muted-foreground">No active strikes.</p> : (
@@ -357,11 +390,23 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
+      <AdminCard
+        title="Record a refund made in Stripe"
+        subtitle="Refunded a Shops order by hand in the Stripe Dashboard? Record it here. No new refund is made; the order closes and the shop is not paid for it."
+      >
+        <RecordHandRefund onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
+      </AdminCard>
+
       <BrandConfirmDialog
         open={!!action}
         onOpenChange={(o) => { if (!o) setAction(null); }}
         title={action ? TITLES[action.kind] : ""}
-        description={action?.kind === "pay" ? "The order finishes and the shop is paid (minus any card-fee debt)." : "Other admins see your note in the audit log."}
+        description={action?.kind === "pay"
+          ? "The order finishes and the shop is paid (minus any card-fee debt)."
+          : action?.kind === "give_strike" && action.side === "shop"
+            // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
+            ? "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. Other admins see your note in the audit log."
+            : "Other admins see your note in the audit log."}
         primaryLabel={act.isPending ? "Saving…" : "Confirm"}
         primaryDisabled={act.isPending || !note.trim() || note.length > 500 || (needsReason && !reason)}
         onPrimary={(e) => { e.preventDefault(); act.mutate(); }}
@@ -408,9 +453,9 @@ function ShopHandoverPhoto({ path, alt, failText, onOpen, helpr = false }: {
   if (!url.data) return <div className="aspect-square w-full max-w-40 rounded-lg bg-muted" aria-hidden />;
   const src = url.data;
   return (
-    <button type="button" className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
+    <PhotoOpenButton className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
       <img loading="lazy" src={src} alt={alt} className="aspect-square w-full rounded-lg object-cover" />
-    </button>
+    </PhotoOpenButton>
   );
 }
 
@@ -466,7 +511,7 @@ function ProblemSides({ p }: { p: Problem }) {
             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} />
           </div>
         )}
-        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">No drop-off photo from the Helpr.</p>}
+        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">No photo from the Helpr at drop-off.</p>}
       </div>
       {single.viewer}
     </section>

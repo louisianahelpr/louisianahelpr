@@ -125,7 +125,7 @@ export async function fillJobDetails(page: Page, title: string, photoPath?: stri
 /**
  * Step 2 of 3 (board 45): address, a parish-less ZIP and the date/time, then Continue to the budget (owner 11-20 put
  * When before Budget; Q1816: the journeys and slow-network still filled the budget first and timed out on "What will
- * you pay?"), then the budget. Returns the Review, then pay button once it is enabled. ZIP is required, and a
+ * you pay?"), then the budget. Returns the Review your post button once it is enabled. ZIP is required, and a
  * Louisiana ZIP derives a parish, which fires the helper fan-out. 99999
  * resolves to no parish (get_parish_for_zip -> null), so the job is posted
  * with parish null, the same guard prod-lifecycle uses.
@@ -153,11 +153,11 @@ export async function fillLogistics(page: Page, slot: Slot, allowReport: (messag
   return fillBudget(page, dollars);
 }
 
-/** Step 3 of 3 (board 3, after When and where since owner 11-20): the budget. Returns the Review, then pay button. */
+/** Step 3 of 3 (board 3, after When and where since owner 11-20): the budget. Returns the Review your post button. */
 export async function fillBudget(page: Page, dollars = "25") {
   await expect(page.getByRole("heading", { name: "What will you pay?" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("textbox", { name: "Job budget in dollars" }).fill(dollars);
-  const review = page.getByRole("button", { name: /Review, then pay/ });
-  await expect(review, "the submit button never became Review, then pay").toBeEnabled({ timeout: 20_000 });
+  const review = page.getByRole("button", { name: /Review your post/ });
+  await expect(review, "the submit button never became Review your post").toBeEnabled({ timeout: 20_000 });
   return review;
 }

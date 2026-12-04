@@ -57,13 +57,17 @@ export function usePickupLines(ways: readonly SellerHandover[], areaLabel: strin
   return pickupLines({ ways, places, areaLabel, windows });
 }
 
-/** Sell one's Price drops value, from what gets saved (priceChoiceToSave). Null for a free item or before a price. */
-export function dropsValue(f: Pick<FormState, "free" | "price" | "floor" | "drops" | "dropPct">): string | null {
+/**
+ * Sell one's Price drops value, from what gets saved (priceChoiceToSave). Null for a free item or before a price.
+ * `starting` (FTU-1778): the seller never saved settings, so the drops are spelled out as what will happen, not as a
+ * choice they made.
+ */
+export function dropsValue(f: Pick<FormState, "free" | "price" | "floor" | "drops" | "dropPct">, starting = false): string | null {
   if (f.free || dollarsToCents(f.price) === null) return null;
   const choice = priceChoiceToSave(f);
   if (choice && choice.dropPct === 0) return t("lp.sr.off");
   if (!choice) return t("lp.sr.dropsNoFloor", { pct: f.dropPct });
-  return t("lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) });
+  return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) });
 }
 
 /** Sell a bunch's Price drops value: the lowest is a share of each item's own price. */
@@ -93,27 +97,38 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
 
 /**
  * The rows themselves, as <li>s for a summary card's list. `drops`/`makeFree` null: that row is left out (a free item).
- * `dropsControl`: Sell a bunch's own switch for this bunch, beside the value. `problem`: what blocks Post here.
+ * `dropsControl`: a switch beside the drops value (Sell a bunch's for this bunch; Sell one's for a starting seller).
+ * `problem`: what blocks Post here.
+ * `starting` (FTU-1778): nothing saved yet, so the head says these are starting choices, not "From your settings".
+ * `hidePickup` (FTU-1229): a first sale's Pickup box (FirstSalePickup) shows and edits the times, so they aren't said
+ * twice with two different Change buttons. `changeTo`: where Change goes (Sell one adds ?from=sell so Back returns).
  */
-export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem }: {
+export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, changeTo = "/declutter/settings" }: {
   pickup: string[];
   drops: string | null;
   makeFree: string | null;
   dropsControl?: ReactNode;
   problem?: ReactNode;
+  starting?: boolean;
+  hidePickup?: boolean;
+  changeTo?: string;
 }) {
   return (
     <>
-      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings="">
-        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t("lp.sr.from")}</p>
+      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={starting ? "starting" : ""}>
+        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p>
         <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
-          <Link to="/declutter/settings" aria-label={t("lp.sr.changeAria")} data-settings-change="">{t("lp.sr.change")}</Link>
+          <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change="">{t("lp.sr.change")}</Link>
         </Button>
       </li>
-      <SettingRow id="pickup" title={t("lp.sr.pickup")} sellRow="settings">
-        {pickup.length === 0 ? <span className="font-normal text-muted-foreground">{t("lp.sr.notSet")}</span> : pickup.map((l, i) => <p key={i}>{l}</p>)}
-        {problem}
-      </SettingRow>
+      {hidePickup ? (
+        problem ? <li className="px-4 py-3.5" data-sell-row="settings">{problem}</li> : null
+      ) : (
+        <SettingRow id="pickup" title={t("lp.sr.pickup")} sellRow="settings">
+          {pickup.length === 0 ? <span className="font-normal text-muted-foreground">{t("lp.sr.notSet")}</span> : pickup.map((l, i) => <p key={i}>{l}</p>)}
+          {problem}
+        </SettingRow>
+      )}
       {drops !== null && <SettingRow id="drops" title={t("lp.sr.drops")} extra={dropsControl}>{drops}</SettingRow>}
       {makeFree !== null && <SettingRow id="free" title={t("lp.sr.free")}>{makeFree}</SettingRow>}
     </>

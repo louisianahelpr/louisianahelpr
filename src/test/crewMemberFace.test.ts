@@ -85,7 +85,8 @@ describe("crewMemberFace: the member's step is the page's button (A3-33)", () =>
     expect(crewMemberFace("j4", slot(), { status: "open" }, vi.fn(), NOW)).toBeNull();
     expect(crewMemberFace("j4", slot({ helper_on_the_way_at: ago(9), helper_arrived_at: ago(5) }), JOB, vi.fn(), NOW)).toBeNull();
     expect(crewMemberFace("j4", working({ helper_completed_at: ago(1) }), JOB, vi.fn(), NOW)).toBeNull();
-    expect(crewMemberFace("j4", slot({ helper_confirmed_at: null }), JOB, vi.fn(), NOW)).toBeNull();
+    // JOB-515 (audit 12-03): a seat not yet accepted is no wait: its button is the card's own "Accept my spot".
+    expect(crewMemberFace("j4", slot({ helper_confirmed_at: null }), JOB, vi.fn(), NOW)?.label).toBe("Accept my spot");
     expect(crewMemberFace("j4", null, JOB, vi.fn(), NOW)).toBeNull();
   });
 });
@@ -96,6 +97,6 @@ describe("the Working card takes the page's request and runs that step's own han
     expect(src).toMatch(/const taken = takeCrewFaceRequest\(app\.job_id, slot, job\);/);
     const runs = [...src.matchAll(/taken === "(crew_\w+)"\) void (on\w+)\(\)/g)].map((m) => `${m[1]}->${m[2]}`);
     expect(runs.length).toBeGreaterThan(2);
-    expect(runs).toEqual(["crew_on_the_way->onSetOut", "crew_arrived->onArrive", "crew_done->onDone"]);
+    expect(runs).toEqual(["crew_confirm->onConfirm", "crew_on_the_way->onSetOut", "crew_arrived->onArrive", "crew_done->onDone"]);
   });
 });

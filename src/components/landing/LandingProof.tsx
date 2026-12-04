@@ -27,6 +27,13 @@
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { useGuestSpanish } from "./useGuestSpanish";
 
+/**
+ * FTU-0041: the day the finished job above was checked on prod (job 7c6deb77). The card says "Done on Helpr · Oct 2026"
+ * (landing.proof.doneOn), so it goes stale; the nightly staleness watch (scripts/check-staleness.mjs) goes red 14 days before it is 90 days
+ * old. Swap in the newest real reviewed job, then update this date and landing.proof.doneOn in enLanding and esLanding.
+ */
+export const PROOF_RECORDED_AT = "2026-10-23";
+
 /** The Jobs section's one line under its heading: the two facts, ID first while the ID check is on. */
 export function proofLine(idOn: boolean): string {
   return idOn
@@ -59,12 +66,13 @@ export function LandingProof() {
         className="w-14 h-14 lg:w-[72px] lg:h-[72px] shrink-0 rounded-xl object-cover"
       />
       <div className="flex flex-col gap-0.5 lg:gap-1 min-w-0">
-        {/* D015 (landing design audit 11-10): sentence case, not a tracked-out JUST FINISHED template label. */}
+        {/* D015 (landing design audit 11-10): sentence case, not a tracked-out JUST FINISHED template label.
+            FTU-0041: dated ("Done on Helpr · Oct 2026") and checked, so it reads as a past job, not an open one. */}
         <span className="text-ds-13 font-semibold" style={{ color: "var(--lp-action-strong)" }}>
-          {w("landing.proof.justFinished", "Just finished")}
+          {w("landing.proof.doneOn", "Done on Helpr · Oct 2026")}
         </span>
         <span className="text-ds-15 lg:text-ds-16 font-semibold" style={{ color: "var(--lp-ink)" }}>
-          {w("landing.proof.yards", "2 yards in New Iberia")}
+          <span aria-hidden="true">✓ </span>{w("landing.proof.yards", "2 yards in New Iberia")}
         </span>
         <span className="text-ds-13 lg:text-ds-14" style={{ color: "var(--lp-body)" }}>
           <span role="img" aria-label={w("landing.proof.stars", "5 stars")} style={{ color: "var(--lp-money)" }}>★★★★★</span> · {w("landing.proof.tip", "$20 tip")}

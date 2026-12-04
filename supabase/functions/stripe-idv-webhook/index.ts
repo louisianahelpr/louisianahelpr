@@ -2,6 +2,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
+import { idCheckDoneNext } from "../_shared/idCheckDoneNext.ts";
 import {
   describeUnverifiedDelivery,
   signatureFailureAlert,
@@ -517,6 +518,19 @@ serve(async (req) => {
       // an admin's rejection is never turned into 'verified' by a check that
       // was still in flight, an admin's approval is never undone by a late
       // event, and a stale session's event never lands on a fresh restart.
+      // FTU-0749: a member already with our team (a retry, or Stripe's repeat requires_input) is not told again.
+      // Read before the write, so "moved INTO manual_review by this update" can be told apart from "already there".
+      let wasManualReview = false;
+      if (updateData.idv_status === "manual_review") {
+        const { data: prior, error: priorErr } = await supabase
+          .from("profiles")
+          .select("idv_status")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (priorErr) console.error("[stripe-idv-webhook] prior idv_status read failed, notifying anyway:", priorErr);
+        wasManualReview = (prior as { idv_status?: string } | null)?.idv_status === "manual_review";
+      }
+
       const { data: updRows, error: updErr } = await supabase
         .from("profiles")
         .update(updateData)
@@ -547,13 +561,16 @@ serve(async (req) => {
       const status = updateData.idv_status as string;
       if (status === "verified") {
         // 1) In-app notification (auto-triggers browser push via useRealtimePush)
+        // FTU-0747: a poster whose offer was refused for the check is sent back to their posts to send it again;
+        // everyone else to their jobs. /home said nothing about what to do next.
+        const next = await idCheckDoneNext(supabase, userId);
         const { error: notifErr } = await supabase.from("notifications").insert({
           user_id: userId,
           // F202 (Part 3 audit 11-09): one title per event, sentence case, no "!".
           title: "ID check done",
-          message: "Your ID check is done. You're all set.",
+          message: next.notice,
           type: "success",
-          link: "/home",
+          link: next.path,
         });
         if (notifErr) {
           console.error("[stripe-idv-webhook] Failed to insert verified notification:", notifErr);
@@ -602,15 +619,20 @@ serve(async (req) => {
           }
         }
 
-        const { error: userNotifErr } = await supabase.from("notifications").insert({
-          user_id: userId,
-          title: "Verification under review",
-          message: "We couldn't auto-verify your ID. Our team will review it within 24 hours.",
-          type: "info",
-          link: "/profile",
-        });
-        if (userNotifErr) {
-          console.error("[stripe-idv-webhook] Failed to insert under-review notification:", userNotifErr);
+        // FTU-0749: the sheet's own words, no "auto-verify", no hard promise, and a link that opens the ID sheet
+        // in its with-our-team state (Profile has no ID step). Only when this update moved the member INTO review.
+        if (!(status === "manual_review" && wasManualReview)) {
+          const { error: userNotifErr } = await supabase.from("notifications").insert({
+            user_id: userId,
+            title: "Your ID check is with our team",
+            message:
+              "Stripe couldn't confirm it on its own, so a person on our team is checking it, usually within 24 hours. You can also try again with Stripe.",
+            type: "info",
+            link: "/home?verify_id=1",
+          });
+          if (userNotifErr) {
+            console.error("[stripe-idv-webhook] Failed to insert under-review notification:", userNotifErr);
+          }
         }
       }
     }

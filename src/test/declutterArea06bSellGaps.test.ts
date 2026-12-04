@@ -14,8 +14,8 @@
  * @mutate src/components/declutter/SellingNowRow.tsx | className="text-ds-13 line-clamp-2 [overflow-wrap:anywhere]" data-selling-now-title="" | className="text-ds-13 truncate" data-selling-now-title=""
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | ${unsaved ? "sticky bottom-safe-nav | ${false ? "sticky bottom-safe-nav
  * @mutate src/components/declutter/DeclutterItemView.tsx | {t("dsl.item.publicPage")} |
- * @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && isSeller && ( | {it.current_price_cents > 0 && (
- * @mutate src/components/declutter/DeclutterItemView.tsx | {!(isSeller && it.status === "live") && ( | {true && (
+ * @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && isSeller && forSale && ( | {it.current_price_cents > 0 && forSale && (
+ * @mutate src/components/declutter/DeclutterItemView.tsx | {forSale && !(isSeller && it.status === "live") && ( | {forSale && (
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <Button type="button" size="sm" className="rounded-full" data-manage-listing="" | <Button type="button" variant="outline" size="sm" className="rounded-full" data-manage-listing=""
  * @mutate src/components/declutter/DeclutterMineViews.tsx | quietWhenEmpty={!pricedLive} |
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |   if ((only \|\| quietWhenEmpty) && mine.length === 0) return null; |   if (only && mine.length === 0) return null;
@@ -69,14 +69,16 @@ describe("area 06b: Declutter selling gaps", () => {
     expect(src).toMatch(/\{isSeller && \(\s*<div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">\s*<ItemViewsCount sellerId=\{it\.seller_id\} itemId=\{it\.id\} \/>\s*(?:\{\s*\}\s*)?<Link to=\{memberProfilePath\(it\.seller_id\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
     expect(src).toContain('t("dsl.item.buyersPay", { amount: oneItemTotalDollars(it.current_price_cents) })');
     // "Buyers pay $X" is the seller's line only (a buyer's price already has the fee in it, owner 11-27).
-    expect(src).toMatch(/\{it\.current_price_cents > 0 && isSeller && \(\s*<span data-item-buyers-pay=""/);
+    // DEC-057 (fix queue Q4-17): only while it is for sale; a sold page drops the line (q4-17.test.tsx).
+    expect(src).toMatch(/\{it\.current_price_cents > 0 && isSeller && forSale && \(\s*<span data-item-buyers-pay=""/);
     expect(enDeclutter["dsl.item.buyersPay"]).toBe("Buyers pay {amount} with the fee");
     expect(esDeclutter["dsl.item.buyersPay"]).toContain("{amount}");
     expect(enDeclutter["dsl.item.publicPage"]).toBe("See your public page");
   });
 
   it("L2: one share control on the seller's live listing; Manage listing is the filled button", () => {
-    expect(code(FILES.item)).toMatch(/\{!\(isSeller && it\.status === "live"\) && \(\s*<Button[\s\S]{0,300}?onClick=\{\(\) => shareListing\(it\)\}/);
+    // DEC-047 (fix queue Q4-17): and only on a listing others can open (live or reserved).
+    expect(code(FILES.item)).toMatch(/\{forSale && !\(isSeller && it\.status === "live"\) && \(\s*<Button[\s\S]{0,300}?onClick=\{\(\) => shareListing\(it\)\}/);
     const manage = code(FILES.manage).match(/<Button[^>]*data-manage-listing=""[^>]*>/)?.[0] ?? "";
     expect(manage).not.toBe("");
     expect(manage).not.toContain('variant="outline"');

@@ -27,7 +27,7 @@ const ONBOARDING_FEE_QUERY_KEY = ["platform-settings", "onboarding-fee-cents"] a
 /**
  * The read itself, run under {@link ONBOARDING_FEE_QUERY_KEY}.
  */
-async function fetchOnboardingFeeCents(): Promise<number | null> {
+export async function fetchOnboardingFeeCents(): Promise<number | null> {
   const res = await supabase.rpc("get_public_platform_settings");
   // Reported here (Q753: every payout preview reads this number) AND
   // THROWN through unwrap() (lh-money-escrow review of the Home money tiles, 2026-10-20):

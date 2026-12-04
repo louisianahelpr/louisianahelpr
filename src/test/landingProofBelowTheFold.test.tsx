@@ -26,6 +26,6 @@ describe("the landing's first screen is the headline, subhead and search only (o
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getByRole("search")).toBeTruthy();
     expect(screen.queryByTestId("landing-proof")).toBeNull();
-    expect(screen.queryByText("Just finished")).toBeNull();
+    expect(screen.queryByText("Done on Helpr · Oct 2026")).toBeNull();
   });
 });

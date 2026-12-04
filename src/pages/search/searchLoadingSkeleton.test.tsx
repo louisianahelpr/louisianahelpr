@@ -38,7 +38,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const rows = [1, 2, 3, 4].map((n) => ({ id: `i${n}`, title: `Lamp ${n}`, description: null, category: "home", current_price_cents: 500, price_cents: 500, area_label: "Mid-City" }));
   const builder = (table: string) => {
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "in", "or", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "neq", "in", "or", "order", "limit", "eq"]) b[m] = () => b;
     const data = table === "declutter_items" ? rows : [];
     b.then = (res: (v: unknown) => unknown) =>
       (gate.promise ?? Promise.resolve()).then(() => ({ data, error: null, count: data.length })).then(res);

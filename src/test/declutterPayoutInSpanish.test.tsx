@@ -88,7 +88,7 @@ describe("Declutter payout words follow the member's language (audit 11-20 night
 
   it("Spanish: status words, the breakdown, the failed-payout link and the sold list", async () => {
     await spanish();
-    expect(payoutStatusWords(row({ status: "succeeded" }))).toBe("Enviado a su cuenta de pagos. Los bancos suelen mostrarlo en 2 días hábiles.");
+    expect(payoutStatusWords(row({ status: "succeeded" }))).toBe("Enviado a su banco por Stripe. Un primer pago puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.");
     expect(payoutLine(row({ delivery_cents: 500, amount_cents: 5000 }), true, { handedOverAt: HANDED, now: NOW }))
       .toBe("Recibe $50 ($45 + $5 de entrega). Queda retenido mientras Louisiana Helpr revisa el problema.");
     expect(payoutLine(row({ refunded_cents: 2000, amount_cents: 2500 }), false, { handedOverAt: HANDED, now: NOW, refundOpen: true }))

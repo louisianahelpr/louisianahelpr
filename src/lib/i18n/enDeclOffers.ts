@@ -61,7 +61,7 @@ export const enDeclOffers = {
   "dof.sellFor": "Sell it for {price}?",
   "dof.buyFor": "Buy it for {price}?",
   "dof.aboveNow": "Their {offer} offer is above your price now, so it sells at {price}. ",
-  "dof.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay.",
+  "dof.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay. If they don't, it goes back on sale by itself.",
   "dof.buyA": "\"{title}\": you pay at most ",
   "dof.buyB": " {phrase}. You'll have 24 hours to check out and pay, or you get a strike. Nothing is charged until you do.",
   "dof.wdTitle": "Take back your offer?",

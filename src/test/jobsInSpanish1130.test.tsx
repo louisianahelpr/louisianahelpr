@@ -39,7 +39,7 @@ import { blockerWords, detailsBlocker } from "@/pages/post-job/detailsBlocker";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { blankComments } from "./helpers/blankNonCode";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 
 const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 const job = (over: Record<string, unknown> = {}) =>

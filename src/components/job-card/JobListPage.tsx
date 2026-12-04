@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, useCallback, Suspense } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { EmbeddedActivityHeader, EmbeddedActivityLoading, boxLabelledFilters, type EmbeddedHeader } from "@/components/job-card/embeddedActivity";
 import { deepLinkReady, useActivitySettled } from "./deepLinkWait";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -21,11 +22,7 @@ import { type Tab } from "@/components/job-card/activityConstants";
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
 import { leanFirstCounts, PostedTitleBones, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
 
-// Dialogs mount only on a user action, so lazy-loading keeps their subtrees
-// out of the initial chunk entirely (the offer pop-ups: ActivityOfferDialogs).
-// Same "Report" surface Browse uses (Dashboard.tsx) — a Done-tab job on
-// My Posts gets the identical dialog, reportedType="job".
-const ReportDialog = lazy(() => import("@/components/ReportDialog"));
+import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
 import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, postedActivityBucket, workingChip, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { workingChipForFilter } from "@/lib/activityBuckets";
@@ -334,6 +331,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
      nothing here needs to hold it any more. */
 
   const isWebDesktop = useIsWebDesktop();
+  const quoteRequests = useQuery<unknown[]>({ queryKey: ["quotes", "my-requests"], enabled: false });
   const skeletonShownRef = useRef(false);
 
   // The entrance animation is for arriving on a page that is already there.
@@ -355,6 +353,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // One source of truth for "this tab has nothing to list" — the scroll
   // wrapper's padding and the empty-state branch must agree, or the empty
   // card gets inset inside the panel card and doubles the frame.
+  // V-132: the quote requests JobListQuotes read (same key), watched only: this never fetches them itself.
+  const noQuoteRequests = tab === "posted" && searchParams.get("quotes") === "1" && quoteRequests.data?.length === 0;
   const showEmptyState =
     (tab === "posted" && filteredPostedJobs.length === 0) ||
     (tab === "applied" && filteredAppliedApps.length === 0);
@@ -409,7 +409,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
             {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mx-4 mt-3" />}
             {/* F280a (audit 11-10, offline on Working): a failed tab read already shows the page's one ErrorState below; the
                 quotes block's own inline error stacked a second box above it saying the same thing. */}
-            {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" />}
+            {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
             {/* Empty state — a liquid-glass card that fills the panel and bleeds beneath the
                 dock (flat bottom, no hard edge), matching the Dashboard / Messages pattern. */}
             <ActivityEmptyState
@@ -426,6 +426,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onNavigate={navigate}
               onSelectStatusFilter={setStatusFilter}
               onClearSearch={() => setSearchQuery("")}
+              noQuoteRequests={noQuoteRequests}
+              workingDoneCount={appliedCounts.done ?? 0}
             />
             </>
           ) : (
@@ -575,16 +577,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         onRefresh={refresh}
       />
       <ActivityOfferDialogs actions={actions} />
-      {reportJobId && (
-        <Suspense fallback={null}>
-          <ReportDialog
-            open={!!reportJobId}
-            onClose={() => setReportJobId(null)}
-            reportedType="job"
-            reportedId={reportJobId}
-          />
-        </Suspense>
-      )}
+      {reportJobId && <JobReportDialog jobId={reportJobId} onClose={() => setReportJobId(null)} />}
     </>
   );
 };

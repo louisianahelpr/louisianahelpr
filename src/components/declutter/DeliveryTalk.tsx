@@ -18,12 +18,13 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
 const WHO: Record<TalkSide, string> = { helpr: "The Helpr", buyer: "The buyer", seller: "The seller" };
 
 /** `label`: the paused live map names the Helpr ("Message Yusef"); the same delivery chat either way. */
-export function DeliveryTalkButton({ taskId, label = "Message about this delivery" }: { taskId: string; label?: string }) {
+/** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
+export function DeliveryTalkButton({ taskId, label = "Message about this delivery", quiet = false }: { taskId: string; label?: string; quiet?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       {/* Area 06 M11 (11-18): the same size as the order card's Message button beside it (they were mismatched). */}
-      <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen(true)}>{label}</Button>
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={() => setOpen(true)}>{label}</Button>
       {open && <DeliveryTalkSheet taskId={taskId} onClose={() => setOpen(false)} />}
     </>
   );

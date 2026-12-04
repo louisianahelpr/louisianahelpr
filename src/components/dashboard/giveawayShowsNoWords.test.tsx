@@ -31,7 +31,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const owed = vi.hoisted(() => ({ cents: 200 }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({
   useFirstPayoutFeeCents: () => owed.cents,
-  useFirstPayoutFeeDollars: () => owed.cents / 100,
+  useFirstPayoutFeeDollars: () => owed.cents / 100, useJobTakeHomeFeeDollars: () => owed.cents / 100,
   useFirstPayoutFeeKnown: () => true,
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: { subscription_tier: "free", onboarding_fee_paid: false } }) }));

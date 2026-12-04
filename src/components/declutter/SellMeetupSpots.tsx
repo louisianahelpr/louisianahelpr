@@ -146,13 +146,16 @@ export function SellMeetupSpots() {
           {suggestions.length > 0 && (
             <div className="space-y-1.5" data-meetup-suggestions="">
               <p className="text-ds-13 font-semibold text-foreground">{t("lp.ms.police")}</p>
+              {/* V-249: why police spots are offered, and each row ends in an "Add" chip so it reads as a tap, not a list. */}
+              <p className="text-ds-13 text-muted-foreground" data-meetup-police-why="">{t("lp.ms.policeWhy")}</p>
               <ul className="divide-y divide-border rounded-[16px] border border-border" data-meetup-suggestion-list="">
                 {suggestions.map(({ s, mi }) => (
                   <li key={s.id}>
-                    <Button type="button" variant="ghost" size="wrapSm" onClick={() => setDraft(fromSuggestion(s))} data-meetup-suggestion={s.id}
+                    <Button type="button" variant="ghost" size="wrapSm" onClick={() => setDraft(fromSuggestion(s))} data-meetup-suggestion={s.id} aria-label={t("lp.ms.addSpot", { name: s.name })}
                       className="w-full max-w-full justify-between gap-3 px-3 py-2 text-left text-ds-14 font-normal leading-snug text-foreground">
-                      <span className="min-w-0 break-words">+ {s.name}</span>
+                      <span className="min-w-0 flex-1 break-words">{s.name}</span>
                       {mi != null && <span className="shrink-0 tabular-nums text-ds-13 text-muted-foreground">{t("dsl.ms.miles", { n: Math.round(mi) })}</span>}
+                      <span className="shrink-0 rounded-full border-[1.5px] border-foreground/70 px-3 py-0.5 text-ds-13 font-semibold" data-meetup-add-chip="" aria-hidden>{t("lp.ms.addShort")}</span>
                     </Button>
                   </li>
                 ))}

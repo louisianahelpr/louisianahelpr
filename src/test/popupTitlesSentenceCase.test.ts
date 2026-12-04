@@ -216,7 +216,12 @@ describe("every pop-up title is sentence case", () => {
     // 247 (walk2 train 12-1, measured after the declutter merge): DeclutterHandoverSheets' titles read the dictionary
     // now (t("dhs.…")); "Did ${who} take it?" became t("dhs.didTake", { who: whoWords(who) }), whose nested call this
     // parser does not resolve, so it is not counted; "{Who} didn't pick up?" / "{Who} didn't show?" still are.
-    expect(all.length).toBe(247);
+    // 249 (Social pages 12-03, slice L2): +2 the admin's shop-link removal confirm (ShopReportPanel): "Remove this link?"
+    // and "Remove all links?".
+    // 248 (fix queue Q5-156, FTU-1667, 12-3): -1, the admin rail's own "Log out?" is the shared LogOutConfirmDialog now.
+    // 250 (fast train 12-3): the train already read 251 before Q5-156 (two titles landed without a count bump), so
+    // 251 - 1 = 250.
+    expect(all.length).toBe(250);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

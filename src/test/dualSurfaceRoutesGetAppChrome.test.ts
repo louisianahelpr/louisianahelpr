@@ -118,7 +118,8 @@ function protectedRoutes(): string[] {
   const app = blankComments(read("src/App.tsx"));
   const out: string[] = [];
   for (const m of app.matchAll(/<Route path="([^"]+)" element=\{(.*)\} \/>/g)) {
-    if (/<ProtectedRoute\b/.test(m[2])) out.push(m[1]);
+    // RentalsGuestGate (FTU-0903) wraps ProtectedRoute for members; a guest gets the public Coming soon screen.
+    if (/<(?:ProtectedRoute|RentalsGuestGate)\b/.test(m[2])) out.push(m[1]);
   }
   return [...new Set(out)];
 }

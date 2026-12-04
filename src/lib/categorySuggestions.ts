@@ -24,6 +24,8 @@ export interface CategorySuggestionRow {
   same_count: number;
   reviewed_at: string | null;
   admin_note: string | null;
+  /** SHO-451: a test account's suggestion (admin_list_category_suggestions, 20261203210504). The card drops it. */
+  is_seed: boolean | null;
 }
 
 /** The same bounds suggest_category() enforces, so the form can say so first. */

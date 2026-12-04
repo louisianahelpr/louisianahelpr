@@ -15,7 +15,7 @@
  * and the busy card counts every open delivery, not only those the Helpr's vehicle fits.
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const waiting = (counts.data ?? []).reduce((n, r) => n + r.open_count, 0); |   const waiting = 0;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const busyRows = counts.data ?? openList; |   const busyRows = openList;
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (vehicleFirst === null && vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car); |   if (vehicle.isSuccess && vehicleFirst !== !vehicle.data?.has_car) setVehicleFirst(!vehicle.data?.has_car);
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (vehicleFirst === null && (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); |   if (vehicle.isSuccess && vehicleFirst !== !vehicle.data?.has_car) setVehicleFirst(!vehicle.data?.has_car);
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -40,6 +40,8 @@ vi.mock("@/components/busyAreas/BusyAreasCard", () => ({
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.5, lng: -91.15 }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchTaskView: async () => null,
   fetchOpenTasks: async () => state.open,
   fetchMyTasks: async () => [],

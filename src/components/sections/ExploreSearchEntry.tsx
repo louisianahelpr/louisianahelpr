@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
+import "@/lib/i18n/enSearch";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * Explore's way into /search (board 89; lead 2026-10-21: "a search field at
@@ -8,6 +10,9 @@ import { Search } from "lucide-react";
  * Each section's own Browse row (SectionSearchRow) still filters that section.
  */
 export function ExploreSearchEntry({ variant = "field" }: { variant?: "field" | "icon" } = {}) {
+  const { t } = useLanguage();
+  // FTU-0190: "sections" was our word, not a member's. Say what the page finds, in the Home search's words.
+  const label = t("srch.fieldJI");
   // THE ICON (owner 2026-10-25, Jobs Posted / Working at 1440: "i prefer the search not expanded"): the same
   // 40px ghost square as Browse's "Search jobs" button (BrowseTasksActions), at the end of the status chip row.
   // Guard: src/test/jobsSearchIsAnIcon.test.tsx.
@@ -16,8 +21,8 @@ export function ExploreSearchEntry({ variant = "field" }: { variant?: "field" | 
       <Link
         to="/search"
         data-testid="explore-search-entry"
-        aria-label="Search all sections"
-        title="Search all sections"
+        aria-label={label}
+        title={label}
         className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-ds-md btn-press text-muted-foreground ctl-tint hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
       >
         <Search className="w-5 h-5" aria-hidden />
@@ -32,7 +37,7 @@ export function ExploreSearchEntry({ variant = "field" }: { variant?: "field" | 
       style={{ background: "hsl(var(--card))" }}
     >
       <Search className="w-4 h-4 shrink-0" aria-hidden />
-      <span className="truncate" title="Search all sections">Search all sections</span>
+      <span className="truncate" title={label}>{label}</span>
     </Link>
   );
 }

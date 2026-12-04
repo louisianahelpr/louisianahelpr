@@ -10,8 +10,8 @@
  * Behaviour (real Postgres, base = prod's live definition by md5): src/test/pglite/failedBankCancelRepostsTheJob.pglite.mjs
  * (46 PASS; 15 FAIL on prod's definition; nothing but the poster notice's sentence and link moves).
  *
- * @mutate supabase/migrations/20261103010231_failed_bank_cancel_reposts_the_job.sql |       '/post-job?rebook=' \|\| v_job.id::text | '/post-job'
- * @mutate supabase/migrations/20261103010231_failed_bank_cancel_reposts_the_job.sql | Tap here to post it again with the details filled in. | You can post it again any time.
+ * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |       '/post-job?rebook=' \|\| v_job.id::text | '/post-job'
+ * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql | Tap here to post it again with the details filled in. | You can post it again any time.
  * @mutate src/pages/post-job/useJobFormEffects.ts |     const rebookId = searchParams.get("rebook"); |     const rebookId = searchParams.get("repost");
  */
 import { describe, expect, it } from "vitest";

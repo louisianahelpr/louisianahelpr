@@ -23,6 +23,7 @@ import { useMarkGuestTopBarOn } from "@/lib/guestTopBar";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { enGuest } from "@/lib/i18n/enGuest";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { avatarInitials } from "@/lib/avatarImage";
 import { track, AhaEvent } from "@/lib/analytics";
 
 /** The way-in words that are boot words (enCore), so the public header needs no extra chunk. */
@@ -252,7 +253,8 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
   const body = (
     <>
       <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold">
-        {c.name.charAt(0).toUpperCase()}
+        {/* V-214: the same initials as the member card ("Courtney B." -> "CB"). */}
+        {avatarInitials(c.name)}
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
@@ -270,6 +272,8 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
         )}
         {/* F359d (owner 11-11): the completed pickup count, nothing else about them; none at 0. */}
         {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(c.pickups)}</span>}
+        {/* V-214: no reviews and no pickups yet reads "New seller", never an empty card. */}
+        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
         {since && <span data-guest-seller-since="" className="block text-xs text-muted-foreground">{since}</span>}
       </span>
     </>

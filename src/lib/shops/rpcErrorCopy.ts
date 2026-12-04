@@ -24,7 +24,37 @@ export const SHOPS_PICKUP_DELIVERY_COPY = {
   invalid_status: "Your delivery just changed. Refresh the page to see where it is.",
 } as const;
 
+/**
+ * Social pages (20261203192627, 12-03): the link box refusals in English. The same words are the English of
+ * shb.social.err.* (enShopsBrowse.ts), which carry the Spanish the edit form shows under the box;
+ * src/components/shops/ShopSocialPagesFields.test.tsx holds them equal.
+ */
+export const SHOP_LINK_ERROR_COPY = {
+  link_bad_instagram: "That doesn't look like an Instagram profile.",
+  link_bad_facebook: "That doesn't look like a Facebook profile.",
+  link_bad_tiktok: "That doesn't look like a TikTok profile.",
+  link_https_only: "Use the full https:// link.",
+  link_shortener: "Short links like bit.ly can't be used. Paste the full link.",
+  link_hub: "Link pages like Linktree can't be used. Paste your own profile link.",
+  link_has_phone: "Links can't have phone numbers or emails in them.",
+  link_has_email: "Links can't have phone numbers or emails in them.",
+  link_too_long: "Keep links under 200 characters.",
+} as const;
+
 export const SHOPS_RPC_ERROR_COPY = {
+  // Social pages (20261203192627): the owner saves the shop's Instagram, Facebook and TikTok links.
+  shops_set_my_links: {
+    ...SHOP_LINK_ERROR_COPY,
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    // A box name the app never sends (the three boxes are fixed in src/lib/shops/api.ts).
+    invalid_link_kind: "Couldn't save your social pages just now. Refresh the page and try again.",
+    not_authenticated: SC.not_authenticated,
+    shop_hidden: SC.shop_hidden,
+    shop_not_found: SC.shop_not_found,
+    shop_strikes_blocked: SC.shop_strikes_blocked,
+    under_18: SC.under_18,
+  },
   // Digital downloads (20261108185110): the buyer reports a broken or not-as-described file.
   shops_report_digital_problem: {
     account_restricted: SC.account_restricted,

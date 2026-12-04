@@ -263,6 +263,9 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // offered Helpr themselves; it returns nothing to any caller.
     "function:jobs_cancel_tells_offered_helpr": "no-return",
     "function:notify_helper_on_direct_offer": "no-return",
+    // JOB-054 (20261203200000): a BEFORE UPDATE trigger that tells the offered Helpr of an edit and clamps the offer
+    // window; reads OLD/NEW only and returns the row to the write, never to a caller.
+    "function:jobs_open_edit_tells_applicants": "no-return",
     "function:notify_helpers_on_job_post": "no-return",
     "function:notify_saved_searches_on_new_job": "no-return",
     "function:prevent_job_field_escalation": "no-return",

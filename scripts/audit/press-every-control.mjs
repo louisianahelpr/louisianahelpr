@@ -146,7 +146,11 @@ export function moduleIsPureRedirect(src) {
   const navConsts = new Set([...body.matchAll(/\bconst\s+(\w+)\s*=\s*\(?\s*<Navigate\b/g)].map((m) => m[1]));
   const returns = [...body.matchAll(/\breturn\b\s*([^;]*);/g)].map((m) => m[1].trim());
   if (!returns.length) return false;
-  return returns.every((r) => /^\(?\s*<Navigate\b/.test(r) || navConsts.has(r));
+  const isNav = (r) => /^\(?\s*<Navigate\b/.test(r) || navConsts.has(r);
+  // FTU-0188 (/explore, 12-03): `return null` while a read it forwards on is still out draws no screen of its
+  // own (the route fallback's background shows), so it does not make the module a page. At least one return
+  // must still be a <Navigate>: a module that only ever returns null is not a redirect.
+  return returns.some(isNav) && returns.every((r) => isNav(r) || r === "null");
 }
 
 /** The source of the module App.tsx binds `name` to (a static or lazy import), or null. */

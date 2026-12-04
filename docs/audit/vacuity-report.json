@@ -1,11 +1,13 @@
 {
-  "generated": "2026-12-03T17:56:05.424Z",
-  "guards": 4727,
-  "registered": 4724,
+  "generated": "2026-12-04T00:34:07.639Z",
+  "guards": 4780,
+  "registered": 4775,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
-    "src/lib/rentals/rentReceipt.test.ts"
+    "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q5-145-boost.test.tsx",
+    "src/test/fixQueue1203/q5-146.test.tsx"
   ],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
@@ -20,6 +22,11 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/q4-06.test.tsx",
+    "src/test/fixQueue1203/q4-14.test.tsx",
+    "src/test/fixQueue1203/q4-17.test.tsx",
+    "src/test/fixQueue1203/q4-19.test.tsx",
+    "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/giftGuideBudgetCaps1120.test.ts",
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
@@ -90,6 +97,8 @@
       "tests": [
         "src/test/applyAndPostAskNoProfileDetails.test.tsx",
         "src/test/scopeVideoShown.test.tsx",
+        "src/test/fixQueue1203/q1-01.test.tsx",
+        "src/test/fixQueue1203/q1-09-checkout.test.tsx",
         "src/pages/post-job/checkoutTaxNote.test.tsx",
         "src/pages/post-job/orderSummaryGlance.test.tsx",
         "src/pages/post-job/reviewAsksOnce.test.tsx",

@@ -9,7 +9,7 @@ export const enYourPage = {
   "yp.hidden": "Your public profile is hidden right now",
   "yp.hiddenEmail": "Neighbors can't open it until your email is confirmed. Tap the link in the email we sent you.",
   "yp.hiddenEmailAction": "Account and security",
-  "yp.hiddenOther": "Neighbors can't open it while your account is under review. A test account never has a public page.",
+  "yp.hiddenOther": "Neighbors can't open it right now. Ask us and we'll sort it out.",
   "yp.askWhy": "Ask us why",
   "yp.goToProfile": "Go to your profile",
   "yp.copied": "Link copied",
@@ -73,6 +73,7 @@ export const enYourPage = {
   // FTU-0083 (fix queue 1203): Home's 25 Days strip for members who joined in December (GiftGuidesPromo kind="giveaway").
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",
+  "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
 } as const;
 
 addEnglish(enYourPage);

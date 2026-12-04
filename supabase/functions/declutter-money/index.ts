@@ -102,7 +102,7 @@ import { syncConnectGate } from "../_shared/connectGateSync.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { queueEmail } from "../_shared/resend.ts";
-import { declutterEmailParts, emailSeller } from "../_shared/declutterSellerEmail.ts";
+import { declutterEmailParts, emailSeller, memberEmailLang } from "../_shared/declutterSellerEmail.ts";
 import { createStripeModeResolver, isPartyRefusal, sessionIdMode, StripeModeRefused } from "../_shared/stripeMode.ts";
 
 /**
@@ -323,23 +323,31 @@ async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: numbe
     const { data: profile, error } = await admin.from("profiles").select("email, full_name").eq("user_id", buyerId).maybeSingle();
     const to = (profile as { email?: string | null } | null)?.email;
     if (error || !to) return;
+    // DEC-468: in the buyer's language (profiles.language), as the seller's emails are.
+    const lang = await memberEmailLang(admin, buyerId);
+    const es = lang === "es";
     // Q2106 S3b: the gift share is named apart: it is back on the gift balance now, not on its way to the card.
-    const giftLine = giftCents > 0 ? `${dollars(giftCents)} is back on your gift card balance, ready for your next order.` : "";
-    const cardLine = cents > 0 ? `${dollars(cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.` : "";
+    const giftLine = giftCents > 0 ? (es
+      ? `${dollars(giftCents)} ya está de vuelta en el saldo de su tarjeta de regalo, listo para su próximo pedido.`
+      : `${dollars(giftCents)} is back on your gift card balance, ready for your next order.`) : "";
+    const cardLine = cents > 0 ? (es
+      ? `${dollars(cents)} va de regreso a su tarjeta. Los reembolsos a tarjeta suelen aparecer en 5 a 10 días hábiles.`
+      : `${dollars(cents)} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.`) : "";
     const body = [cardLine, giftLine].filter(Boolean).join(" ");
     // F154 (owner's message review 11-09): this was the one raw, unbranded <p> left among the Declutter money emails.
     // It now uses the same branded notice email as the webhook's refund (declutterEmailParts: brand header, greeting,
     // button, sign-off, settings footer), with the same words and the same link.
     const { html, text } = await declutterEmailParts({
-      title: "Your Declutter refund",
+      title: es ? "Su reembolso de Declutter" : "Your Declutter refund",
       message: body,
       path: "/declutter?tab=buying",
-      actionLabel: "Open your Declutter cart",
+      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart",
       fullName: (profile as { full_name?: string | null } | null)?.full_name,
+      lang,
     });
     await queueEmail(admin, {
       to,
-      subject: "Your Declutter refund",
+      subject: es ? "Su reembolso de Declutter" : "Your Declutter refund",
       templateName: "declutter_refund",
       html,
       text,

@@ -12,7 +12,7 @@ const src = readFileSync(join(__dirname, "..", "components", "profile", "SavedHe
 
 describe("Saved Helprs empty state", () => {
   it("offers no Post a job button when nothing is saved", () => {
-    const empty = src.slice(src.indexOf('"No saved Helprs yet."'), src.indexOf("<div className=\"grid gap-3"));
+    const empty = src.slice(src.indexOf('"No saved Helprs yet"'), src.indexOf("<div className=\"grid gap-3"));
     expect(empty.length).toBeGreaterThan(100);
     expect(empty).toContain("helpers.length === 0 ? undefined : (");
     expect(empty).not.toContain("/post-job");

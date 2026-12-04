@@ -555,13 +555,24 @@ serve(async (req) => {
     // possible: how many devices this user has registered. Zero devices is the
     // difference between "your push didn't arrive" and "there is nowhere to
     // send it", and the caller must be able to say which.
-    const { count: pushDevices, error: pushCountError } = await adminClient
-      .from("push_tokens")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user_id);
+    // JOB-543: browser push (push_subscriptions) counts too; send-push-notification sends to both.
+    const [{ count: nativeDevices, error: pushCountError }, { count: webDevices, error: webCountError }] = await Promise.all([
+      adminClient
+        .from("push_tokens")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user_id),
+      adminClient
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user_id),
+    ]);
     if (pushCountError) {
       console.error("push_tokens count failed:", pushCountError);
     }
+    if (webCountError) {
+      console.error("push_subscriptions count failed:", webCountError);
+    }
+    const pushDevices = (nativeDevices ?? 0) + (webDevices ?? 0);
 
     return new Response(
       JSON.stringify({

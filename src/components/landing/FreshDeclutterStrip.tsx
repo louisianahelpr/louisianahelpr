@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { Sofa } from "lucide-react";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
 import { PRICE_DEAL } from "@/components/ui/designScale";
@@ -32,13 +34,23 @@ export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: Brow
  * The Porch pickup tag shows only when the grid mixes porch and non-porch items (porchTagTellsApart), and the town
  * takes the condition's line. Type sizes: FRESH_TITLE / FRESH_TOWN / FRESH_PRICE.
  */
-function FreshCard({ it, showPorch }: { it: FreshItem; showPorch: boolean }) {
+/**
+ * V-049: the photos in the phone's first row (FRESH_GRID is 2 across on a phone) load at once, so the row a visitor
+ * reaches first is never grey. The rest stay lazy: on a phone they sit below the fold, and on a wide screen the browser
+ * still fetches a lazy photo well before it scrolls into view. The couch placeholder covers any photo still loading.
+ */
+const FIRST_ROW = 2;
+
+function FreshCard({ it, showPorch, firstRow }: { it: FreshItem; showPorch: boolean; firstRow: boolean }) {
   return (
     <Link to={`/declutter/item/${encodeURIComponent(it.id)}`} data-item-card="" className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-photo-empty">
+        {/* V-049: the signed-in cards' placeholder is always the tile's ground, so a photo still loading, a failed one or
+            none at all shows the couch icon on the warm tint, never a flat grey box. */}
+        <PhotoPlaceholder icon={Sofa} seed={null} warm className="absolute inset-0 h-full w-full" />
         {it.photo && (
           <img
-            loading="lazy"
+            loading={firstRow ? "eager" : "lazy"}
             decoding="async"
             src={it.photo}
             alt=""
@@ -48,6 +60,7 @@ function FreshCard({ it, showPorch }: { it: FreshItem; showPorch: boolean }) {
             onError={(e) => {
               const img = e.currentTarget;
               if (it.photoFull && img.src !== it.photoFull) img.src = it.photoFull;
+              else img.style.display = "none"; // V-049: no photo after all; the placeholder underneath shows
             }}
           />
         )}
@@ -99,9 +112,9 @@ export default function FreshDeclutterStrip({ items, shell = DECLUTTER_SHELL }: 
     // Owner 11-09 (10:35 PM): the same frame as the Jobs view (LandingBrowseShell), so the two modes look alike.
     <LandingBrowseShell testId="landing-fresh-declutter" titleId="landing-fresh-declutter-title" {...shell}>
       <ul className={FRESH_GRID} data-testid="landing-fresh-declutter-list">
-        {shown.map((it) => (
+        {shown.map((it, i) => (
           <li key={it.id} className="min-w-0">
-            <FreshCard it={it} showPorch={showPorch} />
+            <FreshCard it={it} showPorch={showPorch} firstRow={i < FIRST_ROW} />
           </li>
         ))}
       </ul>

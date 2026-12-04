@@ -3,9 +3,9 @@
  * first real message started below the fold. Once the thread has messages the deal card folds to its title row and
  * Open job, with "Show progress" to open the tracker again. A step that waits on the viewer (approve) never folds.
  *
- * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue; |   const folded = false;
- * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = hasMessages && !showProgress && !stage.waitingOnYou && !approveDue; |   const folded = hasMessages && !showProgress;
- * @mutate src/components/messages/ChatView.tsx | <DealCard convo={activeConvo} userId={userId} hasMessages={messages.length > 0} /> | <DealCard convo={activeConvo} userId={userId} />
+ * @mutate src/components/messages/chatView/DealCard.tsx |   const folded = canFold && !showProgress; |   const folded = false;
+ * @mutate src/components/messages/chatView/DealCard.tsx |   const canFold = hasMessages && !stage.waitingOnYou && !approveDue; |   const canFold = hasMessages;
+ * @mutate src/components/messages/ChatView.tsx | <DealCard convo={activeConvo} userId={userId} hasMessages={messages.length > 0} keyboardOpen={keyboardInset > 0} /> | <DealCard convo={activeConvo} userId={userId} keyboardOpen={keyboardInset > 0} />
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -63,7 +63,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: HELPR }, profile: null, isLoading: false }),
 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed, useJobTakeHomeFeeDollars: () => state.owed }));
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // The card's live refresh (F1) rides the job's shared channel; nothing changes during these renders.
 vi.mock("@/lib/jobRealtimeBus", () => ({ subscribeJobRealtime: () => () => undefined }));
@@ -94,7 +94,7 @@ function show(viewerIsPoster: boolean, hasMessages: boolean) {
 describe("F308: the thread's job card folds once there is talk", () => {
   it("waiting on the other person, with messages: title row and Open job; Show progress opens the tracker", async () => {
     show(false, true);
-    expect(await screen.findByRole("button", { name: "Open job" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Open in Jobs" })).toBeTruthy();
     const card = screen.getByTestId("deal-card");
     expect(card.textContent).toContain("Two-room clean");
     expect(card.querySelector("[data-next-step]")).toBeNull();
@@ -106,19 +106,19 @@ describe("F308: the thread's job card folds once there is talk", () => {
 
   it("no messages yet: the whole card shows", async () => {
     show(false, false);
-    await screen.findByRole("button", { name: "Open job" });
+    await screen.findByRole("button", { name: "Open in Jobs" });
     expect(screen.getByTestId("deal-card").querySelector("[data-step-tip]")).not.toBeNull();
     expect(screen.queryByRole("button", { name: /Show progress/ })).toBeNull();
   });
 
   it("a step that waits on the viewer (approve) never folds", async () => {
     show(true, true);
-    await screen.findByRole("button", { name: "Approve" });
+    await screen.findByRole("button", { name: "Review & approve" });
     expect(screen.getByTestId("deal-card").querySelector("[data-next-step]")).not.toBeNull();
     expect(screen.queryByRole("button", { name: /Show progress/ })).toBeNull();
   });
 
   it("the chat passes whether the thread has messages", () => {
-    expect(readFileSync("src/components/messages/ChatView.tsx", "utf8")).toContain("hasMessages={messages.length > 0} />");
+    expect(readFileSync("src/components/messages/ChatView.tsx", "utf8")).toContain("hasMessages={messages.length > 0} keyboardOpen={keyboardInset > 0} />");
   });
 });

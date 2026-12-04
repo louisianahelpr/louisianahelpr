@@ -29,6 +29,7 @@ import { JobRemindersGroup } from "./notificationPreferences/JobRemindersGroup";
 import { NotificationPrefsLoadFailed } from "./notificationPreferences/NotificationPrefsLoadFailed";
 import { PushDeviceHint } from "./notificationPreferences/PushDeviceHint";
 import { useSendTestPush } from "./notificationPreferences/useSendTestPush";
+import { readPushDeviceCount } from "./notificationPreferences/pushDeviceCount";
 import { QuietHoursCard } from "./notificationPreferences/QuietHoursCard";
 import { SavedHelprNudgeCard } from "./notificationPreferences/SavedHelprNudgeCard";
 import { TestSendCard } from "./notificationPreferences/TestSendCard";
@@ -44,12 +45,10 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   const saving = savingKey !== null;
   const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  // The member's saved row could not be read (Q2311). Every switch stays
-  // disabled and nothing is written until a retry reads it: `prefs` then holds
-  // only `defaultPrefs`, and both writers send the WHOLE row, so one press
-  // would save those defaults over every setting the member really has
-  // (email_messages, quiet hours and the rest). `loadAttempt` re-runs the
-  // load effect from the retry button.
+  // The member's saved row could not be read (Q2311). Every switch stays disabled and nothing is written until a retry
+  // reads it: `prefs` then holds only `defaultPrefs`, and both writers send the WHOLE row, so one press would save
+  // those defaults over every setting the member really has (email_messages, quiet hours and the rest). `loadAttempt`
+  // re-runs the load effect from the retry button.
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const locked = !loaded || loadFailed;
@@ -59,9 +58,8 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   // row really has; a missing one is stripped from writes (deployLagColumns.ts).
   const [columns, setColumns] = useState<ColumnPresence>(ALL_PRESENT);
   const emailMasterColumn = columns.email_enabled;
-  // The sign-up email box (profiles.marketing_consent). It decides what the
-  // Promotions EMAIL switch shows while the member has never chosen
-  // (email_promotions NULL, Q2299): see src/lib/promotionsEmail.ts.
+  // The sign-up email box (profiles.marketing_consent). It decides what the Promotions EMAIL switch shows while the
+  // member has never chosen (email_promotions NULL, Q2299): see src/lib/promotionsEmail.ts.
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   // READ AUTH FROM THE SHARED SNAPSHOT, NOT A ONE-SHOT SAMPLE: a one-shot getUser() on a [] dep array could read
@@ -107,12 +105,9 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
       }
       setUserId(user.id);
       // Independent reads, fired together (sequential awaits caused the long blank before the toggles hydrated).
-      const [tokenRead, { data, error }, consentRead] = await Promise.all([
-        // Push tokens count — head:true so we only get the count, not rows.
-        supabase
-          .from("push_tokens")
-          .select("*", { count: "exact", head: true })
-          .eq("user_id", user.id),
+      const [deviceCount, { data, error }, consentRead] = await Promise.all([
+        // Phones + browsers that can get a push (notificationPreferences/pushDeviceCount.ts); null = the read failed.
+        readPushDeviceCount(user.id),
         supabase
           .from("notification_preferences")
           .select("*")
@@ -125,13 +120,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
           .maybeSingle(),
       ]);
       if (cancelled) return;
-      // Q2321: a failed count read is "don't know", not zero devices.
-      if (tokenRead.error) {
-        console.error("[NotificationPreferences] failed to count registered devices:", tokenRead.error);
-        setPushTokenCount(null);
-      } else {
-        setPushTokenCount(tokenRead.count ?? 0);
-      }
+      setPushTokenCount(deviceCount);
       // Display only: a failed read shows a never-chosen Promotions switch off; pressing it writes the member's ON. Logged.
       if (consentRead.error) {
         console.error("[NotificationPreferences] failed to load the sign-up email choice:", consentRead.error);
@@ -492,6 +481,30 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         // The Giveaway reminders row (20261119200128) waits for its columns, like the Declutter and Shops groups.
         if (item.key === "giveaway_reminders" && !giveawayColumnsPresent(columns)) return null;
         const header = item.group && item.group !== rows[i - 1]?.group ? <NotificationGroupHeader key={`group-${item.group}`} title={item.group} /> : null;
+        // FTU-0507 (audit 12-3): the poster-side rows sit inside the Jobs group, not floating after Job reminders:
+        // quote reminders right after "Job offers", the saved-Helpr nudge (a push-only opt-in) right after "Helpr's progress".
+        if (item.key === "new_offers") return (
+          <Fragment key={item.key}>
+            {header}
+            {renderRow(item)}
+            <QuoteRemindersRow
+              loaded={loaded}
+              savingKey={savingKey}
+              checked={prefs.email_quote_reminders && emailMasterEnabled}
+              onToggle={() => toggle("email_quote_reminders")}
+              disabled={locked || !emailMasterEnabled || !columns.email_quote_reminders}
+              dimmed={!emailMasterEnabled}
+              saving={saving}
+            />
+          </Fragment>
+        );
+        if (item.key === "work_status") return (
+          <Fragment key={item.key}>
+            {header}
+            {renderRow(item)}
+            <SavedHelprNudgeCard prefs={prefs} toggle={toggle} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
+          </Fragment>
+        );
         return item.key !== "messages" ? <Fragment key={item.key}>{header}{renderRow(item)}</Fragment> : (
         <Fragment key={item.key}>
           {header}
@@ -511,19 +524,6 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         );
       })}
       {!loadFailed && <JobRemindersGroup prefs={prefs} loaded={loaded} savingKey={savingKey} locked={locked} columnsReady={(key) => columns[key]} onToggle={(key) => void toggle(key)} />}
-
-      {/* Saved-Helpr availability nudges (notificationPreferences/SavedHelprNudgeCard.tsx): a standalone push-only opt-in. */}
-      <SavedHelprNudgeCard prefs={prefs} toggle={toggle} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
-
-      <QuoteRemindersRow
-        loaded={loaded}
-        savingKey={savingKey}
-        checked={prefs.email_quote_reminders && emailMasterEnabled}
-        onToggle={() => toggle("email_quote_reminders")}
-        disabled={locked || !emailMasterEnabled || !columns.email_quote_reminders}
-        dimmed={!emailMasterEnabled}
-        saving={saving}
-      />
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}

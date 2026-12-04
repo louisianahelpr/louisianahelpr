@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 import { categoryColors } from "@/components/job-card/activityConstants";
 import { getCity } from "@/lib/locationUtils";
 import { computeNet } from "@/components/dashboard/JobPrice";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
@@ -57,7 +57,7 @@ export function CompactJobCard({
   const helpers = job.is_group_job && job.helpers_needed ? job.helpers_needed : 1;
   const isNet = effectiveFee != null;
   // Q753: the one-time setup fee still due from the viewer's first payout.
-  const firstPayoutFee = useFirstPayoutFeeDollars();
+  const firstPayoutFee = useJobTakeHomeFeeDollars();
   const priceAmount = isNet
     ? computeNet(job.budget, effectiveFee, job.urgent_fee ?? 0, helpers, firstPayoutFee, job).netEarnings
     : job.budget;

@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261101194608_declutter_seller_meetup_spots.sql |           AND public.declutter_miles_between(i.area_lat, i.area_lng, s.lat, s.lng)\n              > (public.declutter_meetup_rules() ->> 'max_miles')::numeric); |           AND false);
  * @mutate supabase/migrations/20261103055505_declutter_shops_homes_messages_not_found_is_404.sql | p_kind text, p_note text, p_active boolean)\nRETURNS uuid\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_uid uuid := auth.uid();\n  v_id uuid;\nBEGIN\n  IF v_uid IS NULL OR NOT COALESCE(public.has_role(v_uid, 'admin'::public.app_role), false) THEN\n    RAISE EXCEPTION 'admin_only' | p_kind text, p_note text, p_active boolean)\nRETURNS uuid\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_uid uuid := auth.uid();\n  v_id uuid;\nBEGIN\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'admin_only'
  * @mutate supabase/migrations/20261103062000_declutter_on_my_way_meetup_here_not_found_is_404.sql |   IF now() < v_slot - make_interval(mins => (public.declutter_meetup_rules() ->> 'here_from_minutes_before')::integer) THEN |   IF false THEN
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |     AND (p_handover <> 'meetup' OR v_existing.meetup_spot IS NOT DISTINCT FROM v_spot.id) |     AND true
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |     AND (p_handover <> 'meetup' OR v_existing.meetup_spot IS NOT DISTINCT FROM v_spot.id) |     AND true
  * @mutate supabase/functions/declutter-checkout/index.ts |         if (!chosen) return json({ error: "meetup_spot_needed" }, 400); |
  * @mutate supabase/functions/declutter-checkout/index.ts |     spotChanged = frozenSpot !== pickedSpot; |     spotChanged = false; void pickedSpot;
  * @mutate src/components/admin/AdminDeclutter.tsx |       <MeetupSpotsCard />\n |
@@ -31,7 +31,8 @@ describe("Q2425 safe meetup spots: the server", () => {
     const names = ["declutter_meetup_spots_near", "declutter_set_meetup_spot", "declutter_meetup_here", "admin_declutter_save_meetup_spot",
       "declutter_meetup_spot_near_lines", "declutter_seller_picked_up"];
     // declutter_address_access: restated by handover money (20261031004529_declutter_handover_both_confirm.sql) with the meetup exclusion kept (asserted below).
-    expect(newestFunction("declutter_address_access").file).toContain("20261031004529_declutter_handover_both_confirm.sql");
+    // Then by DEC-195 (fix queue 12-03 Q1-07, 20261203175650): 'delivery' added to the same list, the meetup exclusion kept.
+    expect(newestFunction("declutter_address_access").file).toContain("20261203175650_q1_07_delivery_address_strikes_profile.sql");
     // declutter_start_checkout: restated again by Q2427 (20261027211754) with the meetup lines kept (asserted below).
     expect(newestFunction("declutter_start_checkout").file >= FILE).toBe(true);
     // declutter_seller_picked_up: restated by anti-lying #1 (20261028235709, its photo taken at the spot) with the
@@ -63,7 +64,7 @@ describe("Q2425 safe meetup spots: the server", () => {
   });
 
   it("the home address is never shared for a meetup; Picked up works at a meetup", () => {
-    expect(code("declutter_address_access")).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship')) THEN 'paid_buyer'");
+    expect(code("declutter_address_access")).toContain("AND o.handover NOT IN ('seller_delivery', 'meetup', 'ship', 'delivery')) THEN 'paid_buyer'");
     expect(code("declutter_seller_picked_up")).toContain("IF o.handover NOT IN ('pickup_home', 'meetup') THEN RAISE EXCEPTION 'not_a_door_pickup'");
   });
 

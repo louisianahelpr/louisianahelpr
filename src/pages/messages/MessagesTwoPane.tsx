@@ -39,7 +39,7 @@ export function MessagesTwoPane({ list, chat, hasConversations, empty = false }:
         </div>
         {!spanAll && <div data-testid="messages-chat-pane" className="flex-1 min-w-0 min-h-0 flex flex-col">
           {chat ? (
-            <SectionBoundary label="chat">{chat}</SectionBoundary>
+            <SectionBoundary label="this conversation">{chat}</SectionBoundary>
           ) : hasConversations ? (
             // The shared empty state (owner-approved polish 2026-11-20), not a hand-made one: a friendly resting pane.
             <div data-testid="messages-chat-resting" className="flex-1 flex flex-col items-center justify-center px-8">

@@ -4,6 +4,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { isJobPoster } from "@/lib/checkoutReturnOwner";
+import "@/lib/i18n/enHome";
+import { t } from "@/lib/i18n/language";
+import { BOOST_DURATION_HOURS } from "@/lib/productPrices";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -56,31 +59,39 @@ export function useBoostReturn({
         ? await supabase.from("jobs").select("customer_id, boost_expires_at").eq("id", jobId).maybeSingle()
         : { data: null, error: null };
       if (cancelled) return;
+      // FTU-0257: Stripe returns to /home, so once the poster is confirmed we
+      // take them on to the job in Jobs › Posted (/posts?job=<id>).
+      let goToJob = false;
       if (error) {
         report(error, { tags: { source: "Dashboard.boostReturn" } });
-        toast.error("We couldn't confirm this boost. Check the job in My Posts.");
+        toast.error(t("home.boost.unconfirmed"));
       } else if (!isJobPoster(data?.customer_id, userId)) {
-        toast.error("That boost belongs to a different account.");
+        toast.error(t("home.boost.otherAccount"));
       } else if (boosted && !boostIsLive((data as { boost_expires_at?: string | null } | null)?.boost_expires_at)) {
         // Paid, but the webhook has not switched the boost on yet.
-        toast.success("Payment received — your boost is being switched on and will show on the job in a moment.", {
-          action: { label: "View", onClick: () => navigate(`/posts?job=${boosted}`) },
+        goToJob = true;
+        toast.success(t("home.boost.switchingOn"), {
+          action: { label: t("home.boost.view"), onClick: () => navigate(`/posts?job=${boosted}`) },
         });
       } else if (boosted) {
         // `?boosted` IS the job id, so send the tap to that job rather than to
         // My Posts' default "Needs you" bucket — a freshly-boosted open post
         // with nobody on it yet buckets to `waiting`, so a bare /posts landed
         // on an empty list.
-        toast.success("Your job is boosted — it's at the top of the feed for the next 24 hours.", {
-          action: { label: "View", onClick: () => navigate(`/posts?job=${boosted}`) },
+        goToJob = true;
+        toast.success(t("home.boost.live", { hours: BOOST_DURATION_HOURS }), {
+          action: { label: t("home.boost.view"), onClick: () => navigate(`/posts?job=${boosted}`) },
         });
       } else {
-        toast.error("Boost cancelled — your job is still posted, just not boosted.");
+        // A deliberate cancel at Stripe is not an error: neutral toast.
+        goToJob = true;
+        toast(t("home.boost.cancelled"));
       }
       const next = new URLSearchParams(searchParams);
       next.delete("boosted");
       next.delete("boost_cancelled");
       setSearchParams(next, { replace: true });
+      if (goToJob) navigate(`/posts?job=${jobId}`, { replace: true });
     })();
     return () => { cancelled = true; };
   }, [userId, searchParams, setSearchParams, navigate]);

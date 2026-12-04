@@ -32,7 +32,7 @@ const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")
  * cancel-rule "saved" toasts became the settings' inline "Saved. New orders use it." line (ShopSettingSaved).
  * 81 on 10-31 after LEAD-TOAST2, SS-2 and LEAD-TOAST3. Never raise it.
  */
-const SUPPRESSED_CEILING = 78; // 78 on 2026-11-20: #4820 (no Declutter ID / $2) removed one suppressed toast
+const SUPPRESSED_CEILING = 76; // 76 on 2026-12-03: the shop FAQ and pickup-address "saved" toasts went (train ftux-1203); the referral cash-out and referral-added ones now render or are said inline. 78 on 2026-11-20 (#4820)
 
 describe("Declutter handover, problem and refund confirmations are shown", () => {
   it("reads the screens (floor: they raise toasts)", () => {

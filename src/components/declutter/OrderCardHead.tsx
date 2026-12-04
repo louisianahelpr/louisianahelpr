@@ -28,8 +28,9 @@ function howItComes(order: Pick<PaidOrder, "handover" | "side">): string {
     case "porch": return t("ho.title.porch");
     case "delivery": return t("ho.title.delivery");
     case "seller_delivery": return t("ho.title.seller_delivery");
-    case "meetup": return t("dbuy.how.meetup");
-    default: return t("dbuy.how.home");
+    // FTU-0829 / FTU-1170: the card names the way to get it exactly as checkout did (ho.title.*), one name per way.
+    case "meetup": return t("ho.title.meetup");
+    default: return t("ho.title.pickup_home");
   }
 }
 
@@ -73,7 +74,8 @@ export function OrderCardHead({ order, userId, paidCents }: { order: PaidOrder; 
         </p>
         {tradeGets && <p data-order-trade="" className="break-words text-ds-13 font-semibold text-foreground" title={tradeGets}>{t("dsl.yourTrade", { title: tradeGets })}</p>}
       </div>
-      <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--accent-ink))]">{trade ? t("dsl.trade") : headPrice(order, items, paidCents)}</span>
+      {/* FTU-0833: a refunded order's price is struck through and muted, so it never reads as a live order. */}
+      <span className={`shrink-0 text-ds-15 font-bold tabular-nums ${order.status === "refunded" ? "text-muted-foreground line-through" : "text-[hsl(var(--accent-ink))]"}`} data-order-head-price="">{trade ? t("dsl.trade") : headPrice(order, items, paidCents)}</span>
     </div>
   );
 }

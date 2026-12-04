@@ -14,7 +14,7 @@
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |   return !(sy === y && sm === REMINDER_MONTH); |   return true;
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |   if (!isAmazonUrl(href)) return href; |   return href;
  * @mutate scripts/lib/giftGuidePriceFeed.mjs |       if (prev && prev.at >= p.priceAt) continue; |       if (prev) continue;
- * @mutate src/lib/giftPriceAlertsApi.ts |       if (!i.href \|\| !/^https:\/\//.test(i.href) \|\| seen.has(i.href) \|\| !i.name.trim()) continue; |       if (!i.href) continue;
+ * @mutate src/lib/giftPriceAlertsApi.ts |       if (!i.href \|\| !/^https:\/\//.test(i.href) \|\| !i.guide \|\| seen.has(i.href) \|\| !i.name.trim()) continue; |       if (!i.href) continue;
  * @mutate src/pages/info/giftGuides/fun/PriceAlertsOptIn.tsx |   const [consent, setConsent] = useState(false); |   const [consent, setConsent] = useState(true);
  * @mutate supabase/functions/gift-price-alerts/index.ts |     q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false); |     q = onlyEmail ? q.eq("email", onlyEmail) : q;
  * @mutate supabase/functions/gift-price-alerts/index.ts |       if ((!onlyEmail && isTestAddress(row.email)) \|\| suppressed.has(row.email)) { |       if (suppressed.has(row.email)) {
@@ -184,7 +184,7 @@ describe("the opt-in (client)", () => {
       { id: "4", name: "Plain http", bought: false, href: "http://shop.co/b" },
     ]));
     expect(got).toEqual([{ href: "https://shop.co/a", name: "Socks", guide: "her" }]); // never a price: the server takes the guide's
-    const many = alertItemsFromPlan(plan(Array.from({ length: 80 }, (_, i) => ({ id: String(i), name: `G${i}`, bought: false, href: `https://s.co/${i}` }))));
+    const many = alertItemsFromPlan(plan(Array.from({ length: 80 }, (_, i) => ({ id: String(i), name: `G${i}`, bought: false, href: `https://s.co/${i}`, guide: "her" }))));
     expect(many.length).toBe(ALERT_MAX_ITEMS);
   });
   it("checks the address before sending", () => {

@@ -15,10 +15,10 @@ import { formatPriceExact } from "@/lib/format";
 import { CheckoutPlainYouPay } from "@/components/postjob/CheckoutPlainYouPay";
 import { CheckoutSummaryRow } from "./CheckoutSummaryRow";
 import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
+import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
-import { taxedWork } from "./taxedWorkLabel";
-import { wordInLang } from "@/lib/i18n/inLang";
+import { taxedWork, taxNoteWords } from "./taxedWorkLabel";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
 import { HelprActivityNote } from "./HelprActivityNote";
@@ -92,6 +92,9 @@ interface CheckoutStepProps {
   /** Opt-in to saving the card for off-session future use (Stripe `setup_future_usage`). */
   saveCardForFuture?: boolean;
   setSaveCardForFuture?: (v: boolean) => void;
+  /** card_hold_at_post is on (Q2399): the hold checkout keeps the card off-session anyway (cardHoldPlan.ts), so the
+   *  save row says that and offers only "next time" (fix queue 12-03 JOB-100). */
+  cardHoldOn?: boolean;
   saving: boolean;
   uploading: boolean;
   uploadProgress?: { done: number; total: number } | null;
@@ -145,6 +148,7 @@ export function CheckoutStep({
   setConfirmed,
   saveCardForFuture,
   setSaveCardForFuture,
+  cardHoldOn = false,
   saving,
   uploading,
   uploadProgress,
@@ -152,6 +156,7 @@ export function CheckoutStep({
   quoteAsk,
 }: CheckoutStepProps) {
   const { t: tr } = useLanguage();
+  const holdSave = cardHoldOn && !isRecurring;
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();
@@ -174,13 +179,8 @@ export function CheckoutStep({
   const taxedFee = taxableLine ? customerFeeAmount : 0;
   const taxedAmount = budgetNum + taxedUrgent + taxedFee;
   const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(budgetNum, category, zipCode, taxKind, taxedUrgent, taxedFee);
-  // J3: the tax note names what is taxed, from the SAME taxedAmount the quote is asked for.
-  // JOB-094: the note and what it names are dictionary words, so a Spanish reader gets them in Spanish.
-  const taxedWhat = tr(taxedUrgent > 0
-    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
-    : (taxableLine && customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount: formatPriceExact(taxedAmount) });
-  const taxedSubject = tr(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
-  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
+  // J3 + JOB-094: the tax note's words (taxNoteWords), from the SAME taxedAmount the quote is asked for.
+  const { taxedWhat, taxedSubject, taxedWorkWords } = taxNoteWords(taxed, category, taxedUrgent, taxedFee, taxableLine && customerFeeAmount > 0, formatPriceExact(taxedAmount));
   // Sales tax, resolved ONCE. Both the summary card at the top of the screen
   // and the payment breakdown at the bottom read this — the two used to be
   // computed independently (summary showed `totalCharge`, breakdown added an
@@ -235,36 +235,7 @@ export function CheckoutStep({
         <div className="p-5 space-y-3">
           {/* What the customer pays. A3-96: only over lines to break down; a plain job's Total stands alone. */}
           {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>}
-          {/* A gift id came through the URL and we could not confirm it —
-              missing, not this account's, unfunded, expired, or already
-              spent. The numbers below are therefore FULL PRICE, and the
-              poster has to be told that before they read them. Silently
-              quoting full price is how "I clicked to use my gift card and
-              the money doesn't transfer" happens; silently quoting $0 would
-              be worse, because the charge would not match. */}
-          {giftUnavailable && (
-            <div
-              className="rounded-ds-md px-3 py-2 text-ds-12 leading-snug"
-              style={{
-                background: "hsl(var(--destructive) / 0.08)",
-                color: "hsl(var(--destructive-ink))",
-              }}
-            >
-              We couldn't apply your gift card to this job — it may already be
-              used, expired, or sent to a different account. The total below is
-              the full price. Check it on your{" "}
-              <a href="/profile?tab=gift_card" className="underline font-semibold">
-                gift cards
-              </a>{" "}
-              before you pay.
-            </div>
-          )}
-          {giftLoading && (
-            <div className="flex items-center gap-2 text-ds-12 text-muted-foreground">
-              <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
-              Checking your gift card…
-            </div>
-          )}
+          <CheckoutGiftNotices unavailable={giftUnavailable} loading={giftLoading} />
           {budgetRowShown && (
             <CheckoutSummaryRow label="Job budget" amount={formatPriceExact(budgetNum)} />
           )}
@@ -473,7 +444,8 @@ export function CheckoutStep({
             <div data-testid="checkout-total-notes">
               <CheckoutBudgetLine budgetNum={budgetNum} totalWithTax={budgetNum} hasGift={false} giftAppliedAmount={0}
                 isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0}
-                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine} />
+                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine}
+                visitTotal={budgetNum + customerFeeAmount + (salesTax ?? 0)} />
             </div>
           )}
           {/* Escrow was explained FIVE times on this one screen: this pill and
@@ -519,15 +491,19 @@ export function CheckoutStep({
 
       {/* "Save card for next time": opt-in to create-payment, sticky in localStorage. Q2143: it is the ONE wallet card
           (owner 2026-10-18), also used by automatic charges; a repeating job forces the save (useJobSubmit), so on+locked. */}
+      {/* JOB-100: under a card hold the card is kept for the hire whatever the switch says, so "It's charged only
+          when you pay" was false; the row says so and offers next time. A repeating job keeps its own line. */}
       {setSaveCardForFuture && (
         <label
           htmlFor="save-card"
           className="flex items-center justify-between gap-3 rounded-ds-md liquid-glass p-card cursor-pointer"
         >
           <span className="text-ds-13 text-foreground leading-snug">
-            <span className="font-semibold block">{tr("postJob.m.saveCard")}</span>
+            <span className="font-semibold block">{tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")}</span>
             <span className="text-ds-11 text-muted-foreground">
-              {isRecurring
+              {holdSave
+                ? tr("postJob.m.saveCardHold")
+                : isRecurring
                 ? tr("postJob.m.saveCardRepeat")
                 : tr("postJob.m.saveCardStripe")}
             </span>

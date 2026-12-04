@@ -44,7 +44,7 @@ describe("the notifications sheet matches board 28", () => {
     expect(leading).toMatch(/const money = MONEY_TYPES\.has\(n\.type\);/);
     expect(rows).toMatch(/money\s*\?\s*\{ color: "hsl\(var\(--burnt-sienna\)\)" \}/);
     expect(leading.slice(leading.indexOf("const money"))).not.toMatch(/background|rounded-full/);
-    expect(rows).toMatch(/aria-label=\{t\("notif\.unreadDot"\)\}[\s\S]{0,200}background: "hsl\(var\(--bark\)\)"/);
+    expect(rows).toMatch(/data-notif-unread-dot=""[\s\S]{0,200}background: "hsl\(var\(--bark\)\)"/);
     expect(rows).toMatch(/className="min-w-0 flex-1 font-sans font-bold/);
   });
 });

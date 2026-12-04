@@ -16,6 +16,8 @@ const state = vi.hoisted(() => ({ status: "delivered" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchTaskView: async () => ({
     task_id: "t1", status: state.status, size: "small", title: "Blue mug", pickup_area: "Downtown", dropoff_area: "Baker",
     accepted_at: "2026-10-29T15:00:00Z", picked_up_at: state.status === "accepted" ? null : "2026-10-29T16:00:00Z",

@@ -16,12 +16,13 @@ export const enAiDraft = {
   "aid.done": "We wrote your listing. Check it before you post",
   "aid.photoTip": "One more photo would help:",
   "aid.price": "Suggested price: ${amount}",
-  "aid.flagged": "This item may not be allowed, so someone from Louisiana Helpr will look at it before it goes up.",
+  "aid.flagged": "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it.",
   "aid.hintOne": "Check it below and change anything.",
   "aid.hintSteps": "Check it and change anything on the next steps.",
   "aid.again": "Write it again",
   "aid.idle": "We can write the name, details, category, size and condition from your photos.",
   "aid.write": "Write my listing",
+  "aid.notAllowed": "What you can't sell",
 } as const;
 
 addEnglish(enAiDraft);

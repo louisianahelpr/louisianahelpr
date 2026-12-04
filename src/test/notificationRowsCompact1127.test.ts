@@ -9,7 +9,7 @@
  *
  * @mutate src/components/NotificationPanelView.tsx |                       background: "hsl(var(--background))",\n |                       background: "hsl(var(--surface-band) / 0.78)",\n
  * @mutate src/components/NotificationPanelView.tsx |                               <span data-notif-time="" | <p data-notif-time=""
- * @mutate src/components/notificationPanel/NotificationLeading.tsx |       className="shrink-0 w-5 h-5 mt-0.5 flex items-center justify-center | className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center
+ * @mutate src/components/notificationPanel/NotificationLeading.tsx |       className="shrink-0 w-10 h-10 flex items-center justify-center | className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -40,7 +40,7 @@ describe("polish audit 11-27 #13: compact notification rows", () => {
     // Inside the title's flex row: after the title text, before the unread dot.
     const title = row.indexOf("{say(n.title)}");
     const time = row.indexOf('<span data-notif-time=""');
-    const dot = row.indexOf('aria-label={t("notif.unreadDot")}');
+    const dot = row.indexOf('data-notif-unread-dot=""');
     expect(title).toBeGreaterThan(-1);
     expect(time).toBeGreaterThan(title);
     expect(dot).toBeGreaterThan(time);

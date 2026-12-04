@@ -40,3 +40,16 @@ export function readPendingSignup(now: number = Date.now()): { email: string } |
 export function clearPendingSignup(): void {
   safeStorage.removeItem(KEY);
 }
+
+/** The tab's copy of the address /signup-pending is waiting on (sessionStorage, SignupPending). */
+export const PENDING_SIGNUP_EMAIL_SESSION_KEY = "helpr.pendingSignupEmail";
+
+/** FTU-0012: "Wrong address? Start over" drops the waiting sign-up on this device, so /signup opens an empty form. */
+export function forgetPendingAddress(): void {
+  clearPendingSignup();
+  try {
+    sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_SESSION_KEY);
+  } catch {
+    // Silent by design: sessionStorage dies with the tab, and /signup reads the device record cleared above.
+  }
+}

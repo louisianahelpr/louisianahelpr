@@ -6,7 +6,7 @@
  *   - the "Busy right now" map frames Louisiana's land, never a coastal parish zoomed out to Houston and the Gulf.
  *
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"])); |   const large = deliveryPriceCents(EXAMPLE_MILES, ["large"]);
- * @mutate src/lib/i18n/enDeclSell.ts | If you don't pick it up within 2 hours of the | If you don't pick it up in time, or within 9 hours of the
+ * @mutate src/lib/i18n/enDeclSell.ts | don't pick it up within 2 hours of the pickup time | don't pick it up within 9 hours of the pickup time
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const intro = <DeliverExplainer />; |   const intro = <p>Deliver Declutter items near you.</p>;
  * @mutate src/components/busyAreas/BusyAreasCard.tsx |   [29.0, -94.05], // SW: Sabine Pass |   [28.5, -94.6], // SW: Sabine Pass
  * @mutate src/components/busyAreas/BusyAreasCard.tsx |   const summary = useMemo(() => busyAreas([], deliveries), [deliveries]); |   const summary = useMemo(() => busyAreas([{ parish: "Vermilion" }], deliveries), [deliveries]);
@@ -52,7 +52,7 @@ describe("the Deliver tab explains itself", () => {
     expect(how.querySelector("[data-deliver-rules]")).not.toBeNull();
     expect(card.textContent).not.toMatch(/fee|%|¢|70c/i);
     // BUY-45: the limit and the no-show strike the server applies (helpr_task_accept: 2 taken; helpr_task_sweep: 2 hours).
-    expect(container.querySelector("[data-deliver-rules]")?.textContent?.replace(/\s+/g, " ").trim()).toBe("You can have 2 deliveries taken and not yet picked up at a time. If you don't pick it up within 2 hours of the pickup time, it goes to another Helpr and you get a delivery strike.");
+    expect(container.querySelector("[data-deliver-rules]")?.textContent?.replace(/\s+/g, " ").trim()).toBe("You can have 2 deliveries taken and not yet picked up at a time. You get a delivery strike if you back out less than 2 hours before the pickup, don't pick it up within 2 hours of the pickup time, can't finish a delivery you picked up because of your vehicle or plans, or an item gets damaged on your watch. Strikes don't go away. The first is a warning, the second is a final warning, and the third puts your whole account under review. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.");
   });
 
   it("the Deliver page opens on that card", () => {

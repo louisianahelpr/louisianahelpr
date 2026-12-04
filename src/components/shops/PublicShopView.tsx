@@ -20,7 +20,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchPublicShop, isPausedShop, isShopId, shareShop, shopLink, type PausedPublicShop, type PublicShop } from "@/lib/shops/publicShop";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopUnavailable } from "./shopsUi";
-import { ShopCard, ShopGallery, ShopHero, ShopHoursCard, ShopItemsGrid } from "./ShopProfile";
+import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard, ShopItemsGrid } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
 import { ShopReportShop } from "./ShopReport";
@@ -94,11 +94,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
           )
         }
       />
-      {shop.about && (
-        <ShopCard id="shop-about" title={t("shb.pub.about")}>
-          <p className="text-ds-13 whitespace-pre-line break-words">{shop.about}</p>
-        </ShopCard>
-      )}
+      <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>
           <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} onOpen={signedIn ? undefined : setOpenId} />

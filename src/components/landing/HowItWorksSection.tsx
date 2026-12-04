@@ -59,10 +59,12 @@ const STEPS: Record<Side, { title: string; desc: string }[]> = {
   // Declutter, true today (OWNER-DECISIONS.md "Posting" and "Declutter handover money", 10-30/11-01): a listing is photos,
   // title, description, price, category and condition; buyers tap Buy now or send an offer; the buyer's "I got it" alone
   // finishes the order and pays the seller.
+  // FTU-0038: the three cards speak to the buyer too (find, pay or offer, the 24-hour window to report a problem);
+  // the payout timing is sellerPayoutRule.ts (24 hours after "I got it").
   sell: [
-    { title: "List it in a minute", desc: "Add photos, a title and a garage-sale price." },
-    { title: "Neighbors buy or offer", desc: "They tap Buy now or send you an offer. You choose." },
-    { title: "Hand it over, get paid", desc: "Meet up or leave it on the porch. You’re paid once the buyer says they got it." },
+    { title: "Find it or list it", desc: "Browse used things near you, or list yours with photos and a garage-sale price." },
+    { title: "Buy now or make an offer", desc: "Buyers pay in the app or send an offer. Sellers choose." },
+    { title: "Hand it over", desc: "Meet up, porch pickup or delivery. Buyers have 24 hours to report a problem. Sellers are paid about a day after the buyer taps “I got it”." },
   ],
 };
 

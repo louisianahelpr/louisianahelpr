@@ -28,13 +28,13 @@ function elementWith(src: string, marker: string, tag: string): string {
 }
 
 describe("Home's See all and Jobs near you rows use the shared controls (owner 11-06)", () => {
-  it('"See all (n)" is the shared link Button', () => {
+  it('"See n more" is the shared link Button', () => {
     // Owner polish 11-20: the Needs you list (and its See all) lives in homeFirstExtras.tsx (its own chunk).
     const src = read("pages/home/homeDashboard/homeFirstExtras.tsx");
     const el = elementWith(src, 'data-testid="next-up-see-all"', "Button");
     expect(el).toMatch(/variant="link"/);
     expect(el).toMatch(/size="sm"/);
-    expect(el).toContain('t("home.seeAll", { n: total })');
+    expect(el).toContain('t("home.seeMore", { n: rest })'); // FTU-0080 (fix queue 12-03)
     expect(src).toMatch(/import \{ Button \} from "@\/components\/ui\/button";/);
   });
 

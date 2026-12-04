@@ -41,7 +41,7 @@ describe("a support thread's row (F131)", () => {
     const { container } = render(<ConversationRow convo={team(staff)} currentUserId="me" openConvo={() => {}} />);
     const caption = container.querySelector("[data-thread-caption]");
     expect(caption, "the caption line").not.toBeNull();
-    expect(caption!.querySelector("[data-team-badge]")?.textContent?.trim()).toBe("Louisiana Helpr team");
+    expect(caption!.querySelector("[data-team-badge]")?.textContent?.trim()).toBe("Louisiana Helpr Team");
     expect(container.textContent).not.toContain("Louisiana Helpr Team conversation");
     expect(container.textContent).not.toContain("Direct message");
   });
@@ -51,6 +51,6 @@ describe("a support thread's row (F131)", () => {
     const { container } = render(<ConversationRow convo={job} currentUserId="me" openConvo={() => {}} />);
     expect(screen.getByTestId("row-title").textContent).toBe("Mow the lawn");
     expect(container.querySelector("[data-thread-caption]")?.textContent).toContain("Pat");
-    expect(screen.queryByText("Louisiana Helpr team")).toBeNull();
+    expect(screen.queryByText("Louisiana Helpr Team")).toBeNull();
   });
 });

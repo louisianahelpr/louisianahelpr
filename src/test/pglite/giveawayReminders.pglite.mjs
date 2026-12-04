@@ -20,6 +20,10 @@
  * (an owner-set time survives). Applied 3x after the copy migration.
  *   EVENING_MIGRATION=skip node src/test/pglite/giveawayReminders.pglite.mjs # RED: its_here stays at 09:00
  *
+ * 20261203231300 (FTU-1574): the push title is "Today's giveaway", not the app name iOS already prints; only rows that
+ * still hold the seeded 'Louisiana Helpr' (an owner-set title survives). Applied 3x after the evening move.
+ *   TITLE_MIGRATION=skip node src/test/pglite/giveawayReminders.pglite.mjs # RED: the title stays 'Louisiana Helpr'
+ *
  * World: cut-down tables carrying the columns the sweep reads. Stubbed, and said so: is_test_subject = a test_accounts
  * list (its own proof: adminAlertsSkipTestAccounts.pglite.mjs); sponsor_25days_on_for = audience 'everyone', or
  * 'testers' and the member is in a testers list (the real one asks feature_enabled_for_user); auth.uid() = NULL.
@@ -37,6 +41,8 @@ const COPY = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminders_da
 if (!COPY) throw new Error("copy migration not found");
 const EVENING = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminder_its_here_evening.sql"));
 if (!EVENING) throw new Error("evening migration not found");
+const TITLE = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminder_title_todays_giveaway.sql"));
+if (!TITLE) throw new Error("title migration not found");
 
 const MUTANTS = {
   noDedupe: ["      ON CONFLICT (reminder_key, user_id) DO NOTHING\n", "      ON CONFLICT (reminder_key, user_id) DO UPDATE SET sent_at = now()\n"],
@@ -103,6 +109,9 @@ if (process.env.COPY_MIGRATION !== "skip") {
 if (process.env.EVENING_MIGRATION !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + EVENING, "utf8"));
 }
+if (process.env.TITLE_MIGRATION !== "skip") {
+  for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + TITLE, "utf8"));
+}
 
 const q = async (sql) => (await db.query(sql)).rows;
 const safe = async (sql) => { try { return await q(sql); } catch (e) { return { error: String(e.message ?? e) }; } };
@@ -131,6 +140,15 @@ check(JSON.stringify(seeded) === JSON.stringify([
   "2026-12-19 18:00 Owner's own words for Dec 19. /25days",
   "2026-12-23 18:00 Last chance! Only a few days of giveaways left 🎄 /25days",
 ]), "schedule in Louisiana time; the 11-21 daily-entry words replace the old 'enter once' ones; an owner-edited row keeps her words; It's here goes at 8:15 PM, after the 8 PM post that opens Day 2");
+
+// FTU-1574: every seeded title says what the push is about; an owner-set title survives a replay.
+const titles = await safe(`SELECT DISTINCT title FROM public.giveaway_reminders`);
+check(Array.isArray(titles) && titles.length === 1 && titles[0].title === "Today's giveaway", "every reminder's title is \"Today's giveaway\", not the app name");
+await safe(`UPDATE public.giveaway_reminders SET title = 'Louisiana Helpr' WHERE key = 'last_chance'`);
+await safe(`UPDATE public.giveaway_reminders SET title = 'Her own words' WHERE key = 'not_too_late_dec19'`);
+await db.exec(readFileSync(MIG_DIR + TITLE, "utf8"));
+const kt = await safe(`SELECT key, title FROM public.giveaway_reminders WHERE key IN ('last_chance', 'not_too_late_dec19') ORDER BY key`);
+check(Array.isArray(kt) && kt[0]?.title === "Today's giveaway" && kt[1]?.title === "Her own words", "the title move touches only the seeded 'Louisiana Helpr' title");
 
 // An owner-set time for its_here survives a replay of the evening move.
 await safe(`UPDATE public.giveaway_reminders SET send_at = '2026-12-01 21:00:00 America/Chicago' WHERE key = 'its_here'`);

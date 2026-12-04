@@ -113,3 +113,28 @@ export function recurrenceShapeLabel(job: {
   }
   return job.recurrence_interval || "Recurring";
 }
+
+/**
+ * JOB-523 (audit 12-03): a series parent IS visit 1, so once that visit completes the row's status is 'completed'
+ * while later visits are still booked and charged. True while the series has not ended and a visit date after today
+ * (America/Chicago, the charge cron's calendar) is still ahead. False for a child visit or a one-off job.
+ */
+export function seriesHasFutureVisit(
+  job: {
+    parent_job_id?: string | null;
+    recurrence_days?: readonly number[] | null;
+    recurrence_weeks?: number | null;
+    date_needed?: string | null;
+    series_ended_on?: string | null;
+  },
+  now: Date = new Date(),
+): boolean {
+  if (job.parent_job_id || job.series_ended_on || !job.date_needed || !job.recurrence_days?.length || !job.recurrence_weeks) return false;
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return recurringVisitDates(job.date_needed, job.recurrence_days, job.recurrence_weeks).some((d) => d > today);
+}

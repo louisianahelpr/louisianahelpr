@@ -10,7 +10,7 @@ import { AdminCard } from "@/components/admin/AdminViewShell";
 export function SentrySmokeTestCard() {
   return (
     <AdminCard
-      title={<span className="flex items-center gap-1.5"><Bug className="w-4 h-4 text-primary" /> Sentry Smoke Test</span>}
+      title={<span className="flex items-center gap-1.5"><Bug className="w-4 h-4 text-primary" /> Sentry smoke test</span>}
       subtitle="Fires a test exception; it should appear in Sentry within ~30 seconds."
     >
       <div className="flex flex-wrap gap-2">

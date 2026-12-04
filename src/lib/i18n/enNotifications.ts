@@ -28,6 +28,8 @@ export const enNotifications = {
   "notif.fold.moreUnread": "{n} more on this job ({unread} unread)",
   "notif.toastNew": "New notification",
   "notif.view": "View",
+  "notif.postAgain": "Post again",
+  "notif.settings": "Notification settings",
 } as const;
 
 addEnglish(enNotifications);

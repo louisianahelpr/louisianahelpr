@@ -157,7 +157,7 @@ describe("Your page link (made at sign-up, easy to find)", () => {
     const card = container.querySelector("[data-your-page-hidden]") as HTMLElement;
     expect(card.getAttribute("data-notice")).toBe("info");
     expect(card.textContent).toContain("Your public profile is hidden right now");
-    expect(card.textContent).toContain("under review");
+    expect(card.textContent).toContain("Neighbors can't open it right now");
     expect(screen.getByRole("link", { name: "Ask us why" })).toBeTruthy();
   });
 

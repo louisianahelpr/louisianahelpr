@@ -5,6 +5,8 @@ import HelprMark from "@/components/HelprMark";
 import NotificationPanel from "@/components/notificationPanel/NotificationBell";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useOfflineBannerOffset } from "@/lib/offlineBannerLayout";
+import { adminPendingTotal, useAdminPendingCounts } from "@/components/admin/adminRailBadges";
+import { formatUnreadBadge } from "@/lib/format";
 
 /**
  * The admin console's top bar — the SAME bar as the rest of the signed-in app.
@@ -43,6 +45,9 @@ const AdminTopBar = ({ titleRow }: {
   // the content at 87.9. The bar now moves down by the same offset, like DesktopTopNav (B47 10-31). 0 with no banner.
   // Guard: src/test/offlineBannerOverDesktopBar.test.ts.
   const bannerOffset = useOfflineBannerOffset();
+  // FTU-1659: the waiting total the desktop rail shows, on the hamburger too (on a phone the rail is closed). Same hook
+  // and cache as the rail and the Dashboard's Priority Alerts.
+  const adminTotal = adminPendingTotal(useAdminPendingCounts(true).data);
 
   return (
     <header
@@ -87,10 +92,20 @@ const AdminTopBar = ({ titleRow }: {
             size="icon"
             onClick={toggleSidebar}
             aria-expanded={state === "expanded"}
-            aria-label={state === "expanded" ? "Close the admin menu" : "Open the admin menu"}
-            className="btn-press"
+            aria-label={`${state === "expanded" ? "Close the admin menu" : "Open the admin menu"}${adminTotal > 0 ? `, ${adminTotal} waiting` : ""}`}
+            className="btn-press relative"
           >
             <Menu className="w-5 h-5" />
+            {adminTotal > 0 && (
+              <span
+                data-admin-menu-count={adminTotal}
+                aria-hidden="true"
+                className="absolute top-1 right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-ds-10 font-bold tabular-nums"
+                style={{ background: "hsl(var(--alert))", color: "#fff" }}
+              >
+                {formatUnreadBadge(adminTotal)}
+              </span>
+            )}
           </Button>
         </div>
       </div>

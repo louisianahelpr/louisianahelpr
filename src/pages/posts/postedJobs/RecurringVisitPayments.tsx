@@ -13,6 +13,14 @@ import { todayYmd } from "@/lib/jobDate";
 import { formatJobDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** The day before a "YYYY-MM-DD" visit, at noon UTC so the shift never lands a day early. */
+function dayBefore(ymd: string): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
 
 /**
  * Q210(b): recurring visits of $300 or more are never charged off-session
@@ -118,10 +126,17 @@ export function RecurringVisitPayments({ userId, className }: { userId: string; 
         return (
           <div key={row.id} className="rounded-ds-md border border-border bg-card p-3 flex flex-col gap-2">
             <div className="text-sm">
-              <p className="font-semibold">Confirm your next visit</p>
+              {/* FTU-0398 (audit 12-03): "Confirm" clashed with the job's other Confirm steps, and the card never said by
+                  when. charge-recurring-visits' sweep expires a pending visit once its date arrives (visit_date <= today),
+                  so the last day to pay is the day before the visit. */}
+              <p className="font-semibold">{wordInLang("jw.visitPayTitle", `Pay for your ${formatJobDate(row.visit_date)} visit`, { date: formatJobDate(row.visit_date) })}</p>
               <p className="text-muted-foreground">
-                {row.jobs?.title ? `"${row.jobs.title}"` : "Your repeating job"} on {formatJobDate(row.visit_date)} is ${dollars}.
-                Payments this size need you to confirm them, so the visit is booked once you pay.
+                {row.jobs?.title ? `"${row.jobs.title}"` : "Your repeating job"} on {formatJobDate(row.visit_date)} is ${dollars}.{" "}
+                {wordInLang(
+                  "jw.visitPayBody",
+                  `Payments this size need your OK. Pay by ${formatJobDate(dayBefore(row.visit_date))} or this visit isn't booked, and you won't be charged for it.`,
+                  { deadline: formatJobDate(dayBefore(row.visit_date)) },
+                )}
               </p>
             </div>
             <Button

@@ -1,4 +1,4 @@
-import { recurringVisitDates } from "@/lib/recurringSchedule";
+import { WEEKDAY_LABELS, recurringVisitDates } from "@/lib/recurringSchedule";
 
 /**
  * Shared price/currency formatting helpers.
@@ -209,7 +209,9 @@ export function seriesSummary(job: SeriesFields): string | null {
   if (!job.date_needed || days.length === 0) return null;
   const visits = recurringVisitDates(job.date_needed, days, job.recurrence_weeks ?? 0);
   const last = visits[visits.length - 1] ?? job.recurrence_end_date ?? null;
-  const label = formatRecurrenceInterval(job.recurrence_interval);
+  // JOB-517 (audit 12-03): a day-set series names its days. The form never set the interval from the day picker, so
+  // a Mon/Wed/Fri series read "Weekly" to the Helpr deciding whether to take it.
+  const label = days.map((d) => WEEKDAY_LABELS[d] ?? "").filter(Boolean).join(", ") || formatRecurrenceInterval(job.recurrence_interval);
   const count = visits.length > 0 ? ` · ${visits.length} visit${visits.length === 1 ? "" : "s"}` : "";
   const until = last ? ` until ${formatShortDate(last)}` : "";
   return `${label}${count}${until}`;

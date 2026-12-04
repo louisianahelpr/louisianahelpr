@@ -6,7 +6,7 @@ import { ScheduleChangeControl } from "@/components/schedule/ScheduleChangeContr
 import { ScheduleClashNotice } from "@/components/job-card/ScheduleClashNotice";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import type { RefundJob } from "@/lib/refundRequests";
-import { formatRecurrenceInterval, formatShortDate } from "@/lib/format";
+import { formatRecurrenceInterval, formatShortDate, seriesSummary } from "@/lib/format";
 import { formatJobDate } from "@/lib/dateUtils";
 
 /**
@@ -36,6 +36,13 @@ export type SeriesCardJob = {
   budget?: number | string | null;
   /** Category key: a taxable one's later visits are charged sales tax too (JOBS-28). */
   category?: string | null;
+  /** FTU-0398: the first visit's stamped fee and tax and the fee-model stamps, for one visit's total (seriesVisitTotal). */
+  customer_fee_amount?: number | string | null;
+  sales_tax_amount?: number | string | null;
+  helper_fee_flat_cents?: number | string | null;
+  helper_fee_percent?: number | string | null;
+  poster_fee_flat_cents?: number | string | null;
+  platform_fee_percent?: number | string | null;
   // Q1254: the place and details an agreed change request proposes to replace.
   description?: string | null;
   location?: string | null;
@@ -165,7 +172,7 @@ export function HelperSeriesRow({ job, userId }: { job: SeriesCardJob; userId: s
     <>
       <div className="flex items-center gap-1.5 text-ds-11 text-muted-foreground">
         <RefreshCw className="w-3 h-3 text-primary" />
-        <span>{formatRecurrenceInterval(job.recurrence_interval)}{job.recurrence_end_date && ` until ${formatShortDate(job.recurrence_end_date)}`}{job.series_ended_on && ` · ended ${formatJobDate(job.series_ended_on)}`}</span>
+        <span>{seriesSummary(job) ?? <>{formatRecurrenceInterval(job.recurrence_interval)}{job.recurrence_end_date && ` until ${formatShortDate(job.recurrence_end_date)}`}</>}{job.series_ended_on && ` · ended ${formatJobDate(job.series_ended_on)}`}</span>
         {/* end_recurring_series called by a Helpr LEAVES the series (their
             upcoming dates go back to it; owner decision 6). Only the standing
             Helpr who is STILL hired on the parent (review 2026-09-25). */}

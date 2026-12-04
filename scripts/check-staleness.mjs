@@ -35,6 +35,12 @@
  *     reports were 9 days to 3 months old and no longer described the app.
  *     Refresh = re-check its findings, carry the true ones into docs/OPEN.md,
  *     `git mv` it to docs/archive/ with the one-line historical banner.
+ *  6. LANDING PROOF (FTU-0041). The landing's "Done on Helpr" card shows one
+ *     real reviewed job, dated by PROOF_RECORDED_AT in
+ *     src/components/landing/LandingProof.tsx. It must be swapped before it is
+ *     LANDING_PROOF_MAX_DAYS old; this goes red LANDING_PROOF_WARN_DAYS before
+ *     that, so the nightly-red issue is the reminder. Nightly, not in the unit
+ *     suite: a date-based unit test would fail every unrelated PR on that day.
  *
  * Exit 1 on anything stale, listing each with the command that refreshes it.
  * Run nightly by .github/workflows/staleness-watch.yml, which files a
@@ -155,6 +161,32 @@ function lastCodeChangeFromGit(paths) {
   return iso ? new Date(iso) : null;
 }
 
+export const LANDING_PROOF_FILE = "src/components/landing/LandingProof.tsx";
+export const LANDING_PROOF_MAX_DAYS = 90;
+export const LANDING_PROOF_WARN_DAYS = 14;
+
+/** PROOF_RECORDED_AT from LandingProof.tsx's source, or null when it is missing or not a YYYY-MM-DD date. */
+export function readLandingProofDate(source) {
+  const m = /export const PROOF_RECORDED_AT = "(\d{4}-\d{2}-\d{2})";/.exec(source);
+  return m ? m[1] : null;
+}
+
+/**
+ * FTU-0041: the landing proof card. Stale from LANDING_PROOF_WARN_DAYS before
+ * the LANDING_PROOF_MAX_DAYS mark, so there are two weeks to pick a newer job.
+ * The message names who picks it (the owner: a real reviewed job, never made
+ * up) and the day it is due.
+ */
+export function checkLandingProof(recordedAt, now) {
+  if (!recordedAt) return [`${LANDING_PROOF_FILE}: PROOF_RECORDED_AT is missing or not a YYYY-MM-DD date.`];
+  const recorded = new Date(`${recordedAt}T12:00:00Z`);
+  const due = new Date(recorded.getTime() + LANDING_PROOF_MAX_DAYS * 864e5).toISOString().slice(0, 10);
+  const days = Math.floor((now - recorded) / 864e5);
+  if (days < LANDING_PROOF_MAX_DAYS - LANDING_PROOF_WARN_DAYS) return [];
+  return [`${LANDING_PROOF_FILE}: the landing proof card shows a job from ${recordedAt} (${days}d ago); swap it by ${due} (${LANDING_PROOF_MAX_DAYS}d). `
+    + "The owner picks the newest real reviewed job (never a made-up one); then update PROOF_RECORDED_AT and landing.proof.doneOn in enLanding and esLanding (src/test/fixQueue1203/q4-01.test.tsx checks the label matches)."];
+}
+
 export function checkLedger(path, commitsSinceStamp) {
   if (commitsSinceStamp > MAX_LEDGER_COMMITS) {
     return [`${path}: ${commitsSinceStamp} commits touching src/ or supabase/ since it was last updated (limit ${MAX_LEDGER_COMMITS}). Reconcile it against main and re-stamp.`];
@@ -254,6 +286,9 @@ async function main() {
     stale.push(...checkLedger(LEDGER, n));
   }
 
+  // FTU-0041: the landing proof card's real job goes stale.
+  stale.push(...checkLandingProof(readLandingProofDate(readFileSync(LANDING_PROOF_FILE, "utf8")), now));
+
   // The scoreboard's LIVE section (CI, prod, issues) is carried forward
   // verbatim between refreshes; its age is the only thing that can rot.
   const { liveAgeHours, SCOREBOARD } = await import("./scoreboard.mjs");
@@ -275,7 +310,7 @@ async function main() {
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify({ evidence: evidence.map((e) => e.file), stale }, null, 2));
   }
-  console.log(`staleness: ${evidence.length} evidence file(s) found (${evidence.filter((e) => exempt.has(e.file)).length} proven per push or by workflow instead of by age), ${reports.length} docs/audit report(s), 1 ledger and the scoreboard live section checked.`);
+  console.log(`staleness: ${evidence.length} evidence file(s) found (${evidence.filter((e) => exempt.has(e.file)).length} proven per push or by workflow instead of by age), ${reports.length} docs/audit report(s), 1 ledger, the landing proof card and the scoreboard live section checked.`);
   if (evidence.length === 0) {
     console.error("::error::found NO timestamped evidence — the scan is broken, refusing to report fresh.");
     process.exit(2);

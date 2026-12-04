@@ -49,15 +49,16 @@ export default function InboxButton({ className }: { className?: string }) {
 
   const name = t("inbox.title");
   // Area 08 M7 (design audit 11-18): on the Inbox itself the page's own tabs carry the counts; a second badge in the
-  // top bar repeated them. Hidden there, still mounted, so the arrival chime above keeps holding.
-  if (here) return null;
+  // top bar repeated them, so the badge is not drawn there. FTU-0192 (audit 12-3): the icon itself stays, lit in bark
+  // with aria-current="page", as the phone's "you are here" mark (no dock tab lights on /messages).
+  const badge = here ? 0 : total;
   return (
     <Button
       type="button"
       variant="ghost"
       size="iconCompact"
       // WCAG 2.5.3: the badge's visible count is part of the name ("Inbox, 3 unread").
-      aria-label={total > 0 ? t("inbox.unread", { name, n: formatUnreadBadge(total) }) : name}
+      aria-label={badge > 0 ? t("inbox.unread", { name, n: formatUnreadBadge(badge) }) : name}
       aria-current={here ? "page" : undefined}
       data-testid="top-bar-inbox"
       {...prefetchOnIntent}
@@ -69,7 +70,7 @@ export default function InboxButton({ className }: { className?: string }) {
       )}
     >
       <Inbox aria-hidden />
-      {total > 0 && (
+      {badge > 0 && (
         <span
           data-top-bar-badge="inbox"
           aria-hidden
@@ -77,7 +78,7 @@ export default function InboxButton({ className }: { className?: string }) {
           // Count badges are --alert, never rust (spec v2 §1.1), as the bell's and the Messages button's were.
           style={{ background: "hsl(var(--alert))", color: "#fff" }}
         >
-          {formatUnreadBadge(total)}
+          {formatUnreadBadge(badge)}
         </span>
       )}
     </Button>

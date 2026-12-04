@@ -89,7 +89,8 @@ export function LandingBrowseShell({
  * one verb per destination on the whole landing: "Browse jobs" for the board, "Shop Declutter" for Declutter.
  */
 export const JOBS_SHELL = {
-  title: "Open jobs near you",
+  // V-054: a signed-out visitor has no location, so the heading names the state, not "near you".
+  title: "Open jobs in Louisiana",
   line: "You pick who helps. Paid only when it’s done.",
   seeAll: { to: "/browse", label: "Browse jobs" },
 } as const;
@@ -119,7 +120,7 @@ export type BrowseShellCopy = { readonly title: string; readonly line: string; r
  * English source. A sentence not listed here stays English (landingInSpanish.test.tsx lists every shell's words).
  */
 const SHELL_WORD_KEYS: Record<string, string> = {
-  "Open jobs near you": "landing.shell.jobsTitle",
+  "Open jobs in Louisiana": "landing.shell.jobsTitle",
   "You pick who helps. Paid only when it’s done.": "landing.shell.jobsLine",
   "Photo ID checked before anyone hires or heads out. Paid only when it’s done.": "landing.shell.jobsLineId",
   "Popular on Declutter": "landing.shell.declutterTitle",

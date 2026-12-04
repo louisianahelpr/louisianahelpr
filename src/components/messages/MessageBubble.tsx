@@ -1,8 +1,10 @@
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { Button } from "@/components/ui/button";
 import "@/lib/i18n/enScreens";
-import { Loader2, RotateCw, MapPin } from "lucide-react";
+import { Loader2, RotateCw, MapPin, MoreHorizontal } from "lucide-react";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { MessageAttachment } from "@/components/MessageAttachment";
 import { MessageText } from "./MessageText";
 import { ReadReceipt } from "@/components/ChatPresence";
@@ -152,6 +154,12 @@ export function MessageBubble({
     },
   });
   const pressHandlers = actionable ? longPress : {};
+  // FTU-0465 (audit 12-03): a long press is a phone gesture. On a computer a right-click or the ⋯ beside the bubble
+  // (shown on hover or keyboard focus) opens the same sheet: reply, react, edit, delete, report.
+  const isWebDesktop = useIsWebDesktop();
+  const openOptions = () => {
+    if (actionable) onLongPress(m);
+  };
 
   return (
     <div
@@ -173,9 +181,25 @@ export function MessageBubble({
       {/* Bubble + its tapbacks in one column as wide as the bubble, so the
           chips can hang off the bubble's own bottom corner. */}
       {/* Owner 11-01 (B107): on a computer a bubble is up to 65% of the pane and the text is body size (15px). */}
-      <div data-bubble-col="" className={`max-w-[75%] lg:max-w-[65%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
+      <div data-bubble-col="" className={`relative group/msg max-w-[75%] lg:max-w-[65%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
+      {isWebDesktop && actionable && (
+        // The shared quiet icon button (44px tap area, 40px circle), not a hand-made 28px one (OWN-SHARED).
+        <Button
+          type="button"
+          variant="ghost"
+          size="iconCompact"
+          data-msg-options=""
+          aria-label={t("chat.whatNext")}
+          onClick={openOptions}
+          className={`absolute top-0 ${mine ? "right-full mr-0.5" : "left-full ml-0.5"} opacity-0 group-hover/msg:opacity-100 group-focus-within/msg:opacity-100 focus-visible:opacity-100`}
+          style={{ color: "hsl(var(--olivewood))" }}
+        >
+          <MoreHorizontal aria-hidden />
+        </Button>
+      )}
       <div
         {...pressHandlers}
+        onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined}
         data-bubble="" className={`max-w-full ${chatBubbleShape(mine)} group relative space-y-2 transition-opacity ${isSending ? "opacity-60" : ""}`}
         // The shared bubble look (chatBubbleLook.ts, audit 1122 #137): bark for mine, parchment card for theirs.
         style={chatBubbleStyle(mine)}

@@ -113,7 +113,7 @@ import { GuestJobPreview } from "@/components/dashboard/GuestJobPreview";
 import { jobCardInteractiveProps } from "@/components/dashboard/jobCardInteractiveProps";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 
 // jsdom has no Element.scrollTo (the time wheels centre their row on mount).
 if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {};
@@ -123,7 +123,7 @@ const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 describe("P27: login walls name the page and lead the right way", () => {
   const base = { oauthError: null, connect: null, signedOutForInactivity: false, arrivedFromSignup: false, bouncedFromGatedRoute: true };
   it("/tips and /quotes are a member's own links: Log in leads, no Create an account", () => {
-    for (const [path, line] of [["/tips/abc", "Log in to send your tip."], ["/quotes/request/abc", "Log in to see your quote."], ["/quotes/send/abc", "Log in to see your quote."]] as const) {
+    for (const [path, line] of [["/tips/abc", "Log in to see your tip."], ["/quotes/request/abc", "Log in to see your quote."], ["/quotes/send/abc", "Log in to see your quote."]] as const) {
       const n = loginNotice({ ...base, redirect: path });
       expect(n.notice, path).toBe(line);
     }

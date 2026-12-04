@@ -203,9 +203,11 @@ describe("the job page runs the Posted card's own flows (usePosterPageFlows)", (
 
   // Owner 2026-11-01: one tap to the options. The card stays mounted out of sight; its actions (minus Message, which
   // the page has) reach the page: one is the page's second button, two or more are the options sheet's list.
-  it("the card is mounted but never shown; a lone action (No-Show while the Helpr is on the way) is the page's second button", async () => {
+  // JOB-265 (audit 12-03): once the Helpr is on the way SOS is offered too (one rule, both sides), so the lone action is
+  // No-show on a started job the Helpr never set out for.
+  it("the card is mounted but never shown; a lone action (No-Show, the Helpr never set out) is the page's second button", async () => {
     const saved = { ...JOB };
-    Object.assign(JOB, { date_needed: "2025-01-10", helper_on_the_way_at: "2025-01-10T14:00:00Z", helper_arrived_at: null,
+    Object.assign(JOB, { date_needed: "2025-01-10", helper_on_the_way_at: null, helper_arrived_at: null,
       poster_confirmed_arrival_at: null, helper_completed_at: null });
     try {
       const { container } = mount();

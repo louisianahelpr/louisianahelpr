@@ -27,7 +27,7 @@ describe("05 #16: a lapsed accepted offer", () => {
 });
 
 describe("05 #20: Book a pickup time goes to the picker", () => {
-  // @mutate src/components/declutter/orderControlScroll.ts | const picker = body.querySelector<HTMLElement>("[data-booking-picker]"); | const picker = body.querySelector<HTMLElement>(".btn-grad-primary:not([disabled])");
+  // @mutate src/components/declutter/orderControlScroll.ts | booking: boolean, target = "[data-booking-picker]"): | booking: boolean, target = ".btn-grad-primary:not([disabled])"):
   it("scrolls to the picker once it renders, and the booking actions are the card's three", async () => {
     expect([...BOOKING_ACTIONS].sort()).toEqual(["Book a pickup time", "Book a time to meet", "Pick a pickup time"]);
     const body = document.createElement("div");

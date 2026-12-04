@@ -2,7 +2,7 @@
  * Fix queue 12-03, packets Q4-11 + Q4-62 (Declutter: Helpr delivery and seller delivers, DeclutterDeliveryViews). One
  * test per finding, each named by its id (merged repeats share their finding's test).
  *
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       if (idSheetOpened(err)) { |       if (false) {
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       if (idSheetOpened(err)) { |       if (false) {
  * @mutate src/lib/helprTasks/api.ts | (typeof code === "string" && code.trim() === "helper_identity_unverified") | false
  * @mutate src/components/declutter/RouteSuggestions.tsx |     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none=""> |     return false ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "held_for_review":\n      return tl("ddv.q4.payHeld"); |     case "held_for_review":\n      return "Delivered. Your pay is on its way.";
@@ -10,14 +10,14 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && yourDeliveries} |       {false && yourDeliveries}
  * @mutate src/components/declutter/SellerHandedOver.tsx | variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} | variant="outline" size="sm" className="text-sm font-semibold" disabled={handed.isPending}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {at !== undefined && !inCard && <StepTracker | {at !== undefined && <StepTracker
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); | vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car);
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const verified = !!me && identityView(me.idv_status) === "verified"; |   const verified = true;
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const verified = !!me && identityView(me.idv_status) === "verified"; |   const verified = true;
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | {t(idCheckOn ? "ddv.q4.howBodyId" : "ddv.howBody")} | {t("ddv.howBody")}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {!inCard && <p className="text-sm">{line}</p>} |       {<p className="text-sm">{line}</p>}
- * @mutate src/components/declutter/BuyingOrders.tsx |   if (task.status === "open" && task.open_until) return | if (false) return
+ * @mutate src/lib/declutter/deliveryHeadStep.ts |   if (task.status === "open" && task.open_until) return | if (false) return
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return t.payout_status != null && typeof t.amount_cents === "number" ? t.amount_cents : t.take_home_cents; |   return t.take_home_cents;
- * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && ( | false && (
+ * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -89,7 +89,8 @@ import { toast } from "sonner";
 import * as api from "@/lib/helprTasks/api";
 import { DeliverView, OrderDeliveryPanel, confirmedPayLine, myTaskPayCents } from "@/components/declutter/DeclutterDeliveryViews";
 import { DeliverExplainer } from "@/components/declutter/DeclutterDeliverExplainer";
-import { BuyerOrderHead, deliveryHeadStep } from "@/components/declutter/BuyingOrders";
+import { BuyerOrderHead } from "@/components/declutter/BuyingOrders";
+import { deliveryHeadStep } from "@/lib/declutter/deliveryHeadStep";
 import { closeIdentityCheck } from "@/lib/identityCheck";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";

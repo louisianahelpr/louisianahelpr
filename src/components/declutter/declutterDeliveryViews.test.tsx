@@ -422,7 +422,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(screen.getByText("To the buyer · about 9 miles")).toBeInTheDocument();
     expect(screen.getByText("$26.20")).toBeInTheDocument();
     // BUY-38: the drop-off follows helpr_task_dropoff_shows_at, so "unlock when you accept" was untrue for a first delivery.
-    // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
+    // @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
     expect(screen.getByText("The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.")).toBeInTheDocument();
     expect(screen.queryByText(/unlock when you accept/)).toBeNull();
     // FTU-1272: the times fold behind one button.
@@ -552,7 +552,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   // FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): the Deliver tab says the Helpr's strike count, and a late back-out says
   // which strike it would be.
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |           null,
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |         {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
   it("FTU-1262: the strike count on Deliver and in a late Back out sheet", async () => {
     state.strikes = 1;
     state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
@@ -792,7 +792,7 @@ describe("DeliverView: who may not deliver yet (Q2351)", () => {
  * Q2416 (owner 2026-10-27, #3675): a delivery is taken without a payout account; right after, the Helpr
  * is offered payout setup (the hired-Helpr prompt), and their list says the pay is held until it is done.
  *
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       if (user?.id) void hiredPayout.offer(user.id); |
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       if (user?.id) void hiredPayout.offer(user.id); |
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (!profile \|\| !owed \|\| payoutAccountReady(profile)) return null; |   return null;
  */
 describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () => {

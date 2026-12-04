@@ -8,7 +8,7 @@
  *  - start_checkout's trade_checkout_first ("Choose your trade pickup first") has words.
  *
  * @mutate src/lib/declutter/browseFilters.ts |     if (f.tradesOnly && item.accepts_trades !== true) return false;\n |
- * @mutate src/lib/declutter/browseFilters.ts |       freeOnly: p.get("free") === "1", tradesOnly: p.get("trades") === "1", |       freeOnly: p.get("free") === "1", tradesOnly: false,
+ * @mutate src/lib/declutter/browseFilters.ts | p.get("tab") === "free", tradesOnly: p.get("trades") === "1", | p.get("tab") === "free", tradesOnly: false,
  * @mutate src/lib/declutter/browseFilters.ts |   put("trades", s.filters.tradesOnly ? "1" : null);\n |
  * @mutate src/lib/declutter/browseFilters.ts |     + (f.tradesOnly ? 1 : 0)\n |
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |             <Chip on={filters.tradesOnly} onClick={() => onChange({ ...filters, tradesOnly: !filters.tradesOnly })}>{t("decl.filter.trades")}</Chip>\n |

@@ -5,7 +5,7 @@
  * Not yet: DeclutterOffersSection (Buying/Selling's offer rows and accept sheets).
  *
  * @mutate src/lib/declutter/pickupWords.ts | return t(way === "porch" ? "decl.for.porch" : way === "meetup" ? "decl.for.meetup" : way === "none" ? "decl.for.none" : "decl.for.pickup"); | return way === "meetup" ? "for a safe meetup" : "for pickup";
- * @mutate src/components/declutter/OfferSentWhatNext.tsx | label: t("osw.ifAccepts"), detail: <>{t("osw.checkout")} <BuyerTotal | label: "If the seller accepts", detail: <>You have 24 hours to check out: <BuyerTotal
+ * @mutate src/components/declutter/OfferSentWhatNext.tsx | label: t("osw.ifAccepts"), detail: <>{t("osw.checkout")} <BuyerTotal | label: "If the seller accepts", detail: <>You have 24 hours to check out (or it's a strike): <BuyerTotal
  * @mutate src/components/declutter/OfferSentWhatNext.tsx | primary={{ label: t("osw.gotIt"), acknowledge: true }} | primary={{ label: "Got it", acknowledge: true }}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -41,7 +41,7 @@ describe("the offer box follows the member's language (F260q)", () => {
     expect(forPhrase("meetup")).toBe("for a safe meetup");
     sheet();
     const steps = within(screen.getByTestId("what-next-sheet")).getAllByRole("listitem");
-    expect(steps[2].textContent).toContain("You have 24 hours to check out: $53.20 for a safe meetup");
+    expect(steps[2].textContent).toContain("You have 24 hours to check out (or it's a strike): $53.20 for a safe meetup");
     expect(screen.getByRole("button", { name: "Got it" })).toBeTruthy();
   });
 
@@ -50,12 +50,12 @@ describe("the offer box follows the member's language (F260q)", () => {
     await ensureLangLoaded();
     expect(totalPhrase("porch")).toBe("con recogida en el porche");
     expect(totalPhrase("none")).toBe("antes del envío");
-    expect(es["offer.atMost"].replace("{phrase}", totalPhrase("pickup"))).toBe("Como máximo, con recogida. Una bajada de precio o más artículos de este vendedor lo hacen menor.");
+    expect(es["offer.atMost"].replace("{phrase}", totalPhrase("pickup"))).toBe("Es lo máximo que pagaría con recogida. Solo puede bajar: si baja el precio o si paga más artículos de este vendedor a la vez.");
     sheet();
     const box = screen.getByTestId("what-next-sheet");
     const steps = within(box).getAllByRole("listitem");
     expect(steps[0].textContent).toContain("Usted ofreció $53.20");
-    expect(steps[2].textContent).toContain("Tiene 24 horas para pagar: $53.20 para un encuentro seguro");
+    expect(steps[2].textContent).toContain("Tiene 24 horas para pagar (o recibe una falta): $53.20 para un encuentro seguro");
     expect(steps[3].textContent).toContain("Encuéntrense en el lugar seguro");
     expect(screen.getByRole("button", { name: "Entendido" })).toBeTruthy();
     expect(box.textContent).not.toMatch(/You offered|check out|Got it|for a safe/);

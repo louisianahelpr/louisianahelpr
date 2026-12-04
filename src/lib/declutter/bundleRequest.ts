@@ -12,15 +12,23 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcData } from "@/lib/declutter/api";
 import { rpcErrorMessage } from "@/lib/declutter/bundleErrors";
+import { checkoutAmounts } from "@/lib/declutter/money";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
 
 type BundleRequestStatus = "open" | "answered" | "declined" | "expired" | "withdrawn";
 type BundleItemOutcome = "accepted" | "not_picked" | "unavailable" | null;
+/** DEC-097: what became of an accepted item's cart line (declutter_cart_items.status), via line_id. */
+type BundleLineStatus = "in_cart" | "paid" | "missed" | "cancelled_by_seller" | "removed";
 
 interface BundleRequestItem {
   item_id: string;
   price_cents: number;
   outcome: BundleItemOutcome;
   title: string | null;
+  /** DEC-097: the accepted item's cart line, when there is one (optional: older reads and tests leave it out). */
+  line_status?: BundleLineStatus | null;
+  checkout_by?: string | null;
 }
 
 export interface BundleRequest {
@@ -39,7 +47,10 @@ export const BUNDLE_MIN_ITEMS = 2;
 export const BUNDLE_MAX_ITEMS = 20;
 
 type Row = Omit<BundleRequest, "items"> & {
-  declutter_bundle_request_items: { item_id: string; price_cents: number; outcome: BundleItemOutcome; declutter_items: { title: string | null } | null }[] | null;
+  declutter_bundle_request_items: {
+    item_id: string; price_cents: number; outcome: BundleItemOutcome; declutter_items: { title: string | null } | null;
+    declutter_cart_items: { status: BundleLineStatus; checkout_by: string | null } | null;
+  }[] | null;
 };
 
 /** PostgREST before the tables exist: 42P01 (undefined table) or PGRST205 (not in the schema cache). */
@@ -55,7 +66,7 @@ function tableMissing(error: { code?: string } | null): boolean {
 export async function fetchBundleRequests(side: "buyer" | "seller", userId: string): Promise<BundleRequest[] | null> {
   let q = supabase
     .from("declutter_bundle_requests")
-    .select("id,buyer_id,seller_id,status,respond_by,created_at,closed_at,declutter_bundle_request_items(item_id,price_cents,outcome,declutter_items(title))")
+    .select("id,buyer_id,seller_id,status,respond_by,created_at,closed_at,declutter_bundle_request_items(item_id,price_cents,outcome,declutter_items(title),declutter_cart_items(status,checkout_by))")
     .eq(side === "seller" ? "seller_id" : "buyer_id", userId)
     .order("created_at", { ascending: false })
     .limit(20);
@@ -68,7 +79,10 @@ export async function fetchBundleRequests(side: "buyer" | "seller", userId: stri
   return ((data ?? []) as unknown as Row[]).map(({ declutter_bundle_request_items: lines, ...r }) => ({
     ...r,
     items: (lines ?? [])
-      .map((l) => ({ item_id: l.item_id, price_cents: l.price_cents, outcome: l.outcome, title: l.declutter_items?.title ?? null }))
+      .map((l) => ({
+        item_id: l.item_id, price_cents: l.price_cents, outcome: l.outcome, title: l.declutter_items?.title ?? null,
+        line_status: l.declutter_cart_items?.status ?? null, checkout_by: l.declutter_cart_items?.checkout_by ?? null,
+      }))
       .sort((a, b) => b.price_cents - a.price_cents || a.item_id.localeCompare(b.item_id)),
   }));
 }
@@ -107,6 +121,25 @@ export function bundleTotalCents(items: { price_cents: number }[]): number {
   return items.reduce((n, i) => n + i.price_cents, 0);
 }
 
+/**
+ * DEC-092: what checking out these prices together costs the buyer: one checkout total with the buyer fee once
+ * (checkoutAmounts, the rule declutter_start_checkout freezes), the same figure family as each item's own price.
+ */
+export function bundleCheckoutTotalCents(pricesCents: number[]): number {
+  return checkoutAmounts(pricesCents).totalCents;
+}
+
+/** DEC-097: the small word beside an item on the buyer's card, from its outcome and its cart line. */
+export function bundleItemChip(i: BundleRequestItem): string | null {
+  if (!i.outcome) return null;
+  if (i.outcome === "unavailable") return "Sold meanwhile";
+  if (i.outcome === "not_picked") return "Not picked";
+  if (i.line_status === "paid") return t("dof.br.chipPaid");
+  if (i.line_status === "missed" || i.line_status === "cancelled_by_seller") return t("dof.br.chipBack");
+  if (i.line_status === "removed") return t("dof.br.chipRemoved");
+  return "In your cart";
+}
+
 /** The buyer's status line for one request (both sides read the same facts; only the buyer reads closed ones). */
 export function buyerStatusWords(r: BundleRequest): string {
   const n = r.items.length;
@@ -117,8 +150,16 @@ export function buyerStatusWords(r: BundleRequest): string {
       return new Date(r.respond_by).getTime() <= Date.now()
         ? "The seller didn't answer in 48 hours. Nothing was charged."
         : `Waiting for the seller. They have until ${whenWords(r.respond_by)} to answer.`;
-    case "answered":
-      return `The seller accepted ${accepted} of ${n}${gone > 0 ? ` (${gone} sold meanwhile)` : ""}. They are in your cart: pay within 24 hours.`;
+    case "answered": {
+      // DEC-097: the line follows the cart lines, so it never says "pay within 24 hours" after paying or lapsing.
+      const lines = r.items.filter((i) => i.outcome === "accepted");
+      const inCart = lines.filter((i) => !i.line_status || i.line_status === "in_cart");
+      if (inCart.length === 0 && lines.some((i) => i.line_status === "paid")) return t("dof.br.paid", { a: accepted, n });
+      if (inCart.length === 0 && lines.length > 0) return t("dof.br.missed", { a: accepted, n });
+      const by = inCart.map((i) => i.checkout_by).filter((x): x is string => !!x).sort()[0];
+      const head = `The seller accepted ${accepted} of ${n}${gone > 0 ? ` (${gone} sold meanwhile)` : ""}.`;
+      return by ? `${head} ${t("dof.br.payBy", { when: whenWords(by) })}` : `${head} They are in your cart: pay within 24 hours.`;
+    }
     case "declined":
       return gone > 0 && accepted === 0 && r.items.every((i) => i.outcome !== "not_picked")
         ? "These items are no longer available. Nothing was charged."

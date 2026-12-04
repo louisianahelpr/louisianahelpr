@@ -15,7 +15,7 @@
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.m.pauseBody": "Hide it without losing it. Open offers close.", |   "lp.m.pauseBody": "Hide it without losing it.",
  * OWN-FREE "make it free after __ days" (AutoFreeRow, replacing Q2430's "Free on day 12"; backend proof
  * src/test/pglite/declutterAutoFreeDays.pglite.mjs).
- * @mutate src/components/declutter/AutoFreeRow.tsx | onChange={(d) => { if (!pick.isPending && d !== days) pick.mutate(d); }} | onChange={(d) => { if (!pick.isPending && d !== days) pick.mutate(days); }}
+ * @mutate src/components/declutter/AutoFreeRow.tsx | setConfirmDays(d); return; }\n          pick.mutate(d); | setConfirmDays(d); return; }\n          pick.mutate(days);
  * @mutate src/components/declutter/AutoFreeRow.tsx |   if (state.data === "not_deployed") return null; |   if (false) return null;
  * "Keep it up until it sells" (owner 2026-10-29; KeepUpRow; backend proof src/test/pglite/declutterKeepUp.pglite.mjs).
  * @mutate src/components/declutter/KeepUpRow.tsx | onCheckedChange={(v) => flip.mutate(v)} | onCheckedChange={(v) => flip.mutate(!v)}
@@ -261,6 +261,9 @@ describe("Manage a listing (board 158)", () => {
     expect((pick as HTMLSelectElement).value).toBe("never");
     expect(screen.queryByText("Free on day 12")).toBeNull();
     fireEvent.change(pick, { target: { value: "21" } });
+    // FTU-1192: this listing has been up longer than 21 days, so it becomes free tonight: the seller confirms first.
+    expect(calls).not.toContainEqual(["auto_free", "i1", 21]);
+    fireEvent.click(await screen.findByRole("button", { name: "Make it free tonight" }));
     await waitFor(() => expect(calls).toContainEqual(["auto_free", "i1", 21]));
     a.unmount();
     autoFree = 7;

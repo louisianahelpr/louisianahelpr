@@ -153,7 +153,7 @@ describe("the two intro lines", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).toMatch(/<PullToRefreshWrapper[\s\S]*?className="flex-1 min-h-0 px-0 pt-0 pb-0"\s*>\s*(\{\s*\}\s*)?<GuestIntro at="jobs" hidePriceLine=\{hidePriceLine\} \/>\s*\{feedList\}/);
     expect(dg).toMatch(/\{!appLook && <GuestIntro at="jobs" desktop hidePriceLine=\{hidePriceLine\} \/>\}\s*(\{\s*\}\s*)?\{!appLook && <GuestBrowseHeaderRow/);
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /></div>}');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin />');
   });
 
   it("are in the server shell (after the app bar, before the first card) and the loading frames", () => {

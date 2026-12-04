@@ -521,4 +521,8 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.or.floorFirst": "Primero fije un precio más bajo que {price}.",
   "lp.or.floorField": "Precio más bajo en dólares",
   "lp.or.floorSave": "Guardar",
+  "lp.afNowTitle": "¿Hacer \"{title}\" gratis esta noche?",
+  "lp.afNowBody": "Lleva {age} días publicado, así que se vuelve gratis esta noche y cualquiera cerca lo puede reclamar. Su precio de {price} se pierde.",
+  "lp.afNowConfirm": "Hacerlo gratis esta noche",
+  "lp.afNowKeep": "Mantener mi precio",
 };

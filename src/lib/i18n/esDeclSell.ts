@@ -481,4 +481,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q4.handHint": "Entrégueselo a {who} en la recogida y luego toque Entregado.",
   "ddv.q4.howBodyId": "Cuando un vecino compra un artículo y elige la entrega de Helpr, un conductor cercano se lo lleva. Usted lo recoge en casa del vendedor, toma una foto allí y lo deja en la puerta del comprador con una foto. Necesita un carro (una camioneta para los artículos grandes) y una identificación con foto: Stripe la revisa una sola vez, con una selfie, cuando toma su primera entrega. Cada entrega muestra su pago antes de tomarla.",
   "ddv.q4.ruleDelivery": "Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si el Helpr lo deja y el comprador no dice nada, se le paga unas 48 horas después de la entrega.",
+  "dsl.tr.loadFailed": "No pudimos cargar las ofertas de intercambio",
 };

@@ -114,6 +114,7 @@ export const enDeclBrowse = {
   "decl.savedToastSee": "See it",
   // FTU-0739: the empty Browse list when no location is known, so there is no "near you".
   "decl.empty.noneAnywhere": "Nothing for sale on Declutter yet.",
+  "decl.guestFreeLine": "Free things neighbors are giving away.",
 } as const;
 
 addEnglish(enDeclBrowse);

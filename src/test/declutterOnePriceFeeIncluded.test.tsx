@@ -32,7 +32,6 @@ const NOT_A_BUYER_PRICE: Record<string, string> = {
   "src/components/declutter/DeclutterWantedReplies.tsx": "a seller picking one of their own listings to answer a Wanted post",
   "src/components/declutter/DeclutterTradeOffers.tsx": "a trade: both items are $0 lines, no fee is charged",
   "src/components/declutter/DeclutterOfferTrade.tsx": "a trade picker of the buyer's own listings: no fee is charged",
-  "src/components/declutter/DeclutterBundleRequests.tsx": "a bundle request picker: the seller prices the bundle afterwards, so no item total is charged as shown",
 };
 
 /** The buyer screens the owner named (and the screens that show the same listing price): each builds buyerPriceLabel. */

@@ -108,7 +108,8 @@ describe("Bundle and save", () => {
   it("shows when the seller's bundle discount applies, and points at the seller's items", () => {
     wrap(<BundleSaveBox summary={summary} />);
     expect(screen.getByRole("heading", { name: "Bundle and save" })).toBeTruthy();
-    expect(screen.getByText(/Buy 2\+, get 10% off from Marie\. 3 more items for sale, one pickup and one payment\./)).toBeTruthy();
+    // FTU-0778: the box says the one rule (Buy now on each joins one checkout) and how the ask differs.
+    expect(screen.getByText("Marie's deal: Buy 2+, get 10% off. Tap Buy now on each item you want: they go into one checkout, with one pickup and one payment.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "See Marie's items" })).toBeTruthy();
   });
   it("no box without a discount", () => {

@@ -412,4 +412,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.savedToast": "Guardado. Lo encuentra en Comprando › Guardados. El vendedor puede enviarle un precio más bajo.",
   "decl.savedToastSee": "Verlo",
   "decl.empty.noneAnywhere": "Todavía no hay nada a la venta en Declutter.",
+  "decl.guestFreeLine": "Cosas gratis que los vecinos están regalando.",
 };

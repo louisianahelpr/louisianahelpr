@@ -528,6 +528,10 @@ export const enListingParts = {
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",
+  "lp.afNowTitle": "Make \"{title}\" free tonight?",
+  "lp.afNowBody": "It has been up {age} days, so it becomes free this evening and anyone nearby can claim it. Your {price} price is gone.",
+  "lp.afNowConfirm": "Make it free tonight",
+  "lp.afNowKeep": "Keep my price",
 } as const;
 
 addEnglish(enListingParts);

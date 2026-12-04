@@ -175,12 +175,11 @@ export function declutterFilterSections({
       key: "price",
       title: t("decl.sheet.price"),
       more: true,
-      active: filters.freeOnly || filters.tradesOnly || filters.minDollars !== null || filters.maxDollars !== null,
+      active: filters.tradesOnly || filters.minDollars !== null || filters.maxDollars !== null,
       content: (
         <div className="space-y-2.5">
-          {/* The Free section (20261027170717): items given away, $0. */}
+          {/* FTU-0706: the Free chip moved up beside "All" in Category (first and open), out of this folded section. */}
           <Row>
-            <Chip on={filters.freeOnly} onClick={() => onChange({ ...filters, freeOnly: !filters.freeOnly })}>{t("decl.chip.free")}</Chip>
             {/* Trades audit 11-08 #3: listings that take one of the buyer's own listings in trade. */}
             <Chip on={filters.tradesOnly} onClick={() => onChange({ ...filters, tradesOnly: !filters.tradesOnly })}>{t("decl.filter.trades")}</Chip>
           </Row>
@@ -215,12 +214,14 @@ export function declutterFilterSections({
     {
       key: "category",
       title: t("decl.item.category"),
-      active: !!filters.category,
+      active: !!filters.category || filters.freeOnly,
       content: (
         // About 32 categories (owner 2026-10-30), so they sit under the same headings as the Sell picker.
         <div className="space-y-3">
           <Row>
             <Chip on={!filters.category} onClick={() => onChange({ ...filters, category: null })}>{t("decl.chip.all")}</Chip>
+            {/* FTU-0706: Free (items given away, $0; 20261027170717) beside All, so a guest finds it without opening Price. */}
+            <Chip on={filters.freeOnly} onClick={() => onChange({ ...filters, freeOnly: !filters.freeOnly })}>{t("decl.chip.free")}</Chip>
           </Row>
           {CATEGORY_GROUPS.map((g) => (
             <div key={g.heading} role="group" aria-label={t(`decl.group.${g.heading}` as MsgKey)} className="space-y-1.5" data-category-group={g.heading}>

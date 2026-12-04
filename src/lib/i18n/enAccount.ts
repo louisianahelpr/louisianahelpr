@@ -373,6 +373,7 @@ export const enAccount = {
   "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
   "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
   "sect.err.aloneBody": "Tap Try again to load it again.",
+  "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
   "str.card.syncFailed": "Sync failed",
   "str.card.fixLink": "Fix link",
   "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",

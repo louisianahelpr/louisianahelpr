@@ -24,7 +24,7 @@
  * @mutate src/pages/auth/signup/SignupStep1.tsx |   const loginHref = pendingRedirect ? loginUrlFor(pendingRedirect) : "/login"; |   const loginHref = "/login";
  * @mutate src/pages/auth/ForgotPassword.tsx |               <Link to="/signup" state={{ email: email.trim() }} | <Link to="/login" state={{ email: email.trim() }}
  * @mutate src/components/Navbar.tsx |                 to="/signup" |                 to="/login"
- * @mutate src/components/mobileNav/GateSheet.tsx |               navigate("/signup"); |               navigate("/login");
+ * @mutate src/components/mobileNav/GateSheet.tsx |               navigate(signupUrlFor(here)); |               navigate("/login");
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

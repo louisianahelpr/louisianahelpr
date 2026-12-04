@@ -222,10 +222,10 @@ export interface DiscountCode {
  * taken off automatically with no code, Nov 23 to Dec 1. GREEN20 likely won't stack, so it steps aside for the sale
  * and comes back Dec 2. A row with code "" is a no-code sale: its card shows no copy chip (CodeCard).
  * Follow-up batch 2026-11-18: the rest of her list (the brands' own codes for her; Instant Funding still left out).
- * Club Recess (ShopMy Discount Codes + their 11-20 chat, ShopMy-codes-1121-night.md): LEXI5 (5%, stacks with their sales)
+ * Club Recess (ShopMy Discount Codes + their 11-20 chat, ShopMy-codes-1121-night.md): LEXI5 (5%, works on top of the store's sales)
  * through Dec 12; LEXI15 comes back Dec 13.
  * Deals queue 11-23: Club Recess's Black Friday sale (their ShopMy chat, Nov 23): sale prices on the site, no code,
- * Nov 24 through Cyber Monday Nov 30, and LEXI5 stacks on top. After LEXI5 so a pick's code chip stays LEXI5.
+ * Nov 24 through Cyber Monday Nov 30, and you can still use LEXI5. After LEXI5 so a pick's code chip stays LEXI5.
  * Affiliate sweep 11-18 #10: the brands in her code list that have a pick here (Bonheur's Celine Huggy Hoops, Spa
  * Days). EF Collection, Quip and The Foggy Dog have no pick, so their codes stay off. BLKFRIDAY35 is embargoed to Nov 26.
  * Tushbaby confirmed LAHELPR25 for us (11-18 PM; we told the brand we'd list it): shows Dec 1, hides after Dec 25.

@@ -220,6 +220,7 @@ export const enJobsHelpr = {
   "jh.a.whoSees": "Posters see “Available now” on your applications.",
   "jh.a.statusFailed": "We couldn't load these two switches.",
   "jh.a.tryAgain": "Try again",
+  "jh.ib.doneAfter30": "You can mark it done 30 minutes after you arrive.",
 } as const;
 
 addEnglish(enJobsHelpr);

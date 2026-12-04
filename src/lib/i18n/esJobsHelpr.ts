@@ -211,4 +211,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.whoSees": "Quienes publican ven “Disponible ahora” en sus solicitudes.",
   "jh.a.statusFailed": "No pudimos cargar estos dos interruptores.",
   "jh.a.tryAgain": "Intentar otra vez",
+  "jh.ib.doneAfter30": "Puede marcarlo como hecho 30 minutos después de llegar.",
 };

@@ -137,6 +137,11 @@ export const enDeclTop5 = {
   "dt5.away.paused": "Your shop is paused.",
   "dt5.away.returned": "Welcome back. Your listings are up again.",
   "dt5.away.banner": "Away until {when}",
+  // FTU-0867 / FTU-1204: the price nudge line above Your listings (PriceNudgeSummary), when a status chip is picked.
+  "dt5.nudge.one": "1 listing hasn't sold in 2 weeks.",
+  "dt5.nudge.many": "{n} listings haven't sold in 2 weeks.",
+  "dt5.nudge.drop1": "Drop the price",
+  "dt5.nudge.dropN": "Drop prices",
 } as const;
 
 addEnglish(enDeclTop5);

@@ -48,6 +48,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.cancel": "Cancelar",
   "dp.sending": "Enviando…",
   "dp.sendTrade": "Enviar oferta de intercambio",
+  "dp.orOfferTrade": "O proponga un intercambio",
 
   "ho.title.porch": "Recoger en el porche",
   "ho.title.pickup_home": "Recoger en la casa del vendedor",

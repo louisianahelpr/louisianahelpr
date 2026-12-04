@@ -30,7 +30,7 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.ask": "Preguntar",
   "dq.rules": "Todos pueden ver las preguntas y respuestas. No se permiten datos de contacto.",
   "dq.wantDeal": " ¿Quiere hacer un trato? ",
-  "dq.makeOffer": "Hacer una oferta",
+  "dq.makeOffer": "Hacer oferta",
   "dq.wantDealPlain": " ¿Quiere hacer un trato? Haga una oferta.",
   "dq.previewNote": "Aquí preguntan los compradores. Recibirá un aviso y responderá desde esta página.",
 };

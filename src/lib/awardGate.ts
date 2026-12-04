@@ -172,7 +172,7 @@ export function awardBlockCopy(reason: AwardBlockReason): AwardBlockCopy {
       };
     case "helper_unknown":
       return {
-        title: "We Couldn't Find Your Profile",
+        title: "We couldn't check your account",
         body:
           "Something's off with your account — we couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
         ctaLabel: "Open payout settings",
@@ -249,7 +249,7 @@ export function acceptPendingCopy(missing: readonly AcceptMissing[]): AwardBlock
   // job is not theirs until the setup is done, so the pop-up must not read as
   // a finished accept.
   return {
-    title: "Thanks for Accepting!",
+    title: "Thanks for accepting",
     body: `You're not booked yet. To fully accept, ${todo}. As soon as ${steps.length === 2 ? "both are" : "that's"} done, your accept goes through and we let the person who posted the job know.`,
     // The payout step first when both are missing; the ID row has its own button.
     ctaLabel: missing.includes("payout_setup") ? "Set up payouts" : "Verify my ID",

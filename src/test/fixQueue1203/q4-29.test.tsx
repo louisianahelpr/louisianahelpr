@@ -154,7 +154,7 @@ describe("Q4-29: the photo and the tour", () => {
 
   it("FTU-0170: the phone tour says money and settings are under You, not just 'under your photo'", () => {
     const phone = tourSteps([], true, false).find((s) => s.target === "messages")!.text;
-    expect(phone).toBe("Chats live up here. Money and settings are under You (tap your photo)");
+    expect(phone).toBe("Messages and updates land up here. Money and settings are under You (tap your photo)");
   });
 });
 

@@ -36,7 +36,7 @@ import { SellChooserEntry } from "./SellChooserEntry";
 import { useTradedFor } from "./useMyTrades";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
-import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink } from "./DeclutterPriceNudge";
+import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeFirst, usePriceNudgeLink } from "./DeclutterPriceNudge";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
 import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
@@ -164,6 +164,12 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const [suggestDrop, setSuggestDrop] = useState(false);
   const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
+  // FTU-0867 / FTU-1204: the To do "drops" row (manage=first) opens the first listing the nudge is for, once the
+  // listings and their drop plans are in.
+  usePriceNudgeFirst(mine.data && (mineIds.length === 0 || !myDrops.isPending) ? priceNudgeItems(mine.data, myDrops.data) : undefined, openNudge);
+  // FTU-0867 / FTU-1204: on Selling's whole tab (no status chip) the To do card carries the nudge, so the line hides.
+  const [nudgeParams] = useSearchParams();
+  const todoShowsNudge = !nudgeParams.get("status");
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({
@@ -235,7 +241,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
     )}
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
-      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} />}
+      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-selling-list="">

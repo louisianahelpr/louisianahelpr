@@ -404,8 +404,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-wanted-link")).toBeNull();
     expect(screen.queryByText(/Wanted/)).toBeNull();
-    // The empty state's pills: Sell something only, never a link to a Wanted tab that is not there.
-    expect(screen.getByRole("link", { name: "Sell something" })).toBeInTheDocument();
+    // The empty state's pills: Sell an item only, never a link to a Wanted tab that is not there.
+    expect(screen.getByRole("link", { name: "Sell an item" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Post what you're looking for" })).toBeNull();
   });
 
@@ -524,7 +524,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // Owner 11-02 (1.0.4): one line, the same shape as Jobs' ("New jobs show up here as people post them.").
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Post what you're looking for" })).toHaveAttribute("href", "/declutter?tab=wanted");
-    expect(screen.getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
+    expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
     empty.unmount();
     // A list: the link closes the end card under the cards.
     state.live = [{ ...ITEM, id: "i40", seller_id: "s9", title: "Brass Floor Lamp" }];
@@ -958,6 +958,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   it.each([
     ["selling", "Offers on your items", { ...OFFER, my_side: "seller", awaiting: "buyer" }],
   ] as const)("D2: %s: a box never shows a count its list contradicts", async (side, region, offer) => {
+    // FTU-1205: a seller with an offer on her item always has that listing (the chips show only over a list that holds something).
+    state.mine = [ITEM];
     state.offers = [offer];
     const { container } = at(`/declutter?tab=${side}`);
     const list = await screen.findByRole("region", { name: region });

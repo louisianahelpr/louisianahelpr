@@ -22,7 +22,7 @@ describe("the short tour (Help's replay)", () => {
     const text = (steps: ReturnType<typeof tourSteps>, t: string) => steps.find((s) => s.target === t)?.text;
     expect(base.map((s) => s.target)).toEqual(["home", "jobs", "create", "messages"]);
     expect(text(base, "create")).toBe("Post a job");
-    expect(text(base, "jobs")).toBe("Find work near you, or follow the jobs you post, in Jobs");
+    expect(text(base, "jobs")).toBe("Find work near you, or follow the jobs you post, in Jobs. Anyone can post a job or apply");
     expect(text(tourSteps(["earn"], true), "jobs")).toBe("Find jobs near you and apply here");
     expect(text(tourSteps(["deal"], true), "declutter")).toBe("Find deals from your neighbors here");
     expect(text(tourSteps(["deal"], false), "declutter")).toBeUndefined();

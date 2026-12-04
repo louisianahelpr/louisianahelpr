@@ -32,7 +32,7 @@ export const enNewMember = {
   "home.tour.next": "Next",
   "home.tour.done": "Done",
   "home.tour.home": "Home shows what needs you, and what's new near you",
-  "home.tour.jobsBoth": "Find work near you, or follow the jobs you post, in Jobs",
+  "home.tour.jobsBoth": "Find work near you, or follow the jobs you post, in Jobs. Anyone can post a job or apply",
   "home.tour.jobsEarn": "Find jobs near you and apply here",
   "home.tour.jobsHire": "The jobs you post and the Helprs who apply live in Jobs",
   "home.tour.declBoth": "Sell what you don't need and find deals here",
@@ -43,8 +43,8 @@ export const enNewMember = {
   "home.tour.createPost": "Post a job",
   "home.tour.createHandSell": "Need a hand, or selling something? Start here",
   "home.tour.createHand": "Need a hand yourself? Post a job here",
-  "home.tour.messagesDesktop": "Chats live here. Money and settings are under You",
-  "home.tour.messagesPhone": "Chats live up here. Money and settings are under You (tap your photo)",
+  "home.tour.messagesDesktop": "Messages and updates land here. Money and settings are under You",
+  "home.tour.messagesPhone": "Messages and updates land up here. Money and settings are under You (tap your photo)",
 } as const;
 
 addEnglish(enNewMember);

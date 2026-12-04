@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { hapticLight } from "@/lib/haptics";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
+import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 
 /**
  * BulkDismissBar — sticky bottom action bar shown when the user enters
@@ -20,8 +21,11 @@ export function BulkDismissBar({
   onDismiss,
   onCancel,
 }: BulkDismissBarProps) {
+  // FTU-1623: a toast (a failed Dismiss) clears this bar instead of covering it.
+  const barRef = useStickyActionTopRef<HTMLDivElement>();
   return (
     <div
+      ref={barRef}
       role="toolbar"
       aria-label="Bulk dismiss action bar"
       data-rail-inset

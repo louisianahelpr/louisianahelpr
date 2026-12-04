@@ -394,11 +394,11 @@ describe("the photo-first Declutter item page", () => {
     const free = open();
     await screen.findByRole("region", { name: "Price and condition" });
     expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Make an offer/);
+    expect(document.body.textContent).not.toMatch(/Make (an )?offer/);
     free.unmount();
     state.item = { ...ITEM };
     open();
-    expect((await screen.findByText(/Want to make a deal\?/)).textContent).toMatch(/Want to make a deal\? Make an offer\.$/);
+    expect((await screen.findByText(/Want to make a deal\?/)).textContent).toMatch(/Want to make a deal\? Make offer\.$/);
   });
 
   // App audit 11-23 DB3: an offers-off listing said "The seller isn't taking offers" in the panel, then "Want to make a

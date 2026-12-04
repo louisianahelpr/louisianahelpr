@@ -10,8 +10,10 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { dropOutlook, type DropState } from "@/lib/declutter/browseFilters";
-import { priceNudgeDue, readPriceNudgeLink } from "@/lib/declutter/priceNudge";
+import { PRICE_NUDGE_FIRST, priceNudgeDue, readPriceNudgeLink } from "@/lib/declutter/priceNudge";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclTop5";
 
 /** The listings the nudge is for, in list order. "Drops on" is a drop the nightly sweep has planned (the screen's own
  *  rule, dropOutlook): with no drop planned the price stays where it is, and the nudge is the way down. */
@@ -19,14 +21,15 @@ export function priceNudgeItems(items: DeclutterItem[], dropStates: Map<string, 
   return items.filter((item) => priceNudgeDue(item, dropOutlook(item, dropStates?.get(item.id)).planned));
 }
 
-export function PriceNudgeSummary({ due, onOpen }: { due: DeclutterItem[]; onOpen: (itemId: string) => void }) {
-  if (due.length === 0) return null;
+export function PriceNudgeSummary({ due, onOpen, hidden = false }: { due: DeclutterItem[]; onOpen: (itemId: string) => void; hidden?: boolean }) {
+  // FTU-0867 / FTU-1204: hidden while the To do card says the same thing (its "drops" row opens the same sheet).
+  if (hidden || due.length === 0) return null;
   return (
     // Q2638 (audit 1102c R13): a neutral hint, not the warning ink.
     <p className="text-ds-13 text-muted-foreground" data-price-nudge={due.length}>
-      {due.length === 1 ? "1 listing hasn't" : `${due.length} listings haven't`} sold in 2 weeks.{" "}
+      {due.length === 1 ? t("dt5.nudge.one") : t("dt5.nudge.many", { n: due.length })}{" "}
       <InlineTextButton className="font-semibold underline underline-offset-2" onClick={() => onOpen(due[0].id)}>
-        {due.length === 1 ? "Drop the price" : "Drop prices"}
+        {due.length === 1 ? t("dt5.nudge.drop1") : t("dt5.nudge.dropN")}
       </InlineTextButton>
     </p>
   );
@@ -47,4 +50,26 @@ export function usePriceNudgeLink(items: DeclutterItem[] | undefined, open: (ite
     }, { replace: true });
     // `open` is a stable setter pair from the caller; the link and the list are the triggers.
   }, [itemId, items]);
+}
+
+/**
+ * FTU-0867 / FTU-1204: Selling's To do "drops" row sets `?manage=first&drop=1`; once the listings and their drop plans
+ * are in, this opens Manage at Change price for the first listing the nudge is for, then takes the params off.
+ * `due` is undefined while it is still being worked out.
+ */
+export function usePriceNudgeFirst(due: DeclutterItem[] | undefined, open: (itemId: string) => void): void {
+  const [params, setParams] = useSearchParams();
+  const first = params.get("drop") === "1" && params.get("manage") === PRICE_NUDGE_FIRST;
+  const firstId = due?.[0]?.id;
+  useEffect(() => {
+    if (!first || !due) return;
+    if (firstId) open(firstId);
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      next.delete("manage");
+      next.delete("drop");
+      return next;
+    }, { replace: true });
+    // `open` is a stable setter pair from the caller; the link and the list are the triggers.
+  }, [first, due, firstId]);
 }

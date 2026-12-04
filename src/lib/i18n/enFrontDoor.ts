@@ -145,6 +145,8 @@ export const enFrontDoor = {
   "fd.bug.build": "App version",
   "fd.bug.errors": "Problems the app noticed",
   "fd.bug.none": "None",
+  "fd.bug.website": "Website",
+  "fd.bug.phoneApp": "Phone app",
 
   // Help center (/help): its own words (the questions and answers are helpCenterContent / helpCenterContentEs)
   "fd.help.title": "Help center",

@@ -135,6 +135,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.bug.build": "Versión de la app",
   "fd.bug.errors": "Problemas que notó la app",
   "fd.bug.none": "Ninguno",
+  "fd.bug.website": "Sitio web",
+  "fd.bug.phoneApp": "App del teléfono",
 
   "fd.help.title": "Ayuda", // "Centro de ayuda" truncated in the 375 title row
   "fd.help.faq": "Preguntas frecuentes",

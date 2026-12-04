@@ -23,6 +23,7 @@ export const enOfferTrade = {
   "dp.cancel": "Cancel",
   "dp.sending": "Sending…",
   "dp.sendTrade": "Send trade offer",
+  "dp.orOfferTrade": "Or offer a trade",
 } as const;
 
 addEnglish(enOfferTrade);

@@ -362,7 +362,7 @@ export const enDeclSell = {
   "ddv.v.reachNone": "You need a car to take deliveries. Large and extra large items need a truck.",
   "ddv.v.car": "I have a car",
   "ddv.v.truck": "I have a truck",
-  "ddv.v.second": "I can bring a second person (for extra large items)",
+  "ddv.v.second": "I can bring a second person for extra large items (you share the pay with them)",
   "ddv.v.photoSaved": "Truck photo saved. Add a new one to replace it.",
   "ddv.v.photo": "Photo of your truck",
   "ddv.v.saving": "Saving…",
@@ -461,7 +461,7 @@ export const enDeclSell = {
   "ddv.cf.l.cant_get_in": "I can't get in",
   "ddv.cf.l.nobody_there": "Nobody's there and it can't be left",
   "ddv.cf.l.wont_fit": "It won't fit or isn't safe to leave",
-  "ddv.cf.l.cant_finish": "My vehicle, or I can't finish",
+  "ddv.cf.l.cant_finish": "My vehicle broke down, or I can't finish it myself",
   "ddv.cf.l.damaged": "It got damaged",
   "ddv.cf.l.other": "Something else",
   "ddv.cf.then.fix": "The buyer gets 24 hours to fix it, then you try once more. No strike.",
@@ -507,6 +507,11 @@ export const enDeclSell = {
   "up.q415.invite": "Invite to a job",
   "up.q415.hireNote": "Post a job and offer it to {name} first. If they pass, it opens to everyone.",
   "up.q415.inviteNote": "Post a job and offer it to them first. If they pass, it opens to everyone.",
+  // FTU-1172: the seller's porch photo, opened full size in the app's viewer.
+  "ho.porchPhotoAlt": "Where the item was left",
+  "ho.porchPhotoOpen": "Open the photo of where the item was left",
+  // FTU-0999: a Helpr taking a delivery picked a pickup time that is no longer open (helpr_task_accept invalid_slot).
+  "ddv.err.invalidSlot": "That pickup time isn't open any more. Pick another of the seller's pickup times.",
 } as const;
 
 addEnglish(enDeclSell);

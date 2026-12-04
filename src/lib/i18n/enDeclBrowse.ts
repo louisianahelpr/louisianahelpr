@@ -31,7 +31,7 @@ export const enDeclBrowse = {
   "decl.cantFind": "Can't find it?",
   "decl.askFor": "Ask for “{what}”",
   "decl.postWanted": "Post what you're looking for",
-  "decl.sellSomething": "Sell something",
+  "decl.sellSomething": "Sell an item",
   "decl.searchItems": "Search items",
   "decl.loadFailed": "We couldn't load items.",
   "decl.wordless": "Search with words, like chair. Showing every item.",

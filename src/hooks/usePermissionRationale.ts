@@ -41,13 +41,14 @@ interface RationaleCopy {
 const COPY: Record<PermissionKind, RationaleCopy> = {
   camera: {
     icon: "📷",
-    title: "Camera Access",
-    body: "Helpr uses your camera to take before/after photos of jobs. Photos stay private and are only shared with the other person on the job.",
+    title: "Camera",
+    // FTU-0129: listing and profile photos are public, so the sheet never promises every photo stays private.
+    body: "Take photos for your listings, your profile and your jobs. Listing and profile photos are public. Job photos are shared only with the other person on the job.",
     cta: "Allow camera",
   },
   photos: {
     icon: "🖼️",
-    title: "Photo Library",
+    title: "Photo library",
     body: "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
     cta: "Choose from library",
   },

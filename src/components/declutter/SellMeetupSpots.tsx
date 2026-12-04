@@ -25,6 +25,7 @@ import { PLACE_CARD_EDGE } from "./SellPorchPlaces";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclSell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { fetchMyPorchPlaces, MY_PORCH_PLACES_KEY } from "@/lib/declutter/porchPlaces";
 import { milesBetween } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 
@@ -114,15 +115,20 @@ export function SellMeetupSpots() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [moreSpots, setMoreSpots] = useState(false);
   const { profile } = useCurrentUser();
+  // FTU-1783: the seller's own pickup place is where she'd meet from, so it ranks the spots first (same cache as Pickup places).
+  const porch = useQuery({ queryKey: MY_PORCH_PLACES_KEY, queryFn: fetchMyPorchPlaces });
   if (q.data === MEETUP_SPOTS_NOT_DEPLOYED) return null;
   const spots = Array.isArray(q.data) ? q.data : [];
   const taken = new Set(spots.map((s) => s.address.trim().toLowerCase()));
   // Area 06b M6 (design audit 11-18): six statewide spots as bold pills, with no distance. Nearest first, each with its
   // miles from the member's home (profile location), three shown and the rest behind "Show more".
-  const here = profile?.latitude != null && profile?.longitude != null ? { lat: Number(profile.latitude), lng: Number(profile.longitude) } : null;
+  // FTU-1783: from the seller's first pickup place when she has one, else her home; a spot with no distance goes last.
+  const place = Array.isArray(porch.data) ? porch.data.find((p) => p.lat != null && p.lng != null) : undefined;
+  const here = place ? { lat: Number(place.lat), lng: Number(place.lng) }
+    : profile?.latitude != null && profile?.longitude != null ? { lat: Number(profile.latitude), lng: Number(profile.longitude) } : null;
   const ranked = (sug.data ?? []).filter((s) => !taken.has(s.address.trim().toLowerCase()))
     .map((s) => ({ s, mi: here ? milesBetween(here, { lat: s.lat, lng: s.lng }) : null }))
-    .sort((a, b) => (a.mi ?? 0) - (b.mi ?? 0)).slice(0, 6);
+    .sort((a, b) => (a.mi ?? Infinity) - (b.mi ?? Infinity)).slice(0, 6);
   const suggestions = moreSpots ? ranked : ranked.slice(0, SPOTS_SHOWN);
   const fromSuggestion = (s: MeetupSuggestion): Draft => ({ name: s.name, address: s.address, area: s.area, windows: START_HOURS, point: { lat: s.lat, lng: s.lng, address: s.address } });
   return (

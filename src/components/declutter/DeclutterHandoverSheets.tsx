@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import { orderClock } from "@/lib/declutter/timeLeft";
 import { useQuery } from "@tanstack/react-query";
 import {
   Sheet,
@@ -33,7 +34,8 @@ import { focusSheetItself } from "./focusSheetItself";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central, like the rest of the order card.
+const time = orderClock;
 
 /** Money and finality notes wear the money tint with ink text (lead, board 65). */
 function Note({ children }: { children: React.ReactNode }) {

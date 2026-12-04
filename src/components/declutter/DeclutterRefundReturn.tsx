@@ -26,6 +26,7 @@ import {
 import { NativeSelect } from "@/components/ui/select";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
+import { orderWhen } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclPanels";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
@@ -37,7 +38,8 @@ const input = "w-full rounded-lg border border-input bg-background px-3 py-2 tex
  */
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const at = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central (orderWhen), like the rest of the order card.
+const at = orderWhen;
 
 /** The seller's pick, kept in the answer form until "Send answer". */
 export interface ReturnPick {

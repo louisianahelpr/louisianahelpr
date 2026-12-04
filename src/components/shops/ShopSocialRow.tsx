@@ -12,6 +12,7 @@ import type { MouseEvent } from "react";
 import { SHOP_LINK_KINDS, safeShopLinkHref, type ShopLinkKind, type ShopLinks } from "@/lib/shops/links";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { report } from "@/lib/errorLogger";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -31,12 +32,16 @@ function shownShopLinks(links: Partial<ShopLinks> | null | undefined): { kind: S
   });
 }
 
+const externalUrlModule = () => loadModule(() => import("@/lib/openExternalUrl"));
+
 function openInApp(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (!isNativePlatform) return;
   e.preventDefault();
   // A sheet that fails to open leaves the member on the shop page; it is reported, never swallowed.
-  void import("@/lib/openExternalUrl")
-    .then(({ openExternalUrl }) => openExternalUrl(href))
+  // The import alone in its loader, the call on its result (dynamicImportThenDoesNoWork).
+  void externalUrlModule()
+    .then((m) => m ?? untilReload())
+    .then((m) => m.openExternalUrl(href))
     .catch((err) => report(err, { severity: "warning", tags: { source: "ShopSocialRow.openInApp" } }));
 }
 
@@ -58,7 +63,7 @@ export function ShopSocialRow({ links }: { links: Partial<ShopLinks> | null | un
                 rel="noopener noreferrer nofollow ugc"
                 aria-label={t(NAME[kind])}
                 data-social={kind}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ctl-tint inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={(e) => openInApp(e, href)}
               >
                 <Icon className="h-5 w-5" />

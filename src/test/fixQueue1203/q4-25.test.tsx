@@ -29,7 +29,7 @@ import { NotificationLeading } from "@/components/notificationPanel/Notification
 import { listNoticeText } from "@/components/notificationPanel/notificationPanelHelpers";
 import type { Notification } from "@/components/notificationPanel/types";
 import ReferralSection from "@/components/ReferralSection";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankCssComments } from "@/test/helpers/blankNonCode";
 
 const invokeMock = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -128,7 +128,7 @@ describe("V-283: the notice body is readable", () => {
 describe("V-257 + V-272: nothing cut off at 375", () => {
   const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
   it("V-257: only the last 24px of a continuing chip row fade, and the inbox chips are tighter on a phone", () => {
-    const fade = /\.chip-row\[data-more\] \{([^}]*)\}/.exec(blankComments(css.replace(/\/\*[\s\S]*?\*\//g, (m) => " ".repeat(m.length))))?.[1] ?? "";
+    const fade = /\.chip-row\[data-more\] \{([^}]*)\}/.exec(blankCssComments(css))?.[1] ?? "";
     expect(fade).toMatch(/-webkit-mask-image: linear-gradient\(to right, #000 calc\(100% - 24px\), transparent\)/);
     expect(fade).toMatch(/\bmask-image: linear-gradient\(to right, #000 calc\(100% - 24px\), transparent\)/);
     expect(fade).not.toMatch(/88%/);

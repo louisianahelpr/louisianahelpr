@@ -1077,7 +1077,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".
-  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? "Given by" : "Sold by"} | {"Sold by"}
+  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("pub.seller.givenBy", "Given by") : wordInLang("pub.seller.soldBy", "Sold by")} | {wordInLang("pub.seller.soldBy", "Sold by")}
   // @mutate src/components/declutter/ItemPickupBlock.tsx | t("pb.noteFree", { giver: giver ?? t("pb.theGiver") }) | "exact address if the giver picks you"
   it("F049: a guest on a free item reads 'Given by Dana R.' and 'You'll get the exact address if Dana picks you.'", async () => {
     guest.on = true;

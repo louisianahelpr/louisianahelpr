@@ -37,7 +37,7 @@ import { EmailWaitingLine, usePendingEmail } from "@/components/profile/EmailCha
 import { SignInMethodsCard } from "@/components/profile/SignInMethodsCard";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
-import { parseUserAgent, useSecuritySessions } from "@/components/profile/securitySessions";
+import { parseUserAgent, thisDeviceFingerprint, useSecuritySessions } from "@/components/profile/securitySessions";
 import { userFacingError } from "@/lib/userFacingError";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -76,6 +76,8 @@ interface SecurityTabProps {
 export function SecurityTab({ email, onBack }: SecurityTabProps) {
   const { lang } = useLanguage();
   const { sessionGroups, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
+  // FTU-0617: one group is "This device", the newest with this browser's label (a second iPhone with Safari is not).
+  const thisFp = thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label);
   const { isLoading: factorLoading } = useVerifiedFactor();
   const securityReady = useArrivalGate(!sessionsLoading, !factorLoading);
 
@@ -518,7 +520,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               const IconCmp =
                 group.icon === "phone" ? Smartphone :
                 group.icon === "tablet" ? Tablet : Monitor;
-              const isThisDevice = group.label === parseUserAgent(navigator.userAgent).label;
+              const isThisDevice = group.fingerprint === thisFp;
               return (
                 <div
                   key={group.fingerprint}

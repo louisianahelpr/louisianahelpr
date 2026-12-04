@@ -5,6 +5,7 @@ import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatu
 import { useLanguage } from "@/lib/i18n/language";
 import { YouMenuList, youStaticCaptions } from "@/components/profile/profileLanding/YouMenu";
 import { profilePageTitle } from "@/components/profile/profileLanding/profilePageTitle";
+import "@/lib/i18n/enYourPage";
 
 const RESERVE = { kind: "reserve" } as const;
 const noop = () => {};
@@ -29,7 +30,7 @@ const YouCardSkeleton = () => (
  * drawn inert, so the loading frame cannot drift from the page.
  */
 export const ProfilePageSkeleton = () => {
-  useLanguage();
+  const { t: tr } = useLanguage();
   // No reserve once we know payout setup is not offered (FTU-0600): the real
   // slot draws nothing for that member, so the skeleton draws nothing either.
   // While the hire answer is still loading the reserve stays (FTU-1412).
@@ -47,10 +48,14 @@ export const ProfilePageSkeleton = () => {
           <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={payoutHidden} />
         </div>
       )}
+      {/* FTU-1413: YourPageLink's card sits between the payout slot and Your activity on the loaded page, so it has a
+          bone here too (py-3, one 13px line, gap-2, the 44px Copy / Share row). */}
+      <Skeleton data-skeleton-page-link="" className="shrink-0 h-[96px] rounded-2xl" />
       <div className="flex flex-col gap-2" aria-hidden>
-        <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Your activity</p>
+        <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("yp.you.activity")}</p>
+        {/* FTU-1413: 4 tiles, what the page draws while Shops and Homes are unlisted (Jobs and Declutter, two each). */}
         <div className="grid grid-cols-2 gap-2.5">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-[62px] rounded-ds-lg" />
           ))}
         </div>

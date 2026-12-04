@@ -214,7 +214,7 @@ export const enAccount = {
   "dl.title": "Downloaded",
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
-  "gc.title": "Gift card",
+  "gc.title": "Gift cards",
   "gc.intro": "Send someone a gift card for a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",

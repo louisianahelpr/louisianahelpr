@@ -196,7 +196,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "dl.linkGone": "Este enlace de conversación ya no está disponible.",
   "dl.title": "Descargado",
   "dl.where": "{file} está en las descargas de su navegador.",
-  "gc.title": "Tarjeta de regalo",
+  "gc.title": "Tarjetas de regalo",
   "gc.intro": "Envíe una tarjeta de regalo para un trabajo o una compra en Declutter en Louisiana Helpr. Busque a la persona por nombre o correo, elija una cantidad y le mandaremos a esa persona un enlace para reclamarla.",
   "gc.claimingBanner": "Reclamando su tarjeta de regalo…",
   "gc.whoFor": "¿Para quién es?",

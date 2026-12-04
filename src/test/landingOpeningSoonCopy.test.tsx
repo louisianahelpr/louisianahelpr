@@ -95,7 +95,7 @@ describe("the landing says what is open today", () => {
     // Polish audit 11-27 #16: the cards carry no links (Browse jobs / Shop Declutter sit under their own sections).
     expect(container.querySelector('[data-section] a')).toBeNull();
     // The rest are one line, never a card each.
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops and Homes are on the way.");
+    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops (from Louisiana makers) and Homes (rentals from local owners) are on the way.");
     unmount();
   });
 
@@ -112,7 +112,7 @@ describe("the landing says what is open today", () => {
     for (const s of SECTIONS.filter((x) => !LANDING_CARD_KEYS.includes(x.key))) {
       expect(container.querySelector(`[data-section="${s.key}"]`), s.key).toBeNull();
     }
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops and Homes are on the way.");
+    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops (from Louisiana makers) and Homes (rentals from local owners) are on the way.");
     unmount();
   });
 
@@ -125,12 +125,12 @@ describe("the landing says what is open today", () => {
     expect(screen.queryByText("Coming soon")).toBeNull();
     unmount();
     const r = renderSections(new Set(["declutter", "shops"]));
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Homes is on the way.");
+    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Homes (rentals from local owners) is on the way.");
     r.unmount();
     const all = renderSections(new Set(["declutter", "shops", "rentals"]));
     expect(screen.queryByTestId("landing-sections-later")).toBeNull();
     all.unmount();
-    expect(onTheWayLine(["Shops", "Homes"])).toBe("Shops and Homes are on the way.");
+    expect(onTheWayLine(["Shops", "Homes"])).toBe("Shops (from Louisiana makers) and Homes (rentals from local owners) are on the way.");
   });
 
   it("every section open: no Coming soon badge at all", () => {

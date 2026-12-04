@@ -5,6 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import { PUBLIC_CONTAINER } from "@/lib/publicContainer";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The guest feed's card grid. ONE definition, shared with DashboardGuest, so
@@ -61,7 +62,7 @@ const GuestBrowseSkeleton = () => {
     className="w-full min-h-screen bg-premium-page"
     data-testid="guest-browse-skeleton"
   >
-    <span className="sr-only">Loading jobs…</span>
+    <span className="sr-only">{wordInLang("pub.loadingJobs", "Loading jobs…")}</span>
 
     {/* Header row — mirrors the guest feed's AppTopBar (M13, owner 11-16): the search field, then Log in / Join free. */}
     <div className="glass-header sticky top-0 z-50">
@@ -104,7 +105,7 @@ const GuestBrowseSkeleton = () => {
     className="min-h-screen page-warmth relative flex flex-col overflow-x-clip"
     data-testid="guest-browse-skeleton"
   >
-    <span className="sr-only">Loading jobs…</span>
+    <span className="sr-only">{wordInLang("pub.loadingJobs", "Loading jobs…")}</span>
     <div aria-hidden className="mesh-gradient-global" />
     <div
       aria-hidden

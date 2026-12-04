@@ -138,9 +138,9 @@ export function useProfileLandingDerived({
           : []),
         {
           key: "gift-card",
-          label: "Gift card",
+          label: "Gift cards",
           icon: <Gift className="w-5 h-5" />,
-          desc: "Send a Helpr gift card by email",
+          desc: "Send one, or use one you got",
           tint: SECTION_TINT.money,
           href: "/profile?tab=gift_card",
         },

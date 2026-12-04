@@ -569,10 +569,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
             free={free}
             isSeller={isSeller}
             showAddressNote={forSale && !boughtByMe}
-            readTimes={forSale && !!user}
+            readTimes={forSale}
           />
 
-          {user && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false && it.status === "live"} listingDown={it.status === "withdrawn"} />}
+          {/* V-213: a guest reads the questions and answers too (declutter_guest_item_questions, read-only), and asks after
+              logging in (DeclutterGuestAskReport below). */}
+          {(user || (canAct && !signedOutOwner)) && (
+            <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} />
+          )}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {!ownListing && user && <DeclutterReportListing itemId={itemId} />}

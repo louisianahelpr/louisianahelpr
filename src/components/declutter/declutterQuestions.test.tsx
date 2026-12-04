@@ -29,7 +29,7 @@
  * Manager mode (11-01): an answer the seller's manager wrote is signed "Dana (helping Kaci)" instead of the seller's
  * name; the labels are asked only for answered questions.
  * @mutate src/components/declutter/DeclutterQuestions.tsx | managerLabel={labels.data?.get(q.id) ?? null} | managerLabel={null}
- * @mutate src/components/declutter/DeclutterQuestions.tsx |   const labels = useManagerLabels("answer", list.filter((x) => x.answer).map((x) => x.id)); |   const labels = useManagerLabels("answer", list.map((x) => x.id));
+ * @mutate src/components/declutter/DeclutterQuestions.tsx |   const labels = useManagerLabels("answer", guest ? [] : list.filter((x) => x.answer).map((x) => x.id)); |   const labels = useManagerLabels("answer", guest ? [] : list.map((x) => x.id));
  *
  * Suggested reply (owner 2026-10-29, builder 26 feature 1): Claude's draft shows in the seller's sheet; Send posts
  * exactly it, Edit only fills the box, nothing is ever posted without a tap, and a reply with a blank cannot be sent.

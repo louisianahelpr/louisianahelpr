@@ -8,7 +8,7 @@
  *
  * @mutate src/components/declutter/DeclutterGallery.tsx |   if (urls.length === 0) { |   if (false) {
  * @mutate src/components/declutter/DeclutterItemView.tsx |   const boughtByMe = !ownListing && !forSale; |   const boughtByMe = false;
- * @mutate src/components/declutter/DeclutterItemView.tsx | readTimes={forSale && !!user} | readTimes={!!user}
+ * @mutate src/components/declutter/DeclutterItemView.tsx | readTimes={forSale} | readTimes={true}
  *   DA-6 (Declutter audit 2026-10-30): the buyer's own sold item says "You bought this." / "You claimed this." with
  *   Buying, asks no item pickup times (that read answers only while it is for sale) and no "shared after you pay".
  * @mutate src/components/declutter/DeclutterGallery.tsx |               onClick={() => setOpen(i)} |               onClick={() => undefined}
@@ -388,7 +388,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // Deep audit #23: a free item is claimed, never offered on; its page must not end with "Make an offer".
-  // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={canAct && !preview} preview={preview} onMakeOffer={
+  // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={!!user && canAct && !preview} preview={preview} onMakeOffer={
   it("a free item's page never says 'Make an offer'; a priced one keeps the line", async () => {
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     const free = open();
@@ -404,7 +404,7 @@ describe("the photo-first Declutter item page", () => {
   // App audit 11-23 DB3: an offers-off listing said "The seller isn't taking offers" in the panel, then "Want to make a
   // deal? Make an offer." under Questions. An offers-off listing never mentions offers (AUD31-68).
   // @mutate src/components/declutter/DeclutterQuestions.tsx | {free \|\| !offers ? null : onMakeOffer | {free ? null : onMakeOffer
-  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={it.accepts_offers !== false && it.status === "live"} listingDown= |  listingDown=
+  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={!!user && it.accepts_offers !== false && it.status === "live"} listingDown= |  listingDown=
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
@@ -855,7 +855,7 @@ describe("the photo-first Declutter item page", () => {
     // On the page itself: toast.info renders nothing in the app (toastPolicy), so a spy on it proved nothing.
     expect((await screen.findByText(/^This is your listing\./)).closest("[data-preview-note]")).toBeTruthy();
     // LEAD-PREVIEW-ASK (owner 2026-10-31): the Ask box shows, greyed out, saying how it works; nothing can be sent.
-    // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={canAct && !preview} free={free} onMakeOffer={
+    // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={!!user && canAct && !preview} free={free} onMakeOffer={
     const askBox = (await screen.findByText("Buyers ask here. You'll get a notice and answer from this page.")).closest("[data-preview-ask]")!;
     expect(askBox).toBeTruthy();
     expect(askBox.querySelector("input")).toBeDisabled();

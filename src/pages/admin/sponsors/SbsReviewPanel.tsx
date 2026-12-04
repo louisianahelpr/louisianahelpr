@@ -81,7 +81,7 @@ function LogoPreview({ id, name }: { id: string; name: string }) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [id]);
-  if (failed) return <span className="text-xs text-muted-foreground">Logo didn't load</span>;
+  if (failed) return <span className="text-ds-11 text-muted-foreground">Logo didn't load</span>;
   return src ? (
     <img src={src} alt={`${name} logo`} width={56} height={56} className="h-14 w-14 rounded-lg border border-border bg-white object-contain" />
   ) : (
@@ -113,38 +113,40 @@ export function SbsReviewPanel() {
   const pending = rows.filter((r) => r.status === "pending");
   const reviewed = rows.filter((r) => r.status !== "pending");
   const list = showDone ? rows : pending;
+  // FTU-1494 (audit 12-3): Small Business Saturday is over, so the panel stays out of the way of the 25 Days panels
+  // unless a request is still waiting (or it couldn't load, which it says).
+  if ((q.isPending || q.isSuccess) && pending.length === 0) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" data-admin-sbs-review="">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Shop Small requests{pending.length ? ` (${pending.length} waiting)` : ""}</h2>
+        <h2 className="text-ds-17 font-semibold">Shop Small requests{pending.length ? ` (${pending.length} waiting)` : ""}</h2>
         {reviewed.length > 0 && (
           <Button size="sm" variant="ghost" onClick={() => setShowDone((v) => !v)}>{showDone ? "Show waiting only" : `Show reviewed (${reviewed.length})`}</Button>
         )}
       </div>
-      <p className="mb-3 text-xs text-muted-foreground">
-        Free "Featured local" listings. Approve and it shows on{" "}
-        <a href="/gift-guides/small-business-saturday" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Shop Small Louisiana</a>. The email is private.
+      <p className="mb-3 text-ds-11 text-muted-foreground" data-admin-sbs-ended="">
+        Free "Featured local" listings from Small Business Saturday, which is over now. The email is private.
       </p>
       {q.isPending ? (
-        <p className="text-sm text-muted-foreground" role="status">Loading…</p>
+        <p className="text-ds-13 text-muted-foreground" role="status">Loading…</p>
       ) : q.isError ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-ds-13">
           <span>{userFacingError(q.error, "The requests didn't load.")}</span>
           <Button size="sm" variant="outline" onClick={() => void q.refetch()}>Try again</Button>
         </div>
       ) : list.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nothing waiting for review.</p>
+        <p className="text-ds-13 text-muted-foreground">Nothing waiting for review.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {list.map((r) => (
-            <li key={r.id} className="rounded-xl border border-border bg-background p-3 text-sm" data-admin-sbs-row={r.status}>
+            <li key={r.id} className="rounded-xl border border-border bg-background p-3 text-ds-13" data-admin-sbs-row={r.status}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="font-semibold [overflow-wrap:anywhere]">{r.business_name}</span>
-                <span className="text-xs text-muted-foreground">{fmt(r.created_at)}{r.status !== "pending" ? ` · ${r.status === "approved" ? "Approved" : "Rejected"}` : ""}</span>
+                <span className="text-ds-11 text-muted-foreground">{fmt(r.created_at)}{r.status !== "pending" ? ` · ${r.status === "approved" ? "Approved" : "Rejected"}` : ""}</span>
               </div>
-              <div className="text-xs text-muted-foreground">{r.town} · {r.category}</div>
+              <div className="text-ds-11 text-muted-foreground">{r.town} · {r.category}</div>
               {r.deal && <div className="mt-1 [overflow-wrap:anywhere]">Deal: {r.deal}</div>}
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ds-11">
                 {openableDocumentUrl(r.link) && <a href={openableDocumentUrl(r.link) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center font-semibold text-primary underline [overflow-wrap:anywhere]">{r.link}</a>}
                 <a href={`mailto:${r.contact_email}`} className="inline-flex min-h-11 items-center [overflow-wrap:anywhere]">{r.contact_email}</a>
                 {r.has_logo && <LogoPreview id={r.id} name={r.business_name} />}

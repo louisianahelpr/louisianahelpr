@@ -23,11 +23,12 @@ export const HOLIDAY_REGIONS = [
   { slug: "acadiana", label: "Acadiana" },
   { slug: "baton-rouge", label: "Baton Rouge" },
   { slug: "new-orleans", label: "New Orleans & Northshore" },
-  { slug: "lake-charles", label: "Lake Charles & SWLA" },
+  // V-559 (audit 12-3): no unexplained SWLA / NELA.
+  { slug: "lake-charles", label: "Lake Charles & Southwest" },
   { slug: "houma-thibodaux", label: "Houma-Thibodaux" },
   { slug: "alexandria", label: "Alexandria & Central" },
   { slug: "shreveport", label: "Shreveport-Bossier" },
-  { slug: "monroe", label: "Monroe & NELA" },
+  { slug: "monroe", label: "Monroe & Northeast" },
   { slug: "natchitoches", label: "Natchitoches" },
 ];
 
@@ -60,7 +61,8 @@ export const HOLIDAY_EVENT_KIND = {
   santa: "Santa",
   "tree-lighting": "Tree lighting",
   bonfire: "Bonfire",
-  reveillon: "Réveillon dinner",
+  // V-559 (audit 12-3): says what a Réveillon is for someone from outside New Orleans.
+  reveillon: "Réveillon (Christmas dinner menu)",
   concert: "Concert",
   festival: "Festival",
   "fun-run": "Fun run",
@@ -432,5 +434,7 @@ export const HOLIDAY_WORDS = {
   // Polish audit 11-27 #15: the one section for every item with no 2026 date yet (light displays and events).
   undated: "Dates not announced yet",
   undatedNote: "Most house displays are lit most evenings in December.",
+  // V-567 (audit 12-3): the count up top is the whole season, so the day's list says where the rest are.
+  dayMore: "This is one day. Tap another day above to see the rest of the season.",
   checkFirst: "Dates and times can change, so check with the organizer before you go. Dates TBA means the 2026 dates are not announced yet; most house displays are lit most evenings in December.",
 };

@@ -209,4 +209,5 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "adm.gate.retrying": "Intentando otra vez…",
   "adm.gate.home": "Ir al inicio",
   "pub.helprs.capped": "Mostrando 30. Agregue su pueblo o una habilidad para acotar la lista.",
+  "footer.25days": "25 Días de sorteos",
 };

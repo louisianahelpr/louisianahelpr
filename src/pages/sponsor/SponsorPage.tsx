@@ -87,6 +87,8 @@ export default function SponsorPage() {
   const refCode = normalizeRef(params.get("ref"));
   const preview = import.meta.env.DEV && params.has("demo") && params.has("placeholders");
   const backend = useBackend();
+  // FTU-1484 (audit 12-3): once the sign-up went through, the closing "Join the Giveaways" banner hides.
+  const [signedUp, setSignedUp] = useState(false);
 
 
   const stateQ = useQuery({
@@ -183,10 +185,10 @@ export default function SponsorPage() {
           <PreviewCard />
           <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
-          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />
+          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} onDone={() => setSignedUp(true)} />
           <Faq />
         </div>
-        <FinalCta />
+        <FinalCta done={signedUp} />
         <Footer />
         <PlaidTrim />
       </div>

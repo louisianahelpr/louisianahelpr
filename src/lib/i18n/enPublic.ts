@@ -231,6 +231,7 @@ export const enPublic = {
   "adm.gate.retrying": "Trying again…",
   "adm.gate.home": "Go to Home",
   "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
+  "footer.25days": "25 Days of Giveaways",
 } as const;
 
 addEnglish(enPublic);

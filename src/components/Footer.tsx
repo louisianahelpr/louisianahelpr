@@ -12,6 +12,8 @@ import { useGuestSpanish } from "@/components/landing/useGuestSpanish";
 
 // F260q (owner 11-11): the English / Español switch for signed-out visitors, in its own chunk so the landing's first
 // paint carries none of the i18n modules (the footer is below the fold).
+/** FTU-0064: the footer's 25 Days link shows until midnight after Dec 25, 2026, Louisiana time (06:00 UTC Dec 26). */
+const GIVEAWAY_LINK_UNTIL = Date.UTC(2026, 11, 26, 6);
 const LanguageToggle = optionalLazy(() => import("@/components/LanguageToggle").then((m) => ({ default: m.LanguageToggle })), "LanguageToggle");
 
 // Inline Facebook glyph — lucide-react v1.x removed brand icons including
@@ -216,6 +218,14 @@ const Footer = (_props: { landing?: boolean } = {}) => {
                 {w("footer.holidays", "Holiday Hub")}
               </Link>
             </li>
+            {/* FTU-0064 (audit 12-3): a way back to the giveaway page while it runs (through Dec 25, Louisiana time). */}
+            {Date.now() < GIVEAWAY_LINK_UNTIL && (
+              <li>
+                <Link to="/25days" className={FOOTER_LINK} data-footer-25days="">
+                  {w("footer.25days", "25 Days of Giveaways")}
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/help" className={FOOTER_LINK}>
                 {w("footer.help", "Help center")}

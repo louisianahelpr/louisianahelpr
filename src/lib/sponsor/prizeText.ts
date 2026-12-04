@@ -33,3 +33,25 @@ const ALCOHOL_NOTE = "(alcohol 21+ with ID)";
 export function withAlcoholNote(prize: string): string {
   return ALCOHOL_WORDS.test(prize) && !/\b21\+/.test(prize) ? `${prize} ${ALCOHOL_NOTE}` : prize;
 }
+
+/**
+ * FTU-1101 / V-577 (audit 12-3): the tracker's notes for sponsors ("(one each day)", "(one per winner; 6 winners)",
+ * "(digital, emailed by the sponsor)", a trailing "per winner") make no sense on an undated public list, so the
+ * display drops them. The lineup data itself stays the owner's tracker.
+ */
+const TRACKER_NOTES = /\s*\((?:one (?:set )?(?:each|per) day|one per winner[^)]*|ships to winner|digital, emailed by the sponsor)\)/gi;
+export function prizeForEntrant(prize: string): string {
+  return prize.replace(TRACKER_NOTES, "").replace(/\s+per winner$/i, "").trim();
+}
+
+/** A prize the brand-less form leaves as only a generic word ("Gift", "Gift set") keeps its brand ("Mary Kay gift set"). */
+export const GENERIC_PRIZE = /^gift(?: card| set| certificate)?$/i;
+
+/**
+ * V-575 (audit 12-3): a brand's prize that is a shorter copy of another of its prizes ("1 pack Signal + 1 pack Surge"
+ * beside "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)") is dropped.
+ */
+export function withoutShorterCopies(prizes: string[]): string[] {
+  const bare = (s: string) => s.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  return prizes.filter((p) => !prizes.some((q) => q !== p && q.length > p.length && bare(q) === bare(p)));
+}

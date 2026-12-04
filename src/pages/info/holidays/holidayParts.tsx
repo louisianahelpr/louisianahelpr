@@ -107,7 +107,8 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
       )}
       {/* Polish audit 1122 #17: the place on its own line (squeezed beside the links it was cut to "Cane ..."), then
           Website, Add to calendar and More details on the row below. */}
-      <div className="mt-auto min-w-0 pt-1">
+      {/* V-557 (audit 12-3): the place and links follow the note (no mt-auto), so a short card has no tall blank gap. */}
+      <div className="min-w-0 pt-1">
       {maps && (
         <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id}
           onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}
@@ -174,7 +175,7 @@ export function HolidaySection({ id, title, count, note, nested = false, rows = 
         <div id={`${id}-body`} className="mt-3 space-y-3">
           {note && <p className="text-ds-14 text-muted-foreground">{note}</p>}
           {nested ? <div className="space-y-section">{children}</div>
-            : rows ? <ul className="divide-y divide-border md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0" data-holiday-rows="">{children}</ul>
+            : rows ? <ul className="md:grid md:grid-cols-2 md:gap-x-8" data-holiday-rows="">{children}</ul>
               : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{children}</ul>}
         </div>
       )}
@@ -194,15 +195,19 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
   // Each part after the first starts with a separator that stays on the line before it (never a line that starts with
   // "·"); no array is built, so the line is the same parts every time, each present or not.
   const sep = "\u00a0· ";
+  // V-564 (audit 12-3): "· Map" and "· Website" never start a line on their own; the link stays with the word before it.
+  const linkSep = "\u00a0·\u00a0";
   return (
-    <li className="flex min-w-0 flex-col gap-0.5 py-3 font-sans md:border-b md:border-border" data-holiday-item={item.id} data-holiday-undated="">
+    // V-563 (audit 12-3): every row has its hairline, in one column or two (divide-y's sibling rule left only the first
+    // desktop row its border).
+    <li className="flex min-w-0 flex-col gap-0.5 border-b border-border py-3 font-sans" data-holiday-item={item.id} data-holiday-undated="">
       <h3 className="text-ds-15 font-semibold leading-snug text-foreground">{item.name}</h3>
       <p className="text-ds-14 text-muted-foreground">
         {where && <span>{where}</span>}
         {price && <span>{where ? sep : null}<span data-holiday-price="">{price}</span></span>}
         {maps && (
           <>
-            {where || price ? sep : null}
+            {where || price ? linkSep : null}
             <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id} className="link-standard"
               onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}>
               Map<span className="sr-only"> for {item.name} (opens in a new tab)</span>
@@ -211,7 +216,7 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
         )}
         {site && (
           <>
-            {where || price || maps ? sep : null}
+            {where || price || maps ? linkSep : null}
             <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard">
               Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
             </a>

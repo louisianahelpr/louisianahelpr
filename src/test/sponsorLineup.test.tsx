@@ -29,6 +29,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { sponsorPage } from "@/content/sponsorPage";
 import { NOINDEX_PAGE_META, PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { GENERIC_PRIZE } from "@/lib/sponsor/prizeText";
 import { About, BrandGets, Faq, FinalCta, Hero, HowItWorks, Lineup, PreviewCard, WhatWeAsk, lineupCount, prizeWithoutBrand, publicPartners } from "@/components/sponsor/Sections";
 import { ClaimSection, tileCount } from "@/components/sponsor/ClaimSection";
 import type { SponsorPublicState } from "@/lib/sponsor/types";
@@ -272,7 +273,9 @@ describe("lineup polish (design audit r2 #18, #19; display only, the owner's dat
       const brand = li.querySelector(".lh25-lineup-brand")?.textContent ?? "";
       for (const el of li.querySelectorAll(".lh25-lineup-prize")) {
         const prize = el.textContent ?? "";
-        expect(prize.toLowerCase().startsWith(`${brand.toLowerCase()} `), brand).toBe(false);
+        // FTU-1101 (audit 12-3): the one exception is a generic gift, which keeps its brand ("Mary Kay gift set", not "Gift set").
+        const generic = GENERIC_PRIZE.test(prize.slice(brand.length).trim());
+        expect(prize.toLowerCase().startsWith(`${brand.toLowerCase()} `) && !generic, brand).toBe(false);
         expect(prize.toLowerCase() === brand.toLowerCase(), brand).toBe(false);
         checked++;
       }

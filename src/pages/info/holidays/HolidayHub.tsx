@@ -292,9 +292,10 @@ export default function HolidayHub() {
           onClearAll={clearAll} title="Filters" resultCount={shown.length} resultNoun={["result", "results"]} anchorRef={filtersButton} />
 
         {days.length > 0 && (
+          // V-562 (audit 12-3): from md up the row's right edge fades out, so a cut-off chip reads as "scroll for more".
           // One row, sideways scroll on a phone (and a thin bar to drag on a mouse screen); 44px chips in the guides'
           // chip look (gg-chip: filled when chosen, outlined otherwise, as the For Her people chips).
-          <div ref={dayRow} role="group" aria-label="Pick a day" className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]" data-holiday-days="">
+          <div ref={dayRow} role="group" aria-label="Pick a day" className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-days="">
             {days.map((d) => {
               const on = !searching && d === day;
               return (
@@ -324,7 +325,8 @@ export default function HolidayHub() {
         ) : (
           <>
             {day && (
-              <HolidaySection key={day} id="holidays-day" title={holidayDayHeading(day, today)} count={onDay.length} data={{ "data-holiday-day-list": day }}>
+              <HolidaySection key={day} id="holidays-day" title={holidayDayHeading(day, today)} count={onDay.length}
+                note={days.length > 1 ? <span data-holiday-day-more="">{W.dayMore}</span> : undefined} data={{ "data-holiday-day-list": day }}>
                 {onDay.length ? onDay.map((i) => <HolidayCard key={i.id} item={i} kind={isHolidayLight(i) ? "light" : "event"} tag={tagFor(i)} />)
                   : <li className="text-ds-14 text-muted-foreground" data-holiday-day-empty="">Nothing listed for this day. Try another day.</li>}
               </HolidaySection>

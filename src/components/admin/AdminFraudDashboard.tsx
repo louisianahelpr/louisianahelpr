@@ -197,7 +197,7 @@ const AdminFraudDashboard = () => {
           lone pair of controls hung over a dead gutter with nothing tying
           them to the flags they filter. */}
       <AdminCard
-        title={showResolved ? "Resolved Flags" : "Unresolved Flags"}
+        title={showResolved ? "Resolved flags" : "Unresolved flags"}
         subtitle="Automated risk signals raised against accounts."
         action={
           <>

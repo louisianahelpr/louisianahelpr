@@ -49,6 +49,7 @@ function pointer(target: Window | Element, type: string, x: number, y: number, t
   const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
   Object.defineProperty(ev, "pointerId", { value: 1 });
   Object.defineProperty(ev, "isPrimary", { value: true });
+  Object.defineProperty(ev, "pointerType", { value: "touch" }); // FTU-1622: the swipe is a finger gesture only
   Object.defineProperty(ev, "timeStamp", { value: timeStamp });
   fireEvent(target, ev);
 }

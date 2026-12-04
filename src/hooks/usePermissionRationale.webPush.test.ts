@@ -51,11 +51,12 @@ describe("explainPermission", () => {
 });
 
 describe("notifications_home_screen", () => {
-  it("tells an iPhone member to add Helpr to the Home Screen", () => {
+  it("FTU-1575: points an iPhone member to the App Store app, never a second Home Screen icon", () => {
     void explainPermission("notifications_home_screen", () => {});
     const { copy } = openKind();
-    expect(copy?.title).toBe("Notifications");
-    expect(copy?.body).toMatch(/Add to Home Screen/);
-    expect(copy?.body).toMatch(/Share/);
+    expect(copy?.title).toBe("Get the app for notifications");
+    expect(copy?.body).toBe("On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.");
+    expect(copy?.cta).toBe("Get the app");
+    expect(copy?.body).not.toMatch(/Home Screen/);
   });
 });

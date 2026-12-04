@@ -197,10 +197,11 @@ describe("A3-27: the order chat shows the order card's step", () => {
   // sheet (the order times read nothing), while the buyer's chat named the time. The line names the booking's own time.
   it("F405: the seller's door-pickup chat line names the booked time even with no order times read", async () => {
     const id = "55555555-5555-4555-8555-555555555555";
-    const start = todayAt(3, 0);
+    // An upcoming booking: once its time has passed the line is the late-pickup one (DEC-180), on the card and here.
+    const start = new Date(Date.now() + 2 * 3600_000).toISOString();
     state.talk = talk("seller");
     state.cart = [{ ...LINE, status: "paid", order_id: id, order_status: "paid", handover: "pickup_home", porch_ok: false }];
-    state.bookings = [{ order_id: id, slot_start: start, slot_end: todayAt(3, 30), porch_mode: null, porch_until: null, pickup_day: null }];
+    state.bookings = [{ order_id: id, slot_start: start, slot_end: new Date(Date.parse(start) + 30 * 60_000).toISOString(), porch_mode: null, porch_until: null, pickup_day: null }];
     state.times = [];
     state.handover = { order_id: id, status: "paid", side: "seller", confirmed_at: null, set_out_at: null, set_out_photo_path: null, picked_up_at: null };
     show(<OrderTalkFromLink />, `/declutter?tab=selling&order_talk=${id}`);
@@ -213,13 +214,16 @@ describe("A3-27: the order chat shows the order card's step", () => {
     expect(box.textContent).not.toContain("below");
   });
 
-  it("buyer: the Buying card's step and its action words", async () => {
+  // FTU-0812 (12-03): the buyer's line had a button with the rule's raw English action name that only opened the card,
+  // the same as the chat's "See the order" link under it. Now the line has no button; the link opens the card.
+  it("buyer: the Buying card's step, with no second control beside See the order (FTU-0812)", async () => {
     state.talk = talk("buyer");
     const id = "33333333-3333-4333-8333-333333333333";
     show(<OrderTalkFromLink />, `/declutter?tab=buying&order_talk=${id}`);
     const step = await screen.findByText("Next: pick a pickup time");
     const box = step.closest("[data-order-talk-step]") as HTMLElement;
-    fireEvent.click(within(box).getByRole("button", { name: "Pick a pickup time" }));
+    expect(within(box).queryByRole("button")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "See the order" }));
     expect(where).toBe(`/declutter?tab=buying&order=${id}`);
   });
 });
@@ -228,7 +232,7 @@ describe("A3-28: Payout history says each payout's next step", () => {
   const day = 1792800000;
   it.each([
     ["failed", "Next: check your payout account · we try again once it's right", "Payout settings", "/profile?tab=payment"],
-    ["canceled", "Next: message support", "Message support", "/support?topic=message"], // Area 04 #36 (2026-11-18): one casing
+    ["canceled", "This payout was cancelled. We'll help you get it sent.", "Message support", "/support?topic=message"], // Area 04 #36 (2026-11-18): one casing; Q5-145: info step text
   ] as const)("%s: %s, button %s", (status, words, label, to) => {
     const n = payoutNextStep({ status, arrival_date: day });
     expect(n && nextStepWords(n.step)).toBe(words);

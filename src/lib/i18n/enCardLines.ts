@@ -10,7 +10,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enCardLines = {
   "cl.todayAnyTime": "Today, any time — tap I'm on my way when you leave",
-  "cl.crewToday": "It's time — tap See your crew steps to set out",
+  "cl.crewToday": "It's today. Open your crew card and tap I'm on my way when you leave",
   "cl.p.in_review": "We're checking this post",
   "cl.p.applicants": "Applicants are waiting",
   "cl.p.listing_expired": "The listing has expired",
@@ -140,6 +140,7 @@ export const enCardLines = {
   "cl.passedRepostName": "Confirm window passed. {name} didn't confirm, so it's being reposted",
   "cl.passedRepost": "Confirm window passed. It's being reposted to other Helprs",
   "cl.helprNoReply": "No reply, so support checks it",
+  "cl.firstVisitDone": "First visit done",
 } as const;
 
 addEnglish(enCardLines);

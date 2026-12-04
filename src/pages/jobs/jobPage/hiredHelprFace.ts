@@ -1,4 +1,5 @@
 import { helperStatusLine } from "@/components/job-card/jobStatusLine";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import type { MineFaceAction } from "@/components/job-card/MineJobFace";
 import type { TrackingData } from "@/components/JobTracking";
@@ -78,7 +79,8 @@ export function hiredHelprFace(
   // A3-33 (audit 11-01): when the member has a step of their own (on the way, arrived, mark my part done), that step
   // is the button; only a wait keeps "See your crew steps".
   if (job.is_group_job && face && !face.step && face.label === "Manage job") {
-    return crewMemberFace(job.id, o.crewSlot, job, o.open) ?? { ...face, label: "See your crew steps" };
+    // JOB-515: the wait label names the card, not a "steps" word the card never uses.
+    return crewMemberFace(job.id, o.crewSlot, job, o.open) ?? { ...face, label: wordInLang("jw.crewOpenCard", "Open your crew card") };
   }
   return face;
 }

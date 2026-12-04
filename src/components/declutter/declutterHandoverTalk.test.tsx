@@ -10,11 +10,11 @@
  *   5. An ended chat keeps its history and has no message box.
  *
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const talkId = params.get("talk"); |   const talkId = params.get("chat");
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? "You" : `The ${other}`} | {mine ? "You" : m.sender_id}
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |     onError: (err) => toast.error(declutterErrorMessage(err)),\n  });\n  const t = talk.data?.talk; |     onError: () => toast.error("Something went wrong."),\n  });\n  const t = talk.data?.talk;
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? tr("cp.ot.you") : theOther} | {mine ? tr("cp.ot.you") : m.sender_id}
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const sendError = send.isError ? declutterErrorMessage(send.error) : null; |   const sendError = send.isError ? "Something went wrong." : null;
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {iAmSeller && !ended && <AddPorchPickup | {!ended && <AddPorchPickup
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {!ended && (\n              <form |             {(\n              <form
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |           {t && !ended && ( |           {t && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         {t && !ended && !talk.isError && ( |         {t && !talk.isError && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const ended = !!t && (t.closed_at !== null \|\| new Date(t.expires_at).getTime() <= Date.now()); |   const ended = false;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
@@ -54,6 +54,7 @@ vi.mock("@/lib/declutter/handoverTalk", () => ({
     state.sent.push(body);
     return "m9";
   },
+  fetchTalkItemPhoto: async () => null,
   fetchTalkItems: async () => { state.itemsAsked += 1; return [
     { item_id: "i1", title: "Lamp", handovers: ["meetup"], price_cents: 1000 },
     { item_id: "i2", title: "Rug", handovers: ["porch", "meetup"], price_cents: 2000 },
@@ -99,10 +100,12 @@ describe("the handover chat", () => {
   it("shows the whole history oldest first as You and the other side, never a name or id", async () => {
     show();
     const list = await screen.findByRole("list", { name: "Messages" });
+    // FTU-0821: the order chat's look: a day divider, then each bubble with who and when on a line under it.
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toMatch(/^You · .*No spot near me\. Porch\?$/);
-    expect(items[1].textContent).toMatch(/^The seller · .*Sure, I'll add it\.$/);
+    expect(within(list).getAllByRole("separator")).toHaveLength(1);
+    expect(items[0].textContent).toMatch(/^No spot near me\. Porch\?You · .+$/);
+    expect(items[1].textContent).toMatch(/^Sure, I'll add it\.The seller · .+$/);
     expect(document.body.textContent).not.toContain(SELLER);
     expect(screen.getByText(/Only you and the seller can read this/)).toBeInTheDocument();
   });
@@ -116,15 +119,18 @@ describe("the handover chat", () => {
     state.sendError = Object.assign(new Error("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."), { code: "23514" });
     fireEvent.change(box, { target: { value: "text me 225 555 0142" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."));
+    // FTU-1158: said under the message box (like the order chat), not in a toast.
+    await waitFor(() => expect(document.querySelector("[data-handover-talk-send-error]")?.textContent).toBe("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."));
+    expect(toast.error).not.toHaveBeenCalled();
     expect(state.sent).toHaveLength(1);
   });
 
   it("only the seller is offered Add porch pickup, on the items without it", async () => {
     show();
     await screen.findByText("No spot near me. Porch?");
-    // The buyer's chat never even asks for the items (the panel is the seller's), so no button can follow.
-    expect(state.itemsAsked).toBe(0);
+    // FTU-0821: the buyer's chat reads the items only to name them in its head ("About …"); the porch panel is the
+    // seller's, so no button follows.
+    expect(await screen.findByText("About \u201cLamp\u201d and 1 more")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add porch pickup/ })).toBeNull();
     state.me = SELLER;
     show("/declutter?tab=selling&talk=t1");
@@ -141,7 +147,7 @@ describe("the handover chat", () => {
     expect(screen.getByText(/This chat has ended\./)).toBeInTheDocument();
     expect(screen.queryByLabelText("Message")).toBeNull();
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
-    // The footer Close and the sheet's X (every sheet has an X since LEAD-SHEET-X-ONLY, owner 10-31).
-    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(2);
+    // FTU-0821: one way to close, the sheet's X (as the order chat, audit 1122 #137); the footer Close is gone.
+    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
   });
 });

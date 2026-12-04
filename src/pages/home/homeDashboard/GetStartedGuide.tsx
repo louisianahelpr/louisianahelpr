@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
-import { ChecklistProgress } from "./FirstJobHome";
+import { ChecklistProgress, SKILLS_FOCUS_PATH } from "./FirstJobHome";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
@@ -49,8 +49,8 @@ function writeState(userId: string, s: GuideState) {
   }
 }
 
-type GuideStepKey = "apply" | "post" | "list" | "save" | "photo" | "alerts";
-interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; alertsOn: boolean }
+type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "alerts";
+interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; alertsOn: boolean; skills: boolean }
 
 /** The steps for these picks, in order: the picked ones first (in the picker's order), then photo and alerts. */
 export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideStepKey[] {
@@ -59,6 +59,11 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideSte
     .filter((p) => declutterOpen || (p !== "sell" && p !== "deal"))
     .map((p) => by[p]);
   const out: GuideStepKey[] = chosen.length ? chosen : ["apply", "post"];
+  // FTU-0074 (fix queue 12-03): "Pick what you can do" right after "Apply to your first job". FirstJobHome's own skills
+  // step is hidden while this guide shows, so without it a new member never met the step (Find a Helpr lists only
+  // members who show skills).
+  const apply = out.indexOf("apply");
+  if (apply >= 0) out.splice(apply + 1, 0, "skills");
   out.push("photo");
   // Job alerts help whoever came to find work (or picked nothing): they tell them about new jobs near them.
   if (picks.length === 0 || picks.includes("earn")) out.push("alerts");
@@ -67,6 +72,7 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideSte
 
 const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
   apply: (f) => f.applied,
+  skills: (f) => f.skills,
   post: (f) => f.posted,
   list: (f) => f.listed,
   save: (f) => f.saved,
@@ -94,8 +100,10 @@ function useGuideFacts(userId: string | undefined, enabled: boolean) {
   });
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, alertsOff }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff }: {
   userId: string | undefined;
+  /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
+  hasSkills?: boolean;
   /** Home's new-member block is showing: the guide starts (and is remembered on this device). */
   fresh: boolean;
   declutterOpen: boolean;
@@ -127,9 +135,10 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, alerts
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
   }
-  const f: GuideFacts = { ...facts.data, photo: hasPhoto, alertsOn: !alertsOff };
+  const f: GuideFacts = { ...facts.data, photo: hasPhoto, alertsOn: !alertsOff, skills: hasSkills };
   const go: Record<GuideStepKey, () => void> = {
     apply: () => navigate("/jobs"),
+    skills: () => navigate(SKILLS_FOCUS_PATH),
     post: gate.gate("post", () => navigate("/post-job")),
     list: () => navigate(SELL_START_PATH),
     save: () => navigate("/declutter"),
@@ -162,6 +171,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, alerts
                   </span>
                   <span className={`min-w-0 flex-1 ${s.done ? "text-muted-foreground line-through" : "font-semibold text-foreground"}`}>
                     {s.label}
+                    {s.key === "skills" && !s.done && <span data-checklist-step-sub="" className="block text-ds-13 font-normal text-muted-foreground">{t("home.gs.skillsSub")}</span>}
                     {s.done && <span className="sr-only"> · {t("home.gs.done")}</span>}
                   </span>
                   {!s.done && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}

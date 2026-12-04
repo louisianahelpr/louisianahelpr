@@ -22,7 +22,7 @@
  * @mutate src/components/reportDialog/reportReasons.ts | type ReportedType = "job" \| "message" \| "user" \| "review" \| "application" \| "declutter_item" \| "declutter_wanted" \| "declutter_question" \| "declutter_answer" \| "declutter_review" \| "shop" \| "shop_item" \| "shop_talk_message" \| "home_listing" \| "home_talk_message" \| "shop_review"; | type ReportedType = "job" \| "message" \| "user" \| "review" \| "application" \| "declutter_item" \| "declutter_wanted" \| "declutter_question" \| "declutter_answer" \| "declutter_review" \| "shop" \| "shop_item" \| "shop_talk_message" \| "profile";
  * @mutate supabase/migrations/20261106191100_homes_talk_report_and_export.sql | 'review'::text, 'application'::text, 'declutter_item'::text, | 'review'::text, 'declutter_item'::text,
  * @mutate src/components/admin/adminQueueKeys.ts | type ReportQueueFilter = "pending" \| "investigating" | type ReportQueueFilter = "pending" \| "triage"
- * @mutate src/components/DisputeTimelineDialog.tsx | status: "open" \| "decided" \| "withdrawn" \| "superseded"; | status: "open" \| "decided" \| "withdrawn";
+ * @mutate src/components/disputeTimelineRow.ts | status: "open" \| "decided" \| "withdrawn" \| "superseded"; | status: "open" \| "decided" \| "withdrawn";
  * @mutate supabase/migrations/20260915071502_reapply_dispute_settlement_objects.sql | 'withdrawn'::text, 'superseded'::text])); | 'withdrawn'::text, 'superseded'::text, 'escalated'::text]));
  * @mutate src/lib/nps.ts | export type NpsRole = "customer" \| "helper"; | export type NpsRole = "poster" \| "helper";
  * @mutate src/components/feedback/NpsPrompt.tsx | {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => { | {Array.from({ length: 11 }, (_, i) => i + 1).map((n) => {
@@ -98,7 +98,7 @@ const ROWS: Row[] = [
   {
     id: "dispute status display union (DisputeTimelineDialog vs disputes_status_check)",
     relation: "equal",
-    client: () => propertyUnion("src/components/DisputeTimelineDialog.tsx", "status"),
+    client: () => propertyUnion("src/components/disputeTimelineRow.ts", "status"),
     server: () => dbEnum("disputes", "status"),
   },
   {

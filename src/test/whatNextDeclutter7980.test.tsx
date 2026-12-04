@@ -5,10 +5,10 @@
  * 80 (after listing): price and next drop read back from the item via priceDrop.ts; a fixed-price
  * listing shows no drop step; a listing sent for review says so.
  *
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setSentCents(cents); |       toast.success("Offer sent. The seller has 48 hours to answer.");
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setSentCents(offered); |       toast.success("Offer sent. The seller has 48 hours to answer.");
  * @mutate src/components/declutter/OfferSentWhatNext.tsx | <BuyerTotal priceCents={cents} className={MONEY} /> | <span className={MONEY}>{cents}</span>
  * @mutate src/components/declutter/OfferSentWhatNext.tsx |         returnFocusTo.current.focus({ preventScroll: true }); |         void returnFocusTo;
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | cents={sentCents} returnFocusTo={panel} onClose | cents={sentCents} onClose
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | cents={sentCents} returnFocusTo={panel} outcome | cents={sentCents} outcome
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <section ref={panel} tabIndex={-1} className | <section ref={panel} className
  * @mutate src/components/declutter/ListedWhatNext.tsx |   const drop = live ? nextPriceDrop(it) : null; |   const drop = live ? { at: new Date(), lowestCents: 1 } : null;
  * @mutate src/components/declutter/useSellFlowState.ts |       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } }); |       navigate("/declutter?tab=selling");
@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/ListedWhatNext.tsx | title={live ? (free ? t("decl.lwn.titleFree") : t("decl.lwn.titleLive")) : t("decl.lwn.sent")} | title={live ? (free ? "Your free listing is live" : "Your listing is live") : "Sent for a review"}
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: t("decl.lwn.dropDetail", { less: formatPrice(it.current_price_cents - drop.lowestCents), pct: drop.pct }), | detail: `That's ${formatPrice(it.current_price_cents - drop.lowestCents)} less.`,
  * @mutate src/components/declutter/ListedWhatNext.tsx | const askOrGet = free ? t("decl.lwn.askFree") : t("decl.lwn.askPaid"); | const askOrGet = free ? t("decl.lwn.askFree") : "Buyers ask questions or buy";
- * @mutate src/components/declutter/ListedWhatNext.tsx | primary={{ label: t("decl.lwn.preview"), onClick: | primary={{ label: "Preview", onClick:
+ * @mutate src/components/declutter/ListedWhatNext.tsx | : { label: t("decl.lwn.preview"), onClick: | : { label: "Preview", onClick:
  */
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -67,7 +67,7 @@ describe("board 79: after an offer", () => {
     // 5000 + round(5000 * 0.05) + 70 = 5320
     expect(steps[2].textContent).toContain("24 hours to check out: $53.20 for pickup");
     expect(sheet.textContent).not.toMatch(/\b(he|she|his|her)\b/i);
-    expect(code("src/components/declutter/DeclutterOfferPanel.tsx")).toMatch(/setSentCents\(cents\);/);
+    expect(code("src/components/declutter/DeclutterOfferPanel.tsx")).toMatch(/setSentCents\(offered\);/);
   });
 
   it("owner 11-20: the pickup total never adds or names the setup fee, owed or not known", () => {

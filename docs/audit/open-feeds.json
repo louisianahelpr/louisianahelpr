@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-02T15:45Z",
+  "measured_at": "2026-12-03T20:17Z",
   "issues": {
     "readable": true,
     "open": [
@@ -22,7 +22,7 @@
         "number": 2353,
         "title": "nightly-red: press-every-control",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46429666333",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47017515796",
         "runTruncated": false
       },
       {
@@ -36,7 +36,7 @@
         "number": 2375,
         "title": "nightly-red: a11y-webkit-prod",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46527310842",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47096139147",
         "runTruncated": false
       },
       {
@@ -64,7 +64,7 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46847979722",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47117304550",
         "runTruncated": false
       },
       {
@@ -78,14 +78,28 @@
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46902827038",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47178214026",
         "runTruncated": false
       },
       {
         "number": 4733,
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46016110673",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47035227108",
+        "runTruncated": false
+      },
+      {
+        "number": 5131,
+        "title": "nightly-red: privacy-journey",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46988347527",
+        "runTruncated": false
+      },
+      {
+        "number": 5134,
+        "title": "nightly-red: main: Sensitive review record",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47161316154",
         "runTruncated": false
       }
     ]
@@ -110,14 +124,6 @@
         "issue": 2353
       },
       {
-        "fingerprint": "f22e3275d50ddd1256e44f7f38d27ba8",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: main: vitest",
-        "issue": null
-      },
-      {
         "fingerprint": "db0fb15c4ec3c26e3384fa0ff595f797",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -139,14 +145,6 @@
         "source": "slack-ops-alert:custom",
         "status": "open",
         "title": "# cron http failure(s) in the last hour",
-        "issue": null
-      },
-      {
-        "fingerprint": "54ef0bfdcec3bbc35e6f8e9764306afc",
-        "source_kind": "workflow",
-        "source": "db-deploy",
-        "status": "open",
-        "title": "db-deploy failed on main",
         "issue": null
       },
       {
@@ -196,14 +194,6 @@
         "status": "open",
         "title": "nightly-red: slow-network",
         "issue": 3454
-      },
-      {
-        "fingerprint": "1ef4b10bb74a3a15e67e4fbd811e7a0c",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: prod-errors",
-        "issue": 5041
       },
       {
         "fingerprint": "6205197429d4e577570e7970d3a22f83",
@@ -308,6 +298,14 @@
         "status": "open",
         "title": "cron http failure: auto-expire-jobs returned 503",
         "issue": null
+      },
+      {
+        "fingerprint": "b53bc937ee9ee3b9457852bc82ecb80b",
+        "source_kind": "error_logs",
+        "source": "cron-missed-slot",
+        "status": "open",
+        "title": "missed cron slot not re-run: new-member-daily-summary",
+        "issue": null
       }
     ]
   },
@@ -326,6 +324,8 @@
     "issue #4450": "Q2800",
     "issue #4553": "Q2802",
     "issue #4733": "Q1816",
+    "issue #5131": "Q1816",
+    "issue #5134": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -341,7 +341,6 @@
     "ledger 1892fa673bfa": "Q2847",
     "ledger 18d08f75c165": "Q2817",
     "ledger 19e18cfd0ddd": "Q2855",
-    "ledger 1ef4b10bb74a": "Q1816",
     "ledger 227a34518198": "Q2801",
     "ledger 259df5331023": "Q2826",
     "ledger 27789cd6fd0c": "Q2854",
@@ -396,6 +395,7 @@
     "ledger acf4ea2ff283": "Q2794",
     "ledger aeedd2495772": "Q2409",
     "ledger b3620130c4a0": "Q2862",
+    "ledger b53bc937ee9e": "Q2875",
     "ledger b757f9393658": "Q2818",
     "ledger b8b42cf124da": "Q2506",
     "ledger ba04c0f07725": "Q2532",
@@ -412,7 +412,6 @@
     "ledger e49f68d9cbd6": "Q2843",
     "ledger ed932adeb57d": "Q2848",
     "ledger f1bfed973a2a": "Q2734",
-    "ledger f22e3275d50d": "Q1816",
     "ledger f3955cc7a60d": "Q2851",
     "ledger fad6897fcfae": "Q2802",
     "ledger fe4d0899c6ef": "Q2851"

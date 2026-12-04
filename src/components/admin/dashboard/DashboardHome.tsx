@@ -38,6 +38,9 @@ interface DashboardHomeProps {
   alertsPending?: boolean;
   /** What needs attention, named (attentionLine); shown in place of the generic line when standing is "attention". */
   attention?: string | null;
+  /** FTU-1677: open Stuck jobs (held escrow) and Ban review cases, shown as Priority Alerts beside disputes. */
+  stuckJobs?: number;
+  banReviews?: number;
   /** Cards that read their own data, shown last (Admin.tsx passes the App sign-ins card, owner 2026-11-20). */
   children?: ReactNode;
 }
@@ -45,13 +48,13 @@ interface DashboardHomeProps {
 export const DashboardHome = ({
   stats, statsLoading, onNavigate,
   dateRange, setDateRange, customDays, setCustomDays,
-  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, children,
+  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, stuckJobs = 0, banReviews = 0, children,
 }: DashboardHomeProps) => {
   // Design audit r2 #47: "There are items needing attention today." named nothing; the line names what is waiting.
   const standingLine = standing === "attention" && attention ? attention : HOME_STANDING_LINE[standing];
   const v = (val: number | string) => statsLoading ? "—" : val;
   const healthAlerts = seriousAlerts ?? 0;
-  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts].filter((n) => n > 0).length;
+  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts, stuckJobs, banReviews].filter((n) => n > 0).length;
   const hasAlerts = alertCount > 0;
   // A SUM OF NULLS IS NOT ZERO PROFIT.
   // `totalFees` adds up `jobs.platform_fee_amount + customer_fee_amount` across
@@ -143,13 +146,13 @@ export const DashboardHome = ({
       {/* Priority alerts sit FIRST, under the greeting and above the KPI
           tiles (owner, 2026-10-08: "alerts should be under welcome back ... i
           should see that first"). No subtitle: "Queues with something waiting on you"
-          was a paraphrase of "Priority Alerts", and each row below already names
+          was a paraphrase of "Priority alerts", and each row below already names
           its own queue and count — three tellings of one fact. */}
       {/* The card is ALWAYS drawn (Admin CLS, Builder 3 11-05, lead rule: same as the Money tiles). While the counts are
           out it holds one PriorityAlert row's box; with nothing open it says so in that same box. A card that arrived
           late pushed the KPI grid 148 px at 375, and one that left would pull everything up. */}
       <AdminCard
-        title={<span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-accent" /> Priority Alerts</span>}
+        title={<span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-accent" /> Priority alerts</span>}
       >
         {/* Column count follows the ALERT count. A fixed 2-up grid meant one
               open alert sat in the left half of a 1128px card with the right
@@ -169,7 +172,13 @@ export const DashboardHome = ({
         ) : (
           <div className={cn("grid gap-2.5 sm:gap-3", alertCount > 1 && "sm:grid-cols-2")}>
             {stats.disputedJobs > 0 && (
-              <PriorityAlert label="Active disputes" count={stats.disputedJobs} color="destructive" onClick={() => onNavigate("disputes")} />
+              <PriorityAlert label="Open disputes" count={stats.disputedJobs} color="destructive" onClick={() => onNavigate("disputes")} />
+            )}
+            {stuckJobs > 0 && (
+              <PriorityAlert label="Stuck jobs" count={stuckJobs} color="destructive" onClick={() => onNavigate("stalled")} />
+            )}
+            {banReviews > 0 && (
+              <PriorityAlert label="Ban reviews" count={banReviews} color="destructive" onClick={() => onNavigate("banreview")} />
             )}
             {stats.openReports > 0 && (
               <PriorityAlert label="Open reports" count={stats.openReports} color="destructive" onClick={() => onNavigate("reports")} />
@@ -234,7 +243,7 @@ export const DashboardHome = ({
           onClick={() => onNavigate("analytics")}
         />
         <KpiCard
-          label="Pending Disputes"
+          label="Open disputes"
           value={v(stats.disputedJobs.toLocaleString())}
           icon={ShieldAlert}
           accent="destructive"
@@ -246,7 +255,7 @@ export const DashboardHome = ({
       {/* Financial Health — full width */}
       {/* Likewise no subtitle — the tiles inside carry "(all-time)" in their own
           labels, so a header line saying "All-time totals" said it twice. */}
-      <AdminCard title="Financial Health">
+      <AdminCard title="Financial health">
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {/* Same figure, same name as Analytics — it was "Captured Revenue
               (all-time)" here and "Collected Revenue" there. And it is gross

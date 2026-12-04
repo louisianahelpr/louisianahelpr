@@ -2,6 +2,8 @@
  * ShopItemEditor's input readers (split out of ShopItemEditor.tsx for componentSizeRatchet, train 1112-i): the price in
  * cents, a whole-number box, the dollars label, and which field a server refusal is about (S041).
  */
+import { priceBoxText, type ShopItem, type ShopItemKind } from "@/lib/shops/items";
+
 export const cents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "")) * 100);
 /**
  * A whole number typed in a box, or the server's refusal code when the box is
@@ -27,3 +29,26 @@ export function itemFieldOfError(err: unknown): ItemField | null {
   }
   return null;
 }
+
+/** The item form's boxes, as typed (moved here from ShopItemEditor.tsx 2026-12-03, size ratchet). */
+export interface Draft {
+  kind: ShopItemKind;
+  subtype: string;
+  title: string;
+  description: string;
+  price: string;
+  lead: string;
+  readyNow: boolean;
+  stock: string;
+}
+
+export const fromItem = (i: ShopItem | null): Draft => ({
+  kind: i?.kind ?? "made",
+  subtype: i?.subtype ?? "crafts",
+  title: i?.title ?? "",
+  description: i?.description ?? "",
+  price: i ? priceBoxText(i.price_cents) : "",
+  lead: i ? String(i.lead_time_days) : "1",
+  readyNow: i?.stock_count != null,
+  stock: i?.stock_count != null ? String(i.stock_count) : "",
+});

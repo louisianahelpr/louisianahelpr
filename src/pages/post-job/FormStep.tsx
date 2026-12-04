@@ -117,7 +117,7 @@ export function FormStep({ form }: FormStepProps) {
     // Owner 11-20 (ease batch): a guest's post is ready; the draft stays on the device through sign-up.
     submitLabel = t("postJob.signUpToPost");
   } else if (form.urgentFeeNum > 0) {
-    // Audit 12-1 #32: with an urgent bonus the button carries "· $120 + $5 urgent"; "Review, then pay" beside it was
+    // Audit 12-1 #32: with an urgent bonus the button carries "· $120 + $5 urgent"; "Review your post" beside it was
     // cut to "Review, the…" at 375. The short "Review" keeps the whole action readable.
     submitLabel = t("postJob.review");
   }
@@ -318,7 +318,7 @@ export function FormStep({ form }: FormStepProps) {
           {/* JOBS-10: a copy was silent, and it leaves these out (useJobFormEffects' rebook load). */}
           {form.isRepost && (
             <p data-testid="repost-line" className="rounded-[20px] liquid-glass p-card text-sm">
-              We copied your last job. Add your photos again, and check the crew size, start time and repeat days.
+              {t("postJob.repostLine")}
             </p>
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
@@ -432,19 +432,19 @@ export function FormStep({ form }: FormStepProps) {
             setCustomUrgentFee={form.setCustomUrgentFee}
             budgetComplete={form.budgetComplete}
             giftAmount={form.giftCreditAmount}
+            guidance={form.category ? (
+              <>
+                {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}
+                {isSellForMeJob(form.category) && (
+                  <SellForMePriceSuggestion description={form.description} budget={form.budgetNum} onUse={(d) => form.setBudget(String(d))} />
+                )}
+                {/* Owner 11-20: the fair price hint, near-you real jobs or a typical range (get_fair_price_hint). */}
+                {form.category && (
+                  <PriceGuidanceCard category={form.category} budget={form.budgetNum} onUse={(d) => form.setBudget(String(d))} />
+                )}
+              </>
+            ) : undefined}
           />
-          {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}
-          {isSellForMeJob(form.category) && (
-            <div className="mt-4">
-              <SellForMePriceSuggestion description={form.description} budget={form.budgetNum} onUse={(d) => form.setBudget(String(d))} />
-            </div>
-          )}
-          {/* Owner 11-20: the fair price hint, near-you real jobs or a typical range (get_fair_price_hint). */}
-          {form.category && (
-            <div className="mt-4">
-              <PriceGuidanceCard category={form.category} budget={form.budgetNum} onUse={(d) => form.setBudget(String(d))} />
-            </div>
-          )}
         </div>
         )}
           {!askingQuotes && (
@@ -464,7 +464,7 @@ export function FormStep({ form }: FormStepProps) {
             the last thing they reach. Bottom padding clears the floating
             MobileNav dock so the button is never tucked under it. The label
             is contextual: it names the next unfinished chapter until every
-            required field is in, then becomes "Review, then pay". */}
+            required field is in, then becomes "Review your post". */}
         {/* Sticky action bar (boards 23/44/3/45): rides above the floating
             bottom nav while the screen scrolls, and settles at the end of
             the form. AppPage's own pb-safe-nav gives the last field room;

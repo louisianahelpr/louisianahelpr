@@ -53,6 +53,9 @@ export const enJobs = {
   "jobPage.addPhotoWhy": "Jobs with photos are easier to say yes to",
   "jobPage.editJob": "Edit job",
   "jobPage.cancelJob": "Cancel job",
+  // Fix queue 12-03 Q1-09 (JOB-001): a job alert link (/home?job=<id>) for a job not on the loaded feed page.
+  "jobs.linkJobGone": "That job isn't open anymore.",
+  "jobs.linkJobLoadFailed": "Couldn't open that job. Check your connection and try again.",
 } as const;
 
 addEnglish(enJobs);

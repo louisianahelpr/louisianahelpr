@@ -341,7 +341,7 @@ const AdminAnalyticsBody = () => {
 
       {lateCancelRevenue > 0 && (
         <AdminCard
-          title={<span className="flex items-center gap-2"><XCircle className="w-4 h-4 text-destructive-ink" /> Late Cancellation Revenue</span>}
+          title={<span className="flex items-center gap-2"><XCircle className="w-4 h-4 text-destructive-ink" /> Late cancellation revenue</span>}
         >
           <p className="text-ds-24 font-bold text-foreground tabular-nums">${lateCancelRevenue.toFixed(2)}</p>
           <p className="text-ds-11 text-muted-foreground mt-1">
@@ -402,7 +402,7 @@ const AdminAnalyticsBody = () => {
         </button>
 
         {/* Subscription pie chart */}
-        <AdminCard title={<span className="flex items-center gap-2"><PieChart className="w-4 h-4 text-primary" /> Subscriber Distribution</span>}>
+        <AdminCard title={<span className="flex items-center gap-2"><PieChart className="w-4 h-4 text-primary" /> Subscriber distribution</span>}>
           {subPieData.length > 0 ? (
             <div className="h-[180px]">
               <Suspense fallback={<ChartFallback />}>
@@ -425,7 +425,7 @@ const AdminAnalyticsBody = () => {
 
       {/* ── Jobs & users ── */}
       <SectionLabel>Jobs &amp; Users</SectionLabel>
-      <AdminCard title={<span className="flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" /> Revenue &amp; Growth — Last 6 Months</span>}>
+      <AdminCard title={<span className="flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" /> Revenue and growth, last 6 months</span>}>
         <div className="h-[250px]">
           <Suspense fallback={<ChartFallback />}>
             <RevenueLineChart data={monthlyData} />
@@ -542,11 +542,11 @@ const AdminAnalyticsBody = () => {
 
       {/* ── Row 6: User Status & Quick Stats ── */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <AdminCard title="User Status" contentClassName="space-y-2">
+        <AdminCard title="User status" contentClassName="space-y-2">
           <StatusRow icon={CheckCircle} label="Email verified" count={verifiedUsers} color="text-primary" />
         </AdminCard>
 
-        <AdminCard title="Job Completion Funnel" contentClassName="space-y-2">
+        <AdminCard title="Job completion funnel" contentClassName="space-y-2">
           <StatusRow icon={Briefcase} label="Posted" count={allJobs.length} color="text-muted-foreground" />
           <StatusRow icon={Activity} label="In Progress" count={activeJobs.length} color="text-primary" />
           <StatusRow icon={CheckCircle} label="Completed" count={completedJobs.length} color={toneTextClasses.success} />
@@ -554,7 +554,7 @@ const AdminAnalyticsBody = () => {
           <StatusRow icon={AlertTriangle} label="Disputed" count={disputedJobs.length} color={toneTextClasses.warning} />
         </AdminCard>
 
-        <AdminCard title="Monthly Recurring Revenue">
+        <AdminCard title="Monthly recurring revenue">
           <p className="text-ds-28 font-bold text-foreground tabular-nums leading-none">${totalSubRevenue.toFixed(2)}</p>
           <p className="text-ds-11 text-muted-foreground mt-1">Projected annual: ${(totalSubRevenue * 12).toFixed(2)}</p>
           <div className="mt-4 space-y-1.5">
@@ -577,7 +577,7 @@ const AdminAnalyticsBody = () => {
       <SignupLeadsCard />
       <CohortRetentionCard cohorts={cohortRetention} monthLabel={monthLabel} />
 
-      <AdminCard title={<span className="flex items-center gap-2"><Briefcase className="w-4 h-4 text-primary" /> Jobs per Month</span>}>
+      <AdminCard title={<span className="flex items-center gap-2"><Briefcase className="w-4 h-4 text-primary" /> Jobs per month</span>}>
         <div className="h-[200px]">
           <Suspense fallback={<ChartFallback />}>
             <MonthlyJobsBarChart data={monthlyData} />

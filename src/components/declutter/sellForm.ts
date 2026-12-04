@@ -128,13 +128,17 @@ export function problemRow(code: FormProblemCode): "title" | "price" | "settings
   return "settings";
 }
 
-/** A problem code in the member's words (enSellForm "sf.fp.*"; the Sell page loads that dictionary). */
-export const formProblemWords = (code: FormProblemCode): string => tr(`sf.fp.${code}` as MsgKey);
+/**
+ * A problem code in the member's words (enSellForm "sf.fp.*"; the Sell page loads that dictionary). FTU-1248: a free
+ * listing's address line has no "after they pay" (nobody pays for a giveaway).
+ */
+export const formProblemWords = (code: FormProblemCode, free = false): string =>
+  tr(code === "address" && free ? "sf.fp.addressFree" : (`sf.fp.${code}` as MsgKey));
 
 /** What is wrong with the form, in the member's words, or null. */
 export function formProblem(f: FormState): string | null {
   const code = formProblemCode(f);
-  return code ? formProblemWords(code) : null;
+  return code ? formProblemWords(code, f.free) : null;
 }
 
 /** What blocks leaving a step, in the same words as formProblem (the server's checks). */
@@ -143,6 +147,6 @@ export function sellStepProblem(step: number, f: FormState, photoTotal: number):
   if (step === 2) return f.title.trim().length < 3 ? formProblemWords("name") : null;
   const code = formProblemCode(f);
   if (step === 3) return code && problemRow(code) === "price" ? formProblemWords(code) : null;
-  if (step === 4) return code ? formProblemWords(code) : null;
+  if (step === 4) return code ? formProblemWords(code, f.free) : null;
   return null;
 }

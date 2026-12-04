@@ -27,6 +27,7 @@ import { openExternalUrl } from "@/lib/openExternalUrl";
 import { afterCardFromState, cardCancelledFromState, offerAmountFromState, rememberAfterCard, type AfterCardAction } from "@/lib/declutter/afterCard";
 import { DeclutterNotice } from "./declutterUi";
 import { OfferSentWhatNext } from "./OfferSentWhatNext";
+import { readOfferOutcome, type OfferOutcome } from "@/lib/declutter/offerOutcome";
 import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { HoldChecking, myHoldOn, myOpenOfferOn, ReservedForYou, YourOfferBox } from "./DeclutterYourOffer";
 import { dollarsInputToCents } from "@/lib/declutter/money";
@@ -233,14 +234,27 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           : null;
   // Board 79: the offer just sent, for the "What next" sheet (replaces the toast).
   const [sentCents, setSentCents] = useState<number | null>(null);
+  // DEC-082: what really happened to it (the seller's automatic answers can accept or counter at once).
+  const [sentOutcome, setSentOutcome] = useState<OfferOutcome>({ kind: "sent" });
+  const toCheckout = checkoutLinkFor(item.seller_id);
   const send = useMutation({
     mutationFn: () => makeOffer(item.id, cents as number),
-    onSuccess: () => {
+    onSuccess: async (offerId) => {
+      const offered = cents;
       setOpen(false);
       setAmount("");
       setCardSaved(false);
-      setSentCents(cents);
       invalidateTrades(qc);
+      // DEC-082: read the buyer's offers and cart again (the same keys as Buying) and look the new offer up before the
+      // sheet opens, so an automatic accept or counter is never told "the seller has 48 hours".
+      const outcome = await readOfferOutcome(
+        offerId,
+        item.id,
+        () => qc.fetchQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers, staleTime: 0 }),
+        () => qc.fetchQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, staleTime: 0 }),
+      );
+      setSentOutcome(outcome);
+      setSentCents(offered);
     },
     onError: (err) => { if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); },
   });
@@ -506,7 +520,11 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       {checkingCard && (
         <p role="status" className="text-sm text-muted-foreground">{t("offer.checkingCard")}</p>
       )}
-      <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} onClose={() => setSentCents(null)} onBrowse={() => { setSentCents(null); navigate("/declutter"); }} />
+      <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
+        onClose={() => setSentCents(null)}
+        onBrowse={() => { setSentCents(null); navigate("/declutter"); }}
+        onCheckout={() => { setSentCents(null); navigate(toCheckout); }}
+        onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }} />
     </section>
   );
 }

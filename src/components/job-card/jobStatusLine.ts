@@ -657,6 +657,9 @@ export function derivePosterWait(
   }
 }
 
+/** JOB-523: the eyebrow over a running series' first visit once that visit is done. */
+const FIRST_VISIT_DONE_EYEBROW = "First visit done";
+
 export function posterStatusLine(
   job: Job,
   pendingApplicantCount = 0,
@@ -695,12 +698,18 @@ export function posterStatusLine(
   // Expired is not cancelled (owner 10-31, src/lib/expiredListing.ts): the poster's
   // own card says "Expired", never "Cancelled", and keeps its Post again.
   const expired = id === "cancelled" && isExpiredListing(job);
+  // JOB-523 (review 12-03): a completed series parent with a later visit still ahead is filed under Scheduled, and its
+  // done line ("Done · payout pending") has no eyebrow of its own, so the card read "Scheduled" over "Done". The
+  // eyebrow says which visit is done; the line keeps that visit's payout, tip and review wording.
+  const firstVisitDone = job.status === "completed" && bucket === "scheduled" && !copy.eyebrow;
   const detail = expired ? inLang("cl.expiredDetail", EXPIRED_LISTING_DETAIL) : named ?? (atTheJob ? inLang("cl.atJobHelpr", "Your Helpr is at the job") : inLang(`cl.p.${id}`, copy.detail));
   const detailBy = id === "confirmed" && helperName ? confirmWaitBy(helperName, job, detail) : null;
   const saysWhen = (!!offerBy || !!detailBy || (!atTheJob && id === "offer_out" && !!helperName && !!offerAnswerByMs(job)));
   return {
     id,
-    eyebrow: expired ? inLang("cl.expiredWord", EXPIRED_WORD) : eyebrowInLang("p", id, copy.eyebrow ?? BUCKET_LABEL[bucket]),
+    eyebrow: expired ? inLang("cl.expiredWord", EXPIRED_WORD)
+      : firstVisitDone ? inLang("cl.firstVisitDone", FIRST_VISIT_DONE_EYEBROW)
+      : eyebrowInLang("p", id, copy.eyebrow ?? BUCKET_LABEL[bucket]),
     detail,
     ...(detailBy ? { detailBy } : {}),
     ...(saysWhen ? { detailSaysWhen: true as const } : {}),

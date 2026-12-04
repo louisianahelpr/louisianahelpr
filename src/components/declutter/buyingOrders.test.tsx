@@ -442,7 +442,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     load([{ id: "pw1", line: { handover: "porch" }, slot: start, step: 1, bucket: "upcoming", action: null }]);
     state.times = { pw1: { pickup_slot_start: start, pickup_slot_end: end } };
     show();
-    expect(await screen.findByText("Pickup Mon 11/2, 3–5 PM · porch")).toBeInTheDocument();
+    expect(await screen.findByText("Pickup Mon 11/2, 3–5 PM · porch. Wait for the porch photo before you go.")).toBeInTheDocument();
     expect(card("pw1").textContent).not.toMatch(/3:00 PM|3:30/);
   });
 

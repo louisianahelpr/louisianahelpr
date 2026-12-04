@@ -31,7 +31,7 @@ vi.mock("@/components/savedSearches/SaveSearchButton", () => ({ SaveSearchButton
 vi.mock("@/integrations/supabase/client", () => {
   const rows = () => {
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "in", "or", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "neq", "in", "or", "order", "limit", "eq"]) b[m] = () => b;
     b.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: state.jobs, error: null, count: state.jobs.length }).then(res);
     return b;
   };

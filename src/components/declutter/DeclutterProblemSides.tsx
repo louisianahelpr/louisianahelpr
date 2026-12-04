@@ -27,6 +27,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { t as tNow, useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 #7 (High): both sides' box, the decision, the toasts and the confirm in the reader's language ("dpr.*").
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclPanels";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
@@ -161,6 +162,8 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
           <Textarea id={`dcl-side-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={send.isPending} />
           {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">{t("dpr.newPhotos")}</p>}
+          {/* DEC-254: a dark Send says why. */}
+          {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-side-why="">{t("drr.writeSide")}</p>}
           <div className="flex gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
             <Button type="button" variant="primary" size="sm" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t("dpr.send")}</Button>

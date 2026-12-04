@@ -347,6 +347,10 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
                 {t("np.sms.stopped")}
               </p>
             )}
+            {/* FTU-0499 (audit 12-03): say what the texts are BEFORE the opt-in, not only once they are on. */}
+            <p className="text-ds-13" data-sms-what="" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
+              {t("np.sms.what")}
+            </p>
             <div className="space-y-1.5">
               <Label htmlFor={phoneId} className="text-ds-13 font-semibold">{t("np.sms.phone")}</Label>
               <Input
@@ -382,6 +386,9 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
             >
               {t("np.sms.turnOn")}
             </Button>
+            {(!agreed || !validPhone) && (
+              <p className="text-ds-12 text-muted-foreground" data-sms-turn-on-hint="">{t("np.sms.turnOnHint")}</p>
+            )}
           </>
         )}
       </div>

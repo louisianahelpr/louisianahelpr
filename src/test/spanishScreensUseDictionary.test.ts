@@ -23,7 +23,7 @@
  * @mutate src/lib/i18n/navLabels.ts |   "/messages": "nav.messages",\n | \n
  * @mutate src/pages/home/HomeDashboard.tsx | >{t("home.caughtUp")}</p> | >You're all caught up</p>
  * @mutate src/pages/home/HomeDashboard.tsx | <GroupSection title={t("home.comingUp")}> | <GroupSection title="Coming up">
- * @mutate src/components/messages/chatView/ChatTimeline.tsx | {composerLocked ? t("msg.noneYet") : t("msg.sayHello")} | {composerLocked ? "No messages yet." : "Say hello."}
+ * @mutate src/components/messages/chatView/ChatTimeline.tsx | {composerLocked ? t("msg.noneYet") : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : t("msg.sayHello")} | {composerLocked ? "No messages yet." : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : "Say hello."}
  * @mutate src/pages/messages/useMessageSections.tsx | label={t("msg.filterAria")} | label="Filter messages"
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <dt className="font-bold text-foreground">{t("offer.youPayIfYes")}</dt> | <dt className="font-bold text-foreground">You pay if the seller says yes</dt>
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |           {t("free.takeBack")}\n |           Take back my ask\n
@@ -144,6 +144,9 @@ const CONVERTED = [
   "src/components/shops/PublicShopView.tsx",
   // Area 07 pass 2: the shop owner's dashboard, its Products and its settings (the option words themselves come from
   // orders.ts / handover.ts, which PR #4702 rewrites; ShopHandoverModePicker also holds the buyer's HandoverModeNote).
+  // Social pages (12-03, L2): the edit section's boxes and the shop page's "Find us on" row (shb.social.*).
+  "src/components/shops/ShopSocialPagesFields.tsx",
+  "src/components/shops/ShopSocialRow.tsx",
   "src/components/shops/ShopDashboardView.tsx",
   "src/components/shops/ShopDashboardProducts.tsx",
   // Polish 12-02 (audit 12-01 #190 slice): the Shops page titles. (ShopItemsList keeps its pinned "Loading items"
@@ -185,6 +188,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
+  // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.
+  "src/components/shops/ShopSocialRow.tsx": ["ShopSocialRow.openInApp"],
   // The keyboard key name the price box listens for; never shown.
   "src/components/declutter/DeclutterBunchRow.tsx": ["Enter"],
   // Placeholder values postProblems feeds formProblem while the AI is still writing; never shown.

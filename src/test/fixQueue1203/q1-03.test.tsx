@@ -161,7 +161,11 @@ describe("Q1-03", () => {
     expect(within(sheet).getByText("Give it to Ann G.?")).toBeTruthy();
     expect(sheet.textContent).toMatch(/Everyone else who asked is told it went to someone else/);
     fireEvent.click(within(sheet).getByRole("button", { name: "Not yet" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // The sheet closed and the row's Pick is reachable again (a modal sheet hides it from the role query).
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Pick" })).toBeTruthy();
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
     expect(st.picked).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Pick" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Give it to Ann G." }));

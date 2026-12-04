@@ -32,7 +32,7 @@ describe("DEC-138 FTU-0677 DEC-136 DEC-248 DEC-295: the new words, English and S
   it("DEC-138 FTU-0677 DEC-136 DEC-248 DEC-295: each string says the fix and reads plain", () => {
     // DEC-138 / FTU-0677: a gift is good in Declutter too.
     expect(enAccount["gc.goodToward"]).toBe("Good toward a job or a Declutter buy on Louisiana Helpr.");
-    expect(enAccount["gc.intro"]).toMatch(/^Send someone credit toward a job or a Declutter buy on Louisiana Helpr\. /);
+    expect(enAccount["gc.intro"]).toMatch(/^Send someone a gift card for a job or a Declutter buy on Louisiana Helpr\. /);
     expect(esAccount["gc.goodToward"]).toMatch(/Declutter/);
     expect(esAccount["gc.intro"]).toMatch(/Declutter/);
     expect(enAccount["gc.shopDeclutter"]).toBe("Shop Declutter");

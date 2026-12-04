@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
+import { ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,7 +22,9 @@ function formatLongDate(d: Date): string {
 import { CARD_COST_NOT_REFUNDED } from "@/lib/refundWords";
 import { cancelledStatusWord } from "@/lib/expiredListing";
 import { jobRefundLines, refundedReceiptNote, spentRows } from "@/lib/posterSpend";
-import { usePosterSpendData } from "@/components/profile/earningsTab/usePosterSpendData";
+import { usePosterSpendData, type SpentJobRow } from "@/components/profile/earningsTab/usePosterSpendData";
+import type { PosterGiftRow } from "@/lib/posterSpend";
+import { posterPaidDollars } from "@/lib/posterJobCost";
 import { rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFeesOwed } from "@/components/money/payoutProblems";
@@ -160,6 +163,43 @@ export function orderReceipts(
     });
 }
 
+/** FTU-1364: a job a gift card paid for in full charged the card nothing, so spentRows (card money) leaves it out. */
+const GIFT_PAID_STATUSES: readonly string[] = ["escrow", "payout_pending", "released"];
+
+/**
+ * FTU-1364: the receipts for jobs a gift card covered in full. The job page offers "See your receipt" on every
+ * released job, and Receipts said "No card receipt for this job yet." for these. Each shows $0.00 on the card, and
+ * opens to "Paid with gift card" and the gift's part (capped at what the job cost, as redeem_gift_card caps it).
+ * Jobs already on the list (a card charge too) are left alone.
+ */
+export function giftPaidJobReceipts(
+  jobs: readonly SpentJobRow[],
+  gifts: readonly PosterGiftRow[],
+  have: ReadonlySet<string>,
+): Receipt[] {
+  const giftByJob = new Map<string, number>();
+  for (const g of gifts) if (g.job_id) giftByJob.set(g.job_id, (giftByJob.get(g.job_id) ?? 0) + (Number(g.amount) || 0));
+  const out: Receipt[] = [];
+  for (const job of jobs) {
+    const key = `job-${job.id}`;
+    const gift = giftByJob.get(job.id) ?? 0;
+    if (gift <= 0 || have.has(key) || !GIFT_PAID_STATUSES.includes(job.payment_status ?? "")) continue;
+    const giftCents = Math.min(Math.round(gift * 100), Math.round(posterPaidDollars(job) * 100));
+    if (giftCents <= 0) continue;
+    out.push({
+      key,
+      title: receiptTitle(job.title ?? tr("mny.s.job")),
+      ms: spentRowMs({ job, tip: null, cents: 0, tipCents: 0, tipGivenCents: 0, refundedCents: 0, adminRefunded: false, refundedInFull: false }),
+      cents: 0,
+      note: "",
+      lines: [{ label: "Paid with gift card", cents: giftCents }],
+      amountCaption: "On your card",
+      detailLink: { to: `/jobs/${job.id}`, label: "See the job" },
+    });
+  }
+  return out;
+}
+
 /** The item titles of each order this member bought (the order card's read; lines the buyer sees). */
 function titlesByOrder(lines: readonly { order_id: string | null; item_title: string; my_side: string }[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -250,6 +290,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
       });
     }
   }
+  if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
   receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null));
   receipts.sort((a, b) => b.ms - a.ms);
 
@@ -274,7 +315,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
         ) : (
           <>
           {jobParam && !receipts.some((r) => r.key === `job-${jobParam}`) && (
-            <p data-receipt-job-missing="" className="text-ds-13 px-1" style={quiet}>{t("mny.rc.noJob")}</p>
+            <p data-receipt-job-missing="" className="text-ds-13 px-1" style={quiet}>{t("mny.rc.noJobUnpaid")}</p>
           )}
           <ul data-receipts="" className={`${card} px-4 divide-y`} style={{ borderColor: "hsl(var(--border))" }}>
             {receipts.map((r) => {
@@ -295,7 +336,10 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
               return (
                 <li key={r.key} className="py-3" ref={shown && r.key === `job-${jobParam}` ? scrollOnce : undefined}>
                   <ListRow className="-mx-2 w-[calc(100%+1rem)] gap-3 px-2 py-0" aria-expanded={shown}
-                    onClick={() => setOpen(shown ? null : r.key)} data-receipt-toggle="">
+                    onClick={() => setOpen(shown ? null : r.key)} data-receipt-toggle=""
+                    /* V-380: rows read as plain text, so nobody knew they open. A chevron after the price says it,
+                       and turns down while the receipt is open. */
+                    trailing={<ChevronRight aria-hidden data-receipt-chevron="" className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${shown ? "rotate-90" : ""}`} />}>
                     {row}
                   </ListRow>
                   {shown && (

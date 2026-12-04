@@ -95,7 +95,7 @@ describe("DashboardRouteSkeleton mirrors the Home dashboard (Q2214)", () => {
     expect(skeleton).toContain('<div className="liquid-glass p-card flex flex-col gap-1.5" data-skeleton-part="next-up" style={{ minHeight: HOME_NEEDS_YOU_MIN_PX }}>');
     expect(skeleton).toMatch(/data-skeleton-part="next-up"[^>]*>[\s\S]*?<Skeleton className="h-11 w-36 mt-2 rounded-full" \/>/);
     // The section chips (owner 11-08; area 02 #20 two-column grid, 11-18): 44px pills (Button size sm is h-11).
-    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-2 gap-2">');
+    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">');
     expect(skeleton).toContain('<div className="grid grid-cols-2 gap-2" data-skeleton-part="tiles">');
     expect(skeleton).toMatch(/<Skeleton key=\{i\} className="h-11 w-full rounded-full" \/>/);
     // Board 7: Coming up sits ABOVE the sections in both.

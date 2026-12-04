@@ -15,5 +15,17 @@ export type GiftCardRow = {
   expires_at: string | null;
   created_at: string;
   redeemed_at: string | null;
+  /** FTU-1383: set on the leftover row a partial use splits off; the original is marked redeemed. */
+  parent_credit_id?: string | null;
+  /** FTU-1383: a row a cancelled job or Declutter order put back (not a split leftover). */
+  restored_from_job_id?: string | null;
+  restored_from_declutter_order_id?: string | null;
+  /** FTU-1383: set on a split child when the parent was lowered to what it paid. */
+  split_for_job_id?: string | null;
+  split_for_shop_order_id?: string | null;
+  split_for_declutter_order_id?: string | null;
+  /** FTU-1350: what the sender picked on the form (gift_cards.occasion / design_id), so the recipient sees it too. */
+  occasion?: string | null;
+  design_id?: string | null;
   donor?: { full_name: string | null } | null;
 };

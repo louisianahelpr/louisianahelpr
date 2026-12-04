@@ -621,7 +621,7 @@ serve(async (req) => {
       console.warn(`[release-payout] Connect account ${helper.stripe_account_id} is unusable under this key (job ${job.id}): ${err?.message ?? ""}`);
       return jsonResponse(
         {
-          error: "The Helpr's payout account can't be used and must be set up again in Payment settings. Nothing was moved.",
+          error: "The Helpr's payout account can't be used and must be set up again in You › Money. Nothing was moved.",
           code: "connect_account_unusable",
         },
         409,

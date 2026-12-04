@@ -7,15 +7,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
 import { cardHoldSentence, readCardHoldLine, type CardHoldLine } from "@/lib/cardHoldRead";
 import { Button } from "@/components/ui/button";
-import {
-  Share2,
-  RotateCcw,
-  AlertTriangle,
-  Loader2,
-} from "lucide-react";
+import { Share2, RotateCcw } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
-import { InlineSuccessCheck } from "@/components/feedback/SuccessMoment";
+import { PaymentStateMark } from "./PaymentStateMark";
 import AuthShell from "@/components/auth/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
@@ -36,6 +31,8 @@ import { shareNative } from "@/lib/nativeShare";
 import { PaymentLifecycleSteps, lifecycleStepFor } from "@/components/postjob/PaymentLifecycleSteps";
 import { fetchJobOfferTargets } from "@/lib/jobOfferTargets";
 import {
+  bankPendingBody,
+  notHeldBody,
   paymentHeading,
   paymentPageTitle,
   unknownPaymentBody,
@@ -45,6 +42,9 @@ import {
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useTellPendingSetupLink } from "./useTellPendingSetupLink";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 
 /**
  * TRUTHFULNESS CONTRACT FOR THIS SCREEN
@@ -68,6 +68,9 @@ import { optionalLazy } from "@/lib/optionalLazy";
  *               and the page must not imply the money was taken OR that it
  *               wasn't. It says plainly that it can't confirm, tells the user
  *               not to pay twice, and points at My Posts + support.
+ *   bank_pending — 'unpaid' with the PaymentIntent stored (jobAwaitsBankPayment):
+ *               a bank payment the poster finished, still settling. Says so;
+ *               claims no money held (fix queue 12-03 JOB-097).
  *   checking  — the lookup is still in flight.
  *   not_yours — the signed-in account did not post this job (owner bug,
  *               2026-10-05: an admin account was shown another account's
@@ -243,6 +246,13 @@ const PaymentSuccess = () => {
     }
   };
 
+  // FTU-0268: a payment that didn't go through is retried from Post a job, where the draft card is. Posts never
+  // shows a job that isn't paid (neverPaidStatuses.ts), so "See your posted jobs" was a dead end here.
+  const handleTryPaymentAgain = () => {
+    void hapticLight();
+    navigate("/post-job");
+  };
+
   const handleRetryConfirm = useCallback(() => {
     void hapticLight();
     setConfirmAttempt((n) => n + 1);
@@ -319,7 +329,7 @@ const PaymentSuccess = () => {
         }
         const { data, error } = await supabase
           .from("jobs")
-          .select("budget, category, payment_status, customer_id, status")
+          .select("budget, category, payment_status, customer_id, status, stripe_payment_intent_id")
           .eq("id", resolvedJobId)
           .maybeSingle();
         if (cancelled) return;
@@ -376,6 +386,12 @@ const PaymentSuccess = () => {
           setConfirmState("not_held");
           return;
         }
+        // JOB-097 (FTU-0267): a bank (ACH) Checkout completes with the job still 'unpaid' and its PaymentIntent
+        // stored; the bank settles in up to 4 business days. Not a webhook race, so stop polling and say so.
+        if (jobAwaitsBankPayment(data)) {
+          setConfirmState("bank_pending");
+          return;
+        }
         // 'unpaid' / null → the webhook hasn't landed yet. Keep polling.
       }
       if (cancelled) return;
@@ -411,28 +427,7 @@ const PaymentSuccess = () => {
     // Audit 11-21 (L30): at 1440 the card sat on soft grey blobs while the phone page is white. A plain white page.
     <AuthShell hideBack hideHeader centerColumn maxWidth="md">
       <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
-        {/* The badge is a claim too — it only draws its checkmark when the
-            payment is confirmed held. Every other state gets an honest mark
-            (spinner while checking, alert once we know we don't know). */}
-        <div className="flex justify-center">
-          {isHeld ? (
-            <InlineSuccessCheck size={88} />
-          ) : confirmState === "checking" ? (
-            <Loader2
-              className="w-11 h-11 animate-spin"
-              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-              aria-hidden="true"
-            />
-          ) : (
-            // Olive, not rust (spec v2 §1.1: rust is money only). The words say
-            // what went wrong; the mark only says "look here".
-            <AlertTriangle
-              className="w-11 h-11"
-              style={{ color: "hsl(var(--bark))" }}
-              aria-hidden="true"
-            />
-          )}
-        </div>
+        <PaymentStateMark isHeld={isHeld} confirmState={confirmState} />
 
         <div className="space-y-2">
           {/* mt-2: the space-y-2 gap the hidden eyebrow span gave it, which
@@ -463,10 +458,9 @@ const PaymentSuccess = () => {
             ) : confirmState === "checking" ? (
               <>Hang tight — we're checking this payment against our records.</>
             ) : confirmState === "not_held" ? (
-              <>
-                This job isn't funded, so no money is being held for it. You can start payment
-                again from your posted jobs, or contact support if you think this is wrong.
-              </>
+              notHeldBody()
+            ) : confirmState === "bank_pending" ? (
+              bankPendingBody()
             ) : confirmState === "not_yours" ? (
               <>
                 You're signed in to an account that didn't post this job, so its payment isn't shown
@@ -545,10 +539,11 @@ const PaymentSuccess = () => {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={handleViewApplicants}
+                onClick={confirmState === "not_held" ? handleTryPaymentAgain : handleViewApplicants}
                 className="w-full rounded-full"
               >
-                See your posted jobs
+                {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}
+                {confirmState === "not_held" ? t("postJob.ret.tryAgain") : "See your posted jobs"}
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}
@@ -563,7 +558,7 @@ const PaymentSuccess = () => {
                   See your Declutter orders
                 </Button>
               )}
-              {resolvedJobId && (
+              {resolvedJobId && confirmState !== "not_held" && confirmState !== "bank_pending" && (
                 <Button
                   type="button"
                   variant="outline"
@@ -575,7 +570,7 @@ const PaymentSuccess = () => {
                   {confirmState === "checking" ? "Checking…" : "Try again"}
                 </Button>
               )}
-              {confirmState !== "checking" && <ContactSupportButton />}
+              {confirmState !== "checking" && confirmState !== "bank_pending" && <ContactSupportButton />}
             </>
           )}
           {/* "You might need" (affiliate list): after the job is posted and paid,

@@ -254,7 +254,7 @@ describe("the photo-first Declutter item page", () => {
 
   // Owner 11-11 F229: a protection line under a paid price, naming porch pickup only where the listing offers it.
   // Owner 11-20 #5: the words sit behind "Buyer protection" in the one meta row, opened by a tap.
-  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
+  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")} | {t("ip.protectedPorch")}
   it("F229: a paid listing says what protects the buyer; porch only where it is offered; none on a free item", async () => {
@@ -404,7 +404,7 @@ describe("the photo-first Declutter item page", () => {
   // App audit 11-23 DB3: an offers-off listing said "The seller isn't taking offers" in the panel, then "Want to make a
   // deal? Make an offer." under Questions. An offers-off listing never mentions offers (AUD31-68).
   // @mutate src/components/declutter/DeclutterQuestions.tsx | {free \|\| !offers ? null : onMakeOffer | {free ? null : onMakeOffer
-  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={it.accepts_offers !== false} listingDown= |  listingDown=
+  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={it.accepts_offers !== false && it.status === "live"} listingDown= |  listingDown=
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
@@ -414,7 +414,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // AUD31-15: the hint's "Make an offer" was plain words; it opens the offer box, as the panel's own button does.
-  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (askSignal === 0 \|\| offersOff) return; |     return;
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (askSignal === 0 \|\| offersOff \|\| item.status !== "live" \|\| underAge) return; |     return;
   // @mutate src/components/declutter/DeclutterItemView.tsx | onMakeOffer={() => setOfferAsk((n) => n + 1)} | onMakeOffer={() => undefined}
   it("the Questions hint's Make an offer opens the offer box", async () => {
     state.item = { ...ITEM };

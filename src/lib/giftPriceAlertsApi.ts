@@ -19,8 +19,9 @@ export const ALERT_MAX_ITEMS = 60;
 export interface AlertItemIn { href: string; name: string; guide?: string }
 
 /**
- * The saved gifts that can be watched: ideas from our guides (an https shop link), each link once, at most 60. An idea
- * the person typed in has no link, so there is nothing to watch for it.
+ * The saved gifts that can be watched: ideas from our guides (an https shop link and a `guide`), each link once, at most
+ * 60. An idea the person typed in has no link, and a link pasted from another shop has no guide: the email only names
+ * gifts found in the guides' price feed, so neither can ever alert and neither is sent (FTU-1025).
  */
 export function alertItemsFromPlan(plan: GiftPlan): AlertItemIn[] {
   const seen = new Set<string>();
@@ -28,12 +29,19 @@ export function alertItemsFromPlan(plan: GiftPlan): AlertItemIn[] {
   for (const p of plan.people) {
     for (const i of p.ideas) {
       if (out.length >= ALERT_MAX_ITEMS) return out;
-      if (!i.href || !/^https:\/\//.test(i.href) || seen.has(i.href) || !i.name.trim()) continue;
+      if (!i.href || !/^https:\/\//.test(i.href) || !i.guide || seen.has(i.href) || !i.name.trim()) continue;
       seen.add(i.href);
-      out.push({ href: i.href, name: i.name.trim().slice(0, 120), ...(i.guide ? { guide: i.guide } : {}) });
+      out.push({ href: i.href, name: i.name.trim().slice(0, 120), guide: i.guide });
     }
   }
   return out;
+}
+
+/** How many saved links came from other shops (no guide), so the card can say they aren't watched (FTU-1025). */
+export function pastedLinkCount(plan: GiftPlan): number {
+  let n = 0;
+  for (const p of plan.people) for (const i of p.ideas) if (i.href && /^https:\/\//.test(i.href) && !i.guide) n++;
+  return n;
 }
 
 /** A plain check before sending (the server checks again). */
@@ -130,6 +138,7 @@ export const ALERT_WORDS = {
   sending: "Turning on...",
   none: "Save a gift from one of our guides and you can get an email when its price drops.",
   on: (email: string, n: number) => `Alerts are on for ${email} (${n} ${n === 1 ? "gift" : "gifts"}).`,
+  pastedNotWatched: "Gifts you pasted from other shops aren't watched.",
   update: "Update my alerts",
   changed: "You've saved more gifts since. Update your alerts to watch them too.",
   needConsent: PRICE_ALERT_RPC_ERROR_COPY.gift_price_alert_subscribe.no_consent,

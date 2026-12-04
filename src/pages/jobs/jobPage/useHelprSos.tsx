@@ -11,7 +11,7 @@ import type { RowAction } from "./JobPageActionRow";
  * options (never a peer of Message, Q2592), while SOS is offered (on site, not done). Guard: src/pages/jobs/jobPage/JobPage.test.tsx ("SOS in More options").
  */
 export function useHelprSos(
-  job: { id: string; helper_arrived_at?: string | null; helper_completed_at?: string | null; poster_completed_at?: string | null } | null | undefined,
+  job: { id: string; helper_on_the_way_at?: string | null; helper_arrived_at?: string | null; helper_completed_at?: string | null; poster_completed_at?: string | null } | null | undefined,
   isHired: boolean,
 ): { action: RowAction | null; sheet: ReactNode } {
   const { t } = useLanguage();

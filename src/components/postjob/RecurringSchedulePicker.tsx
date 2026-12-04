@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { formatPriceExact } from "@/lib/format";
 import { formatJobDate } from "@/lib/dateUtils";
+import { useLanguage } from "@/lib/i18n/language";
 import {
   MAX_RECURRENCE_WEEKS,
   WEEKDAY_LABELS,
@@ -54,6 +55,7 @@ const SPLIT_OPTIONS: SegmentedOption<"one" | "split">[] = [
 export function RecurringSchedulePicker({
   days, setDays, weeks, setWeeks, startDate, budget, splitOk, setSplitOk,
 }: RecurringSchedulePickerProps) {
+  const { t: tr } = useLanguage();
   const toggle = (d: number) =>
     setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort((a, b) => a - b));
 
@@ -67,6 +69,10 @@ export function RecurringSchedulePicker({
         <Repeat className="w-4 h-4 text-primary" />
         <span className="text-ds-13 font-semibold text-foreground">Repeats</span>
       </div>
+      {/* FTU-0285: turning Repeats on relabels the date at the top of the step "Start date", out of view here. */}
+      {startDate && (
+        <p data-testid="series-starts" className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.rep.starts", { date: formatJobDate(startDate) })}</p>
+      )}
 
       <div className="space-y-2.5">
         <Label>Which days?</Label>
@@ -213,21 +219,17 @@ export function RecurringSchedulePicker({
           "your schedule is broken" when the real answer is "we need the date
           first".
 
-          WHERE that field is: directly BELOW this picker, labelled "Date
-          needed", inside the Logistics section (LogisticsSection.tsx — the
-          picker renders at :328, the date field at :363). The copy said "up in
-          Schedule", which was wrong twice: the form's sections are Details /
-          Logistics / Budget, so there is no Schedule to look up to, and the
-          field is under this sentence rather than above it. A poster told to
-          scroll up to a section that does not exist has been sent looking for
-          something they will not find. */}
+          WHERE that field is (JOB-070, owner 11-20): this picker sits in the
+          "More options" fold at the foot of When and where, and the date is at
+          the TOP of the same step, so the line points up, to "the top of this
+          step". It said "just below" from before the fold moved. */}
       {days.length === 0 ? (
         <p className="text-ds-11 text-muted-foreground">
           Pick at least one day to see the schedule.
         </p>
       ) : dates.length === 0 ? (
         <p className="text-ds-11 text-muted-foreground">
-          Set &ldquo;Start date&rdquo; just below and we&apos;ll show every visit.
+          {tr("postJob.rep.pickStart")}
         </p>
       ) : (
         <div className="rounded-ds-md bg-primary/5 border border-primary/15 px-3 py-2.5 space-y-1">

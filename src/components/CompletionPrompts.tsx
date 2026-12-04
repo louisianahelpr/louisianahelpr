@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -335,6 +335,12 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     }
   };
 
+  // FTU-0094: one stable onClose. ActivityDialogs passes a new inline onDone on every render, so onDone is read
+  // through a ref; closeNps never changes and NpsPrompt does not re-check eligibility or re-log nps_prompt_shown.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const closeNps = useCallback(() => { setStep(null); onDoneRef.current(); }, []);
+
   if (!step) return null;
 
   return (
@@ -474,7 +480,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           Either way the dialog stack closes correctly. */}
       {step === "nps" && (
         <Suspense fallback={null}>
-          <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
+          <NpsPrompt userId={userId} onClose={closeNps} />
         </Suspense>
       )}
       {checkoutPage.sheet}

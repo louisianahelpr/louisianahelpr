@@ -16,7 +16,7 @@
  * seed exclusion in EVERY `FOR r IN SELECT ...` candidate query of the handover sweep, so a new step added
  * without it fails here.
  *
- * @mutate supabase/migrations/20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql |        AND o2.is_seed IS NOT TRUE\n     ORDER BY d.slot_start LIMIT 500 |      ORDER BY d.slot_start LIMIT 500
+ * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |        AND o2.is_seed IS NOT TRUE\n     ORDER BY d.slot_start LIMIT 500 |      ORDER BY d.slot_start LIMIT 500
  * @mutate supabase/migrations/20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql |        AND j.is_seed IS NOT TRUE |        AND true
  */
 import { describe, it, expect } from "vitest";

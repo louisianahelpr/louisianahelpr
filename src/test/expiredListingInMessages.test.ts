@@ -28,7 +28,7 @@ import { blankComments } from "./helpers/blankNonCode";
 // @mutate src/pages/messages/messagesData/loadConversations.ts | select("id, title, status, customer_id, helper_id, cancelled_by, cancellation_reason, photos").in("id", jobIds) | select("id, title, status, customer_id, helper_id, photos").in("id", jobIds)
 // @mutate src/components/messages/jobStatusAnnouncement.ts |   { matches: /\bno longer open\b/i, jobStatus: "cancelled", closesAt: (at) => at, expired: true }, |
 // @mutate src/components/messages/chatView/chatViewHelpers.ts |     { kind: "cancelled", matches: /\bcancell?ed\b\|\bno longer open\b/i }, |     { kind: "cancelled", matches: /\bcancell?ed\b/i },
-// @mutate src/components/messages/chatView/ChatComposer.tsx | {(expiredCopyFor(activeConvo) ?? threadClosedCopy(activeConvo.jobStatus)).notice} | {threadClosedCopy(activeConvo.jobStatus).notice}
+// @mutate src/components/messages/chatView/ChatComposer.tsx | : (expiredCopyFor(activeConvo) ?? threadClosedCopy(activeConvo.jobStatus)).notice} | : threadClosedCopy(activeConvo.jobStatus).notice}
 
 const REPO = resolve(__dirname, "../..");
 const code = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8"));

@@ -93,7 +93,8 @@ vi.mock("@/components/declutter/DeclutterManageListing", () => ({ SellerListingP
 vi.mock("@/components/declutter/DeclutterSellerCard", () => ({ DeclutterSellerCard: () => <div data-seller-card-stub="" /> }));
 vi.mock("@/components/declutter/DeliveryPriceList", () => ({ DeliveryPriceList: () => null }));
 
-import ItemView, { seedItemFromBrowse, seedPhotosFromBrowse } from "@/components/declutter/DeclutterItemView";
+import ItemView from "@/components/declutter/DeclutterItemView";
+import { seedItemFromBrowse, seedPhotosFromBrowse } from "@/components/declutter/itemSeedFromBrowse";
 import { DeclutterGuestSeller } from "@/components/declutter/DeclutterGuest";
 
 const ID = "11136d8c-5248-49ec-b944-77728e6701ea";
@@ -200,7 +201,11 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     st.photosFail = false;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(st.photoReads).toBe(before + 1));
-    await waitFor(() => expect(screen.queryByText("The photos didn't load.")).toBeNull());
+    // The photo itself arriving is what the wait is for; the error line is gone with it.
+    await waitFor(() => {
+      expect(document.querySelector("[data-gallery-track]")).not.toBeNull();
+      expect(screen.queryByText("The photos didn't load.")).toBeNull();
+    });
   });
 
   it("DEC-050: the seller's own draft, waiting-approval, reserved and sold pages each have a next step; sold shows what it sold for", async () => {

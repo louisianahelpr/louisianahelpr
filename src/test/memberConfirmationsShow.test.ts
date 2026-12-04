@@ -32,7 +32,7 @@ const MEMBER_ROOTS = [
 ];
 /** Calls that carry an `action` (the toast is the way to what was done), so toastPolicy lets them render. Exact. */
 const ACTIONABLE: Record<string, number> = {
-  "src/components/declutter/DeclutterDeliveryViews.tsx": 1,
+  "src/components/declutter/DeliverOpenTaskRow.tsx": 1,
 };
 
 function suppressedCalls(): { files: number; hits: Record<string, number> } {

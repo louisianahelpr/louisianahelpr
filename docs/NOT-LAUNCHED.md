@@ -143,7 +143,7 @@ The owner confirmed on 2026-11-07 that every [~] item was already reviewed, so t
 unbuilt work at its 2026-10-30 triage. It is kept here so the feature is not lost; none of it counts as open work.
 Whether any of it was built after 2026-10-30 was not checked.
 
-- [ ] **Q1972 LOW Tell crew members when a crew job's bank payment fails.** Left at triage: notify the confirmed crew when the un-fund path runs.
+- [x] **Q1972 LOW Tell crew members when a crew job's bank payment fails.** Left at triage: notify the confirmed crew when the un-fund path runs. **DONE 2026-12-03 (fix queue Q1-09, JOB-499):** the un-fund path (supabase/functions/stripe-webhook/handlers/paymentIntentPaymentFailed.ts) tells every confirmed crew member and the poster reads "We've let your crew know."; migration 20261203202032_failed_bank_cancel_tells_unaccepted.sql makes cancel_job_after_failed_bank_payment also tell each hired-but-unconfirmed crew member, an unconfirmed single Helpr and a pending direct offeree ("This job was cancelled; nothing is owed."), once each. GUARD: src/test/fixQueue1203/q1-09.edge.test.ts, src/test/fixQueue1203/q1-09-unaccepted.test.ts; PGlite src/test/pglite/failedBankCancelTellsUnaccepted.pglite.mjs (80/80; 9 FAIL on 20261103010231).
 - [ ] **Q2004 MEDIUM Before/after photo highlights on finished jobs and Helpr profiles (D6).** Left at triage: build the highlights (both parties' OK; the share clause landed 10-21).
 - [ ] **Q2009 MEDIUM Smart search (D8).** Left at triage: suggested categories and type-ahead.
 - [ ] **Q2022 MEDIUM Calmer visual system (U1).** Left at triage: the owner's pop-up on one calmer look (one accent, fewer gradients/shadows) and a guard that can fail.

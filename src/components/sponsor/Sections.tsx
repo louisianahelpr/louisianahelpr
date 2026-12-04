@@ -11,6 +11,7 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
+import { prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
@@ -405,36 +406,9 @@ export function lineupCount(day: number): number {
   return new Set(partners.map((p) => p.brand)).size;
 }
 
-/**
- * Design audit r2 #19 (presentation only; the lineup data is the owner's, src/content/sponsorPage.ts): a prize that
- * starts with its brand's name ("GentleStyle Brush" under GentleStyle) drops the repeated brand, and a prize that is
- * only the brand's name is not shown twice.
- */
-export function prizeWithoutBrand(brand: string, prize: string): string {
-  const b = brand.trim();
-  const p = prize.trim();
-  if (p.toLowerCase() === b.toLowerCase()) return "";
-  if (p.toLowerCase().startsWith(`${b.toLowerCase()} `)) {
-    const rest = p.slice(b.length).replace(/^[\s:–—-]+/, "");
-    return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "";
-  }
-  return p;
-}
-
-/**
- * Holiday audit D H1 (11-20, salvaged 11-23): a prize with alcohol in it says so where it is listed. Louisiana law
- * (La. R.S. 14:93.12, 26:90) forbids giving alcohol to anyone under 21; owner 2026-11-17: an alcohol prize goes to a
- * winner 21+ with ID at pickup, and the Facebook captions say the same. The rules themselves live only on Facebook
- * (owner 2026-11-21), so this note on the prize line is the site's one mention. Derived from the prize text (the
- * tracker carries no alcohol flag), added here, not in lineup.days, so the lineup stays exactly the owner's tracker
- * (check-25days-lineup.mjs). A flavour or accessory ("bourbon honey", "wine tumbler", "rum cake") is not alcohol.
- */
-const ALCOHOL_WORDS =
-  /\b(cocktails?|wines?|beers?|bourbon|whiske?y|vodka|rum|tequila|gin|liquor|liqueur|champagne|prosecco|mimosas?|margaritas?|sangria|moonshine|sake|lager|ipa|hard seltzer|hard cider|alcohol(ic)?)\b(?!\s+(honey|vanilla|sauce|glaze|cakes?|balls|pecans?|pralines?|fudge|candles?|scent|soap|salt|sugar|syrup|glass(es)?|tumblers?|opener|rack|tote|bag|stopper|charms?|napkins?|dress|ring|shaker|cups?|koozies?|flavou?red))/i;
-const ALCOHOL_NOTE = "(alcohol 21+ with ID)";
-export function withAlcoholNote(prize: string): string {
-  return ALCOHOL_WORDS.test(prize) && !/\b21\+/.test(prize) ? `${prize} ${ALCOHOL_NOTE}` : prize;
-}
+// prizeWithoutBrand and withAlcoholNote live in src/lib/sponsor/prizeText.ts (pure text, moved out of this god
+// component 12-03); re-exported here for the lineup's existing readers.
+export { prizeWithoutBrand, withAlcoholNote };
 
 export type PublicPartner = { brand: string; prizes: string[]; page: string | null };
 

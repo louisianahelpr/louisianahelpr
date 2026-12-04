@@ -568,6 +568,11 @@ export interface AdminProblemDetail {
   other_side_note?: string | null;
   other_side_photo_paths?: string[] | null;
   refund_offer_cents?: number | null;
+  /**
+   * DEC-155 (Q1-06 review, 20261203201746): the porch photo from a missed pickup. The seller's missed-pickup report
+   * clears set_out_photo_path for the rebooked pickup and keeps the old photo here as evidence. Absent before.
+   */
+  missed_set_out_photo_path?: string | null;
 }
 export interface AdminProblem {
   id: string;

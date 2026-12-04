@@ -116,7 +116,7 @@ describe("area 02 #3: /search speaks Spanish", () => {
   it("the start screen and the Save pill", async () => {
     await spanish();
     render(wrap(<><SearchStart userId={null} declutterOn signedIn={false} /><SaveSearchButton userId="u1" draft={{ section: "jobs", query: "x", category: null, minDollars: null, maxDollars: null, radiusMiles: null }} /></>));
-    expect(await screen.findByText("Busque en todas las secciones a la vez.")).toBeInTheDocument();
+    expect(await screen.findByText("Encuentre trabajos y artículos a la venta en Louisiana.")).toBeInTheDocument();
     expect(await screen.findByText("Ver por categoría")).toBeInTheDocument();
     expect(screen.getByText("Guardar esta búsqueda")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Browse by category|Save this search|Search every section/);
@@ -168,7 +168,7 @@ describe("area 02 #4: the Declutter to-dos speak Spanish", () => {
  * #16: the rail's badge uses the shared 99+ cap.
  * @mutate src/components/DesktopSidebarNav.tsx |                     {formatUnreadBadge(count)}\n |                     {count > 9 ? "9+" : count}\n
  * #20: the section chips are a two-column grid.
- * @mutate src/pages/home/HomeDashboard.tsx | <div data-section-chips="" className="grid grid-cols-2 gap-2"> | <div data-section-chips="" className="flex flex-wrap gap-2">
+ * @mutate src/pages/home/HomeDashboard.tsx | <div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1"> | <div data-section-chips="" className="flex flex-wrap gap-2">
  * #23: the money tiles carry a chevron.
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | {!disabled && <ChevronRight data-money-chevron | {false && <ChevronRight data-money-chevron
  */
@@ -192,7 +192,7 @@ describe("area 02 Mediums and Lows", () => {
     expect(home).toMatch(/<Link to="\/search" data-testid="home-desktop-search"/);
     expect(home).toContain("{summary.todos.slice(listed.length).map((td, i, arr) => (");
     expect(home).toContain('<GroupSection title={t("home.todo")} count={rest}>');
-    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-2 gap-2">');
+    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">');
     const rail = blankComments(readFileSync("src/components/DesktopSidebarNav.tsx", "utf8"));
     expect(rail).toContain("{formatUnreadBadge(count)}");
     expect(rail).not.toContain('{count > 9 ? "9+" : count}');

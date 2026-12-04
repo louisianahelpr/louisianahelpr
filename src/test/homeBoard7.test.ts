@@ -86,7 +86,7 @@ describe("Home matches board 7", () => {
     expect(src.indexOf('data-testid="next-up"')).toBeGreaterThan(main);
     // Coming up on desktop: day · time · title · "<Section> · <your side>" columns.
     const table = src.slice(src.indexOf("if (isWebDesktop) {"), src.indexOf("data-coming-up-table-row") + 1100);
-    expect(table).toContain("grid-cols-[6.5rem_4.5rem_minmax(0,1fr)_auto]");
+    expect(table).toContain("grid-cols-[auto_minmax(0,1fr)_auto]"); // V-080 (fix queue 12-03): day and time share one column
     expect(table).toMatch(/\{sectionLabel\(d\)\} · \{t\(`home\.role\.\$\{c\.role\}`\)\}/);
     expect(table).not.toMatch(/budget|price|money/);
     // No Next up dots anywhere (owner polish 11-20: the to-dos are a short list).

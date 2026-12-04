@@ -435,7 +435,14 @@ export interface PendingShopItem {
   owner_last_rejection_note: string | null;
   /** S007: a test item, test shop or test owner. Admin screens drop these (withoutTestRows). */
   is_seed: boolean | null;
+  /**
+   * SHO-446 (20261203210504): why it waits, from the same facts shops_publish_item held it on. Null for an older row
+   * the server could not place.
+   */
+  hold_reason: ShopItemHoldReason | null;
 }
+
+export type ShopItemHoldReason = "ai_flag" | "text_flag" | "resent_after_rejection" | "recent_rejection" | "ai_not_run";
 
 export async function fetchPendingShopItems(): Promise<PendingShopItem[]> {
   return (rpcData(await supabase.rpc("shops_admin_pending_items"), (e) => rpcErrorMessage("shops_admin_pending_items", e)) ?? []) as unknown as PendingShopItem[];

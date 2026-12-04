@@ -20,6 +20,9 @@ export const enSections = {
   // Jobs Browse's category chips row (JobCategoryChips): the first chip and F107's Saved chip.
   "section.chipAll": "All",
   "section.chipSaved": "Saved",
+  // FTU-0899: a tenant invite link opened while Homes is still closed to the member (RentalsGate, rentalsUi.tsx).
+  "homes.gate.inviteTitle": "Join your rental",
+  "homes.gate.inviteBody": "Your landlord invited you to Homes, which isn't open on your account yet. When it opens, ask your landlord for a new link. Until then, hire help in Jobs or buy and sell in Declutter.",
 } as const;
 
 addEnglish(enSections);

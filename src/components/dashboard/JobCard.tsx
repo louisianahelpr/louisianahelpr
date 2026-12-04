@@ -83,13 +83,10 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
 
   // Distance pill — uses the viewer's cached session location (lifted in
   // from Dashboard via useUserLocation, which caches at the module level
-  // for 5 minutes) and the job's own point. JOB-153 (12-03): open_jobs_browse
-  // publishes latitude/longitude rounded to 2 places (~0.7 mi), so those are
-  // used when present; the parish centroid only when they are null. Still
-  // approximate either way, so the label keeps its "~". Renders silently as
-  // null when either side is missing.
-  const jobLat = job.latitude;
-  const jobLng = job.longitude;
+  // for 5 minutes) and the job's own point. JOB-153 (12-03): open_jobs_browse publishes latitude/longitude rounded
+  // to 2 places (~0.7 mi), used when present; the parish centroid only when null. Approximate either way, so the
+  // label keeps its "~". Renders silently as null when either side is missing.
+  const { latitude: jobLat, longitude: jobLng } = job;
   const destCentroid =
     userLat != null && userLng != null
       ? jobLat != null && jobLng != null
@@ -189,11 +186,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // cards that moved faded out and in again. A list's cards arrive together,
   // in place of the skeleton that reserved their space.
   // Guard: src/test/listArrivesInOneWave.test.ts.
-  // The poster's average rating used to render here as a star + number.
-  // Removed (owner, 2026-08-27) under the same rule already applied to the
-  // "Verified" cue below: poster attributes belong on the poster's profile
-  // and the job detail view, not on a scanning list card whose job is place /
-  // date / time / price, not who posted it.
+  // The poster's average rating used to render here (removed, owner 2026-08-27, the same rule as the "Verified" cue
+  // below): poster attributes belong on the profile and job detail, not a scanning card (place/date/time/price).
 
   // Warm JobDetailDialog's two head-count queries in the ~80ms gap
   // between touchstart and click on mobile — by the time the dialog's

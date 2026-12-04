@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useSectionTabs } from "@/components/mobileNav/useSectionTabs";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useStartPicks, type StartPick } from "./startPicks";
+import { t, useLanguage } from "@/lib/i18n/language";
+// FTU-0115 / FTU-1575 (12-03): the tour's words in English and Spanish (registers home.tour.* with t()).
+import "@/lib/i18n/enNewMember";
 
 /**
  * THE SHORT TOUR (owner 2026-10-20): four or five coach marks on the REAL chrome (the dock and the top row's
@@ -36,33 +39,33 @@ export function tourSteps(picks: Pick[], declutterOpen: boolean, desktop = false
   const earn = picks.includes("earn");
   const hire = picks.includes("hire");
   const jobs =
-    earn && hire ? "Find work near you, or follow the jobs you post, in Jobs"
-    : earn ? "Find jobs near you and apply here"
-    : hire ? "The jobs you post and the Helprs who apply live in Jobs"
-    : "Find work near you, or follow the jobs you post, in Jobs";
+    earn && hire ? t("home.tour.jobsBoth")
+    : earn ? t("home.tour.jobsEarn")
+    : hire ? t("home.tour.jobsHire")
+    : t("home.tour.jobsBoth");
   const sell = picks.includes("sell");
   const deal = picks.includes("deal");
   const declutter =
-    sell && deal ? "Sell what you don't need and find deals here"
-    : sell ? "Sell what you don't need here"
-    : deal ? "Find deals from your neighbors here"
-    : "Buy and sell with your neighbors here";
+    sell && deal ? t("home.tour.declBoth")
+    : sell ? t("home.tour.declSell")
+    : deal ? t("home.tour.declDeal")
+    : t("home.tour.declAny");
   // A3-I2: someone who came only to earn or to shop still has Create (every
   // account posts; never role-based), but "Post a job" read as if they had
   // picked hiring. With picks and none of them hire/sell, word it for themselves.
   const cameToPost = picks.length === 0 || hire || sell;
   const create = cameToPost
-    ? (sells ? "Post a job or sell an item" : "Post a job")
-    : (sells ? "Need a hand, or selling something? Start here" : "Need a hand yourself? Post a job here");
+    ? (sells ? t("home.tour.createPostSell") : t("home.tour.createPost"))
+    : (sells ? t("home.tour.createHandSell") : t("home.tour.createHand"));
   // The step for the section they came for comes first (owner 11-14: point new members at Jobs or Declutter by their picks).
   const declutterFirst = sells && (sell || deal) && !earn && !hire;
   const sections: { target: Target; text: string }[] = [{ target: "jobs", text: jobs }];
   if (sells) sections[declutterFirst ? "unshift" : "push"]({ target: "declutter", text: declutter });
   return [
-    { target: "home", text: "Home shows what needs you, and what's new near you" },
+    { target: "home", text: t("home.tour.home") },
     ...sections,
     { target: "create", text: create },
-    { target: "messages", text: desktop ? "Chats live here. Money and settings are under You" : "Chats live up here. Money and settings are under your photo" },
+    { target: "messages", text: desktop ? t("home.tour.messagesDesktop") : t("home.tour.messagesPhone") },
   ];
 }
 
@@ -90,6 +93,7 @@ function findTarget(t: Target): HTMLElement | null {
 /** The tour's screens. Loaded only when Help asks for it (./TourReplayHost). */
 export default function ShortTour({ onDone, userId, paused = false }: { onDone: () => void; userId?: string; paused?: boolean }) {
   const picks = useStartPicks(userId);
+  useLanguage(); // tourSteps reads t(): redraw when the language changes
   const desktop = useIsWebDesktop();
   const live = useSectionTabs();
   const declutterOpen = !!live.find((t) => t.path === "/declutter")?.on;
@@ -102,6 +106,7 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
   const step = steps[i];
   const last = i === steps.length - 1;
   const nextRef = useRef<HTMLButtonElement>(null);
+  const { t: tr } = useLanguage();
 
   useLayoutEffect(() => {
     const measure = () => setRect(findTarget(step.target)?.getBoundingClientRect() ?? null);
@@ -118,7 +123,7 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
   if (paused) return null;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Quick tour" data-tour="coach" className="fixed inset-0 z-[70]">
+    <div role="dialog" aria-modal="true" aria-label={tr("home.tour.label")} data-tour="coach" className="fixed inset-0 z-[70]">
       {rect ? (
         <div
           aria-hidden
@@ -132,14 +137,14 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
       <div className="fixed rounded-[20px] bg-card p-4 shadow-[0_4px_18px_rgba(32,30,26,0.06)]" style={pos} data-coach-card={step.target}>
         <p className="text-ds-16 font-bold text-foreground" aria-live="polite">{step.text}</p>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5" aria-label={`Step ${i + 1} of ${steps.length}`} role="img">
+          <div className="flex items-center gap-1.5" aria-label={tr("home.tour.step", { n: i + 1, total: steps.length })} role="img">
             {steps.map((s, n) => (
               <span key={s.target} className="h-1.5 rounded-full transition-all" style={{ width: n === i ? 18 : 6, background: n === i ? "hsl(var(--bark))" : "hsl(var(--muted-foreground) / 0.35)" }} />
             ))}
           </div>
           <div className="flex items-center gap-1">
             {!last && (
-              <Button type="button" variant="ghost" size="sm" onClick={onDone} className="px-3 font-semibold text-muted-foreground">Skip</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={onDone} className="px-3 font-semibold text-muted-foreground">{tr("home.tour.skip")}</Button>
             )}
             <Button
               ref={nextRef}
@@ -149,7 +154,7 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
               onClick={() => (last ? onDone() : setI(i + 1))}
               className="px-5"
             >
-              {last ? "Done" : "Next"}
+              {last ? tr("home.tour.done") : tr("home.tour.next")}
             </Button>
           </div>
         </div>

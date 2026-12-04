@@ -984,6 +984,7 @@ serve(async (req) => {
         // Zero rows: the webhook marked it paid a moment ago. Tomorrow's sweep
         // settles it as a paid row.
         if (!exp || exp.length === 0) continue;
+        const expiredDay = listVisitDates([String(row.visit_date)]);
         if (row.payer_id) {
           const link = "/posts";
           const { data: n, error: nErr } = await supabase.from("notifications").insert({
@@ -991,10 +992,10 @@ serve(async (req) => {
             job_id: row.parent_job_id,
             title: "A visit wasn't booked",
             message: overIds.has(row.id)
-              ? `The series ended, so the visit on ${row.visit_date} won't be booked and you weren't charged for it.`
+              ? `The series ended, so the visit on ${expiredDay} won't be booked and you weren't charged for it.`
               : releasedIds.has(String(row.id))
-              ? `The Helpr gave up the visit on ${row.visit_date}, so there's nothing to pay for it now and you weren't charged. If another Helpr picks it up, you'll be asked to pay then.`
-              : `The visit on ${row.visit_date} wasn't paid in time, so it wasn't booked and you weren't charged.`,
+              ? `The Helpr gave up the visit on ${expiredDay}, so there's nothing to pay for it now and you weren't charged. If another Helpr picks it up, you'll be asked to pay then.`
+              : `The visit on ${expiredDay} wasn't paid in time, so it wasn't booked and you weren't charged.`,
             type: "job_updates",
             link,
           }).select("id");
@@ -1005,6 +1006,18 @@ serve(async (req) => {
           ) {
             fail(`visit payment ${row.id}: payer was not told the visit expired (${nErr?.message ?? "zero rows"})`);
           }
+        }
+        // JOB-506: the Helpr holding an unpaid date is told too, or they head
+        // out for a visit that was never booked. Not on an ended series (the
+        // end notice covers it) nor a released date (that Helpr gave it up).
+        if (row.helper_id && !overIds.has(row.id) && !releasedIds.has(String(row.id))) {
+          (await notifyHelprVisitUnbooked(supabase, {
+            helperId: String(row.helper_id),
+            parentJobId: String(row.parent_job_id),
+            visitDate: String(row.visit_date),
+            title: "A visit wasn't booked",
+            message: (visit) => `${visit} wasn't paid, so it isn't booked. Don't head out for it.`,
+          })).forEach(fail);
         }
         continue;
       }
@@ -3196,7 +3209,7 @@ async function parkForOnSessionPayment(
     user_id: parent.customer_id,
     job_id: parent.id,
     title: "Tap to pay for your next visit",
-    message: `"${parent.title}" on ${v.visitDate} is $${dollars}. Payments this size need you to confirm them, so tap to pay and we'll book the visit.`,
+    message: `"${parent.title}" on ${listVisitDates([v.visitDate])} is $${dollars}. Payments this size need you to confirm them, so tap to pay and we'll book the visit.`,
     type: "job_updates",
     link: "/posts",
   }).select("id");
@@ -3211,5 +3224,62 @@ async function parkForOnSessionPayment(
   ) {
     failures.push(`series ${parent.id} ${v.visitDate}: payer was not told to pay the visit (${nErr?.message ?? "zero rows"})`);
   }
+  // JOB-506: the Helpr holding the date hears it isn't booked until it's paid.
+  if (v.holderId) {
+    failures.push(...(await notifyHelprVisitUnbooked(supabase, {
+      helperId: v.holderId,
+      parentJobId: String(parent.id),
+      visitDate: v.visitDate,
+      jobTitle: typeof parent.title === "string" ? parent.title : null,
+      title: "Your next visit isn't booked yet",
+      message: (visit) =>
+        `${visit} isn't booked yet. It's waiting on the poster to pay for it. Don't head out for it until it's on your schedule. We'll let you know when it's booked.`,
+    })));
+  }
   return { parked: true, failures };
+}
+
+/**
+ * JOB-506: tell the Helpr who holds a series date that the visit is not booked.
+ * `message` gets the visit named as `The Tue Dec 8 visit for "<title>"` (or
+ * `Your Tue Dec 8 visit` when the title cannot be read). A notice that does not
+ * land is returned as a failure, like every other notice in this run.
+ */
+async function notifyHelprVisitUnbooked(
+  supabase: AdminClient,
+  n: {
+    helperId: string;
+    parentJobId: string;
+    visitDate: string;
+    /** The series title when the caller has it; otherwise it is read here. */
+    jobTitle?: string | null;
+    title: string;
+    message: (visit: string) => string;
+  },
+): Promise<string[]> {
+  let jobTitle = n.jobTitle ?? null;
+  if (jobTitle == null) {
+    const { data: job } = await supabase.from("jobs").select("title").eq("id", n.parentJobId).maybeSingle();
+    const t = (job as { title?: unknown } | null)?.title;
+    jobTitle = typeof t === "string" && t.trim() ? t : null;
+  }
+  const day = listVisitDates([n.visitDate]);
+  const visit = jobTitle ? `The ${day} visit for "${jobTitle}"` : `Your ${day} visit`;
+  const link = `/jobs?job=${n.parentJobId}`;
+  const { data: rows, error } = await supabase.from("notifications").insert({
+    user_id: n.helperId,
+    job_id: n.parentJobId,
+    title: n.title,
+    message: n.message(visit),
+    type: "job_updates",
+    link,
+  }).select("id");
+  if (
+    error || !rows ||
+    (rows.length === 0 &&
+      (await seedBoundaryDropsRow(supabase, { user_id: n.helperId, job_id: n.parentJobId, link })) !== true)
+  ) {
+    return [`series ${n.parentJobId} ${n.visitDate}: the Helpr holding the date was not told it isn't booked (${error?.message ?? "zero rows"})`];
+  }
+  return [];
 }

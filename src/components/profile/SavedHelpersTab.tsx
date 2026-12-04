@@ -8,9 +8,7 @@
 
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Heart, Search, ArrowUpDown, ListFilter, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -21,7 +19,6 @@ import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
@@ -31,16 +28,12 @@ import { useSavedHelpers } from "@/components/profile/savedHelpersTab/useSavedHe
 import { SavedHelperCard } from "@/components/profile/savedHelpersTab/SavedHelperCard";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
-import { useAgeGate } from "@/hooks/useAgeGate";
 
 /** Polish audit 11-27 #133: Filter and Sort show from this many saved Helprs (the audit's "hide under 6"). */
 const SAVED_TOOLS_FROM = 6;
 const CATEGORY_FILTER_OPTIONS =Object.entries(JOB_CATEGORY_LABELS) as [JobCategory, string][];
 
 export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
-  const navigate = useNavigate();
-  // Q1586(c): a saved birthday under 18 greys this Post entry out; a tap says why.
-  const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
   // Closed by default — see the note on the header icon below.
   const [searchOpen, setSearchOpen] = useState(false);
   /* ONE PRESS OUT, AND THE FOCUS COMES BACK — the dismiss contract every
@@ -391,28 +384,15 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             // flashing back to the skeleton.
             retryDisabled={retrying}
             retryLabel={retrying ? "Trying again…" : "Try again"}
-            secondaryAction={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={ageGate("post", () => navigate("/post-job"))}
-                {...ageGatedProps("post")}
-                className="text-ds-13"
-              >
-                Post a job instead
-              </Button>
-            }
+            // FTU-0634: only Try again. "Post a job instead" left this tab's empty state 2026-09-24 and had no
+            // business on a load error.
           />
         ) : filtered.length === 0 ? (
           <EmptyState
             variant="inline"
             icon={Heart}
-            illustration={
-              helpers.length === 0 ? (
-                <EmptyStateIllustration variant="saved" />
-              ) : undefined
-            }
-            title={helpers.length === 0 ? "No saved Helprs yet." : "Nothing matches that search."}
+            // FTU-1142: the olive icon bubble every other empty state wears, and no period on the title.
+            title={helpers.length === 0 ? "No saved Helprs yet" : "Nothing matches that search."}
             body={
               helpers.length === 0
                 ? "After your next job, tap the heart on the Helpr's profile — they'll land here for one-tap rebooking."

@@ -1,6 +1,8 @@
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { Loader2, ImagePlus, X } from "lucide-react";
 import { MAX_PORTFOLIO } from "./usePortfolio";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enAccount";
 
 interface RecentWorkSectionProps {
   /** DOM id so the profile-completion checklist can scroll here. */
@@ -53,6 +55,8 @@ export function RecentWorkSection({
         {/* Design audit area 09 M10: neighbors, not "applicants" (posters see these when choosing a Helpr). */}
         Photos of work you've done, shown on your public profile.
         {" "}<span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>Photos save automatically.</span>
+        {/* FTU-1408: the avatar's "Anyone can see this photo" has its twin here (they sit in a public bucket). */}
+        {" "}{t("profile.recentWork.public")}
       </p>
       <div className="grid grid-cols-3 gap-2">
         {portfolioUrls.map((url, i) => (

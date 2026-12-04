@@ -211,4 +211,17 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   guideTitle: (title: string) => TITLES[title] ?? title,
   kidLabel: (id: string, english: string) => KID_LABELS[id] ?? english,
   menuTool: (to: string, english: string) => MENU_TOOLS[to] ?? english,
+  keep: {
+    deviceSaved: "Guardada en este dispositivo.",
+    account: "Cree una cuenta gratis",
+    or: "o",
+    signIn: "inicie sesión",
+    allDevices: "para tenerla en todos sus dispositivos.",
+    shareSnapshot: "Este enlace muestra su lista como está ahora y funciona por 90 días. ¿Agregó más regalos? Compártala otra vez para un enlace nuevo.",
+    oneLink: "para tener un solo enlace que se actualiza.",
+  },
+  menuFailed: "El menú no cargó. Revise su conexión y toque el menú otra vez.",
+  themeRowFailed: "Vea las guías temáticas para niños",
+  alsoSaved: (names: string) => `También guardó regalos para ${names}.`,
+  alsoSavedLink: "Ver todas mis listas",
 };

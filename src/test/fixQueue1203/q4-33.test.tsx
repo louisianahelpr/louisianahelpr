@@ -16,6 +16,7 @@
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at; |      ORDER BY r.created_at;
+ * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
@@ -360,6 +361,16 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
     expect(flat(close.body)).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
     const mig = read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql");
     expect(mig).toContain("AFTER UPDATE OF ban_status ON public.profiles");
+  });
+  it("DEC-385: a block closes the open free asks between the two, either way round, so every count agrees with the item page", () => {
+    const fn = newestFunction("declutter_close_offers_across_block");
+    expect(fn.file).toBe("20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    const body = flat(fn.body);
+    expect(body).toContain("UPDATE public.declutter_free_requests SET status = 'withdrawn', closed_at = now() WHERE status = 'open' AND ((requester_id = NEW.blocker_id AND seller_id = NEW.blocked_id) OR (requester_id = NEW.blocked_id AND seller_id = NEW.blocker_id));");
+    // The offers it closed before are still closed (restated, not replaced).
+    expect(body).toContain("UPDATE public.declutter_offers SET status = 'voided'");
+    expect(body).toContain("UPDATE public.declutter_swap_offers SET status = 'voided'");
+    expect(body).not.toMatch(/declutter_notify/);
   });
 });
 

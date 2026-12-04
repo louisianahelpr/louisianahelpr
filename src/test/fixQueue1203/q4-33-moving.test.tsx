@@ -1,0 +1,146 @@
+/**
+ * Fix queue 1203 Q4-33, DEC-327 (moving sale on Sell a bunch): a new date typed over a running sale moves the sale to
+ * it BEFORE the new items are listed, so one sale keeps one date (the banner and reminders read max(move_out_on)).
+ * The real BunchFlow, with the same mocks as src/components/declutter/declutterBunchReview1030.test.tsx.
+ *
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate); |       void saleDate;
+ */
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { BunchChoices, BunchItem } from "@/lib/declutter/bunch";
+
+const state = vi.hoisted(() => ({
+  steps: [] as string[],
+  moveOutOn: null as string | null,
+  listed: [] as (BunchChoices | undefined)[],
+}));
+
+vi.mock("@/lib/declutter/bunchStage", () => ({
+  BunchStager: class {
+    idFor() { return undefined; }
+    path() { return Promise.resolve(null); }
+    used() {}
+    sync() { return new Map(); }
+  },
+}));
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
+vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
+vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));
+vi.mock("@/components/declutter/useBunchSaved", () => ({
+  useBunchSaved: () => ({ note: null, restoredCount: 0, dismissRestored: () => {}, applyStep: () => {}, clearSaved: () => {} }),
+}));
+vi.mock("@/components/AppPage", () => ({
+  default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>),
+}));
+vi.mock("@/components/DatePickerField", () => ({
+  DatePickerField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />,
+}));
+vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => ({ status: "exact", lat: 30.4, lng: -91.1 }) }));
+vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null, saveMyPorchDays: async () => [], PORCH_DAYS_NOT_DEPLOYED: "not_deployed" }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [] }));
+vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => null, saveSellerDefaults: async () => true }));
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<object>()),
+  fetchMyItems: async () => [],
+  fetchPhotos: async () => [],
+  fetchMyPickupWindows: async () => [],
+  setPickupWindows: async () => 1,
+  requestAiDraftFromPhotos: vi.fn(),
+}));
+vi.mock("@/lib/declutter/moves", async (orig) => ({
+  ...(await orig<object>()),
+  fetchMyMoveItems: async () => [],
+  fetchMyMoveOutDate: async () => state.moveOutOn,
+  fetchMyMovingSale: async () => null,
+  louisianaToday: () => "2026-10-30",
+  setMoveOutDate: async (d: string | null) => { state.steps.push(`move:${d}`); return 2; },
+  publishMany: async (ids: string[]) => ids.map((id) => ({ id, status: "live" })),
+}));
+vi.mock("@/lib/declutter/photos", async (orig) => ({
+  ...(await orig<object>()),
+  bunchThumbnail: async () => new Blob(["small"], { type: "image/jpeg" }),
+  cleanListingPhoto: async (f: File) => f,
+}));
+vi.mock("@/lib/declutter/bunch", async (orig) => {
+  const real = await orig<typeof import("@/lib/declutter/bunch")>();
+  const sorted = (key: string, photoKeys: string[], extra: Partial<BunchItem>): BunchItem => ({ ...real.blankItem(photoKeys), key, sizeUnknown: false, description: "Solid.", category: "furniture", conditionStars: 4, ...extra });
+  return {
+    ...real,
+    groupPhotos: async (photos: { key: string }[], onProgress: (d: number, t: number, made: BunchItem[]) => void) => {
+      const made = [
+        sorted("i1", photos.slice(0, 1).map((p) => p.key), { title: "Oak chair", price: "40", aiPrice: "40" }),
+        sorted("i2", photos.slice(1, 2).map((p) => p.key), { title: "Brass lamp", price: "15", aiPrice: "15" }),
+      ];
+      onProgress(1, 1, made);
+      return { items: made, failed: [], unusable: [] };
+    },
+    listBunch: async (_s: string, items: BunchItem[], _p: unknown, _pl: unknown, _w: unknown, _o: unknown, _d: unknown, _st: unknown, choices?: BunchChoices) => {
+      state.steps.push(`list:${choices?.moveOutOn ?? null}`);
+      state.listed.push(choices);
+      return items.map((i) => ({ key: i.key, title: i.title, status: "live", id: `id-${i.key}` }));
+    },
+  };
+});
+
+import BunchFlow from "@/components/declutter/DeclutterBunchView";
+
+beforeAll(() => {
+  let n = 0;
+  URL.createObjectURL = () => `blob:test/${++n}`;
+  URL.revokeObjectURL = () => {};
+});
+beforeEach(() => {
+  state.steps = [];
+  state.moveOutOn = null;
+  state.listed = [];
+});
+afterEach(cleanup);
+
+async function openMoving() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={qc}><MemoryRouter><BunchFlow moving /></MemoryRouter></QueryClientProvider>);
+  const files = [0, 1].map((i) => new File([`${i}`], `${i}.jpg`, { type: "image/jpeg" }));
+  fireEvent.change(document.getElementById("bunch-files")!, { target: { files } });
+  await screen.findByRole("heading", { name: /^\d\. Check each item/ });
+}
+
+async function listWithDate(date: string) {
+  fireEvent.change(document.getElementById("bunch-move-date")!, { target: { value: date } });
+  fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
+  fireEvent.click(document.getElementById("bunch-tax")!);
+  const list = await screen.findByRole("button", { name: "List 2 items" });
+  await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(list);
+  await waitFor(() => expect(state.listed).toHaveLength(1));
+}
+
+describe("Q4-33 DEC-327: one moving sale, one date", () => {
+  it("DEC-327: a new date over a running sale moves the sale first, then lists the new items on that date", async () => {
+    state.moveOutOn = "2026-11-20";
+    await openMoving();
+    await waitFor(() => expect((document.getElementById("bunch-move-date") as HTMLInputElement).value).toBe("2026-11-20"));
+    await listWithDate("2026-11-27");
+    expect(state.steps).toEqual(["move:2026-11-27", "list:2026-11-27"]);
+  });
+
+  it("DEC-327 control: the sale's own date, or no sale yet, lists without moving anything", async () => {
+    state.moveOutOn = "2026-11-20";
+    await openMoving();
+    await waitFor(() => expect((document.getElementById("bunch-move-date") as HTMLInputElement).value).toBe("2026-11-20"));
+    await listWithDate("2026-11-20");
+    expect(state.steps).toEqual(["list:2026-11-20"]);
+    cleanup();
+    state.steps = [];
+    state.listed = [];
+    state.moveOutOn = null;
+    await openMoving();
+    await listWithDate("2026-11-14");
+    expect(state.steps).toEqual(["list:2026-11-14"]);
+  });
+});

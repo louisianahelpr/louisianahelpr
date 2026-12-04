@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for 20261204004921_declutter_free_items_porch_and_banned_askers (fix queue 1203 Q4-64: DEC-387,
- * DEC-393, DEC-384).
+ * DEC-393, DEC-384, DEC-385).
  *
  *   node src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs                  # after (3x replay)
  *   MUTANT=<name> node src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs    # a planted defect: must FAIL
@@ -45,6 +45,8 @@ const MUTANTS = {
   out: ["       AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at;", "     ORDER BY r.created_at;"],
   // DEC-384: a ban leaves the asks open.
   ban: ["    UPDATE public.declutter_free_requests\n       SET status = 'expired', closed_at = now()\n     WHERE requester_id = NEW.user_id AND status = 'open';", "    NULL;"],
+  // DEC-385: a block leaves the free asks between the two open.
+  block: ["    UPDATE public.declutter_free_requests\n       SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n", "    UPDATE public.declutter_free_requests\n       SET status = 'withdrawn', closed_at = now()\n     WHERE false\n"],
 };
 let mig = readFileSync(MIG_DIR + THIS, "utf8");
 if (MUTANT) {
@@ -74,7 +76,11 @@ await db.exec(`
   create table public.declutter_item_private (item_id uuid primary key, auto_free_days integer, floor_price_cents integer,
     drop_stop_cents integer, auto_free_day12 boolean default false, updated_at timestamptz);
   create table public.declutter_offers (id uuid primary key default gen_random_uuid(), item_id uuid, buyer_id uuid, status text,
+    closed_at timestamptz, updated_at timestamptz, seller_id uuid, voided_by_line uuid);
+  create table public.declutter_swap_offers (id uuid primary key default gen_random_uuid(), buyer_id uuid, seller_id uuid, status text,
     closed_at timestamptz, updated_at timestamptz);
+  create table public.user_blocks (blocker_id uuid, blocked_id uuid);
+  create table public.error_logs (severity text, message text, tags jsonb, context jsonb);
   create table public.declutter_offer_events (offer_id uuid, actor_side text, action text);
   create table public.declutter_price_alerts (item_id uuid, user_id uuid, sent_at timestamptz);
   create table public.declutter_free_requests (id uuid primary key default gen_random_uuid(), item_id uuid, requester_id uuid, seller_id uuid,
@@ -153,6 +159,24 @@ const okSt = (await db.query(`select status from public.declutter_free_requests 
 check(okSt === "open", "DEC-384 control: other members' asks stay open", okSt);
 const notesAfter = (await db.query("select count(*)::int as c from public.notes")).rows[0].c;
 check(notesAfter === notesBefore, "DEC-384 the closing sends no notice", notesAfter - notesBefore);
+
+// DEC-385: a block closes the open free asks between the two (either way round), with no notice.
+const BLOCKED = U(8), OTHER_GIVER = U(9);
+await db.exec(`
+  insert into public.profiles (user_id, full_name) values ('${BLOCKED}', 'Hu'), ('${OTHER_GIVER}', 'Iv');
+  insert into public.declutter_free_requests (item_id, requester_id, seller_id) values
+    ('${I(3)}', '${BLOCKED}', '${SELLER}'), ('${I(5)}', '${SELLER}', '${BLOCKED}'), ('${I(6)}', '${BLOCKED}', '${OTHER_GIVER}');
+`);
+const notesB = (await db.query("select count(*)::int as c from public.notes")).rows[0].c;
+await db.exec(`insert into public.user_blocks values ('${SELLER}', '${BLOCKED}')`);
+const asks = Object.fromEntries((await db.query(`select item_id, status, closed_at from public.declutter_free_requests where requester_id = '${BLOCKED}' or seller_id = '${BLOCKED}'`)).rows.map((r) => [r.item_id, r]));
+check(asks[I(3)].status === "withdrawn" && asks[I(3)].closed_at !== null, "DEC-385 the blocked member's ask on the giver's item closes", asks[I(3)]);
+check(asks[I(5)].status === "withdrawn", "DEC-385 the giver's own ask on the blocked member's item closes too", asks[I(5)]);
+check(asks[I(6)].status === "open", "DEC-385 control: the blocked member's ask with someone else stays open", asks[I(6)]);
+check((await db.query(`select status from public.declutter_free_requests where requester_id = '${OK_ASKER}'`)).rows[0].status === "open",
+  "DEC-385 control: other askers on the same item stay open", null);
+const notesB2 = (await db.query("select count(*)::int as c from public.notes")).rows[0].c;
+check(notesB2 === notesB, "DEC-385 the closing sends no notice", notesB2 - notesB);
 
 // Authz unchanged: a stranger cannot read the giver's list.
 await db.exec(`select set_config('request.jwt.claim.sub', '${STRANGER}', false)`);

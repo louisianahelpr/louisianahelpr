@@ -1,4 +1,4 @@
--- Fix queue 1203 Q4-64 (Declutter: free items). Three findings, no money moves, no fee or policy change.
+-- Fix queue 1203 Q4-64 (Declutter: free items). Four findings, no money moves, no fee or policy change.
 --
 -- DEC-387: declutter_auto_free_due made any priced live listing free but left its ways as they were. A listing whose ways
 --   were only meetup, seller delivery or shipping became "free" with no way to collect it (a free order takes only porch
@@ -13,6 +13,11 @@
 --   member who is banned has their open free asks closed (status 'expired', no notice), so they stop counting in the
 --   giver's "Requests (n)" and to-do. Restated VERBATIM from its newest definition,
 --   20261112053500_declutter_free_asker_pickup_count.sql, plus the one WHERE line (same signature, so CREATE OR REPLACE).
+-- DEC-385: a block closed the open offers and trade offers between the two members but left free asks open. The item
+--   page hid the blocked asker while Selling's "Requests (n)", the "n asked" row and the Home to-do still counted them,
+--   and the ask kept one of the blocked member's 3 slots. declutter_close_offers_across_block now also closes the open
+--   free asks between the two (either way round) as 'withdrawn', with no notice. Restated VERBATIM from its newest
+--   definition, 20261111195156_declutter_block_closes_open_offers.sql, plus that UPDATE.
 --
 -- Replay-safe: CREATE OR REPLACE, DROP TRIGGER IF EXISTS + CREATE TRIGGER; grants restated by role name.
 -- Proof: src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs (3x replay, mutants must fail).
@@ -174,3 +179,56 @@ DROP TRIGGER IF EXISTS declutter_close_free_asks_on_ban ON public.profiles;
 CREATE TRIGGER declutter_close_free_asks_on_ban
   AFTER UPDATE OF ban_status ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.declutter_close_free_asks_on_ban();
+
+-- DEC-385: restated VERBATIM from 20261111195156_declutter_block_closes_open_offers.sql plus the free-asks UPDATE.
+CREATE OR REPLACE FUNCTION public.declutter_close_offers_across_block()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+BEGIN
+  BEGIN
+    -- voided_by_line cleared: declutter_reopen_voided_offers (20261101032626) reopens a voided offer by that pointer,
+    -- so a stale line must never bring an offer between two blocked members back (authz review 11-11).
+    UPDATE public.declutter_offers
+       SET status = 'voided', closed_at = now(), updated_at = now(), voided_by_line = NULL
+     WHERE status = 'open'
+       AND ((buyer_id = NEW.blocker_id AND seller_id = NEW.blocked_id)
+         OR (buyer_id = NEW.blocked_id AND seller_id = NEW.blocker_id));
+
+    UPDATE public.declutter_swap_offers
+       SET status = 'voided', closed_at = now(), updated_at = now()
+     WHERE status = 'open'
+       AND ((buyer_id = NEW.blocker_id AND seller_id = NEW.blocked_id)
+         OR (buyer_id = NEW.blocked_id AND seller_id = NEW.blocker_id));
+
+    -- CHANGED 20261204004921 (DEC-385): open free asks between the two close too (no notice), so every count of the
+    -- giver's asks agrees with the item page, which already hides a blocked asker.
+    UPDATE public.declutter_free_requests
+       SET status = 'withdrawn', closed_at = now()
+     WHERE status = 'open'
+       AND ((requester_id = NEW.blocker_id AND seller_id = NEW.blocked_id)
+         OR (requester_id = NEW.blocked_id AND seller_id = NEW.blocker_id));
+  EXCEPTION WHEN OTHERS THEN
+    BEGIN
+      INSERT INTO public.error_logs (severity, message, tags, context)
+      VALUES ('error', 'Declutter offers not closed across a block',
+              jsonb_build_object('source', 'declutter_close_offers_across_block'),
+              jsonb_build_object('blocker_id', NEW.blocker_id, 'blocked_id', NEW.blocked_id,
+                                 'sqlstate', SQLSTATE, 'error', SQLERRM));
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'declutter_close_offers_across_block: % blocked %, offers not closed and the error_logs row failed: %',
+        NEW.blocker_id, NEW.blocked_id, SQLERRM;
+    END;
+  END;
+  RETURN NULL;
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION public.declutter_close_offers_across_block() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_declutter_close_offers_across_block ON public.user_blocks;
+CREATE TRIGGER trg_declutter_close_offers_across_block
+  AFTER INSERT ON public.user_blocks
+  FOR EACH ROW EXECUTE FUNCTION public.declutter_close_offers_across_block();

@@ -2,7 +2,7 @@
  * Q1947: Declutter's "Sell it for me" opens a business's chat with ?ask=quote, and the message box starts with the
  * quote line for the member to finish and send; a plain ?talk= link starts empty, and nothing is sent for them.
  *
- * @mutate src/components/shops/ShopTalk.tsx | initialDraft={params.get("ask") === "quote" ? QUOTE_DRAFT : ""} | initialDraft=""
+ * @mutate src/components/shops/ShopTalk.tsx | initialDraft={quote ? quoteDraft() : ""} | initialDraft=""
  * @mutate src/components/shops/ShopTalk.tsx |   const [draft, setDraft] = useState(initialDraft); |   const [draft, setDraft] = useState("");
  */
 import { describe, expect, it, vi } from "vitest";
@@ -23,7 +23,7 @@ vi.mock("@/lib/shops/talk", () => ({
   markShopTalkRead: async () => undefined,
 }));
 
-import { QUOTE_DRAFT, ShopTalkFromLink } from "./ShopTalk";
+import { quoteDraft, ShopTalkFromLink } from "./ShopTalk";
 
 async function box(search: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -40,7 +40,7 @@ async function box(search: string) {
 
 describe("a shop chat opened for a quote", () => {
   it("starts the message box with the quote line (floor: the line is real words)", async () => {
-    expect(QUOTE_DRAFT.length).toBeGreaterThan(20);
+    expect(quoteDraft().length).toBeGreaterThan(20);
     const ta = await box(`?talk=${TALK}&ask=quote`);
     expect(ta.value).toBe("I'd like a quote to help sell my items: ");
     expect(send).not.toHaveBeenCalled();

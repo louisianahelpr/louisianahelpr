@@ -34,4 +34,5 @@ export function anyTimeFaceOpensAt(dateNeeded: string | null | undefined): Date 
  * A crew member's "It's time" (Jobs audit 1102b row 16, A3-33 seen again, Q2602): their I'm on my way is on the crew
  * roster, behind the page's "See your crew steps", so the line names that button, never one the page does not have.
  */
-export const CREW_TODAY_LINE = "It's time — tap See your crew steps to set out";
+// JOB-515 (audit 12-03): names the card and its real button, no jargon, no dash.
+export const CREW_TODAY_LINE = "It's today. Open your crew card and tap I'm on my way when you leave";

@@ -56,7 +56,7 @@ describe("owner #7: the landing gives Declutter equal weight below the hero", ()
   it("How it works has a Buy or sell side with Declutter's three steps", () => {
     render(<MemoryRouter><HowItWorksSection /></MemoryRouter>);
     fireEvent.click(screen.getByRole("tab", { name: "Buy or sell" }));
-    for (const t of ["List it in a minute", "Neighbors buy or offer", "Hand it over, get paid"]) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ["Find it or list it", "Buy now or make an offer", "Hand it over"]) expect(screen.getByText(t)).toBeTruthy();
   });
 
   // Polish audit 11-27 #16 (owner: remove the repeats): no "Post a job" / "Find work" / "Start selling" under the steps.

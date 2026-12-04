@@ -2,6 +2,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import type { ReactNode } from "react";
 import { DollarSign, Zap, Gift, Minus, Plus } from "lucide-react";
 import { SectionCard } from "@/components/postjob/SectionCard";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,8 @@ interface BudgetSectionProps {
    * theirs.
    */
   giftAmount?: number;
+  /** JOB-066: the fair-price hint (FormStep's PriceGuidanceCard / SellForMePriceSuggestion), right under the price it helps set. */
+  guidance?: ReactNode;
 }
 
 
@@ -83,6 +86,7 @@ export function BudgetSection({
   setCustomUrgentFee,
   budgetComplete,
   giftAmount = 0,
+  guidance,
 }: BudgetSectionProps) {
   // Design audit r2 #32: the price step's lines in the member's language (CARD_HOLD_COPY, the money promise shared with
   // the edge functions, stays as written).
@@ -238,6 +242,9 @@ export function BudgetSection({
               </p>
             </div>
           )}
+
+          {/* JOB-066: the hint sits with the number, before the paid urgent add-on. */}
+          {guidance}
 
         </div>
       )}

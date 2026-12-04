@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense } from "react";
-import { SignOutConfirmDialog } from "@/components/auth/SignOutConfirmDialog";
+import { LogOutConfirmDialog } from "@/components/auth/SignOutConfirmDialog";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopBar from "@/components/admin/AdminTopBar";
 import AdminSectionHeader from "@/components/admin/AdminSectionHeader";
@@ -132,20 +132,11 @@ export function AdminFrame({
         onLogout={() => setShowLogoutDialog(true)}
       />}
 
-      {/* ONE verb: "sign out". The app says Sign Out on nine screens
-          (Profile settings, Security, Account Pending/Denied/Banned,
-          Complete Profile, the blocked-dashboard state) and "log out" on
-          almost nothing, so the odd ones out were the two confirm dialogs and
-          the admin sidebar that opens this one — the control read "Log Out",
-          the dialog said "Log out", and the cancel offered "Stay logged in",
-          while every other surface in the product said sign. Title Case per
-          the app-wide Apple-HIG rule for buttons and alert titles. */}
-      <SignOutConfirmDialog
+      {/* FTU-1667: the member app's own Log out confirm (same words, translated), so the verb and the line match
+          You › Log out and the desktop photo menu. */}
+      <LogOutConfirmDialog
         open={showLogoutDialog}
         onOpenChange={setShowLogoutDialog}
-        title="Log out?"
-        description="You can log back in anytime. Your posts and messages stay safe."
-        label="Log out"
         after={() => navigate("/")}
       />
     </>

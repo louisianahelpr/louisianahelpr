@@ -69,7 +69,7 @@ describe("the boost return is told only to the job's poster", () => {
     await waitFor(() => expect(set).toHaveBeenCalled());
     expect(success).toHaveBeenCalledTimes(1);
     expect(success).not.toHaveBeenCalledWith(expect.stringMatching(/your job is boosted/i), expect.anything());
-    expect(success).toHaveBeenCalledWith(expect.stringMatching(/payment received/i), expect.anything());
+    expect(success).toHaveBeenCalledWith(expect.stringMatching(/payment went through/i), expect.anything());
   });
 
   it("an expired boost (an earlier one) is not today's boost either", async () => {

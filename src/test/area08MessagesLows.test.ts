@@ -3,7 +3,7 @@
  * Low fixes that are read straight from the source (comments blanked).
  *
  * M14: the "keep payments on Helpr" banner does not show on a closed thread.
- * @mutate src/components/messages/ChatView.tsx | {!bannerDismissed && !isTeam && !threadClosed && ( | {!bannerDismissed && !isTeam && (
+ * @mutate src/components/messages/ChatView.tsx | {!bannerDismissed && !isTeam && !threadClosed && !(keyboardInset > 0) && ( | {!bannerDismissed && !isTeam && !(keyboardInset > 0) && (
  * M17: the settings footer names the real row (Account and safety alerts), never "System Alerts".
  * @mutate src/lib/i18n/enNotifPrefs.ts | "Safety and dispute alerts arrive under Account and safety alerts." | "Safety and dispute alerts arrive under System Alerts."
  * M19: the win-back email makes no uncounted claim and no sales talk.
@@ -15,7 +15,7 @@
  * @mutate supabase/functions/_shared/email-templates/components.tsx |   <div style={{ margin: '20px 0 20px' }}> |   <div style={{ margin: '0 0 4px' }}>
  * @mutate supabase/functions/_shared/email-templates/components.tsx | width="80" height="69" className="e-logo" | width="80" height="auto" className="e-logo"
  * M10: the Recently deleted view's empty state never says "not deleted".
- * @mutate src/lib/i18n/enMessages.ts |   "msg.noneHidden": "Nothing archived. Swipe a chat left and tap Archive to tuck it away here; you can restore it any time.", |   "msg.noneHidden": "Nothing hidden. Swipe a thread left to hide it — it stays here, not deleted.",
+ * @mutate src/lib/i18n/enMessages.ts |   "msg.noneHidden": "Nothing archived. Archive a conversation from its ⋯ menu, or swipe left on a phone. You can restore it any time.", |   "msg.noneHidden": "Nothing hidden. Swipe a thread left to hide it — it stays here, not deleted.",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -30,7 +30,7 @@ describe("Area 08 Mediums and Lows (design audit 11-18)", () => {
   it("M14: no safety banner on a closed thread", () => {
     const chat = src("src/components/messages/ChatView.tsx");
     expect(chat.length).toBeGreaterThan(1000);
-    expect(chat).toMatch(/\{!bannerDismissed && !isTeam && !threadClosed && \(\s*<div data-off-platform-note/);
+    expect(chat).toMatch(/\{!bannerDismissed && !isTeam && !threadClosed && !\(keyboardInset > 0\) && \(\s*<div data-off-platform-note/);
   });
 
   it("M17: the settings footer names a row that exists", () => {

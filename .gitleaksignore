@@ -76,3 +76,6 @@ a44a65f3d744888ccfa9709f22975476e9c397a3:supabase/functions/mapkit-token/index.t
 # src/test/scannerSafeConfirmLinks.test.ts: a made-up confirm-link token_hash ("abcDEF123_-xyz") in a parser test's expected value, not a secret (email-2-fix train #3644, 2026-10-25). The test now builds it from parts.
 8bc2f155624bdd25610e4d84e6c521f6e085da10:src/test/scannerSafeConfirmLinks.test.ts:generic-api-key:39
 8bc2f155624bdd25610e4d84e6c521f6e085da10:src/test/scannerSafeConfirmLinks.test.ts:generic-api-key:40
+
+# src/components/giftGuidesPromoGate.ts: GIVEAWAY_PROMO_KEY is the localStorage key NAME ("lh-25days-...-closed") for the closed 25 Days strip (FTU-0083, 2026-12-03), not a secret. Renaming the value would reset every member's saved state, so the finding is triaged here.
+f803d70fd00fbaf17740bb05c40fa55e9d3a0e95:src/components/giftGuidesPromoGate.ts:generic-api-key:36

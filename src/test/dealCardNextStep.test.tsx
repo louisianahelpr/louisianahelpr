@@ -3,8 +3,8 @@
  * "Open job". The card uses the shared next-step line (jobNextStep / NextStep, as the job page) with the window left,
  * and the green action on its right.
  *
- * @mutate src/components/messages/chatView/DealCard.tsx |           <div className="min-w-0 flex-1 text-ds-14">{step && <NextStep value={step} compact />}</div> |           <div className="min-w-0 flex-1 text-ds-14" />
- * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")} |           {t("msg.dc.openJob")}
+ * @mutate src/components/messages/chatView/DealCard.tsx |             {step && <NextStep value={step} compact />}\n |             \n
+ * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")} |           {viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")}
  * Audit 11-30 High #5: the card's details line is the Browse row's one line (category, place, day, time), not the date.
  * @mutate src/components/messages/chatView/DealCard.tsx |               category={job.category}\n | 
  */
@@ -63,7 +63,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: HELPR }, profile: null, isLoading: false }),
 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed, useJobTakeHomeFeeDollars: () => state.owed }));
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // The card's live refresh (F1) rides the job's shared channel; nothing changes during these renders.
 vi.mock("@/lib/jobRealtimeBus", () => ({ subscribeJobRealtime: () => () => undefined }));
@@ -94,7 +94,7 @@ function show(viewerIsPoster: boolean) {
 describe("the thread's job card says the next step", () => {
   it("poster, marked done: 'Next: approve Hallie's work · 23h left' with Approve on the right", async () => {
     show(true);
-    const btn = await screen.findByRole("button", { name: "Approve" });
+    const btn = await screen.findByRole("button", { name: "Review & approve" });
     const card = screen.getByTestId("deal-card");
     expect(card.querySelector("[data-next-step]")?.textContent).toMatch(/^Next: approve Hallie's work · 2[23]h left$/);
     // The bar draws no second copy of the line.
@@ -103,15 +103,15 @@ describe("the thread's job card says the next step", () => {
     expect(btn.parentElement!.lastElementChild).toBe(btn);
   });
 
-  it("the Helpr's side keeps Open job and reads its own line", async () => {
+  it("the Helpr's side says Open in Jobs (FTU-0458) and reads its own line", async () => {
     show(false);
-    expect(await screen.findByRole("button", { name: "Open job" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Open in Jobs" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Review & approve" })).toBeNull();
   });
 
   it("the card's details are ONE row: category, parish, day, time with their icons (audit 11-30 High #5)", async () => {
     show(false);
-    await screen.findByRole("button", { name: "Open job" });
+    await screen.findByRole("button", { name: "Open in Jobs" });
     const row = screen.getByTestId("deal-card").querySelector("[data-deal-meta] [data-job-face-meta]") as HTMLElement;
     expect(row, "the chat card prints only 'Fri, Nov 27 · 10:00 AM'").not.toBeNull();
     expect(row.className).toContain("flex-nowrap");

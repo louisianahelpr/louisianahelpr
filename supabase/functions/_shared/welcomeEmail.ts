@@ -34,6 +34,8 @@ export interface WelcomeCopy {
   /** Paragraphs after "Hi <name>,". */
   intro: string[];
   jobsHeading: string;
+  /** FTU-1740: the jobs heading when none is within 30 miles, or the member's place is unknown. */
+  jobsHeadingFar: string;
   itemsHeading: string;
   /** Shown instead of the two lists when nothing is open nearby. */
   nothingNear: string;
@@ -53,6 +55,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "Here's what's open near you right now:",
       ],
       jobsHeading: "Jobs near you",
+      jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
       button: "Open Louisiana Helpr",
@@ -67,6 +70,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "Got stuff you don't need? List it on Declutter in a minute: snap a photo and set a garage-sale price.",
       ],
       jobsHeading: "Jobs near you",
+      jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
       button: "See what's near you",
@@ -83,6 +87,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "Esto es lo que hay abierto cerca de ti ahora:",
       ],
       jobsHeading: "Trabajos cerca de ti",
+      jobsHeadingFar: "Trabajos abiertos en Luisiana",
       itemsHeading: "A la venta cerca de ti",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Abrir Louisiana Helpr",
@@ -97,6 +102,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "¿Tienes cosas que no necesitas? Publícalas en Declutter en un minuto: toma una foto y pon un precio de venta de garaje.",
       ],
       jobsHeading: "Trabajos cerca de ti",
+      jobsHeadingFar: "Trabajos abiertos en Luisiana",
       itemsHeading: "A la venta cerca de ti",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Ver lo que hay cerca",
@@ -134,4 +140,15 @@ export function welcomePriceLabel(cents: number, lang: WelcomeLang): string {
 /** profiles.language -> the email's language: Spanish only on an exact 'es' (as the Declutter seller email reads it). */
 export function welcomeLang(language: string | null | undefined): WelcomeLang {
   return language === "es" ? "es" : "en";
+}
+
+/** get_ranked_open_jobs' bands for a job within 30 miles; any other band (or none) is not "near". */
+const NEAR_BANDS = new Set(["Under 5 mi", "5-15 mi", "15-30 mi"]);
+
+/**
+ * FTU-1740 (fix queue 12-03): the email says "Jobs near you" only when the member's place is known and at least one
+ * listed job is within 30 miles; otherwise "Open jobs in Louisiana". The same rule as Home's strip (FirstJobHome).
+ */
+export function welcomeJobsNear(bands: readonly (string | null)[], hasLocation: boolean): boolean {
+  return hasLocation && bands.some((b) => !!b && NEAR_BANDS.has(b));
 }

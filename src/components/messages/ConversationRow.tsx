@@ -41,6 +41,9 @@ interface ConversationRowProps {
    *  the row as a flex sibling so the text column shrinks around it. Q1465:
    *  as an absolute overlay it covered the end of the job line at 375. */
   trailing?: ReactNode;
+  /** FTU-0466 (audit 12-03): the poster has more than one thread on this job, so the rows share a photo and a title;
+   *  the other person's face rides the photo's corner and their name reads stronger. */
+  sharedJob?: boolean;
 }
 
 /* ── THE UNREAD SIGNAL ──────────────────────────────────────────────────────
@@ -133,6 +136,7 @@ const ConversationRowBase = ({
   onToggleSelect,
   pinned = false,
   trailing,
+  sharedJob = false,
 }: ConversationRowProps) => {
   const when = rowAge(c.lastAt);
   // Status chip — inline next to the job title. Labels come from the
@@ -310,6 +314,11 @@ const ConversationRowBase = ({
             fallbackClassName="text-ds-13"
           />
         )}
+        {sharedJob && c.jobPhotoUrl && !c.teamThread && (
+          <span data-row-person-badge="" className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-[hsl(var(--card))]" aria-hidden>
+            <UserAvatar userId={c.otherUserId} src={c.otherUserAvatarUrl} name={c.otherUserName} pixelSize={20} className="w-5 h-5" fallbackClassName="text-ds-10" />
+          </span>
+        )}
         {hasUnreadFromOther && (
           <span
             aria-label={`${c.unread} unread message${c.unread === 1 ? "" : "s"}`}
@@ -464,7 +473,7 @@ const ConversationRowBase = ({
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-ds-11 font-semibold"
                     style={{ background: "hsl(var(--bark) / 0.12)", color: "hsl(var(--bark))" }}
                   >
-                    Louisiana Helpr team
+                    Louisiana Helpr Team
                   </span>
                 </p>
               ) : (
@@ -476,7 +485,7 @@ const ConversationRowBase = ({
               >
                 <Briefcase aria-label={t("nav.jobs")} className="inline w-3.5 h-3.5 mr-1 -mt-0.5 align-middle" />
                 {/* Line 2 = who (F421, owner 11-11): the name first, so a long role caption is what truncates. */}
-                <span data-testid="row-name" className="font-medium" style={{ color: "hsl(var(--ink-deep))" }}>
+                <span data-testid="row-name" className={sharedJob ? "font-semibold" : "font-medium"} style={{ color: "hsl(var(--ink-deep))" }}>
                   {c.otherUserName}
                 </span>
                 {roleCaption ? ` · ${roleCaption}` : null}

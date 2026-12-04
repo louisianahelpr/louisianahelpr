@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | {on ? t("lp.or.onLine") : t("lp.or.offLine")} | {on ? "Buyers can offer less than your price" : t("lp.or.offLine")}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | font-semibold">{t("lp.or.auto")}</span> | font-semibold">Answer offers for me</span>
- * @mutate src/components/declutter/DeclutterOfferRules.tsx | {floorCents == null ? t("lp.or.notSet") : formatPrice(floorCents)} | {floorCents == null ? "Not set" : formatPrice(floorCents)}
+ * @mutate src/components/declutter/DeclutterOfferRules.tsx | >{t("lp.or.notSet")}</span> | >Not set</span>
  * @mutate src/components/declutter/DeclutterTradeRules.tsx | {on ? t("lp.ld.tradesOn") : t("lp.ld.tradesOff")}</span> | {on ? t("lp.ld.tradesOn") : "Buyers can't offer a trade."}</span>
  * @mutate src/components/declutter/DeclutterTradeRules.tsx | {t("lp.ld.tradesTitle")}</span> | Open to trades</span>
  */

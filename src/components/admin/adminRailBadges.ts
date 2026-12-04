@@ -18,11 +18,11 @@ import { useFeature } from "@/hooks/useFeature";
  */
 export const ADMIN_QUEUE_IDS = [
   "idvreview", "credentials", "exceptions", "stalled",
-  "fraud", "banreview", "disputes", "reports", "support", "declutter",
+  "fraud", "banreview", "disputes", "reports", "support", "declutter", "shops",
 ] as const;
 
 /** Every queue's open count (useAdminPendingCounts). Absent = not loaded / unreadable. */
-export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number } & QueueCounts;
+export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number; shops?: number } & QueueCounts;
 
 /**
  * The number on each admin rail row (mobile AdminSidebar, and the desktop left
@@ -55,6 +55,8 @@ export function adminBadgeFor(
   if (id === "support" && (openQueues.support ?? 0) > 0) return openQueues.support;
   // Design audit area 10 #2: the Declutter view's waiting work, open problems plus shipping claims due.
   if (id === "declutter" && (openQueues.declutter ?? 0) > 0) return openQueues.declutter;
+  // SHO-459: the Shops view's waiting work: open problems, held items and paperwork to check (useShopsQueueCount).
+  if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops;
   if ((ADMIN_QUEUE_IDS as readonly string[]).includes(id)) return undefined;
   const uc = unreadCounts[id];
   if (uc && uc > 0) return uc;
@@ -209,12 +211,25 @@ async function fetchOpenDisputeCount(): Promise<number> {
 
 /**
  * Design audit area 10 #2 (11-18): the Declutter row's number. Open problems (the same RPC the Declutter problems
- * card reads, test accounts left out) plus shipping claims due to a seller (the claims card's RPC, test sellers left
+ * card reads, test accounts left out), listings held for a look (DEC-568), plus shipping claims due to a seller (the claims card's RPC, test sellers left
  * out). The claims RPC is behind declutter_shipping; with that switch off its card is hidden and it counts as none.
  * Each key sits under its card's own prefix, so a decision there refreshes the badge. A failed read throws.
  */
 function useDeclutterQueueCount(enabled: boolean) {
   const shippingOn = useFeature("declutter_shipping");
+  const declutterOn = useFeature("declutter");
+  // DEC-568 (deep audit 12-03): listings held for a look count too, the same read as the "listings to review" card
+  // (test accounts left out), under its ["declutter", "admin-pending"] prefix so a decision there refreshes the badge.
+  const held = useQuery({
+    queryKey: ["declutter", "admin-pending", "rail-count"],
+    queryFn: async () => {
+      const m = await loadModule(() => import("@/lib/declutter/api"));
+      if (!m) return untilReload();
+      return (await m.fetchPendingForAdmin(false)).length;
+    },
+    enabled: enabled && declutterOn,
+    staleTime: 60_000,
+  });
   const problems = useQuery({
     queryKey: ["declutter", "admin-problems", "rail-count"],
     queryFn: async () => {
@@ -244,8 +259,63 @@ function useDeclutterQueueCount(enabled: boolean) {
     enabled: enabled && shippingOn,
     staleTime: 60_000,
   });
-  const data = problems.data === undefined ? undefined : problems.data + (shippingOn ? (claims.data ?? 0) : 0);
-  return { data, isError: problems.isError || (shippingOn && claims.isError) };
+  const data = problems.data === undefined ? undefined
+    : problems.data + (shippingOn ? (claims.data ?? 0) : 0) + (declutterOn ? (held.data ?? 0) : 0);
+  return { data, isError: problems.isError || (shippingOn && claims.isError) || (declutterOn && held.isError) };
+}
+
+/**
+ * SHO-459 (fix queue 12-03): the Shops row's number. Open problems (shops_admin_queue, the Problems card's read),
+ * items waiting for a check (shops_admin_pending_items, the review card's read) and permits plus Secretary of State
+ * numbers waiting (shops_admin_paperwork, the paperwork card's read), test rows left out as each card leaves them out.
+ * Each key sits under its card's own prefix, so a decision there refreshes the badge. Every read is behind the
+ * 'shops' switch, so with it off for this admin nothing is read and it counts as none. A failed read throws.
+ */
+function useShopsQueueCount(enabled: boolean) {
+  const on = useFeature("shops") && enabled;
+  const opts = { enabled: on, staleTime: 60_000 } as const;
+  const notSeed = (r: { is_seed?: boolean | null }) => r.is_seed !== true;
+  const problems = useQuery({
+    ...opts,
+    queryKey: ["admin-shops-queue", "rail-count"],
+    queryFn: async () => {
+      const res = await supabase.rpc("shops_admin_queue");
+      let data: { problems?: { is_seed?: boolean | null }[] } | null;
+      try {
+        data = unwrap(res) as unknown as typeof data;
+      } catch (thrown) {
+        // The admin words ride only on a failure (this hook is in every desktop rail's bundle), as the Shops screen reads them.
+        const copy = await loadModule(() => import("@/components/admin/adminRpcErrorCopy"));
+        const words = copy?.rpcErrorMessage("shops_admin_queue", thrown);
+        if (words && thrown instanceof Error && Object.isExtensible(thrown)) Object.assign(thrown, { userMessage: words });
+        throw thrown;
+      }
+      return (data?.problems ?? []).filter(notSeed).length;
+    },
+  });
+  const items = useQuery({
+    ...opts,
+    queryKey: ["shops", "admin-pending-items", "rail-count"],
+    queryFn: async () => {
+      const m = await loadModule(() => import("@/lib/shops/items"));
+      if (!m) return untilReload();
+      return (await m.fetchPendingShopItems()).filter(notSeed).length;
+    },
+  });
+  const paperwork = useQuery({
+    ...opts,
+    queryKey: ["admin-shops-paperwork", "rail-count"],
+    queryFn: async () => {
+      const m = await loadModule(() => import("@/lib/shops/permits"));
+      if (!m) return untilReload();
+      const p = await m.fetchPaperwork();
+      return p.permits.filter(notSeed).length + p.registrations.filter(notSeed).length;
+    },
+  });
+  const data = !on ? 0
+    : problems.data === undefined || items.data === undefined || paperwork.data === undefined ? undefined
+    : problems.data + items.data + paperwork.data;
+  return { data, isError: on && (problems.isError || items.isError || paperwork.isError) };
 }
 
 /**
@@ -276,15 +346,16 @@ export function useAdminPendingCounts(enabled: boolean): { data: PendingCounts; 
   });
   const disputes = useQuery({ ...opts, queryKey: ["admin-disputes", "open-count"], queryFn: fetchOpenDisputeCount });
   const declutter = useDeclutterQueueCount(enabled);
+  const shops = useShopsQueueCount(enabled);
   const supportN = support.data?.length;
   // Design audit area 10 #5: a test-marked report is never counted.
   const reportsN = reports.data ? reports.data.filter((r) => !r.test_marked).length : undefined;
   const data = useMemo<PendingCounts>(
-    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data }),
-    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data],
+    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data }),
+    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data],
   );
   return {
     data,
-    isError: queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError,
+    isError: queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError || shops.isError,
   };
 }

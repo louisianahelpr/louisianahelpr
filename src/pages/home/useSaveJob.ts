@@ -3,7 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { errorToast } from "@/lib/toast";
+import { errorToast, successToast } from "@/lib/toast";
+import "@/lib/i18n/enHome";
+import { t } from "@/lib/i18n/language";
 import { queryKeys } from "@/lib/queryKeys";
 import { hapticLight } from "@/lib/haptics";
 import { optimisticSavedIds } from "./optimisticSavedIds";
@@ -12,6 +14,8 @@ type UseSaveJobArgs = {
   user: SupaUser | null;
   savedJobIds: Set<string>;
   setSavedJobIds: Dispatch<SetStateAction<Set<string>>>;
+  /** FTU-0356: the toast's "See saved" (turns the saved-only feed on and closes the job sheet). */
+  onShowSaved?: () => void;
 };
 
 // Save / un-save a job. Optimistic: the heart flips the instant the
@@ -19,7 +23,7 @@ type UseSaveJobArgs = {
 // so the action feels sub-100ms. On failure we roll the snapshot back
 // and surface a small toast — no full refetch on success, because the
 // optimistic state is already correct.
-export function useSaveJob({ user, savedJobIds, setSavedJobIds }: UseSaveJobArgs) {
+export function useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved }: UseSaveJobArgs) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -73,6 +77,16 @@ export function useSaveJob({ user, savedJobIds, setSavedJobIds }: UseSaveJobArgs
     },
     // No onSuccess refetch: optimistic state is correct; a refetch would
     // briefly toggle the heart back and forth as the cache reconciles.
+    // FTU-0356 (fix queue 12-03): a save said nothing, so a newcomer never learned where the job went. A save (never an
+    // unsave) confirms it and says where the saved list is, with a one-tap way there.
+    onSuccess: (_data, vars) => {
+      if (!vars.saved) return;
+      successToast(t("home.saved"), {
+        id: "job-saved",
+        description: t("home.savedWhere"),
+        action: onShowSaved ? { label: t("home.seeSaved"), onClick: onShowSaved } : undefined,
+      });
+    },
   });
 
   const handleToggleSave = useCallback((jobId: string, saved: boolean) => {

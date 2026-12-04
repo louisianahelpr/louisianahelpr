@@ -89,7 +89,8 @@ export async function claimPendingReferral(t: T): Promise<void> {
     if (error) throw error;
     if (data === "recorded") {
       clearPendingReferral();
-      toast.success(t("profileGate.referralAdded"));
+      // The bare toast(): toast.success renders nothing (src/lib/toastPolicy.ts), and this is the only word the code was taken.
+      toast(t("profileGate.referralAdded"));
     } else if (data === "already_referred") {
       clearPendingReferral();
     } else if (data === "no_such_code") {

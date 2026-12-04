@@ -26,7 +26,7 @@ vi.mock("@/hooks/useFeature", () => ({ useFeatureStatus: (key: string) => ({ on:
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: state.user, profile: null }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(state.shopsOn ? ["shops"] : []), settled: true }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => undefined }));
 vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: async () => new Set<string>() }));
 vi.mock("@/lib/hideUnopenedInApp", () => ({ hideUnopenedInApp: () => false }));
@@ -38,7 +38,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const read: { table: string; or?: string } = { table };
     state.reads.push(read);
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "in", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "neq", "in", "order", "limit", "eq"]) b[m] = () => b;
     b.or = (f: string) => { read.or = f; return b; };
     const out = table === "shops" ? { data: state.shops, error: null, count: state.count } : { data: [], error: null, count: 0 };
     b.then = (res: (v: unknown) => unknown) => Promise.resolve(out).then(res);

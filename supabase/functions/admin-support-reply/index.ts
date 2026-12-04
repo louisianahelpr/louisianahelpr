@@ -282,7 +282,7 @@ serve(async (req) => {
             // Nobody is told to answer by email (owner 10-30): a member goes to the
             // team thread, a guest to the form with their ticket already noted.
             ctaUrl: guest
-              ? `${appUrl}/support?subject=${encodeURIComponent(`Follow-up on ticket ${supportTicketRef(reportId)}`)}`
+              ? `${appUrl}/support?topic=message&subject=${encodeURIComponent(`Follow-up on ticket ${supportTicketRef(reportId)}`)}`
               : threadMessageId
                 ? `${appUrl}/messages?teamThread=${memberId}&userId=${adminId}`
                 : `${appUrl}/support`,

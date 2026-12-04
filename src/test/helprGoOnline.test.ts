@@ -52,7 +52,8 @@ describe("Go online for deliveries", () => {
     const t = body("helpr_task_offer_online");
     expect(t).toContain("WHERE h.online_until > now() AND h.near_lat IS NOT NULL");
     expect(t).toContain("round(NEW.pickup_lat, 2), round(NEW.pickup_lng, 2)) <= h.radius_miles * 1609.344");
-    expect(t).toMatch(/format\('\$%s · %s mi · pickup in %s', \(v_pay \/ 100\)::text, NEW\.trip_miles, NEW\.pickup_area\)/);
+    // Q5-154 FTU-1008 (20261203210000): the miles are the trip, not how far away it is.
+    expect(t).toMatch(/format\('\$%s for a %s-mile trip · pickup in %s', \(v_pay \/ 100\)::text, NEW\.trip_miles, NEW\.pickup_area\)/);
     expect(t).not.toMatch(/pickup_address|dropoff_address|dropoff_area|_lat::text|fee_cents\)::text/);
     expect(t).toMatch(/EXCEPTION WHEN OTHERS THEN RAISE WARNING/);
     for (const clause of ["NOT public.member_under_18(h.user_id)", "public.declutter_active_strike_count(h.user_id) < 3", "'payout_setup' = ANY (public.helper_accept_missing(h.user_id))",

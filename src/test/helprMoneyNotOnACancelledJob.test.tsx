@@ -20,7 +20,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2, useJobTakeHomeFeeDollars: () => 2 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h" }, profile: null }) }));
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));

@@ -30,7 +30,7 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: state.sign
 vi.mock("@/components/landing/useSectionsOpen", () => ({
   useSectionsOpen: (start: boolean) => (start ? { open: state.open, settled: state.open !== null, failed: false } : { open: null, settled: false, failed: false }),
 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => undefined }));
 vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: async () => new Set<string>() }));
 vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: ReactNode }) => <main>{children}</main> }));

@@ -23,6 +23,7 @@ import { CREDENTIAL_TIER_CATEGORIES } from "@/components/postjob/detailsSection/
 import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
+import { DECLUTTER_NOT_ALLOWED } from "@/lib/declutter/notAllowed";
 // F411 (audit 11-10): the "Common problems" steps name the controls by the labels the job card renders.
 import { NOT_RIGHT_LABEL, RELEASE_ACTION } from "@/lib/releaseCopy";
 
@@ -248,6 +249,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "How do I sell?",
         a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start on: an unsold item's price drops each evening by 5%, stopping above your lowest price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+      },
+      {
+        // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
+        q: "What can't I sell?",
+        a: `${DECLUTTER_NOT_ALLOWED} Everyday things that only sound close are fine, like a kitchen knife, a toy sword, skincare or an empty bottle. The app checks listings for these, and one it flags waits for someone from Louisiana Helpr to look at it.`,
       },
       {
         q: "How do I get the item?",

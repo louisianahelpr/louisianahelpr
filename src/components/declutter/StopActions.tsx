@@ -11,9 +11,12 @@ import { useTaskSteps } from "./useTaskSteps";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { HelprCantFinish } from "./DeliveryCantFinish";
+import { orderWhen } from "@/lib/declutter/timeLeft";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const day = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+// FTU-0836: the stop's words come from enDeclSell (ddv.stop.*, Spanish in esDeclSell), and times read in Central
+// time like every other order time (orderWhen), not the device's zone.
 
 /** helpr_task_picked_up's window (20261030012018): from 30 minutes before the booked pickup. */
 const PICKUP_OPENS_MIN_BEFORE = 30;
@@ -31,7 +34,7 @@ function pickupOpensAt(slotStart: string | null | undefined, now = Date.now()): 
 function PickupWindowNote({ opensAt }: { opensAt: string }) {
   return (
     <p className="text-ds-13 text-muted-foreground" data-pickup-opens="">
-      You can mark it picked up from {day(opensAt)}, {clock(opensAt)}, or once the seller taps Handed over.
+      {t("ddv.stop.opensAt", { when: orderWhen(opensAt) })}
     </p>
   );
 }
@@ -59,19 +62,19 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported }: {
       await reportPickupNoShow(taskId, uploaded.current.path, where);
     },
     onSettled: () => setFile(null),
-    onSuccess: () => onReported("Reported. Louisiana Helpr will look at it and decide. You're not counted as a no-show meanwhile."),
+    onSuccess: () => onReported(t("ddv.stop.reported")),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   if (!slotStart || Date.now() < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
   return (
     <>
       <label htmlFor={`${id}-away`} className="block text-xs font-medium">
-        The seller wasn't there: a photo of the door, taken at the pickup address{label ? <span className="sr-only"> ({label})</span> : null}
+        {t("ddv.stop.awayLabel")}{label ? <span className="sr-only"> ({label})</span> : null}
       </label>
       <PhotoPickButton id={`${id}-away`} disabled={report.isPending} onPick={setFile} />
-      <ConfirmSheet open={file !== null} title="Report that the seller wasn't there?" confirmLabel="Report it" pending={report.isPending}
+      <ConfirmSheet open={file !== null} title={t("ddv.stop.awayQ")} confirmLabel={t("ddv.stop.reportIt")} pending={report.isPending}
         onConfirm={() => { if (file) report.mutate(file); }} onClose={() => setFile(null)} testId="delivery-seller-away">
-        Your door photo goes to Louisiana Helpr, who looks at it and decides. You're not counted as a no-show meanwhile.
+        {t("ddv.stop.awayBody")}
       </ConfirmSheet>
     </>
   );
@@ -79,6 +82,7 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported }: {
 
 /** What the Helpr does at a stop: the "Picked up" photo, or the drop-off photo and "Left at the door". */
 export function StopActions({ stop, userId }: { stop: RouteStop; userId: string }) {
+  useLanguage();
   const [dropPhoto, setDropPhoto] = useState<File | null>(null);
   // BUY-40: "Picked up" fired the moment a photo was chosen. Like the drop-off, the photo is picked (shown, can be
   // retaken), then sent with its own button.
@@ -94,27 +98,27 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
     const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start);
     return (
       <div className="space-y-1">
-        <label htmlFor={`${id}-pick`} className="block text-ds-13 font-semibold">Picked up: a photo of the item, taken here<span className="sr-only"> ({stop.title}, stop {stop.seq})</span></label>
+        <label htmlFor={`${id}-pick`} className="block text-ds-13 font-semibold">{t("ddv.stop.pickLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span></label>
         {opensAt && <PickupWindowNote opensAt={opensAt} />}
         <PhotoPickButton id={`${id}-pick`} picked={pickPhoto} disabled={pickedUp.isPending || (opensAt !== null && stop.handed_over_at === null)} onPick={setPickPhoto} />
         {pickPhoto && (
           <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={pickedUp.isPending} onClick={() => pickedUp.mutate(pickPhoto)}>
-            Picked up
+            {t("ddv.stop.pickedUp")}
           </Button>
         )}
-        <SellerAwayStep taskId={stop.task_id} userId={userId} slotStart={stop.slot_start} label={`${stop.title}, stop ${stop.seq}`} onReported={done} />
+        <SellerAwayStep taskId={stop.task_id} userId={userId} slotStart={stop.slot_start} label={t("ddv.stop.which", { title: stop.title, n: stop.seq })} onReported={done} />
       </div>
     );
   }
-  if (stop.status !== "picked_up") return <p className="text-ds-13 text-muted-foreground">Pick this item up first.</p>;
+  if (stop.status !== "picked_up") return <p className="text-ds-13 text-muted-foreground">{t("ddv.stop.pickFirst")}</p>;
   if (onHold) return <HelprCantFinish taskId={stop.task_id} userId={userId} />;
   return (
     <div className="space-y-2">
       {/* Deep audit #41: on a route every stop had the same label; the hidden words tell a screen reader which stop. */}
-      <label htmlFor={`${id}-drop`} className="block text-ds-13 font-semibold">Photo at the drop-off address<span className="sr-only"> ({stop.title}, stop {stop.seq})</span></label>
+      <label htmlFor={`${id}-drop`} className="block text-ds-13 font-semibold">{t("ddv.stop.dropLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span></label>
       <PhotoPickButton id={`${id}-drop`} picked={dropPhoto} onPick={setDropPhoto} />
       <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={delivered.isPending || !dropPhoto} onClick={() => delivered.mutate(dropPhoto)}>
-        Left at the door
+        {t("ddv.stop.leftAtDoor")}
       </Button>
       <HelprCantFinish taskId={stop.task_id} userId={userId} />
     </div>

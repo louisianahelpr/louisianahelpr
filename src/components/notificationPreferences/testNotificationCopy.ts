@@ -47,7 +47,7 @@ export const emailSkipCopy = (ch: TestChannel): string => {
       // entry in EMAIL_PREF_LABEL — without this case it would fall through to
       // "email is turned off for this category", which points at a category
       // switch that is not the one the user has to flip.
-      if (ch.pref_column === "email_enabled") return "the Email master switch is off";
+      if (ch.pref_column === "email_enabled") return "the Email switch on the All notifications row is off";
       const label = ch.pref_column ? EMAIL_PREF_LABEL[ch.pref_column] : undefined;
       return label
         ? `the Email switch for ${label} is off`

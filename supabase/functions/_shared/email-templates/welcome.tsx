@@ -69,6 +69,7 @@ export const WelcomeEmail = ({
   lang,
   fullName,
   jobs,
+  jobsNear = true,
   items,
   appUrl,
   unsubscribeUrl,
@@ -78,6 +79,8 @@ export const WelcomeEmail = ({
   fullName: string | null
   /** Up to three open jobs near the member (may be empty). */
   jobs: WelcomeListing[]
+  /** FTU-1740: a listed job is within 30 miles of a known place (welcomeJobsNear); false heads them "Open jobs in Louisiana". */
+  jobsNear?: boolean
   /** Up to three live Declutter items near the member (may be empty). */
   items: WelcomeListing[]
   /** Where the button goes (the member's Home). */
@@ -115,7 +118,7 @@ export const WelcomeEmail = ({
         </Text>
       ) : (
         <>
-          <Listings heading={copy.jobsHeading} rows={jobs} />
+          <Listings heading={jobsNear ? copy.jobsHeading : copy.jobsHeadingFar} rows={jobs} />
           <Listings heading={copy.itemsHeading} rows={items} />
         </>
       )}

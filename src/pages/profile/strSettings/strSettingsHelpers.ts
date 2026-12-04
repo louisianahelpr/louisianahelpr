@@ -1,4 +1,5 @@
 import type React from "react";
+import type { AddFormState, StrConnection } from "./types";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -54,3 +55,19 @@ export const cardStyle: React.CSSProperties = {
     "0 1px 2px hsl(var(--olivewood) / 0.06), " +
     "0 8px 20px -6px hsl(var(--olivewood) / 0.10)",
 };
+
+/**
+ * FTU-0635: a connected calendar as the add form's values, so Edit opens filled in. A budget never set stays empty
+ * (the form asks for one when the cleaning switch is on), never a made-up figure.
+ */
+export function connectionForm(conn: StrConnection): AddFormState {
+  return {
+    platform: conn.platform,
+    ical_url: conn.ical_url,
+    property_name: conn.property_name ?? "",
+    property_address: conn.property_address ?? "",
+    auto_create_cleaning: conn.auto_create_cleaning,
+    cleaning_budget: conn.cleaning_budget != null ? String(conn.cleaning_budget) : "",
+    cleaning_notes: conn.cleaning_notes ?? "",
+  };
+}

@@ -20,6 +20,7 @@ import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
 import { PRICE_BASE, PRICE_DEAL, PRICE_PAID } from "@/components/ui/designScale";
 import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
 import { useLanguage } from "@/lib/i18n/language";
+import { rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 
@@ -95,7 +96,7 @@ function PhotoCorner({ children }: { children: ReactNode }) {
 export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, saves, tag, bundle, firstRow, aboveFold, guestSaveTo: guestSaveToProp, mine, noPhotoTags = false }: { item: DeclutterItem; photoPath?: string; miles: number | null; approximate: boolean; save?: CardSave; saves?: number | null; tag?: CardTag | null; bundle?: boolean; firstRow?: boolean; aboveFold?: boolean;
   /** Design audit 11-17 #35: a carousel-size card (the item page's rows) wears no photo tags; they truncated to "Porch pick…". */
   noPhotoTags?: boolean;
-  /** F052 (UI audit 11-09): a guest's heart, a link to sign-up ("Sign up to save items.") that comes back here. */
+  /** F052 (UI audit 11-09): a guest's heart, a link to sign-up ("Sign up and we'll save it for you.") that comes back here and saves the item (FTU-0160). */
   guestSaveTo?: string;
   /**
    * Owner 2026-11-16 ("my declutter page shows nothing"): the viewer's own listing, shown in Browse as Vinted does. A
@@ -235,6 +236,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         <PhotoCorner>
         <Link
           to={guestSaveTo}
+          onClick={() => rememberPendingDeclutterSave(item.id)}
           data-card-heart=""
           data-card-guest-heart=""
           data-card-saves={saves ?? undefined}

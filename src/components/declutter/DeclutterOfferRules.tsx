@@ -6,6 +6,9 @@
  *   "Answer offers for me"  only while offers are on -> declutter_set_offer_rules(auto): offers at or above the
  *                           lowest price are accepted at once, lower ones get a counter at it
  * The seller's switch reads back through declutter_seller_item_private.auto_offers (20261029170419).
+ * DEC-078 (deep audit 12-03): the server answers for the seller only while the lowest price is BELOW the price, and a
+ * listing posted with drops off saves lowest = price. So "Answer offers for me" stays off and greyed until a usable
+ * lowest price is set (typed here, or Claude's suggestion), and the server refuses it too (floor_required).
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +19,8 @@ import { fetchMyItemPrivate, setListingPrice, setOfferRules } from "@/lib/declut
 import { requestSuggestedFloor, suggestedReplyErrorMessage, type SuggestedFloor } from "@/lib/declutter/aiReply";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
+import { dollarsInputToCents } from "@/lib/declutter/money";
+import { Input } from "@/components/ui/input";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -38,6 +43,11 @@ export function DeclutterOfferRules({
   const on = acceptsOffers !== false;
   const auto = priv.data?.auto_offers === true;
   const [suggestion, setSuggestion] = useState<SuggestedFloor | null>(null);
+  // DEC-078: a lowest price the server can answer with: at least $1 and below the price.
+  const floorUsable = floorCents != null && floorCents < priceCents;
+  const [floorTyped, setFloorTyped] = useState("");
+  const typedCents = dollarsInputToCents(floorTyped);
+  const typedOk = typedCents != null && typedCents >= 100 && typedCents < priceCents;
   const done = (msg: string) => {
     toast(msg);
     void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -56,6 +66,7 @@ export function DeclutterOfferRules({
     mutationFn: (cents: number) => setListingPrice(itemId, priceCents, cents),
     onSuccess: (_d, cents) => {
       setSuggestion(null);
+      setFloorTyped("");
       done(t("lp.or.floorSet", { price: formatPrice(cents) }));
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -69,21 +80,42 @@ export function DeclutterOfferRules({
           <span id={`offers-on-${itemId}`} className="block text-ds-15 font-semibold">{t("lp.ld.offersTitle")}</span>
           <span className="block text-ds-13 text-muted-foreground">{on ? t("lp.or.onLine") : t("lp.or.offLine")}</span>
         </span>
-        <Switch aria-labelledby={`offers-on-${itemId}`} checked={on} disabled={busy} onCheckedChange={(v) => rules.mutate({ accepts: v, auto: v && auto })} />
+        <Switch aria-labelledby={`offers-on-${itemId}`} checked={on} disabled={busy} onCheckedChange={(v) => rules.mutate({ accepts: v, auto: v && auto && floorUsable })} />
       </li>
       {/* Area 06 M9 (11-18): a set lowest price shows once, on Change price ("Now $40 · lowest $30"); this row is only
           the way to set a first one. */}
-      {on && floorCents == null && (
+      {/* DEC-078: also when the lowest price is not below the price (drops off saves lowest = price), so it can be set. */}
+      {on && !floorUsable && (
         <li className={`${rowClassName} flex-wrap`} data-offer-floor="">
           <span className="flex-1 min-w-0">
             <span className="block text-ds-15 font-semibold">{t("lp.or.floor")}</span>
-            <span className="block text-ds-13 text-muted-foreground">{floorCents == null ? t("lp.or.notSet") : formatPrice(floorCents)}</span>
+            <span className="block text-ds-13 text-muted-foreground">{t("lp.or.notSet")}</span>
           </span>
           {!suggestion && (
             <InlineTextButton className="shrink-0 text-ds-14 font-semibold text-[hsl(var(--accent-ink))] underline-offset-2" onClick={() => suggest.mutate()} disabled={suggest.isPending || busy}>
               {suggest.isPending ? t("lp.or.thinking") : t("lp.or.suggest")}
             </InlineTextButton>
           )}
+          <form
+            className="basis-full flex items-center gap-2"
+            data-floor-typed=""
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (typedOk && !busy) saveFloor.mutate(typedCents as number);
+            }}
+          >
+            <Input
+              inputMode="decimal"
+              className="h-9 w-28"
+              placeholder="$"
+              aria-label={t("lp.or.floorField")}
+              value={floorTyped}
+              onChange={(e) => setFloorTyped(e.target.value)}
+            />
+            <InlineTextButton type="submit" className="shrink-0 text-ds-14 font-semibold text-[hsl(var(--accent-ink))]" disabled={!typedOk || busy}>
+              {t("lp.or.floorSave")}
+            </InlineTextButton>
+          </form>
           {suggestion && (
             <span className="basis-full flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-ds-13" data-floor-suggestion="">
               <span className="min-w-0">
@@ -102,8 +134,14 @@ export function DeclutterOfferRules({
           <span className="flex-1 min-w-0">
             <span id={`offers-auto-${itemId}`} className="block text-ds-15 font-semibold">{t("lp.or.auto")}</span>
             <span className="block text-ds-13 text-muted-foreground">{t("lp.or.autoLine")}</span>
+            {!floorUsable && (
+              <span className="block text-ds-13 text-muted-foreground" data-offer-auto-needs-floor="">
+                {t("lp.or.floorFirst", { price: formatPrice(priceCents) })}
+              </span>
+            )}
           </span>
-          <Switch aria-labelledby={`offers-auto-${itemId}`} checked={auto} disabled={busy || !priv.isSuccess} onCheckedChange={(v) => rules.mutate({ accepts: true, auto: v })} />
+          {/* DEC-078: can always be turned OFF; turned on only with a usable lowest price. */}
+          <Switch aria-labelledby={`offers-auto-${itemId}`} checked={auto} disabled={busy || !priv.isSuccess || (!auto && !floorUsable)} onCheckedChange={(v) => rules.mutate({ accepts: true, auto: v })} />
         </li>
       )}
     </>

@@ -97,6 +97,10 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
               </span>
             )}
             {pickupCount > 0 && <span data-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(pickupCount)}</span>}
+            {/* V-214 (fix queue 1203 Q4-17): a seller with no reviews and no pickups yet says so plainly, not nothing. */}
+            {noun === "seller" && reviews === 0 && !stats.isError && !pickups.isLoading && !pickups.isError && pickupCount === 0 && (
+              <span data-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>
+            )}
             {joined && <span className="block text-xs text-muted-foreground">{joined}</span>}
             {extra}
           </span>

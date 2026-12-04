@@ -28,7 +28,7 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.soonOne": "{name} llega muy pronto.",
   "srch.soonMany": "{names} llegan muy pronto.",
   "srch.and": "y",
-  "srch.everySection": "Busque en todas las secciones a la vez.",
+  "srch.everySection": "Encuentre trabajos y artículos a la venta en Louisiana.",
   "srch.recent": "Búsquedas recientes",
   "srch.saved": "Sus búsquedas guardadas",
   "srch.byCategory": "Ver por categoría",

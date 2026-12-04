@@ -2441,6 +2441,26 @@ serve(async (req) => {
       const tipReview = await underBanReview(supabaseAdmin, user.id, helperId);
       if (tipReview === "payer") throw new PublicError(PAYER_UNDER_REVIEW);
 
+      // JOB-363 (audit 12-03): the poster's automatic tip for this member was already charged, or is being charged
+      // right now (auto-tip-charge's claim row). Tips are final, so no second page opens: answered like a paid tip
+      // ({ paid: true }), which the tip surfaces read as "already tipped". A read fault fails closed: no page.
+      const { data: autoTips, error: autoTipsErr } = await supabaseAdmin
+        .from("tips")
+        .select("id")
+        .eq("job_id", jobId)
+        .eq("helper_id", helperId)
+        .eq("tipper_id", user.id)
+        .eq("source", "auto")
+        .in("payment_status", ["paid", "pending"])
+        .limit(1);
+      if (autoTipsErr) {
+        console.error(JSON.stringify({ event: "tip_auto_tip_read_failed", job_id: jobId, detail: String(autoTipsErr.message ?? autoTipsErr).slice(0, 200) }));
+        return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
+      }
+      if ((autoTips ?? []).length > 0) {
+        return new Response(JSON.stringify({ paid: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+      }
+
       // Check if helper has a connected Stripe account for direct tip transfer.
       // A read ERROR must fail the request — treating it as "no Connect account"
       // would silently reroute the tip to the platform balance instead of the

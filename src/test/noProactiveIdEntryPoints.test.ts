@@ -64,6 +64,7 @@ const FUNCTION_MOMENTS: Readonly<Record<string, string>> = {
   "admin-user-actions/index.ts": "an admin's request to re-upload an ID already submitted (request_id_reupload)",
   "pay-onboarding-fee/index.ts": "Declutter first free claim's return link (#4820's area)",
   "stripe-idv-start/index.ts": "the function itself (its rate-limit key)",
+  "stripe-idv-webhook/index.ts": "FTU-0749: the 'with our team' notice for a check the member already started (opens the sheet on its review state)",
 };
 
 /** Surfaces a member meets early. Nothing in them may start the check (a stricter restatement of the list above). */

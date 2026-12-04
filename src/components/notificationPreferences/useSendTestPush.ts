@@ -50,7 +50,7 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       // has to end in feedback rather than in silence — just without the
       // per-channel claim we can no longer back up.
       if (!channels) {
-        confirmConsequential("Test sent — check the bell icon, and your email.");
+        confirmConsequential("Test sent. Check your Inbox and your email.");
         return;
       }
 
@@ -63,7 +63,7 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       const devices = channels.push?.devices ?? 0;
 
       const landed: string[] = [];
-      if (channels.in_app?.status === "sent") landed.push("the bell icon");
+      if (channels.in_app?.status === "sent") landed.push("your Inbox");
       if (channels.email?.status === "sent") {
         landed.push(channels.email.detail ? `email to ${channels.email.detail}` : "email");
       }

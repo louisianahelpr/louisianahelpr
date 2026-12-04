@@ -9,7 +9,7 @@ export const enHomeMore = {
   "home.more.messages": "Recent messages",
   "home.more.unread": "Unread",
   "home.more.active": "Your active listings and jobs",
-  "home.more.jobOpen": "Open · waiting for applicants",
+  "home.more.jobOpen": "No applicants yet",
   "home.more.applicant1": "Open · 1 applicant",
   "home.more.applicantsN": "Open · {n} applicants",
   "home.more.listed": "Listed",

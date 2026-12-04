@@ -53,3 +53,32 @@ export async function fetchProblemCase(problemId: string): Promise<ProblemCase |
   const rows = (rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_problem_case", e) ?? null) ?? []) as ProblemCase[];
   return rows[0] ?? null;
 }
+
+/**
+ * DEC-160 (fix queue 12-03 Q1-06 review, 20261203201745): Admin > Declutter "Waiting orders". The paid porch, door and
+ * meetup orders more than 24 hours past their booked time that nobody has tapped anything on (no porch photo, no
+ * "Picked up", no "I got it", no no-show report) and that have no open problem. Admin only; test orders only with
+ * `includeTest`. Null before the read is on the server (PGRST202).
+ */
+export interface WaitingOrder {
+  order_id: string;
+  handover: string;
+  /** The item(s) as notices name them: "Crib", "Crib" and "Lamp", "Crib" and 2 more items. */
+  items: string;
+  buyer_name: string | null;
+  seller_name: string | null;
+  booked_for: string | null;
+  paid_at: string | null;
+  total_cents: number | null;
+  /** When both sides were last nudged by the handover sweep (24 hours after the time, then weekly). */
+  held_nudged_at: string | null;
+  /** When staff were alerted about a quiet porch order (72 hours, owner Q2151 b). */
+  porch_quiet_alerted_at: string | null;
+}
+
+export async function fetchWaitingOrders(includeTest = false): Promise<WaitingOrder[] | null> {
+  const res = await supabase.rpc("declutter_admin_waiting_orders", { p_include_test: includeTest });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_admin_waiting_orders")) return null;
+  const admin = res.error ? await loadAdminRpcErrorCopy() : null;
+  return (rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_waiting_orders", e) ?? null) ?? []) as WaitingOrder[];
+}

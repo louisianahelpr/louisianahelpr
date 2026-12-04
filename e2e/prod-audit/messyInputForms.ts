@@ -49,7 +49,7 @@ const pressIfPresent = async (page: Page, name: RegExp) => {
  * fails, which is what made these eight visible in the first place.
  */
 const recoverAdminGate = async (page: Page, budgetMs = 30_000) => {
-  const denied = page.getByText(/couldn't verify your access/i).first();
+  const denied = page.getByText(/couldn't verify your access|couldn[’']t open this page/i).first();
   // `role="status"` is what both loading gates wear: AdminRoute's own
   // HelprSpinner while the role is still in flight, and RouteSuspenseFallback
   // while the lazy admin chunk loads. Returning while either is up would be

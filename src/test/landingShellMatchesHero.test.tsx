@@ -30,7 +30,8 @@ import { scopeShellIds } from "../../scripts/shell-ids.mjs";
 const ROOT = join(__dirname, "..", "..");
 const INDEX = join(ROOT, "index.html");
 // Data-attribute markers, not HTML comments: the body carries no comment (homePageNamesTheApp).
-const START = '<div id="lh-landing-shell" aria-hidden="true" inert data-lh-shell="start">';
+// FTU-0042: no aria-hidden / inert, so the drawn links and search work before the app loads.
+const START = '<div id="lh-landing-shell" data-lh-shell="start">';
 const END = '<span data-lh-shell="end" hidden></span>';
 
 function rendered(): string {

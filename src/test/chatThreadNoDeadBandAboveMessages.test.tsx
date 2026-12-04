@@ -170,7 +170,7 @@ describe("chat thread — the bottom-anchor band never opens between two pieces 
     const { container } = renderChat();
     const anchor = bottomAnchor(container)!;
     const scroller = anchor.parentElement!;
-    const banner = screen.getByText(/Keep chats & payments on Helpr/);
+    const banner = screen.getByText(/Keep chats and payments on Helpr/);
     expect(anchor.contains(banner), "the banner is back inside the bottom-anchored block").toBe(false);
     // DOCUMENT_POSITION_FOLLOWING === 4: the scroller comes after the banner.
     expect(banner.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -192,7 +192,7 @@ describe("chat thread — the bottom-anchor band never opens between two pieces 
       if (child.contains(screen.getByTestId("chat-composer"))) return false;
       // The one deliberate exception (owner, 2026-09-25): the dismissible
       // safety banner, pinned directly under the header.
-      if (child.textContent?.includes("Keep chats & payments on Helpr")) return false;
+      if (child.textContent?.includes("Keep chats and payments on Helpr")) return false;
       // The second (board 2, lead-approved 2026-10-21, builder1g shell-3): the
       // deal card, pinned under the header the same way. Named, not a class.
       if (child.getAttribute("data-testid") === "deal-card") return false;

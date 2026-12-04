@@ -130,7 +130,8 @@ describe("create-payment tip: phase W embedded page on the website", () => {
     expect(res.status).toBe(200);
     expect(order).toEqual(["expire:cs_live_hosted", "create"]);
     expect(stripeMock.checkout.sessions.retrieve.mock.calls.map((c: unknown[]) => c[0])).toEqual(["cs_live_hosted", "cs_live_tip"]);
-    const q = scenario.readQueries.find((r) => r.table === "tips" && r.filters.some((f) => f.column === "payment_status"));
+    // The open-page lookup (by amount). JOB-363's automatic-tip read on the same table comes first and names no amount.
+    const q = scenario.readQueries.find((r) => r.table === "tips" && r.filters.some((f) => f.column === "amount"));
     expect(q?.filters).toEqual(expect.arrayContaining([
       expect.objectContaining({ op: "eq", column: "job_id", value: "job-1" }),
       expect.objectContaining({ op: "eq", column: "tipper_id", value: POSTER.id }),

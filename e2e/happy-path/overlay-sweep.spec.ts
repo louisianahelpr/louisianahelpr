@@ -110,7 +110,7 @@ const landings: Record<string, string> = {};
 //    Send it somewhere else and the sweep must notice it audited the wrong
 //    screen. (It used to mutate the /settings <Navigate>; that route was
 //    deleted, Q194.)
-// @mutate src/components/MarketingRedirect.tsx |   to = "/home", |   to = "/jobs",
+// @mutate src/components/MarketingRedirect.tsx | ? "/declutter" : "/home") | ? "/declutter" : "/jobs")
 
 const BASELINE_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "overlay-sweep.baseline.json");
 

@@ -11,8 +11,8 @@
  * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Thank you so much for making today possible! | a Louisiana favorite. To enter: share this post and tag 2 friends.
  * @mutate src/content/sponsorPage.ts |     enterOnFacebook: "How to enter is on our Facebook post.", |     enterOnFacebook: "Like the post. Limit one entry per person per day.",
  * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize)); |       const prize = prizeWithoutBrand(p.brand, p.prize);
- * @mutate src/components/sponsor/Sections.tsx | (cocktails?\|wines?\| | (wines?\|
- * @mutate src/components/sponsor/Sections.tsx | \b(?!\s+(honey\|vanilla\| | \b(?!\s+(vanilla\|
+ * @mutate src/lib/sponsor/prizeText.ts | (cocktails?\|wines?\| | (wines?\|
+ * @mutate src/lib/sponsor/prizeText.ts | \b(?!\s+(honey\|vanilla\| | \b(?!\s+(vanilla\|
  * @mutate src/content/sponsorPage.ts |           { brand: "David Rabalais", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" }, |           { brand: "Mary Kay · Crystal Fakier", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" },
  */
 import { describe, expect, it } from "vitest";

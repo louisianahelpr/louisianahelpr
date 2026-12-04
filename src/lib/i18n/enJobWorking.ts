@@ -47,6 +47,25 @@ export const enJobWorking = {
   "jw.messageThem": "Message them",
   "jw.messageName": "Message {name}",
   "jw.messagePoster": "Message the person who posted it",
+  // Fix queue 12-03 Q1-11. JOB-286: an approved job's pay waits on the Helpr's bank.
+  "jw.payout.addBank": "Approved. Add your bank to get your {amount}. It goes out on the next payout after that.",
+  "jw.payout.setUpBtn": "Set up payouts",
+  "jw.payout.posterWaitsOnBank": "{name}'s pay goes out once they add their bank.",
+  // JOB-363: the poster's automatic tip covers this job, so no tip is asked by hand.
+  "jw.autoTip.amount": "Your automatic tip of {amount} goes to {name} within the hour.",
+  "jw.autoTip.noAmount": "Your automatic tip goes to {name} within the hour.",
+  // FTU-0384: the side that didn't file a dispute adds their side through Helpr support.
+  "jw.dispute.addSideSupport": "To add your side or photos, tap Helpr support below. We'll add them to this case before anyone decides.",
+  "jw.crewLeave": "Leave crew",
+  "jw.crewOpenCard": "Open your crew card",
+  "jw.seriesNeedsOk": "next visit needs your OK {date}",
+  "jw.seriesPaidByHand": "visits this size are paid one at a time: we'll ask you to tap Pay a few days before each one",
+  "jw.emptyDoneBody": "Jobs move here once they're marked done.",
+  "jw.emptyDoneWorking": "See jobs you've done",
+  "jw.emptyQuotesTitle": "Nothing here yet",
+  "jw.emptyQuotesBody": "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.",
+  "jw.visitPayTitle": "Pay for your {date} visit",
+  "jw.visitPayBody": "Payments this size need your OK. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
 } as const;
 
 addEnglish(enJobWorking);

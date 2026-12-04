@@ -15,11 +15,19 @@ export const PAIR_LABEL_MAX = 12;
 const SHORT: ReadonlyArray<[RegExp, string]> = [
   [/^Message\b.*/, "Message"],
   [/^Approve and release$/, "Approve"],
+  // FTU-0393: 21 characters overflowed half of a 375 row. "Release", never "Pay" (F33, releaseCopy.ts).
+  [/^Mark done and release$/, "Release"],
+  // Reviewer 12-03 (FTU-0393): the pair gets the label in the member's language, so Spanish needs its own short
+  // forms. "Marcar como hecho y pagar" (25) and "Aprobar y pagar" (15) overflowed the same half; "Liberar" is
+  // "Release" (F33: the short form never says "Pay"), "Aprobar" is "Approve".
+  [/^Marcar como hecho y pagar$/, "Liberar"],
+  [/^Aprobar y pagar$/, "Aprobar"],
   [/^Confirm (they've arrived|it's still on|you'll be at the job|I'll be there|new day)$/, "Confirm"],
   [/^Review \d+ applicants?$/, "Applicants"],
   [/^Post this job again$/, "Post again"],
   [/^Change date or time$/, "Change time"],
   [/^See your crew steps$/, "Crew steps"],
+  [/^Open your crew card$/, "Crew card"],
   [/^Take the before photo$/, "Before photo"],
   [/^Take the after photo$/, "After photo"],
   [/^Leave a review$/, "Review"],

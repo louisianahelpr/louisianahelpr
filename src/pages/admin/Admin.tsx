@@ -52,7 +52,7 @@ const AdminWishLinks = lazy(() => import("@/components/admin/AdminWishLinks"));
 
 type View = "home" | "analytics" | "people" | "jobs" | "settings" | "disputes" | "notifications" | "notiflogs" | "reports" | "support" | "referrals" | "fraud" | "audit" | "health" | "export" | "payouts" | "tiers" | "marketing" | "social" | "idvreview" | "credentials" | "exceptions" | "banreview" | "stalled" | "shops" | "growth" | "declutter" | "previews" | "sponsors" | "wishlinks";
 
-import { safeStorage } from "@/lib/safeStorage";
+import { getSeenTimestamp, markSeen } from "@/components/admin/adminSeen";
 import { adminNavGroups } from "@/components/admin/adminNavGroups";
 import { publishAdminBadges } from "@/components/admin/adminBadgeStore";
 import { ADMIN_QUEUE_IDS, adminBadgeFor, useAdminPendingCounts } from "@/components/admin/adminRailBadges";
@@ -61,10 +61,6 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { CAPTURED_PAYMENT_STATUSES, isCapturedPayment, withGiftCardPaid } from "@/lib/capturedPayment";
 import { loadGiftCardPaidJobIds } from "@/components/admin/giftCardPaidJobIds";
 import { sparklineBuckets } from "@/components/admin/dashboard/sparklineBuckets";
-
-const SEEN_KEY_PREFIX = "admin_seen_";
-const getSeenTimestamp = (section: string): string | null => safeStorage.getItem(`${SEEN_KEY_PREFIX}${section}`);
-const markSeen = (section: string) => safeStorage.setItem(`${SEEN_KEY_PREFIX}${section}`, new Date().toISOString());
 
 const navGroups = adminNavGroups;
 
@@ -85,8 +81,8 @@ const VIEW_LABELS: Record<View, string> = {
     credentials: "License & insurance",
     exceptions: "Exception queue",
     banreview: "Ban review",
-    stalled: "Stuck Jobs",
-    shops: "Shops orders",
+    stalled: "Stuck jobs",
+    shops: "Shops",
     growth: "Growth links",
     declutter: "Declutter",
     previews: "Stage previews",
@@ -559,6 +555,8 @@ const Admin = () => {
           prevLabel={activePrevLabel}
           dataError={homeDataError}
           seriousAlerts={seriousAlertCount}
+          stuckJobs={openQueues.stalled ?? 0}
+          banReviews={openQueues.banreview ?? 0}
           alertsPending={statsLoading || ([openQueues.disputes, openQueues.reports, openQueues.support].includes(undefined) && !pendingCounts.isError) || (seriousAlertCount === undefined && !seriousAlertsFailed)}
           attention={attentionLine(openQueues, seriousAlertCount)}
           standing={homeStanding({

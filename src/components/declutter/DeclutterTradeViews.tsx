@@ -55,6 +55,8 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
+import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
+import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
 import { SalesWaiting } from "./DeclutterSalesWaiting";
@@ -86,9 +88,10 @@ export { OffersSection } from "./DeclutterOffersSection";
 export { StrikeCount } from "./DeclutterTabHeads";
 
 /** Q2427: the seller's bundle discount on these lines (useBundleDiscount), then the ordinary checkout panel. */
-function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null }) {
+function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {
   const b = useBundleDiscount(sellerId, lines);
-  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst}
+  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
+    openOrderId={lines.find((l) => l.order_status === "awaiting_payment" && l.order_id)?.order_id ?? null}
     ways={waysEveryLineAllows(lines)} itemId={lines.find((l) => l.item_id)?.item_id ?? null}
     itemIds={lines.map((l) => l.item_id).filter((id): id is string => !!id)} />;
 }
@@ -102,28 +105,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * the drop-off address, the SERVER geocodes it and prices the trip ($6 + $1.50 per
  * road mile + size), and the Pay button carries that price.
  */
-function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null }: {
-  sellerId: string; itemsTotalCents: number; totalCents: number; porchOk: boolean; onBack: () => void;
-  /**
-   * Audit 11-10 F350 (High): the title of this seller's trade still waiting in the cart. declutter_start_checkout
-   * (20261103224955) links EVERY in_cart line of the seller into the paid order, and the swap_free_only trigger
-   * (20261108195151) then refuses it (trade_checkout_first), so Pay failed every time with only a toast. Pay is off
-   * and says why until the trade is confirmed, with a jump to its card.
-   */
-  tradeFirst?: string | null;
-  /** B-1: this checkout was just paid and the cart has not caught up: Pay stays off. */
-  held?: boolean;
-  /** Owner 2026-10-28: the ways every item in this checkout allows (null = older items: every way). */
-  ways?: Handover[] | null;
-  /** Q2427: the bundle discount on the paid items (0 when none); totalCents is already after it. */
-  discountCents?: number;
-  /** B110: an item of this checkout, to read the seller's pickup times (declutter_item_pickup_windows). */
-  itemId?: string | null;
-  /** A3-53: every item of this checkout, to mark the size the delivery is priced at before any quote. Shipping S3: and to ask whether all of them can ship. */
-  itemIds?: string[];
-  /** Board 161: how many items this one checkout covers (one service fee for all of them; owner 11-07 shows it as a line). */
-  itemCount?: number;
-}) {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const deliveryOpen = useFeature("declutter");
@@ -246,8 +228,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const sdReady = sellerDelivering && sdState === "pick" && !!slot && !!handoff && sdChecked !== null;
   // BUY-8 (audit 10-30): Pay was grey with nothing saying why, and at 375 the choice it waited on was far above it,
   // past the bill. The first thing it waits on, in the buyer's words, right above it.
-  const payWaitsOn =
-    tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
+  const payOver = usePayOver(payUntil);
+  const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
+    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
     : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
       : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
         : shipping && !shipQuote ? t("dbuy.co.waitShip")
@@ -258,8 +241,14 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).
-  const gifts = giftsForCheckout(useSpendableGiftCards().cards);
-  const [giftPick, setGiftPick] = useState<string | null>(null);
+  const spendable = useSpendableGiftCards();
+  // DEC-123: a gift already set aside on this open order (its page charges only what the gift left). It is offered first
+  // and picked until the buyer chooses otherwise, so the screen shows the split that page charges and Pay sends the gift.
+  const setAside = openOrderId ? (spendable.setAside ?? []).find((g) => g.orderId === openOrderId) ?? null : null;
+  const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards);
+  // undefined: the buyer has not chosen yet (the set-aside gift, if any); null: card only.
+  const [giftChoice, setGiftPick] = useState<string | null | undefined>(undefined);
+  const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice;
   const [giftError, setGiftError] = useState<string | null>(null);
   // Lead 12:36 AM: a gift the server refused stays unavailable here, so Pay never repeats the refusal.
   const [giftRefused, setGiftRefused] = useState<Record<string, string>>({});
@@ -346,6 +335,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         checkout (choices included), not only within the summary's own height. */}
     <div className="min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4" data-checkout-summary="">
       <DeclutterGiftPicker gifts={gifts} refused={giftRefused} value={gift?.id ?? null} split={split} error={giftError}
+        setAside={setAside && !(setAside.id in giftRefused) ? setAside : null}
         onChange={(id) => { setGiftPick(id); setGiftError(null); }} />
       {/* BUY-34: the notes sit beside the <dl>; a <p> inside one fails axe's definition-list rule. */}
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border
@@ -387,7 +377,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {!held && !opening && payWaitsOn && (
         <p id={`${addressId}-pay-waits`} className="text-ds-14 font-semibold text-foreground max-lg:px-2" data-pay-waits-on="">
           {payWaitsOn}
-          {tradeFirst && (
+          {tradeFirst && !payOver && (
             <>
               {" "}
               <InlineTextButton data-go-to-trade=""
@@ -403,7 +393,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         variant="primary"
         aria-describedby={!held && !opening && payWaitsOn ? `${addressId}-pay-waits` : undefined}
         className="w-full px-5 text-ds-16 font-semibold"
-        disabled={held || opening || !!tradeFirst || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall}
+        disabled={held || opening || !!tradeFirst || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall || payOver}
         onClick={async () => {
           setOpening(true);
           setGiftError(null);
@@ -469,6 +459,12 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             }
             // porch_place_needed after a read that stalled, or a place saved since: show the picker it asks for.
             if (needsPlace) void porchPlaces.reread(err);
+            // DEC-123: a Pay by card only in a hold's last minutes, with a gift set aside on the open page: the gift is
+            // picked again (the server's words say to choose it) and the gifts are read again.
+            if ((err as { message?: string } | null)?.message === "gift_set_aside_on_page") {
+              setGiftPick(undefined);
+              void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+            }
             setOpening(false);
           }
         }}
@@ -515,6 +511,11 @@ export function CartView() {
     .map((l) => l.item_id as string))].sort(), [cart.data]);
   const photos = useQuery({ queryKey: ["declutter", "photos", lineItemIds.join(",")], queryFn: () => fetchPhotos(lineItemIds), enabled: lineItemIds.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
+  // DEC-122 (Q1-05 review 3): when a line's hold or pay time ends with the cart open, it re-renders then (the line leaves
+  // its checkout, Pay follows the lines left) and reads the cart again.
+  const lineTimes = useMemo(() => (cart.data ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
+    .flatMap((l) => [l.checkout_by, l.pay_until]), [cart.data]);
+  useTickAt(lineTimes, () => void cart.refetch());
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
@@ -533,20 +534,26 @@ export function CartView() {
     const key = tradeSellers.has(l.seller_id) ? `${l.seller_id}:${l.price_cents === 0 ? "trade" : "paid"}` : l.seller_id;
     bySeller.set(key, [...(bySeller.get(key) ?? []), l]);
   }
+  // DEC-122 (Q1-05 review 3): a paid checkout shows only the lines Pay still covers; a line past its pay_until leaves it
+  // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
+  const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
+  const shown = groups.flatMap(([, lines]) => lines);
   return (
-    <section className="space-y-3" aria-label={cartSectionWords(waiting).title /* DA-4: "Claimed" when all free */}>
-      <SectionHeading title={cartSectionWords(waiting).title} todo={waiting.length} todoWords={cartSectionWords(waiting).todoWords} />
+    <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
+      <SectionHeading title={cartSectionWords(shown).title} todo={shown.length} todoWords={cartSectionWords(shown).todoWords} />
       <PaySettlingNotice s={settling} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>
       ) : (
-        [...bySeller.entries()].map(([key, lines], i) => {
+        groups.map(([key, lines], i) => {
           const sellerId = key.split(":")[0];
           const trade = lines.some(isTradeLine);
           // F350: the paid card of a seller whose trade is still waiting cannot pay yet (the server links the trade
           // line into the order and refuses it); it names the trade and points at its card.
           const tradeWaiting = !trade && tradeSellers.has(sellerId) ? waiting.find((l) => l.seller_id === sellerId && isTradeLine(l))?.item_title ?? null : null;
           const soonest = lines.map((l) => l.checkout_by).sort()[0];
+          // DEC-122: a paid checkout's time is when Pay stops working (declutter_my_cart.pay_until).
+          const payBy = lines.every((l) => l.price_cents === 0) ? soonest : payUntilOf(lines);
           // The Free section (20261027170717): an all-free group never reaches a payment page.
           const allFree = lines.every((l) => l.price_cents === 0);
           return (
@@ -574,12 +581,12 @@ export function CartView() {
                   </li>
                 ))}
               </ul>
-              <CartHold sellerId={sellerId} checkoutBy={soonest} allFree={allFree} lines={lines} timeLeft={timeLeft(soonest)} />
+              <CartHold sellerId={sellerId} checkoutBy={payBy} allFree={allFree} lines={lines} timeLeft={timeLeft(payBy)} />
               {allFree ? (
                 <FreeCheckoutForSeller sellerId={sellerId} porchOk={lines.every((l) => l.porch_ok !== false)} ways={waysEveryLineAllows(lines)} onDone={() => void cart.refetch()} trade={lines.every((l) => l.source === "swap")} />
               ) : (
                 <PayWithBundle sellerId={sellerId} lines={lines} porchOk={lines.every((l) => l.porch_ok !== false)} onBack={() => void cart.refetch()}
-                  held={settling.settling && (settling.sellerId === null || settling.sellerId === sellerId)} tradeFirst={tradeWaiting} />
+                  held={settling.settling && (settling.sellerId === null || settling.sellerId === sellerId)} tradeFirst={tradeWaiting} payUntil={payBy} />
               )}
             </section>
           );

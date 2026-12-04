@@ -14,6 +14,7 @@ import { fetchOnlineStatus, isOnline, setOnline } from "@/lib/helprTasks/online"
 import { endOnlineHandoff } from "@/lib/helprTasks/onlineHandoff";
 import { currentPosition } from "@/lib/declutter/position";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { Chip } from "./DeclutterFilterPanel";
 
@@ -47,7 +48,9 @@ export function GoOnlineCard({ userId, where }: { userId: string; where: { lat: 
       return setOnline(true, { hours, radiusMiles: radius, where: point });
     },
     onSuccess: (_r, on) => {
-      toast(on ? "You're online. New deliveries near you are sent to you." : "You're offline.");
+      toast(on ? "You're online. New deliveries near you are sent to you as a notification." : "You're offline.");
+      // FTU-0989: the alert only arrives as a notification, so going online asks to turn them on (in context).
+      if (on) offerPushAfterAction("online");
       // The switch is newer than any badge answer still on its way: the pill reads its own row from here on.
       endOnlineHandoff(userId);
       void qc.invalidateQueries({ queryKey: ["helpr-tasks", "online"] });
@@ -65,7 +68,7 @@ export function GoOnlineCard({ userId, where }: { userId: string; where: { lat: 
           <h2 className="text-base font-semibold">Go online for deliveries</h2>
           <p className="text-ds-13 text-muted-foreground" role="status">
             {status.isLoading ? "Checking…"
-              : online && status.data?.online_until ? `Online until ${clock(status.data.online_until)}. New deliveries within ${status.data.radius_miles} mi are sent to you.`
+              : online && status.data?.online_until ? `Online until ${clock(status.data.online_until)}. New deliveries within ${status.data.radius_miles} mi are sent to you as a notification.`
               : "Offline. Go online to get new deliveries near you as soon as they're posted."}
           </p>
         </div>

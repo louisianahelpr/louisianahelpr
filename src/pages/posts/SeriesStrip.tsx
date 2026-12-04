@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -61,6 +62,7 @@ export function SeriesStrip({
   canEnd = false,
   jobTitle = null,
   userId = null,
+  paidByHand = false,
 }: {
   jobId: string;
   recurrenceDays: number[] | null | undefined;
@@ -73,6 +75,8 @@ export function SeriesStrip({
   canEnd?: boolean;
   jobTitle?: string | null;
   userId?: string | null;
+  /** JOB-506: each visit is $300 or more, so it is parked for the poster to tap Pay, never charged on its own. */
+  paidByHand?: boolean;
 }) {
   const isSeries = !!recurrenceDays && recurrenceDays.length > 0 && !!recurrenceWeeks;
 
@@ -156,7 +160,9 @@ export function SeriesStrip({
             : next
             ? seriesHelperCommitted
               ? nextFundDate
-                ? ` · next funds ${formatJobDate(nextFundDate)}`
+                ? paidByHand
+                  ? ` · ${wordInLang("jw.seriesNeedsOk", `next visit needs your OK ${formatJobDate(nextFundDate)}`, { date: formatJobDate(nextFundDate) })}`
+                  : ` · next funds ${formatJobDate(nextFundDate)}`
                 : // Every remaining visit is already inside the funding window,
                   // so there is no future charge to name. Fall back to the fact
                   // that IS still ahead of the poster: the visit itself.

@@ -181,7 +181,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   // Detail-dialog open/close lifecycle (which job, feed-scroll restore, and
   // ?job=<id> URL mirroring) lives in useDetailJob.
   const { detailJob, openDetailJob, closeDetailJob } = useDetailJob({
-    containerRef, searchParams, setSearchParams, allJobs,
+    containerRef, searchParams, setSearchParams, allJobs, feedSettled: !loading, blockedUserIds,
   });
   const clearQuickApplyParam = useClearQuickApplyParam(setSearchParams); // drops ?quickApply (see the hook)
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
@@ -273,7 +273,9 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
 
   const effectiveFee = platformFee;
 
-  const { handleToggleSave } = useSaveJob({ user, savedJobIds, setSavedJobIds });
+  // FTU-0356: the saved toast's "See saved" turns the saved-only feed on and closes the job sheet.
+  const showSaved = useCallback(() => { setSavedOnly(true); closeDetailJob(); }, [closeDetailJob]);
+  const { handleToggleSave } = useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved: showSaved });
 
   const {
     confirmApplyJobId, setConfirmApplyJobId, confirmApplyJob,

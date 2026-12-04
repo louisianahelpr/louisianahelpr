@@ -140,6 +140,7 @@ const BookHelprRoute = lazy(() => import("./components/profile/PublicProfileForw
 const ShopEditPage = lazyWithPreload(() => import("./pages/shops/ShopEditPage"));
 // Rentals S1 (docs/specs/landlord-hub-prep.md): the 404 unless the hidden 'rentals' switch is on for the member (RentalsGate).
 const RentalsPage = lazyWithPreload(() => import("./pages/rentals/RentalsPage"));
+const RentalsGuestGate = lazy(() => import("./components/rentals/RentalsGuestGate"));
 const RentalsInvitePage = lazyWithPreload(() => import("./pages/rentals/RentalsInvitePage"));
 const MaintenanceRequestPage = lazyWithPreload(() => import("./pages/rentals/MaintenanceRequestPage"));
 const ListingPage = lazyWithPreload(() => import("./pages/rentals/ListingPage"));
@@ -307,7 +308,7 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/book/:userId" element={<RouteErrorBoundary>{routeEl(<BookHelprRoute><BookHelprPage /></BookHelprRoute>)}</RouteErrorBoundary>} />
       {/* /u/:handle: a member's shareable profile, open to anyone (LEAD-PROFILE-LINK). Card via api/share.ts. */}
       <Route path="/u/:handle" element={<RouteErrorBoundary>{routeEl(<PublicProfilePage />)}</RouteErrorBoundary>} />
-      <Route path="/rentals" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><RentalsPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/rentals" element={<RouteErrorBoundary>{routeEl(<RentalsGuestGate><RentalsPage /></RentalsGuestGate>)}</RouteErrorBoundary>} />
       <Route path="/rentals/invite/:token" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><RentalsInvitePage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/rentals/requests/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><MaintenanceRequestPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/rentals/listings/new" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile><ListingEditPage /></ProtectedRoute>)}</RouteErrorBoundary>} />

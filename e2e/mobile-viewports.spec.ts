@@ -201,7 +201,7 @@ for (const vp of VIEWPORTS) {
         // ── Assertion 3: the page rendered ITSELF, not an error screen ──
         //
         // Assertion 2 cannot see a component that threw. `RouteErrorBoundary`
-        // catches it and renders "This page hit a problem." — so nothing reaches
+        // catches it and renders "We couldn’t load this page." — so nothing reaches
         // `page.on("pageerror")`, and the fallback then satisfies every other
         // check here: it has no horizontal scroll and nothing past the right
         // edge, because it is a small centred card.
@@ -213,7 +213,7 @@ for (const vp of VIEWPORTS) {
         // invariant passes, on the wrong screen.
         const errorScreen = await p.evaluate(() => {
           const text = document.body.innerText || "";
-          for (const m of ["This page hit a problem.", "You're offline.", "We've logged it."]) {
+          for (const m of ["We couldn’t load this page.", "You're offline.", "We’ve logged it."]) {
             if (text.includes(m)) return m;
           }
           return null;

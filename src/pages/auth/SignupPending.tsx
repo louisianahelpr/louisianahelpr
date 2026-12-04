@@ -12,7 +12,7 @@ import { runWithCaptcha } from "@/hooks/useCaptcha";
 import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, recognizedAuthError } from "@/lib/authErrors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { getSignupConfirmRedirect } from "@/lib/authRedirects";
+import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
 import { report } from "@/lib/errorLogger";
 import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
@@ -24,7 +24,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
-import { confirmLinkItem, confirmLinkJob, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
+import { confirmLinkFromApp, confirmLinkItem, confirmLinkJob, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
 
 // How long to disable the resend button after each send. Supabase's own
 // rate limit is at least this strict on the server; this just sets user
@@ -55,6 +55,11 @@ const SignupPending = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t: tv } = useLanguage();
+  // FTU-1572: a sign-up made in the app has its confirm link open here in Safari (the AASA excludes this page). Once
+  // the account is confirmed, this browser sends the person back to the app instead of on into the website.
+  const [backToApp, setBackToApp] = useState(false);
+  // Only on a phone's browser: on a computer the helpr:// link does nothing, so that sign-up goes on to /home as before.
+  const sendBackToApp = () => confirmLinkFromApp(location.search) && isPhoneBrowser();
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))
@@ -133,6 +138,7 @@ const SignupPending = () => {
         // to live on /account-pending, which the email link opened (Q193).
         // 11-07: GoTrue's own link (switch off) lands here with the sign-up's redirect_to query, so the job or the
         // Declutter item it carried is read here too.
+        if (sendBackToApp()) { setBackToApp(true); return; }
         navigate(postAuthDestination("/home", confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true });
         return;
       }
@@ -270,6 +276,21 @@ const SignupPending = () => {
   // only on the person's tap, so a mail scanner's pre-fetch cannot use it up.
   // An expired or already-used link lands here too, with a way to get a new one.
   const confirmLink = readConfirmLink(location.search, location.hash);
+  if (backToApp) {
+    return (
+      <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
+        <div className="liquid-glass auth-card p-card space-y-section" data-testid="signup-pending-back-to-app">
+          <AuthCardHead testId="signup-pending-back-head" title={wl("fd.pend.appTitle", "You’re confirmed")} />
+          <p className="text-ds-14 font-sans text-center text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {wl("fd.pend.appBody", "Go back to the Louisiana Helpr app to finish.")}
+          </p>
+          <Button asChild variant="primary" size="authMain" className="w-full rounded-full">
+            <a href="helpr:///home">{wl("fd.pend.appOpen", "Open the app")}</a>
+          </Button>
+        </div>
+      </AuthShell>
+    );
+  }
   if (confirmLink.kind !== "none") {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
@@ -280,6 +301,8 @@ const SignupPending = () => {
             email={prefillEmail}
             setEmail={setPrefillEmail}
             onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination("/home", confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
+            // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead (this later prop wins).
+            {...(sendBackToApp() ? { onConfirmed: () => { clearPendingSignup(); setBackToApp(true); } } : {})}
             onResend={handleResend}
             resending={resending}
             resendCooldown={resendCooldown}

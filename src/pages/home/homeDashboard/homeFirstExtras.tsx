@@ -13,7 +13,7 @@ import "@/lib/i18n/enHome";
 
 export { ComingUpCta } from "./ComingUpCta";
 
-export function NeedsYouList({ todos, total, rest, open, onToggle, sectionOf, onGo }: {
+export function NeedsYouList({ todos, rest, open, onToggle, sectionOf, onGo }: {
   todos: readonly TodoItem[];
   total: number;
   rest: number;
@@ -61,7 +61,8 @@ export function NeedsYouList({ todos, total, rest, open, onToggle, sectionOf, on
           onClick={onToggle}
           className="self-start px-1 -ml-1 text-ds-13 font-bold text-primary whitespace-nowrap"
         >
-          {open ? t("home.hide") : t("home.seeAll", { n: total })}
+          {/* FTU-0080 (fix queue 12-03): it opens the rest, so it says how many more ("See 2 more"), not all 5. */}
+          {open ? t("home.hide") : t("home.seeMore", { n: rest })}
         </Button>
       )}
     </>

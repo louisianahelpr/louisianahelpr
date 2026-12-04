@@ -41,7 +41,7 @@ export function FeeModelCard({ customerFee, helperFee }: { customerFee: string; 
    */
   return (
     <AdminCard
-      title={<span className="flex items-center gap-2"><Percent className="w-4 h-4 text-primary" /> Fee Model</span>}
+      title={<span className="flex items-center gap-2"><Percent className="w-4 h-4 text-primary" /> Fee model</span>}
       subtitle={`Jobs funded from Oct 15, 2026: ${HELPR_FLAT_FEE_PERCENT}% + $${(HELPR_FLAT_FEE_CENTS / 100).toFixed(2)} from each Helpr payout. Older jobs keep the tier commission below.`}
       contentClassName="space-y-4"
     >

@@ -553,4 +553,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.findingBuyer": "Buscando un Helpr. Si nadie la toma antes del {when}, se le devuelve lo que pagó por la entrega, y puede recogerlo en la casa del vendedor o cancelar la venta.",
   "dho.statusErr": "No pudimos cargar cómo va este pedido.",
   "dsl.getOnceChecked": "Recibe {amount}{parts} en cuanto Stripe termine de revisar su banco.",
+  "dsl.minusShare": " ({gross} menos {share} para {name})",
+  "dsl.minusOwed": " ({gross} menos {owed} que debe de un reembolso anterior)",
+  "dsl.minusShareOwed": " ({gross} menos {share} para {name} y {owed} que debe de un reembolso anterior)",
+  "dsl.yourManager": "su encargado",
 };

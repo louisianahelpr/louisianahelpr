@@ -59,6 +59,8 @@ export const enDeclPayout = {
   "dpo.checkingTitle": "Stripe is checking your bank",
   "dpo.checkingBody": "You sold {items}. Your {amount} goes out as soon as Stripe finishes. Nothing to do.",
   "dpo.checkingBodyNoItems": "Your {amount} goes out as soon as Stripe finishes. Nothing to do.",
+  "dpo.splitNowLater": "{ready} of it is ready to send. The other {later} comes after the handovers.",
+  "dpo.allAfterHandover": "It shows in You › Money once the handover is done.",
 } as const;
 
 addEnglish(enDeclPayout);

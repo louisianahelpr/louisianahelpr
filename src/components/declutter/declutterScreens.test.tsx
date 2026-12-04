@@ -50,6 +50,8 @@ const state = {
 // The Selling tab's "Your page" link reads the member's handle (its own test: src/test/yourPageLink.test.tsx).
 // Owner 11-11 ~3:25 PM: declutter_my_setup_fee not deployed in these specs (PGRST202): the client's own fee reading.
 // Flow audit 11-23: the sell flow now sends declutter_post_* analytics events; keep them off the network.
+// DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<typeof import("@/lib/analytics")>()), track: () => {} }));
 vi.mock("@/components/profile/YourPageLink", () => ({ YourPageLink: () => null }));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({ ...(await orig<object>()), fetchBundleRequests: async () => [] }));
@@ -59,7 +61,9 @@ vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
 // Manager mode (switch mocked on here): no grants, nothing waiting, no labels.
 vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<object>()), useManagerLabels: () => ({ data: undefined }),
-  fetchWaitingDrafts: async () => [], useMyManagerGrants: () => ({ data: [] }) }));
+  fetchWaitingDrafts: async () => [], useMyManagerGrants: () => ({ data: [] }), useOrderManagerShares: () => ({ data: [] }) }));
+// DEC-275 (fix queue 12-03): the payout prompt reads every sale payout (Money > Earned's read); none sent yet here.
+vi.mock("@/lib/declutter/salePayouts", async (orig) => ({ ...(await orig<object>()), fetchMySalePayouts: async () => [] }));
 vi.mock("@/lib/declutter/movingSale", async (orig) => ({ ...(await orig<object>()), fetchItemInMovingSale: async () => false }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null,
   // The item page's places read (ItemHandoverTimes): none saved, so the usual times are the pickup times. Unmocked, it
@@ -107,6 +111,8 @@ vi.mock("@/hooks/useAwardBlockReason", () => ({ useAwardBlockReason: () => state
 const setupAllowed = { value: false };
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => setupAllowed.value }));
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" }, refetchStatus: () => {} }) }));
+// DEC-287 (fix queue 12-03): whether Stripe is checking a bank just added; not here.
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<object>()), usePayoutChecking: () => false }));
 // The Declutter payouts read (the payout prompt counts the money that waits): none sent yet.
 vi.mock("@/lib/declutter/handover", async (orig) => ({ ...(await orig<object>()), fetchMyPayouts: async () => [],
   fetchItemPickupWindows: async () => state.itemWindows }));
@@ -354,8 +360,9 @@ describe("Declutter screens", () => {
       status: "paid", checkout_by: "2026-10-28", order_id: "o1", order_status: "paid", handover: "porch", premium_cents: null, total_cents: null, porch_ok: true }];
     try {
       at("/declutter/sell", <DeclutterSellPage />);
-      expect(await screen.findByText("Set up payouts to get your $32.")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Set up payouts" })).toHaveAttribute("href", "/profile?tab=payment");
+      // DEC-288 (fix queue 12-03): the sale named, and one tap opens Stripe (no second stop on the Money page).
+      expect(await screen.findByText("You sold Oak rocking chair. Add your bank to get your $32.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Add my bank with Stripe" })).toBeInTheDocument();
     } finally {
       setupAllowed.value = false;
     }

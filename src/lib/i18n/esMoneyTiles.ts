@@ -38,4 +38,8 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.pf.no_account": "El banco no encontró esa cuenta.",
   "mt.holdingFor": "Guardamos esto seguro para {title}",
   "mt.getsPaidAfter": "{name} recibe el pago cuando usted confirme que el trabajo está hecho",
+  "mt.salesN": "{n} ventas de Declutter",
+  "mt.saleSoon": "De {items}. Sale cuando la venta sea final.",
+  "mt.saleKept": "De {items}. Guardado para usted hasta que agregue una cuenta de pagos.",
+  "mt.jobsAndSales": "De sus trabajos y ventas de Declutter",
 };

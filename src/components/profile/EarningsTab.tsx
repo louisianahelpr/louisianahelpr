@@ -40,6 +40,7 @@ import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRan
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
 import { salesEarnedIn } from "@/lib/declutter/salePayouts";
+import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
 import { ThresholdBanner } from "@/components/profile/earningsTab/ThresholdBanner";
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
@@ -129,6 +130,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
   const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales } = useEarningsData(helperId);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
+  // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales.
+  const moneyWithSales = withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile));
   const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.
   const celebrateRef = useRef(false);
@@ -291,13 +294,13 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       <PayoutFailedCard />
 
       <HomeMoneyTiles
-        money={money}
+        money={moneyWithSales}
         placement="money"
         // The open half's tile is not a control; Coming still scrolls to the payout account while there is none.
-        openKind={view === "spent" ? "held" : money.coming && !money.coming.hasPayoutAccount ? undefined : "coming"}
+        openKind={view === "spent" ? "held" : moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount ? undefined : "coming"}
         onOpen={(kind) => {
           if (kind === "held") setView("spent");
-          else if (money.coming && !money.coming.hasPayoutAccount) scrollToPayoutAccount();
+          else if (moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount) scrollToPayoutAccount();
           else setView("earned");
         }}
       />
@@ -403,6 +406,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             earnedDollars={rangeEarnings + rangeSales.cents / 100}
             jobCount={rangeJobs.length}
             saleCount={rangeSales.count}
+            hasSales={(salePayouts ?? []).length > 0}
             tipsDollars={rangeTips}
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}

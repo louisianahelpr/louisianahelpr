@@ -4,8 +4,8 @@
  * message alerts now: the bell's two reads skip type 'message' and a live 'message' row never joins the bell's list
  * or count (it still chimes).
  *
- * @mutate src/components/notificationPanel/notificationFeed.ts |     .eq("user_id", userId)\n    .neq("type", BELL_SKIPS_TYPE)\n    .eq("read", false) |     .eq("user_id", userId)\n    .eq("read", false)
- * @mutate src/components/notificationPanel/notificationFeed.ts |       if (n.type === BELL_SKIPS_TYPE) { |       if (false) {
+ * @mutate src/components/notificationPanel/notificationFeed.ts |     .eq("user_id", userId)\n    .neq("type", BELL_SKIPS_TYPE)\n    .or(BELL_LINK_FILTER) |     .eq("user_id", userId)\n    .or(BELL_LINK_FILTER)
+ * @mutate src/components/notificationPanel/notificationFeed.ts |       if (bellSkips(n)) { |       if (false) {
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
@@ -20,7 +20,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const calls: Call[] = [];
     reads.push(calls);
     const q: Record<string, unknown> = {};
-    for (const k of ["select", "eq", "neq", "order"]) q[k] = (...args: unknown[]) => { calls.push({ method: k, args }); return q; };
+    for (const k of ["select", "eq", "neq", "or", "order"]) q[k] = (...args: unknown[]) => { calls.push({ method: k, args }); return q; };
     q.limit = async () => ({ data: [], error: null, count: 0 });
     q.then = undefined;
     return q;
@@ -63,6 +63,8 @@ describe("JOB-544: a chat message counts once, in Messages, not again on the bel
     expect(reads.length).toBe(2);
     for (const calls of reads) {
       expect(calls).toContainEqual({ method: "neq", args: ["type", "message"] });
+      // DEC-464 review: order chat notices (link ...order_talk=...) stay off too; rows with no link stay on.
+      expect(calls).toContainEqual({ method: "or", args: ["link.is.null,link.not.ilike.*order_talk=*"] });
     }
     expect(BELL_SKIPS_TYPE).toBe("message");
   });

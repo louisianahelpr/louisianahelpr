@@ -112,6 +112,14 @@ const listHeldFor = (userId: string) => {
    'Unread message' reminder) stays off the bell's list and count, or one message showed as 2 on the Inbox icon,
    the app badge and the Declutter bell. */
 export const BELL_SKIPS_TYPE = "message";
+/* DEC-464 review: a Declutter order chat is counted once too, by Messages (useOrderTalksInBadge). Its notices are type
+   'declutter_sales' ('New message about your order' and the 15-minute 'Unread message' reminder), so the type test
+   misses them; their link carries order_talk=<order id>. The filter keeps rows with no link (NULL-safe). */
+const BELL_SKIPS_LINK = "order_talk=";
+const BELL_LINK_FILTER = `link.is.null,link.not.ilike.*${BELL_SKIPS_LINK}*`;
+/** True for a notice Messages counts (a chat message or an order chat message), so the bell must not. */
+export const bellSkips = (n: Pick<Notification, "type" | "link">): boolean =>
+  n.type === BELL_SKIPS_TYPE || (typeof n.link === "string" && n.link.includes(BELL_SKIPS_LINK));
 
 const unreadPage = (userId: string) =>
   supabase
@@ -119,6 +127,7 @@ const unreadPage = (userId: string) =>
     .select("*", { count: "exact" })
     .eq("user_id", userId)
     .neq("type", BELL_SKIPS_TYPE)
+    .or(BELL_LINK_FILTER)
     .eq("read", false)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -152,6 +161,7 @@ const loadOnce = async (userId: string) => {
       .select("*")
       .eq("user_id", userId)
       .neq("type", BELL_SKIPS_TYPE)
+      .or(BELL_LINK_FILTER)
       .order("created_at", { ascending: false })
       .limit(50),
     unreadPage(userId),
@@ -296,8 +306,8 @@ function openFeed(userId: string): Feed {
     (payload) => {
       if (!stillBound(userId)) return;
       const n = payload.new as Notification;
-      // JOB-544: a message notice still chimes, but Messages counts it, not the bell.
-      if (n.type === BELL_SKIPS_TYPE) {
+      // JOB-544 / DEC-464: a chat or order chat notice still chimes, but Messages counts it, not the bell.
+      if (bellSkips(n)) {
         for (const l of [...arrivalListeners]) l(n);
         return;
       }

@@ -198,7 +198,7 @@ export const PUBLIC_PAGE_META = {
     canonical: `${SITE_ORIGIN}/25days`,
     ogTitle: "25 Days of Louisiana Giveaways: December 1–25",
     ogDescription:
-      "Free to enter: Louisiana businesses give away gifts every day, December 1–25. How to enter is on our Facebook post.",
+      "Free to enter, from Louisiana Helpr: Louisiana businesses and brands give away gifts every day, December 1–25. How to enter is on the Louisiana Helpr Facebook post.",
   },
   // Louisiana Holiday Hub (owner-approved 2026-11-20; lights and events on one page 2026-11-21, the old
   // /holidays/lights and /holidays/events redirect here): indexed, in the sitemap, with a pre-JS body and JSON-LD

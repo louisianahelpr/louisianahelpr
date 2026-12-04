@@ -92,7 +92,7 @@ describe("past the 30-day review window the face never offers a review", () => {
     expect(posterFaceAction(got, job, handlers()).label).toMatch(face);
   });
   it("the line says so in plain words", () => {
-    expect(posterStatusLine(old(), 0, new Date(), { tipped: false, reviewed: false }).detail).toBe("Tip still open");
+    expect(posterStatusLine(old(), 0, new Date(), { tipped: false, reviewed: false }).detail).toBe("Add a tip if you like");
   });
 });
 

@@ -117,7 +117,7 @@ function validate(draft: Draft, identified: boolean): Partial<Record<FieldKey, s
   // Required (owner). It was optional, so most tickets arrived with a blank
   // subject line and support had to open each one to know what it was about.
   const subject = draft.subject.trim();
-  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we can triage this.");
+  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we know what it’s about.");
 
   const message = draft.message.trim();
   if (!message) errors.message = wl("fd.sup.err.message", "Tell us what's going on.");
@@ -181,6 +181,8 @@ const Support = () => {
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  // FTU-0962 (audit 12-03): a failed send left only a toast and no other way to reach anyone.
+  const [sendFailed, setSendFailed] = useState(false);
   // AI help before the ticket is sent (owner 2026-11-03, 3:30 PM; B70). Claude answers ONLY from the Help
   // Center (support-ai-answer); the member picks "This answered my question" or "Still send to the team".
   // The ticket is sent unless they say it was answered. Any AI failure just sends the ticket as before.
@@ -291,6 +293,7 @@ const Support = () => {
 
     if (error || data?.error) {
       hapticError();
+      setSendFailed(true);
       toast.error(
         data?.error ||
           (error
@@ -303,6 +306,7 @@ const Support = () => {
       return;
     }
 
+    setSendFailed(false);
     setSent(true);
   };
 
@@ -552,6 +556,12 @@ const Support = () => {
                     </>
                   )}
                 </Button>}
+
+                {!suggestion && sendFailed && (
+                  <p className="text-center font-sans text-ds-13 text-foreground" role="status" data-support-send-failed="">
+                    {wl("fd.sup.sendFailedEmail", "Still not sending? Email admin@louisianahelpr.com.")}
+                  </p>
+                )}
 
                 {/* F414 (audit 11-10): nothing on the form said when to expect a reply; the sent screen's promise
                     now also sits under the Send button. */}

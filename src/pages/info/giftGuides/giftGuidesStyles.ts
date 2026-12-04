@@ -371,6 +371,7 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 /* Guide visual audit 1123b #15: the Prime line's tap was 42px tall; 44px now (min-height, the text centred). */
 .gg-prime-trial{display:inline-flex;align-items:center;min-height:44px;padding:12px 0;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .gg-code-offer{font-size:12px;color:var(--gg-muted)}
+.gg .gg-ends-today{color:hsl(var(--destructive-ink));font-weight:600}
 .gg-soon{text-align:center;padding:36px 16px;border-top:1px solid var(--gg-line);margin-top:16px}
 .gg-soon[data-gift-picks-loading]{min-height:100vh}
 [data-gift-deals-loading]{min-height:100vh}
@@ -713,7 +714,9 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal{gap:0;padding:12px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>.gg-deal-photo{aspect-ratio:auto;height:120px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-brand,.gg-card-head){margin:-4px 0 -12px}
-.gg .gg-deal-grid:not([data-gift-sales])>.gg-deal .gg-card-store{font-size:15px;font-weight:700;line-height:20px}
+/* V-534: the brand link's 44px comes from 12px above and below its words (was a min-height), so a brand that wraps to
+   two lines ("Daily Crunch Snacks") still sits 4px above its offer instead of running into it. */
+.gg .gg-deal-grid:not([data-gift-sales])>.gg-deal .gg-card-store{font-size:15px;font-weight:700;line-height:20px;min-height:0;padding-block:12px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-text,.gg-card-line){margin-top:4px;font-size:14px;line-height:1.35}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>[data-gift-deal-dates]{margin-top:4px;font-size:12px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>.gg-card-actions{padding-top:8px}

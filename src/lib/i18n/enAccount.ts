@@ -17,7 +17,7 @@ export const enAccount = {
   // Blocked people
   "acct.blockedTitle": "Blocked people",
   "acct.blockedLoadFailed": "We couldn't load the people you blocked.",
-  "acct.blockedSome": "They can't message you or apply to your jobs, and you won't see their messages, applications or profile.",
+  "acct.blockedSome": "They can't message you, apply to your jobs, or buy from or sell to you on Declutter, and you won't see their messages, applications or profile.",
   "acct.blockedNone": "If someone makes you uncomfortable, open their profile, tap the three dots (⋮), then Block user. They can't message you, apply to your jobs or offer you a job, and we won't tell them.",
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
@@ -44,7 +44,7 @@ export const enAccount = {
   "acct.strikesOf3Label": "{n} of 3 strikes on the 3-strike system",
   // Search engines
   "acct.searchTitle": "Show my profile in search engines",
-  "acct.searchBody": "Off: only people you send the link to find your page. On: Google and others can list it.",
+  "acct.searchBody": "Off: Google and other search engines won't list your page. Members can still open it from your listings and jobs. On: search engines can list it.",
   "acct.saveFailed": "Couldn't save that. Try again.",
   // Account and security: change email, log out everywhere (design audit area 09 L5 + L6)
   "acct.emailTitle": "Change email address",

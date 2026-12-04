@@ -24,5 +24,8 @@ export const GUARANTEE_PROMISE_BODY =
 /** Payment is held, not paid out, until the person who posted approves the work (owner 2026-10-23). */
 export const PAYMENT_HELD_LINE = "Your payment is held safely until you confirm the work is done.";
 
-/** "How it works" goes to the full terms (the Terms tab of /legal holds the Helpr Guarantee row). */
-export const GUARANTEE_TERMS_HREF = "/legal";
+/** The Helpr Guarantee row's anchor on the Terms tab (TermsSection.tsx); the row and its section open when it is named. */
+export const GUARANTEE_ROW_ANCHOR = "helpr-guarantee";
+
+/** "How it works" lands on the Helpr Guarantee row itself, opened, not the top of the Terms (FTU-0312). */
+export const GUARANTEE_TERMS_HREF = `/legal?tab=terms#${GUARANTEE_ROW_ANCHOR}`;

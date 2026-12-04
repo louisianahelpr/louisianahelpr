@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import FaqRow from "@/components/marketing/FaqRow";
+import { helpQuestionAnchor, targetedQuestionIndex } from "@/lib/helpSuggestions";
 // The card that closes every legal policy tab. Shared, not copied, so the
 // Help Center and the policy pages cannot drift into two support cards.
 import { PolicyFooter } from "@/pages/info/legal/LegalChrome";
@@ -140,12 +141,15 @@ const sentenceCase = (t: string): string => t.charAt(0) + t.slice(1).toLowerCase
 const TopicSection = ({
   section,
   targeted,
+  targetedQuestion = null,
   searching = false,
   es = null,
 }: {
   section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
   /** True when `location.hash` addresses THIS section. */
   targeted: boolean;
+  /** FTU-0957: the question (0-based) the hash names inside this section; it opens and is scrolled to. */
+  targetedQuestion?: number | null;
   /** The Spanish help data (a Spanish reader), for the topic's blurb. */
   es?: HelpEs | null;
   /** F034: a search is on, so this (matching) section shows its matches open. */
@@ -179,10 +183,11 @@ const TopicSection = ({
     }
     // rAF so the section's rows exist before we measure where to scroll to.
     const id = requestAnimationFrame(() => {
-      ref.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      const row = targetedQuestion === null ? null : document.getElementById(helpQuestionAnchor(section.topic, targetedQuestion));
+      (row ?? ref.current)?.scrollIntoView({ block: "start", behavior: "smooth" });
     });
     return () => cancelAnimationFrame(id);
-  }, [targeted]);
+  }, [targeted, targetedQuestion, section.topic]);
 
   return (
     <div
@@ -229,8 +234,8 @@ const TopicSection = ({
       </ListRow>
       {open && (
         <div id={`faq-panel-${topicSlug(section.topic)}`} className="px-5 sm:px-6 pb-2">
-          {section.items.map((item) => (
-            <FaqRow key={item.q} q={item.q} a={item.a} />
+          {section.items.map((item, i) => (
+            <FaqRow key={i === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, i)} defaultOpen={i === targetedQuestion} />
           ))}
         </div>
       )}
@@ -418,7 +423,8 @@ const HelpCenter = () => {
               <TopicSection
                 key={section.topic}
                 section={section}
-                targeted={hash === `faq-${topicSlug(section.topic)}`}
+                targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
+                targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
                 searching={searching}
                 es={es}
               />

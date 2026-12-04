@@ -14,7 +14,7 @@ import { dealsDayQa } from "@/lib/guideQa.mjs";
 const deals = DEALS as Deal[];
 
 describe("#86: Holiday Deals' questions say 'holiday' in lower case", () => {
-  it("Holiday Deals: 'What holiday deals ...', 'When do the holiday top deals end?'", () => {
+  it("Holiday Deals: 'What holiday deals ...', 'When do the holiday store sales end?'", () => {
     const qa = dealsDayQa("cyber-monday", deals, HOLIDAY_DEALS_FROM, { codes: 1, sales: 1, storeCodes: STORE_CODES });
     expect(qa.length).toBeGreaterThan(1);
     const text = qa.map((x) => `${x.q} ${x.a}`).join(" ");

@@ -500,6 +500,7 @@ export const enDeclSell = {
   "ddv.stop.pickFirst": "Pick this item up first.",
   "ddv.stop.dropLabel": "Photo at the drop-off address",
   "ddv.stop.leftAtDoor": "Left at the door",
+  "ddv.online.addZip": "Add ZIP code",
 } as const;
 
 addEnglish(enDeclSell);

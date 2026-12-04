@@ -688,7 +688,7 @@ describe("Declutter controls are the shared ones", () => {
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. It renews every 30 days by itself, with no reminders\./));
+    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

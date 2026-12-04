@@ -494,4 +494,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.stop.pickFirst": "Recoja este artículo primero.",
   "ddv.stop.dropLabel": "Foto en la dirección de entrega",
   "ddv.stop.leftAtDoor": "Lo dejé en la puerta",
+  "ddv.online.addZip": "Agregar código postal",
 };

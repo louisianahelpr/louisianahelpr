@@ -4,7 +4,7 @@
  * to survive the call for the read-retry policy (Q1182) to tell a refusal from a failing server.
  *
  * @mutate src/lib/declutter/aiReply.ts |   return REPLY_ERROR_COPY[code] ?? REPLY_ERROR_COPY.ai_unavailable; |   return REPLY_ERROR_COPY[code] ?? code;
- * @mutate src/lib/declutter/aiReply.ts | { body: { questionId }, timeout: REPLY_TIMEOUT_MS } | { body: { questionId } }
+ * @mutate src/lib/declutter/aiReply.ts | { body, timeout: REPLY_TIMEOUT_MS } | { body }
  * @mutate src/lib/declutter/aiReply.ts |  !d.reply.trim() |  false
  * @mutate src/lib/declutter/aiReply.ts | needsSeller: d.needsSeller === true | needsSeller: !!d.needsSeller
  * @mutate src/lib/declutter/aiReply.ts |   if (aborted) return new Error("ai_timed_out"); |   if (false) return new Error("ai_timed_out");

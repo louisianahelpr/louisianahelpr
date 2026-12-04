@@ -133,8 +133,8 @@ export const enDeclTop5 = {
   "dt5.away.week1": "1 week",
   "dt5.away.weeks": "{n} weeks",
   "dt5.away.backOn": "Back on {when}",
-  "dt5.away.confirm": "Pause my shop",
-  "dt5.away.paused": "Your shop is paused.",
+  "dt5.away.confirm": "Pause my listings",
+  "dt5.away.paused": "Your listings are paused.",
   "dt5.away.returned": "Welcome back. Your listings are up again.",
   "dt5.away.banner": "Away until {when}",
   // FTU-0867 / FTU-1204: the price nudge line above Your listings (PriceNudgeSummary), when a status chip is picked.

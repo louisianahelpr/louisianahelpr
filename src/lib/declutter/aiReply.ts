@@ -32,9 +32,13 @@ export function suggestedReplyErrorMessage(err: unknown): string {
   return REPLY_ERROR_COPY[code] ?? REPLY_ERROR_COPY.ai_unavailable;
 }
 
-/** The suggestion for one unanswered question on the caller's own listing. Throws Error(<code>). */
-export async function requestSuggestedReply(questionId: string): Promise<SuggestedReply> {
-  const { data, error } = await supabase.functions.invoke("declutter-ai-reply", { body: { questionId }, timeout: REPLY_TIMEOUT_MS });
+/**
+ * The suggestion for one unanswered question on the caller's own listing. Throws Error(<code>).
+ * FTU-1781: sellerSays is the seller's own Yes or No when the listing doesn't say; the reply is then written from it.
+ */
+export async function requestSuggestedReply(questionId: string, sellerSays?: "yes" | "no"): Promise<SuggestedReply> {
+  const body = sellerSays ? { questionId, sellerSays } : { questionId };
+  const { data, error } = await supabase.functions.invoke("declutter-ai-reply", { body, timeout: REPLY_TIMEOUT_MS });
   if (error) throw await replyFailure(error);
   const d = data as { reply?: unknown; needsSeller?: unknown } | null;
   if (!d || typeof d.reply !== "string" || !d.reply.trim()) throw new Error("ai_unavailable");

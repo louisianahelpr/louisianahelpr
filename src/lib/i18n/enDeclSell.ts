@@ -565,6 +565,10 @@ export const enDeclSell = {
   "ddv.findingBuyer": "Finding a Helpr. If nobody takes it by {when}, what you paid for delivery comes back, and you can pick it up at the seller's home or cancel the sale.",
   "dho.statusErr": "We couldn't load where this order stands.",
   "dsl.getOnceChecked": "You get {amount}{parts} as soon as Stripe finishes checking your bank.",
+  "dsl.minusShare": " ({gross} minus {share} to {name})",
+  "dsl.minusOwed": " ({gross} minus {owed} you owe from an earlier refund)",
+  "dsl.minusShareOwed": " ({gross} minus {share} to {name} and {owed} you owe from an earlier refund)",
+  "dsl.yourManager": "your manager",
 } as const;
 
 addEnglish(enDeclSell);

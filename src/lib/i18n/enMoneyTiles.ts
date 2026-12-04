@@ -44,6 +44,10 @@ export const enMoneyTiles = {
   // Fix queue 12-03 Q4-21 (V-083).
   "mt.holdingFor": "We're holding this safely for {title}",
   "mt.getsPaidAfter": "{name} gets paid after you confirm the job is done",
+  "mt.salesN": "{n} Declutter sales",
+  "mt.saleSoon": "From {items}. It goes out once the sale is final.",
+  "mt.saleKept": "From {items}. Kept for you until you add a payout account.",
+  "mt.jobsAndSales": "From your jobs and Declutter sales",
 } as const;
 
 addEnglish(enMoneyTiles);

@@ -79,7 +79,9 @@ describe("Coming to you = the Money tab's own rule", () => {
     const tab = src("components/profile/EarningsTab.tsx");
     expect(tab.length).toBeGreaterThan(5000);
     expect(tab).toContain("const money = useHomeMoney(user);");
-    expect(tab).toMatch(/<HomeMoneyTiles\s+money=\{money\}\s+placement="money"/);
+    // DEC-293 (fix queue 12-03): the tab layers its Declutter sale payouts onto Home's own figure, nothing else.
+    expect(tab).toContain("const moneyWithSales = withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile));");
+    expect(tab).toMatch(/<HomeMoneyTiles\s+money=\{moneyWithSales\}\s+placement="money"/);
     expect(tab).not.toMatch(/filter\(isAwaitingTransfer\)|releasingCents/);
     expect(src("components/profile/earningsTab/EarningsSummaryCard.tsx")).not.toMatch(/Approved — /);
     const home = src("pages/home/homeDashboard/homeMoney.ts");

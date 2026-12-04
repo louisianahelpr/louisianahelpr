@@ -22,6 +22,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const state = { cart: [] as unknown[], payouts: [] as unknown[], allowed: true };
 
+// DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => state.allowed }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" } }) }));

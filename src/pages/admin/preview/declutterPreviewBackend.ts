@@ -87,6 +87,9 @@ function tableRows(table: string, s: DeclutterPreviewSample): unknown[] | undefi
     // Manager mode: no sample order has a manager, so no shares and no manager payouts.
     case "declutter_order_manager_shares": return [];
     case "declutter_manager_payouts": return [];
+    // DEC-289 (fix queue 12-03): the seller's "You get" reads open fee debts (useFeesOwed); no sample member owes any.
+    case "job_helpr_fault_rulings": return [];
+    case "declutter_seller_fee_debts": return [];
     // Q2106 gift picker: no sample buyer holds a gift card, so Pay offers card only.
     case "gift_cards": return [];
     // Owner 11-08 trades card: no sample seller has saved listing defaults (or answered the card), so the app's defaults.

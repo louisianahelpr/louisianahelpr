@@ -17,7 +17,11 @@ export interface HomeMoney {
    * row is past its date, whether they arrive on several days), and whether the member has a payout
    * account to receive it; null = no tile.
    */
-  coming: { cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean } | null;
+  coming: {
+    cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean;
+    /** DEC-293 (You › Money only, withSalesComing): the Declutter sale payouts still to send, counted in `cents`. */
+    sales?: { cents: number; titles: string[] };
+  } | null;
   /**
    * What the member's card paid for hired jobs that wait on THEIR confirm; null = no tile. It is the
    * poster's OWN payment held for the Helpr, never money held for the poster (owner, 2026-10-21), so with

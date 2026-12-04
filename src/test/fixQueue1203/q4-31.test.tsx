@@ -11,6 +11,11 @@
  * @mutate src/components/declutter/declutterPayoutWords.ts |   if (ctx.payoutReady === false && ctx.payoutChecking) return t("dpo.onceChecked", { gets }); |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | usePayoutChecking(!payoutReady && orders.some((o) => o.side === "seller")) | usePayoutChecking(!payoutReady)
  * @mutate src/hooks/usePayoutChecking.ts | && (s.requirements?.length ?? 0) === 0; | ;
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const net = grossCents - share - debt; |   const net = grossCents;
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   return { total: ready + later, ready, later }; |   return { total: waitingCents, ready, later };
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |         {laterCents > 0 && ( |         {false && (
+ * @mutate src/components/profile/earningsTab/salesComing.ts |   if (cents <= 0) return money; |   return money;
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
  */
 import { readFileSync } from "node:fs";
@@ -24,7 +29,7 @@ import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({
-  handoverFails: false, cart: [] as unknown[], payouts: [] as unknown[], checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
+  handoverFails: false, shares: [] as unknown[], grants: [] as unknown[], owed: [] as unknown[], cart: [] as unknown[], payouts: [] as unknown[], checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -45,6 +50,12 @@ vi.mock("@/lib/declutter/handover", async (orig) => ({
 }));
 vi.mock("@/lib/declutter/orderPickupTimes", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchOrderPickupTimes: async () => [] }));
 vi.mock("@/components/declutter/useOrderOtherPerson", () => ({ useOrderOtherPerson: () => ({ first: null }) }));
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  useOrderManagerShares: () => ({ data: st.shares }),
+  useMyManagerGrants: () => ({ data: st.grants }),
+}));
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<Record<string, unknown>>()), useFeesOwed: () => ({ data: st.owed }) }));
 vi.mock("@/components/declutter/useMyPaidCents", () => ({ useMyPaidCents: () => null }));
 
 import { PickupStatus, SellerDeliveryMoney } from "@/components/declutter/DeclutterPorchHandover";
@@ -59,6 +70,10 @@ import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enMoneyTiles } from "@/lib/i18n/enMoneyTiles";
 import type { MyPayout } from "@/lib/declutter/payoutReads";
+import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
+import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
+import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
+import { esMoneyTiles } from "@/lib/i18n/esMoneyTiles";
 
 const ROOT = resolve(__dirname, "../../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
@@ -78,6 +93,9 @@ const PAYOUT = { order_id: "o9", items_cents: 4000, delivery_cents: 0, refunded_
 
 beforeEach(() => {
   st.handoverFails = false;
+  st.shares = [];
+  st.grants = [];
+  st.owed = [];
   st.cart = [];
   st.payouts = [];
   st.checking = false;
@@ -194,5 +212,92 @@ describe("fix queue 12-03 Q4-31", () => {
 
   it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {
     expect(enMoneyTiles["mt.addPayout"]).toBe("Kept for you until you add a payout account");
+  });
+
+  it("DEC-289: before the handover, 'You get' already takes off the manager's share and an amount owed, on the card and in the prompt", async () => {
+    const share = { order_id: "o1", seller_id: "u1", manager_id: "m1", share_type: "percent", share_pct: 20, share_cents: null, paid_cents: null, payout_status: null };
+    st.shares = [share];
+    st.grants = [{ manager_id: "m1", manager_first_name: "Dana" }];
+    const a = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
+    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
+      .toBe("You get $32 ($40 minus $8 to Dana) after the handover. Details");
+    a.unmount();
+    st.shares = [];
+    st.owed = [{ id: "d1", kind: "seller", cents: 150 }, { id: "f1", kind: "fault", cents: 999 }];
+    const b = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
+    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
+      .toBe("You get $38.50 ($40 minus $1.50 you owe from an earlier refund) after the handover. Details");
+    b.unmount();
+    // Nothing to take off: the old line, word for word.
+    st.owed = [];
+    const c = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
+    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent).toBe("You get $40 after the handover. Details");
+    c.unmount();
+    // The prompt says the same net figure.
+    st.shares = [share];
+    st.cart = [SOLD];
+    wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("You sold Oak chair. Add your bank to get your $32.")).toBeInTheDocument();
+    for (const k of ["dsl.minusShare", "dsl.minusOwed", "dsl.minusShareOwed", "dsl.yourManager"] as const) expect(esDeclSell[k], k).toBeTruthy();
+  });
+
+  it("FTU-1772: the prompt's total splits into what the Money page lists now and what comes after the handovers", async () => {
+    st.cart = [SOLD];
+    st.payouts = [PAYOUT];
+    const a = wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("You sold Blue mug and Oak chair. Add your bank to get your $80.")).toBeInTheDocument();
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("$40 of it is ready to send. The other $40 comes after the handovers.");
+    a.unmount();
+    // Only sales not handed over yet: the Money page has none of it yet, so say when it shows there.
+    st.payouts = [];
+    const b = wrap(<SellerPayoutPrompt />);
+    await screen.findByText("You sold Oak chair. Add your bank to get your $40.");
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("It shows in You › Money once the handover is done.");
+    b.unmount();
+    // Only payout rows: the total is what the Money page lists, no extra line.
+    st.cart = [];
+    st.payouts = [PAYOUT];
+    wrap(<SellerPayoutPrompt />);
+    await screen.findByText("You sold Blue mug. Add your bank to get your $40.");
+    expect(document.querySelector("[data-payout-split]")).toBeNull();
+    expect(esDeclPayout["dpo.splitNowLater"]).toContain("{later}");
+    expect(esDeclPayout["dpo.allAfterHandover"]).toBeTruthy();
+  });
+
+  it("DEC-293: You › Money's top tile counts a seller's waiting sale, and the Earned card drops '0 jobs' and the empty tips column", () => {
+    const rows = [
+      { ...PAYOUT, order_id: "o1", title: "Oak chair" },
+      { ...PAYOUT, order_id: "o2", title: "Lamp", status: "succeeded" },
+      { ...PAYOUT, order_id: "o3", title: "Rug", attempts: 12 },
+    ] as never;
+    const none = { coming: null, held: null, pending: false, failed: false };
+    const m = withSalesComing(none, rows, false);
+    expect(m.coming).toMatchObject({ cents: 4000, hasPayoutAccount: false, sales: { cents: 4000, titles: ["Oak chair"] } });
+    expect(withSalesComing(none, [] as never, false)).toBe(none);
+    const a = wrap(<HomeMoneyTiles money={m} placement="money" />);
+    expect(screen.getByText("$40.00")).toBeInTheDocument();
+    expect(screen.getByText("From Oak chair. Kept for you until you add a payout account.")).toBeInTheDocument();
+    a.unmount();
+    const b = wrap(<HomeMoneyTiles money={withSalesComing(none, rows, true)} placement="money" />);
+    expect(screen.getByText("From Oak chair. It goes out once the sale is final.")).toBeInTheDocument();
+    b.unmount();
+    // With job pay too: one sum, and a caption true for both.
+    const jobs = { ...none, coming: { cents: 2500, at: "2026-12-10T00:00:00Z", overdue: false, severalDates: false, hasPayoutAccount: true } };
+    const c = wrap(<HomeMoneyTiles money={withSalesComing(jobs, rows, true)} placement="money" />);
+    expect(screen.getByText("$65.00")).toBeInTheDocument();
+    expect(screen.getByText("From your jobs and Declutter sales")).toBeInTheDocument();
+    c.unmount();
+    // The Earned card for a seller with no jobs and no tips: no "· 0 jobs", no "$0.00 in tips" column.
+    const props = { loading: false, range: "lifetime" as const, onRangeChange: () => {}, earnedDollars: 0, jobCount: 0, saleCount: 0, tipsDollars: 0, tipCount: 0, inProgressCount: 0 };
+    const d = wrap(<EarningsSummaryCard {...props} hasSales />);
+    expect(d.container.textContent).not.toMatch(/0 jobs/);
+    expect(d.container.textContent).not.toMatch(/tips/);
+    expect(d.container.querySelector("[data-earned-seller-only]")).not.toBeNull();
+    d.unmount();
+    // A member who never sold keeps the old card.
+    const e = wrap(<EarningsSummaryCard {...props} />);
+    expect(e.container.textContent).toMatch(/0 jobs/);
+    expect(e.container.querySelector("[data-earned-seller-only]")).toBeNull();
+    for (const k of ["mt.salesN", "mt.saleSoon", "mt.saleKept", "mt.jobsAndSales"] as const) expect(esMoneyTiles[k], k).toBeTruthy();
   });
 });

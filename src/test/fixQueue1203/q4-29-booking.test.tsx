@@ -6,11 +6,17 @@
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |           own={order.side === "seller"} current={order.side === "seller" ? booked ?? null : null} |           own={false} current={null}
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       if (order.side === "seller" && (err as { message?: unknown } \| null)?.message === "invalid_slot") { |       if (false) {
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {own && !taskId && q.data?.latestPickupAt ? | {false && q.data?.latestPickupAt ?
+ * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {actions}\n      </div>\n    );\n  } |         {fallback}{actions}\n      </div>\n    );\n  }
+ * @mutate src/components/declutter/DeclutterPickupWindows.tsx |   return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { |   return new Date(iso).toLocaleString("en-US", {
+ *
+ * Reviewer 12-03: a seller with none of their times open before the deadline (or none set) gets the deadline, "Add
+ * pickup times" and the message-the-buyer line, never the free date-and-time box; the deadline reads in Spanish too.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 
 const st = vi.hoisted(() => ({
   windows: [] as Array<{ weekday: number; starts: string; ends: string }>,
@@ -40,6 +46,8 @@ vi.mock("@/components/declutter/paidOrders", async (orig) => ({
 import { BookingPanel } from "@/components/declutter/DeclutterBookingPanel";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 import type { MyBooking } from "@/lib/declutter/handover";
+import { formatDeadline } from "@/components/declutter/DeclutterPickupWindows";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
 const DAY = 24 * 60 * 60 * 1000;
 const booked = new Date(Date.now() + 2 * DAY).toISOString();
@@ -48,7 +56,7 @@ const booking: MyBooking = { order_id: "o1", slot_start: booked, slot_end: null,
 
 function show(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+  return render(<MemoryRouter><QueryClientProvider client={qc}>{ui}</QueryClientProvider></MemoryRouter>);
 }
 
 beforeEach(() => {
@@ -86,5 +94,40 @@ describe("DEC-182: the seller's move of a booked pickup", () => {
     expect(st.toastError.mock.calls[0][0]).toMatch(/^Pick a time before the buyer's 7-day pickup deadline \(.+\)\.$/);
     expect(st.toastError.mock.calls[0][0]).not.toMatch(/seller's pickup times/);
     expect(screen.getByTestId("declutter-slot-picker")).toBeTruthy();
+  });
+
+  it("DEC-182: with none of their own times open (or none set), no free box: the deadline, Add pickup times, message the buyer", async () => {
+    const every = st.windows;
+    // No times set at all; and times set, but none open before a deadline a minute away.
+    for (const [windows, latest] of [[[], st.latest!], [every, new Date(Date.now() + 60_000).toISOString()]] as const) {
+      st.windows = [...windows];
+      st.latest = latest;
+      const { unmount } = show(<BookingPanel order={order} booking={booking} />);
+      fireEvent.click(await screen.findByRole("button", { name: "Move the pickup" }));
+      const line = await screen.findByTestId("declutter-no-own-slots");
+      expect(line.textContent).toContain(`(${formatDeadline(st.latest!)})`);
+      expect(line.textContent).toMatch(/Add pickup times, or message the buyer/);
+      expect(screen.getByRole("link", { name: "Add pickup times" }).getAttribute("href")).toBe("/declutter/settings");
+      expect(document.querySelector("[data-free-picker]"), "no unchecked free date-and-time box").toBeNull();
+      // The move cannot be sent with nothing picked; Cancel is the way out.
+      expect((screen.getByRole("button", { name: "Move" }) as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it("DEC-182: the deadline reads in the member's language", async () => {
+    const iso = "2026-12-08T21:00:00.000Z";
+    expect(formatDeadline(iso)).toMatch(/^Tue, Dec 8, \d{1,2}:00\s?[AP]M$/);
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const es = formatDeadline(iso);
+      expect(es).not.toMatch(/Tue|Dec/);
+      expect(es).toMatch(/mar/i);
+      expect(es).toMatch(/dic/i);
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

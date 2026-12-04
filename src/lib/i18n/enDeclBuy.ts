@@ -440,7 +440,11 @@ export const enDeclBuy = {
   "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
   "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
   "dbk.before": "before {by}",
-  "dbk.noOwnTimes": "None of your pickup times are open before the buyer's deadline. Pick another time below.",
+  // Reviewer 12-03: no free date-and-time box for the seller (small call S6: a time outside their hours needs the
+  // buyer's OK), so the line says how to get a time instead.
+  "dbk.noOwnTimes": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the buyer to agree on a new time.",
+  "dbk.noOwnTimesBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the buyer to agree on a new time.",
+  "dbk.addPickupTimes": "Add pickup times",
 } as const;
 
 addEnglish(enDeclBuy);

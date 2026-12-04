@@ -102,6 +102,9 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
   },
 };
 
+/** The words an ask brings with it (title and line; FTU-1575: the "Get the app" sheet brings its button too, in the member's language). */
+export type RationaleWords = { title: string; body: string; cta?: string };
+
 interface State {
   open: boolean;
   kind: PermissionKind | null;
@@ -109,7 +112,7 @@ interface State {
   /** Called once, when the dialog has actually rendered this rationale (Q2003). */
   onShown?: (() => void) | null;
   /** Owner 11-20 (ease batch): the ask in context ("Want a ping when someone applies?"); null = the kind's own words. */
-  words?: { title: string; body: string } | null;
+  words?: RationaleWords | null;
   /**
    * Apple guideline 5.1.1(iv) (iOS pre-build check, 11-20): in the native iOS app a pre-permission sheet may not offer
    * a way to decline or leave on our own screen. One "Continue", which always raises the OS prompt (its Allow /
@@ -271,7 +274,7 @@ export function usePermissionRationale() {
 export function explainPermission(
   kind: PermissionKind,
   run: () => Promise<void> | void,
-  opts?: { onShown?: () => void; words?: { title: string; body: string }; continueOnly?: boolean },
+  opts?: { onShown?: () => void; words?: RationaleWords; continueOnly?: boolean },
 ): Promise<boolean> {
   return explainThenRun(kind, run, opts?.onShown, opts?.words, opts?.continueOnly === true);
 }
@@ -293,7 +296,7 @@ export function __markRationaleShown(): void {
 }
 
 /** Open the explainer; on a yes, record it and run the OS call. */
-function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: { title: string; body: string }, continueOnly = false): Promise<boolean> {
+function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: RationaleWords, continueOnly = false): Promise<boolean> {
   return new Promise((resolve) => {
     setState({
       open: true,

@@ -19,6 +19,7 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
 
 /**
@@ -75,10 +76,18 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   if (q.isError) return <ErrorState variant="inline" title="We couldn't load the seller's pickup times." body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading the seller's pickup times…</p>;
   if (q.data === null) return <>{fallback}{actions}</>;
-  // DEC-182: the seller moving their own booking with none of their times open before the buyer's deadline keeps
-  // the free picker (their one move is never lost), under a line saying why.
+  // DEC-182 (small call S6; reviewer 12-03): the seller moving their own booking with none of their times open before
+  // the buyer's deadline gets no free date-and-time box (any hour, no deadline, no OK from the buyer). The line says
+  // the deadline and the two ways to a time: add pickup times, or agree one with the buyer in the chat.
   if (days.length === 0 && own && !taskId) {
-    return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{t("dbk.noOwnTimes")}</p>{fallback}{actions}</div>;
+    const by = q.data.latestPickupAt;
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{by ? t("dbk.noOwnTimesBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimes")}</p>
+        <Link to="/declutter/settings" className="inline-block text-sm font-semibold text-foreground underline underline-offset-2" data-add-pickup-times="">{t("dbk.addPickupTimes")}</Link>
+        {actions}
+      </div>
+    );
   }
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
@@ -172,7 +181,8 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, acti
   );
 }
 
-/** DEC-182: "Tue, Dec 8, 3:00 PM", the buyer's pickup deadline on the seller's move. */
+/** DEC-182: "Tue, Dec 8, 3:00 PM", the buyer's pickup deadline on the seller's move, in the member's language
+ *  ("mar, 8 dic, 3:00 p. m."), the same en-US / es-US pick as pickupSlots.ts. */
 export function formatDeadline(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }

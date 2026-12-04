@@ -35,7 +35,10 @@ const loadExplainer = () => loadModule(() => import("@/hooks/usePermissionRation
  * sheet's general words.
  */
 const loadAskWords = (context: string | null) =>
-  context ? loadModule(() => import("@/lib/pushAskWords")).then((m) => m?.pushAskWords(context) ?? null) : Promise.resolve(null);
+  // FTU-1574: an ask with no action of its own gets the general words, still in the member's language.
+  loadModule(() => import("@/lib/pushAskWords")).then((m) => (m ? m.pushAskWords(context) ?? m.pushAskGeneralWords() : null));
+/** FTU-1575: the "Get the app" sheet's words (title, line, button) in the member's language. */
+const loadAppWords = () => loadModule(() => import("@/lib/pushAskWords")).then((m) => m?.pushAskAppWords() ?? null);
 
 export const WEB_PUSH_ASKED_KEY = "web-push-asked-at";
 /** One ask per 14 days, like the Activity nudges (pushPermissionNudge.ts). */
@@ -111,14 +114,14 @@ function markAskShown(kind: "ask" | "home_screen" | "native"): void {
 async function askOnce(kind: "ask" | "home_screen", context: string | null = null): Promise<void> {
   // Never over the job's own confirmation dialog; skip (and ask next time) if one stays open.
   if (!(await waitForNoModal(60_000))) return;
-  const [explainPermission, words] = await Promise.all([loadExplainer(), kind === "ask" ? loadAskWords(context) : Promise.resolve(null)]);
+  const [explainPermission, words] = await Promise.all([loadExplainer(), kind === "ask" ? loadAskWords(context) : loadAppWords()]);
   if (!explainPermission) return;
   // PUSH-REACH: the ask's funnel is recorded, so "2 web subscriptions" can be told apart into never asked,
   // asked and said no, said yes but the save failed, or an iPhone outside the Home Screen.
   const onShown = () => markAskShown(kind);
   if (kind === "home_screen") {
     // FTU-1575: "Get the app" opens the App Store listing (native push, the same account); "Not now" closes.
-    const agreed = await explainPermission("notifications_home_screen", () => { window.location.assign(APP_STORE_URL); }, { onShown });
+    const agreed = await explainPermission("notifications_home_screen", () => { window.location.assign(APP_STORE_URL); }, { onShown, ...(words ? { words } : {}) });
     track("web_push_ask", { kind, step: agreed ? "get_app" : "not_now" });
     return;
   }

@@ -7,6 +7,7 @@
  * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/sections/MySectionSheet.tsx |               <span className="block text-ds-16 font-semibold text-foreground">{tr("nav.you")}</span> |               <span className="block text-ds-16 font-semibold text-foreground">Your profile</span>
  * @mutate src/components/ui/pairLabel.ts |   [/^Mark done and release$/, "Release"], |
+ * @mutate src/components/ui/pairLabel.ts |   [/^Marcar como hecho y pagar$/, "Liberar"], |
  * @mutate src/hooks/useAppShellViewport.ts |   const path = pathname.toLowerCase(); |   const path = pathname;
  * @mutate src/components/declutter/DeclutterMeetup.tsx | <section className="space-y-2 border-t border-border pt-3" data-meetup-panel="" | <section className="space-y-2 rounded-xl border border-border p-3" data-meetup-panel=""
  * @mutate src/lib/i18n/enPushAsk.ts | messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings." | messages you. Change it any time in Settings."
@@ -142,6 +143,12 @@ describe("Q4-29: small fixes", () => {
   it("FTU-0393: 'Mark done and release' wears 'Release' in a side-by-side pair (fits 12 characters, never 'Pay')", () => {
     expect(pairLabel("Mark done and release")).toBe("Release");
     expect(pairLabel("Mark done and release").length).toBeLessThanOrEqual(PAIR_LABEL_MAX);
+    // Reviewer 12-03: Spanish members get the Spanish label in the pair; its short form fits too and never says "pagar".
+    for (const es of ["Marcar como hecho y pagar", "Aprobar y pagar"]) {
+      expect(pairLabel(es).length, es).toBeLessThanOrEqual(PAIR_LABEL_MAX);
+      expect(pairLabel(es), es).not.toMatch(/pag/i);
+    }
+    expect(pairLabel("Marcar como hecho y pagar")).toBe("Liberar");
   });
 
   it("FTU-1098: /25Days and /Sponsor scroll like their lower-case pages, and the edge redirects the capitals", () => {

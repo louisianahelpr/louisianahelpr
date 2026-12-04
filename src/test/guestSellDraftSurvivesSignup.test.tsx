@@ -25,6 +25,8 @@
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><DeclutterSellPage /></ProtectedRoute> | <ProtectedRoute fullProfile><DeclutterSellPage /></ProtectedRoute>
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

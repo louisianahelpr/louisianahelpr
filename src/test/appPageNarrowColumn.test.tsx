@@ -14,6 +14,8 @@ import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "./helpers/blankNonCode";
 import { trackedFiles } from "./helpers/trackedFiles";

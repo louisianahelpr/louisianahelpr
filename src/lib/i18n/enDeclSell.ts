@@ -37,7 +37,7 @@ export const enDeclSell = {
   "dsl.heldWhile": "Your {amount} waits until we decide.",
   "dsl.refundParts": " ({gross} minus {refunded} refunded)",
   "dsl.getOnceReady": "You get {amount}{parts} once your payout account is ready.",
-  "dsl.getOnceSetup": "You get {amount}{parts} once you set up payouts in Settings.",
+  "dsl.getOnceSetup": "You get {amount}{parts} once you set up payouts.",
   "dsl.setUpPayouts": "Set up payouts",
   "dsl.getPaidOn": "You get {amount}{parts}, paid on {day} unless the buyer reports a problem before then.",
   "dsl.getWindowOver": "You get {amount}{parts}. The buyer's 24 hours to report a problem are over.",

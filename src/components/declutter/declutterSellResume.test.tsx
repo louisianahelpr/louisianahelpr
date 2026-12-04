@@ -18,6 +18,8 @@
  * @mutate src/components/declutter/SellDeliveryOffNotice.tsx |   if (!on \|\| !ticked \|\| !mine.data \|\| mine.data.enabled) return null; |   return null;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

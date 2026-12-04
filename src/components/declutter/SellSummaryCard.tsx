@@ -88,8 +88,10 @@ function Row({ field, title, value, empty, open, onToggle, busy, children, extra
   );
 }
 
-export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows }: {
+export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold }: {
   s: SellFlow;
+  /** DEC-320: before any photo, only the heading, one line and "Fill it in myself" (onOpen shows the rows). */
+  fold?: { onOpen: () => void } | null;
   /** The seller's settings as rows below Details (owner 2026-11-01: "included with the posting info"): SellingSettingsRows. */
   settingsRows?: ReactNode;
   open: SummaryField | null;
@@ -103,6 +105,17 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  if (fold) {
+    return (
+      <section className="space-y-2" aria-labelledby="sell-summary-head" data-sell-summary-folded="">
+        <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>
+        <p className="text-ds-14 text-muted-foreground">{t("sf.fillIn")}</p>
+        <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-sell-fill-myself="" onClick={fold.onOpen}>
+          {t("sf.fillMyself")}
+        </Button>
+      </section>
+    );
+  }
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
       <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>

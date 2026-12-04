@@ -17,7 +17,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.afNeverOption": "Nunca hacerlo gratis",
   "lp.afDays": "{n} días",
   "lp.afNever": "No se hará gratis por sí solo.",
-  "lp.afExplainer": "Si no se ha vendido para el día {n}, pasa a ser gratis y cualquiera cerca puede pedirlo. ¿Ya pasó el día {n}? Pasa a ser gratis esta noche.",
+  "lp.afExplainer": "Si no se ha vendido para el día {n}, pasa a ser gratis: la gente cercana lo pide, usted escoge quién se lo lleva, y lo recogen en su porche. ¿Ya pasó el día {n}? Pasa a ser gratis esta noche.",
   "lp.afSaved": "Si no se ha vendido para el día {n}, pasa a ser gratis.",
   "lp.afWins": "Esto gana sobre un precio detenido: el día {n} es gratis.",
   "lp.life": "30 días. Si no se ha vendido, vuelve a publicarse solo hasta 3 veces más (unos 4 meses). Le avisaremos antes de que termine cada ronda.",
@@ -529,4 +529,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ms.addShort": "Agregar",
   "lp.b.titleNone": "{step}. Publique sus artículos",
   "lp.rs.headUp": "Sus artículos ya están publicados",
+  // Fix queue 1203 Q4-33.
+  "lp.sr.stays": "Sigue publicado",
+  "lp.mv.noDate": "Sin fecha: se publican como anuncios normales.",
 };

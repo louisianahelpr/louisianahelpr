@@ -65,6 +65,8 @@ export function BunchMovingSale({ userId, date, setDate, today }: { userId: stri
         <DatePickerField id="bunch-move-date" value={date} min={today} onChange={setDate} placeholder={t("lp.mv.pick")} />
       </div>
       <p className="text-xs text-muted-foreground">{t("lp.mv.how")}</p>
+      {/* DEC-327: on the moving sale, a blank date is said plainly: these won't be a sale. */}
+      {!date && <p className="text-sm font-semibold text-foreground" data-bunch-move-no-date="">{t("lp.mv.noDate")}</p>}
       {problem && <p className="text-xs text-destructive-ink" role="status" data-bunch-move-problem="">{problem}</p>}
       {current && date && date !== current && !problem && (
         <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={changing} onClick={() => void change(date)}>

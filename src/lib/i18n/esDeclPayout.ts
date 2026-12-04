@@ -14,7 +14,7 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.paidOn": "{gets}, pagado el {day}.",
   "dpo.heldProblem": "Queda retenido mientras Louisiana Helpr revisa el problema.",
   "dpo.waitsRefund": "Espera hasta que se resuelva la solicitud de reembolso.",
-  "dpo.onceSetup": "{gets} cuando configure los pagos en Ajustes.",
+  "dpo.onceSetup": "{gets} cuando configure los pagos.",
   "dpo.onceReady": "{gets} cuando su cuenta de pagos esté lista.",
   "dpo.refundHold": "Queda en espera hasta que se complete el reembolso del comprador.",
   "dpo.final": "La venta ya es definitiva, así que sale en el próximo envío de pagos.",

@@ -248,7 +248,9 @@ export function useSellFlowState(urlItemId: string | null) {
   // Audit AA9: a resumed draft with photos and an empty title or details is filled by itself too (empty fields only).
   const resumedEmpty = !!urlItemId && loadedId === urlItemId && photoCount > 0 && (!form.title.trim() || !form.description.trim());
   // F326: a NEW listing measures "the seller's" against the blank form, so what they typed before the first photo stays.
-  const ai = useSellAiDraft({ ask: aiAsk, form, setForm, autoStart: !urlItemId && held.length > 0 && broughtBack !== "written", autoFillEmpty: resumedEmpty, photosAdded: itemId ? 0 : held.length, onDraft: setCoverFirst, blank: urlItemId ? undefined : EMPTY });
+  // FTU-1238: photos now show one by one as each is ready; the writer still starts once the whole pick is in, so it
+  // reads them together (one AI call, not one per photo).
+  const ai = useSellAiDraft({ ask: aiAsk, form, setForm, autoStart: !urlItemId && held.length > 0 && uploading === 0 && broughtBack !== "written", autoFillEmpty: resumedEmpty, photosAdded: itemId ? 0 : held.length, onDraft: setCoverFirst, blank: urlItemId ? undefined : EMPTY });
   const prefillFor = urlItemId || broughtBack !== "no" ? undefined : user?.id;
   const usedLastSetup = useLastListingSetup(prefillFor, { setForm, setWays, setCoords });
   // Saved settings are the source once they exist (owner 2026-10-30): they replace what the last listing filled in,
@@ -484,14 +486,15 @@ export function useSellFlowState(urlItemId: string | null) {
     if (files.length > room) toast.error(tr("sf.t.maxPhotos"));
     if (!itemId) {
       // Each is tried now, so one that can't be used is said at once, on the screen, instead of being lost at Post.
-      const good: File[] = [];
-      const ready: (readonly [File, File])[] = [];
       const refused: { key: string; name: string; error: unknown }[] = [];
       setUploading(list.length);
       for (const f of list) {
         try {
-          ready.push([f, await cleanListingPhoto(f)]);
-          good.push(f);
+          const cleaned = await cleanListingPhoto(f);
+          // LEAD-POST-SLOW (a): each goes up now, not on Post.
+          stage([[f, cleaned]]);
+          // FTU-1238: each photo shows (and goes up) as soon as it is ready, not after the last of a big HEIC pick.
+          setHeld((h) => [...h, f]);
         } catch (error) {
           // Not swallowed: unusablePhotosNote names this photo and says why, under the photos.
           refused.push({ key: f.name, name: f.name, error });
@@ -499,10 +502,7 @@ export function useSellFlowState(urlItemId: string | null) {
           setUploading((n) => n - 1);
         }
       }
-      setHeld((h) => [...h, ...good]);
       setRefusedNote(unusablePhotosNote(refused));
-      // LEAD-POST-SLOW (a): each goes up now, not on Post.
-      stage(ready);
       return;
     }
     if (urlItemId) await uploadPhotos(itemId, list);

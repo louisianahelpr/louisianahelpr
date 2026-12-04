@@ -92,7 +92,7 @@ export default function DeclutterSellChooser() {
             )}
             <ChoiceCard data-sell-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title="One item" line="Photos first; we write the listing." />
             <ChoiceCard data-sell-choice="bunch" to={SELL_BUNCH_PATH} icon={<Images className={ICON} />} title="Several at once" line="Photos of everything; we write each one." />
-            <ChoiceCard data-sell-choice="free" to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title="Give away free" line="Someone nearby picks it up." />
+            <ChoiceCard data-sell-choice="free" to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title="Give away free" line="Neighbors ask, you pick who gets it." />
             <nav aria-label="More ways" data-sell-other="" className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
               {/* Area 06b L8: the label heads a short list of rows (was a row of 13px links). Polish audit 11-27 #64: a
                   heading, so no colon. */}

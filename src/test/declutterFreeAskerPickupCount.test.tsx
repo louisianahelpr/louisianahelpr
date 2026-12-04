@@ -7,8 +7,8 @@
  *
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups | {false && <span data-free-ask-pickups
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups | {(r.pickup_count ?? 0) >= 0 && <span data-free-ask-pickups
- * @mutate supabase/migrations/20261112053500_declutter_free_asker_pickup_count.sql |                        WHERE o.buyer_id = r.requester_id\n                         AND o.status = 'handed_over'\n |                        WHERE o.buyer_id = r.requester_id\n
- * @mutate supabase/migrations/20261112053500_declutter_free_asker_pickup_count.sql |            CASE WHEN public.declutter_names_hidden(v_uid, r.requester_id) OR public.is_test_member(r.requester_id)\n                     OR p.anonymized_at IS NOT NULL THEN NULL |            CASE WHEN false THEN NULL
+ * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |                        WHERE o.buyer_id = r.requester_id\n                         AND o.status = 'handed_over'\n |                        WHERE o.buyer_id = r.requester_id\n
+ * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |            CASE WHEN public.declutter_names_hidden(v_uid, r.requester_id) OR public.is_test_member(r.requester_id)\n                     OR p.anonymized_at IS NOT NULL THEN NULL |            CASE WHEN false THEN NULL
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -45,7 +45,7 @@ describe("F359d: each asker's completed pickups on the giver's list", () => {
   it("the server counts handed-over pickups as the buyer, hidden across a block or ban and for a test asker", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
     const def = defs.get("declutter_free_requests_for_item");
-    expect(def?.file).toMatch(/20261112053500_declutter_free_asker_pickup_count\.sql$/);
+    expect(def?.file).toMatch(/(20261112053500_declutter_free_asker_pickup_count|20261204004921_declutter_free_items_porch_and_banned_askers)\.sql$/);
     const fn = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
     expect(fn).toContain("pickup_at timestamptz, pickup_count integer)");
     expect(fn).toContain(

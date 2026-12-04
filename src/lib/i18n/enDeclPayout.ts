@@ -21,7 +21,7 @@ export const enDeclPayout = {
   "dpo.paidOn": "{gets}, paid on {day}.",
   "dpo.heldProblem": "It's held while Louisiana Helpr looks at the problem.",
   "dpo.waitsRefund": "It waits until the refund request is settled.",
-  "dpo.onceSetup": "{gets} once you set up payouts in Settings.",
+  "dpo.onceSetup": "{gets} once you set up payouts.",
   "dpo.onceReady": "{gets} once your payout account is ready.",
   "dpo.refundHold": "It's on hold until the buyer's refund goes through.",
   "dpo.final": "The sale is final, so we send it next.",

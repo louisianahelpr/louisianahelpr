@@ -27,4 +27,7 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.pickNew": "Elija una nueva hora",
   "fask.pickToAsk": "Elija una hora para pedirlo",
   "fask.upTo3": "Puede pedir hasta 3 artículos gratis a la vez.",
+  // Fix queue 1203 Q4-33 (DEC-394).
+  "fask.askQuestion": "Hacerle una pregunta a {name}",
+  "fask.askQuestionGiver": "Hacerle una pregunta a quien lo regala",
 };

@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Button } from "@/components/ui/button";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { requestFreeAt, type DeclutterItem } from "@/lib/declutter/api";
@@ -90,6 +91,16 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
   const loading = places.isLoading || (!hasPlaces && places.isSuccess && usual.isLoading);
   const failed = places.isError ? places.error : usual.isError ? usual.error : null;
   const onOpenChange = (o: boolean) => { if (!o && !ask.isPending) onClose(); };
+  // DEC-394: close the sheet, then bring the item page's public questions box into view and focus it (askSeller in
+  // DeclutterItemView). After the sheet's own focus return, so the box keeps the focus.
+  const askAQuestion = () => {
+    onClose();
+    setTimeout(() => {
+      const box = document.getElementById("declutter-question");
+      box?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      box?.focus({ preventScroll: true });
+    }, 0);
+  };
   // C2 (flow audit 11-23): phone Back / swipe-back closes this overlay, not the Declutter item page.
   useCloseOnBack(open, () => onOpenChange(false));
   return (
@@ -114,9 +125,15 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
           ) : loading ? (
             <p className="text-sm text-muted-foreground" role="status">{t("fask.loading")}</p>
           ) : days.length === 0 || !day ? (
-            <p className="text-sm text-muted-foreground" data-free-ask-no-times="">
-              {t("fask.noTimes", { name: giverFirstName })}
-            </p>
+            <>
+              <p className="text-sm text-muted-foreground" data-free-ask-no-times="">
+                {t("fask.noTimes", { name: giverFirstName })}
+              </p>
+              {/* DEC-394: not a dead end. The item page's questions box (the same one "Ask the seller" opens). */}
+              <Button type="button" variant="outline" size="wrapSm" className="rounded-full" data-free-ask-question="" onClick={askAQuestion}>
+                {giverFirstName === tr("free.theGiver") ? t("fask.askQuestionGiver") : t("fask.askQuestion", { name: giverFirstName })}
+              </Button>
+            </>
           ) : (
             <>
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("fask.dayAria")}>

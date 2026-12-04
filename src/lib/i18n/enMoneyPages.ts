@@ -223,6 +223,9 @@ export const enMoneyPages = {
   "mny.tools.csv": "Download payouts (CSV)",
   "mny.tools.print": "Print or save as PDF",
   "mny.tools.payout": "Payout settings",
+  "mny.tip.notOpen": "Tips aren't open for {name} yet",
+  "mny.tip.waitsOnId": "Tips open once {name} finishes their ID check. The Tip button comes back here when they do.",
+  "mny.tip.thisHelpr": "this Helpr",
 } as const;
 
 addEnglish(enMoneyPages);

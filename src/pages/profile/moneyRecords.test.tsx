@@ -268,7 +268,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     const detail = document.querySelector("[data-receipt-detail]")!;
     expect(detail.textContent).toBe("Paid onOct 5, 2026Items$22.00Service fee$5.40Delivery$8.00Total paid$35.40See the order");
-    expect(screen.getByRole("link", { name: "See the order" })).toHaveAttribute("href", "/declutter?view=buying");
+    expect(screen.getByRole("link", { name: "See the order" })).toHaveAttribute("href", "/declutter?tab=buying&order=o1");
     expect(text()).not.toContain("Someone else's sale");
   });
 

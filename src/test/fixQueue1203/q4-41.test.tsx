@@ -8,6 +8,11 @@
  * @mutate src/components/profile/ScheduleTab.tsx |                       onClick={() => navigate("/jobs")} |                       onClick={() => navigate("/home")}
  * @mutate src/components/profile/ScheduleTab.tsx |       {loadError ? ( |       {false ? (
  * @mutate src/components/profile/ScheduleTab.tsx | className="min-w-0 order-first min-[1024px]:order-none" | className="min-w-0"
+ * @mutate src/components/profile/ScheduleTab.tsx |     scrollToListAfterPick.current = !(window.matchMedia?.("(min-width: 1024px)").matches ?? false); |     scrollToListAfterPick.current = false;
+ * @mutate src/components/profile/ScheduleTab.tsx | <div ref={listRef} data-testid="schedule-list" | <div data-testid="schedule-list"
+ * @mutate src/components/profile/ScheduleTab.tsx | <ProfileTabBody bottomClearance="calc(var(--bottom-nav-h, 96px) + var(--section-fab-clearance, 0px))"> | <ProfileTabBody>
+ * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx | label: t("jw.cancelJob"), | label: "Cancel job",
+ * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx | label: askedByMe ? t("jw.askDifferentTime") : t("jw.askNewTime"), | label: askedByMe ? "Ask for a different date or time" : "Ask for a new date or time",
  * @mutate src/pages/profile/WorkRecord.tsx | <BarkPillButton onClick={() => navigate("/jobs")} className="mt-1"> | <BarkPillButton onClick={() => navigate("/home")} className="mt-1">
  * @mutate src/components/profile/ProfilePageSkeleton.tsx |           {Array.from({ length: tileCount }, (_, i) => ( |           {Array.from({ length: 8 }, (_, i) => (
  * @mutate src/components/profile/SupportInline.tsx |         {selected.key === "report_someone" && ( |         {false && (
@@ -19,7 +24,7 @@
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -68,6 +73,7 @@ import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { enScreens } from "@/lib/i18n/enScreens";
 import { enCore } from "@/lib/i18n/enCore";
@@ -211,6 +217,24 @@ describe("Q4-69: Jobs lists and the job page", () => {
       expect(screen.getByRole("button", { name: "Keep job" })).toBeTruthy();
     });
 
+    it("JOB-210: a Spanish-speaking Helpr gets the labels in Spanish (both keys in en and es)", async () => {
+      expect(enJobWorking["jw.askNewTime"]).toBe("Ask for a new date or time");
+      expect(enJobWorking["jw.askDifferentTime"]).toBe("Ask for a different date or time");
+      expect(esJobWorking["jw.askNewTime"]).toBe("Pedir otra fecha u hora");
+      expect(esJobWorking["jw.askDifferentTime"]).toBe("Pedir una fecha u hora distinta");
+      try {
+        await act(async () => { setLang("es"); await ensureLangLoaded(); });
+        sched.pending = null;
+        const a = keys(booked);
+        await waitFor(() => expect(a.result.current.actions.map((x) => x.label)).toEqual(["Pedir otra fecha u hora", esJobWorking["jw.cancelJob"]]));
+        sched.pending = { requested_by: "u-1", responder_id: "p-1" };
+        const b = keys(booked);
+        await waitFor(() => expect(b.result.current.actions[0].label).toBe("Pedir una fecha u hora distinta"));
+      } finally {
+        __resetLangForTests();
+      }
+    });
+
     it("JOB-210: JobPage puts them on the hired Helpr's row, before SOS, and mounts their dialogs", () => {
       const src = read("src/pages/jobs/jobPage/JobPage.tsx");
       expect(src).toContain("? null : work, ...helprExits.actions, sos.action].filter(");
@@ -259,6 +283,59 @@ describe("Q4-41: You, profile, settings", () => {
     const list = screen.getByTestId("schedule-list");
     expect(list.className.split(" ")).toEqual(expect.arrayContaining(["order-first", "min-[1024px]:order-none"]));
     expect(within(list).getByRole("button", { name: /Post a job/ })).toBeTruthy();
+  });
+
+  describe("V-397 review: picking a day on a phone brings that day's list into view", () => {
+    const realMatchMedia = window.matchMedia;
+    const realScroll = Element.prototype.scrollIntoView;
+    afterEach(() => {
+      window.matchMedia = realMatchMedia;
+      Element.prototype.scrollIntoView = realScroll;
+    });
+    const at = (width: number) => {
+      window.matchMedia = ((query: string) => {
+        const min = /min-width:\s*(\d+)px/.exec(query);
+        return { ...realMatchMedia(query), matches: min ? width >= Number(min[1]) : false };
+      }) as typeof window.matchMedia;
+    };
+    const spyScroll = () => {
+      const calls: { el: Element; opts: unknown }[] = [];
+      Element.prototype.scrollIntoView = function (this: Element, opts?: unknown) { calls.push({ el: this, opts }); };
+      return calls;
+    };
+    const dayButton = () => {
+      const d = new Date();
+      return screen.getAllByRole("button").find((b) => b.getAttribute("aria-pressed") !== null && b.textContent === String(d.getDate()))!;
+    };
+
+    it("V-397: at 375 a day tap scrolls the list (now that day's heading) to the top of the screen", () => {
+      at(375);
+      const calls = spyScroll();
+      renderSchedule();
+      fireEvent.click(dayButton());
+      const list = screen.getByTestId("schedule-list");
+      const heading = within(list).getByRole("heading", { level: 3 });
+      expect(heading.textContent).toBe(new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }));
+      expect(calls).toHaveLength(1);
+      expect(calls[0].el).toBe(list);
+      expect(list.firstElementChild!.contains(heading)).toBe(true);
+      expect(calls[0].opts).toEqual({ block: "start", behavior: "smooth" });
+    });
+
+    it("V-397: at 1440 the list is the column beside the grid, so nothing scrolls", () => {
+      at(1440);
+      const calls = spyScroll();
+      renderSchedule();
+      fireEvent.click(dayButton());
+      expect(within(screen.getByTestId("schedule-list")).getByRole("heading", { level: 3 })).toBeTruthy();
+      expect(calls).toHaveLength(0);
+    });
+
+    it("V-397: the tab reserves the floating bar's height (plus a floating pill) under its last card", () => {
+      const { container } = renderSchedule();
+      const body = container.firstElementChild as HTMLElement;
+      expect(body.style.paddingBottom).toBe("calc(var(--bottom-nav-h, 96px) + var(--section-fab-clearance, 0px))");
+    });
   });
 
   it("FTU-0601: the You skeleton draws the tiles Your activity will (Jobs + Declutter = 4), the page-link card and the gift guides row", () => {

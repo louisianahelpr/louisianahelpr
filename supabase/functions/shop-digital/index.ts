@@ -32,7 +32,8 @@ import {
   findZipDirectory,
   SNIFF_BYTES,
   ZIP_DIRECTORY_MAX_BYTES,
-  zipProgramEntry,
+  zipCentralEntries,
+  zipLocalHeadersProblem,
   type DigitalExt,
 } from "../_shared/digitalFileCheck.ts";
 
@@ -107,10 +108,36 @@ async function refusalFor(admin: SupabaseClient, path: string, ext: DigitalExt, 
   if (dir.entries === 0) return "zip_empty";
   const cd = await readRange(admin, path, `bytes=${dir.cdOffset}-${dir.cdOffset + dir.cdSize - 1}`);
   if (!cd || cd.length !== dir.cdSize) return "zip_unreadable";
-  const bad = zipProgramEntry(cd, dir.entries);
-  if (bad === "unreadable") return "zip_unreadable";
-  if (bad) return "zip_has_program";
+  const entries = zipCentralEntries(cd, dir.entries);
+  if (entries === "unreadable") return "zip_unreadable";
+  if (!Array.isArray(entries)) return "zip_has_program";
+  // SHO-373: each entry's local header must name the same file as the central directory (unzip tools name the file
+  // from either). One streamed read of the archive; only the header bytes are kept.
+  const local = await localHeadersProblem(admin, path, entries, dir.cdOffset);
+  if (local === "unreadable") return "zip_unreadable";
+  if (local) return "zip_has_program";
   return null;
+}
+
+/** SHO-373: streams the stored archive once and checks every local header (zipLocalHeadersProblem). */
+async function localHeadersProblem(
+  admin: SupabaseClient,
+  path: string,
+  entries: Parameters<typeof zipLocalHeadersProblem>[0],
+  cdOffset: number,
+): Promise<string | null> {
+  if (entries.length === 0) return null;
+  const link = await admin.storage.from(BUCKET).createSignedUrl(path, 60);
+  if (link.error || !link.data?.signedUrl) return "unreadable";
+  // Only the bytes before the central directory hold local headers.
+  const res = await fetch(link.data.signedUrl, { headers: { Range: `bytes=0-${Math.max(0, cdOffset - 1)}` } });
+  if ((res.status !== 206 && res.status !== 200) || !res.body) return "unreadable";
+  try {
+    return await zipLocalHeadersProblem(entries, cdOffset, res.body);
+  } finally {
+    // The answer can come before the stream ends (a bad header early on): stop the download.
+    await res.body.cancel().catch((e) => console.error("[shop-digital] stream cancel failed:", e instanceof Error ? e.message : e));
+  }
 }
 
 const REFUSAL_HINT: Record<string, string> = {

@@ -45,6 +45,8 @@ export const enNewMember = {
   "home.tour.createHand": "Need a hand yourself? Post a job here",
   "home.tour.messagesDesktop": "Chats live here. Money and settings are under You",
   "home.tour.messagesPhone": "Chats live up here. Money and settings are under You (tap your photo)",
+  "home.gs.hidden": "Get started is hidden.",
+  "home.gs.undo": "Undo",
 } as const;
 
 addEnglish(enNewMember);

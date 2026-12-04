@@ -215,7 +215,8 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
 
   return (
     <div className="flex flex-col gap-section" data-testid="first-job-home">
-      {!withGuide && <section aria-label={tr("home.fj.title")} className="flex flex-col gap-1 px-1">
+      {/* FTU-0098 (fix queue 12-03): the same card as Get started and the poster's first-job checklist. */}
+      {!withGuide && <section aria-label={tr("home.fj.title")} className="liquid-glass p-card flex flex-col gap-1">
         <ChecklistProgress title={tr("home.fj.title")} steps={steps} />
         {payoutStepPaused && <PayoutSetupPausedNotice compact className="mt-2" />}
       </section>}

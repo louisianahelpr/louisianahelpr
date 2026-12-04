@@ -69,12 +69,20 @@ export function ActiveRows({ active }: { active: readonly HomeActiveItem[] }) {
   const { t } = useLanguage();
   const rows = active.slice(0, HOME_MORE_SHOWN);
   if (rows.length === 0) return null;
-  const jobsOnly = rows.every((r) => r.kind === "job");
+  // FTU-0096 (fix queue 12-03): decided on the whole list, not the rows shown. With jobs AND listings, one "See all"
+  // to Declutter lost the jobs; each kind gets its own link.
+  const hasJobs = active.some((r) => r.kind === "job");
+  const hasItems = active.some((r) => r.kind !== "job");
+  const more = active.length > rows.length;
   return (
     <div data-home-active="">
       <GroupSection
         title={t("home.more.active")}
-        onSeeAll={active.length > rows.length ? () => navigate(jobsOnly ? "/jobs?tab=posted" : "/declutter?tab=selling") : undefined}
+        links={more && hasJobs && hasItems ? [
+          { label: t("home.more.seeJobs"), onClick: () => navigate("/jobs?tab=posted") },
+          { label: t("home.more.seeListings"), onClick: () => navigate("/declutter?tab=selling") },
+        ] : undefined}
+        onSeeAll={more ? () => navigate(hasItems ? "/declutter?tab=selling" : "/jobs?tab=posted") : undefined}
         seeAllLabel={t("home.ns.seeAll")}
       >
         {rows.map((r, i) => {

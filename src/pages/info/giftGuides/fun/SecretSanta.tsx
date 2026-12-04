@@ -228,7 +228,9 @@ export default function SecretSanta() {
               <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => { firstNew.current = names.length; setNames([...names, ""]); }} data-santa-add="">{W.santaAddName}</Button>
             )}
             <label htmlFor="santa-budget">{W.santaBudget}</label>
-            <Input id="santa-budget" inputMode="decimal" placeholder={W.santaBudgetPlaceholder} value={budget} onChange={(e) => setBudget(e.target.value)} data-santa-budget="" />
+            {/* FTU-1044 (fix queue 12-03): a $ inside the box, like the planner's. */}
+            <span className="gg-money-box w-full"><span className="gg-money-sign" aria-hidden="true">$</span>
+              <Input id="santa-budget" inputMode="decimal" placeholder={W.santaBudgetPlaceholder} value={budget} onChange={(e) => setBudget(e.target.value)} data-santa-budget="" /></span>
             <label htmlFor="santa-day">{W.santaDate}</label>
             <Input id="santa-day" type="date" className="min-w-0" min={louisianaYmd(new Date())} max={louisianaYmd(new Date(Date.now() + SANTA_DAY_MAX_DAYS * 86400000))} value={day} onChange={(e) => setDay(e.target.value)} data-santa-day="" />
           </div>

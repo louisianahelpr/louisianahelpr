@@ -22,7 +22,7 @@
  * Owner 2026-11-17 (signed-in tweaks, item 4): a quiet day (nothing needs you, nothing booked) shows "Near you" under
  * Coming up: up to 3 jobs and up to 4 items, from the same reads and rows, after the page settles.
  * @mutate src/pages/home/homeDashboard/NewMemberHome.tsx | <ForSaleNearYou userId={userId} max={4} /> | <ForSaleNearYou userId={userId} />
- * @mutate src/pages/home/HomeDashboard.tsx |             {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />} |             {nearYouDay && <NearYouBlock userId={user?.id} sell={sellOpen} />}
+ * @mutate src/pages/home/HomeDashboard.tsx |             {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />} |             {nearYouDay && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />}
  * @mutate src/pages/home/HomeDashboard.tsx | const nearYouDay = !welcome && firstJob !== null && !firstJobShown; | const nearYouDay = !welcome && firstJob !== null;
  * @mutate src/pages/home/HomeDashboard.tsx |             {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : ( |             {welcome ? null : (
  */
@@ -276,7 +276,7 @@ describe("Home's quiet day: Near you under Coming up (owner 11-17, item 4)", () 
   it("Home draws it on every settled day (owner polish 11-20; was quiet days only), after the page settles, from the new-member chunk", () => {
     const home = src("src/pages/home/HomeDashboard.tsx");
     expect(home).toContain("const NearYouBlock = newMemberBlock((m) => m.NearYouBlock);");
-    expect(home).toContain("{nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}");
+    expect(home).toContain("{nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />}");
     // Not for a new member (their own blocks list what is near them), once that read has answered.
     expect(home).toContain("const firstJobShown = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending;");
     expect(home).toContain("const nearYouDay = !welcome && firstJob !== null && !firstJobShown;");

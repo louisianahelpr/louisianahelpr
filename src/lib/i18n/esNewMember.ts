@@ -38,4 +38,6 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.createHand": "¿Usted necesita ayuda? Publique un trabajo aquí",
   "home.tour.messagesDesktop": "Aquí están sus chats. El dinero y los ajustes están en Perfil",
   "home.tour.messagesPhone": "Aquí arriba están sus chats. El dinero y los ajustes están en Perfil (toque su foto)",
+  "home.gs.hidden": "Primeros pasos está oculto.",
+  "home.gs.undo": "Deshacer",
 };

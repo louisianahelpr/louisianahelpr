@@ -458,6 +458,11 @@ export const FUN_WORDS = {
   // Swipe
   swipeTitle: "Swipe to find gifts",
   swipeWho: "Who's it for?",
+  /** FTU-1039 (fix queue 12-03): for a Secret Santa match the page already knows who. */
+  santaWhichGuide: (match: string) => `Which guide fits ${match}?`,
+  /** V-525 (fix queue 12-03): how a round goes, under Start swiping. */
+  swipeStepsLabel: "How it works",
+  swipeSteps: ["Pick who it's for.", "Save or skip each gift.", "Find your saved ideas in your gift planner."],
   swipeBudget: "Your budget",
   swipeAge: "How old?",
   swipeStart: "Start swiping",
@@ -489,7 +494,8 @@ export const FUN_WORDS = {
   swipeLoadFailed: "We couldn't load the gifts. Check your connection and try again.",
   // Planner
   plannerTitle: "Gift planner",
-  plannerLead: "Who you're shopping for, your budget, and what you've bought. Only you can see it.",
+  // V-527 (fix queue 12-03): a full sentence that says what the tool does.
+  plannerLead: "Keep track of who you're shopping for, your budget and what you've already bought. Only you can see this list.",
   plannerSaved: "Saved on this device.",
   plannerSavedAccount: "Saved to your account.",
   plannerSignIn: "Log in to keep it on all your devices.",
@@ -500,6 +506,8 @@ export const FUN_WORDS = {
   plannerIdeaPrice: "Price",
   plannerFromList: "Add from my wish list",
   plannerBought: "Bought",
+  /** FTU-1043 (fix queue 12-03): the one visible key for the rows' checkbox. */
+  plannerBoughtKey: "✓ = bought",
   plannerRemovePerson: (name: string) => `Remove ${name || "this person"}`,
   plannerRemoveTitle: (name: string) => `Remove ${name || "this person"}?`,
   plannerRemoveBody: (name: string, gifts: number) =>

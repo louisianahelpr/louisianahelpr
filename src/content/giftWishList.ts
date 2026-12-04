@@ -105,6 +105,8 @@ export const WISH = {
   keepList: "Keep it",
   removedGift: (gift: string) => `Removed ${gift}`,
   savedFor: (names: string) => `Saved for ${names}`,
+  /** FTU-1515 (fix queue 12-03): your own list is saved TO, never "for My Wish List". */
+  savedToMine: (others: string) => (others ? `Saved to My Wish List and for ${others}` : "Saved to My Wish List"),
   openWishList: "Open My Wish List",
   myWishListName: "My Wish List",
   /** The picker's check: on the list (tap to take it off) or not. */

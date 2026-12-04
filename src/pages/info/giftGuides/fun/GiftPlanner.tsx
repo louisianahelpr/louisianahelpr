@@ -123,6 +123,8 @@ function Person({ p, index }: { p: PlanPerson; index: number }) {
           <MoneyBar p={p} />
         </div>
       )}
+      {/* FTU-1043 (fix queue 12-03): the checkbox and price box had screen-reader labels only. */}
+      {p.ideas.length > 0 && <p className="gg-fun-note m-0" data-plan-bought-key={p.id}>{W.plannerBoughtKey}</p>}
       {p.ideas.length > 0 && (
         <ul className="gg-fun-list gg-plan-ideas" aria-label={`${W.plannerIdeas} (${p.name})`}>
           {p.ideas.map((i, k) => (
@@ -141,7 +143,7 @@ function Person({ p, index }: { p: PlanPerson; index: number }) {
                   </GiftOut>
                 )}
               </span>
-              <span className="gg-money-box gg-plan-price"><span className="gg-money-sign" aria-hidden="true">$</span><Input aria-label={`${W.plannerIdeaPrice}: ${i.name}`} inputMode="decimal" defaultValue={i.price !== undefined ? String(i.price) : ""}
+              <span className="gg-money-box gg-plan-price"><span className="gg-money-sign" aria-hidden="true">$</span><Input aria-label={`${W.plannerIdeaPrice}: ${i.name}`} placeholder={W.plannerIdeaPrice} inputMode="decimal" defaultValue={i.price !== undefined ? String(i.price) : ""}
                 onBlur={(e) => {
                   const t = e.target.value.trim();
                   const v = t ? parseDollars(t) : undefined;

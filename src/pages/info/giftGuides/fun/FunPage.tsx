@@ -29,13 +29,13 @@ export const funHeader = (title: string) => ({ title, backTo: "/gift-guides", bo
  * private page (a Secret Santa reveal) is noindex. `banner`: the page's banner words, by default its path's
  * (G.pageBanners, owner 11-22 #13).
  */
-export function FunBody({ title, path, noindex, banner = G.pageBanners[path], tools = "all", children }: { title: string; path: FunPath; noindex?: boolean; banner?: PageBanner; tools?: FrameTools; children: ReactNode }) {
+export function FunBody({ title, path, noindex, banner = G.pageBanners[path], tools = "all", unmarked = false, children }: { title: string; path: FunPath; noindex?: boolean; banner?: PageBanner; tools?: FrameTools; /** No menu row marked current (a private page that is not its path's menu entry). */ unmarked?: boolean; children: ReactNode }) {
   const meta = PUBLIC_PAGE_META[path];
   usePageMeta(noindex ? { title: `${title} — Helpr`, description: meta.description, robots: "noindex", noCanonical: true } : meta);
   return (
     <>
       <style>{GIFT_GUIDES_CSS}{GIFT_WISH_CSS}{FUN_CSS}</style>
-      <GuidesFrame title={title} path={path} banner={banner} tools={tools}>
+      <GuidesFrame title={title} path={path} banner={banner} tools={tools} unmarked={unmarked}>
         <div className="gg-fun w-full" data-gift-fun={path}>{children}</div>
       </GuidesFrame>
     </>
@@ -57,17 +57,17 @@ export function FunBody({ title, path, noindex, banner = G.pageBanners[path], to
  * No shipping pill (owner 11-22 8:58 PM took it off these free pages; owner 2026-11-24 ~8:30 PM, "Remove by Dec 15
  * everywhere", took it off every guides page).
  */
-export function GuidesFrame({ title, path, banner, tools = "all", children }: { title: string; path: string; banner: PageBanner; tools?: FrameTools; children: ReactNode }) {
+export function GuidesFrame({ title, path, banner, tools = "all", unmarked = false, children }: { title: string; path: string; banner: PageBanner; tools?: FrameTools; unmarked?: boolean; children: ReactNode }) {
   useGuideWords();
   const frame = useRef<HTMLDivElement>(null);
   return (
     <div className="gg w-full" data-gift-fun-frame="" ref={frame}>
       <GuidesTop backTo="/gift-guides" banner={banner}
-        tools={tools === "none" ? null : <GiftGuideTools path={path} title={title} search={tools === "all"} heart={tools !== "share"} />} nav={{ active: null, page: path }} />
+        tools={tools === "none" ? null : <GiftGuideTools path={path} title={title} search={tools === "all"} heart={tools !== "share"} />} nav={{ active: null, page: unmarked ? undefined : path }} />
       {/* Page, then menu, then disclosures in the code (holiday audit 1121 #22 / #27), as on the guides. */}
       <div className="gg-layout">
         <div className="gg-main">{children}</div>
-        <GiftGuidesSidebar active={null} page={path} />
+        <GiftGuidesSidebar active={null} page={unmarked ? undefined : path} />
         {/* Holiday audit 1121 (High): Swipe's Shop links and the planner's ideas are affiliate links (Amazon's among
             them), so a fun page that shows one ends with the same small muted line as the guides. Owner 11-22: a page
             with none (the printables, Secret Santa, the Holiday Hub) shows no line. */}

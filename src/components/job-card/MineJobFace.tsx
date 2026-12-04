@@ -76,6 +76,7 @@ export function MineJobFace({
   meta,
   status,
   money,
+  moneyVoid,
   action,
   extra,
   progress,
@@ -93,6 +94,9 @@ export function MineJobFace({
   status: ReactNode;
   /** Pre-formatted, with its "$". Null hides it (spec §1.5). */
   money: string | null;
+  /** FTU-1750 (fix queue 12-03): a cancelled job's price is struck through in muted text, with this word beside it
+   *  ("Not paid"); an empty string strikes it with no word (a cancellation fee line says what is paid). */
+  moneyVoid?: string | null;
   /** Null when the card is open: its own step row carries the action then. */
   action: MineFaceAction | null;
   /** Under the face, above the button, OUTSIDE the link (it may hold controls):
@@ -254,9 +258,16 @@ export function MineJobFace({
               </span>
               {money && (
                 <span className="shrink-0 text-right" data-mine-face-money="">
+                  {moneyVoid != null ? (
+                    <span className="block text-ds-14 leading-snug" data-mine-face-money-void="">
+                      <span className="tabular-nums text-muted-foreground line-through">{money}</span>
+                      {moneyVoid && <span className="ml-1 font-semibold text-muted-foreground">{moneyVoid}</span>}
+                    </span>
+                  ) : (
                   <span className="block text-ds-17 font-bold leading-snug tabular-nums text-[hsl(var(--ink-deep))]">
                     {money}
                   </span>
+                  )}
                   {/* Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". */}
                 </span>
               )}

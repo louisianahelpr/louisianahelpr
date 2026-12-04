@@ -6,13 +6,15 @@
 import { addEnglish } from "./enRegistry";
 
 export const enHomeMore = {
-  "home.more.messages": "Recent messages",
+  "home.more.messages": "Recent in your Inbox",
   "home.more.unread": "Unread",
   "home.more.active": "Your active listings and jobs",
   "home.more.jobOpen": "No applicants yet",
   "home.more.applicant1": "Open · 1 applicant",
   "home.more.applicantsN": "Open · {n} applicants",
   "home.more.listed": "Listed",
+  "home.more.seeJobs": "Jobs",
+  "home.more.seeListings": "Listings",
 } as const;
 
 addEnglish(enHomeMore);

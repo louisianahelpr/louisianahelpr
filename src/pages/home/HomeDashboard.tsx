@@ -417,7 +417,7 @@ function HomeDashboardScreen() {
                   <p data-testid="live-now-title" className="text-ds-18 font-bold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{l.title}</p>
                   <p className="text-ds-14 text-muted-foreground">{l.side}</p>
                   <div className="mt-1.5"><JobProgress progress={l.progress} compact /></div>
-                  <Button type="button" size="sm" data-testid="live-now-action" onClick={() => navigate(`/jobs/${l.jobId}`)} className="self-start mt-2 px-5 text-ds-15 font-semibold tracking-normal shadow-none">
+                  <Button type="button" size="sm" variant="outline" data-testid="live-now-action" onClick={() => navigate(`/jobs/${l.jobId}`)} className="self-start mt-2 px-5 text-ds-15 font-semibold tracking-normal shadow-none">
                     {t("home.openJob")}
                   </Button>
                 </section>
@@ -500,7 +500,7 @@ function HomeDashboardScreen() {
                 late arrival moves nothing above them. Gated on the page settling ONLY (it fires within 4 s): the parent's
                 1440 shot showed nothing here while the near-you counts (same settle) had drawn. */}
             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>}
-            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}
+            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />}
 
             {/* Design audit A D2 (owner approved 11-08): "Needs you" comes first, the first-week checklist after it as one
                 progress line. Board 189: before a member's first job, the first-job checklist and jobs near them.
@@ -579,7 +579,9 @@ function HomeDashboardScreen() {
       <TourReplayHost userId={user?.id} onActiveChange={setTourActive} />
       {/* SMS-OPTIN (owner 2026-10-29): members who gave a phone are asked once to turn texts on; never over the tour
           and never over or under Customize (M2, iOS audit 11-16: the two sheets stacked). */}
-      {!tourActive && !customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
+      {/* FTU-0087 (fix queue 12-03): not on a brand-new member's first visit; only once they have done something
+          (posted, applied, listed or bought). */}
+      {!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
     </SectionScreen>
   );
 }

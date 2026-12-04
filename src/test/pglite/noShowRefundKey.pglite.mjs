@@ -74,16 +74,22 @@ await db.exec(`
   insert into public.jobs (id, customer_id, helper_id, title, payment_status, status) values ('${J0}','${P}',null,'Old no-show','escrow','open');
   insert into public.user_violations (user_id, violation_type, job_id, created_at) values ('${A}','no_show','${J0}','2026-11-01T15:00:00Z');`);
 const MIGRATION = "20261111213317_no_show_reported_at_marker.sql";
+// FTU-0545 (20261204001500) restates report_helper_no_show with only the warning's words changed: the marker migration
+// (column, backfill, lock) goes on first, then the newest report body on top of it.
+const NEWEST = "20261204001500_no_show_warning_says_what_it_means.sql";
 let body = readFileSync(new URL(`../../../supabase/migrations/${MIGRATION}`, import.meta.url), "utf8");
+let newestBody = readFileSync(new URL(`../../../supabase/migrations/${NEWEST}`, import.meta.url), "utf8");
 const newest = newestFunction("report_helper_no_show");
-if (newest.file !== MIGRATION) throw new Error(`report_helper_no_show's newest definition is ${newest.file}, not ${MIGRATION}`);
+if (newest.file !== NEWEST) throw new Error(`report_helper_no_show's newest definition is ${newest.file}, not ${NEWEST}`);
 if (MUTANTS[MUTANT]) {
   const [find, repl] = MUTANTS[MUTANT];
-  if (!body.includes(find)) throw new Error(`MUTANT ${MUTANT}: text not found`);
+  if (!body.includes(find) && !newestBody.includes(find)) throw new Error(`MUTANT ${MUTANT}: text not found`);
   body = body.split(find).join(repl);
+  newestBody = newestBody.split(find).join(repl);
 }
 for (let i = 0; i < 3; i++) await db.exec(onFixedClock(body));
-console.log(`${MIGRATION} applied 3x (report_helper_no_show, marker lock, backfill), the real apply_consequence_ladder`);
+for (let i = 0; i < 3; i++) await db.exec(onFixedClock(newestBody));
+console.log(`${MIGRATION} then ${NEWEST} applied 3x (report_helper_no_show, marker lock, backfill), the real apply_consequence_ladder`);
 
 // THE key, exactly as void-cancelled-payments and create-payment cancel_quote read it.
 const keySql = MUTANT === "keyIgnoresConfirm"

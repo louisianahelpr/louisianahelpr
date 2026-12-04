@@ -65,7 +65,7 @@ export function MessageThreadSkeleton() {
         {/* LINE 1 — the real row's row-line-1 and its wrapping left group. */}
         <div className="flex items-start gap-x-1.5" data-testid="skeleton-line-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1">
-            <div className="min-w-0 basis-[7.5rem] grow h-6 flex items-center" data-testid="skeleton-name">
+            <div className="min-w-0 basis-[12rem] grow h-6 flex items-center" data-testid="skeleton-name">
               <Skeleton
                 className="h-4 w-28 max-w-full rounded"
                 style={{ background: "hsl(var(--olivewood) / 0.14)" }}

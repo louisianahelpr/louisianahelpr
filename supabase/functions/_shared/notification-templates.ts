@@ -354,7 +354,9 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
           ? "Your account has been permanently banned for repeated no-shows."
           : restricted
             ? "A second no-show was reported against you. Your account is restricted for 7 days while an admin reviews it. If you think this is wrong, email admin@louisianahelpr.com."
-            : `You received a no-show warning for "${jobTitle(f)}".`,
+            // FTU-0545: what the warning means and how to answer it (the same words report_helper_no_show writes,
+            // 20261204001500).
+            : `The poster reported you didn't show up for "${jobTitle(f)}". This is a warning on your record. If a different poster reports a no-show too, your account is restricted for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.`,
         // Jobs audit 11-08 #5/#7: a warning is a Jobs notice; a ban or restriction is about the account. The same row
         // report_helper_no_show (20261108202000) now writes itself, so an older app's call is an exact duplicate.
         type: legacyBanned || restricted ? "warning" : "job_updates",

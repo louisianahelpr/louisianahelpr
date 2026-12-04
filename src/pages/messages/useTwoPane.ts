@@ -21,7 +21,13 @@ export const MESSAGES_LIST_PANE_PX = 360;
 export const MESSAGES_LIST_PANE_WIDE_PX = 420;
 export const MESSAGES_LIST_PANE_WIDE_FROM = 1300;
 /** The list pane's width classes (the pane and its loading skeleton share them, so nothing shifts). */
-export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]";
+/**
+ * V-258 (visual audit 12-3): at 1440 the list was about 400px with about 900px of chat beside it, and chat titles were
+ * cut to about 15 letters. 480px from 1400px (chat there: 1400 - 298 - 480 = 622, over the 480 floor).
+ */
+export const MESSAGES_LIST_PANE_WIDEST_PX = 480;
+export const MESSAGES_LIST_PANE_WIDEST_FROM = 1400;
+export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px] min-[1400px]:w-[480px]";
 const QUERY = `(min-width: ${TWO_PANE_MIN_WIDTH}px)`;
 
 function wide(): boolean {

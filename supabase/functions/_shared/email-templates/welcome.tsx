@@ -71,6 +71,7 @@ export const WelcomeEmail = ({
   jobs,
   jobsNear = true,
   items,
+  itemsNear = true,
   appUrl,
   unsubscribeUrl,
 }: {
@@ -83,6 +84,8 @@ export const WelcomeEmail = ({
   jobsNear?: boolean
   /** Up to three live Declutter items near the member (may be empty). */
   items: WelcomeListing[]
+  /** FTU-0120: the member's place is known, so the items are sorted nearest first; false heads them "Just listed". */
+  itemsNear?: boolean
   /** Where the button goes (the member's Home). */
   appUrl: string
   /** The recipient's signed one-click unsubscribe URL. Always pass it. */
@@ -119,7 +122,7 @@ export const WelcomeEmail = ({
       ) : (
         <>
           <Listings heading={jobsNear ? copy.jobsHeading : copy.jobsHeadingFar} rows={jobs} />
-          <Listings heading={copy.itemsHeading} rows={items} />
+          <Listings heading={itemsNear ? copy.itemsHeading : copy.itemsHeadingFar} rows={items} />
         </>
       )}
       <BrandButton href={appUrl} label={copy.button} widthPx={240} />

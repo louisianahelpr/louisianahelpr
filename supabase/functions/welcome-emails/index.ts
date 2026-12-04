@@ -320,6 +320,8 @@ serve(async (req) => {
                 m.latitude != null && m.longitude != null,
               ),
               items: itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, lang, appUrl),
+              // FTU-0120: with no saved place the items are the newest statewide, so they are not "near you".
+              itemsNear: m.latitude != null && m.longitude != null,
               appUrl: `${appUrl}/home`,
               unsubscribeUrl,
             }),

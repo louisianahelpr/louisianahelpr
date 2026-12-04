@@ -204,7 +204,7 @@ describe("F420: order chats are inbox rows, mixed with the threads", () => {
   it("select mode and the Pinned view draw no order rows (nothing to pin, hide or delete on them)", async () => {
     show(THREADS, talks(TALKS));
     await screen.findAllByText(/wrote last/);
-    pickMenuItem("Inbox views and options", "Select messages");
+    pickMenuItem("Inbox views and options", "Select conversations");
     expect(drawn()).toEqual(["thread:ten", "thread:eight"]);
     fireEvent.click(screen.getByRole("button", { name: /cancel|done/i }));
     pickMenuItem("Inbox views and options", "Pinned");

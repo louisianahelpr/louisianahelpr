@@ -37,6 +37,8 @@ export interface WelcomeCopy {
   /** FTU-1740: the jobs heading when none is within 30 miles, or the member's place is unknown. */
   jobsHeadingFar: string;
   itemsHeading: string;
+  /** FTU-0120: the items heading when the member's place is unknown, so the list is the newest statewide. */
+  itemsHeadingFar: string;
   /** Shown instead of the two lists when nothing is open nearby. */
   nothingNear: string;
   button: string;
@@ -57,6 +59,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       jobsHeading: "Jobs near you",
       jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
+      itemsHeadingFar: "Just listed",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
       button: "Open Louisiana Helpr",
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
@@ -72,6 +75,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       jobsHeading: "Jobs near you",
       jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
+      itemsHeadingFar: "Just listed",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
       button: "See what's near you",
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
@@ -89,6 +93,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       jobsHeading: "Trabajos cerca de ti",
       jobsHeadingFar: "Trabajos abiertos en Luisiana",
       itemsHeading: "A la venta cerca de ti",
+      itemsHeadingFar: "Recién publicado",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Abrir Louisiana Helpr",
       closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",
@@ -104,6 +109,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       jobsHeading: "Trabajos cerca de ti",
       jobsHeadingFar: "Trabajos abiertos en Luisiana",
       itemsHeading: "A la venta cerca de ti",
+      itemsHeadingFar: "Recién publicado",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Ver lo que hay cerca",
       closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",

@@ -19,7 +19,7 @@
  *
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | data-testid="skeleton-status-chip" | data-testid="skeleton-no-chip"
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1"> | <div className="flex items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1">
- * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="min-w-0 basis-[7.5rem] grow h-6 flex items-center" | className="min-w-0 basis-[5rem] grow h-6 flex items-center"
+ * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="min-w-0 basis-[12rem] grow h-6 flex items-center" | className="min-w-0 basis-[5rem] grow h-6 flex items-center"
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="h-5 w-[4.5rem] rounded-full shrink-0" | className="h-4 w-[4.5rem] rounded-full shrink-0"
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="mt-1 h-3.5 w-24 rounded" | className="mt-1.5 h-4 w-24 rounded"
  */

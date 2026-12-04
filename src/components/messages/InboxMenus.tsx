@@ -2,7 +2,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
-import { Archive, Check, CheckSquare, ListFilter, Menu, Pin } from "lucide-react";
+import { Check, CheckSquare, ListFilter, Menu, Pin } from "lucide-react";
 import "@/lib/i18n/enMessages";
 import {
   DropdownMenu,
@@ -18,15 +18,10 @@ import { INBOX_TAB_LABEL, INBOX_TAB_ORDER, type InboxTab, type InboxView } from 
    every piece of state; these only render it. */
 
 export interface InboxViewItemsProps {
-  /** Select messages shows only when there are threads to select. */
+  /** Select conversations shows only when there are threads to select. */
   canSelect: boolean;
   onSelect: () => void;
   onPinned: () => void;
-  /** Also refetches: allConversations is capped to the 200 most recent messages
-      across every thread (fetchConversations), so a thread archived long ago (or
-      before this device's cache was populated) needs a fresh fetch to resolve.
-      Still not a guarantee for very old archives. */
-  onRecentlyDeleted: () => void;
 }
 
 /* Both views are wired to real data: Pinned reads the existing swipe-to-pin
@@ -38,34 +33,30 @@ export interface InboxViewItemsProps {
    no owner-approved design for what "status" means for a two-party thread
    (unlike Activity's single-sided job status), so a toast-only entry was pure
    dead-end UI. Re-add if/when that's designed. */
-function InboxViewItems({ canSelect, onSelect, onPinned, onRecentlyDeleted }: InboxViewItemsProps) {
+/* FTU-0457 (audit 12-03): Archived was here AND the last inbox chip (owner-approved 2026-11-20), the same view twice.
+   The chip stays; the menu keeps Select conversations and Pinned. */
+function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) {
   return (
     <>
       {canSelect && (
         <DropdownMenuItem onClick={onSelect}>
           <CheckSquare className="w-4 h-4 mr-2" />
-          {wordInLang("msg.selectMessages", "Select messages")}
+          {wordInLang("msg.selectConversations", "Select conversations")}
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onClick={onPinned}>
         <Pin className="w-4 h-4 mr-2" />
         {wordInLang("msg.pinned", "Pinned")}
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={onRecentlyDeleted}>
-        <Archive className="w-4 h-4 mr-2" />
-        {t("msg.viewDeleted")}
-      </DropdownMenuItem>
     </>
   );
 }
 
 /* Hamburger — the OVERFLOW MENU, not the disclosure. It opens Select
-   messages / Pinned / Recently Deleted: one bulk action and two views onto
-   data the three tabs do not cover. It stays exactly as it was — the chevron
-   beside it is an addition, not a replacement — because Recently deleted is
-   the only route back to a thread you have hidden.
+   conversations / Pinned. The way back to a hidden thread is the Archived chip,
+   which shows even on an empty inbox (FTU-0457).
 
-   Deliberately NOT gated on hasThreads: Pinned/Recently Deleted look at
+   Deliberately NOT gated on hasThreads: Pinned looks at
    DIFFERENT data than what is currently showing, so an empty "All" must not
    strand the user unable to reach either. (Concretely: archive the one thread
    you have and the inbox goes empty — hiding this would make restoring that

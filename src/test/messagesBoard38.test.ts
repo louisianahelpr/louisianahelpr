@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/messages/Messages.tsx |       embedded={twoPane}\n      activeKey={ |       embedded={false}\n      activeKey={
  * @mutate src/pages/messages/Messages.tsx |       {twoPane ? ( |       {false ? (
- * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[340px]";
+ * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px] min-[1400px]:w-[480px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[340px]";
  * @mutate src/pages/messages/MessagesTwoPane.tsx |           ) : null} |           ) : <p>When you message someone, the conversation opens here.</p>}
  * @mutate src/pages/messages/useTwoPane.ts | export const TWO_PANE_MIN_WIDTH = 1140; | export const TWO_PANE_MIN_WIDTH = 900;
  * @mutate src/pages/messages/useTwoPane.ts |   return isWebDesktop && isWide; |   return isWide;
@@ -28,6 +28,8 @@ import {
   MESSAGES_LIST_PANE_CLASS,
   MESSAGES_LIST_PANE_WIDE_PX,
   MESSAGES_LIST_PANE_WIDE_FROM,
+  MESSAGES_LIST_PANE_WIDEST_PX,
+  MESSAGES_LIST_PANE_WIDEST_FROM,
 } from "@/pages/messages/useTwoPane";
 
 const read = (rel: string) => blankComments(readFileSync(resolve(__dirname, "..", rel), "utf8"));
@@ -62,8 +64,10 @@ describe("Messages matches board 38 without ever cutting the chat off", () => {
   it("the split starts only where the chat keeps its 480px floor, and only on the desktop website", () => {
     expect(MESSAGES_LIST_PANE_PX).toBe(360);
     // Wider where there is room (polish 2026-11-20): the chat keeps its floor at the wide width too.
-    expect(MESSAGES_LIST_PANE_CLASS).toBe(`w-[${MESSAGES_LIST_PANE_PX}px] min-[${MESSAGES_LIST_PANE_WIDE_FROM}px]:w-[${MESSAGES_LIST_PANE_WIDE_PX}px]`);
+    // V-258 (visual audit 12-3): and 480px from 1400px, so titles show about 30 letters at 1440.
+    expect(MESSAGES_LIST_PANE_CLASS).toBe(`w-[${MESSAGES_LIST_PANE_PX}px] min-[${MESSAGES_LIST_PANE_WIDE_FROM}px]:w-[${MESSAGES_LIST_PANE_WIDE_PX}px] min-[${MESSAGES_LIST_PANE_WIDEST_FROM}px]:w-[${MESSAGES_LIST_PANE_WIDEST_PX}px]`);
     expect(MESSAGES_LIST_PANE_WIDE_FROM).toBeGreaterThanOrEqual(TWO_PANE_CHROME_PX + MESSAGES_LIST_PANE_WIDE_PX + CHAT_PANE_FLOOR_PX);
+    expect(MESSAGES_LIST_PANE_WIDEST_FROM).toBeGreaterThanOrEqual(TWO_PANE_CHROME_PX + MESSAGES_LIST_PANE_WIDEST_PX + CHAT_PANE_FLOOR_PX);
     expect(CHAT_PANE_FLOOR_PX).toBeGreaterThanOrEqual(480);
     expect(TWO_PANE_CHROME_PX).toBeGreaterThanOrEqual(248);
     expect(TWO_PANE_MIN_WIDTH).toBeGreaterThanOrEqual(TWO_PANE_CHROME_PX + MESSAGES_LIST_PANE_PX + CHAT_PANE_FLOOR_PX);

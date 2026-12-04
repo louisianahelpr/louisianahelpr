@@ -253,6 +253,8 @@ export const enMessages = {
   "msg.offer.askNamed": "Message {name}",
   "msg.offer.ask": "Ask a question first",
   "msg.offer.emptyAsk": "Ask anything before you accept.",
+  // FTU-0457: it picks whole conversations, not single messages.
+  "msg.selectConversations": "Select conversations",
 } as const;
 
 addEnglish(enMessages);

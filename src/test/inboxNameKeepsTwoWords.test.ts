@@ -7,7 +7,7 @@
  * basis so the chip wraps under it), and the person's name opens line 2, ahead of the role caption, so it is the
  * caption that truncates, never the name.
  *
- * @mutate src/components/messages/ConversationRow.tsx | basis-[7.5rem] grow text-ds-15 | basis-[5.5rem] grow text-ds-15
+ * @mutate src/components/messages/ConversationRow.tsx | basis-[12rem] grow text-ds-15 | basis-[5.5rem] grow text-ds-15
  * @mutate src/components/messages/ConversationRow.tsx |                 {roleCaption ? ` · ${roleCaption}` : null}\n              </p> |               </p>
  */
 import { describe, it, expect } from "vitest";

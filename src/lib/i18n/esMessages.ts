@@ -244,4 +244,5 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.offer.askNamed": "Escribirle a {name}",
   "msg.offer.ask": "Hacer una pregunta primero",
   "msg.offer.emptyAsk": "Pregunte lo que quiera antes de aceptar.",
+  "msg.selectConversations": "Seleccionar conversaciones",
 };

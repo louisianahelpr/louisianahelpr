@@ -371,6 +371,9 @@ const ConversationRowBase = ({
                 beside a "Completed" chip. The basis is now 7.5rem (120px, about
                 14 characters at ds-15), so a two-word name keeps its last
                 letters and the chip drops under it when both don't fit. */}
+            {/* V-258 (visual audit 12-3): titles were cut to about 15 letters ("SEED Trim two cr…") because the chip
+                held line 1 beside them. The title's basis is 12rem (about 24 letters), so whenever title and chip do not
+                both fit the chip drops to its own line under the title and the title keeps the full width. */}
             {/* LINE 1 = name (+ status chip) on the left, pin + time pinned to
                 the TOP-RIGHT corner (owner, 2026-10-19: an IN PROGRESS chip used
                 to push the pin and "30m" down to a second line, unlike every
@@ -389,7 +392,7 @@ const ConversationRowBase = ({
               <p
                 data-testid="row-title"
                 title={headline}
-                className="font-sans truncate min-w-0 basis-[7.5rem] grow text-ds-15"
+                className="font-sans truncate min-w-0 basis-[12rem] grow text-ds-15"
                 style={{
                   color: "hsl(var(--ink-deep))",
                   letterSpacing: "-0.012em",

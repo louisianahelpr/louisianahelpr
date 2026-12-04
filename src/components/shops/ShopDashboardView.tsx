@@ -161,7 +161,9 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     },
   });
 
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {
+  // SHO-347 (fix queue 12-03): the custom requests sit above the orders, so the first paint waits for them too
+  // (they could pop in after the orders and push the whole list down).
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || requests.isLoading || !payoutSettled))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one

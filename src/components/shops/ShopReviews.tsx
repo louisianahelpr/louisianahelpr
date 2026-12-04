@@ -8,6 +8,7 @@
  * down from the reports queue (shops_admin_remove_review, migration 20261112094500).
  */
 import { lazy, Suspense, useState } from "react";
+import { Star } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,11 @@ import "@/lib/i18n/enShopsBrowse";
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+/** A Chicago calendar day ("2026-12-18") read as that day, never shifted by the viewer's clock. */
+const dayLong = (isoDate: string) => {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+};
 
 /** "Leave a review" on a handed-over order's card, for either side. Nothing before the handover. */
 export function ShopOrderReview({ orderId, handedOver }: { orderId: string; handedOver: boolean }) {
@@ -50,12 +56,29 @@ export function ShopOrderReview({ orderId, handedOver }: { orderId: string; hand
     },
   });
   if (!handedOver || !state.data) return null;
-  if (state.data.mine) return <p className="text-ds-13 text-muted-foreground" data-shop-review-sent="">{t("shb.rev.sent")}</p>;
+  const mine = state.data.mine;
+  // SHO-436 (fix queue 12-03): the sent line says what the member gave and whether it shows yet (it read "Review
+  // sent..." forever). Before 20261204071406 is deployed there is no public/shows_on, so the old line stays.
+  if (mine) {
+    if (mine.public === undefined) return <p className="w-full text-ds-13 text-muted-foreground" data-shop-review-sent="">{t("shb.rev.sent")}</p>;
+    const after = mine.public
+      ? state.data.side === "buyer" ? t("shb.rev.sentPublicBuyer") : t("shb.rev.sentPublicShop")
+      : t("shb.rev.sentWaiting", { day: mine.shows_on ? dayLong(mine.shows_on) : "" });
+    return (
+      <p className="flex w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground" data-shop-review-sent="">
+        <span>{t("shb.rev.gave")}</span>
+        <ReviewStars rating={mine.stars} />
+        <span>{after}</span>
+      </p>
+    );
+  }
   if (!state.data.can_review) return null;
   const buyer = state.data.side === "buyer";
   return (
     <>
-      <Button type="button" className="w-full sm:w-auto" onClick={() => setOpen(true)} data-shop-review-open="">
+      {/* SHO-436: an outline pill the size of "Message" beside it, not a full-width primary button on every card. */}
+      <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen(true)} data-shop-review-open="">
+        <Star className="mr-1.5 h-4 w-4" aria-hidden />
         {t("shb.rev.leave")}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -119,9 +142,14 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
                     <ReviewStars rating={r.stars} />
                     <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at)}</span>
                   </div>
-                  <Button type="button" variant="ghost" size="sm" className="shrink-0 pl-4 pr-0 text-ds-13 font-normal text-muted-foreground" onClick={() => setReporting(r.id)} data-report="shop_review">
-                    {t("shb.rev.report")}
-                  </Button>
+                  {/* SHO-430 (fix queue 12-03): the member's own review says so and has no Report (the server refuses it). */}
+                  {r.mine ? (
+                    <span className="shrink-0 text-ds-13 text-muted-foreground" data-shop-review-mine="">{t("shb.rev.yours")}</span>
+                  ) : (
+                    <Button type="button" variant="ghost" size="sm" className="shrink-0 pl-4 pr-0 text-ds-13 font-normal text-muted-foreground" onClick={() => setReporting(r.id)} data-report="shop_review">
+                      {t("shb.rev.report")}
+                    </Button>
+                  )}
                 </div>
                 {r.comment && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{r.comment}</p>}
               </li>

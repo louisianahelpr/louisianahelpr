@@ -35,7 +35,7 @@ const derived = deriveRouteSet({
 });
 
 // @mutate scripts/audit/press-every-control.mjs | (only !== null && moduleIsPureRedirect(readComponent(only[1], appSrc))) | (only !== null && /Redirect$/.test(only[1]))
-// @mutate scripts/audit/press-every-control.mjs |   return returns.every((r) => /^\(?\s*<Navigate\b/.test(r) \|\| navConsts.has(r)); |   return returns.some((r) => /^\(?\s*<Navigate\b/.test(r) \|\| navConsts.has(r));
+// @mutate scripts/audit/press-every-control.mjs |   return returns.some(isNav) && returns.every((r) => isNav(r) \|\| r === "null"); |   return returns.some(isNav) && returns.some((r) => isNav(r) \|\| r === "null");
 // @mutate scripts/audit/press-every-control.mjs | for (const v of adminViews) push(`${url}?view=${v}`, r, ["admin"]); |
 describe("press-every-control route derivation", () => {
   it("maps every <Route path> in App.tsx to at least one derived row", () => {

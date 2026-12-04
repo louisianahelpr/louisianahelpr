@@ -299,4 +299,4 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
 // The compat block waits for a refused read: blocking on the number alone locks every native user out.
 // @mutate src/hooks/useVersionCheck.ts | const evidence = deniedSeen \|\| | const evidence = true \|\|
 // NL-05: the block screen's copy names the App Store only, never TestFlight.
-// @mutate src/components/ForceUpdateGate.tsx | Install the latest update from the App Store and you’ll pick up right where you left off. | Open TestFlight, install the latest Helpr build, then reopen the app. You’ll pick up right where you left off.
+// @mutate src/lib/i18n/enCore.ts | Install the latest update from the App Store and you’ll pick up right where you left off. | Open TestFlight, install the latest Helpr build, then reopen the app. You’ll pick up right where you left off.

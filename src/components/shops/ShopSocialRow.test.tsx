@@ -4,7 +4,7 @@
  * aria-label; the row is gone when no link is set; a stored value that is not the canonical shape never becomes a
  * link; the about card shows for links alone; the word "Follow" is never used; Spanish reads Spanish.
  *
- * @mutate src/components/shops/ShopSocialRow.tsx |                 rel="noopener noreferrer nofollow ugc" |                 rel="noopener"
+ * @mutate src/components/shops/ShopSocialRow.tsx |                 rel="noopener noreferrer nofollow ugc"\n                aria-label={t(NAME[kind])} |                 rel="noopener"\n                aria-label={t(NAME[kind])}
  * @mutate src/components/shops/ShopSocialRow.tsx |   if (shown.length === 0) return null; |
  * @mutate src/lib/shops/links.ts |   return typeof url === "string" && CANONICAL[kind].test(url) ? url : null; |   return typeof url === "string" ? url : null;
  * @mutate src/components/shops/ShopProfile.tsx |   if (!about && !anyLink) return null; |   if (!about) return null;

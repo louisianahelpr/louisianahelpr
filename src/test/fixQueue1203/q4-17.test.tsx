@@ -200,7 +200,11 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     st.photosFail = false;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(st.photoReads).toBe(before + 1));
-    await waitFor(() => expect(screen.queryByText("The photos didn't load.")).toBeNull());
+    // The photo itself arriving is what the wait is for; the error line is gone with it.
+    await waitFor(() => {
+      expect(document.querySelector("[data-gallery-track]")).not.toBeNull();
+      expect(screen.queryByText("The photos didn't load.")).toBeNull();
+    });
   });
 
   it("DEC-050: the seller's own draft, waiting-approval, reserved and sold pages each have a next step; sold shows what it sold for", async () => {

@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const [reason, setReason] = useState<RefundReason \| null>(null); |   const [reason, setReason] = useState<RefundReason \| null>("not_as_described");
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           : !note.trim() ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.writeNote", { who })}</p> : null} |           : null}
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (status === "pending") return decided + t("drr.buyerOnWay", { amount }); |
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (side === "seller") return decided + t(status === "succeeded" ? "drr.sellerGot" : "drr.sellerGetting", { amount }); |   if (side === "seller") return decided + t("drr.sellerGot", { amount });
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (side === "seller") return decided + t(sent ? "drr.sellerGot" : "drr.sellerGetting", { amount }); |   if (side === "seller") return decided + t("drr.sellerGot", { amount });
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (choice === "part" && offerCents === null) return t("drr.enterAmount", { price: refundDollars(itemsCents) }); |
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |       {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>} |
  * @mutate src/lib/i18n/enChatParts.ts |   "cp.safety": "Keep chats and payments on Helpr. The money is held until the work is approved, and you can report a problem from the job.", |   "cp.safety": "Keep chats and payments on Helpr so your job stays covered.",

@@ -20,6 +20,7 @@ vi.mock("@/lib/shops/reports", () => ({
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
 
+import { toast } from "sonner";
 import { ShopReportPanel } from "./ShopReportPanel";
 
 const SHOP: ReportedShop = {
@@ -83,7 +84,11 @@ describe("ShopReportPanel: a reported shop's links", () => {
     fireEvent.change(within(dialog).getByLabelText("Reason the owner reads"), { target: { value: "Unsafe links" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Remove all links" }));
     await waitFor(() => expect(clearShopLinks).toHaveBeenCalledWith("s1", "all", "Unsafe links"));
-    await waitFor(() => expect(screen.queryByTestId("shop-report-links")).toBeNull());
+    // The confirmation is what the wait is for; the links block is gone with it.
+    await waitFor(() => {
+      expect(toast).toHaveBeenCalledWith("Links removed. The owner was told why.");
+      expect(screen.queryByTestId("shop-report-links")).toBeNull();
+    });
   });
 
   it("shows no Remove once the report is closed, and no links block for an item report or a shop with none", () => {

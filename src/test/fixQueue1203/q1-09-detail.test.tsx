@@ -30,7 +30,7 @@ vi.mock("@/components/browseMap/fetchJobForPin", () => ({
     return state.fetchAnswer;
   },
 }));
-vi.mock("sonner", () => ({ toast: { error: (m: string) => { state.toasts.push(m); }, success: vi.fn(), info: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => { state.toasts.push(m); }, success: vi.fn(), info: vi.fn() }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
 const { useDetailJob } = await import("@/pages/home/useDetailJob");

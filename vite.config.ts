@@ -1624,10 +1624,11 @@ export default defineConfig(({ mode, command }) => ({
             // public-page-reads (giftGuideConstants), never the reverse, so the two chunks form no cycle. Measured 11-22
             // (critical-path.mjs, local build): /gift-guides/:slug 360,281 -> 313,771 B gz (312,159 on train f), since
             // lib/sponsor/api's own imports (the supabase chunk, home-shared-db) left the guides' path with it; /sponsor
-            // 262,175 -> 262,629 B.
+            // 262,175 -> 262,629 B. 12-3: lib/sponsor/prizeText (the lineup's prize text, import-free, split out of
+            // components/sponsor/Sections.tsx) joins them, as the page's own read.
             {
               name: "sponsor-page-reads",
-              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders)|content[\\/]sponsorPage)\.ts$/,
+              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders|prizeText)|content[\\/]sponsorPage)\.ts$/,
               priority: 16.7 /* = public-page-reads (written apart so that group's @mutate find stays unique) */,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as public-page-reads */,

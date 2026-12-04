@@ -24,7 +24,7 @@
  *
  *  5. In Spanish the Social pages tail of each refusal reads in Spanish (shb.err.shopTextSocialPages /
  *     faqSocialPages); the server's reason before it stays as written.
- * @mutate src/lib/shops/errors.ts |     return words && words !== key ? `${message.slice(0, -tail.length)} ${words}` : message; |     return message;
+ * @mutate src/lib/shops/errors.ts |     return copy && copy !== key ? `${message.slice(0, -tail.length)} ${copy}` : message; |     return message;
  */
 import { describe, expect, it } from "vitest";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";

@@ -195,6 +195,15 @@ describe("DEC-128: declutter-checkout refusals reach the buyer in plain words, n
     }
   });
 
+  it("DEC-128 declutter-card's try-again sentence reads as the card page, in English and Spanish", async () => {
+    h.invoke.mockResolvedValueOnce({ data: null, error: { context: new Response(JSON.stringify({ error: "We couldn't open the card page just now. Please try again." }), { status: 503 }) } });
+    const e = await invokeDeclutter("declutter-card", {}).then(() => new Error("no throw"), (err: Error) => err);
+    expect(e.message).toBe("card_page_unavailable");
+    expect(declutterErrorMessage(e)).toBe("The card page isn't available right now. Try again in a minute. Nothing was charged.");
+    expect(enDeclErrors["de.card_page_unavailable"]).toBe(DECLUTTER_CLIENT_ERROR_COPY.card_page_unavailable);
+    expect(esDeclErrors["de.card_page_unavailable"]).toMatch(/página de la tarjeta/);
+  });
+
   it("DEC-128 ship-rates keeps its own sentence (ShipToMe shows it as is)", async () => {
     h.invoke.mockResolvedValueOnce({ data: null, error: { context: new Response(JSON.stringify({ error: "We couldn't get shipping prices just now. Please try again." }), { status: 502 }) } });
     const e = await invokeDeclutter("ship-rates", {}).then(() => new Error("no throw"), (err: Error) => err);

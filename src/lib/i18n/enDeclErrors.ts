@@ -319,6 +319,7 @@ export const enDeclErrors = {
   "de.stripe_mode_test_key_not_test": "Test payments aren't working right now. Try again later. Nothing was charged.",
   "de.declutter_rate_limited": "Too many tries in a row. Wait a minute, then try again. Nothing was charged.",
   "de.shipping_test_only": "Shipping isn't open yet. Pick another way to get it. Nothing was charged.",
+  "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
 } as const;
 
 addEnglish(enDeclErrors);

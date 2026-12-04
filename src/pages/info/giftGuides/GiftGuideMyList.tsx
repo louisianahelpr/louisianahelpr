@@ -15,6 +15,7 @@ import { GiftOut } from "./GiftOut";
 import { GiftWishShare } from "./GiftWishShare";
 import { KeepItLinks } from "./KeepItLinks";
 import { usePlan } from "./fun/plannerStore";
+import { useAccountSync } from "./fun/plannerSync";
 import { DeleteMyList } from "./DeleteMyList";
 import { DEFAULT_LIST_NAME, Heart, listName, listRefs, pickId, putBackInWishList, removeFromWishList, setListName, useGiftList, type SavedPick } from "./giftList";
 import { useWishItems, type WishItem } from "./wishListItems";
@@ -87,7 +88,10 @@ export function WishRow({ item, heart }: { item: WishItem; heart?: { saved: bool
 
 export function GiftGuideMyList() {
   const list = useGiftList();
-  const { user } = useAuthReady();
+  const { user, isReady } = useAuthReady();
+  // FTU-1500: the planner store shows nothing until it knows who is looking, and a signed-in person's lists live on
+  // the account. Opened straight (a link, a reload, the landing page), no guide page has done this yet.
+  useAccountSync(user?.id ?? null, isReady);
   // Every saved gift, an old save (no guide) included: it is looked up in the loaded guides.
   const refs = list.picks.map((p) => ({ g: p.guide ?? "", i: pickId(p) }));
   const { items, loading, missing, missingIds } = useWishItems(refs);

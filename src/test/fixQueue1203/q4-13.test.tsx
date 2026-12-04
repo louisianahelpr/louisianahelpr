@@ -17,6 +17,8 @@ import { resolve } from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// The page now loads a signed-in person's gift planner (FTU-1500): no unit test reaches Supabase for it.
+vi.mock("@/lib/giftGuideFunApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftGuideFunApi")>()), loadAccountPlan: vi.fn(async () => null), saveAccountPlan: vi.fn(async () => undefined) }));
 vi.mock("@/lib/giftWishListOwnApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftWishListOwnApi")>()), claimShare: vi.fn(async () => undefined) }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
@@ -63,6 +65,7 @@ import { giftGuidesEs } from "@/content/giftGuidesEs";
 import { guideBySlug, loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { blankComments } from "../helpers/blankNonCode";
+import { PLANNER_KEY } from "@/lib/giftPlannerDevice";
 
 const ROOT = resolve(__dirname, "../../..");
 const read = (f: string) => readFileSync(resolve(ROOT, f), "utf8");
@@ -120,6 +123,20 @@ describe("Q4-13: wish lists say where they are kept, with a way to sign up or si
     // Spanish twins.
     expect(giftGuidesEs.keep?.account).toBe("Cree una cuenta gratis");
     expect(giftGuidesEs.keep?.shareSnapshot).toMatch(/90 días/);
+  });
+
+  it("FTU-1500: opened straight, with no guide page first, My Wish List reads the saved person lists and shows the line", async () => {
+    // A fresh store (no setPlanViewer call): only the page itself can tell the planner who is looking.
+    resetPlanStoreForTests();
+    const idea = { id: "i1", name: "Robe", price: 30, bought: false };
+    window.localStorage.setItem(PLANNER_KEY, JSON.stringify({ ownerId: null, plan: { people: [{ id: "p1", name: "Mom", ideas: [idea] }], updatedAt: 1 } }));
+    const view = mine();
+    const line = await waitFor(() => {
+      const l = view.container.querySelector<HTMLElement>("[data-gift-wish-others]");
+      expect(l).not.toBeNull();
+      return l!;
+    });
+    expect(line.textContent).toBe("You also saved gifts for Mom. See all my lists ›");
   });
 
   it("FTU-1500: My Wish List says when gifts are saved for other people, and links to those lists", () => {

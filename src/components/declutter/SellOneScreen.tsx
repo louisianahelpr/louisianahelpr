@@ -63,7 +63,7 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
     // A guest is asked only the owner's six (photos, title, details, price, category, condition) and the size: the
     // address, times and tax box come after sign-up, on this same screen (owner 11-21, guestSellDraft.ts).
     if (s.isGuest && row === "settings") break;
-    out.push({ message: formProblemWords(code), at });
+    out.push({ message: formProblemWords(code, probe.free), at });
     if (at === "settings" || at === "pickup") break;
     probe = at === "title" ? { ...probe, title: "Answered" } : { ...probe, price: "100", floor: "1", dropPct: DEFAULT_DROP_PCT };
   }

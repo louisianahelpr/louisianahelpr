@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { setWatch } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { takePendingDeclutterSave } from "@/lib/declutter/guestSave";
 
 /**
  * The Declutter heart (Browse cards, Free cards, the item page): one watchlist write, shown at once.
@@ -14,7 +16,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 export function useWatchToggle(userId: string | null | undefined, onWatched?: () => void) {
   const qc = useQueryClient();
   const key = ["declutter", "watching", userId];
-  return useMutation({
+  const toggle = useMutation({
     mutationFn: ({ id, on }: { id: string; on: boolean }) => setWatch(id, on),
     onMutate: async ({ id, on }) => {
       await qc.cancelQueries({ queryKey: key });
@@ -37,4 +39,13 @@ export function useWatchToggle(userId: string | null | undefined, onWatched?: ()
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: ["declutter", "watching"] }),
   });
+  // FTU-0160: a guest's heart opened sign-up; back as a member, the item they tapped is saved for them. Read only once
+  // a user id exists, so a signed-out render can't use it up.
+  const { mutate } = toggle;
+  useEffect(() => {
+    if (!userId) return;
+    const id = takePendingDeclutterSave();
+    if (id) mutate({ id, on: true });
+  }, [userId, mutate]);
+  return toggle;
 }

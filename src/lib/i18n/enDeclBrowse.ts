@@ -109,6 +109,11 @@ export const enDeclBrowse = {
   "decl.group.More": "More",
   // Declutter selling boost (owner 11-20): the row of the last 7 days' listings above the grid.
   "decl.newThisWeek": "New this week",
+  // FTU-1080: the heart's toast (declutterLightActions toastWatching).
+  "decl.savedToast": "Saved. Find it under Buying › Saved. The seller may send you a lower price.",
+  "decl.savedToastSee": "See it",
+  // FTU-0739: the empty Browse list when no location is known, so there is no "near you".
+  "decl.empty.noneAnywhere": "Nothing for sale on Declutter yet.",
 } as const;
 
 addEnglish(enDeclBrowse);

@@ -278,7 +278,7 @@ export const enDeclBuy = {
   "dhs.didntPickUp": "{Who} didn't pick up?",
   "dhs.didntShow": "{Who} didn't show?",
   "dhs.ns.firstMiss": "The first missed pickup: {who} can book one new time before the 7-day pickup deadline.",
-  "dhs.ns.secondFree": "A second miss cancels the claim, and your item goes back on sale.",
+  "dhs.ns.secondFree": "A second miss cancels this pickup, and your item is free to ask for again.",
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
@@ -295,12 +295,12 @@ export const enDeclBuy = {
   "dbk.changed": "Pickup time changed.",
   "dbk.move": "Move",
   "dbk.book": "Book",
-  "dbk.cancel": "Cancel",
+  "dbk.cancel": "Keep the current time",
   "dbk.pickup": "Pickup",
   "dbk.meeting": "Meeting",
   "dbk.remind": "We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time, and a second miss cancels the sale with a strike.",
-  "dbk.movedPickup": "You've already moved this pickup once. Message the other side if the time doesn't work.",
-  "dbk.movedMeet": "You've already moved this meeting once. Message the other side if the time doesn't work.",
+  "dbk.movedPickup": "You've already moved this pickup once. Message the seller if the time doesn't work.",
+  "dbk.movedMeet": "You've already moved this meeting once. Message the seller if the time doesn't work.",
   "dbk.movePickup": "Move the pickup",
   "dbk.moveMeet": "Move the meeting",
   "dbk.moveOnce": "Move it (you can do this once)",
@@ -431,6 +431,11 @@ export const enDeclBuy = {
   "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
   "dbuy.q4.dDamaged": "Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.",
   "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
+  // FTU-0830: the seller's card names the buyer (the buyer's card names the seller, dbk.movedPickup / dbk.movedMeet).
+  "dbk.movedPickupSeller": "You've already moved this pickup once. Message the buyer if the time doesn't work.",
+  "dbk.movedMeetSeller": "You've already moved this meeting once. Message the buyer if the time doesn't work.",
+  // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
+  "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
 } as const;
 
 addEnglish(enDeclBuy);

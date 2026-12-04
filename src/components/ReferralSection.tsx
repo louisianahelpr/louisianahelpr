@@ -86,7 +86,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       hapticSuccess();
       setTimeout(() => setLinkCopied(false), 2000);
     } else {
-      toast.error(`Couldn't copy. Your link is ${url}`);
+      toast.error(wordInLang("ref.copyLinkFailed", `Couldn't copy. Your link is ${url}`, { url }));
     }
   };
 

@@ -9,7 +9,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { __resetLangForTests } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { en } from "@/lib/i18n/en";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { STATUSES } from "@/components/job-card/trackerSteps";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 import { HELPER_WAIT } from "@/components/job-card/jobStatusLine";
 import { CartThumb } from "@/components/declutter/CartThumb";
@@ -224,5 +226,30 @@ describe("Q5-139 Declutter", () => {
     expect(rows[0].textContent).toContain("This counted as a strike.");
     expect(rows[1].textContent).not.toContain("strike");
     strikeDb.rows = [];
+  });
+});
+
+describe("Q5-139 + Q5-136, second pass", () => {
+  it("FTU-0835: the porch notice names the item and says I got it, in the newest declutter_porch_photo", () => {
+    const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_porch_photo");
+    const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body.length).toBeGreaterThan(800);
+    expect(body).toContain("format('The seller put %s out. Pick it up, then tap I got it in Buying.', public.declutter_order_items_named(o.id))");
+    expect(body).not.toContain("Take a photo when you pick it up");
+    expect(body).toContain("'It''s on the porch: pick it up today'");
+  });
+
+  it("FTU-1171: the paid order's meetup panel makes no safety claim and wears no shield", () => {
+    const src = code("src/components/declutter/DeclutterMeetup.tsx");
+    const panel = src.slice(src.indexOf("export function MeetupPanel"));
+    expect(panel).not.toContain("Meet at a safe spot");
+    expect(panel).not.toContain("ShieldCheck");
+    expect(panel).toContain('wordInLang("decl.meetWhere", "Where you\'ll meet")');
+    expect(key("decl.meetWhere")).toBe("Where you'll meet");
+    bothLanguages("decl.meetWhere");
+  });
+
+  it("FTU-0343: the tracker's step after Offered is Hired, the job page's word, so it never reads Accepted then Confirmed", () => {
+    expect(STATUSES.map((s) => s.label).slice(0, 3)).toEqual(["Offered", "Hired", "Confirmed"]);
   });
 });

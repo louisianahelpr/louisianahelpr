@@ -319,6 +319,7 @@ export const enDeclutter = {
   "decl.mk.store": "Busy store · Louisiana Helpr checked",
   "decl.mk.other": "Public place · Louisiana Helpr checked",
   "decl.mk.seller": "Seller's spot · public place",
+  "decl.meetWhere": "Where you'll meet",
 } as const;
 
 addEnglish(enDeclutter);

@@ -444,4 +444,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.showList": "Ver lista",
   "decl.fv.failed": "No pudimos cargar los artículos gratis.",
   "decl.fv.offline": "Los artículos gratis aparecerán aquí cuando vuelva a tener conexión.",
+  "decl.meetWhere": "Dónde se van a ver",
 };

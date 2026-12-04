@@ -5,6 +5,9 @@
  *
  * @mutate src/components/mobileNav/useNavUnreadCount.ts |     store.count = store.messages + shop + orderTalks; |     store.count = store.messages + shop;
  * @mutate src/components/mobileNav/useOrderTalksInBadge.ts |       s.setOrderTalks?.(shown); |       void shown;
+ * @mutate src/components/mobileNav/useOrderTalksInBadge.ts |       if (typeof note.link === "string" && note.link.includes("order_talk=")) nudge(userId); |       void note;
+ * @mutate src/components/mobileNav/useOrderTalksInBadge.ts |     const onRead = () => nudge(userId); |     const onRead = () => {};
+ * @mutate src/lib/declutter/talkRead.ts |   if (!error && kind === "order" && typeof window !== "undefined") window.dispatchEvent( |   if (false) window.dispatchEvent(
  * @mutate src/pages/messages/useMessageSections.tsx |     if (typeof freshOrderUnread === "number") window.dispatchEvent( |     if (false) window.dispatchEvent(
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +29,15 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
+// The feed's arrival listeners, captured so a test can play a live notice through them (the realtime INSERT path).
+const arrivals = vi.hoisted(() => new Set<(n: { id: string; type: string; link: string | null; read: boolean }) => void>());
+vi.mock("@/components/notificationPanel/notificationFeed", async (io) => ({
+  ...(await io<typeof import("@/components/notificationPanel/notificationFeed")>()),
+  onNotificationArrival: (l: (n: { id: string; type: string; link: string | null; read: boolean }) => void) => {
+    arrivals.add(l);
+    return () => { arrivals.delete(l); };
+  },
+}));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/declutter/orderTalk", () => ({ MY_ORDER_TALKS_KEY: ["declutter", "my-order-talks"], fetchMyOrderTalks: async () => [{ unread: true }] }));
 vi.mock("@/lib/shops/talkUnread", async (io) => ({
@@ -45,6 +57,7 @@ vi.mock("@/hooks/usePageReadsSettled", async (io) => ({
 import { useOrderTalksInBadge, __resetOrderTalksBadgeReads } from "@/components/mobileNav/useOrderTalksInBadge";
 import { stores, type UnreadStore } from "@/components/mobileNav/navUnreadStore";
 import { useMessageSections } from "@/pages/messages/useMessageSections";
+import { markTalkRead } from "@/lib/declutter/talkRead";
 
 const wrap = (entry: string) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -54,7 +67,7 @@ const fakeStore = (onOrder: (n: number) => void): UnreadStore => ({
   count: 0, messages: 0, listeners: new Set(), publish: () => {}, setShop: () => {}, setOrderTalks: onOrder, close: () => {},
 });
 
-beforeEach(() => { rpc.calls = 0; __resetOrderTalksBadgeReads(); });
+beforeEach(() => { rpc.calls = 0; rpc.rows = [{ unread: true }, { unread: false }, { unread: true }]; __resetOrderTalksBadgeReads(); });
 afterEach(() => { cleanup(); stores.clear(); });
 
 describe("DEC-464: unread Declutter order chats count in the Messages badge", () => {
@@ -75,6 +88,41 @@ describe("DEC-464: unread Declutter order chats count in the Messages badge", ()
     await waitFor(() => expect(order).toBe(0));
     renderHook(() => useMessageSections([], []), { wrapper: wrap("/messages") });
     await waitFor(() => expect(order).toBe(1));
+    rpc.rows = [{ unread: true }, { unread: false }, { unread: true }];
+  });
+
+  it("DEC-464 review: a live order chat notice (kept off the bell) makes ONE fresh read for both navs", async () => {
+    let order = -1;
+    stores.set("u-live", fakeStore((n) => { order = n; }));
+    rpc.rows = [];
+    renderHook(() => useOrderTalksInBadge({ id: "u-live" } as User));
+    renderHook(() => useOrderTalksInBadge({ id: "u-live" } as User));
+    await waitFor(() => expect(order).toBe(0));
+    expect(rpc.calls).toBe(1);
+    expect(arrivals.size).toBe(1);
+    rpc.rows = [{ unread: true }];
+    // Any other notice does not read again.
+    act(() => { for (const l of [...arrivals]) l({ id: "n0", type: "declutter_sales", link: "/declutter?tab=selling", read: false }); });
+    await Promise.resolve();
+    expect(rpc.calls).toBe(1);
+    act(() => { for (const l of [...arrivals]) l({ id: "n1", type: "declutter_sales", link: "/declutter?tab=buying&order_talk=o1", read: false }); });
+    await waitFor(() => expect(order).toBe(1));
+    expect(rpc.calls).toBe(2);
+    rpc.rows = [{ unread: true }, { unread: false }, { unread: true }];
+  });
+
+  it("DEC-464 review: marking an order chat read anywhere (e.g. /declutter?order_talk=) reads the badge again", async () => {
+    let order = -1;
+    stores.set("u-read", fakeStore((n) => { order = n; }));
+    renderHook(() => useOrderTalksInBadge({ id: "u-read" } as User));
+    await waitFor(() => expect(order).toBe(2));
+    expect(rpc.calls).toBe(1);
+    rpc.rows = [];
+    await act(async () => { await markTalkRead("handover", "h1"); });
+    expect(rpc.calls).toBe(1);
+    await act(async () => { await markTalkRead("order", "o1"); });
+    await waitFor(() => expect(order).toBe(0));
+    expect(rpc.calls).toBe(2);
     rpc.rows = [{ unread: true }, { unread: false }, { unread: true }];
   });
 

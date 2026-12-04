@@ -220,7 +220,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
       </div>
       <ConfirmSheet
         open={confirm !== undefined}
-        title={t("dof.br.confirmTitle", { n: confirmItems.length, sum: itemPriceLabel(bundleTotalCents(confirmItems)) })}
+        title={t(confirmItems.length === 1 ? "dof.br.confirmTitle1" : "dof.br.confirmTitle", { n: confirmItems.length, sum: itemPriceLabel(bundleTotalCents(confirmItems)) })}
         confirmLabel={t("dof.br.confirmYes")}
         pending={answer.isPending}
         testId="bundle-accept-confirm"

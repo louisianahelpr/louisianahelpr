@@ -110,6 +110,8 @@ export const enDeclOffers = {
   "dof.br.chipPaid": "Paid",
   "dof.br.chipBack": "Went back up",
   "dof.br.chipRemoved": "Taken out of your cart",
+  "dof.br.confirmTitle1": "Accept 1 item for {sum}?",
+  "dof.br.removed": "The seller accepted {a} of {n}. You took them out of your cart.",
 } as const;
 
 addEnglish(enDeclOffers);

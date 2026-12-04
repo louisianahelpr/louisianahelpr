@@ -208,6 +208,9 @@ export const enJobsHelpr = {
   "jh.loadingMore": "Loading more jobs…",
   // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
   "jh.mapKeyClusters": "A number means a few jobs close together.",
+  // V-101 (fix queue 12-03 Q4-35, review): the whole map key line, one key per case.
+  "jh.mapKeyShaded": "Shaded areas show where jobs are waiting.",
+  "jh.mapKeyShadedClusters": "Shaded areas have jobs waiting. A number means a few jobs close together.",
 } as const;
 
 addEnglish(enJobsHelpr);

@@ -8,7 +8,10 @@
 // @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? ( |       ) : filters.filteredJobs.length === 0 && false ? (
 // @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? ( |       ) : filters.filteredJobs.length === 0 && hasNextPage ? (
 // @mutate src/components/browseMap/config.ts | export const MAP_EDGE_PAD_PX = 48; | export const MAP_EDGE_PAD_PX = 0;
-// @mutate src/components/browseMap/MapLayers.tsx | {wordInLang("jh.mapKeyClusters", "A number means a few jobs close together.")} |
+// @mutate src/components/browseMap/MapLayers.tsx |   if (!busy && !clusters) return null; |   if (!busy) return null;
+// @mutate src/components/browseMap/MapLayers.tsx |       : wordInLang("jh.mapKeyClusters", "A number means a few jobs close together."); |       : "A number means a few jobs close together.";
+// @mutate src/components/browseMap/mapMarkers.ts |   return -(clusterSize(count) / 2 + CLUSTER_TAIL_PX); |   return 0;
+// @mutate src/components/browseMap/useMapLayersSync.ts |     obs.observe(el, { childList: true, subtree: true }); |     void obs;
 // @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length; |     ""].filter(Boolean).length;
 // @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
@@ -47,7 +50,9 @@ import type { MapJob } from "@/components/browseMap/config";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { BusyAreasMapKey } from "@/components/browseMap/MapLayers";
-import { useFitPinsOnChange } from "@/components/browseMap/useMapLayersSync";
+import { useClustersShown, useFitPinsOnChange } from "@/components/browseMap/useMapLayersSync";
+import { clusterAnchorOffsetY, clusterElement } from "@/components/browseMap/mapMarkers";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
 import { JOB_ROW_CHEVRON } from "@/components/job/cardGeometry";
@@ -364,12 +369,71 @@ describe("Q4-35 Jobs map", () => {
     }
   });
 
-  it("V-101: the map key says what a numbered circle is, in English and Spanish", () => {
-    render(<BusyAreasMapKey />);
-    expect(screen.getByTestId("browse-map-busy-key")).toHaveTextContent(
-      "Shaded areas show where jobs are waiting. A number means a few jobs close together.",
+  it("V-101: a cluster with no shading gets its own whole key line, in English and in Spanish", async () => {
+    render(<BusyAreasMapKey busy={false} clusters={false} />);
+    expect(screen.queryByTestId("browse-map-busy-key")).toBeNull();
+    cleanup();
+    render(<BusyAreasMapKey busy={false} clusters />);
+    expect(screen.getByTestId("browse-map-busy-key").textContent).toBe("A number means a few jobs close together.");
+    cleanup();
+    render(<BusyAreasMapKey busy clusters={false} />);
+    expect(screen.getByTestId("browse-map-busy-key").textContent).toBe("Shaded areas show where jobs are waiting.");
+    cleanup();
+    render(<BusyAreasMapKey busy clusters />);
+    expect(screen.getByTestId("browse-map-busy-key").textContent).toBe(
+      "Shaded areas have jobs waiting. A number means a few jobs close together.",
     );
-    expect(enJobsHelpr["jh.mapKeyClusters"]).toBe("A number means a few jobs close together.");
+    cleanup();
+    // Spanish: every case is one whole key, so no English is left on the line.
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      const cases: Array<[boolean, boolean, string]> = [
+        [false, true, esJobsHelpr["jh.mapKeyClusters"]],
+        [true, false, esJobsHelpr["jh.mapKeyShaded"]],
+        [true, true, esJobsHelpr["jh.mapKeyShadedClusters"]],
+      ];
+      for (const [busy, clusters, es] of cases) {
+        render(<BusyAreasMapKey busy={busy} clusters={clusters} />);
+        expect(screen.getByTestId("browse-map-busy-key").textContent).toBe(es);
+        cleanup();
+      }
+    } finally {
+      __resetLangForTests();
+    }
     expect(esJobsHelpr["jh.mapKeyClusters"]).toBe("Un número quiere decir varios trabajos cerca uno del otro.");
+    expect(esJobsHelpr["jh.mapKeyShaded"]).toBe("Las áreas sombreadas muestran dónde hay trabajos esperando.");
+    expect(esJobsHelpr["jh.mapKeyShadedClusters"]).toBe(
+      "Las áreas sombreadas tienen trabajos esperando. Un número quiere decir varios trabajos cerca uno del otro.",
+    );
+  });
+
+  it("V-101: the key knows a cluster is on the map from the cluster bubble itself, with no shading", async () => {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { result } = renderHook(() => useClustersShown({ current: { element: el } as never }, true));
+    expect(result.current).toBe(false);
+    const bubble = clusterElement(3);
+    act(() => { el.appendChild(bubble); });
+    await waitFor(() => expect(result.current).toBe(true));
+    act(() => { bubble.remove(); });
+    await waitFor(() => expect(result.current).toBe(false));
+    el.remove();
+  });
+
+  it("V-101: a cluster bubble sits above its point with a tail, so it no longer covers the city name", () => {
+    // MapKit centres the element on the point: lift by half the bubble plus the 10 px tail, for each size.
+    expect(clusterAnchorOffsetY(2)).toBe(-(36 / 2 + 10));
+    expect(clusterAnchorOffsetY(7)).toBe(-(40 / 2 + 10));
+    expect(clusterAnchorOffsetY(12)).toBe(-(44 / 2 + 10));
+    const bubble = clusterElement(4);
+    expect(bubble.textContent).toBe("4");
+    const tail = bubble.querySelector<HTMLElement>("[data-cluster-tail]");
+    expect(tail).not.toBeNull();
+    expect(tail!.style.top).toBe("100%");
+    expect(tail!.style.borderTopWidth).toBe("10px");
+    const map = readFileSync("src/components/BrowseMap.tsx", "utf8");
+    expect(map).toContain("new DOMPoint(0, clusterAnchorOffsetY(members.length))");
+    expect(map).toContain("{!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />}");
   });
 });

@@ -43,7 +43,7 @@ import {
 } from "./browseMap/config";
 import { useSelectedCrewSpots } from "./browseMap/useSelectedCrewSpots";
 import { useMapJobs } from "./browseMap/useMapJobs";
-import { pinElement, PIN_HEIGHT } from "./browseMap/mapMarkers";
+import { clusterAnchorOffsetY, pinElement, PIN_HEIGHT } from "./browseMap/mapMarkers";
 import { ClusterList, clusterBubble } from "./browseMap/ClusterList";
 import { IgnoredFiltersNote, MapEmptyState, MapUnavailable } from "./browseMap/MapOverlays";
 import { PinPreview } from "./browseMap/PinPreview";
@@ -61,7 +61,7 @@ import {
   type MKAnnotation,
   type MKMap,
 } from "./browseMap/mapkitRuntime";
-import { useBusyAreaShading, useFitPinsOnChange, useMapFollowsTheme, useMapSettled } from "./browseMap/useMapLayersSync";
+import { useBusyAreaShading, useClustersShown, useFitPinsOnChange, useMapFollowsTheme, useMapSettled } from "./browseMap/useMapLayersSync";
 import type { BrowseMapProps } from "./browseMap/browseMapProps";
 import { useHoveredPinHighlight, usePinFocusability } from "./browseMap/usePinFocusability";
 import { usePinPreviewPlacement } from "./browseMap/usePinPreviewPlacement";
@@ -192,7 +192,9 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
       // points coincide and no zoom can split them, list them (NIGHT-JOBSMA5-1, ClusterList.tsx).
       map.annotationForCluster = (cluster) => {
         const members = cluster.memberAnnotations ?? [];
-        return new mk.Annotation(cluster.coordinate, () => clusterBubble(mk, map, members, (ids) => { setSelectedJobId(null); setClusterJobIds(ids); }), { calloutEnabled: false });
+        // V-101: lifted above its point (tail tip on the point) so it no longer covers the city name drawn there.
+        const anchorOffset = typeof DOMPoint === "function" ? new DOMPoint(0, clusterAnchorOffsetY(members.length)) : undefined;
+        return new mk.Annotation(cluster.coordinate, () => clusterBubble(mk, map, members, (ids) => { setSelectedJobId(null); setClusterJobIds(ids); }), { calloutEnabled: false, anchorOffset });
       };
       mapRef.current = map;
       setMapReady(true);
@@ -217,6 +219,7 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
   // Owner 11-17: the circles wait for the tiles, so a loading map is never a grey grid with circles (useMapSettled).
   const tilesSettled = useMapSettled(mapRef, mapReady);
   const busyShown = useBusyAreaShading(mapRef, tilesSettled, visibleJobs); // Q2435; BusyAreasMapKey says what they are
+  const clustersShown = useClustersShown(mapRef, mapReady); // V-101: the key says what a number means, shading or not
 
   /** Remove every job annotation currently on the map. */
   const clearAnnotations = useCallback(() => {
@@ -458,7 +461,7 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
           never paints over it. */}
       <div data-testid="browse-map-top-left" className="pointer-events-none absolute left-3 right-3 top-3 z-[420] flex flex-col items-start gap-2">
         <IgnoredFiltersNote ignoredFilters={ignoredFilters} />
-        {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />}
+        {!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />}
       </div>
       {/* The floating "N Jobs"/"N Matches" pill that used to live here was
           removed (owner: redundant with the "N jobs" label already shown in

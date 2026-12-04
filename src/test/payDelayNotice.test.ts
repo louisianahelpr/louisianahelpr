@@ -27,7 +27,7 @@ describe("the cron can tell a job is late", () => {
 
 describe("the words", () => {
   it("says why and what to do", () => {
-    expect(payDelayMessage("Mow", "account")).toBe(`Your pay for "Mow" is delayed because your payout account can't receive money right now. Your pay is kept for you. Profile → Payments shows what's needed.`);
+    expect(payDelayMessage("Mow", "account")).toBe(`Your pay for "Mow" is delayed because your payout account can't receive money right now. Your pay is kept for you. Tap to fix your payout account.`);
     expect(payDelayMessage("Mow", "sending")).toBe(`Your pay for "Mow" is delayed because we couldn't send it. You don't need to do anything. We're trying again and will tell you when it's sent.`);
   });
 

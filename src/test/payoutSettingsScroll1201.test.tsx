@@ -22,7 +22,7 @@ describe("12-1 #7: Payout settings scrolls after the Money tools menu closes", (
         gearFocused: document.activeElement === screen.getByRole("button", { name: "Money tools" }),
       });
     });
-    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={onNavigatePayment} />);
+    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={onNavigatePayment} hasExportable />);
     const gear = screen.getByRole("button", { name: "Money tools" });
     await act(async () => { fireEvent.keyDown(gear, { key: "Enter" }); });
     expect(screen.getByRole("menu")).toBeTruthy();
@@ -37,7 +37,7 @@ describe("12-1 #7: Payout settings scrolls after the Money tools menu closes", (
   it("the other items still return focus to the gear (only Payout settings keeps it off)", async () => {
     const onExportCsv = vi.fn();
     const onNavigatePayment = vi.fn();
-    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={onExportCsv} onNavigatePayment={onNavigatePayment} />);
+    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={onExportCsv} onNavigatePayment={onNavigatePayment} hasExportable />);
     const gear = screen.getByRole("button", { name: "Money tools" });
     await act(async () => { fireEvent.keyDown(gear, { key: "Enter" }); });
     await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Download payouts \(CSV\)/ })); });

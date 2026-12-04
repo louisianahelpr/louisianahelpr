@@ -7,7 +7,7 @@
  *      each mark by path, never by words, and says "Home", never "Dashboard".
  *
  * @mutate src/components/tour/ShortTour.tsx |   messages: ['[data-testid="top-bar-inbox"]', '[data-sidebar-item="/messages"]'], |   messages: ['nav[aria-label="Bottom navigation"] button[aria-label$="Messages"]', '[data-sidebar-item="/messages"]'],
- * @mutate src/components/tour/ShortTour.tsx |     { target: "home", text: "Home shows what needs you, and what's new near you" }, |     { target: "home", text: "Dashboard shows what needs you" },
+ * @mutate src/lib/i18n/enNewMember.ts |   "home.tour.home": "Home shows what needs you, and what's new near you", |   "home.tour.home": "Dashboard shows what needs you",
  * @mutate src/components/tour/ShortTour.tsx |   const declutterFirst = sells && (sell \|\| deal) && !earn && !hire; |   const declutterFirst = false;
  * @mutate src/components/tour/ShortTour.tsx |   return { left: centred, width: w, top: rect.top + rect.height + 16 }; |   return { left: rect.right + 16, top: rect.top, width: 320 };
  * @mutate src/components/tour/startPicks.ts |     if (Array.isArray(parsed)) picks = ALL.filter((p) => parsed.includes(p)); |     if (Array.isArray(parsed)) picks = parsed as StartPick[];

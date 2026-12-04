@@ -16,13 +16,13 @@ export interface IdCheckDoneNext {
   notice: string;
 }
 
-export const ID_CHECK_DONE_POSTS: IdCheckDoneNext = {
+const ID_CHECK_DONE_POSTS: IdCheckDoneNext = {
   path: "/posts",
   cta: "Open my posts",
   notice: "Your ID check is done. Open your posts to send your offer again.",
 };
 
-export const ID_CHECK_DONE_JOBS: IdCheckDoneNext = {
+const ID_CHECK_DONE_JOBS: IdCheckDoneNext = {
   path: "/jobs",
   cta: "Open my jobs",
   notice: "Your ID check is done. You won't be asked again.",

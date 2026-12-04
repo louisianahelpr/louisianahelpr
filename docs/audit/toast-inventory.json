@@ -10891,7 +10891,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 80,
+      "line": 82,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10901,7 +10901,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 84,
+      "line": 86,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -10911,7 +10911,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 113,
+      "line": 115,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10921,7 +10921,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 124,
+      "line": 126,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10931,7 +10931,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 125,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18522,7 +18522,7 @@
     },
     {
       "file": "src/pages/profile/GiftCard.tsx",
-      "line": 231,
+      "line": 232,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",

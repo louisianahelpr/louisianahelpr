@@ -19,8 +19,11 @@ export interface HomeMoney {
    */
   coming: {
     cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean;
-    /** DEC-293 (You › Money only, withSalesComing): the Declutter sale payouts still to send, counted in `cents`. */
-    sales?: { cents: number; titles: string[] };
+    /**
+     * DEC-293 (You › Money only, withSalesComing): the Declutter sale money still to send, counted in `cents`;
+     * `afterHandoverCents` is the part from paid sales not handed over yet.
+     */
+    sales?: { cents: number; titles: string[]; afterHandoverCents?: number };
   } | null;
   /**
    * What the member's card paid for hired jobs that wait on THEIR confirm; null = no tile. It is the

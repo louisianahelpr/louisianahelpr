@@ -210,4 +210,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.tools.csv": "Descargar pagos (CSV)",
   "mny.tools.print": "Imprimir o guardar como PDF",
   "mny.tools.payout": "Configuración de pagos",
+  "mny.tip.notOpen": "Las propinas para {name} aún no están abiertas",
+  "mny.tip.waitsOnId": "Las propinas se abren cuando {name} termine su verificación de identidad. El botón de Propina vuelve aquí cuando lo haga.",
+  "mny.tip.thisHelpr": "este Helpr",
 };

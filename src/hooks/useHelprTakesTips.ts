@@ -28,6 +28,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { pickRequestedProfile } from "@/lib/safeProfiles";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 
@@ -132,6 +133,9 @@ export function useTipWaitsOnId(helperId: string | null | undefined, enabled = t
 export function tipsNotReadyLine(name: string | null | undefined, waitsOnId = false): string {
   const first = (name ?? "").trim().split(/\s+/)[0];
   // Audit 11-01 JA-61: this shows before any tip is tried, so it says when tips open, not "Nothing was charged".
-  if (waitsOnId) return `Tips open once ${first || "this Helpr"} finishes their ID check. The Tip button comes back here when they do.`;
+  if (waitsOnId) {
+    const who = first || wordInLang("mny.tip.thisHelpr", "this Helpr");
+    return wordInLang("mny.tip.waitsOnId", `Tips open once ${who} finishes their ID check. The Tip button comes back here when they do.`, { name: who });
+  }
   return `${first || "This Helpr"} hasn't finished payout setup yet, so a tip can't reach them. You can tip once they do.`;
 }

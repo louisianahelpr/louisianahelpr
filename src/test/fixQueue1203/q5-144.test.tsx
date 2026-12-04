@@ -42,6 +42,7 @@ import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
 import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsToolsMenu";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
+import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { WISH } from "@/content/giftWishList";
 
 const withQuery = (ui: ReactElement) =>
@@ -97,6 +98,21 @@ describe("Q5-144", () => {
     expect(screen.getByRole("heading", { name: "Tips aren't open for Andre yet" })).toBeTruthy();
     expect(screen.queryByText(/Add a tip/)).toBeNull();
     expect(tipsNotReadyLine("Andre B.", true)).toBe("Tips open once Andre finishes their ID check. The Tip button comes back here when they do.");
+  });
+
+  // Review FTU-0445: the hero and the ID-check line come from the en/es money dictionaries, not hard-coded English.
+  it("FTU-0445: a Spanish reader gets the tip hero and the ID-check line in Spanish", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      takesTips = false;
+      withQuery(<TipDialog jobId="job-1" helperName="Andre B." open onClose={() => {}} />);
+      expect(screen.getByRole("heading", { name: "Las propinas para Andre aún no están abiertas" })).toBeTruthy();
+      expect(tipsNotReadyLine("Andre B.", true)).toBe(esMoneyPages["mny.tip.waitsOnId"].replace("{name}", "Andre"));
+      expect(tipsNotReadyLine(null, true)).toContain("cuando este Helpr termine");
+    } finally {
+      setLang("en");
+    }
   });
 
   it("FTU-0414: a declined payment gives the poster 'Pay again'; a chargeback gives Helpr support", () => {

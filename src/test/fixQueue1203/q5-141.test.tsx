@@ -80,7 +80,7 @@ describe("Q5-138 Search and Find a Helpr", () => {
 
   it("V-169 V-170 V-171: More skills is a chip in the row, the phone row fades at the edge, the label asks in plain words", () => {
     const s = code("src/pages/helprs/FindHelprs.tsx");
-    const more = s.slice(s.lastIndexOf("<button", s.indexOf('data-more-skills=""')), s.indexOf('data-more-skills=""'));
+    const more = s.slice(s.lastIndexOf("<Button", s.indexOf('data-more-skills=""')), s.indexOf('data-more-skills=""'));
     expect(more).toContain("rounded-full border-[1.5px] border-foreground/70");
     expect(more).toContain("min-h-11");
     expect(s).toContain("[mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:[mask-image:none]");

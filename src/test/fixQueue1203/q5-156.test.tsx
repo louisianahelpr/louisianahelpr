@@ -3,7 +3,8 @@
  * admin sign-out, guest support reply). One test per finding, each named with its id.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { join } from "node:path";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";

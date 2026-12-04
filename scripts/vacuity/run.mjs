@@ -627,6 +627,18 @@ export function collectMutations(guards = guardFiles()) {
   const mutations = [];
   const errors = [];
   const exemptions = [];
+  // One read per target file for this call (27k registrations hit a few hundred files; reading each target once per
+  // registration made vacuityE2eIsLocked's three scope.mjs runs outlast its 20 s timeout in CI). Nothing is written
+  // while this runs, so a cached copy is the file as it is.
+  const sources = new Map();
+  const readTarget = (abs) => {
+    let src = sources.get(abs);
+    if (src === undefined) {
+      src = fs.readFileSync(abs, "utf8");
+      sources.set(abs, src);
+    }
+    return src;
+  };
   for (const g of guards) {
     const { mutations: ms, exemptions: es } = parseDirectives(g);
     exemptions.push(...es);
@@ -650,7 +662,7 @@ export function collectMutations(guards = guardFiles()) {
         errors.push(`${g}:${m.line} @mutate is a no-op (find === replace)`);
         continue;
       }
-      const src = fs.readFileSync(abs, "utf8");
+      const src = readTarget(abs);
       const n = src.split(m.find).length - 1;
       if (n === 0) {
         errors.push(`${g}:${m.line} @mutate find-string is not in ${m.target}: ${JSON.stringify(m.find)}`);

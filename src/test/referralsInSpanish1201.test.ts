@@ -32,7 +32,10 @@ describe("audit 12-1 #46: Referrals in Spanish", () => {
 
   it("the page draws every visible line through the dictionary", () => {
     const s = blankComments(readFileSync(resolve(__dirname, "..", "..", "src/components/ReferralSection.tsx"), "utf8"));
-    for (const k of Object.keys(enAccount).filter((x) => x.startsWith("ref."))) expect(s, k).toContain(`wordInLang("${k}"`);
+    // FTU-1385 (fix queue 1203): the share row's "Copy" became "Copy link" (ref.copyLink), so ref.copy is no longer drawn.
+    // The key stays in the dictionary because the i18n files are append-only.
+    const RETIRED = new Set(["ref.copy"]);
+    for (const k of Object.keys(enAccount).filter((x) => x.startsWith("ref.") && !RETIRED.has(x))) expect(s, k).toContain(`wordInLang("${k}"`);
     expect(s).not.toMatch(/^\s+Your referral code\s*$/m);
     expect(s).not.toMatch(/^\s+"Cash out directly to your Stripe account",$/m);
   });
@@ -40,7 +43,7 @@ describe("audit 12-1 #46: Referrals in Spanish", () => {
   it("review 12-1: the Share/Text/Copy row never squeezes three labels into 71px columns at 320", () => {
     // "Compartir" / "Mensaje" + icon need ~100-125px; three columns at 320 were 71px each (prod-audit sw74/cw71).
     const code = blankComments(readFileSync(resolve(__dirname, "..", "components", "ReferralSection.tsx"), "utf8"));
-    const row = code.slice(code.indexOf("data-referral-share-row") - 80, code.indexOf("onClick={copyCode}") + 400);
+    const row = code.slice(code.indexOf("data-referral-share-row") - 80, code.indexOf("onClick={copyLink}") + 400);
     expect(row).toContain("data-referral-share-row");
     expect(row).not.toMatch(/grid-cols-3/);
     expect(row).toMatch(/canSms \? "h-11 rounded-full col-span-2"/);

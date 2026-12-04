@@ -16,3 +16,6 @@
 
 /** Typical review turnaround, phrased to drop straight into a sentence. */
 export const REVIEW_SLA = "under 2 hours";
+
+/** REVIEW_SLA for a Spanish reader. Change both together (fix queue 1203 FTU-0660, the credential rejection banner). */
+export const REVIEW_SLA_ES = "menos de 2 horas";

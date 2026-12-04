@@ -461,6 +461,9 @@ export const enAccount = {
   "cred.privacy": "Only the Louisiana Helpr team sees your documents. They're never shown on your profile.",
   "cred.rejectedBody": "Send a new copy that fixes the reason below.",
   "cred.badgeBenefit": "People hiring see this badge on your profile.",
+  "ref.copyLinkFailed": "Couldn't copy. Your link is {url}",
+  "cred.rejectedNoReason": "Send a new copy.",
+  "cred.rejectedWhen": "We usually review it in {sla}. Until then, your verified badge isn't visible to people hiring.",
 } as const;
 
 addEnglish(enAccount);

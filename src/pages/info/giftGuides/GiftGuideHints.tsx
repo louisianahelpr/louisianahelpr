@@ -6,6 +6,7 @@ import { HINTS, WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { track } from "@/lib/analytics";
 import { dismissHint, useHint } from "./GiftHint";
 import { MY_LIST_SLUG } from "./giftList";
+import { useGiftToastLift } from "./giftToastLift";
 
 /**
  * The gift guides' how-to hints that are more than one line (owner 2026-11-20: "add hints or things so they know how to
@@ -62,6 +63,7 @@ export function FirstHeartHint() {
   const current = useSyncExternalStore(subscribe, () => note, () => null);
   const id = useSyncExternalStore(subscribe, () => noteId, () => 0);
   const on = current === "full" || (current === "first" && firstShowing);
+  useGiftToastLift(on);
   useEffect(() => {
     if (!on) return;
     const t = window.setTimeout(() => {

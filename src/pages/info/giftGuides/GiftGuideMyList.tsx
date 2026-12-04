@@ -13,6 +13,7 @@ import { GiftGuideTile } from "./GiftGuideTile";
 import { PickThumb } from "./GiftGuideView";
 import { GiftOut } from "./GiftOut";
 import { GiftWishShare } from "./GiftWishShare";
+import { useGiftToastLift } from "./giftToastLift";
 import { KeepItLinks } from "./KeepItLinks";
 import { usePlan } from "./fun/plannerStore";
 import { useAccountSync } from "./fun/plannerSync";
@@ -103,6 +104,7 @@ export function GiftGuideMyList() {
   // A removal is read out (UX audit M3); the row stays (its heart now an outline), so focus stays on the heart.
   const [announce, setAnnounce] = useState("");
   const [toast, setToast] = useState<{ item: WishItem; pick: SavedPick; index: number } | null>(null);
+  useGiftToastLift(!!toast);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 6000);

@@ -25,12 +25,13 @@ export function payDelayWhyForGate(kind: string): PayDelayWhy {
 }
 
 /**
- * Says the why and what to do. "Profile → Payments" holds in both payout-setup
- * states: that screen shows the setup steps, or the paused notice.
+ * Says the why and what to do. The account notice links to the payout account
+ * (link below), so it says "Tap to fix", not a menu path the app doesn't use
+ * (FTU-0557). The Spanish shapes are in noticeEs.ts.
  */
 export function payDelayMessage(jobTitle: string, why: PayDelayWhy): string {
   return why === "account"
-    ? `Your pay for "${jobTitle}" is delayed because your payout account can't receive money right now. Your pay is kept for you. Profile → Payments shows what's needed.`
+    ? `Your pay for "${jobTitle}" is delayed because your payout account can't receive money right now. Your pay is kept for you. Tap to fix your payout account.`
     : `Your pay for "${jobTitle}" is delayed because we couldn't send it. You don't need to do anything. We're trying again and will tell you when it's sent.`;
 }
 

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { helperTakeHomeDollars, isSettledForDisplay } from "@/lib/helperEarnings";
 import { netAfterFirstPayoutFee } from "@/lib/firstPayoutFee";
@@ -101,9 +101,26 @@ interface EarningsForecastCardProps {
   // Fee % to apply when a job row predates the per-job helper_fee_percent
   // column. Tier-derived by the caller so every earnings surface agrees.
   feeFallbackPercent: number;
+  /**
+   * FTU-0702: told whether the card is drawn (true only when it shows a projection), so the
+   * summary card's Week caption about it appears only then. Pass a stable function (a setState).
+   */
+  onShownChange?: (shown: boolean) => void;
 }
 
-export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: EarningsForecastCardProps) {
+/** The week's two figures after the one-time setup fee (Q1272 (6), Q753): it comes off only money not yet paid out. */
+function weekFigures(data: ForecastData, firstPayoutFee: number): { projectedTotal: number; earnedSoFar: number } {
+  const projectedUnsettled = data.projectedTotal - data.projectedSettled;
+  const earnedUnsettled = data.earnedSoFar - data.earnedSettled;
+  // Owner 2026-10-30: nor does the giveaway's payout carry it.
+  const feeHere = data.feeCanComeOff ? firstPayoutFee : 0;
+  return {
+    projectedTotal: data.projectedSettled + netAfterFirstPayoutFee(projectedUnsettled, projectedUnsettled > 0 ? feeHere : 0),
+    earnedSoFar: data.earnedSettled + netAfterFirstPayoutFee(earnedUnsettled, earnedUnsettled > 0 ? feeHere : 0),
+  };
+}
+
+export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, onShownChange }: EarningsForecastCardProps) {
   const { startISO, endISO, end } = useMemo(() => currentWeekRange(), []);
 
   const { data, isLoading, isError } = useQuery<ForecastData>({
@@ -169,6 +186,13 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: 
   // contains it), not per job, so it is applied here and not in the queryFn.
   const firstPayoutFee = useFirstPayoutFeeDollars();
 
+  // FTU-0702: drawn with a projection only when every early return below lets it through.
+  const shown = enabled && !isError && !isLoading && !!data && weekFigures(data, firstPayoutFee).projectedTotal > 0;
+  useEffect(() => {
+    onShownChange?.(shown);
+    return () => onShownChange?.(false);
+  }, [shown, onShownChange]);
+
   if (!enabled) return null;
 
   // On a hard query error `data` stays undefined, which the condition below
@@ -194,12 +218,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent }: 
   // Q1272 (6): the fee comes off only the money still to be paid out. A job
   // already released (paid) never carries it, so a week whose earned part is
   // all settled no longer reads $2 low.
-  const projectedUnsettled = data.projectedTotal - data.projectedSettled;
-  const earnedUnsettled = data.earnedSoFar - data.earnedSettled;
-  // Owner 2026-10-30: nor does the giveaway's payout carry it.
-  const feeHere = data.feeCanComeOff ? firstPayoutFee : 0;
-  const projectedTotal = data.projectedSettled + netAfterFirstPayoutFee(projectedUnsettled, projectedUnsettled > 0 ? feeHere : 0);
-  const earnedSoFar = data.earnedSettled + netAfterFirstPayoutFee(earnedUnsettled, earnedUnsettled > 0 ? feeHere : 0);
+  const { projectedTotal, earnedSoFar } = weekFigures(data, firstPayoutFee);
 
   // Nothing lined up and nothing earned this week: no card at all (Q1177). It
   // used to render a "No jobs lined up yet" card with its own Browse Jobs

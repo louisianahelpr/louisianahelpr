@@ -220,6 +220,8 @@ export const enMoneyPages = {
   "mny.r.weekCaption": "Includes this week's projection",
   "mny.r.monthCaption": "Set a monthly goal below",
   "mny.rc.owedFaultJob": "Card cost owed after a ruling on \"{title}\"",
+  "mny.r.weekProjectionBelow": "Your projected pay for this week is below.",
+  "mny.taxDownload": "Download for taxes",
 } as const;
 
 addEnglish(enMoneyPages);

@@ -49,7 +49,7 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchOk={lines.every((l) => l.porch_ok !== false)} onBack= | porchOk={true} onBack=
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView />\n      <PaidOrders side="buyer" />\n      <SalesWaiting /> |       <PaidOrders side="buyer" />\n      <SalesWaiting />
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView hideEmpty />\n      <FinishBuyerOrders />\n      <SalesWaiting /> |       <FinishBuyerOrders />\n      <SalesWaiting />
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -146,7 +146,8 @@ vi.mock("@/lib/declutter/funnel", () => ({ trackFunnel: () => {} }));
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<typeof import("@/lib/analytics")>()), track: () => {} }));
 vi.mock("@/lib/declutter/aiReply", async (orig) => ({ ...(await orig<object>()), requestSuggestedOffer: async () => null }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: state.underAge }) }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => (key === "declutter_seller_delivery" ? state.sellerDeliveryOn
+// FTU-1156: the switch-off view's buyer cards read the Buying tracker, which asks useFeatureStatus (refund requests off here).
+vi.mock("@/hooks/useFeature", () => ({ useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false, failed: false, tryAgain: () => {} }), useFeature: (key: string) => (key === "declutter_seller_delivery" ? state.sellerDeliveryOn
   : key === "declutter_shipping" ? state.shipOn : key === "embedded_checkout" ? state.embeddedOn : state.deliveryOn) }));
 // Phase W: the lazily loaded sheet that mounts Stripe's Embedded Checkout (Stripe.js never loads in jsdom).
 vi.mock("@/components/payments/EmbeddedCheckoutSheet", () => ({

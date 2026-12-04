@@ -87,7 +87,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   seller_not_eligible: "This seller can't sell right now (account restricted, strikes, age or payouts). Reject it instead.",
   ai_check_stale: "The listing changed while it was being checked. Try again.",
   // Slice 3: offers, Buy, checkout, strikes (20261014210518).
-  card_required: "Save a card first. It is charged only when you buy, or automatically where you turned on automatic charges.",
+  card_required: "Save a card first. It's only charged when you buy, or for automatic tips or repeating jobs if you turn those on.",
   item_not_available: "Someone else got this item first.",
   invalid_offer_amount: "Offer less than the price. To pay the price, tap Buy now.",
   offer_too_low: "Offers must be at least half the current price.",
@@ -395,6 +395,18 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   // declutter-ai-draft draft mode for a NEW listing (photos in the request, owner 2026-10-28).
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
   ai_rate_limited: "The photo tool needs a break. Wait a few minutes, then try again.",
+  // DEC-128: declutter-checkout's Stripe mode refusals (code stripe_mode_refused, keyed by reason), its 429, and
+  // shipping_test_only, in Declutter words (they fell to "check your connection" before).
+  stripe_mode_mixed_parties: "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",
+  stripe_mode_fixture_email: "To pay, use a regular email address on your account. Test inboxes like Mailinator can't be used for payments. Nothing was charged.",
+  stripe_mode_counterparty_refused: "This payment can't go through right now because of the other account on it. Nothing was charged.",
+  stripe_mode_test_account_live_only: "This isn't available on a test account. Nothing was charged.",
+  stripe_mode_unenrolled_seed: "Payments aren't available for this account right now. Nothing was charged.",
+  stripe_mode_lookup_failed: "Payments aren't available right now. Try again in a few minutes. Nothing was charged.",
+  stripe_mode_test_key_missing: "Test payments aren't set up right now. Nothing was charged.",
+  stripe_mode_test_key_not_test: "Test payments aren't working right now. Try again later. Nothing was charged.",
+  declutter_rate_limited: "Too many tries in a row. Wait a minute, then try again. Nothing was charged.",
+  shipping_test_only: "Shipping isn't open yet. Pick another way to get it. Nothing was charged.",
   // declutter-checkout's delivery_quote (slice 5): the geocoder found no such address.
   geocode_unavailable: "We couldn't look up addresses just now. Try again in a minute.",
   photo_unavailable: "That photo couldn't load. Try again.",

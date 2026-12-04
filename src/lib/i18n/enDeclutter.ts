@@ -325,6 +325,8 @@ export const enDeclutter = {
   "decl.card.onHold": "On hold",
   "decl.mv.sellerTools": "Seller tools",
   "decl.mv.sellerToolsSub": "Shop sale, away mode, trades, and a friend who sells for you",
+  "decl.cardReturn.saved": "Your card is saved. Open the item again to buy it or make an offer.",
+  "decl.cardReturn.cancelled": "No card was saved.",
 } as const;
 
 addEnglish(enDeclutter);

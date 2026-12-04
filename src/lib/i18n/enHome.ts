@@ -95,6 +95,12 @@ export const enHome = {
   "home.c.openNear": "{n} open near you",
   "home.c.itemNear": "{n} item near you",
   "home.c.itemsNear": "{n} items near you",
+  "home.boost.unconfirmed": "We couldn't confirm this boost. Check the job in Jobs › Posted.",
+  "home.boost.otherAccount": "That boost belongs to a different account.",
+  "home.boost.switchingOn": "Payment went through. Your boost will show on the job in a minute.",
+  "home.boost.live": "Your job is boosted. It's at the top of the feed for the next {hours} hours.",
+  "home.boost.cancelled": "Boost cancelled. Your job is still posted, just not boosted.",
+  "home.boost.view": "View",
 } as const;
 
 addEnglish(enHome);

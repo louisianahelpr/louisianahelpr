@@ -98,9 +98,11 @@ describe("Q5-135 Home dashboard", () => {
   });
 
   it("FTU-1750: a cancelled job's price is struck through, with Not paid unless a fee applies", () => {
-    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 ? "" : "Not paid") : null}');
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 && !!job.cancellation_fee_status && job.cancellation_fee_status !== "waived" ? "" : wordInLang("jw.notPaid", "Not paid")) : null}');
     const face = code("src/components/job-card/MineJobFace.tsx");
     expect(face).toContain('text-muted-foreground line-through">{money}</span>');
+    expect(code("src/lib/i18n/enJobWorking.ts")).toContain('"jw.notPaid": "Not paid",');
+    expect(code("src/lib/i18n/esJobWorking.ts")).toContain('"jw.notPaid": "No pagado",');
   });
 
   it("FTU-0095: an accidental Hide on Get started can be undone on the spot", async () => {

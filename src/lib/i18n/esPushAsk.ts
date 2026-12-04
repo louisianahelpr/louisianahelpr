@@ -10,4 +10,6 @@ export const esPushAsk: Record<keyof typeof enPushAsk, string> = {
   "pushAsk.listed.body": "Le avisaremos cuando un comprador haga una oferta, pregunte algo o compre. Puede cambiarlo cuando quiera en Ajustes.",
   "pushAsk.message.title": "¿Quiere un aviso cuando le respondan?",
   "pushAsk.message.body": "Le avisaremos cuando llegue un mensaje nuevo. Puede cambiarlo cuando quiera en Ajustes.",
+  "pushAsk.online.title": "¿Quiere un aviso cuando publiquen una entrega cerca de usted?",
+  "pushAsk.online.body": "Le avisaremos en cuanto llegue una mientras esté en línea. Puede cambiarlo cuando quiera en Ajustes.",
 };

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ConfirmSheet } from "@/components/declutter/DeclutterConfirmSheet";
 import { useQueries } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
@@ -102,9 +103,11 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  // FTU-1229: opened from the Sell form's Change (?from=sell), Back goes back to the listing (kept on the device).
+  const backTo = new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
   if (!ready) return <DeclutterSettingsSkeleton />;
   return (
-    <AppPage title={t("dset.title")} backTo="/declutter?tab=selling" onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
+    <AppPage title={t("dset.title")} backTo={backTo} onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
       <div className="space-y-section pb-6" data-testid="declutter-settings">
         {/* Q2574 (audit 1102a): Browse's gear opens this page, and a buyer met only seller setup (places, meet spots,
             listing defaults) with Notifications, the one part for them, below a long scroll. The seller block says it
@@ -152,7 +155,7 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
         </section>
       </div>
       <ConfirmSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-settings" plain
-        onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate("/declutter?tab=selling"); }}>
+        onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate(backTo); }}>
         {t("dset.leaveBody")}
       </ConfirmSheet>
     </AppPage>

@@ -310,6 +310,7 @@ export const enDeclutter = {
   "decl.end.putting": "Putting it back…",
   "decl.end.back": "It's back on sale.",
   "decl.end.addPhoto": "Add a photo, then post it.",
+  "decl.lwn.another": "List another item",
 } as const;
 
 addEnglish(enDeclutter);

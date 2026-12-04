@@ -97,7 +97,7 @@ describe("Watching under Buying (SS-5)", () => {
     const opts = state.toasts[0][1] as { action: { label: string; onClick: () => void } };
     expect(opts.action.label).toBe("See it");
     opts.action.onClick();
-    expect(go).toHaveBeenCalledWith("/declutter?tab=buying");
+    expect(go).toHaveBeenCalledWith("/declutter?tab=buying#declutter-saved");
   });
 
   it("Buying shows the list, and a heart turned ON (item page and Browse) shows the toast", () => {

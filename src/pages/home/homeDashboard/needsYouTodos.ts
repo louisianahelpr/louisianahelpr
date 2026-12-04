@@ -11,6 +11,7 @@ import { jobStartTarget } from "@/components/job-card/CountdownRows";
 import { jobProgress } from "@/components/tracker/jobProgressState";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
 import { continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
+import { doneFloorStart } from "@/lib/doneFloor";
 import "@/lib/i18n/enTodos";
 import { t as tr, getLang } from "@/lib/i18n/language";
 
@@ -72,6 +73,18 @@ function helprSide(job: Job, lineId: string): string {
   return (job as { helper_arrived_at?: string | null }).helper_arrived_at ? tr("todo.working") : tr("todo.hired");
 }
 const HOUR = 3_600_000;
+/** The server's 30-minute done floor (useDoneFloor.ts, rpc_helper_mark_done). */
+const DONE_FLOOR_MS = 30 * 60_000;
+
+/**
+ * FTU-1753: the Helpr's working job while Mark it done is still locked by the 30-minute floor. The card greys the
+ * button ("Available in 28 min"), so Needs you must not list a step the card refuses.
+ */
+function doneStillLocked(job: Job, now: number): boolean {
+  if (job.status !== "in_progress" || job.helper_completed_at) return false;
+  const start = doneFloorStart(job.poster_confirmed_working_at, job.helper_arrived_at);
+  return start !== null && Date.parse(start) + DONE_FLOOR_MS > now;
+}
 /** A3-83: the poster's step when the Helpr marked it done (or fixed what was asked): its Next up button is todo.reviewWork. */
 const POSTER_REVIEW_STEPS = new Set(["approve", "revision_fixed"]);
 
@@ -162,10 +175,11 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
   const contStep = (jobId: string, side: "poster" | "helpr", other: string | null) => continueDayNextStep(cd[jobId], { side, otherFirst: other });
   const helprOther = (a: AppliedApp) => (a.posterName ? a.posterName.trim().split(/\s+/)[0] || null : null);
   const postedNeeds = posted.filter((j) => (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
-  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you"));
+  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you" && !doneStillLocked(a.job, now)));
   // Orders waiting for MY SHOP's answer, soonest deadline first: each one lapses at accept_by.
   const shopWaiting = i.shopOrders
-    .filter((o) => o.status === "held")
+    // SHO-240: an order past its answer time is closing (the dashboard greys Accept), not something to answer.
+    .filter((o) => o.status === "held" && !(o.accept_by && Date.parse(o.accept_by) <= now))
     .slice()
     .sort((x, y) => new Date(x.accept_by ?? 0).getTime() - new Date(y.accept_by ?? 0).getTime());
   // Every side of every section in one list (never role-based), ranked by spec v2 §5.2 (rank above).

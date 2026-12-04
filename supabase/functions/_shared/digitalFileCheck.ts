@@ -67,6 +67,11 @@ const EXECUTABLE_EXT = new Set([
   "exe", "com", "scr", "msi", "msp", "bat", "cmd", "ps1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "cpl",
   "dll", "sys", "lnk", "reg", "jar", "app", "dmg", "pkg", "command", "sh", "bash", "zsh", "csh", "run", "bin",
   "elf", "so", "dylib", "apk", "ipa", "deb", "rpm", "appimage", "iso", "img", "vhd", "py", "pl", "rb", "php",
+  // SHO-373: pages and links that run or open things, newer Windows installers, and macro Office files.
+  "html", "htm", "xhtml", "svg", "msix", "msixbundle", "appx", "appxbundle", "url", "webloc", "desktop",
+  "docm", "xlsm", "pptm", "dotm", "xltm",
+  // SHO-373: a nested archive could hide any of the above, and its inside is never read, so it is refused too.
+  "zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "cab", "zipx",
 ]);
 
 /** The End Of Central Directory record, read from the archive's last bytes. */

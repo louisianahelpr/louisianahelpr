@@ -81,7 +81,7 @@ export function publishBlockers(x: {
   else if (Math.round(Number(price) * 100) < 100 || Math.round(Number(price) * 100) > SHOP_ITEM_MAX_PRICE_CENTS) {
     out.push(`Set a price from $1 to $${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}.`);
   }
-  if (x.digitalWaiting) out.push(`${x.digitalWaiting === 1 ? "A file is" : `${x.digitalWaiting} files are`} still checking. Try again or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`);
+  if (x.digitalWaiting) out.push(`${x.digitalWaiting === 1 ? "A file isn't" : `${x.digitalWaiting} files aren't`} checked yet. Tap Check it or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`);
   else if (x.digitalFiles === 0) out.push("Add 1 to 5 files for buyers to download.");
   if (x.unticked > 0) out.push(`Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`);
   if (x.cottageNeedsTick) out.push("Confirm this year's home-kitchen sales above.");

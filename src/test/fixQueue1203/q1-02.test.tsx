@@ -126,7 +126,7 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
     expect(screen.queryByRole("button", { name: /^Order / })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Buy Recipe cards" }));
     const billing = await screen.findByTestId("shop-digital-billing");
-    expect(within(billing).getByText("Recipe cards")).toBeTruthy();
+    expect(within(billing).getByRole("heading", { name: "Buy “Recipe cards”" })).toBeTruthy();
     expect(within(billing).getByLabelText("Billing street address")).toBeTruthy();
   });
 });

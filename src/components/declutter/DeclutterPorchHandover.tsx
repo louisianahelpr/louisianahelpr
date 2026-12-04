@@ -457,7 +457,7 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
   ) : (
     <p className={GOOD_NEWS_NOTE} data-money-note="" data-tone="good">
       {/* FTU-0976: the same rule as the delivery line (sellerPayoutRule "delivery"), not "once the buyer has it". */}
-      You get <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> 24 hours after the buyer taps I got it (about 48 hours after the drop-off if they don't).
+      {strongAmount(t("dsl.getAfterGotIt", { amount: formatPrice(itemsCents) }), formatPrice(itemsCents))}
     </p>
   );
 }

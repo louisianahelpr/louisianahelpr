@@ -557,4 +557,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.minusOwed": " ({gross} menos {owed} que debe de un reembolso anterior)",
   "dsl.minusShareOwed": " ({gross} menos {share} para {name} y {owed} que debe de un reembolso anterior)",
   "dsl.yourManager": "su encargado",
+  "dsl.getAfterGotIt": "Recibe {amount} un día después de que el comprador toque \"Lo recibí\". Si no lo toca, unas 48 horas después de la entrega.",
 };

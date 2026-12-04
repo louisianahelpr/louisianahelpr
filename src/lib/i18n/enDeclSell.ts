@@ -569,6 +569,7 @@ export const enDeclSell = {
   "dsl.minusOwed": " ({gross} minus {owed} you owe from an earlier refund)",
   "dsl.minusShareOwed": " ({gross} minus {share} to {name} and {owed} you owe from an earlier refund)",
   "dsl.yourManager": "your manager",
+  "dsl.getAfterGotIt": "You get {amount} a day after the buyer taps \"I got it\". If they don't tap it, about 48 hours after the drop-off.",
 } as const;
 
 addEnglish(enDeclSell);

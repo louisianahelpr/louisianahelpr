@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx | {photoTag === "trades" && <PhotoTag data-card-trades="">{t("decl.card.trades")}</PhotoTag>} | {false && <PhotoTag data-card-trades="">{t("decl.card.trades")}</PhotoTag>}
  * @mutate src/components/declutter/DeclutterGuest.tsx |       {trades && <p data-guest-trades="" | {false && <p data-guest-trades=""
  * @mutate src/components/declutter/DeclutterItemView.tsx |               {it.accepts_trades === true && !free && ( |               {false && (
- * @mutate src/components/declutter/DeclutterItemView.tsx | trades={!free && it.accepts_trades === true} /> | trades={false} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx | trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | trades={false} footer={deliveredLine} />
  * @mutate src/components/declutter/DeclutterCartRemove.tsx |   const trade = line.source === "swap"; |   const trade = false;
  * @mutate src/lib/declutter/errors.ts |   trade_checkout_first: "Choose your trade pickup first, then check out the rest.",\n |
  */
@@ -98,7 +98,7 @@ describe("Trades audit 11-08 #3: buyers can find trades", () => {
   it("the item page shows Trades OK and the guest's trade line from the item read's accepts_trades", () => {
     const view = src("src/components/declutter/DeclutterItemView.tsx");
     expect(view).toMatch(/\{it\.accepts_trades === true && !free && \(\s*<span data-item-trades="" [^>]+>\{t\("decl\.card\.trades"\)\}<\/span>/);
-    expect(view).toMatch(/<DeclutterGuestJoin free=\{free\} offers=\{it\.accepts_offers !== false\} trades=\{!free && it\.accepts_trades === true\} \/>/);
+    expect(view).toMatch(/<DeclutterGuestJoin free=\{free\} offers=\{it\.accepts_offers !== false\} trades=\{!free && it\.accepts_trades === true\} footer=\{deliveredLine\} \/>/);
   });
 });
 

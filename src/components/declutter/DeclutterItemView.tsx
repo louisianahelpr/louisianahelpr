@@ -54,7 +54,7 @@ import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
-import { DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
+import { DeclutterGuestAskReport, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
@@ -259,7 +259,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
     {canAct && user && !free && it.status === "live" && <Suspense fallback={null}><OfferTradeButton item={it} userId={user.id} /></Suspense>}
     {/* BUY-16: a guest signs up (or logs in) to buy, offer or ask, and comes back here. */}
     {signedOutOwner && <DeclutterSignedOutOwner />}
-    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} />}
+    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
   </>);
   const urls = (photos.data ?? []).map((p) => photoPublicUrl(p.storage_path));
   // B67 (DECL-ITEM-SPEED): the frame shows a resized WebP (462 -> 124 KB measured on a live photo), the viewer the original.
@@ -576,6 +576,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {!ownListing && user && <DeclutterReportListing itemId={itemId} />}
+          {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}
         </div>
       </div>
       {/* Owner 11-07: the rows load after the item has painted, and guests see them too (they land here from Facebook). */}

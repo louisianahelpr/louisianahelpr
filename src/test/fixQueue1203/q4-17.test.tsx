@@ -17,6 +17,8 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx |         {avatarInitials(c.name)} |         {c.name.charAt(0).toUpperCase()}
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {noun === "seller" && reviews === 0 && !stats.isError && | {false && reviews === 0 && !stats.isError &&
  * @mutate src/components/declutter/DeclutterSellerCard.tsx | reviews === 0 && !stats.isError && !pickups.isLoading | reviews === 0 && !pickups.isLoading
+ * @mutate src/components/declutter/DeclutterItemView.tsx | trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | trades={!free && it.accepts_trades === true} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx |           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />} |           {false && <DeclutterGuestAskReport />}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
@@ -28,6 +30,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";
 import { esItemPage } from "@/lib/i18n/esItemPage";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { esGuest } from "@/lib/i18n/esGuest";
 
 const st = vi.hoisted(() => ({
   user: { id: "buyer" } as { id: string } | null,
@@ -331,5 +334,24 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     await screen.findByText(/12 reviews/);
     expect(screen.queryByText("New seller")).toBeNull();
     expect(esItemPage["ip.newSeller"]).toBe("Vendedor nuevo");
+  });
+
+  it("V-213: a guest sees the delivery prices and a way to ask a question or report the listing", async () => {
+    st.user = null;
+    open();
+    await title();
+    expect(screen.getByText("Or a local Helpr delivers it, priced by size:")).toBeTruthy();
+    const ask = screen.getByRole("link", { name: "Log in to ask" });
+    expect(ask.getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent(`/declutter/item/${ID}`)}`);
+    expect(screen.getByText("Log in to ask the seller a question or report this listing.")).toBeTruthy();
+    // A member still gets the real Questions box, not the guest line.
+    cleanup();
+    st.user = { id: "buyer" };
+    open();
+    await title();
+    expect(screen.queryByRole("link", { name: "Log in to ask" })).toBeNull();
+    expect(esGuest["g.askBody"]).toMatch(/reportar este anuncio/);
+    expect(esGuest["g.askLogin"]).toBeTruthy();
+    expect(esGuest["g.askTitle"]).toBe("Preguntas");
   });
 });

@@ -25,7 +25,7 @@
 // @mutate src/components/shops/ShopEditView.tsx |       <div className="invisible" aria-hidden>\n        {children}\n      </div> |       <div className="h-56" aria-hidden />
 // @mutate src/components/shops/ShopView.tsx |         <div className="invisible" aria-hidden>\n          <ShopUnavailable />\n        </div> |         <div className="h-[296px]" aria-hidden />
 // @mutate src/components/shops/ShopEditView.tsx | <ShopEditSkeleton>{formEl}</ShopEditSkeleton> | <ShopEditSkeleton>{null}</ShopEditSkeleton>
-// @mutate src/components/shops/ShopDashboardView.tsx |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| !payoutSettled))) { |   if (myId.isLoading \|\| (!!myId.data && orders.isLoading)) {
+// @mutate src/components/shops/ShopDashboardView.tsx |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| requests.isLoading \|\| !payoutSettled))) { |   if (myId.isLoading \|\| (!!myId.data && orders.isLoading)) {
 // @mutate src/components/shops/ShopPayoutRow.tsx |   return sw.settled && (!sw.on \|\| hire.settled); |   return true;
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -79,7 +79,8 @@ describe("Q2558: each /shops placeholder is its screen's shorter loaded shape, h
   it("the Shop dashboard's loading gate waits for the payout row's answer", () => {
     const dash = read("src/components/shops/ShopDashboardView.tsx");
     expect(dash).toContain("const payoutSettled = useShopPayoutRowSettled();");
-    expect(dash).toContain("if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {");
+    // SHO-347 (fix queue 12-03): the gate also waits for the custom requests above the orders.
+    expect(dash).toContain("if (myId.isLoading || (!!myId.data && (orders.isLoading || requests.isLoading || !payoutSettled))) {");
     const row = read("src/components/shops/ShopPayoutRow.tsx");
     const settled = row.slice(row.indexOf("export function useShopPayoutRowSettled"), row.indexOf("export default function ShopPayoutRow"));
     expect(settled).toContain("return sw.settled && (!sw.on || hire.settled);");

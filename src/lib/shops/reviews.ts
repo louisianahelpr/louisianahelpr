@@ -30,6 +30,8 @@ interface ShopReview {
   created_at: string;
   /** S052: "First L." (member_display_name); absent until 20261112201612 is deployed. */
   reviewer_name?: string;
+  /** SHO-430 (20261204071406): true on the caller's own review (never an id); absent until deployed. */
+  mine?: boolean;
 }
 
 export interface ShopReviews {
@@ -42,7 +44,8 @@ export interface ShopReviews {
 export interface MyOrderReview {
   side: "buyer" | "shop";
   can_review: boolean;
-  mine: { stars: number; comment: string | null; created_at: string } | null;
+  /** SHO-436 (20261204071406): public = it shows now; shows_on = the Chicago day it shows on its own. Absent until deployed. */
+  mine: { stars: number; comment: string | null; created_at: string; public?: boolean; shows_on?: string } | null;
 }
 
 export const shopReviewsKey = (shopId: string) => ["shops", "reviews", shopId] as const;

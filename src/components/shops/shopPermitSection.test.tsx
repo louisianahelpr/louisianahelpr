@@ -4,7 +4,7 @@
  *  2. Send uploads to user-documents under <uid>/shop-permits/<kind>-<13 digits>.<ext> and sends that path with the date;
  *  3. a refused send removes the upload and shows the server's words beside the button (never only a toast).
  *
- * @mutate src/components/shops/ShopPermitSection.tsx |   if (p.status === "rejected") return `We couldn't check it: ${p.review_note ?? "no reason given"} Send a new copy below.`; |   if (p.status === "rejected") return "We couldn't check it. Send a new copy below.";
+ * @mutate src/components/shops/ShopPermitSection.tsx |   if (p.status === "rejected") return `We couldn't check it: ${(p.review_note ?? "no reason given").trim().replace(/\.+$/, "")}. Send a new copy below.`; |   if (p.status === "rejected") return "We couldn't check it. Send a new copy below.";
  * @mutate src/lib/shops/permits.ts |   const path = `${userId}/shop-permits/${kind}-${Date.now()}.${ext}`; |   const path = `${userId}/permits/${kind}-${Date.now()}.${ext}`;
  * @mutate src/lib/shops/permits.ts |     const rm = await supabase.storage.from("user-documents").remove([path]); |     const rm = { error: null };
  */

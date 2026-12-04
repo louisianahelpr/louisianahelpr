@@ -317,7 +317,9 @@ CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id u
   is_digital boolean NOT NULL DEFAULT false, digital_access_revoked_at timestamptz);
 -- S018 (20261112090512): shop_problem_photo_unattached reads the problem photo column (and the photo access helper's
 -- problem arm the ready column).
-CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, problem_at timestamptz, problem_photo_path text);
+-- SHO-428 (20261204071406): shop_order_review_window_open also reads confirmed_at (a settled problem).
+CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, problem_at timestamptz, problem_photo_path text,
+  confirmed_at timestamptz);
 CREATE TABLE public.shop_hand_refunds (stripe_refund_id text PRIMARY KEY, order_id uuid NOT NULL, failed_at timestamptz);
 CREATE TABLE public.shop_reviews (id uuid PRIMARY KEY, order_id uuid NOT NULL, shop_id uuid NOT NULL, reviewer_id uuid, reviewee_id uuid,
   reviewer_side text NOT NULL, stars smallint NOT NULL, is_seed boolean NOT NULL DEFAULT false, removed_at timestamptz);
@@ -417,7 +419,9 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-322 (20261203154755): can this shop take a custom order (switch, pickup address, open day).
   "shop_takes_custom",
   // SHO-038 (20261204072422): does this shop have a pickup address (the order trigger's rule; shops_get_shop's takes_orders).
-  "shop_takes_orders"];
+  "shop_takes_orders",
+  // SHO-428 (20261204071406): may either side still review this Shops order (30 days, no open problem or chargeback).
+  "shop_order_review_window_open"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).

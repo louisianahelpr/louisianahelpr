@@ -39,6 +39,10 @@ export interface CustomRequest {
   quoted_at: string | null;
   expires_at: string | null;
   created_at: string;
+  /** SHO-334 (20261204071812): the buyer's first name, on the shop's rows only; absent until deployed. */
+  buyer_first_name?: string | null;
+  /** SHO-350 (20261204071812): an order of this price closed without a charge and the price is good again. */
+  reopened?: boolean;
 }
 
 export async function fetchMyCustomRequests(): Promise<CustomRequest[]> {

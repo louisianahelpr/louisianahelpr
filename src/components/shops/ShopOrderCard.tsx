@@ -220,7 +220,7 @@ export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "
 }
 
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
-function OrderStatusPill({ text }: { text: string }) {
+export function OrderStatusPill({ text }: { text: string }) {
   return (
     <p className="inline-flex max-w-full rounded-full bg-muted px-2.5 py-0.5 text-ds-11 font-semibold text-foreground [overflow-wrap:anywhere]" data-testid="shop-order-status">
       {text}
@@ -317,9 +317,11 @@ export function ShopOrderCard({
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}
-      {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
-      {/* Shops H9: after the handover, either side reviews the other once. */}
-      <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />
+      {/* Shops H9: after the handover, either side reviews the other once. SHO-436: Message and the review share one row. */}
+      <div className="flex flex-wrap items-start gap-2 empty:hidden">
+        {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
+        <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />
+      </div>
       {children}
     </li>
   );
@@ -344,8 +346,10 @@ function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading:
         ))}
       </ul>
       <ShopDigitalOrder order={order} side={side} />
-      {order.buyer_id ? <ShopOrderMessageButton orderId={order.id} side={side} /> : null}
-      <ShopOrderReview handedOver={!!order.handed_over_at} orderId={order.id} />
+      <div className="flex flex-wrap items-start gap-2 empty:hidden">
+        {order.buyer_id ? <ShopOrderMessageButton orderId={order.id} side={side} /> : null}
+        <ShopOrderReview handedOver={!!order.handed_over_at} orderId={order.id} />
+      </div>
     </li>
   );
 }

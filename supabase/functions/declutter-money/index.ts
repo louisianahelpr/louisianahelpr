@@ -419,7 +419,7 @@ serve(async (req) => {
     shop_expired: 0, shop_holds_released: 0, shop_captures: 0, shop_capture_retries: 0, shop_holds_lost: 0,
     shop_balances_paid: 0, shop_balances_to_buyer: 0, shop_balance_retries: 0, shop_balances_lapsed: 0, shop_unpaid_close_tax: 0,
     shop_handed_over: 0, shop_payouts_sent: 0, shop_payouts_reconciled: 0, shop_payouts_failed: 0,
-    shop_no_photo_refunded: 0, shop_preorder_refunded: 0, shop_custom_requests_closed: 0, shop_photos_moved: 0, shop_refunds_sent: 0, shop_refunds_reconciled: 0, shop_refunds_failed: 0,
+    shop_no_photo_refunded: 0, shop_preorder_refunded: 0, shop_custom_requests_closed: 0, shop_permit_reminders: 0, shop_photos_moved: 0, shop_refunds_sent: 0, shop_refunds_reconciled: 0, shop_refunds_failed: 0,
   };
 
   // Payouts a payee cannot receive yet (/code-review of f6551863a, 20261019070737). Every row a
@@ -839,6 +839,18 @@ serve(async (req) => {
     }
   } catch (e) {
     defects.record(`shop_custom_request_sweep threw: ${caughtMessage(e, "sweep failed")}`);
+  }
+  // SHO-426 (20261204072233): a checked permit's owner hears 30 days and 1 day before it runs out (once each per
+  // expiry date). No money. Its own try; PGRST202 = the migration is not deployed yet.
+  try {
+    const permits = await admin.rpc("shop_permit_expiry_reminders", {});
+    if (permits.error && (permits.error as { code?: string }).code !== "PGRST202") {
+      defects.record(`shop_permit_expiry_reminders failed: ${permits.error.message}`);
+    } else if (!permits.error) {
+      out.shop_permit_reminders = Number((permits.data as { sent?: number } | null)?.sent ?? 0);
+    }
+  } catch (e) {
+    defects.record(`shop_permit_expiry_reminders threw: ${caughtMessage(e, "sweep failed")}`);
   }
   try {
     const noPhoto = await admin.rpc("shop_refund_sweep", {});

@@ -134,6 +134,8 @@ export const ADMIN_RPC_ERROR_COPY = {
     permit_not_found: "This permit is gone. Refresh the list.",
     own_shop: "Another admin must act on your own shop.",
     permit_already_reviewed: "This permit was already checked. Refresh the list.",
+    // SHO-426 (20261204072233): an expired permit can't be approved.
+    permit_expired: "This permit has already expired. Turn it down so the shop sends the new one.",
   },
   shops_admin_check_registration: {
     account_restricted: "Your account is restricted, so this can't be done right now.",

@@ -4,9 +4,9 @@
  * src/test/pglite/shopsReviewFirstName.pglite.mjs (3x; skip red; 5 of 6 planted defects red: the banned clause also sits in declutter_names_hidden; granting anon is an
  * equivalent mutant because the body refuses a caller with no uid).
  *
- * @mutate supabase/migrations/20261112201612_shops_review_first_name.sql | OR public.declutter_names_hidden(v_uid, x.reviewer_id) | OR false
- * @mutate supabase/migrations/20261112201612_shops_review_first_name.sql | AND rp.email_verified | AND true
- * @mutate supabase/migrations/20261112201612_shops_review_first_name.sql | r.created_at, r.reviewer_id FROM public.shop_reviews r | r.created_at, NULL::uuid AS reviewer_id FROM public.shop_reviews r
+ * @mutate supabase/migrations/20261204071406_shops_reviews_mine_window_and_sent_line.sql | OR public.declutter_names_hidden(v_uid, x.reviewer_id) | OR false
+ * @mutate supabase/migrations/20261204071406_shops_reviews_mine_window_and_sent_line.sql | AND rp.email_verified | AND true
+ * @mutate supabase/migrations/20261204071406_shops_reviews_mine_window_and_sent_line.sql | r.created_at, r.reviewer_id FROM public.shop_reviews r | r.created_at, NULL::uuid AS reviewer_id FROM public.shop_reviews r
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

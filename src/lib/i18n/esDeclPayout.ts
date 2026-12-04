@@ -2,10 +2,10 @@
 import type { enDeclPayout } from "./enDeclPayout";
 
 export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
-  "dpo.promptTitle": "Configure los pagos para recibir sus {amount}.",
+  "dpo.promptTitle": "Agregue su banco para recibir sus {amount}.",
   "dpo.setUp": "Configurar pagos",
   "dpo.youSold": "Vendió {items}.",
-  "dpo.heldSafely": "El dinero queda guardado de forma segura hasta que configure los pagos; es un paso corto.",
+  "dpo.heldSafely": "Guardamos el dinero de forma segura hasta que agregue su banco con Stripe. Toma unos 5 minutos.",
   "dpo.two": "{a} y {b}",
   "dpo.three": "{a}, {b} y {c}",
   "dpo.more": "{a}, {b} y {n} más",
@@ -14,7 +14,7 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.paidOn": "{gets}, pagado el {day}.",
   "dpo.heldProblem": "Queda retenido mientras Louisiana Helpr revisa el problema.",
   "dpo.waitsRefund": "Espera hasta que se resuelva la solicitud de reembolso.",
-  "dpo.onceSetup": "{gets} cuando configure los pagos en Ajustes.",
+  "dpo.onceSetup": "{gets} cuando configure los pagos.",
   "dpo.onceReady": "{gets} cuando su cuenta de pagos esté lista.",
   "dpo.refundHold": "Queda en espera hasta que se complete el reembolso del comprador.",
   "dpo.final": "La venta ya es definitiva, así que sale en el próximo envío de pagos.",
@@ -38,4 +38,12 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.br.afterRefundAnd": "después del reembolso de {refund} y de {owed}",
   "dpo.br.delivery": "{items} + {rate} de entrega",
   "dpo.br.minus": "{parts} menos {owed}",
+  "dpo.soldTitle": "Vendió {items}. Agregue su banco para recibir sus {amount}.",
+  "dpo.whatSetupAsks": "Guardamos el dinero de forma segura hasta entonces. Stripe, nuestro socio de pagos, le pide su nombre, fecha de nacimiento, dirección, los últimos 4 dígitos de su número de Seguro Social y su banco. Toma unos 5 minutos. Le enviamos su dinero 24 horas después de la entrega.",
+  "dpo.addBank": "Agregar mi banco con Stripe",
+  "dpo.opening": "Abriendo Stripe…",
+  "dpo.onceChecked": "{gets} en cuanto Stripe termine de revisar su banco.",
+  "dpo.checkingTitle": "Stripe está revisando su banco",
+  "dpo.checkingBody": "Vendió {items}. Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
+  "dpo.checkingBodyNoItems": "Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
 };

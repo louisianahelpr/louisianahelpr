@@ -51,6 +51,8 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { FeesOwedLine } from "@/components/money/FeesOwedLine";
 import { SectionRule } from "./SectionRule";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 // MERGED IN 2026-08-19 (owner request, stated three times): "My earnings",
@@ -123,6 +125,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   );
 
   const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales } = useEarningsData(helperId);
+  // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
+  const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.
   const celebrateRef = useRef(false);
   if (!celebrateRef.current && hasPayoutToCelebrate(payoutLedger)) celebrateRef.current = true;
@@ -405,7 +409,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             inProgressCount={inProgressJobs.length}
           />
 
-          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} />
+          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} payoutChecking={salesPayoutChecking} />
 
           {range === "week" && (
             <EarningsForecastCard

@@ -23,7 +23,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
  * @mutate src/pages/shops/ShopOrdersPage.tsx |  backTo="/shops" allowOpenOrders> |  backTo="/shops">
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
+ * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
  * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
  * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
  * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
@@ -36,7 +36,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -289,8 +289,12 @@ describe("fix queue 12-03 Q1-04", () => {
     expect(settle).toContain("SELECT status, refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
     expect(settle).toContain("AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12)");
     expect(flat("shops_admin_settle_held_refund")).toContain("IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN");
-    const grant = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql"), "utf8"));
-    expect(grant).toContain("GRANT SELECT (attempts) ON TABLE public.shop_payouts TO authenticated;");
+    // The column grant: found in whichever migration states it (Q4-31's file restated admin_payout_settle_by_hand, so the
+    // grant's own file is no longer that function's newest; the grant is not restated and still stands).
+    const GRANT = "GRANT SELECT (attempts) ON TABLE public.shop_payouts TO authenticated;";
+    const migDir = resolve(ROOT, "supabase/migrations");
+    const grantFiles = readdirSync(migDir).filter((f) => f.endsWith(".sql") && blankSqlComments(readFileSync(resolve(migDir, f), "utf8")).includes(GRANT));
+    expect(grantFiles.length).toBeGreaterThan(0);
     // The shop's line: still retrying says so; past 12 tries, Louisiana Helpr sends it by hand; settled by hand says sent.
     expect(payoutText({ status: "failed", amount_cents: 1800, debt_cents: 0, attempts: 11 })).toMatch(/we keep trying/);
     expect(payoutText({ status: "failed", amount_cents: 1800, debt_cents: 0, attempts: 12 })).toBe("$18.00 is owed to you. Louisiana Helpr is sending this by hand.");

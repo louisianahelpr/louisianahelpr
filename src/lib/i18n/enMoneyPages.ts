@@ -205,6 +205,7 @@ export const enMoneyPages = {
   "mny.rc.noJobUnpaid": "This job hasn't been paid yet.",
   "mny.rc.paidWithGift": "Paid with gift card",
   "mny.rc.onYourCard": "On your card",
+  "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enMoneyPages);

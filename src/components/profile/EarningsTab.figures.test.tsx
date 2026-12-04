@@ -125,6 +125,8 @@ const stripeData: StripePayoutData = {
 
 let earningsData: Record<string, unknown>;
 vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+// DEC-287 (Q4-31): the Money page asks whether Stripe is checking a new bank; these cases never reach Stripe.
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 
 import { EarningsTab } from "./EarningsTab";
 

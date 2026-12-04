@@ -37,7 +37,7 @@ export const enDeclSell = {
   "dsl.heldWhile": "Your {amount} waits until we decide.",
   "dsl.refundParts": " ({gross} minus {refunded} refunded)",
   "dsl.getOnceReady": "You get {amount}{parts} once your payout account is ready.",
-  "dsl.getOnceSetup": "You get {amount}{parts} once you set up payouts in Settings.",
+  "dsl.getOnceSetup": "You get {amount}{parts} once you set up payouts.",
   "dsl.setUpPayouts": "Set up payouts",
   "dsl.getPaidOn": "You get {amount}{parts}, paid on {day} unless the buyer reports a problem before then.",
   "dsl.getWindowOver": "You get {amount}{parts}. The buyer's 24 hours to report a problem are over.",
@@ -487,6 +487,8 @@ export const enDeclSell = {
   "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
   "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it.",
   "ddv.q4.ruleDelivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
+  "dho.statusErr": "We couldn't load where this order stands.",
+  "dsl.getOnceChecked": "You get {amount}{parts} as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enDeclSell);

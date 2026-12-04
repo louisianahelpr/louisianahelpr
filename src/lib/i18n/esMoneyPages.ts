@@ -191,4 +191,5 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.rc.noJobUnpaid": "Este trabajo aún no se ha pagado.",
   "mny.rc.paidWithGift": "Pagado con tarjeta de regalo",
   "mny.rc.onYourCard": "En su tarjeta",
+  "mny.saleChecking": "Sale en cuanto Stripe termine de revisar su banco.",
 };

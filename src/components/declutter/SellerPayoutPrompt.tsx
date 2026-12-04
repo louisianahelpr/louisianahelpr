@@ -6,40 +6,55 @@ import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
-import { fetchMyPayouts, type MyPayout } from "@/lib/declutter/handover";
+import type { MyPayout } from "@/lib/declutter/payoutReads";
+import { fetchMySalePayouts, salePayoutsKey } from "@/lib/declutter/salePayouts";
+import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
+import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
+import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/declutter/distance";
 import { Notice } from "@/components/ui/Notice";
-import { AlertTriangle, ChevronRight } from "lucide-react";
+import { Banknote } from "lucide-react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPayout";
 
 /**
  * The Declutter money that really waits for this seller (owner 2026-10-28, shots 12 + 19: the banner said "You have
  * money waiting" on a first listing with nothing sold, because it asked only payout_setup_hire_allowed_for_me, which
- * is also true for a Helpr on a funded JOB). Counted from the seller's own Declutter rows: each paid sale (a paid cart
- * line on a paid or handed-over order, never a free claim) whose payout is not sent yet: its payout's amount while
- * that is pending or failed, or the sale's price while no payout row exists yet. A payout sent (succeeded) or with
- * nothing due counts nothing.
+ * is also true for a Helpr on a funded JOB). Counted from the seller's own Declutter rows:
+ *   - DEC-275: every payout row still to send (pending or failed, an amount above 0, and still in the run's tries:
+ *     attempts < PAYOUT_TRIES), whether or not its cart line is still in the cart. declutter_my_cart stops at 30 days,
+ *     so a sale handed over and never paid out (no payout account) dropped out of this prompt after a month while the
+ *     money still waited. Payout rows come from fetchMySalePayouts (all time, titled).
+ *   - then each paid sale (a paid cart line on a paid or handed-over order, never a free claim) with no payout row yet:
+ *     the sale's price.
+ * A payout sent (succeeded), held, given up on or with nothing due counts nothing.
  * `titles` names every item in that money (audit 1030 DC-14: the banner summed two sales but named only the first).
  */
-export function declutterMoneyWaiting(cart: CartLine[], payouts: MyPayout[]): { cents: number; titles: string[] } {
-  const payoutBy = new Map(payouts.map((p) => [p.order_id, p]));
-  const sales = new Map<string, { cents: number; titles: string[] }>();
+export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { title?: string })[]): { cents: number; titles: string[] } {
+  const lines = new Map<string, { cents: number; titles: string[] }>();
   for (const l of cart) {
     if (l.my_side !== "seller" || l.status !== "paid" || !l.order_id || l.price_cents <= 0) continue;
     if (l.order_status !== "paid" && l.order_status !== "handed_over") continue;
-    const s = sales.get(l.order_id) ?? { cents: 0, titles: [] };
+    const s = lines.get(l.order_id) ?? { cents: 0, titles: [] };
     s.cents += l.price_cents;
     s.titles.push(l.item_title);
-    sales.set(l.order_id, s);
+    lines.set(l.order_id, s);
   }
   let cents = 0;
   const titles: string[] = [];
-  for (const [orderId, s] of sales) {
-    const p = payoutBy.get(orderId);
-    const owed = !p ? s.cents : p.status === "pending" || p.status === "failed" ? p.amount_cents : 0;
-    if (owed <= 0) continue;
-    cents += owed;
+  const hasRow = new Set<string>();
+  for (const p of payouts) {
+    hasRow.add(p.order_id);
+    const toSend = (p.status === "pending" || p.status === "failed") && p.amount_cents > 0 && (p.attempts ?? 0) < PAYOUT_TRIES;
+    if (!toSend) continue;
+    cents += p.amount_cents;
+    const named = lines.get(p.order_id)?.titles;
+    titles.push(...(named?.length ? named : p.title ? [p.title] : []));
+  }
+  for (const [orderId, s] of lines) {
+    if (hasRow.has(orderId)) continue;
+    cents += s.cents;
     titles.push(...s.titles);
   }
   return { cents, titles };
@@ -75,7 +90,8 @@ function DeclutterMoneyPrompt() {
   const userId = user?.id ?? "";
   // The same reads (and keys) the Selling tab uses, so the prompt adds no request there.
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!userId });
-  const payouts = useQuery({ queryKey: ["declutter", "payouts", userId], queryFn: () => fetchMyPayouts(userId), enabled: !!userId });
+  // DEC-275: every payout row, all time and titled (Money > Earned's read and key), not only the cart's last 30 days.
+  const payouts = useQuery({ queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId), enabled: !!userId });
   if (!cart.data || !payouts.data) return null;
   const waiting = declutterMoneyWaiting(cart.data, payouts.data);
   if (waiting.cents <= 0) return null;
@@ -89,19 +105,34 @@ function OwedPayoutPrompt({ cents, titles }: { cents: number; titles: string[] }
   const paused = usePayoutSetupBlock() === "paused";
   useLanguage();
   const { payoutPrompt } = useStripeConnectStatus();
+  // DEC-288: one tap opens Stripe (the jobs flow's own start), not the Money page and then a second button.
+  const { start, loading } = useStartPayoutSetup("declutter_sold");
+  // DEC-287: payouts are "not ready" while Stripe checks a bank the seller just added; that seller has nothing to redo.
+  const checking = usePayoutChecking(payoutPrompt.kind === "setup");
   if (payoutPrompt.kind !== "setup") return null;
+  const amount = formatPrice(cents);
+  if (checking) {
+    return (
+      <div data-declutter-payout-prompt="" data-payout-checking="">
+        <Notice tone="info" icon={Banknote} title={t("dpo.checkingTitle")}>
+          {t(titles.length ? "dpo.checkingBody" : "dpo.checkingBodyNoItems", { items: soldWords(titles), amount })}
+        </Notice>
+      </div>
+    );
+  }
   if (paused) return <PayoutSetupPausedNotice />;
   return (
     <div data-declutter-payout-prompt="">
-      {/* Design audit 11-17 #3: the same warning as the You page's payout row (PayoutStatusRow): terracotta, the
-          warning icon and a trailing "Set up payouts >", not an amber box with an underlined inline link. */}
-      <Notice tone="warn" icon={AlertTriangle} title={t("dpo.promptTitle", { amount: formatPrice(cents) })}
+      {/* DEC-288: a sale is good news, so the calm Notice with the Banknote icon (role=status, not an alert on every
+          Sell screen). The words say who holds the money, what Stripe asks for, how long it takes and when it is sent. */}
+      <Notice tone="info" icon={Banknote}
+        title={titles.length ? t("dpo.soldTitle", { items: soldWords(titles), amount }) : t("dpo.promptTitle", { amount })}
         action={(
-          <Link to="/profile?tab=payment" className="inline-flex min-h-11 items-center gap-0.5 font-semibold text-[hsl(var(--burnt-sienna))]" data-payout-prompt-action="">
-            {t("dpo.setUp")} <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
+          <Button type="button" className="min-h-11" onClick={() => void start()} disabled={loading} aria-busy={loading} data-payout-prompt-action="">
+            {loading ? t("dpo.opening") : t("dpo.addBank")}
+          </Button>
         )}>
-        {titles.length ? `${t("dpo.youSold", { items: soldWords(titles) })} ` : ""}{t("dpo.heldSafely")}
+        {t("dpo.whatSetupAsks")}
       </Notice>
     </div>
   );

@@ -23,6 +23,7 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
   // Payout setup switched off (owner 2026-10-23); no "add your account" ask and
   // no "paused" notice (owner 2026-10-25: "its not paused"). The pay is kept.
   if (!c.hasPayoutAccount && setupPaused) return t("mt.kept");
+  // FTU-0105: Home's Needs you card already asks for the payout account; the tile says the plain state, not a second ask.
   if (!c.hasPayoutAccount) return t("mt.addPayout");
   if (c.overdue) return t("mt.notSent");
   if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at) });

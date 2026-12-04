@@ -3,7 +3,7 @@
  * had no idea when the money comes. Now the status says when it was handed over and the money line names the payout
  * day: 24 hours after the handover (checkWindowEnds), unless the buyer reports a problem before then.
  *
- * @mutate src/components/declutter/DeclutterPorchHandover.tsx |        ? sellerPaidWhen(paidCents, handedOverAt, refunded \|\| problemOpen, payoutReady, setupPaused, refundParts) |        ? null
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |        ? sellerPaidWhen(paidCents, handedOverAt, refunded \|\| problemOpen, payoutReady, setupPaused, refundParts, payoutChecking) |        ? null
  * F360b (lh-money-escrow review): no ready payout account, no day (the run puts the payout off); the day is a date only.
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (!payoutReady) return | if (false) return
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |  const handedOverAt = done ? h.data?.confirmed_at ?? null : null; |  const handedOverAt = null;
@@ -31,6 +31,8 @@ const me = vi.hoisted(() => ({ profile: { stripe_account_id: "acct_x", stripe_pa
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => me.setupPaused }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" }, profile: me.profile, isAdmin: false }) }));
 vi.mock("./useMyPaidCents", () => ({ useMyPaidCents: () => new Map() }));
+// DEC-287: Stripe is not checking a bank in these cases (and the unit test never asks Stripe).
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 
 import { PickupStatus } from "./DeclutterPorchHandover";
 
@@ -58,7 +60,7 @@ describe("the seller's handed-over card says when it was handed over and when th
     const { unmount } = wrap(<PickupStatus orderId="o1" handover="pickup_home" side="seller" slot={null} itemsCents={3000} />);
     // Area 06 H2 (11-18): the line links to the payout settings.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | data-payout-setup-link="">{t("dsl.setUpPayouts")}</Link> | data-payout-setup-link=""></Link>
-    expect(await screen.findByText((_, el) => el?.textContent === "You get $30 once you set up payouts in Settings. Set up payouts" && el.tagName === "P")).toBeInTheDocument();
+    expect(await screen.findByText((_, el) => el?.textContent === "You get $30 once you set up payouts. Set up payouts" && el.tagName === "P")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
     // Audit 12-1 #142: the 100x16 link gets the 44px tap height (link-standard's ::before), like Details beside it.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | className="link-standard underline font-semibold" data-payout-setup-link=""> | className="underline font-semibold" data-payout-setup-link="">

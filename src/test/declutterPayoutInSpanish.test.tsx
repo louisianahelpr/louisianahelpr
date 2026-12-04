@@ -74,7 +74,7 @@ describe("Declutter payout words follow the member's language (audit 11-20 night
   it("Spanish: the payout line reads in Spanish and still links to the payout settings", async () => {
     await spanish();
     const line = payoutLine(row(), false, WAITS);
-    expect(line).toBe("Recibe $45 cuando configure los pagos en Ajustes.");
+    expect(line).toBe("Recibe $45 cuando configure los pagos.");
     expect(payoutLineWaitsOnSetup(line)).toBe(true);
     render(<MemoryRouter><p><PayoutLineText line={line} /></p></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Configurar pagos" }).getAttribute("href")).toBe("/profile?tab=payment");

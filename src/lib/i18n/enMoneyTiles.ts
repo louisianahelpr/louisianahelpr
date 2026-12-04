@@ -7,7 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enMoneyTiles = {
   "mt.kept": "Kept for you",
-  "mt.addPayout": "Add your payout account to get it",
+  "mt.addPayout": "Kept for you until you add a payout account",
   "mt.notSent": "Approved, not sent yet",
   "mt.reaches": "Reaches your wallet {day}",
   "mt.firstReaches": "First reaches your wallet {day}",

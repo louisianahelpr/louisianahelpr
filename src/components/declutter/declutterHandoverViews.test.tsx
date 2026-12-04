@@ -1326,7 +1326,7 @@ describe("#6: a free claim never reads like a paid order", () => {
     show([line({ order_status: "handed_over", my_side: "seller" })]);
     expect(await screen.findByText("Refund panel")).toBeInTheDocument();
     // Awaited: the payout read and the refund panel's lazy chunk settle in either order.
-    expect(await screen.findByText(/^You get \$40 once you set up payouts in Settings\.$/)).toBeInTheDocument(); // the mock user has no payout account
+    expect(await screen.findByText(/^You get \$40 once you set up payouts\.$/)).toBeInTheDocument(); // the mock user has no payout account
     state.features = before;
   });
 });

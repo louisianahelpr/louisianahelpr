@@ -224,7 +224,13 @@ describe("FTU-0474: an order chat row marks unread the way a job row does", () =
     expect(mark.className).toMatch(/-top-0\.5 -left-0\.5/);
     expect(mark.className).not.toMatch(/-ml-3|-mt-9/);
     expect(mark.parentElement?.className).toMatch(/\brelative\b/);
-    expect(document.querySelector("[data-order-talk-unread-pill]")?.textContent).toBe("New");
+    const pill = document.querySelector("[data-order-talk-unread-pill]") as HTMLElement;
+    expect(pill.textContent).toBe("New");
+    // Same right-edge order as ConversationRow's row-time-cluster: [pill][time], in one ml-auto cluster.
+    const time = pill.nextElementSibling as HTMLElement | null;
+    expect(time?.hasAttribute("data-order-talk-time")).toBe(true);
+    expect(pill.parentElement?.className).toMatch(/\bml-auto\b/);
+    expect(time?.className).not.toMatch(/\bml-auto\b/);
   });
 
   it("FTU-0474 a read row has no pill", () => {

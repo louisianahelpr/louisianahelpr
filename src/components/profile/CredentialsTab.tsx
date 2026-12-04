@@ -358,6 +358,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   const insRejected = data.insurance_status === "rejected";
   const showReverifyBanner = licRejected || insRejected;
   const reverifyKind = licRejected && insRejected ? "both" : licRejected ? "license" : "insurance";
+  // FTU-0660: "fixes the reason below" only when a rejected document actually carries a reason.
+  const reverifyHasReason = (licRejected && !!data.license_rejection_reason?.trim()) || (insRejected && !!data.insurance_rejection_reason?.trim());
 
   // Confirm copy is state-specific: withdrawing something nobody has looked at
   // yet is not the same act as pulling a live badge off your profile.
@@ -458,7 +460,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         secondaryLabel="Cancel"
       />
 
-      {showReverifyBanner && <ReverifyBanner kind={reverifyKind} />}
+      {showReverifyBanner && <ReverifyBanner kind={reverifyKind} hasReason={reverifyHasReason} />}
 
       <CredentialsSummaryCard anyVerified={anyVerified} licVerified={licVerified} insVerified={insVerified} businessName={data.business_name} />
 

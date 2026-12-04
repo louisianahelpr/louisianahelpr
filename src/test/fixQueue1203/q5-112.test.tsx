@@ -20,6 +20,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { ReferralExtras } from "@/components/profile/ReferralExtras";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
+import { ReverifyBanner } from "@/components/profile/credentialsTab/CredentialsNotices";
+import { REVIEW_SLA } from "@/lib/reviewSla";
 import { isShopsMoneyNotice, typeIcons } from "@/components/notificationPanel/notificationPanelHelpers";
 import type { Notification } from "@/components/notificationPanel/types";
 import { shopsRows } from "@/components/notificationPreferences/constants";
@@ -135,11 +137,31 @@ describe("Q5-112 You, profiles, settings", () => {
     expect(raw("src/test/pglite/q5112CredentialNoticeAndTestCounterpart.pglite.mjs")).toContain("20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql");
   });
 
+  it("FTU-0660 review: the rejection banner says when we look again, what it costs, and only points below when there is a reason", () => {
+    const { container, rerender } = render(<ReverifyBanner kind="license" hasReason />);
+    expect(container.textContent).toContain("Send a new copy that fixes the reason below.");
+    expect(container.textContent).toContain(`We usually review it in ${REVIEW_SLA}.`);
+    expect(container.textContent).toContain("Until then, your verified badge isn't visible to people hiring.");
+    rerender(<ReverifyBanner kind="license" hasReason={false} />);
+    expect(container.textContent).not.toContain("reason below");
+    expect(container.textContent).toContain("Send a new copy.");
+    expect(container.textContent).toContain("isn't visible to people hiring");
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab).toContain("<ReverifyBanner kind={reverifyKind} hasReason={reverifyHasReason} />");
+    expect(tab).toMatch(/reverifyHasReason = \(licRejected && !!data\.license_rejection_reason\?\.trim\(\)\) \|\| \(insRejected && !!data\.insurance_rejection_reason\?\.trim\(\)\)/);
+  });
+
+  it("FTU-1385 review: the copy-link failure toast goes through the dictionary", () => {
+    expect(code("src/components/ReferralSection.tsx")).toContain('toast.error(wordInLang("ref.copyLinkFailed", `Couldn\'t copy. Your link is ${url}`, { url }));');
+    expect(esAccount["ref.copyLinkFailed"]).toBe("No se pudo copiar. Su enlace es {url}");
+  });
+
   it("FTU-1427: the delete dialog names listings and the shop, reviews stay on that person's profile, no password link without a password", () => {
     expect(code("src/components/profile/DeleteAccountDialog.tsx")).toContain('t("deleteAccount.erasedListings")');
     expect(enScreens["deleteAccount.erasedListings"]).toBe("Your Declutter listings, Wanted posts and shop come down");
     expect(enScreens["deleteAccount.keptReviewsWritten"]).toBe("Reviews you wrote stay on that person's profile");
     expect(es["deleteAccount.keptReviewsWritten"]).not.toContain("Helpr");
+    expect(es["deleteAccount.erasedListings"]).toBe("Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan");
     expect(code("src/components/profile/DeleteAccountReauth.tsx")).toMatch(/\{hasPasswordSignIn\(user\) && \(\s*<button[\s\S]{0,120}switchTo\("password"\)/);
   });
 
@@ -217,7 +239,7 @@ describe("Q5-109 Shops notices, settings and account", () => {
 
 describe("Q5-112 Q5-109 new words are in English and Spanish, with no em dash", () => {
   const pairs: [Record<string, string>, Record<string, string>, string[]][] = [
-    [enAccount, esAccount, ["ref.copyLink", "ref.copyCode", "ref.howItWorks", "cred.savedReview", "cred.privacy", "cred.rejectedBody", "cred.badgeBenefit"]],
+    [enAccount, esAccount, ["ref.copyLink", "ref.copyCode", "ref.howItWorks", "cred.savedReview", "cred.privacy", "cred.rejectedBody", "cred.badgeBenefit", "ref.copyLinkFailed", "cred.rejectedNoReason", "cred.rejectedWhen"]],
     [enJobsHelpr, esJobsHelpr, ["jh.a.whoSees", "jh.a.statusFailed", "jh.a.tryAgain"]],
     [enNotifPrefs, esNotifPrefs, ["np.shops.body", "np.shops.row", "np.shops.rowHint"]],
     [enDeclSell, esDeclSell, ["ddv.shop.from", "ddv.shop.pickItUp", "ddv.shop.handedOver", "ddv.stop.awayLabelShop", "ddv.stop.awayQShop"]],

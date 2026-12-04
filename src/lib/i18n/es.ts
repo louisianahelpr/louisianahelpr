@@ -877,5 +877,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.urgent": "Urgente",
   "postJob.f.urgentYes": "Sí",
   "postJob.f.editRow": "Cambiar {row}",
-  "deleteAccount.erasedListings": "Sus anuncios de Declutter, lo que publicó que busca y su tienda se quitan",
+  "deleteAccount.erasedListings": "Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan",
 };

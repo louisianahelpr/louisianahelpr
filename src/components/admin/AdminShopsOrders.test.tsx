@@ -27,7 +27,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0")); |   const cents = Number(m[1]) * 100 + Number(m[2] ?? "0");
  *
  * @mutate src/components/admin/AdminShopsOrders.tsx |     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: note }); |     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: "" });
- * @mutate src/components/admin/AdminShopsOrders.tsx |     await adminRefundOrder(a.orderId, reason, note); |     await adminRefundOrder(a.orderId, "problem_our_mistake", note);
+ * @mutate src/components/admin/AdminShopsOrders.tsx |     return await adminRefundOrder(a.orderId, reason, note); |     return await adminRefundOrder(a.orderId, "problem_our_mistake", note);
  * @mutate src/components/admin/AdminShopsOrders.tsx |         primaryDisabled={act.isPending \|\| !note.trim() \|\| note.length > 500 \|\| (needsReason && !reason)} |         primaryDisabled={act.isPending}
  * @mutate src/components/admin/AdminShopsOrders.tsx |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: a.side, p_note: note }); |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: "shop", p_note: note });
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprPhoto} alt="The Helpr's photo with their answer" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |

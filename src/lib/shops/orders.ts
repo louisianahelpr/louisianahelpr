@@ -522,8 +522,10 @@ export async function reportNoShow(orderId: string): Promise<void> {
 export type AdminRefundReason = "problem_shop_fault" | "problem_no_fault" | "problem_our_mistake" | "shop_removed";
 
 /** Shops M4: an admin refunds an order by reason (the SQL decides who carries the card fee). */
-export async function adminRefundOrder(orderId: string, reason: AdminRefundReason, note: string): Promise<void> {
-  await invokeShopCheckout({ action: "admin_refund", order_id: orderId, reason, note: note.trim() });
+export async function adminRefundOrder(orderId: string, reason: AdminRefundReason, note: string): Promise<number> {
+  const data = await invokeShopCheckout({ action: "admin_refund", order_id: orderId, reason, note: note.trim() });
+  // SHO-468: the amount the SQL decided goes back to the buyer (0 when the answer carries none).
+  return typeof data.refund_cents === "number" && data.refund_cents > 0 ? data.refund_cents : 0;
 }
 
 /**

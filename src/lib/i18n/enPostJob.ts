@@ -26,7 +26,7 @@ export const enPostJob = {
   // Owner 11-20: the optional parts of each step, folded
   "postJob.extras.title": "Add photos and more",
   "postJob.extras.sub": "Optional",
-  "postJob.extras.titleTrade": "Photos, and who can apply",
+  "postJob.extras.titleTrade": "Add photos, and who can apply",
   "postJob.extras.subTrade": "Optional. Ask for licensed or insured Helprs, or add a photo.",
   "postJob.extras.onePhoto": "1 photo added",
   "postJob.extras.photos": "{n} photos added",
@@ -274,6 +274,18 @@ export const enPostJob = {
   // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
   "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
   "postJob.rep.starts": "Starts {date}.",
+  "postJob.photos.reorderHint": "Drag to reorder. The first photo is your cover.",
+  "postJob.photos.cover": "Cover",
+  "postJob.f.row.whoApplies": "Who can apply",
+  "postJob.f.whoLicensed": "Licensed",
+  "postJob.f.whoLicensedInsured": "Licensed + Insured",
+  "postJob.f.row.photoProof": "Photo proof",
+  "postJob.f.photoProofRequired": "Before and after photos required",
+  "postJob.f.row.crew": "Crew",
+  "postJob.f.crewN": "{n} Helprs",
+  "postJob.f.row.pets": "Pets",
+  "postJob.f.onePet": "1 pet",
+  "postJob.f.petsN": "{n} pets",
 } as const;
 
 addEnglish(enPostJob);

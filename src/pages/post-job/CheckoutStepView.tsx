@@ -131,6 +131,9 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         isRecurring={form.isRecurring}
         isGroupJob={form.isGroupJob}
         helpersNeeded={parseInt(form.helpersNeeded) || 2}
+        credentialTier={form.credentialTier}
+        requirePhotoProof={form.requirePhotoProof}
+        petCount={form.selectedPetIds?.length ?? 0}
         recurrenceInterval={form.recurrenceInterval}
         recurrenceEndDate={form.recurrenceEndDate}
         recurrenceDays={form.recurrenceDays}

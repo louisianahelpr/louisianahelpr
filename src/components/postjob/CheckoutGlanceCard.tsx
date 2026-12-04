@@ -13,14 +13,28 @@ import { composeJobAddress } from "@/lib/geocode";
 export function CheckoutGlanceCard({
   title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
   isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, visitCount, seriesEndDate, imagePreviews,
-  scopeVideoUrl, specialRequirements,
+  scopeVideoUrl, specialRequirements, credentialTier = 0, requirePhotoProof = false, crewSize = 1, petCount = 0,
 }: {
   title: string; category?: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
   zipCode: string; dateNeeded: string; dateWindowEnd: string | null; startTime: string; isFlexibleSchedule: boolean;
   estimatedHours: string; isRecurring: boolean; whenDate: string; recurrenceDays: number[]; visitCount: number;
   seriesEndDate: string; imagePreviews: string[]; scopeVideoUrl?: string | null; specialRequirements: string;
+  /** FTU-0296: the settings that change who applies, shown when set, so they are checked before paying. */
+  credentialTier?: number; requirePhotoProof?: boolean; crewSize?: number; petCount?: number;
 }) {
   const { t: tr } = useLanguage();
+  const settingRows: Array<{ key: string; label: string; value: string }> = [
+    ...(credentialTier >= 3
+      ? [{ key: "who", label: tr("postJob.f.row.whoApplies"), value: tr("postJob.f.whoLicensedInsured") }]
+      : credentialTier >= 2
+        ? [{ key: "who", label: tr("postJob.f.row.whoApplies"), value: tr("postJob.f.whoLicensed") }]
+        : []),
+    ...(requirePhotoProof ? [{ key: "proof", label: tr("postJob.f.row.photoProof"), value: tr("postJob.f.photoProofRequired") }] : []),
+    ...(crewSize > 1 ? [{ key: "crew", label: tr("postJob.f.row.crew"), value: tr("postJob.f.crewN", { n: crewSize }) }] : []),
+    ...(petCount > 0
+      ? [{ key: "pets", label: tr("postJob.f.row.pets"), value: petCount === 1 ? tr("postJob.f.onePet") : tr("postJob.f.petsN", { n: petCount }) }]
+      : []),
+  ];
   return (
     /* ── Review & Post summary card ─────────────────────────────
         A clean read-only summary of everything the poster set. Shows
@@ -131,6 +145,13 @@ export function CheckoutGlanceCard({
         {isRecurring && <CheckoutRepeatsRow recurrenceDays={recurrenceDays} visitCount={visitCount} endDate={seriesEndDate} />}
 
         <ReviewMediaRows imagePreviews={imagePreviews} scopeVideoUrl={scopeVideoUrl} />
+
+        {settingRows.map((r) => (
+          <div key={r.key} data-glance-setting={r.key} className="px-4 py-3 flex items-start gap-3">
+            <span className="text-ds-12 text-muted-foreground w-20 shrink-0 pt-0.5">{r.label}</span>
+            <p className="flex-1 text-ds-13 text-foreground text-right">{r.value}</p>
+          </div>
+        ))}
 
         {/* Special requirements */}
         {specialRequirements && (

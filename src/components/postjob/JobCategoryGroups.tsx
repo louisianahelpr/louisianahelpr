@@ -62,6 +62,21 @@ interface Props {
   onPicked: () => void;
   /** F301: "Post it under Something else" fills the title with what was typed (cut to TITLE_MAX). */
   setTitle?: (v: string) => void;
+  /** FTU-0294: the title so far; a picked search match fills it only while it is empty. Absent reads as empty. */
+  title?: string;
+}
+
+/** FTU-0294: what was typed in the search box as a job title: first letter capital, cut on a word end at TITLE_MAX. */
+export function titleFromSearch(query: string): string {
+  const q = query.trim().replace(/\s+/g, " ");
+  if (!q) return "";
+  let cut = q;
+  if (cut.length > TITLE_MAX) {
+    cut = cut.slice(0, TITLE_MAX + 1);
+    const lastSpace = cut.lastIndexOf(" ");
+    cut = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, TITLE_MAX)).trim();
+  }
+  return cut.charAt(0).toUpperCase() + cut.slice(1);
 }
 
 /**
@@ -77,7 +92,7 @@ interface Props {
  * (`categoryFromTitle`) and SEARCH_HINTS ("wash my driveway" offers Pressure washing and Concrete & masonry); a match is a tile, and its
  * tap goes on too. Nothing is picked without a tap.
  */
-export function JobCategoryGroups({ category, setCategory, group, setGroup, onPicked, setTitle }: Props) {
+export function JobCategoryGroups({ category, setCategory, group, setGroup, onPicked, setTitle, title }: Props) {
   const [query, setQuery] = useState("");
   // Post a job in Spanish (A3-3): the grid's words follow the member's language.
   const { t } = useLanguage();
@@ -101,6 +116,12 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
   const pick = (value: string) => {
     setCategory(value);
     onPicked();
+  };
+  // FTU-0294: a match picked from the search carries what was typed into the empty title, as F301 does for no match.
+  const pickMatch = (value: string) => {
+    const typed = query.trim().length >= 3 && !(title ?? "").trim() ? titleFromSearch(query) : "";
+    pick(value);
+    if (typed) setTitle?.(typed);
   };
 
   const tile = (key: string, Icon: LucideIcon, label: string, onClick: () => void, opts: { pressed?: boolean } = {}) => (
@@ -157,6 +178,9 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
     // Audit 12-1 High #4: a kind tile's name is the jc.* word in Spanish ("Plomería"), its English label otherwise.
     tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), () => pick(it.value), { pressed: category === it.value });
 
+  const matchTile = (it: { value: string; label: string }) =>
+    tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), () => pickMatch(it.value), { pressed: category === it.value });
+
   const open = group ? JOB_CATEGORY_GROUPS.find((g) => g.id === group) : null;
   // ONE category-picker element (A0-L1): useJobSubmit's scrollToField("category-picker") finds it in either view.
   return (
@@ -189,7 +213,7 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
             <section aria-label={t("postJob.matchingCategories")} className="space-y-2.5">
               <h2 className="font-sans text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("postJob.matches")}</h2>
               {matches.length > 0 ? (
-                <div className="pj-tiles grid gap-2.5">{matches.map(categoryTile)}</div>
+                <div className="pj-tiles grid gap-2.5">{matches.map(matchTile)}</div>
               ) : (
                 <div className="space-y-2.5">
                   <p className="font-sans text-ds-14 text-muted-foreground">

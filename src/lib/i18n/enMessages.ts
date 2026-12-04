@@ -253,6 +253,10 @@ export const enMessages = {
   "msg.offer.askNamed": "Message {name}",
   "msg.offer.ask": "Ask a question first",
   "msg.offer.emptyAsk": "Ask anything before you accept.",
+  "msg.offJob.self": "You're no longer on this job, so this chat is closed. You can still read it.",
+  "msg.offJob.other": "They're no longer on this job, so this chat is closed. You can still read it.",
+  "msg.offJob.browse": "Browse jobs",
+  "msg.recipientRestricted": "Only the person who posted this job can start chats with applicants. You can still read everything here.",
 } as const;
 
 addEnglish(enMessages);

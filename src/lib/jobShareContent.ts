@@ -57,7 +57,7 @@ export function jobShareContent(job: ShareableJob): ShareContent & { clipboardTe
   // JOB-150: the take-home the link preview and the job page show, never the poster's budget; no price when none.
   const price = shareTakeHomeDollars(job);
   const parts = [job.title, price != null ? `$${price.toLocaleString("en-US")}` : null, location];
-  const text = `${parts.filter(Boolean).join(" · ")}\n\nApply on Helpr:`;
+  const text = `${parts.filter(Boolean).join(" · ")}\n\nApply on Louisiana Helpr:`;
   return { title, text, url, dialogTitle: "Share this job", clipboardText: `${text}\n${url}` };
 }
 

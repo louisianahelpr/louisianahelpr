@@ -244,4 +244,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.offer.askNamed": "Escribirle a {name}",
   "msg.offer.ask": "Hacer una pregunta primero",
   "msg.offer.emptyAsk": "Pregunte lo que quiera antes de aceptar.",
+  "msg.offJob.self": "Usted ya no está en este trabajo, así que este chat está cerrado. Todavía puede leerlo.",
+  "msg.offJob.other": "Esa persona ya no está en este trabajo, así que este chat está cerrado. Todavía puede leerlo.",
+  "msg.offJob.browse": "Ver trabajos",
+  "msg.recipientRestricted": "Solo quien publicó este trabajo puede iniciar chats con quienes se postularon. Todavía puede leer todo aquí.",
 };

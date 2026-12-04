@@ -54,6 +54,10 @@ interface CheckoutStepProps {
   /** A crew job and its size (A2-C33: the Total row says how the budget splits). */
   isGroupJob?: boolean;
   helpersNeeded?: number;
+  /** FTU-0296: shown on the glance card when set. */
+  credentialTier?: number;
+  requirePhotoProof?: boolean;
+  petCount?: number;
   recurrenceInterval: string;
   recurrenceEndDate: string;
   recurrenceDays: number[];
@@ -128,6 +132,9 @@ export function CheckoutStep({
   isRecurring,
   isGroupJob = false,
   helpersNeeded = 1,
+  credentialTier = 0,
+  requirePhotoProof = false,
+  petCount = 0,
   recurrenceEndDate,
   recurrenceDays,
   recurrenceWeeks,
@@ -219,7 +226,8 @@ export function CheckoutStep({
 
       <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
-        scopeVideoUrl, specialRequirements }} visitCount={seriesDates.length} />
+        scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount }} visitCount={seriesDates.length}
+        crewSize={isGroupJob ? helpersNeeded : 1} />
 
       <HelprActivityNote activity={helprActivity} />
 

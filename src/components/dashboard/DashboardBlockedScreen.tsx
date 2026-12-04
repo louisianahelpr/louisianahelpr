@@ -1,5 +1,6 @@
 import { XCircle } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { Link } from "react-router-dom";
 
 interface BannedScreenProps {
   banStatus: "permanently_banned" | "temp_banned";
@@ -19,11 +20,11 @@ export const DashboardBannedScreen = ({ banStatus }: BannedScreenProps) => (
           <XCircle className="w-8 h-8 text-destructive-ink" />
         </div>
         <h1 className="text-page-title text-foreground">
-          Account {banStatus === "permanently_banned" ? "Permanently banned" : "Temporarily suspended"}
+          {banStatus === "permanently_banned" ? "Account banned" : "Account suspended"}
         </h1>
         <p className="text-muted-foreground">
           {banStatus === "permanently_banned"
-            ? "Your account has been permanently banned for violating platform rules. Contact support if you believe this is an error."
+            ? <>Your account has been permanently banned for breaking the rules. If you think this is a mistake, <Link to="/support" className="text-primary underline underline-offset-2">contact support</Link>.</>
             : "Your account has been temporarily suspended. You'll regain access once the suspension period ends."}
         </p>
       </div>

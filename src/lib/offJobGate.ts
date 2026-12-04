@@ -25,13 +25,15 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { report } from "@/lib/errorLogger";
 import { isTeamThreadKey } from "@/lib/teamThread";
 import type { Conversation } from "@/components/messages/types";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export type OffJobState = "self" | "other";
 
+// FTU-0483: what happened first, in plain words, then that the chat can still be read (es twins in esMessages.ts).
 export function offJobNotice(state: OffJobState): string {
   return state === "self"
-    ? "This conversation is closed because you're no longer on this job. You can still read everything here."
-    : "This conversation is closed because they're no longer on this job. You can still read everything here.";
+    ? wordInLang("msg.offJob.self", "You're no longer on this job, so this chat is closed. You can still read it.")
+    : wordInLang("msg.offJob.other", "They're no longer on this job, so this chat is closed. You can still read it.");
 }
 
 export const OFF_JOB_TOAST = "This conversation is closed, so the message wasn't sent.";

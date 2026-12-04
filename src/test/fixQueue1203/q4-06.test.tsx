@@ -127,7 +127,7 @@ describe("Q4-06 share price", () => {
       expect(shareTakeHomeDollars(job), name).toBe(net);
       const { text } = jobShareContent(job);
       expect(jobShareDescription(job as never), name).toContain(`$${net}`);
-      expect(text, name).toBe(`Mow lawn · $${net} · Lafayette\n\nApply on Helpr:`);
+      expect(text, name).toBe(`Mow lawn · $${net} · Lafayette\n\nApply on Louisiana Helpr:`);
     }
     // The poster's budget is not what a $120 flat job shows: $120 − (5% + 70c) = $113.
     expect(jobShareContent(cases[0][1]).text).toContain("$113");
@@ -135,7 +135,7 @@ describe("Q4-06 share price", () => {
     // The crew job advertises one Helpr's share, never the crew budget.
     expect(jobShareContent(cases[3][1]).text).not.toContain("$300");
     // No budget: no price, never "$?".
-    expect(jobShareContent({ id: "j", title: "Help" }).text).toBe("Help · Louisiana\n\nApply on Helpr:");
+    expect(jobShareContent({ id: "j", title: "Help" }).text).toBe("Help · Louisiana\n\nApply on Louisiana Helpr:");
     // Every caller passes the crew fields (OpenStep also passes the location the town is read from).
     expect(src("src/pages/posts/postedJobCard/steps/OpenStep.tsx")).toMatch(/location: job\.location,\s*is_group_job: job\.is_group_job, helpers_needed: job\.helpers_needed, urgent_fee: job\.urgent_fee/);
   });

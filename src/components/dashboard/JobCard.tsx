@@ -1,8 +1,8 @@
 import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
-import { MapPin, Calendar, Clock, Timer, Repeat, ChevronRight } from "lucide-react";
+import { MapPin, Calendar, Clock, Timer, Repeat } from "lucide-react";
+import { JobRowChevron } from "./JobRowChevron";
 import { hapticLight } from "@/lib/haptics";
-
 import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import { JobCategoryTab } from "@/components/job/JobCategoryTab";
 import { listingChip, listingDeadline } from "@/lib/listingDeadline";
@@ -27,7 +27,7 @@ import {
   JOB_CARD_BODY,
   JOB_CARD_CLIP,
   JOB_CARD_META,
-  JOB_CARD_TITLE_ROW, JOB_CARD_ROW_FRAME, JOB_ROW_BADGE_LINE, JOB_ROW_BODY, JOB_ROW_MEDIA_PAD, JOB_ROW_CHEVRON } from "@/components/job/cardGeometry";
+  JOB_CARD_TITLE_ROW, JOB_CARD_ROW_FRAME, JOB_ROW_BADGE_LINE, JOB_ROW_BODY, JOB_ROW_MEDIA_PAD } from "@/components/job/cardGeometry";
 import type { JobCardProps } from "./jobCardProps";
 import { jobDayLabel, jobDayLabelShort } from "@/lib/jobDateWindow";
 
@@ -574,12 +574,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
         </div>
         </div>
         </div>
-        {/* V-102: a small muted chevron at the right edge, so a row at rest (and on a phone) reads as something to open. */}
-        {row && showMedia && (
-          <span data-row-chevron="" aria-hidden="true" className={JOB_ROW_CHEVRON}>
-            <ChevronRight className="w-4 h-4" />
-          </span>
-        )}
+        {row && showMedia && <JobRowChevron />}
       </div>
 
       {/* Save lives in the job-detail view (open the card to save), so the

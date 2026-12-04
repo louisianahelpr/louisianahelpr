@@ -392,6 +392,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{n} new jobs posted in the last 24 hours.", "{n} trabajos nuevos en las últimas 24 horas."],
   ["1 new job posted in the last 24 hours.", "1 trabajo nuevo en las últimas 24 horas."],
   ["{q2} in {place}. Open it to see the details and apply.", "{q2} en {place}. Ábralo para ver los detalles y postularse."],
+  // Fix queue 12-03 Q4-35 review (FTU-0210, 20261204004751 notify_saved_search_match): the saved-search alert. A
+  // default name ends " in Jobs" (savedSearches.ts defaultName); urgent before plain, so " · Urgent" is never kept.
+  ["New job matches your saved search", "Un trabajo nuevo coincide con su búsqueda guardada"],
+  ["A new job matches {any} in Jobs: {q} · Urgent", "Un trabajo nuevo coincide con {any} en Trabajos: {q} · Urgente"],
+  ["A new job matches {any} in Jobs: {q}", "Un trabajo nuevo coincide con {any} en Trabajos: {q}"],
+  ["A new job matches {any}: {q} · Urgent", "Un trabajo nuevo coincide con {any}: {q} · Urgente"],
+  ["A new job matches {any}: {q}", "Un trabajo nuevo coincide con {any}: {q}"],
 ];
 
 const MONTHS: Record<string, string> = {

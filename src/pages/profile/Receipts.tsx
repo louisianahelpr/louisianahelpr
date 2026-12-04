@@ -25,6 +25,7 @@ import { jobRefundLines, refundedReceiptNote, spentRows } from "@/lib/posterSpen
 import { usePosterSpendData, type SpentJobRow } from "@/components/profile/earningsTab/usePosterSpendData";
 import type { PosterGiftRow } from "@/lib/posterSpend";
 import { posterPaidDollars } from "@/lib/posterJobCost";
+import { CAPTURED_PAYMENT_STATUSES } from "@/lib/capturedPayment";
 import { rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFeesOwed } from "@/components/money/payoutProblems";
@@ -163,8 +164,11 @@ export function orderReceipts(
     });
 }
 
-/** FTU-1364: a job a gift card paid for in full charged the card nothing, so spentRows (card money) leaves it out. */
-const GIFT_PAID_STATUSES: readonly string[] = ["escrow", "payout_pending", "released"];
+/**
+ * FTU-1364: a job a gift card paid for in full charged the card nothing, so spentRows (card money) leaves it out.
+ * Captured money only (src/lib/capturedPayment.ts): a held card (Q2399) was never charged, so it has no receipt.
+ */
+const GIFT_PAID_STATUSES: readonly string[] = CAPTURED_PAYMENT_STATUSES;
 
 /**
  * FTU-1364: the receipts for jobs a gift card covered in full. The job page offers "See your receipt" on every

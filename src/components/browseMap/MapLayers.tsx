@@ -184,16 +184,25 @@ export function MyLocationCorner({ onLocate, busy }: { onLocate: () => void; bus
 /**
  * NIGHT-JOBSMA5-4 (audit 10-30 night): the shaded "Busy right now" circles (Q2435) had no label on the map, and a pin
  * can sit outside its own circle because a circle is drawn at the parish centre on purpose. This key says what they
- * are. Shown only while a circle is drawn; it takes no taps, so the map stays pannable under it.
+ * are. It takes no taps, so the map stays pannable under it.
+ *
+ * V-101 (fix queue 12-03 Q4-35): it also says what a numbered circle is, whenever one is on the map, shading or not.
+ * Each case is ONE whole sentence key (en + es), so a Spanish reader never gets half a line in English.
  */
-export function BusyAreasMapKey() {
+export function BusyAreasMapKey({ busy, clusters }: { busy: boolean; clusters: boolean }) {
+  if (!busy && !clusters) return null;
+  const line = busy && clusters
+    ? wordInLang("jh.mapKeyShadedClusters", "Shaded areas have jobs waiting. A number means a few jobs close together.")
+    : busy
+      ? wordInLang("jh.mapKeyShaded", "Shaded areas show where jobs are waiting.")
+      : wordInLang("jh.mapKeyClusters", "A number means a few jobs close together.");
   return (
     <p
       data-testid="browse-map-busy-key"
       className="pointer-events-none absolute left-3 top-3 z-[420] rounded-full px-3 py-1 text-ds-12 font-medium"
       style={{ background: "hsl(var(--card) / 0.88)", border: "1px solid hsl(var(--olivewood) / 0.22)", color: "hsl(var(--olivewood))" }}
     >
-      Shaded areas show where jobs are waiting. {wordInLang("jh.mapKeyClusters", "A number means a few jobs close together.")}
+      {line}
     </p>
   );
 }

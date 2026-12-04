@@ -198,4 +198,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.loadingMore": "Cargando más trabajos…",
   // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
   "jh.mapKeyClusters": "Un número quiere decir varios trabajos cerca uno del otro.",
+  // V-101 (fix queue 12-03 Q4-35, review): the whole map key line, one key per case.
+  "jh.mapKeyShaded": "Las áreas sombreadas muestran dónde hay trabajos esperando.",
+  "jh.mapKeyShadedClusters": "Las áreas sombreadas tienen trabajos esperando. Un número quiere decir varios trabajos cerca uno del otro.",
 };

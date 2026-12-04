@@ -350,7 +350,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
 // blank grey box.
 // NIGHT-JOBSMA5-4 (audit 10-30 night): the shaded "Busy right now" circles had no label on the map. A key says what
 // they are while a circle is drawn, and is absent when no pin has a parish to shade.
-// @mutate src/components/BrowseMap.tsx | {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />} | {null}
+// @mutate src/components/BrowseMap.tsx | {!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />} | {null}
 // @mutate src/components/browseMap/useMapLayersSync.ts |       setShown(overlaysRef.current.length > 0); |       setShown(true);
 // Owner 2026-11-17 (signed-in tweaks, item 2): while Apple's tiles load, a flat solid "Loading map…" veil, and no
 // circles on the grey grid; both lift at the map's first framing (region-change-end) or the fallback.
@@ -412,6 +412,45 @@ describe("BrowseMap busy-area key (NIGHT-JOBSMA5-4)", () => {
     map.region = { span: { latitudeDelta: 1.5, longitudeDelta: 1.5 } };
     act(() => regionEnd());
     await waitFor(() => expect(fill()).toBeCloseTo(full, 5));
+  });
+
+  // V-101 (fix queue 12-03 Q4-35): a numbered cluster is explained even when nothing is shaded, and the bubble sits
+  // above its point (tail tip on the point) so it no longer covers the city name drawn there.
+  // @mutate src/components/BrowseMap.tsx |   const clustersShown = useClustersShown(mapRef, mapReady); |   const clustersShown = false;
+  // @mutate src/components/browseMap/useMapLayersSync.ts |     const check = () => setShown(el.querySelector(".browse-map-cluster") !== null); |     const check = () => setShown(false);
+  // @mutate src/components/BrowseMap.tsx | { calloutEnabled: false, anchorOffset }); | { calloutEnabled: false });
+  it("V-101: a cluster on a map with no shading still gets the key, and the bubble is lifted off its point", async () => {
+    rpcResolver.value = [makeJob(1, { parish: null }), makeJob(2, { parish: null })];
+    // jsdom ships no DOMPoint; the cluster's anchor offset is the thing under test.
+    const g = globalThis as { DOMPoint?: unknown };
+    const hadDOMPoint = g.DOMPoint;
+    if (typeof g.DOMPoint !== "function") g.DOMPoint = class { constructor(public x: number, public y: number) {} };
+    try {
+    const { BrowseMap } = await import("./BrowseMap");
+    render(<BrowseMap />);
+    await screen.findByTestId("browse-map-surface");
+    await waitFor(() => expect(mapInstances.length).toBeGreaterThan(0));
+    const map = mapInstances[mapInstances.length - 1] as unknown as (typeof mapInstances)[number] & {
+      addEventListener: ReturnType<typeof vi.fn>; element: HTMLElement; annotationForCluster?: (c: unknown) => { factory: () => HTMLElement; options?: { anchorOffset?: { y: number } } };
+    };
+    await waitFor(() => expect(map.addAnnotations).toHaveBeenCalled());
+    // The map's first framing ends, so the tiles count as settled and a key could show.
+    act(() => map.addEventListener.mock.calls.filter((c) => c[0] === "region-change-end").forEach((c) => (c[1] as () => void)()));
+    expect(screen.queryByTestId("browse-map-busy-key")).toBeNull();
+    const calls = map.addAnnotations.mock.calls;
+    const pins = calls[calls.length - 1]?.[0] as Array<{ coordinate: unknown; options?: { data?: unknown } }>;
+    const cluster = map.annotationForCluster!({ coordinate: pins[0].coordinate, memberAnnotations: pins.map((a) => ({ coordinate: a.coordinate, data: a.options?.data })) });
+    // 2 jobs: a 36 px bubble plus its 10 px tail, so the tail tip lands on the point.
+    expect(cluster.options?.anchorOffset?.y).toBe(-28);
+    const bubble = cluster.factory();
+    act(() => { map.element.appendChild(bubble); });
+    expect(await screen.findByTestId("browse-map-busy-key")).toHaveTextContent("A number means a few jobs close together.");
+    expect(screen.getByTestId("browse-map-busy-key")).not.toHaveTextContent("Shaded");
+    act(() => { bubble.remove(); });
+    await waitFor(() => expect(screen.queryByTestId("browse-map-busy-key")).toBeNull());
+    } finally {
+      g.DOMPoint = hadDOMPoint;
+    }
   });
 
   it("shows no key when no pin has a parish (nothing is shaded)", async () => {

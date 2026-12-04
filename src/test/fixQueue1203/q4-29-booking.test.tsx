@@ -111,9 +111,9 @@ describe("DEC-182: the seller's move of a booked pickup", () => {
       expect(line.textContent).toMatch(/Add pickup times, or message the buyer/);
       expect(screen.getByRole("link", { name: "Add pickup times" }).getAttribute("href")).toBe("/declutter/settings");
       expect(document.querySelector("[data-free-picker]"), "no unchecked free date-and-time box").toBeNull();
-      // The move cannot be sent with nothing picked; Cancel is the way out.
+      // The move cannot be sent with nothing picked; "Keep the current time" (dbk.cancel, Q5-142) is the way out.
       expect((screen.getByRole("button", { name: "Move" }) as HTMLButtonElement).disabled).toBe(true);
-      expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Keep the current time" })).toBeTruthy();
       unmount();
     }
   });

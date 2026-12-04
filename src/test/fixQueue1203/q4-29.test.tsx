@@ -179,7 +179,7 @@ describe("Q4-29: small fixes", () => {
     for (const [source, destination] of [["/25Days", "/25days"], ["/25DAYS", "/25days"], ["/Sponsor", "/sponsor"], ["/SPONSOR", "/sponsor"]]) {
       expect(redirects.find((r) => r.source === source), source).toMatchObject({ destination, permanent: true });
     }
-    expect(blankComments(read("src/components/ScrollToTop.tsx"))).toContain('return pathname.toLowerCase() === "/25days";');
+    expect(blankComments(read("src/components/ScrollToTop.tsx"))).toContain('const p = pathname.toLowerCase();\n  return p === "/25days" || p === "/sponsor";');
   });
 });
 

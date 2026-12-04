@@ -10,7 +10,7 @@
  *
  * @mutate src/components/profile/PublicProfileForward.tsx |     if (blocked.isPending) return wait; |     if (blocked.isPending) return <RouteSuspenseFallback />;
  * @mutate src/components/profile/PublicProfileForward.tsx |  notDeployed={members} wait={wait} /> |  notDeployed={members} />
- * @mutate src/pages/user/UserProfileLoadingBody.tsx |       <UserProfileLoadingBody proReturn={null} /> |
+ * @mutate src/pages/user/UserProfileLoadingBody.tsx |       <UserProfileLoadingBody /> |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -102,7 +102,7 @@ describe("the wait frame is UserProfile's own loading frame (source parity)", ()
     expect(page).toContain('const OWN_PROFILE_TITLE = "Public profile";');
     expect(page).toContain('isOwnProfile ? OWN_PROFILE_TITLE : "Profile"');
     expect(wait).toContain('own ? "Public profile" : "Profile"');
-    expect(page).toMatch(/<UserProfileLoadingBody proReturn=\{proReturn\} \/>/);
-    expect(wait).toContain("<UserProfileLoadingBody proReturn={null} />");
+    expect(page).toMatch(/<UserProfileLoadingBody \/>/);
+    expect(wait).toContain("<UserProfileLoadingBody />");
   });
 });

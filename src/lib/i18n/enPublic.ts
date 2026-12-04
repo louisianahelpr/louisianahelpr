@@ -241,6 +241,14 @@ export const enPublic = {
   "pub.sms.exampleTag": "Example",
   "pub.sms.exampleBefore": "Example: the box before you tick it",
   "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",
+  // Fix queue 1203 Q5-118 (V-184, V-185, FTU-0220): the /u profile page.
+  "pub.pp.canHelpWith": "Can help with:",
+  "pub.pp.applyHelp": "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.",
+  "pub.pp.ownNothing": "You haven’t posted anything yet.",
+  "pub.pp.postJob": "Post a job",
+  "pub.pp.listItem": "list an item",
+  "pub.pp.or": ", or ",
+  "pub.pp.addSkills": "add your skills",
 } as const;
 
 addEnglish(enPublic);

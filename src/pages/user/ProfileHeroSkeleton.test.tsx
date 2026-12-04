@@ -92,7 +92,7 @@ describe("UserProfile's loading branch", () => {
 
   it("renders the shared masthead skeleton and no bone for deleted sections", () => {
     expect(loading.length).toBeGreaterThan(200);
-    expect(loading).toMatch(/<UserProfileLoadingBody proReturn=\{proReturn\} \/>/);
+    expect(loading).toMatch(/<UserProfileLoadingBody \/>/);
     expect(body).toMatch(/<ProfileHeroSkeleton \/>/);
     expect(loading + body).not.toMatch(/h-40/);
   });

@@ -24,7 +24,7 @@
  * Polish 12-02 #185: a Spanish reader on an old or hidden link gets the dead-end card in Spanish (it was English only,
  * while the own-hidden branch beside it was already translated).
  * @mutate src/pages/u/PublicProfilePage.tsx | title={wordInLang("pub.profileGone.title", "This profile isn't available")} | title="This profile isn't available"
- * @mutate src/pages/u/PublicProfilePage.tsx | {wordInLang("pub.goHome", "Go home")} | Go home
+ * @mutate src/components/profile/publicProfile/ProfileGoneActions.tsx | {wordInLang("pub.goHome", "Go home")} | Go home
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -85,7 +85,7 @@ describe("the /u/:handle page", () => {
     show("/u/Eli-B");
     expect(await screen.findByRole("heading", { name: "Eli B." })).toBeTruthy();
     expect(rpc).toHaveBeenCalledWith("public_profile_by_handle", { p_handle: "eli-b" });
-    expect(screen.getByText("Member since March 2025")).toBeTruthy();
+    expect(screen.getByText("Member since Mar 2025")).toBeTruthy(); // Fix queue 1203 FTU-0227: the shared memberSinceLabel
     expect(screen.getByText("Oak dresser")).toBeTruthy();
     expect(screen.getByText("Mow my yard")).toBeTruthy();
     expect(screen.getByText("Great work")).toBeTruthy();

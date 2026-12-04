@@ -1,6 +1,5 @@
 import PageHeader from "@/components/PageHeader";
 import { ProfileHeroSkeleton } from "./ProfileHeroSkeleton";
-import { ProReturnBanner } from "./ProReturnBanner";
 
 /**
  * Q1695 (loading-states-refresh 42123572431, customer /user/<id> 487px blank -> 812px): while /user/<id> works out
@@ -22,7 +21,7 @@ export function UserProfileForwardWait({ own }: { own: boolean }) {
           </div>
         )}
       />
-      <UserProfileLoadingBody proReturn={null} />
+      <UserProfileLoadingBody />
     </div>
   );
 }
@@ -30,7 +29,7 @@ export function UserProfileForwardWait({ own }: { own: boolean }) {
 /**
  * Q806: UserProfile's loading body (under the page header), moved verbatim out of UserProfile.tsx (pure move).
  */
-export function UserProfileLoadingBody({ proReturn }: { proReturn: "success" | "cancel" | null }) {
+export function UserProfileLoadingBody() {
   return (
         <div className="page-measure mx-auto px-5 lg:px-6 xl:px-6 pb-8">
           {/* The SAME wrapper the loaded body uses below — full page measure,
@@ -49,7 +48,6 @@ export function UserProfileLoadingBody({ proReturn }: { proReturn: "success" | "
               page grew vertically too, on every viewport including phone where
               the width cap never binds. */}
           <div className="flex flex-col gap-section items-stretch">
-            <ProReturnBanner result={proReturn} />
             <ProfileHeroSkeleton />
             {/* NO bone below the card any more. It held space for
                 "endorsements, availability and portfolio", but endorsements

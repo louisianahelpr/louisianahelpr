@@ -446,7 +446,8 @@ export const RecognitionRow = ({
       label: "Background-Checked",
       icon: <ShieldCheck />,
       description:
-        "A paid background screening was completed and cleared. Earned by ordering a background check from Profile.",
+        // Fix queue 1203 FTU-0764: no "ordering from Profile" (that purchase is switched off, BGC_PURCHASE_ENABLED).
+        "A paid background screening was completed and cleared.",
     });
   }
 

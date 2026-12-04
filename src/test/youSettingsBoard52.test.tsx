@@ -6,7 +6,7 @@
  * opened from here backs out to Settings, not to the landing.
  *
  * @mutate src/components/profile/SettingsTab.tsx |                 on ? ( |                 true ? (
- * @mutate src/components/profile/SettingsTab.tsx |       <Group title="Look"> |       <Group title="Display">
+ * @mutate src/components/profile/SettingsTab.tsx |       <Group title="Look and language"> |       <Group title="Display">
  * @mutate src/pages/profile/types.ts |   security: "Account and security", |   security: "Account Security",
  * @mutate src/pages/profile/useProfileTabNav.ts | { returnTo.current = "settings"; setTab | { returnTo.current = null; setTab
  * @mutate src/components/profile/SettingsTab.tsx | onClick={() => onSelectTab("blocked")} | onClick={() => onSelectTab("security")}
@@ -55,7 +55,7 @@ describe("You › Settings, board 52", () => {
   it("groups in the board's order, then Log out", () => {
     renderSettings();
     const groups = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(groups.slice(0, 4)).toEqual(["Look", "Your sections", "Updates", "Your account"]);
+    expect(groups.slice(0, 4)).toEqual(["Look and language", "Your sections", "Alerts", "Your account"]);
     expect(screen.getByText("Log out")).toBeTruthy();
   });
 

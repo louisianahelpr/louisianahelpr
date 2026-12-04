@@ -5,12 +5,14 @@
  * Terms, opened, not the top of the legal page.
  *
  * @mutate src/lib/helpSuggestions.ts | href: `/help#${helpQuestionAnchor(sec.topic, i)}` | href: `/help#faq-${helpTopicSlug(sec.topic)}`
- * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={i === targetedQuestion} | defaultOpen={false}
+ * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion} | defaultOpen={false}
+ * @mutate src/pages/info/HelpCenter.tsx |             const n = found >= 0 ? found : i; |             const n = i;
  * @mutate src/lib/helpSuggestions.ts |   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(); |   return text.toLowerCase();
  * @mutate src/pages/info/legal/TermsSection.tsx |       rowAnchors={[GUARANTEE_ROW_ANCHOR]} |       rowAnchors={[]}
+ * @mutate src/lib/guarantee/promiseCopy.ts | our team reviews it and decides what's fair. | Louisiana Helpr steps in.
  * @mutate src/components/policy/CollapsedPolicy.tsx |       setOpen(true);\n      requestAnimationFrame(() => document.getElementById(anchorId) |       requestAnimationFrame(() => document.getElementById(anchorId)
  */
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,17 +21,17 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/hooks/useOnboardingFee", async (orig) => ({ ...(await orig<typeof import("@/hooks/useOnboardingFee")>()), useOnboardingFeeCents: () => 200 }));
-vi.mock("@/components/marketing/PublicHeaderPage", () => ({ PublicHeaderPage: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
+vi.mock("@/components/marketing/PublicHeaderPage", () => ({ PublicHeaderPage: ({ children, titleActions }: { children: ReactNode; titleActions?: ReactNode }) => <main>{titleActions}{children}</main> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: async () => ({ data: null, error: null }) } } }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), hapticSuccess: vi.fn() }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
-import HelpCenter from "@/pages/info/HelpCenter";
+import HelpCenter, { filterFaqSections } from "@/pages/info/HelpCenter";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { helpQuestionAnchor, suggestHelp, targetedQuestionIndex } from "@/lib/helpSuggestions";
 import { TermsContent } from "@/pages/info/legal/TermsSection";
-import { GUARANTEE_ROW_ANCHOR, GUARANTEE_TERMS_HREF } from "@/lib/guarantee/promiseCopy";
+import { GUARANTEE_PROMISE_BODY, GUARANTEE_ROW_ANCHOR, GUARANTEE_TERMS_HREF } from "@/lib/guarantee/promiseCopy";
 
 afterEach(() => {
   window.location.hash = "";
@@ -64,6 +66,29 @@ describe("Q5-149 Help links", () => {
     unmount();
   });
 
+  it("FTU-0957: while a search is on, each question keeps its own faq-<topic>-q<n> id", () => {
+    // Find a search word that drops an earlier question, so a filtered position differs from the real one.
+    let pick: { topic: string; q: string; full: number; word: string } | null = null;
+    for (const sec of FAQ_SECTIONS) {
+      for (let full = 1; full < sec.items.length && !pick; full++) {
+        for (const word of sec.items[full].q.toLowerCase().match(/[a-z]{6,}/g) ?? []) {
+          const hit = filterFaqSections(FAQ_SECTIONS, word).find((f) => f.topic === sec.topic);
+          const at = hit ? hit.items.findIndex((x) => x.q === sec.items[full].q) : -1;
+          if (at >= 0 && at !== full) { pick = { topic: sec.topic, q: sec.items[full].q, full, word }; break; }
+        }
+      }
+      if (pick) break;
+    }
+    expect(pick).not.toBeNull();
+    const { container, getByRole, unmount } = render(<MemoryRouter initialEntries={["/help"]}><HelpCenter /></MemoryRouter>);
+    fireEvent.click(getByRole("button", { name: "Search help" }));
+    fireEvent.change(container.querySelector('input[type="search"]') as HTMLInputElement, { target: { value: pick!.word } });
+    const row = container.querySelector(`#${helpQuestionAnchor(pick!.topic, pick!.full)}`) as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.textContent).toContain(pick!.q);
+    unmount();
+  });
+
   it("FTU-1558: Spanish words with accents stay whole ('articulo' finds 'artículo', 'envío' is kept)", () => {
     const sections = [
       { topic: "Uno", items: [{ q: "¿Cómo vendo un artículo?", a: "Publícalo en Declutter." }] },
@@ -88,5 +113,11 @@ describe("Q5-149 Help links", () => {
     const plain = render(<MemoryRouter><TermsContent /></MemoryRouter>);
     expect(plain.container.textContent).not.toContain("Redo first:");
     plain.unmount();
+  });
+
+  it("FTU-0312: the promise says what the Terms say happens next, with no refund promised", () => {
+    expect(GUARANTEE_PROMISE_BODY).toContain("If it still isn't right, our team reviews it and decides what's fair.");
+    expect(GUARANTEE_PROMISE_BODY).not.toContain("steps in");
+    expect(GUARANTEE_PROMISE_BODY).not.toMatch(/refund|money back/i);
   });
 });

@@ -144,8 +144,11 @@ const TopicSection = ({
   targetedQuestion = null,
   searching = false,
   es = null,
+  allItems,
 }: {
   section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
+  /** The section's questions before any search filter, so a row's faq-<topic>-q<n> id stays its own while searching. */
+  allItems?: ReadonlyArray<{ q: string }>;
   /** True when `location.hash` addresses THIS section. */
   targeted: boolean;
   /** FTU-0957: the question (0-based) the hash names inside this section; it opens and is scrolled to. */
@@ -234,9 +237,12 @@ const TopicSection = ({
       </ListRow>
       {open && (
         <div id={`faq-panel-${topicSlug(section.topic)}`} className="px-5 sm:px-6 pb-2">
-          {section.items.map((item, i) => (
-            <FaqRow key={i === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, i)} defaultOpen={i === targetedQuestion} />
-          ))}
+          {section.items.map((item, i) => {
+            // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
+            const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
+            const n = found >= 0 ? found : i;
+            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, n)} defaultOpen={n === targetedQuestion} />;
+          })}
         </div>
       )}
     </div>
@@ -423,6 +429,7 @@ const HelpCenter = () => {
               <TopicSection
                 key={section.topic}
                 section={section}
+                allItems={allSections.find((full) => full.topic === section.topic)?.items}
                 targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
                 targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
                 searching={searching}

@@ -346,7 +346,12 @@ const giftGuidesEnglish = {
    * the bounty-specific homepages listed in the Appendix are permitted". The link is that homepage with our tag; the
    * Amazon statement above covers it. One per guide page, under a list that shows an Amazon pick.
    */
-  primeTrial: { label: "Try Prime free for fast holiday shipping", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
+  // V-498 / V-522: the line says why it is there (Amazon picks on the page) and that it is an affiliate link.
+  primeTrial: { lead: "Some of these gifts ship from Amazon.", label: "Try Prime free for faster holiday delivery", tag: "(affiliate link)", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
+  /** V-495: the phone's list of the other kids' theme guides at the end of a theme guide (no sidebar there). */
+  moreKidsGuides: "More kids' guides",
+  /** V-517: the line under a gift that only works with something else. */
+  needsLine: (what: string) => `Needs ${what} (sold separately)`,
   allGuidesLabel: "All guides",
   sidebarLabel: "Holiday gift guides",
   /** The phone menu sheet's title: the phone header's own words (guide consistency audit 1122 #19). */

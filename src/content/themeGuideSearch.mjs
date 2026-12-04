@@ -18,6 +18,9 @@
 import { pickPriceShown, shownDollars } from "../lib/pickPriceShown.mjs";
 import { GUIDE_TITLE_SUFFIX } from "./guideSearch.mjs";
 
+/** V-509: the intro's opening words for a theme whose name alone does not say what it is (default: "<theme> Christmas gifts for kids"). */
+export const THEME_INTRO_LEAD = { "KPop Demon Hunters": "Gifts for fans of the Netflix movie KPop Demon Hunters" };
+
 /** The longest <title> a theme gets, GUIDE_TITLE_SUFFIX included (Google cuts by width; past this the brand alone is cut). */
 export const THEME_TITLE_MAX = 70;
 /** The longest description Google shows before cutting it (as guideSearch.mjs MAX_DESCRIPTION). */
@@ -137,6 +140,8 @@ export function themeGuideSearch(name, picks, count, today, { deals = false } = 
   const every = deals
     ? "Every deal shows its Black Friday price, and each one links straight to the store's page."
     : f.priced === f.count ? "Every gift shows its price, and each one links straight to the store that sells it." : "Each gift links straight to the store that sells it.";
-  const intro = deals ? `${theme} deals${what}${range}. ${every}` : `${theme} Christmas gifts for kids${what}${range}. ${every}`;
+  // V-509: a theme a grandparent may not know says what it is first (the page sits behind its banner, no subtitle).
+  const lead = THEME_INTRO_LEAD[theme] ?? `${theme} Christmas gifts for kids`;
+  const intro = deals ? `${theme} deals${what}${range}. ${every}` : `${lead}${what}${range}. ${every}`;
   return { title, description, ogTitle, intro };
 }

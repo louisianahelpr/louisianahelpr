@@ -198,7 +198,7 @@ describe("BrowseMap pins", () => {
   // map markers instead of an empty-state.
   //
   // THIS TEST USED TO WAIT FOR NOTHING. It was
-  // `await waitFor(() => expect(screen.queryByText("Empty map for now."))
+  // `await waitFor(() => expect(screen.queryByText("Nothing posted yet."))
   // .not.toBeInTheDocument())` — and the map's FIRST paint, before the RPC has
   // resolved, has no empty-state card either (`loading` renders the surface,
   // not the card). So the callback passed on poll #1 and the assertion proved
@@ -220,7 +220,7 @@ describe("BrowseMap pins", () => {
     const calls = map.addAnnotations.mock.calls;
     const pinned = calls[calls.length - 1]?.[0] as unknown[];
     expect(pinned).toHaveLength(3);
-    expect(screen.queryByText("Empty map for now.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing posted yet.")).not.toBeInTheDocument();
   });
 });
 
@@ -304,7 +304,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ appliedJobIds: new Set(["job-1", "job-2"]) })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 
@@ -317,7 +317,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     await waitFor(() => {
       expect(screen.getByTestId("browse-map-surface")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Empty map for now.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing posted yet.")).not.toBeInTheDocument();
   });
 
   // Owner, 2026-09-19: "map shows 7 jobs. list shows 4." The three missing
@@ -329,7 +329,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ dismissedJobIds: new Set(["job-1", "job-2"]) })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 
@@ -340,7 +340,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ savedOnlyJobIds: new Set() })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 });

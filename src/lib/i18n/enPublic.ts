@@ -110,7 +110,7 @@ export const enPublic = {
   "pub.browse.searchBody": "Try another word, or clear the search to see all open work.",
   "pub.browse.clearSearch": "Clear search",
   "pub.browse.nearTitle": "No jobs within {n} mi of you.",
-  "pub.browse.nearBody": "Try widening to {next} mi, or clear the radius to see all open work across your parish.",
+  "pub.browse.nearBody": "Try widening to {next} mi, or clear the distance to see every open job.",
   "pub.browse.clearFilters": "Clear filters",
   "pub.browse.searchFiltersTitle": "No jobs match “{q}” with your filters.",
   "pub.browse.filtersTitle": "No jobs match your filters.",

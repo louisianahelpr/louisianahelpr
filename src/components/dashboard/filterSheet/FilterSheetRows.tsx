@@ -71,10 +71,8 @@ export function ToggleRow({
             ? ariaLabel
             : `${label} — ${ariaLabel}`
         }
-        // Sienna, not the global olivewood: on THIS surface the accent color
-        // already means "narrowing is on" (Clear All, the Filtered eyebrow,
-        // the Boosted/Urgent icons), so the lit switch joins that family.
-        className="shrink-0 data-[state=checked]:bg-[hsl(var(--burnt-sienna))]"
+        // FTU-0367: the shared Switch's olive fill, like every other switch in the app (rust is for money and warnings).
+        className="shrink-0"
       />
     </div>
   );

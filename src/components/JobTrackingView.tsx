@@ -539,7 +539,7 @@ export function JobTrackingView(m: JobTrackingModel) {
               <BrandConfirmDialog
                 open={confirmDoneOpen}
                 onOpenChange={(next) => { if (!updating) setConfirmDoneOpen(next); }}
-                title="Mark this job complete?"
+                title="Mark it done?"
                 description="This tells the person who posted this job the work is finished, so they can approve it."
                 primaryLabel="Mark it done"
                 primaryTone="bark"
@@ -552,7 +552,7 @@ export function JobTrackingView(m: JobTrackingModel) {
                 secondaryLabel="Cancel"
               >
                 <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood))" }}>
-                  The person who posted this job approves the work or asks for a change. If they haven’t answered in {APPROVAL_WINDOW_HOURS} hours, Helpr support steps in. Your payment stays held safely until the job is approved. You can’t take this back from here.
+                  The person who posted this job approves the work or asks for a change. If they haven’t answered in {APPROVAL_WINDOW_HOURS} hours, Helpr support steps in. Your pay stays held safely until the job is approved. You can’t take this back from here.
                 </p>
               </BrandConfirmDialog>
             )}

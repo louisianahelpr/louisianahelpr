@@ -43,7 +43,7 @@ describe("the Prime free trial line (Amazon bounty)", () => {
     const lines = container.querySelectorAll("[data-gift-prime-trial]");
     expect(lines).toHaveLength(1);
     const a = lines[0].querySelector<HTMLAnchorElement>("a")!;
-    expect(a.textContent).toBe("Try Prime free for fast holiday shipping");
+    expect(a.textContent).toBe("Try Prime free for faster holiday delivery");
     const url = new URL(a.href);
     expect(`${url.origin}${url.pathname}`).toBe("https://www.amazon.com/prime");
     expect(url.searchParams.get("tag")).toBe("louisianahelpr-20");

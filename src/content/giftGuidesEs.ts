@@ -84,7 +84,9 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   dealsEntry: { title: "Ofertas", sub: "Rebajas y códigos" },
   // The Amazon statement stays word for word in English (Amazon Associates Operating Agreement); only the lead is Spanish.
   disclosureLead: "Enlaces de afiliado:",
-  primeTrial: { label: "Pruebe Prime gratis para envíos rápidos en las fiestas" },
+  primeTrial: { lead: "Algunos de estos regalos se envían desde Amazon.", label: "Pruebe Prime gratis para recibirlos más rápido en las fiestas", tag: "(enlace de afiliado)" },
+  moreKidsGuides: "Más guías para niños",
+  needsLine: (what: string) => `Necesita ${what} (se vende por separado)`,
   allGuidesLabel: "Todas las guías",
   sidebarLabel: "Guías de regalos navideños",
   menuSheetTitle: "Guías de regalos",

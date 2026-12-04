@@ -439,7 +439,7 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
       >
         <ErrorState
           title="Can't load jobs right now."
-          body={online ? "The job pins didn't come back. Tap Try again." : "You're offline. The map will load when you're back online."}
+          body={online ? "The jobs didn't load. Try again." : "You're offline. The map will load when you're back online."}
           onRetry={retry}
         />
       </div>
@@ -454,7 +454,12 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
        corners. Top corners stay rounded so the panel still reads as a
        distinct surface above the dock. */
     <div ref={mapBoxRef} className={`relative h-full w-full overflow-hidden${shellClass}`}>
-      <IgnoredFiltersNote ignoredFilters={ignoredFilters} />
+      {/* FTU-0368: the filter note and the busy-areas key share one top-left column, the note first, so the key
+          never paints over it. */}
+      <div data-testid="browse-map-top-left" className="pointer-events-none absolute left-3 right-3 top-3 z-[420] flex flex-col items-start gap-2">
+        <IgnoredFiltersNote ignoredFilters={ignoredFilters} />
+        {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />}
+      </div>
       {/* The floating "N Jobs"/"N Matches" pill that used to live here was
           removed (owner: redundant with the "N jobs" label already shown in
           the list-view toolbar header — the two counts said the same thing
@@ -535,7 +540,6 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
           The column itself is `pointer-events-none` so the map stays pannable
           through the empty space either side of the sheet; only the sheet and
           the button take pointer events back. */}
-      {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />}
       {!mapKitUnusable && mapReady && <MyLocationCorner onLocate={showMyLocation} busy={locating} />}
       {/* ── Pin preview — a POPOVER anchored to the tapped pin ────────────────
           Owner, 2026-09-15: the card sits AT the pin (near/under it), not in a

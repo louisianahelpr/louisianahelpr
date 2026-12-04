@@ -41,3 +41,27 @@ export function useReservedHeight(name: string | null, loading: boolean, measure
   });
   return reserve;
 }
+
+/**
+ * FTU-0092: whether Home last settled on the new-member block (Get started) on this device. The route skeleton reads
+ * it before Home's chunk is in and draws a checklist-shaped bone, not Next up and Coming up, so a new member's cold
+ * load does not swap one shape for another. Storage blocked or empty: the usual bones.
+ */
+const WELCOME_KEY = "lh:home-welcome";
+
+export function readHomeWelcome(): boolean {
+  try {
+    return localStorage.getItem(WELCOME_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveHomeWelcome(welcome: boolean): void {
+  try {
+    if (welcome) localStorage.setItem(WELCOME_KEY, "1");
+    else localStorage.removeItem(WELCOME_KEY);
+  } catch {
+    // storage blocked: the next cold load draws the usual bones
+  }
+}

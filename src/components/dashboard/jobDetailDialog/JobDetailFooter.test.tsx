@@ -42,7 +42,7 @@ describe("JobDetailFooter Message button (VN-2)", () => {
 
   it("is hidden from an applicant who has not been offered or hired", () => {
     renderFooter("applicant", 0);
-    expect(screen.getByText("Applied")).toBeTruthy();
+    expect(screen.getByText("Applied · View application")).toBeTruthy();
     expect(messageButton()).toBeNull();
   });
 

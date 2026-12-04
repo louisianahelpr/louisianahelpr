@@ -136,6 +136,8 @@ export function YourPageLink({ name, className = "", forSale = 0, knownHandle, s
           {profileLinkLabel(handle)}
         </Link>
       </p>
+      {/* FTU-1429 (fix queue 1203): who sees the page and what is on it (that line was only in Settings). */}
+      <p data-your-page-who="" className="text-ds-13 text-muted-foreground">{t("yp.whoSees")}</p>
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => void copy()} data-your-page-copy="">
           <Copy className="w-4 h-4" aria-hidden /> {t("yp.copy")}

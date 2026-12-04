@@ -68,4 +68,8 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.giveawayStripLine": "Mira el regalo de hoy",
   "yp.you.adminWaiting": "{count} pendientes",
   "yp.you.addBasics": "Agregue una foto y unas palabras",
+  "yp.whoSees": "Quien tenga el enlace ve sus artículos, trabajos abiertos, trabajo como Helpr y pedidos de Se busca. Nunca su dirección.",
+  "yp.you.cap.earningsIdle": "Ganancias y pagos",
+  "yp.you.cap.settingsLine": "Cuenta, contraseña, idioma",
+  "yp.you.cap.supportLine": "Escríbanos. Solemos responder en pocas horas.",
 };

@@ -355,7 +355,21 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
             variant="inline"
             icon={Home}
             title="No finished jobs yet"
-            body="When a job is done it lands here for good — who came out, what it cost, and when. It's your home's permanent service history."
+            // V-354 / V-355 (fix queue 1203): plain words with no dash, at a readable size, plus a greyed sample row so a
+            // newcomer can picture an entry, and one line on why it helps.
+            body={
+              <span data-home-history-empty="" className="flex flex-col items-center gap-3">
+                <span className="block text-ds-15 leading-relaxed" style={{ color: "hsl(var(--ink-deep) / 0.85)" }}>
+                  Every finished job is saved here: who did it, what it cost, and the date. It's your home's service record.
+                </span>
+                <span data-home-history-sample="" aria-hidden className="block w-full max-w-sm rounded-xl border border-dashed border-border px-3 py-2 text-ds-13 text-muted-foreground">
+                  Lawn mowing · Mar 3 · $60 · done by Jordan B.
+                </span>
+                <span className="block text-ds-14" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>
+                  Handy for warranties, insurance, or selling your house.
+                </span>
+              </span>
+            }
             action={
               <BarkPillButton onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")}>
                 Post your first job

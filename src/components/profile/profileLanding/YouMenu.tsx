@@ -1,4 +1,4 @@
-import { Bell, Gift, Headphones, LogOut, Settings, ShieldAlert, Wallet } from "lucide-react";
+import { Bell, ChevronRight, Gift, Headphones, LogOut, Settings, ShieldAlert, Wallet } from "lucide-react";
 import { ListRow, ListRowLink } from "@/components/ui/ListRow";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -61,8 +61,9 @@ const ICON: Record<RowKey, ReactNode> = {
 export const YOU_STATIC_CAPTIONS: Partial<Record<RowKey, string>> = {
   // Short enough to sit whole beside "Notifications" at 375 (it was cut, audit 2026-10-29 A3-L4).
   notifications: "Alerts and email",
-  settings: "Account, look, sections",
-  support: "Help",
+  // V-305 (fix queue 1203): plain words ("look, sections" was jargon; "Talk to a real person: Help" said it twice).
+  settings: "Account, password, language",
+  support: "Message us. We usually answer in a few hours.",
 };
 
 export function youMoneyCaption(money: ReturnType<typeof useHomeMoney>): string | null {
@@ -82,8 +83,8 @@ const ROW_KEY: Record<RowKey, MsgKey> = {
 };
 const CAPTION_KEY: Partial<Record<RowKey, MsgKey>> = {
   notifications: "yp.you.cap.notifications",
-  settings: "yp.you.cap.settings",
-  support: "yp.you.cap.support",
+  settings: "yp.you.cap.settingsLine",
+  support: "yp.you.cap.supportLine",
 };
 /** The static captions in the member's language. */
 export function youStaticCaptions(): Partial<Record<RowKey, string>> {
@@ -103,8 +104,11 @@ export function YouMenuList({
   showAdmin = false,
   adminBadge,
   last,
+  moneyIsAmount = true,
 }: {
   captions?: Partial<Record<RowKey, string | null>>;
+  /** V-305: false when Money's caption is the idle line (muted), not an amount (rust). */
+  moneyIsAmount?: boolean;
   onSelect?: (key: string) => void;
   showAdmin?: boolean;
   /** FTU-1659: drawn after the Admin label (YouAdminCount, the waiting total as a red pill). */
@@ -129,20 +133,26 @@ export function YouMenuList({
           >
             {i > 0 && <span aria-hidden className="hairline pointer-events-none absolute top-0 left-4 right-4" />}
             <span className="shrink-0" style={{ color: "hsl(var(--bark))" }}>{ICON[row.key]}</span>
-            {/* Q2306: the label never gives way (shrink-0, never truncated); the caption takes what is left and
-                truncates. At 375 the old flex-1 label + shrink-0 caption cut "Notifications" to "Notificat…". */}
-            <span data-you-label={row.key} className="shrink-0 whitespace-nowrap text-ds-15 font-semibold text-foreground" title={t(ROW_KEY[row.key])}>{t(ROW_KEY[row.key])}</span>
-            {row.key === ADMIN_ROW.key && adminBadge}
-            {cap && (
-              <span
-                data-you-caption={row.key}
-                title={cap}
-                className={`flex-1 min-w-0 truncate text-right text-ds-13 ${row.key === "earnings" ? "font-bold tabular-nums" : "text-muted-foreground"}`}
-                style={row.key === "earnings" ? { color: "hsl(var(--accent-ink))" } : undefined}
-              >
-                {cap}
+            {/* V-306 (fix queue 1203): the caption sits right under its label (it was pushed ~900px away on a desktop),
+                and every row ends in a chevron. Q2306 still holds: the label never gives way (shrink-0, never
+                truncated); the caption takes what is left and truncates. */}
+            <span className="flex-1 min-w-0 flex flex-col items-start">
+              <span className="flex items-center gap-2 max-w-full">
+                <span data-you-label={row.key} className="shrink-0 whitespace-nowrap text-ds-15 font-semibold text-foreground" title={t(ROW_KEY[row.key])}>{t(ROW_KEY[row.key])}</span>
+                {row.key === ADMIN_ROW.key && adminBadge}
               </span>
-            )}
+              {cap && (
+                <span
+                  data-you-caption={row.key}
+                  title={cap}
+                  className={`flex-1 min-w-0 max-w-full truncate text-left text-ds-13 ${row.key === "earnings" && moneyIsAmount ? "font-bold tabular-nums" : "text-muted-foreground"}`}
+                  style={row.key === "earnings" && moneyIsAmount ? { color: "hsl(var(--accent-ink))" } : undefined}
+                >
+                  {cap}
+                </span>
+              )}
+            </span>
+            <ChevronRight data-you-chevron="" className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden />
           </ListRow>
         );
       })}
@@ -185,12 +195,13 @@ export function YouMenu({
   useLanguage();
   const money = useHomeMoney(user);
   const moneyCaption = youMoneyCaption(money);
-  const caption: Partial<Record<RowKey, string | null>> = { ...youStaticCaptions(), earnings: moneyCaption };
+  const caption: Partial<Record<RowKey, string | null>> = { ...youStaticCaptions(), earnings: moneyCaption ?? t("yp.you.cap.earningsIdle") };
 
   return (
     <div className="shrink-0 flex flex-col gap-3">
       <YouMenuList
         captions={caption}
+        moneyIsAmount={!!moneyCaption}
         showAdmin={isAdmin}
         adminBadge={isAdmin ? <YouAdminCount /> : null}
         onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))}

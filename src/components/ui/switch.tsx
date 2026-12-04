@@ -55,6 +55,9 @@ const Switch = React.forwardRef<
         // thumb on it has the same figure/ground relationship light mode has.
         "dark:data-[state=checked]:bg-[hsl(var(--bark))]",
         "data-[state=unchecked]:bg-[hsl(var(--ink-deep)/0.18)]",
+        // V-326 (fix queue 1203): the OFF track was a pale pill on white, barely there beside the olive ON switches.
+        // Its 2px edge is drawn at half ink (about 3.2:1 on white, the non-text contrast bar), so OFF reads as a control.
+        "data-[state=unchecked]:border-[hsl(var(--ink-deep)/0.5)]",
         // Inner shadow gives the sunken-track feel iOS uses.
         "shadow-inner",
         // Smooth color + focus transitions.

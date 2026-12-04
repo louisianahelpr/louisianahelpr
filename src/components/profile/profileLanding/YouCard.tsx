@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Check, Pencil } from "lucide-react";
+import { Camera, Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/UserAvatar";
 import { hasIdBadge } from "@/lib/awardGate";
@@ -79,6 +79,18 @@ export function YouCard({
             style={{ background: "hsl(var(--bark))", boxShadow: "0 0 0 2px hsl(var(--ivory-sand))" }}
           >
             <Check className="w-3 h-3" style={{ color: "hsl(var(--primary-foreground))" }} />
+          </span>
+        )}
+        {/* V-307 (fix queue 1203): grey initials looked like a placeholder with nothing asking for a photo. A small
+            camera badge says a photo goes here (the "Add a photo" line beside it opens Edit profile). */}
+        {!verified && !!profile && !profile.avatar_url && (
+          <span
+            data-testid="you-card-add-photo-badge"
+            aria-hidden
+            className="absolute -bottom-0.5 -right-0.5 w-[22px] h-[22px] rounded-full flex items-center justify-center"
+            style={{ background: "hsl(var(--bark))", boxShadow: "0 0 0 2px hsl(var(--ivory-sand))" }}
+          >
+            <Camera className="w-3 h-3" style={{ color: "hsl(var(--primary-foreground))" }} />
           </span>
         )}
       </button>

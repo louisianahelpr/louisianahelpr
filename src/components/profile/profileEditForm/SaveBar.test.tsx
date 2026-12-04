@@ -20,43 +20,43 @@ const noop = vi.fn();
 describe("SaveBar", () => {
   it("renders nothing when there is nothing to save", () => {
     const { container } = render(
-      <SaveBar dirty={false} saving={false} justSaved={false} onBack={noop} onSave={noop} />,
+      <SaveBar dirty={false} saving={false} justSaved={false} onDiscard={noop} onSave={noop} />,
     );
     expect(container.firstChild).toBeNull();
     expect(screen.queryByText(/Up to Date/i)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
   });
 
   it("offers an enabled Save changes once something changed", () => {
-    render(<SaveBar dirty saving={false} justSaved={false} onBack={noop} onSave={noop} />);
+    render(<SaveBar dirty saving={false} justSaved={false} onDiscard={noop} onSave={noop} />);
     expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
   });
 
   it("stays up while saving and for the Saved confirmation", () => {
-    const { rerender } = render(<SaveBar dirty={false} saving justSaved={false} onBack={noop} onSave={noop} />);
+    const { rerender } = render(<SaveBar dirty={false} saving justSaved={false} onDiscard={noop} onSave={noop} />);
     expect(screen.getByRole("button", { name: /Saving/ })).toBeDisabled();
-    rerender(<SaveBar dirty={false} saving={false} justSaved onBack={noop} onSave={noop} />);
+    rerender(<SaveBar dirty={false} saving={false} justSaved onDiscard={noop} onSave={noop} />);
     expect(screen.getByRole("button", { name: /Saved/ })).toBeDisabled();
   });
 
-  it("both buttons are wired — Save changes saves, Cancel backs out", () => {
+  it("both buttons are wired — Save changes saves, Discard undoes the edits", () => {
     const onSave = vi.fn();
     const onBack = vi.fn();
-    render(<SaveBar dirty saving={false} justSaved={false} onBack={onBack} onSave={onSave} />);
+    render(<SaveBar dirty saving={false} justSaved={false} onDiscard={onBack} onSave={onSave} />);
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(onSave, "Save changes did not call onSave").toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(onBack, "Cancel did not call onBack").toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(onBack, "Discard did not call onDiscard").toHaveBeenCalledTimes(1);
   });
 
   it("the latch really is released — a dirty Save is clickable, a saving one is not", () => {
     const onSave = vi.fn();
     const { rerender } = render(
-      <SaveBar dirty saving justSaved={false} onBack={noop} onSave={onSave} />,
+      <SaveBar dirty saving justSaved={false} onDiscard={noop} onSave={onSave} />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Saving/ }));
     expect(onSave, "a save in flight fired a second save").not.toHaveBeenCalled();
-    rerender(<SaveBar dirty saving={false} justSaved={false} onBack={noop} onSave={onSave} />);
+    rerender(<SaveBar dirty saving={false} justSaved={false} onDiscard={noop} onSave={onSave} />);
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(onSave, "the in-flight latch was never released").toHaveBeenCalledTimes(1);
   });
@@ -65,4 +65,4 @@ describe("SaveBar", () => {
 // VN-40 itself, plus the wiring of each button.
 // @mutate src/components/profile/profileEditForm/SaveBar.tsx | if (!shown) return null;
 // @mutate src/components/profile/profileEditForm/SaveBar.tsx | onClick={(e) => onSave(e as unknown as React.FormEvent)}
-// @mutate src/components/profile/profileEditForm/SaveBar.tsx | onClick={onBack}
+// @mutate src/components/profile/profileEditForm/SaveBar.tsx | onClick={onDiscard}

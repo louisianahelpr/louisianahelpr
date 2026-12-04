@@ -33,10 +33,10 @@ const preset = (name: string) => screen.getByRole("button", { name });
 describe("HelperAvailability quick-set presets", () => {
   it("disables a preset exactly when it would change nothing", async () => {
     render(<HelperAvailability userId="u-1" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Copy Mon to all" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Set weekdays 9–5" })).toBeTruthy());
 
-    // Default week: every day 09:00-17:00. Copying Monday changes nothing.
-    expect(preset("Copy Mon to all")).toHaveProperty("disabled", true);
+    // Default week: every day 09:00-17:00. Copying Monday changes nothing, so it is not drawn (V-340, fix queue 1203).
+    expect(screen.queryByRole("button", { name: "Copy Mon to all" })).toBeNull();
     expect(preset("Set weekdays 9–5")).toHaveProperty("disabled", false);
     expect(preset("Turn weekends off")).toHaveProperty("disabled", false);
 
@@ -48,7 +48,7 @@ describe("HelperAvailability quick-set presets", () => {
     expect(preset("Copy Mon to all")).toHaveProperty("disabled", false);
 
     fireEvent.click(preset("Copy Mon to all"));
-    expect(preset("Copy Mon to all")).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "Copy Mon to all" })).toBeNull();
     expect(preset("Turn weekends off")).toHaveProperty("disabled", false);
   });
 });

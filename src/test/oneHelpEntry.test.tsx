@@ -12,7 +12,7 @@
  * @mutate src/components/DesktopTopNav.tsx | <HelpEntry /> | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Talk to a real person" },\n |
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))} | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : key === "support" ? undefined : onSelectTab(key))}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Help",\n}; |   support: "",\n};
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "yp.you.cap.supportLine",\n}; | };
  * @mutate src/components/PageHeader.tsx | <HelpEntry /> | {null}
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (pathname.startsWith("/admin")) return null;
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (!user) return null;
@@ -84,7 +84,7 @@ describe("the one Help entry", () => {
     expect(entry).not.toContain("@/lib/supportTopics");
   });
 
-  it("You > Help is one tap: the You menu's 'Talk to a real person' row (captioned Help) opens the Help screen", () => {
+  it("You > Help is one tap: the You menu's 'Talk to a real person' row (captioned with how to reach us, V-305) opens the Help screen", () => {
     const opened: string[] = [];
     render(
       <MemoryRouter>
@@ -94,7 +94,7 @@ describe("the one Help entry", () => {
     const row = document.querySelector('[data-you-row="support"]') as HTMLElement;
     expect(row, "no Help row in the You menu").toBeTruthy();
     expect(row.textContent).toContain("Talk to a real person");
-    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Help");
+    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Message us. We usually answer in a few hours.");
     fireEvent.click(row);
     expect(opened).toEqual(["support"]);
     expect(TAB_TITLES.support).toBe("Help");

@@ -217,7 +217,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
           {violations.length > 0 && (
             <div className="space-y-2 pt-2">
               {violations.map((v) => (
-                <div key={v.id} className="rounded-ds-md liquid-glass p-card space-y-2 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <div key={v.id} className="rounded-ds-md liquid-glass p-card space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-ds-11 font-semibold shrink-0 ${

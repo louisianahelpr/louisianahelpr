@@ -231,6 +231,11 @@ export const enPublic = {
   "adm.gate.retrying": "Trying again…",
   "adm.gate.home": "Go to Home",
   "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
+  // FTU-0221 (fix queue 1203): a member with no skills learns that skills are what list them here.
+  "pub.helprs.joinLead": "Want to show up here?",
+  "pub.helprs.joinLink": "Add your skills",
+  "pub.reportProfile": "Report this profile", // FTU-0233: a guest's way to flag a profile
+
 } as const;
 
 addEnglish(enPublic);

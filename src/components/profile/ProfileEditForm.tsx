@@ -143,13 +143,17 @@ export function ProfileEditForm({
   // Discard puts the five fields back to the saved profile, so the edits do not wait in the form for the next visit.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const backOrAsk = () => (dirty ? setConfirmDiscard(true) : onBack());
-  const discard = () => {
-    setConfirmDiscard(false);
+  // FTU-1410: the save bar's Discard puts the five fields back and stays on the page.
+  const revert = () => {
     setPhone(profile?.phone ?? "");
     setLocation(profile?.location ?? "");
     setZipCode(profile?.zip_code ?? "");
     setBio(profile?.bio ?? "");
     setSkills(profile?.skills ?? "");
+  };
+  const discard = () => {
+    setConfirmDiscard(false);
+    revert();
     onBack();
   };
 
@@ -530,7 +534,7 @@ export function ProfileEditForm({
         reason={saveBlockedReason}
         saving={saving}
         justSaved={justSaved}
-        onBack={backOrAsk}
+        onDiscard={revert}
         onSave={submit}
       />
       <BrandConfirmDialog

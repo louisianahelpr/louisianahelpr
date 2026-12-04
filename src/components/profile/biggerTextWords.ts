@@ -4,4 +4,5 @@
  * them describing the one setting two ways ("Easier reading everywhere" / "Larger text and bigger tap targets").
  */
 export const BIGGER_TEXT_LABEL = "Bigger text and buttons";
-export const BIGGER_TEXT_SUB = "Larger text and bigger tap targets";
+// V-330 (fix queue 1203): plain words ("tap targets" was designer talk).
+export const BIGGER_TEXT_SUB = "Makes text and buttons bigger and easier to press.";

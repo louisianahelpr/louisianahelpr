@@ -15,7 +15,6 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { Mail, Monitor, Smartphone, Tablet, LogOut, Fingerprint } from "lucide-react";
-import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 import { Switch } from "@/components/ui/switch";
 import {
   APP_LOCK_GRACE_OPTIONS,
@@ -390,7 +389,6 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
           already guards individual money actions; this guards the app itself.
           Card structure copied from "Active sessions" below so the two read as
           siblings rather than one-offs. */}
-      <ShakeToReportCard />
       {/* `isAppLockSupported()`, not the raw `isNativePlatform`: it is the same
           `isNativePlatform` in every production build, but it ALSO honours the
           dev-only `?app_lock_demo=1` harness that `AppLockGate` already gates

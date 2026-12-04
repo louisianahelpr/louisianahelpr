@@ -23,13 +23,13 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 export function avatarCaption(rejection: AvatarPhotoRejection | null, uploadedThisVisit = false): string {
   switch (rejection) {
     case "no-photo":
-      return "Add a photo so people know who they're hiring.";
+      return "Add a photo so neighbors know who they're dealing with.";
     case "blank-bitmap":
     case "placeholder-url":
       // Q2655 (account audit 1102d row 15): a STORED photo that renders blank showed this upload-error line as a
       // standing message on every visit, though nothing was uploaded. Only right after an upload in this visit is
       // it news; otherwise the initials show with the plain first-photo hint.
-      if (!uploadedThisVisit) return "Add a photo so people know who they're hiring.";
+      if (!uploadedThisVisit) return "Add a photo so neighbors know who they're dealing with.";
       // Deliberately not "your photo is blank" — the member chose a file and
       // it uploaded, so blaming the photo without saying what to do next
       // leaves them with no move. Naming the outcome ("came through blank")

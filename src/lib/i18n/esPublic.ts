@@ -209,4 +209,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "adm.gate.retrying": "Intentando otra vez…",
   "adm.gate.home": "Ir al inicio",
   "pub.helprs.capped": "Mostrando 30. Agregue su pueblo o una habilidad para acotar la lista.",
+  "pub.helprs.joinLead": "¿Quiere aparecer aquí?",
+  "pub.helprs.joinLink": "Agregue sus habilidades",
+  "pub.reportProfile": "Reportar este perfil",
 };

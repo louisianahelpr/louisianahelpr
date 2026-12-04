@@ -57,7 +57,7 @@ import { PublicProfileMemberActions } from "@/components/profile/publicProfile/P
 import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicProfile/PublicJobPhotos";
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
-import { PublicProfileTabs, activeTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
+import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
@@ -214,7 +214,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
-  const active = activeTab(tabs, chosen);
+  const [search] = useSearchParams();
+  const active = activeTab(tabs, chosen, preferredProfileTab(p, search.get("from")));
   const hide = (key: ProfileTabKey) => paneHiddenClass(tabs, active, key);
   return (
     // M5 (audit 11-05): from 900px the column widens so the shop and work grids are 4 across, not ~100 rows of 2.
@@ -514,7 +515,21 @@ export default function PublicProfilePage() {
       ) : !q.data ? (
         unavailable
       ) : (
-        <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
+        <>
+          <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
+          {/* FTU-0233 (fix queue 1203): a guest sent a scam profile had no way to flag it (the Report menu is for
+              members). The support form opens on "Report someone" with the page's public handle as the subject. */}
+          {!user && (
+            <p className={`${PUBLIC_LINK_COLUMN} pb-8 text-center text-ds-13`} data-testid="pp-guest-report">
+              <Link
+                to={`/support?topic=report_someone&subject=${encodeURIComponent(`Profile @${q.data.handle}`)}`}
+                className="text-muted-foreground underline underline-offset-2"
+              >
+                {wordInLang("pub.reportProfile", "Report this profile")}
+              </Link>
+            </p>
+          )}
+        </>
       )}
     </>
   );

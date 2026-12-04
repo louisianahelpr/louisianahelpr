@@ -75,6 +75,11 @@ export const enYourPage = {
   "yp.giveawayStripLine": "See today's giveaway",
   "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
   "yp.you.addBasics": "Add a photo and a few words", // FTU-1428: the You card's nudge for an empty profile
+  // Fix queue 1203 Q5-116 / Q5-113 (FTU-1429, V-305).
+  "yp.whoSees": "Anyone with the link sees your listings, open jobs, Helpr work and Wanted posts. Never your address.",
+  "yp.you.cap.earningsIdle": "Earnings and payouts",
+  "yp.you.cap.settingsLine": "Account, password, language",
+  "yp.you.cap.supportLine": "Message us. We usually answer in a few hours.",
 } as const;
 
 addEnglish(enYourPage);

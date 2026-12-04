@@ -25,7 +25,7 @@ export const enSettings = {
   "settings.dark": "Dark",
   "settings.matchPhone": "Match phone",
   "settings.biggerText": "Bigger text and buttons",
-  "settings.biggerTextSub": "Larger text and bigger tap targets",
+  "settings.biggerTextSub": "Makes text and buttons bigger and easier to press.",
   // Your sections
   "settings.jobs": "Jobs",
   "settings.declutter": "Declutter",
@@ -40,10 +40,10 @@ export const enSettings = {
   "settings.notifications": "Notifications",
   "settings.notificationsSub": "What we tell you, and how",
   "settings.savedSearches": "Saved searches",
-  "settings.savedSearchesSub": "Get told when something new matches",
+  "settings.savedSearchesSub": "Get a heads-up when something new matches a search you saved",
   // Your account
   "settings.editProfile": "Edit profile",
-  "settings.editProfileSub": "Photo, about you, what you help with",
+  "settings.editProfileSub": "Photo, phone, about you",
   "settings.security": "Account and security",
   "settings.securitySub": "Email, password, sign-in",
   "settings.id": "ID",
@@ -59,7 +59,7 @@ export const enSettings = {
   "settings.sharePhotos": "Let Helpr share my job photos",
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",
   "settings.blocked": "Blocked people",
-  "settings.blockedSub": "People you blocked, and unblock",
+  "settings.blockedSub": "See or unblock people you've blocked",
   "settings.warnings": "Account standing",
   "settings.warningsSub": "Your account standing",
   "settings.delete": "Delete account",
@@ -67,11 +67,11 @@ export const enSettings = {
   // More
   "settings.membership": "Membership",
   "settings.referrals": "Referrals",
-  "settings.referralsSub": "Invite friends and earn credits",
+  "settings.referralsSub": "Invite a friend. You each get $5 once you both finish a job or sale.",
   "settings.giftCard": "Gift card",
   "settings.giftCardSub": "Send a Helpr gift card by email",
   "settings.reportBug": "Report a bug",
-  "settings.reportBugSub": "Tell us what isn't working",
+  "settings.reportBugSub": "Tell us and we'll fix it",
   "settings.legal": "Legal and policies",
   "settings.legalSub": "Terms, rules and privacy",
   "settings.admin": "Admin",
@@ -85,6 +85,8 @@ export const enSettings = {
   "settings.gettingPaid": "Getting paid",
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
   "settings.standingSub": "See any warnings on your account",
+  // Fix queue 1203 Q5-113 (V-327): Report a bug reads as a plain question in Settings.
+  "settings.reportBugAsk": "Something not working?",
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
 } as const;
 

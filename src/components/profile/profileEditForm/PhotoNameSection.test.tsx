@@ -37,7 +37,7 @@ function renderRow(p: Profile = profile) {
 
 describe("avatarCaption", () => {
   it("prompts for a first upload when there is no photo", () => {
-    expect(avatarCaption("no-photo")).toBe("Add a photo so people know who they're hiring.");
+    expect(avatarCaption("no-photo")).toBe("Add a photo so neighbors know who they're dealing with.");
   });
 
   it.each(["blank-bitmap", "placeholder-url"] as const)(
@@ -55,7 +55,7 @@ describe("avatarCaption", () => {
   it.each(["blank-bitmap", "placeholder-url"] as const)(
     "a stored photo that renders blank gets the first-photo hint, not an upload error (%s)",
     (reason) => {
-      expect(avatarCaption(reason)).toBe("Add a photo so people know who they're hiring.");
+      expect(avatarCaption(reason)).toBe("Add a photo so neighbors know who they're dealing with.");
       expect(avatarCaption(reason, false)).not.toMatch(/came through blank/);
     },
   );
@@ -93,14 +93,14 @@ describe("PhotoNameSection", () => {
     const live = container.querySelector('[aria-live="polite"]');
     expect(live).toBeTruthy();
     // With no avatar_url, `<UserAvatar>` reports "no-photo" synchronously.
-    expect(live).toHaveTextContent("Add a photo so people know who they're hiring.");
+    expect(live).toHaveTextContent("Add a photo so neighbors know who they're dealing with.");
   });
 
   it("opening the form with a stored placeholder photo shows no upload error; picking a file does (Q2655)", () => {
     const stored = { user_id: "u-1", avatar_url: "https://api.dicebear.com/7.x/initials/svg?seed=LL" } as unknown as Profile;
     const { container } = renderRow(stored);
     const live = container.querySelector('[aria-live="polite"]');
-    expect(live).toHaveTextContent("Add a photo so people know who they're hiring.");
+    expect(live).toHaveTextContent("Add a photo so neighbors know who they're dealing with.");
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [] } });
     expect(live).toHaveTextContent("That photo came through blank — tap to pick another.");
@@ -115,7 +115,7 @@ describe("PhotoNameSection", () => {
 
 // The second half of the notice is the whole point of it: "Your photo is
 // public" alone did not stop a member publishing their driver's licence.
-// @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |       if (!uploadedThisVisit) return "Add a photo so people know who they're hiring."; |       if (!uploadedThisVisit) {}
+// @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |       if (!uploadedThisVisit) return "Add a photo so neighbors know who they're dealing with."; |       if (!uploadedThisVisit) {}
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | {avatarCaption(photoRejection, uploadedThisVisit)} | {avatarCaption(photoRejection, true)}
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |     setUploadedThisVisit(true);\n    onAvatarUpload(e); |     onAvatarUpload(e);
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | Anyone can see this photo — never use a photo of an ID, license or document. | Anyone can see this photo.

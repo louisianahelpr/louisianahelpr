@@ -22,7 +22,7 @@ function ownerSteps(p: Pick<PublicProfile, "photo_url" | "bio" | "skills">): Own
   const steps: OwnerStep[] = [];
   if (!p.photo_url) steps.push({ key: "photo", label: "Add a profile photo", to: OWNER_EDIT_PATH });
   if (!(p.bio ?? "").trim()) steps.push({ key: "bio", label: "Write a line about you", to: OWNER_EDIT_PATH });
-  if (!(p.skills ?? "").trim()) steps.push({ key: "skills", label: "Add your skills", to: OWNER_SKILLS_PATH });
+  if (!(p.skills ?? "").trim()) steps.push({ key: "skills", label: "Add your skills so neighbors can find you in Find a Helpr", to: OWNER_SKILLS_PATH });
   return steps;
 }
 

@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import { identityView } from "@/lib/identityCheck";
 import type { Profile } from "./types";
-import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
-import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import type { ReactNode } from "react";
+import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 
 /**
  * Board 41, TRUST MARKS: the three things that make neighbors trust a profile,
@@ -19,6 +19,15 @@ import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedN
  *   - Payout bank: from profiles.stripe_payouts_enabled: "Added", else "Set up",
  *     which opens Money, where payouts are set up.
  */
+/**
+ * FTU-0619 (fix queue 1203): an unfinished payout bank while setup is not offered. When setup waits on a first hire or
+ * sale the row says so ("Later" alone said nothing), so the notice that used to sit under the list is gone. Setup off
+ * for everyone keeps "Later" (owner 10-25). Asked only on that row, as the notice did.
+ */
+function PayoutLaterState() {
+  return <>{usePayoutSetupBlock() === "needs_hire" ? "After first hire or sale" : "Later"}</>;
+}
+
 export function TrustMarksCard({ profile, phone }: { profile: Profile | null; phone: string }) {
   const navigate = useNavigate();
   const view = identityView(profile?.idv_status);
@@ -30,7 +39,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   // ID check off (switch `identity_check`, owner 2026-10-23): a verified ID still
   // reads Done (true); otherwise the Photo ID row is not shown at all.
   const idOn = useIdentityCheckOnStore();
-  const allRows: { key: string; label: string; done: boolean; state: string; onClick?: () => void }[] = [
+  const allRows: { key: string; label: string; done: boolean; state: ReactNode; onClick?: () => void }[] = [
     phone.trim()
       ? { key: "phone", label: "Phone", done: true, state: "Added" }
       : { key: "phone", label: "Phone", done: false, state: "Add", onClick: () => document.getElementById("phone")?.focus() },
@@ -42,7 +51,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
     profile?.stripe_payouts_enabled
       ? { key: "bank", label: "Payout bank", done: true, state: "Added" }
       : bankPaused
-        ? { key: "bank", label: "Payout bank", done: false, state: "Later" }
+        ? { key: "bank", label: "Payout bank", done: false, state: <PayoutLaterState /> }
         : { key: "bank", label: "Payout bank", done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
   ];
   // Never an ask (owner 2026-10-30: asked once, when hired or at the first payout):
@@ -71,7 +80,6 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
           </li>
         ))}
       </ul>
-      {bankPaused && <PayoutSetupPausedNotice compact className="mt-2" />}
     </div>
   );
 }

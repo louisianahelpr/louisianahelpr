@@ -133,7 +133,7 @@ export const enAccount = {
   "acct.mb.unavailable": "Memberships aren't available right now.",
   "acct.mb.back": "Back to You",
   "acct.bigger": "Bigger text and buttons",
-  "acct.biggerSub": "Larger text and bigger tap targets",
+  "acct.biggerSub": "Makes text and buttons bigger and easier to press.",
   "acct.help.quick": "Quick answer?",
   "acct.help.browse": "Browse the help center",
   "acct.help.tour": "Take the tour again",
@@ -180,9 +180,9 @@ export const enAccount = {
   "sec.turnOffAria": "Turn off two-step verification",
   "sec.turnOn": "Turn on",
   "sec.turnOnAria": "Turn on two-step verification",
-  "sec.faceTitle": "Require Face ID to open",
+  "sec.faceTitle": "Require Face ID or Touch ID to open",
   "sec.faceBody": "Ask for Face ID or Touch ID when you open Helpr.",
-  "sec.faceAria": "Require Face ID to open Helpr",
+  "sec.faceAria": "Require Face ID or Touch ID to open Helpr",
   "sec.lockAgain": "Lock again",
   "sec.lockAfter": "Lock again after",
   "sec.graceNow": "Now",
@@ -410,6 +410,17 @@ export const enAccount = {
   "str.addr.label": "Property street address",
   "str.addr.placeholder": "123 Main St, Lafayette",
   "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  // FTU-0611 / FTU-1424 (fix queue 1203): Shake to report, now a row in Settings > More.
+  "acct.shake.title": "Shake to report a problem",
+  "acct.shake.body": "Shake your phone to open a bug report. Your phone asks once to allow motion.",
+  // FTU-0618: removing a Recent work photo asks first (it is deleted from storage right away).
+  "profile.recentWork.removeTitle": "Remove this photo?",
+  "profile.recentWork.removeBody": "It comes off your public profile and is deleted. You can't get it back.",
+  "profile.recentWork.removeYes": "Remove photo",
+  "profile.recentWork.removeKeep": "Keep it",
+  "acct.switchOn": "On", // V-330: the words beside the Bigger text switch
+  "acct.switchOff": "Off",
+  "acct.shake.denied": "Shake to report stays off. Your phone didn't allow motion access.",
 } as const;
 
 addEnglish(enAccount);

@@ -8,7 +8,7 @@
  * profileEditForm/ sections, comments blanked). An unknown part fails, so a new
  * word in the hint needs a field behind it.
  */
-// @mutate src/components/profile/SettingsTab.tsx | sub="Photo, about you, what you help with" | sub="Photo, name, about you"
+// @mutate src/components/profile/SettingsTab.tsx | sub="Photo, phone, about you" | sub="Photo, name, about you"
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import { readSource, walkSource } from "./helpers/walkSource";

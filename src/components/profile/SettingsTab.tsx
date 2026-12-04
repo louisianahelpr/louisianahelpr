@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
@@ -32,6 +32,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { enSettings } from "@/lib/i18n/enSettings";
 import type { MsgKey } from "@/lib/i18n/en";
 import { ProfileLinkRow } from "@/components/profile/ProfileLinkRow";
+import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
@@ -205,7 +206,7 @@ export function SettingsTab({
         {/* Polish audit 11-27 #134: "Bigger text and buttons" lives only on the Color and text screen this row opens (it
             was a second switch here). Guard: src/test/biggerTextOnePlace1127.test.tsx. */}
         {/* Spanish language option (2026-10-29): the ONE shared switch, remembered on this device. Guard: src/test/settingsLanguageSwitch.test.tsx. */}
-        <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
+        <Row testId="language" label={t("lang.label")} right={<LanguageToggle variant="pills" />} />
       </Group>
 
       <Group title="Your sections">
@@ -242,12 +243,12 @@ export function SettingsTab({
 
       <Group title="Updates">
         <Row testId="notifications" label={TAB_TITLES.notifications} sub="What we tell you, and how" onClick={() => onSelectTab("notifications")} />
-        <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get told when something new matches" onClick={() => onSelectTab("saved_searches")} />
+        <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get a heads-up when something new matches a search you saved" onClick={() => onSelectTab("saved_searches")} />
       </Group>
 
       <Group title="Your account">
         {/* Only what Edit profile can change (app audit A3-C4: the name is shown there, not editable). Guard: src/test/settingsProfileHintMatchesForm.test.ts. */}
-        <Row testId="profile" label={TAB_TITLES.profile} sub="Photo, about you, what you help with" onClick={() => onSelectTab("profile")} />
+        <Row testId="profile" label={TAB_TITLES.profile} sub="Photo, phone, about you" onClick={() => onSelectTab("profile")} />
         {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
         <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}
@@ -278,7 +279,7 @@ export function SettingsTab({
         )}
         <ShareJobPhotosRow profile={profile} />
         {/* A3-C16: unblock without having to find the person's profile first. */}
-        <Row testId="blocked" label={TAB_TITLES.blocked} sub="People you blocked, and unblock" onClick={() => onSelectTab("blocked")} />
+        <Row testId="blocked" label={TAB_TITLES.blocked} sub="See or unblock people you've blocked" onClick={() => onSelectTab("blocked")} />
         <SavedAddressRow />
         <PaymentMethodsRow />
         {/* A3-I4: downloads here, through the same export as the Privacy policy's card (useDataExport), instead of opening the whole policy. */}
@@ -297,8 +298,14 @@ export function SettingsTab({
       {more.length > 0 && (
         <Group title="More">
           {more.map((item) => (
-            <Row key={item.key} testId={item.key} label={sentenceCase(item.label)} sub={item.desc} onClick={() => open(item)} />
+            <Fragment key={item.key}>
+              {/* V-327 (fix queue 1203): "Report a bug" was techy; here it is a plain question. */}
+              <Row testId={item.key} label={item.key === "report_bug" ? "Something not working?" : sentenceCase(item.label)} sub={item.desc} onClick={() => open(item)} />
+              {/* FTU-0611 / FTU-1424: Shake to report sits right after Report a bug (app only; nothing on the website). */}
+              {item.key === "report_bug" && <ShakeToReportCard />}
+            </Fragment>
           ))}
+          {!more.some((i) => i.key === "report_bug") && <ShakeToReportCard />}
         </Group>
       )}
 

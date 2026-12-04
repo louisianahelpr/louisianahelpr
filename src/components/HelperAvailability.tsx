@@ -303,10 +303,15 @@ export function HelperAvailability({ userId, compact = false }: { userId: string
           at 375 and hid the third pill). */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { label: "Set weekdays 9–5", apply: weekdays9to5 },
-          { label: "Turn weekends off", apply: weekendsOff },
-          { label: "Copy Mon to all", apply: mondayToAll },
-        ].map((preset) => (
+          { label: "Set weekdays 9–5", apply: weekdays9to5, hideWhenNoop: false },
+          { label: "Turn weekends off", apply: weekendsOff, hideWhenNoop: false },
+          { label: "Copy Mon to all", apply: mondayToAll, hideWhenNoop: true },
+        ]
+          // V-340 (fix queue 1203): "Copy Mon to all" is not drawn while every day already matches Monday (greyed out,
+          // it looked broken and wrapped alone onto its own line at 375). The other two stay, disabled when they
+          // would change nothing (Q34).
+          .filter((preset) => !preset.hideWhenNoop || changesWeek(preset.apply))
+          .map((preset) => (
           <button
             key={preset.label}
             type="button"

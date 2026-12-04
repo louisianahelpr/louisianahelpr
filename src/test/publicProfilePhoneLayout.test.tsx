@@ -59,11 +59,13 @@ const PAGE = {
   helpr: { jobs_done: 3, categories: ["yard_work"], reviews: [{ rating: 5, feedback: "Great", created_at: "2026-10-01T00:00:00Z", reviewer_name: "Ann", job_category: "yard_work", response_text: null, response_at: null }] },
   wanted: [{ id: "w1", what: "Ladder", category: "tools", max_price_cents: 2000, created_at: "2026-10-01T00:00:00Z" }],
 };
+// FTU-0228 (fix queue 1203): this member has finished jobs, so a plain visit opens on Work; from Declutter it opens on
+// For sale, the first tab, which is the layout these checks walk.
 const show = () => {
   rpc.mockImplementation(async (name: string) => (name === "public_profile_by_handle" ? { data: PAGE, error: null } : { data: null, error: null }));
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={["/u/eli-b"]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
+      <MemoryRouter initialEntries={["/u/eli-b?from=declutter"]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
     </QueryClientProvider>,
   );
 };

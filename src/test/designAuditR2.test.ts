@@ -89,7 +89,7 @@ describe("design audit r2 #31: the You page follows the member's language", () =
       expect(profilePageTitle()).toBe("Perfil");
       const menu = render(createElement(YouMenuList, { captions: youStaticCaptions(), showAdmin: true }));
       const text = menu.container.textContent ?? "";
-      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Hable con una persona", "Avisos y correo", "Ayuda"]) expect(text).toContain(es);
+      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Hable con una persona", "Avisos y correo", "Escríbanos. Solemos responder en pocas horas."]) expect(text).toContain(es);
       for (const en of ["Money", "Notifications", "Settings", "Talk to a real person", "Alerts and email"]) expect(text).not.toContain(en);
       cleanup();
       const card = render(createElement(MemoryRouter, null, createElement(YouCard, { profile: null, userId: "u1", displayName: "", avgRating: null, reviewCount: 0 })));

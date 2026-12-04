@@ -11,7 +11,7 @@
  * Q2306 shots run.
  *
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | className="shrink-0 whitespace-nowrap text-ds-15 font-semibold text-foreground" title={t(ROW_KEY[row.key])} | className="flex-1 min-w-0 text-ds-15 font-semibold text-foreground truncate" title={t(ROW_KEY[row.key])}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx | className={`flex-1 min-w-0 truncate text-right text-ds-13 | className={`shrink-0 text-ds-13
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx | className={`flex-1 min-w-0 max-w-full truncate text-left text-ds-13 | className={`shrink-0 text-ds-13
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | shrink-0 whitespace-nowrap text-ds-15 | whitespace-nowrap text-ds-15
  */
 import { describe, expect, it } from "vitest";

@@ -4,7 +4,7 @@
  * (src/components/LanguageToggle.tsx). Choosing Español there switches the
  * app (and <html lang>) and is remembered on this device (helpr_lang).
  *
- * @mutate src/components/profile/SettingsTab.tsx | right={<LanguageToggle />} | right={<span />}
+ * @mutate src/components/profile/SettingsTab.tsx | right={<LanguageToggle variant="pills" />} | right={<span />}
  * @mutate src/components/profile/SettingsTab.tsx | <Row testId="language" | <Row testId="lang-hidden"
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";

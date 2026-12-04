@@ -158,6 +158,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     if (opened.current || (!user && !s.isGuest)) return;
     opened.current = true;
     track("declutter_sell_opened", { entry: form.free ? "free" : "one", guest: s.isGuest, resumed: resuming });
+    if (resuming) track("declutter_sell_guest_resumed", {});
   }, [user, s.isGuest, form.free, resuming]);
   const aiStatus = ai.state.status;
   useEffect(() => {
@@ -331,7 +332,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
               ) : undefined}
               // FTU-1229: on a first listing (no address, no times saved) the Pickup box owns the times until the first
               // post, so the row doesn't say them a second time. Change comes back here.
-              hidePickup={!!(first.needs?.times && first.needs?.pickup)}
+              // DEC-312: either one missing is enough, since the Pickup box then shows that part.
+              hidePickup={!!(first.needs?.pickup || first.needs?.times)}
+              hideHead={!!(first.needs && anyNeeded(first.needs))}
               changeTo="/declutter/settings?from=sell"
               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")}
             />
@@ -339,7 +342,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         />
 
         {first.needs && !folded && (
-          <FirstSalePickup s={s} needs={first.needs}
+          <FirstSalePickup s={s} needs={first.needs} saved={pickup}
             problem={<>{problemAt("pickup")}{setupNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-first-sale-problem="">{setupNote}</p>}</>} />
         )}
 

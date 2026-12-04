@@ -1535,6 +1535,18 @@ export async function requestFree(itemId: string): Promise<string> {
  * Owner 11-01 (Mockup 3): ask for a free item WITH the pickup time picked from the giver's saved times
  * (declutter_request_free_at, 20261101174857). The server refuses a time outside the giver's hours or in the past.
  */
+/**
+ * DEC-394 step 2: the asker's "Ask for it" sheet found no open pickup time this week. The server re-checks that and tells
+ * the giver, at most once a day per item (20261204073355). Never blocks the sheet: a refusal or an older server is said
+ * in the console only, since the asker's own choices (Save it, Ask a question) don't depend on it.
+ */
+export async function noteFreeNoTimes(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc("declutter_free_no_times_seen", { p_item_id: itemId });
+  if (error && !isMissingRpcNamed(error, "declutter_free_no_times_seen")) {
+    console.warn("[free ask] giver not told about no times:", error.message);
+  }
+}
+
 export async function requestFreeAt(itemId: string, pickupAt: string): Promise<string> {
   const id = rpcData(
     await supabase.rpc("declutter_request_free_at", { p_item_id: itemId, p_pickup_at: pickupAt }),

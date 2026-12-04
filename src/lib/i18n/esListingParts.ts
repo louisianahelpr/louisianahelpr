@@ -164,7 +164,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.b.timesFail": "No pudimos cargar sus horarios de recogida.",
   "lp.b.timesLoading": "Cargando sus horarios de recogida…",
   "lp.b.howHead": "Cómo los compradores pueden obtenerlos",
-  "lp.b.freeNote": "Los artículos gratis se piden, no se compran: sin ofertas ni bajadas de precio, y se recogen en su porche.",
+  "lp.b.freeNote": "Artículos gratis: la gente cercana los pide, usted escoge quién se los lleva, y los recogen en su porche. Sin ofertas ni bajadas de precio.",
   "lp.b.confirmHead": "Confirme sobre estos artículos",
   "lp.b.taxNote": "Luisiana no cobra impuesto sobre ventas en ventas ocasionales de sus propias cosas. Una marca cubre cada artículo y borrador guardado que publique ahora.",
   "lp.b.listing1": "Publicando {n} artículo…",
@@ -532,4 +532,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   // Fix queue 1203 Q4-33.
   "lp.sr.stays": "Sigue publicado",
   "lp.mv.noDate": "Sin fecha: se publican como anuncios normales.",
+  "lp.sr.dropsStartsAs": "Las bajadas de precio empiezan así",
+  "lp.sr.freeStartsAs": "Hacerlo gratis empieza así",
+  "lp.mv.nameNotSaved": "Sus artículos están publicados, pero el nombre de la venta no se guardó. Guárdelo otra vez arriba.",
 };

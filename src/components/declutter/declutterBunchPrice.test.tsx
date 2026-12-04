@@ -21,6 +21,8 @@ const h = vi.hoisted(() => ({
 }));
 
 // LEAD-BUNCH-34-SLOW: no early photo uploads here (they would reach prod storage); declutterBunchEarlyUpload.test.ts pins them.
+// FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/lib/declutter/bunchStage", () => ({
   BunchStager: class {
     idFor() { return undefined; }

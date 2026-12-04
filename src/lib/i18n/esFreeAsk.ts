@@ -16,7 +16,7 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.or": " o ",
   "fask.loadFailed": "No pudimos cargar los horarios de recogida.",
   "fask.loading": "Cargando los horarios de recogida…",
-  "fask.noTimes": "{name} no tiene horarios de recogida libres la próxima semana, así que este artículo no se puede pedir por ahora.",
+  "fask.noTimes": "{name} no tiene horarios de recogida la próxima semana. Guárdelo y vuelva a revisar, o hágale una pregunta a {name}.",
   "fask.dayAria": "Día de recogida",
   "fask.timeAria": "Hora de recogida el {day}",
   "fask.noteLead": "Gratis, no se cobra nada. {name} elige quién se lo lleva. Si es usted, ",
@@ -30,4 +30,7 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   // Fix queue 1203 Q4-33 (DEC-394).
   "fask.askQuestion": "Hacerle una pregunta a {name}",
   "fask.askQuestionGiver": "Hacerle una pregunta a quien lo regala",
+  // FTU-0714.
+  "fask.saveIt": "Guardarlo",
+  "fask.savedIt": "Guardado",
 };

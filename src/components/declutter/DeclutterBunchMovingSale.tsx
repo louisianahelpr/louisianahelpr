@@ -14,7 +14,7 @@ import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 import { movingDayPostJobPath } from "@/lib/declutter/movingDayJob";
 import { fetchMyMoveItems, fetchMyMoveOutDate, formatMoveDate, moveDateProblem, setMoveOutDate } from "@/lib/declutter/moves";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import { MovingSaleDetails } from "./DeclutterMovingSaleDetails";
+import { FirstMovingSaleDetails, MovingSaleDetails } from "./DeclutterMovingSaleDetails";
 import "@/lib/i18n/enListingParts";
 import { getLang, t } from "@/lib/i18n/language";
 
@@ -22,7 +22,12 @@ import { getLang, t } from "@/lib/i18n/language";
 // Audit 11-10 F339: one short line (it was three long sentences before the seller had done anything). Words: lp.mv.*.
 export const bunchIntro = (moving: boolean) => (moving ? t("lp.mv.intro") : t("lp.bv.intro"));
 
-export function BunchMovingSale({ userId, date, setDate, today }: { userId: string; date: string; setDate: (d: string) => void; today: string }) {
+/** DEC-327: a first-time mover's name and start, held by the page until the first List makes the sale. */
+export interface FirstSaleFields { name: string; setName: (v: string) => void; startsOn: string; setStartsOn: (v: string) => void }
+
+export function BunchMovingSale({ userId, date, setDate, today, first }: {
+  userId: string; date: string; setDate: (d: string) => void; today: string; first?: FirstSaleFields;
+}) {
   const qc = useQueryClient();
   const myDate = useQuery({ queryKey: ["declutter", "my-move-date", userId], queryFn: fetchMyMoveOutDate });
   const current = myDate.data ?? null;
@@ -74,6 +79,11 @@ export function BunchMovingSale({ userId, date, setDate, today }: { userId: stri
         </Button>
       )}
       {current && <MovingSaleDetails userId={userId} moveOutOn={current} today={today} />}
+      {/* DEC-327: no sale yet, so the name can be set now; it is saved right after the first List. */}
+      {!current && myDate.isSuccess && first && (
+        <FirstMovingSaleDetails name={first.name} setName={first.setName} startsOn={first.startsOn} setStartsOn={first.setStartsOn}
+          moveOutOn={date || null} today={today} />
+      )}
       {/* Area 06b L9: hiring help and hauling away moved below the photo step (BunchMovingDayHelp); End the sale stays. */}
       {current && (
         <div className="flex flex-wrap gap-2">

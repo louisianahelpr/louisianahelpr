@@ -95,7 +95,9 @@ vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null
 vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async () => null,
   fetchMyItemPrivate: async () => null,
-  fetchMyPickupWindows: async () => [],
+  // DEC-312 (fix queue 1203): usual times are saved, so these sellers are past their first sale's Pickup box (with either
+  // the address or the times missing, that box owns the Pickup row and there is no settings head; q4-33.test.tsx).
+  fetchMyPickupWindows: async () => [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }],
   fetchPhotos: async () => [],
   fetchHasAgreedSales: async () => false,
   photoPublicUrl: (p: string) => `https://cdn/${p}`, photoCardUrl: (p: string) => `https://cdn/${p}`, CARD_PHOTO_PX: 480,

@@ -171,7 +171,7 @@ export const enListingParts = {
   "lp.b.timesFail": "We couldn't load your pickup times.",
   "lp.b.timesLoading": "Loading your pickup times…",
   "lp.b.howHead": "How buyers can get them",
-  "lp.b.freeNote": "Free items are claimed, not bought: no offers and no price drops, and they're picked up from your porch.",
+  "lp.b.freeNote": "Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.",
   "lp.b.confirmHead": "Confirm about these items",
   "lp.b.taxNote": "Louisiana doesn't charge sales tax on occasional sales of your own things. One tick covers every item and saved draft you list now.",
   "lp.b.listing1": "Listing {n} item…",
@@ -539,6 +539,9 @@ export const enListingParts = {
   // Fix queue 1203 Q4-33.
   "lp.sr.stays": "Stays up",
   "lp.mv.noDate": "No date: these go up as regular listings.",
+  "lp.sr.dropsStartsAs": "Price drops start as",
+  "lp.sr.freeStartsAs": "Make it free starts as",
+  "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn't save. Save it again above.",
 } as const;
 
 addEnglish(enListingParts);

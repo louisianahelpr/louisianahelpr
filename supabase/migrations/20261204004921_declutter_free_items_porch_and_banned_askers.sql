@@ -19,6 +19,12 @@
 --   free asks between the two (either way round) as 'withdrawn', with no notice. Restated VERBATIM from its newest
 --   definition, 20261111195156_declutter_block_closes_open_offers.sql, plus that UPDATE.
 --
+-- DEC-384 (review pass): a 3-strike asker is out of Declutter without being banned, so nothing closed their asks and
+--   Selling's counts still disagreed with the item page. The third active strike now closes them too (a trigger on
+--   declutter_strikes, status 'expired', no notice), and a backfill closes the open asks of every member already out.
+-- DEC-385 (review pass): a backfill closes the open free asks between members who blocked each other before this ran.
+--   Both backfills only touch status 'open' rows, so a replay finds nothing left to change.
+--
 -- Replay-safe: CREATE OR REPLACE, DROP TRIGGER IF EXISTS + CREATE TRIGGER; grants restated by role name.
 -- Proof: src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs (3x replay, mutants must fail).
 
@@ -232,3 +238,48 @@ DROP TRIGGER IF EXISTS trg_declutter_close_offers_across_block ON public.user_bl
 CREATE TRIGGER trg_declutter_close_offers_across_block
   AFTER INSERT ON public.user_blocks
   FOR EACH ROW EXECUTE FUNCTION public.declutter_close_offers_across_block();
+
+-- DEC-384 (review pass): the third active strike closes the member's open free asks, as a ban does, so every count of a
+-- giver's asks (Requests (n), "n asked", the Home to-do) leaves out an asker the giver can't pick. Never blocks the
+-- strike itself: a failure is logged and the strike stands.
+CREATE OR REPLACE FUNCTION public.declutter_close_free_asks_on_strike()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+BEGIN
+  BEGIN
+    IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN
+      UPDATE public.declutter_free_requests
+         SET status = 'expired', closed_at = now()
+       WHERE requester_id = NEW.user_id AND status = 'open';
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'declutter_close_free_asks_on_strike: asks of % not closed: %', NEW.user_id, SQLERRM;
+    PERFORM public.log_cron_defect('declutter_close_free_asks_on_strike', NEW.user_id::text, SQLERRM, '{}'::jsonb);
+  END;
+  RETURN NULL;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_close_free_asks_on_strike() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.declutter_close_free_asks_on_strike() TO service_role;
+
+DROP TRIGGER IF EXISTS declutter_close_free_asks_on_strike ON public.declutter_strikes;
+CREATE TRIGGER declutter_close_free_asks_on_strike
+  AFTER INSERT ON public.declutter_strikes
+  FOR EACH ROW EXECUTE FUNCTION public.declutter_close_free_asks_on_strike();
+
+-- DEC-384 backfill: open asks of members already out of Declutter (banned, or 3 active strikes).
+UPDATE public.declutter_free_requests
+   SET status = 'expired', closed_at = now()
+ WHERE status = 'open'
+   AND public.declutter_member_out(requester_id);
+
+-- DEC-385 backfill: open asks between two members who blocked each other before this migration (either way round).
+UPDATE public.declutter_free_requests r
+   SET status = 'withdrawn', closed_at = now()
+ WHERE r.status = 'open'
+   AND EXISTS (SELECT 1 FROM public.user_blocks b
+                WHERE (b.blocker_id = r.requester_id AND b.blocked_id = r.seller_id)
+                   OR (b.blocker_id = r.seller_id AND b.blocked_id = r.requester_id));

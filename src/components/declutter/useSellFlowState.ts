@@ -10,6 +10,7 @@
  * (20261031160546), attaches the photos already up (uploading only one that did not go up yet), then runs the same list path a draft's "List it" runs: saveDetails, then setPickupWindows and attestItem side
  * by side, then publishItem, then requestAiCheckWithRetry right after (LEAD-POST-SLOW). The server path is the same either way.
  */
+import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -578,6 +579,8 @@ export function useSellFlowState(urlItemId: string | null) {
         attestItem(id),
       ]);
       const status = await publishItem(id);
+      // FTU-1232: the end of the sell funnel (no title, price or address).
+      track("declutter_sell_published", { status, free: form.free, edit: !!urlItemId, restored: !!keptWork.restored });
       // Asked twice, after the listing is up (not awaited: the seller is already on Selling). Not silent: a check that
       // fails both tries is said in the console, and the server holds the listing after 15 minutes (fail-safe).
       void requestAiCheckWithRetry(id);

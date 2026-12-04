@@ -5040,6 +5040,24 @@ export type Database = {
         }
         Relationships: []
       }
+      declutter_free_no_times_notes: {
+        Row: {
+          created_at: string
+          item_id: string
+          noted_on: string
+        }
+        Insert: {
+          created_at?: string
+          item_id: string
+          noted_on: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          noted_on?: string
+        }
+        Relationships: []
+      }
       declutter_free_requests: {
         Row: {
           closed_at: string | null
@@ -18155,6 +18173,7 @@ export type Database = {
       }
       declutter_delivery_gave_up_check: { Args: never; Returns: number }
       declutter_free_hold_charge_words: { Args: { p_buyer: string }; Returns: string }
+      declutter_free_no_times_seen: { Args: { p_item_id: string }; Returns: undefined }
       declutter_delivery_still_in_hand: {
         Args: { p_order_id: string; p_task: string }
         Returns: Json

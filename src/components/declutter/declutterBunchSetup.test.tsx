@@ -19,6 +19,8 @@ import type { LastSetup } from "@/lib/declutter/lastSetup";
 
 const state = vi.hoisted(() => ({ last: null as LastSetup | null, gate: null as Promise<void> | null, geocodes: [] as string[], places: [] as unknown[] }));
 
+// FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));

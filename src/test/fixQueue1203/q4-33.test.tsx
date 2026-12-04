@@ -6,12 +6,20 @@
  * @mutate src/components/declutter/SellOneScreen.tsx | onClick={() => setAskStartOver(true)}>{tr("sf.startOver")} | onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}
  * @mutate src/components/declutter/SellOneScreen.tsx |               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.defaultsPorch")}</p>} | {tr("sf.fs.defaults")}</p>}
+ * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
+ * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (!writing && !s.sizeKnown && member) out.push |   if (!writing && !s.sizeKnown) out.push
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n        } catch | void 0;\n        } catch
  * @mutate src/components/declutter/FreeAskSheet.tsx |               <Button type="button" variant="outline" size="wrapSm" className="rounded-full" data-free-ask-question="" onClick={askAQuestion}> |               <Button type="button" hidden onClick={askAQuestion}>
+ * @mutate src/components/declutter/FreeAskSheet.tsx |           {noTimes && !change && user ? ( |           {false ? (
+ * @mutate src/components/declutter/FreeAskSheet.tsx |     void noteFreeNoTimes(item.id); |     void item.id;
+ * @mutate src/components/declutter/useSellFlowState.ts |       track("declutter_sell_published", { status, free: form.free, edit: !!urlItemId, restored: !!keptWork.restored }); |       void status;
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | const picked = (choice: "one" \| "bunch" \| "free") => () => track("declutter_sell_chooser_pick", { choice }); | const picked = (choice: "one" \| "bunch" \| "free") => () => void choice;
+ * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN |     IF false THEN
+ * @mutate supabase/migrations/20261204073355_declutter_free_no_times_tells_giver.sql |               WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN |               WHERE false) THEN
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!date && <p | {false && <p
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
@@ -35,6 +43,10 @@ const h = vi.hoisted(() => ({
   last: null as unknown,
   // FTU-1238: a photo whose cleaning has not finished yet (a big HEIC on an iPhone).
   slow: new Map<string, Promise<void>>(),
+  // DEC-312: the member's saved pickup times (fetchMyPickupWindows rows).
+  windows: [] as { weekday: number; starts_local: string; ends_local: string }[],
+  // FTU-1232: the AI answers with an error, so a member fills the listing in by hand.
+  aiFails: false,
 }));
 
 vi.mock("idb-keyval", () => ({
@@ -83,16 +95,18 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/lib/declutter/api", () => {
   const rec = <T,>(name: string, v: T) => async () => { h.calls.push(name); return v; };
   return {
-    fetchItem: rec("fetchItem", null), fetchMyItemPrivate: rec("fetchMyItemPrivate", null), fetchMyPickupWindows: rec("fetchMyPickupWindows", []),
+    fetchItem: rec("fetchItem", null), fetchMyItemPrivate: rec("fetchMyItemPrivate", null), fetchMyPickupWindows: async () => { h.calls.push("fetchMyPickupWindows"); return h.windows; },
     fetchPhotos: rec("fetchPhotos", []), fetchHasAgreedSales: rec("fetchHasAgreedSales", false), fetchItemStatuses: rec("fetchItemStatuses", new Map()),
     photoPublicUrl: (p: string) => `https://cdn/${p}`, photoCardUrl: (p: string) => `https://cdn/${p}`, CARD_PHOTO_PX: 480,
     createDraft: rec("createDraft", "new-id"), setDropPct: rec("setDropPct", 5), fetchItemDropState: rec("fetchItemDropState", null),
     updateDraft: rec("updateDraft", "ok"), setKeepUp: rec("setKeepUp", true), setHandovers: rec("setHandovers", []), fetchItemHandovers: rec("fetchItemHandovers", null),
     stageListingPhoto: rec("stageListingPhoto", "path"), dropStagedPhotos: rec("dropStagedPhotos", undefined), addPhotoSteadily: rec("addPhotoSteadily", "p"),
-    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), requestAiDraftFromPhotos: async () => new Promise(() => {}),
+    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), requestAiDraftFromPhotos: async () => (h.aiFails ? Promise.reject(new Error("ai_unavailable")) : new Promise(() => {})),
     requestAiCheckWithRetry: rec("requestAiCheckWithRetry", null), setPickupWindows: rec("setPickupWindows", 1), attestItem: rec("attestItem", undefined),
     publishItem: rec("publishItem", "live"), setAutoFreeDays: rec("setAutoFreeDays", true), fetchKeepUp: rec("fetchKeepUp", null),
     fetchGuestSellerCard: rec("fetchGuestSellerCard", null), pickupsLabel: () => "", requestFreeAt: rec("requestFreeAt", "r1"),
+    noteFreeNoTimes: async (id: string) => void h.calls.push(`noteFreeNoTimes:${id}`),
+    fetchWatching: async () => new Set<string>(), setWatch: async (id: string, on: boolean) => { h.calls.push(`setWatch:${id}:${on}`); return "ok"; },
   };
 });
 
@@ -111,7 +125,10 @@ import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
 import { enFreeAsk } from "@/lib/i18n/enFreeAsk";
 import { esFreeAsk } from "@/lib/i18n/esFreeAsk";
 import { enListingParts } from "@/lib/i18n/enListingParts";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { newestFunction } from "../helpers/parityReaders";
+import { blankSqlComments } from "../helpers/blankNonCode";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -163,6 +180,8 @@ beforeEach(() => {
   h.slow.clear();
   h.user = null;
   h.last = null;
+  h.windows = [];
+  h.aiFails = false;
   let n = 0;
   URL.createObjectURL = vi.fn(() => `blob:preview-${++n}`);
   URL.revokeObjectURL = vi.fn();
@@ -190,16 +209,49 @@ describe("Q4-33: listing an item", () => {
     expect(kept()?.photos.length).toBe(1);
   });
 
-  it("DEC-312: a first sale's defaults line no longer promises price drops the form may not post with", async () => {
+  it("DEC-312: a first sale has no 'From your settings' head or Change, and its defaults line makes no price-drop promise", async () => {
     await memberResumes();
     await waitFor(() => expect(document.querySelector("[data-first-sale-defaults]")).not.toBeNull());
-    // (The duplicate Pickup row and the "From your settings" head with nothing saved went with FTU-1229 / FTU-1778.)
     expect(document.querySelector('[data-settings-row="pickup"]')).toBeNull();
-    // The price drops this listing posts with are said by its own row, so the line makes no promise about them.
-    expect(document.querySelector('[data-settings-row="drops"]')).not.toBeNull();
+    // Nothing saved: no head, and no Change link that leaves mid-listing.
+    expect(document.querySelector("[data-selling-settings]")).toBeNull();
+    expect(document.querySelector("[data-settings-change]")).toBeNull();
+    // Price drops and Make it free read as what they start as.
+    expect(document.querySelector('[data-settings-row="drops"]')?.textContent).toContain("Price drops start as");
+    expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("Make it free starts as");
     const defaults = document.querySelector("[data-first-sale-defaults]")?.textContent ?? "";
     expect(defaults).toBe("Pickup is from your porch. Change your selling settings any time in Declutter settings.");
     expect(defaults).not.toMatch(/5%|lowers/);
+  });
+
+  it("DEC-312: only the address missing (times saved): one Pickup block, which shows the saved times", async () => {
+    h.windows = [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }];
+    await memberResumes();
+    await waitFor(() => expect(document.querySelector("[data-first-sale-address]")).not.toBeNull());
+    expect(document.querySelector("[data-first-sale-times]")).toBeNull();
+    expect(document.querySelector('[data-settings-row="pickup"]')).toBeNull();
+    expect(document.querySelector("[data-settings-change]")).toBeNull();
+    expect(document.querySelector("[data-first-sale-saved-times]")?.textContent).toMatch(/Buyers can come:.*Sat/);
+  });
+
+  it("DEC-312: only the times missing (address saved): one Pickup block, no head or Change", async () => {
+    h.last = { itemId: "old", ways: ["porch"], areaLabel: "Mid-City", pickup: { address: "1 Main St, Baton Rouge", lat: 30.45, lng: -91.15 }, dropPct: null };
+    await memberResumes();
+    await waitFor(() => expect(document.querySelector("[data-first-sale-times]")).not.toBeNull());
+    expect(document.querySelector("[data-first-sale-address]")).toBeNull();
+    // The saved pickup the hidden row used to say shows in the one Pickup box instead.
+    expect(document.querySelector("[data-first-sale-saved-pickup]")?.textContent).toContain("Porch");
+    expect(document.querySelector('[data-settings-row="pickup"]')).toBeNull();
+    expect(document.querySelector("[data-settings-change]")).toBeNull();
+  });
+
+  it("DEC-312 control: a seller with address and times saved keeps the Pickup row and the head with Change", async () => {
+    h.windows = [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }];
+    h.last = { itemId: "old", ways: ["porch"], areaLabel: "Mid-City", pickup: { address: "1 Main St, Baton Rouge", lat: 30.45, lng: -91.15 }, dropPct: null };
+    await memberResumes();
+    await waitFor(() => expect(document.querySelector('[data-settings-row="pickup"]')).not.toBeNull());
+    expect(document.querySelector("[data-settings-change]")).not.toBeNull();
+    expect(document.querySelector("[data-first-sale]")).toBeNull();
   });
 
   it("DEC-315: the one screen says how long the listing stays up", async () => {
@@ -299,6 +351,42 @@ describe("Q4-33: listing an item", () => {
     expect(steps.length).toBeGreaterThan(7);
     for (const s of steps) expect(fresh).toContain(`${s}:`);
   });
+
+  it("FTU-1232: the guest resume and the end of the funnel are recorded: a member's Post that goes up sends declutter_sell_published", async () => {
+    await memberResumes();
+    expect(h.events.map((e) => e.event)).toContain("declutter_sell_guest_resumed");
+    cleanup();
+    h.events.length = 0;
+    h.disk.clear();
+    h.windows = [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }];
+    h.last = { itemId: "old", ways: ["porch"], areaLabel: "Mid-City", pickup: { address: "1 Main St, Baton Rouge", lat: 30.45, lng: -91.15 }, dropPct: null };
+    h.aiFails = true;
+    open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    fireEvent.click(await screen.findByRole("button", { name: "Add title" }));
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add price" }));
+    fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add size" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
+    fireEvent.click(document.getElementById("sell-tax")!);
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
+    await waitFor(() => expect(h.events.map((e) => e.event)).toContain("declutter_sell_published"), { timeout: 4000 });
+    expect(h.events.find((e) => e.event === "declutter_sell_published")?.props).toMatchObject({ status: "live", free: false, edit: false });
+    expect(JSON.stringify(h.events)).not.toMatch(/Oak rocking|1 Main St/);
+  });
+
+  it("FTU-1232: the chooser records which way the seller picked", async () => {
+    h.user = { id: "u1" };
+    open("/declutter/sell?mode=choose");
+    fireEvent.click(await screen.findByText("Give away free"));
+    expect(h.events.find((e) => e.event === "declutter_sell_chooser_pick")?.props).toEqual({ choice: "free" });
+    const fresh = read("scripts/lib/analyticsFreshness.mjs");
+    for (const e of ["declutter_sell_published", "declutter_sell_guest_resumed", "declutter_sell_chooser_pick", "declutter_bunch_sorted", "declutter_bunch_listed"]) {
+      expect(fresh).toContain(`${e}:`);
+    }
+  });
 });
 
 const ITEM = { id: "it1", title: "Box fan", area_label: "Mid-City" } as unknown as DeclutterItem;
@@ -318,6 +406,10 @@ describe("Q4-64: free items", () => {
     try {
       wrap(<Page />);
       await waitFor(() => expect(document.querySelector("[data-free-ask-no-times]")).not.toBeNull());
+      expect(document.querySelector("[data-free-ask-no-times]")?.textContent).toBe("Ann has no pickup times in the next week. Save it and check back, or ask Ann a question.");
+      // FTU-0714: the main action saves it (the item's heart), not a disabled "Pick a time".
+      expect(screen.queryByRole("button", { name: "Pick a time to ask" })).toBeNull();
+      expect(document.querySelector("[data-sheet-note]")).toBeNull();
       const ask = screen.getByRole("button", { name: "Ask Ann a question" });
       fireEvent.click(ask);
       expect(onClose).toHaveBeenCalled();
@@ -327,12 +419,35 @@ describe("Q4-64: free items", () => {
     }
   });
 
+  it("FTU-0714: with no pickup times, 'Save it' is the main action and saves the item to the asker's list", async () => {
+    h.user = { id: "u2" };
+    const onClose = vi.fn();
+    wrap(<FreeAskSheet item={ITEM} giverFirstName="Ann" open onClose={onClose} />);
+    const save = await screen.findByRole("button", { name: "Save it" });
+    await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(save);
+    await waitFor(() => expect(h.calls).toContain("setWatch:it1:true"));
+    // DEC-394 step 2: the giver is told (the server limits it to once a day per item: 20261204073355's PGlite proof).
+    expect(h.calls.filter((c) => c === "noteFreeNoTimes:it1")).toHaveLength(1);
+    expect(onClose).toHaveBeenCalled();
+    expect(esFreeAsk["fask.saveIt"]).toBe("Guardarlo");
+    expect(enFreeAsk["fask.noTimes"]).not.toMatch(/can't be asked/);
+  });
+
   it("DEC-393: give-away words say people ask and the giver picks, never 'claim'", () => {
     expect(enSellForm["sf.freeNote"]).toBe("People nearby ask for it and pick a pickup time from your times. You pick who gets it, and they pick it up from your porch. No offers, no price drops, nothing charged.");
     expect(enSellForm["sf.freeNote"]).not.toMatch(/claim/i);
     expect(esSellForm["sf.freeNote"]).toMatch(/Usted escoge quién/);
     expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('line="Neighbors ask, you pick who gets it."');
     expect(read("src/components/declutter/DeclutterSellChooser.tsx")).not.toContain("Someone nearby picks it up.");
+    // The other give-away words that said "claim" (sf.ds.freeBody, lp.b.freeNote, decl.lwn.askFree), in both languages.
+    expect(enSellForm["sf.ds.freeBody"]).toBe("Free: people ask, you pick who gets it. No offers or price drops.");
+    expect(enListingParts["lp.b.freeNote"]).toBe("Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.");
+    expect(enDeclutter["decl.lwn.askFree"]).toBe("Someone asks a question or asks for it");
+    for (const v of [enSellForm["sf.ds.freeBody"], enListingParts["lp.b.freeNote"], enDeclutter["decl.lwn.askFree"]]) expect(v).not.toMatch(/claim/i);
+    expect(esSellForm["sf.ds.freeBody"]).toMatch(/usted escoge/);
+    expect(esListingParts["lp.b.freeNote"]).toMatch(/usted escoge/);
+    expect(esDeclutter["decl.lwn.askFree"]).toBe("Alguien hace una pregunta o lo pide");
   });
 });
 
@@ -371,6 +486,25 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
     expect(body).toContain("UPDATE public.declutter_offers SET status = 'voided'");
     expect(body).toContain("UPDATE public.declutter_swap_offers SET status = 'voided'");
     expect(body).not.toMatch(/declutter_notify/);
+  });
+  it("DEC-384 / DEC-385 (review pass): the third strike closes asks, and backfills close the ones already out or blocked", () => {
+    const strike = newestFunction("declutter_close_free_asks_on_strike");
+    expect(flat(strike.body)).toContain("IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
+    const mig = flat(blankSqlComments(read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql")));
+    expect(mig).toContain("AFTER INSERT ON public.declutter_strikes FOR EACH ROW EXECUTE FUNCTION public.declutter_close_free_asks_on_strike();");
+    expect(mig).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE status = 'open' AND public.declutter_member_out(requester_id);");
+    expect(mig).toContain("UPDATE public.declutter_free_requests r SET status = 'withdrawn', closed_at = now() WHERE r.status = 'open' AND EXISTS (SELECT 1 FROM public.user_blocks b WHERE (b.blocker_id = r.requester_id AND b.blocked_id = r.seller_id) OR (b.blocker_id = r.seller_id AND b.blocked_id = r.requester_id));");
+  });
+  it("DEC-394 step 2: the giver is told once a day per item, server-checked, never naming the asker (20261204073355)", () => {
+    const fn = newestFunction("declutter_free_no_times_seen");
+    expect(fn.file).toBe("20261204073355_declutter_free_no_times_tells_giver.sql");
+    const body = flat(fn.body);
+    expect(body).toContain("IF p_item_id IS NULL OR v_uid IS NULL THEN RETURN; END IF;");
+    expect(body).toContain("WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN RETURN; END IF;");
+    expect(body).toContain("ON CONFLICT DO NOTHING; IF NOT FOUND THEN RETURN; END IF;");
+    expect(body).toContain("'Someone wants your free item'");
+    expect(body).toContain("'/declutter/settings'");
+    expect(body).not.toMatch(/\u2014/);
   });
 });
 

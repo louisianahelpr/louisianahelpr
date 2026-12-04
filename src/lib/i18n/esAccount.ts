@@ -378,4 +378,9 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.sendAgain": "Enviar de nuevo",
   "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
   "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
+  "acct.pets.removeBody": "No se puede deshacer. La hoja de cuidados de {name} también se quita de cualquier trabajo al que la agregó.",
+  "acct.pets.noCareDetails": "Todavía no hay datos de cuidado. Use el lápiz junto a {name} para agregar comida, notas médicas y un veterinario.",
+  "str.addr.label": "Dirección de la propiedad",
+  "str.addr.placeholder": "Calle Main 123, Lafayette",
+  "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr al que le ofrece el trabajo.",
 };

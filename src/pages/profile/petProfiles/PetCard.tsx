@@ -122,6 +122,16 @@ export function PetCard({
             </div>
           )}
 
+          {/* FTU-0643: the phone card shows the microchip number too, as the desktop detail does. */}
+          {pet.microchip_id && (
+            <div>
+              <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5 flex items-center gap-1">
+                <Fingerprint className="w-3 h-3" /> Microchip ID
+              </p>
+              <p className="text-ds-13 text-foreground leading-snug">{pet.microchip_id}</p>
+            </div>
+          )}
+
           {/* Emergency contact */}
           {pet.emergency_contact && (
             <div>

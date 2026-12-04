@@ -89,7 +89,7 @@ describe("Trades audit 11-08 #3: buyers can find trades", () => {
 
   it("a guest on a listing open to trades is told how to offer one", () => {
     const { container, unmount } = wrap(<DeclutterGuestJoin free={false} trades />);
-    expect(container.querySelector("[data-guest-trades]")?.textContent).toBe("Sign in and list an item to offer a trade.");
+    expect(container.querySelector("[data-guest-trades]")?.textContent).toBe("Log in and list an item to offer a trade.");
     unmount();
     const off = wrap(<DeclutterGuestJoin free={false} />);
     expect(off.container.querySelector("[data-guest-trades]")).toBeNull();

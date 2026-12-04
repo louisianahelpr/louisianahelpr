@@ -402,6 +402,14 @@ export const enAccount = {
   "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
   // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
   "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
+  // FTU-0642: removing a pet also takes its care sheet off any job it is attached to (job_pets cascade).
+  "acct.pets.removeBody": "This can't be undone. {name}'s care sheet is also removed from any job you attached it to.",
+  // FTU-0641: on desktop the way to edit is the pencil next to the pet's name.
+  "acct.pets.noCareDetails": "No care details yet. Use the pencil next to {name} to add feeding, medical notes and a vet.",
+  // FTU-0637: Host automation's address field (it becomes the drafted job's location).
+  "str.addr.label": "Property street address",
+  "str.addr.placeholder": "123 Main St, Lafayette",
+  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
 } as const;
 
 addEnglish(enAccount);

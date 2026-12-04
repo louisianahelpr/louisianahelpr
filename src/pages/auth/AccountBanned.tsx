@@ -14,6 +14,7 @@ import { useDeleteAccount } from "@/hooks/useDeleteAccount";
 import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.ban.*`); English inline.
 import { wordInLang } from "@/lib/i18n/inLang";
+import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
 // deps are fetched only if the user actually opens it.
@@ -283,8 +284,10 @@ const AccountBanned = () => {
         )}
 
         <div className="border-t pt-6 space-y-3" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
-          <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wordInLang("fd.ban.appealLine", "If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.")}
+          {/* FTU-0023: the appeal is the line that matters most here, so it is body size (it was 11px), and it says when we answer. */}
+          <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-ban-appeal="">
+            {wordInLang("fd.ban.appealLine", "If you think we got this wrong, contact our team with your account email and we’ll look again.")}{" "}
+            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}
           </p>
         </div>
 
@@ -305,7 +308,7 @@ const AccountBanned = () => {
             </Link>
           </Button>
           <Button asChild variant="ghost" className="w-full" size="sm">
-            <Link to="/rules">{wordInLang("fd.ban.rules", "Review platform Rules")}</Link>
+            <Link to="/rules">{wordInLang("fd.ban.rules", "Read the community rules")}</Link>
           </Button>
           {/* Walk 12-1 #63: the legal pages a suspended member may need, next to Rules (all public, no sign-in). */}
           <p className="flex justify-center gap-4 text-ds-13" data-banned-legal="">

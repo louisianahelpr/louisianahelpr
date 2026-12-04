@@ -79,8 +79,9 @@ describe("Profile is Account / Money / Help", () => {
 });
 
 describe("Jobs settings", () => {
-  it("two groups (When you post / When you work) holding the Jobs rows, Licensed & Insured among them (Q2200)", () => {
-    expect(JOBS_SETTINGS_GROUPS.map((g) => g.title)).toEqual(["When you post", "When you work"]);
+  // FTU-1434 (12-03): Schedule (posted and helping jobs) moved into its own first group, "All your jobs".
+  it("three groups (All your jobs / When you post / When you work) holding the Jobs rows, Licensed & Insured among them (Q2200)", () => {
+    expect(JOBS_SETTINGS_GROUPS.map((g) => g.title)).toEqual(["All your jobs", "When you post", "When you work"]);
     expect(jobsKeys.length).toBeGreaterThan(7);
     for (const k of ["saved_helpers", "auto-tip", "str-settings", "pets", "home-history", "schedule", "availability", "credentials", "work-record"]) {
       expect(jobsKeys, k).toContain(k);

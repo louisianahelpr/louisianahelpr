@@ -69,7 +69,7 @@ describe("a guest on Declutter at desktop width gets a header in the band AppShe
       "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1",
     ]);
     expect(within(bar!).getByRole("link", { name: "Log in" })).toBeTruthy();
-    expect(within(bar!).getByRole("link", { name: "Sign up" })).toBeTruthy();
+    expect(within(bar!).getByRole("link", { name: "Join free" })).toBeTruthy();
   });
 
   it("fills exactly the band AppShell reserves (its top pad plus a 56px row = DESKTOP_BAR_H)", () => {
@@ -111,7 +111,7 @@ describe("the item's join panel does not repeat the bar at desktop width (lead 1
     const join = panel();
     expect(join).not.toHaveTextContent("Signing up is free");
     expect(within(join).getAllByRole("link").map((a) => a.textContent)).toEqual(["Make offer", "Buy now"]);
-    expect(within(join).queryByRole("link", { name: /Log in|Sign up/ })).toBeNull();
+    expect(within(join).queryByRole("link", { name: /Log in|Sign up|Join free/ })).toBeNull();
     expect(join.querySelector("[data-guest-brand]")).toBeNull();
   });
 

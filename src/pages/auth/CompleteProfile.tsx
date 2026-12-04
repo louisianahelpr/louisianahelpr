@@ -15,7 +15,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { toast } from "sonner";
 import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
 import { FieldError } from "@/components/ui/FieldError";
-import { AlertCircle, Check, Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Loader2, ShieldCheck } from "lucide-react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { CityAutocomplete } from "@/components/postjob/CityAutocomplete";
 import { cn } from "@/lib/utils";
@@ -298,16 +298,17 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
   }
 
   // Owner 11-14: Terms + 18+ only, then straight on (completeProfile/ConsentStep.tsx).
+  // Design audit area 09 M12: a muted line for a new member, not a red Delete button under Continue. FTU-0123: the full
+  // form's footer uses the same line (it had a red trash-icon button under Finish).
+  const deleteLink = (
+    <p className="text-center text-ds-13 text-muted-foreground" data-consent-delete="">
+      {t("profileGate.notForYou")}{" "}
+      <InlineTextButton onClick={deleteAccount.requestDelete} className="min-h-11 font-semibold underline underline-offset-2 text-muted-foreground hover:text-foreground">
+        {t("profileGate.deleteAccount")}
+      </InlineTextButton>
+    </p>
+  );
   if (profile && user && !consentDone) {
-    const deleteLink = (
-      // Design audit area 09 M12: a muted line for a new member, not a red Delete button under Continue.
-      <p className="text-center text-ds-13 text-muted-foreground" data-consent-delete="">
-        {t("profileGate.notForYou")}{" "}
-        <InlineTextButton onClick={deleteAccount.requestDelete} className="min-h-11 font-semibold underline underline-offset-2 text-muted-foreground hover:text-foreground">
-          {t("profileGate.deleteAccount")}
-        </InlineTextButton>
-      </p>
-    );
     // The 18+ box is also asked of an email sign-up whose sign-up never finished (no Terms and no 18+ on record:
     // complete-signup failed, so its step-1 box never reached the server). This step is the only gate before Home.
     const consentAgeBox = ageBoxShown || (!profile.accepted_terms_at && !profile.age_attested_at && !profile.date_of_birth);
@@ -568,17 +569,7 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
               {signingOut ? t("profileGate.loggingOut") : t("profileGate.signOut")}
             </Button>
 
-            {/* Same treatment as AccountBanned's, the other account-state
-                screen: a quiet ghost button, destructive-coloured. */}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={deleteAccount.requestDelete}
-              className="w-full text-destructive-ink hover:text-destructive-ink"
-            >
-              <Trash2 className="w-4 h-4 mr-1" /> {t("profileGate.deleteAccount")}
-            </Button>
+            {deleteLink}
 
             {/* The only route to a human from inside the gate: /support is on PROFILE_GATE_ALLOWED (/help is not). */}
             <p className="text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

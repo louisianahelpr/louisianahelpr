@@ -67,4 +67,5 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.giveawayStrip": "25 días de regalos en Luisiana",
   "yp.giveawayStripLine": "Mira el regalo de hoy",
   "yp.you.adminWaiting": "{count} pendientes",
+  "yp.you.addBasics": "Agregue una foto y unas palabras",
 };

@@ -18,11 +18,11 @@ export const enJobsSettings = {
   "jset.str-settings.label": "Host automation",
   "jset.str-settings.desc": "Get a cleaning job ready to post after each Airbnb / VRBO checkout",
   "jset.pets.label": "My pets",
-  "jset.pets.desc": "Pet profiles & vet notes",
+  "jset.pets.desc": "Share your pets' needs with the sitters and walkers you hire",
   "jset.home-history.label": "Home history",
-  "jset.home-history.desc": "Your home's permanent maintenance record",
+  "jset.home-history.desc": "Every job done at your home, like repairs and cleanings, in one list",
   "jset.schedule.label": "Schedule",
-  "jset.schedule.desc": "Your calendar & upcoming jobs",
+  "jset.schedule.desc": "Jobs you posted and jobs you're helping on",
   "jset.availability.label": "Availability",
   "jset.availability.desc": "Weekly hours & the available-now signal",
   "jset.instant-book.label": "Instant book",
@@ -30,12 +30,14 @@ export const enJobsSettings = {
   "jset.credentials.label": "Licenses & insurance",
   "jset.credentials.desc": "Show them for jobs that need a license",
   "jset.work-record.label": "Work record",
-  "jset.work-record.desc": "Shareable verified earnings document",
+  "jset.work-record.desc": "A record of what you've earned here, to show a landlord or lender",
   "jset.job-reminders.label": "Notifications",
   "jset.job-reminders.desc": "Choose which job reminders you get",
   // FTU-0629: the Wrapped row; its title is the screen's own (it names the year), so it is read, not typed.
   "jset.wrapped.label": TAB_TITLES.wrapped,
   "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
+  // FTU-1434: the first group, holding Schedule (it covers posted and helping jobs).
+  "jset.group.both": "All your jobs",
 } as const;
 
 addEnglish(enJobsSettings);

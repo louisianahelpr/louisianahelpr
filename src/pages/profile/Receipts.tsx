@@ -322,7 +322,8 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
               const row = (
                 <>
                   <span className="min-w-0">
-                    <span className="block text-ds-14 font-semibold truncate" style={ink}>{r.title}</span>
+                    {/* V-382: a long item name wraps to two lines before it is cut (it was cut on one line at 375). */}
+                    <span className="block text-ds-14 font-semibold line-clamp-2 break-words" style={ink} title={r.title} data-receipt-title="">{r.title}</span>
                     <span className="block text-ds-12 mt-0.5" style={quiet}>{r.ms ? moneyShortDate(new Date(r.ms), lang) : ""}{moneyNote(r.note, lang)}</span>
                   </span>
                   <span className="shrink-0 text-right">

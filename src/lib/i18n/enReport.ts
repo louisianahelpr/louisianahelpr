@@ -26,7 +26,7 @@ export const enReport = {
   "rep.pickReason": "Pick a reason first.",
   "rep.addDetail": "Add at least {n} characters of detail.",
   "rep.failed": "We couldn't send your report — please try again.",
-  "rep.signIn": "Sign in to continue.",
+  "rep.signIn": "Log in to continue.",
   "rep.copyFailed": "Couldn't copy — long-press the number to select it.",
   "rep.inQueue": "Your report is in the trust & safety queue. An admin reviews every report and decides what happens to the {noun} — and the other person is never told who reported them.",
   "rep.notice": "We'll send you a notice when we've looked into it. It quotes this case number.",

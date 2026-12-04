@@ -243,6 +243,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   comment_too_long: "Keep the review to 1,000 characters.",
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   already_reviewed: "You already reviewed this order.",
+  // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
+  review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
   // Preorders (20261108184654): the shop's settings.
   preorder_running: "This item has open preorders. You can move the ready-by date once, or change the preorder after they're done.",
   preorder_kind: "Only things you make, home-kitchen food and farm items can be preordered.",
@@ -345,6 +347,7 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
+  review_window_closed: "shb.err.reviewWindowClosed",
 } as const satisfies Record<string, MsgKey>;
 
 /**

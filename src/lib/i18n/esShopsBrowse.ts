@@ -273,4 +273,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.rev.sentPublicShop": "Ya cuenta en la calificación del comprador.",
   "shb.rev.sentWaiting": "Se muestra cuando la otra persona también deje la suya, o el {day}.",
   "shb.edit.customHint": "Los compradores piden desde la página de su tienda, y usted responde con un precio desde su pestaña Tienda.",
+  "shb.err.reviewWindowClosed": "Las reseñas de este pedido están cerradas. Se cierran 30 días después de la entrega y mientras haya un problema abierto con el pedido.",
 };

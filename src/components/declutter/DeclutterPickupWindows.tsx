@@ -28,7 +28,7 @@ import "@/lib/i18n/enDeclBuy";
  * An order (the buyer booking) or an OPEN delivery task (the Helpr accepting it: helpr_task_pickup_windows,
  * 20261028232930, the same chips and the same rule).
  */
-export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, current = null, noTimes = null, porch = false, actions = null }: {
+export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null }: {
   orderId?: string;
   taskId?: string;
   value: string | null;
@@ -43,6 +43,8 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   enabled?: boolean;
   /** AUD31-83: the seller moving their own Helpr pickup reads "Your pickup times", not "The seller's". */
   own?: boolean;
+  /** DEC-182 reviewer nit: the seller is moving a Helpr's pickup (SellerMoveHelprPickup): "message the Helpr", not the buyer. */
+  helpr?: boolean;
   /** AUD31-83: the time booked now, marked among the chips ("now"). */
   current?: string | null;
   /**
@@ -83,7 +85,9 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
     const by = q.data.latestPickupAt;
     return (
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{by ? t("dbk.noOwnTimesBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimes")}</p>
+        <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{helpr
+          ? (by ? t("dbk.noOwnTimesHelprBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimesHelpr"))
+          : (by ? t("dbk.noOwnTimesBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimes"))}</p>
         <Link to="/declutter/settings" className="inline-block text-sm font-semibold text-foreground underline underline-offset-2" data-add-pickup-times="">{t("dbk.addPickupTimes")}</Link>
         {actions}
       </div>

@@ -7,6 +7,7 @@
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       if (order.side === "seller" && (err as { message?: unknown } \| null)?.message === "invalid_slot") { |       if (false) {
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {own && !taskId && q.data?.latestPickupAt ? | {false && q.data?.latestPickupAt ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {actions}\n      </div>\n    );\n  } |         {fallback}{actions}\n      </div>\n    );\n  }
+ * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own helpr current={current} | onPick={setPick} own current={current}
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |   return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { |   return new Date(iso).toLocaleString("en-US", {
  *
  * Reviewer 12-03: a seller with none of their times open before the deadline (or none set) gets the deadline, "Add
@@ -29,7 +30,7 @@ vi.mock("@/lib/declutter/handover", () => ({
   fetchOrderPickupWindows: async () => ({ windows: st.windows, latestPickupAt: st.latest }),
   bookPickup: (...a: unknown[]) => st.book(...a),
 }));
-vi.mock("@/lib/helprTasks/api", () => ({ fetchSamePickupSlot: async () => null, fetchTaskPickupWindows: async () => null }));
+vi.mock("@/lib/helprTasks/api", () => ({ fetchSamePickupSlot: async () => null, fetchTaskPickupWindows: async () => null, moveHelprPickup: vi.fn() }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => st.toastError(m), success: vi.fn() }) }));
 vi.mock("@/components/declutter/DeclutterBookedTimeLine", () => ({
   BookedTimeLine: ({ label }: { label: string }) => <p>{label}</p>,
@@ -44,6 +45,7 @@ vi.mock("@/components/declutter/paidOrders", async (orig) => ({
 }));
 
 import { BookingPanel } from "@/components/declutter/DeclutterBookingPanel";
+import { SellerMoveHelprPickup } from "@/components/declutter/SellerMoveHelprPickup";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 import type { MyBooking } from "@/lib/declutter/handover";
 import { formatDeadline } from "@/components/declutter/DeclutterPickupWindows";
@@ -114,6 +116,17 @@ describe("DEC-182: the seller's move of a booked pickup", () => {
       expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
       unmount();
     }
+  });
+
+  it("DEC-182 reviewer nit: moving a Helpr's pickup with no own times open says to message the Helpr, not the buyer", async () => {
+    st.windows = [];
+    show(<SellerMoveHelprPickup taskId="t1" orderId="o1" who="Dana" current={booked} />);
+    fireEvent.click(screen.getByRole("button", { name: "Move pickup time" }));
+    const line = await screen.findByTestId("declutter-no-own-slots");
+    expect(line.textContent).toContain(`(${formatDeadline(st.latest!)})`);
+    expect(line.textContent).toMatch(/Add pickup times, or message the Helpr to agree on a new time\./);
+    expect(line.textContent).not.toMatch(/buyer to agree/);
+    expect(document.querySelector("[data-free-picker]")).toBeNull();
   });
 
   it("DEC-182: the deadline reads in the member's language", async () => {

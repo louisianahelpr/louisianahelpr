@@ -11,15 +11,21 @@ import { sectionByKey, type SectionKey } from "./sectionsConfig";
  * Owner, 2026-10-28, desktop /shops hard reload: "it shows a back arrow to the left of Shops then goes away once
  * settled". The gates used to hold AppPage (a sub-screen frame: back arrow + title) while the switch loaded, so the
  * desktop bar read "<- Shops" for ~400ms, then "Shops". Guard: src/test/sectionLoadingHeaderIsSettled.test.tsx.
+ *
+ * FTU-0898 (first-time user audit 12-03): no "+ Add a property" / "+ Open a shop" while the switch loads. The gate
+ * can't tell yet whether the section is open to this member, and when it's closed the button only reloaded the same
+ * "Coming soon" screen. Settled Shops starts the same way (showAdd={known}). V-482: Homes draws its tabs row on the
+ * phone too, so the phone gets the tabs bone for Homes (Shops' phone has no tabs row on Browse).
  */
 export function SectionGateFrame({ section, label }: { section: SectionKey; label: string }) {
   const { label: title } = sectionByKey(section);
   const desktop = useIsWebDesktop();
   // Phone (owner 11-08, the Vinted header): the bar's search bone; the tabs moved to "My …" under the photo.
+  const tabsBone = desktop || section === "homes";
   return (
-    <SectionScreen section={section} title={title} globalSearch={false}
+    <SectionScreen section={section} title={title} globalSearch={false} showAdd={false}
       search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
-      tabs={desktop ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : undefined}>
+      tabs={tabsBone ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : undefined}>
       <p role="status" className="sr-only">
         {label}
       </p>

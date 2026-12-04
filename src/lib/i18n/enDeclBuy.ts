@@ -445,6 +445,9 @@ export const enDeclBuy = {
   "dbk.noOwnTimes": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the buyer to agree on a new time.",
   "dbk.noOwnTimesBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the buyer to agree on a new time.",
   "dbk.addPickupTimes": "Add pickup times",
+  // DEC-182 reviewer nit: on a Helpr pickup move the person to agree a time with is the Helpr, not the buyer.
+  "dbk.noOwnTimesHelpr": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the Helpr to agree on a new time.",
+  "dbk.noOwnTimesHelprBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the Helpr to agree on a new time.",
 } as const;
 
 addEnglish(enDeclBuy);

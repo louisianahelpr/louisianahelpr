@@ -6,8 +6,8 @@
  * This keeps the spec and the app's copy in step: the pattern the spec builds for before-open must match what
  * confirmationOpensClock really prints 4 hours before the window opens, and the retired clock words stay out of it.
  *
- * @mutate src/components/job-card/confirmationOpensClock.ts |   return `Confirm opens ${day} at ${time}.`; |   return `Confirmation opens ${day} at ${time}.`;
- * @mutate e2e/journeys/time-travel.spec.ts | new RegExp(`Confirm opens ${opensDay} at 12:00\\sAM\\.`) | /4h 0m until you can confirm/
+ * @mutate src/components/job-card/confirmationOpensClock.ts | ? `Confirm opens at the start of ${day}.` | ? `Confirmation opens at the start of ${day}.`
+ * @mutate e2e/journeys/time-travel.spec.ts | new RegExp(`Confirm opens at the start of ${opensDay}\\.`) | /4h 0m until you can confirm/
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,7 +21,7 @@ const spec = blankComments(readFileSync(resolve(__dirname, "../../e2e/journeys/t
 describe("time-travel's before-open leg waits for the copy the app draws (F270)", () => {
   it("the spec builds its before-open pattern from the opening day, not the retired clock", () => {
     expect(spec).not.toContain("until you can confirm");
-    expect(spec).toContain('new RegExp(`Confirm opens ${opensDay} at 12:00\\\\sAM\\\\.`)');
+    expect(spec).toContain('new RegExp(`Confirm opens at the start of ${opensDay}\\\\.`)');
   });
 
   it("that pattern matches confirmationOpensClock 4 hours before the window, across several job dates", () => {
@@ -36,7 +36,7 @@ describe("time-travel's before-open leg waits for the copy the app draws (F270)"
         new Date(opens + 12 * 3_600_000),
       );
       // The spec's own expression, reproduced.
-      expect(row!.clock.text, date).toMatch(new RegExp(`Confirm opens ${opensDay} at 12:00\\sAM\\.`));
+      expect(row!.clock.text, date).toMatch(new RegExp(`Confirm opens at the start of ${opensDay}\\.`));
     }
   });
 });

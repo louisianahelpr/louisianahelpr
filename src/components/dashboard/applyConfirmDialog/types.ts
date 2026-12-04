@@ -24,4 +24,7 @@ export interface ApplyConfirmDialogProps {
   setApplyTimeSuggestion?: (value: ApplyTimeSuggestion | null) => void;
   /** Submits the application. */
   handleApplyConfirm: () => void;
+  /** FTU-0377: the Dashboard's swipe-to-apply mount has the feed behind it, not the job page, so the sheet names the
+   *  job in one quiet line. PageApplySheet leaves it off (the job page sits right behind its sheet). */
+  showJobTitle?: boolean;
 }

@@ -97,7 +97,7 @@ import { AMAZON_GUIDES } from "@/content/giftGuidesAmazon";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
 import { DEAL_CODES, type PickChunk } from "@/content/giftGuidePicks";
 import { GUIDES, ROWS, STORES, AMAZON_TAG, KIDS_HUB, MERGED_GUIDES, REMOVED_GUIDES, guidesIn, guideBySlug, loadAllGuidePicks, searchGuides, storeOf, unplacedGuides, STORE_ROW_MIN_PICKS, type CatalogGuide } from "@/content/giftGuideCatalog";
-import { GiftGuideView, storeLabel } from "@/pages/info/giftGuides/GiftGuideView";
+import { GiftGuideView, splitNeeds, storeLabel } from "@/pages/info/giftGuides/GiftGuideView";
 import { smsHref } from "@/pages/info/giftGuides/GiftGuideShare";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { MERGED_INTO, isFoldedStore } from "@/content/giftGuideMerges.mjs";
@@ -545,7 +545,8 @@ describe("gift guides: one guide at /gift-guides/<slug>", () => {
         // Walk 12-1 #170 (2026-12-01): a sponsor whose only link is our own /25days page is a plain (unlinked) row; it matches by name.
         const a = li.querySelector<HTMLElement>("[data-gift-title-link]")!;
         const hrefOf = (k: number) => (a.hasAttribute("data-gift-no-link") ? null : g.picks[k].href);
-        const i = [...unused].find((k) => hrefOf(k) === a.getAttribute("href") && (a.textContent ?? "").includes(g.picks[k].name));
+        const i = [...unused].find((k) => hrefOf(k) === a.getAttribute("href") && (a.textContent ?? "").includes(splitNeeds(g.picks[k].name)?.base ?? g.picks[k].name));
+        // V-517: a "(needs ...)" name is drawn as the name plus its own Needs line.
         expect(i, `${g.slug}: ${a.getAttribute("href")}`).toBeDefined();
         unused.delete(i!);
         const img = a.querySelector("img.gg-thumb");

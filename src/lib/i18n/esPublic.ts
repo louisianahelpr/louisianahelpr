@@ -95,7 +95,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.browse.searchBody": "Pruebe otra palabra, o borre la búsqueda para ver todo el trabajo disponible.",
   "pub.browse.clearSearch": "Borrar la búsqueda",
   "pub.browse.nearTitle": "No hay trabajos a menos de {n} millas de usted.",
-  "pub.browse.nearBody": "Pruebe ampliar a {next} millas, o quite el radio para ver todo el trabajo disponible en su parroquia.",
+  "pub.browse.nearBody": "Pruebe ampliar a {next} millas, o quite la distancia para ver todos los trabajos abiertos.",
   "pub.browse.clearFilters": "Quitar filtros",
   "pub.browse.searchFiltersTitle": "Ningún trabajo coincide con “{q}” y sus filtros.",
   "pub.browse.filtersTitle": "Ningún trabajo coincide con sus filtros.",

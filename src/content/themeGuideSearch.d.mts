@@ -19,6 +19,7 @@ export interface ThemeGuideFacts {
 }
 export declare const THEME_TITLE_MAX: number;
 export declare const THEME_DESCRIPTION_MAX: number;
+export declare const THEME_INTRO_LEAD: Readonly<Record<string, string>>;
 export declare const KINDS: readonly (readonly [string, RegExp, RegExp?])[];
 export declare function giftKind(name: string): string;
 export declare function themeGuideFacts(picks: readonly ThemeSearchPick[], count: number, today: string): ThemeGuideFacts;

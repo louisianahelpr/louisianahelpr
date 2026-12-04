@@ -81,7 +81,7 @@ export function EmbeddedActivityHeader({
   // Guards: src/test/jobsSearchIsAnIcon.test.tsx, src/test/searchKeepsLitChip.test.tsx.
   const searchEnd = (
     <div data-activity-search-controls="" className={`flex items-center gap-0 self-center ${searchOpen ? "ml-2 min-w-0 flex-1" : "-ml-1 shrink-0"}`}>
-      <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? "Search posted jobs" : "Search jobs you're working"} onOpenChange={setSearchOpen} fill />
+      <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? "Search posted jobs" : "Search jobs you're working on"} onOpenChange={setSearchOpen} fill />
       {searchOpen && <SearchTriggerSlot width="40px" />}
     </div>
   );
@@ -89,7 +89,7 @@ export function EmbeddedActivityHeader({
     <div className="flex flex-col gap-4">
       {/* Phone (owner 11-08, the Vinted header): the tab's search is the top bar's field. Desktop: the icon by the gear. */}
       {typeof header === "function"
-        ? header(desktop ? { end: searchEnd } : { search: <SectionSearchBar noun={tab === "posted" ? "posted jobs" : "jobs you're working"} home="/jobs" value={search} onChange={onSearch} /> })
+        ? header(desktop ? { end: searchEnd } : { search: <SectionSearchBar noun={tab === "posted" ? "posted jobs" : "jobs you're working on"} home="/jobs" value={search} onChange={onSearch} /> })
         : header}
       {/* The same row box as Browse's "N jobs" row (jobsToolbar.ts, owner 2026-10-27).
           Q2610: no chips over a tab with nothing in any bucket (the empty card says what to do); they cut off at

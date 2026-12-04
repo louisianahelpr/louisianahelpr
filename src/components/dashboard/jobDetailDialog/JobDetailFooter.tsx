@@ -138,20 +138,16 @@ export const JobDetailFooter = ({
           "your post" marker. The Dashboard apply handler also rejects
           self-applications, but hiding the button avoids the dead-end tap. */}
       {viewerUserId === job.customer_id ? (
-        <div
-          className="flex-1 rounded-ds-md h-11 sm:h-12 px-3 flex items-center justify-center gap-2 text-center"
-          style={{
-            background: "hsl(var(--bark) / 0.06)",
-            border: "0.5px solid hsl(var(--bark) / 0.18)",
-          }}
+        // FTU-0372: the poster's own job. One tap to the job page, where they manage it (a status alone led nowhere).
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 min-w-0 h-11 sm:h-12 px-3"
+          data-viewer-own-post=""
+          onClick={() => navigate(`/jobs/${encodeURIComponent(job.id)}`)}
         >
-          <span
-            className="font-sans font-semibold text-ds-14"
-            style={{ color: "hsl(var(--ink-deep))" }}
-          >
-            {wordInLang("jh.s.yourPost", "This is your post")}
-          </span>
-        </div>
+          <span>{wordInLang("jh.s.yourPostManage", "This is your post · Manage it")}</span>
+        </Button>
       ) : viewerAppPosition !== null && viewerApp && (viewerApp.status === "rejected" || viewerApp.closed_reason) ? (
         // JOB-149 (12-03): declined, expired or cancelled. A muted pill in the words the Working tab uses, never green.
         <div
@@ -172,32 +168,18 @@ export const JobDetailFooter = ({
           <span>{wordInLang("jh.s.appliedView", "Applied · View application")}</span>
         </Button>
       ) : viewerAppPosition !== null ? (
-        <div
-          className="flex-1 rounded-ds-md h-11 sm:h-12 px-3 flex items-center justify-center gap-2"
-          style={{
-            background: "hsl(var(--success-tint))",
-            border: "0.5px solid hsl(var(--success-border) / 0.35)",
-          }}
+        // FTU-0372: applied, details not loaded. Still one tap to the application, never a box that leads nowhere.
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 min-w-0 h-11 sm:h-12 px-3"
+          data-viewer-applied-link=""
+          onClick={() => navigate(`/jobs?tab=working&job=${encodeURIComponent(job.id)}&open=1`)}
         >
-          <Check
-            className="w-4 h-4 shrink-0"
-            style={{ color: "hsl(var(--success-ink))" }}
-          />
-          <span
-            className="font-sans font-semibold text-ds-14"
-            style={{ color: "hsl(var(--success-ink-deep))" }}
-          >
-            {/* NO position number. This used to read "Applied — #{n}", where n
-                came from findIndex() over a fetch of `applications` filtered to
-                this job — but RLS returns a helper exactly ONE row, their own,
-                so the index was always 0 and every helper on every job was told
-                they were #1. Proven live: the 3rd of 4 applicants on a real job
-                saw count 1. The viewer's true queue position is not derivable
-                client-side at all (the poster's applicant list is theirs alone),
-                so the honest surface is the fact of having applied. */}
-            {wordInLang("jh.s.applied", "Applied")}
-          </span>
-        </div>
+          {/* NO position number: RLS returns a helper only their own row, so a queue position was always #1. */}
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{wordInLang("jh.s.appliedView", "Applied · View application")}</span>
+        </Button>
       ) : (job.credential_tier ?? 0) > 0 && viewerTier < (job.credential_tier ?? 0) ? (
         // CREDENTIAL GATE — deliberately the SAME `h-11 sm:h-12` single row as
         // every other branch of this CTA slot (Apply / Applied / your-post).

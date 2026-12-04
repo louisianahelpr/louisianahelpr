@@ -368,7 +368,7 @@ export function BrowseTasksFeed({
             groupTitle
               ?? (filters.hasFilters
                 ? filtered.title
-                : "No jobs near you yet.")
+                : "No open jobs right now.")
           }
           body={
             narrowed

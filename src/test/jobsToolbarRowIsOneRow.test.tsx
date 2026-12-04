@@ -121,8 +121,8 @@ describe("the search opens in place, focused, and closes back into its icon", ()
     const chips = screen.getByRole("group", { name: "Filter by status" });
     const row = container.querySelector<HTMLElement>("[data-jobs-toolbar]")!;
     expect(row.contains(chips)).toBe(true);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working" })));
-    const field = screen.getByRole("searchbox", { name: "Search jobs you're working" });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working on" })));
+    const field = screen.getByRole("searchbox", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("tabs-row").contains(field), "the field opens in the tabs row, where the icon was").toBe(true);
     expect(row.contains(field), "not in the chip row").toBe(false);
     expect(document.activeElement).toBe(field);
@@ -141,10 +141,10 @@ describe("the search opens in place, focused, and closes back into its icon", ()
     const { container } = render(<MemoryRouter><Header /></MemoryRouter>);
     // No InlineListSearch toggle on a phone: the bar's own magnifier (SectionSearchBar) opens the field.
     expect(container.querySelector("[data-jobs-search]"), "no chip-row icon on a phone").toBeNull();
-    const icon = screen.getByRole("button", { name: "Search jobs you're working" });
+    const icon = screen.getByRole("button", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("top-bar").contains(icon), "the icon is the bar's").toBe(true);
     fireEvent.click(icon);
-    const field = screen.getByRole("searchbox", { name: "Search jobs you're working" });
+    const field = screen.getByRole("searchbox", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("top-bar").contains(field), "the field is the bar's").toBe(true);
     expect(container.querySelector<HTMLElement>("[data-jobs-toolbar]")!.contains(field), "not in the chip row").toBe(false);
     fireEvent.change(field, { target: { value: "mow" } });

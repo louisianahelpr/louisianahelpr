@@ -210,7 +210,12 @@ export const SEARCH_GUIDE_NAMES = { her: "Gifts for Her", him: "Gifts for Him", 
 export function searchPageSiblings(page, n = 8) {
   const same = SEARCH_PAGES.filter((p) => p.slug !== page.slug && p.guides.some((g) => page.guides.includes(g)));
   const first = same.filter((p) => p.guides.length === page.guides.length);
-  return [...new Set([...first, ...same])].slice(0, n);
+  // V-045: a mixed page (Secret Santa, stocking stuffers, Louisiana) drew on Her first, so after its few mixed siblings
+  // the list was all "for her". The rest now take turns, one from each of the page's guides (her, him, kids, ...).
+  const queues = page.guides.map((g) => same.filter((p) => !first.includes(p) && p.guides.length === 1 && p.guides[0] === g));
+  const turns = [];
+  for (let i = 0; queues.some((q) => i < q.length); i++) for (const q of queues) if (i < q.length) turns.push(q[i]);
+  return [...new Set([...first, ...turns, ...same])].slice(0, n);
 }
 
 /** A search page's head: its own keyword title (<= 60), description (<= 155) and canonical, indexed; og:title is its H1. */

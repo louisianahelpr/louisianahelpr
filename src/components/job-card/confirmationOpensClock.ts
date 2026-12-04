@@ -16,7 +16,8 @@ export function confirmOpensWords(opensMs: number, now: Date = new Date()): stri
   const far = opensMs - now.getTime() > WEEKDAY_ONLY_MS;
   const day = at.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "short", ...(far ? { month: "short", day: "numeric" } : {}) });
   const time = at.toLocaleTimeString("en-US", { timeZone: JOB_TIMEZONE, hour: "numeric", minute: "2-digit" });
-  return `Confirm opens ${day} at ${time}.`;
+  // FTU-0554: "12:00 AM" reads as noon or the end of the day to many people; the window opens at midnight.
+  return time === "12:00 AM" ? `Confirm opens at the start of ${day}.` : `Confirm opens ${day} at ${time}.`;
 }
 
 /**

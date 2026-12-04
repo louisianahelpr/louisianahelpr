@@ -154,7 +154,7 @@ describe("Q1554 — the Helpr's scheduled card: Confirm first, the rest under Mo
         expect(cardText).toMatch(/Confirm on [A-Z][a-z]{2}, the day before, that you can still do this job/);
         // F270 (owner 11-11) supersedes JA-5's "never 12:00 AM": the row under the line says the day AND time in
         // plain words ("Confirm opens Thu at 12:00 AM."), never a running "1d 10h 23m" clock.
-        expect(cardText).toMatch(/Confirm opens [A-Z][a-z]{2} at 12:00 AM\./);
+        expect(cardText).toMatch(/Confirm opens at the start of [A-Z][a-z]{2}\./);
         expect(cardText).not.toMatch(/until you can confirm|Confirmation opens in/);
         expect(cardText).not.toMatch(/Confirm you'll be at the job/);
       }

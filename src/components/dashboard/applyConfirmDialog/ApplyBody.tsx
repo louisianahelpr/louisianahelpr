@@ -98,6 +98,7 @@ export function ApplyBody({
   handleApplyConfirm,
   hideEarnings = false,
   earningsHeadline = true,
+  showJobTitle = false,
 }: Props) {
   const { online } = useOnlineStatus();
   // `helper_unknown` is excluded deliberately — see helperApplyBlockNotice.
@@ -304,7 +305,13 @@ export function ApplyBody({
       <ViolationDialog violations={pendingViolations} where="application" onOpenChange={(o) => { if (!o) setPendingViolations(null); }} />
       {!confirmApplyJob && (
         <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-          Are you sure you want to proceed?
+          {wordInLang("jh.ap.noDetails", "We couldn't load this job's details. You can still apply.")}
+        </p>
+      )}
+      {/* FTU-0377: after a swipe the feed is behind this sheet, so it says which job, as text and not a card. */}
+      {showJobTitle && confirmApplyJob && (
+        <p data-apply-job-title="" className="font-sans text-ds-13 leading-snug truncate" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+          {confirmApplyJob.title}
         </p>
       )}
 

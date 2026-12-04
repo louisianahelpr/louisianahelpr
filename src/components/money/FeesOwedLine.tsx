@@ -1,5 +1,7 @@
 import { formatUsd } from "@/components/money/MoneyNote";
-import { useFeesOwed } from "@/components/money/payoutProblems";
+import { useFeesOwed, type FeeOwed } from "@/components/money/payoutProblems";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * Board 143, fee owed: a READ-ONLY line for You → Money (lead 10-21). Each
@@ -9,12 +11,16 @@ import { useFeesOwed } from "@/components/money/payoutProblems";
  */
 export function FeesOwedLine() {
   const { data } = useFeesOwed();
+  const { t } = useLanguage();
   if (!data || data.length === 0) return null;
   const fault = data.filter((d) => d.kind === "fault");
   const seller = data.filter((d) => d.kind === "seller");
   // Where each debt is taken from (the payout runs, not this screen):
   // take_helpr_fault_fee runs in the JOB payout paths; declutter_consume_fee_debt
   // in the Declutter/Shops SALE payout paths.
+  // Fix queue 12-3 FTU-0557: a fault row names its job when we can read the title.
+  const label = (r: { label: string }, d: FeeOwed) =>
+    d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
     { label: "Card cost owed after a ruling on one of your jobs", when: "Comes out of your next job payout", items: fault },
     { label: "Amount owed from a sale that was refunded", when: "Comes out of your next sale payout", items: seller },
@@ -31,7 +37,7 @@ export function FeesOwedLine() {
           r.items.map((d) => (
             <li key={d.id} className="flex items-start justify-between gap-3 text-ds-13">
               <span className="leading-snug">
-                <span className="block text-foreground">{r.label}</span>
+                <span className="block text-foreground">{label(r, d)}</span>
                 <span className="block text-ds-12 text-muted-foreground">{r.when}</span>
               </span>
               <span className="shrink-0 font-bold tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>

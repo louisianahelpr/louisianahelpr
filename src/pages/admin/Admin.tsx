@@ -86,7 +86,7 @@ const VIEW_LABELS: Record<View, string> = {
     exceptions: "Exception queue",
     banreview: "Ban review",
     stalled: "Stuck Jobs",
-    shops: "Shops orders",
+    shops: "Shops",
     growth: "Growth links",
     declutter: "Declutter",
     previews: "Stage previews",

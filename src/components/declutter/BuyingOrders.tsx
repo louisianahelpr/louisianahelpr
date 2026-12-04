@@ -22,6 +22,7 @@ import { fetchSellerDeliveryBooking, slotLabel, type SellerDeliveryBooking } fro
 import { fetchTaskView, type TaskView } from "@/lib/helprTasks/api";
 import { fetchMyShipTracking, shipByWords, shipTrackingKey, trackingStatusWords, type ShipTracking } from "@/lib/declutter/shipOrder";
 import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
+import { deliveryHeadStep } from "@/lib/declutter/deliveryHeadStep";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -39,7 +40,11 @@ import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
+import { buyerPaidOrders, endedLines, finishesByItself, openCheckouts } from "./buyingCart";
 import { ORDER_BUCKETS, OrderSteps, gotItOpen, orderBucket, orderStepAt, orderWaitsOnYou, type OrderBucket, type OrderFacts, type OrderHandover } from "./OrderSteps";
+
+// The tracker's pure cart reads and finishesByItself (DEC-165) live in ./buyingCart (split out 12-03, size ratchet).
+export { finishesByItself };
 
 /** One paid order on the buyer's side, as the tracker files it. */
 export type BuyerOrderView = {
@@ -122,34 +127,6 @@ export function buyerOrderFacts(
       return { ...base, booked: !!rows.slotStart, pickedUp: !!h?.confirmed_at,
         sellerConfirmed: !!h?.seller_confirmed_at && !h?.confirmed_at, gotItOpen: gotItOpen(rows.slotStart, now) };
   }
-}
-
-/** The instant a Louisiana calendar day ("2026-12-04") ends: midnight Central at the start of the next day. */
-function centralDayEnd(day: string): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!m) return null;
-  for (const offset of [6, 5]) {
-    const at = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1, offset);
-    const hour = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(new Date(at));
-    if (Number(hour) === 0) return at;
-  }
-  return null;
-}
-
-/**
- * DEC-165: when a paid pickup finishes by itself (declutter_handover_sweep, 20261117041858): 24 hours after the later of
- * the pickup time (declutter_pickup_anchor: a porch day's end, else the booked start) and the seller's tap (door,
- * meetup: seller_confirmed_at) or porch photo (set_out_at). Null when the sweep would not finish it on its own yet.
- */
-export function finishesByItself(handover: string | null, slotStart: string | null, pickupDay: string | null,
-  row: { set_out_at?: string | null; seller_confirmed_at?: string | null; confirmed_at?: string | null } | null | undefined): string | null {
-  if (!row || row.confirmed_at || !slotStart) return null;
-  const mark = handover === "porch" ? row.set_out_at : handover === "pickup_home" || handover === "meetup" ? row.seller_confirmed_at : null;
-  if (!mark) return null;
-  const anchor = pickupDay ? centralDayEnd(pickupDay) : Date.parse(slotStart);
-  const markMs = Date.parse(mark);
-  if (anchor == null || Number.isNaN(anchor) || Number.isNaN(markMs)) return null;
-  return new Date(Math.max(anchor, markMs) + 24 * 3_600_000).toISOString();
 }
 
 /**
@@ -310,32 +287,6 @@ const porchDayLower = (day: string) => porchDayWords(day).replace(/^(Today|Tomor
 // Area 05 #15: the same date style as every other line on the card (orderWhen, Central).
 const whenWords = (iso: string) => orderWhen(iso);
 
-/** The buyer's paid orders in cart order (the same order, and so the same bookings key, as PaidOrdersSection). */
-function buyerPaidOrders(cart: CartLine[]) {
-  const by = new Map<string, { orderId: string; handover: string | null; status: string | null; lines: CartLine[]; taskId: string | null }>();
-  for (const l of cart) {
-    if (l.my_side !== "buyer" || l.status !== "paid" || !l.order_id) continue;
-    const o = by.get(l.order_id) ?? { orderId: l.order_id, handover: l.handover, status: l.order_status, lines: [], taskId: l.delivery_task_id ?? null };
-    o.lines.push(l);
-    by.set(l.order_id, o);
-  }
-  return [...by.values()];
-}
-
-/** A checkout still waiting in the cart (one per seller, CartView's own rule: inside its hold). */
-function openCheckouts(cart: CartLine[], now: number): number {
-  return new Set(cart.filter((l) => l.my_side === "buyer" && l.status === "in_cart" && new Date(l.checkout_by).getTime() > now).map((l) => l.seller_id)).size;
-}
-
-/**
- * Cart lines that ended in the last 30 days (the cart's own window): the checkout ran out or the seller called it off
- * before paying, OR an order closed after it was paid or claimed (declutter_close_paid_order: a no-show, a problem
- * decided, a seller backing out sets its lines to missed / cancelled_by_seller and the order to refunded).
- */
-function endedLines(cart: CartLine[]): CartLine[] {
-  return cart.filter((l) => l.my_side === "buyer" && (l.status === "missed" || l.status === "cancelled_by_seller"));
-}
-
 export type BuyingTracker = {
   /** Null until the cart has answered. */
   ready: boolean;
@@ -471,6 +422,9 @@ export function useBuyingTracker(): BuyingTracker {
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
+    // FTU-1163: a Helpr delivery under way says in the head what only its panel used to say.
+    const headDetail = o.handover === "delivery" && !facts.cancelled && !noShow && !facts.problem && !facts.done ? deliveryHeadStep(task) : null, shown = views.get(o.orderId);
+    if (headDetail && shown) shown.next = headDetail;
   }
   const checkouts = openCheckouts(lines, Date.now());
   counts.needs_you = homeRows.length;
@@ -551,6 +505,8 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
+      {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
+      {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>

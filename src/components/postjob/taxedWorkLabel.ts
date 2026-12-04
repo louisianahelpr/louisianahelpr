@@ -1,4 +1,7 @@
 import { TAXABLE_CATEGORIES } from "@/lib/salesTax";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 
 /** The poster's Q2083 answer as the work it names (jobs.tax_kind; item_repair reads "Fixing an item"). */
 const TAXED_KIND_WORK: Record<string, string> = {
@@ -26,4 +29,19 @@ export function taxedWork(category: string, categoryLabel: string, taxKind: stri
     kind: byCategory ? null : taxKind && Object.prototype.hasOwnProperty.call(TAXED_KIND_WORK, taxKind) ? taxKind : "item_repair",
     work: byCategory ? categoryLabel : TAXED_KIND_WORK[taxKind ?? ""] ?? "Fixing an item",
   };
+}
+
+/**
+ * JOB-094 (audit 12-03): the checkout tax note's words, as dictionary words so a Spanish reader gets them in Spanish:
+ * what is taxed (the budget, the urgent bonus, the service fee, at `amount`, the SAME taxed amount the quote is asked
+ * for), the ZIP-pending note's subject, and the taxed work's name. Moved from CheckoutStep (size ratchet) 2026-12-03.
+ */
+export function taxNoteWords(taxed: ReturnType<typeof taxedWork>, category: string, taxedUrgent: number, taxedFee: number,
+  feeShown: boolean, amount: string) {
+  const taxedWhat = t(taxedUrgent > 0
+    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
+    : (feeShown ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount });
+  const taxedSubject = t(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
+  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
+  return { taxedWhat, taxedSubject, taxedWorkWords };
 }

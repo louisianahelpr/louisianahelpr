@@ -4,7 +4,7 @@
  * time": the seller's own pickup chips, then "Move to this time" calls helpr_task_seller_move_pickup
  * (20261031095846; PGlite: src/test/pglite/helprTaskSellerMovePickup.pglite.mjs). Once handed over, no move.
  *
- * @mutate src/components/declutter/SellerHandedOver.tsx |       <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />\n |
+ * @mutate src/components/declutter/SellerHandedOver.tsx |       {moveHere && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />}\n |
  * AUD31-83: the seller reads "Your pickup times" (own) and the booked time is marked among the chips (current).
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own current={current} | onPick={setPick} current={current}
  * @mutate src/components/declutter/SellerHandedOver.tsx | who={who} current={pickupAt} /> | who={who} />

@@ -34,15 +34,27 @@ export function useProfileTabNav() {
     if (tab === "landing") { cameFromLanding.current = true; returnTo.current = null; }
   }, [tab]);
   const openFromSettings = useCallback((key: string) => { returnTo.current = "settings"; setTab(key as Tab); }, []);
+  /**
+   * FTU-0591: the history entries this visit made, oldest first; the last one is the screen showing now. In-app Back
+   * used to SET the parent tab, which pushed it again (You > Settings > Security > Back left
+   * [/profile, settings, security, settings], so the next system Back reopened Security) or replaced it with the
+   * landing (leaving a dead /profile entry). When the parent is the entry right under this one, Back now pops it.
+   */
+  const entries = useRef<Tab[]>([initialTab]);
+  const backTo = useCallback((target: Tab) => {
+    const e = entries.current;
+    if (e.length >= 2 && e[e.length - 1] === tab && e[e.length - 2] === target) navigate(-1);
+    else setTab(target);
+  }, [navigate, tab]);
   const backFromTab = useCallback(() => {
-    if (returnTo.current) { const parent = returnTo.current; returnTo.current = null; setTab(parent); return; }
+    if (returnTo.current) { const parent = returnTo.current; returnTo.current = null; backTo(parent); return; }
     if (cameFromLanding.current) {
-      setTab("landing");
+      backTo("landing");
       return;
     }
     if (hasInAppHistory()) navigate(-1);
     else setTab("landing");
-  }, [navigate]);
+  }, [navigate, backTo]);
 
   // One title per tab. Every one of the 18 tabs used to report the same
   // "My Profile — Helpr", so browser history, bookmarks and the tab bar could
@@ -71,6 +83,9 @@ export function useProfileTabNav() {
   useEffect(() => {
     const current = resolveTab(searchParams.get("tab"));
     if (current === tab) return;
+    const e = entries.current;
+    if (tab === "landing") e[e.length - 1] = tab;
+    else e.push(tab);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -87,6 +102,11 @@ export function useProfileTabNav() {
   // Mirror URL → state when back/forward (or a deep link) changes the tab param.
   useEffect(() => {
     const urlTab = resolveTab(searchParams.get("tab"));
+    // FTU-0591: a Back (in-app or the system's) moved to an earlier entry; forget the ones after it.
+    const e = entries.current;
+    const at = e.lastIndexOf(urlTab);
+    if (at >= 0) e.length = at + 1;
+    else e.push(urlTab);
     setTab((prev) => (prev === urlTab ? prev : urlTab));
   }, [searchParams]);
 

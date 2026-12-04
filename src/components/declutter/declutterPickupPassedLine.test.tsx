@@ -3,9 +3,9 @@
  * time had passed, and with the buyer's no-show report open. It now says what to do: answer the report by its
  * deadline, or tap one of the two buttons the card shows from that moment (Picked up / They didn't show).
  *
- * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const reportedBy = waitingSeller ? h.data?.no_show_answer_by ?? null : null; |   const reportedBy = null as string \| null;
- * @mutate src/components/declutter/DeclutterPorchHandover.tsx | pickupTimeOver({ slot_start: slot, pickup_day: day }) ? { who: "info", text: t("dsl.nx.pickupPassed") } | false ? { who: "info", text: t("dsl.nx.pickupPassed") }
- * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const waitingSeller = side === "seller" && at === 1 && handover !== "porch" && !done; |   const waitingSeller = at === 1 && handover !== "porch" && !done;
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const reportedBy = row?.no_show_answer_by ?? null; |   const reportedBy = null as string \| null;
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx | if (!row?.no_show_reported_at && pickupTimeOver(booking)) return | if (false) return
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const waitingSeller = o.side === "seller" && o.at === 1 && o.handover !== "porch" && !o.done; |   const waitingSeller = o.at === 1 && o.handover !== "porch" && !o.done;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

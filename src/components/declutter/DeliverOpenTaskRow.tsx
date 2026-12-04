@@ -1,0 +1,195 @@
+/**
+ * The Deliver tab's open-delivery card (OpenTaskRow) and the pickup time kept across the ID check (FTU-0754), split out
+ * of DeclutterDeliveryViews to keep it under the component size threshold.
+ */
+import { Button } from "@/components/ui/button";
+import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
+import { useEffect, useState } from "react";
+import { RouteSuggestions } from "./RouteSuggestions";
+import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
+import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { TaskPickupTime } from "./DeclutterPickupWindows";
+import { invalidateTasks } from "./useTaskSteps";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { formatPrice } from "@/lib/declutter/distance";
+import { t as tl } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
+import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
+import { acceptTask, idSheetOpened, type OpenTask, type TaskSize } from "@/lib/helprTasks/api";
+
+export const SIZE_WORDS: Record<TaskSize, string> = {
+  small: "Small (fits in a car)",
+  large: "Large (needs a truck)",
+  xl: "Extra large (truck and two people)",
+};
+
+const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/**
+ * One open delivery a Helpr can take (board 50, spec §9.14): what it is, the
+ * pickup -> drop-off route as AREAS only, what is being carried, the take-home
+ * after the Helpr fee, then a pickup time inside the seller's times and
+ * "Accept delivery". Every figure is the task row's (helpr_tasks_open_near).
+ */
+export function OpenTaskRow({ t }: { t: OpenTask }) {
+  const qc = useQueryClient();
+  const { user } = useCurrentUser();
+  // Q2416 (owner 2026-10-27): taking a delivery needs no payout account; right after it, a Helpr
+  // without one is asked to set it up, the same prompt as a hired Helpr (pay held until then).
+  const hiredPayout = useHiredPayoutPrompt();
+  // The seller's pickup times as day + time chips (TaskPickupTime, 20261028232930).
+  // FTU-0754: a time picked before the ID sheet comes back after it (the web leaves for Stripe and reloads).
+  const [restored] = useState(() => readPendingPick(t.task_id));
+  const [chosen, setChosen] = useState<string | null>(restored);
+  // FTU-1272: the chips fold behind one button, and their reads start only when it is opened.
+  const [picking, setPicking] = useState(restored !== null);
+  const [showWay, setShowWay] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const take = useMutation({
+    mutationFn: (iso: string) => acceptTask(t.task_id, iso),
+    onSuccess: () => {
+      // Audit 1c D3-8: the task is no longer open, so its pickup-times read would answer task_not_found (a 500).
+      setTaken(true);
+      qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] });
+      toast.success("Delivery accepted. The seller and the buyer are told your pickup time.", {
+        // FTU-1273: the next step (the pickup photo) is on the route, so See it goes there.
+        action: { label: "See it", onClick: () => (document.querySelector('[aria-label="Your route"]') ?? document.querySelector("[data-your-deliveries]"))?.scrollIntoView({ block: "start" }) },
+      });
+      setChosen(null);
+      // FTU-0754: a time kept from before the ID check is spent once the delivery is taken.
+      clearPendingPick();
+      invalidateTasks(qc);
+      if (user?.id) void hiredPayout.offer(user.id);
+    },
+    onError: (err, iso) => {
+      // FTU-0754 / FTU-0975 / FTU-1295: the ID sheet is open and explains it; no red toast on top of it.
+      if (idSheetOpened(err)) {
+        savePendingPick(t.task_id, iso);
+        return;
+      }
+      toast.error(declutterErrorMessage(err));
+    },
+  });
+  const miles = (n: number) => `about ${n} ${n === 1 ? "mile" : "miles"}`;
+  return (
+    <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
+      <div className="space-y-1">
+        <p className="text-ds-12 font-semibold text-primary">Helpr delivery</p>
+        <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
+        <p className="text-ds-13 text-muted-foreground">Pick up by {when(t.latest_pickup_at)}</p>
+      </div>
+      <ol className="space-y-3" aria-label="Route">
+        <li className="relative flex gap-3">
+          <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-primary" />
+          <span aria-hidden className="absolute left-[5px] top-5 h-[calc(100%+0.25rem)] w-0.5 bg-border" />
+          <div className="min-w-0">
+            <p className="text-ds-15 font-semibold">Pick up in {t.pickup_area}</p>
+            <p className="text-ds-13 text-muted-foreground">
+              From the seller{t.miles_to_pickup !== null ? ` · ${miles(t.miles_to_pickup)} from you` : ""}
+            </p>
+          </div>
+        </li>
+        <li className="flex gap-3">
+          <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full bg-primary" />
+          <div className="min-w-0">
+            <p className="text-ds-15 font-semibold">Drop off near {t.dropoff_area}</p>
+            <p className="text-ds-13 text-muted-foreground">To the buyer · {miles(t.trip_miles)}</p>
+          </div>
+        </li>
+      </ol>
+      <div className="space-y-0.5">
+        <p className="text-ds-13 font-semibold">What you're carrying</p>
+        <p className="text-ds-13 text-muted-foreground">{SIZE_WORDS[t.size]}</p>
+      </div>
+      <div className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.08)] p-3 space-y-1">
+        {/* Owner 11-01 (lead): no "You take home" label, the figure alone; a screen reader hears "Your pay". */}
+        <p className="flex items-baseline justify-end gap-3" data-delivery-take-home="">
+          <span className="sr-only">Your pay</span>
+          <span className="text-ds-22 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(t.take_home_cents)}</span>
+        </p>
+        <p className="text-ds-12 text-muted-foreground">
+          Paid when the buyer confirms it arrived, or 24 hours after you leave it. Take a photo at the pickup and at the drop-off.
+        </p>
+      </div>
+      <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p>
+      {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}
+      {restored !== null && <RestoredPickNote />}
+      {picking ? (
+        <div className="space-y-2">
+          <p className="block text-ds-13 font-semibold">Pickup time</p>
+          {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
+          <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
+            <Button type="button" variant="primary" size="md" className="w-full" disabled={take.isPending || !chosen}
+              onClick={() => { if (chosen) take.mutate(chosen); }}>
+              Accept delivery
+            </Button>
+            {!chosen && <p className="text-ds-12 text-muted-foreground" data-pick-time-first="">{tl("ddv.q4.pickFirst")}</p>}
+          </>} />
+        </div>
+      ) : (
+        <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setPicking(true)} data-choose-pickup-time="">
+          {tl("ddv.q4.chooseTime")}
+        </Button>
+      )}
+      {/* "On your way" (owner 2026-10-27): other open deliveries that add little to this one. */}
+      <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current text-[color:inherit]" aria-expanded={showWay} onClick={() => setShowWay((v) => !v)}>
+        {showWay ? "Hide deliveries on the way" : "Deliveries on the way"}
+      </Button>
+      {showWay && <RouteSuggestions withTaskId={t.task_id} />}
+      {hiredPayout.open && <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+    </li>
+  );
+}
+
+/**
+ * FTU-0754: the pickup time a Helpr picked when taking a delivery opened the ID sheet. On the web Stripe's page
+ * reloads the app, so it is kept for this tab only (sessionStorage) and put back on that delivery's card.
+ */
+const PENDING_PICK_KEY = "lh-deliver-pending-pick";
+
+function savePendingPick(taskId: string, iso: string): void {
+  try {
+    sessionStorage.setItem(PENDING_PICK_KEY, JSON.stringify({ taskId, iso }));
+  } catch {
+    // Storage off (private mode): the Helpr picks the time again, as before.
+  }
+}
+
+function readPendingPick(taskId: string): string | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_PICK_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { taskId?: unknown; iso?: unknown };
+    return v.taskId === taskId && typeof v.iso === "string" ? v.iso : null;
+  } catch {
+    // Unreadable entry: no time to put back.
+    return null;
+  }
+}
+
+function clearPendingPick(): void {
+  try {
+    sessionStorage.removeItem(PENDING_PICK_KEY);
+  } catch {
+    // Storage off: nothing was kept.
+  }
+}
+
+/**
+ * FTU-0754: back from the ID sheet with a time still kept. Says "You're verified" only when the identity status read
+ * (useMyIdentityProfile, the profile's idv_status the ID sheet itself reads) says verified; then the kept time is
+ * spent. Anything else (closed the sheet, still checking, unreadable) keeps the time and says nothing.
+ */
+function RestoredPickNote() {
+  const me = useMyIdentityProfile();
+  const verified = !!me && identityView(me.idv_status) === "verified";
+  useEffect(() => {
+    if (!verified) return;
+    clearPendingPick();
+    toast(tl("ddv.q4.verifiedTap"));
+  }, [verified]);
+  return null;
+}

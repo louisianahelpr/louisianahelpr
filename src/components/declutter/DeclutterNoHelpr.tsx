@@ -56,7 +56,8 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
 }
 
 /** The seller's "The Helpr didn't come", 15 minutes after the booked pickup time, and where it stands after. */
-export function HelprNoShowReportButton({ orderId, taskId, slotStart, who }: { orderId: string; taskId: string; slotStart: string; who: string }) {
+/** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
+export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet = false }: { orderId: string; taskId: string; slotStart: string; who: string; quiet?: boolean }) {
   const qc = useQueryClient();
   const report = useQuery({ queryKey: ["helpr-tasks", "no-show", taskId], queryFn: () => fetchHelprNoShowReport(taskId) });
   const [asking, setAsking] = useState(false);
@@ -70,7 +71,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who }: { o
   const r = report.data;
   if (r) {
     return (
-      <p role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" data-helpr-no-show-told="">
+      <p role="status" className="basis-full rounded-xl border border-border px-3 py-2 text-ds-13" data-helpr-no-show-told="">
         {r.answered_at
           ? `${who} answered your report. Louisiana Helpr looks at both sides. The buyer's money stays held until then.`
           : r.settled_at
@@ -82,7 +83,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who }: { o
   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
   return (
     <div>
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={send.isPending} onClick={() => setAsking(true)}>
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={send.isPending} onClick={() => setAsking(true)}>
         The Helpr didn't come
       </Button>
       <ConfirmSheet open={asking} title="The Helpr didn't come?" confirmLabel="Tell them" pending={send.isPending}

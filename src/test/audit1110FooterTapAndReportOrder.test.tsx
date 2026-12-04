@@ -8,6 +8,10 @@
  *         Spam or scam, then the rest.
  *
  * @mutate src/components/Footer.tsx | const FOOTER_LINK = "link-standard inline-flex items-center min-h-11 lg:[@media(pointer:fine)]:min-h-8"; | const FOOTER_LINK = "link-standard inline-flex items-center min-h-6 [@media(pointer:coarse)]:min-h-11 lg:[@media(pointer:fine)]:min-h-8";
+ * Social pages (owner 12-03, slice L2): a shop's report list gains "Bad or unsafe link" (a fake, unsafe or not-theirs
+ * Instagram, Facebook or TikTok link), just above Something else; shop items and chats don't carry it.
+ *
+ * @mutate src/components/reportDialog/reportReasons.ts |     { label: "Bad or unsafe link" },\n | \n
  * @mutate src/components/reportDialog/reportReasons.ts | { label: "Payment requested off Helpr" },\n    { label: "Harassment or abuse" },\n    { label: "Spam or scam" },\n    { label: "Fake profile or impersonation" }, | { label: "Fake profile or impersonation" },\n    { label: "Payment requested off Helpr" },\n    { label: "Harassment or abuse" },\n    { label: "Spam or scam" },
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -42,5 +46,21 @@ describe("F430: a person's report reasons lead with the common ones", () => {
     expect(labels).toHaveLength(7);
     expect(labels[labels.length - 1]).toBe("Something else");
     expect(new Set(labels).size).toBe(7);
+  });
+});
+
+describe("Social pages: a shop's report reasons include a bad or unsafe link", () => {
+  it("orders the shop list with Bad or unsafe link just above Something else, on shops only", () => {
+    expect(REASONS.shop.map((r) => r.label)).toEqual([
+      "Scam or fake shop",
+      "Sells something not allowed",
+      "Offensive",
+      "Shares contact info",
+      "Bad or unsafe link",
+      "Something else",
+    ]);
+    for (const type of ["shop_item", "shop_talk_message", "shop_review"] as const) {
+      expect(REASONS[type].map((r) => r.label), type).not.toContain("Bad or unsafe link");
+    }
   });
 });

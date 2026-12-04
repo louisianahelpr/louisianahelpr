@@ -360,26 +360,28 @@ const AdminNavGroup = () => {
         onClick={toggleAdminOpen}
         aria-expanded={adminOpen}
         aria-controls="side-panel-admin-sections"
-        className="min-h-11 group relative flex w-full items-center gap-3 rounded-ds-md px-3 py-2.5 text-left transition-colors"
+        // FTU-0185: same row shape and tint as the member rows above it.
+        className="min-h-11 group relative flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-left transition-colors"
         style={{
-          background: adminActive ? "hsl(var(--bark) / 0.08)" : "transparent",
+          background: adminActive ? "hsl(var(--bark) / 0.10)" : "transparent",
           color: adminActive ? "hsl(var(--bark))" : "hsl(var(--ink-deep))",
         }}
       >
         <span className="relative inline-flex">
           <ShieldAlert className="h-5 w-5" />
-          {adminTotal > 0 && (
-            <span
-              data-admin-total-badge={adminTotal}
-              aria-hidden="true"
-              className="absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-ds-10 font-bold"
-              style={{ background: "hsl(var(--alert))", color: "#fff" }}
-            >
-              {adminTotal > 9 ? "9+" : adminTotal}
-            </span>
-          )}
         </span>
-        <span className="flex-1 text-ds-14 font-semibold">Admin</span>
+        <span className="flex-1 font-sans text-ds-15" style={{ fontWeight: adminActive ? 700 : 500 }}>Admin</span>
+        {/* FTU-0185 / FTU-1664: the total sits at the row end with the shared 99+ cap, like the member rows. */}
+        {adminTotal > 0 && (
+          <span
+            data-admin-total-badge={adminTotal}
+            aria-hidden="true"
+            className="ml-auto flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-ds-12 font-bold"
+            style={{ background: "hsl(var(--alert))", color: "#fff" }}
+          >
+            {formatUnreadBadge(adminTotal)}
+          </span>
+        )}
         {adminTotal > 0 && <span className="sr-only">{`${adminTotal} waiting`}</span>}
         <ChevronDown
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${adminOpen ? "rotate-180" : ""}`}
@@ -428,17 +430,21 @@ const AdminNavGroup = () => {
                         {(() => {
                           const n = adminRowBadge(id);
                           if (!n) return null;
+                          // FTU-1664: work waiting on a person is red; a "new since you looked" count keeps the
+                          // quieter primary, as the phone rail does (Admin.tsx getBadgeColor).
+                          const queue = (ADMIN_QUEUE_IDS as readonly string[]).includes(id);
                           return (
                             <>
                               <span
                                 data-admin-badge={id}
-                                className="ml-auto flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full px-1 text-ds-10 font-bold"
-                                style={{ background: "hsl(var(--alert))", color: "#fff" }}
+                                data-admin-badge-tone={queue ? "alert" : "primary"}
+                                className={`ml-auto flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full px-1 text-ds-10 font-bold${queue ? "" : " bg-primary text-primary-foreground"}`}
+                                style={queue ? { background: "hsl(var(--alert))", color: "#fff" } : undefined}
                                 aria-hidden="true"
                               >
-                                {n > 99 ? "99+" : n}
+                                {formatUnreadBadge(n)}
                               </span>
-                              <span className="sr-only">{`${n} ${(ADMIN_QUEUE_IDS as readonly string[]).includes(id) ? "waiting" : "new"}`}</span>
+                              <span className="sr-only">{`${n} ${queue ? "waiting" : "new"}`}</span>
                             </>
                           );
                         })()}

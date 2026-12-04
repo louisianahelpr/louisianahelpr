@@ -56,12 +56,19 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
+  // second INSERT with the same '/jobs/<id>' link.
+  "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",
   // Jobs audit 11-08 #1 (lead money review): a poster's block on a started single job no longer settles it; the admins get
   // a new "Block on a started job" alert linking '/admin?view=jobs&job=<id>' (the crew branch already wrote that link).
   "20261108200000_poster_cancel_refused_once_work_started.sql::block_user_and_settle",
   // Q2076: the poster's failed-bank-payment cancel notice links to the Repost prefill of the cancelled job,
   // '/post-job?rebook=<id>', instead of a blank '/post-job' (a 'failed' job is hidden from My Posts).
   "20261103010231_failed_bank_cancel_reposts_the_job.sql::cancel_job_after_failed_bank_payment",
+  // JOB-499 (fix queue 12-03 Q1-09): the failed-bank cancel also tells each hired-but-unconfirmed crew member, an
+  // unconfirmed single Helpr and a pending offeree ("This job was cancelled; nothing is owed."), on the same
+  // '/jobs?job=<id>' link the confirmed Helprs' notice already uses. Nothing gone, one notice added.
+  "20261203202032_failed_bank_cancel_tells_unaccepted.sql::cancel_job_after_failed_bank_payment",
   // Q2606 (lead PASS 11-02): when the poster proposed the new day, the Helpr's answer now notifies the POSTER, on the
   // poster's link '/posts?job=<id>' (the same rule as propose_job_continue_day's CASE); the Helpr's '/jobs?job=' stays.
   "20261102102402_poster_continue_day_goes_to_the_helpr.sql::answer_job_continue_day",

@@ -15,7 +15,10 @@ import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt"
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { acceptTask, fetchRouteSuggestions, type RouteSuggestion } from "@/lib/helprTasks/api";
+import { acceptTask, fetchRouteSuggestions, idSheetOpened, type RouteSuggestion } from "@/lib/helprTasks/api";
+import { ErrorState } from "@/components/ui/ErrorState";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 import { invalidateTasks } from "./useTaskSteps";
 import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
 
@@ -33,7 +36,8 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
       onTaken();
       if (user?.id) void hiredPayout.offer(user.id);
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    // FTU-0975: the ID sheet is open and explains it; no red toast on top of it.
+    onError: (err) => { if (!idSheetOpened(err)) toast.error(declutterErrorMessage(err)); },
   });
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2">
@@ -68,17 +72,23 @@ export function RouteSuggestions({ withTaskId }: { withTaskId?: string }) {
   });
   if (q.isError) {
     console.warn("[route suggestions]", q.error);
-    return null;
+    // DEC-205: opened from an open delivery's "Deliveries on the way", a failed read says so, with Retry.
+    return withTaskId
+      ? <ErrorState variant="inline" title={t("ddv.q4.waysErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />
+      : null;
   }
   const data = q.data;
-  if (!data) return null;
+  if (!data) return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status">{t("ddv.q4.waysChecking")}</p> : null;
   if (data.reason === "too_many_taken" && !withTaskId) {
     return <p className="text-ds-13 text-muted-foreground">Pick up one of your deliveries to see more on your way.</p>;
   }
   if (data.reason === "too_many_releases") {
     return <p className="text-ds-13 text-muted-foreground">You backed out of 3 deliveries this week. You can take new ones again in a few days.</p>;
   }
-  if (data.suggestions.length === 0) return null;
+  // DEC-205: the toggle the Helpr pressed always answers, even when nothing is on the way.
+  if (data.suggestions.length === 0) {
+    return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">{t("ddv.q4.waysNone")}</p> : null;
+  }
   return (
     <section className="space-y-2" aria-label="On your way">
       <h3 className="text-ds-15 font-semibold">On your way</h3>

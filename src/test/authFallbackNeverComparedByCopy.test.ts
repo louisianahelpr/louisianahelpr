@@ -30,7 +30,7 @@ describe("auth errors are recognised by null, never by comparing copy (OA-010)",
     const hits = files.flatMap((f) =>
       readFileSync(f, "utf8")
         .split("\n")
-        .map((l, i) => (/[!=]==?\s*["'`]Couldn.t sign you in/.test(l) ? `${f}:${i + 1}` : null))
+        .map((l, i) => (/[!=]==?\s*["'`]Couldn.t (sign|log) you in/.test(l) ? `${f}:${i + 1}` : null))
         .filter(Boolean),
     );
     expect(hits).toEqual([]);

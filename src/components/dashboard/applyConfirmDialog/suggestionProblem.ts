@@ -11,7 +11,7 @@ export function platformNowHHMM(at: Date = new Date()): string {
 }
 
 /** Hiring at a suggested time refuses one less than 2 hours away (suggestion_too_soon, 20261023134752). */
-export const SUGGESTION_LEAD_MINUTES = 120;
+const SUGGESTION_LEAD_MINUTES = 120;
 
 export type SuggestionProblem = "same_as_job" | "too_soon";
 

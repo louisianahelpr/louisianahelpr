@@ -307,9 +307,9 @@ describe("fix queue 12-03 Q1-04", () => {
       ] }, error: null } : { data: null, error: null }));
     wrap(<AdminShopsOrders />);
     const note = await screen.findByTestId("admin-shops-payout-gave-up");
-    expect(note.textContent).toBe("Stopped after 12 tries. Pay it in Stripe, then mark it settled in Payouts held for review.");
-    expect(screen.getByRole("link", { name: "Payouts held for review" }).getAttribute("href")).toBe("/admin?view=payouts");
+    expect(note.textContent).toBe("Stopped after 12 tries. Pay it in Stripe, then mark it settled in Payout batches > Held for review.");
+    expect(screen.getByRole("link", { name: "Payout batches > Held for review" }).getAttribute("href")).toBe("/admin?view=payouts#held-for-review");
     expect(screen.getAllByTestId("admin-shops-payout-gave-up")).toHaveLength(1);
-    expect(screen.getByText(/Retried every 10 minutes for up to 12 tries\. After that, settle it in Payouts held for review\./)).toBeTruthy();
+    expect(screen.getByText(/We try again every 10 minutes.*After 12 tries, settle it in Payout batches > Held for review\./)).toBeTruthy();
   });
 });

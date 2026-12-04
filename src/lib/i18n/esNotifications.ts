@@ -23,4 +23,6 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.fold.moreUnread": "{n} más de este trabajo ({unread} sin leer)",
   "notif.toastNew": "Notificación nueva",
   "notif.view": "Ver",
+  "notif.postAgain": "Publicar de nuevo",
+  "notif.settings": "Ajustes de notificaciones",
 };

@@ -80,6 +80,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_activity_on_job: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_shop_order: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   shop_items_tell_followers: "alerts", // L92 follow alerts (20261112070000): a seed item or seed shop never tells a follower
+  admin_list_category_suggestions: "tags", // SHO-451 (20261203210504): returns is_seed = is_test_subject(suggester) so the owner's card drops test rows; admin-only, gates no money
   admin_booking_sources: "hides", // B66 Book me (20261030013347): a test Helpr or test poster never counts in the admin tally
   declutter_item_sold_visible: "hides", // F061 (20261109194234): a test item's sold card is never shown publicly (seed_hidden_in_discovery)
   get_helprs_near_me: "hides", // Q2008 (20261104062747): a test member is never shown in Helprs near you (seed_hidden_in_discovery)
@@ -181,6 +182,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   declutter_answer_no_show: "alerts", // 20261031004529: a test sale's answer reaches no admin; the answer itself still works
   declutter_helpr_answer_no_show: "alerts", // 20261031134217 (soldstates-5): a test sale's or test Helpr's answer reaches no admin; the answer itself still works
+  declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert
   declutter_handover_sweep: "alerts", // 20261031004529: a test sale gets no nudge and no 60-day problem; 20261117041858: no step reads a seed order, so it logs no defect about one
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
@@ -286,6 +288,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   purge_old_seed_data: "cleanup",
   quote_job_funded_hires_quoter: "alerts",
   refuse_short_notice_job: "safety-skip",
+  refuse_short_notice_job_move: "safety-skip", // JOB-053 (20261203212205): a job posted by an is_seed test account is not judged on a move, as on insert
   rentals_public_listing_visible: "hides",
   report_continue_day_missed: "alerts", // owner #4 (20261108214605): a seed job or seed/test party never alerts the admins
   report_stale_dispute_settlement_claim: "alerts",

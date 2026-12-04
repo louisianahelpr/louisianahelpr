@@ -299,4 +299,11 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.generic": "No se pudo hacer eso ahora. Revise su conexión y vuelva a intentarlo.",
   "de.offline": "No tiene conexión. Vuelva a intentarlo cuando tenga conexión de nuevo.",
   "de.check": "Revise los detalles: el título necesita de 3 a 80 caracteres y cada campo debe estar lleno.",
+  // Fix queue 12-03 Q1-06 (DEC-156).
+  "de.porch_photo_first": "Publique la foto del porche cuando lo deje afuera. Sin ella el comprador no podía recogerlo.",
+  "de.floor_required": "Primero fije un precio más bajo que su precio. Así podemos responder las ofertas por usted.",
+  "de.new_page_too_late": "Ya no queda tiempo para abrir otra página de pago. Si tiene el pago abierto en otro dispositivo, pague allí.",
+  "de.shipping_quote_needed": "Primero pida un precio de envío para su dirección.",
+  "de.shipping_quote_stale": "Ese precio de envío ya venció. Pida uno nuevo para su dirección.",
+  "de.gift_set_aside_on_page": "Su tarjeta de regalo está apartada en la página de pago que ya abrió, y no queda tiempo para abrir otra. Elija su tarjeta de regalo y toque Pagar para terminar.",
 };

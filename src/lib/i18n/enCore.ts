@@ -83,6 +83,25 @@ export const enCore = {
   "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
+  // App lock and update-required covers (FTU-1582, FTU-1139, FTU-1583): boot words, both covers can be React's first screen.
+  "lock.title": "Louisiana Helpr is locked",
+  "lock.explainerNamed": "You're still signed in. {method} opens your account without a password.",
+  "lock.explainer": "You're still signed in. Unlocking opens your account without a password.",
+  "lock.signedInAs": "Signed in as",
+  "lock.unlockWith": "Unlock with {method}",
+  "lock.unlock": "Unlock",
+  "lock.unlocking": "Unlocking…",
+  "lock.failedNamed": "Didn't unlock. Tap Unlock with {method} to try again, or use your iPhone passcode.",
+  "lock.failed": "Didn't unlock. Tap Unlock to try again, or use your iPhone passcode.",
+  "update.title": "Update Louisiana Helpr to continue",
+  "update.body": "This version of Louisiana Helpr is no longer supported. Install the latest update from the App Store and you’ll pick up right where you left off.",
+  "update.cta": "Update on the App Store",
+  "update.cantUpdate": "Can’t update?",
+  "update.diagnosis": "Build {build} · a newer version is needed",
+  "update.unknownBuild": "unknown",
+  // Stale-chunk reload state after 8 s (FTU-1626).
+  "chunk.stillLoading": "Still loading.",
+  "chunk.reloadNow": "Reload now",
   "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
   "nps.title": "How likely are you to recommend Louisiana Helpr to a friend?", // FTU-0094
   "nps.scaleAria": "1 is not likely, 5 is very likely", // FTU-0094

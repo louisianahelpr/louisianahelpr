@@ -14,7 +14,8 @@ import { invalidateTasks } from "./useTaskSteps";
 import { PickupSlotPicker } from "./DeclutterPickupWindows";
 
 
-export function SellerMoveHelprPickup({ taskId, orderId, who, current = null }: { taskId: string; orderId: string; who: string; current?: string | null }) {
+/** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
+export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, quiet = false }: { taskId: string; orderId: string; who: string; current?: string | null; quiet?: boolean }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
@@ -30,13 +31,14 @@ export function SellerMoveHelprPickup({ taskId, orderId, who, current = null }: 
   });
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={() => setOpen(true)} aria-expanded={false} data-move-helpr-pickup="">
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} onClick={() => setOpen(true)} aria-expanded={false} data-move-helpr-pickup="">
         Move pickup time
       </Button>
     );
   }
   return (
-    <div className="space-y-2 rounded-xl border border-border p-3" data-move-helpr-pickup-panel="">
+    // basis-full: opened from the seller card's row of text buttons, the panel takes the whole row.
+    <div className="w-full basis-full space-y-2 rounded-xl border border-border p-3" data-move-helpr-pickup-panel="">
       <p className="text-ds-13">
         Can't make it? Pick another of your pickup times, at least 2 hours from now. You can move it once; {who} and the buyer are told.
       </p>

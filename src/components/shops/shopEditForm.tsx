@@ -3,6 +3,11 @@
  * default hours, field ids, the server refusal -> field map, client validation and the field error line (audit 11-10 F2).
  */
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
+import { SHOP_LINK_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
+import { normalizeShopLink, SHOP_LINK_KINDS, shopLinkForBox, type ShopLinkKind, type ShopLinks } from "@/lib/shops/links";
+import { setMyShopLinks } from "@/lib/shops/api";
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import { WEEKDAYS } from "./shopsUi";
 
 export interface Form {
@@ -16,6 +21,10 @@ export interface Form {
   offersQuotes: boolean;
   sosNumber: string;
   hours: Record<number, { open: boolean; opens: string; closes: string }>;
+  /** Social pages (12-03, L2): what each link box holds, as typed. Saved by shops_set_my_links after the shop. */
+  instagram: string;
+  facebook: string;
+  tiktok: string;
 }
 
 export const EMPTY_HOURS = (): Form["hours"] =>
@@ -28,12 +37,42 @@ const NEW_SHOP_HOURS = (): Form["hours"] =>
  * Audit 11-10 F2: a problem shows in red under its own field and the page scrolls to the first one, never as a toast
  * that stacks at the bottom over the button. The server's refusal is mapped to its field the same way.
  */
-export type FieldKey = "name" | "category" | "about" | "area" | "offers" | "parishes" | "hours" | "sos";
-export const FIELD_ORDER: FieldKey[] = ["name", "category", "about", "area", "offers", "parishes", "hours", "sos"];
+export type FieldKey = "name" | "category" | "about" | ShopLinkKind | "area" | "offers" | "parishes" | "hours" | "sos";
+export const FIELD_ORDER: FieldKey[] = ["name", "category", "about", "instagram", "facebook", "tiktok", "area", "offers", "parishes", "hours", "sos"];
 const FIELD_ID: Record<FieldKey, string> = {
   name: "shop-name", category: "shop-category", about: "shop-about", area: "shop-area", offers: "shop-selling",
   parishes: "shop-parishes", hours: "shop-hours", sos: "shop-sos",
+  instagram: "shop-instagram", facebook: "shop-facebook", tiktok: "shop-tiktok",
 };
+
+/** Social pages: each link refusal's words in the member's language (shb.social.err.*; English = SHOP_LINK_ERROR_COPY). */
+const LINK_ERROR_KEY: Record<keyof typeof SHOP_LINK_ERROR_COPY, MsgKey> = {
+  link_bad_instagram: "shb.social.err.badInstagram",
+  link_bad_facebook: "shb.social.err.badFacebook",
+  link_bad_tiktok: "shb.social.err.badTiktok",
+  link_https_only: "shb.social.err.httpsOnly",
+  link_shortener: "shb.social.err.shortener",
+  link_hub: "shb.social.err.hub",
+  link_has_phone: "shb.social.err.contact",
+  link_has_email: "shb.social.err.contact",
+  link_too_long: "shb.social.err.tooLong",
+};
+
+/** The words under a link box for a refusal code (the client check's or the server's); English if the dictionary is not loaded. */
+export function shopLinkErrorWords(code: string): string | null {
+  if (!Object.prototype.hasOwnProperty.call(LINK_ERROR_KEY, code)) return null;
+  const c = code as keyof typeof SHOP_LINK_ERROR_COPY;
+  const words = t(LINK_ERROR_KEY[c]);
+  return words && words !== LINK_ERROR_KEY[c] ? words : SHOP_LINK_ERROR_COPY[c];
+}
+
+/** A shops_set_my_links refusal about one box (src/lib/shops/api.ts setMyShopLinks), or null. */
+export function linkErrorOf(err: unknown): { field: ShopLinkKind; message: string } | null {
+  const e = err as { linkKind?: unknown; linkCode?: unknown } | null;
+  const field = SHOP_LINK_KINDS.find((k) => k === e?.linkKind);
+  const message = typeof e?.linkCode === "string" ? shopLinkErrorWords(e.linkCode) : null;
+  return field && message ? { field, message } : null;
+}
 const FIELD_OF_CODE: Record<string, FieldKey> = {
   invalid_name: "name", invalid_category: "category", about_too_long: "about", invalid_area: "area",
   area_looks_like_address: "area", invalid_location: "area", offers_required: "offers", invalid_parishes: "parishes",
@@ -53,6 +92,35 @@ export function fieldOfError(err: unknown): FieldKey | null {
   return null;
 }
 
+/** The link boxes for a loaded shop, in the short form the placeholders teach ("@yourshop"). */
+export const linkBoxesFromShop = (links: Partial<ShopLinks> | null | undefined): Pick<Form, ShopLinkKind> => ({
+  instagram: shopLinkForBox("instagram", links?.instagram),
+  facebook: shopLinkForBox("facebook", links?.facebook),
+  tiktok: shopLinkForBox("tiktok", links?.tiktok),
+});
+
+/**
+ * Save the link boxes (shops_set_my_links) when one changed what is stored; run after the shop itself saved, so a
+ * refused link never loses the other fields. validate() already ran the same checks the server runs.
+ */
+export async function saveLinksIfChanged(form: Form, saved: Partial<ShopLinks> | null | undefined): Promise<void> {
+  const changed = SHOP_LINK_KINDS.some((k) => {
+    const r = normalizeShopLink(k, form[k]);
+    return !r.ok || r.url !== (saved?.[k] ?? null);
+  });
+  if (changed) await setMyShopLinks({ instagram: form.instagram, facebook: form.facebook, tiktok: form.tiktok });
+}
+
+const withoutLinks = (f: Form) => JSON.stringify({ ...f, instagram: "", facebook: "", tiktok: "" });
+/** True when the save changed only the link boxes (the toast then says "Social pages saved"). */
+export const linksOnlyChange = (form: Form, loaded: string | null) =>
+  loaded !== null && withoutLinks(form) === withoutLinks(JSON.parse(loaded) as Form);
+/** After a refused link: the form as stored now (the shop's fields saved, the link boxes as they were). */
+export function withSavedLinks(form: Form, loaded: string): string {
+  const before = JSON.parse(loaded) as Form;
+  return JSON.stringify({ ...form, instagram: before.instagram, facebook: before.facebook, tiktok: before.tiktok });
+}
+
 export function validate(form: Form): FieldErrors {
   const out: FieldErrors = {};
   const name = form.name.trim().length;
@@ -65,6 +133,11 @@ export function validate(form: Form): FieldErrors {
   const sos = form.sosNumber.trim();
   if (sos && !/^[A-Za-z0-9-]{3,20}$/.test(sos)) out.sos = SHOPS_ERROR_COPY.invalid_sos_number;
   if (Object.values(form.hours).some((h) => h.open && !(h.opens && h.closes && h.opens < h.closes))) out.hours = SHOPS_ERROR_COPY.invalid_hours;
+  // Social pages: the same checks the server runs (normalizeShopLink mirrors shop_link_normalize), at once.
+  for (const kind of SHOP_LINK_KINDS) {
+    const r = normalizeShopLink(kind, form[kind]);
+    if (!r.ok) out[kind] = shopLinkErrorWords(r.code) ?? SHOP_LINK_ERROR_COPY[r.code];
+  }
   return out;
 }
 
@@ -94,4 +167,7 @@ export const EMPTY: Form = {
   offersQuotes: false,
   sosNumber: "",
   hours: NEW_SHOP_HOURS(),
+  instagram: "",
+  facebook: "",
+  tiktok: "",
 };

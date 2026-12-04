@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { report } from "@/lib/errorLogger";
 import { X } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { PetProfile } from "./types";
 import { BREED_SUGGESTIONS, FieldError, petProfilePayload, savePetProfile } from "./petFormParts";
 import {
@@ -138,6 +139,10 @@ export function PetForm({
   // padding here would double up in both.
   const formBody = (
     <div className="space-y-5">
+      {/* FTU-0640 / FTU-1432: say who reads the vet, medical and contact details (get_job_pets: the hired Helpr only). */}
+      <p className="text-ds-12 text-muted-foreground" data-pet-privacy-note="">
+        {wordInLang("acct.pets.whoSees", "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.")}
+      </p>
       {/* Basic info */}
       <section>
         <h3

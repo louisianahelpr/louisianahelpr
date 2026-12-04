@@ -695,7 +695,7 @@ export default defineConfig(({ mode, command }) => ({
         id: "/?source=helpr-pwa",
         name: "Louisiana Helpr",
         short_name: "Helpr",
-        description: "Connect with trusted Louisiana neighbors for cleaning, errands, moving, yard work, and more.",
+        description: "Hire help, find work, or buy and sell with neighbors across Louisiana.",
         // MUST match public/manifest.webmanifest and the five other places
         // index.html:14-24 enumerates. VitePWA emits manifest.webmanifest as a
         // build asset, so in the production build THIS object wins over the

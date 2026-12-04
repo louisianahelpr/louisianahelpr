@@ -216,7 +216,9 @@ describe("every pop-up title is sentence case", () => {
     // 247 (walk2 train 12-1, measured after the declutter merge): DeclutterHandoverSheets' titles read the dictionary
     // now (t("dhs.…")); "Did ${who} take it?" became t("dhs.didTake", { who: whoWords(who) }), whose nested call this
     // parser does not resolve, so it is not counted; "{Who} didn't pick up?" / "{Who} didn't show?" still are.
-    expect(all.length).toBe(247);
+    // 249 (Social pages 12-03, slice L2): +2 the admin's shop-link removal confirm (ShopReportPanel): "Remove this link?"
+    // and "Remove all links?".
+    expect(all.length).toBe(249);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

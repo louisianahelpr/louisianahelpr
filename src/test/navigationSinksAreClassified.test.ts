@@ -213,6 +213,10 @@ const CLASSIFIED: Record<string, string> = {
   "components/shops/ShopDigitalBuy.tsx::digitalBuyUrl(shopId, item.id)": "the fixed https://www.louisianahelpr.com/shops/<id>?buy=<id> page (lib/shops/digitalFiles.ts digitalBuyUrl, both ids encodeURIComponent-ed): the App Store US-storefront link-out to pay on the website",
   // SHO-154 (12-03): an item card's "Buy" in the iPhone app opens the same page.
   "components/shops/ShopItemsList.tsx::digitalBuyUrl(shopId, itemId)": "the fixed https://www.louisianahelpr.com/shops/<id>?buy=<id> page (lib/shops/digitalFiles.ts digitalBuyUrl, both ids encodeURIComponent-ed): the App Store US-storefront link-out to pay on the website",
+  // Social pages (12-03, L2): a shop's Instagram, Facebook or TikTok link, member-written but stored only through
+  // shop_link_normalize (canonical https://www.instagram.com/, www.facebook.com/ or www.tiktok.com/@ links; the column
+  // CHECKs hold the prefixes), and bound only after safeShopLinkHref re-checks that exact shape (lib/shops/links.ts).
+  "components/shops/ShopSocialRow.tsx::href": "a shop link that passed safeShopLinkHref (lib/shops/links.ts): only the exact canonical https://www.instagram.com/<handle>, https://www.facebook.com/<name | profile.php?id= | people/> or https://www.tiktok.com/@<handle> shape, else null and no link renders",
   "components/shops/ShopDigitalFiles.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) for the file's own seller (supabase createSignedUrl, 600 s)",
   "components/shops/ShopDigitalOrder.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) only after shop_digital_download_path allowed this buyer (supabase createSignedUrl, 600 s)",
   // Custom orders (20261106205852): the buyer orders the shop's price; the same shop-checkout Stripe page.

@@ -1,6 +1,6 @@
 import { t, getLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
-import { Check, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift } from "lucide-react";
+import { Check, CreditCard, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift } from "lucide-react";
 import type { Notification } from "./types";
 
 // Icons take their colour from the circle they sit in (board 28: olive, or the money tint for money kinds).
@@ -121,3 +121,25 @@ export const foldByJob = (items: Notification[]): { n: Notification; more: Notif
   }
   return out;
 };
+
+/**
+ * V-279 (visual audit 12-3): the refund notice's Stripe id ("(refund reference re_3Ui1...)") read as a glitch in the
+ * list and pushed "usually shows on your statement" past the clamp. The list drops it; the email and the notice's
+ * own link (/posts?refund=<id>) still carry it for anyone whose bank asks.
+ */
+export const listNoticeText = (message: string): string =>
+  message.replace(/\s*\((?:refund )?reference (?:re|pi|pyr|ch)_[A-Za-z0-9_]+\)/g, "");
+
+/**
+ * V-280 (visual audit 12-3): good money news (money back, a hold let go, not charged, a card saved) wore the same
+ * rust "$" as a problem. It wears the success tone and a glyph that says what happened. Matched on the stored
+ * English title (refundNotice.ts, the card-saved notice, the not-charged notice), the words every one of them starts with.
+ */
+export const GOOD_MONEY_GLYPH: ReadonlyArray<[RegExp, React.ReactNode]> = [
+  [/^(Refund issued|Payment hold released)\b/, <Undo2 key="refund" className="w-4 h-4" />],
+  [/^Card saved\b/, <CreditCard key="card" className="w-4 h-4" />],
+  [/^Your card was not charged\b/, <Check key="check" className="w-4 h-4" />],
+];
+
+export const goodMoneyGlyph = (title: string): React.ReactNode | null =>
+  GOOD_MONEY_GLYPH.find(([re]) => re.test(title))?.[1] ?? null;

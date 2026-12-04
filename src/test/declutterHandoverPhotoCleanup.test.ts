@@ -10,11 +10,11 @@
  * A new column that holds handover photos and is missing from the check turns this red.
  * Backend proof: src/test/pglite/declutterHandoverPhotoCleanup.pglite.mjs (3x; RED without the migration).
  *
- * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql | WHERE h.set_out_photo_path = p_name OR h.picked_up_photo_path = p_name)) | WHERE h.set_out_photo_path = p_name))
- * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql |     AND split_part(p_name, '/', 1) = (SELECT auth.uid())::text\n | \n
+ * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | WHERE h.set_out_photo_path = p_name OR h.picked_up_photo_path = p_name\n | WHERE h.set_out_photo_path = p_name\n
+ * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     AND split_part(p_name, '/', 1) = (SELECT auth.uid())::text\n | \n
  * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql | AND ((storage.foldername(name))[3] = 'handover' OR | AND (true OR
  * F389 (20261112060000): an order-chat photo no message holds is deletable by its uploader (a refused send), a sent one never.
- * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql |              AND NOT EXISTS (SELECT 1 FROM public.declutter_order_talk_messages m WHERE m.photo_path = p_name))), |              )),
+ * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |              AND NOT EXISTS (SELECT 1 FROM public.declutter_order_talk_messages m WHERE m.photo_path = p_name))), |              )),
  * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql | OR (storage.foldername(name))[3] = 'talk') | )
  * @mutate src/lib/declutter/handover.ts |   if (res.error) await discardRefusedHandoverPhoto(photoPath);\n  return rpcData(res, (e) => rpcErrorMessage("declutter_porch_photo", e)) | return rpcData(res, (e) => rpcErrorMessage("declutter_porch_photo", e))
  */

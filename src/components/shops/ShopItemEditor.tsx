@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
-import { cents, dollars, itemFieldOfError, wholeNumber, type ItemField } from "./shopItemEditorInputs";
+import { cents, dollars, fromItem, itemFieldOfError, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ import {
   fetchCottageStatus,
   fetchMyItemReview,
   formatItemPrice,
-  priceBoxText,
   HOME_KITCHEN_NOTICE,
   publishShopItem,
   removeShopItemPhoto,
@@ -52,7 +51,7 @@ import {
 } from "@/lib/shops/items";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyDigitalFiles } from "@/lib/shops/digitalFiles";
-import { fetchMyPickupAddress } from "@/lib/shops/pickupAddress";
+import { nudgePickupAddress } from "./nudgePickupAddress";
 import { ShopsNotice } from "./shopsUi";
 import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
@@ -60,28 +59,6 @@ import { NativeSelect } from "@/components/ui/select";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
-
-interface Draft {
-  kind: ShopItemKind;
-  subtype: string;
-  title: string;
-  description: string;
-  price: string;
-  lead: string;
-  readyNow: boolean;
-  stock: string;
-}
-
-const fromItem = (i: ShopItem | null): Draft => ({
-  kind: i?.kind ?? "made",
-  subtype: i?.subtype ?? "crafts",
-  title: i?.title ?? "",
-  description: i?.description ?? "",
-  price: i ? priceBoxText(i.price_cents) : "",
-  lead: i ? String(i.lead_time_days) : "1",
-  readyNow: i?.stock_count != null,
-  stock: i?.stock_count != null ? String(i.stock_count) : "",
-});
 
 const STOCK_HINT = "Every order still comes to you to accept.";
 /** Audit 11-10 F11: each thing a draft still needs before Publish, in plain words (the server's own limits). */
@@ -112,11 +89,6 @@ export function publishBlockers(x: {
   return out;
 }
 
-/** SHO-038: the "Add pickup address" toast action, which scrolls Edit my shop to its #pickup section. */
-function pickupAddressAction(label: string) {
-  return { label, onClick: () => document.getElementById("pickup")?.scrollIntoView({ block: "start" }) };
-}
-
 /**
  * `item` is the server's current copy (the parent's shops_shop_items query),
  * null for a new item; the parent remounts this form (key) when it changes
@@ -138,25 +110,6 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 }) {
   const qc = useQueryClient();
   const { t: tr } = useLanguage();
-  /**
-   * SHO-038 (deep audit 12-03): an item can go live before the shop has a pickup address, and then every buyer is
-   * refused at Pay. Right after it goes live, a shop with no address is told so, with a way to the address (publishing
-   * ends on Edit my shop, where #pickup is: the #add-item screen goes back there on done). A toast with an action is one the toast policy shows.
-   * A failed read says nothing: the setup card on the shop page still asks.
-   */
-  const nudgePickupAddress = async () => {
-    let address: unknown;
-    try {
-      address = await qc.fetchQuery({ queryKey: ["shops", "my-pickup-address"], queryFn: fetchMyPickupAddress, staleTime: 30_000 });
-    } catch (err) {
-      console.warn("[shops] pickup address check after publishing did not run", err instanceof Error ? err.name : "unknown");
-      return;
-    }
-    if (address !== null) return;
-    toast.success(tr("shb.setup.itemLiveNoPickup"), {
-      action: pickupAddressAction(tr("shb.setup.addPickup")),
-    });
-  };
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
   const [d, setD] = useState<Draft>(() => fromItem(item));
@@ -356,7 +309,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
       onDone();
-      if (next === "live") void nudgePickupAddress();
+      if (next === "live") void nudgePickupAddress(qc); // SHO-038: a live item in a shop with no pickup address says so
     },
     onError: errorUnderFieldOrToast,
   });

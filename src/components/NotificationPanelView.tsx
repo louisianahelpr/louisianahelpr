@@ -7,7 +7,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
-import { AlertTriangle, BellRing, CheckCheck, ChevronRight, Loader2, MessageSquare } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCheck, ChevronRight, Loader2, MessageSquare, Settings } from "lucide-react";
 import { useBellMessagesUnread } from "@/components/notificationPanel/useBellMessagesUnread";
 import { formatUnreadBadge } from "@/lib/format";
 import { FilterChips } from "@/components/ui/FilterChips";
@@ -93,6 +93,21 @@ export function NotificationPanelView({
         {t("notif.markAllRead")}
       </Button>
     ) : undefined;
+  // FTU-0494 (audit 12-03): the switches that stop a kind of notice sit under You > Notifications; the list and the
+  // bell now lead there in one tap.
+  const settingsButton = (
+    <Button type="button" variant="ghost" size="iconCompact" aria-label={t("notif.settings")} title={t("notif.settings")} data-testid="notif-settings"
+      onClick={() => { setOpen(false); navigate("/profile?tab=notifications"); }}
+      className="shrink-0 focus-visible:ring-[hsl(var(--bark))]" style={{ color: "hsl(var(--bark))" }}>
+      <Settings aria-hidden />
+    </Button>
+  );
+  const headerActions = (
+    <>
+      {markAllButton}
+      {settingsButton}
+    </>
+  );
   const segmented = (
     <AnchoredPanelSegmented<Filter>
       label={t("notif.filter")}
@@ -127,7 +142,7 @@ export function NotificationPanelView({
   const inlineHeader = inline ? (
     <div data-notif-inline-head="" className="flex items-center gap-2 pt-2 pb-2.5 border-b border-[hsl(var(--olivewood)/0.12)]">
       <div className="min-w-0 flex-1">{inboxChips}</div>
-      {markAllButton}
+      {headerActions}
     </div>
   ) : undefined;
   const pushRow = showPushRow ? (
@@ -149,7 +164,7 @@ export function NotificationPanelView({
           titleId={titleId}
           title={t("notif.title")}
           onClose={() => setOpen(false)}
-          actions={markAllButton}
+          actions={headerActions}
         >
           {segmented}
         </AnchoredPanelHeader>
@@ -391,7 +406,7 @@ export function NotificationPanelView({
                             {(() => {
                               // MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
                               // F486 (audit 11-10): the pill is picked in quickActions.ts, so Repost reaches only the poster.
-                              const action = quickActionFor(n, destinationOf);
+                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"));
                               const actions: { label: string; href: string }[] = action ? [action] : [];
                               if (actions.length === 0) return null;
                               return (

@@ -368,6 +368,21 @@ export const enAccount = {
   "acct.wrapped.earned": "earned",
   "sec.whereLoggedIn": "Where you're logged in",
   "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
+  "ref.cashedOut": "${amount} is on its way to your bank.",
+  "acct.wrapped.paidForHelp": "paid for help",
+  "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
+  "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
+  "sect.err.aloneBody": "Tap Try again to load it again.",
+  "str.card.syncFailed": "Sync failed",
+  "str.card.fixLink": "Fix link",
+  "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",
+  "str.card.edit": "Edit",
+  "str.edit.title": "Edit calendar",
+  "str.edit.cancel": "Cancel",
+  "str.edit.save": "Save changes",
+  "str.edit.saving": "Saving…",
+  "str.edit.saved": "Calendar saved",
+  "str.edit.failed": "Couldn't save that calendar. Try again.",
 } as const;
 
 addEnglish(enAccount);

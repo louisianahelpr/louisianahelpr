@@ -25,6 +25,8 @@ import {
 } from "@/lib/declutter/refundReturns";
 import { NativeSelect } from "@/components/ui/select";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclPanels";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
@@ -165,6 +167,8 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
         <>
           <label htmlFor={addrId} className="block text-xs font-medium">Where should they pick it up?</label>
           <input id={addrId} className={input} autoComplete="street-address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
+          {/* DEC-254: a dark Send the address says why. */}
+          {address.trim().length < 5 && <p className="text-ds-12 text-muted-foreground" data-return-addr-why="">{t("drr.fullAddress")}</p>}
           <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={addr.isPending || address.trim().length < 5} onClick={() => addr.mutate()}>
             {addr.isPending ? "Saving…" : "Send the address"}
           </Button>

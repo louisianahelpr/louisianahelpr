@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { AddFormState, Platform } from "./types";
 import { EMPTY_FORM, PLATFORM_HELP, PLATFORM_LABELS } from "./types";
 
@@ -75,11 +76,18 @@ function validateIcalUrl(raw: string): string | null {
 export function AddCalendarForm({
   onAdd,
   loading,
+  initial,
+  focusUrl = false,
 }: {
   onAdd: (form: AddFormState) => void;
   loading: boolean;
+  /** FTU-0635: editing a connected calendar opens this form filled with its values and saves them in place. */
+  initial?: AddFormState;
+  /** FTU-0635: "Fix link" on a failed sync opens Edit with the link field ready to type in. */
+  focusUrl?: boolean;
 }) {
-  const [form, setForm] = useState<AddFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<AddFormState>(initial ?? EMPTY_FORM);
+  const editing = !!initial;
 
   const set = <K extends keyof AddFormState>(k: K, v: AddFormState[K]) =>
     setForm((prev) => ({ ...prev, [k]: v }));
@@ -156,6 +164,7 @@ export function AddCalendarForm({
           id="ical-url"
           type="url"
           value={form.ical_url}
+          autoFocus={focusUrl}
           onChange={(e) => set("ical_url", e.target.value)}
           className="rounded-ds-md"
           aria-invalid={!!icalUrlError}
@@ -285,8 +294,10 @@ export function AddCalendarForm({
             list read correct — only the computed `background-image` showed it.
             This is the page's one primary CTA; it now inherits the same gloss
             every other primary control in the app wears. */}
-        {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-        {loading ? "Connecting…" : "Connect calendar"}
+        {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : editing ? null : <Plus className="w-4 h-4 mr-2" />}
+        {editing
+          ? loading ? wordInLang("str.edit.saving", "Saving…") : wordInLang("str.edit.save", "Save changes")
+          : loading ? "Connecting…" : "Connect calendar"}
       </Button>
     </div>
   );

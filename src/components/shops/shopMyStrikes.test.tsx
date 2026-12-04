@@ -5,7 +5,7 @@
  *
  * @mutate src/components/shops/ShopMyStrikes.tsx | ? `Shops is paused for you until ${formatShortDate(rows[opensWith].expires_at)}` | ? "Shops is paused for you"
  * @mutate src/components/shops/ShopMyStrikes.tsx |   const opensWith = rows.length - SHOP_STRIKE_LIMIT; |   const opensWith = 0;
- * @mutate supabase/migrations/20261112083051_shops_strike_notice_words.sql |       CASE WHEN v_count < 3 |       CASE WHEN true
+ * @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql |       CASE WHEN v_count < 3 |       CASE WHEN true
  * S046 (Shops audit 11-12): at 4 or more strikes the day is when enough have ended; the notice never reads "4 of 3".
  * @mutate src/components/shops/ShopMyStrikes.tsx |               {shopStrikeReasonWords(s.reason)}. Ends {formatShortDate(s.expires_at)}. |               {shopStrikeReasonWords(s.reason)}.
  * @mutate supabase/migrations/20261111011855_shops_my_strikes.sql |      WHERE s.user_id = v_uid |      WHERE true

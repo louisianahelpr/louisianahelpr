@@ -116,10 +116,17 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Smart offers (20261029162620): the seller turned offers off; Buy still works.
   offers_off: "This seller isn't taking offers. You can still buy it.",
   invalid_offer_rules: "Choose whether you take offers, and whether to answer them automatically.",
+  // DEC-078 (20261203173255): auto answers need a lowest price below the price.
+  floor_required: "Set a lowest price below your price first. Then we can answer offers for you.",
   price_changed: "The price changed. Check the new price and try again.",
   handover_unavailable: "Choose porch pickup, pickup at the seller's home, or Helpr delivery.",
   seller_tax_not_ready: "Checkout for this seller isn't available yet.",
   cart_empty: "Nothing from this seller is waiting for checkout.",
+  // DEC-122 (20261203181503): a page can't be replaced in a hold's last minutes (declutter_new_page_in_time).
+  new_page_too_late: "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
+  // Shipping S3 (declutter_start_checkout, restated in 20261203181503): the buyer's shipping price.
+  shipping_quote_needed: "Get a shipping price for your address first.",
+  shipping_quote_stale: "That shipping price ran out. Get a new one for your address.",
   // Row 101 porch default (20261017055504).
   porch_unavailable: "The seller asked to meet at their home for this item, so porch pickup isn't available. Choose pickup at the seller's home.",
   // 20261028235247 (owner 2026-10-28): the ways the seller ticks for each item.
@@ -195,6 +202,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   porch_day_not_yet: "Put it out on the day the buyer picked. You can post the porch photo from that day.",
   already_picked_up: "The buyer already picked up this item.",
   seller_set_out: "The seller set the item out. If it isn't there, report a problem.",
+  // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522): the porch seller reports a missed pickup only after the porch photo.
+  porch_photo_first: "Post the porch photo when you put it out. Without it the buyer couldn't pick it up.",
   seller_confirmed: "The seller says it was handed over. If you don't have it, report a problem.",
   already_confirmed: "You said it was handed over. If that's wrong, report a problem.",
   no_show_reported: "The buyer says you didn't show. Answer that report on this order.",
@@ -367,6 +376,8 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   location_far_from_address: "You seem to be far from that address. Check the address, or try again when you're there.",
   // The buyer's read of a seller's pickup places missed its deadline (useSellerPorchPlaces).
   porch_places_slow: "The pickup places are taking too long to load. Check your connection and try again.",
+  // DEC-123 (declutter-checkout): Pay by card only in a hold's last minutes while a gift card is set aside on the open page.
+  gift_set_aside_on_page: "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish.",
   // declutter-checkout (seller delivery, 20261027153244; Helpr delivery, Q1930): the price the screen showed changed.
   delivery_rate_changed: "The delivery price just changed. Check the new price, then tap Pay again.",
   ai_unavailable: "The photo tool isn't available right now. You can fill in the details yourself.",

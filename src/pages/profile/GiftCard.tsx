@@ -546,8 +546,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                       credit={credit}
                       perspective="received"
                       currentUserId={user?.id ?? null}
-                      onRedeem={handleUseGift}
-                      onShop={() => navigate("/declutter")}
+                      onRedeem={handleUseGift} onShop={() => navigate("/declutter")}
                       onClaim={(token) => void claimGift(token)}
                       claiming={claiming}
                     />

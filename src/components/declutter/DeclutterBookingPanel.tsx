@@ -12,7 +12,7 @@ import { bookPickup, type MyBooking } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { BookedTimeLine, usePorchWindowWords } from "./DeclutterBookedTimeLine";
 import { FoldedTimePicker } from "./DeclutterFoldedTime";
-import { PickupSlotPicker } from "./DeclutterPickupWindows";
+import { PickupSlotPicker, SellerNoOpenTimes } from "./DeclutterPickupWindows";
 import { invalidate, localInputToIso, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -46,7 +46,9 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   const meet = order.handover === "meetup";
   const timeLine = (label: string) => <BookedTimeLine order={order} booked={booked!} label={label} windowWords={windowWords} />;
   // A3-49: the seller's wait is said once, by the card's next-step line ("Waiting on Ann to pick a pickup time · by …").
-  if (!booked && order.side === "seller") return null;
+  // DEC-158 / FTU-1144 (12-03): except when none of the seller's times is open before the deadline, so the buyer
+  // can't book at all: then the seller is told here, with "Add a pickup time" (not on a frozen card).
+  if (!booked && order.side === "seller") return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />;
   const id = `dcl-slot-${order.orderId}`;
   const buttons = (
     <div className="flex flex-wrap gap-2">

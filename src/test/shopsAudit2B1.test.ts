@@ -9,7 +9,7 @@
  *   S2-041 each Edit my shop part that saves on its own reports unsaved edits (render guard: shopEditUnsaved.test.tsx).
  *   S2-044 an accepted order whose cancel window already closed no longer promises a free cancel.
  *
- * @mutate supabase/migrations/20261112210500_shops_public_items_from_price.sql | 'has_options', cardinality(i.option_names) > 0, | 'has_options', true,
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | 'has_options', cardinality(i.option_names) > 0, | 'has_options', true,
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

@@ -1,4 +1,10 @@
+import { useEffect, useState } from "react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
+import { hardReloadBypassCache } from "@/lib/chunkReload";
+import { useLanguage } from "@/lib/i18n/language";
+
+/** FTU-1626: after this long on "Loading…", offer a way out of the reload loop. */
+export const CHUNK_RECOVERING_ESCAPE_MS = 8000;
 
 /**
  * The quiet "reloading" state every error boundary shows while a stale-chunk
@@ -9,7 +15,24 @@ import { ICON_STROKE_PX } from "@/lib/iconWeight";
  * Inline SVG, not lucide-react: ErrorBoundary and RouteErrorBoundary are
  * statically imported and must not pull the lucide chunk onto the entry.
  */
-export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean }) => (
+export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean }) => {
+  const { t } = useLanguage();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSlow(true), CHUNK_RECOVERING_ESCAPE_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+  const reloadNow = (
+    <button
+      type="button"
+      onClick={() => void hardReloadBypassCache()}
+      className="min-h-[44px] px-2 font-sans text-ds-14 font-semibold underline underline-offset-2"
+      style={{ color: "hsl(var(--ink-deep))" }}
+    >
+      {t("chunk.reloadNow")}
+    </button>
+  );
+  return (
   <div
     className={
       compact
@@ -42,5 +65,12 @@ export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean })
     <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
       Loading…
     </p>
+    {slow && !compact && (
+      <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {t("chunk.stillLoading")}
+      </p>
+    )}
+    {slow && reloadNow}
   </div>
-);
+  );
+};

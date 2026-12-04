@@ -262,20 +262,20 @@ describe("the photo-first Declutter item page", () => {
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.closest("[data-item-meta]")).not.toBeNull();
-    expect(screen.queryByText(/^Protected:/)).toBeNull();
+    expect(screen.queryByText(/never in cash/)).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/^Protected:/).textContent).toBe("Protected: pay in the app, pick up from the porch, 24 hours to report a problem.");
+    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
     unmount();
     state.item = { ...ITEM, porch_ok: false };
     const second = open();
     fireEvent.click(await screen.findByRole("button", { name: "Buyer protection" }));
-    expect(screen.getByText(/^Protected:/).textContent).toBe("Protected: pay in the app, 24 hours to report a problem.");
+    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
     second.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });
-    expect(screen.queryByText(/^Protected:/)).toBeNull();
+    expect(screen.queryByText(/never in cash/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Buyer protection" })).toBeNull();
   });
 
@@ -975,7 +975,7 @@ describe("the photo-first Declutter item page", () => {
     const guestCard = seller.closest("[data-guest-seller]") as HTMLElement;
     expect(guestCard).not.toBeNull();
     // F359d: "12 pickups" (declutter_guest_seller_card.pickup_count, 20261112002528), a count and nothing else.
-    expect(guestCard.textContent).toBe("DSold byDana R.4.5 stars from · 2 reviews12 pickups");
+    expect(guestCard.textContent).toBe("DRSold byDana R.4.5 stars from · 2 reviews12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-rating]")?.textContent).toBe("4.5 stars from · 2 reviews");
     expect(guestCard.querySelector("[data-guest-seller-id]")).toBeNull();
@@ -1087,7 +1087,7 @@ describe("the photo-first Declutter item page", () => {
     guestCard.row = { display_name: "Dana R.", avg_rating: null, review_count: 0, id_checked: false };
     open();
     const seller = await screen.findByText("Dana R.");
-    expect(seller.closest("[data-guest-seller]")?.textContent).toBe("DGiven byDana R.");
+    expect(seller.closest("[data-guest-seller]")?.textContent).toBe("DRGiven byDana R.");
     await vi.waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("You'll get the exact address if Dana picks you."));
     expect(document.body.textContent).not.toMatch(/Sold by|giver picks you/);
   });

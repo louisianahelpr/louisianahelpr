@@ -7,17 +7,18 @@
  * the rules that matter in the NEWEST definitions, so a later restatement cannot drop them silently, and the Selling
  * row that turns it on.
  *
- * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql | (o.status = 'open' OR o.auto_liker) | o.status = 'open'
- * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   IF public.are_users_blocked(NEW.user_id, v_item.seller_id)\n | IF false\n
- * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | (o.status = 'open' OR o.auto_liker) | o.status = 'open'
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF public.are_users_blocked(NEW.user_id, v_item.seller_id)\n | IF false\n
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
  * Audit 12-1 #36: both sheets' "They see" line is the buyer's fee-included price for the offer and the listing.
  * @mutate src/components/declutter/SaverOffer.tsx | t("dt5.so.theySee", { price: buyerPriceLabel(offer), was: buyerPriceLabel(priceCents) }) | t("dt5.so.theySee", { price: formatPrice(offer), was: formatPrice(priceCents) })
  * @mutate src/components/declutter/DeclutterHomeView.tsx |           autoOffer={managing.status === "live" && managing.current_price_cents >= 200 |           autoOffer={false && managing.current_price_cents >= 200
- * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |      OR public.declutter_seller_out(v_item.seller_id)\n |
- * @mutate supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql |   EXCEPTION WHEN OTHERS THEN | EXCEPTION WHEN division_by_zero THEN
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |      OR public.declutter_seller_out(v_item.seller_id)\n |
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'declutter_auto_offer_new_saver: | EXCEPTION WHEN division_by_zero THEN\n    RAISE WARNING 'declutter_auto_offer_new_saver:
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { newestFunction } from "./helpers/parityReaders";
@@ -33,7 +34,9 @@ import { AutoLikerOfferRow, SaverOfferLine, saverOfferPriceLine } from "@/compon
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { blankComments } from "./helpers/blankNonCode";
 
-const FILE = "supabase/migrations/20261126002822_declutter_auto_offer_new_likers.sql";
+// The setter's newest migration also creates the rule table and the watchlist trigger (the trigger function itself was
+// restated by 20261203181503, FTU-0767, with its grant).
+const FILE = join("supabase/migrations", basename(newestFunction("declutter_set_auto_liker_offer").file));
 const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 
 describe("Auto-offer new savers (server)", () => {
@@ -42,7 +45,8 @@ describe("Auto-offer new savers (server)", () => {
 
   it("reads the newest definitions (this migration)", () => {
     expect(newestFunction("declutter_set_auto_liker_offer").file).toContain("20261126002822");
-    expect(newestFunction("declutter_auto_offer_new_saver").file).toContain("20261126002822");
+    // Restated by 20261203181503 (FTU-0767): the saver's notice says item + buyer fee; nothing else changed.
+    expect(newestFunction("declutter_auto_offer_new_saver").file).toContain("20261203181503");
   });
 
   it("the setter: the seller's own listing, a member not banned, 5..50%, the saver-offer price rules", () => {

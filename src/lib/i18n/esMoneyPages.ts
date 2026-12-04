@@ -188,4 +188,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.failed": "No pudimos revisar el estado de sus pagos",
   "mny.ps.failedBody": "Puede que su cuenta esté bien; solo no pudimos comunicarnos con Stripe. Intente de nuevo en un momento.",
   "mny.retry": "Reintentar",
+  "mny.rc.noJobUnpaid": "Este trabajo aún no se ha pagado.",
+  "mny.rc.paidWithGift": "Pagado con tarjeta de regalo",
+  "mny.rc.onYourCard": "En su tarjeta",
 };

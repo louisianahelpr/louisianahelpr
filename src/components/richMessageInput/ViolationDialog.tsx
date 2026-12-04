@@ -46,9 +46,9 @@ const EXPLANATION: Record<DetectedViolation["type"], string> = {
   email:
     "Email addresses can't be sent through Helpr chat. Keep the conversation in the thread so the whole job stays on one record.",
   payment_app:
-    "Payment apps can't be arranged through Helpr. Money moves through Helpr so the job is covered — a payment sent outside it has no protection, no receipt and no dispute route.",
+    "Payment apps can't be arranged through Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem. A payment sent outside it has none of that.",
   direct_pay:
-    "This reads as moving the job off Helpr. Keeping it here is what keeps the work covered, the payment held safely, and a dispute answerable.",
+    "This reads as moving the job off Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
 };
 
 /**
@@ -153,8 +153,8 @@ export const ViolationDialog = ({
           {unique.length > 1 && (
             <p>
               {app
-                ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.")
-                : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.")}
+                ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")
+                : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")}
             </p>
           )}
         </DialogBody>

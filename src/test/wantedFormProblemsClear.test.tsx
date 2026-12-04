@@ -43,7 +43,7 @@ async function openForm() {
 
 async function postEmpty() {
   await openForm();
-  fireEvent.click(screen.getByRole("button", { name: "Post wanted" }));
+  fireEvent.click(screen.getByRole("button", { name: "Post my Wanted" }));
   await screen.findByText(WHAT);
   expect(screen.getByText(CATEGORY)).toBeInTheDocument();
   expect(screen.getByText(PRICE)).toBeInTheDocument();

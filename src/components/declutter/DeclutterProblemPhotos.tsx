@@ -37,7 +37,7 @@ export function ProblemPhotoPicker({ files, onChange, disabled = false, fieldLab
   const full = files.length >= PROBLEM_PHOTO_MAX;
   return (
     <div className="space-y-2" role="group" aria-label={t("dsl.photos.group")} data-problem-photos="">
-      <p className="text-ds-13 font-semibold text-foreground/80" data-photos-label={fieldLabel ? "field" : undefined}>{t("dsl.photos.label", { n: PROBLEM_PHOTO_MAX })}</p>
+      <p className="text-ds-13 font-semibold text-foreground/80" data-photos-label={fieldLabel ? "field" : undefined}>{t(fieldLabel ? "dsl.photos.labelWanted" : "dsl.photos.label", { n: PROBLEM_PHOTO_MAX })}</p>
       <HiddenFileInput id={id} accept="image/*" multiple tabIndex={-1} disabled={disabled || full}
         onChange={(e) => { onChange(addProblemPhotos(files, e.target.files)); e.target.value = ""; }} />
       <ul className="flex flex-wrap gap-2">

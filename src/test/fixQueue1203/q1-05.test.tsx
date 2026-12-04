@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return tab === "managing" ? "selling" : null; |   return null;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | asked === "buying" \|\| asked === "selling" ? asked : tabFromOldTabLink(params.get("tab")); | asked === "buying" \|\| asked === "selling" ? asked : null;
  * @mutate supabase/migrations/20261203174219_declutter_manager_invite_opens_selling.sql |     '/declutter?tab=selling', v_uid); |     '/declutter?tab=managing', v_uid);
- * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
+ * @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     IF v_floor IS NULL OR v_price IS NULL OR v_floor >= v_price THEN |     IF false THEN
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | disabled={busy \|\| !priv.isSuccess \|\| (!auto && !floorUsable)} | disabled={busy \|\| !priv.isSuccess}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const floorUsable = floorCents != null && floorCents < priceCents; |   const floorUsable = floorCents != null;
@@ -105,7 +105,7 @@ describe("DEC-517: the manager invite opens the Accept / Decline card", () => {
 describe("DEC-124: buyer notices say the one price the app shows", () => {
   it("DEC-124: every buyer notice in declutter_take_item formats price + buyer fee; the seller's keep the item price", () => {
     const fn = def("declutter_take_item");
-    expect(defs.get("declutter_take_item")?.file).toContain("20261203173255");
+    expect(defs.get("declutter_take_item")?.file).toContain("20261204001900");
     expect(fn).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
     // The three buyer branches with a price, cut at their declutter_notify(p_buyer, ...) calls.
     const buyerCalls = [...fn.matchAll(/declutter_notify\(p_buyer, 'declutter_sales',[\s\S]*?'\/declutter\?view=cart', v_seller\);/g)].map((m) => m[0]);

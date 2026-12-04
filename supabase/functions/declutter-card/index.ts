@@ -83,6 +83,9 @@ serve(async (req) => {
       client_reference_id: user.id,
       metadata: { kind: "declutter_card", user_id: user.id },
       setup_intent_data: { metadata: { kind: "declutter_card", user_id: user.id } },
+      // FTU-0794 / FTU-1066: the bare Stripe page said nothing about why a card is saved. Same promise as the
+      // in-app step (offer.cardStepBody): nothing now, charged only after a seller says yes and you check out.
+      custom_text: { submit: { message: "Saving a card lets you send offers. Nothing is charged now. You're only charged if a seller says yes and you check out." } },
       success_url: buildRedirectUrl("/declutter?card=saved", native),
       cancel_url: buildRedirectUrl("/declutter?card=cancelled", native),
     }), { adoptTagged: true });

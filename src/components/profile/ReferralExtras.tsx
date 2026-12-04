@@ -36,7 +36,7 @@ export function ReferralExtras({ referralCount, earnedFromReferrals }: ReferralE
         {/* h2: the page h1 is "Referrals" (ProfileTabHeader). */}
         <h2 className="font-sans font-bold leading-tight text-ds-16 text-foreground">Referral rewards</h2>
         <div className="text-right shrink-0">
-          <p className="font-sans font-bold tabular-nums leading-none text-ds-16" style={{ color: "hsl(var(--accent-ink))" }}>
+          <p className="font-sans font-bold tabular-nums leading-none text-ds-16" style={{ color: earnedFromReferrals > 0 ? "hsl(var(--accent-ink))" : "hsl(var(--ink-deep))" }}>
             {/* formatPriceExact: credits are money the member can withdraw;
                 never round them for display. */}
             ${formatPriceExact(earnedFromReferrals)}
@@ -44,6 +44,8 @@ export function ReferralExtras({ referralCount, earnedFromReferrals }: ReferralE
           <p className="font-sans text-ds-12 text-muted-foreground">from referrals</p>
         </div>
       </div>
+      {/* V-389: an empty bar at $0 read as a divider line; it shows once some credit is earned. */}
+      {earnedFromReferrals > 0 && (
       <div
         role="progressbar"
         aria-label="Referral credit earned toward the $25 limit"
@@ -54,6 +56,7 @@ export function ReferralExtras({ referralCount, earnedFromReferrals }: ReferralE
       >
         <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
+      )}
       <p className="font-sans text-ds-13 text-muted-foreground leading-snug">
         {pct < 100 && `$${formatPriceExact(earnedFromReferrals)} of $25 earned. `}
         {referralCount === 1 ? "1 friend has" : `${referralCount} friends have`} signed up with your code. You each get $5 once you have both finished a job or a Declutter sale or purchase.

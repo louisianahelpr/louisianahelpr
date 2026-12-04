@@ -194,4 +194,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
   "jh.s.yourPostManage": "Esta es su publicación · Administrarla",
   "jh.ap.noDetails": "No pudimos cargar los detalles de este trabajo. Aun así puede postularse.",
+  "jh.a.whoSees": "Quienes publican ven “Disponible ahora” en sus solicitudes.",
+  "jh.a.statusFailed": "No pudimos cargar estos dos interruptores.",
+  "jh.a.tryAgain": "Intentar otra vez",
 };

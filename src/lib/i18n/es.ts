@@ -411,7 +411,7 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
-  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr)",
+  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió se quedan en el perfil de esa persona",
   "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
@@ -877,4 +877,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.urgent": "Urgente",
   "postJob.f.urgentYes": "Sí",
   "postJob.f.editRow": "Cambiar {row}",
+  "deleteAccount.erasedListings": "Sus anuncios de Declutter, lo que publicó que busca y su tienda se quitan",
 };

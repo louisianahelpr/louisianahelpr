@@ -98,10 +98,10 @@ function Meta({ p, handle }: { p: PublicProfile | null | undefined; handle: stri
  *  heading is for screen readers only there; from lg it is the card it always was. */
 const PHONE_PLAIN = "max-lg:rounded-none max-lg:border-0 max-lg:p-0";
 
-function Section({ id, title, icon: Icon, children }: { id: string; title: string; icon: typeof Star; children: React.ReactNode }) {
+function Section({ id, title, icon: Icon, children, headingOnPhone = false }: { id: string; title: string; icon: typeof Star; children: React.ReactNode; headingOnPhone?: boolean }) {
   return (
     <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-labelledby={id} data-pp-plain="">
-      <h2 id={id} className="mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground max-lg:sr-only">
+      <h2 id={id} className={`mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground${headingOnPhone ? "" : " max-lg:sr-only"}`}>
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
         {title}
       </h2>
@@ -300,8 +300,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       <Pane hidden={hide("work")}>
         {work.length > 0 ? (
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Recent work" data-testid="pp-work">
-            <HelperWorkPhotos urls={work} />
+          // FTU-0226: the Work tab holds several sections, so each is a plain panel below lg with a visible heading.
+          <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-label="Work photos" data-testid="pp-work" data-pp-plain="">
+            <HelperWorkPhotos urls={work} title="Work photos" sectionHeading />
           </section>
         ) : isMe ? (
           <section className="rounded-2xl border border-dashed border-border bg-card p-4 text-center" aria-label="Recent work" data-testid="pp-work-empty">
@@ -387,7 +388,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {((p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0) && (
         <Pane hidden={hide("work")}>
-          <Section id="pp-helpr" title="Helpr work" icon={Star}>
+          <Section id="pp-helpr" title="Jobs done" icon={Star} headingOnPhone>
             <p className="text-ds-14 text-foreground">
               {(p.helpr.jobs_done ?? 0)} job{p.helpr.jobs_done === 1 ? "" : "s"} done
             </p>

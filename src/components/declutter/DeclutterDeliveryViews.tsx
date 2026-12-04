@@ -322,7 +322,8 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
         <>
           {/* The shared next-step line (owner 11-01 12:02 PM), with the pickup time; the steps are on the route (toRoute). */}
           {!v.problem_open && v.status === "accepted" && (
-            <NextStep className="!text-sm" value={{ who: "you", text: "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
+            // SHO-288: on a shop delivery the pickup party is the shop.
+            <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
           )}
           {v.status === "picked_up" && !v.stuck_stage && (
             <NextStep className="!text-sm" value={{ who: "you", text: "Take it to the buyer and tap Left at the door" }} />
@@ -336,7 +337,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           )}
           {v.status === "accepted" && !v.problem_open && (
             <>
-              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">The seller says they handed it over.</p>}
+              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : "The seller says they handed it over."}</p>}
               {toRoute}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={backOut.isPending}

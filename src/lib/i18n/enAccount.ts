@@ -410,6 +410,13 @@ export const enAccount = {
   "str.addr.label": "Property street address",
   "str.addr.placeholder": "123 Main St, Lafayette",
   "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  "ref.copyLink": "Copy link",
+  "ref.copyCode": "Copy code",
+  "ref.howItWorks": "How it works",
+  "cred.savedReview": "Saved. Your badge is back in review while we check the new name.",
+  "cred.privacy": "Only the Louisiana Helpr team sees your documents. They're never shown on your profile.",
+  "cred.rejectedBody": "Send a new copy that fixes the reason below.",
+  "cred.badgeBenefit": "People hiring see this badge on your profile.",
 } as const;
 
 addEnglish(enAccount);

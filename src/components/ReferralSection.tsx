@@ -35,6 +35,8 @@ const ReferralSection = ({ userId }: { userId: string }) => {
   const loading = isLoading;
 
   const [copied, setCopied] = useState(false);
+  // FTU-1385: "Copy link" has its own tick, so copying the link never says the code was copied.
+  const [linkCopied, setLinkCopied] = useState(false);
   const [cashingOut, setCashingOut] = useState(false);
   // FTU-1362: the amount just cashed out, said under the tiles until the page is reloaded (the card itself goes away).
   const [cashedOut, setCashedOut] = useState<number | null>(null);
@@ -73,6 +75,19 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       setTimeout(() => setCopied(false), 2000);
     } else {
       toast.error(`Couldn't copy — your code is ${referralCode}.`);
+    }
+  };
+
+  // FTU-1385: a clean link to paste into Facebook or an email (Share falls back to the clipboard with the whole text).
+  const copyLink = async () => {
+    if (!referralCode) return;
+    const { url } = buildShareBody(referralCode);
+    if (await copyToClipboard(url)) {
+      setLinkCopied(true);
+      hapticSuccess();
+      setTimeout(() => setLinkCopied(false), 2000);
+    } else {
+      toast.error(`Couldn't copy. Your link is ${url}`);
     }
   };
 
@@ -217,6 +232,10 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         <p className="font-sans font-bold tabular-nums leading-none text-ds-40 text-foreground" style={{ letterSpacing: "0.18em" }}>
           {referralCode}
         </p>
+        {/* FTU-1385: the bare code stays one tap away, as a small text link under it. */}
+        <button type="button" onClick={copyCode} className="min-h-11 px-2 font-sans text-ds-13 font-semibold text-primary underline underline-offset-2" data-testid="referral-copy-code">
+          {copied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copyCode", "Copy code")}
+        </button>
         {/* No `mr-1.5` on these icons: Button already spaces icon and label
             with `gap-2`, and the two together (14px) pushed "Share" 3px past
             its own box at 320, where the three columns were 71px
@@ -260,10 +279,32 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             {wordInLang("ref.text", "Text")}
           </Button>
           )}
-          <Button variant="outline" size="sm" className="h-11 rounded-full" onClick={copyCode}>
-            {copied ? <Check className="w-4 h-4 hidden min-[360px]:inline-block" /> : <Copy className="w-4 h-4 hidden min-[360px]:inline-block" />}
-            {copied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copy", "Copy")}
+          <Button variant="outline" size="sm" className="h-11 rounded-full" onClick={copyLink} data-testid="referral-copy-link">
+            {linkCopied ? <Check className="w-4 h-4 hidden min-[360px]:inline-block" /> : <Copy className="w-4 h-4 hidden min-[360px]:inline-block" />}
+            {linkCopied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copyLink", "Copy link")}
           </Button>
+        </div>
+      </div>
+
+      {/* V-388: the steps are the clearest explanation on the page, so they sit right under the code, with a heading. */}
+      <div className="rounded-[20px] liquid-glass p-card space-y-3" data-testid="referral-how-it-works">
+        <h2 className="font-sans font-bold leading-tight text-ds-16 text-foreground">{wordInLang("ref.howItWorks", "How it works")}</h2>
+        <div className="space-y-3">
+          {[
+            wordInLang("ref.step1", "Share your code with friends"),
+            wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
+            wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase"),
+            wordInLang("ref.step4", "Cash out directly to your Stripe account"),
+          ].map((step, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-sans font-bold text-ds-12">
+                {i + 1}
+              </span>
+              <p className="font-sans leading-snug pt-0.5 text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
+                {step}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -286,8 +327,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
           // formatPriceExact) rendered "$12.50" and the rank card below it used
           // formatPrice and rendered "$13". Three spellings of one balance on
           // one screen. Credits are money: they use the exact formatter.
-          { label: wordInLang("ref.earned", "Earned"), value: `$${formatPriceExact(totalCredits)}`, money: true },
-          { label: wordInLang("ref.toCashOut", "To cash out"), value: `$${formatPriceExact(unredeemedCredits)}`, money: true },
+          // V-390: rust only once there is money; a $0 reads in ink, not like a debt.
+          { label: wordInLang("ref.earned", "Earned"), value: `$${formatPriceExact(totalCredits)}`, money: totalCredits > 0 },
+          { label: wordInLang("ref.toCashOut", "To cash out"), value: `$${formatPriceExact(unredeemedCredits)}`, money: unredeemedCredits > 0 },
         ].map(({ label, value, money }) => (
           <div key={label} className="rounded-[20px] liquid-glass p-3 text-center">
             <div className="flex items-center justify-center gap-1 mb-1 min-h-[1.5rem]">
@@ -361,26 +403,6 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         earnedFromReferrals={earnings.fromReferring}
       />
 
-      {/* How it works */}
-      <div className="rounded-[20px] liquid-glass p-card">
-        <div className="space-y-3">
-          {[
-            wordInLang("ref.step1", "Share your code with friends"),
-            wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
-            wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase"),
-            wordInLang("ref.step4", "Cash out directly to your Stripe account"),
-          ].map((step, i) => (
-            <div key={i} className="flex items-start gap-3">
-              <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-sans font-bold text-ds-12">
-                {i + 1}
-              </span>
-              <p className="font-sans leading-snug pt-0.5 text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
-                {step}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 };

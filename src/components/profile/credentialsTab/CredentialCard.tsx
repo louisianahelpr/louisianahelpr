@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Input } from "@/components/ui/input";
 import { Upload, FileText, X, AlertTriangle } from "lucide-react";
+import CredentialBadge from "@/components/CredentialBadge";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { formatBytes, KIND_NOUN, KIND_NOUN_TITLE, type CredState, type Draft, type Kind } from "./credentialKinds";
 
 /**
@@ -59,6 +61,14 @@ const noun = KIND_NOUN[kind];
               ? "Attach your professional license, then send it for review to earn the badge."
               : "Attach your Certificate of Insurance (COI), then send it for review to earn the badge."}
         </p>
+        {/* V-343: show the badge being earned and what it gets you. The search has no licensed filter, so the line
+            says only what is true: people hiring see it on your profile. */}
+        {state !== "verified" && (
+          <div className="mt-2 flex flex-wrap items-center gap-2" data-testid={`credential-badge-preview-${kind}`}>
+            <CredentialBadge credentials={kind === "license" ? { is_licensed: true, license_status: "verified" } : { is_insured: true, insurance_status: "verified" }} />
+            <span className="font-sans text-ds-12 text-muted-foreground">{wordInLang("cred.badgeBenefit", "People hiring see this badge on your profile.")}</span>
+          </div>
+        )}
       </div>
 
       {/* THE "ADD" BUTTON (owner, 2026-09-23, MORNING QUESTIONS 6 option b,

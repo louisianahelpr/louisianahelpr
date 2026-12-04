@@ -108,9 +108,12 @@ export function useDeleteReauth(disabled: boolean): DeleteReauth {
               {sending ? t("deleteAccount.sending") : t("deleteAccount.emailCode")}
             </button>
           )}
+          {/* FTU-1427: an Apple or Google member has no password to use. */}
+          {hasPasswordSignIn(user) && (
           <button type="button" className={linkClass} disabled={busy} onClick={() => switchTo("password")}>
             {t("deleteAccount.usePassword")}
           </button>
+          )}
         </>
       )}
       {message ? <p role="alert" className="text-ds-13" style={{ color: "hsl(var(--alert-ink))" }}>{message}</p> : null}

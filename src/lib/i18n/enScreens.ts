@@ -262,7 +262,7 @@ export const enScreens = {
   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
-  "deleteAccount.keptReviewsWritten": "Reviews you wrote — they stay on that Helpr's profile",
+  "deleteAccount.keptReviewsWritten": "Reviews you wrote stay on that person's profile",
   "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
@@ -300,6 +300,7 @@ export const enScreens = {
   "chat.emptyBody": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here.",
   "chat.emptyBodyDeclutter": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here. Chats about Declutter items show up here too.",
   "chat.postJob": "Post a job",
+  "deleteAccount.erasedListings": "Your Declutter listings, Wanted posts and shop come down",
 } as const;
 
 addEnglish(enScreens);

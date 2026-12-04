@@ -512,4 +512,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.map.consent": "Empezar a manejar le muestra su próxima vuelta y comparte su ubicación. Cada vendedor lo ve hasta que usted recoja su artículo, y cada comprador hasta que le entregue el suyo. Solo mientras esta pantalla esté abierta: dejan de verlo mientras usa otra app de mapas. Se borra cuando toca Dejar de compartir o entrega.",
   "ddv.map.tapStart": "Toque Empezar a manejar para ver aquí su próxima vuelta.",
   "ddv.map.locOff": "La ubicación está apagada para Louisiana Helpr. Actívela en los ajustes de su teléfono o navegador para ver su próxima vuelta.",
+  "ddv.shop.from": "De la tienda",
+  "ddv.shop.pickItUp": "Recójalo en la tienda",
+  "ddv.shop.handedOver": "La tienda dice que lo entregó.",
+  "ddv.stop.awayLabelShop": "La tienda no estaba: una foto de la puerta, tomada en la dirección de recogida",
+  "ddv.stop.awayQShop": "¿Reportar que la tienda no estaba?",
 };

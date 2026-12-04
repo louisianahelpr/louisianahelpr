@@ -44,11 +44,13 @@ function PickupWindowNote({ opensAt }: { opensAt: string }) {
  * door taken at the pickup address, asked in the app. Shared by the delivery card and My route's pickup stop
  * (audit 1c #4: the route stop never offered it).
  */
-function SellerAwayStep({ taskId, userId, slotStart, label, onReported }: {
+function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = false }: {
   taskId: string;
   userId: string;
   slotStart: string | null;
   label?: string;
+  /** SHO-288: a shop delivery's pickup is a shop, so the words say "the shop". */
+  shop?: boolean;
   onReported: (msg: string) => void;
 }) {
   const id = useId();
@@ -69,10 +71,10 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported }: {
   return (
     <>
       <label htmlFor={`${id}-away`} className="block text-xs font-medium">
-        {t("ddv.stop.awayLabel")}{label ? <span className="sr-only"> ({label})</span> : null}
+        {t(shop ? "ddv.stop.awayLabelShop" : "ddv.stop.awayLabel")}{label ? <span className="sr-only"> ({label})</span> : null}
       </label>
       <PhotoPickButton id={`${id}-away`} disabled={report.isPending} onPick={setFile} />
-      <ConfirmSheet open={file !== null} title={t("ddv.stop.awayQ")} confirmLabel={t("ddv.stop.reportIt")} pending={report.isPending}
+      <ConfirmSheet open={file !== null} title={t(shop ? "ddv.stop.awayQShop" : "ddv.stop.awayQ")} confirmLabel={t("ddv.stop.reportIt")} pending={report.isPending}
         onConfirm={() => { if (file) report.mutate(file); }} onClose={() => setFile(null)} testId="delivery-seller-away">
         {t("ddv.stop.awayBody")}
       </ConfirmSheet>
@@ -90,7 +92,7 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
   const { pickedUp, delivered, done } = useTaskSteps(stop.task_id, userId, () => setDropPhoto(null));
   const id = useId();
   // BUY-36: reported as can't finish: the drop-off waits (the server refuses it: delivery_on_hold), except the one retry.
-  const view = useQuery({ queryKey: ["helpr-tasks", "view", stop.task_id], queryFn: () => fetchTaskView(stop.task_id), enabled: stop.kind !== "pickup" && stop.status === "picked_up", meta: { persist: false } });
+  const view = useQuery({ queryKey: ["helpr-tasks", "view", stop.task_id], queryFn: () => fetchTaskView(stop.task_id), enabled: stop.kind === "pickup" || stop.status === "picked_up", meta: { persist: false } });
   const onHold = !!view.data?.stuck_stage && view.data.stuck_stage !== "retrying";
   if (stop.kind === "pickup") {
     // Audit 1c #1: Picked up opens 30 minutes before the pickup, or at once after the seller's "Handed over". Only a server
@@ -106,7 +108,9 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
             {t("ddv.stop.pickedUp")}
           </Button>
         )}
-        <SellerAwayStep taskId={stop.task_id} userId={userId} slotStart={stop.slot_start} label={t("ddv.stop.which", { title: stop.title, n: stop.seq })} onReported={done} />
+        {/* SHO-288: the route stop has no source kind; the task view (enabled above for pickups, shared with the task card's
+            cache) says whether it is a shop. */}
+        <SellerAwayStep taskId={stop.task_id} userId={userId} slotStart={stop.slot_start} label={t("ddv.stop.which", { title: stop.title, n: stop.seq })} onReported={done} shop={view.data?.source_kind === "shop_delivery"} />
       </div>
     );
   }

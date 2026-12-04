@@ -383,4 +383,11 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "str.addr.label": "Dirección de la propiedad",
   "str.addr.placeholder": "Calle Main 123, Lafayette",
   "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr al que le ofrece el trabajo.",
+  "ref.copyLink": "Copiar enlace",
+  "ref.copyCode": "Copiar código",
+  "ref.howItWorks": "Cómo funciona",
+  "cred.savedReview": "Guardado. Su insignia vuelve a revisión mientras revisamos el nombre nuevo.",
+  "cred.privacy": "Solo el equipo de Louisiana Helpr ve sus documentos. Nunca se muestran en su perfil.",
+  "cred.rejectedBody": "Envíe una copia nueva que corrija el motivo de abajo.",
+  "cred.badgeBenefit": "Quienes contratan ven esta insignia en su perfil.",
 };

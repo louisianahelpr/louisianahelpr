@@ -113,13 +113,18 @@ export function ogProfileTree(card: OgProfileCard, photo: string | null, logo: s
   if (l.rating) lines.push(el("div", { fontSize: 38, color: OLIVEWOOD, marginTop: 30, display: "flex" }, l.rating));
   if (l.facts) lines.push(el("div", { fontSize: 34, color: MUTED, marginTop: l.rating ? 10 : 30, display: "flex" }, l.facts));
   if (l.skills) lines.push(el("div", { fontSize: 30, color: SAGE, marginTop: 18, display: "flex" }, l.skills));
+  // FTU-0217: the brand row and the tagline on one line were wider than the 1040px content box, so "Louisiana / Helpr"
+  // and the tagline both wrapped. The name never wraps now, and the tagline has its own 24px line under it; the block
+  // grows to 92px and the portrait row (flexShrink 1) gives up the space.
   const brand = el(
     "div",
-    { display: "flex", flexShrink: 0, height: 56, alignItems: "center", fontSize: 32, color: OLIVEWOOD },
+    { display: "flex", flexDirection: "column", flexShrink: 0, height: 92, justifyContent: "center", color: OLIVEWOOD },
     [
-      ...(logo ? [el("img", { width: 58, height: 50, marginRight: 16 }, undefined, { src: logo, width: 58, height: 50 })] : []),
-      el("div", { display: "flex", fontWeight: 600 }, "Louisiana Helpr"),
-      el("div", { display: "flex", color: MUTED, marginLeft: 18, fontSize: 26 }, "Hire help, find work, or buy and sell. One account, real neighbors."),
+      el("div", { display: "flex", alignItems: "center", fontSize: 32 }, [
+        ...(logo ? [el("img", { width: 58, height: 50, marginRight: 16 }, undefined, { src: logo, width: 58, height: 50 })] : []),
+        el("div", { display: "flex", fontWeight: 600, whiteSpace: "nowrap" }, "Louisiana Helpr"),
+      ]),
+      el("div", { display: "flex", color: MUTED, marginTop: 6, fontSize: 24 }, "Hire help, find work, or buy and sell. One account, real neighbors."),
     ],
   );
   return el(

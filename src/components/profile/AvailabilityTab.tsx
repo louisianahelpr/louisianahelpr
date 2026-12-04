@@ -123,6 +123,9 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
   // Q2008 "Show me in Helprs near you": opt-in (profiles.show_near_you, default off). null until loaded.
   const [showNearYou, setShowNearYou] = useState<boolean | null>(null);
   const [savingNearYou, setSavingNearYou] = useState(false);
+  // FTU-1402: the profile read failed, so both switches would sit at a guess. Said under them, with Try again.
+  const [statusFailed, setStatusFailed] = useState(false);
+  const [statusTry, setStatusTry] = useState(0);
 
   // Load current availability status from profiles.
   useEffect(() => {
@@ -136,15 +139,17 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
         // toggle), but never silently — CLAUDE.md: never drop the error.
         if (error) {
           report(error, { severity: "warning", tags: { source: "AvailabilityTab.loadStatus" } });
+          setStatusFailed(true);
           return;
         }
+        setStatusFailed(false);
         setShowNearYou(data?.show_near_you === true);
         if (data?.available_until) {
           const until = new Date(data.available_until as string);
           setAvailableUntil(until > new Date() ? until : null);
         }
       });
-  }, [userId]);
+  }, [userId, statusTry]);
 
   // The weekly grid, read for TODAY only. Same table, same filters as
   // HelperAvailability's own load (`helper_id`, `specific_date IS NULL`) — it
@@ -314,7 +319,8 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
               // device clock) read a different wall-clock expiry than the
               // poster reading the same signal on the applicant card.
               ? wordInLang("jh.a.until", `Until ${availableUntil!.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE })}`, { time: availableUntil!.toLocaleTimeString(lang === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }) })
-              : offSubtitle()}
+              // FTU-0655: say who sees the switch.
+              : `${offSubtitle()} ${wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}`}
           </p>
         </div>
         <Switch
@@ -343,6 +349,19 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
           aria-label={wordInLang("jh.a.nearYou", "Show me in Helprs near you")}
         />
       </div>
+
+      {statusFailed && (
+        <div role="alert" data-testid="availability-status-failed" className="flex items-center justify-between gap-3 px-1">
+          <p className="text-ds-13 text-foreground">{wordInLang("jh.a.statusFailed", "We couldn't load these two switches.")}</p>
+          <button
+            type="button"
+            className="min-h-11 shrink-0 px-2 text-ds-13 font-semibold text-primary underline underline-offset-2"
+            onClick={() => { setStatusFailed(false); setStatusTry((n) => n + 1); }}
+          >
+            {wordInLang("jh.a.tryAgain", "Try again")}
+          </button>
+        </div>
+      )}
 
       {/* NO CARD AROUND THE DAY CARDS. Owner, 2026-09-11: keep the groups,
           drop the outer card. This was a `liquid-glass` panel, so every day

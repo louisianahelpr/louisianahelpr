@@ -468,8 +468,8 @@ describe("review-turnaround promises come from reviewSla", () => {
       "src/pages/info/legal/TermsSection.tsx":
         "manual ID review — 'within 24 hours'; it once matched the deleted IDVPromptDialog, retyped, " +
         "and this one is binding copy in a legal document",
-      "src/components/profile/credentialsTab/CredentialsNotices.tsx":
-        "credential re-upload — 'within one business day'; a third, different number",
+      // src/components/profile/credentialsTab/CredentialsNotices.tsx ("we review within one business day") left the
+      // inventory with fix queue 1203 FTU-0660: the rejection banner now points at the reason and promises no window.
       // src/pages/info/helpCenter/helpCenterContent.ts was the fourth entry. Its
       // "reviews all reports within 24 hours" is GONE, not renumbered, so the
       // file correctly dropped out of `hits` and the `stale` assertion below

@@ -115,7 +115,9 @@ describe("fix queue 12-03 Q4-31", () => {
   it("FTU-0976: the Helpr-delivery money note and the picked-up line give the real payout time", () => {
     wrap(<SellerDeliveryMoney itemsCents={4000} />);
     const note = document.querySelector("[data-money-note]")?.textContent ?? "";
-    expect(note).toBe("You get $40 24 hours after the buyer taps I got it (about 48 hours after the drop-off if they don't).");
+    expect(note).toBe("You get $40 a day after the buyer taps \"I got it\". If they don't tap it, about 48 hours after the drop-off.");
+    expect(document.querySelector("[data-money-note] strong")?.textContent).toBe("$40");
+    expect(esDeclSell["dsl.getAfterGotIt"]).toContain("\"Lo recibí\"");
     const views = src("src/components/declutter/DeclutterDeliveryViews.tsx");
     expect(views).not.toContain("You're paid when the buyer has it.");
     // The picked-up line (train DEC-212) says the same rule through ddv.q4.ruleDelivery.
@@ -281,6 +283,12 @@ describe("fix queue 12-03 Q4-31", () => {
     const b = wrap(<HomeMoneyTiles money={withSalesComing(none, rows, true)} placement="money" />);
     expect(screen.getByText("From Oak chair. It goes out once the sale is final.")).toBeInTheDocument();
     b.unmount();
+    // Several sales: "once each sale is final", never the singular "the sale".
+    const two = [...(rows as unknown as object[]), { ...PAYOUT, order_id: "o4", title: "Desk" }] as never;
+    const b2 = wrap(<HomeMoneyTiles money={withSalesComing(none, two, true)} placement="money" />);
+    expect(screen.getByText("From 2 Declutter sales. It goes out once each sale is final.")).toBeInTheDocument();
+    expect(screen.queryByText(/once the sale is final/)).toBeNull();
+    b2.unmount();
     // With job pay too: one sum, and a caption true for both.
     const jobs = { ...none, coming: { cents: 2500, at: "2026-12-10T00:00:00Z", overdue: false, severalDates: false, hasPayoutAccount: true } };
     const c = wrap(<HomeMoneyTiles money={withSalesComing(jobs, rows, true)} placement="money" />);
@@ -298,6 +306,6 @@ describe("fix queue 12-03 Q4-31", () => {
     const e = wrap(<EarningsSummaryCard {...props} />);
     expect(e.container.textContent).toMatch(/0 jobs/);
     expect(e.container.querySelector("[data-earned-seller-only]")).toBeNull();
-    for (const k of ["mt.salesN", "mt.saleSoon", "mt.saleKept", "mt.jobsAndSales"] as const) expect(esMoneyTiles[k], k).toBeTruthy();
+    for (const k of ["mt.salesN", "mt.saleSoon", "mt.salesSoon", "mt.saleKept", "mt.jobsAndSales"] as const) expect(esMoneyTiles[k], k).toBeTruthy();
   });
 });

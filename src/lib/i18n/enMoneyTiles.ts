@@ -48,6 +48,7 @@ export const enMoneyTiles = {
   "mt.saleSoon": "From {items}. It goes out once the sale is final.",
   "mt.saleKept": "From {items}. Kept for you until you add a payout account.",
   "mt.jobsAndSales": "From your jobs and Declutter sales",
+  "mt.salesSoon": "From {items}. It goes out once each sale is final.",
 } as const;
 
 addEnglish(enMoneyTiles);

@@ -42,4 +42,5 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.saleSoon": "De {items}. Sale cuando la venta sea final.",
   "mt.saleKept": "De {items}. Guardado para usted hasta que agregue una cuenta de pagos.",
   "mt.jobsAndSales": "De sus trabajos y ventas de Declutter",
+  "mt.salesSoon": "De {items}. Sale cuando cada venta sea final.",
 };

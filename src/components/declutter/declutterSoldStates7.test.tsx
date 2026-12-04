@@ -156,7 +156,7 @@ describe("NIGHT-SELL-soldstates-7: refunded and finished cards", () => {
       expect(n).not.toBeNull();
       return n!;
     });
-    expect(note.textContent).toBe("You get $40 24 hours after the buyer taps I got it (about 48 hours after the drop-off if they don't).");
+    expect(note.textContent).toBe("You get $40 a day after the buyer taps \"I got it\". If they don't tap it, about 48 hours after the drop-off.");
   });
 
   it("a free Helpr delivery: no money line", async () => {

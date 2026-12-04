@@ -1,7 +1,7 @@
 /** The bar that stays in view on Sell a bunch: where sorting and listing have got to, Undo, and what's left before listing. */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { listingProgressLine, sortProgressLine, type BunchItem, type BunchPhoto } from "@/lib/declutter/bunch";
+import { listingProgressLine, type BunchItem, type BunchPhoto } from "@/lib/declutter/bunch";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -31,7 +31,7 @@ function useListStepInView(active: boolean): boolean {
   return inView;
 }
 
-export function BunchBar({ sorting, found, listing, runNames, undo, itemCount, readyCount, needs, onNeeds, onNext, onUndo, onUseOtherPrice }: {
+export function BunchBar({ sorting, listing, runNames, undo, itemCount, readyCount, needs, onNeeds, onNext, onUndo, onUseOtherPrice }: {
   sorting: { done: number; total: number; retrying?: boolean } | null;
   found: number;
   listing: { done: number; total: number } | null;
@@ -52,7 +52,8 @@ export function BunchBar({ sorting, found, listing, runNames, undo, itemCount, r
     <div className="sticky bottom-3 z-20 space-y-2 rounded-2xl border border-border bg-card p-3 shadow-md" data-bunch-bar="">
       {sorting && (
         <p className="text-sm text-foreground" role="status" aria-live="polite" data-bunch-sorting="">
-          {sortProgressLine(sorting.done, sorting.total, found)} {sorting.retrying ? `${t("lp.b.retry")} ` : ""}{t("lp.bb.keepOpen")}
+          {/* FTU-0879 / FTU-1245: ReadingPhotos shows the count while sorting, so the bar only asks to keep the page open. */}
+          {sorting.retrying ? `${t("lp.b.retry")} ` : ""}{t("lp.bb.keepOpen")}
         </p>
       )}
       {listing && (

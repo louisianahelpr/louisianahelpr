@@ -4,7 +4,6 @@
  *
  * @mutate src/components/profile/SettingsTab.tsx | <Row testId="getting-paid" label="Getting paid" | <Row testId="getting-paid-x" label="Payment methods"
  * @mutate src/pages/profile/types.ts |   warnings: "Account standing", |   warnings: "Warnings and strikes",
- * @mutate src/components/profile/ProfileTabBody.tsx | {narrow ? <div className={PROFILE_TAB_NARROW_CLASS} data-profile-tab-narrow="">{children}</div> : children} | {children}
  * @mutate src/pages/profile/BlockedPeopleTab.tsx | to="/profile?tab=support&topic=report_someone" | to="/profile?tab=support"
  * @mutate src/components/profile/sessionSeenWords.ts |   if (opts.count !== undefined && opts.count > 1) parts.push | if ((opts.count ?? 31) > 1) parts.push
  * @mutate src/pages/profile/WorkRecord.tsx |                       money={data.totalEarnings > 0} |                       money
@@ -36,7 +35,6 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/pages/user/useUnblock", () => ({ useUnblock: () => ({ unblocking: false, handleUnblock: vi.fn() }) }));
 
 import { SettingsTab } from "@/components/profile/SettingsTab";
-import { PROFILE_TAB_NARROW_CLASS } from "@/components/profile/ProfileTabBody";
 import BlockedPeopleTab from "@/pages/profile/BlockedPeopleTab";
 import { MembershipsUnavailable } from "@/components/profile/subscriptionTab/MembershipFootnotes";
 import { sessionSeenWords } from "@/components/profile/sessionSeenWords";
@@ -137,14 +135,7 @@ describe("Fix queue 1203 Q4-07: You › Settings", () => {
     expect(row.textContent).not.toContain("what Helprs do");
   });
 
-  it("V-021 (Settings): the rows sit in a centered column at most 720px wide", () => {
-    const { container } = renderSettings();
-    const col = container.querySelector("[data-profile-tab-narrow]") as HTMLElement;
-    expect(col).toBeTruthy();
-    expect(PROFILE_TAB_NARROW_CLASS.split(" ")).toEqual(expect.arrayContaining(["mx-auto", "max-w-[720px]"]));
-    expect(col.className).toBe(PROFILE_TAB_NARROW_CLASS);
-    expect(col.querySelector('[data-settings-row="share-job-photos"]')).toBeTruthy();
-  });
+  // V-021 width cap undone 2026-12-04: owner rule 10-21 'it should all be wide' (onePageColumn guard) wins.
 
   it("V-318/V-319/V-321: the new Settings words are in English and Spanish", () => {
     const esAll = es as Record<string, string>;
@@ -253,10 +244,10 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(block).toContain('color: money ? "hsl(var(--primary))" : "hsl(var(--ink-deep))"');
   });
 
-  it("V-434: the Wrapped card starts at the title's edge, is 720px wide, and an empty year shows a grayed preview", () => {
+  // V-434 width cap undone 2026-12-04: owner rule 10-21 'it should all be wide' (onePageColumn guard) wins.
+  it("V-434: the Wrapped card starts at the title's edge, and an empty year shows a grayed preview", () => {
     const src = read("src/pages/profile/HelprWrapped.tsx");
     expect(src).toContain('<div className="pb-2 flex flex-col items-start">');
-    expect(src).toContain("w-full max-w-[720px] rounded-[20px]");
     expect(src).not.toContain("max-w-[420px]");
     expect(src).toContain('data-wrapped-preview=""');
   });

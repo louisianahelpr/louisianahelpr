@@ -13,7 +13,7 @@ export const enDeclTop5 = {
   "dt5.so.sent1": "Offer sent to 1 person. You can send another tomorrow.",
   "dt5.so.sentN": "Offer sent to {n} people. You can send another tomorrow.",
   "dt5.so.title": "Send an offer to everyone who saved “{title}”",
-  "dt5.so.body": "Each person gets a private offer in their Offers, with 48 hours to accept. Nothing changes on your listing.",
+  "dt5.so.body": "Each person gets a private offer in Buying, with 48 hours to accept. Nothing changes on your listing.",
   "dt5.so.theySee": "They see {price} (was {was}).",
   "dt5.so.youGet": "You get {amount}.",
   "dt5.so.pctOff": "{pct}% off",
@@ -137,6 +137,11 @@ export const enDeclTop5 = {
   "dt5.away.paused": "Your shop is paused.",
   "dt5.away.returned": "Welcome back. Your listings are up again.",
   "dt5.away.banner": "Away until {when}",
+  // FTU-0867 / FTU-1204: the price nudge line above Your listings (PriceNudgeSummary), when a status chip is picked.
+  "dt5.nudge.one": "1 listing hasn't sold in 2 weeks.",
+  "dt5.nudge.many": "{n} listings haven't sold in 2 weeks.",
+  "dt5.nudge.drop1": "Drop the price",
+  "dt5.nudge.dropN": "Drop prices",
 } as const;
 
 addEnglish(enDeclTop5);

@@ -68,6 +68,6 @@ describe("Declutter: keep it up until it sells", () => {
   it("the seller reads what the server does", () => {
     expect(KEEP_UP_TITLE).toBe("Keep it up until it sells");
     expect(KEEP_UP_EXPLAINER).toBe("It renews every 30 days until someone buys it. You can turn this off anytime.");
-    expect(LISTING_LIFETIME_KEEP_UP).toMatch(/^Until it sells\. It renews every 30 days by itself, with no reminders\.$/);
+    expect(LISTING_LIFETIME_KEEP_UP).toMatch(/^Until it sells\. We put it back up every 30 days, so you don't have to\.$/);
   });
 });

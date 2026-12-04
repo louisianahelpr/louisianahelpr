@@ -33,6 +33,10 @@ export function crewMemberFace(
     },
   });
   switch (crewMemberStep(slot, job.status)) {
+    // JOB-515 (audit 12-03): an offered seat not yet accepted fell back to "See your crew steps"; the page's one
+    // button is the card's own "Accept my spot", and CrewMemberSection runs the accept behind its gates.
+    case "confirm":
+      return take("Accept my spot", "crew_confirm");
     case "set_out":
       return take("I'm on my way", "crew_on_the_way");
     case "arrive":
@@ -71,6 +75,7 @@ export function takeCrewFaceRequest(
 ): CrewFaceRequest | null {
   if (!slot) return null;
   const step = crewMemberStep(slot, job.status);
+  if (step === "confirm") return takeFaceAction(jobId, "crew_confirm") ? "crew_confirm" : null;
   if (step === "set_out") return takeFaceAction(jobId, "crew_on_the_way") ? "crew_on_the_way" : null;
   if (step === "arrive") return takeFaceAction(jobId, "crew_arrived") ? "crew_arrived" : null;
   if (

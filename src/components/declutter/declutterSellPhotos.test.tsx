@@ -316,7 +316,8 @@ describe("photo-first selling, one screen", () => {
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     // Owner 2026-10-30 (via the lead): drops are ON by default, with the lowest price at half the asking price.
     // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: true, drops: false, dropPct: 5,
-    await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $20"));
+    // FTU-1778: no saved row here, so the drops read as a starting choice, spelled out.
+    await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $20"));
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() =>
@@ -923,7 +924,8 @@ describe("photo-first selling, one screen", () => {
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post");
-    expect(screen.getByText("Check it below and change anything.")).toBeInTheDocument();
+    // FTU-1250 (fix queue 12-03): the title and the summary line say it; no third "check it" line on the one screen.
+    expect(screen.queryByText("Check it below and change anything.")).toBeNull();
     // Design audit r2 #15: the count line is "2 of 12 photos" (plus the drag hint, area 06 L13), nothing about when they go up.
     expect(document.querySelector("[data-photo-count]")?.textContent).toMatch(/^2 of 12 photos(\. Hold and drag to reorder\.)?$/);
     const words = document.body.textContent ?? "";

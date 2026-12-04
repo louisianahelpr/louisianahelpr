@@ -9,7 +9,7 @@
  * @mutate src/pages/profile/GiftCard.tsx | <ProfileTabHeader title={wordInLang("gc.title", "Gift card")} onBack={onBack} /> | <ProfileTabHeader title="Gift card" onBack={onBack} />
  * @mutate src/pages/profile/giftCards/giftChargeSentence.ts |   return wordInLang("gc.chargedTotal", `You'll be charged ${amount} in total.`, { amount }); |   return `You'll be charged ${amount} in total.`;
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |       : wordInLang("gc.fromWho", `from ${donorFirst}`, { who: donorFirst }); |       : `from ${donorFirst}`;
- * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx |                 {wordInLang("gc.goodToward", "Good toward any job on Helpr.")} |                 Good toward any job on Helpr.
+ * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx |                 {wordInLang("gc.goodToward", "Good toward a job or a Declutter buy on Louisiana Helpr.")} |                 Good toward a job or a Declutter buy on Louisiana Helpr.
  * @mutate src/pages/profile/giftCards/RecipientPicker.tsx | placeholder={wordInLang("gc.rp.placeholder", "Name or email address…")} | placeholder="Name or email address…"
  */
 import { afterEach, describe, expect, it } from "vitest";

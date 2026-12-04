@@ -8,7 +8,7 @@
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | · {tr("home.ck.count", { done: doneCount, total: steps.length })}</span> | · {doneCount} of {steps.length}</span>
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | label: tr("home.fj.about"), | label: "Add a photo and a line about you",
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | >{tr("home.fj.alertsTitle")}</span> | >Get told about new jobs nearby</span>
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | text-foreground">{tr("home.fj.howPaid")}</h2> | text-foreground">How you get paid</h2>
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | text-muted-foreground">{tr("home.fj.howPays")}</h2> | text-muted-foreground">How paying works</h2>
  * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx | label: t("home.pf.approve"), | label: "Approve the work when it's done",
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -63,7 +63,7 @@ describe("the first-job Home card follows the language (F260q)", () => {
     expect(screen.getByRole("button", { name: /^Next: Pick what you do/ })).toBeTruthy();
     expect(screen.getByText("Get told about new jobs nearby")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Turn on" })).toBeTruthy();
-    expect(document.body.textContent).toContain("it reaches your Helpr account 3 days after the job is approved, and your bank within 2 business days after that.");
+    expect(document.body.textContent).toContain("it reaches your wallet 3 days after the job is approved, and your bank within 2 business days after that.");
   });
 
   it("Spanish: the checklist, the alerts card and How you get paid, with the same day counts", async () => {
@@ -74,9 +74,9 @@ describe("the first-job Home card follows the language (F260q)", () => {
     expect(screen.getByRole("button", { name: /^Siguiente: Elija lo que hace/ })).toBeTruthy();
     expect(screen.getByText("Entérese de trabajos nuevos cerca")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Activar" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Cómo le pagan" })).toBeTruthy();
-    expect(document.body.textContent).toContain("llega a su cuenta de Helpr 3 días después de que se aprueba el trabajo, y a su banco en 2 días hábiles");
-    expect(document.body.textContent).not.toMatch(/Get your first|Pick what you do|Get told|How you get paid|Read more|Turn on/);
+    expect(screen.getByRole("heading", { name: "Cómo funcionan los pagos" })).toBeTruthy();
+    expect(document.body.textContent).toContain("llega a su billetera 3 días después de que se aprueba el trabajo, y a su banco en 2 días hábiles");
+    expect(document.body.textContent).not.toMatch(/Get your first|Pick what you do|Get told|How you get paid|How paying works|Read more|Turn on/);
   });
 
   it("Spanish: the photo-and-bio step, once skills are set, is the Next line in Spanish", async () => {

@@ -327,7 +327,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     const view = at(`/declutter?tab=${tab}`);
     const gear = await screen.findByTestId("section-settings");
     expect(screen.queryByRole("button", { name: "Search all sections" })).toBeNull();
-    const link = screen.queryByRole("link", { name: "Search all sections" });
+    const link = screen.queryByRole("link", { name: "Search jobs and items" });
     if (!icon) expect(link).toBeNull();
     else {
       expect(link).toHaveAttribute("href", "/search");
@@ -631,7 +631,7 @@ describe("Selling tab: Taken down, with Relist", () => {
     expect(chip.textContent).toContain("1");
     // Q2580 (audit 1102a): a quiet outline Relist beside the price, never a full primary on its own line per row.
     // @mutate src/components/declutter/DeclutterTakenDown.tsx | {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} quiet />} | {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} />}
-    const relist = within(group).getByRole("button", { name: "Relist" });
+    const relist = within(group).getByRole("button", { name: "List again with new photos" });
     expect(relist.className).not.toMatch(/btn-grad-primary/);
     expect(relist.closest("[data-taken-down-row]")!.querySelectorAll("button").length).toBe(1);
     expect(relist.parentElement!.textContent).toContain("$35");
@@ -740,7 +740,7 @@ describe("Selling tab: Taken down, with Relist", () => {
     const group = await screen.findByRole("region", { name: "Selling history" });
     const row = within(group).getByText("Brass lamp").closest("li") as HTMLElement;
     expect(within(row).getByText("Sold elsewhere.")).toBeInTheDocument();
-    expect(within(row).queryByRole("button", { name: "Relist" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "List again with new photos" })).toBeNull();
     expect((container.querySelector('[data-status-box="taken"]') as HTMLElement).textContent).toContain("History");
     const listings = screen.getByRole("region", { name: "Your listings" });
     expect(within(listings).queryByText("Brass lamp")).toBeNull();

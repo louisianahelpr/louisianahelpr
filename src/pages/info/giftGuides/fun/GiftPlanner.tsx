@@ -26,6 +26,8 @@ import { AnyStoreAdd } from "../AnyStoreAdd";
 import { useOurLinkSync } from "../wishLinkSync";
 import { ListLine } from "../ManageList";
 import { GiftWishShare } from "../GiftWishShare";
+import { KeepItLinks } from "../KeepItLinks";
+import { giftGuides as G } from "@/content/giftGuides";
 import { WISH } from "@/content/giftWishList";
 import { LISTS } from "@/content/giftListsManage";
 import { shareGiftLists } from "@/lib/giftWishListApi";
@@ -268,7 +270,8 @@ export default function GiftPlanner() {
       {/* Owner 2026-11-22: where it is saved, one small line (the log-in link inline). */}
       <p className="gg-fun-note gg-plan-sync" data-plan-sync={sync}>
         {sync === "account" ? W.plannerSavedAccount : W.plannerSaved}{" "}
-        {!user && <Link to="/login" className="gg-link">{W.plannerSignIn}</Link>}
+        {/* FTU-1019: the same words as My Wish List, and both links come back here. */}
+        {!user && <KeepItLinks back="/gift-guides/planner" tail={G.keep.allDevices} />}
       </p>
       <p className="gg-plan-more">
         <Link to="/gift-guides/swipe" className="gg-link" data-plan-find-gifts="">{W.plannerFindGifts} ›</Link>

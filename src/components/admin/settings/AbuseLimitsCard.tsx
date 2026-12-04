@@ -27,7 +27,7 @@ export function AbuseLimitsCard({
 }) {
   return (
     <AdminCard
-      title={<span className="flex items-center gap-2"><Gauge className="w-4 h-4 text-primary" /> Abuse Limits</span>}
+      title={<span className="flex items-center gap-2"><Gauge className="w-4 h-4 text-primary" /> Abuse limits</span>}
       subtitle="Blank or 0 means NO LIMIT. All four ship off — turn one on only while you are working an abuse wave, and turn it back off after."
       contentClassName="space-y-4"
     >

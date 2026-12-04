@@ -10,7 +10,7 @@
  * @mutate src/lib/declutter/priceNudge.ts |   return Number.isFinite(live) && now - live >= PRICE_NUDGE_DAYS * 86_400_000; |   return Number.isFinite(live);
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |   return items.filter((item) => priceNudgeDue(item, dropOutlook(item, dropStates?.get(item.id)).planned)); |   return items.filter((item) => priceNudgeDue(item, false));
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents)); |   const [price, setPrice] = useState(centsToDollars(item.current_price_cents));
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} />} |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx |       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />} |
  * @mutate src/components/declutter/DeclutterHomeView.tsx |   usePriceNudgeLink(mine.data, openNudge);\n |
  */
 import { readFileSync } from "node:fs";
@@ -114,6 +114,6 @@ describe("CMP-5: Selling's nudge and the link", () => {
     const home = code("src/components/declutter/DeclutterHomeView.tsx");
     expect(home).toContain('startOn={suggestDrop ? "price" : "menu"}');
     expect(home).toContain("usePriceNudgeLink(mine.data, openNudge);");
-    expect(home).toContain("{!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} />}");
+    expect(home).toContain("{!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}");
   });
 });

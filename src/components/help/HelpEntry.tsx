@@ -16,9 +16,9 @@ const helpEntryPanel = () => loadModule(() => import("./HelpEntryPanel"));
 
 const SUPPORT_PATH = "/support?topic=message";
 
-/** The Help screen (You › Talk to a real person, or /support): the Help button would only open what is already open. */
+/** The Help screen (You › Talk to a real person, /support, or the Help center /help): the Help button would only open what is already open. */
 export function onHelpScreen(pathname: string, search: string): boolean {
-  if (pathname === "/support") return true;
+  if (pathname === "/support" || pathname === "/help") return true;
   return pathname === "/profile" && new URLSearchParams(search).get("tab") === "support";
 }
 
@@ -29,7 +29,8 @@ export function onHelpScreen(pathname: string, search: string): boolean {
  * one stays on an active job because it names the job in the subject, which a global entry cannot know.
  *
  * Signed in only (never the guest shell), and not in Admin, where the member IS the support desk.
- * Mounted from DesktopTopNav (every desktop rail route), AppTopBar (phone) and PageHeader (phone back-arrow screens).
+ * Mounted from DesktopTopNav (every desktop rail route) and PageHeader (phone back-arrow screens); AppTopBar does not
+ * mount it (FTU-0179).
  *
  * The panel is a dynamic import on the first tap: this file is on every signed-in screen's first load (lead,
  * 2026-10-30, page speed first). If that chunk cannot load, the tap goes straight to the form instead of doing nothing.

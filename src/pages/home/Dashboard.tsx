@@ -20,6 +20,7 @@ import { scrollFeedToTop } from "@/pages/home/scrollFeedToTop";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { DashboardBannedScreen } from "@/components/dashboard/DashboardBlockedScreen";
+import { isLockedOut } from "@/lib/banStatus";
 
 import { DashboardDetailSheet, DashboardDialogs } from "./DashboardDialogs";
 import { DashboardMapColumn } from "./DashboardMapColumn";
@@ -273,7 +274,9 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
 
   const effectiveFee = platformFee;
 
-  const { handleToggleSave } = useSaveJob({ user, savedJobIds, setSavedJobIds });
+  // FTU-0356: the saved toast's "See saved" turns the saved-only feed on and closes the job sheet.
+  const showSaved = useCallback(() => { setSavedOnly(true); closeDetailJob(); }, [closeDetailJob]);
+  const { handleToggleSave } = useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved: showSaved });
 
   const {
     confirmApplyJobId, setConfirmApplyJobId, confirmApplyJob,
@@ -367,8 +370,10 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   const firstName = (rawName || emailLocal || "there").split(" ")[0];
   const banStatus = profile?.ban_status || "active";
 
-  // Block banned users
-  if (!isAdmin && (banStatus === "permanently_banned" || banStatus === "temp_banned")) {
+  // Block banned users. FTU-0365: the same rule ProtectedRoute and the server use (isLockedOut), so a temp
+  // suspension whose auto_suspended_until has passed no longer reads "suspended" here while the rest of the app works.
+  if (!isAdmin && (banStatus === "permanently_banned" || banStatus === "temp_banned")
+    && isLockedOut(banStatus, (profile as { auto_suspended_until?: string | null } | null)?.auto_suspended_until ?? null)) {
     return <DashboardBannedScreen banStatus={banStatus} />;
   }
 

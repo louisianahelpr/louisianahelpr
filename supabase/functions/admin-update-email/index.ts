@@ -183,7 +183,7 @@ serve(async (req) => {
     const { error: notifyError } = await supabaseAdmin.from('notifications').insert({
       user_id: userId,
       title: 'Email address updated',
-      message: `Your email has been updated to ${normalizedEmail} by an administrator. Use this email to log in going forward.`,
+      message: `Your email has been updated to ${normalizedEmail} by our team. Use this email to log in going forward.`,
       type: 'info',
       link: '/profile',
     })
@@ -229,7 +229,7 @@ serve(async (req) => {
       )
       const noticeResult = await queueEmail(supabaseAdmin, {
         to: oldEmail,
-        subject: 'Your Helpr email address was changed',
+        subject: 'Your Louisiana Helpr email address was changed',
         html,
         text,
         templateName: 'admin_email_changed_notice',

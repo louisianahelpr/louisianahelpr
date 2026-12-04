@@ -50,7 +50,7 @@ describe("the offer box follows the member's language (F260q)", () => {
     await ensureLangLoaded();
     expect(totalPhrase("porch")).toBe("con recogida en el porche");
     expect(totalPhrase("none")).toBe("antes del envío");
-    expect(es["offer.atMost"].replace("{phrase}", totalPhrase("pickup"))).toBe("Como máximo, con recogida. Una bajada de precio o más artículos de este vendedor lo hacen menor.");
+    expect(es["offer.atMost"].replace("{phrase}", totalPhrase("pickup"))).toBe("Es lo máximo que pagaría con recogida. Una bajada de precio, o comprar más a este vendedor, puede hacerlo menor.");
     sheet();
     const box = screen.getByTestId("what-next-sheet");
     const steps = within(box).getAllByRole("listitem");

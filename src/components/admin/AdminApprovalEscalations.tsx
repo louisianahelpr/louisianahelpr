@@ -155,7 +155,7 @@ export function AdminApprovalEscalations() {
 
   return (
     <AdminCard
-      title="Waiting on the Poster's Approval"
+      title="Waiting on the poster's approval"
       subtitle="Nothing is paid without the poster's approval. These jobs passed their approval window; the money is held until you approve for the poster, refund in Jobs, or the poster answers."
       action={
         open.length > 0 ? (

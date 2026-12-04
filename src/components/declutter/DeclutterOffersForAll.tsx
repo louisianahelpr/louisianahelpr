@@ -35,7 +35,7 @@ export function OffersForAllListings({ userId }: { userId: string }) {
   // Audit 11-10 F345: one line says where offers stand across the listings up; the two buttons are short.
   const total = toOff + toOn;
   return (
-    <div className="space-y-2 border-t border-border pt-4" role="group" aria-labelledby="offers-for-all" data-offers-for-all="">
+    <div className="space-y-2 rounded-[20px] border border-border bg-card p-4" role="group" aria-labelledby="offers-for-all" data-offers-for-all="">
       <p id="offers-for-all" className="text-ds-14 font-semibold text-foreground">{t("decl.ofa.heading")}</p>
       <p className="text-ds-13 text-muted-foreground" data-offers-standing="">
         {t("decl.ofa.standing", { on: toOff, total: listingsWord(total) })}
@@ -43,12 +43,12 @@ export function OffersForAllListings({ userId }: { userId: string }) {
       <div className="flex flex-wrap gap-2">
         {toOn > 0 && (
           <Button type="button" size="sm" variant="outline" disabled={run.isPending} onClick={() => run.mutate(true)}>
-            {t("decl.ofa.allOn")}
+            {t("decl.ofa.allOnN", { n: total })}
           </Button>
         )}
         {toOff > 0 && (
           <Button type="button" size="sm" variant="outline" disabled={run.isPending} onClick={() => run.mutate(false)}>
-            {t("decl.ofa.allOff")}
+            {t("decl.ofa.allOffN", { n: total })}
           </Button>
         )}
       </div>

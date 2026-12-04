@@ -16,13 +16,34 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { routeMapsUrl } from "@/lib/declutter/route";
 import { pickupsToday, type PickupOrderLike, type PickupToday } from "@/lib/declutter/pickupDay";
 import { mapsSearchUrl } from "@/lib/mapsLink";
+import { clockOnlyWords, fetchOrderPickupTimes, orderPickupTimesKey, type OrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
+import { t } from "@/lib/i18n/language";
+import { orderClock } from "@/lib/declutter/timeLeft";
+import "@/lib/i18n/enDeclBuy";
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central, like the rest of the order card (orderWhen), never the device's own zone.
+const clock = orderClock;
+/** FTU-0832: the same Louisiana date, so "Today" matches the Central times beside it on a phone set to another zone. */
+const centralDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+const sameCentralDay = (iso: string, now: Date) => centralDay(new Date(iso)) === centralDay(now);
 
-function timeWords(p: PickupToday): string {
+/**
+ * DEC-178 / FTU-1153 (deep audit 12-03): a porch booking made at checkout has no porch_until; its time is the order's
+ * 2-hour window (pickup_slot_start / _end, the order card's own read). The card said "Today, any time" for a 3-5 PM
+ * window, so a buyer could go at 9 AM. It now says the window, "until" only when the seller left it out longer, and
+ * "any time" only for an old whole-day porch booking (porch_mode all_day).
+ */
+export function timeWords(p: PickupToday, row: OrderPickupTimes | null | undefined, now = new Date()): string {
   const b = p.booking;
-  if (p.order.handover === "porch") return b.porch_until ? `Today, until ${clock(b.porch_until)}` : "Today, any time";
-  return b.slot_start && b.slot_end ? `Today, ${clock(b.slot_start)} to ${clock(b.slot_end)}` : "Today";
+  if (p.order.handover === "porch") {
+    const start = row?.pickup_slot_start ?? null;
+    const end = row?.pickup_slot_end ?? null;
+    const window = start && end && sameCentralDay(start, now) ? { start, end } : null;
+    if (b.porch_until && (!window || Date.parse(b.porch_until) > Date.parse(window.end))) return t("dbuy.pd.todayUntil", { time: clockOnlyWords(b.porch_until) });
+    if (window) return t("dbuy.pd.todayAt", { time: clockOnlyWords(window.start, window.end) });
+    return b.porch_mode === "all_day" ? t("dbuy.pd.todayAnyTime") : t("dbuy.pd.today");
+  }
+  return b.slot_start && b.slot_end ? t("dbuy.pd.slot", { start: clock(b.slot_start), end: clock(b.slot_end) }) : t("dbuy.pd.today");
 }
 
 function OnMyWayButton({ orderId, sent }: { orderId: string; sent: boolean }) {
@@ -58,6 +79,14 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
       enabled: p.order.handover === "porch",
     })),
   });
+  // DEC-178: the porch window, from the order card's own read and key (PickupStatus), so nothing is read twice.
+  const porchTimes = useQueries({
+    queries: today.map((p) => ({
+      queryKey: orderPickupTimesKey([p.order.orderId]),
+      queryFn: () => fetchOrderPickupTimes([p.order.orderId]),
+      enabled: p.order.handover === "porch",
+    })),
+  });
   if (today.length === 0) return null;
   const stops = today.map((p, i) => {
     const r = places[i]?.data as { spot_name?: string; spot_address?: string; spot_lat?: number; spot_lng?: number; pickup_address?: string } | null | undefined;
@@ -82,9 +111,9 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
           return (
             <li key={p.order.orderId} className={i > 0 ? "space-y-2 border-t border-border pt-4" : "space-y-2"}>
               <p className="text-ds-15 font-semibold leading-snug line-clamp-2">{p.order.lines.map((l) => l.item_title).join(", ")}</p>
-              <p className="text-ds-13">{timeWords(p)}</p>
+              <p className="text-ds-13">{timeWords(p, porchTimes[i]?.data?.[0])}</p>
               {places[i]?.isError
-                ? <p className="text-ds-13" role="alert">We couldn't load the place. It's on the order below.</p>
+                ? <p className="text-ds-13" role="alert">{t("dbuy.pd.placeFailed")}</p>
                 : (s.name || s.address) && <p className="text-ds-13 font-medium break-words">{[s.name, s.address].filter(Boolean).join(", ")}</p>}
               {notOut ? (
                 <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">Not out yet. Don't go until we tell you it's on the porch.</p>
@@ -94,10 +123,13 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
                     sat over the order card's "I got it" as a second primary. A porch stop keeps only Directions. */}
                 {p.order.handover !== "porch" && <OnMyWayButton orderId={p.order.orderId} sent={p.onWay} />}
                 {s.map && (
-                  <a href={s.map} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold">
-                    <Navigation className="h-4 w-4" aria-hidden />
-                    Directions
-                  </a>
+                  // FTU-1177: the shared Button, beside "I'm on my way", never a hand-made pill.
+                  <Button asChild variant="outline" size="sm" className="rounded-full">
+                    <a href={s.map} target="_blank" rel="noopener noreferrer">
+                      <Navigation className="h-4 w-4" aria-hidden />
+                      Directions
+                    </a>
+                  </Button>
                 )}
               </div>
               )}
@@ -107,10 +139,12 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
       </ul>
       {route && route.count > 1 && (
         <div className="space-y-1 border-t border-border pt-4">
-          <a href={route.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold">
-            <Navigation className="h-4 w-4" aria-hidden />
-            Route for all {route.count}
-          </a>
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <a href={route.href} target="_blank" rel="noopener noreferrer">
+              <Navigation className="h-4 w-4" aria-hidden />
+              Route for all {route.count}
+            </a>
+          </Button>
           <p className="text-ds-12 text-muted-foreground">
             In the order of your pickup times.{route.left_out > 0 ? ` Opens the next ${route.count}; the rest join once those are done.` : ""}
           </p>

@@ -1,4 +1,5 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useProReturn } from "./useProReturn";
 import { formatName } from "@/lib/utils";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Ban, UserX } from "lucide-react";
@@ -56,19 +57,7 @@ const UserProfile = () => {
   // F359i (owner 11-12): opened from a Declutter listing, the seller's Declutter sits above the masthead.
   const declutterFirst = searchParams.get(PROFILE_FROM_PARAM) === PROFILE_FROM_DECLUTTER;
 
-  // Handle Stripe subscription checkout return. The confirmation used to be
-  // a toast on the suppressed channel, so completing (or cancelling) checkout
-  // landed back here in total silence. One-shot inline banner; the param is
-  // stripped so a refresh doesn't repeat it.
-  const [proReturn, setProReturn] = useState<"success" | "cancel" | null>(null);
-  useEffect(() => {
-    const pro = searchParams.get("pro");
-    if (!pro) return;
-    if (pro === "success" || pro === "cancel") setProReturn(pro);
-    const next = new URLSearchParams(searchParams);
-    next.delete("pro");
-    setSearchParams(next, { replace: true });
-  }, []);
+  const proReturn = useProReturn(searchParams, setSearchParams); // the Stripe subscription checkout return banner
 
   const [showPostedJobs, setShowPostedJobs] = useState(false);
   const [showWorkedJobs, setShowWorkedJobs] = useState(false);
@@ -129,6 +118,7 @@ const UserProfile = () => {
   // and the header can both use it and so this stays above every early return
   // (usePageTitle is a hook).
   const displayName = formatName(profile?.full_name);
+  const inviteFirstName = profile?.full_name?.trim() ? displayName.split(" ")[0] : null;
   const memberSinceLabel = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
     : null;
@@ -400,6 +390,7 @@ const UserProfile = () => {
             onTimeArrivalRate={onTimeArrivalRate} revisionFrequency={revisionFrequency} replyBucket={replyBucket}
             mutualJobsCount={mutualJobsCount} showReviews={showReviews} showPostedJobs={showPostedJobs} showWorkedJobs={showWorkedJobs}
             setShowReviews={setShowReviews} setShowPostedJobs={setShowPostedJobs} setShowWorkedJobs={setShowWorkedJobs}
+            showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName}
           />
           {!declutterFirst && <ProfileDeclutterSections userId={userId!} />}
 
@@ -573,7 +564,8 @@ const UserProfile = () => {
         </div>
 
         {/* Every member can be invited, a new one included: every account posts and does jobs (app audit A3-C9). */}
-        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />}
+        {/* V-188: phones only (lg:hidden on the bar); from lg up the button is in the masthead under the bio. */}
+        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
       </div>
 
       {showReport && userId && (

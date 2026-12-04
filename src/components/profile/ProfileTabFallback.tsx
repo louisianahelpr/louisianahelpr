@@ -188,7 +188,7 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // member's history: the block reserves one screenful and a longer list grows below it (owner 09-19 ruling).
   receipts: [{ h: "fill" }],
   // Q2013: the real card is `w-full max-w-[420px]` centred, so at 1440 the bone is too (it drew the full column).
-  wrapped: [{ h: 333, maxW: 720, start: true }],
+  wrapped: [{ h: 333 }],
   // You › Settings (board 52): Look, Your sections, Updates, Your account, More, Log out. Q1695: re-sized from the
   // loading-states refresh of 2026-11-02 01:07Z (bot PR #3963, 375, both test accounts): each group's height is
   // the gap between its heading and the next one's (12px section gap), Log out kept at 58. Look gained Language,

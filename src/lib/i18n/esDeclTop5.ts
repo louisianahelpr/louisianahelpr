@@ -8,7 +8,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.so.sent1": "Oferta enviada a 1 persona. Puede enviar otra mañana.",
   "dt5.so.sentN": "Oferta enviada a {n} personas. Puede enviar otra mañana.",
   "dt5.so.title": "Enviar una oferta a todos los que guardaron “{title}”",
-  "dt5.so.body": "Cada persona recibe una oferta privada en sus Ofertas, con 48 horas para aceptarla. Su anuncio no cambia.",
+  "dt5.so.body": "Cada persona recibe una oferta privada en Comprando, con 48 horas para aceptarla. Su anuncio no cambia.",
   "dt5.so.theySee": "Verán {price} (antes {was}).",
   "dt5.so.youGet": "Usted recibe {amount}.",
   "dt5.so.pctOff": "{pct}% menos",
@@ -130,4 +130,8 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.away.paused": "Su tienda está en pausa.",
   "dt5.away.returned": "Bienvenido de vuelta. Sus anuncios están publicados otra vez.",
   "dt5.away.banner": "Ausente hasta {when}",
+  "dt5.nudge.one": "1 anuncio no se ha vendido en 2 semanas.",
+  "dt5.nudge.many": "{n} anuncios no se han vendido en 2 semanas.",
+  "dt5.nudge.drop1": "Bajar el precio",
+  "dt5.nudge.dropN": "Bajar precios",
 };

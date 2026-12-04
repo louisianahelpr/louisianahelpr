@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
+import "@/lib/i18n/enScreens";
 import type { Conversation } from "./types";
 import type { SectionKey } from "@/components/sections/sectionsConfig";
 
@@ -55,9 +56,9 @@ export const SECTION_INBOX_EMPTY: Record<Exclude<SectionKey, "jobs">, { noun: st
  * 2026-10-28 via the lead; walkthrough shot 45-messages-all-empty-jobs-only).
  */
 export function mainInboxEmptyBody(declutterOn: boolean): string {
-  return declutterOn
-    ? "Apply to a job, accept a Helpr's offer, or buy or sell on Declutter. Your conversations show up here."
-    : "Apply to a job or accept a Helpr's offer — conversations appear here once they start.";
+  // JOB-546: applying never opens a chat (only the poster can start one, can_message_in_job), and posters send offers,
+  // they don't accept them. Both sides are named, in both languages.
+  return declutterOn ? t("chat.emptyBodyDeclutter") : t("chat.emptyBody");
 }
 
 /** The chips: All, Unread, then the sections (in Customize order). */

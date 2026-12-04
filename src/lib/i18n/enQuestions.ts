@@ -33,7 +33,7 @@ export const enQuestions = {
   "dq.ask": "Ask",
   "dq.rules": "Everyone can see questions and answers. Contact info is not allowed.",
   "dq.wantDeal": " Want to make a deal? ",
-  "dq.makeOffer": "Make an offer",
+  "dq.makeOffer": "Make offer",
   "dq.wantDealPlain": " Want to make a deal? Make an offer.",
   "dq.previewNote": "Buyers ask here. You'll get a notice and answer from this page.",
 } as const;

@@ -239,6 +239,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:declutter_alert_overdue_checks": {
     uncovered: "admin-only alert from the declutter-check-sweep follow-up (20261101042045): it fires for a live listing unchecked 45+ minutes, which a journey cannot age; the alert and its one-open-notice dedupe are asserted in src/test/pglite/declutterCheckSweep.pglite.mjs",
   },
+  "sql:declutter_alert_held_listing": {
+    uncovered: "admin-only alert (20261203191654, DEC-568): it fires when the automatic photo check holds a listing for an admin (flagged, or the check failed 3 times), called only from its triggers (service_role); no journey leg posts a listing the declutter-ai-check edge function flags or fails 3 times; the notice, its one-unread-notice dedupe, the failing-checks wording and the close rule are asserted in src/test/pglite/fixQueueQ105Held.pglite.mjs",
+  },
   "sql:rpc_poster_approve_member": {
     uncovered: "needs a funded crew job with a member who marked their part done; the journeys have no paid crew job (Stripe is live, no checkout is ever paid), so the member's work-confirmed notice and its payout day are asserted in src/test/pglite/crewMemberPaidOnApproval.pglite.mjs (A1)",
   },

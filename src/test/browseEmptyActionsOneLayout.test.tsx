@@ -71,7 +71,8 @@ describe("the empty Browse screens share one layout (owner 11-02)", () => {
       expect(s, name).toContain(`"${title}"`);
       expect(s, name).toContain(`"${body}"`);
       if (name === "declutter") {
-        expect(src(file)).toContain('others.length === 0 ? t("decl.empty.none")');
+        // FTU-0739 (12-03): "near you" only once a location is known.
+        expect(src(file)).toContain('others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere"))');
         expect(src(file)).toContain('others.length === 0 ? t("decl.emptyBody.none")');
       }
     }

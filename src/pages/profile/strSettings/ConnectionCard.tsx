@@ -1,7 +1,9 @@
 import {
-  Home, CalendarOff, RefreshCw, Trash2, CheckCircle, AlertCircle, Clock, Loader2,
+  Home, CalendarOff, RefreshCw, Trash2, CheckCircle, AlertCircle, Clock, Loader2, Pencil,
 } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import type { StrConnection } from "./types";
 import { PLATFORM_LABELS } from "./types";
 import { cardStyle, formatSyncTime } from "./strSettingsHelpers";
@@ -14,11 +16,13 @@ interface ConnectionCardProps {
   onSync: (id: string) => void;
   /** Asks the page to confirm removal — never removes directly. */
   onRequestRemove: (conn: StrConnection) => void;
+  /** FTU-0635: opens this calendar's settings to change in place (focusUrl: the link field, from "Fix link"). */
+  onEdit: (conn: StrConnection, focusUrl: boolean) => void;
   syncing: boolean;
   removing: boolean;
 }
 
-export function ConnectionCard({ conn, onSync, onRequestRemove, syncing, removing }: ConnectionCardProps) {
+export function ConnectionCard({ conn, onSync, onRequestRemove, onEdit, syncing, removing }: ConnectionCardProps) {
   // THREE states, not two. A connection that has never synced carries
   // `last_synced_at: null` AND `last_sync_error: null` — which the old
   // two-way split (`hasError ? error : ok`) rendered as a SAGE GREEN CHECK
@@ -68,8 +72,18 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, syncing, removin
         <div className="flex items-center gap-1 shrink-0">
           <StatusIcon className="w-3.5 h-3.5" style={{ color: statusColor }} />
           <span className="text-ds-12" style={{ color: statusColor }}>
-            {hasError ? "Sync failed — reconnect?" : formatSyncTime(conn.last_synced_at)}
+            {hasError ? wordInLang("str.card.syncFailed", "Sync failed") : formatSyncTime(conn.last_synced_at)}
           </span>
+          {/* FTU-0635: "reconnect?" had nothing to tap. Fix link opens Edit with the link field ready. */}
+          {hasError && (
+            <InlineTextButton
+              data-str-fix-link=""
+              onClick={() => onEdit(conn, true)}
+              className="ml-1 text-ds-12 font-semibold"
+            >
+              {wordInLang("str.card.fixLink", "Fix link")}
+            </InlineTextButton>
+          )}
         </div>
       </div>
 
@@ -130,9 +144,8 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, syncing, removin
         >
           <CalendarOff className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
           <span className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            <strong style={{ color: "hsl(var(--ink-deep))" }}>No jobs auto-created.</strong>{" "}
-            Helpr keeps this calendar in sync but won't post a cleaning job at
-            checkout. Reconnect the calendar with auto-create on to change that.
+            {/* FTU-0635: str-ical-sync imports nothing with this off, so say that, and where to turn it on. */}
+            {wordInLang("str.card.offBody", "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.")}
           </span>
         </div>
       )}
@@ -153,6 +166,18 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, syncing, removin
             <RefreshCw className="w-3.5 h-3.5" />
           )}
           {syncing ? "Syncing…" : "Sync now"}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          data-str-edit=""
+          className="shrink-0 text-ds-13"
+          style={{ height: 36 }}
+          onClick={() => onEdit(conn, false)}
+        >
+          <Pencil className="w-3.5 h-3.5" />
+          {wordInLang("str.card.edit", "Edit")}
         </Button>
         <Button
           type="button"

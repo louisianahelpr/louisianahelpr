@@ -10,7 +10,7 @@
  * advanceTimersByTime beside their names, 2026-10-13). They draw through a few
  * shared clocks, so those are what is proven here:
  *
- *   DeadlineCountdown    SubmittedStep, DisputedStep (both sides), RevisionStep,
+ *   DeadlineCountdown    DisputedStep (both sides), RevisionStep,
  *                        PostedJobCard, InProgressStep, OpenStep
  *   CountdownRows        OfferedActions and the collapsed status strip
  *   JobCountdown         the "job starts in" pill
@@ -58,7 +58,7 @@ afterEach(() => {
 const at = (ms: number) => vi.setSystemTime(new Date(ms));
 const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
-describe("DeadlineCountdown (SubmittedStep, DisputedStep, RevisionStep, PostedJobCard)", () => {
+describe("DeadlineCountdown (DisputedStep, RevisionStep, PostedJobCard)", () => {
   const el = () => (
     <DeadlineCountdownDefault deadline={new Date(DEADLINE).toISOString()} expiredText="EXPIRED" consequenceText="until it releases" inline />
   );
@@ -187,7 +187,6 @@ const NOT_PROVEN: Record<string, string> = {
 /** The components the 2026-10-06 inventory named, and the primitive each draws its clock through. */
 const NAMED: Record<string, string> = {
   "src/pages/jobs/appliedJobCard/OfferedActions.tsx": "CountdownRows",
-  "src/pages/jobs/appliedJobCard/steps/SubmittedStep.tsx": "DeadlineCountdown",
   "src/pages/posts/postedJobCard/steps/DisputedStep.tsx": "DeadlineCountdown",
   "src/pages/jobs/appliedJobCard/DisputedSection.tsx": "DeadlineCountdown",
   "src/pages/posts/PostedJobCard.tsx": "DeadlineCountdown",

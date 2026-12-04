@@ -34,6 +34,10 @@ import { reviewText, withReviewTags } from "@/lib/reviewTags";
 type Job = ReadableJobRow;
 
 export type ProfileReview = {
+  /** The review's id: Report and Reply on You > Reviews about you (JOB-375). */
+  id: string;
+  /** This member's public reply to it, if any (respond_to_review). */
+  responseText: string | null;
   rating: number;
   feedback: string | null;
   created_at: string;
@@ -189,7 +193,7 @@ export function useProfileReviews(userId: string | undefined, enabled: boolean) 
           () =>
             supabase
               .from("reviews")
-              .select("id, rating, feedback, created_at, reviewer_id, job_id, jobs!inner(status)")
+              .select("id, rating, feedback, created_at, reviewer_id, job_id, response_text, jobs!inner(status)")
               .eq("reviewee_id", id)
               .lte("feedback_visible_at", visibleBy)
               .neq("jobs.status", "cancelled")
@@ -233,6 +237,8 @@ export function useProfileReviews(userId: string | undefined, enabled: boolean) 
       // deleted their account has customer_id null, and then this member was the Helpr.
       const sideMap = new Map(jobsRes.data?.map((j) => [j.id, j.customer_id === id ? "poster" as const : "helpr" as const]) || []);
       return data.map((r) => ({
+        id: r.id,
+        responseText: r.response_text ?? null,
         rating: r.rating,
         feedback: reviewText(r.feedback, r.tags),
         created_at: r.created_at,

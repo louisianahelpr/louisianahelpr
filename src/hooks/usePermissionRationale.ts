@@ -15,6 +15,9 @@
  */
 import { useState, useCallback } from "react";
 import { isNativePlatform } from "@/lib/nativeInit";
+import { useLanguage } from "@/lib/i18n/language";
+// FTU-0115 (12-03): the explainer's words in English and Spanish (registers perm.* with t(); this file is never on boot).
+import "@/lib/i18n/enPermission";
 
 export type PermissionKind =
   | "camera"
@@ -38,13 +41,14 @@ interface RationaleCopy {
 const COPY: Record<PermissionKind, RationaleCopy> = {
   camera: {
     icon: "📷",
-    title: "Camera Access",
-    body: "Helpr uses your camera to take before/after photos of jobs. Photos stay private and are only shared with the other person on the job.",
+    title: "Camera",
+    // FTU-0129: listing and profile photos are public, so the sheet never promises every photo stays private.
+    body: "Take photos for your listings, your profile and your jobs. Listing and profile photos are public. Job photos are shared only with the other person on the job.",
     cta: "Allow camera",
   },
   photos: {
     icon: "🖼️",
-    title: "Photo Library",
+    title: "Photo library",
     body: "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
     cta: "Choose from library",
   },
@@ -86,19 +90,24 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     title: "Notifications",
     // For both sides: Browse asks a member looking for work too, so it can't speak only to posters
     // (audit 2026-10-29 A2-C24).
-    body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. Change it any time in Settings.",
+    body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
     cta: "Turn on notifications",
   },
   // Web push (2026-10-29): iPhone and iPad Safari give web push ONLY to a site
   // added to the Home Screen (iOS 16.4+), so in a normal tab there is no prompt
-  // to ask for; this sheet says how instead (src/hooks/useWebPush.ts).
+  // to ask for. FTU-1575 (first-time user audit 12-03): the App Store app has
+  // real push, so the sheet points there instead of a second Home Screen icon
+  // (its button opens APP_STORE_URL, src/hooks/useWebPush.ts).
   notifications_home_screen: {
     icon: "🔔",
-    title: "Notifications",
-    body: "To get notifications on your iPhone, add Louisiana Helpr to your Home Screen: tap the Share button, choose Add to Home Screen, then open Helpr from your Home Screen and turn notifications on.",
-    cta: "Got it",
+    title: "Get the app for notifications",
+    body: "On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.",
+    cta: "Get the app",
   },
 };
+
+/** The words an ask brings with it (title and line; FTU-1575: the "Get the app" sheet brings its button too, in the member's language). */
+export type RationaleWords = { title: string; body: string; cta?: string };
 
 interface State {
   open: boolean;
@@ -107,7 +116,7 @@ interface State {
   /** Called once, when the dialog has actually rendered this rationale (Q2003). */
   onShown?: (() => void) | null;
   /** Owner 11-20 (ease batch): the ask in context ("Want a ping when someone applies?"); null = the kind's own words. */
-  words?: { title: string; body: string } | null;
+  words?: RationaleWords | null;
   /**
    * Apple guideline 5.1.1(iv) (iOS pre-build check, 11-20): in the native iOS app a pre-permission sheet may not offer
    * a way to decline or leave on our own screen. One "Continue", which always raises the OS prompt (its Allow /
@@ -269,7 +278,7 @@ export function usePermissionRationale() {
 export function explainPermission(
   kind: PermissionKind,
   run: () => Promise<void> | void,
-  opts?: { onShown?: () => void; words?: { title: string; body: string }; continueOnly?: boolean },
+  opts?: { onShown?: () => void; words?: RationaleWords; continueOnly?: boolean },
 ): Promise<boolean> {
   return explainThenRun(kind, run, opts?.onShown, opts?.words, opts?.continueOnly === true);
 }
@@ -291,7 +300,7 @@ export function __markRationaleShown(): void {
 }
 
 /** Open the explainer; on a yes, record it and run the OS call. */
-function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: { title: string; body: string }, continueOnly = false): Promise<boolean> {
+function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: RationaleWords, continueOnly = false): Promise<boolean> {
   return new Promise((resolve) => {
     setState({
       open: true,
@@ -319,6 +328,19 @@ function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void>
   });
 }
 
+/** FTU-0115: the kind's words from esPermission.ts (t() falls back to English until the Spanish chunk arrives). */
+function spanishCopy(kind: PermissionKind, tr: ReturnType<typeof useLanguage>["t"]): RationaleCopy {
+  const guest =
+    kind === "location" ? tr("perm.location.guestBody") : kind === "declutter_location" ? tr("perm.declutter_location.guestBody") : undefined;
+  return {
+    icon: COPY[kind].icon,
+    title: tr(`perm.${kind}.title`),
+    body: tr(`perm.${kind}.body`),
+    guestBody: guest,
+    cta: tr(`perm.${kind}.cta`),
+  };
+}
+
 /**
  * Subscriber for the global rationale dialog component.
  * Mounted once at the app root; reads state, renders the dialog.
@@ -331,14 +353,19 @@ export function usePermissionRationaleState() {
       listeners.delete(fn);
     };
   }, []);
+  // FTU-0115: re-render when the language (or the Spanish dictionary) changes.
+  const { lang, t } = useLanguage();
   // sync
   if (state !== externalState) setLocal(externalState);
+  // FTU-0115 (12-03): a Spanish member's sheet reads perm.* (esPermission.ts); English stays COPY's own words.
+  const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null;
   // Owner 11-20: an ask in context keeps the kind's icon and button, with its own question and line.
   // An ask in context brings its own line, so the kind's guest line (#46) does not replace it.
-  const base = state.kind ? (state.words ? { ...COPY[state.kind], ...state.words, guestBody: undefined } : COPY[state.kind]) : null;
+  const base = kindCopy ? (state.words ? { ...kindCopy, ...state.words, guestBody: undefined } : kindCopy) : null;
   // 5.1.1(iv): the one button says what it does next (the OS prompt follows), not "Turn on notifications".
-  const copy = base && state.continueOnly ? { ...base, cta: "Continue" } : base;
-  return { state, subscribe, copy, setState };
+  const copy = base && state.continueOnly ? { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } : base;
+  const notNow = lang === "es" ? t("perm.notNow") : "Not now";
+  return { state, subscribe, copy, notNow, setState };
 }
 
 export const __resolveRationale = (granted: boolean) => {

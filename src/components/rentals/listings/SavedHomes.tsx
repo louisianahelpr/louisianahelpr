@@ -63,7 +63,7 @@ export function SavedHomes() {
       ) : phase === "offline-empty" ? (
         <OfflineEmptyState body="Your saved homes will show here once you're back online." onRetry={() => void list.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState variant="bare" icon={Heart} title="No saved homes yet." body="Tap the heart on a home to keep it here." />
+        <EmptyState variant="bare" icon={Heart} title="No saved homes yet" body="Tap the heart on a home to keep it here." />
       ) : (
         <div className={LISTING_GRID}>
           {rows.map((l) => (

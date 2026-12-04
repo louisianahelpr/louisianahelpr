@@ -12,7 +12,7 @@ export const enIdentity = {
   "idv.lead.accept": "Before your first job is booked, Stripe checks a photo ID and a selfie.",
   "idv.lead.shop_buy": "Before your first order from a shop, Stripe checks a photo ID and a selfie.",
   "idv.lead.shop_list": "Before your first shop item goes live, Stripe checks a photo ID and a selfie.",
-  "idv.lead.deliver": "Before you take a delivery, Stripe checks a photo ID and a selfie.",
+  "idv.lead.deliver": "Before you take a delivery, Stripe, our payments partner, checks a photo ID and a selfie, so sellers and buyers know who's coming to their door.",
   "idv.lead.general": "Stripe checks a photo ID and a selfie once: before you send an offer, head out on a job, or take your first delivery.",
   "idv.startTitle": "Verify your ID",
   "idv.startTail": "It takes about 2 minutes, and you only do it once.",

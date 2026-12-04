@@ -39,7 +39,7 @@ export function ApplicantPrivateNote({
           // Audit 11-21 (L27): an empty box with only "Save" beside it: no label, no placeholder, nothing saying it is
           // private. The label says it; Save is the shared Button.
           <div className="space-y-1">
-          <label htmlFor={noteId} className="block text-ds-12 font-semibold text-foreground">Private note: only you see this</label>
+          <label htmlFor={noteId} className="block text-ds-12 font-semibold text-foreground">Private note: only you see this, on this device</label>
           <div className="flex gap-2 items-start">
             <Textarea
               id={noteId}

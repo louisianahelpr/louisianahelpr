@@ -33,7 +33,7 @@
  * F204 (owner 11-09): Live now directly below Next up. The mutation puts it back above.
  * @mutate src/pages/home/HomeDashboard.tsx |             <HelprsNearYou userId={user?.id} />\n | <HelprsNearYou userId={user?.id} />\n            {summary.liveNow && <section data-testid="live-now"><p data-testid="live-now-title">{summary.liveNow.title}</p></section>}\n
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |     const liveNow = derive ? derive.deriveLiveNow(pj, aa, posted.helperNames ?? {}, continueDays) : null; |     const liveNow = null;
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       waiting: todos.length \|\| !derive ? null : derive.deriveWaiting( |       waiting: true ? null : derive?.deriveWaiting(
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |     const waiting = todos.length \|\| !derive ? null : derive.deriveWaiting( |     const waiting = true ? null : derive?.deriveWaiting(
  * @mutate src/components/mobileNav/dockItems.ts |     { path: jobs.path, icon: jobs.icon, label: jobs.label, badgeKey: "todoJobs" }, |     { path: jobs.path, icon: jobs.icon, label: jobs.label },
  * @mutate src/components/sections/ExploreSwitcher.tsx |   const options = visible.filter(isListed).map((s) => { |   const options = [...visible].reverse().filter(isListed).map((s) => {
  * @mutate src/components/sections/SectionTabs.tsx |   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map( |   const options = [...tabs.map(
@@ -198,8 +198,9 @@ describe("the bottom nav", () => {
   it("is Home, Jobs (with its to-do share as a badge), Declutter, Shops, Homes", () => {
     wrap(<MobileNav />);
     // A tab with a badge is named with its visible count first (WCAG 2.5.3, axe label-content-name-mismatch, Q1816).
-    expect(dockLabels()).toEqual(["Home", "3 Jobs", "Declutter", "Shops", "Homes"]);
-    const jobs = screen.getByRole("button", { name: "3 Jobs" });
+    // FTU-0182 (2026-12-03): the to-do count says so in the name ("3 Jobs to do"), never reading as 3 new jobs.
+    expect(dockLabels()).toEqual(["Home", "3 Jobs to do", "Declutter", "Shops", "Homes"]);
+    const jobs = screen.getByRole("button", { name: "3 Jobs to do" });
     // The badge's count, then the name under the icon (F147).
     expect(jobs.textContent?.replace(/\s+/g, " ").trim()).toBe("3 Jobs");
     // Messages and You are on the top row now (owner 11-14), not in the dock.
@@ -218,7 +219,7 @@ describe("the bottom nav", () => {
     ["/rentals", "Homes"],
   ])("%s lights %s, not Home (a section tab is lit anywhere inside its section)", (at, tab) => {
     wrap(<MobileNav />, at);
-    const lit = [...document.querySelectorAll('nav[aria-label="Bottom navigation"] button[aria-current="page"]')].map((b) => b.getAttribute("aria-label")?.replace(/^\d+\+? /, ""));
+    const lit = [...document.querySelectorAll('nav[aria-label="Bottom navigation"] button[aria-current="page"]')].map((b) => b.getAttribute("aria-label")?.replace(/^\d+\+? /, "").replace(/ to do$/, "")); // FTU-0182 "3 Jobs to do"
     expect(lit).toEqual([tab]);
   });
 
@@ -263,7 +264,7 @@ describe("Home", () => {
     fireEvent.click(action);
     expect(screen.getByTestId("where").textContent).toBe("/shops/dashboard");
     // Soonest deadline first; a handed-over order is not a to-do. Two held orders + two jobs I posted.
-    expect(screen.getByTestId("next-up-see-all").textContent).toBe("See all (4)");
+    expect(screen.getByTestId("next-up-see-all").textContent).toBe("See 1 more"); // FTU-0080 (fix queue 12-03): it opens the rest, so it counts the rest
     // Owner polish 11-20: a short list, not a carousel: "Needs you · 4", the first three as rows, See all for the rest.
     expect(screen.getByTestId("next-up-label").textContent).toBe("Needs you · 4");
     const rows = [...document.querySelectorAll("[data-next-up-row]")];

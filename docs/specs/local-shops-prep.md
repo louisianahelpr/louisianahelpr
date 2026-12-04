@@ -446,6 +446,8 @@ Each question: options, **recommended first**, one line why. The owner answers b
 - **L49. Outside links and phone numbers on a shop page?**
   (a) **No phone, email or website on the page; only a "Message" button after an order** — keeps orders and
   protection in the app. (b) Website link allowed for businesses. (c) Everything allowed.
+  *Note 2026-12-03:* narrowed. A shop may now add Instagram, Facebook and TikTok links (Social pages); still no
+  phone, email, website or link hub. See docs/OWNER-DECISIONS.md, "Shops social pages (2026-12-03)".
 - **L50. What a shop page shows?**
   (a) **Name, logo, cover photo, about, area (not address), order days and hours, items, reviews, badges, a
   "Follow" button** — enough to trust and order. (b) Add opening hours map pin. (c) Minimal: name and items.
@@ -735,7 +737,7 @@ both Declutter and Local call, so money code exists once. Do this after Declutte
 | L46 | Reviews both ways after handover, on the one shared star rating with a "shop" breakdown |
 | L47 | Badges: "ID checked", "Permit on file", "Insured", "Licensed", each admin-checked via the credentials queue |
 | L48 | Private messages ANY time (incl. before ordering), still through the contact-leak filter (blocks phones/emails/payment apps) |
-| L49 | No phone, email or website on shop pages; Message button only |
+| L49 | No phone, email or website on shop pages; Message button only. Note 2026-12-03: Instagram, Facebook and TikTok links now allowed under Social pages; still no phone, email, website or link hub (docs/OWNER-DECISIONS.md, "Shops social pages (2026-12-03)") |
 | L50 | Full shop page (name, logo, cover, about, area, order days/hours, items, reviews, badges, Follow) PLUS a map pin (owner chose; for storefront businesses — a home maker's pin must stay approximate/area-level, never their house) |
 | L51 | AI help from photos (title, description, category; flags banned / not-allowed home food); maker edits |
 | L52 | New shop's first 3 items wait for admin OK; every permit/inflatable registration/insurance/license upload checked; AI-flagged items wait |

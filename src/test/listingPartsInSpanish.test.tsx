@@ -118,7 +118,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(keepUpSettingLine(true)).toBe(esListingParts["lp.keepUpOn"]);
     expect(keepUpSettingLine(false)).toBe(esListingParts["lp.keepUpOff"]);
     expect(autoFreeExplainer(14)).toContain("Si no se ha vendido para el día 14");
-    expect(autoFreeExplainer(null)).toBe("No se hará gratis por sí solo.");
+    expect(autoFreeSaved(null)).toBe("No se hará gratis por sí solo.");
     expect(screen.getByText(esListingParts["lp.afLabel"])).toBeTruthy();
     expect(screen.getByRole("option", { name: "Nunca hacerlo gratis" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "14 días" })).toBeTruthy();

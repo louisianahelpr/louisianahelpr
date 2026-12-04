@@ -54,26 +54,7 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { disputeSupportSubject } from "@/lib/supportSubject";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
-
-interface DisputeRow {
-  id: string;
-  job_id: string;
-  opener_id: string | null;
-  reason: string;
-  evidence_urls: string[];
-  status: "open" | "decided" | "withdrawn" | "superseded";
-  created_at: string;
-  decided_at: string | null;
-  decided_by: string | null;
-  decision_text: string | null;
-  payout_split: { poster?: number; helper?: number } | null;
-  /** What the split ACTUALLY settled at, once execute-dispute-split ran. */
-  execution_status: string | null;
-  execution_helper_cents: number | null;
-  execution_refund_cents: number | null;
-  /** Why a settlement closed without moving money (e.g. a lost card chargeback, Q342). */
-  execution_error?: string | null;
-}
+import type { DisputeRow } from "./disputeTimelineRow";
 
 interface DisputeTimelineDialogProps {
   jobId: string;
@@ -449,7 +430,7 @@ export const DisputeTimelineDialog = ({
                 {decidedAt ? ` · decided ${format(new Date(decidedAt), "MMM d")}` : ""}
                 {" · "}
                 {isAdminReopened(dispute)
-                  ? "re-opened by Helpr Support for a new decision"
+                  ? "re-opened by our team for a new decision"
                   : dispute && dispute.opener_id === null
                     // No opener and not a re-open: the filer's account is gone.
                     ? "filed on this job"

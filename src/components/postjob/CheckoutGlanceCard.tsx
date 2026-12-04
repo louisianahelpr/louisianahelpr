@@ -8,19 +8,62 @@ import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { composeJobAddress } from "@/lib/geocode";
+import type { ReactNode } from "react";
+import type { PostJobScreen } from "./postJobScreens";
 
 /** Q806: CheckoutStep's read-only "Your post at a glance" card, moved out unchanged (a pure move; no money figure here). */
 export function CheckoutGlanceCard({
   title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
   isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, visitCount, seriesEndDate, imagePreviews,
-  scopeVideoUrl, specialRequirements,
+  scopeVideoUrl, specialRequirements, credentialTier = 0, requirePhotoProof = false, crewSize = 1, petCount = 0, petNames,
+  isUrgent = false, onEdit,
 }: {
   title: string; category?: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
   zipCode: string; dateNeeded: string; dateWindowEnd: string | null; startTime: string; isFlexibleSchedule: boolean;
   estimatedHours: string; isRecurring: boolean; whenDate: string; recurrenceDays: number[]; visitCount: number;
   seriesEndDate: string; imagePreviews: string[]; scopeVideoUrl?: string | null; specialRequirements: string;
+  /** FTU-0296: the settings that change who applies, shown when set, so they are checked before paying. */
+  credentialTier?: number; requirePhotoProof?: boolean; crewSize?: number; petCount?: number;
+  /** FTU-0296: the picked pets' names ("Biscuit") when known; the count shows when they are not. */
+  petNames?: string[];
+  isUrgent?: boolean;
+  /** FTU-0296: each row's label opens the form screen that sets it (CheckoutStepView's step-bar pick). Absent: plain labels. */
+  onEdit?: (screen: PostJobScreen) => void;
 }) {
   const { t: tr } = useLanguage();
+  const names = (petNames ?? []).filter((n) => n.trim());
+  // FTU-0296: a row's label is a link to its form screen when Review can jump there; a plain label otherwise.
+  const rowLabel = (screen: PostJobScreen, label: string, className: string, icon?: ReactNode) =>
+    onEdit ? (
+      <button
+        type="button"
+        data-glance-edit={screen}
+        aria-label={tr("postJob.f.editRow", { row: label })}
+        onClick={() => onEdit(screen)}
+        className={`${className} -my-3 inline-flex min-h-11 items-center gap-1 text-left font-semibold text-[hsl(var(--bark))] link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm`}
+      >
+        {icon}{label}
+      </button>
+    ) : (
+      <span className={`${className} text-muted-foreground flex items-center gap-1`}>{icon}{label}</span>
+    );
+  const settingRows: Array<{ key: string; screen: PostJobScreen; label: string; value: string }> = [
+    ...(credentialTier >= 3
+      ? [{ key: "who", screen: "details" as const, label: tr("postJob.f.row.whoApplies"), value: tr("postJob.f.whoLicensedInsured") }]
+      : credentialTier >= 2
+        ? [{ key: "who", screen: "details" as const, label: tr("postJob.f.row.whoApplies"), value: tr("postJob.f.whoLicensed") }]
+        : []),
+    ...(requirePhotoProof ? [{ key: "proof", screen: "details" as const, label: tr("postJob.f.row.photoProof"), value: tr("postJob.f.photoProofRequired") }] : []),
+    ...(crewSize > 1 ? [{ key: "crew", screen: "where" as const, label: tr("postJob.f.row.crew"), value: tr("postJob.f.crewN", { n: crewSize }) }] : []),
+    ...(petCount > 0
+      ? [{
+          key: "pets", screen: "where" as const, label: tr("postJob.f.row.pets"),
+          // "Pets: Biscuit" when every picked pet's name is known; the count otherwise.
+          value: names.length === petCount ? names.join(", ") : petCount === 1 ? tr("postJob.f.onePet") : tr("postJob.f.petsN", { n: petCount }),
+        }]
+      : []),
+    ...(isUrgent ? [{ key: "urgent", screen: "price" as const, label: tr("postJob.f.row.urgent"), value: tr("postJob.f.urgentYes") }] : []),
+  ];
   return (
     /* ── Review & Post summary card ─────────────────────────────
         A clean read-only summary of everything the poster set. Shows
@@ -48,7 +91,7 @@ export function CheckoutGlanceCard({
       <div className="divide-y divide-border">
         {/* Title */}
         <div className="px-4 py-3 flex items-start justify-between gap-3">
-          <span className="text-ds-12 text-muted-foreground w-20 shrink-0 pt-0.5">{tr("postJob.f.row.job")}</span>
+          {rowLabel("details", tr("postJob.f.row.job"), "text-ds-12 w-20 shrink-0 pt-0.5")}
           <div className="flex-1 min-w-0 text-right">
             <p className="text-ds-13 font-semibold text-foreground truncate">{title}</p>
           </div>
@@ -56,7 +99,7 @@ export function CheckoutGlanceCard({
 
         {/* Category: its own row, not under the title (owner, 2026-10-01). */}
         <div className="px-4 py-3 flex items-start justify-between gap-3">
-          <span className="text-ds-12 text-muted-foreground w-20 shrink-0 pt-0.5">{tr("postJob.f.row.category")}</span>
+          {rowLabel("groups", tr("postJob.f.row.category"), "text-ds-12 w-20 shrink-0 pt-0.5")}
           <div className="flex-1 min-w-0 text-right">
             <span
               className="inline-block px-2 py-0.5 rounded-full text-ds-10 font-semibold capitalize"
@@ -75,7 +118,7 @@ export function CheckoutGlanceCard({
             its label; the one-line values stay right-aligned beside theirs. */}
         {description && (
           <div className="px-4 py-3 flex flex-col gap-1">
-            <span className="text-ds-12 text-muted-foreground">{tr("postJob.f.row.details")}</span>
+            {rowLabel("details", tr("postJob.f.row.details"), "text-ds-12 self-start")}
             <p
               className="text-ds-13 text-foreground leading-relaxed line-clamp-3 text-left"
               style={{ wordBreak: "break-word" }}
@@ -93,9 +136,7 @@ export function CheckoutGlanceCard({
             showing the complete address once at checkout is fine). No parish
             suffix (owner, 2026-10-01: "no need to show ... any parish"). */}
         <div className="px-4 py-3 flex flex-col gap-1">
-          <span className="text-ds-12 text-muted-foreground flex items-center gap-1">
-            <MapPin className="w-3 h-3" />{tr("postJob.f.row.location")}
-          </span>
+          {rowLabel("where", tr("postJob.f.row.location"), "text-ds-12 self-start", <MapPin className="w-3 h-3" aria-hidden />)}
           <p className="text-ds-13 text-foreground text-left">
             {/* Polish audit 11-27 #44: "Baton Rouge, LA 70808", no comma between state and ZIP (the shared composer). */}
             {composeJobAddress({ streetAddress, city, state: addrState, zipCode })}
@@ -105,9 +146,7 @@ export function CheckoutGlanceCard({
         {/* Date */}
         {dateNeeded && (
           <div className="px-4 py-3 flex items-start gap-3">
-            <span className="text-ds-12 text-muted-foreground w-20 shrink-0 pt-0.5 flex items-center gap-1">
-              <Calendar className="w-3 h-3" />{tr("postJob.f.row.when")}
-            </span>
+            {rowLabel("where", tr("postJob.f.row.when"), "text-ds-12 w-20 shrink-0 pt-0.5", <Calendar className="w-3 h-3" aria-hidden />)}
             <p className="flex-1 text-ds-13 text-foreground text-right">
               {isRecurring ? formatJobDate(whenDate) : jobDayLabel({ date_needed: whenDate, date_window_end: dateWindowEnd })}
               {/* Routed through the ONE rule (src/lib/jobDate.ts) so this
@@ -132,10 +171,17 @@ export function CheckoutGlanceCard({
 
         <ReviewMediaRows imagePreviews={imagePreviews} scopeVideoUrl={scopeVideoUrl} />
 
+        {settingRows.map((r) => (
+          <div key={r.key} data-glance-setting={r.key} className="px-4 py-3 flex items-start gap-3">
+            {rowLabel(r.screen, r.label, "text-ds-12 w-20 shrink-0 pt-0.5")}
+            <p className="flex-1 text-ds-13 text-foreground text-right">{r.value}</p>
+          </div>
+        ))}
+
         {/* Special requirements */}
         {specialRequirements && (
           <div className="px-4 py-3 flex items-start gap-3">
-            <span className="text-ds-12 text-muted-foreground w-20 shrink-0 pt-0.5">{tr("postJob.f.row.notes")}</span>
+            {rowLabel("where", tr("postJob.f.row.notes"), "text-ds-12 w-20 shrink-0 pt-0.5")}
             <p className="flex-1 text-ds-13 text-foreground text-right line-clamp-2">
               {specialRequirements}
             </p>

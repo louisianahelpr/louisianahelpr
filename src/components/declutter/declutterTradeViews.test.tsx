@@ -46,7 +46,7 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const chosen = picked ?? offered[0];
  * Slice 5 (Helpr delivery, rows 29-30): offered while Declutter is open, priced by the server.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchOk={lines.every((l) => l.porch_ok !== false)} onBack= | porchOk={true} onBack=
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView />\n      <PaidOrders side="buyer" />\n      <SalesWaiting /> |       <PaidOrders side="buyer" />\n      <SalesWaiting />
@@ -87,6 +87,8 @@ const state = {
   me: null as string | null,
   offers: [] as unknown[],
   cart: [] as unknown[],
+  /** DEC-122 (Q1-05 review 3): how many times the cart was read (declutter_my_cart). */
+  cartReads: 0,
   /** A2-8: cart lines the buyer removed (declutter_remove_cart_item). */
   removed: [] as string[],
   sent: [] as unknown[],
@@ -124,6 +126,9 @@ const state = {
   /** Q2106 S5: the buyer's spendable gift cards (useSpendableGiftCards), the gift each Pay carried, and the answer. */
   gifts: [] as { id: string; amountCents: number; expiresAt: string | null; claimed: boolean }[],
   giftSent: [] as (string | null | undefined)[],
+  /** DEC-123: gifts set aside on an open order (useSpendableGiftCards().setAside), and a refusal for a card-only Pay. */
+  setAside: [] as { id: string; amountCents: number; expiresAt: string | null; claimed: boolean; orderId: string }[],
+  cardOnlyRefusal: null as string | null,
   giftRefusal: null as string | null,
   giftCoversCents: 0,
   /** Phase W: embedded_checkout for this account, what each Pay asked for, and whether the server answers embedded. */
@@ -196,7 +201,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchMyActiveStrikes: async () => state.strikes,
   fetchMyActiveStrikeReasons: async () => [],
   fetchMyOffers: async () => state.offers,
-  fetchMyCart: async () => state.cart,
+  fetchMyCart: async () => { state.cartReads++; return state.cart; },
   // BUY-15: the cart's small photos (first photo per item).
   fetchPhotos: async (ids: string[]) => cartPhotos.filter((p) => ids.includes(p.item_id)),
   photoPublicUrl: (path: string) => `https://photos.test/${path}`, photoCardUrl: (path: string) => `https://photos.test/${path}`, CARD_PHOTO_PX: 480,
@@ -221,6 +226,7 @@ vi.mock("@/lib/declutter/api", () => ({
     state.embeddedAsked.push(embedded);
     // Q2106 S5: the redeem's refusal sentence (declutter-checkout passes it as the error), or a gift that covers it all.
     if (giftCardId && state.giftRefusal) throw new Error(state.giftRefusal);
+    if (!giftCardId && state.cardOnlyRefusal) throw new Error(state.cardOnlyRefusal);
     if (giftCardId && state.giftCoversCents > 0) return { page: null, paid: true, giftCents: state.giftCoversCents };
     if (handover === "delivery") {
       state.payRates.push(_rate);
@@ -256,7 +262,7 @@ vi.mock("@/lib/openExternalUrl", () => ({
   },
 }));
 vi.mock("@/hooks/useSpendableGiftCards", () => ({
-  useSpendableGiftCards: () => ({ userId: "b1", ids: state.gifts.map((g) => g.id), cards: state.gifts, settled: true }),
+  useSpendableGiftCards: () => ({ userId: "b1", ids: state.gifts.map((g) => g.id), cards: state.gifts, settled: true, setAside: state.setAside }),
 }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
 
@@ -332,6 +338,7 @@ describe("Declutter slice 3 screens", () => {
     state.me = null;
     state.offers = [];
     state.cart = [];
+    state.cartReads = 0;
     state.sent = [];
     state.paid = [];
     state.opened = [];
@@ -1150,6 +1157,78 @@ describe("Declutter slice 3 screens", () => {
     }
   });
 
+  // DEC-122 (fix queue 1203 Q1-05 review): no new payment page starts after a line's hold + 10 min unless its order already
+  // has one, so the cart's time and Pay follow declutter_my_cart.pay_until (20261203181503), never the stretched hold.
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | ? soonest : payUntilOf(lines); | ? soonest : soonest;
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | !!split?.cardPartTooSmall \|\| payOver} | !!split?.cardPartTooSmall}
+  // @mutate src/components/declutter/payWindow.ts |   return Number.isFinite(at) && at <= now; |   return false;
+  // @mutate src/components/declutter/payWindow.ts |     const iso = l.pay_until ?? l.checkout_by; |     const iso = l.checkout_by;
+  it("DEC-122: the cart's time is pay_until, and Pay turns off with plain words the moment it passes", async () => {
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: new Date(Date.now() + 20.5 * 3_600_000).toISOString(), pay_until: new Date(Date.now() + 2.5 * 3_600_000).toISOString(),
+      order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, source: "offer" };
+    state.cart = [line];
+    const first = show(<CartView />);
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")).not.toBeNull());
+    expect(document.querySelector("[data-cart-hold]")?.textContent).toContain("2 hours left");
+    expect(document.querySelector("[data-cart-hold]")?.textContent).not.toContain("20 hours left");
+    first.unmount();
+    // Pay can still be pressed for a moment, then the time runs out with the screen open.
+    state.cart = [{ ...line, pay_until: new Date(Date.now() + 1500).toISOString() }];
+    show(<CartView />);
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect(document.querySelector("[data-pay-waits-on]")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-pay-waits-on]")?.textContent).toBe("The time to pay for this ran out, so Pay is off."),
+      { timeout: 4000 });
+    expect(pay).toBeDisabled();
+  });
+
+  // DEC-122 (fix queue 1203 Q1-05 review 3): one seller, two lines with different times. When line A's pay time ends with
+  // the cart open, A leaves the checkout and Pay stays on for line B (declutter_start_checkout leaves A out); the cart
+  // re-renders at that moment and is read again, instead of Pay going dead until a refocus.
+  // @mutate src/components/declutter/payWindow.ts |   return open.length > 0 ? open : [...lines]; |   return [...lines];
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   useTickAt(lineTimes, () => void cart.refetch()); |   useTickAt([], () => void cart.refetch());
+  // @mutate src/components/declutter/payWindow.ts |       onTickRef.current?.(); |       void 0;
+  it("DEC-122: a line whose pay time ends leaves its seller's checkout and Pay stays on for the line left", async () => {
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: new Date(Date.now() + 20 * 60_000).toISOString(), pay_until: new Date(Date.now() + 1500).toISOString(),
+      order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, source: "buy" };
+    const later = new Date(Date.now() + 24 * 3_600_000).toISOString();
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400, checkout_by: later, pay_until: later, source: "offer" }];
+    show(<CartView />);
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i1", "i2"]);
+    const before = pay.textContent;
+    const reads = state.cartReads;
+    await waitFor(() => expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i2"]),
+      { timeout: 4000 });
+    await waitFor(() => expect(state.cartReads).toBeGreaterThan(reads));
+    const after = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(after).toBeEnabled());
+    expect(after.textContent).not.toBe(before);
+    expect(document.querySelector("[data-pay-waits-on]")?.textContent ?? "").not.toContain("The time to pay for this ran out");
+  });
+
+  // DEC-122 review 3: line A on an open payment page (pay_until = its hold) next to line B added later. When A's hold
+  // ends with the cart open, A drops out at once and Pay comes back for B (start_checkout no longer sees A).
+  it("DEC-122: a line whose hold ends with the cart open leaves it then, and Pay works for the other line", async () => {
+    const soon = new Date(Date.now() + 1500).toISOString();
+    const later = new Date(Date.now() + 24 * 3_600_000).toISOString();
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: soon, pay_until: soon, order_id: "o1", order_status: "awaiting_payment", handover: "pickup", premium_cents: null, total_cents: null, source: "buy" };
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400, checkout_by: later, pay_until: later, order_id: null, order_status: null, handover: null }];
+    show(<CartView />);
+    await screen.findByRole("button", { name: /^Pay \$/ });
+    expect(document.querySelectorAll("[data-cart-line]")).toHaveLength(2);
+    await waitFor(() => expect([...document.querySelectorAll("[data-cart-line]")].map((li) => li.getAttribute("data-cart-item"))).toEqual(["i2"]),
+      { timeout: 4000 });
+    const pay = await screen.findByRole("button", { name: /^Pay \$/ });
+    await waitFor(() => expect(pay).toBeEnabled());
+    expect(document.querySelector("[data-pay-waits-on]")?.textContent ?? "").not.toContain("The time to pay for this ran out");
+  });
+
   // DB-5 (owner 2026-10-30): a Buy now line (source "buy") is no strike; a checkout holding an accepted offer keeps it.
   // Audit 11-10 F351 (High): the Buy now hold is "Held for you until …. Not ready? Remove it anytime, no strike."
   // @mutate src/components/declutter/DeclutterReserveSheet.tsx |           : noStrike ? t("dbuy.heldUntil", { by }) |           : false ? t("dbuy.heldUntil", { by })
@@ -1348,12 +1427,12 @@ describe("Declutter slice 3 screens", () => {
     await screen.findAllByRole("radio");
     const porch = document.querySelector('[data-handover-option="porch"]') as HTMLElement;
     await waitFor(() => expect(within(porch).getByText("When you'll pick it up")).toBeInTheDocument());
-    const times = within(porch).getByRole("group", { name: /Pickup time on/ });
-    expect(within(times).getAllByRole("button").every((b) => /^\d{1,2}(:\d\d)?( [AP]M)?–\d{1,2}(:\d\d)? [AP]M$/.test(b.textContent ?? ""))).toBe(true);
+    const times = within(porch).getByRole("radiogroup", { name: /Pickup time on/ });
+    expect(within(times).getAllByRole("radio").every((b) => /^\d{1,2}(:\d\d)?( [AP]M)?–\d{1,2}(:\d\d)? [AP]M$/.test(b.textContent ?? ""))).toBe(true);
     const pay = screen.getByRole("button", { name: /^Pay / });
     expect(pay).toBeDisabled();
     expect(screen.getByText("Choose a pickup day and time above to pay.")).toBeInTheDocument();
-    fireEvent.click(within(times).getAllByRole("button")[0]);
+    fireEvent.click(within(times).getAllByRole("radio")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
     fireEvent.click(pay);
     await waitFor(() => expect(state.paid).toHaveLength(1));
@@ -1363,7 +1442,7 @@ describe("Declutter slice 3 screens", () => {
     fireEvent.click(screen.getByLabelText(/Meet at the seller's home/));
     const home = document.querySelector('[data-handover-option="pickup_home"]') as HTMLElement;
     await waitFor(() => expect(within(home).getByText("When you'll pick it up")).toBeInTheDocument());
-    expect(within(within(home).getByRole("group", { name: /Pickup time on/ })).getAllByRole("button")[0].textContent).toMatch(/^\d{1,2}:\d\d [AP]M$/);
+    expect(within(within(home).getByRole("radiogroup", { name: /Pickup time on/ })).getAllByRole("radio")[0].textContent).toMatch(/^\d{1,2}:\d\d [AP]M$/);
   });
 
   // F361/F352 (audit 11-10): the phone's sticky Pay box floated over the porch choices and the bill while it still
@@ -1382,7 +1461,7 @@ describe("Declutter slice 3 screens", () => {
     expect(bar.contains(pay)).toBe(true);
     expect(screen.getByText("Choose a pickup day and time above to pay.")).toBeInTheDocument();
     expect(bar.className.split(/\s+/)).not.toContain("max-lg:sticky");
-    fireEvent.click(within(within(porch).getByRole("group", { name: /Pickup time on/ })).getAllByRole("button")[0]);
+    fireEvent.click(within(within(porch).getByRole("radiogroup", { name: /Pickup time on/ })).getAllByRole("radio")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
     expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-0"]));
   });
@@ -1400,14 +1479,14 @@ describe("Declutter slice 3 screens", () => {
     show(<CartView />);
     await screen.findAllByRole("radio");
     const porch = document.querySelector('[data-handover-option="porch"]') as HTMLElement;
-    await waitFor(() => expect(within(porch).getByRole("group", { name: "Pickup day" })).toBeInTheDocument());
-    const dayChips = () => within(within(porch).getByRole("group", { name: "Pickup day" })).getAllByRole("button").map((b) => b.textContent ?? "");
+    await waitFor(() => expect(within(porch).getByRole("radiogroup", { name: "Pickup day" })).toBeInTheDocument());
+    const dayChips = () => within(within(porch).getByRole("radiogroup", { name: "Pickup day" })).getAllByRole("radio").map((b) => b.textContent ?? "");
     await waitFor(() => expect(dayChips().every((d) => d.startsWith("Sat"))).toBe(true));
     expect(dayChips().length).toBeGreaterThan(0);
     fireEvent.click(screen.getByLabelText(/Meet at the seller's home/));
     const home = document.querySelector('[data-handover-option="pickup_home"]') as HTMLElement;
-    await waitFor(() => expect(within(home).getByRole("group", { name: "Pickup day" })).toBeInTheDocument());
-    expect(within(within(home).getByRole("group", { name: "Pickup day" })).getAllByRole("button").length).toBeGreaterThan(3);
+    await waitFor(() => expect(within(home).getByRole("radiogroup", { name: "Pickup day" })).toBeInTheDocument());
+    expect(within(within(home).getByRole("radiogroup", { name: "Pickup day" })).getAllByRole("radio").length).toBeGreaterThan(3);
   });
 
   // A3-53 (audit 11-01): the delivery price list marks the size this checkout is priced at BEFORE any quote: the
@@ -2155,7 +2234,7 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
  * buyer), the split is shown before Pay, Pay carries the gift and the card part, and a refusal is shown in its words.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               null, asksForEmbeddedCheckout(embeddedOn));
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) }) | t("dbuy.co.pay", { amount: formatPrice(payCents) })
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall} | !pickupTimeReady}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} | !pickupTimeReady \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (giftWords) { |             if (false) {
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); | void 0;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   return !words.startsWith("A card payment for this order is already open"); |   return true;
@@ -2175,6 +2254,8 @@ describe("Q2106 S5: paying with a gift card", () => {
     state.giftSent = [];
     state.giftRefusal = null;
     state.giftCoversCents = 0;
+    state.setAside = [];
+    state.cardOnlyRefusal = null;
     sessionStorage.clear();
   });
 
@@ -2266,5 +2347,81 @@ describe("Q2106 S5: paying with a gift card", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pay $3.05" }));
     expect((await screen.findByRole("alert")).textContent).toBe(state.giftRefusal);
     expect(screen.getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+  });
+});
+
+/**
+ * DEC-123 (fix queue 1203 Q1-05 review 2): after Back from Stripe, a gift set aside on the open order no longer counted
+ * as spendable, so the screen said the full price while the order's page charged only what the gift left. It is now
+ * offered first, picked, under a line that says it is set aside; the split matches that page and Pay sends the gift.
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards); |   const gifts = giftsForCheckout(spendable.cards);
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |               setGiftPick(undefined); |               void 0;
+ * @mutate src/components/declutter/DeclutterGiftPicker.tsx |       {setAside && ( |       {false && setAside && (
+ */
+describe("DEC-123: a gift set aside on the open order", () => {
+  const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+    checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: "o1", order_status: "awaiting_payment", handover: "porch",
+    premium_cents: null, total_cents: null };
+  const setAside = (orderId: string) => ({ id: "g9", amountCents: 500, expiresAt: null, claimed: true, orderId });
+  beforeEach(() => {
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400 }];
+    state.paid = [];
+    state.opened = [];
+    state.sellerPlaces = [];
+    state.setupFeeCents = 0;
+    state.gifts = [];
+    state.giftSent = [];
+    state.giftRefusal = null;
+    state.giftCoversCents = 0;
+    state.setAside = [];
+    state.cardOnlyRefusal = null;
+    sessionStorage.clear();
+  });
+
+  it("is offered first and picked, says it is set aside, shows the split the open page charges, and Pay sends it", async () => {
+    state.setAside = [setAside("o1")];
+    show(<CartView />);
+    const group = await screen.findByRole("radiogroup", { name: "Gift card" });
+    expect(document.querySelector('[data-gift-set-aside="g9"]')?.textContent)
+      .toBe("Your $5 gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.");
+    expect(within(group).getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+    expect(screen.getByText("$5 from your gift card, $3.05 on your card.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $3.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $3.05" }));
+    await waitFor(() => expect(state.opened).toEqual(["https://checkout.stripe.test/pay"]));
+    expect(state.giftSent).toEqual(["g9"]);
+  });
+
+  it("the buyer can still choose card only, and the full price shows", async () => {
+    state.setAside = [setAside("o1")];
+    show(<CartView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Pay by card only" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
+    await waitFor(() => expect(state.opened).toEqual(["https://checkout.stripe.test/pay"]));
+    expect(state.giftSent).toEqual([null]);
+  });
+
+  it("a gift set aside on another order is not offered here", async () => {
+    state.setAside = [setAside("o-other")];
+    show(<CartView />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    expect(screen.queryByRole("radiogroup", { name: "Gift card" })).toBeNull();
+    expect(document.querySelector("[data-gift-set-aside]")).toBeNull();
+  });
+
+  it("card only refused in the last minutes (gift_set_aside_on_page): the words say so and the gift is picked again", async () => {
+    state.setAside = [setAside("o1")];
+    state.cardOnlyRefusal = "gift_set_aside_on_page";
+    show(<CartView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Pay by card only" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
+    const { toast } = await import("sonner");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish."));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked());
+    expect(screen.getByRole("button", { name: "Pay $3.05" })).toBeTruthy();
   });
 });

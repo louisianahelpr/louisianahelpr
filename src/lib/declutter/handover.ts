@@ -464,7 +464,14 @@ export async function leaveReview(
  * member), or for an order (its paid buyer, its seller, its assigned Helpr) with the 7-day pickup deadline. Null
  * until the reads are deployed (PGRST202), so the screens fall back to what they showed before.
  */
-export async function fetchItemPickupWindows(itemId: string): Promise<SellerWindow[] | null> {
+export async function fetchItemPickupWindows(itemId: string, guest = false): Promise<SellerWindow[] | null> {
+  if (guest) {
+    // V-213: a guest reads declutter_guest_item_pickup_windows (20261204054627, anon only). It raises nothing of its
+    // own (an item a guest may not open answers zero rows), so a failure is the transport's.
+    const g = await supabase.rpc("declutter_guest_item_pickup_windows", { p_item_id: itemId });
+    if (g.error && isMissingRpcNamed(g.error, "declutter_guest_item_pickup_windows")) return null;
+    return (rpcData(g, () => null) ?? []) as SellerWindow[];
+  }
   const res = await supabase.rpc("declutter_item_pickup_windows", { p_item_id: itemId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_item_pickup_windows")) return null;
   return (rpcData(res, (e) => rpcErrorMessage("declutter_item_pickup_windows", e)) ?? []) as SellerWindow[];
@@ -568,6 +575,11 @@ export interface AdminProblemDetail {
   other_side_note?: string | null;
   other_side_photo_paths?: string[] | null;
   refund_offer_cents?: number | null;
+  /**
+   * DEC-155 (Q1-06 review, 20261203201746): the porch photo from a missed pickup. The seller's missed-pickup report
+   * clears set_out_photo_path for the rebooked pickup and keeps the old photo here as evidence. Absent before.
+   */
+  missed_set_out_photo_path?: string | null;
 }
 export interface AdminProblem {
   id: string;

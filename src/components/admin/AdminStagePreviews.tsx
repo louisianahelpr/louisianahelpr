@@ -11,7 +11,7 @@ export const STAGE_PREVIEWS: ReadonlyArray<{ href: string; title: string; body: 
   { href: "/admin/preview/job", title: "Job page", body: "Every job stage, as the poster or the Helpr sees it." },
   { href: "/admin/preview/declutter", title: "Declutter orders", body: "Every order stage, as the buyer or the seller sees it." },
   { href: "/admin/preview/messages", title: "Messages", body: "The Messages page and its job notices." },
-  { href: "/admin/preview/onboarding", title: "Sign-up", body: "Each sign-up step a new member walks through." },
+  { href: "/admin/preview/onboarding", title: "After sign-up: Terms and profile", body: "The Terms and 18+ step, then Finish your profile. The sign-up form itself is not here." },
 ];
 
 export default function AdminStagePreviews() {

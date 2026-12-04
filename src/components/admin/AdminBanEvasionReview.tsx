@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { AdminCard } from "@/components/admin/AdminViewShell";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { toneBadgeClasses } from "@/components/admin/tones";
+import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
 
 /**
  * Q1324 (owner, 2026-10-05): the two ban-evasion queues an admin decides.
@@ -42,6 +43,19 @@ const DOUBT_CHECK_LABEL = {
   identity_near: "Same name and date of birth on ID",
 } as const;
 const DOUBT_CHECK_KINDS = Object.keys(DOUBT_CHECK_LABEL) as Array<keyof typeof DOUBT_CHECK_LABEL>;
+
+/** FTU-1671: every match kind in plain words (the auto-ban kinds and the doubt-check kinds), never the raw slug. */
+const MATCH_LABEL: Record<string, string> = {
+  card: "Same card",
+  bank: "Same bank",
+  email: "Same email",
+  identity: "Same ID",
+  ...DOUBT_CHECK_LABEL,
+};
+const matchLabel = (kind: string): string => MATCH_LABEL[kind] ?? kind.replace(/_/g, " ");
+/** FTU-1671: "Money held" for a job whose payment sits with us; every other state from the shared labels. */
+const reviewPaymentLabel = adminPaymentLabel;
+const NAME_PROFILES_KEY = ["admin-ban-evasion-name-profiles"] as const;
 
 interface MatchRow {
   id: string;
@@ -189,6 +203,19 @@ export function AdminBanEvasionReview() {
 
   const rows = reviews.data ?? [];
   const nameRows = names.data ?? [];
+  // FTU-1671: the name and email behind each possible match, so the owner is not handed a bare account id.
+  const nameIds = [...new Set(nameRows.map((m) => m.user_id))].sort();
+  const nameProfiles = useQuery({
+    queryKey: [...NAME_PROFILES_KEY, nameIds],
+    meta: { persist: false },
+    enabled: nameIds.length > 0,
+    queryFn: async () => {
+      const list = unwrap(
+        await supabase.from("profiles").select("user_id, full_name, email").in("user_id", nameIds),
+      ) as Array<{ user_id: string; full_name: string | null; email: string | null }>;
+      return new Map(list.map((p) => [p.user_id, p]));
+    },
+  });
   // One gate for both lists, so the two cards arrive in one paint.
   const listsLoading = reviews.isLoading || names.isLoading;
 
@@ -218,8 +245,9 @@ export function AdminBanEvasionReview() {
             {rows.map((r) => (
               <li key={r.review_id} className="rounded-lg border border-border p-3 space-y-2" data-testid="ban-settlement-review">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-ds-13">{r.full_name || r.email || r.user_id}</span>
-                  <Badge className={toneBadgeClasses.danger}>Matched on {r.matched_on}</Badge>
+                  <a href={`/admin?view=people&user=${encodeURIComponent(r.user_id)}`} className="font-medium text-ds-13 underline-offset-2 hover:underline">{r.full_name || r.email || r.user_id}</a>
+                  {r.full_name && r.email && <span className="text-ds-11 text-muted-foreground">{r.email}</span>}
+                  <Badge className={toneBadgeClasses.danger}>{matchLabel(r.matched_on)}</Badge>
                   <span className="text-ds-11 text-muted-foreground">
                     {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}
                   </span>
@@ -253,8 +281,8 @@ export function AdminBanEvasionReview() {
                   <ul className="text-ds-11 text-muted-foreground list-disc pl-4">
                     {r.jobs.map((j) => (
                       <li key={j.id}>
-                        {j.title || "Untitled job"} — {j.role === "poster" ? "they posted it" : "they are the Helpr"}, {j.status}
-                        {j.payment_status ? `, ${j.payment_status}` : ""}
+                        {j.title || "Untitled job"} — {j.role === "poster" ? "they posted it" : "they are the Helpr"}, {jobStatusLabel(j.status).toLowerCase()}
+                        {j.payment_status ? `, ${reviewPaymentLabel(j.payment_status).toLowerCase()}` : ""}
                       </li>
                     ))}
                   </ul>
@@ -305,10 +333,15 @@ export function AdminBanEvasionReview() {
             {nameRows.map((m) => (
               <li key={m.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border p-3" data-testid="ban-evasion-name-match">
                 <div className="space-y-1">
-                  <p className="text-ds-12 font-medium">Account {m.user_id}</p>
-                  <p className="text-ds-11 font-medium">
-                    {DOUBT_CHECK_LABEL[m.matched_on as keyof typeof DOUBT_CHECK_LABEL] ?? m.matched_on}
+                  <p className="text-ds-12 font-medium">
+                    <a href={`/admin?view=people&user=${encodeURIComponent(m.user_id)}`} className="underline-offset-2 hover:underline">
+                      {nameProfiles.data?.get(m.user_id)?.full_name || nameProfiles.data?.get(m.user_id)?.email || `Account ${m.user_id.slice(0, 8)}`}
+                    </a>
+                    {nameProfiles.data?.get(m.user_id)?.full_name && nameProfiles.data?.get(m.user_id)?.email && (
+                      <span className="ml-2 text-ds-11 font-normal text-muted-foreground">{nameProfiles.data.get(m.user_id)!.email}</span>
+                    )}
                   </p>
+                  <p className="text-ds-11 font-medium">{matchLabel(m.matched_on)}</p>
                   <p className="text-ds-11 text-muted-foreground whitespace-pre-line">Banned account it matched — {originalBan(m)}</p>
                 </div>
                 <Button size="sm" variant="outline" disabled={busy === m.id} onClick={() => resolveName(m)}>

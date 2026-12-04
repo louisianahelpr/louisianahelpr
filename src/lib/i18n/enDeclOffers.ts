@@ -61,7 +61,7 @@ export const enDeclOffers = {
   "dof.sellFor": "Sell it for {price}?",
   "dof.buyFor": "Buy it for {price}?",
   "dof.aboveNow": "Their {offer} offer is above your price now, so it sells at {price}. ",
-  "dof.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay.",
+  "dof.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay. If they don't, it goes back on sale by itself.",
   "dof.buyA": "\"{title}\": you pay at most ",
   "dof.buyB": " {phrase}. You'll have 24 hours to check out and pay, or you get a strike. Nothing is charged until you do.",
   "dof.wdTitle": "Take back your offer?",
@@ -87,6 +87,12 @@ export const enDeclOffers = {
   "dof.hideClosed": "Hide closed offers",
   "dof.showClosed1": "Show {n} closed offer from the last 30 days",
   "dof.showClosedN": "Show {n} closed offers from the last 30 days",
+  // DEC-095 (Declutter deep audit 12-03): one card for an offer sent to the people who saved an item, and a saver's
+  // "Say no" that never calls the seller's offer a counter.
+  "dof.saverGroup": "Your offer to {n} people who saved it",
+  "dof.saverSaidNo": "{n} said no",
+  "dof.saverWho": "See who got it",
+  "dof.noSaverOffer": "\"{title}\": the seller's offer ends. Nothing is charged.",
 } as const;
 
 addEnglish(enDeclOffers);

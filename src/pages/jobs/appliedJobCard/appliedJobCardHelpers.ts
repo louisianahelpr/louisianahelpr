@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { helperDisplayFeePercent, helperTakeHomeDollars, isSettledForDisplay } from "@/lib/helperEarnings";
 import { HELPER_FEE_LEGACY_FALLBACK_PERCENT } from "@/lib/legacyFeeFallback";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
@@ -180,7 +181,7 @@ export function closedCardLabel(app: { closed_reason?: string | null; status?: s
   if (app.closed_reason === "not_confirmed") return "Reposted: you didn't confirm";
   if (app.closed_reason === "no_show") return "This job was reported as a no-show";
   if (app.closed_reason === "helper_cancelled") return "You cancelled this job";
-  return app.status === "rejected" ? "Not selected" : "Job no longer available";
+  return app.status === "rejected" ? wordInLang("jl.notPicked", "Not picked this time") : "Job no longer available";
 }
 
 export { posterFirstName } from "@/lib/deletedPerson";

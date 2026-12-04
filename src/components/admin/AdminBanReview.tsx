@@ -226,8 +226,8 @@ const BanReviewInner = () => {
   return (
     <AdminViewShell>
       <AdminCard
-        title="Pending Ban Reviews"
-        subtitle="Accounts a consequence ladder stopped — flagged messages, cancellations on a committed Helpr, or reliability strikes. Each is restricted for 7 days; nothing is permanent until you say so."
+        title="Pending ban reviews"
+        subtitle="Accounts our automatic rules paused: flagged messages, late cancellations, dropped jobs or no-show reports. Each is restricted for 7 days; nothing is permanent until you decide."
         action={
           cases.length > 0 ? (
             <span className={cn("inline-flex items-center justify-center rounded-full text-ds-11 font-bold px-2.5 py-1 min-w-[1.75rem]", toneBadgeClasses.warning)}>

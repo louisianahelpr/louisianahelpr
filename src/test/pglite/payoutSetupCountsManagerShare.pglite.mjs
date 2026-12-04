@@ -92,7 +92,7 @@ check("a null id never allows", (await allowed(null)) === false);
 
 if (!MODE) {
   const acl = (await db.query(`SELECT proacl::text AS a FROM pg_proc WHERE proname = 'payout_setup_hire_allowed'`)).rows[0].a;
-  check("only service_role may run it (not anon, not authenticated)", /service_role=X/.test(acl) && !/authenticated=X/.test(acl) && !/anon=X/.test(acl) && !/^\{=X|,=X/.test(acl), acl);
+  check("only service_role may run it (not anon, not authenticated)", /service_role=X/.test(acl) && !/authenticated=X/.test(acl) && !/anon=X/.test(acl) && !/(?:^\{|,)=X/.test(acl), acl);
 }
 
 console.log(failures ? `${failures} FAIL` : "ALL PASS");

@@ -5,7 +5,14 @@
  * that read coming back. Moved out of SecurityTab.tsx to keep it under the 600-line component limit.
  * Guard: src/components/profile/securityTabEmailChange.test.tsx.
  */
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { getPublicSiteUrl } from "@/lib/authRedirects";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { userFacingError } from "@/lib/userFacingError";
 import "@/lib/i18n/enAccount";
 import { t } from "@/lib/i18n/language";
 import type { User } from "@supabase/supabase-js";
@@ -23,12 +30,50 @@ export function usePendingEmail(sentTo: string | null): string | null {
   return sentTo ?? pendingEmail ?? null;
 }
 
-/** "Waiting for you to confirm <new>." under the current address, while a different address waits. */
+/** How long "Send again" stays off after a send, so a worried tap can't flood the new inbox. */
+export const EMAIL_RESEND_COOLDOWN_MS = 60_000;
+
+/**
+ * "Waiting for you to confirm <new>." under the current address, while a different address waits.
+ * FTU-0623 / FTU-1425: a "Send again" link under it repeats the change request for the same address (the card's
+ * Change link already covers a different one), then rests for EMAIL_RESEND_COOLDOWN_MS.
+ */
 export function EmailWaitingLine({ waitingFor, email }: { waitingFor: string | null; email: string | null | undefined }) {
+  const [sending, setSending] = useState(false);
+  const [resting, setResting] = useState(false);
+  useEffect(() => {
+    if (!resting) return;
+    const id = setTimeout(() => setResting(false), EMAIL_RESEND_COOLDOWN_MS);
+    return () => clearTimeout(id);
+  }, [resting]);
   if (!waitingFor || waitingFor.toLowerCase() === (email ?? "").toLowerCase()) return null;
+  const sendAgain = async () => {
+    if (sending || resting) return;
+    setSending(true);
+    const { error } = await supabase.auth.updateUser({ email: waitingFor }, { emailRedirectTo: getPublicSiteUrl() });
+    setSending(false);
+    if (error) {
+      toast.error(userFacingError(error, t("sec.saveFailed")));
+      return;
+    }
+    setResting(true);
+    confirmConsequential(t("sec.checkInbox", { email: waitingFor }));
+  };
   return (
-    <p data-email-waiting="" className="text-ds-11 font-sans mt-0.5 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      {t("sec.waiting", { email: waitingFor })}
-    </p>
+    <>
+      <p data-email-waiting="" className="text-ds-11 font-sans mt-0.5 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {t("sec.waiting", { email: waitingFor })}
+      </p>
+      <Button
+        size="sm"
+        variant="link"
+        data-email-send-again=""
+        className="h-auto px-0 text-ds-12 font-semibold text-[hsl(var(--bark))]"
+        disabled={sending || resting}
+        onClick={() => void sendAgain()}
+      >
+        {t("sec.sendAgain")}
+      </Button>
+    </>
   );
 }

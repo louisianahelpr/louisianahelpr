@@ -14,10 +14,16 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { SellerMoveHelprPickup } from "./SellerMoveHelprPickup";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
+import { orderClock } from "@/lib/declutter/timeLeft";
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central, like the rest of the order card.
+const clock = orderClock;
 
-export function SellerHandedOver({ taskId, orderId, who, handedOverAt, pickupAt = null }: { taskId: string; orderId: string; who: string; handedOverAt: string | null | undefined; pickupAt?: string | null }) {
+/**
+ * DEC-215: "Handed over" is the card's one main button. `moveHere` false: the delivery panel puts "Move pickup time" in
+ * its row of text buttons instead.
+ */
+export function SellerHandedOver({ taskId, orderId, who, handedOverAt, pickupAt = null, moveHere = true }: { taskId: string; orderId: string; who: string; handedOverAt: string | null | undefined; pickupAt?: string | null; moveHere?: boolean }) {
   const qc = useQueryClient();
   const [ask, setAsk] = useState(false);
   const handed = useMutation({
@@ -32,11 +38,11 @@ export function SellerHandedOver({ taskId, orderId, who, handedOverAt, pickupAt 
   if (handedOverAt) return <p className="text-sm" data-handed-over="">{t("dsl.ho.said", { time: clock(handedOverAt) })}</p>;
   return (
     <>
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={handed.isPending} onClick={() => setAsk(true)}>
+      <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} onClick={() => setAsk(true)}>
         {t("dsl.ho.button")}
       </Button>
       {/* BUY-42: until it is handed over, the seller may move the Helpr's pickup once. */}
-      <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />
+      {moveHere && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />}
       <ConfirmSheet open={ask} title={t("dsl.ho.ask", { who })} confirmLabel={t("dsl.ho.button")} pending={handed.isPending}
         onConfirm={() => handed.mutate()} onClose={() => setAsk(false)} testId="delivery-handed-over">
         {t("dsl.ho.body")}

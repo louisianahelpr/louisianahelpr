@@ -19,7 +19,7 @@ export function PostedJobDetails({ description, notes, photos }: { description: 
     <div className="px-4 pt-1 pb-3 space-y-3" data-testid="posted-card-details">
       {(description || notes) && (
         <div className="space-y-1.5">
-          {description && <p className="text-ds-11 text-muted-foreground leading-relaxed break-words">{description}</p>}
+          {description && <p className="text-ds-14 text-foreground leading-relaxed break-words">{description}</p>}
           {notes}
         </div>
       )}

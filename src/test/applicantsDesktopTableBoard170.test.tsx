@@ -8,7 +8,7 @@
  *  - one layout at a time (the table OR the cards, never both: duplicate Hire buttons);
  *  - the table hires, declines, reports and blocks through the panel's own handlers (Q366: on every row);
  *  - a note the contact scanner hid is never on screen in the table either;
- *  - no "When" column (an application has no time) and Price says "At your price" (no bids);
+ *  - no "When" column (an application has no time) and no Price column (no bids, FTU-0255);
  *  - the compare card says nothing until 2 are picked, then real facts and a Hire per pick;
  *    the category row only when the category counts are known; never the Helpr's take-home;
  *  - the job line under the title is the job's name and date.
@@ -174,12 +174,12 @@ describe("board 170: the Applicants panel picks one layout by width", () => {
 });
 
 describe("board 170: the desktop table", () => {
-  it("has Compare, Helpr, Price and Their note columns, no When column, and Price says At your price", () => {
+  it("has Compare, Helpr and Their note columns, no When column, and no Price column (FTU-0255: no bids)", () => {
     renderTable([app("a", "Andre Lafleur"), app("b", "Deon Wells")]);
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-    expect(headers.slice(0, 4)).toEqual(["Compare", "Helpr", "Price", "Their note"]);
-    expect(headers.join(" ")).not.toMatch(/when/i);
-    expect(screen.getAllByText("At your price")).toHaveLength(2);
+    expect(headers.slice(0, 3)).toEqual(["Compare", "Helpr", "Their note"]);
+    expect(headers.join(" ")).not.toMatch(/when|price/i);
+    expect(screen.queryByText("At your price")).toBeNull();
     expect(screen.getByRole("checkbox", { name: "Compare Andre L." })).toBeInTheDocument();
     expect(screen.getByText(/31 jobs/)).toBeInTheDocument();
   });

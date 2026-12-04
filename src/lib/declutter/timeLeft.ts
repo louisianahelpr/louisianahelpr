@@ -44,6 +44,11 @@ export function orderWhen(iso: string): string {
   return new Date(iso).toLocaleString(locale(), { timeZone: CENTRAL, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+/** FTU-0832: a clock time alone ("3:00 PM"), Central like orderWhen, so one card never shows two different clocks. */
+export function orderClock(iso: string): string {
+  return new Date(iso).toLocaleTimeString(locale(), { timeZone: CENTRAL, hour: "numeric", minute: "2-digit" });
+}
+
 const PAYOUT_SEND_MARGIN_MS = 10 * 60_000;
 
 /**

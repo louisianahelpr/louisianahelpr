@@ -197,6 +197,7 @@ describe("My Jobs and Posts: the member's quotes", () => {
   it("both list pages mount it, on a full list and an empty one", () => {
     const page = src("src/components/job-card/JobListPage.tsx");
     expect(page).toContain("<JobListQuotesSlot tab={tab} />");
-    expect(page).toContain('<JobListQuotesSlot tab={tab} className="mx-4 mt-3" />');
+    // V-132: the empty list's mount also says whether Posted is empty, so the quotes box can stand down.
+    expect(page).toContain('<JobListQuotesSlot tab={tab} className="mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />');
   });
 });

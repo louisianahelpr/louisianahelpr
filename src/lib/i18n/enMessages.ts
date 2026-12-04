@@ -71,7 +71,7 @@ export const enMessages = {
   "msg.vd.titleOn": "Let's keep it on Helpr",
   "msg.vd.one": "This message wasn't sent. Here's the part that stopped it:",
   "msg.vd.many": "This message wasn't sent. Here are the parts that stopped it:",
-  "msg.vd.manyWhy": "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.",
+  "msg.vd.manyWhy": "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
   "msg.vd.callout": "Remove or reword the quoted text and send again. Nothing was sent and nothing counts against you — the message is still in your box exactly as you typed it.",
   "msg.vd.edit": "Edit message",
   "msg.vd.l.phone": "Phone number detected",
@@ -81,11 +81,11 @@ export const enMessages = {
   "msg.vd.l.call": "Asking to call",
   "msg.vd.why.phone_number": "Phone numbers can't be sent through Helpr chat. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
   "msg.vd.why.email": "Email addresses can't be sent through Helpr chat. Keep the conversation in the thread so the whole job stays on one record.",
-  "msg.vd.why.payment_app": "Payment apps can't be arranged through Helpr. Money moves through Helpr so the job is covered — a payment sent outside it has no protection, no receipt and no dispute route.",
-  "msg.vd.why.direct_pay": "This reads as moving the job off Helpr. Keeping it here is what keeps the work covered, the payment held safely, and a dispute answerable.",
+  "msg.vd.why.payment_app": "Payment apps can't be arranged through Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem. A payment sent outside it has none of that.",
+  "msg.vd.why.direct_pay": "This reads as moving the job off Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
   "msg.vd.app.one": "Your application wasn't sent. Here's the part that stopped it:",
   "msg.vd.app.many": "Your application wasn't sent. Here are the parts that stopped it:",
-  "msg.vd.app.manyWhy": "Contact details and off-platform payment arrangements can't go in your application. Keeping the job here is what makes the work covered, the payment held safely, and a dispute answerable.",
+  "msg.vd.app.manyWhy": "Contact details and off-platform payment arrangements can't go in your application. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
   "msg.vd.app.callout": "Remove or reword the quoted text, then apply again. Nothing was sent and nothing counts against you — your note is still in the box exactly as you typed it.",
   "msg.vd.app.edit": "Edit application",
   "msg.vd.app.why.phone_number": "Phone numbers can't go in your application. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
@@ -244,6 +244,19 @@ export const enMessages = {
   "msg.pin": "Pin",
   "msg.unpin": "Unpin",
   "msg.dc.show": "Show",
+  // JOB-547: say before the chat closes, and give a way to the job after.
+  "msg.closed.notice": "This chat closed 24 hours after the job was finished. You can still read everything here. Need help with this job? Open the job and tap the help icon at the top.",
+  "msg.closed.viewJob": "View job",
+  "msg.closes.inHours": "This chat closes in {n} h, 24 hours after the job was finished.",
+  "msg.closes.soon": "This chat closes in under an hour, 24 hours after the job was finished.",
+  // JOB-551: ask before you accept a direct offer.
+  "msg.offer.askNamed": "Message {name}",
+  "msg.offer.ask": "Ask a question first",
+  "msg.offer.emptyAsk": "Ask anything before you accept.",
+  "msg.offJob.self": "You're no longer on this job, so this chat is closed. You can still read it.",
+  "msg.offJob.other": "They're no longer on this job, so this chat is closed. You can still read it.",
+  "msg.offJob.browse": "Browse jobs",
+  "msg.recipientRestricted": "Only the person who posted this job can start chats with applicants. You can still read everything here.",
 } as const;
 
 addEnglish(enMessages);

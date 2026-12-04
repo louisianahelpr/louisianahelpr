@@ -1,6 +1,7 @@
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { Button } from "@/components/ui/button";
 import "@/lib/i18n/enScreens";
 import { Loader2, RotateCw, MapPin, MoreHorizontal } from "lucide-react";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -182,16 +183,19 @@ export function MessageBubble({
       {/* Owner 11-01 (B107): on a computer a bubble is up to 65% of the pane and the text is body size (15px). */}
       <div data-bubble-col="" className={`relative group/msg max-w-[75%] lg:max-w-[65%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
       {isWebDesktop && actionable && (
-        <button
+        // The shared quiet icon button (44px tap area, 40px circle), not a hand-made 28px one (OWN-SHARED).
+        <Button
           type="button"
+          variant="ghost"
+          size="iconCompact"
           data-msg-options=""
           aria-label={t("chat.whatNext")}
           onClick={openOptions}
-          className={`absolute top-1 ${mine ? "right-full mr-1" : "left-full ml-1"} inline-flex h-7 w-7 items-center justify-center rounded-full opacity-0 transition-opacity group-hover/msg:opacity-100 group-focus-within/msg:opacity-100 focus-visible:opacity-100 hover:bg-[hsl(var(--olivewood)/0.08)]`}
+          className={`absolute top-0 ${mine ? "right-full mr-0.5" : "left-full ml-0.5"} opacity-0 group-hover/msg:opacity-100 group-focus-within/msg:opacity-100 focus-visible:opacity-100`}
           style={{ color: "hsl(var(--olivewood))" }}
         >
-          <MoreHorizontal className="h-4 w-4" aria-hidden />
-        </button>
+          <MoreHorizontal aria-hidden />
+        </Button>
       )}
       <div
         {...pressHandlers}

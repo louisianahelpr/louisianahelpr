@@ -13,6 +13,8 @@
  */
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { useStatusFilter, type StatusBoxDef } from "@/components/sections/StatusBoxes";
 import { isListingsRow, myItemsQuery } from "./myItemsQuery";
@@ -67,6 +69,10 @@ type SellingGroup = (typeof SELLING)[number];
 /** `searching` (deep audit 11-22 #53): a search of the seller's own listings is on, so only the listings show. */
 export function SellingDash({ todo, userId, listings, settings, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; searching?: boolean }) {
   const [only, toggle] = useStatusFilter(SELLING);
+  // FTU-0867 / FTU-1204: the To do "drops" row acts, like the nudge it replaces: Manage at Change price for the first
+  // listing due (MyListingsView's usePriceNudgeLink reads manage=first), not just the Listings chip.
+  const [, setNudgeParams] = useSearchParams();
+  const openFirstNudge = () => setNudgeParams((p) => { const next = new URLSearchParams(p); next.set("manage", PRICE_NUDGE_FIRST); next.set("drop", "1"); return next; }, { replace: true });
   // The same read (and key) My listings uses, so this adds no request.
   const mine = useQuery(myItemsQuery(userId));
   // NIGHT-SELL-Sellinglist-2: the rows Your listings shows (everything but history), so "Listed · n" opens n rows.
@@ -101,6 +107,8 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
   const soldFirst = only === null && ((todo?.salesOpen ?? 0) + (todo?.salesDelivering ?? 0) > 0 || reports.size > 0);
   // VERIFY 11-20: the first screen waits for the reads it is laid out from (useSellingTopSettled), so nothing above the
   // chips and the sales pops in or drops a row after they draw. A failed read lets it through (no listings, no to-do).
+  // FTU-1205: the chips show only while one of their lists holds something (owner rule; History already followed it).
+  const chipsHoldSomething = hasListings || toAnswer > 0 || history > 0 || (handOver ?? todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
   const topSettled = useSellingTopSettled(userId, only === null && hasListings);
   const sold = show("sold") && <>
     {/* SE-3 + owner 2026-10-28: the payout prompt where the money is, above the sold sales (only while Declutter money waits). */}
@@ -119,10 +127,11 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
           listings (a first-time seller sees the empty card below, not empty numbers). Post-merge check 11-20 #5: only the
           to-dos sit up here; the week's numbers, Shop sale and Away mode are below the lists, so a sale to hand over is
           on the first screen. */}
-      {only === null && hasListings && <SellingTodo todo={todo} handOver={handOver} reports={reports.size} asks={{ questions: questions.count, trades: tradeAsks, bundles: bundleAsks, free: freeAsks.length }} userId={userId} onPick={(g) => toggle(g)} />}
+      {only === null && hasListings && <SellingTodo todo={todo} handOver={handOver} reports={reports.size} asks={{ questions: questions.count, trades: tradeAsks, bundles: bundleAsks, free: freeAsks.length }} userId={userId} onPick={(g) => toggle(g)} onDrops={openFirstNudge} />}
       {/* Filters only (owner 2026-10-28): the filled "Sell an item" pill that ended this row looked like a second
           selected filter beside the pressed one; the header's "Sell an item" button is the section's one add action. */}
-      <StatusChips
+      {/* FTU-1205: a seller with nothing listed, sold or asked goes straight to the empty card, not four empty filters. */}
+      {chipsHoldSomething && <StatusChips
         value={only}
         onPick={(k) => (k === null ? only && toggle(only) : toggle(k))}
         chips={[
@@ -136,7 +145,7 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
           // Only while there is one (owner 2026-10-28: chips only for lists that hold something).
           ...(history > 0 ? [{ key: "taken" as const, label: t("decl.mv.history"), count: history }] : []),
         ]}
-      />
+      />}
       {soldFirst && sold}
       {only === "offers" && toAnswer === 0 && todo && <DeclutterNotice title={t("decl.mv.nothingToAnswer")} />}
       {only === "offers" && reports.size > 0 && <PaidOrders side="seller" show={(id) => reports.has(id)} title={t("dsl.reportsTitle")} />}
@@ -160,7 +169,7 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
         <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
           <SectionHeading title={t("decl.mv.tools")} />
           {hasListings && (
-            <div className="grid gap-3 sm:grid-cols-2" data-shop-tools="">
+            <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
               {pricedLive && <ShopSaleCard userId={userId} />}
               <AwayCard userId={userId} />
             </div>

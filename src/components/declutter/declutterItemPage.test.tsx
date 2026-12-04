@@ -8,7 +8,7 @@
  *
  * @mutate src/components/declutter/DeclutterGallery.tsx |   if (urls.length === 0) { |   if (false) {
  * @mutate src/components/declutter/DeclutterItemView.tsx |   const boughtByMe = !ownListing && !forSale; |   const boughtByMe = false;
- * @mutate src/components/declutter/DeclutterItemView.tsx | readTimes={forSale && !!user} | readTimes={!!user}
+ * @mutate src/components/declutter/DeclutterItemView.tsx | readTimes={forSale} | readTimes={true}
  *   DA-6 (Declutter audit 2026-10-30): the buyer's own sold item says "You bought this." / "You claimed this." with
  *   Buying, asks no item pickup times (that read answers only while it is for sale) and no "shared after you pay".
  * @mutate src/components/declutter/DeclutterGallery.tsx |               onClick={() => setOpen(i)} |               onClick={() => undefined}
@@ -254,7 +254,7 @@ describe("the photo-first Declutter item page", () => {
 
   // Owner 11-11 F229: a protection line under a paid price, naming porch pickup only where the listing offers it.
   // Owner 11-20 #5: the words sit behind "Buyer protection" in the one meta row, opened by a tap.
-  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
+  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")} | {t("ip.protectedPorch")}
   it("F229: a paid listing says what protects the buyer; porch only where it is offered; none on a free item", async () => {
@@ -262,20 +262,20 @@ describe("the photo-first Declutter item page", () => {
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.closest("[data-item-meta]")).not.toBeNull();
-    expect(screen.queryByText(/^Protected:/)).toBeNull();
+    expect(screen.queryByText(/never in cash/)).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/^Protected:/).textContent).toBe("Protected: pay in the app, pick up from the porch, 24 hours to report a problem.");
+    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
     unmount();
     state.item = { ...ITEM, porch_ok: false };
     const second = open();
     fireEvent.click(await screen.findByRole("button", { name: "Buyer protection" }));
-    expect(screen.getByText(/^Protected:/).textContent).toBe("Protected: pay in the app, 24 hours to report a problem.");
+    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
     second.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });
-    expect(screen.queryByText(/^Protected:/)).toBeNull();
+    expect(screen.queryByText(/never in cash/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Buyer protection" })).toBeNull();
   });
 
@@ -388,23 +388,23 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // Deep audit #23: a free item is claimed, never offered on; its page must not end with "Make an offer".
-  // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={canAct && !preview} preview={preview} onMakeOffer={
+  // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={!!user && canAct && !preview} preview={preview} onMakeOffer={
   it("a free item's page never says 'Make an offer'; a priced one keeps the line", async () => {
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     const free = open();
     await screen.findByRole("region", { name: "Price and condition" });
     expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Make an offer/);
+    expect(document.body.textContent).not.toMatch(/Make (an )?offer/);
     free.unmount();
     state.item = { ...ITEM };
     open();
-    expect((await screen.findByText(/Want to make a deal\?/)).textContent).toMatch(/Want to make a deal\? Make an offer\.$/);
+    expect((await screen.findByText(/Want to make a deal\?/)).textContent).toMatch(/Want to make a deal\? Make offer\.$/);
   });
 
   // App audit 11-23 DB3: an offers-off listing said "The seller isn't taking offers" in the panel, then "Want to make a
   // deal? Make an offer." under Questions. An offers-off listing never mentions offers (AUD31-68).
   // @mutate src/components/declutter/DeclutterQuestions.tsx | {free \|\| !offers ? null : onMakeOffer | {free ? null : onMakeOffer
-  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={it.accepts_offers !== false} listingDown= |  listingDown=
+  // @mutate src/components/declutter/DeclutterItemView.tsx |  offers={!!user && it.accepts_offers !== false && it.status === "live"} listingDown= |  listingDown=
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
@@ -414,7 +414,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // AUD31-15: the hint's "Make an offer" was plain words; it opens the offer box, as the panel's own button does.
-  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (askSignal === 0 \|\| offersOff) return; |     return;
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (askSignal === 0 \|\| offersOff \|\| item.status !== "live" \|\| underAge) return; |     return;
   // @mutate src/components/declutter/DeclutterItemView.tsx | onMakeOffer={() => setOfferAsk((n) => n + 1)} | onMakeOffer={() => undefined}
   it("the Questions hint's Make an offer opens the offer box", async () => {
     state.item = { ...ITEM };
@@ -855,7 +855,7 @@ describe("the photo-first Declutter item page", () => {
     // On the page itself: toast.info renders nothing in the app (toastPolicy), so a spy on it proved nothing.
     expect((await screen.findByText(/^This is your listing\./)).closest("[data-preview-note]")).toBeTruthy();
     // LEAD-PREVIEW-ASK (owner 2026-10-31): the Ask box shows, greyed out, saying how it works; nothing can be sent.
-    // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={canAct && !preview} free={free} onMakeOffer={
+    // @mutate src/components/declutter/DeclutterItemView.tsx | canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={ | canAsk={!!user && canAct && !preview} free={free} onMakeOffer={
     const askBox = (await screen.findByText("Buyers ask here. You'll get a notice and answer from this page.")).closest("[data-preview-ask]")!;
     expect(askBox).toBeTruthy();
     expect(askBox.querySelector("input")).toBeDisabled();
@@ -933,8 +933,8 @@ describe("the photo-first Declutter item page", () => {
 
   // BUY-16 (audit 10-30, High; owner 10-30: guests see item pages, sign up to buy or offer, no seller full name).
   // @mutate src/components/declutter/declutterUi.tsx |   if (!user) return <DeclutterGuestGate skeleton={skeleton}>{children}</DeclutterGuestGate>; |
-  // @mutate src/components/declutter/DeclutterItemView.tsx |     {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} />} |
-  // @mutate src/components/declutter/DeclutterItemView.tsx | <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} /> | <DeclutterGuestJoin free={free} trades={!free && it.accepts_trades === true} />
+  // @mutate src/components/declutter/DeclutterItemView.tsx |     {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />} |
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | <DeclutterGuestJoin free={free} trades={!free && it.accepts_trades === true} footer={deliveredLine} />
   // @mutate src/components/declutter/DeclutterGuest.tsx |         {!free && offers && ( |         {!free && (
   // @mutate src/components/declutter/DeclutterGuest.tsx |             <GuestBrand />\n          </div>\n        )} |           </div>\n        )}
   // @mutate src/components/declutter/DeclutterItemView.tsx |           {!isSeller && user && (\n            <DeclutterSellerCard |           {!isSeller && (\n            <DeclutterSellerCard
@@ -975,7 +975,7 @@ describe("the photo-first Declutter item page", () => {
     const guestCard = seller.closest("[data-guest-seller]") as HTMLElement;
     expect(guestCard).not.toBeNull();
     // F359d: "12 pickups" (declutter_guest_seller_card.pickup_count, 20261112002528), a count and nothing else.
-    expect(guestCard.textContent).toBe("DSold byDana R.4.5 stars from · 2 reviews12 pickups");
+    expect(guestCard.textContent).toBe("DRSold byDana R.4.5 stars from · 2 reviews12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-rating]")?.textContent).toBe("4.5 stars from · 2 reviews");
     expect(guestCard.querySelector("[data-guest-seller-id]")).toBeNull();
@@ -1087,7 +1087,7 @@ describe("the photo-first Declutter item page", () => {
     guestCard.row = { display_name: "Dana R.", avg_rating: null, review_count: 0, id_checked: false };
     open();
     const seller = await screen.findByText("Dana R.");
-    expect(seller.closest("[data-guest-seller]")?.textContent).toBe("DGiven byDana R.");
+    expect(seller.closest("[data-guest-seller]")?.textContent).toBe("DRGiven byDana R.");
     await vi.waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("You'll get the exact address if Dana picks you."));
     expect(document.body.textContent).not.toMatch(/Sold by|giver picks you/);
   });

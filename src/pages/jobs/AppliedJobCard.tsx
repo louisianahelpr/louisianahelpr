@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 import { useLanguage } from "@/lib/i18n/language";
 import { memo, useRef, useState } from "react";
@@ -241,7 +242,7 @@ function AppliedJobCardInner({
   const faceAction = helperFaceAction({
     isMinimalCard, isOffered, isPending, message: (isConfirmed || isActive || isDisputed) && !job.is_group_job && posterId ? { name: posterFirstName(app.posterName) || "them", onClick: () => navigate(`/messages?jobId=${job.id}&userId=${posterId}`) } : undefined,
     owesReview: isCompleted && !isFullyDone && canLeaveReview && !helperReviewedJobIds.has(app.job_id),
-    posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || "the person who posted this job"), wait: cardLine.id, jobId: job.id, viewDispute: () => onViewDispute(job),
+    posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || ""), wait: cardLine.id, jobId: job.id, viewDispute: () => onViewDispute(job),
     manage: () => toggleExpandedJobId(app.job_id), open: () => { if (!isExpanded) toggleExpandedJobId(app.job_id); },
     step: (isConfirmed || isActive) && !isCrewLive && !job.is_group_job ? helperFaceNextStep(lineJob, initialTracking, cardLine.id) : null,
     doneFloorMinutes,
@@ -417,7 +418,7 @@ function AppliedJobCardInner({
                     was the poster. `jobs.cancelled_by` is already on the row
                     (`get_jobs_for_my_applications` returns SETOF jobs). */}
                 <p className="text-ds-11 text-muted-foreground">
-                  {isCancelled ? describeCancellation(job, userId) : "Not selected"}
+                  {isCancelled ? describeCancellation(job, userId) : wordInLang("jl.notPicked", "Not picked this time")}
                 </p>
                 {/* The fee is the assigned helper's: only the payee sees it. */}
                 {isCancelled && job.helper_id === userId && (

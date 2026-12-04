@@ -489,7 +489,7 @@ describe("design audit r2 #33: Spanish job categories and dates", () => {
 /**
  * #37 (rest): Home's count lines ("15 need you", "241 items near you"), the post-step-1 gift-card banner, Settings'
  * "Your profile link" and "Password", and the guest's "Log in / Join free / Sign up to buy..." were English in Spanish.
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       : wordInLang("home.c.itemsNear", `${near.declutter} items near you`, { n: near.declutter! }) |       : `${near.declutter} items near you`
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       : wordInLang("home.c.itemsNear", `${near.declutter} for sale`, { n: near.declutter! }) |       : `${near.declutter} for sale`
  * @mutate src/components/declutter/DeclutterGuest.tsx | <span className="text-muted-foreground">{gw("g.newHere")}</span> | <span className="text-muted-foreground">New here? <Link to="/signup">Sign up</Link></span>
  */
 describe("design audit r2 #37: the stragglers follow the reader's language", () => {
@@ -500,12 +500,12 @@ describe("design audit r2 #37: the stragglers follow the reader's language", () 
     try {
       setLang("es");
       await ensureLangLoaded();
-      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 abiertos cerca de usted", declutter: "241 artículos cerca de usted" });
+      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 cerca de usted", declutter: "241 en venta" });
       expect(accountLines("a@b.co", [{ provider: "email" }])).toEqual(["a@b.co", "Contraseña"]);
     } finally {
       setLang("en");
     }
-    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 open near you", declutter: "241 items near you" });
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 near you", declutter: "241 for sale" });
     const guest = blankComments(readFileSync("src/components/declutter/DeclutterGuest.tsx", "utf8"));
     expect(guest).not.toMatch(/>(Log in|Sign up|Make offer)</);
     expect(guest).not.toMatch(/"Log in to see your/);

@@ -159,15 +159,17 @@ describe("FTU-1362: a cash-out that worked says so", () => {
     toastError.mockReset();
   });
 
-  it("FTU-1362: the toast and the line under the tiles name the amount on its way to the bank", async () => {
+  // The line under the tiles says it; toast.success renders nothing (src/lib/toastPolicy.ts), so it is not used.
+  it("FTU-1362: the line under the tiles names the amount on its way to the bank", async () => {
     invokeMock.mockResolvedValue({ data: { success: true, amount: 10, transfer_id: "tr_1" }, error: null });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><ReferralSection userId="helper-1" /></QueryClientProvider>);
     fireEvent.click(await screen.findByRole("button", { name: "$10" }));
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+    const line = await screen.findByTestId("referral-cashed-out");
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-    expect(toastSuccess.mock.calls[0][0]).toMatch(/^\$10(\.00)? is on its way to your bank\.$/);
-    expect(screen.getByTestId("referral-cashed-out").textContent).toMatch(/^\$10(\.00)? is on its way to your bank\.$/);
+    expect(line.textContent).toMatch(/^\$10(\.00)? is on its way to your bank\.$/);
+    expect(line.getAttribute("role")).toBe("status");
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
   });
 

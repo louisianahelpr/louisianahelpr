@@ -24,6 +24,8 @@ import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { fetchMyHandover, handoverPhotoUrl } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking, slotLabel } from "@/lib/declutter/sellerDelivery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -38,6 +40,7 @@ import { sellerPayoutRule, type SellerPayoutKind } from "@/lib/declutter/sellerP
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { refundAwaitsSeller } from "./useSellerReportsToAnswer";
+import { useBuyerCheckWindow } from "./BuyerCheckWindow";
 import { fetchRefundRequestView, type RefundRequestView } from "@/lib/declutter/refundRequests";
 import { bookByWords } from "@/lib/declutter/orderPickupTimes";
 import { useFeature } from "@/hooks/useFeature";
@@ -51,7 +54,8 @@ import "@/lib/i18n/enDeclSell";
 
 type Pickup = "porch" | "pickup_home" | "meetup";
 
-const time = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central (orderWhen), like the booked line on the same card.
+const time = orderWhen;
 
 export function useMyHandover(orderId: string) {
   return useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
@@ -116,7 +120,7 @@ export function standing(handover: Pickup, side: "buyer" | "seller", at: number,
     return info(at === 2 ? t("dsl.nx.met") : t("dsl.nx.handedOver"));
   }
   if (at === 0) return side === "buyer" ? you("Book a pickup time", by) : waiting("dsl.nx.waitBookPickup");
-  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(`Pickup ${chosen} · at the door`);
+  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(t("dbuy.nx.doorChosenHome", { chosen }));
   if (at === 1) return side === "seller" ? you(t("dsl.nx.readyAtTime")) : info("Booked. The pickup time is below.");
   return info(at === 2 ? t("dsl.nx.pickedUp") : t("dsl.nx.handedOver"));
 }
@@ -138,6 +142,24 @@ export function deliveryStanding(side: "buyer" | "seller", at: number, free: boo
   if (at === 1) return side === "seller" ? { who: "you", text: t("dsl.nx.deliverBelow") } : { who: "info", text: "Booked. The delivery time is below." };
   if (at === 2) return side === "buyer" ? { who: "you", text: "Tap I got it once you have it" } : { who: "them", text: t("dsl.nx.deliveredWaiting") };
   return { who: "info", text: "Handed over." };
+}
+
+/**
+ * DEC-180 (deep audit 12-03): the seller's line once the booked door or meetup time has passed. With the buyer's
+ * no-show report open it is the seller's deadline; with nothing marked it points at the two buttons that show from
+ * the same moment (pickupTimeOver). The card (PickupStatus) and the order chat (OrderTalkStep) both call this, so the
+ * chat never says "Have it ready at the door" while the card says "Answer the buyer's report".
+ */
+export function sellerPickupStep(base: NextStepValue,
+  row: { no_show_answer_by?: string | null; no_show_reported_at?: string | null } | null | undefined,
+  booking: { slot_start: string | null; pickup_day: string | null },
+  o: { side: "buyer" | "seller"; handover: Pickup; at: number; done: boolean }): NextStepValue {
+  const waitingSeller = o.side === "seller" && o.at === 1 && o.handover !== "porch" && !o.done;
+  if (!waitingSeller) return base;
+  const reportedBy = row?.no_show_answer_by ?? null;
+  if (reportedBy) return { who: "you", text: t("dsl.nx.pickupReported", { by: orderWhen(reportedBy) }) };
+  if (!row?.no_show_reported_at && pickupTimeOver(booking)) return { who: "info", text: t("dsl.nx.pickupPassed") };
+  return base;
 }
 
 export function PickupStatus({
@@ -186,6 +208,8 @@ export function PickupStatus({
   // A1-B2: the buyer's "You paid" is the card charge (the sale plus a first purchase's setup fee), read for the buyer
   // only; until it is in, no figure.
   const totalCents = useMyPaidCents([orderId], side === "buyer" && !free)?.get(orderId) ?? null;
+  // FTU-0837: while the buyer's 24 hours to check it run (and the seller's payout waits), the bar says "Checking it".
+  const checkUntil = useBuyerCheckWindow(orderId, h.data?.status === "handed_over");
   if (h.isError) return null;
   // The one Declutter order tracker (OrderSteps), from the real rows: the booking, the porch photo, the pickup.
   const facts: OrderFacts = {
@@ -194,6 +218,7 @@ export function PickupStatus({
     // DEC-165: the seller's own Picked up / Handed over moves their tracker, photo or not (door pickup, meetup).
     pickedUp: !!(h.data?.picked_up_at || h.data?.confirmed_at || (side === "seller" && handover !== "porch" && h.data?.seller_confirmed_at)),
     done: h.data?.status === "handed_over",
+    checkOpen: !!checkUntil,
   };
   const at = orderStepAt(facts);
   const done = facts.done || at === 3;
@@ -210,11 +235,7 @@ export function PickupStatus({
   // Walk 3 DS3-3 (12-1): a booked pickup or meetup whose time has passed kept saying "Have it ready at the door". With
   // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
   // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
-  const waitingSeller = side === "seller" && at === 1 && handover !== "porch" && !done;
-  const reportedBy = waitingSeller ? h.data?.no_show_answer_by ?? null : null;
-  const doneWhen: NextStepValue = reportedBy ? { who: "you", text: t("dsl.nx.pickupReported", { by: orderWhen(reportedBy) }) }
-    : waitingSeller && !h.data?.no_show_reported_at && pickupTimeOver({ slot_start: slot, pickup_day: day }) ? { who: "info", text: t("dsl.nx.pickupPassed") }
-    : doneWhen1;
+  const doneWhen = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />
@@ -333,12 +354,15 @@ export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = 
   // A3-71: the buyer's "it wasn't delivered" report (and the seller's answer-by) lives on the handover row.
   const h = useMyHandover(orderId);
   const bookBy = useDeliveryBookBy(orderId, b.data?.status === "needs_time");
+  // FTU-0837: the same "Checking it" step while the buyer's 24 hours run (the handover row's confirmed_at).
+  const checkUntil = useBuyerCheckWindow(orderId, b.data?.order_status === "handed_over");
   if (b.isError || !b.data) return null;
   const facts: OrderFacts = {
     handover: "seller_delivery", side, free,
     booked: b.data.status === "booked" && !!b.data.slot_start,
     delivered: !!b.data.delivered_at,
     done: b.data.order_status === "handed_over",
+    checkOpen: !!checkUntil,
   };
   const at = orderStepAt(facts);
   const done = facts.done || at === 3;
@@ -408,6 +432,8 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
     enabled: !!path,
     staleTime: 5 * 60_000,
   });
+  // FTU-1172: the photo is how the buyer finds the item, so a tap opens it full size in the app's own viewer.
+  const { open: openPhoto, viewer } = useInAppPhotoViewer([url.data], [t("ho.porchPhotoAlt")]);
   if (!h.data?.set_out_at || !path) return null;
   return (
     <figure className="space-y-1.5" data-porch-photo="">
@@ -415,8 +441,13 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
         {side === "buyer" ? "It's out" : "You put it out"} · {time(h.data.set_out_at)}
       </p>
       <div className="aspect-[4/3] w-full max-w-[320px] overflow-hidden rounded-2xl bg-photo-empty">
-        {url.data && <img src={url.data} alt="Where the item was left" className="h-full w-full object-cover" />}
+        {url.data && (
+          <PhotoOpenButton onClick={() => openPhoto(0)} aria-label={t("ho.porchPhotoOpen")} className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-porch-photo-open="">
+            <img src={url.data} alt={t("ho.porchPhotoAlt")} className="h-full w-full object-cover" />
+          </PhotoOpenButton>
+        )}
       </div>
+      {viewer}
       {/* Q2266: the seller's "Where exactly?" note, under the photo for both sides. */}
       {h.data.set_out_note && <p className="text-ds-14 [overflow-wrap:anywhere]" data-porch-note="">"{h.data.set_out_note}"</p>}
       <figcaption className="text-ds-13 text-muted-foreground">

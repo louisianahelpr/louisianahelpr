@@ -8,9 +8,9 @@
  * Reads the EFFECTIVE definition. Backend proof: src/test/pglite/declutterWantedReservedNoticeNamesSeller.pglite.mjs
  * (3x; 1 FAIL without the migration; 3 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
-// @mutate supabase/migrations/20261112023602_declutter_reserved_notice_says_who_accepted.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
+// @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -22,7 +22,8 @@ const take = blankSqlComments(defs.get("declutter_take_item")?.stmt ?? "").repla
 describe("take_item: the buyer's reserved notice names the seller unless a block or a ban hides them", () => {
   it("reads the newest definition (floor)", () => {
     expect(take.length).toBeGreaterThan(3000);
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261112023602_declutter_reserved_notice_says_who_accepted\.sql$/);
+    // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261203173255_declutter_checkout_offer_fixes\.sql$/);
   });
 
   it("only a block or a ban -> 'The seller' (a Wanted thread is named, as My Wanted shows it)", () => {

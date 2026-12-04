@@ -1,4 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { compressImage } from "@/lib/imageCompression";
+import { report } from "@/lib/errorLogger";
 import { useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -405,8 +407,18 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             onOpenChange={(next) => form.setEntryPanel(next ? "ai" : null)}
             onBlankForm={() => form.setEntryPanel(null)}
             locationContext=""
-            onGenerated={(job) => {
+            onGenerated={(job, photo) => {
               form.applyAiJob(job);
+              // FTU-0315: the photo used for the AI call is the job's first photo too; no picking it twice. Through the
+              // picker's own compressImage (which strips EXIF: GPS, device), so it is cleaned like any picked photo.
+              if (photo) {
+                compressImage(photo, 1920, 0.8)
+                  .then((clean) => form.addPrefillImages([clean]))
+                  .catch((err: unknown) => {
+                    // Not added: the poster can still pick it on Details. Never an uncleaned upload.
+                    report(err, { severity: "warning", tags: { source: "EntryChoice.aiPhoto" } });
+                  });
+              }
               form.setEntryPanel(null);
               form.setStep("form");
               // The AI fills the details: it lands on Details (4 of 7).

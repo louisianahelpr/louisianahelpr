@@ -23,7 +23,7 @@ export function BuyerCheckWindow({ orderId }: { orderId: string }) {
   const endsAt = useBuyerCheckWindow(orderId, true);
   if (!endsAt) return null;
   return (
-    <div className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
+    <div className="space-y-2 border-t border-border pt-3" data-check-window="">
       <p className="text-sm font-semibold">Check it over: you can report a problem until {orderWhen(endsAt)}.</p>
       <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
       <ProblemForm orderId={orderId} side="buyer" stage="handover" />

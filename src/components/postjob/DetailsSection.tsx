@@ -90,6 +90,21 @@ export function DetailsSection({
         filled={imagePreviews.length > 0 || credentialTier > 0 || !!scopeVideoUrl}
         testId="post-job-extras"
       >
+      {/* FTU-0295: the step's subtitle pitches a photo, so the photos lead the fold, above who can apply and photo
+          proof (which are about the Helpr, not the job as it is now). */}
+      {photosAfterSignup ? (
+        <p className="text-ds-13 text-muted-foreground" data-testid="photos-after-signup">{tr("postJob.extras.photosAfterSignup")}</p>
+      ) : (
+      <PhotoUpload
+        imagePreviews={imagePreviews}
+        imageFiles={imageFiles}
+        onImageSelect={onImageSelect}
+        onRemoveImage={onRemoveImage}
+        uploadProgressByIndex={uploadProgressByIndex}
+        onReorderImages={onReorderImages}
+      />
+      )}
+
       {/* "Who can apply?" credential-tier selector — only shown for
           trade categories where licensing/insurance makes sense.
           For all others the tier stays at 0 (open) and this block
@@ -104,26 +119,13 @@ export function DetailsSection({
       )}
 
       {/* Sits beside the credential tier because both answer the same
-          question — what this job requires of the Helpr — and above the
+          question — what this job requires of the Helpr — and below the
           poster's OWN photo upload, which is a different thing entirely
           (photos of the job as it is now, not proof that it got done). */}
       <PhotoProofToggle
         requirePhotoProof={requirePhotoProof}
         setRequirePhotoProof={setRequirePhotoProof}
       />
-
-      {photosAfterSignup ? (
-        <p className="text-ds-13 text-muted-foreground" data-testid="photos-after-signup">{tr("postJob.extras.photosAfterSignup")}</p>
-      ) : (
-      <PhotoUpload
-        imagePreviews={imagePreviews}
-        imageFiles={imageFiles}
-        onImageSelect={onImageSelect}
-        onRemoveImage={onRemoveImage}
-        uploadProgressByIndex={uploadProgressByIndex}
-        onReorderImages={onReorderImages}
-      />
-      )}
 
       {onVideoSelect && (
         <VideoScope

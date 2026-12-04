@@ -5,7 +5,9 @@ import { POST_JOB_DESKTOP_GRID, PostJobStepRail } from "@/components/postjob/Pos
 import { FORM_PAGE_OF, type PostJobScreen } from "@/components/postjob/postJobScreens";
 import { useAskForQuotes } from "@/components/quotes/PostJobQuoteChoice";
 import { FirstPostGuarantee } from "@/components/guarantee/FirstPostGuarantee";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
+import { petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
 import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import type { usePostJobForm } from "./usePostJobForm";
@@ -45,8 +47,18 @@ function WithQuoteAsk({ form, children }: CheckoutStepViewProps & { children: (a
   return <>{children({ sending: quotes.sending, onAsk })}</>;
 }
 
+/** FTU-0296: the picked pets' names from the pets list PetPicker already loaded (no new read). Empty when not loaded. */
+function usePickedPetNames(ids: string[]): string[] {
+  const qc = useContext(QueryClientContext);
+  if (!qc || ids.length === 0) return [];
+  const all = qc.getQueriesData<Array<{ id: string; name: string }>>({ queryKey: [petProfilesQueryKey(null)[0]] })
+    .flatMap(([, pets]) => pets ?? []);
+  return ids.map((id) => all.find((p) => p.id === id)?.name ?? "").filter(Boolean);
+}
+
 export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   const { t: tr } = useLanguage();
+  const petNames = usePickedPetNames(form.selectedPetIds ?? []);
   // Q2399 (owner 2026-10-25): with card_hold_at_post (read once in
   // usePostJobForm) the card is HELD when the job posts and charged only at
   // the hire (create-payment). A bank payment cannot be held, so it is still
@@ -131,6 +143,11 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         isRecurring={form.isRecurring}
         isGroupJob={form.isGroupJob}
         helpersNeeded={parseInt(form.helpersNeeded) || 2}
+        credentialTier={form.credentialTier}
+        requirePhotoProof={form.requirePhotoProof}
+        petCount={form.selectedPetIds?.length ?? 0}
+        petNames={petNames}
+        onEditRow={(s) => { if (canPick(s)) pick(s); }}
         recurrenceInterval={form.recurrenceInterval}
         recurrenceEndDate={form.recurrenceEndDate}
         recurrenceDays={form.recurrenceDays}

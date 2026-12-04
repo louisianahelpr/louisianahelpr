@@ -3,7 +3,9 @@ import { useState } from "react";
 import { endSentence } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { CheckCircle2, XCircle, Timer } from "lucide-react";
+import { CheckCircle2, XCircle, Timer, MessageCircle } from "lucide-react";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import BrandConfirmDialog from "@/components/ui/BrandConfirmDialog";
 import { useAcceptPendingJobs } from "@/hooks/useAcceptPendingJobs";
 import { useAcceptGate } from "@/hooks/useAwardBlockReason";
@@ -293,6 +295,19 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           <p className="text-ds-11 font-semibold">{pendingStatus.headline}</p>
           <p className="text-ds-10 mt-0.5 leading-snug">{pendingStatus.body}</p>
         </div>
+      )}
+      {/* JOB-551: a direct offer is pending by construction, and can_message_in_job lets the offered Helpr write to the
+          poster while it is. So they can ask "Is there parking?" before saying yes. */}
+      {direct && !isExpired && job.customer_id && (
+        <Button asChild variant="ghost" size="sm" className="w-full" data-offer-message="">
+          <Link
+            to={`/messages?jobId=${encodeURIComponent(job.id)}&userId=${encodeURIComponent(job.customer_id)}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden />
+            {posterFirst ? t("msg.offer.askNamed", { name: posterFirst }) : t("msg.offer.ask")}
+          </Link>
+        </Button>
       )}
       {isExpired ? null : (() => {
         const pair = (

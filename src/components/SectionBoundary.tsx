@@ -11,6 +11,7 @@ import {
 import { ChunkRecoveringState } from "@/components/ChunkRecoveringState";
 import { report } from "@/lib/errorLogger";
 import { currentScreen, USER_ERROR_SCREEN } from "@/lib/currentScreen";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * SectionBoundary — scoped <ErrorBoundary> + <Suspense> for a single
@@ -48,6 +49,9 @@ interface Props {
   fallback?: ReactNode;
   /** Optional override for the inline error UI. */
   errorFallback?: (args: { reset: () => void; error: Error | null }) => ReactNode;
+  /** FTU-1611: the boundary wraps everything on screen (a whole Profile tab, a phone chat), so the card
+   *  must not claim "the rest of the page is still fine": nothing else is there. */
+  alone?: boolean;
   children: ReactNode;
 }
 
@@ -62,7 +66,7 @@ interface State {
 }
 
 class SectionErrorBoundary extends React.Component<
-  Pick<Props, "label" | "errorFallback" | "children">,
+  Pick<Props, "label" | "errorFallback" | "alone" | "children">,
   State
 > {
   state: State = { hasError: false, error: null, resetCount: 0 };
@@ -145,7 +149,9 @@ class SectionErrorBoundary extends React.Component<
                 color: "hsl(var(--olivewood) / 0.8)",
               }}
             >
-              The rest of the page is still fine. Tap retry to give this section another shot.
+              {this.props.alone
+                ? wordInLang("sect.err.aloneBodyNoTap", "Try again to load it.")
+                : wordInLang("sect.err.restStillWorks", "The rest of the page still works.")}
             </p>
             <div className="mt-3">
               {/* The label is the same either way; what the button DOES differs.
@@ -154,13 +160,12 @@ class SectionErrorBoundary extends React.Component<
                   reload instead of a remount. */}
               <Button
                 variant="primary"
-                size="sm"
                 onClick={
                   isChunkLoadError(this.state.error)
                     ? () => void hardReloadBypassCache()
                     : this.handleReset
                 }
-                className="h-8 text-ds-13"
+                className="h-11 text-ds-13"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
                 Try again
@@ -184,9 +189,10 @@ export const SectionBoundary = ({
   label,
   fallback = null,
   errorFallback,
+  alone,
   children,
 }: Props) => (
-  <SectionErrorBoundary label={label} errorFallback={errorFallback}>
+  <SectionErrorBoundary label={label} errorFallback={errorFallback} alone={alone}>
     <Suspense fallback={fallback}>{children}</Suspense>
   </SectionErrorBoundary>
 );

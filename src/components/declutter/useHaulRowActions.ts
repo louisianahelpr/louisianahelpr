@@ -10,6 +10,7 @@ import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclutter";
 import { releaseHaulJob } from "./releaseHaulJob";
 
 /** The haul-away server calls load with My listings' first haul-away read, never on another route's path (Q178). */

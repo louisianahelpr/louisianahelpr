@@ -485,10 +485,10 @@ const CASES: Array<{
     primary: ["Take after photo"],
   },
   {
-    name: "Jobs · Submitted (Message · Report a Problem, no primary)",
+    name: "Jobs · Submitted (FTU-0550: Message the poster is the primary, Report in More)",
     render: active(makeJob({ ...VERIFIED, helper_completed_at: ago(2) }), "done"),
     minControls: 2,
-    primary: [],
+    primary: ["Message the person who posted it"],
   },
   {
     name: "Jobs · Revision (I'll fix it + Message)",

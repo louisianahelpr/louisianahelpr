@@ -31,7 +31,7 @@ export const enDeclBrowse = {
   "decl.cantFind": "Can't find it?",
   "decl.askFor": "Ask for “{what}”",
   "decl.postWanted": "Post what you're looking for",
-  "decl.sellSomething": "Sell something",
+  "decl.sellSomething": "Sell an item",
   "decl.searchItems": "Search items",
   "decl.loadFailed": "We couldn't load items.",
   "decl.wordless": "Search with words, like chair. Showing every item.",
@@ -109,6 +109,32 @@ export const enDeclBrowse = {
   "decl.group.More": "More",
   // Declutter selling boost (owner 11-20): the row of the last 7 days' listings above the grid.
   "decl.newThisWeek": "New this week",
+  // FTU-1080: the heart's toast (declutterLightActions toastWatching).
+  "decl.savedToast": "Saved. Find it under Buying › Saved. The seller may send you a lower price.",
+  "decl.savedToastSee": "See it",
+  // FTU-0739: the empty Browse list when no location is known, so there is no "near you".
+  "decl.empty.noneAnywhere": "Nothing for sale on Declutter yet.",
+  "decl.mf.device": "Miles from where you are",
+  "decl.mf.zip": "Miles from {zip}",
+  "decl.mf.zipArea": "Miles from your ZIP code's area",
+  "decl.mf.profile": "Miles from your saved location",
+  "decl.mf.parish": "Miles from your parish's center",
+  "decl.mf.noZip": "We couldn't place your ZIP code, so no miles yet",
+  "decl.mf.useLoc": "Use your location to see how far items are",
+  "decl.mf.finding": "Finding you…",
+  "decl.mf.tryAgain": "Try my location again",
+  "decl.mf.useMine": "Use my location",
+  "decl.map.failed": "We couldn't load the map.",
+  "decl.map.retry": "Try again",
+  "decl.map.loading": "Loading map…",
+  "decl.map.off": "The map isn't available right now.",
+  "decl.map.stillList": "Every item is still in the list.",
+  "decl.map.none": "No items on the map here.",
+  "decl.map.rough": "Pins show the rough area, not the exact spot.",
+  "decl.map.closePreview": "Close preview",
+  "decl.showList": "Show list",
+  "decl.fv.failed": "We couldn't load free items.",
+  "decl.fv.offline": "Free items will show here once you're back online.",
 } as const;
 
 addEnglish(enDeclBrowse);

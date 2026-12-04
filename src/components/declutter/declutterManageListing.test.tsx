@@ -22,7 +22,7 @@
  * @mutate src/components/declutter/KeepUpRow.tsx |   if (!itemId \|\| state.data === "not_deployed") return null; |   if (!itemId) return null;
  * @mutate src/components/declutter/DeclutterManageListing.tsx |               <KeepUpRow itemId={item.id} rowClassName={ROW} /> |
  * Smart offers (d), owner 2026-10-29 (DeclutterOfferRules; backend proof src/test/pglite/declutterSmartOffers.pglite.mjs).
- * @mutate src/components/declutter/DeclutterOfferRules.tsx | onCheckedChange={(v) => rules.mutate({ accepts: v, auto: v && auto })} | onCheckedChange={(v) => rules.mutate({ accepts: v, auto })}
+ * @mutate src/components/declutter/DeclutterOfferRules.tsx | onCheckedChange={(v) => rules.mutate({ accepts: v, auto: v && auto && floorUsable })} | onCheckedChange={(v) => rules.mutate({ accepts: v, auto: auto && floorUsable })}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const on = acceptsOffers !== false; |   const on = true;
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const auto = priv.data?.auto_offers === true; |   const auto = false;
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | onClick={() => saveFloor.mutate(suggestion.floorCents)} | onClick={() => saveFloor.mutate(floorCents ?? 0)}
@@ -139,7 +139,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
 
   // Area 06 M9 (11-18): with no lowest price, the drops row says to set one, and "Lowest you'll take" is where to.
   // @mutate src/components/declutter/DeclutterManageListing.tsx | {noFloor ? t("lp.m.dropsNoFloor") : listedOff | {listedOff
-  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && floorCents == null && ( |       {on && (
+  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && !floorUsable && ( |       {on && (
   it("no lowest price: drops read 'Set a lowest price first.'", async () => {
     noFloorRow = true;
     sheet({ accepts_offers: true });
@@ -249,7 +249,16 @@ describe("Manage a listing (board 158)", () => {
     expect(row.firstElementChild!.tagName).toBe("LABEL");
     expect(row.lastElementChild).toBe(pick.parentElement); // the shared NativeSelect's box (Q2709)
     expect(row.parentElement!.querySelectorAll('[role="radio"]')).toHaveLength(0);
-    expect(row.nextElementSibling?.textContent).toBeTruthy(); // the explainer stays under it
+    // V-250 (12-3): under "Never make it free" no line repeats it; a day count gets its explainer under the row.
+    expect(row.nextElementSibling).toBeNull();
+  });
+
+  it("make it free after 14 days: the explainer sits under the row (V-250)", async () => {
+    autoFree = 14;
+    sheet();
+    const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
+    await waitFor(() => expect((pick as HTMLSelectElement).value).toBe("14"));
+    expect(pick.closest("[data-auto-free-row]")!.nextElementSibling?.textContent).toMatch(/day 14/);
   });
 
   it("make it free after __ days: Never by default, each choice sends the seller's choice; hidden before the migration is on prod (OWN-FREE)", async () => {

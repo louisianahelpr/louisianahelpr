@@ -414,10 +414,10 @@
   },
   "Dream Pairs": {
    "file": "dream-pairs.webp",
-   "product": "Square Toe Block Heel Knit Pumps, Denim Blue",
-   "image": "https://cdnimg.dreampairs.com/thumbnail/600x600/dreampairshoes/product/product/2023-09-27/5603/08:44--DEMIN-BLUE1.jpg",
-   "page": "https://www.dreampairs.com/products/womens-square-toe-block-heel-knit-pumps-supu2315w",
-   "note": "Deals queue 11-23 second pass: a product from the store own site, cut out with Apple Vision (scripts/gift-guide-cutout.swift), cropped to the product, ~400px WebP."
+   "product": "Waterproof Kids Snow Boots, Navy",
+   "image": "https://cdnimg.dreampairs.com/thumbnail/600x600/dreampairshoes/product/product/2023-03-30/591/09:53--BLUE-1.jpg",
+   "page": "https://www.dreampairs.com/products/waterproof-kids-snow-boots-sdsb2224k?color=1895",
+   "note": "V-530 (first-time user audit 12-03): the BLC521 code is 50% off boys' waterproof winter boots ($39.99 list), so the card shows that boot, not the women's pump it had. From the store's own site, cut out with Apple Vision (scripts/gift-guide-cutout.swift), trimmed to the product, ~400px WebP."
   },
   "PatchMD": {
    "file": "patchmd.webp",

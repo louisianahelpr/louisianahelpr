@@ -59,25 +59,15 @@ export interface ProfileTabBodyProps {
    * applied as `padding-bottom` and nothing else.
    */
   bottomClearance?: string;
-  /**
-   * Fix queue 1203 V-021: a settings-style tab (rows with a switch or a line on the right) keeps its content in a
-   * centered column no wider than 720px, so on desktop a switch sits near its label. The column is INSIDE this box,
-   * so the box itself (what profile-tab-shell-parity measures) keeps the one shared gutter.
-   */
-  narrow?: boolean;
   /** Passed through for decorative-only bodies (the Earnings skeleton). */
   "aria-hidden"?: boolean;
   /** Passed through for the few bodies a test targets directly. */
   "data-testid"?: string;
 }
 
-/** The inner column of a `narrow` body. Exported ONLY so a guard can assert it. */
-export const PROFILE_TAB_NARROW_CLASS = "mx-auto w-full max-w-[720px] space-y-section";
-
 export const ProfileTabBody = ({
   children,
   bottomClearance,
-  narrow = false,
   "aria-hidden": ariaHidden,
   "data-testid": testId,
 }: ProfileTabBodyProps) => {
@@ -91,7 +81,7 @@ export const ProfileTabBody = ({
       aria-hidden={ariaHidden}
       data-testid={testId}
     >
-      {narrow ? <div className={PROFILE_TAB_NARROW_CLASS} data-profile-tab-narrow="">{children}</div> : children}
+      {children}
     </div>
   );
 };

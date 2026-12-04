@@ -359,6 +359,26 @@ export function noteContactRefusal(): string | null {
   return words && words !== key ? words : null;
 }
 
+/**
+ * Social pages (20261203192627, 12-03): the shop text and FAQ refusals end in one of these English tails, after the
+ * server's reason ("Social media handle detected in the about."). The tail is shown in the member's language; the
+ * reason stays as the server wrote it. With no Shops dictionary loaded the whole sentence stays as written.
+ */
+const SOCIAL_PAGES_TAILS: ReadonlyArray<readonly [string, MsgKey]> = [
+  [" Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.", "shb.err.shopTextSocialPages"],
+  [" Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.", "shb.err.faqSocialPages"],
+];
+
+function socialPagesRefusal(message: string): string {
+  for (const [tail, key] of SOCIAL_PAGES_TAILS) {
+    if (!message.endsWith(tail)) continue;
+    // The dictionary's tail copy is whole sentences that end in "." (en and es), so it owns the toast's ending.
+    const copy = t(key);
+    return copy && copy !== key ? `${message.slice(0, -tail.length)} ${copy}` : message;
+  }
+  return message;
+}
+
 function inMemberLanguage(text: string): string {
   for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
     if (SHOPS_ERROR_COPY[code] !== text) continue;
@@ -388,6 +408,8 @@ function shopsErrorWords(err: unknown): string {
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
+  // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
+  if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message);
   if (e.code === "23514") return "Check the details: each field must be filled in.";
   return GENERIC;
 }

@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PhotoProofCaptureChip } from "@/components/PhotoProof";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { queryKeys } from "@/lib/queryKeys";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import type { Job } from "../../../../components/job-card/activityConstants";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
-import { photoProofRequired, primaryPhotoAsk } from "@/components/job-card/primaryPhotoAsk";
+import { crewPrimaryPhotoAsk, photoProofRequired, primaryPhotoAsk } from "@/components/job-card/primaryPhotoAsk";
 import { requestHelperStep } from "@/components/job-card/helperStepRequest";
 import { useContinueDay } from "@/hooks/useContinueDays";
 import { continueDayOwesAfterPhoto } from "@/lib/continueDayWords";
@@ -182,7 +183,18 @@ export function HelperPhotoAsk({
     // still reachable when it is missing, because the completion trigger will
     // refuse the job for it either way.
     if (beforeUrls.length === 0) return beforeAsk;
-    return afterAsk;
+    // FTU-0526: never a tick and "After (1)" here. The fix needs its own photo, and it appends.
+    return (
+      <PhotoProofCaptureChip
+        jobId={jobId}
+        type="after"
+        existingUrls={afterUrls}
+        onUploaded={readBack}
+        label={wordInLang("jw.photoOfFix", "Add photo of the fix")}
+        crew={crew}
+        askAgain
+      />
+    );
   }
   // PHOTO FIRST on a one-Helpr job (owner, 2026-10-08): on site the owed before
   // photo, and at work the owed after photo, IS the row's primary until taken.
@@ -209,7 +221,10 @@ export function HelperPhotoAsk({
   );
   // The same rule the collapsed line reads (primaryPhotoAsk.ts), so the two
   // never name different steps.
-  const primaryAsk = primaryPhotoAsk({ crew, step, beforeCount: beforeUrls.length, afterCount: afterUrls.length });
+  // FTU-0537: a crew member's own owed photo is the primary too (CrewMemberSection draws it while no step button is up).
+  const primaryAsk = crew
+    ? crewPrimaryPhotoAsk({ step, beforeCount: beforeUrls.length, afterCount: afterUrls.length })
+    : primaryPhotoAsk({ crew, step, beforeCount: beforeUrls.length, afterCount: afterUrls.length });
   if (mode === "primary") return primaryAsk ? primary(primaryAsk) : null;
   if (primaryAsk) return null;
   if (step === "working") {

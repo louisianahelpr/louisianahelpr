@@ -304,7 +304,7 @@ describe("Declutter screens", () => {
     expect(sell).toHaveLength(1);
     expect(sell[0].getAttribute("data-testid")).toBe("section-create-fab");
     expect(screen.queryByTestId("top-bar-create")).toBeNull();
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
   });
 
   it("My listings shows each status in plain words, incl. waiting for a review", async () => {
@@ -524,7 +524,7 @@ describe("Declutter screens", () => {
 
     it("nothing remembered: stays on Declutter", async () => {
       returnTo("/declutter?card=saved");
-      expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+      expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     });
   });
 });
@@ -655,7 +655,7 @@ describe("Declutter controls are the shared ones", () => {
       expect(screen.getByText("1 de 5")).toBeInTheDocument();
       fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       expect(await screen.findByRole("radio", { name: "Como nuevo" })).toBeInTheDocument();
-      expect(screen.getByRole("radio", { name: "Pequeño: cabe en un carro" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Pequeño (cabe en un carro)" })).toBeInTheDocument();
       fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       await screen.findByRole("heading", { name: "¿Cuál es su precio?" });
       expect(screen.getByText("Regalarlo gratis")).toBeInTheDocument();
@@ -688,7 +688,7 @@ describe("Declutter controls are the shared ones", () => {
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. It renews every 30 days by itself, with no reminders\./));
+    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

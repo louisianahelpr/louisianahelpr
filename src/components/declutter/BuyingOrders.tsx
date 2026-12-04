@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { fetchMyCart, fetchMyOffers, type CartLine } from "@/lib/declutter/api";
-import { fetchMyRefundTodos } from "@/lib/declutter/refundRequests";
+import { fetchMyRefundTodos, refundTookItBack, REFUNDED_IN_FULL, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { declutterBuyingTodos } from "@/lib/declutter/declutterTodos";
 import { fetchMyBookings, fetchMyHandover, fetchOrderProblem, type MyBooking, type MyHandover, type OrderProblem } from "@/lib/declutter/handover";
@@ -22,16 +22,15 @@ import { fetchSellerDeliveryBooking, slotLabel, type SellerDeliveryBooking } fro
 import { fetchTaskView, type TaskView } from "@/lib/helprTasks/api";
 import { fetchMyShipTracking, shipByWords, shipTrackingKey, trackingStatusWords, type ShipTracking } from "@/lib/declutter/shipOrder";
 import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
+import { deliveryHeadStep } from "@/lib/declutter/deliveryHeadStep";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
-import { refundTookItBack, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { endedOnPrefix } from "./DeclutterEndedSales";
 import { porchDayWords } from "./DeclutterPorchDay";
 import { useMyPaidCents } from "./useMyPaidCents";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
-import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
@@ -185,7 +184,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
     case "pickup_home":
       if (at === 0) return you(t("dbuy.act.bookPickup"), by);
       if (at === 1 && f.sellerConfirmed) return sellerSays();
-      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosen", { chosen }));
+      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosenHome", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.doorPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.pickupBookedFor", { when }) : t("dbuy.nx.pickupBooked"));
       return info(t("dbuy.nx.pickedUp"));
     case "meetup":
@@ -421,6 +420,9 @@ export function useBuyingTracker(): BuyingTracker {
       paidCents: facts.free ? null : total,
       noShow: !!noShow,
     });
+    // FTU-1163: a Helpr delivery under way says in the head what only its panel used to say.
+    const headDetail = o.handover === "delivery" && !facts.cancelled && !noShow && !facts.problem && !facts.done ? deliveryHeadStep(task) : null, shown = views.get(o.orderId);
+    if (headDetail && shown) shown.next = headDetail;
   }
   const checkouts = openCheckouts(lines, Date.now());
   counts.needs_you = homeRows.length;
@@ -501,6 +503,8 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
+      {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
+      {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>
@@ -545,13 +549,12 @@ const ACTION_KEYS: Record<string, MsgKey> = {
 };
 const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[action]) : action);
 
-/** A checkout that ended unpaid: nothing was charged (offers and checkouts charge only when paid). */
 /**
  * What an ended line says. Audit 2 A2-4 (B2-1, 2026-10-28, a2-42-buyer-noshow-done-p1-390): after a no-show closed a
  * free order its card left Buying with no record; the record now kept here must not read like an unpaid checkout
  * ("The time to check out ran out. Nothing was charged." on a paid sale that is being refunded would be false).
  */
-function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }, back: number | null = null): string {
+function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" | "total_cents" | "price_cents"> & { source?: CartLine["source"] }, back: number | null = null, struck = false): string {
   const closedAfterPaying = !!line.order_id && line.order_status === "refunded";
   const sellerFault = line.status === "cancelled_by_seller";
   // Area 05 #17 (design audit 11-18): a free claim or a trade never had a charge, so it never says "Nothing was
@@ -566,7 +569,9 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   if (!closedAfterPaying) {
     if (trade) return sellerFault ? t("dbuy.end.tradeCalledOff") : t("dbuy.end.tradeNoPickup");
     if (free) return sellerFault ? t("dbuy.end.giverCalledOff") : t("dbuy.end.notPickedUp");
-    return line.status === "missed" ? t("dbuy.end.ranOut") : t("dbuy.end.sellerCalledOff");
+    // FTU-1175: the cart warned a missed checkout is a strike; the record says when it was one.
+    if (line.status === "missed") return struck ? `${t("dbuy.end.ranOut")} ${t("dbuy.end.struck")}` : t("dbuy.end.ranOut");
+    return t("dbuy.end.sellerCalledOff");
   }
   if (trade) return sellerFault ? t("dbuy.end.tradeCancelledBy") : t("dbuy.end.tradeCancelled");
   if ((line.total_cents ?? 0) === 0) {
@@ -576,7 +581,7 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
   return sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled");
 }
 
-export function EndedLine({ line, back = null }: { line: CartLine; back?: number | null }) {
+export function EndedLine({ line, back = null, struck = false }: { line: CartLine; back?: number | null; struck?: boolean }) {
   return (
     <li className="rounded-[20px] border border-border bg-card p-4" data-ended-line="">
       {/* DB-19: the price and the day it ended, as on the seller's ended rows. */}
@@ -588,7 +593,7 @@ export function EndedLine({ line, back = null }: { line: CartLine; back?: number
           ? <span className="shrink-0 self-center rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-ended-trade="">{t("dbuy.end.tradeOffer")}</span>
           : <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>}
       </div>
-      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line, back)}</p>
+      <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(line.closed_at)}{endedWords(line, back, struck)}</p>
     </li>
   );
 }

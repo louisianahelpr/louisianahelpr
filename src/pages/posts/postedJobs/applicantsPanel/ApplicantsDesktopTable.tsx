@@ -21,7 +21,7 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
 /**
  * Board 170: on a wide screen the Applicants list is a table (Compare, Helpr,
- * Price, Their note, then Message and Hire), with the compare card beside it,
+ * Their note, then Message and Hire), with the compare card beside it,
  * sticky, from 1400px. Below 1280px the phone cards stay (ApplicantsPanel).
  *
  * Every fact here is one the phone card shows, from the same row: the table is
@@ -29,7 +29,7 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
  * own ApplicantHireRow (offer, payout gate and decline unchanged). Report and
  * Block sit on every row (Q366), and a note the contact scanner hid is never
  * shown (applications_scan_contact_info). Applications carry no price of their
- * own (bidding was removed), so Price reads "At your price", and there is no
+ * own (bidding was removed), so there is no Price column (FTU-0255), and no
  * "When" column: an application has no time of its own. Guard:
  * src/test/applicantsDesktopTableBoard170.test.tsx.
  */
@@ -112,7 +112,6 @@ export function ApplicantsDesktopTable({
             <tr className="border-b border-border">
               {applications.length > 1 && <th scope="col" className={`${TH} w-24`}>Compare</th>}
               <th scope="col" className={`${TH} w-[210px]`}>Helpr</th>
-              <th scope="col" className={`${TH} w-[92px]`}>Price</th>
               <th scope="col" className={TH}>Their note</th>
               <th scope="col" className={`${TH} w-[252px]`}><span className="sr-only">Actions</span></th>
             </tr>
@@ -177,7 +176,6 @@ export function ApplicantsDesktopTable({
                     <ApplicantTrustLine helperId={app.helper_id} helperIds={applications.map((a) => a.helper_id)} />
                     <ApplicantSuggestedTime app={app} jobStartTime={jobStartTime} />
                   </td>
-                  <td className="px-3 py-3 text-ds-13">At your price</td>
                   <td className="px-3 py-3">
                     {app.flagged_hidden ? (
                       <p className="text-ds-13 leading-snug" style={{ color: "hsl(var(--amber-ink))" }}>

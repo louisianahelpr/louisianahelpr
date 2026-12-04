@@ -1,13 +1,12 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useState, useMemo } from "react";
-import { Star, Info, ArrowDownAZ, ArrowUpAZ, CalendarClock } from "lucide-react";
+import { Star, Info, ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarClock } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 /* Board 179: each review's row is AboutYouRowCard (reviewsTab/reviewsAboutYou.tsx), which draws
    its stars with the SHARED ReviewStars from reviewCard.tsx (reviewCardOneDesign.test.tsx). */
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { Button } from "@/components/ui/button";
@@ -51,8 +50,8 @@ type SortKey = "newest" | "highest" | "lowest";
 
 const sortOptions: { value: SortKey; label: string; icon: typeof Star }[] = [
   { value: "newest", label: "Newest", icon: CalendarClock },
-  { value: "highest", label: "Highest first", icon: ArrowDownAZ },
-  { value: "lowest", label: "Lowest first", icon: ArrowUpAZ },
+  { value: "highest", label: "Highest first", icon: ArrowDownWideNarrow },
+  { value: "lowest", label: "Lowest first", icon: ArrowUpNarrowWide },
 ];
 
 export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCount, onBack, onLoadMore, hasMore, loadingMore }: ReviewsTabProps) {
@@ -205,7 +204,6 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
         <EmptyState
           variant="inline"
           icon={Star}
-          illustration={<EmptyStateIllustration variant="reviews" />}
           title={wordInLang("jh.r.noneTitle", "No reviews yet")}
           // Area 04 #6 (11-18): true for a Helpr with 152 jobs done as well as for a new one.
           body={wordInLang("jh.r.noneBody", "People you work for can rate you after each job.")}

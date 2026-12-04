@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import "@/lib/i18n/enScreens";
 import "@/lib/i18n/enMessages";
@@ -7,7 +8,8 @@ import { Lock, X } from "lucide-react";
 import { QuickReplies } from "@/components/QuickReplies";
 import { RichMessageInput } from "@/components/RichMessageInput";
 import { assertWritable } from "@/hooks/useImpersonation";
-import { threadClosedCopy } from "@/lib/messagingLockout";
+import { Link } from "react-router-dom";
+import { hoursUntilThreadCloses, threadClosedCopy } from "@/lib/messagingLockout";
 import { expiredCopyFor } from "@/lib/expiredListingInThread";
 import { recipientRestrictedNotice } from "@/lib/recipientGate";
 import { offJobNotice, type OffJobState } from "@/lib/offJobGate";
@@ -190,6 +192,8 @@ export function ChatComposer({
       </div>
     );
   }
+  // JOB-547: a finished job's chat (not cancelled, not an expired listing) gets the help pointer and the View job link.
+  const closedAfterFinish = !activeConvo.teamThread && !expiredCopyFor(activeConvo) && activeConvo.jobStatus !== "cancelled";
   if (threadClosed) {
     /* Thread closed — applies to everyone on the job. TWO ways in:
          - completed, 24h after completion (can_message_in_job, 20260914201350);
@@ -220,9 +224,20 @@ export function ChatComposer({
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            {(expiredCopyFor(activeConvo) ?? threadClosedCopy(activeConvo.jobStatus)).notice}
+            {closedAfterFinish ? t("msg.closed.notice") : (expiredCopyFor(activeConvo) ?? threadClosedCopy(activeConvo.jobStatus)).notice}
           </p>
         </div>
+        {/* JOB-547: a finished job's closed chat points to the job, where the help icon is. */}
+        {closedAfterFinish && activeConvo.jobId && (
+          <Link
+            to={`/jobs/${activeConvo.jobId}`}
+            data-testid="thread-closed-view-job"
+            className="mt-2 inline-flex min-h-[44px] items-center px-1 font-sans text-ds-13 font-semibold underline underline-offset-2"
+            style={{ color: "hsl(var(--olivewood))" }}
+          >
+            {t("msg.closed.viewJob")}
+          </Link>
+        )}
         {/* ── THE DRAFT THAT WAS MID-SENTENCE ──────────────────────────────
             Cancelling is something a HUMAN does in the moment, and the other
             party may be typing when it happens — the thread can close under
@@ -270,6 +285,12 @@ export function ChatComposer({
             {offJobNotice(offJobState)}
           </p>
         </div>
+        {/* FTU-0483: a way forward for the one who is off the job. */}
+        {offJobState === "self" && (
+          <Link to="/jobs" className="mt-2 inline-block px-1 text-ds-13 font-medium text-primary underline underline-offset-2">
+            {wordInLang("msg.offJob.browse", "Browse jobs")}
+          </Link>
+        )}
         <UnsentDraft draft={draft} />
       </div>
     );
@@ -357,6 +378,16 @@ export function ChatComposer({
       {/* Reply strip — the quoted message sits directly above the input, so
           what you are answering is visible while you type it. Dismissible,
           because deciding mid-sentence not to make it a reply is common. */}
+      {(() => {
+        // JOB-547: warn before the 24-hour close, not only after it.
+        const hoursLeft = activeConvo.teamThread ? null : hoursUntilThreadCloses(activeConvo.messagingClosesAt);
+        if (hoursLeft === null) return null;
+        return (
+          <p data-testid="thread-closes-soon" className="mb-1.5 px-1 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {hoursLeft <= 1 ? t("msg.closes.soon") : t("msg.closes.inHours", { n: hoursLeft })}
+          </p>
+        );
+      })()}
       {replyTo && (
         <div
           className="flex items-start gap-2 mb-1.5 px-3 py-2 rounded-ds-md"

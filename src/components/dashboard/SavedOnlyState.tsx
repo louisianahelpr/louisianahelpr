@@ -20,11 +20,12 @@ export interface SavedRead {
 
 const NOTHING_SAVED = {
   title: "Nothing saved yet",
-  body: "Tap the bookmark on a job to keep it here. Saved jobs stay put until you unsave them or they're filled.",
+  // FTU-0356 (fix queue 12-03): cards carry no bookmark (owner), so the words say where it is: at the top of an open job.
+  body: "Open a job and tap the bookmark at the top to keep it here. Saved jobs stay until you unsave them or they're filled.",
 };
 const NONE_OPEN = {
   title: "None of your saved jobs are open",
-  body: "Each one was filled or closed, or is one you applied to or passed on. Tap the bookmark on a job to keep it here.",
+  body: "Each one was filled or closed, or is one you applied to or passed on. Open a job and tap the bookmark at the top to keep it here.",
 };
 
 /**

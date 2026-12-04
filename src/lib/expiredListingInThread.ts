@@ -73,6 +73,11 @@ export function threadJobChipLabel(status: string, view: ExpiredView | null | un
     const expired = expiredCopyFor(view);
     if (expired) return expired.chip;
   }
+  // JOB-548: "Done" alone read as finished while the poster still has to approve and pay. Keep the tracker's word first
+  // and add this viewer's next step.
+  if (status === "pending_approval" && typeof view?.viewerIsPoster === "boolean") {
+    return view.viewerIsPoster ? t("cp.chip.pending_approval.poster") : t("cp.chip.pending_approval.helpr");
+  }
   // Area 08 H2: the chip in the app language (a Spanish inbox read Hired / Working / Completed).
   const key = `cp.chip.${status}`;
   if (key in enChatParts) return t(key as keyof typeof enChatParts);

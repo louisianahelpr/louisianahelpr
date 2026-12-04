@@ -1329,7 +1329,9 @@ const SHELL_FOR_PATH: Record<string, string> = {
   "/messages": "lh-messages-shell",
   "/declutter": "lh-declutter-shell",
 };
-const SHELL_BLOCK_RE = /[ \t]*<div id="(lh-[a-z]+-shell)" aria-hidden="true" inert data-lh-shell="start">[\s\S]*?<span data-lh-shell="end" hidden><\/span><\/div>\n?/g;
+// The landing shell is not inert (FTU-0042: its links and search work before the app loads), so the
+// aria-hidden/inert pair is optional; every other shell still carries it.
+const SHELL_BLOCK_RE = /[ \t]*<div id="(lh-[a-z]+-shell)"(?: aria-hidden="true" inert)? data-lh-shell="start">[\s\S]*?<span data-lh-shell="end" hidden><\/span><\/div>\n?/g;
 
 function withoutOtherShells(html: string, path: string | null): string {
   const keep = path !== null && hasOwn(SHELL_FOR_PATH, path) ? SHELL_FOR_PATH[path] : null;

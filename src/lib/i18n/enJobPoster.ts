@@ -46,6 +46,14 @@ export const enJobPoster = {
   "jp.shareJob": "Share job",
   "jp.copyJobLink": "Copy job link",
   "jp.idAtOffer": "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.",
+  // FTU-0437: when the review you left shows to the other person.
+  "jp.review.notShownUntil": "{name} sees it once they review you, or on {day}.",
+  "jp.review.notShownYet": "Not shown to {name} yet.",
+  "jp.review.helprFallback": "your Helpr",
+  // FTU-0401: the fix form, from the open card's More.
+  "jp.notRight": "Something's not right",
+  "jp.notRightAriaCrew": "Something's not right: ask your crew to fix it before you approve",
+  "jp.notRightAriaHelpr": "Something's not right: ask your Helpr to fix it before you approve",
 } as const;
 
 addEnglish(enJobPoster);

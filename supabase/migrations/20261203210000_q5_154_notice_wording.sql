@@ -269,7 +269,7 @@ BEGIN
                           - interval '2 hours';
         END IF;
         -- CHANGED 20261203210000 (FTU-0546): plain words; 'is held' read like a problem.
-        v_msg := 'The poster paid for "' || NEW.title || '". We hold the money safely and pay you after the job is approved.'
+        v_msg := 'The person who posted this job paid for "' || NEW.title || '". We hold the money safely and pay you after the job is approved.'
           || CASE WHEN NEW.helper_confirmed_at IS NULL AND v_confirm_by > now()
                   THEN ' Next: confirm you''ll be there by '
                        || to_char(v_confirm_by AT TIME ZONE 'America/Chicago', 'Dy, Mon FMDD "at" FMHH12:MI AM') || '.'

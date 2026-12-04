@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : |             title={others.length === 0 ? "Opens soon" : zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") :
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {searched && ( |                 {false && (
  * Owner 2026-10-30: nothing for sale at all is a real empty state (Sell something, Post what you're looking for).
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | others.length === 0 ? t("decl.empty.none") | others.length === 0 ? "Opens soon"
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") | others.length === 0 ? (origin.status === "ready" ? "Opens soon"
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |               !searched && others.length === 0 ? <NothingForSaleActions guest={!member} /> : |               false ? <NothingForSaleActions guest={!member} /> :
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         secondary={wanted ? { |         secondary={true ? {
  * @mutate src/components/declutter/DeclutterTabParts.tsx |   const lines = (cart.data ?? []).filter((l) => l.my_side === side && (!scope \|\| !l.order_id \|\| scope(l.order_id))); |   const lines = (cart.data ?? []).filter((l) => !scope \|\| !l.order_id \|\| scope(l.order_id));
@@ -79,6 +79,7 @@ vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof i
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<object>()), fetchMyTrades: async () => [] }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>() })); // FTU-1175
 vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({ ...(await orig<object>()), fetchMyRefundTodos: async () => [] })); // F363 option b: the Needs you group reads it
 vi.mock("@/lib/declutter/bundle", async (orig) => ({
@@ -400,11 +401,11 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     await screen.findByRole("tablist", { name: "Declutter view" });
     expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver", "Free"]);
     expect(tab(/^Browse/)).toHaveAttribute("aria-selected", "true");
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-wanted-link")).toBeNull();
     expect(screen.queryByText(/Wanted/)).toBeNull();
-    // The empty state's pills: Sell something only, never a link to a Wanted tab that is not there.
-    expect(screen.getByRole("link", { name: "Sell something" })).toBeInTheDocument();
+    // The empty state's pills: Sell an item only, never a link to a Wanted tab that is not there.
+    expect(screen.getByRole("link", { name: "Sell an item" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Post what you're looking for" })).toBeNull();
   });
 
@@ -493,12 +494,12 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     at("/declutter?q=sofa");
     expect(await screen.findByText("Nothing matches that search.")).toBeInTheDocument();
     expect(screen.queryByText("Opens soon")).toBeNull();
-    expect(screen.queryByText("Nothing for sale near you yet.")).toBeNull();
+    expect(screen.queryByText("Nothing for sale on Declutter yet.")).toBeNull();
     expect(screen.getByTestId("declutter-wanted-link")).toBeInTheDocument();
     const clear = screen.getByTestId("declutter-clear-search");
     expect(clear).toHaveTextContent("Show all items");
     fireEvent.click(clear);
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-clear-search")).toBeNull();
   });
 
@@ -518,12 +519,12 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // Nothing for sale at all (owner 2026-10-30): the empty state's own pill, "Post what you're looking for", beside
     // "Sell something", and no "Opens soon".
     const empty = at("/declutter");
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByText("Opens soon")).toBeNull();
     // Owner 11-02 (1.0.4): one line, the same shape as Jobs' ("New jobs show up here as people post them.").
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Post what you're looking for" })).toHaveAttribute("href", "/declutter?tab=wanted");
-    expect(screen.getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
+    expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
     empty.unmount();
     // A list: the link closes the end card under the cards.
     state.live = [{ ...ITEM, id: "i40", seller_id: "s9", title: "Brass Floor Lamp" }];
@@ -625,7 +626,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(await screen.findByRole("heading", { name: /^Your cart/ })).toBeInTheDocument();
     // LEAD-DECL-SEARCHBAR (2026-10-31): no "Search all sections" bar; LEAD-SEARCH-ALL-TABS (owner 2026-10-31): the
     // search is the icon by the gear on Buying too, matching Jobs (the icon and its place: sellingDash.test.tsx).
-    expect(screen.getByRole("link", { name: "Search all sections" })).toHaveAttribute("href", "/search");
+    expect(screen.getByRole("link", { name: "Search jobs and items" })).toHaveAttribute("href", "/search");
     for (const a of BEFORE_ACTIONS.buying) expect(screen.getAllByRole(a.role, { name: a.name }).length).toBeGreaterThan(0);
     const sent = screen.getByRole("region", { name: "Your offers" });
     // A seller's counter waits on the buyer: Accept / Answer with a price / Say no, here.
@@ -957,6 +958,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   it.each([
     ["selling", "Offers on your items", { ...OFFER, my_side: "seller", awaiting: "buyer" }],
   ] as const)("D2: %s: a box never shows a count its list contradicts", async (side, region, offer) => {
+    // FTU-1205: a seller with an offer on her item always has that listing (the chips show only over a list that holds something).
+    state.mine = [ITEM];
     state.offers = [offer];
     const { container } = at(`/declutter?tab=${side}`);
     const list = await screen.findByRole("region", { name: region });

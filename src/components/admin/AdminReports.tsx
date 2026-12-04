@@ -218,7 +218,7 @@ const AdminReports = () => {
     try {
       await createNotification({
         user_id: messageTarget.userId,
-        title: "📩 Message from Admin",
+        title: "Message from our team",
         message: messageText.trim(),
         type: "info",
         link: "/profile",

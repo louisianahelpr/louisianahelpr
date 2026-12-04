@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   IF p_decision = 'refund_part' AND o.status <> 'handed_over' THEN | IF false THEN
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   IF p_decision = 'refund_part' AND (p_part_cents <= 0 OR p_part_cents >= o.items_cents) THEN |   IF p_decision = 'refund_part' AND p_part_cents <= 0 THEN
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |       v_out := public.declutter_refund_after_handover(o.id, 'refund_request_part', p_part_cents); |       v_out := public.declutter_refund_after_handover(o.id, 'admin_no_fault', NULL);
- * @mutate supabase/migrations/20261029231235_declutter_admin_part_refund.sql |            p.other_side_note, p.other_side_photo_paths, rr.offer_cents |            p.other_side_note, p.other_side_photo_paths, NULL::integer
+ * @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |            p.other_side_note, p.other_side_photo_paths, rr.offer_cents |            p.other_side_note, p.other_side_photo_paths, NULL::integer
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -46,7 +46,8 @@ describe("audit 1b #14: Louisiana Helpr refunds part of the price", () => {
 
   it("the admin card read carries the seller's last offer and the other side", () => {
     const op = body("declutter_admin_open_problems");
-    expect(op).toContain("other_side_note text, other_side_photo_paths text[], refund_offer_cents integer)");
-    expect(op).toContain("p.other_side_note, p.other_side_photo_paths, rr.offer_cents FROM public.declutter_problems p");
+    expect(op).toContain("other_side_note text, other_side_photo_paths text[], refund_offer_cents integer,");
+    expect(op).toContain("p.other_side_note, p.other_side_photo_paths, rr.offer_cents,");
+    expect(op).toContain("FROM public.declutter_problems p");
   });
 });

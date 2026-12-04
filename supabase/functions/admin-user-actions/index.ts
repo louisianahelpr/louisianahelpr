@@ -5,6 +5,7 @@ import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
 import { queueEmail, SUPPORT_EMAIL } from '../_shared/resend.ts'
 import { banConfirmedMessage, banDismissedMessage, banReviewCopy } from './banReviewCopy.ts'
+import { ACCOUNT_REOPENED_LINK, ACCOUNT_REOPENED_TITLE } from '../_shared/accountReopenedNotice.ts'
 import { AdminActionEmail, type AdminActionCallout } from '../_shared/email-templates/admin-action.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
@@ -444,7 +445,7 @@ serve(async (req) => {
       // next admin have to go on.
       const { data: rejectRows, error: rejectErr } = await admin.from('profiles').update({
         idv_status: 'failed',
-        idv_failure_reason: note || 'An admin reviewed this verification and could not approve it.',
+        idv_failure_reason: note || 'Our team reviewed this verification and could not approve it.',
       } as any).eq('user_id', targetUserId).select('user_id')
       if (rejectErr) throw new Error(`Failed to reject verification: ${rejectErr.message}`)
       if (!rejectRows || rejectRows.length === 0) {
@@ -463,7 +464,7 @@ serve(async (req) => {
       await notifyUser({
         user_id: targetUserId,
         title: 'We couldn\'t verify your ID',
-        message: note || 'An admin reviewed your verification and could not approve it. Contact support if you think this is wrong.',
+        message: note || 'Our team reviewed your verification and could not approve it. Contact support if you think this is wrong.',
         type: 'warning',
         link: '/support',
       }, 'idv_reject')
@@ -979,13 +980,13 @@ serve(async (req) => {
               }
             : {
                 user_id: targetUserId,
-                title: 'Restriction lifted',
+                title: ACCOUNT_REOPENED_TITLE, // FTU-1649: one shared notice
                 // Same source of truth as the ban sentence. This used to end with
                 // "Keep chats and payments on Helpr" for every ladder — messaging
                 // advice handed to someone whose case was about no-shows.
                 message: banDismissedMessage(copy),
                 type: 'success',
-                link: '/home',
+                link: ACCOUNT_REOPENED_LINK,
               },
           confirming ? 'confirm_message_ban' : 'dismiss_message_ban_review',
         )

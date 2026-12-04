@@ -1,9 +1,6 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { SearchX, Wrench } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { type Job, type EnrichedApplication } from "../../components/job-card/activityConstants";
 import { PostedJobCard } from "./PostedJobCard";
 import { ActivityBucketGroups, postedGroupWords } from "@/components/job-card/ActivityBucketGroups";
@@ -18,7 +15,6 @@ import { useApplicantSignals } from "./postedJobs/useApplicantSignals";
 import { useJobAnalytics } from "./postedJobs/useJobAnalytics";
 import { ApplicantsPanel } from "./postedJobs/ApplicantsPanel";
 import { RecurringVisitPayments } from "./postedJobs/RecurringVisitPayments";
-import { useAgeGate } from "@/hooks/useAgeGate";
 import { useLanguage } from "@/lib/i18n/language";
 
 export interface PostedJobsTabProps {
@@ -117,11 +113,8 @@ export const PostedJobsTab = ({
   inlineApplicants, loadingApplicants, applicantErrors,
   onActionComplete, groupByStatus = false,
 }: PostedJobsTabProps) => {
-  const navigate = useNavigate();
   // Area 03 H3: the group headings in the viewer's language (esJobPoster.ts).
   const { t } = useLanguage();
-  // Q1586(c): a saved birthday under 18 greys this Post entry out; a tap says why.
-  const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
 
   // Bulk-dismiss for cancelled posts — long-press a Cancelled card to
   // enter selection mode, then bulk-hide them from view. The hide is
@@ -222,26 +215,8 @@ export const PostedJobsTab = ({
     );
   };
 
-  if (jobs.length === 0) {
-    // A fragment, not a wrapper: with nothing waiting the DOM is unchanged.
-    return (
-      <>
-      <RecurringVisitPayments userId={userId} />
-      <EmptyState
-        variant="inline"
-        icon={Wrench}
-        illustration={<EmptyStateIllustration variant="posts" />}
-        title="No posts yet in this view"
-        body="Post your first job and we'll match you with Louisiana Helprs nearby."
-        action={
-          <Button onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")} className="btn-press">
-            <Wrench className="w-4 h-4 mr-1.5" /> Post a job
-          </Button>
-        }
-      />
-      </>
-    );
-  }
+  // FTU-0263/FTU-0412: no empty branch here. JobListPage draws ActivityEmptyState whenever the filtered list is
+  // empty, so a "jobs.length === 0" card in this tab could never show (and its words promised matching).
 
   // The page header (PostsHeader) owns the only search + status
   // filter — both modes render the already-filtered list. "All" groups by
@@ -261,7 +236,7 @@ export const PostedJobsTab = ({
       variant="inline"
       icon={SearchX}
       title="No matches in this view"
-      body="Nothing here fits that filter yet — try a different status from the filter button to see more."
+      body="Nothing here. Tap another status above."
     />
   ) : (
     // Flat (single-status) list rendered in normal document flow — the

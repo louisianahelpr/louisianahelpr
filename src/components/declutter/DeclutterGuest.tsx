@@ -8,7 +8,7 @@
  */
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight, Flag, Star } from "lucide-react";
 import { fetchGuestSellerCard, pickupsLabel } from "@/lib/declutter/api";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { Link, Navigate, useLocation } from "react-router-dom";
@@ -23,6 +23,7 @@ import { useMarkGuestTopBarOn } from "@/lib/guestTopBar";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { enGuest } from "@/lib/i18n/enGuest";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { avatarInitials } from "@/lib/avatarImage";
 import { track, AhaEvent } from "@/lib/analytics";
 
 /** The way-in words that are boot words (enCore), so the public header needs no extra chunk. */
@@ -131,7 +132,7 @@ function DeclutterGuestTopBar() {
  * says joining is free, with a Log in link for members on another device.
  * AUD31-68: a listing that takes no offers (accepts_offers false, Buy now only) never mentions an offer.
  */
-export function DeclutterGuestJoin({ free, offers = true, trades = false }: { free: boolean; offers?: boolean; trades?: boolean }) {
+export function DeclutterGuestJoin({ free, offers = true, trades = false, footer = null }: { free: boolean; offers?: boolean; trades?: boolean; footer?: ReactNode }) {
   const location = useLocation();
   // AUD31-67 follow-up (lead 10-31): at desktop width the guest top bar already carries the logo, so the brand shows
   // only on a phone.
@@ -169,7 +170,37 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false }: { fr
       </div>
       {/* Trades audit 11-08 #3: a trade is one of the member's own listings, so a guest needs both. */}
       {trades && <p data-guest-trades="" className="text-xs text-muted-foreground">{gw("g.trades")}</p>}
+      {/* V-213: a guest sees the delivery prices by size too (the members' line under the buy buttons). */}
+      {footer}
     </section>
+  );
+}
+
+/**
+ * V-213: where a member has the ask box and Report, a guest gets the way to both (each needs an account). It sits
+ * under the guest's read-only Questions list, so the "Questions" heading above covers the ask part; Report is its own
+ * small line below, where a member's "Report this listing" sits. Both log in and come back here.
+ */
+export function DeclutterGuestAskReport() {
+  const location = useLocation();
+  const login = `/login?redirect=${here(location)}`;
+  return (
+    <div className="space-y-2">
+      <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
+        <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
+        </Button>
+      </section>
+      <div className="flex justify-center pt-2">
+        <Button asChild variant="ghost" size="sm" className="border border-border font-medium tracking-normal text-muted-foreground [&_svg]:size-4">
+          <Link to={login} data-guest-report-login="">
+            <Flag className="h-4 w-4" aria-hidden />
+            {gw("g.reportLogin")}
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -252,7 +283,8 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
   const body = (
     <>
       <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold">
-        {c.name.charAt(0).toUpperCase()}
+        {/* V-214: the same initials as the member card ("Courtney B." -> "CB"). */}
+        {avatarInitials(c.name)}
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
@@ -270,6 +302,8 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
         )}
         {/* F359d (owner 11-11): the completed pickup count, nothing else about them; none at 0. */}
         {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(c.pickups)}</span>}
+        {/* V-214: no reviews and no pickups yet reads "New seller", never an empty card. */}
+        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
         {since && <span data-guest-seller-since="" className="block text-xs text-muted-foreground">{since}</span>}
       </span>
     </>

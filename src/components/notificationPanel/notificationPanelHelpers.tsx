@@ -135,7 +135,7 @@ export const listNoticeText = (message: string): string =>
  * rust "$" as a problem. It wears the success tone and a glyph that says what happened. Matched on the stored
  * English title (refundNotice.ts, the card-saved notice, the not-charged notice), the words every one of them starts with.
  */
-export const GOOD_MONEY_GLYPH: ReadonlyArray<[RegExp, React.ReactNode]> = [
+const GOOD_MONEY_GLYPH: ReadonlyArray<[RegExp, React.ReactNode]> = [
   [/^(Refund issued|Payment hold released)\b/, <Undo2 key="refund" className="w-4 h-4" />],
   [/^Card saved\b/, <CreditCard key="card" className="w-4 h-4" />],
   [/^Your card was not charged\b/, <Check key="check" className="w-4 h-4" />],

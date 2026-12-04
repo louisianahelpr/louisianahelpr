@@ -18,10 +18,10 @@ import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
 import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { hasTaxableLine } from "@/lib/salesTax";
-import { taxedWork } from "./taxedWorkLabel";
-import { wordInLang } from "@/lib/i18n/inLang";
+import { taxedWork, taxNoteWords } from "./taxedWorkLabel";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
+import type { PostJobScreen } from "./postJobScreens";
 import { HelprActivityNote } from "./HelprActivityNote";
 import { QuoteAskButton } from "@/components/quotes/QuoteAskButton";
 import "@/lib/i18n/enPostJob";
@@ -55,6 +55,14 @@ interface CheckoutStepProps {
   /** A crew job and its size (A2-C33: the Total row says how the budget splits). */
   isGroupJob?: boolean;
   helpersNeeded?: number;
+  /** FTU-0296: shown on the glance card when set. */
+  credentialTier?: number;
+  requirePhotoProof?: boolean;
+  petCount?: number;
+  /** FTU-0296: the picked pets' names when the pets list is loaded; the count shows otherwise. */
+  petNames?: string[];
+  /** FTU-0296: a glance-card row's label opens its form screen (CheckoutStepView's step-bar pick). */
+  onEditRow?: (screen: PostJobScreen) => void;
   recurrenceInterval: string;
   recurrenceEndDate: string;
   recurrenceDays: number[];
@@ -129,6 +137,11 @@ export function CheckoutStep({
   isRecurring,
   isGroupJob = false,
   helpersNeeded = 1,
+  credentialTier = 0,
+  requirePhotoProof = false,
+  petCount = 0,
+  petNames,
+  onEditRow,
   recurrenceEndDate,
   recurrenceDays,
   recurrenceWeeks,
@@ -180,13 +193,8 @@ export function CheckoutStep({
   const taxedFee = taxableLine ? customerFeeAmount : 0;
   const taxedAmount = budgetNum + taxedUrgent + taxedFee;
   const { salesTax, loading: taxLoading, jurisdiction } = useStripeSalesTax(budgetNum, category, zipCode, taxKind, taxedUrgent, taxedFee);
-  // J3: the tax note names what is taxed, from the SAME taxedAmount the quote is asked for.
-  // JOB-094: the note and what it names are dictionary words, so a Spanish reader gets them in Spanish.
-  const taxedWhat = tr(taxedUrgent > 0
-    ? (taxedFee > 0 ? "postJob.tax.whatUrgentFee" : "postJob.tax.whatUrgent")
-    : (taxableLine && customerFeeAmount > 0 ? "postJob.tax.whatFee" : "postJob.tax.whatBudget"), { amount: formatPriceExact(taxedAmount) });
-  const taxedSubject = tr(taxed.byCategory ? "postJob.tax.subjectCategory" : "postJob.tax.subjectJob");
-  const taxedWorkWords = wordInLang(taxed.kind === null ? `jc.${category}` : `postJob.tax.kind.${taxed.kind}`, taxed.work);
+  // J3 + JOB-094: the tax note's words (taxNoteWords), from the SAME taxedAmount the quote is asked for.
+  const { taxedWhat, taxedSubject, taxedWorkWords } = taxNoteWords(taxed, category, taxedUrgent, taxedFee, taxableLine && customerFeeAmount > 0, formatPriceExact(taxedAmount));
   // Sales tax, resolved ONCE. Both the summary card at the top of the screen
   // and the payment breakdown at the bottom read this — the two used to be
   // computed independently (summary showed `totalCharge`, breakdown added an
@@ -225,7 +233,8 @@ export function CheckoutStep({
 
       <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
-        scopeVideoUrl, specialRequirements }} visitCount={seriesDates.length} />
+        scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount, petNames, isUrgent }} visitCount={seriesDates.length}
+        crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} />
 
       <HelprActivityNote activity={helprActivity} />
 
@@ -450,7 +459,8 @@ export function CheckoutStep({
             <div data-testid="checkout-total-notes">
               <CheckoutBudgetLine budgetNum={budgetNum} totalWithTax={budgetNum} hasGift={false} giftAppliedAmount={0}
                 isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0}
-                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine} />
+                visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine}
+                visitTotal={budgetNum + customerFeeAmount + (salesTax ?? 0)} />
             </div>
           )}
           {/* Escrow was explained FIVE times on this one screen: this pill and

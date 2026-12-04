@@ -5115,6 +5115,9 @@ label[for].bg-card,
 .job-cat-label { padding-left: 1rem; padding-top: 0.75rem; }
 [data-activity-card] div.pt-6 { padding-top: 2.25rem !important; }
 [data-feed-card] .job-cat-label { padding-left: 0.875rem; }
+/* V-126 (audit 12-03): the card face's one details row (JobFaceMeta) starts flush with the title and sits on the
+   place, day and time's line; the global label padding above pushed the category 16px right and 12px down. */
+[data-job-face-meta] .job-cat-label { padding: 0; }
 
 /* T4 — iOS large titles that shrink into the bar on scroll
    (html.page-scrolled is set by src/lib/largeTitles.ts). */
@@ -5634,6 +5637,13 @@ html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]),
    scrolling under it ends this much higher: the pill's 48px (Button md) + its 16px gap over the dock. */
 /* Polish audit 11-27 #6: + 24px of clear space under the pill (48px pill + 24px), so the last row never sits under it. */
 html.has-section-fab { --section-fab-clearance: 4.5rem; }
+/* FTU-1282: the dock's "Online for deliveries" pill (36px, 8px over the dock) floats over the page end the same way. */
+html.has-online-pill { --section-fab-clearance: 4.5rem; }
+/* FTU-1282: and the shared page scroll area (AppPage, SectionScreen) ends that much higher while the pill shows, so the
+   last row of a Declutter tab or a settings form's Save never sits under it. pb-safe-nav plus the pill's clearance. */
+html.has-online-pill [data-app-page-scroll] {
+  padding-bottom: calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 1rem + var(--section-fab-clearance, 4.5rem));
+}
 
 /* Owner 11-14 (Depop/Vinted audit item 9): an AppPage with `phoneBleed` (the Declutter item page) lets one child run
    edge to edge on a phone. The container drops its 20px gutter and the scroll area spans the screen and carries the

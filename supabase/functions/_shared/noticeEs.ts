@@ -9,6 +9,7 @@
  * Which shapes: read-only prod SQL (11-11), the 60 days' notices grouped by title and by message, most-seen first.
  * Tokens: {name} {name2} a person's name; {q} {q2} a quoted title (inside "…"); {amount} {amount2} "$12.34";
  * {date} "Fri, Nov 6" / "Mon Nov 9"; {time} "10:00 PM"; {place} a place or address; {n} a number; {cat} a job type.
+ * {ref} an order's short id (the first 8 hex digits of its uuid, for admin notices).
  * Guard: src/test/noticesInSpanish.test.ts.
  */
 
@@ -47,7 +48,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
   ["Your crew comes tomorrow", "Su equipo viene mañana"],
+  // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
+  ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
+  ["New message from a shop", "Nuevo mensaje de una tienda"],
+  ["New message from {name}", "Nuevo mensaje de {name}"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],
   ["New job offer", "Nueva oferta de trabajo"],
@@ -222,6 +227,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} confirmed you\'ve arrived for "{q}". Next: start the work, and mark it done when you finish.', '{name} confirmó que usted llegó para "{q}". Siguiente: empiece el trabajo y márquelo como terminado al acabar.'],
   ["The seller is waiting on your reply about your order. Next: open the message and reply.", "El vendedor espera su respuesta sobre su pedido. Siguiente: abra el mensaje y responda."],
   ["The seller is still waiting on your reply about your order. Next: open the message and reply.", "El vendedor todavía espera su respuesta sobre su pedido. Siguiente: abra el mensaje y responda."],
+  // JOB-545: the job message alert, its email, the unread-reminder rungs (with and without a job title), the preview-off
+  // line and the attachment-only preview.
+  ["{name} sent you a message on Louisiana Helpr. Open the conversation to read it and reply.", "{name} le envió un mensaje en Louisiana Helpr. Abra la conversación para leerlo y responder."],
+  ['{name} is waiting on your reply about "{q}". Next: open the message and reply.', '{name} espera su respuesta sobre "{q}". Siguiente: abra el mensaje y responda.'],
+  ['{name} is still waiting on your reply about "{q}". Next: open the message and reply.', '{name} todavía espera su respuesta sobre "{q}". Siguiente: abra el mensaje y responda.'],
+  ["{name} is waiting on your reply. Next: open the message and reply.", "{name} espera su respuesta. Siguiente: abra el mensaje y responda."],
+  ["{name} is still waiting on your reply. Next: open the message and reply.", "{name} todavía espera su respuesta. Siguiente: abra el mensaje y responda."],
+  ["Sent you a message.", "Le envió un mensaje."],
+  ["📎 Attachment", "📎 Archivo adjunto"],
   ['{name} started work on "{q}". Next: check it and confirm it\'s done once they mark it done.', '{name} empezó a trabajar en "{q}". Siguiente: revíselo y confirme que está terminado cuando lo marquen.'],
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
@@ -342,8 +356,38 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
   ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
   ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
-  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
-  ['The poster paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'El cliente pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
+  ["You missed your free pickup", "No vino a recoger su artículo gratis"],
+  ["Porch pickup with no photo", "Recogida en el porche sin foto"],
+  // Fix queue 12-03 Q1-06 (20261203191532, DEC-158): an unbooked order whose seller had no pickup time open.
+  ["No pickup time was open", "No había ninguna hora de recogida abierta"],
+  ["None of the seller's pickup times were open before your pickup deadline, so the order is cancelled. You get no strike.", "Ninguna de las horas de recogida del vendedor estaba abierta antes de su fecha límite de recogida, así que el pedido se canceló. No recibe una falta."],
+  ["None of your pickup times were open before the buyer's pickup deadline, so the order is cancelled. Add more pickup times in your selling settings.", "Ninguna de sus horas de recogida estaba abierta antes de la fecha límite de recogida del comprador, así que el pedido se canceló. Agregue más horas de recogida en sus ajustes de venta."],
+  ['The giver says you didn\'t come for "{q}". You can pick one new time. Miss again and it goes back up, you get a strike, and you can\'t ask for free items for 30 days.', 'Quien lo regala dice que usted no vino por "{q}". Puede elegir una hora nueva. Si falta otra vez, vuelve a estar disponible, recibe una falta y no puede pedir artículos gratis por 30 días.'],
+  ['"{q}": you didn\'t come at your pickup time, so it went back up for others. You can ask for free items again on {day}.', '"{q}": no vino a su hora de recogida, así que volvió a estar disponible para otros. Puede pedir artículos gratis otra vez el {day}.'],
+  ["The buyer comes for {any} at {time} today, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} hoy, a {place}. Téngalo listo en la puerta."],
+  ["The buyer comes for {any} at {time} tomorrow, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} mañana, a {place}. Téngalo listo en la puerta."],
+  ['A paid porch pickup is 72 hours past its time with no porch photo and no "I got it". The money is held. Check the order.', 'Una recogida pagada en el porche lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Revise el pedido.'],
+  // Fix queue 12-03 Q1-06 review (20261203201745 DEC-160, 20261203201747 DEC-159): the staff alert names the order; a
+  // door pickup's booked notice names the place.
+  ['The porch pickup of {any} (order {ref}) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.', 'La recogida en el porche de {any} (pedido {ref}) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.'],
+  ["Pickup is {date} at {time}, at {place}.", "La recogida es el {date} a las {time}, en {place}."],
+  ["{any}: Pickup is {date} at {time}, at {place}.", "{any}: la recogida es el {date} a las {time}, en {place}."],
+  // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
+  // as written. Wording from the build spec's EN / ES copy. ──
+  ["We took a link off your shop", "Quitamos un enlace de tu tienda"],
+  ["We took links off your shop", "Quitamos enlaces de tu tienda"],
+  ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
+  ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
+  // ── FTU-1649 / FTU-1668 (12-03): the one "account open again" notice (_shared/accountReopenedNotice.ts and
+  // 20261204003000_account_reopened_one_notice), and the admin message title in our team's words. ──
+  ["Your account is open again", "Su cuenta está abierta de nuevo"],
+  ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Message from our team", "Mensaje de nuestro equipo"],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -367,6 +411,7 @@ const TOKEN_RE: Record<string, string> = {
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  ref: "([0-9a-f]{8})",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */

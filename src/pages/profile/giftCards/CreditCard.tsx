@@ -3,6 +3,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { StatusPill } from "./StatusPill";
 import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { GiftCardRow } from "./types";
+import { isSplitLeftover } from "./giftSplit";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { formatName } from "@/lib/utils";
 import { GiftCardPreview } from "./GiftCardPreview";
@@ -17,6 +18,7 @@ export function CreditCard({
   claiming = false,
   currentUserId,
   perspective = "received",
+  split,
   onResend,
   resending = false,
 }: {
@@ -31,6 +33,8 @@ export function CreditCard({
   currentUserId?: string | null;
   /** "received" shows who it's from; "sent" shows who it went to. */
   perspective?: "received" | "sent";
+  /** FTU-1383: on a partly used gift, what it spent and what its leftover rows still hold, in cents. */
+  split?: { usedCents: number; leftCents: number } | null;
   /** FTU-0680: re-send the claim email of a gift nobody has claimed yet (sender's list only). */
   onResend?: (id: string) => void;
   resending?: boolean;
@@ -84,7 +88,9 @@ export function CreditCard({
   const sentLive = perspective === "sent" && !isExpired && isFunded && spendableStatus;
   const effectiveStatus = isExpired
     ? "expired"
-    : !isFunded && spendableStatus
+    : credit.payment_status === "pending" && spendableStatus
+      ? "processing"
+      : !isFunded && spendableStatus
       ? "refunded"
       : needsClaim
         ? "unclaimed"
@@ -128,6 +134,21 @@ export function CreditCard({
           >
             {subline}
           </p>
+          {/* FTU-1383: a partial use splits the gift in two; each half says how it links to the other. */}
+          {perspective === "received" && isSplitLeftover(credit) && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-leftover="">
+              {wordInLang("gc.leftOverFrom", `Left over from a gift card ${donorFirst} sent. The rest paid for a job or purchase.`, { who: donorFirst })}
+            </p>
+          )}
+          {perspective === "received" && !!split && split.leftCents > 0 && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-used-left="">
+              {(() => {
+                const used = `$${formatPriceExact(split.usedCents / 100)}`;
+                const left = `$${formatPriceExact(split.leftCents / 100)}`;
+                return wordInLang("gc.usedLeft", `${used} used · ${left} left`, { used, left });
+              })()}
+            </p>
+          )}
         </div>
         <StatusPill status={effectiveStatus} />
       </div>

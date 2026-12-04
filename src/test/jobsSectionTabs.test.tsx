@@ -151,7 +151,7 @@ describe("Jobs & Posts opens on Browse, Browse leftmost, one-word labels", () =>
     expect(bar.contains(fab)).toBe(false);
     fireEvent.click(within(bar).getByTestId("top-bar-profile"));
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getAllByRole("link").map((r) => r.getAttribute("href"))).toEqual(["/jobs?tab=posted", "/jobs?tab=working", "/jobs/settings", "/profile"]);
+    expect(within(sheet).getAllByRole("link").map((r) => r.getAttribute("href"))).toEqual(["/profile", "/jobs?tab=posted", "/jobs?tab=working", "/jobs/settings"]); // FTU-0170: the You row first
   });
 
   // The lists are JobsSection's lazy chunk (B52): the first draw after a tab or link may be its loading frame.

@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import type { PickupDay } from "@/lib/declutter/pickupSlots";
-import { Chip } from "./DeclutterFilterPanel";
+import { ChoicePill } from "@/components/ui/ChoicePill";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
@@ -37,14 +37,14 @@ export function CheckoutPickupTime({ days, porch, meetup = false, value, onPick,
   return (
     <div className="space-y-2" data-checkout-pickup-time="">
       <p className="text-ds-14 font-semibold text-foreground">{porch || !meetup ? t("dbuy.time.whenPickUp") : t("dbuy.time.whenMeet")}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("dbuy.time.day")}>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("dbuy.time.day")}>
         {days.map((d) => (
-          <Chip key={d.ymd} on={d.ymd === chosenDay.ymd} onClick={() => { setDayPick(d.ymd); onPick(null); }}>{d.label}</Chip>
+          <ChoicePill key={d.ymd} selected={d.ymd === chosenDay.ymd} onClick={() => { setDayPick(d.ymd); onPick(null); }}>{d.label}</ChoicePill>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("dbuy.time.timeOn", { day: chosenDay.label })}>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("dbuy.time.timeOn", { day: chosenDay.label })}>
         {chosenDay.slots.map((s) => (
-          <Chip key={s.iso} on={s.iso === value} onClick={() => onPick(s.iso)}>{s.label}</Chip>
+          <ChoicePill key={s.iso} selected={s.iso === value} onClick={() => onPick(s.iso)}>{s.label}</ChoicePill>
         ))}
       </div>
       <p className="text-ds-12 text-muted-foreground">

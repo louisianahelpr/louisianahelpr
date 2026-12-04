@@ -145,6 +145,8 @@ export const enFrontDoor = {
   "fd.bug.build": "App version",
   "fd.bug.errors": "Problems the app noticed",
   "fd.bug.none": "None",
+  "fd.bug.website": "Website",
+  "fd.bug.phoneApp": "Phone app",
 
   // Help center (/help): its own words (the questions and answers are helpCenterContent / helpCenterContentEs)
   "fd.help.title": "Help center",
@@ -241,8 +243,8 @@ export const enFrontDoor = {
   "fd.ban.permTitle": "Account permanently banned",
   "fd.ban.tempTitle": "Account temporarily suspended",
   "fd.ban.suspTitle": "Account suspended",
-  "fd.ban.permBodyReason": "Your access to Helpr has been permanently revoked.",
-  "fd.ban.permBody": "Your access to Helpr has been permanently revoked due to a violation of our Platform Rules.",
+  "fd.ban.permBodyReason": "Your access to Louisiana Helpr has been permanently revoked.",
+  "fd.ban.permBody": "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.",
   "fd.ban.tempBody": "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.",
   "fd.ban.suspBody": "Your account has been suspended pending review.",
   "fd.ban.reason": "Reason",

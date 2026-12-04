@@ -363,8 +363,49 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           ? t("dof.noSeller", { title: o.item_title })
           : wantedReply
             ? t("dof.noReply", { title: o.item_title })
-            : t("dof.noCounter", { title: o.item_title })}
+            : saverOffer
+              ? t("dof.noSaverOffer", { title: o.item_title })
+              : t("dof.noCounter", { title: o.item_title })}
       </ConfirmSheet>
+    </li>
+  );
+}
+
+/** DEC-095: the seller's own offer sent to the people who saved an item (it waits on them and was never countered). */
+const sentToSavers = (o: MyOffer) => o.my_side === "seller" && o.awaiting === "buyer" && o.counter_count === 0 && o.from_wanted !== true;
+const saverKey = (o: MyOffer) => `${o.item_id}:${o.amount_cents}`;
+
+/**
+ * DEC-095 (Declutter deep audit 12-03): an offer sent to 12 savers was 12 identical "your price · Waiting on the buyer"
+ * cards above the seller's real offers. It is one card: who it went to, the price, the time left (the soonest), how many
+ * said no, and the names folded under "See who got it".
+ */
+function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) {
+  const { t } = useLanguage();
+  const first = rows[0];
+  const soonest = rows.reduce((a, b) => (Date.parse(b.respond_by) < Date.parse(a.respond_by) ? b : a), first);
+  const names = rows.map((o) => o.buyer_display).filter((n): n is string => !!n);
+  return (
+    <li className="scroll-mt-3 rounded-[20px] border border-border p-4 space-y-2.5 bg-card" data-saver-offer-group="" data-saver-offer-count={rows.length}>
+      <div className="flex items-start justify-between gap-3 min-w-0">
+        <div className="min-w-0">
+          <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]">{t("dof.saverGroup", { n: rows.length })}</p>
+          <Link to={`/declutter/item/${first.item_id}`} className="block link-standard text-ds-15 font-semibold leading-snug" title={first.item_title}><span className="line-clamp-2 break-words">{first.item_title}</span></Link>
+          <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: formatPrice(first.current_price_cents) })}</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(first.amount_cents)}</p>
+          <p className="text-ds-12 text-muted-foreground">{t("dof.yourPrice")}</p>
+        </div>
+      </div>
+      <NextStep className="!text-ds-13" value={{ who: "them", text: t("dof.waitBuyer"), by: timeLeft(soonest.respond_by) }} />
+      {saidNo > 0 && <p className="text-ds-13 text-muted-foreground" data-saver-said-no="">{t("dof.saverSaidNo", { n: saidNo })}</p>}
+      {names.length > 0 && (
+        <details className="text-ds-13">
+          <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-[hsl(var(--olivewood))]">{t("dof.saverWho")}</summary>
+          <p className="text-foreground">{names.join(", ")}</p>
+        </details>
+      )}
     </li>
   );
 }
@@ -421,7 +462,16 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
         // Design audit 11-17 #19: with closed offers to show, the link row below is the whole answer.
         !closed.length && <p className="text-sm text-muted-foreground">{t("dof.noneOpen")}</p>
       ) : (
-        <ul className="space-y-3">{shown.map((o) => <OfferRow key={o.offer_id} o={o} linked={o.offer_id === linkedOffer} />)}</ul>
+        <ul className="space-y-3">
+          {shown.map((o) => {
+            // DEC-095: two or more open rows of one offer to savers show as one card, where the first of them sat.
+            const group = seller && sentToSavers(o) ? shown.filter((r) => sentToSavers(r) && saverKey(r) === saverKey(o)) : [];
+            if (group.length < 2 || group.some((r) => r.offer_id === linkedOffer)) return <OfferRow key={o.offer_id} o={o} linked={o.offer_id === linkedOffer} />;
+            if (group[0].offer_id !== o.offer_id) return null;
+            const saidNo = closed.filter((r) => r.status === "declined" && sentToSavers(r) && saverKey(r) === saverKey(o)).length;
+            return <SaverOfferGroup key={`savers-${saverKey(o)}`} rows={group} saidNo={saidNo} />;
+          })}
+        </ul>
       )}
       {closed.length > 0 && (
         <>

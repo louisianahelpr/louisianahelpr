@@ -13,6 +13,7 @@ import {
   syncServerClock,
 } from "./messagingLockout";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
+import { MemoryRouter } from "react-router-dom";
 import type { Conversation } from "@/components/messages/types";
 
 const NOW = Date.parse("2026-09-14T12:00:00Z");
@@ -104,7 +105,7 @@ describe("ChatComposer read-only notice", () => {
   };
   it("replaces the composer with a notice when the thread is closed, for any viewer", () => {
     for (const composerLocked of [false, true]) {
-      const { unmount } = render(<ChatComposer {...base} composerLocked={composerLocked} threadClosed />);
+      const { unmount } = render(<MemoryRouter><ChatComposer {...base} composerLocked={composerLocked} threadClosed /></MemoryRouter>);
       expect(screen.getByTestId("thread-closed-notice")).toBeTruthy();
       expect(screen.getByRole("status").textContent).toBe(THREAD_CLOSED_NOTICE);
       expect(screen.queryByRole("textbox")).toBeNull();

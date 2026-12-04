@@ -5,7 +5,7 @@
  * and the Review row now draw the jc.* word in Spanish (the English label, word for word, otherwise); the price
  * hint's category word goes through the same wordInLang call (PriceGuidance, see the @mutate below).
  *
- * @mutate src/components/postjob/JobCategoryGroups.tsx | wordInLang(`jc.${it.value}`, it.label), () => pick | it.label, () => pick
+ * @mutate src/components/postjob/JobCategoryGroups.tsx | wordInLang(`jc.${it.value}`, it.label), onTap | it.label, onTap
  * @mutate src/components/postjob/PostJobPreviewCard.tsx | {wordInLang(`jc.${category}`, sentenceCaseLabel(jobCategoryLabel(category)))} | {sentenceCaseLabel(jobCategoryLabel(category))}
  * @mutate src/components/postjob/PostJobPreviewCard.tsx | <h3 className="font-sans text-ds-12 font-semibold text-muted-foreground">{t("postJob.preview.head")}</h3> | <h3 className="font-sans text-ds-12 font-semibold text-muted-foreground">How your post will look</h3>
  * @mutate src/components/postjob/CheckoutGlanceCard.tsx | {category ? wordInLang(`jc.${category}`, categoryLabel) : categoryLabel} | {categoryLabel}

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useFeature } from "@/hooks/useFeature";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
@@ -191,6 +192,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
   const member = userId !== null;
+  // FTU-0737: keep the server head's short description in the tab after load (publicPageMeta "/declutter"). This
+  // component is SectionScreen's parent, so its effect runs after SectionScreen's "Declutter — Helpr" and wins.
+  usePageTitle("Declutter: used things for sale near you — Helpr");
   const location = useLocation();
   // F052: a guest's heart opens sign-up and comes back to this exact Browse (filters and search kept).
   const guestSaveTo = member ? undefined : guestSaveHref(location.pathname + location.search);
@@ -483,7 +487,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       <div className="space-y-2">
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-map-back="" onClick={() => setPhoneView("list")}>
-            Show list
+            {t("decl.showList")}
           </Button>
         </div>
         {/* Deep audit 11-22 #8: the floating "+ Sell" covered the map's main cluster of pins; it steps aside on the map. */}
@@ -524,7 +528,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
           <HideSectionCreateFab />
           <BrowseEmptyState
             icon={Sofa}
-            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? t("decl.empty.none") : t("decl.empty.close")}
+            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere")) : t("decl.empty.close")}
             // The category line no longer says "tap it again": the category chips left Browse for the filter sheet
             // (owner 2026-10-21); the Clear button below is the way back to everything.
             body={zipSearch ? t("decl.emptyBody.zip") : q ? t("decl.emptyBody.search") : filters.freeOnly && filterCount === 1 ? t("decl.emptyBody.free") : filters.tradesOnly && filterCount === 1 ? t("decl.emptyBody.trades") : filters.category && filterCount === 1 ? t("decl.emptyBody.category") : filterCount > 0 ? t("decl.emptyBody.filters") : others.length === 0 ? t("decl.emptyBody.none") : t("decl.emptyBody.close")}

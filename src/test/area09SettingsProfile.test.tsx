@@ -17,7 +17,7 @@
  * @mutate src/lib/i18n/enYourPage.ts | "yp.page": "Your public profile" | "yp.page": "Your page"
  * @mutate src/lib/i18n/enAccount.ts | "acct.linkTitle": "Public profile link" | "acct.linkTitle": "Your profile link"
  * @mutate src/components/profile/SettingsTab.tsx |         <PaymentMethodsRow />\n |
- * @mutate src/pages/admin/AdminFrame.tsx |         title="Log out?" |         title="Sign out?"
+ * @mutate src/components/auth/SignOutConfirmDialog.tsx | title={wordInLang("acct.logoutTitle", "Log out?")} | title={wordInLang("acct.logoutTitle", "Sign out?")}
  * @mutate src/lib/i18n/enScreens.ts | "profileGate.signOut": "Log out" | "profileGate.signOut": "Sign out"
  * @mutate src/components/help/HelpEntry.tsx |   if (onHelpScreen(pathname, search)) return null; |
  * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>

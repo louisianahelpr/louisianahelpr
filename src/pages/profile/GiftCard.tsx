@@ -52,18 +52,20 @@ import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
-import { AMOUNT_PRESETS, MAX_NOTE_LENGTH } from "./giftCards/constants";
+import { AMOUNT_PRESETS } from "./giftCards/constants";
 import { GIFT_OCCASIONS, DEFAULT_OCCASION } from "./giftCards/giftCardDesigns";
 import { OccasionChips } from "./giftCards/OccasionChips";
+import { GiftNoteField } from "./giftCards/GiftNoteField";
+import { DollarAffix } from "./giftCards/DollarAffix";
 import { ClaimingBanner, WhatIsThis } from "./giftCards/WhatIsThis";
 import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
 import { CreditCard } from "./giftCards/CreditCard";
+import { giftSplitSummary } from "./giftCards/giftSplit";
 import { useResendGiftEmail } from "./giftCards/useResendGiftEmail";
 import { EmptyState } from "./giftCards/EmptyState";
 import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton";
@@ -182,6 +184,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // gated apart the empty "sent" block landed at 700ms and the nine received
   // cards at 900ms — the page arriving in two waves. Both lists show their placeholders until BOTH settle, then one paint.
   const listsLoading = loadingReceived || loadingDonated;
+  // FTU-1382: a checkout that was never paid isn't a gift you sent.
+  const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned");
   useShowReceivedGifts(!listsLoading); // ?show=received (Post a Job's gift banner): scroll to the cards (A2-C26)
   // Q571: offline with nothing loaded is not "no gift cards". Telling someone
   // offline that their unredeemed gift cards do not exist is the false empty
@@ -239,12 +243,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // checkout by create-payment — the client can no longer write the row.
   const handleUseGift = (creditId: string) => {
     hapticMedium();
-    const credit = myReceived.find((c) => c.id === creditId);
-    const budget = credit?.amount ?? 0;
-    navigate(`/post-job?budget=${budget}&gift_card=${creditId}`);
+    // FTU-0698: no ?budget=. The job's price fits the work; the gift just pays first (the price step says so).
+    navigate(`/post-job?gift_card=${creditId}`);
   };
 
   const amountTooLarge = effectiveAmount != null && !isNaN(effectiveAmount) && effectiveAmount > MAX_GIFT;
+  // FTU-1379: a typed amount under the minimum says why Continue is grey.
+  const amountTooSmall = effectiveAmount != null && !isNaN(effectiveAmount) && effectiveAmount > 0 && effectiveAmount < MIN_GIFT;
 
   const canDonate =
     !!effectiveAmount &&
@@ -349,7 +354,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   typing in the custom field clears the preset, and
                   `effectiveAmount` still resolves the same way. */}
               <div>
-                <p id="gift-amount-label" className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                <p id="gift-amount-label" className="font-sans text-ds-14 font-semibold mb-2" style={{ color: "hsl(var(--ink-deep))" }}>
                   {wordInLang("gc.amount", "Amount")}
                 </p>
                 <div role="group" aria-labelledby="gift-amount-label" className="grid grid-cols-3 gap-2">
@@ -389,27 +394,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
 
                 <label
                   htmlFor="gift-custom-amount"
-                  className="block font-sans text-ds-12 mt-3 mb-1.5"
-                  style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+                  className="block font-sans text-ds-14 font-semibold mt-3 mb-1.5"
+                  style={{ color: "hsl(var(--ink-deep))" }}
                 >
                   {wordInLang("gc.custom", "Or enter a custom amount")}
                 </label>
                 <div className="relative">
-                  {/* THE "$" AFFIX CHANGED TOKEN, not just alpha. It was
-                      `--bark / 0.7` = 2.96:1 against a 4.5:1 AA floor, and bark
-                      cannot clear AA below ~0.95 — i.e. keeping the hue meant
-                      making the affix a near-solid olive-green, louder than the
-                      amount typed beside it. It is now the field's own quiet
-                      ink, `--olivewood / 0.7` (4.90:1), which is what the label
-                      above the field already uses one step darker (0.8). The
-                      affix belongs to the input, not to the brand palette. */}
-                  <span
-                    aria-hidden
-                    className="absolute left-3 top-1/2 -translate-y-1/2 font-sans font-semibold text-ds-13 pointer-events-none"
-                    style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-                  >
-                    $
-                  </span>
+                  <DollarAffix />
                   <input
                     id="gift-custom-amount"
                     type="number"
@@ -434,6 +425,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     }}
                   />
                 </div>
+                {amountTooSmall && (
+                  <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--burnt-sienna))" }} data-gift-too-small="">
+                    {wordInLang("gc.tooSmall", `The smallest gift card is $${MIN_GIFT}.`, { min: MIN_GIFT })}
+                  </p>
+                )}
                 {amountTooLarge && (
                   <p
                     className="font-sans text-ds-11 mt-1.5"
@@ -453,40 +449,23 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               </div>
 
               {/* Personal note */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  {/* A real <label>, not an aria-label. The aria-label read
-                      "Personal note (optional)" while the visible text read
-                      "Personal note — optional": an accessible name that does
-                      not contain its own visible label is a WCAG 2.5.3 failure,
-                      and voice control ("click Personal note — optional")
-                      misses it. Associating the visible text is both correct
-                      and one fewer string to keep in sync. */}
+              <GiftNoteField
+                note={note}
+                setNote={setNote}
+                /* A real <label>, not an aria-label. The aria-label read "Personal note (optional)" while the visible
+                   text read "Personal note — optional": an accessible name that does not contain its own visible label
+                   is a WCAG 2.5.3 failure, and voice control ("click Personal note — optional") misses it. */
+                label={
                   <label
                     htmlFor="gift-note"
-                    className="font-sans text-ds-12"
-                    style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+                    className="font-sans text-ds-14 font-semibold"
+                    style={{ color: "hsl(var(--ink-deep))" }}
                   >
                     {wordInLang("gc.note", "Personal note — optional")}
                   </label>
-                  <span
-                    className="font-sans tabular-nums text-ds-11"
-                    style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                  >
-                    {note.length}/{MAX_NOTE_LENGTH}
-                  </span>
-                </div>
-                <Textarea
-                  id="gift-note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
-                  placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
-                  rows={2}
-                  maxLength={MAX_NOTE_LENGTH}
-                  className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed"
-                />
-              </div>
-
+                }
+                placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
+              />
               {/* Submit.
 
                   No inline `background` any more. The <Button> default variant
@@ -550,6 +529,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     <CreditCard
                       key={credit.id}
                       credit={credit}
+                      split={giftSplitSummary(credit, myReceived)}
                       perspective="received"
                       currentUserId={user?.id ?? null}
                       onRedeem={handleUseGift} onShop={() => navigate("/declutter")}
@@ -588,11 +568,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     retryDisabled={donatedFetching}
                   />
                 </div>
-              ) : myDonated.length === 0 ? (
+              ) : sentShown.length === 0 ? (
                 <EmptyState message={wordInLang("gc.sentEmpty", "Gift cards you send will appear here.")} />
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                  {myDonated.map((credit) => (
+                  {sentShown.map((credit) => (
                     <CreditCard
                       key={credit.id}
                       credit={credit}

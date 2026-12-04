@@ -16,17 +16,17 @@
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF v_side <> 'buyer' THEN\n    -- the seller cannot tap | IF false THEN\n    -- the seller cannot tap
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('code', 'buyer', 'seller', 'porch', 'auto', 'admin')); |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('scan', 'code', 'buyer', 'porch', 'auto', 'admin'));
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF o.handover NOT IN ('pickup_home', 'meetup') THEN\n    RAISE EXCEPTION 'not_a_door_pickup' | IF false THEN\n    RAISE EXCEPTION 'not_a_door_pickup'
- * @mutate supabase/migrations/20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
+ * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   IF NEW.confirmed_by = 'code' AND | IF false AND
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN |   IF p_by IS NULL OR p_by NOT IN ('code', 'customer', 'auto', 'admin') THEN
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start > now()) THEN | IF false THEN
- * @mutate supabase/migrations/20261031170803_declutter_no_helpr_notice_offers_refund.sql | They leave it at your door with a photo; | Have your 4-digit code ready;
+ * @mutate supabase/migrations/20261203215320_declutter_seller_picked_up_notice_payout_rule.sql | They leave it at your door with a photo; | Have your 4-digit code ready;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |   order_id uuid NOT NULL UNIQUE REFERENCES public.declutter_orders(id) ON DELETE RESTRICT, |   order_id uuid NOT NULL REFERENCES public.declutter_orders(id) ON DELETE RESTRICT,
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql | IF p_by <> 'admin' AND EXISTS (SELECT 1 FROM public.declutter_problems p WHERE p.order_id = o.id AND p.status = 'open') THEN | IF false THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' \|\| o.id::text, o.items_cents + v_rate - v_share); |   v_debt := 0;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_buyer_fee' |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_card_fee'
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := 1;
- * @mutate supabase/migrations/20261103221614_q2390_review_refund_withdraw_no_show_cancel_book_not_found_is_404.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
+ * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
  * @mutate supabase/migrations/20261105171508_public_profile_stats_same_person.sql |     SELECT t.user_id, dr.stars::integer, false | SELECT t.user_id, dr.stars::integer, true
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   v_done := public.declutter_complete_handover(o.id, 'porch'); |   v_done := '{}'::jsonb;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon;
@@ -159,7 +159,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then 20261102084222 (A3 reconcile): 031228 plus A3-72's loop (b2); porch rule unchanged.
     // Then 20261109224952 (Part 3 F193): restated from LIVE, wording only; porch rule unchanged.
     // Then 20261117041858: every candidate query leaves seed orders out; porch rule unchanged.
-    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261117041858_seed_rows_skip_handover_and_dispute_sweeps.sql");
+    // Then 20261203191532 (fix queue 12-03 Q1-06, DEC-158): step (b) closes as nobody's fault when no time was open; porch rule unchanged.
+    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261203191532_declutter_no_open_times_no_strike.sql");
     // porch: both the query and the re-check under the lock
     expect(sw.split("(o2.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);
     expect(sw.split("(o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);
@@ -171,8 +172,9 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     expect(sp).toContain("IF EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start > now()) THEN RAISE EXCEPTION 'before_pickup_time'");
     // 20261028200440 (seller notices open Selling), then A3-8 (20261028210552: only the notice lines naming the item); still no code (checked below).
     // Then audit 1c D3-5 (20261030031642: the notices name the item and open ?tab=buying; still no code).
-    // Then LEAD-BUY44 (20261031140431: the seller is told Delivered too; still no code), then LEAD-NOHELPR-NOTICE (20261031170803: words only).
-    expect(DEFS.get("declutter_delivery_on_task_event")?.file).toBe("20261031170803_declutter_no_helpr_notice_offers_refund.sql");
+    // Then LEAD-BUY44 (20261031140431: the seller is told Delivered too; still no code), then LEAD-NOHELPR-NOTICE (20261031170803: words only),
+    // then DEC-212 (20261203215320: the seller's 'Picked up' payout words only; still no code).
+    expect(DEFS.get("declutter_delivery_on_task_event")?.file).toBe("20261203215320_declutter_seller_picked_up_notice_payout_rule.sql");
     expect(flat(body("declutter_delivery_on_task_event"))).not.toMatch(/4-digit|drop-off code/);
     expect(flat(NO_QR)).toContain("CREATE TRIGGER trg_declutter_handovers_no_new_code BEFORE INSERT OR UPDATE OF confirmed_by ON public.declutter_handovers");
     expect(flat(body("declutter_no_new_code_confirmation"))).toContain("IF NEW.confirmed_by = 'code' AND (TG_OP = 'INSERT' OR OLD.confirmed_by IS DISTINCT FROM 'code') THEN");
@@ -190,7 +192,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261109224952_notices_card_fee_and_our_team.sql");
     // helpr_task_view: restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line kept.
     // Then DEC-202 (fix queue 12-03 Q1-07, 20261203175650): stuck_choice for the pickup contact too, every other line kept.
-    expect(DEFS.get("helpr_task_view")?.file).toBe("20261203175650_q1_07_delivery_address_strikes_profile.sql");
+    // Then FTU-0982 (fix queue 12-03 Q4-15, 20261203235910): seller_moved_pickup for the seller, every other line kept.
+    expect(DEFS.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
     expect(flat(body("helpr_task_confirm"))).toContain("IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN");
     expect(flat(body("helpr_task_view"))).not.toMatch(/dropoff_code|code_locked/);
     expect(flat(body("helpr_task_delivered"))).not.toMatch(/dropoff_code|wrong_code|'confirmed', 'code'/);

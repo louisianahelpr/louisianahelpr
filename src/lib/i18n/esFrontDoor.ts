@@ -135,6 +135,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.bug.build": "Versión de la app",
   "fd.bug.errors": "Problemas que notó la app",
   "fd.bug.none": "Ninguno",
+  "fd.bug.website": "Sitio web",
+  "fd.bug.phoneApp": "App del teléfono",
 
   "fd.help.title": "Ayuda", // "Centro de ayuda" truncated in the 375 title row
   "fd.help.faq": "Preguntas frecuentes",
@@ -223,8 +225,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.ban.permTitle": "Cuenta bloqueada de forma permanente",
   "fd.ban.tempTitle": "Cuenta suspendida temporalmente",
   "fd.ban.suspTitle": "Cuenta suspendida",
-  "fd.ban.permBodyReason": "Su acceso a Helpr se retiró de forma permanente.",
-  "fd.ban.permBody": "Su acceso a Helpr se retiró de forma permanente por no cumplir nuestras Reglas de la plataforma.",
+  "fd.ban.permBodyReason": "Su acceso a Louisiana Helpr se retiró de forma permanente.",
+  "fd.ban.permBody": "Su acceso a Louisiana Helpr se retiró de forma permanente por no cumplir nuestras Reglas de la plataforma.",
   "fd.ban.tempBody": "Su cuenta está suspendida temporalmente. Recuperará el acceso cuando termine el periodo de suspensión.",
   "fd.ban.suspBody": "Su cuenta está suspendida mientras la revisamos.",
   "fd.ban.reason": "Motivo",

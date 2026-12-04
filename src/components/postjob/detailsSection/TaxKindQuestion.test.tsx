@@ -123,7 +123,7 @@ describe("Details reads title, details, the optional fold, then the tax row (Job
 
   it("on a trade the fold's title names who can apply; elsewhere it is the photos title", () => {
     render(<DetailsSection {...props("handyman")} />);
-    expect(document.querySelector("[data-testid=post-job-extras]")!.textContent).toMatch(/Photos, and who can apply/);
+    expect(document.querySelector("[data-testid=post-job-extras]")!.textContent).toMatch(/Add photos, and who can apply/);
   });
 
   it("house cleaning keeps the photos title", () => {

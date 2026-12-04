@@ -63,15 +63,15 @@ export const enNotifPrefs = {
   "np.all": "All notifications",
   "np.emailMasterTitle": "Off mutes every email below. Your per-category choices are kept.",
   "np.quiet.label": "Quiet hours",
-  "np.quiet.desc": "Hold app notifications overnight. Everything still shows in your notifications.",
+  "np.quiet.desc": "App notifications are skipped during these hours, job reminders too. They wait in your Inbox, and emails still come.",
   "np.quiet.from": "From",
   "np.quiet.to": "to",
   "np.pushOnly": "Push-only, no email version",
   "np.test.label": "Send a test",
   "np.test.unknown": "Couldn't check your devices — we'll still test by email and in-app.",
   "np.test.none": "Push isn't on for this phone yet, so the test comes by email and to your Inbox.",
-  "np.test.one": "Push to 1 registered device, plus email and in-app.",
-  "np.test.many": "Push to {n} registered devices, plus email and in-app.",
+  "np.test.one": "Push to 1 phone or browser, plus email and in-app.",
+  "np.test.many": "Push to {n} phones or browsers, plus email and in-app.",
   "np.test.button": "Test",
   "np.test.sending": "Sending",
   "np.test.aria": "Send test notification",
@@ -172,6 +172,8 @@ export const enNotifPrefs = {
   "np.jr.d.dayof_crew_poster": "The day before a crew you hired comes.",
   "np.g.News": "News",
   "np.sms.turnOnHint": "Enter your number and tick the box to turn on.",
+  // JOB-543: the push card's button on the website names the browser, not a phone.
+  "np.push.ctaWeb": "Get alerts in this browser",
 } as const;
 
 addEnglish(enNotifPrefs);

@@ -2,8 +2,8 @@
 import type { enItemPage } from "./enItemPage";
 
 export const esItemPage: Record<keyof typeof enItemPage, string> = {
-  "ip.protected": "Protegido: pague en la app, 24 horas para reportar un problema.",
-  "ip.protectedPorch": "Protegido: pague en la app, recoja en el porche, 24 horas para reportar un problema.",
+  "ip.protected": "Usted paga en la app, nunca en efectivo, y guardamos el dinero hasta que la venta sea final. Tiene 24 horas después de recogerlo para reportar un problema. Si no es como se describió o el vendedor no aparece, le devolvemos su dinero.",
+  "ip.protectedPorch": "No hace falta verse: el vendedor se lo deja afuera. Usted paga en la app, nunca en efectivo, y guardamos el dinero hasta que la venta sea final. Tiene 24 horas después de recogerlo para reportar un problema. Si no es como se describió o el vendedor no aparece, le devolvemos su dinero.",
   "ip.demand.offers": "{n} ofertas esta semana",
   "ip.demand.saves": "{n} personas guardaron esto",
   "ip.demand.views": "{n} vistas hoy",
@@ -30,4 +30,16 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.buyerProtection": "Protección al comprador",
   "ip.porchPickup": "Recogida en el porche",
   "ip.breadcrumb": "Dónde está este artículo en Declutter",
+  "ip.protectionHow": "Cómo funciona la protección al comprador",
+  "ip.photosFailed": "Las fotos no cargaron.",
+  "ip.photosFailedBody": "Revise su señal e intente de nuevo.",
+  "ip.tryAgain": "Intentar de nuevo",
+  "ip.listedAt": "Publicado a {price}",
+  "ip.soldFor": "Vendido por {price}",
+  "ip.paidPickupIn": "Lo que pagó, su recogida y sus mensajes están en",
+  "ip.newSeller": "Vendedor nuevo",
+  "ip.finishListing": "Terminar el anuncio",
+  "ip.reviewIt": "Revisarlo",
+  "ip.seeSale": "Ver la venta",
+  "ip.helpPendingApproval": "Su Helpr publicó esto por usted. Revíselo y apruébelo para ponerlo a la venta.",
 };

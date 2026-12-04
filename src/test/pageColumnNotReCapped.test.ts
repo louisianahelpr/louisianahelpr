@@ -24,7 +24,7 @@ const RECAP = /className="[^"]*\bmax-w-(?:xl|[2-7]xl)\b[^"]*\bmx-auto\b[^"]*"|cl
 // @two-way src/test/pageColumnNotReCapped.test.ts:filter((e) => !hits.includes(e))
 // The three admin stage previews' controls (11-02): a fixed panel floating over the real page, not its column.
 const EXEMPT = new Set([
-  "posts/BulkDismissBar.tsx:35",
+  "posts/BulkDismissBar.tsx:39",
   "admin/preview/DeclutterPreviewPage.tsx:142",
   "admin/preview/JobPreviewPage.tsx:174",
   "admin/preview/MessagesPreviewPage.tsx:163",

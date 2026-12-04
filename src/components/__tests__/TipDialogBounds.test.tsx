@@ -39,12 +39,16 @@ describe("TipDialog custom amount bounds (ME-017 #2)", () => {
     toastError.mockReset();
   });
 
-  it("refuses $5,000 locally with the server's wording and never calls create-payment", () => {
+  // JOB-387 (audit 12-03): an out-of-range amount turns the Pay button off and the line under the field says the
+  // limit, instead of a tap that toasts (or, under $3, quietly charges $3).
+  it("refuses $5,000 locally: Pay is off, the limit is said, and create-payment is never called", () => {
     render(<TipDialog jobId="job-1" open onClose={() => {}} />);
     openOther();
-    fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Pay \$/ }));
-    expect(toastError).toHaveBeenCalledWith("Tips must be between $3 and $1,000.");
+    fireEvent.change(screen.getByLabelText("Your tip"), { target: { value: "5000" } });
+    const pay = screen.getByRole("button", { name: /^Pay \$/ }) as HTMLButtonElement;
+    expect(pay.disabled).toBe(true);
+    fireEvent.click(pay);
+    expect(document.body.textContent).toContain("Tips go up to $1,000.");
     expect(invoke).not.toHaveBeenCalled();
   });
 
@@ -59,7 +63,7 @@ describe("TipDialog custom amount bounds (ME-017 #2)", () => {
     expect(document.body.textContent).toContain("Your Helpr receives the whole tip.");
     expect(document.body.textContent).not.toMatch(/card processing|card fee|processing|%/i);
     openOther();
-    fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Your tip"), { target: { value: "10" } });
     const breakdown = screen.getByLabelText("Tip cost breakdown");
     expect(breakdown.textContent).toBe("Tip$10.00Service fee$0.61");
     expect(screen.getByRole("button", { name: "Pay $10.61" })).toBeTruthy();
@@ -71,7 +75,7 @@ describe("TipDialog custom amount bounds (ME-017 #2)", () => {
     invoke.mockReturnValue(new Promise(() => {}));
     render(<TipDialog jobId="job-1" open onClose={() => {}} />);
     openOther();
-    fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "25" } });
+    fireEvent.change(screen.getByLabelText("Your tip"), { target: { value: "25" } });
     // A3-41: the button names the charge (the "You pay" figure), not the tip alone.
     const fee = screen.getByLabelText("Tip cost breakdown").textContent!.replace(/^Tip\$25\.00Service fee\$/, "");
     const pay = `$${(25 + Number(fee)).toFixed(2)}`;

@@ -5,8 +5,8 @@
 -- cancelled; nothing is owed. Linked to /jobs?job=<id>. Deduped: DISTINCT, minus v_told, minus the poster.
 --
 -- Restated in full from 20261103010231_failed_bank_cancel_reposts_the_job.sql (the newest definition). The only
--- changes are the v_unaccepted declaration, the fill and notice loop after the confirmed-Helpr notices, and the
--- unaccepted_told key in the result. No status, payment, fee, gift, poster-notice or confirmed-Helpr line moves.
+-- changes are the v_unaccepted declaration, the fill and notice loop after the confirmed-Helpr notices (its offeree
+-- arm carries the job_payment_is_listed money gate, Q2093), and the unaccepted_told key in the result. No status, payment, fee, gift, poster-notice or confirmed-Helpr line moves.
 -- SECURITY DEFINER and search_path as before. Grants restated: service_role only.
 -- Replay-safe: the function is replaced in place and the grants are restated.
 --
@@ -198,6 +198,9 @@ BEGIN
       UNION ALL
       SELECT v_job.offered_to_helper_id
        WHERE v_job.offered_to_helper_id IS NOT NULL AND v_job.direct_offer_status = 'pending'
+         -- Q2093: an offeree is told about an offer only once its money is in (always so here: the
+         -- early return above needs escrow or payout_pending), stated on the notice itself.
+         AND public.job_payment_is_listed(v_job.payment_status)
     ) x
    WHERE x.uid IS NOT NULL
      AND NOT (x.uid = ANY (v_told))

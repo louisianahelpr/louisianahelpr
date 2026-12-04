@@ -1,0 +1,30 @@
+/** Spanish for enPermission.ts (FTU-0115, first-time user audit 12-03): the permission explainer in one language. */
+import type { enPermission } from "./enPermission";
+
+export const esPermission: Record<keyof typeof enPermission, string> = {
+  "perm.camera.title": "Cámara",
+  "perm.camera.body": "Helpr usa su cámara para tomar fotos de antes y después de los trabajos. Las fotos son privadas y solo las ve la otra persona del trabajo.",
+  "perm.camera.cta": "Permitir la cámara",
+  "perm.photos.title": "Fotos",
+  "perm.photos.body": "Escoja fotos de su galería para mostrar detalles del trabajo, trabajos terminados o su portafolio. Helpr nunca lee las fotos que usted no escoge.",
+  "perm.photos.cta": "Escoger de la galería",
+  "perm.location.title": "Ubicación",
+  "perm.location.body": "Usamos su ubicación para mostrarle trabajos cerca, ordenarlos por distancia y confirmar cuando llega el Helpr. Solo se revisa mientras usa la app, y su ubicación más reciente se guarda en su perfil para que los trabajos cercanos sigan funcionando la próxima vez. Los demás solo ven una distancia aproximada, nunca su ubicación exacta.",
+  "perm.location.guestBody": "Usamos su ubicación para mostrarle trabajos cerca y ordenarlos por distancia. Solo se revisa mientras usa la app. Los demás solo ven una distancia aproximada, nunca su ubicación exacta.",
+  "perm.location.cta": "Compartir ubicación",
+  "perm.declutter_location.title": "Ubicación",
+  "perm.declutter_location.body": "Declutter usa su ubicación para mostrar qué tan lejos está cada cosa y poner primero las más cercanas. Solo se revisa mientras usa la app, y su ubicación más reciente se guarda en su perfil. Los demás nunca ven su ubicación exacta.",
+  "perm.declutter_location.guestBody": "Declutter usa su ubicación para mostrar qué tan lejos está cada cosa y poner primero las más cercanas. Solo se revisa mientras usa la app. Los demás nunca ven su ubicación exacta.",
+  "perm.declutter_location.cta": "Compartir ubicación",
+  "perm.contacts.title": "Contactos",
+  "perm.contacts.body": "Solo se usa si decide invitar a alguien por teléfono o correo. Helpr no sube sus contactos a ningún servidor.",
+  "perm.contacts.cta": "Invitar amigos",
+  "perm.notifications.title": "Notificaciones",
+  "perm.notifications.body": "Reciba avisos de mensajes, trabajos nuevos cerca de usted, ofertas por sus cosas y novedades de los trabajos que publicó o en los que trabaja. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
+  "perm.notifications.cta": "Activar avisos",
+  "perm.notifications_home_screen.title": "Descargue la app para recibir avisos",
+  "perm.notifications_home_screen.body": "En iPhone, los avisos llegan por la app gratis de Louisiana Helpr. Entre con la misma cuenta.",
+  "perm.notifications_home_screen.cta": "Descargar la app",
+  "perm.notNow": "Ahora no",
+  "perm.continue": "Continuar",
+};

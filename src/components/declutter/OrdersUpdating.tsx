@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useIsFetching } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { isOrderQueryKey } from "@/lib/declutter/orderFreshness";
+import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 
 /** A read shorter than this shows no cue (a blink would be noise). */
 const UPDATING_CUE_DELAY_MS = 400;
@@ -15,6 +16,8 @@ const UPDATING_CUE_DELAY_MS = 400;
 export function OrdersUpdating() {
   const fetching = useIsFetching({ predicate: (q) => isOrderQueryKey(q.queryKey) && q.state.data !== undefined });
   const [shown, setShown] = useState(false);
+  // FTU-1623: a toast clears the pill instead of covering it.
+  const pillRef = useStickyActionTopRef<HTMLParagraphElement>();
   useEffect(() => {
     if (!fetching) {
       setShown(false);
@@ -29,6 +32,7 @@ export function OrdersUpdating() {
     // sits where toasts sit, just above the dock, never over the tabs.
     <div data-rail-inset="" className="pointer-events-none fixed inset-x-0 bottom-safe-nav z-50 flex justify-center md:bottom-6">
       <p
+        ref={pillRef}
         role="status"
         aria-live="polite"
         data-orders-updating=""

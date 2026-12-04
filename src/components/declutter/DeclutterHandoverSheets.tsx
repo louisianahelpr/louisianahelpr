@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import { orderClock } from "@/lib/declutter/timeLeft";
 import { useQuery } from "@tanstack/react-query";
 import {
   Sheet,
@@ -33,7 +34,8 @@ import { focusSheetItself } from "./focusSheetItself";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central, like the rest of the order card.
+const time = orderClock;
 
 /** Money and finality notes wear the money tint with ink text (lead, board 65). */
 function Note({ children }: { children: React.ReactNode }) {
@@ -293,7 +295,7 @@ export function NoShowSheet({
           <ul className="space-y-2 text-ds-14" data-no-show-rules="seller">
             <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li>
             <li>{free ? t("dhs.ns.secondFree") : t("dhs.ns.secondPaid", { Who: WhoWords(who) })}</li>
-            <li className="text-ds-13 text-muted-foreground">{t("dhs.ns.againstBuyer")}</li>
+            <li className="text-ds-13 text-muted-foreground">{free ? t("dhs.ns.againstTakerFree") : t("dhs.ns.againstBuyer")}</li>
           </ul>
         ) : (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="buyer">

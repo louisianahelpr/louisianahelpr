@@ -67,6 +67,8 @@ export function ListedWhatNext() {
       lead={<><strong>{it.title}</strong>{" "}{live ? (free ? t("decl.lwn.leadFree") : t("decl.lwn.leadLive")) : t("decl.lwn.leadReview")}</>}
       steps={steps}
       primary={{ label: t("decl.lwn.preview"), onClick: () => navigate(`/declutter/item/${it.id}?preview=buyer`) }}
+      // FTU-1257: a seller with more to sell had no way back into Sell from this sheet.
+      secondary={{ label: t("decl.lwn.sellAnother"), onClick: () => navigate("/declutter/sell") }}
     >
       {/* Board 192 (Builder 3c): share only a listing buyers can open now, never one paused or in review. Selling boost
           (owner 11-20): "Share your listing", the link's preview, then one-tap Share to Facebook, Copy link and the

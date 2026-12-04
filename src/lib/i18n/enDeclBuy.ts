@@ -313,7 +313,7 @@ export const enDeclBuy = {
   "dbk.addrFailed": "We couldn't load the pickup address.",
   "dbk.address": "Pickup address:",
   "dbk.differentAddresses": "These items are picked up at different addresses:",
-  "dbk.door": "Pickup at the door",
+  "dbk.door": "Before you meet",
   "dbk.daytime": "Pick a daytime slot.",
   "dbk.someoneHome": "Have someone home with you.",
   "dbk.bringSomeone": "Bring someone with you.",
@@ -436,6 +436,7 @@ export const enDeclBuy = {
   "dbk.movedMeetSeller": "You've already moved this meeting once. Message the buyer if the time doesn't work.",
   // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
   "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
+  "dbuy.cancelled.nothing": "Nothing to pick up.",
 } as const;
 
 addEnglish(enDeclBuy);

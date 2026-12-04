@@ -198,7 +198,7 @@ export const enListingParts = {
   "lp.ld.saved": "Listing defaults saved.",
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery.",
-  "lp.ld.intro": "Your next listing starts with these, and you can change them on any listing. What you pick when you post becomes the new start. Listings already up stay as they are.",
+  "lp.ld.intro": "These are filled in for you on each new item. You can change them any time. Items already posted won't change.",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
   "lp.ld.save": "Save",
@@ -528,6 +528,9 @@ export const enListingParts = {
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",
+  "lp.ms.policeWhy": "Many police stations have a camera-watched spot set up for meeting online buyers.",
+  "lp.ms.addSpot": "Add {name}",
+  "lp.ms.addShort": "Add",
 } as const;
 
 addEnglish(enListingParts);

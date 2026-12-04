@@ -171,7 +171,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
   it("Details: door tips, the booked time line and the booking panel's words follow the language", async () => {
     const order = { orderId: "o1", side: "buyer", handover: "pickup_home" } as never;
     const bits = () => render(<><DoorPickupTips side="buyer" /><BookedTimeLine order={order} booked="2026-11-11T18:00:00Z" label={t("dbk.pickup")} windowWords={null} /></>);
-    const english = ["Pickup at the door", "Pick a daytime slot.", "Bring someone with you.", "Meet at the door", "(30 minutes)", "Pickup:"];
+    const english = ["Before you meet", "Pick a daytime slot.", "Bring someone with you.", "Meet at the door", "(30 minutes)", "Pickup:"];
     let text = bits().container.textContent ?? "";
     for (const w of english) expect(text, w).toContain(w);
     cleanup();
@@ -179,7 +179,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     await ensureLangLoaded();
     text = bits().container.textContent ?? "";
     for (const w of english) expect(text, w).not.toContain(w);
-    for (const w of ["Recogida en la puerta", "Elija un horario de día.", "Lleve a alguien con usted.", "(30 minutos)", "Recogida:"]) expect(text, w).toContain(w);
+    for (const w of ["Antes de encontrarse", "Elija un horario de día.", "Lleve a alguien con usted.", "(30 minutos)", "Recogida:"]) expect(text, w).toContain(w);
     // The booking panel's reminder and buttons read the dictionary (the panel needs a live booking to render).
     const panel = blankComments(readFileSync("src/components/declutter/DeclutterBookingPanel.tsx", "utf8"));
     expect(panel).not.toMatch(/We'll remind you|"Move the |`Move the |"Pick a pickup time"|"Pickup booked\."/);

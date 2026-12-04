@@ -96,7 +96,7 @@ export const enPublic = {
   "pub.pw.4": "Strong",
   "pub.helprs.title": "Find a Helpr",
   "pub.helprs.town": "Town or parish",
-  "pub.helprs.skill": "Skill",
+  "pub.helprs.skill": "What do you need help with?",
   "pub.helprs.anySkill": "Any skill",
   "pub.helprs.loading": "Finding Helprs near you…",
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
@@ -224,6 +224,7 @@ export const enPublic = {
   "ln.sessionLost": "You were signed out on this browser. Log back in and we'll take you right back to where you were.",
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",
+  "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
 } as const;
 
 addEnglish(enPublic);

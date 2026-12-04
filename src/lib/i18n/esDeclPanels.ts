@@ -79,7 +79,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
 
   "sell.yourListing": "Su artículo",
   "sell.writing": "Lo estamos escribiendo a partir de sus fotos.",
-  "sell.wrote": "Lo escribimos a partir de sus fotos. Cambie lo que quiera.",
+  "sell.wrote": "Toque Editar en cualquier línea para cambiarla.",
   "sell.addPhotos": "Agregue fotos y lo escribimos por usted, o llénelo usted mismo.",
   "sell.filling": "Lo estamos llenando…",
   "sell.done": "Listo",
@@ -424,7 +424,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.addrFailed": "No pudimos cargar la dirección de recogida.",
   "dbk.address": "Dirección de recogida:",
   "dbk.differentAddresses": "Estos artículos se recogen en direcciones distintas:",
-  "dbk.door": "Recogida en la puerta",
+  "dbk.door": "Antes de encontrarse",
   "dbk.daytime": "Elija un horario de día.",
   "dbk.someoneHome": "Tenga a alguien en casa con usted.",
   "dbk.bringSomeone": "Lleve a alguien con usted.",
@@ -556,4 +556,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.movedPickupSeller": "Ya cambió esta recogida una vez. Envíe un mensaje al comprador si la hora no le funciona.",
   "dbk.movedMeetSeller": "Ya cambió este encuentro una vez. Envíe un mensaje al comprador si la hora no le funciona.",
   "dhs.ns.againstTakerFree": "Las recogidas perdidas cuentan en contra de la persona que lo recoge, no de usted. Si esta recogida se cancela por no presentarse, no puede pedir artículos gratis por 30 días.",
+  "dbuy.cancelled.nothing": "No hay nada que recoger.",
+  "dbuy.step.Checking it": "Revisándolo",
 };

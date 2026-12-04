@@ -106,4 +106,9 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.boost.live": "Su trabajo está destacado. Está arriba en la lista por las próximas {hours} horas.",
   "home.boost.cancelled": "Se canceló el destacado. Su trabajo sigue publicado, solo que sin destacar.",
   "home.boost.view": "Ver",
+  "home.near.title": "Helprs cerca de usted",
+  "home.near.sub": "Vecinos que hacen trabajos. Toque uno para ver su perfil y ofrecerle un trabajo.",
+  "home.near.seeAll": "Ver todos",
+  "home.near.neighbor": "Un vecino",
+  "home.near.activeNow": "{name}, activo ahora",
 };

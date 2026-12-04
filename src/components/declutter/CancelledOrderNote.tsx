@@ -15,6 +15,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { myItemsQuery } from "./myItemsQuery";
 import { ReopenListingButton } from "./DeclutterReopenListing";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 const SELLER_NOTE = "This sale was cancelled before the handover and the buyer was refunded, so there's no payout for it.";
 
@@ -30,10 +32,12 @@ function cancelledListingWords(items: readonly Pick<DeclutterItem, "status">[]):
 }
 
 export function CancelledOrderNote({ side, userId = "", itemIds = [] }: { side: "buyer" | "seller"; userId?: string; itemIds?: readonly (string | null)[] }) {
+  useLanguage();
   const ids = itemIds.filter((id): id is string => !!id);
   const mine = useQuery({ ...myItemsQuery(userId), enabled: side === "seller" && !!userId && ids.length > 0 });
   if (side === "buyer") {
-    return <p className="text-sm text-muted-foreground" data-cancelled-order="">This order was cancelled and refunded to your card, so there's nothing to pick up.</p>;
+    // FTU-0833: the head line already says it was cancelled and refunded; this only adds what it means for the buyer.
+    return <p className="text-sm text-muted-foreground" data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>;
   }
   const items = (mine.data ?? []).filter((i) => ids.includes(i.id));
   const listing = cancelledListingWords(items);

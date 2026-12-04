@@ -17,7 +17,8 @@ import { forgetAccountList } from "./giftList";
  * dialog chunks stay off the guide pages' critical path (/gift-guides/:slug budget, train 1121i; lander3's pattern).
  */
 const loadConfirm = () => loadModule(() => import("@/components/ui/BrandConfirmDialog"));
-export function DeleteMyList() {
+/** `onDone`: the screen shows the "deleted" line itself (FTU-1036: this row leaves once the list is empty). */
+export function DeleteMyList({ onDone }: { onDone?: (text: string) => void } = {}) {
   const [asking, setAsking] = useState(false);
   const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null);
   const [Confirm, setConfirm] = useState<typeof BrandConfirmDialogType | null>(null);
@@ -44,7 +45,8 @@ export function DeleteMyList() {
     try {
       await deleteMyWishList();
       forgetAccountList();
-      setSaid({ text: LISTS.deleteMyListDone, ok: true });
+      if (onDone) onDone(LISTS.deleteMyListDone);
+      else setSaid({ text: LISTS.deleteMyListDone, ok: true });
     } catch (e) {
       // Shown in plain words; the list stays as it was, here and on the account.
       console.warn("gift wish list: delete failed", e);

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { giftGuides as G } from "@/content/giftGuides";
 import type { CatalogGuide } from "@/content/giftGuideCatalog";
@@ -21,6 +21,8 @@ export function GiftGuidesPhoneSheet({ open, onClose, active, myList, page, idPr
   /** Polish audit 11-27 #7: for a signed-out visitor, the "Join / Log in" words (GuidesMenuButton), drawn as the first row. */
   join?: string;
 }) {
+  // FTU-0913: "Join / Log in" brings the new member back to this guide (Signup honours ?redirect=).
+  const location = useLocation();
   // A link tapped in the sheet closes it (the page underneath changes).
   const closeOnLink = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest("a")) onClose();
@@ -33,7 +35,7 @@ export function GiftGuidesPhoneSheet({ open, onClose, active, myList, page, idPr
         <SheetHero title={G.menuSheetTitle} />
         {/* Not a <nav>: the sheet IS the menu, a dialog opened from the head row's three-line button. */}
         <div className="gg-sheet-menu-body" onClick={closeOnLink} role="presentation">
-          {join && <Link to="/signup" className="gg-sheet-join" data-gift-menu-join="">{join}</Link>}
+          {join && <Link to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="gg-sheet-join" data-gift-menu-join="">{join}</Link>}
           <GiftGuidesMenu active={active} myList={myList} page={page} idPrefix={idPrefix} wishList />
         </div>
       </SheetContent>

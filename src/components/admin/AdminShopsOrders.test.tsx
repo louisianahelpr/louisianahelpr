@@ -115,13 +115,13 @@ describe("Admin > Shops Orders (M4)", () => {
     renderView();
     expect(await screen.findByText(/"Nobody was there"/)).toBeTruthy();
     expect(screen.getAllByTestId("admin-shops-problem")).toHaveLength(1);
-    expect(screen.getAllByTestId("admin-shops-refund")[0].textContent).toMatch(/\$23\.70 · shop_cancelled · failed \(2 tries\)/);
+    expect(screen.getAllByTestId("admin-shops-refund")[0].textContent).toMatch(/\$23\.70 · Shop cancelled · Failed, trying again \(2 tries\)/);
     // SHO-456: the on-hold and held-for-review payouts need a person; the pending one is a count line.
     expect(screen.getAllByTestId("admin-shops-payout")).toHaveLength(2);
     expect(screen.getByTestId("admin-shops-payouts-on-their-way").textContent).toBe("1 payout on its way (nothing to do).");
     expect(screen.getByText(/Held for review: refunded_by_hand: re_abc/)).toBeTruthy();
     expect(screen.getByText(/ON HOLD: Fraud check/)).toBeTruthy();
-    expect(screen.getAllByTestId("admin-shops-strike")[0].textContent).toMatch(/shop u9abcdef · shop_cancelled · 1 of 3/);
+    expect(screen.getAllByTestId("admin-shops-strike")[0].textContent).toMatch(/Shop u9abcdef · Shop cancelled an accepted order · 1 of 3/);
     expect(screen.getAllByTestId("admin-shops-strike")).toHaveLength(1);
     expect(screen.queryByText(/Seed problem|Seed Shop|useedsee/)).toBeNull();
     expect(screen.queryByText("Test")).toBeNull();
@@ -131,7 +131,7 @@ describe("Admin > Shops Orders (M4)", () => {
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: "Pay the shop" }));
     const dialog = screen.getByRole("dialog", { name: "Pay the shop?" });
-    const confirm = within(dialog).getByRole("button", { name: "confirm Confirm" }) as HTMLButtonElement;
+    const confirm = within(dialog).getByRole("button", { name: "confirm Pay the shop" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Photo shows it was picked up" } });
     fireEvent.click(confirm);
@@ -144,7 +144,7 @@ describe("Admin > Shops Orders (M4)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Refund…" }));
     const dialog = screen.getByRole("dialog", { name: "Refund this order?" });
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Shop admitted it" } });
-    const confirm = within(dialog).getByRole("button", { name: "confirm Confirm" }) as HTMLButtonElement;
+    const confirm = within(dialog).getByRole("button", { name: "confirm Refund the buyer" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true); // no reason yet
     fireEvent.click(within(dialog).getByLabelText(/The shop's fault/));
     fireEvent.click(confirm);
@@ -158,14 +158,14 @@ describe("Admin > Shops Orders (M4)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Strike the buyer" }));
     let dialog = screen.getByRole("dialog", { name: "Give a Shops strike?" });
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Lied about pickup" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Confirm" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Give the strike" }));
     await waitFor(() => expect(rpcCall("shops_admin_give_strike")).toBeTruthy());
     expect(rpcCall("shops_admin_give_strike")![1]).toEqual({ p_order_id: "o1", p_side: "buyer", p_note: "Lied about pickup" });
 
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     dialog = screen.getByRole("dialog", { name: "Remove this strike?" });
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Appeal upheld" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Confirm" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Remove the strike" }));
     await waitFor(() => expect(rpcCall("shops_admin_remove_strike")).toBeTruthy());
     expect(rpcCall("shops_admin_remove_strike")![1]).toEqual({ p_strike_id: "k1", p_note: "Appeal upheld" });
   });
@@ -173,12 +173,14 @@ describe("Admin > Shops Orders (M4)", () => {
   it("holds a shop's payouts through the existing hold RPC, and releases one", async () => {
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: "Hold payouts" }));
-    const dialog = screen.getByRole("dialog", { name: "Hold this shop's payouts?" });
+    const dialog = screen.getByRole("dialog", { name: "Hold all payouts to this shop's owner?" });
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Chargeback risk" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Confirm" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Hold payouts" }));
     await waitFor(() => expect(rpcCall("admin_set_payout_hold")).toBeTruthy());
     expect(rpcCall("admin_set_payout_hold")![1]).toEqual({ p_helper_id: "s2", p_reason: "Chargeback risk" });
     fireEvent.click(screen.getByRole("button", { name: "Release hold" }));
+    // SHO-463: Release asks first.
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Release the hold?" })).getByRole("button", { name: "confirm Release the hold" }));
     await waitFor(() => expect(rpcCall("admin_release_payout_hold")).toBeTruthy());
     expect(rpcCall("admin_release_payout_hold")![1]).toEqual({ p_helper_id: "s3" });
   });
@@ -233,7 +235,7 @@ describe("Admin > Shops Orders (M4)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Pay the shop" }));
     const dialog = screen.getByRole("dialog", { name: "Pay the shop?" });
     fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "x" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Confirm" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Pay the shop" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/isn't on the server yet/)));
   });
 });

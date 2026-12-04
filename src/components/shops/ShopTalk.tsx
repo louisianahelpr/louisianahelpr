@@ -6,7 +6,7 @@
  * and the contact-leak filter and the block check run there.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { talkTime } from "@/lib/declutter/talkTime";
+import { UNREAD_MARK } from "@/components/messages/ConversationRow";
+import { rowAge } from "@/components/messages/rowAge";
+import "@/lib/i18n/enMessages";
+import { t as tr } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
@@ -27,17 +31,23 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Q1947: Declutter's "Sell it for me" sheet opens a business's chat with ?ask=quote, and the message box starts with
- * this line for the member to finish and send (nothing is sent for them).
+ * this line for the member to finish and send (nothing is sent for them). SHO-413: in the member's language.
  */
 export const QUOTE_DRAFT = "I'd like a quote to help sell my items: ";
+export const quoteDraft = () => tr("msg.shop.quoteDraft");
 
 function useTalkParam() {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const talkId = params.get("talk");
   const set = (id: string | null) => {
+    // SHO-410: a sheet this app opened with a push closes by going back over it, so the first Back afterwards
+    // leaves the page instead of landing on an identical copy. A sheet opened from a link keeps the replace.
+    if (!id && (location.state as { talkPushed?: boolean } | null)?.talkPushed) { navigate(-1); return; }
     const next = new URLSearchParams(params);
     if (id) next.set("talk", id); else { next.delete("talk"); next.delete("ask"); }
-    setParams(next, { replace: !id });
+    setParams(next, id ? { state: { talkPushed: true } } : { replace: true });
   };
   return [talkId && UUID.test(talkId) ? talkId : null, set] as const;
 }
@@ -108,8 +118,12 @@ export function ShopTalksCard() {
         <ul className="divide-y divide-border" data-shop-talks="">
           {mine.map((t) => (
             <li key={t.talk_id}>
-              <ListRow onClick={() => setTalk(t.talk_id)} trailing={<span className="shrink-0 text-ds-12 text-muted-foreground">{talkTime(t.last_at)}</span>}>
-                <span className={`truncate text-ds-13 ${t.unread ? "font-bold" : ""}`} title={t.other_label}>{t.other_label}{t.unread ? " · New" : ""}</span>
+              {/* SHO-407: the inbox's unread mark and age ("2h"), not a " · New" word and a clock time. */}
+              <ListRow onClick={() => setTalk(t.talk_id)} trailing={<span className="shrink-0 text-ds-12 text-muted-foreground">{rowAge(t.last_at)}</span>}>
+                <span className="flex min-w-0 items-center gap-2">
+                  {t.unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={UNREAD_MARK} role="status" aria-label={tr("msg.shop.unread")} data-shop-talk-unread="" />}
+                  <span className={`truncate text-ds-13 ${t.unread ? "font-bold" : ""}`} title={t.other_label}>{t.other_label}</span>
+                </span>
               </ListRow>
             </li>
           ))}
@@ -124,10 +138,18 @@ export function ShopTalkFromLink() {
   const [talkId, setTalk] = useTalkParam();
   const [params] = useSearchParams();
   if (!talkId) return null;
-  return <ShopTalkSheet talkId={talkId} onClose={() => setTalk(null)} initialDraft={params.get("ask") === "quote" ? QUOTE_DRAFT : ""} />;
+  const quote = params.get("ask") === "quote";
+  return <ShopTalkSheet talkId={talkId} onClose={() => setTalk(null)} initialDraft={quote ? quoteDraft() : ""} quote={quote} />;
 }
 
-function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string; onClose: () => void; initialDraft?: string }) {
+/** SHO-406: the sheet's title. "Chat" while loading; "Message this shopper" when the shopper's name is hidden. */
+export function shopTalkTitle(t: Pick<ShopTalkView, "side" | "other_label"> | undefined): string {
+  if (!t) return tr("msg.shop.loadingTitle");
+  if (t.side === "shop" && t.other_label === "A shopper") return tr("msg.shop.thisShopper");
+  return `Message ${t.other_label}`;
+}
+
+function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { talkId: string; onClose: () => void; initialDraft?: string; quote?: boolean }) {
   const webDesktop = useIsWebDesktop();
   const qc = useQueryClient();
   const key = ["shops", "talk", talkId] as const;
@@ -150,16 +172,28 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string;
   }, refetchInterval: 15_000 });
   const [draft, setDraft] = useState(initialDraft);
   const [refusal, setRefusal] = useState<string | null>(null);
+  // SHO-413: after the quote line is sent, say once where the answer comes.
+  const [quoteSent, setQuoteSent] = useState(false);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  const focusedBox = useRef(false);
   // Q1947: the other side's message can be reported (shop_talk_message; the server refuses your own).
   const [reporting, setReporting] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: () => sendShopTalkMessage(talkId, draft.trim()),
-    onSuccess: () => { setDraft(""); setRefusal(null); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY }); },
+    onSuccess: () => { setDraft(""); setRefusal(null); if (quote) setQuoteSent(true); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY }); },
     onError: (err) => setRefusal(shopsErrorMessage(err)),
   });
   const t = talk.data;
   const open = !!t?.open;
   const formId = `shop-talk-form-${talkId}`;
+  // SHO-413: a quote chat opens with the box focused and the cursor after the started line.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!quote || focusedBox.current || !open || !box) return;
+    focusedBox.current = true;
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }, [quote, open, t]);
   // S2-036 (Shops audit 2): only the messages scroll; the chat opens (and stays) at the newest message.
   const listRef = useRef<HTMLDivElement>(null);
   const newestId = t?.messages[t.messages.length - 1]?.id;
@@ -184,7 +218,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string;
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page flex max-h-[90dvh] flex-col gap-0 overflow-hidden ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-shop-talk="">
         {/* S2-036: the title and the reply box stay put; only the middle (note + messages) scrolls. */}
-        <SheetHero title={t ? `Message ${t.other_label}` : "Messages"} />
+        <SheetHero title={t ? shopTalkTitle(t) : tr("msg.shop.loadingTitle")} />
         {talk.isError ? (
           <ErrorState variant="inline" title="We couldn't load this chat." body={shopsErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending || !t ? (
@@ -202,7 +236,11 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string;
             )}
             <p className="sr-only" aria-live="polite" data-shop-talk-live="">{announce}</p>
             <ol className="space-y-2" aria-label="Messages">
-              {t.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">No messages yet. Ask about an item, an order or a pickup time.</li>}
+              {t.messages.length === 0 && (
+                <li className="text-ds-13 text-muted-foreground" data-shop-talk-empty="">
+                  {t.side === "shop" ? tr("msg.shop.emptyShopSide") : "No messages yet. Ask about an item, an order or a pickup time."}
+                </li>
+              )}
               {t.messages.map((m) => (
                 <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[85%] rounded-2xl px-3 py-2 ${m.mine ? "bg-[hsl(var(--bark)/0.1)]" : "border border-border bg-card"}`}>
@@ -224,7 +262,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string;
             {open && (
               <form id={formId} className="mt-3 shrink-0 space-y-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) send.mutate(); }}>
                 <label htmlFor={`shop-talk-${talkId}`} className="block text-ds-13 font-medium">Message</label>
-                <Textarea id={`shop-talk-${talkId}`} className="min-h-16 w-full rounded-xl border border-input bg-background px-3 py-2 text-ds-14"
+                <Textarea ref={boxRef} id={`shop-talk-${talkId}`} className="min-h-16 w-full rounded-xl border border-input bg-background px-3 py-2 text-ds-14"
                   maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); setRefusal(null); }}
                   aria-invalid={refusal ? true : undefined}
                   aria-describedby={`shop-talk-count-${talkId}${refusal ? ` shop-talk-refusal-${talkId}` : ""}`} />
@@ -232,6 +270,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "" }: { talkId: string;
                 <p id={`shop-talk-count-${talkId}`} className="text-right text-ds-12 text-muted-foreground" data-shop-talk-count="">
                   {draft.length}/1000
                 </p>
+                {quoteSent && <p className="text-ds-13 text-muted-foreground" role="status" data-shop-talk-quote-sent="">{tr("msg.shop.quoteSent", { shop: t.other_label })}</p>}
                 {refusal && <p id={`shop-talk-refusal-${talkId}`} role="alert" className="text-ds-13 text-destructive-ink">{refusal}</p>}
               </form>
             )}

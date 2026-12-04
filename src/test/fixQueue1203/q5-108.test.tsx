@@ -1,0 +1,128 @@
+/**
+ * Fix queue 1203 Q5-108: Admin > Shops orders (AdminShopsOrders), Shops deep audit 12-03 area 14.
+ *
+ *   SHO-462  queue RPC not deployed (PGRST202): only the notice and the Paperwork card, never the all-clear lines.
+ *   SHO-463  the hold dialog says it holds every payout to the member; Release asks first and says "Hold released."
+ *   SHO-465  the year's Louisiana sales line shows once it reaches the warning level.
+ *   SHO-468  each decision has its own button, restates the order and says what happened.
+ *   SHO-471  "Shop removed" is not offered on one order, and "Nobody's fault" says who keeps what.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactNode } from "react";
+
+const rpc = vi.hoisted(() => vi.fn());
+const invoke = vi.hoisted(() => vi.fn(async () => ({ data: { refunded: true }, error: null })));
+const from = vi.hoisted(() => vi.fn(() => ({ select: async () => ({ data: [], error: null }) })));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: { invoke }, from, storage: { from: vi.fn() } } }));
+vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "admin1" }, profile: {}, isLoading: false }) }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/components/admin/ShopsPaperworkCard", () => ({ default: () => <div data-testid="paperwork-card" /> }));
+vi.mock("@/components/admin/settings/ShopItemsReviewCard", () => ({ ShopItemsReviewCard: () => null }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+vi.mock("@/components/ui/BrandConfirmDialog", () => ({
+  BrandConfirmDialog: ({ open, title, description, primaryLabel, primaryDisabled, onPrimary, children }: {
+    open: boolean; title: string; description: ReactNode; primaryLabel: string; primaryDisabled?: boolean;
+    onPrimary: (e: { preventDefault: () => void }) => void; children?: ReactNode;
+  }) => (open ? (
+    <div role="dialog" aria-label={title}>
+      <div data-testid="dialog-description">{description}</div>
+      {children}
+      <button type="button" disabled={primaryDisabled} onClick={() => onPrimary({ preventDefault: () => undefined })}>{`confirm ${primaryLabel}`}</button>
+    </div>
+  ) : null),
+}));
+
+import AdminShopsOrders from "@/components/admin/AdminShopsOrders";
+
+const QUEUE = {
+  problems: [{ order_id: "o1", seller_id: "s1", shop_name: "Bayou Bakes", ready_date: "2026-12-05", total_cents: 2370, card_fee_cents: 99,
+    handover_mode: "in_person", problem_at: "2026-12-05T15:00:00Z", problem_note: "Nobody was there", ready_at: null, is_seed: false }],
+  refunds: [{ refund_id: "r1", order_id: "o9", reason: "problem_no_fault", refund_cents: 2370, status: "pending", attempts: 0,
+    last_error: null, created_at: "2026-12-01T15:00:00Z", is_seed: false }],
+  payouts: [{ payout_id: "p2", order_id: "o3", seller_id: "s3", shop_name: "Held Shop", amount_cents: 1500, status: "failed", attempts: 4,
+    last_error: null, on_hold: true, hold_reason: "Fraud check", is_seed: false },
+  { payout_id: "p1", order_id: "o2", seller_id: "s2", shop_name: "Teche Crafts", amount_cents: 2000, status: "pending", attempts: 0,
+    last_error: null, on_hold: false, hold_reason: null, is_seed: false }],
+  strikes: [],
+  facilitator: { year: 2026, ytd_cents: 8_150_000, warn_cents: 8_000_000, duty_cents: 10_000_000 },
+};
+
+function renderView() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<MemoryRouter><QueryClientProvider client={qc}><AdminShopsOrders /></QueryClientProvider></MemoryRouter>);
+}
+const rpcCall = (name: string) => rpc.mock.calls.find((c) => c[0] === name);
+let queue: unknown = QUEUE;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  queue = QUEUE;
+  rpc.mockImplementation(async (name: string, args?: { p_helper_id?: string }) => {
+    if (name === "shops_admin_queue") return { data: queue, error: null };
+    if (name === "admin_set_payout_hold") return { data: { helper_id: args?.p_helper_id }, error: null };
+    if (name === "admin_release_payout_hold") return { data: null, error: null };
+    return { data: { result: "ok" }, error: null };
+  });
+});
+
+describe("fix queue Q5-108: Admin > Shops orders", () => {
+  it("SHO-462 queue not deployed (PGRST202): the notice and the Paperwork card only, no empty-queue lines", async () => {
+    rpc.mockImplementation(async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.shops_admin_queue" } }));
+    renderView();
+    expect(await screen.findByTestId("admin-shops-not-deployed")).toBeTruthy();
+    expect(screen.getByTestId("paperwork-card")).toBeTruthy();
+    for (const allClear of ["No open problems.", "Every refund went through.", "Nothing needs you.", "No active strikes."]) {
+      expect(screen.queryByText(allClear), allClear).toBeNull();
+    }
+  });
+
+  it("SHO-463 the hold dialog says every payout to the member stops; Release asks first, then says Hold released.", async () => {
+    renderView();
+    fireEvent.click((await screen.findAllByRole("button", { name: "Hold payouts" }))[0]);
+    const hold = screen.getByRole("dialog", { name: "Hold all payouts to this shop's owner?" });
+    expect(within(hold).getByTestId("dialog-description").textContent).toMatch(/every payout to this member \(Shops, Declutter and Helpr jobs\)/);
+    fireEvent.click(screen.getByRole("button", { name: "Release hold" }));
+    expect(rpcCall("admin_release_payout_hold")).toBeUndefined();
+    const confirm = screen.getByRole("dialog", { name: "Release the hold?" });
+    fireEvent.click(within(confirm).getByRole("button", { name: "confirm Release the hold" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Hold released."));
+    expect(rpcCall("admin_release_payout_hold")![1]).toEqual({ p_helper_id: "s3" });
+  });
+
+  it("SHO-465 the year's Louisiana sales line shows at the warning level and hides below it", async () => {
+    const { unmount } = renderView();
+    const line = await screen.findByTestId("admin-shops-facilitator");
+    expect(line.textContent).toBe("Louisiana sales through the app in 2026: $81,500. We watch for $80,000; the marketplace duty starts at $100,000.");
+    unmount();
+    queue = { ...QUEUE, facilitator: { ...QUEUE.facilitator, ytd_cents: 120_000 } };
+    renderView();
+    await screen.findByText(/"Nobody was there"/);
+    expect(screen.queryByTestId("admin-shops-facilitator")).toBeNull();
+  });
+
+  it("SHO-468 each decision names its action, restates the order and says what happened", async () => {
+    renderView();
+    fireEvent.click(await screen.findByRole("button", { name: "Pay the shop" }));
+    const dialog = screen.getByRole("dialog", { name: "Pay the shop?" });
+    expect(within(dialog).getByTestId("admin-shops-action-about").textContent).toBe("Bayou Bakes · $23.70 · ready Sat, Dec 5");
+    expect(within(dialog).queryByRole("button", { name: "confirm Confirm" })).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Photo shows pickup" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Pay the shop" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Paid. The shop and the buyer were told."));
+    expect(toast.success).not.toHaveBeenCalledWith("Done.");
+  });
+
+  it("SHO-471 the refund dialog has no per-order Shop removed, and Nobody's fault says who keeps what", async () => {
+    renderView();
+    fireEvent.click(await screen.findByRole("button", { name: "Refund…" }));
+    const dialog = screen.getByRole("dialog", { name: "Refund this order?" });
+    expect(within(dialog).queryByLabelText(/Shop removed/)).toBeNull();
+    expect(within(dialog).getByLabelText(/Nobody's fault/).closest("label")!.textContent)
+      .toBe("Nobody's fault. The buyer gets the price and its tax back. The card-processing cost isn't refunded. No strike.");
+  });
+});

@@ -106,6 +106,8 @@ export function usePayoutHolds(adminId: string | undefined) {
       return true;
     }, (err) => rpcErrorMessage("admin_release_payout_hold", err));
     if (ok) await syncStripeFreeze(helperId, true);
+    // SHO-463: the Shops queue's Release confirm toasts "Hold released." only when it went through.
+    return ok;
   };
   const denyHold = async (helperId: string, reason: string) => {
     // A denial is recorded ON the hold and keeps blocking every payout path.

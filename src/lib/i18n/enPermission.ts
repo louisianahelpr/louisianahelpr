@@ -1,0 +1,37 @@
+/**
+ * FTU-0115 (first-time user audit 12-03): the permission explainer's words (usePermissionRationale.ts COPY and the
+ * sheet's "Not now" / "Continue"), so a Spanish member's sheet is one language. Loaded with the explainer itself
+ * (a late helper, never on boot). The English matches COPY word for word (guard: src/test/fixQueue1203/q4-29.test.tsx).
+ * Spanish: esPermission.ts.
+ */
+import { addEnglish } from "./enRegistry";
+
+export const enPermission = {
+  "perm.camera.title": "Camera Access",
+  "perm.camera.body": "Helpr uses your camera to take before/after photos of jobs. Photos stay private and are only shared with the other person on the job.",
+  "perm.camera.cta": "Allow camera",
+  "perm.photos.title": "Photo Library",
+  "perm.photos.body": "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
+  "perm.photos.cta": "Choose from library",
+  "perm.location.title": "Location",
+  "perm.location.body": "We use your location to show jobs near you, rank them by how close they are, and confirm Helpr arrival. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. Other people only ever see a rough distance range, never your exact location.",
+  "perm.location.guestBody": "We use your location to show jobs near you and rank them by how close they are. It's only checked while you're using the app. Other people only ever see a rough distance range, never your exact location.",
+  "perm.location.cta": "Share location",
+  "perm.declutter_location.title": "Location",
+  "perm.declutter_location.body": "Declutter uses your location to show how far away each item is and to list the nearest items first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
+  "perm.declutter_location.guestBody": "Declutter uses your location to show how far away each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",
+  "perm.declutter_location.cta": "Share location",
+  "perm.contacts.title": "Contacts",
+  "perm.contacts.body": "Only used if you choose to invite a friend by phone or email. Helpr doesn't upload your contacts to any server.",
+  "perm.contacts.cta": "Invite friends",
+  "perm.notifications.title": "Notifications",
+  "perm.notifications.body": "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
+  "perm.notifications.cta": "Turn on notifications",
+  "perm.notifications_home_screen.title": "Get the app for notifications",
+  "perm.notifications_home_screen.body": "On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.",
+  "perm.notifications_home_screen.cta": "Get the app",
+  "perm.notNow": "Not now",
+  "perm.continue": "Continue",
+} as const;
+
+addEnglish(enPermission);

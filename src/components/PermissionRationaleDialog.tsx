@@ -21,7 +21,7 @@ import {
 import { useAuthReady } from "@/hooks/useAuthReady";
 
 export function PermissionRationaleDialog() {
-  const { state, subscribe, copy } = usePermissionRationaleState();
+  const { state, subscribe, copy, notNow } = usePermissionRationaleState();
   const [, force] = useState(0);
   // Polish audit 11-27 #46: a signed-out guest gets the kind's guest line (no "saved to your profile").
   const { user } = useAuthReady();
@@ -93,7 +93,7 @@ export function PermissionRationaleDialog() {
         <DialogFooter>
           {!state.continueOnly && (
             <DialogSecondaryAction onClick={() => __resolveRationale(false)}>
-              Not now
+              {notNow}
             </DialogSecondaryAction>
           )}
           <DialogPrimaryAction onClick={() => __resolveRationale(true)}>

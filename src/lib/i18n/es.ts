@@ -40,6 +40,8 @@ import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
 import { esVerify } from "./esVerify";
 import { esPushAsk } from "./esPushAsk";
+import { esPermission } from "./esPermission";
+import { esReferral } from "./esReferral";
 import { esFrontDoor } from "./esFrontDoor";
 import { esIdentity } from "./esIdentity";
 import { esJobsSettings } from "./esJobsSettings";
@@ -124,6 +126,8 @@ export const es: Record<MsgKey, string> = {
   ...esDeclTodos,
   ...esShopOrders,
   ...esShopsBrowse,
+  ...esPermission,
+  ...esReferral,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",

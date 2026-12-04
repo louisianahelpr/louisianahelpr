@@ -1,29 +1,27 @@
--- SHOPS HELPR DELIVERY: THE NOTICE SAYS WHAT THE CARD GETS BACK, AND THE FEE ON THE DELIVERY IS UNTAXED (review of P1, 12-03).
+-- SHOPS HELPR DELIVERY: THE NOTICE SAYS WHAT THE CARD GETS BACK FOR THE DELIVERY (reviews of P1, 12-03).
 --
--- 20261203192728 made a v2 delivery refund the delivery price plus the 5% the buyer fee took on it
--- (shop_delivery_refund_cents: $5.25 on a $5 delivery with $20 of items). The three notices sent with that refund still
--- printed o.delivery_cents ("the $5.00 you paid for delivery is coming back"), so the buyer read one number and the card
--- got another. Each now prints the refund row's own refund_cents (what shop_delivery_refund wrote, and what
--- shop-delivery-refunds sends to Stripe), falling back to shop_delivery_refund_cents(order) only if no row is found.
--- A v1_per_mile order still prints its delivery price (its refund row holds exactly that). The words do not change.
+-- The three notices sent with a Shops delivery refund said "the $X you paid for delivery" and printed o.delivery_cents.
+-- Each now prints the refund row's own refund_cents (what shop_delivery_refund wrote, and what shop-delivery-refunds
+-- sends to Stripe), falling back to shop_delivery_refund_cents(order) only if no row is found, and says only that the
+-- amount is coming back for the delivery, never that it was the delivery price (ShopOrderCancel's "you get $X back for
+-- the delivery"). The amount is one source: shop_delivery_refund_cents (20261203192728), the delivery price on both
+-- rules, so today the figure is the same as before ($5.00 on a v2 $5 delivery, $12.00 on a v1 order); only the words
+-- change. The fee and its sales tax are untouched here (lead 12-03: no tax change without the owner's OK; the whole
+-- buyer fee stays taxed like the items, memo Q5, and shop_refund_amounts is not restated).
 --
 -- Bodies RESTATED from their newest CREATE, unchanged except the lines marked NEW:
 --   shop_delivery_on_task_event   20261106194913 (the 'unfilled' notice);
 --   shop_orders_close_helpr_task  20261106194913 (the late-cancel / no-show notice; trigger re-created as it was);
 --   shop_complete_handover        20261203155644 (the admin decision on a delivery nobody made).
---   shop_refund_amounts           20261118060158 (section 4: the taxed base leaves out the v2 delivery fee share).
--- Section 4 goes with shop-checkout billing a v2 Helpr delivery's fee share (premium - (round(items x 5%) + 70c)) as its
--- own NONTAXABLE line, out of the Stripe Tax calculation, like the delivery it is charged on. A delivery refund
--- (delivery + share) is then untaxed money only and rightly reverses no tax (chargeRefunded.ts taxRefunds), and an
--- order refund's tax kept is figured on the base that was really taxed. v1 and every non-Helpr order: unchanged.
--- Depends on 20261203192728 (shop_delivery_refund_cents, delivery_price_rule).
--- MONEY: yes (lh-money-escrow): the notices' amount, and the taxed base of a v2 Helpr order's refund. Where the refund
--- keeps the card fee (keep_card_fee), the tax kept with it is ceil(kept x tax / base) on the real, smaller base, so it
--- can be a cent or so more than before on a v2 Helpr order; every other refund_cents is unchanged.
+-- A deposit order is never a Helpr delivery, so the deposit (balance-open) branch of shop_refund_amounts never sees a
+-- delivery refund row: CHECK shop_orders_deposit_no_helpr_delivery (20261107162454 section 4, not dropped or redefined
+-- by any later migration) refuses payment_plan 'deposit_50' with fulfillment 'helpr_delivers'.
+-- Depends on 20261203192728 (shop_delivery_refund_cents).
+-- MONEY: notice words only; no amount written or sent changes (lh-money-escrow).
 -- Grants restated as each newest CREATE left them.
--- REPLAY-SAFE: CREATE OR REPLACE (same signatures and result columns), DROP TRIGGER IF EXISTS then CREATE TRIGGER.
--- PGlite proof: src/test/pglite/shopsHelprDelivery.pglite.mjs (part 15: each notice on v2 shows 5.25, on v1 the
--- delivery price; the v2 taxed base is items + the items' fee, v1's unchanged).
+-- REPLAY-SAFE: CREATE OR REPLACE (same signatures), DROP TRIGGER IF EXISTS then CREATE TRIGGER.
+-- PGlite proof: src/test/pglite/shopsHelprDelivery.pglite.mjs (part 15: each notice prints the refund row's amount,
+-- $5.00 on v2 and the $12.00 delivery price on v1, in the new words).
 
 -- 1. The 'unfilled' notice (RESTATED from 20261106194913).
 CREATE OR REPLACE FUNCTION public.shop_delivery_on_task_event(p_order_id uuid, p_task uuid, p_event text, p_by text)
@@ -72,12 +70,11 @@ BEGIN
     -- the shop (shop_delivery_refunds, reason no_helpr; a later refund of the order leaves it out: reserved).
     IF o.status = 'accepted' AND o.helpr_unfilled_at IS NULL THEN
       PERFORM public.shop_delivery_refund(o.id, 'no_helpr');
-      -- NEW (12-03): the order's one delivery refund row (UNIQUE order_id). v1_per_mile = the delivery price, as
-      -- before; v2 = the delivery plus its fee share.
+      -- NEW (12-03): the order's one delivery refund row (UNIQUE order_id).
       SELECT d.refund_cents INTO v_refund_cents FROM public.shop_delivery_refunds d WHERE d.order_id = o.id;
       UPDATE public.shop_orders SET helpr_unfilled_at = now() WHERE id = o.id;
       PERFORM public.declutter_notify(o.buyer_id, 'payment', 'No Helpr took your delivery',
-        format('No Helpr took the delivery of your order. The $%s you paid for delivery is coming back to your card. Pick it up at the shop instead.',
+        format('No Helpr took the delivery of your order. $%s is coming back to your card for the delivery. Pick it up at the shop instead.',
                to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0, 'FM999990.00')),
         '/shops/orders', o.seller_id);
       PERFORM public.declutter_notify(o.seller_id, 'payment', 'The buyer will pick it up',
@@ -130,10 +127,10 @@ BEGIN
     IF NEW.status = 'cancelled' AND NEW.close_reason IN ('buyer_cancelled_late', 'buyer_no_show')
        AND NEW.captured_at IS NOT NULL AND public.shop_delivery_reserved_cents(NEW.id) = 0 THEN
       v_refund := public.shop_delivery_refund(NEW.id, 'delivery_not_done');
-      -- NEW (12-03): v1_per_mile = the delivery price, as before; v2 = the delivery plus its fee share.
+      -- NEW (12-03): the refund row this call wrote (or found).
       SELECT d.refund_cents INTO v_refund_cents FROM public.shop_delivery_refunds d WHERE d.id = v_refund;
       PERFORM public.declutter_notify(NEW.buyer_id, 'payment', 'Delivery money coming back',
-        format('No Helpr had picked up your order, so the $%s you paid for delivery is coming back to your card.',
+        format('No Helpr had picked up your order, so $%s is coming back to your card for the delivery.',
                to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(NEW)) / 100.0, 'FM999990.00')),
         '/shops/orders', NEW.seller_id);
     END IF;
@@ -226,11 +223,10 @@ BEGIN
       END IF;
       IF public.shop_delivery_reserved_cents(o.id) = 0 THEN
         PERFORM public.shop_delivery_refund(o.id, 'delivery_not_done');
-        -- NEW (12-03): the order's one delivery refund row (UNIQUE order_id). v1_per_mile = the delivery price, as
-        -- before; v2 = the delivery plus its fee share.
+        -- NEW (12-03): the order's one delivery refund row (UNIQUE order_id).
         SELECT d.refund_cents INTO v_refund_cents FROM public.shop_delivery_refunds d WHERE d.order_id = o.id;
         PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivery money coming back',
-          format('No Helpr delivered your order, so the $%s you paid for delivery is coming back to your card.',
+          format('No Helpr delivered your order, so $%s is coming back to your card for the delivery.',
                  to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0, 'FM999990.00')),
           '/shops/orders', o.seller_id);
       END IF;
@@ -316,73 +312,3 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.shop_complete_handover(uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.shop_complete_handover(uuid, text) TO service_role;
-
-
--- 4. The taxed base (RESTATED from 20261118060158, review of P1, 12-03): shop-checkout now bills a v2 Helpr delivery's
---    fee share as its own NONTAXABLE line (out of the Stripe Tax calculation), so the base the tax was figured on is
---    paid - tax - (delivery + that share). Every other order, and a deposit order while its rest is open, as before.
-CREATE OR REPLACE FUNCTION public.shop_refund_amounts(p_order_id uuid, p_reason text)
-RETURNS TABLE (fee_policy text, paid_cents integer, tax_cents integer, card_fee_cents integer,
-               kept_cents integer, tax_kept_cents integer, refund_cents integer, setup_fee_refund_cents integer,
-               taxed_base_cents integer)
-LANGUAGE sql
-STABLE
-SET search_path TO 'public', 'pg_temp'
-AS $fn$
-  WITH o AS (
-    -- Helpr delivery (20261106194913): the delivery price already given back, or earned by the Helpr who picked
-    -- the order up, is never refunded again; the card fee is prorated to the part refunded (Declutter's rule,
-    -- declutter_card_fee_left).
-    -- Slice 2a: "paid" is what the order's payment really took: the deposit while a deposit order's rest is unpaid
-    -- (its tax share is the tax less the rest's half; its delivery share is the delivery less the rest's half, and no
-    -- more of the reserved delivery than that), otherwise the whole sale, exactly as before.
-    SELECT p.paid - p.reserved AS total_cents, p.tax AS tax_cents,
-           public.declutter_card_fee_left(
-             least(p.paid, COALESCE(p.card_fee_cents, public.declutter_card_fee_estimate(p.paid))),
-             p.paid, p.reserved) AS fee,
-           public.shop_refund_fee_policy(p_reason) AS policy,
-           -- S035: the one-time setup fee this order's charge carried (claimed = charged with it).
-           p.setup_fee AS setup_fee,
-           -- Q2111: the money the tax was figured on (items + buyer fee): what was paid less the tax and less the
-           -- delivery share, which carries no sales tax (reserved or not). NULL (the old paid-based reading) if that
-           -- would not be positive, so a refund never fails on the table CHECK.
-           -- NEW (12-03): on a v2 Helpr delivery (20261203192728) the delivery share includes the 5% fee on the
-           -- delivery: shop-checkout bills it as its own NONTAXABLE line, out of the Stripe Tax calculation, so the
-           -- taxed base is items + round(items x 5%) + 70c only.
-           CASE WHEN p.paid - p.tax - p.delivery > 0 THEN p.paid - p.tax - p.delivery END AS taxed_base
-      FROM (SELECT CASE WHEN public.shop_order_balance_open(so) THEN so.total_cents - so.balance_cents ELSE so.total_cents END AS paid,
-                   CASE WHEN public.shop_order_balance_open(so) THEN so.tax_cents - so.tax_cents / 2 ELSE so.tax_cents END AS tax,
-                   CASE WHEN public.shop_order_balance_open(so)
-                        THEN least(public.shop_delivery_reserved_cents(so.id), so.delivery_cents - so.delivery_cents / 2)
-                        ELSE public.shop_delivery_reserved_cents(so.id) END AS reserved,
-                   -- 11-07 (money review change 1): a deposit order whose rest is paid was charged twice, and each
-                   -- charge took its own card fee: the deposit's (recorded, else estimated on the deposit charge) plus
-                   -- the rest's (recorded by shop_balance_paid, else estimated on the rest).
-                   CASE WHEN public.shop_order_two_charges(so)
-                        THEN COALESCE(so.card_fee_cents, public.declutter_card_fee_estimate(so.deposit_cents))
-                             + COALESCE(so.balance_card_fee_cents, public.declutter_card_fee_estimate(so.balance_cents))
-                        ELSE so.card_fee_cents END AS card_fee_cents,
-                   CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END AS setup_fee,
-                   CASE WHEN public.shop_order_balance_open(so) THEN COALESCE(so.delivery_cents, 0) - COALESCE(so.delivery_cents, 0) / 2
-                        -- NEW (12-03): plus the untaxed fee share on a v2 Helpr delivery (0 on every other order).
-                        ELSE COALESCE(so.delivery_cents, 0)
-                             + CASE WHEN so.fulfillment = 'helpr_delivers' AND so.delivery_price_rule = 'v2'
-                                    THEN public.shop_delivery_refund_cents(so) - COALESCE(so.delivery_cents, 0) ELSE 0 END END AS delivery
-              FROM public.shop_orders so WHERE so.id = p_order_id) p
-  ), k AS (
-    SELECT o.*, CASE WHEN o.policy = 'keep_card_fee' THEN o.fee ELSE 0 END AS kept,
-           -- S035 (lead 11-12): a refund that is not the buyer's doing (the shop's fault, a missed preorder goal, our
-           -- mistake) gives the setup fee back too, as the 11-11 Jobs no-show rule; a buyer's own cancel keeps it.
-           CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END AS fee_back
-      FROM o
-  )
-  SELECT k.policy, k.total_cents, k.tax_cents, k.fee, k.kept, k.tax_kept,
-         k.total_cents - k.kept - k.tax_kept + k.fee_back,
-         k.fee_back,
-         k.taxed_base
-    FROM (SELECT k.*, CASE WHEN k.taxed_base IS NULL THEN public.shop_refund_tax_kept(k.kept, k.tax_cents, k.total_cents)
-                           ELSE public.shop_refund_tax_kept_on_base(k.kept, k.tax_cents, k.taxed_base) END AS tax_kept
-            FROM k) k;
-$fn$;
-REVOKE ALL ON FUNCTION public.shop_refund_amounts(uuid, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.shop_refund_amounts(uuid, text) TO service_role;

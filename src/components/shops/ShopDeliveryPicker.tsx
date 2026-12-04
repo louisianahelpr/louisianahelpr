@@ -3,8 +3,9 @@
  * file and query so the dashboard keeps one loading gate, as ShopHandoverModePicker does.
  * Free, or a whole-dollar fee from $5 to $150, within 1 to 50 miles of the shop's pin. The server re-checks it.
  *
- * Helpr delivery (slice 3; shops_set_helpr_delivery, 20261106194913): the shop can also let a Helpr deliver, at
- * Declutter's price for the road miles (the buyer pays it). Needs the pickup address found on the map first.
+ * Helpr delivery (slice 3; shops_set_helpr_delivery, 20261106194913): the shop can also let a Helpr deliver: $5 within
+ * 5 road miles, farther out $6 + $1.50 a road mile up to 50 (owner 12-03, 20261203192728); the buyer pays it. Needs the
+ * pickup address found on the map first.
  */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

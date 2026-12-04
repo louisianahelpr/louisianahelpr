@@ -36,16 +36,16 @@
 --      A raise only ever exists for a Declutter task, so its fee is unchanged; the call just reads the right rule.
 --   The payout keeps the Jobs round-down (helpr_payout_round_down_cents): $5 pays $5.00; a v2 fallback past 5 miles
 --   with no fee (e.g. 7 mi = $16.50) pays $16.00.
---   7. A delivery nobody made gives back its whole share (review of P1, 12-03): shop_delivery_refund_cents(order) is
---      the delivery price on v1_per_mile (as before) and, on v2, the delivery price plus the 5% the buyer fee took on
---      it. shop_delivery_refund (unfilled 'no_helpr', and 'delivery_not_done' from the close trigger and from
---      shop_complete_handover 20261203155644) writes it; shop_delivery_reserved_cents reserves it (refunded, or the
---      Helpr picked the order up and earned the trip), so shop_refund_amounts never gives it back twice; and
---      shops_order_cancel_quote quotes it on a late cancel. Restated from 20261106194913 (prod md5 matched). No tax
---      share: shop-checkout bills the fee share as its own NONTAXABLE line, out of Stripe Tax, like the delivery, so a
---      delivery refund (delivery + share) is untaxed money and rightly reverses no tax (chargeRefunded.ts taxRefunds).
---      The notices that name "the $X you paid for delivery" say the refund row's amount (20261203230657), and that
---      migration also leaves the share out of shop_refund_amounts' taxed base.
+--   7. What a delivery nobody made gives back (reviews of P1, 12-03): shop_delivery_refund_cents(order), the delivery
+--      price on BOTH rules. The 5% the v2 buyer fee takes on the delivery stays in the fee, and the whole fee is taxed
+--      like the items as today (memo Q5; lead 12-03: no sales-tax change without the owner's OK), so the delivery
+--      refund returns only the untaxed delivery and rightly reverses no tax (chargeRefunded.ts taxRefunds), and the
+--      fee and its tax go back only through the order's own refund (shop_refund_amounts, one taxed base: paid - tax -
+--      delivery, 20261118060158, unchanged). shop_delivery_refund (unfilled 'no_helpr', and 'delivery_not_done' from
+--      the close trigger and from shop_complete_handover) writes it; shop_delivery_reserved_cents reserves it;
+--      shops_order_cancel_quote quotes it on a late cancel. Restated from 20261106194913 (prod md5 matched), so the
+--      amount has ONE source. The notices that go with a delivery refund print the refund row's amount
+--      (20261203230657).
 --
 -- DEPLOY ORDER: this depends on the shop-checkout change in the same commit being live FIRST. db-deploy runs before
 -- functions-deploy, and the OLD shop-checkout compares the order's fee with the fee frozen before the Helpr setter ran:
@@ -370,14 +370,12 @@ $fn$;
 REVOKE ALL ON FUNCTION public.declutter_delivery_raise_paid(uuid, uuid, text, text, integer, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.declutter_delivery_raise_paid(uuid, uuid, text, text, integer, boolean) TO service_role;
 
--- 7. The delivery's whole share of the charge (review of P1, 12-03): what goes back when no Helpr makes the trip, and
---    what stays out of any later refund once it went back or once the Helpr picked the order up. v1_per_mile: the
---    delivery price, exactly as before. v2: the delivery price plus the 5% the buyer fee took on it
---    (premium - (round(items x 5%) + 70c)), so a buyer whose delivery never happened pays no fee on it. No sales tax
---    share: shop-checkout bills that fee share as its own NONTAXABLE line, out of the Stripe Tax calculation, so the
---    refund is untaxed money only and a delivery refund (metadata.shop_delivery_refund_id) rightly reverses no tax
---    (chargeRefunded.ts taxRefunds, _jobTaxCommit.ts); the order's own refund still gives every cent of tax back
---    (shop_refund_amounts reads paid - reserved, tax included).
+-- 7. What goes back when no Helpr makes the trip, and what stays out of any later refund once it went back or once
+--    the Helpr picked the order up: the delivery price, on v1_per_mile and v2 alike. The v2 fee's 5% on the delivery
+--    is NOT in it: the whole fee is taxed like the items (memo Q5; lead 12-03, no sales-tax change without the owner's
+--    OK), so it goes back, with its tax, only through the order's own refund (shop_refund_amounts, paid - reserved on
+--    one taxed base). A delivery refund (metadata.shop_delivery_refund_id) is untaxed money and rightly reverses no
+--    tax (chargeRefunded.ts taxRefunds, _jobTaxCommit.ts).
 CREATE OR REPLACE FUNCTION public.shop_delivery_refund_cents(o public.shop_orders)
 RETURNS integer
 LANGUAGE sql
@@ -385,15 +383,13 @@ IMMUTABLE
 SET search_path TO 'public', 'pg_temp'
 AS $fn$
   SELECT CASE WHEN o.fulfillment IS DISTINCT FROM 'helpr_delivers' OR COALESCE(o.delivery_cents, 0) <= 0 THEN 0
-              WHEN o.delivery_price_rule = 'v2'
-              THEN o.delivery_cents + greatest(0, o.premium_cents - (round(o.items_cents * 0.05)::integer + 70))
               ELSE o.delivery_cents END;
 $fn$;
 REVOKE ALL ON FUNCTION public.shop_delivery_refund_cents(public.shop_orders) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.shop_delivery_refund_cents(public.shop_orders) TO service_role;
 
--- 7a. RESTATED from 20261106194913 (prod md5 of prosrc matched, 2026-12-03): the reserved part is the delivery's
---     whole share (7), so shop_refund_amounts and shops_order_cancel_quote never give a v2 fee share back twice.
+-- 7a. RESTATED from 20261106194913 (prod md5 of prosrc matched, 2026-12-03): the reserved part is read from (7), the
+--     one source, so shop_refund_amounts and shops_order_cancel_quote never give the delivery back twice.
 CREATE OR REPLACE FUNCTION public.shop_delivery_reserved_cents(p_order_id uuid)
 RETURNS integer
 LANGUAGE sql
@@ -403,7 +399,7 @@ SET search_path TO 'public', 'pg_temp'
 AS $fn$
   SELECT CASE
     WHEN o.fulfillment IS DISTINCT FROM 'helpr_delivers' OR o.delivery_cents <= 0 THEN 0
-    -- NEW (12-03): the delivery's whole share (v1_per_mile: the delivery price, as before).
+    -- NEW (12-03): the delivery refund amount (7): the delivery price, as before.
     WHEN EXISTS (SELECT 1 FROM public.shop_delivery_refunds d WHERE d.order_id = o.id) THEN public.shop_delivery_refund_cents(o)
     WHEN EXISTS (SELECT 1 FROM public.helpr_tasks t
                   WHERE t.source_kind = 'shop_delivery' AND t.source_id = o.id
@@ -414,7 +410,7 @@ $fn$;
 REVOKE ALL ON FUNCTION public.shop_delivery_reserved_cents(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.shop_delivery_reserved_cents(uuid) TO service_role;
 
--- 7b. RESTATED from 20261106194913 (prod md5 matched): the refund row carries the delivery's whole share (7).
+-- 7b. RESTATED from 20261106194913 (prod md5 matched): the refund row carries the amount from (7).
 CREATE OR REPLACE FUNCTION public.shop_delivery_refund(p_order_id uuid, p_reason text)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -438,7 +434,7 @@ BEGIN
     RAISE EXCEPTION 'delivery_made' USING ERRCODE = '55000';
   END IF;
   INSERT INTO public.shop_delivery_refunds (order_id, stripe_payment_intent_id, reason, refund_cents)
-  -- NEW (12-03): the delivery's whole share (v1_per_mile: o.delivery_cents, as before).
+  -- NEW (12-03): the delivery refund amount (7): o.delivery_cents, as before.
   VALUES (o.id, o.stripe_payment_intent_id, p_reason, public.shop_delivery_refund_cents(o))
   ON CONFLICT (order_id) DO NOTHING
   RETURNING id INTO v_id;
@@ -485,7 +481,7 @@ BEGIN
     'free_until', CASE WHEN v_until IS NULL OR NOT isfinite(v_until) THEN NULL ELSE v_until END,
     'paid_cents', o.total_cents,
     -- Helpr delivery (20261106194913): a late cancel gives back the delivery no Helpr picked up yet.
-    -- NEW (12-03): its whole share, as shop_delivery_refund writes it (v1_per_mile: the delivery price, as before).
+    -- NEW (12-03): the amount shop_delivery_refund writes (7): the delivery price, as before.
     'refund_cents', CASE WHEN v_free THEN a.refund_cents
                          WHEN o.fulfillment = 'helpr_delivers' AND public.shop_delivery_reserved_cents(o.id) = 0
                          THEN public.shop_delivery_refund_cents(o) ELSE 0 END,

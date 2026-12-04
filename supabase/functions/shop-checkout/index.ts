@@ -604,14 +604,10 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }));
   // Memo Q5: the buyer's fee is taxed like the items it is charged on, split
   // pro rata when the cart mixes food and other goods (one line per code).
-  // A Helpr delivery on the $5 rule (20261203192728, 'v2') takes the fee on items + delivery. Only the items' part,
-  // round(items x 5%) + 70c, is taxed like the items; the rest is the fee on the delivery and is billed like the
-  // delivery it is charged on: its own NONTAXABLE line, kept out of the Stripe Tax calculation. A delivery refund
-  // (shop_delivery_refund_cents: delivery + that share) then gives back untaxed money only, so it reverses no tax
-  // (chargeRefunded.ts taxRefunds). An older order's fee is all items' fee (share 0), exactly as before.
-  const itemsFeeCents = Math.floor((o.items_cents * 5 + 50) / 100) + 70;
-  const deliveryFeeShareCents = fulfillment === "helpr_delivers" ? Math.max(0, o.premium_cents - itemsFeeCents) : 0;
-  const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents - deliveryFeeShareCents);
+  // A $5 Helpr delivery (20261203192728, 'v2') takes the fee on items + delivery; that WHOLE fee is still taxed like
+  // the items (lead 12-03: no sales-tax change without the owner's OK), and a delivery refund gives back the delivery
+  // price only (shop_delivery_refund_cents), so the untaxed delivery is the only money it returns.
+  const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents);
   // H6: the tax, figured once at the pickup address. It fails AFTER the order froze, so the order is closed
   // first (no page opens on it; the buyer taps again). An address Stripe cannot tax says so in its own words.
   let tax: { calculationId: string; cents: number };
@@ -687,16 +683,6 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       price_data: {
         currency: "usd", unit_amount: deliveryCents, tax_behavior: "exclusive",
         product_data: taxed(fulfillment === "helpr_delivers" ? "Helpr delivery" : "Shop delivery", NONTAXABLE_TAX_CODE),
-      },
-    });
-  }
-  // The fee on a v2 Helpr delivery (above): untaxed, as the delivery itself.
-  if (deliveryFeeShareCents > 0) {
-    lineItems.push({
-      quantity: 1,
-      price_data: {
-        currency: "usd", unit_amount: deliveryFeeShareCents, tax_behavior: "exclusive",
-        product_data: taxed("Service fee, delivery", NONTAXABLE_TAX_CODE),
       },
     });
   }

@@ -1,27 +1,28 @@
 /**
  * Shops Helpr delivery, $5 a package (owner 12-03: "5 per package delivery"; migration 20261203192728).
- * The TS mirrors in src/lib/shops/delivery.ts and helprTakeHomeCents (src/lib/declutter/delivery.ts) must agree with
- * the SQL the server charges: shop_helpr_delivery_price_cents, the v2 branch of shop_orders_premium_rule and
+ * The TS mirrors in src/lib/shops/delivery.ts must agree with the SQL the server charges: shop_helpr_delivery_price_cents, the v2 branch of shop_orders_premium_rule and
  * helpr_task_fee_cents_for. Behaviour is proved in src/test/pglite/shopsHelprDelivery5Flat.pglite.mjs; this file
  * pins the TS side and reads the NEWEST SQL definitions (rewrites included) for the numbers they share.
  *
  * @mutate src/lib/shops/delivery.ts | export const SHOP_HELPR_FLAT_CENTS = 500; | export const SHOP_HELPR_FLAT_CENTS = 800;
  * @mutate src/lib/shops/delivery.ts | export const SHOP_HELPR_FLAT_MAX_MILES = 5; | export const SHOP_HELPR_FLAT_MAX_MILES = 3;
  * @mutate src/lib/shops/delivery.ts |   if (shopShips) return null; |   if (shopShips) return 600 + 150 * miles;
- * @mutate src/lib/declutter/delivery.ts |   if (opts.feeFree === true) return roundPayoutDownCents(pay); |   if (opts.feeFree === true) return roundPayoutDownCents(pay - 95);
  *
- * Review of P1 (12-03): a delivery nobody made gives back its whole share (the v2 fee on it too); the price is said on
- * the screens that state it, in English and Spanish; helpr_too_far reads in the member's language.
+ * Reviews of P1 (12-03): a delivery nobody made gives back the delivery price on both rules (the whole fee stays taxed
+ * like the items, lead 12-03: no sales-tax change without the owner's OK); the price is said on the screens that state
+ * it, in English and Spanish; helpr_too_far reads in the member's language.
  * @mutate src/lib/shops/errors.ts |   helpr_too_far: "shb.err.helprTooFar", |
  * @mutate src/components/shops/ShopDeliveryPicker.tsx | t("shb.set.helprSub5") | t("shb.set.helprSub")
  * @mutate src/components/shops/ShopOrderSheet.tsx | tr("shb.ord.helprAbout") | tr("shb.set.helprSub")
  *
  * Second review of P1 (12-03, 20261203230657): each notice sent with a delivery refund names the refund row's amount
- * (the card gets $5.25 on a v2 $5 delivery, so the notice must not say $5.00). Behaviour: shopsHelprDelivery.pglite.mjs
- * part 15.
+ * and says it is coming back "for the delivery", never "the $X you paid for delivery". Behaviour:
+ * shopsHelprDelivery.pglite.mjs part 15.
  * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql |                to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0, 'FM999990.00')),\n        '/shops/orders', o.seller_id);\n      PERFORM public.declutter_notify(o.seller_id | to_char(o.delivery_cents / 100.0, 'FM999990.00')),\n        '/shops/orders', o.seller_id);\n      PERFORM public.declutter_notify(o.seller_id
  * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(NEW)) / 100.0 | to_char(NEW.delivery_cents / 100.0
- * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | No Helpr delivered your order, so the $%s you paid for delivery is coming back to your card.',\n                 to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0 | No Helpr delivered your order, so the $%s you paid for delivery is coming back to your card.',\n                 to_char(o.delivery_cents / 100.0
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | No Helpr delivered your order, so $%s is coming back to your card for the delivery.',\n                 to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0 | No Helpr delivered your order, so $%s is coming back to your card for the delivery.',\n                 to_char(o.delivery_cents / 100.0
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | No Helpr had picked up your order, so $%s is coming back to your card for the delivery.', | No Helpr had picked up your order, so the $%s you paid for delivery is coming back to your card.',
+ * @mutate supabase/migrations/20261203192728_shops_helpr_delivery_5_flat.sql |               ELSE o.delivery_cents END;\n$fn$; |               WHEN o.delivery_price_rule = 'v2' THEN o.delivery_cents + 25\n              ELSE o.delivery_cents END;\n$fn$;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -66,12 +67,11 @@ describe("Shops Helpr delivery: $5 a package (owner 12-03)", () => {
     expect(shopHelprBuyerFeeCents(150, 500)).toBe(103); // 32.5 rounds half up
   });
 
-  it("the Helpr keeps the whole price on a $5 delivery; Declutter keeps its fee", () => {
-    expect(helprTakeHomeCents(500, { feeFree: true })).toBe(500);
-    expect(helprTakeHomeCents(1650, { feeFree: true })).toBe(1600); // the Jobs round-down still applies
-    expect(helprTakeHomeCents(0, { feeFree: true })).toBe(0);
+  it("Declutter's take-home mirror is untouched (a Shops Helpr's $5 comes from the server's take_home_cents)", () => {
+    // Review of P1 (12-03): no Shops option on Declutter's helper; the Helpr pay screens show take_home_cents
+    // (pay - fee_cents, fee 0 on a v2 shop task: shopsHelprDelivery.pglite.mjs pins $5.00).
+    expect(helprTakeHomeCents.length).toBe(1);
     expect(helprTakeHomeCents(1200)).toBe(1000);
-    expect(helprTakeHomeCents(1200, { feeFree: false })).toBe(1000);
   });
 
   it("the SQL the server charges says the same numbers (newest definitions)", () => {
@@ -95,15 +95,19 @@ describe("Shops Helpr delivery: $5 a package (owner 12-03)", () => {
 });
 
 describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
-  it("a delivery nobody made gives back the delivery AND its v2 fee share; v1 keeps the delivery price (newest SQL)", () => {
-    const share = body("shop_delivery_refund_cents");
-    expect(share).toMatch(/delivery_price_rule\s*=\s*'v2'\s+THEN\s+o\.delivery_cents\s*\+\s*greatest\(0,\s*o\.premium_cents\s*-\s*\(round\(o\.items_cents\s*\*\s*0\.05\)::integer\s*\+\s*70\)\)/);
-    expect(share).toMatch(/ELSE\s+o\.delivery_cents\s+END/);
+  it("a delivery nobody made gives back the delivery price on both rules, one source (newest SQL)", () => {
+    // Lead 12-03: no sales-tax change. The whole v2 fee (its 5% on the delivery included) is taxed like the items, so a
+    // delivery refund returns only the untaxed delivery; the fee and its tax go back only through the order's refund.
+    const amount = body("shop_delivery_refund_cents");
+    expect(amount).toMatch(/SELECT\s+CASE\s+WHEN\s+o\.fulfillment\s+IS\s+DISTINCT\s+FROM\s+'helpr_delivers'\s+OR\s+COALESCE\(o\.delivery_cents,\s*0\)\s*<=\s*0\s+THEN\s+0\s+ELSE\s+o\.delivery_cents\s+END;/);
+    expect(amount).not.toMatch(/premium_cents|delivery_price_rule/);
+    // shop_refund_amounts keeps the Q2111 taxed base (paid - tax - delivery), not restated by this slice.
+    const refundAmountsFile = DEFS.get("shop_refund_amounts")?.file ?? "";
+    expect(refundAmountsFile).toMatch(/\.sql$/);
+    expect(refundAmountsFile).not.toMatch(/^20261203/);
     expect(body("shop_delivery_refund")).toMatch(/VALUES\s*\(o\.id,\s*o\.stripe_payment_intent_id,\s*p_reason,\s*public\.shop_delivery_refund_cents\(o\)\)/);
     expect(body("shop_delivery_reserved_cents").match(/public\.shop_delivery_refund_cents\(o\)/g)?.length).toBe(2);
     expect(body("shops_order_cancel_quote").match(/public\.shop_delivery_refund_cents\(o\)/g)?.length).toBe(2);
-    // The TS mirror of the share on a $5 delivery: fee on items + delivery less the items-only fee = 25c on $20.
-    expect(shopHelprBuyerFeeCents(2000, 500) - (Math.round(2000 * 0.05) + 70)).toBe(25);
   });
 
   it("the screens that state the price say $5 within 5 miles, in English and Spanish; the old key stays (append-only)", async () => {
@@ -117,6 +121,8 @@ describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
       expect(esShopsBrowse[key], key).not.toMatch(/a menos de 5 millas/);
       expect(esShopsBrowse[key], key).toMatch(/\$6 más \$1\.50 por cada milla del viaje/);
     }
+    // Third review (12-03): "farther out" comes first, so nobody reads $1.50 as only the miles past 5.
+    expect(enShopsBrowse["shb.set.helprSub5"]).toMatch(/\$5 within 5 miles\. Farther out it's \$6 plus \$1\.50 for every mile of the trip, up to 50 miles\./);
     expect(enShopsBrowse["shb.set.helprSub"]).toBeTruthy();
     const sheet = readFileSync("src/components/shops/ShopOrderSheet.tsx", "utf8");
     expect(sheet).toContain('tr("shb.ord.helprAbout")');
@@ -140,11 +146,11 @@ describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
     }
   });
 
-  it("each notice sent with a delivery refund names the refund row's amount, never the delivery price alone", () => {
+  it("each notice sent with a delivery refund names the refund row's amount, coming back for the delivery", () => {
     const sites: Array<[string, RegExp]> = [
-      ["shop_delivery_on_task_event", /The \$%s you paid for delivery is coming back to your card\. Pick it up at the shop instead\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
-      ["shop_orders_close_helpr_task", /No Helpr had picked up your order, so the \$%s you paid for delivery is coming back to your card\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(NEW\)\)/],
-      ["shop_complete_handover", /No Helpr delivered your order, so the \$%s you paid for delivery is coming back to your card\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
+      ["shop_delivery_on_task_event", /No Helpr took the delivery of your order\. \$%s is coming back to your card for the delivery\. Pick it up at the shop instead\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
+      ["shop_orders_close_helpr_task", /No Helpr had picked up your order, so \$%s is coming back to your card for the delivery\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(NEW\)\)/],
+      ["shop_complete_handover", /No Helpr delivered your order, so \$%s is coming back to your card for the delivery\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
     ];
     for (const [fn, re] of sites) {
       const def = blankSqlComments(DEFS.get(fn)?.stmt ?? "");

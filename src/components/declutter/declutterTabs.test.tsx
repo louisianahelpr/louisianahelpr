@@ -400,7 +400,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     await screen.findByRole("tablist", { name: "Declutter view" });
     expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver", "Free"]);
     expect(tab(/^Browse/)).toHaveAttribute("aria-selected", "true");
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-wanted-link")).toBeNull();
     expect(screen.queryByText(/Wanted/)).toBeNull();
     // The empty state's pills: Sell something only, never a link to a Wanted tab that is not there.
@@ -493,12 +493,12 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     at("/declutter?q=sofa");
     expect(await screen.findByText("Nothing matches that search.")).toBeInTheDocument();
     expect(screen.queryByText("Opens soon")).toBeNull();
-    expect(screen.queryByText("Nothing for sale near you yet.")).toBeNull();
+    expect(screen.queryByText("Nothing for sale on Declutter yet.")).toBeNull();
     expect(screen.getByTestId("declutter-wanted-link")).toBeInTheDocument();
     const clear = screen.getByTestId("declutter-clear-search");
     expect(clear).toHaveTextContent("Show all items");
     fireEvent.click(clear);
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-clear-search")).toBeNull();
   });
 
@@ -518,7 +518,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // Nothing for sale at all (owner 2026-10-30): the empty state's own pill, "Post what you're looking for", beside
     // "Sell something", and no "Opens soon".
     const empty = at("/declutter");
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByText("Opens soon")).toBeNull();
     // Owner 11-02 (1.0.4): one line, the same shape as Jobs' ("New jobs show up here as people post them.").
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();

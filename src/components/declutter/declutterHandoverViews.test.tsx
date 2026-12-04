@@ -1234,7 +1234,7 @@ describe("boards 159 + 160: handover sheets", () => {
     show([line({ my_side: "seller", price_cents: 0, premium_cents: 0, total_cents: 0 })]);
     fireEvent.click(await screen.findByRole("button", { name: "They didn't show" }));
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByText("A second miss cancels the claim, and your item goes back on sale.")).toBeInTheDocument();
+    expect(within(sheet).getByText("A second miss cancels this pickup, and your item is free to ask for again.")).toBeInTheDocument();
     expect(sheet.textContent).not.toMatch(/price back|everything back|\$/);
   });
 });

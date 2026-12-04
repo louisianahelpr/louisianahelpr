@@ -143,7 +143,7 @@ describe("BUY-16: guests browse Declutter", () => {
   it("#11: a guest's empty Browse offers Sell something (the sell form, sign-up at the end), as a member's does", async () => {
     state.items = [];
     const g = show(<DeclutterHome />);
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     const empty = document.querySelector("[data-nothing-for-sale]") as HTMLElement;
     expect(within(empty).getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
     // No Wanted for a guest, so no "Post what you're looking for" link under the pill.
@@ -152,7 +152,7 @@ describe("BUY-16: guests browse Declutter", () => {
     expect(screen.queryByRole("link", { name: /Sign up to sell/ })).toBeNull();
     g.unmount();
     show(<DeclutterBrowse userId="me" chrome={(h) => ({ tabs: <div>{h.end}{h.search}</div> })} />);
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
   });
 

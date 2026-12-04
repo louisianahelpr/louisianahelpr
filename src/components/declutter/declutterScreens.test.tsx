@@ -304,7 +304,7 @@ describe("Declutter screens", () => {
     expect(sell).toHaveLength(1);
     expect(sell[0].getAttribute("data-testid")).toBe("section-create-fab");
     expect(screen.queryByTestId("top-bar-create")).toBeNull();
-    expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
   });
 
   it("My listings shows each status in plain words, incl. waiting for a review", async () => {
@@ -524,7 +524,7 @@ describe("Declutter screens", () => {
 
     it("nothing remembered: stays on Declutter", async () => {
       returnTo("/declutter?card=saved");
-      expect(await screen.findByText("Nothing for sale near you yet.")).toBeInTheDocument();
+      expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     });
   });
 });

@@ -68,7 +68,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
       {booked && noShowRule}
       {/* Each side moves a booked time once (deep audit #25: "Move it" was still offered after the move was used). */}
       {movedAlready ? (
-        <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
+        <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{order.side === "seller" ? (meet ? t("dbk.movedMeetSeller") : t("dbk.movedPickupSeller")) : meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
       ) : booked && order.side === "seller" ? (
         // Night audit sold states #3: once the booked time has started the seller's next step is "Picked up" or
         // "They didn't show", so "Move the pickup" goes.

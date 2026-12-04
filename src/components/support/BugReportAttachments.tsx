@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 // Audit 11-30 High #1: the fold's words in Spanish too (enFrontDoor.ts / esFrontDoor.ts).
 import { wordInLang as wl } from "@/lib/i18n/inLang";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, useLanguage } from "@/lib/i18n/language";
 import { ChevronDown } from "lucide-react";
 import { bugReportContext, bugReportItems, type BugReportContext } from "@/lib/bugReportContext";
 
@@ -38,6 +38,20 @@ const PLAIN_LABEL: Readonly<Record<string, string>> = {
   "Recent errors": "Problems the app noticed",
 };
 
+/**
+ * FTU-1562: the member saw "App version: 997a484df9", a git hash that reads as gibberish. They see where it runs and
+ * the day it was built ("Website, Dec 2"); the hash stays in the team's copy (bugReportBlock sends context.build).
+ */
+export function plainAppVersion(platform: string, builtAt: string): string {
+  const where = platform.startsWith("web") ? wl("fd.bug.website", "Website") : wl("fd.bug.phoneApp", "Phone app");
+  const at = builtAt ? new Date(builtAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return where;
+  const day = at.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" });
+  return `${where}, ${day}`;
+}
+
+const BUILT_AT = typeof __APP_BUILT_AT__ === "string" ? __APP_BUILT_AT__ : "";
+
 export function BugReportAttachments({ context }: { context: BugReportContext }) {
   const items = bugReportItems(context);
   useLanguage();
@@ -53,7 +67,7 @@ export function BugReportAttachments({ context }: { context: BugReportContext })
         {items.map((i) => (
           <div key={i.label} className="contents">
             <dt className="text-muted-foreground">{PLAIN_LABEL[i.label] ? wl(PLAIN_KEY[i.label], PLAIN_LABEL[i.label]) : i.label}</dt>
-            <dd className="min-w-0 break-words text-foreground">{i.label === "Recent errors" ? (context.errors.length ? String(context.errors.length) : wl("fd.bug.none", "None")) : i.value}</dd>
+            <dd className="min-w-0 break-words text-foreground">{i.label === "Recent errors" ? (context.errors.length ? String(context.errors.length) : wl("fd.bug.none", "None")) : i.label === "App build" ? plainAppVersion(context.platform, BUILT_AT) : i.value}</dd>
           </div>
         ))}
       </dl>

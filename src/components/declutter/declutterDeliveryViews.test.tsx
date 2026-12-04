@@ -642,7 +642,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     show(<HelprCantFinish taskId="t1" userId="u1" />);
     fireEvent.click(await screen.findByRole("button", { name: "I can't deliver this" }));
     const sheet = await waitFor(() => { const e = document.querySelector<HTMLElement>('[data-confirm-sheet="delivery-cant-finish"]'); expect(e).not.toBeNull(); return e as HTMLElement; });
-    fireEvent.click(within(sheet).getByRole("radio", { name: "My vehicle, or I can't finish" }));
+    fireEvent.click(within(sheet).getByRole("radio", { name: "My vehicle broke down, or I can't finish it myself" }));
     // B42 (screen check at 375): drawn at their own size, like every other Declutter radio list, inside a 44px row.
     for (const r of within(sheet).getAllByRole("radio")) {
       expect(r.className).toMatch(/(^|\s)min-h-0(\s|$)/);

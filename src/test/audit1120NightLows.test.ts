@@ -96,7 +96,7 @@ describe("audit 11-20 night quick Lows", () => {
     expect(down).not.toContain('"Sold elsewhere."');
     expect(readSource("src/components/declutter/DeclutterReopenListing.tsx")).toContain('t("dsl.hist.relist")');
     expect(readSource("src/components/declutter/DeclutterSalesWaiting.tsx")).not.toContain('" · Trade"');
-    expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Volver a publicar"');
+    expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Publicar de nuevo con fotos nuevas"');
     expect(readSource("src/components/declutter/DeclutterEndedSales.tsx")).not.toContain("Nothing was charged.");
     expect(readSource("src/components/declutter/SellerHandedOver.tsx")).not.toContain('confirmLabel="Handed over"');
     expect(readSource("src/components/declutter/SellerQuestionsToAnswer.tsx")).not.toContain('title="Questions to answer"');

@@ -17,7 +17,7 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const REPO = resolve(__dirname, "..", "..");
 const CASES: Array<[file: string, label: RegExp]> = [
-  ["src/components/declutter/DeclutterPriceNudge.tsx", /Drop prices/],
+  ["src/components/declutter/DeclutterPriceNudge.tsx", /dt5\.nudge\.dropN/],
   ["src/components/declutter/DeclutterQuestions.tsx", /dq\.makeOffer/],
   ["src/components/declutter/DeclutterTabParts.tsx", /data-done-sales-toggle/],
   // 11-05 night: the price sheet's "Also set lowest to $X" (was a hand-made 44px-tall text button on its own line).

@@ -14,8 +14,10 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { SellerMoveHelprPickup } from "./SellerMoveHelprPickup";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
+import { orderClock } from "@/lib/declutter/timeLeft";
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central, like the rest of the order card.
+const clock = orderClock;
 
 /**
  * DEC-215: "Handed over" is the card's one main button. `moveHere` false: the delivery panel puts "Move pickup time" in

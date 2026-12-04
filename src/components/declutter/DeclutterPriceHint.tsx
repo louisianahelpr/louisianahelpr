@@ -39,9 +39,9 @@ export default function PriceHint({ category, conditionStars, at, place }: {
   const words = priceHintWords(hint.data, place);
   if (!on || !words) return null;
   return (
-    <div className="rounded-xl border border-border bg-muted/40 p-3" role="note" aria-label={t("dp.hintAria")}>
-      <p className="text-sm font-semibold">{words.headline}</p>
-      <p className="text-xs text-muted-foreground">{words.basis}</p>
+    <div className="rounded-[20px] border border-border bg-muted/40 p-3" role="note" aria-label={t("dp.hintAria")}>
+      <p className="text-ds-14 font-semibold">{words.headline}</p>
+      <p className="text-ds-13 text-muted-foreground">{words.basis}</p>
     </div>
   );
 }

@@ -163,7 +163,7 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       </p>
       <TaxStatementsCheck id="edit-tax" checked={attested} onChange={setAttested} free={free} />
       {asked && missing && <p className="text-ds-13 font-semibold text-destructive-ink" role="alert" data-edit-missing="">{missing}</p>}
-      <Button type="submit" variant="primary" size="sm" className="w-full px-5 text-ds-15 font-semibold" disabled={!user || photos.isLoading || save.isPending}>
+      <Button type="submit" variant="primary" className="w-full rounded-full font-semibold" disabled={!user || photos.isLoading || save.isPending}>
         {save.isPending ? t("lp.ed.saving") : t("lp.ed.save")}
       </Button>
     </form>

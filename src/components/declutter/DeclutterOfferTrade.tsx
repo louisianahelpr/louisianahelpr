@@ -85,12 +85,13 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
 
   return (
     <div data-offer-trade="">
-      <Button type="button" variant="outline" className="w-full" onClick={() => setOpen(true)}>
-        {t("dp.offerTrade")}
+      {/* FTU-0800: a text link, not a third full-width button under Make offer / Buy now (a trade is the rare case). */}
+      <Button type="button" variant="link" size="inlineTap" className="font-semibold" onClick={() => setOpen(true)}>
+        {t("dp.orOfferTrade")}
       </Button>
       {/* Audit 11-10 F359g: what a trade is, before the sheet. Trades move no money and are pickup only
           (declutter_checkout_free for the $0 lines; TRADE_CHECKOUT_LINE in the cart). */}
-      <p className="mt-1.5 text-ds-13 text-muted-foreground" data-offer-trade-what="">
+      <p className="text-ds-13 text-muted-foreground" data-offer-trade-what="">
         {t("dp.tradeWhat")}
       </p>
       <Sheet open={open} onOpenChange={onOpenChange}>

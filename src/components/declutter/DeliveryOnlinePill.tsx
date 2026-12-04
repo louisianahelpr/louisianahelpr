@@ -4,15 +4,16 @@
  * dock (they have no shared top bar). Tapping it opens Deliver for pay. Renders nothing while offline,
  * signed out, or before the switch row is read; a failed read hides it (the Deliver page still works).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useChromeReadsMayStart } from "@/hooks/usePageReadsSettled";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { fetchOnlineStatus, isOnline, type OnlineStatus } from "@/lib/helprTasks/online";
 import { takeOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
+import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 
 const ONLINE_STALE_MS = 60_000;
 
@@ -76,24 +77,41 @@ function useOnlineNow(): boolean {
 
 const pill = "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-ds-12 font-semibold text-primary-foreground";
 
+/**
+ * FTU-1282: the dock pill floats over the bottom of every phone page, so while it shows, a page's scroll area ends
+ * higher (html.has-online-pill, index.css) and a toast clears it (FTU-1623). It is not drawn on the Deliver tab
+ * itself, where the Go online card already says the Helpr is online.
+ */
+function DockPill({ children }: { children: ReactNode }) {
+  const ref = useStickyActionTopRef<HTMLDivElement>();
+  useEffect(() => {
+    document.documentElement.classList.add("has-online-pill");
+    return () => document.documentElement.classList.remove("has-online-pill");
+  }, []);
+  return createPortal(
+    <div ref={ref} data-rail-inset="" data-online-pill-dock="" className="pointer-events-none fixed inset-x-0 z-40 flex justify-center"
+      style={{ bottom: "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 8px)" }}>
+      <span className="pointer-events-auto">{children}</span>
+    </div>,
+    document.body,
+  );
+}
+
 export function DeliveryOnlinePill({ placement }: { placement: "header" | "dock" }) {
   const online = useOnlineNow();
   // The same split DesktopTopNav uses (never a Tailwind width class: a wide native WebView is not desktop).
   const isWebDesktop = useIsWebDesktop();
+  const { pathname, search } = useLocation();
+  const onDeliverTab = pathname === "/declutter" && /[?&](tab|view)=deliver\b/.test(search);
   if (!online) return null;
-  if (placement === "dock" && isWebDesktop) return null;
+  if (placement === "dock" && (isWebDesktop || onDeliverTab)) return null;
   const body = (
-    <Link to="/declutter?view=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">
+    // FTU-1282: the Deliver tab's own address (?tab=deliver), not the pre-10-19 ?view=deliver.
+    <Link to="/declutter?tab=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">
       <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
       Online for deliveries
     </Link>
   );
   if (placement === "header") return body;
-  return createPortal(
-    <div data-rail-inset="" className="pointer-events-none fixed inset-x-0 z-40 flex justify-center"
-      style={{ bottom: "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 8px)" }}>
-      <span className="pointer-events-auto">{body}</span>
-    </div>,
-    document.body,
-  );
+  return <DockPill>{body}</DockPill>;
 }

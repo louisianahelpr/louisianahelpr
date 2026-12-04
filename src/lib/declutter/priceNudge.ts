@@ -53,6 +53,9 @@ export function priceNudgePath(itemId: string): string {
 }
 
 /** Reads `?manage=<id>&drop=1` back: the item to open, or null. */
+/** FTU-0867 / FTU-1204: Selling's To do "drops" row opens the first due listing's Change price with `manage=first`. */
+export const PRICE_NUDGE_FIRST = "first";
+
 export function readPriceNudgeLink(params: URLSearchParams): string | null {
   const itemId = params.get("manage");
   return itemId && params.get("drop") === "1" && /^[0-9a-f-]{36}$/i.test(itemId) ? itemId : null;

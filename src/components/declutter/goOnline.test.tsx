@@ -102,7 +102,7 @@ describe("Go online for deliveries", () => {
     state.status = { online_until: inHours(1), radius_miles: 15 };
     const a = show(<DeliveryOnlinePill placement="header" />);
     const link = await screen.findByRole("link", { name: /Online for deliveries/ });
-    expect(link).toHaveAttribute("href", "/declutter?view=deliver");
+    expect(link).toHaveAttribute("href", "/declutter?tab=deliver");
     a.unmount();
     sessionStorage.clear(); // a new tab: no last answer
     state.status = { online_until: inHours(-1), radius_miles: 15 };

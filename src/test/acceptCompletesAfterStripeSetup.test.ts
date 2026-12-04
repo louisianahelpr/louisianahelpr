@@ -244,7 +244,7 @@ describe("the app: the thank-you pop-up asks only for what is missing (Q1180)", 
     expect(acceptPendingCopy(["payout_setup", "stripe_id"]).body).toMatch(/set up payouts and verify your ID with Stripe \(a photo ID and a selfie\)/);
     expect(acceptPendingCopy(["stripe_id"]).body).not.toMatch(/payouts/);
     expect(acceptPendingCopy(["payout_setup"]).body).not.toMatch(/verify your ID/);
-    expect(acceptPendingCopy(["stripe_id"]).title).toBe("Thanks for Accepting!");
+    expect(acceptPendingCopy(["stripe_id"]).title).toBe("Thanks for accepting");
   });
 
   it("the client's mirror of helper_accept_missing matches it branch for branch", () => {

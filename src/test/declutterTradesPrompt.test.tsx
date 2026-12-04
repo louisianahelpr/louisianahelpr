@@ -119,7 +119,7 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     first.unmount();
     db.answered = null;
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+    fireEvent.click(await screen.findByRole("button", { name: "No thanks" }));
     await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc[1]).toEqual(["declutter_trades_prompt_answer", { p_turn_on: false }]);
   });

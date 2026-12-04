@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
 
 /**
@@ -30,6 +31,18 @@ export function PhotoPickButton({
   /** The pill's words before a photo is chosen. */
   words?: string;
 }) {
+  // FTU-1006 / FTU-1288: the Helpr sees the photo they took, not "IMG_4821.jpg", so they can check it shows the item
+  // or the door before tapping on. The file name stays as the picture's alt text.
+  const [thumb, setThumb] = useState<string | null>(null);
+  useEffect(() => {
+    if (!picked || typeof URL.createObjectURL !== "function") {
+      setThumb(null);
+      return;
+    }
+    const url = URL.createObjectURL(picked);
+    setThumb(url);
+    return () => URL.revokeObjectURL(url);
+  }, [picked]);
   return (
     // `relative`: the sr-only input is absolutely placed; without it, it sat at the top of an ancestor and
     // focusing it (Tab, or a test scrolling to it) jumped the page away from the pill.
@@ -55,7 +68,10 @@ export function PhotoPickButton({
         <Camera className="h-4 w-4 shrink-0" aria-hidden />
         {picked ? "Take another" : words}
       </label>
-      {picked && (
+      {picked && thumb && (
+        <img src={thumb} alt={picked.name} className="h-14 w-14 shrink-0 rounded-[12px] object-cover" data-photo-picked="" />
+      )}
+      {picked && !thumb && (
         <span className="min-w-0 max-w-full truncate text-ds-13 text-muted-foreground" data-photo-picked="">
           {picked.name}
         </span>

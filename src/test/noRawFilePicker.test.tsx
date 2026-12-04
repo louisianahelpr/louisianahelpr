@@ -102,7 +102,8 @@ describe("photo steps wear the shared photo button, never a raw Choose File box 
         <PhotoPickButton id="p1" onPick={onPick} picked={file} />
       </>,
     );
-    expect(screen.getByText("truck.jpg")).toBeInTheDocument();
+    // FTU-1006: the photo itself shows (a thumbnail named by the file), not the bare file name.
+    expect(screen.getByAltText("truck.jpg")).toBeInTheDocument();
     expect(screen.getByText("Take another")).toBeInTheDocument();
   });
 });

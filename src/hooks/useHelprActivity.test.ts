@@ -6,7 +6,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 
 const rpc = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+// A signed-in poster (FTU-1698: a guest makes no request; src/test/fixQueue1203/q5-148.test.tsx).
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: "u1" } } } }) } } }));
 
 import { useHelprActivity } from "./useHelprActivity";
 

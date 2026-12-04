@@ -130,4 +130,8 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.away.paused": "Su tienda está en pausa.",
   "dt5.away.returned": "Bienvenido de vuelta. Sus anuncios están publicados otra vez.",
   "dt5.away.banner": "Ausente hasta {when}",
+  "dt5.nudge.one": "1 anuncio no se ha vendido en 2 semanas.",
+  "dt5.nudge.many": "{n} anuncios no se han vendido en 2 semanas.",
+  "dt5.nudge.drop1": "Bajar el precio",
+  "dt5.nudge.dropN": "Bajar precios",
 };

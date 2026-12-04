@@ -93,7 +93,7 @@ export function useSellingTopSettled(userId: string, on: boolean): boolean {
 }
 
 /** The to-do card at the top of Selling. Bones of a heading and two rows while its read is on the way. */
-export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPick, userId }: { todo: DeclutterTodo | null; handOver: number | null; reports?: number; asks?: SellingAsks; onPick: (g: Group) => void; userId: string }) {
+export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPick, onDrops, userId }: { todo: DeclutterTodo | null; handOver: number | null; reports?: number; asks?: SellingAsks; onPick: (g: Group) => void; onDrops?: () => void; userId: string }) {
   const home = useQuery(homeQuery);
   // The same read and key as the away card, so this adds no request.
   const away = useQuery(awayQuery(userId));
@@ -115,7 +115,7 @@ export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPic
           {rows.map((r) => (
             <li key={r.key}>
               {/* The shared ListRow: the label fills the row, the chevron sits at its right edge (ListRow's trailing). */}
-              <ListRow variant="flush" onClick={() => onPick(r.group)} data-selling-todo={r.key} className="text-ds-14 font-medium text-foreground"
+              <ListRow variant="flush" onClick={() => (r.key === "drops" && onDrops ? onDrops() : onPick(r.group))} data-selling-todo={r.key} className="text-ds-14 font-medium text-foreground"
                 trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
                 <span className="min-w-0 flex-1" data-selling-todo-label="">{r.n === 1 ? t(r.one) : t(r.many, { n: r.n })}</span>
               </ListRow>

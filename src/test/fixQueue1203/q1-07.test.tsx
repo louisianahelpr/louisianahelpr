@@ -184,7 +184,7 @@ describe("fix queue 12-03 Q1-07", () => {
     const views = code("src/components/declutter/DeclutterDeliveryViews.tsx");
     for (const english of ["Back out of this delivery?", "costs no strike", "costs a delivery strike"]) expect(views).not.toContain(english);
     const cant = code("src/components/declutter/DeliveryCantFinish.tsx");
-    for (const english of ["What's stopping you?", "My vehicle, or I can't finish", "Anything to add?", "This was your one more try"]) {
+    for (const english of ["What's stopping you?", "My vehicle broke down, or I can't finish it myself", "Anything to add?", "This was your one more try"]) {
       expect(cant).not.toContain(english);
     }
   });
@@ -198,7 +198,7 @@ describe("fix queue 12-03 Q1-07", () => {
     await ensureLangLoaded();
     wrap(<HelprCantFinish taskId="t1" userId="u1" />);
     fireEvent.click(await screen.findByRole("button", { name: "No puedo entregar esto" }));
-    fireEvent.click(await screen.findByRole("radio", { name: "Mi vehículo, o no puedo terminar" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Mi vehículo se descompuso, o no puedo terminarla yo" }));
     const then = document.querySelector("[data-cant-finish-then]");
     await waitFor(() => expect(then?.textContent).toContain("Esta sería su segunda falta de entrega."));
     expect(then?.textContent).toBe([esDeclSell["ddv.cf.then.cant_finish"], esDeclSell["ddv.strikeNext2"], esDeclSell["ddv.strikeLadder"]].join(" "));

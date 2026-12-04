@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useFeature } from "@/hooks/useFeature";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
@@ -191,6 +192,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
   const member = userId !== null;
+  // FTU-0737: keep the server head's short description in the tab after load (publicPageMeta "/declutter"). This
+  // component is SectionScreen's parent, so its effect runs after SectionScreen's "Declutter — Helpr" and wins.
+  usePageTitle("Declutter: used things for sale near you — Helpr");
   const location = useLocation();
   // F052: a guest's heart opens sign-up and comes back to this exact Browse (filters and search kept).
   const guestSaveTo = member ? undefined : guestSaveHref(location.pathname + location.search);

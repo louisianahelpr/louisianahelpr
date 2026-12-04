@@ -9,7 +9,7 @@
  * @mutate src/components/richMessageInput/ViolationDialog.tsx |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return wordInLang("msg.vd.titlePrivate", "Kept private for now"); |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return "Kept private for now";
  * @mutate src/components/messages/MuteSheet.tsx |                 {wordInLang(`msg.mt.${preset.id}`, preset.label)} |                 {preset.label}
  * @mutate src/lib/threadMutes.ts |   if (hours < 24) return wordInLang("msg.mt.forH", `Muted for ${hours}h`, { n: hours }); |   if (hours < 24) return `Muted for ${hours}h`;
- * @mutate src/components/messages/InboxMenus.tsx |             {wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])} |             {INBOX_TAB_LABEL[key]}
+ * @mutate src/components/messages/InboxMenus.tsx |       {wordInLang("msg.tab.hiredWorking", INBOX_TAB_LABEL.active)} |       {INBOX_TAB_LABEL.active}
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -82,6 +82,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
     const menus = src("src/components/messages/InboxMenus.tsx");
     expect(menus).toContain('wordInLang("msg.selectConversations", "Select conversations")');
     expect(menus).toContain('wordInLang("msg.pinned", "Pinned")');
-    expect(menus).toContain("wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])");
+    // FTU-0457: the Any status / Active pair is one Hired & working switch now.
+    expect(menus).toContain('wordInLang("msg.tab.hiredWorking", INBOX_TAB_LABEL.active)');
   });
 });

@@ -168,7 +168,8 @@ export function defaultInboxTab(_unreadCount: number): InboxTab {
 export const INBOX_TAB_ORDER: readonly InboxTab[] = ["all", "active"];
 
 export const INBOX_TAB_LABEL: Record<InboxTab, string> = {
-  active: "Active",
+  // FTU-0457 (audit 12-03): "Active" sat beside "Any status" under the All chip and said nothing about what it kept.
+  active: "Hired & working",
   // Not "All" (A3-L8, app audit 2026-10-29): the inbox's filter chips start
   // with "All" (every section), so the filter menu said "All" twice over two
   // different things. This one is every thread whatever its job's status.

@@ -164,7 +164,7 @@ export function ConversationList({
      ruling, see the note on `hasThreads`. Still conditional on the desktop
      website, because on a phone this slot has no room for anything at all
      (the widths are measured in the note above). */
-  const headerMeta = isWebDesktop && !sectionEmpty ? <div id={INBOX_TABS_ID}>{inboxTabs}</div> : undefined;
+  /* FTU-0457 (audit 12-03): the desktop row no longer carries the "Any status N · Active N" strip under the All chip. */
 
   /* The trailing icon cluster.
      Search · hamburger · chevron, in that order (owner, 2026-09-14, VN-35:
@@ -212,6 +212,7 @@ export function ConversationList({
       {/* Hamburger — the OVERFLOW MENU, never gated on hasThreads (see InboxMenus.tsx). */}
       <InboxOptionsMenu
         {...inboxViewItems}
+        hiredWorking={isWebDesktop && !sectionEmpty ? { inboxTab, onTab: setInboxFilter } : undefined}
         triggerClassName={isWebDesktop ? HEADER_ICON_BUTTON_DESKTOP_CLASS : HEADER_ICON_BUTTON_CLASS}
         iconClassName={isWebDesktop ? "w-3.5 h-3.5" : "w-4 h-4"}
       />
@@ -413,7 +414,6 @@ export function ConversationList({
               minHeight: embedded ? "52px" : isWebDesktop ? COMPACT_HEADER_ROW_MIN_HEIGHT : undefined,
               borderBottom: embedded ? "1px solid hsl(var(--olivewood) / 0.1)" : undefined,
             }}
-            meta={rowTakeover ? undefined : headerMeta}
             actions={
               rowTakeover
                 ? undefined

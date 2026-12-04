@@ -84,14 +84,14 @@ describe("Q5-153", () => {
     expect(btn).toContain("{badge > 0 && (");
   });
 
-  it("FTU-0477: the hidden-unread bar names the Active filter, no dash, in both languages", () => {
+  it("FTU-0477: the hidden-unread bar names the filter (Hired & working since FTU-0457), no dash, in both languages", () => {
     render(<HiddenUnreadBar count={1} />);
-    expect(screen.getByText("1 unread conversation is hidden by the Active filter. Show all")).toBeTruthy();
+    expect(screen.getByText("1 unread conversation is hidden by Hired & working. Show all")).toBeTruthy();
     cleanup();
     render(<HiddenUnreadBar count={3} />);
-    expect(screen.getByText("3 unread conversations are hidden by the Active filter. Show all")).toBeTruthy();
+    expect(screen.getByText("3 unread conversations are hidden by Hired & working. Show all")).toBeTruthy();
     expect(es["msg.hiddenUnreadN"]).toContain("{n}");
-    expect(es["msg.hiddenUnread1"]).toMatch(/filtro Activas/);
+    expect(es["msg.hiddenUnread1"]).toMatch(/filtro Contratado y trabajando/);
     expect(read("src/components/messages/HiddenUnreadBar.tsx")).not.toMatch(/isn't in active|—/);
   });
 

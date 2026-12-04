@@ -29,7 +29,7 @@ describe("Messages top bar = the global top bar (Q2231)", () => {
     // desktopGap={false}: the list pane pads itself (one header row, 2026-10-21).
     expect(bars).toEqual(['<AppTopBar title={listTitle} desktopGap={false} search={isWebDesktop || inInbox ? undefined : phoneSearchRow} />']);
   });
-  it("search, Active/All and the options live in the slim search row's one more menu", () => {
+  it("search, the Hired & working switch and the options live in the slim search row's one more menu", () => {
     const row = list.slice(list.indexOf("const phoneSearchRow"), list.indexOf("const headerEl ="));
     expect(row).toContain("<MessagesSearchRow value={searchQuery} onChange={setSearchQuery} moreMenu={moreMenu} inBar={!isWebDesktop && !inInbox} />");
     // The row itself lives in MessagesSearchRow.tsx (out of ConversationList for its size baseline, Q806).
@@ -38,7 +38,9 @@ describe("Messages top bar = the global top bar (Q2231)", () => {
     const menu = list.slice(list.indexOf("const moreMenu"), list.indexOf("const phoneSearchRow"));
     expect(menu).toContain("<MessagesMoreMenu");
     const more = menus.slice(menus.indexOf("export function MessagesMoreMenu"));
-    expect(more).toContain("INBOX_TAB_ORDER.map");
+    // FTU-0457: one Hired & working switch, not the old "Any status / Active" pair under the All chip.
+    expect(more).toContain("<HiredWorkingItem inboxTab={inboxTab} onTab={onTab} />");
+    expect(more).not.toContain("INBOX_TAB_ORDER.map");
     expect(more).toContain("<InboxViewItems {...items} />");
     const views = menus.slice(menus.indexOf("function InboxViewItems"), menus.indexOf("export function InboxOptionsMenu"));
     for (const item of ["Select conversations", "Pinned"]) expect(views).toContain(item);

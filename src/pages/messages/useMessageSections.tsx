@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enMessages";
 import { navKey } from "@/lib/i18n/navLabels";
-import { lazy, Suspense, useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { useSearchParams } from "react-router-dom";
 import { MailCheck } from "lucide-react";
@@ -58,8 +58,15 @@ function HomeTalkLead({ empty }: { empty: ReactNode }) {
  * messageSectionTabs for the one exception). Returns the chip row, the
  * chip's threads, and the empty state a section with no threads yet shows.
  */
-export function useMessageSections(conversations: Conversation[], allConversations: Conversation[] | undefined) {
+export function useMessageSections(
+  conversations: Conversation[],
+  allConversations: Conversation[] | undefined,
+  /** Runs when the Archived chip is picked: the list reads only the latest 200 messages, so it reloads to pick up a thread archived elsewhere (FTU-0457). */
+  onOpenArchive?: () => void,
+) {
   const [params, setParams] = useSearchParams();
+  const onOpenArchiveRef = useRef(onOpenArchive);
+  onOpenArchiveRef.current = onOpenArchive;
   const { prefs, visible } = useSectionPrefs();
   const shopsOn = useFeature("shops");
   const homesOn = useFeature("rentals");
@@ -113,6 +120,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
 
   const setSection = useCallback(
     (next: InboxFilter) => {
+      if (next === "archived") onOpenArchiveRef.current?.();
       setParams(
         (prev) => {
           const p = new URLSearchParams(prev);

@@ -55,11 +55,15 @@
  * See src/test/filterDisclosureParity.test.ts for the cross-screen guard.
  *
  * @mutate src/components/messages/ConversationList.tsx |   const headerEl = phoneTopBar && !selectMode ? ( |   const headerEl = false ? (
- * @mutate src/components/messages/ConversationList.tsx | const headerMeta = isWebDesktop && !sectionEmpty ? <div id={INBOX_TABS_ID}>{inboxTabs}</div> : undefined; | const headerMeta = undefined;
- * @mutate src/lib/inboxDefault.ts | active: "Active", | active: "Unread",
+ * @mutate src/components/messages/ConversationList.tsx |         hiredWorking={isWebDesktop && !sectionEmpty ? { inboxTab, onTab: setInboxFilter } : undefined} |         hiredWorking={undefined}
+ *
+ * FTU-0457 (audit 12-03): the desktop "Any status N · Active N" strip sat right under the All chip and said the
+ * same thing twice. It is gone at every width; Active is the one "Hired & working" switch in the row's own menu
+ * (the hamburger on the 900-1139px row, the more menu on the phone and the two-pane list). This file now asserts
+ * that: no strip, no chevron, the switch in the menu.
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
-import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
@@ -150,13 +154,6 @@ function renderInbox() {
 function tabGroup() {
   return screen.queryByRole("group", { name: "Filter conversations" });
 }
-function filterTabs() {
-  const group = tabGroup();
-  if (!group) return [];
-  return within(group)
-    .getAllByRole("button")
-    .map((t) => (t.textContent ?? "").replace(/\d+/g, "").trim());
-}
 
 /** The phone disclosure, in EITHER state (its label flips when open). */
 function disclosure() {
@@ -180,7 +177,15 @@ afterEach(() => {
  * preview in ConversationRow); and the list already scrolls to the first
  * unread thread on entry (028fe3837).
  */
-const EXPECTED_TABS = ["Any status", "Active"];
+const EXPECTED_SWITCH = "Hired & working";
+
+/** Opens the row's menu (Radix opens on a keyboard Enter in jsdom) and returns its one switch, or null. */
+function menuSwitch(menuName: string) {
+  const trigger = screen.getByRole("button", { name: menuName });
+  trigger.focus();
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  return screen.queryByRole("menuitemcheckbox", { name: EXPECTED_SWITCH });
+}
 
 /** The two widths the strip must be IDENTICAL at. */
 const WIDTHS: Array<[label: string, webDesktop: boolean]> = [
@@ -200,7 +205,7 @@ describe("Messages inbox filter tabs — always visible, never behind a disclosu
   });
 
   for (const [label, webDesktop] of WIDTHS) {
-    it(`${label}: desktop shows Active / All at once; phone opens folded and one press shows them`, () => {
+    it(`${label}: no strip at either width; the Hired & working switch is in the row's menu`, () => {
       setWebDesktop(webDesktop);
       renderInbox();
 
@@ -218,41 +223,17 @@ describe("Messages inbox filter tabs — always visible, never behind a disclosu
         return;
       }
 
-      // On FIRST PAINT, with no click. This is the assertion that survived the
-      // 2026-09-22 reversal intact, and it is the one that actually mattered:
-      // the 2026-09-19 complaint was never "a chevron exists", it was "the
-      // phone's filter is the one you have to discover". The chevron is back
-      // (owner, 2026-09-22, "it needs to be a drop down like post an djobs"),
-      // but it opens OPEN, so nothing is hidden from a reader who never
-      // presses it.
-      expect(filterTabs()).toEqual(EXPECTED_TABS);
-
-      if (webDesktop) {
-        // Desktop keeps NO chevron: the strip rides inline in the header row
-        // where there are 884px to spare, so folding two short words behind a
-        // press buys nothing. Same call PostsHeader and JobsHeader make under
-        // `inlineFilters`.
-        expect(
-          disclosure(),
-          "the desktop website has room for the strip; a chevron there costs a press and saves nothing",
-        ).toBeNull();
-      } else {
-        const chevron = disclosure();
-        expect(
-          chevron,
-          "phone must offer the same fold My Posts / My Jobs do (owner, 2026-09-22)",
-        ).toBeTruthy();
-        expect(chevron!.getAttribute("aria-expanded"), "one press opens it").toBe("true");
-      }
+      // FTU-0457: no strip on the desktop row either; the switch is in its hamburger, on first paint's menu.
+      expect(tabGroup(), "no Any status · Active strip on the desktop row (FTU-0457)").toBeNull();
+      expect(disclosure(), "the desktop website never had a chevron").toBeNull();
+      expect(menuSwitch("Conversation list options")?.getAttribute("aria-checked")).toBe("false");
     });
 
-    it(`${label}: exactly ONE strip renders — never both placements, never neither`, () => {
+    it(`${label}: no Any status · Active strip renders anywhere (FTU-0457)`, () => {
       setWebDesktop(webDesktop);
       const { container } = renderInbox();
-      // Desktop: the inline strip. Phone (Q2231): none, the more menu instead.
-      expect(
-        container.querySelectorAll('[role="group"][aria-label="Filter conversations"]'),
-      ).toHaveLength(webDesktop ? 1 : 0);
+      expect(container.querySelectorAll('[role="group"][aria-label="Filter conversations"]')).toHaveLength(0);
+      expect(container.textContent).not.toMatch(/Any status/);
     });
   }
 
@@ -264,18 +245,17 @@ describe("Messages inbox filter tabs — always visible, never behind a disclosu
    * title needing 88, so putting it there is what truncated "Messages" to
    * "M.". See the measurement table at the top of this file.
    */
-  it("desktop website: the strip is INSIDE the header row, beside the screen name", () => {
+  it("desktop website: the header row's menu holds the Hired & working switch, beside the screen name", () => {
     setWebDesktop(true);
     renderInbox();
-    // The row is the shared ScreenHeaderRow — identified by the one <h1> it
-    // owns, not by a class, so this keeps holding if the styling moves.
     const h1 = screen.getByRole("heading", { level: 1, name: "Messages" });
     const row = h1.closest("div.flex.items-center");
     expect(row, "the screen name should live in the shared header row").not.toBeNull();
-    expect(row!.contains(tabGroup()!)).toBe(true);
+    expect(row!.contains(screen.getByRole("button", { name: "Conversation list options" }))).toBe(true);
+    expect(menuSwitch("Conversation list options")).not.toBeNull();
   });
 
-  it("phone / native: no strip and no chevron in the header; the one more menu carries Active / All (Q2231)", () => {
+  it("phone / native: no strip and no chevron in the header; the one more menu carries Hired & working (Q2231)", () => {
     setWebDesktop(false);
     renderInbox();
     expect(tabGroup()).toBeNull();
@@ -283,7 +263,7 @@ describe("Messages inbox filter tabs — always visible, never behind a disclosu
     // Owner 11-21: the search is just the icon, beside the one more menu; the tap opens the field.
     fireEvent.click(screen.getByRole("button", { name: "Search conversations" }));
     expect(screen.getByRole("searchbox", { name: "Search conversations" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Inbox views and options" })).toBeTruthy();
+    expect(menuSwitch("Inbox views and options")).not.toBeNull();
   });
 
   /**

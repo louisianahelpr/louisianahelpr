@@ -27,7 +27,6 @@ vi.mock("@/lib/haptics", () => ({
 }));
 
 import { ConversationList } from "@/components/messages/ConversationList";
-import { INBOX_TAB_LABEL, INBOX_TAB_ORDER } from "@/lib/inboxDefault";
 // The phone header is the shared AppTopBar since Q2231; its bell and avatar
 // need the app's providers, and this file tests the list, not the bar.
 vi.mock("@/components/sections/AppTopBar", () => ({
@@ -37,10 +36,11 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 
 afterEach(cleanup);
 
-function renderEmptyInbox() {
+function renderEmptyInbox(archivedView = false) {
   return render(
     <MemoryRouter>
       <ConversationList
+        archivedView={archivedView}
         conversations={[]}
         loading={false}
         loadError={false}
@@ -65,21 +65,21 @@ function openOptions() {
   fireEvent.keyDown(trigger, { key: "Enter" });
 }
 
+/* FTU-0457 (audit 12-03): Archived is the inbox's last chip only, so the menu's one view is Pinned. Archived is
+   checked below the way the chip opens it (Messages.tsx hands the list archivedView). */
 const VIEWS: Array<[string, RegExp]> = [
-  ["Archived", /Nothing archived\. Archive a conversation from its/], // "Recently deleted" until 2026-11-20
   ["Pinned", /No pinned conversations\./],
 ];
 
 describe("special inbox views are never a blank panel", () => {
-  it("the options menu offers exactly the views checked here (floor + two-way)", () => {
+  it("the options menu offers exactly the views checked here (floor + two-way), and no Archived", () => {
     renderEmptyInbox();
     openOptions();
-    // The phone's more menu also carries the Active / All filter (Q2231);
-    // those are the inbox's tabs, not special views, so they are set aside.
-    const tabs = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
-    const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim()).filter((t) => !tabs.includes(t));
-    expect(offered.length).toBeGreaterThan(1);
+    // The more menu's Hired & working switch is a menuitemcheckbox, a filter rather than a view, so it is not listed.
+    const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim());
+    expect(offered.length).toBeGreaterThan(0);
     expect(offered.sort()).toEqual(VIEWS.map(([v]) => v).sort());
+    expect(offered).not.toContain("Archived");
   });
 
   it.each(VIEWS)("%s with zero conversations shows its own empty sentence", async (view, sentence) => {
@@ -91,6 +91,13 @@ describe("special inbox views are never a blank panel", () => {
     expect(item, view).toBeDefined();
     fireEvent.click(item!);
     expect(await screen.findByText(sentence)).toBeInTheDocument();
+    expect(screen.getByText("Nothing here right now")).toBeInTheDocument();
+    expect(screen.queryByText("No messages yet")).toBeNull();
+  });
+
+  it("Archived (the chip) with zero conversations shows its own empty sentence", async () => {
+    renderEmptyInbox(true);
+    expect(await screen.findByText(/Nothing archived\. Archive a conversation from its/)).toBeInTheDocument();
     expect(screen.getByText("Nothing here right now")).toBeInTheDocument();
     expect(screen.queryByText("No messages yet")).toBeNull();
   });

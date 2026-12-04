@@ -365,13 +365,15 @@ describe("the screen", () => {
       </MemoryRouter>,
     );
 
-  it("a section tab with no threads: the strip, its own empty state, no Active / All filter", () => {
+  it("a section tab with no threads: the strip, its own empty state, no Hired & working switch", () => {
     renderList({ icon: Sofa, title: "No Declutter messages yet", body: "b", action: { label: "Browse Declutter", to: "/declutter" } });
     expect(screen.getByText("SECTION STRIP")).toBeInTheDocument();
     expect(screen.getByText("No Declutter messages yet")).toBeInTheDocument();
     expect(screen.queryByText("No messages yet")).toBeNull();
     expect(screen.queryByRole("button", { name: /conversation filters|filter conversations/i })).toBeNull();
+    // FTU-0457: the old Active / All radio pair is the one Hired & working switch now; neither shows here.
     expect(screen.queryByRole("menuitemradio", { name: /^(Active|All)/ })).toBeNull();
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Hired & working" })).toBeNull();
     expect(document.getElementById("inbox-filter-tabs")).toBeNull();
   });
 
@@ -399,7 +401,7 @@ describe("the screen", () => {
   it("the Jobs tab keeps the Jobs empty state, whose action goes to Jobs > Browse", () => {
     renderList(null);
     expect(screen.getByText("No messages yet")).toBeInTheDocument();
-    // Phone (Q2231): Active / All are reachable from the search row's more menu.
+    // Phone (Q2231): the Hired & working switch is in the search row's more menu.
     expect(screen.getByRole("button", { name: "Inbox views and options" })).toBeTruthy();
   });
 

@@ -28,10 +28,21 @@
  * @mutate src/components/messages/useConversationListState.ts | searching\n                ? orderedConversations\n                : allTabConversations | allTabConversations
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
-import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// jsdom has no layout, so the real virtualizer renders zero rows. Render them all, flat, so All's rows can be
+// counted (the "Any status N" strip that used to carry the count is gone, FTU-0457).
+vi.mock("@/components/VirtualList", () => ({
+  VirtualList: <T,>({ items, getKey, renderItem }: {
+    items: T[];
+    getKey: (item: T, i: number) => string;
+    renderItem: (item: T, i: number) => import("react").ReactNode;
+  }) => (
+    <div>{items.map((it, i) => <div key={getKey(it, i)}>{renderItem(it, i)}</div>)}</div>
+  ),
+}));
 // No network (Q55a): ConversationList's mount-time pin/archive loads read
 // thread_pins / thread_archives from Supabase. See the helper.
 vi.mock("@/lib/pinnedConversations", async (io) =>
@@ -177,10 +188,9 @@ function renderInbox(conversations: Conversation[]) {
   );
 }
 
-function tabCount(label: string): number {
-  const group = screen.getByRole("group", { name: "Filter conversations" });
-  const tab = within(group).getAllByRole("button").find((b) => (b.textContent ?? "").startsWith(label));
-  return Number(((tab?.textContent ?? "").match(/\d+/) ?? ["-1"])[0]);
+/** All's rows on screen (the inbox lands on All). */
+function allRowCount(): number {
+  return screen.queryAllByTestId("row-name").length;
 }
 
 describe("threadAgeOut — the All tab", () => {
@@ -198,11 +208,8 @@ describe("threadAgeOut — the All tab", () => {
     setWebDesktop(true);
     renderInbox(INBOX);
 
-    fireEvent.click(within(screen.getByRole("group", { name: "Filter conversations" }))
-      .getAllByRole("button").find((b) => (b.textContent ?? "").startsWith("Any status"))!);
-
     // 5 threads, 2 tucked away.
-    expect(tabCount("Any status")).toBe(3);
+    expect(allRowCount()).toBe(3);
     expect(
       screen.getByText(new RegExp(`2 finished conversations are older than ${THREAD_AGE_OUT_DAYS} days`)),
       "hiding silently is how 'hidden' becomes 'I lost my messages'",
@@ -216,9 +223,6 @@ describe("threadAgeOut — the All tab", () => {
     vi.setSystemTime(NOW);
     setWebDesktop(true);
     const { container } = renderInbox(INBOX);
-
-    fireEvent.click(within(screen.getByRole("group", { name: "Filter conversations" }))
-      .getAllByRole("button").find((b) => (b.textContent ?? "").startsWith("Any status"))!);
 
     // Open the search field and look for the 200-day-old finished thread.
     fireEvent.click(screen.getByRole("button", { name: /search/i }));

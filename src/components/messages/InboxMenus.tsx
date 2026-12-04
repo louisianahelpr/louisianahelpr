@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { INBOX_TAB_LABEL, INBOX_TAB_ORDER, type InboxTab, type InboxView } from "@/lib/inboxDefault";
+import { INBOX_TAB_LABEL, UNFILTERED_INBOX_TAB, type InboxTab, type InboxView } from "@/lib/inboxDefault";
 
 /* The inbox's menus, out of ConversationList so it stays under its size
    baseline (src/test/componentSizeRatchet.test.ts). ConversationList owns
@@ -52,6 +52,20 @@ function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) 
   );
 }
 
+/* FTU-0457 (audit 12-03): the menus had an "Any status / Active" radio pair right under the All chip, two words for the
+   same everything. Now it is one switch, "Hired & working": on, the list keeps the conversations whose job someone is
+   hired on and still working; off, it is the chip's own list again. A checkbox, so a screen reader hears whether it is
+   on (the check is visual only). */
+function HiredWorkingItem({ inboxTab, onTab }: { inboxTab: InboxView; onTab: (key: InboxTab) => void }) {
+  const on = inboxTab === "active";
+  return (
+    <DropdownMenuItem role="menuitemcheckbox" aria-checked={on} onClick={() => onTab(on ? UNFILTERED_INBOX_TAB : "active")}>
+      <Check className={`w-4 h-4 mr-2 ${on ? "" : "invisible"}`} aria-hidden />
+      {wordInLang("msg.tab.hiredWorking", INBOX_TAB_LABEL.active)}
+    </DropdownMenuItem>
+  );
+}
+
 /* Hamburger — the OVERFLOW MENU, not the disclosure. It opens Select
    conversations / Pinned. The way back to a hidden thread is the Archived chip,
    which shows even on an empty inbox (FTU-0457).
@@ -64,16 +78,28 @@ function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) 
 export function InboxOptionsMenu({
   triggerClassName,
   iconClassName,
+  hiredWorking,
   ...items
-}: InboxViewItemsProps & { triggerClassName: string; iconClassName: string }) {
+}: InboxViewItemsProps & {
+  triggerClassName: string;
+  iconClassName: string;
+  /** The desktop row's Hired & working switch, since its "Any status · Active" strip is gone (FTU-0457). */
+  hiredWorking?: { inboxTab: InboxView; onTab: (key: InboxTab) => void };
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button aria-label={t("chat.listOptions")} className={triggerClassName}>
-          <Menu className={iconClassName} />
+          {/* The same corner dot as the phone's more menu, so a switch that hides threads is never silent. */}
+          <span className="relative inline-flex">
+            <Menu className={iconClassName} />
+            {hiredWorking?.inboxTab === "active" && <span aria-hidden data-inbox-filter-dot="" className="absolute -right-1 -top-1 h-2 w-2 rounded-full" style={{ background: "hsl(var(--bark))" }} />}
+          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {hiredWorking && <HiredWorkingItem {...hiredWorking} />}
+        {hiredWorking && <DropdownMenuSeparator />}
         <InboxViewItems {...items} />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -81,7 +107,7 @@ export function InboxOptionsMenu({
 }
 
 /* Q2231 (owner, 2026-10-19): the phone search row's ONE "more" menu —
-   Active / All, then the same views as the hamburger. Guard:
+   the Hired & working switch, then the same views as the hamburger. Guard:
    src/test/messagesTopBarGlobalRule.test.tsx. */
 export function MessagesMoreMenu({
   isDefaultFilter,
@@ -92,7 +118,7 @@ export function MessagesMoreMenu({
 }: InboxViewItemsProps & {
   /** On a non-default filter the trigger turns olive with a corner dot (audit 11-30 #95: no disc behind a header icon). */
   isDefaultFilter: boolean;
-  /** No Active / All on a section with no threads (as before Q2231). */
+  /** No Hired & working switch on a section with no threads (as before Q2231). */
   showTabs: boolean;
   inboxTab: InboxView;
   onTab: (key: InboxTab) => void;
@@ -114,13 +140,7 @@ export function MessagesMoreMenu({
         </RoundIconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {/* A radio pair, so a screen reader hears which one is on (the check is visual only). */}
-        {showTabs && INBOX_TAB_ORDER.map((key) => (
-          <DropdownMenuItem key={key} role="menuitemradio" aria-checked={inboxTab === key} onClick={() => onTab(key)}>
-            <Check className={`w-4 h-4 mr-2 ${inboxTab === key ? "" : "invisible"}`} aria-hidden />
-            {wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])}
-          </DropdownMenuItem>
-        ))}
+        {showTabs && <HiredWorkingItem inboxTab={inboxTab} onTab={onTab} />}
         {showTabs && <DropdownMenuSeparator />}
         <InboxViewItems {...items} />
       </DropdownMenuContent>

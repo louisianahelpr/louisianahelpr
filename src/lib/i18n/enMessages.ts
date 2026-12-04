@@ -31,7 +31,7 @@ export const enMessages = {
   "msg.nonePinned": "No pinned conversations. Pin one from its ⋯ menu, or swipe right on a phone.",
   // Area 08 M10 (design audit 11-18): the view is "Recently deleted", so its empty state no longer says "not deleted".
   "msg.noneHidden": "Nothing archived. Archive a conversation from its ⋯ menu, or swipe left on a phone. You can restore it any time.",
-  "msg.noneActive": "No conversations belong to a job that's still running. Finished ones are under Any status.",
+  "msg.noneActive": "No one is hired and working on a job in these conversations right now.",
   "msg.noneMatchView": "No conversations match this view.",
   "msg.showFinished": "Show finished ({n})",
   "msg.noneMatch": "No conversations match",
@@ -237,8 +237,8 @@ export const enMessages = {
   "msg.st.Expired": "Expired",
   "msg.st.Closed": "Closed",
   "msg.onlineNow": "Online now",
-  "msg.hiddenUnread1": "1 unread conversation is hidden by the Active filter. Show all",
-  "msg.hiddenUnreadN": "{n} unread conversations are hidden by the Active filter. Show all",
+  "msg.hiddenUnread1": "1 unread conversation is hidden by Hired & working. Show all",
+  "msg.hiddenUnreadN": "{n} unread conversations are hidden by Hired & working. Show all",
   "msg.selectCap": "You can select up to {n} conversations.",
   "msg.dc.openInJobs": "Open in Jobs",
   "msg.pin": "Pin",
@@ -255,6 +255,8 @@ export const enMessages = {
   "msg.offer.emptyAsk": "Ask anything before you accept.",
   // FTU-0457: it picks whole conversations, not single messages.
   "msg.selectConversations": "Select conversations",
+  // FTU-0457: the inbox menu's one switch, in place of the "Any status / Active" pair under the All chip.
+  "msg.tab.hiredWorking": "Hired & working",
 } as const;
 
 addEnglish(enMessages);

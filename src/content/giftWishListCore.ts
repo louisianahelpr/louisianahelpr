@@ -12,6 +12,8 @@ const WISH_CORE_EN = {
   /** Above the list's name on a shared list: the name is the sender's own words, never ours (security review #4). */
   sharedLead: "Someone shared their wish list with you",
   sharedFailed: "Couldn't load this list. Check your connection and try again.",
+  /** FTU-1034: a shared list is someone else's, so it never says "your list" while it loads. */
+  sharedLoading: "Loading the list…",
   /** The heart's label on a gift, now that it asks for whom. */
   saveForLabel: (name: string) => `Save ${name} for someone`,
   /** The heart icon's label with its count. */

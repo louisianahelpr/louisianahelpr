@@ -405,10 +405,20 @@ const giftGuidesEnglish = {
   /** A deal's end date, "2026-11-22" -> "Ends Nov 22". */
   dealEnds: (ymd: string) => `Ends ${new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`,
   newTab: "opens in a new tab",
+  /** FTU-0917: under the link the share menu shows when the phone will not copy it. */
+  pressToCopy: "Press and hold to copy",
   /** A pick photo's alt (Google search setup 11-23, image search). The photo is aria-hidden: the link already reads the name. */
   photoAlt: (name: string) => `${name} gift idea`,
   // Amazon Buy Now on a card (owner 11-21): the cart icon's spoken label.
   addToAmazonCart: (name: string) => `Add ${name} to your Amazon cart (opens in a new tab)`,
+  /** FTU-1519: the cart icon's hover title, so it never reads as our own cart. */
+  amazonCartTitle: "Add to your Amazon cart",
+  /** FTU-1519: shown once, the first time the Amazon cart icon is tapped. */
+  amazonCartHint: "Opens your Amazon cart in a new tab.",
+  /** V-515: under a monster-truck gift on the Monster Jam guide that is not the Monster Jam brand. */
+  notMonsterJam: "Monster-truck style, not Monster Jam brand",
+  /** FTU-1520: a "shop similar" panel that did not load. */
+  dupeFailed: "Couldn't load. Tap to try again.",
   onStore: (store: string) => `On ${store}`,
   /** A ShopMy collection link opens a page of many products, not this one (design audit r2 #3/#9): the row says so. */
   collectionOnShopMy: "Collection on ShopMy",
@@ -522,7 +532,7 @@ const giftGuidesEnglish = {
   priceSection: {
     /** Owner 2026-11-23 (pop-up "Under 10"): the first section of Her, Him and Kids. */
     "stocking-stuffers": "Stocking stuffers under $10",
-    "under-25": "Under $25",
+    "under-25": "$10–$25",
     "25-to-50": "$25–$50",
     "50-to-75": "$50–$75",
     "75-to-100": "$75–$100",

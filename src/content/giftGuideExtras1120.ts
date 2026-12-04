@@ -89,6 +89,7 @@ export const EXTRAS_WORDS = {
   finderBudget: "Your budget",
   quizInto: "What are they into?",
   quizStepOf: (n: number, of: number) => `Step ${n} of ${of}`,
+  quizStep: (n: number) => `Step ${n}`,
   quizBack: "Back",
   quizLoading: "Finding gifts…",
   quizResults: (forWords: string) => `Our picks for ${forWords}`,

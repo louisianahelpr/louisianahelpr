@@ -958,7 +958,7 @@ describe("gift guides: design audit round 2 UI fixes", () => {
     const menu = container.querySelector("[data-gift-share-menu]")!;
     expect(share.getAttribute("aria-expanded")).toBe("true");
     // jsdom has no navigator.share: no third item.
-    expect([...menu.querySelectorAll("[role=menuitem]")].map((x) => x.textContent)).toEqual(["Copy link", "Text this guide", "Facebook", "Pinterest"]);
+    expect([...menu.querySelectorAll("[role=menuitem]")].map((x) => x.textContent)).toEqual(["Copy link", "Text this guide", "Facebook (opens in a new tab)", "Pinterest (opens in a new tab)"]); // FTU-0917 (Q5-130)
     const text = menu.querySelector("a[data-gift-text]")!;
     expect(text.getAttribute("href")).toMatch(/^sms:[?&]body=.*https%3A%2F%2Fwww\.louisianahelpr\.com%2Fgift-guides%2Fher$/);
     fireEvent.click(menu.querySelector("[data-gift-copy-link]")!);
@@ -975,7 +975,7 @@ describe("gift guides: design audit round 2 UI fixes", () => {
       const land = renderAt("/gift-guides").container;
       fireEvent.click(screen.getByRole("button", { name: "Share" }));
       const items = [...land.querySelectorAll("[data-gift-share-menu] [role=menuitem]")];
-      expect(items.map((x) => x.textContent)).toEqual(["Copy link", "Text these guides", "Facebook", "Pinterest", "More ways to share"]);
+      expect(items.map((x) => x.textContent)).toEqual(["Copy link", "Text these guides", "Facebook (opens in a new tab)", "Pinterest (opens in a new tab)", "More ways to share"]); // FTU-0917 (Q5-130)
       fireEvent.click(items[4]);
       expect(native).toHaveBeenCalledWith({ title: "Holiday gift guides", url: "https://www.louisianahelpr.com/gift-guides" });
     } finally {

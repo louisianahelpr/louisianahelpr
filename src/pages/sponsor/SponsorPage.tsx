@@ -187,7 +187,6 @@ export default function SponsorPage() {
         <Hero greetingBrand={state.greetingBrand} />
         <TrustStrip />
         <div className="lh25-main">
-          <About />
           <Founder photoUrl={photoUrl} />
           <HowItWorks />
           <Lineup />
@@ -198,6 +197,8 @@ export default function SponsorPage() {
           <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
           <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />
+          {/* V-593 (audit 12-3): "What is Louisiana Helpr?" and its outbound buttons sit after the sign-up, not before it. */}
+          <About />
           <Faq />
         </div>
         <FinalCta />

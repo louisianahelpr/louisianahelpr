@@ -194,7 +194,7 @@ describe("their Santa sees the list in place", () => {
     expect(api.get).toHaveBeenCalledWith("bbbbbbbbbbbb");
     expect(c.querySelector("[data-santa-their-list]")!.textContent).toContain("Fly rod");
     expect([...c.querySelectorAll<HTMLAnchorElement>("[data-santa-their-list] [data-gift-out]")].map((x) => x.href)).toContain(OURS);
-    expect(c.querySelector("[data-santa-their-list] [data-gift-shared-any-soon]")?.textContent).toBe("Link coming soon");
+    expect(c.querySelector("[data-santa-their-list] [data-gift-shared-any-soon]")?.textContent).toBe("No shop link yet. Find it at any store."); // FTU-1033 (Q5-130)
   });
 
   it("an older single wish list keeps only its link (nothing in place)", async () => {

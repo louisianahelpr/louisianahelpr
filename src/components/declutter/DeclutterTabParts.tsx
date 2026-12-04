@@ -70,7 +70,7 @@ export function NoSellerOffers() {
  * Paid orders on one side (slice 4: book the pickup, hand over, porch photos,
  * no-shows, problems, payout, reviews): Purchases on Buying, the paid sales on Selling.
  */
-export function PaidOrders({ side, views, show: showProp, scope, ended = false, handOverOnly = false, title }: {
+export function PaidOrders({ side, views, show: showProp, scope, ended = false, handOverOnly = false, title, quietWhenEmpty = false }: {
   side: "buyer" | "seller"; views?: Map<string, BuyerOrderView>; show?: (orderId: string) => boolean;
   /** Deep audit 11-22 #50: the "To hand over" chip: only the sales its count counts (salesToHandOverIds), no fold. */
   handOverOnly?: boolean;
@@ -80,6 +80,8 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   scope?: (orderId: string) => boolean;
   /** Q2630: drawn inside Buying's Ended section, under its heading: no heading or empty card of its own. */
   ended?: boolean;
+  /** FTU-0844 / FTU-1185: Selling's whole tab leaves out the empty "Nothing sold yet" card (the To hand over chip keeps it). */
+  quietWhenEmpty?: boolean;
 }) {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   const lines = (cart.data ?? []).filter((l) => l.my_side === side && (!scope || !l.order_id || scope(l.order_id)));
@@ -104,7 +106,7 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   // Buying's tracker says "Nothing bought yet." once for the whole tab, and a chip shows only its own orders.
   if (views && !lines.some((l) => l.status === "paid" && l.order_id && (!show || show(l.order_id) || l.order_id === linked))) return null;
   if (!lines.some((l) => l.status === "paid" && l.order_id)) {
-    if (ended) return null;
+    if (ended || quietWhenEmpty) return null;
     const buyer = side === "buyer";
     // Q2629 (audit 1102c R4): a sale waiting for the buyer to pay (SalesWaiting, right above) read "Sold, waiting for the
     // buyer to pay" over "Nothing sold yet". While one waits, the empty card is left out.

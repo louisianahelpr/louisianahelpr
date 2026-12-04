@@ -452,4 +452,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.loc.savedNear": "Millas desde donde guardó esta búsqueda",
   "decl.loc.needPlace": "Agregue su código postal en su perfil o use su ubicación para ver artículos a menos de {miles} mi.",
   "decl.loc.needPlaceGuest": "Use su ubicación para ver artículos a menos de {miles} mi.",
+  "decl.mv.sellerTools": "Herramientas para vender",
+  "decl.mv.sellerToolsSub": "Oferta de la tienda, modo ausente, intercambios y un amigo que vende por usted",
 };

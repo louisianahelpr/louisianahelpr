@@ -113,7 +113,7 @@ describe("Declutter top 5 #2: Selling home", () => {
     const at = (s: string) => { const i = dash.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
     const chips = at("<StatusChips");
     expect(at("<SellingTodo")).toBeLessThan(chips);
-    for (const below of ["<SellingWeek />", "<ShopSaleCard userId={userId} />", "<AwayCard userId={userId} />"]) {
+    for (const below of ["<SellingWeek />", "<ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />", "<AwayCard userId={userId} />"]) {
       expect(at(below), below).toBeGreaterThan(at("{!soldFirst && sold}"));
     }
   });

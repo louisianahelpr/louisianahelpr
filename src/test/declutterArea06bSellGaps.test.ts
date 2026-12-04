@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && isSeller && forSale && ( | {it.current_price_cents > 0 && forSale && (
  * @mutate src/components/declutter/DeclutterItemView.tsx | {forSale && !(isSeller && it.status === "live") && ( | {forSale && (
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <Button type="button" size="sm" className="rounded-full" data-manage-listing="" | <Button type="button" variant="outline" size="sm" className="rounded-full" data-manage-listing=""
- * @mutate src/components/declutter/DeclutterMineViews.tsx | quietWhenEmpty={!pricedLive} |
+ * @mutate src/components/declutter/DeclutterMineViews.tsx | quietWhenEmpty={!pricedLive \|\| only === null} |
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |   if ((only \|\| quietWhenEmpty) && mine.length === 0) return null; |   if (only && mine.length === 0) return null;
  * @mutate src/lib/i18n/enListingParts.ts | anyone with an open offer is told it's gone. | anyone with an open offer is told nothing was charged.
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | <label htmlFor={`${idPrefix}-keep-up-switch`} className="min-w-0 flex-1" data-keep-up-label=""> | <label className="min-w-0 flex-1" data-keep-up-label="">
@@ -87,7 +87,8 @@ describe("area 06b: Declutter selling gaps", () => {
   it("L3: Selling's offers section is quiet when empty while nothing priced is up", () => {
     const mine = code(FILES.mine);
     expect(mine).toMatch(/const pricedLive = \(mine\.data \?\? \[\]\)\.some\(\(i\) => i\.status === "live" && i\.current_price_cents > 0\);/);
-    expect(mine).toContain('<OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive} />');
+    // FTU-1185 (fix queue 1203 Q4-47): and quiet on the whole tab; the To answer chip keeps the empty card.
+    expect(mine).toContain('<OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive || only === null} />');
     expect(code(FILES.offers)).toContain("if ((only || quietWhenEmpty) && mine.length === 0) return null;");
   });
 

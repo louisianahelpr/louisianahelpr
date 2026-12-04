@@ -546,6 +546,7 @@ export const enListingParts = {
   "lp.sr.dropsStartsAs": "Price drops start as",
   "lp.sr.freeStartsAs": "Make it free starts as",
   "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn't save. Save it again above.",
+  "lp.ed.waysFailed": "We couldn't load how buyers can get it. Try again before you save.",
 } as const;
 
 addEnglish(enListingParts);

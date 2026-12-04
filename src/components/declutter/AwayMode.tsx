@@ -12,7 +12,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plane } from "lucide-react";
-import { fetchMyAway, fetchSellerAwayUntil } from "@/lib/declutter/api";
+import { Link } from "react-router-dom";
+import { fetchMyAway, fetchMyCart, fetchSellerAwayUntil } from "@/lib/declutter/api";
 import { calendarDayWords, comeBack, dateInDays, goAway } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { SHOP_TOOL_MIN, ShopToolBones } from "./ShopSaleCard";
+import { useSalesToHandOver } from "./useSalesToHandOver";
 import "@/lib/i18n/enDeclTop5";
 import { getLang, t } from "@/lib/i18n/language";
 
@@ -66,6 +68,11 @@ export function AwayCard({ userId }: { userId: string }) {
 function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [days, setDays] = useState<number>(7);
   const backOn = dateInDays(days);
+  // DEC-349: away mode pauses listings, not sales already made. A paid sale still to hand over, or a buyer still paying,
+  // is said here before the seller confirms, with a way to the sales (the cart's own read and key: no new request).
+  const handOver = useSalesToHandOver() ?? 0;
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
+  const paying = (cart.data ?? []).filter((l) => l.my_side === "seller" && l.status === "in_cart").length;
   const go = useMutation({
     mutationFn: () => goAway(backOn),
     onSuccess: () => { toast(t("dt5.away.paused")); onDone(); onClose(); },
@@ -76,6 +83,15 @@ function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => v
       onConfirm={() => go.mutate()} onClose={onClose} testId="declutter-go-away">
       <span className="block space-y-3">
         <span className="block">{t("dt5.away.sheetBody")}</span>
+        {(handOver > 0 || paying > 0) && (
+          <span className="block space-y-1 rounded-xl px-3 py-2 font-semibold" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-away-sales-warn="">
+            {handOver > 0 && <span className="block">{handOver === 1 ? t("dt5.away.warnHandover1") : t("dt5.away.warnHandoverN", { n: handOver })}</span>}
+            {paying > 0 && <span className="block">{paying === 1 ? t("dt5.away.warnPaying1") : t("dt5.away.warnPayingN", { n: paying })}</span>}
+            <Link to={handOver > 0 ? "/declutter?tab=selling&status=sold" : "/declutter?tab=selling&status=waiting"} onClick={onClose} className="block underline underline-offset-2" data-away-sales-link="">
+              {handOver > 0 ? t("dt5.away.warnLinkHandover") : t("dt5.away.warnLinkPaying")}
+            </Link>
+          </span>
+        )}
         <span role="group" aria-label={t("dt5.away.sheetTitle")} className="flex flex-wrap gap-2">
           {AWAY_CHOICES.map((d) => (
             <ToggleChip key={d} pressed={days === d} onClick={() => setDays(d)} data-away-days={d}>{awayChoiceWords(d)}</ToggleChip>

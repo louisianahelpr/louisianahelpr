@@ -422,11 +422,16 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     expect(await screen.findByText("Nothing waiting to be paid right now")).toBeInTheDocument();
   });
 
-  it("empty 'Offers on your items' and 'Sold: pickup and payout' are designed empty states", async () => {
+  // FTU-1185 (fix queue 1203 Q4-47): the whole tab leaves both empty cards out; each chip still shows its designed one.
+  it("the whole tab draws no empty 'Offers on your items' or 'Sold: pickup and payout' card; the To answer and To hand over chips say they are empty", async () => {
     at("/declutter?tab=selling");
-    const offers = await screen.findByRole("region", { name: "Offers on your items" });
-    expect(offers.querySelector("[data-seller-empty]")).not.toBeNull();
-    expect(within(offers).getByText("No offers yet")).toBeInTheDocument();
+    await screen.findByRole("heading", { name: /^Your listings/ });
+    expect(screen.queryByRole("region", { name: "Offers on your items" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Sold: pickup and payout" })).toBeNull();
+    // The To answer chip says it in words of its own ("Nothing to answer right now.").
+    fireEvent.click(screen.getByRole("button", { name: /^To answer/ }));
+    expect(await screen.findByText("Nothing to answer right now.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^To hand over/ }));
     const sold = await screen.findByRole("region", { name: "Sold: pickup and payout" });
     expect(sold.querySelector("[data-seller-empty]")).not.toBeNull();
     expect(within(sold).getByText("Nothing sold yet")).toBeInTheDocument();
@@ -510,7 +515,9 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
       checkout_by: new Date(Date.now() + 3_600_000).toISOString(), order_id: null, order_status: null, handover: "porch", premium_cents: 0, total_cents: 4000 }];
     at("/declutter?tab=selling");
     expect(await screen.findByText(/Waiting for the buyer to pay/)).toBeInTheDocument();
-    await screen.findByRole("region", { name: "Offers on your items" });
+    // FTU-1185: the whole tab never draws the empty card now, so the To hand over chip (which does) is the check.
+    fireEvent.click(screen.getByRole("button", { name: /^To hand over/ }));
+    await screen.findByRole("button", { name: /^To hand over/, pressed: true });
     expect(screen.queryByText("Nothing sold yet")).toBeNull();
   });
 
@@ -520,6 +527,9 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   // @mutate src/components/declutter/DeclutterMineViews.tsx | ((todo?.salesOpen ?? 0) + (todo?.salesDelivering ?? 0) > 0 | ((todo?.salesOpen ?? 0) > 0
   it("AUD31-4: a sale to hand over sits above the offers and the listings; with none, the sold group stays below", async () => {
     state.mine = [ITEM];
+    // FTU-1185 (fix queue 1203 Q4-47): the whole tab draws the offers section only while there is an offer, so one waits.
+    state.offers = [{ offer_id: "of1", item_id: "i1", item_title: "Oak rocking chair", my_side: "seller", amount_cents: 3500, awaiting: "seller", status: "open",
+      respond_by: new Date(Date.now() + 47 * 3_600_000).toISOString(), counter_count: 0, current_price_cents: 4000, floor_price_cents: 2500, updated_at: "2026-10-28" }];
     state.cart = [{ line_id: "l-o1", item_id: "i-o1", item_title: "Sale o1", my_side: "seller", seller_id: "u1", price_cents: 3000, status: "paid",
       checkout_by: "2026-10-27T12:00:00Z", order_id: "o1", order_status: "paid", handover: "seller_delivery", premium_cents: 0, total_cents: 3000 }];
     const first = at("/declutter?tab=selling");
@@ -543,10 +553,16 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     const offersD = await screen.findByRole("region", { name: "Offers on your items" });
     expect(soldD.compareDocumentPosition(offersD) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     helpr.unmount();
-    state.cart = [];
-    at("/declutter?tab=selling");
-    const sold2 = await screen.findByRole("region", { name: /^Sold: pickup and payout/ });
-    const offers2 = screen.getByRole("region", { name: "Offers on your items" });
+    // With no sale to hand over the sold group stays below the offers: a finished sale (handed over) is the sold group.
+    state.cart = [{ line_id: "l-h1", item_id: "i-h1", item_title: "Sale h1", my_side: "seller", seller_id: "u1", price_cents: 3000, status: "paid",
+      checkout_by: "2026-10-27T12:00:00Z", order_id: "h1", order_status: "handed_over", handover: "porch", premium_cents: 0, total_cents: 3000 }];
+    const last = at("/declutter?tab=selling");
+    const sold2 = await waitFor(() => {
+      const el = last.container.querySelector("[data-paid-order='h1']");
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    const offers2 = await screen.findByRole("region", { name: "Offers on your items" });
     expect(sold2.compareDocumentPosition(offers2) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
@@ -573,6 +589,9 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     const tools = await screen.findByRole("region", { name: "Tools" });
     expect(within(tools).getByRole("heading", { name: "Tools" })).toBeInTheDocument();
     expect(within(tools).getByRole("link", { name: /Declutter settings/ })).toBeInTheDocument();
+    // FTU-1774 (fix queue 1203 Q4-47): one listing in, they sit behind the group's "Seller tools" row, opened in place.
+    expect(tools.querySelector("[data-shop-tools]")).toBeNull();
+    fireEvent.click(within(tools).getByRole("button", { name: /Seller tools/ }));
     // Shop sale and Away sit in the group (their own cards are tested in sellingHome / awayMode tests).
     expect(tools.querySelector("[data-shop-tools]")).not.toBeNull();
     expect(container.querySelectorAll("[data-shop-tools]")).toHaveLength(1);
@@ -589,7 +608,8 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     expect(screen.queryByRole("region", { name: "Your delivery" })).toBeNull();
     expect(container.querySelectorAll("[data-bundle-card], [data-seller-delivery-card], [data-pickup-times-card]")).toHaveLength(0);
     // After every list: nothing of the lists follows the row.
-    for (const name of ["Your listings", "Offers on your items", "Sold: pickup and payout", "More ways to sell"]) {
+    // FTU-1185 (fix queue 1203 Q4-47): the empty offers and sold cards are not on the whole tab any more.
+    for (const name of ["Your listings", "More ways to sell"]) {
       const list = screen.getByRole("region", { name });
       expect(list.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -1022,7 +1042,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
   // Deep audit 11-22 #50: "Pickups to do · 3" opened 5+ cards (a Helpr delivery, finished sales); "To answer · 2" was
   // headed "Sold: pickup and payout · 3 to hand over"; "All · 25" summed unlike things. Every chip now opens exactly
   // the cards it counts, headed after the chip, and All has no number.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx |     <PaidOrders side="seller" handOverOnly={only === "sold"} /> |     <PaidOrders side="seller" />
+  // @mutate src/components/declutter/DeclutterMineViews.tsx |     <PaidOrders side="seller" handOverOnly={only === "sold"} quietWhenEmpty={only === null} /> |     <PaidOrders side="seller" quietWhenEmpty={only === null} />
   // @mutate src/components/declutter/DeclutterTabParts.tsx |   const show = handOverOnly ? (id: string) => handOverIds.has(id) : showProp; |   const show = showProp;
   // @mutate src/components/declutter/DeclutterMineViews.tsx | show={(id) => reports.has(id)} title={t("dsl.reportsTitle")} /> | show={(id) => reports.has(id)} />
   // @mutate src/components/declutter/DeclutterMineViews.tsx |         {t("decl.mv.all")}\n |         {t("decl.mv.all")} · 9\n
@@ -1246,7 +1266,6 @@ describe("Selling's search finds the seller's own listings in place (owner 11-13
     await waitFor(() => expect(container.querySelector("[data-paid-order='o1']")).not.toBeNull());
     const before = ["[data-status-chips]", "[data-paid-order='o1']", "[data-sell-more]"].filter((q) => container.querySelector(q));
     expect(before.length).toBe(3);
-    expect(screen.getByRole("region", { name: "Offers on your items" })).toBeInTheDocument();
     fireEvent.change(field(), { target: { value: "rug" } });
     expect(rows()).toEqual(["Rug"]);
     for (const q of ["[data-status-chips]", "[data-paid-order]", "[data-sell-more]", "[data-shop-tools]"]) expect(container.querySelector(q), q).toBeNull();

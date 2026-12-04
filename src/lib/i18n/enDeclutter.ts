@@ -323,6 +323,8 @@ export const enDeclutter = {
   "decl.mk.seller": "Seller's spot · public place",
   "decl.meetWhere": "Where you'll meet",
   "decl.card.onHold": "On hold",
+  "decl.mv.sellerTools": "Seller tools",
+  "decl.mv.sellerToolsSub": "Shop sale, away mode, trades, and a friend who sells for you",
 } as const;
 
 addEnglish(enDeclutter);

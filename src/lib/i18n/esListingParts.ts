@@ -539,4 +539,5 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.dropsStartsAs": "Las bajadas de precio empiezan así",
   "lp.sr.freeStartsAs": "Hacerlo gratis empieza así",
   "lp.mv.nameNotSaved": "Sus artículos están publicados, pero el nombre de la venta no se guardó. Guárdelo otra vez arriba.",
+  "lp.ed.waysFailed": "No pudimos cargar cómo los compradores pueden recibirlo. Intente de nuevo antes de guardar.",
 };

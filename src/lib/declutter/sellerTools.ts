@@ -188,6 +188,36 @@ export async function bulkDiscount(itemIds: string[], percent: number): Promise<
   return res.data as number;
 }
 
+/** DEC-356: why declutter_bulk_discount left a ticked listing's price alone (its own rules, 20261120015456). */
+export type BulkSkipWhy = "free" | "under_2" | "at_lowest";
+
+/**
+ * DEC-356: the ticked listings whose price did not move, and why: free, under $2, or already at the lowest price the
+ * seller set (a cut would go under it). `after` is each listing's price read back once the call answered.
+ */
+export function bulkDiscountSkips(chosen: readonly { id: string; current_price_cents: number }[], after: ReadonlyMap<string, number>): { id: string; why: BulkSkipWhy }[] {
+  const out: { id: string; why: BulkSkipWhy }[] = [];
+  for (const i of chosen) {
+    const now = after.get(i.id);
+    if (now !== undefined && now < i.current_price_cents) continue;
+    out.push({ id: i.id, why: i.current_price_cents <= 0 ? "free" : i.current_price_cents < 200 ? "under_2" : "at_lowest" });
+  }
+  return out;
+}
+
+/**
+ * DEC-356: bulk % off that says which listings it skipped. The server returns only how many changed, so the prices are
+ * read back (one read) and compared. If that read fails, the count alone comes back (nothing marked skipped).
+ */
+export async function bulkDiscountWithSkips(chosen: readonly { id: string; current_price_cents: number }[], percent: number): Promise<{ changed: number; skipped: { id: string; why: BulkSkipWhy }[] }> {
+  const changed = await bulkDiscount(chosen.map((i) => i.id), percent);
+  if (changed >= chosen.length) return { changed, skipped: [] };
+  const res = await supabase.from("declutter_items").select("id, current_price_cents").in("id", chosen.map((i) => i.id));
+  if (res.error || !res.data) return { changed, skipped: [] };
+  const after = new Map((res.data as { id: string; current_price_cents: number }[]).map((r) => [r.id, r.current_price_cents]));
+  return { changed, skipped: bulkDiscountSkips(chosen, after) };
+}
+
 /** #5 Away mode (20261120015456): the seller's own away row, or null. */
 export async function fetchMyAway(sellerId: string): Promise<{ back_on: string } | null> {
   const res = await supabase.from("declutter_seller_away").select("back_on").eq("seller_id", sellerId).maybeSingle();

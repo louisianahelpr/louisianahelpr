@@ -412,13 +412,16 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
             </>}
           </div>
         }
-        settings={<>
-          {/* Audit 11-10 F399: "Let a friend sell for you" is a promo until used, so it waits under the to-dos. */}
+        promos={<>
+          {/* Audit 11-10 F399: "Let a friend sell for you" is a promo until used, so it waits under the to-dos. FTU-0844:
+              it and Deliver for pay wait for a first listing (SellingDash), so a newcomer sees Sell an item first. */}
           <ManagerPanelGate only="setup" />
+          <DeliverEntry />
+        </>}
+        settings={<>
           {/* Owner 2026-10-30: the seller's settings moved to /declutter/settings, behind the gear that ends the tabs row
               (Jobs' pattern). This one row keeps them findable from where they used to be, under the lists. */}
           <SellingSettingsEntry />
-          <DeliverEntry />
         </>}
       /></Suspense>
     </div>

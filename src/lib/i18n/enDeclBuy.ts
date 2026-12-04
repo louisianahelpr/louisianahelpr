@@ -449,6 +449,7 @@ export const enDeclBuy = {
   "dbk.noOwnTimesHelpr": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the Helpr to agree on a new time.",
   "dbk.noOwnTimesHelprBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the Helpr to agree on a new time.",
   "dbuy.cancelled.nothing": "Nothing to pick up.",
+  "dbuy.nx.doorChosenHome": "Pickup {chosen} · seller's home",
 } as const;
 
 addEnglish(enDeclBuy);

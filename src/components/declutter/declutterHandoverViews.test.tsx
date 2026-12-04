@@ -965,7 +965,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // the seller-delivers and meetup cases below.
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | : you(t("dsl.nx.putOutOne")); | : info(t("dsl.nx.putOutOne"));
   // Audit 1110 F405: a booked door pickup names the booking's own time even with no order times read, so the line is
-  // "Next: have it ready at the door · Pickup <time>" / "Pickup <time> · at the door".
+  // "Next: have it ready at the door · Pickup <time>" / "Pickup <time> · seller's home".
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : | ? info(`${t("dsl.nx.readyAtDoor")} · Pickup ${chosen}`) :
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | { who: "you", text: t("dsl.nx.deliverBelow") } | { who: "info", text: "Booked. The delivery time is below." }
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | waiting("dsl.nx.waitBookMeet") | them(`${paid} The buyer books a time to meet.`)
@@ -1023,9 +1023,9 @@ describe("Declutter slice 4: paid-order cards", () => {
           const lines = [...container.querySelectorAll("[data-pickup-status] p")].map((p) => p.textContent ?? "");
           expect(lines.length).toBeGreaterThan(0);
           for (const t of lines) {
-            // A3-19 (lead 11-01, after 10-28) names the booked time as "Pickup <time> · at the door" / "<step> · Pickup
+            // A3-19 (lead 11-01, after 10-28) names the booked time as "Pickup <time> · seller's home" / "<step> · Pickup
             // <time>" on purpose; audit 1110 F405 names a door booking's own time too. That one line is the exception.
-            if (/ · Pickup |^Pickup .* · at the door$/.test(t)) continue;
+            if (/ · Pickup |^Pickup .* · seller's home$/.test(t)) continue;
             expect(t, `${handover}/${side}/step ${at}`).not.toMatch(/ · /);
             // A next-step line (owner 11-01) is "Next: <step>", a step and not a sentence; every other line is one.
             expect(t, `${handover}/${side}/step ${at}`).toMatch(/^Next: [a-z]|[.!?]$/);
@@ -1284,7 +1284,7 @@ describe("#6: a free claim never reads like a paid order", () => {
           // Wait for the booking read: a booked door pickup moves to its second step.
           // Polish audit 11-27 #12 (date once): the seller's Next line no longer repeats the booked time the booking
           // panel's "Pickup:" line says right below it.
-          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · at the door/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
+          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · seller's home/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
           if (at !== null && handover === "pickup_home" && side === "seller") expect(card.textContent).not.toMatch(/ready at the door · Pickup /);
           const name = side === "buyer" ? "I got it" : "Picked up";
           // BUY-17: a porch buyer's "I got it" waits for the porch photo (none here), so it is greyed out, never opened.

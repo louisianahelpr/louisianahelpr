@@ -566,4 +566,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.noOwnTimesHelprBy": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador ({by}). Agregue horarios o escríbale al Helpr para acordar otra hora.",
   "dbuy.cancelled.nothing": "No hay nada que recoger.",
   "dbuy.step.Checking it": "Revisándolo",
+  "dbuy.nx.doorChosenHome": "Recogida {chosen} · casa del vendedor",
 };

@@ -24,20 +24,20 @@ import ShopDigitalFiles from "@/components/shops/ShopDigitalFiles";
 import { publishBlockers } from "@/components/shops/ShopItemEditor";
 
 describe("S2-005 a waiting download file is shown and named", () => {
-  it("lists the waiting file as Still checking with Try again and Remove", async () => {
+  it("lists the waiting file as Not checked yet with Check it and Remove (SHO-379)", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><ShopDigitalFiles itemId="i1" /></QueryClientProvider>);
     expect(await screen.findByText("cut-off.zip")).toBeTruthy();
-    expect(screen.getByTestId("shop-digital-file-waiting").textContent).toBe("Still checking");
+    expect(screen.getByTestId("shop-digital-file-waiting").textContent).toBe("Not checked yet");
     expect(screen.getByRole("button", { name: "Remove cut-off.zip" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Try cut-off.zip again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check cut-off.zip" }));
     await waitFor(() => expect(confirmDigitalFile).toHaveBeenCalledWith("f2"));
   });
 
   it("Publish names a waiting file instead of passing it", () => {
     const base = { photos: 3, title: "Pattern", price: "5", unticked: 0, cottageNeedsTick: false, cottageUnknown: false };
     expect(publishBlockers({ ...base, digitalFiles: 1, digitalWaiting: 1 }))
-      .toEqual(["A file is still checking. Try again or remove it below."]);
+      .toEqual(["A file isn't checked yet. Tap Check it or remove it below."]);
     expect(publishBlockers({ ...base, digitalFiles: 0, digitalWaiting: 0 })).toEqual(["Add 1 to 5 files for buyers to download."]);
     expect(publishBlockers({ ...base, digitalFiles: 2, digitalWaiting: 0 })).toEqual([]);
   });

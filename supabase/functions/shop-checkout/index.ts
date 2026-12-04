@@ -934,7 +934,7 @@ async function buyDigital(body: Record<string, unknown>, user: { id: string; ema
       client_reference_id: o.id,
       metadata: meta,
       payment_intent_data: { metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}` },
-      custom_text: { submit: { message: "Your download is ready in Shops > My orders as soon as the payment goes through." } },
+      custom_text: { submit: { message: "Your download is ready in Shops > Orders as soon as the payment goes through." } },
       payment_method_options: threeDSecureOptions(chargedCents),
       expires_at: Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S,
       success_url: buildRedirectUrl("/shops/orders?bought=1", false),

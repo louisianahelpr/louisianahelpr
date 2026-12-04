@@ -61,7 +61,8 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
       <h4 id="item-digital-files" className="text-ds-13 font-medium">Files buyers download (1 to {DIGITAL_MAX_FILES})</h4>
       <p className="text-ds-11 text-muted-foreground">
         PDF, ZIP, PNG or JPG, up to 100 MB each. Buyers can download them as soon as they pay, for as long as they have
-        an account. Your photos above are the preview; the files stay private.
+        an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale,
+        unless the buyer reports a problem with the file.
       </p>
       {files.isError && (
         <div role="alert" className="space-y-1">
@@ -85,9 +86,9 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
                 </>
               ) : (
                 <>
-                  <span className="text-ds-11 text-muted-foreground" data-testid="shop-digital-file-waiting">Still checking</span>
-                  <Button type="button" size="sm" variant="ghost" disabled={busy} aria-label={`Try ${f.file_name} again`} onClick={() => retry.mutate(f.id)}>
-                    Try again
+                  <span className="text-ds-11 text-muted-foreground" data-testid="shop-digital-file-waiting">Not checked yet</span>
+                  <Button type="button" size="sm" variant="ghost" disabled={busy} aria-label={`Check ${f.file_name}`} onClick={() => retry.mutate(f.id)}>
+                    Check it
                   </Button>
                 </>
               )}
@@ -116,6 +117,12 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
             {add.isPending ? "Uploading…" : "Add a file"}
           </span>
         </label>
+      )}
+      {/* SHO-379: a 100 MB upload on a phone takes a while; say which file and to keep the page open. */}
+      {add.isPending && add.variables && (
+        <p role="status" className="text-ds-11 text-muted-foreground" data-testid="shop-digital-uploading">
+          Uploading {add.variables.name}… keep this page open.
+        </p>
       )}
     </section>
   );

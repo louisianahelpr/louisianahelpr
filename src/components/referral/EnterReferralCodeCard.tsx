@@ -6,6 +6,10 @@ import { Label } from "@/components/ui/label";
 import { report } from "@/lib/errorLogger";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { clearPendingReferral, readPendingReferral } from "@/lib/pendingReferral";
+import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+// FTU-0115 (12-03): the card's words in English and Spanish (registers referral.* with t()).
+import "@/lib/i18n/enReferral";
 
 /**
  * "Referral code" card for 7 days after joining (owner 2026-10-25; titled just "Referral code").
@@ -17,14 +21,15 @@ import { clearPendingReferral, readPendingReferral } from "@/lib/pendingReferral
  */
 const REFERRAL_CLAIM_DAYS = 7;
 
-const ANSWERS: Record<string, string> = {
-  recorded: "Done. You each get $5 once you have both finished a job or a Declutter sale or purchase.",
-  no_such_code: "We couldn't find that code. Check it with your friend and try again.",
-  own_code: "That's your own code. Share it with friends instead.",
-  already_referred: "Your account already has a referral code.",
-  too_late: `Codes can be added within ${REFERRAL_CLAIM_DAYS} days of joining.`,
-  invalid: "Enter the code your friend shared.",
-  failed: "That didn't go through. Check your connection and try again.",
+/** The server's answers (claim_my_referral_code), each with its words in enReferral.ts / esReferral.ts (FTU-0115). */
+const ANSWERS: Record<string, MsgKey> = {
+  recorded: "referral.recorded",
+  no_such_code: "referral.no_such_code",
+  own_code: "referral.own_code",
+  already_referred: "referral.already_referred",
+  too_late: "referral.too_late",
+  invalid: "referral.invalid",
+  failed: "referral.failed",
 };
 
 /** The days left to add a code, or 0 when the window has passed. */
@@ -35,6 +40,8 @@ export function referralClaimDaysLeft(createdAt: string | null | undefined, now 
 }
 
 export function EnterReferralCodeCard() {
+  const { t } = useLanguage();
+  const answerText = (a: string) => t(ANSWERS[a], { n: REFERRAL_CLAIM_DAYS });
   // When the account was created, from the signed-in session (no extra read).
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   useEffect(() => {
@@ -58,7 +65,7 @@ export function EnterReferralCodeCard() {
   }, [answer]);
 
   if (daysLeft === 0 || answer === "recorded" || answer === "already_referred") {
-    return answer ? <p className="text-ds-13 text-muted-foreground" data-testid="referral-claim-answer">{ANSWERS[answer]}</p> : null;
+    return answer ? <p className="text-ds-13 text-muted-foreground" data-testid="referral-claim-answer">{answerText(answer)}</p> : null;
   }
 
   const submit = async () => {
@@ -88,26 +95,26 @@ export function EnterReferralCodeCard() {
   return (
     <div className="rounded-[20px] liquid-glass p-card space-y-3" data-testid="enter-referral-code-card">
       <Label htmlFor="claimReferralCode" className="text-ds-15 font-semibold text-foreground">
-        Referral code
+        {t("referral.title")}
       </Label>
       <p className="text-ds-13 text-muted-foreground">
-        Add it in the next {daysLeft} {daysLeft === 1 ? "day" : "days"} and you each get $5 once you have both finished a job or a Declutter sale or purchase.
+        {t(daysLeft === 1 ? "referral.lineOne" : "referral.lineMany", { n: daysLeft })}
       </p>
       <div className="flex gap-2">
         <Input
           id="claimReferralCode"
           value={code}
           onChange={(e) => setCode(e.target.value.trim().toUpperCase())}
-          placeholder="e.g. FUHNW3"
+          placeholder={t("referral.placeholder")}
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
         />
         <Button type="button" onClick={submit} disabled={busy || !code}>
-          {busy ? "Adding…" : "Add"}
+          {busy ? t("referral.adding") : t("referral.add")}
         </Button>
       </div>
-      {(refusal ?? answer) && <p className="text-ds-12 text-muted-foreground" data-testid="referral-claim-answer">{refusal ?? ANSWERS[answer!]}</p>}
+      {(refusal ?? answer) && <p className="text-ds-12 text-muted-foreground" data-testid="referral-claim-answer">{refusal ?? answerText(answer!)}</p>}
     </div>
   );
 }

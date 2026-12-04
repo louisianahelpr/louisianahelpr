@@ -19,6 +19,7 @@ import {
 import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
 import { posterStalledNotice, recentArrivalNearMiss, type PosterStepCtx } from "./posterStepContract";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { canAskForRefund } from "@/lib/refundRequests";
 import { useRefundsOn } from "@/components/refund/RefundsSwitch";
 import { RefundAskChip } from "@/components/refund/RefundAskChip";
@@ -277,8 +278,10 @@ export function InProgressStep(ctx: PosterStepCtx) {
           <JobActionChip
             key="notright"
             icon={AlertTriangle}
-            label="Something's not right"
-            ariaLabel={`Something's not right: ask ${crew ? "your crew" : "your Helpr"} to fix it before you approve`}
+            label={wordInLang("jp.notRight", "Something's not right")}
+            ariaLabel={crew
+              ? wordInLang("jp.notRightAriaCrew", "Something's not right: ask your crew to fix it before you approve")
+              : wordInLang("jp.notRightAriaHelpr", "Something's not right: ask your Helpr to fix it before you approve")}
             tone="neutral"
             onClick={openRevisionSheet}
           />

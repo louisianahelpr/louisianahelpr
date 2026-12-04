@@ -37,4 +37,10 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.shareJob": "Compartir trabajo",
   "jp.copyJobLink": "Copiar enlace del trabajo",
   "jp.idAtOffer": "Verifique su identidad con Stripe antes de enviar una oferta. Toma unos 2 minutos, una sola vez. Luego envíela de nuevo.",
+  "jp.review.notShownUntil": "{name} la verá cuando le deje su reseña, o el {day}.",
+  "jp.review.notShownYet": "Todavía no se le muestra a {name}.",
+  "jp.review.helprFallback": "su Helpr",
+  "jp.notRight": "Algo no está bien",
+  "jp.notRightAriaCrew": "Algo no está bien: pídale a su equipo que lo arregle antes de aprobar",
+  "jp.notRightAriaHelpr": "Algo no está bien: pídale a su Helpr que lo arregle antes de aprobar",
 };

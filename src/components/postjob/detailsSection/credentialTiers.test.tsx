@@ -6,7 +6,7 @@
  */
 // @mutate src/components/postjob/detailsSection/detailsSectionConstants.ts |   "plumbing",\n  "hvac", |   "hvac",
 // @mutate src/components/postjob/DetailsSection.tsx |           <CredentialTierSelector |           <div
-// @mutate src/components/postjob/detailsSection/detailsSectionConstants.ts |   "painting",\n  "assembly", |   "painting",\n  "moving",\n  "assembly",
+// @mutate src/components/postjob/detailsSection/detailsSectionConstants.ts |   "painting",\n  "storm_prep", |   "painting",\n  "assembly",\n  "storm_prep",
 // @mutate src/components/postjob/detailsSection/CredentialTierSelector.tsx |       {/* No line under the tiles | <p>{CREDENTIAL_TIERS.find((t) => t.value === credentialTier)?.sub}</p>{/* No line under the tiles
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
@@ -20,7 +20,8 @@ import { JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
 
 const LICENSED_TRADES = ["electrical", "plumbing", "hvac", "roofing", "carpentry", "flooring", "concrete_masonry", "fencing", "appliance_repair"];
 // JA-42 (audit 11-01): Moving is not a licensed trade, so a Moving job is not asked "Who can apply?".
-const UNLICENSED_TRADES = ["welding", "auto_repair", "pressure_washing", "moving"];
+// FTU-0310: Assembly is not one either.
+const UNLICENSED_TRADES = ["welding", "auto_repair", "pressure_washing", "moving", "assembly"];
 
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {

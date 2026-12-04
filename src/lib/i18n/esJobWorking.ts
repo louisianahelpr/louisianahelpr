@@ -87,4 +87,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.addCertOrSample": "Agregar un certificado o una muestra de trabajo",
   "jw.upToFiveFiles": "Hasta 5 archivos.",
   "jw.photoOfFix": "Agregar foto del arreglo",
+  "jw.seeYourReview": "Ver su reseña",
+  "jw.seeYourReviewAria": "Ver su reseña: lea la reseña que le dejó a quien publicó este trabajo",
+  "jw.posterFallback": "quien publicó el trabajo",
 };

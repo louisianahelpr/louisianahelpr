@@ -94,6 +94,10 @@ export const enJobWorking = {
   "jw.addCertOrSample": "Add a certificate or work sample",
   "jw.upToFiveFiles": "Up to 5 files.",
   "jw.photoOfFix": "Add photo of the fix",
+  // FTU-0437: the Helpr reads the review they left.
+  "jw.seeYourReview": "See your review",
+  "jw.seeYourReviewAria": "See your review: read the review you left for the person who posted this job",
+  "jw.posterFallback": "the person who posted",
 } as const;
 
 addEnglish(enJobWorking);

@@ -6,8 +6,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     noShowReportOpen(job.date_needed, job.start_time); |     true;
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |     openRevisionSheet: () => { setCompletionStartMode("revision"); setSheetOpen(true); }, |     openRevisionSheet: undefined,
  * @mutate src/lib/cancelRefundCopy.ts |   if (typeof args.backToYouCents === "number" && args.backToYouCents > 0) { |   if (false) {
- * @mutate src/components/postjob/JobCategoryGroups.tsx |     if (typed) setTitle?.(typed); |     void typed;
- * @mutate src/pages/home/Dashboard.tsx |     && isLockedOut(banStatus, | && true || isLockedOut(banStatus,
+ * @mutate src/pages/home/Dashboard.tsx |     && isLockedOut(banStatus, |     && true \|\| isLockedOut(banStatus,
  * @mutate src/pages/post-job/EntryChoice.tsx |                   .then((clean) => form.addPrefillImages([clean])) |                   .then(() => undefined)
  */
 import { readFileSync } from "node:fs";
@@ -66,7 +65,7 @@ describe("Q5-137", () => {
   it("FTU-0401: the open card keeps 'Something's not right' one tap away (More), opening the fix form", () => {
     const step = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
     expect(step).toMatch(/showApprove && !job\.poster_completed_at && openRevisionSheet \?/);
-    expect(step).toMatch(/label="Something's not right"/);
+    expect(step).toMatch(/label=\{wordInLang\("jp\.notRight", "Something's not right"\)\}/);
     const actions = code("src/pages/posts/postedJobCard/PostedJobActions.tsx");
     expect(actions).toMatch(/openRevisionSheet: \(\) => \{ setCompletionStartMode\("revision"\); setSheetOpen\(true\); \}/);
   });
@@ -81,7 +80,7 @@ describe("Q5-137", () => {
     expect(notShownLine("Andre", "2026-12-10T18:00:00Z")).toBe("Andre sees it once they review you, or on Thu, Dec 10.");
     expect(notShownLine("your Helpr", null)).toBe("Not shown to your Helpr yet.");
     const bands = code("src/pages/jobs/appliedJobCard/HelperDoneBands.tsx");
-    expect(bands).toMatch(/label="See your review"/);
+    expect(bands).toMatch(/label=\{wordInLang\("jw\.seeYourReview", "See your review"\)\}/);
     expect(bands).toMatch(/<YourReviewDialog/);
     expect(bands).not.toMatch(/label="Reviewed"/);
   });

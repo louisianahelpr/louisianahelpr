@@ -25,6 +25,7 @@ import { esChatEvents } from "./esChatEvents";
 import { esSellForm } from "./esSellForm";
 import { esDeclOffers } from "./esDeclOffers";
 import { esDeclSell } from "./esDeclSell";
+import { esDeliverId } from "./esDeliverId";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
 import { esTodos } from "./esTodos";
@@ -87,6 +88,7 @@ export const es: Record<MsgKey, string> = {
   ...esSellForm,
   ...esDeclOffers,
   ...esDeclSell,
+  ...esDeliverId,
   ...esDeclPayout,
   ...esDeclTop5,
   ...esTodos,

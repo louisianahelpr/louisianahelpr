@@ -6,6 +6,7 @@ import { SegmentedControl, type SegmentedOption } from "@/components/ui/Segmente
 import { formatPriceExact } from "@/lib/format";
 import { formatJobDate } from "@/lib/dateUtils";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 import {
   MAX_RECURRENCE_WEEKS,
   WEEKDAY_LABELS,

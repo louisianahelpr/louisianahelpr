@@ -51,7 +51,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 // errorLogger posts to Supabase; the route-level report is a side effect, not
 // the contract under test.
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
-// The 404 page itself (PublicLayout, the marketing chrome) is not this component's contract; that AdminRoute shows it is.
+// The 404 page itself (PublicLayout, the marketing chrome) is not this component's contract; that AdminRoute shows it is
+// (FTU-1140, 2026-12-03).
 vi.mock("@/pages/info/NotFound", () => ({ default: () => <h1 data-testid="not-found-stub">Page not found</h1> }));
 
 const renderAt = () =>
@@ -83,7 +84,7 @@ describe("AdminRoute", () => {
     expect(screen.getByText("ADMIN CONSOLE")).toBeInTheDocument();
   });
 
-  // FTU-1140 (fix queue 12-03): a CONFIRMED non-admin used to be bounced to /home with no word. They now get the
+  // FTU-1140 (fix queue 2026-12-03): a CONFIRMED non-admin used to be bounced to /home with no word. They now get the
   // app's 404 page in place, and still nothing of the console.
   it("shows a CONFIRMED non-admin the 404 page, with no redirect to /home", async () => {
     hookState.adminStatus = "not_admin";

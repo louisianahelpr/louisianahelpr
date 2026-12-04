@@ -108,7 +108,7 @@ BEGIN
       IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN
         PERFORM public.declutter_notice_ref(v_line); -- Q2659
         PERFORM public.declutter_notify(p_buyer, 'payment', 'It''s yours: pick a pickup time',
-          format('"%s" is yours, but the time you asked for couldn''t be booked. Choose a pickup within 48 hours or it goes back up. %s',
+          format('"%s" is yours, but we couldn''t book a pickup from your request. Choose a pickup within 48 hours or it goes back up. %s',
                  v_title, public.declutter_free_hold_charge_words(p_buyer)),
           '/declutter?view=cart', v_seller);
       ELSE

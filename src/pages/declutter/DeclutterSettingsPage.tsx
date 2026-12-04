@@ -25,7 +25,7 @@ import { fetchBundleRule } from "@/lib/declutter/bundle";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
 import { MY_MEETUP_SPOTS_KEY, fetchMeetupSuggestions, fetchMyMeetupSpots } from "@/lib/declutter/meetup";
 import { MY_PORCH_PLACES_KEY, fetchMyPorchPlaces } from "@/lib/declutter/porchPlaces";
-import { fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
+import { SELLER_DEFAULTS, fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
 import { fetchMySellerDelivery } from "@/lib/declutter/sellerDelivery";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -37,9 +37,11 @@ import "@/lib/i18n/enListingParts";
  * Listing defaults. While it is not ticked, say so under Meet spots and offer a jump to the tick. The same query key
  * the Listing defaults card and MeetupTimesCard read, so saving the tick hides this note.
  */
-function MeetSpotsHiddenNote({ userId }: { userId: string }) {
+export function MeetSpotsHiddenNote({ userId }: { userId: string }) {
   const defaults = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
-  if (!defaults.data || defaults.data.handovers.includes("meetup")) return null;
+  // No saved row (a first-time seller) means SELLER_DEFAULTS, which the Listing defaults card shows: porch only, so the note shows.
+  if (!defaults.isSuccess) return null;
+  if ((defaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup")) return null;
   return (
     <p role="note" className="text-ds-13 text-muted-foreground" data-meet-hidden-note="">
       {t("dset.meetHidden")}{" "}

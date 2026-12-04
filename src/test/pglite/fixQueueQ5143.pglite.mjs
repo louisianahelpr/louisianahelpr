@@ -100,7 +100,7 @@ await as(SAM, `SELECT public.declutter_take_item('${I(1)}', '${ANN}', 0, 'buy', 
 const samAfterPick = await notes(SAM);
 check(!samAfterPick.some((n) => n.title === CLAIMED), `FTU-1335 giver's own pick: no "claimed" notice to the giver -> ${JSON.stringify(samAfterPick)}`);
 const ann = (await notes(ANN)).find((n) => n.title === YOURS)?.message;
-check(ann === `"Crib" is yours, but the time you asked for couldn't be booked. Choose a pickup within 48 hours or it goes back up. Nothing is charged.`,
+check(ann === `"Crib" is yours, but we couldn't book a pickup from your request. Choose a pickup within 48 hours or it goes back up. Nothing is charged.`,
   `FTU-1335 giver's own pick: the asker is told why -> ${ann}`);
 
 // Cal claims the stroller himself: both old notices, word for word.

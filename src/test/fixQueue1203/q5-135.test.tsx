@@ -28,6 +28,7 @@ import { enHomeMore } from "@/lib/i18n/enHomeMore";
 import { esHomeMore } from "@/lib/i18n/esHomeMore";
 import { WISH } from "@/content/giftWishList";
 import { FUN_WORDS } from "@/content/giftGuideFun1120";
+import { useGiftToastLift } from "@/pages/info/giftGuides/giftToastLift";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GetStartedGuide, getStartedKey } from "@/pages/home/homeDashboard/GetStartedGuide";
 import { enNewMember } from "@/lib/i18n/enNewMember";
@@ -156,7 +157,28 @@ describe("Q5-131 gift guide tools", () => {
   it("FTU-1045 FTU-1522: the heart's toast clears the phone dock and lifts the My lists pill", () => {
     const css = readFileSync(join(process.cwd(), "src/pages/info/giftGuides/giftWishStyles.ts"), "utf8");
     expect(css).toContain(".gg-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));");
-    expect(css).toContain("body:has(.gg-toast) .gg-mylists-pill{bottom:calc(72px");
+    expect(css).toContain("body[data-gg-toast] .gg-mylists-pill{bottom:calc(72px");
+    // No :has(): jsdom re-matches it on every style read and the gift guide tests timed out.
+    expect(css).not.toContain(":has(");
+  });
+
+  it("FTU-1522: the body carries data-gg-toast only while a toast is up, counted across both toasts", () => {
+    const Probe = ({ a, b }: { a: boolean; b: boolean }) => {
+      useGiftToastLift(a);
+      useGiftToastLift(b);
+      return null;
+    };
+    const view = render(<Probe a={false} b={false} />);
+    expect(document.body.hasAttribute("data-gg-toast")).toBe(false);
+    view.rerender(<Probe a b />);
+    expect(document.body.hasAttribute("data-gg-toast")).toBe(true);
+    view.rerender(<Probe a={false} b />);
+    expect(document.body.hasAttribute("data-gg-toast")).toBe(true);
+    view.rerender(<Probe a={false} b={false} />);
+    expect(document.body.hasAttribute("data-gg-toast")).toBe(false);
+    view.unmount();
+    expect(code("src/pages/info/giftGuides/GiftGuideHints.tsx")).toContain("useGiftToastLift(on);");
+    expect(code("src/pages/info/giftGuides/GiftGuideMyList.tsx")).toContain("useGiftToastLift(!!toast);");
   });
 
   it("V-527 FTU-1043 FTU-1039 V-525: planner lead, planner row labels, the Santa guide question and the swipe steps", () => {

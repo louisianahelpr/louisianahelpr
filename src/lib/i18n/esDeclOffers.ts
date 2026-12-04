@@ -83,4 +83,8 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.hideClosed": "Ocultar ofertas cerradas",
   "dof.showClosed1": "Mostrar {n} oferta cerrada de los últimos 30 días",
   "dof.showClosedN": "Mostrar {n} ofertas cerradas de los últimos 30 días",
+  "dof.saverGroup": "Su oferta a {n} personas que lo guardaron",
+  "dof.saverSaidNo": "{n} dijeron que no",
+  "dof.saverWho": "Ver a quién le llegó",
+  "dof.noSaverOffer": "\"{title}\": la oferta del vendedor termina. No se cobra nada.",
 };

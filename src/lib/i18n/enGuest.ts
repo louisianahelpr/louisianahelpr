@@ -26,6 +26,9 @@ export const enGuest = {
   "g.openJobs": "{n} open jobs",
   "g.openJob": "1 open job",
   "g.guidesShort": "Guides", // audit 11-30 High #1: the phone header's gift guides link (480 to md)
+  "g.askTitle": "Questions", // V-213: the guest item page's Questions and Report line
+  "g.askBody": "Log in to ask the seller a question or report this listing.",
+  "g.askLogin": "Log in to ask",
 } as const;
 
 addEnglish(enGuest);

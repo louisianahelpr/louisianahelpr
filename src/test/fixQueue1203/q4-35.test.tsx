@@ -18,7 +18,7 @@
 // @mutate src/components/browseMap/mapFilter.ts | !(job.description ?? "").toLowerCase().includes(q) && | true &&
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
 // @mutate supabase/migrations/20261204070812_saved_search_jobs_match_take_home.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
-// @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && ( |         {false && (
+// @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && <JobRowChevron />} |         {false && <JobRowChevron />}
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
@@ -53,6 +53,7 @@ import { BusyAreasMapKey } from "@/components/browseMap/MapLayers";
 import { useClustersShown, useFitPinsOnChange } from "@/components/browseMap/useMapLayersSync";
 import { clusterAnchorOffsetY, clusterElement } from "@/components/browseMap/mapMarkers";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
 import { JOB_ROW_CHEVRON } from "@/components/job/cardGeometry";
@@ -435,5 +436,26 @@ describe("Q4-35 Jobs map", () => {
     const map = readFileSync("src/components/BrowseMap.tsx", "utf8");
     expect(map).toContain("new DOMPoint(0, clusterAnchorOffsetY(members.length))");
     expect(map).toContain("{!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />}");
+  });
+});
+
+// @mutate supabase/functions/_shared/noticeEs.ts |   ["A new job matches {any} in Jobs: {q} · Urgent", "Un trabajo nuevo coincide con {any} en Trabajos: {q} · Urgente"], |
+// @mutate supabase/functions/_shared/noticeEs.ts |   ["New job matches your saved search", "Un trabajo nuevo coincide con su búsqueda guardada"], |
+describe("Q4-35 saved-search alert in Spanish", () => {
+  it("FTU-0210: the saved-search alert's title and message (default name, own name, urgent or not) read in Spanish", () => {
+    expect(noticeInSpanish("New job matches your saved search")).toBe("Un trabajo nuevo coincide con su búsqueda guardada");
+    expect(noticeInSpanish("A new job matches “mow” in Jobs: Mow the back lawn"))
+      .toBe("Un trabajo nuevo coincide con “mow” en Trabajos: Mow the back lawn");
+    expect(noticeInSpanish("A new job matches “mow” in Jobs: Mow the back lawn · Urgent"))
+      .toBe("Un trabajo nuevo coincide con “mow” en Trabajos: Mow the back lawn · Urgente");
+    expect(noticeInSpanish('A new job matches "Yard stuff": Rake: front and back'))
+      .toBe('Un trabajo nuevo coincide con "Yard stuff": Rake: front and back');
+    expect(noticeInSpanish('A new job matches "Yard stuff": Rake leaves · Urgent'))
+      .toBe('Un trabajo nuevo coincide con "Yard stuff": Rake leaves · Urgente');
+    // The message these shapes read is the one the newest migration writes.
+    const sql = readFileSync("supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql", "utf8");
+    expect(sql).toContain("v_title TEXT := 'New job matches your saved search';");
+    expect(sql).toContain("'A new job matches '");
+    expect(sql).toContain("|| CASE WHEN v_is_urgent THEN ' · Urgent' ELSE '' END;");
   });
 });

@@ -191,7 +191,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   shop_no_helpr_delivery: "This shop doesn't offer Helpr delivery. Choose pickup.",
   // Owner 12-03 (20261203192728): past 5 road miles a shop that ships offers shipping, not a Helpr (not reachable until
   // shop shipping is live). Spanish: shb.err.helprTooFar.
-  helpr_too_far: "Too far for Helpr delivery. Ship it instead.",
+  helpr_too_far: "Too far for a Helpr to bring. Choose shipping instead.",
   pickup_point_missing: "Save your pickup address first, so a Helpr knows where to pick up.",
   invalid_choice: "Choose on or off.",
   // The shop reports "the Helpr didn't come" (20261106211136).

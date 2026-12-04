@@ -10,7 +10,7 @@
  *
  * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql | DROP FUNCTION IF EXISTS public.shop_identity_before_list();\n |
  * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql | DROP TRIGGER IF EXISTS trg_shop_orders_identity_before_buy ON public.shop_orders;\n |
- * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       -- CHANGED (owner 2026-11-20): no ID check for Shops, so | WHEN public.payout_waits_on_identity(o.seller_id) THEN 'Verify your ID in Settings'\n      -- CHANGED (owner 2026-11-20): no ID check for Shops, so
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql |       -- CHANGED (owner 2026-11-20): no ID check for Shops, so | WHEN public.payout_waits_on_identity(o.seller_id) THEN 'Verify your ID in Settings'\n      -- CHANGED (owner 2026-11-20): no ID check for Shops, so
  * @mutate supabase/functions/declutter-money/index.ts | const idHold = declutterKindSkipsIdHold(kind) \|\| kind === "shop" ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId); | const idHold = declutterKindSkipsIdHold(kind) ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId);
  * @mutate src/lib/shops/items.ts | function rpcData<T>(result: { data: T; error: { message: string } \| null }, words: (e: unknown) => string \| null): T {\n  if (!result.error) return result.data; | function rpcData<T>(result: { data: T; error: { message: string } \| null }, words: (e: unknown) => string \| null): T {\n  if (!result.error) return result.data;\n  void import("@/lib/identityCheck").then((m) => m.openIdentityCheck("shop_list"));
  */

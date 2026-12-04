@@ -889,6 +889,50 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       expect(params.line_items.find((l: any) => l.price_data.product_data.name === "Helpr delivery")?.price_data.unit_amount).toBe(500);
     });
 
+    // Review of P1 (12-03): the 5% on the delivery is billed like the delivery (NONTAXABLE, out of Stripe Tax), so a
+    // delivery refund (delivery + that share, shop_delivery_refund_cents) gives back untaxed money and reverses no tax.
+    // Only round(items x 5%) + 70c is split across the items' tax codes.
+    // @mutate supabase/functions/shop-checkout/index.ts | const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents - deliveryFeeShareCents); | const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents);
+    it("a $5 Helpr delivery taxes only the items' fee; the 25c fee on the delivery is its own NONTAXABLE line", async () => {
+      const fn = await load();
+      resetGeocoder();
+      frozen();
+      const itemsFee = Math.round(6100 * 0.05) + 70;
+      const v2Premium = Math.round((6100 + 500) * 0.05) + 70;
+      expect(v2Premium - itemsFee).toBe(25);
+      scenario.rpc.shop_set_order_helpr_delivery = { order_id: ORDER, delivery_cents: 500, delivery_miles: 3,
+        premium_cents: v2Premium, total_cents: 6100 + v2Premium + 500 };
+      scenario.reads.shop_orders = { rows: [orderRow({ fulfillment: "helpr_delivers", delivery_cents: 500, premium_cents: v2Premium })] };
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6100 + v2Premium + 500 + 150 });
+      const res = await fn.fetch(askHelpr(fn, { delivery_cents: 500 }));
+      expect(res.status).toBe(200);
+      const [calc] = stripeMock.tax.calculations.create.mock.calls[0];
+      const taxedFee = calc.line_items.filter((l: any) => String(l.reference).startsWith("service_fee_"))
+        .reduce((a: number, l: any) => a + l.amount, 0);
+      expect(taxedFee).toBe(itemsFee);
+      expect(calc.line_items.reduce((a: number, l: any) => a + l.amount, 0)).toBe(6100 + itemsFee);
+      const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+      const share = params.line_items.filter((l: any) => l.price_data.product_data.name === "Service fee, delivery");
+      expect(share).toHaveLength(1);
+      expect(share[0].price_data.unit_amount).toBe(25);
+      expect(share[0].price_data.product_data.tax_code).toBe("txcd_00000000");
+      // The page still charges the whole order: items + fee + delivery + tax.
+      expect(params.line_items.reduce((a: number, l: any) => a + l.price_data.unit_amount * (l.quantity ?? 1), 0))
+        .toBe(6100 + v2Premium + 500 + 150);
+    });
+
+    it("a pickup order's fee is all taxed like the items, with no delivery fee line (unchanged)", async () => {
+      const fn = await load();
+      frozen();
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6625 });
+      expect((await fn.fetch(ask(fn))).status).toBe(200);
+      const [calc] = stripeMock.tax.calculations.create.mock.calls[0];
+      expect(calc.line_items.filter((l: any) => String(l.reference).startsWith("service_fee_"))
+        .reduce((a: number, l: any) => a + l.amount, 0)).toBe(375);
+      const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+      expect(params.line_items.map((l: any) => l.price_data.product_data.name)).not.toContain("Service fee, delivery");
+    });
+
     it("a Helpr order whose fee is not the one the setter answered closes before any page", async () => {
       const fn = await load();
       resetGeocoder();

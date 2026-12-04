@@ -107,7 +107,7 @@ describe("the order sheet's total with a delivery (review of P1, 12-03)", () => 
     offer.now = { delivers: false, fee_cents: 0, radius_miles: 0, helpr_delivery: true };
     await pick();
     fireEvent.click(await screen.findByRole("button", { name: "Helpr delivery" }));
-    expect(screen.getByText(/It's \$5 within 5 miles\. Farther out it's \$6 plus \$1\.50 a mile, up to 50 miles\./)).toBeTruthy();
+    expect(screen.getByText(/It's \$5 within 5 miles of the shop\. Farther out it's \$6 plus \$1\.50 for every mile of the trip, up to 50 miles\./)).toBeTruthy();
     await typeAddress();
     fireEvent.click(screen.getByRole("button", { name: "See the price" }));
     expect(await screen.findByText("Helpr delivery: $5.00 for 3 miles")).toBeTruthy();

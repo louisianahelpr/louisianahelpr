@@ -15,6 +15,13 @@
  * @mutate src/lib/shops/errors.ts |   helpr_too_far: "shb.err.helprTooFar", |
  * @mutate src/components/shops/ShopDeliveryPicker.tsx | t("shb.set.helprSub5") | t("shb.set.helprSub")
  * @mutate src/components/shops/ShopOrderSheet.tsx | tr("shb.ord.helprAbout") | tr("shb.set.helprSub")
+ *
+ * Second review of P1 (12-03, 20261203230657): each notice sent with a delivery refund names the refund row's amount
+ * (the card gets $5.25 on a v2 $5 delivery, so the notice must not say $5.00). Behaviour: shopsHelprDelivery.pglite.mjs
+ * part 15.
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql |                to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0, 'FM999990.00')),\n        '/shops/orders', o.seller_id);\n      PERFORM public.declutter_notify(o.seller_id | to_char(o.delivery_cents / 100.0, 'FM999990.00')),\n        '/shops/orders', o.seller_id);\n      PERFORM public.declutter_notify(o.seller_id
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(NEW)) / 100.0 | to_char(NEW.delivery_cents / 100.0
+ * @mutate supabase/migrations/20261203230657_shops_helpr_delivery_notice_says_refund.sql | No Helpr delivered your order, so the $%s you paid for delivery is coming back to your card.',\n                 to_char(COALESCE(v_refund_cents, public.shop_delivery_refund_cents(o)) / 100.0 | No Helpr delivered your order, so the $%s you paid for delivery is coming back to your card.',\n                 to_char(o.delivery_cents / 100.0
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -104,10 +111,11 @@ describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
     const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
     for (const key of ["shb.ord.helprAbout", "shb.set.helprSub5"] as const) {
       expect(enShopsBrowse[key], key).toMatch(/\$5 within 5 miles/);
-      expect(enShopsBrowse[key], key).toMatch(/\$6 plus \$1\.50 a mile/);
+      expect(enShopsBrowse[key], key).toMatch(/\$6 plus \$1\.50 for every mile of the trip/);
       expect(enShopsBrowse[key], key).not.toMatch(/\u2014/); // no em dashes
-      expect(esShopsBrowse[key], key).toMatch(/\$5 a menos de 5 millas/);
-      expect(esShopsBrowse[key], key).toMatch(/\$6 más \$1\.50 por milla/);
+      expect(esShopsBrowse[key], key).toMatch(/\$5 hasta 5 millas/);
+      expect(esShopsBrowse[key], key).not.toMatch(/a menos de 5 millas/);
+      expect(esShopsBrowse[key], key).toMatch(/\$6 más \$1\.50 por cada milla del viaje/);
     }
     expect(enShopsBrowse["shb.set.helprSub"]).toBeTruthy();
     const sheet = readFileSync("src/components/shops/ShopOrderSheet.tsx", "utf8");
@@ -120,15 +128,30 @@ describe("Shops Helpr delivery: what the review of P1 fixed (12-03)", () => {
     const { shopsErrorMessage, SHOPS_ERROR_COPY } = await import("./errors");
     const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
     const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
-    expect(SHOPS_ERROR_COPY.helpr_too_far).toBe("Too far for Helpr delivery. Ship it instead.");
-    expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Too far for Helpr delivery. Ship it instead.");
+    expect(SHOPS_ERROR_COPY.helpr_too_far).toBe("Too far for a Helpr to bring. Choose shipping instead.");
+    expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Too far for a Helpr to bring. Choose shipping instead.");
     try {
       setLang("es");
       await ensureLangLoaded();
-      expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Muy lejos para entrega Helpr. Mejor envíalo.");
-      expect(esShopsBrowse["shb.err.helprTooFar"]).toBe("Muy lejos para entrega Helpr. Mejor envíalo.");
+      expect(shopsErrorMessage(new Error("helpr_too_far"))).toBe("Muy lejos para que un Helpr lo lleve. Elija envío.");
+      expect(esShopsBrowse["shb.err.helprTooFar"]).toBe("Muy lejos para que un Helpr lo lleve. Elija envío.");
     } finally {
       __resetLangForTests();
+    }
+  });
+
+  it("each notice sent with a delivery refund names the refund row's amount, never the delivery price alone", () => {
+    const sites: Array<[string, RegExp]> = [
+      ["shop_delivery_on_task_event", /The \$%s you paid for delivery is coming back to your card\. Pick it up at the shop instead\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
+      ["shop_orders_close_helpr_task", /No Helpr had picked up your order, so the \$%s you paid for delivery is coming back to your card\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(NEW\)\)/],
+      ["shop_complete_handover", /No Helpr delivered your order, so the \$%s you paid for delivery is coming back to your card\.',\s*to_char\(COALESCE\(v_refund_cents, public\.shop_delivery_refund_cents\(o\)\)/],
+    ];
+    for (const [fn, re] of sites) {
+      const def = blankSqlComments(DEFS.get(fn)?.stmt ?? "");
+      expect(def.length, fn).toBeGreaterThan(500);
+      expect(def, fn).toMatch(re);
+      // The amount is the row shop_delivery_refund wrote for this order (one per order).
+      expect(def, fn).toMatch(/SELECT d\.refund_cents INTO v_refund_cents FROM public\.shop_delivery_refunds d WHERE d\.(order_id = (o\.id|NEW\.id)|id = v_refund)/);
     }
   });
 });

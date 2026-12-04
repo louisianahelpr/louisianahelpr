@@ -15,6 +15,9 @@
  *   takes no Helpr fee and pays the whole $5; unfilled and a late cancel give back the $5 AND the 25c fee share, the
  *   cancel quote says the same, and a later refund never gives it twice; no tax share goes with a delivery refund.
  *   MIGRATION5_PATH=<planted copy> node src/test/pglite/shopsHelprDelivery.pglite.mjs   # RED on a broken copy
+ *   Part 15 (20261203230657, applied 3x): the three notices sent with a delivery refund (unfilled, the close trigger's
+ *   late cancel, an admin decision in shop_complete_handover) say the refund row's amount: $5.25 on v2, $12.00 on v1.
+ *   NOTICE_MIGRATION=skip node src/test/pglite/shopsHelprDelivery.pglite.mjs   # RED (part 15)
  *
  *   node src/test/pglite/shopsHelprDelivery.pglite.mjs                     # ALL PASS (the migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsHelprDelivery.pglite.mjs  # RED
@@ -350,6 +353,9 @@ if (!skip) {
   // Three v1 Helpr orders charged before the $5 rule, each with a booked task (the "old rows").
   const old = [];
   for (const st of ["accepted", "accepted", "open"]) old.push(await helprOrder(st));
+  // Three more for part 15 (the notice sites on a v1 order): unfilled, late cancel, admin decision.
+  const old15 = [];
+  for (const st of ["open", "accepted", "open"]) old15.push(await helprOrder(st));
   await db.exec(`
     ALTER TABLE public.shop_orders ADD COLUMN IF NOT EXISTS payment_plan text NOT NULL DEFAULT 'full',
       ADD COLUMN IF NOT EXISTS balance_cents int, ADD COLUMN IF NOT EXISTS deposit_cents int,
@@ -505,6 +511,72 @@ if (!skip) {
                               has_function_privilege('authenticated', 'public.shops_order_cancel_quote(uuid)', 'EXECUTE') AS q`);
   ok(Array.isArray(g) && g[0].m === false && g[0].a === false && g[0].q === true,
     `shop_delivery_refund_cents is service-only; members keep the cancel quote (${JSON.stringify(g)})`);
+
+  // ==========================================================================================================
+  // 15. 20261203230657_shops_helpr_delivery_notice_says_refund.sql (review of P1, 12-03), applied 3x: each notice sent
+  // with a delivery refund says the amount the refund row holds (what the card gets back). v2: $5.25 (the $5 and its
+  // 25c fee share); v1: the delivery price ($12.00), as before. The admin site is shop_complete_handover from
+  // 20261203155644 (cut verbatim before the new migration replaces it). NOTICE_MIGRATION=skip or
+  // MIGRATION6_PATH=<planted copy> runs without / with a broken copy (vacuity).
+  // ==========================================================================================================
+  await db.exec(`
+    ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS onboarding_fee_paid boolean;
+    CREATE OR REPLACE FUNCTION public.shop_order_is_service(uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
+    CREATE OR REPLACE FUNCTION public.declutter_setup_fee_from_payout_cents(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+    CREATE OR REPLACE FUNCTION public.setup_fee_other_payout_first(uuid, uuid, integer) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+    CREATE OR REPLACE FUNCTION public.setup_fee_later_words(integer) RETURNS text LANGUAGE sql AS $$ SELECT '' $$;
+  `);
+  await db.exec(cutFn("20261203155644_shops_helpr_delivery_pays_the_helpr.sql", "shop_complete_handover"));
+  const MIGRATION6 = readFileSync(process.env.MIGRATION6_PATH ?? url("20261203230657_shops_helpr_delivery_notice_says_refund.sql"), "utf8");
+  if (process.env.NOTICE_MIGRATION !== "skip") {
+    const m6 = [];
+    for (let i = 0; i < 3; i++) {
+      try { await db.exec(MIGRATION6); m6.push("ok"); } catch (e) { m6.push(String(e.message)); }
+    }
+    ok(m6.every((r) => r === "ok"), `the notice migration applies 3x (${m6})`);
+  }
+  const buyerNote = async (title) => {
+    const r = await svc(`SELECT message FROM public.notifications WHERE user_id = '${BUYER}' AND title = '${title}'`);
+    return Array.isArray(r) && r.length === 1 ? r[0].message : JSON.stringify(r);
+  };
+  const clearNotes = () => svc(`DELETE FROM public.notifications`);
+  const sites = [
+    { name: "unfilled", title: "No Helpr took your delivery", run: (x) => svc(`SELECT public.shop_delivery_on_task_event('${x.o}', '${x.t}', 'unfilled', 'auto')`) },
+    { name: "late cancel (close trigger)", title: "Delivery money coming back",
+      run: (x) => svc(`UPDATE public.shop_orders SET status = 'cancelled', close_reason = 'buyer_cancelled_late' WHERE id = '${x.o}' RETURNING id`) },
+    { name: "admin decision (shop_complete_handover)", title: "Delivery money coming back",
+      run: (x) => svc(`SELECT public.shop_complete_handover('${x.o}', 'admin')`) },
+  ];
+  for (let i = 0; i < sites.length; i++) {
+    const site = sites[i];
+    // v2: the notice says $5.25, the refund row holds 525.
+    await clearNotes();
+    const x2 = await v2Order();
+    const r2 = await site.run(x2);
+    const rows2 = await deliveryRefunds(x2.o);
+    const msg2 = await buyerNote(site.title);
+    ok(Array.isArray(r2) && Array.isArray(rows2) && rows2[0]?.refund_cents === V2_DELIVERY + SHARE
+       && typeof msg2 === "string" && msg2.includes("$5.25") && !msg2.includes("$5.00"),
+      `v2 ${site.name}: the notice says $5.25, the refund is ${rows2?.[0]?.refund_cents} (${msg2}${Array.isArray(r2) ? "" : ` ${r2.error}`})`);
+    // v1: the notice still says the delivery price, $12.00.
+    await clearNotes();
+    const x1 = old15[i];
+    const r1 = await site.run(x1);
+    const rows1 = await deliveryRefunds(x1.o);
+    const msg1 = await buyerNote(site.title);
+    ok(Array.isArray(r1) && Array.isArray(rows1) && rows1[0]?.refund_cents === DELIVERY
+       && typeof msg1 === "string" && msg1.includes("$12.00"),
+      `v1 ${site.name}: the notice still says $12.00 (${msg1}${Array.isArray(r1) ? "" : ` ${r1.error}`})`);
+  }
+  // Section 4: the taxed base leaves out the v2 delivery fee share (billed NONTAXABLE by shop-checkout).
+  {
+    const x = await v2Order({ tax: 200 });
+    const a = await amounts(x.o, "buyer_cancelled");
+    ok(a.paid_cents === 2000 + v2fee(2000, V2_DELIVERY) + V2_DELIVERY + 200 && a.taxed_base_cents === 2000 + 170,
+      `v2 taxed base = items + the items' fee only: ${a.taxed_base_cents} (2170, not ${2170 + SHARE}) of ${a.paid_cents} paid`);
+    const a1 = await amounts(old15[0].o, "buyer_cancelled");
+    ok(a1.taxed_base_cents === 2170, `v1 taxed base unchanged: paid less the $12 delivery (${a1.taxed_base_cents})`);
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

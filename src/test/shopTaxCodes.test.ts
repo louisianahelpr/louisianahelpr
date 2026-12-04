@@ -123,6 +123,8 @@ describe("Shops tax codes: one table, every kind mapped (owner O1, lead 2026-10-
       // Delivery (20261106180902): the shop's own fee, non-taxable as Declutter's "Seller delivery".
       // Helpr delivery (20261106223244): Declutter's Helpr price, non-taxable as Declutter's "Helpr delivery".
       'product_data: taxed(fulfillment === "helpr_delivers" ? "Helpr delivery" : "Shop delivery", NONTAXABLE_TAX_CODE),',
+      // $5 Helpr delivery (20261203192728, review of P1 12-03): the 5% fee on a v2 delivery is billed like the delivery.
+      'product_data: taxed("Service fee, delivery", NONTAXABLE_TAX_CODE),',
       'product_data: { name: "Sales tax", description: atHome ? "Louisiana sales tax where the work is done" : fulfillment !== "pickup" ? "Louisiana sales tax where the order is delivered" : "Louisiana sales tax where you pick up the order", tax_code: NONTAXABLE_TAX_CODE },',
       // Q2105 gift cards at Shops (lh-money-escrow PASS-with-notes; refused server-side unless SHOP_GIFT_CARDS is "on"): what is
       // left after the gift card is one line that already carries the order's tax, so it is not taxed again.

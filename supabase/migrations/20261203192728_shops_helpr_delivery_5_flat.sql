@@ -42,9 +42,10 @@
 --      shop_complete_handover 20261203155644) writes it; shop_delivery_reserved_cents reserves it (refunded, or the
 --      Helpr picked the order up and earned the trip), so shop_refund_amounts never gives it back twice; and
 --      shops_order_cancel_quote quotes it on a late cancel. Restated from 20261106194913 (prod md5 matched). No tax
---      share: a delivery refund reverses no Stripe Tax (chargeRefunded.ts taxRefunds), so the tax stays as charged.
---      The notices that name "the $X you paid for delivery" still say the delivery price alone (the refund is that
---      plus the fee share, never less).
+--      share: shop-checkout bills the fee share as its own NONTAXABLE line, out of Stripe Tax, like the delivery, so a
+--      delivery refund (delivery + share) is untaxed money and rightly reverses no tax (chargeRefunded.ts taxRefunds).
+--      The notices that name "the $X you paid for delivery" say the refund row's amount (20261203230657), and that
+--      migration also leaves the share out of shop_refund_amounts' taxed base.
 --
 -- DEPLOY ORDER: this depends on the shop-checkout change in the same commit being live FIRST. db-deploy runs before
 -- functions-deploy, and the OLD shop-checkout compares the order's fee with the fee frozen before the Helpr setter ran:
@@ -169,7 +170,7 @@ BEGIN
   v_cents := public.shop_helpr_delivery_price_cents(v_miles, 0, false);
   IF v_cents IS NULL AND v_route IS NULL THEN
     RAISE EXCEPTION 'helpr_too_far' USING ERRCODE = '22023',
-      HINT = 'Too far for Helpr delivery. Ship it instead.';
+      HINT = 'Too far for a Helpr to bring. Choose shipping instead.';
   END IF;
   RETURN jsonb_build_object('delivery_miles', v_miles,
                             'delivery_cents', v_cents,
@@ -226,7 +227,7 @@ BEGIN
     v_cents := public.shop_helpr_delivery_price_cents(v_miles, 0, false);
     IF v_cents IS NULL THEN
       RAISE EXCEPTION 'helpr_too_far' USING ERRCODE = '22023',
-        HINT = 'Too far for Helpr delivery. Ship it instead.';
+        HINT = 'Too far for a Helpr to bring. Choose shipping instead.';
     END IF;
     v_premium := round((o.items_cents + v_cents) * 0.05)::integer + 70;
   ELSE
@@ -373,9 +374,10 @@ GRANT EXECUTE ON FUNCTION public.declutter_delivery_raise_paid(uuid, uuid, text,
 --    what stays out of any later refund once it went back or once the Helpr picked the order up. v1_per_mile: the
 --    delivery price, exactly as before. v2: the delivery price plus the 5% the buyer fee took on it
 --    (premium - (round(items x 5%) + 70c)), so a buyer whose delivery never happened pays no fee on it. No sales tax
---    share: a delivery refund (metadata.shop_delivery_refund_id) reverses no tax in Stripe Tax (chargeRefunded.ts
---    taxRefunds, _jobTaxCommit.ts), so the tax stays collected and reported as it was charged; the order's own refund
---    still gives every cent of tax back (shop_refund_amounts reads paid - reserved, tax included).
+--    share: shop-checkout bills that fee share as its own NONTAXABLE line, out of the Stripe Tax calculation, so the
+--    refund is untaxed money only and a delivery refund (metadata.shop_delivery_refund_id) rightly reverses no tax
+--    (chargeRefunded.ts taxRefunds, _jobTaxCommit.ts); the order's own refund still gives every cent of tax back
+--    (shop_refund_amounts reads paid - reserved, tax included).
 CREATE OR REPLACE FUNCTION public.shop_delivery_refund_cents(o public.shop_orders)
 RETURNS integer
 LANGUAGE sql

@@ -10,7 +10,7 @@ export type DockItem = { path: string; icon: LucideIcon; label: string; badgeKey
  * not listed for anyone until they launch (MobileNav keeps only useSectionTabs' `listed` tabs), so the dock shows Home,
  * Jobs and Declutter today. Each section tab carries its share of the to-do count, as on the desktop rail.
  * `comingSoon` once marked the two tabs that wore a "Soon" tag; a listed tab is launched, so the tag cannot show
- * (FTU-0902, reported for removal). Guard: src/test/navSoonAndTopMessages.test.tsx.
+ * (FTU-0902; unreachable, see FTU-0179). Guard: src/test/navSoonAndTopMessages.test.tsx.
  */
 export function phoneDockItems(): DockItem[] {
   const dashboard = leftItems[0];

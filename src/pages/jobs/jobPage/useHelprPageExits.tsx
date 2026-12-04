@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
 import { fetchPendingScheduleChange } from "@/lib/scheduleChange";
 import { hasJobStarted } from "@/lib/dateUtils";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 import type { RowAction } from "./JobPageActionRow";
 import type { JobPageRow } from "./useJobPage";
 
@@ -21,6 +23,7 @@ export function useHelprPageExits({ job, userId, hired, onCancelled }: {
   hired: boolean;
   onCancelled: () => void;
 }): { actions: RowAction[]; dialogs: ReactNode } {
+  const { t } = useLanguage();
   const [askOpen, setAskOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const booked = !!job && hired && !job.is_group_job && job.status === "accepted" && job.helper_id === userId && !!job.helper_confirmed_at;
@@ -39,9 +42,9 @@ export function useHelprPageExits({ job, userId, hired, onCancelled }: {
   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time);
   const actions: RowAction[] = [];
   if (canAsk && !askedOfMe) {
-    actions.push({ key: "reschedule", label: askedByMe ? "Ask for a different date or time" : "Ask for a new date or time", go: () => setAskOpen(true), inMenu: true });
+    actions.push({ key: "reschedule", label: askedByMe ? t("jw.askDifferentTime") : t("jw.askNewTime"), go: () => setAskOpen(true), inMenu: true });
   }
-  if (canCancel) actions.push({ key: "helpr-cancel", label: "Cancel job", go: () => setCancelOpen(true), danger: true, inMenu: true });
+  if (canCancel) actions.push({ key: "helpr-cancel", label: t("jw.cancelJob"), go: () => setCancelOpen(true), danger: true, inMenu: true });
   const dialogs = askOpen || cancelOpen ? (
     <Suspense fallback={null}>
       <HelprPageExitDialogs job={job} userId={userId} askOpen={askOpen} onAskOpenChange={setAskOpen}

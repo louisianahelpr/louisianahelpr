@@ -132,7 +132,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
           <JobActionChip
             key="reschedule"
             icon={CalendarClock}
-            label={askedByMe ? "Ask for a different date or time" : "Ask for a new date or time"}
+            label={askedByMe ? wordInLang("jw.askDifferentTime", "Ask for a different date or time") : wordInLang("jw.askNewTime", "Ask for a new date or time")}
             tone="neutral"
             onClick={() => setAskOpen(true)}
           />

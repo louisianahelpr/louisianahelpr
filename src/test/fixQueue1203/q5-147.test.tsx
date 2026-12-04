@@ -16,6 +16,9 @@
  * @mutate src/components/RouteErrorBoundary.tsx | {wl("pub.goHome", "Go home")} | Go Home
  * @mutate src/components/RouteErrorBoundary.tsx | className="w-[88px] h-[88px] rounded-full | className="w-16 h-16 rounded-full
  * @mutate src/components/SectionBoundary.tsx | className="h-11 text-ds-13" | className="h-8 text-ds-13"
+ * @mutate src/components/RouteErrorBoundary.tsx | wl("core.routeErr.title", "We couldn’t load this page.") | "This page hit a problem."
+ * @mutate src/components/RouteErrorBoundary.tsx | wl("core.routeErr.body", "We’ve logged it. Try again, or go home.") | "We've logged it. Try again or head back home."
+ * @mutate src/components/SectionBoundary.tsx | wordInLang("sect.err.aloneBodyNoTap", "Try again to load it.") | wordInLang("sect.err.aloneBody", "Tap Try again to load it again.")
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -138,7 +141,7 @@ describe("Q5-147", () => {
     const alert = screen.getByRole("alert");
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(alert.contains(h1)).toBe(true);
-    expect(h1.textContent).toBe("This page hit a problem.");
+    expect(h1.textContent).toBe("We couldn’t load this page.");
     expect(document.activeElement).toBe(h1);
   });
 
@@ -303,5 +306,25 @@ describe("Q5-147 FTU-1134", () => {
     expect(section).not.toContain('className="h-8 text-ds-13"');
     expect(enAccount["sect.err.restStillWorks"]).toBe("The rest of the page still works.");
     expect(esAccount["sect.err.restStillWorks"]).toBe("El resto de la página sigue funcionando.");
+  });
+
+  it("FTU-1134: the route crash card is worded like ErrorState ('We couldn’t load this page.'), and the section card drops 'Tap'", () => {
+    offline = false;
+    function Crash(): null { throw new Error("route broke"); }
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<MemoryRouter><RouteErrorBoundary><Crash /></RouteErrorBoundary></MemoryRouter>);
+    spy.mockRestore();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn’t load this page.");
+    expect(screen.getByText("We’ve logged it. Try again, or go home.")).toBeTruthy();
+    expect(screen.queryByText(/This page hit a problem|head back home/)).toBeNull();
+    expect(enCore["core.routeErr.title"]).toBe("We couldn’t load this page.");
+    expect(enCore["core.routeErr.body"]).toBe("We’ve logged it. Try again, or go home.");
+    expect(es["core.routeErr.title"]).toBe("No pudimos cargar esta página.");
+    expect(es["core.routeErr.body"]).toBe("Ya lo registramos. Intente de nuevo o vaya al inicio.");
+    const section = blankComments(src("src/components/SectionBoundary.tsx"));
+    expect(section).toContain('wordInLang("sect.err.aloneBodyNoTap", "Try again to load it.")');
+    expect(section).not.toMatch(/"Tap Try again/);
+    expect(enAccount["sect.err.aloneBodyNoTap"]).toBe("Try again to load it.");
+    expect(esAccount["sect.err.aloneBodyNoTap"]).toBe("Intente de nuevo para cargarlo.");
   });
 });

@@ -399,6 +399,7 @@ export const enAccount = {
   "gc.resendFailed": "Couldn't send the email",
   "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
   "sec.sendAgain": "Send again",
+  "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
 } as const;
 
 addEnglish(enAccount);

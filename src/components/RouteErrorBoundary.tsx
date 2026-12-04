@@ -245,7 +245,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
               letterSpacing: "-0.015em",
             }}
           >
-            {offline ? "You're offline." : "This page hit a problem."}
+            {offline ? "You're offline." : wl("core.routeErr.title", "We couldn’t load this page.")}
           </h1>
           <p
             className="font-sans leading-relaxed text-ds-15"
@@ -255,7 +255,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
           >
             {offline
               ? "Reconnect and try again."
-              : "We've logged it. Try again or head back home."}
+              : wl("core.routeErr.body", "We’ve logged it. Try again, or go home.")}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">

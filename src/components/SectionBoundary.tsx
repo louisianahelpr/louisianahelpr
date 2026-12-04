@@ -150,7 +150,7 @@ class SectionErrorBoundary extends React.Component<
               }}
             >
               {this.props.alone
-                ? wordInLang("sect.err.aloneBody", "Tap Try again to load it again.")
+                ? wordInLang("sect.err.aloneBodyNoTap", "Try again to load it.")
                 : wordInLang("sect.err.restStillWorks", "The rest of the page still works.")}
             </p>
             <div className="mt-3">

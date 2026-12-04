@@ -8,7 +8,7 @@
  * Erasable TypeScript only, so the Node harnesses can import it directly.
  */
 export const ERROR_SCREEN_PATTERNS: { name: string; re: RegExp }[] = [
-  { name: "route crash (RouteErrorBoundary)", re: /This page hit a problem/i },
+  { name: "route crash (RouteErrorBoundary)", re: /We couldn[’']t load this page|This page hit a problem/i },
   { name: "app crash (ErrorBoundary)", re: /Something went sideways/i },
   /*
    * ANCHORED, and case-sensitive on the capital S. `/Something went wrong/i`

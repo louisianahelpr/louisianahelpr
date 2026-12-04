@@ -1701,7 +1701,8 @@ export async function invokeDeclutter(fn: "declutter-card" | "declutter-checkout
     const code = typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable";
     // DEC-128: the payment functions' own "Please try again." sentence is not a code: it reads as payment_unavailable
     // (try again, nothing was charged). ship-rates keeps its sentence: ShipToMe shows it as is.
-    if (fn !== "ship-rates" && /\s/.test(code) && code.endsWith(".")) throw new Error("payment_unavailable");
+    // declutter-card's sentence is about the card page, so it gets card-page words.
+    if (fn !== "ship-rates" && /\s/.test(code) && code.endsWith(".")) throw new Error(fn === "declutter-card" ? "card_page_unavailable" : "payment_unavailable");
     throw new Error(code);
   }
   return (data ?? {}) as Record<string, unknown>;

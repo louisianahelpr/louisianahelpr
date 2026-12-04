@@ -4,6 +4,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TrackerConfirmNote } from "@/components/TrackerConfirmNote";
 import { APPROVAL_WINDOW_HOURS } from "../../supabase/functions/_shared/escrowTiming";
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { ON_MY_WAY_UNLOCK_BEFORE_MS } from "@/lib/onMyWayWindow";
 import { confirmOpensMs, helprConfirmClosed, jobDateMs, todayMs, JOB_TIMEZONE } from "@/lib/jobDate";
 import { formatShortDate } from "@/lib/format";
 import { arrivalEstablished, arrivalGateMessage, arrivalRefusalMessage } from "@/lib/arrivalGate";
@@ -259,7 +260,7 @@ export function JobTrackingView(m: JobTrackingModel) {
         // "they're on the way" signal meaningless. A job with no start_time
         // falls back to the old day gate — with nothing to measure against,
         // day-of is the honest window.
-        const UNLOCK_BEFORE_MS = 2 * 3_600_000;
+        const UNLOCK_BEFORE_MS = ON_MY_WAY_UNLOCK_BEFORE_MS;
         // `startAt` falls back to midnight in the job's zone when there is no
         // start_time, so the two-hour rule would unlock a flexible job at 10 PM
         // the night before. Only gate on it when a start time actually exists;

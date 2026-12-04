@@ -13,6 +13,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
+// DEC-464: the navs read unread Declutter order chats for the badge; no prod request from a test.
+vi.mock("@/lib/declutter/orderTalkBadge", () => ({ ORDER_TALKS_UNREAD_EVENT: "lh-order-talks-unread", fetchUnreadOrderTalkCount: async () => 0 }));
 vi.mock("@/lib/sectionPrefsRow", () => ({
   fetchSectionPrefsRow: async () => ({ data: null, error: null }),
   saveSectionPrefsRow: async () => ({ error: null }),

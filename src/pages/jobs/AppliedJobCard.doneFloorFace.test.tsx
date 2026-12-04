@@ -9,7 +9,7 @@
  *
  * @mutate src/pages/jobs/AppliedJobCard.tsx |     doneFloorMinutes,\n |
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | label: "Mark it done" }; | label: "Mark done" };
- * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | step: step.key, disabled: true, note: | step: step.key, note:
+ * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | step: step.key, disabled: true, note: doneFloorNote | step: step.key, note: doneFloorNote
  * @mutate src/components/job-card/MineJobFace.tsx |       <MineFaceNote note={action?.note} className="order-3 mt-1 md:order-none md:basis-full md:mt-0 md:text-right" />\n |
  * AUD31-78 (audit 10-31): the open Working card's "Available in 1 min" line stayed for up to a minute after
  * Mark it done turned on (ActiveJobSection re-read the clock only every 60 s). It now also wakes at the unlock.

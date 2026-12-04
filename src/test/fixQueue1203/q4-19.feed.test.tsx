@@ -1,0 +1,87 @@
+/**
+ * Fix queue 1203, packet Q4-19, JOB-544: one new chat message counted as 2 on the Inbox icon, the app badge and the
+ * Declutter bell (Messages counted the unread thread, the bell counted its type 'message' notice). Messages owns
+ * message alerts now: the bell's two reads skip type 'message' and a live 'message' row never joins the bell's list
+ * or count (it still chimes).
+ *
+ * @mutate src/components/notificationPanel/notificationFeed.ts |     .eq("user_id", userId)\n    .neq("type", BELL_SKIPS_TYPE)\n    .eq("read", false) |     .eq("user_id", userId)\n    .eq("read", false)
+ * @mutate src/components/notificationPanel/notificationFeed.ts |       if (n.type === BELL_SKIPS_TYPE) { |       if (false) {
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import type { Notification } from "@/components/notificationPanel/types";
+
+type Call = { method: string; args: unknown[] };
+const reads: Call[][] = [];
+let realtime: ((payload: { new: unknown }) => void) | null = null;
+
+vi.mock("@/integrations/supabase/client", () => {
+  const chain = () => {
+    const calls: Call[] = [];
+    reads.push(calls);
+    const q: Record<string, unknown> = {};
+    for (const k of ["select", "eq", "neq", "order"]) q[k] = (...args: unknown[]) => { calls.push({ method: k, args }); return q; };
+    q.limit = async () => ({ data: [], error: null, count: 0 });
+    q.then = undefined;
+    return q;
+  };
+  return { supabase: { from: () => chain() } };
+});
+vi.mock("@/lib/userRealtimeBus", () => ({
+  subscribeUserRealtime: (_u: string, _key: string, handler: (payload: { new: unknown }) => void) => {
+    realtime = handler;
+    return () => { realtime = null; };
+  },
+}));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+
+import {
+  __resetNotificationFeedLoad,
+  BELL_SKIPS_TYPE,
+  loadNotificationFeed,
+  onNotificationArrival,
+  useNotificationFeed,
+} from "@/components/notificationPanel/notificationFeed";
+import { __resetNotificationStore, bellUnreadCount, getNotificationSnapshot, setNotificationUser } from "@/components/notificationPanel/notificationStore";
+
+const U = "11111111-1111-1111-1111-111111111111";
+const row = (id: string, type: string): Notification =>
+  ({ id, user_id: U, type, title: "t", message: "m", read: false, created_at: new Date().toISOString(), link: null }) as unknown as Notification;
+
+beforeEach(() => {
+  reads.length = 0;
+  realtime = null;
+  __resetNotificationFeedLoad();
+  __resetNotificationStore();
+  setNotificationUser(U);
+});
+afterEach(() => cleanup());
+
+describe("JOB-544: a chat message counts once, in Messages, not again on the bell", () => {
+  it("JOB-544: both bell reads (the unread page with its count, and the recent page) skip type 'message'", async () => {
+    await loadNotificationFeed(U);
+    expect(reads.length).toBe(2);
+    for (const calls of reads) {
+      expect(calls).toContainEqual({ method: "neq", args: ["type", "message"] });
+    }
+    expect(BELL_SKIPS_TYPE).toBe("message");
+  });
+
+  it("JOB-544: a live 'message' row still chimes but adds nothing to the bell's list or count; other rows still do", async () => {
+    const heard: string[] = [];
+    const off = onNotificationArrival((n) => heard.push(n.id));
+    const { unmount } = renderHook(() => useNotificationFeed(U));
+    expect(realtime).toBeTypeOf("function");
+    await act(async () => { await loadNotificationFeed(U); });
+    const before = bellUnreadCount(getNotificationSnapshot());
+    act(() => realtime!({ new: row("m1", "message") }));
+    expect(getNotificationSnapshot().notifications.some((n) => n.id === "m1")).toBe(false);
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(before);
+    expect(heard).toContain("m1");
+    act(() => realtime!({ new: row("j1", "job_updates") }));
+    expect(getNotificationSnapshot().notifications.some((n) => n.id === "j1")).toBe(true);
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(before + 1);
+    off();
+    unmount();
+  });
+});

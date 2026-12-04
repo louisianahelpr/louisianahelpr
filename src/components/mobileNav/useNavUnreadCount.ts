@@ -40,8 +40,10 @@ import { stores, notifyUnreadWatchers, type UnreadListener, type UnreadStore } f
 function openStore(userId: string): UnreadStore {
   // S2-016: the badge is unread message threads plus unread shop chats; the cache holds the message part only.
   let shop = 0;
+  // DEC-464: unread Declutter order chats join the badge too, as they do Messages' Unread chip.
+  let orderTalks = 0;
   const emit = () => {
-    store.count = store.messages + shop;
+    store.count = store.messages + shop + orderTalks;
     store.listeners.forEach((l) => l(store.count));
     notifyUnreadWatchers();
   };
@@ -57,6 +59,11 @@ function openStore(userId: string): UnreadStore {
     setShop: (n) => {
       if (n === shop) return;
       shop = n;
+      emit();
+    },
+    setOrderTalks: (n) => {
+      if (n === orderTalks) return;
+      orderTalks = n;
       emit();
     },
     close: () => {},

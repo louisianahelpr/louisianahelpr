@@ -7,6 +7,10 @@ import type { HelperWait } from "@/components/job-card/jobStatusLine";
 import { jobStartDateTime } from "@/lib/dateUtils";
 import { anyTimeFaceOpensAt } from "@/lib/anyTimeThatDay";
 import { doneFloorNote } from "@/lib/doneFloor";
+import { ON_MY_WAY_UNLOCK_BEFORE_MS } from "@/lib/onMyWayWindow";
+import { JOB_TIMEZONE } from "@/lib/jobDate";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/currentLang";
 
 /** How long before the start the face offers "I'm on my way" (owner, 2026-10-23: 3 hours). */
 export const ON_MY_WAY_LEAD_MS = 3 * 60 * 60 * 1000;
@@ -15,7 +19,13 @@ export const ON_MY_WAY_LEAD_MS = 3 * 60 * 60 * 1000;
 const WORK_UNDERWAY: ReadonlySet<string> = new Set<HelperWait>(["working", "after_photo", "overdue_unfinished", "overdue_after_photo"]);
 
 /** The tracker step the face can take directly, with the face's sentence-case label. */
-type HelperFaceStep = { jobId: string; key: "on_the_way" | "arrived" | "working" | "done" | "before_photo" | "after_photo"; label: string };
+type HelperFaceStep = {
+  jobId: string;
+  key: "on_the_way" | "arrived" | "working" | "done" | "before_photo" | "after_photo";
+  label: string;
+  /** FTU-0515: On my way shown before the tracker turns it on (3 h to 2 h before the start): greyed until then. */
+  opensAt?: Date;
+};
 
 /**
  * THE OWED PHOTO IS THE FACE'S BUTTON (owner, 2026-10-23: "like before and after photos were required on the last
@@ -63,6 +73,9 @@ export function helperFaceNextStep(
     }
     const start = job.date_needed ? jobStartDateTime(job.date_needed, job.start_time ?? null) : null;
     if (start && start.getTime() - Date.now() > ON_MY_WAY_LEAD_MS) return null;
+    // FTU-0515: the tracker and the server turn it on 2 hours before; until then the face shows it greyed.
+    if (start && start.getTime() - Date.now() > ON_MY_WAY_UNLOCK_BEFORE_MS)
+      return { jobId: job.id, key: "on_the_way", label: "I'm on my way", opensAt: new Date(start.getTime() - ON_MY_WAY_UNLOCK_BEFORE_MS) };
     return { jobId: job.id, key: "on_the_way", label: "I'm on my way" };
   }
   if (!job.helper_arrived_at) return { jobId: job.id, key: "arrived", label: "I've arrived" };
@@ -140,6 +153,10 @@ export function helperFaceAction(s: {
   }
   if (step?.key === "done" && (s.doneFloorMinutes ?? 0) > 0) {
     return { label: step.label, onClick: () => {}, tone: "primary", step: step.key, disabled: true, note: doneFloorNote(s.doneFloorMinutes ?? 0) };
+  }
+  if (step?.opensAt && Date.now() < step.opensAt.getTime()) {
+    const time = step.opensAt.toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: JOB_TIMEZONE });
+    return { label: step.label, onClick: () => {}, tone: "primary", step: step.key, disabled: true, note: wordInLang("jh.face.omwOpensAt", `I'm on my way turns on at ${time}.`, { time }) };
   }
   if (step) {
     const ask = () => (step.key === "before_photo" ? requestPhotoCapture(step.jobId, "before") : step.key === "after_photo" ? requestPhotoCapture(step.jobId, "after") : requestHelperStep(step.jobId, step.key));

@@ -16,6 +16,7 @@ import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInb
 import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
 import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
 import { unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
+import { ORDER_TALKS_UNREAD_EVENT } from "@/lib/declutter/orderTalkBadge";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import {
   coerceInboxFilter,
@@ -135,6 +136,11 @@ export function useMessageSections(conversations: Conversation[], allConversatio
 
   // Audit 1122 #138: an unread order chat counts, and lists under Unread, like an unread job thread.
   const orderTalkUnread = unreadOrderTalks(orderTalks.data ?? []);
+  // DEC-464: the badge takes each fresh order chat count from here (reading a chat refreshes this query).
+  const freshOrderUnread = orderTalks.data ? orderTalkUnread.length : undefined;
+  useEffect(() => {
+    if (typeof freshOrderUnread === "number") window.dispatchEvent(new CustomEvent(ORDER_TALKS_UNREAD_EVENT, { detail: { unread: freshOrderUnread } }));
+  }, [freshOrderUnread, orderTalks.dataUpdatedAt]);
   const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + orderTalkUnread.length;
   const chips: { value: InboxFilter; label: string }[] = [
     { value: "all", label: t("msg.filterAll") },

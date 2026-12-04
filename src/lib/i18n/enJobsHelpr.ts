@@ -200,6 +200,7 @@ export const enJobsHelpr = {
   "jh.s.appliedView": "Applied · View application",
   "jh.ap.timeSameAsJob": "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
   "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",
+  "jh.face.omwOpensAt": "I'm on my way turns on at {time}.",
 } as const;
 
 addEnglish(enJobsHelpr);

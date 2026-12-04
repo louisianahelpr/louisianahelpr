@@ -17,6 +17,7 @@ import HelprMark from "@/components/HelprMark";
 import { useDockSheetsLoader } from "@/components/mobileNav/useDockSheets";
 import { leftItems, rightItems, exploreItem, youItem } from "@/components/mobileNav/mobileNavHelpers";
 import { useShopTalksInBadge } from "@/components/mobileNav/useShopTalksInBadge";
+import { useOrderTalksInBadge } from "@/components/mobileNav/useOrderTalksInBadge";
 import { useSectionTabs, sayComingSoon } from "@/components/mobileNav/useSectionTabs";
 import type { DockItem } from "@/components/mobileNav/dockItems";
 import { announceTabReselect } from "@/components/mobileNav/tabReselect";
@@ -134,6 +135,7 @@ const DesktopSidebarRail = () => {
   // realtime channel per user, however many navs are mounted.
   useNavUnreadCount(user);
   useShopTalksInBadge(user); // S2-016: unread shop chats join the badge
+  useOrderTalksInBadge(user); // DEC-464: unread Declutter order chats join the badge
   // THE INBOX ROW (owner 11-15, "Polish, then launch"): the rail's "Messages" row is "Inbox". It opens the tab the member
   // last viewed (Messages by default), as the top-bar icon does, and wears the icon's combined badge (unread threads +
   // unread notifications, read from the same two shared stores). Guard: src/test/inboxOneIconTwoTabs.test.tsx.

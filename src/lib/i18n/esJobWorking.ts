@@ -95,4 +95,5 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.bankPendingPostAnother": "Publicar otro trabajo",
   "jw.askNewTime": "Pedir otra fecha u hora",
   "jw.askDifferentTime": "Pedir una fecha u hora distinta",
+  "jw.notPaid": "No pagado",
 };

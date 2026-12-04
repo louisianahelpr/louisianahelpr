@@ -103,6 +103,7 @@ export const enJobWorking = {
   "jw.bankPendingPostAnother": "Post another job",
   "jw.askNewTime": "Ask for a new date or time",
   "jw.askDifferentTime": "Ask for a different date or time",
+  "jw.notPaid": "Not paid",
 } as const;
 
 addEnglish(enJobWorking);

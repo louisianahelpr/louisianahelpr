@@ -56,6 +56,11 @@ export const enJobs = {
   // Fix queue 12-03 Q1-09 (JOB-001): a job alert link (/home?job=<id>) for a job not on the loaded feed page.
   "jobs.linkJobGone": "That job isn't open anymore.",
   "jobs.linkJobLoadFailed": "Couldn't open that job. Check your connection and try again.",
+  // The Save toast (useSaveJob.ts, Jobs Browse and the Dashboard's cards). Here, not enHome: Home's first screen never
+  // saves a job, and these rode its dictionary onto /home (Q178 critical path, 12-03).
+  "home.saved": "Saved",
+  "home.savedWhere": "Find it in Filters › Saved jobs only.",
+  "home.seeSaved": "See saved",
 } as const;
 
 addEnglish(enJobs);

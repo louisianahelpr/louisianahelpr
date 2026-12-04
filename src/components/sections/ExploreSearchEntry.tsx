@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
-import "@/lib/i18n/enSearch";
+// The label's one word is in enSections, which Home and Declutter Selling already load: importing enSearch for it
+// put all of /search's words on both first screens (Q178 critical path, 12-03: +0.6 KB gz each).
+import "@/lib/i18n/enSections";
 import { useLanguage } from "@/lib/i18n/language";
 
 /**

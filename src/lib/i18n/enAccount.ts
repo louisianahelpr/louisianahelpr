@@ -374,6 +374,13 @@ export const enAccount = {
   "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
   "sect.err.aloneBody": "Tap Try again to load it again.",
   "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
+  // Read through wordInLang with the English written at the call (RouteErrorBoundary, NpsPrompt), so only a Spanish
+  // reader needs the key: here, not enCore, which every page boots with (Q178 critical path, 12-03).
+  "nps.title": "How likely are you to recommend Louisiana Helpr to a friend?", // FTU-0094
+  "nps.scaleAria": "1 is not likely, 5 is very likely", // FTU-0094
+  "core.waitingForConnection": "Waiting for a connection…", // FTU-1620: the offline error card, under its disabled Try again
+  "core.routeErr.title": "We couldn’t load this page.", // FTU-1134: the route crash card, worded like ErrorState
+  "core.routeErr.body": "We’ve logged it. Try again, or go home.", // FTU-1134
   "str.card.syncFailed": "Sync failed",
   "str.card.fixLink": "Fix link",
   "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",

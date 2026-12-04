@@ -41,6 +41,7 @@ import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import "@/lib/i18n/enSearch";
+import "@/lib/i18n/enSections";
 import { t, useLanguage } from "@/lib/i18n/language";
 
 /** Design audit area 02 #5: the box searches as you type, this long after the last key. */

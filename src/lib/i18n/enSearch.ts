@@ -10,7 +10,6 @@ export const enSearch = {
   "srch.pageTitle": "Search — Helpr",
   "srch.formAria": "Search Helpr",
   "srch.field": "Search jobs, items and shops",
-  "srch.fieldJI": "Search jobs and items",
   "srch.fieldJS": "Search jobs and shops",
   "srch.fieldJ": "Search jobs",
   "srch.clear": "Clear search",

@@ -158,7 +158,7 @@ describe("Q5-147", () => {
     act(() => { for (const fn of [...connSubs]) fn(); });
     expect(screen.getByText("page is back")).toBeTruthy();
     expect(connSubs.size).toBe(0);
-    expect(enCore["core.waitingForConnection"]).toBe("Waiting for a connection…");
+    expect(enAccount["core.waitingForConnection"]).toBe("Waiting for a connection…");
     expect(es["core.waitingForConnection"]).toBe("Esperando conexión…");
   });
 
@@ -192,9 +192,9 @@ describe("Q5-147", () => {
   });
 
   it("FTU-0094: the NPS sheet asks the question its anchors answer, and its onClose is stable", () => {
-    expect(enCore["nps.title"]).toBe("How likely are you to recommend Louisiana Helpr to a friend?");
+    expect(enAccount["nps.title"]).toBe("How likely are you to recommend Louisiana Helpr to a friend?");
     expect(es["nps.title"]).toBeTruthy();
-    expect(enCore["nps.scaleAria"]).toBe("1 is not likely, 5 is very likely");
+    expect(enAccount["nps.scaleAria"]).toBe("1 is not likely, 5 is very likely");
     expect(es["nps.scaleAria"]).toBeTruthy();
     const nps = src("src/components/feedback/NpsPrompt.tsx");
     expect(nps).toContain('title={wl("nps.title", "How likely are you to recommend Louisiana Helpr to a friend?")}');
@@ -317,8 +317,8 @@ describe("Q5-147 FTU-1134", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn’t load this page.");
     expect(screen.getByText("We’ve logged it. Try again, or go home.")).toBeTruthy();
     expect(screen.queryByText(/This page hit a problem|head back home/)).toBeNull();
-    expect(enCore["core.routeErr.title"]).toBe("We couldn’t load this page.");
-    expect(enCore["core.routeErr.body"]).toBe("We’ve logged it. Try again, or go home.");
+    expect(enAccount["core.routeErr.title"]).toBe("We couldn’t load this page.");
+    expect(enAccount["core.routeErr.body"]).toBe("We’ve logged it. Try again, or go home.");
     expect(es["core.routeErr.title"]).toBe("No pudimos cargar esta página.");
     expect(es["core.routeErr.body"]).toBe("Ya lo registramos. Intente de nuevo o vaya al inicio.");
     const section = blankComments(src("src/components/SectionBoundary.tsx"));

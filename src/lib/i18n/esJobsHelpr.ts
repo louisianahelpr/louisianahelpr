@@ -192,4 +192,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.s.appliedView": "Ya aplicó · Ver la postulación",
   "jh.ap.timeSameAsJob": "Ese es el mismo día y hora del trabajo. Elija otro, o marque \"Sí, me funciona\".",
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
+  "jh.ib.doneAfter30": "Puede marcarlo como hecho 30 minutos después de llegar.",
 };

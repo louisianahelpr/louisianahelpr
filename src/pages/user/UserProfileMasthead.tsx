@@ -5,6 +5,7 @@ import { ProfileHeaderCard } from "./ProfileHeaderCard";
 import { AtAGlanceCard } from "./AtAGlanceCard";
 import { RecognitionRow } from "./RecognitionRow";
 import { SubscriptionTierBadge } from "./ProfileBadge";
+import { InviteToJobBar } from "./InviteToJobBar";
 import type { useUserProfileData } from "./useUserProfileData";
 import type { computeLastActiveLabel } from "./userProfileHelpers";
 
@@ -18,7 +19,7 @@ export function UserProfileMasthead({
   profile, userId, displayName, initials, isOwnProfile, isIdVerified, badgeStats, data, credentialTier, tierProfile,
   lastActiveLabel, memberSinceLabel, stats, postedTotalCount, completedWorkedCount, declutterReviewCount, replyLatency,
   onTimeArrivalRate, revisionFrequency, replyBucket, mutualJobsCount, showReviews, showPostedJobs, showWorkedJobs,
-  setShowReviews, setShowPostedJobs, setShowWorkedJobs,
+  setShowReviews, setShowPostedJobs, setShowWorkedJobs, showInvite = false, inviteFirstName = null,
 }: {
   profile: Profile;
   userId: string | undefined;
@@ -47,6 +48,9 @@ export function UserProfileMasthead({
   setShowReviews: Dispatch<SetStateAction<boolean>>;
   setShowPostedJobs: Dispatch<SetStateAction<boolean>>;
   setShowWorkedJobs: Dispatch<SetStateAction<boolean>>;
+  /** V-188: someone else's profile, signed in: the lg-up Hire button goes in this card under the bio. */
+  showInvite?: boolean;
+  inviteFirstName?: string | null;
 }) {
   return (
     <>
@@ -96,6 +100,7 @@ export function UserProfileMasthead({
             // PRESENCE on the identity line, not in the badge row — it is
             // live state, not an achievement (owner, 2026-09-11).
             lastActiveLabel={lastActiveLabel}
+            afterBio={showInvite && userId ? <InviteToJobBar userId={userId} firstName={inviteFirstName} inline /> : null}
             atAGlance={
               <AtAGlanceCard
                 isOwnProfile={isOwnProfile}

@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/info/giftGuides/fun/FunPage.tsx |         <GuidesDisclosure scope={frame} data-gift-fun-disclosure="" /> |         {null}
  * @mutate src/pages/info/GiftGuides.tsx |   const footer = <GuidesDisclosure scope={page} />; |   const footer = null;
- * @mutate src/pages/info/giftGuides/GiftOut.tsx |   const opened = () => track("gift_out_click", { href: url }); |   const opened = () => undefined;
+ * @mutate src/pages/info/giftGuides/GiftOut.tsx |     track("gift_out_click", { href: url }); |     void url;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";

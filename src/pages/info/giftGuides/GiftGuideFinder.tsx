@@ -26,10 +26,11 @@ import { START_OPEN } from "./startOpen";
 const FINDER_ID = FINDER_ANCHOR;
 const FINDER_TITLE_ID = "gift-finder-title";
 
-function Step({ n, of, question, children, onBack }: { n: number; of: number; question: string; children: React.ReactNode; onBack?: () => void }) {
+function Step({ n, of, question, children, onBack }: { n: number; of?: number; question: string; children: React.ReactNode; onBack?: () => void }) {
   return (
     <div className="gg-quiz-step" data-gift-quiz-step={n}>
-      <p className="gg-quiz-progress">{W.quizStepOf(n, of)}</p>
+      {/* FTU-1038: the total is unknown on step 1 (Kids has 4 steps, the rest 3), so step 1 prints no total. */}
+      <p className="gg-quiz-progress">{of === undefined ? W.quizStep(n) : W.quizStepOf(n, of)}</p>
       <p className="gg-quiz-q" id="gift-quiz-q">{question}</p>
       <div role="group" aria-labelledby="gift-quiz-q" className="gg-quiz-answers">{children}</div>
       {onBack && <Button type="button" variant="link" size="inline" className="gg-link gg-quiz-back" onClick={onBack} data-gift-quiz-back="">← {W.quizBack}</Button>}
@@ -75,7 +76,7 @@ export function GiftFinder() {
   if (loading) body = <p className="gg-soon" role="status" data-gift-picks-loading="">{W.quizLoading}</p>;
   else if (step === "who") {
     body = (
-      <Step n={1} of={3} question={W.finderWho}>
+      <Step n={1} question={W.finderWho}>
         {QUIZ_WHO.map((x) => <Answer key={x.id} label={x.label} attr={`who:${x.id}`} onPick={() => go({ who: x.id })} />)}
       </Step>
     );

@@ -63,7 +63,7 @@ export function SharedPerson({ list, index }: { list: SharedPersonList; index: n
     <section aria-labelledby={id} className="gg-shared-person" data-gift-shared-person={list.name}>
       <h3 id={id} className="gg-shared-person-name">{list.name}</h3>
       {!loading && <p className="gg-price-note" data-gift-shared-person-total="">{WISH.sharedListTotal(items.length + (list.any ?? []).length, amount > 0 ? dollars(amount) : null, unpriced)}</p>}
-      {loading && items.length === 0 && (list.any ?? []).length === 0 ? <p className="gg-soon" role="status">{WISH.loading}</p> : (
+      {loading && items.length === 0 && (list.any ?? []).length === 0 ? <p className="gg-soon" role="status">{WISH.sharedLoading}</p> : (
         <ol className="gg-list gg-wish-list" data-gift-list="">
           {items.map((row) => <WishRow key={row.id} item={row} />)}
           {(list.any ?? []).map((row) => <SharedAnyRow key={row.id} item={row} />)}
@@ -106,7 +106,8 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
   const { items, loading, missing } = useWishItems(list?.items ?? []);
   return (
     <section aria-labelledby="gift-shared-list" data-gift-shared-list={code}>
-      <p className="gg-wish-lead" data-gift-shared-lead="">{many ? WISH.sharedListsLead : WISH.sharedLead}</p>
+      {/* FTU-1034: no "Someone shared their wish list with you" above "List not found" (or while it loads). */}
+      {list && <p className="gg-wish-lead" data-gift-shared-lead="">{many ? WISH.sharedListsLead : WISH.sharedLead}</p>}
       <h2 id="gift-shared-list" className="gg-wish-title" data-gift-shared-title="">{title}</h2>
       {failed ? (
         <div className="gg-soon" role="alert" data-gift-shared-failed="">
@@ -114,7 +115,7 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
           <Button type="button" variant="outline" size="sm" onClick={() => setTries((n) => n + 1)}>{WISH.retry}</Button>
         </div>
       ) : list === undefined || (loading && items.length === 0 && (list?.items.length ?? 0) > 0) ? (
-        <p className="gg-soon" role="status">{WISH.loading}</p>
+        <p className="gg-soon" role="status">{WISH.sharedLoading}</p>
       ) : many ? (
         <>
           <p className="gg-price-note">{WISH.sharedIntro}</p>

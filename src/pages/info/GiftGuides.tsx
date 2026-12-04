@@ -168,7 +168,7 @@ const loadMyList = () => loadModule(() => import("./giftGuides/GiftGuideMyList")
 function LazySharedList({ code }: { code: string }) {
   const mod = useLazyPart(loadSharedList, "GiftGuides.loadSharedList");
   if (mod === "failed") return <p className="gg-soon" role="alert" data-gift-shared-failed="">{WISH.sharedFailed}</p>;
-  if (!mod) return <p className="gg-soon" role="status">{WISH.loading}</p>;
+  if (!mod) return <p className="gg-soon" role="status">{WISH.sharedLoading}</p>;
   return <mod.GiftGuideSharedList code={code} />;
 }
 /**

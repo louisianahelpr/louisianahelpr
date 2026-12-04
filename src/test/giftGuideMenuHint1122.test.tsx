@@ -24,7 +24,7 @@
  *
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <GuidesMenuHint />\n      <LiveGuides /> |       <LiveGuides />\n      <GuidesMenuHint />
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {MENU_HINT_GUIDES.has(guide.slug) && guide.slug !== "kids" && <GuidesMenuHint />}\n |
- * @mutate src/pages/info/giftGuides/GiftGuideMenuHint.tsx | new Set(["her", "him", "kids"]) | new Set(["her", "him"])
+ * @mutate src/pages/info/giftGuides/GiftGuideMenuHint.tsx | new Set(["her", "him", "kids", ...KIDS_THEME_GUIDES_1124]) | new Set(["her", "him", ...KIDS_THEME_GUIDES_1124])
  * @mutate src/pages/info/giftGuides/GiftGuideMenuHint.tsx | onClick={openGuidesMenu} | onClick={() => undefined}
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |     window.addEventListener(OPEN_MENU_EVENT, open); |
  * @mutate src/pages/info/giftGuides/GiftGuideMenuHint.tsx |   if (!showing) return null; |

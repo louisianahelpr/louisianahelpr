@@ -275,6 +275,8 @@ export function GiftGuideSort<T extends string = SortOrder>({ order, onChange, c
 function GiftGuideShare({ path, title, image, many = false }: { path: string; title: string; image?: string; many?: boolean }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // FTU-0917: no clipboard (an old in-app browser, not a secure page) or a refused write shows the link to copy by hand.
+  const [manual, setManual] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLSpanElement>(null);
@@ -311,10 +313,14 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
     all[to]?.focus();
   };
   const copy = () => {
-    void navigator.clipboard?.writeText(url).then(
+    if (!navigator.clipboard) return setManual(true);
+    void navigator.clipboard.writeText(url).then(
       () => setCopied(true),
-      // Clipboard refused: Text and the phone's share sheet still work.
-      () => setCopied(false),
+      // Clipboard refused: the link shows, selected, to copy by hand (Text and the share sheet still work too).
+      () => {
+        setCopied(false);
+        setManual(true);
+      },
     );
   };
   const shareSheet = () => {
@@ -325,15 +331,21 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
   return (
     <span ref={wrap} className="gg-share-wrap">
       <RoundIconButton ref={button} className="gg-icon" aria-label={G.shareLabel} aria-expanded={open} aria-haspopup="menu"
-        onClick={() => { setCopied(false); setOpen((o) => !o); }} data-gift-share="">
+        onClick={() => { setCopied(false); setManual(false); setOpen((o) => !o); }} data-gift-share="">
         <Icon d={SHARE} />
       </RoundIconButton>
       {open && (
         <span ref={menu} className="gg-share-menu" role="menu" aria-label={G.shareMenuLabel} onKeyDown={arrows} data-gift-share-menu="">
           <InlineTextButton role="menuitem" onClick={copy} data-gift-copy-link="">{copied ? G.linkCopied : G.copyLink}</InlineTextButton>
+          {manual && (
+            <span className="gg-share-manual" data-gift-copy-manual="">
+              <Input readOnly value={url} aria-label={G.copyLink} onFocus={(e) => e.currentTarget.select()} autoFocus data-gift-copy-manual-url="" />
+              <small className="gg-price-note">{G.pressToCopy}</small>
+            </span>
+          )}
           <a role="menuitem" href={smsHref(links.url, title, typeof navigator === "undefined" ? "" : navigator.userAgent)} data-gift-text="">{many ? G.textGuides : G.textGuide}</a>
-          <a role="menuitem" href={links.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a role="menuitem" href={links.pinterest} target="_blank" rel="noopener noreferrer" data-gift-pin="">Pinterest</a>
+          <a role="menuitem" href={links.facebook} target="_blank" rel="noopener noreferrer">Facebook<span className="sr-only"> ({G.newTab})</span></a>
+          <a role="menuitem" href={links.pinterest} target="_blank" rel="noopener noreferrer" data-gift-pin="">Pinterest<span className="sr-only"> ({G.newTab})</span></a>
           {/* Polish audit 1127 #149: the phone's own share sheet is last (it sat in the middle, between Text and Facebook). */}
           {native && <InlineTextButton role="menuitem" onClick={shareSheet} data-gift-share-native="">{G.moreShare}</InlineTextButton>}
         </span>

@@ -43,6 +43,9 @@ import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
+import { dismissHint, seen } from "./GiftHint";
+import { report } from "@/lib/errorLogger";
+import { loadModule } from "@/lib/loadModule";
 import { settleScroll } from "./settleScroll";
 
 /**
@@ -165,6 +168,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         <span className="gg-nm">
           <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{pick.name}</span>
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
+          {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
           {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
@@ -186,7 +190,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           with no cart has it in the cart's place. Its tap opens the dupe panel; the dupe is never a card of its own. */}
       {similar && pick.dupes?.length ? <DupeLink dupes={pick.dupes} of={pick.name} solo={!cart} /> : null}
       {cart && (
-        <GiftOut href={cart} className="gg-cart">
+        <GiftOut href={cart} className="gg-cart" title={G.amazonCartTitle} onOpen={amazonCartTapped}>
           <ShoppingCart aria-hidden="true" />
           <span className="sr-only" data-gift-cart="">{G.addToAmazonCart(pick.name)}</span>
         </GiftOut>
@@ -194,6 +198,24 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
     </li>
   );
 }
+
+/**
+ * FTU-1519: the first tap on an Amazon cart icon says once that it opens Amazon's cart in a new tab (the icon alone can
+ * read as our own cart). The toast code loads only on that tap, never on the page's first paint.
+ */
+const AMAZON_CART_HINT = "amazon-cart";
+const amazonCartTapped = () => {
+  if (seen(AMAZON_CART_HINT)) return;
+  dismissHint(AMAZON_CART_HINT);
+  void loadModule(() => import("@/lib/toast")).then(
+    (m) => m?.successToast(G.amazonCartHint),
+    (e) => report(e as Error, { tags: { source: "GiftGuideView.amazonCartHint" } }),
+  );
+};
+
+/** V-515: monster-truck gifts on the Monster Jam guide that are not the Monster Jam brand (each shows a gray note). */
+const NOT_MONSTER_JAM = /^(Hot Wheels |Crazy Truck |Creativity for Kids |GOOSH |Xuanlur |Licensed BIGFOOT )/;
+const notMonsterJam = (guide: string | undefined, name: string) => guide === "monster-jam" && NOT_MONSTER_JAM.test(name);
 
 /** A guide's items: the numbered list, or (holding nothing) related guides, then its full-guide links. */
 /**

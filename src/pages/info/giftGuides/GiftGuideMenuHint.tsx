@@ -3,12 +3,14 @@ import { giftGuides as G } from "@/content/giftGuides";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useHint } from "./GiftHint";
 import { openGuidesMenu } from "./GiftGuidesPhoneNav";
+import { KIDS_THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
 
 /** The tip's id in GiftHint's store: closed once, it stays closed on every guides page ("lh-gg-hint-menu"). */
 const MENU_HINT_ID = "menu";
 
-/** The guides that open with the tip (the three live guides, owner 11-21). */
-export const MENU_HINT_GUIDES: ReadonlySet<string> = new Set(["her", "him", "kids"]);
+/** The guides that open with the tip: the three live guides (owner 11-21) and every kids theme guide (FTU-1511: Monster Jam
+ *  is the top Facebook landing). One shared dismissal, so it still shows once. */
+export const MENU_HINT_GUIDES: ReadonlySet<string> = new Set(["her", "him", "kids", ...KIDS_THEME_GUIDES_1124]);
 
 const W = G.menuHint;
 

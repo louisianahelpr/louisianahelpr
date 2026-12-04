@@ -47,6 +47,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
   ["Your crew comes tomorrow", "Su equipo viene mañana"],
+  // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
+  ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],

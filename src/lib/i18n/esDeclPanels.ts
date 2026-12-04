@@ -518,5 +518,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.sellerBadSlot": "Elija una hora antes del plazo de 7 días del comprador para recoger ({by}).",
   "dbk.sellerBadSlotNoDate": "Elija una hora antes del plazo de 7 días del comprador para recoger.",
   "dbk.before": "antes del {by}",
-  "dbk.noOwnTimes": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador. Elija otra hora abajo.",
+  "dbk.noOwnTimes": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador. Agregue horarios o escríbale al comprador para acordar otra hora.",
+  "dbk.noOwnTimesBy": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador ({by}). Agregue horarios o escríbale al comprador para acordar otra hora.",
+  "dbk.addPickupTimes": "Agregar horarios de recogida",
 };

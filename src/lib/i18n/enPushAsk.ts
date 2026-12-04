@@ -14,6 +14,13 @@ export const enPushAsk = {
   "pushAsk.listed.body": "We'll let you know when a buyer makes an offer, asks a question or buys. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
   "pushAsk.message.title": "Want a ping when they reply?",
   "pushAsk.message.body": "We'll let you know when a new message comes in. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
+  // FTU-1575 / FTU-1574 (first-time user audit 12-03): the general notifications sheet (no action in context) and
+  // iPhone Safari's "Get the app" sheet, in English and Spanish (usePermissionRationale.ts keeps the same English).
+  "pushAsk.general.title": "Notifications",
+  "pushAsk.general.body": "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
+  "pushAsk.app.title": "Get the app for notifications",
+  "pushAsk.app.line": "On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.",
+  "pushAsk.app.cta": "Get the app",
 } as const;
 
 addEnglish(enPushAsk);

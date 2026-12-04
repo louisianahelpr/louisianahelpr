@@ -15,7 +15,7 @@
  * @mutate supabase/functions/ai-job-builder/sanitize.ts |   if (price !== null) {\n    out.budget_min = price; |   if (false) {\n    out.budget_min = price;
  * @mutate supabase/functions/ai-job-builder/sanitize.ts |   const time = statedTime(userText) ?? modelTime; |   const time = modelTime;
  * @mutate supabase/functions/ai-job-builder/sanitize.ts |   if (found.size !== 1) return null; |   if (found.size < 1) return null;
- * @mutate supabase/functions/ai-job-builder/index.ts | the person who posted the job is "the person who posted this job" — never "customer" | the person who posted the job is always "you" or "the person who posted this job" — never "customer"
+ * @mutate supabase/functions/ai-job-builder/index.ts | the person who posted the job is never "customer" or "client", and never | the person who posted the job is always "you" and never "customer" or "client", and never
  * @mutate supabase/functions/ai-job-builder/index.ts | keepStatedFacts(job, answer, turns.filter((t) => t.role === "user") | keepStatedFacts(job, answer, turns.filter((t) => t.role === "assistant")
  * @mutate src/pages/post-job/useJobEntry.ts |     if (day) setDateNeeded(day); |     void day;
  */

@@ -380,6 +380,8 @@ export function PostedJobActions({
     completionSheetOpen,
     setCompletionSheetOpen,
     completionStartMode,
+    // FTU-0401: the open card's More list keeps "Something's not right" (the fix form).
+    openRevisionSheet: () => { setCompletionStartMode("revision"); setSheetOpen(true); },
     disputeActing,
     resolveConfirmOpen,
     setResolveConfirmOpen,

@@ -63,10 +63,10 @@ export const DESCRIPTION_MAX = 1000;
 //
 // `moving` is NOT in the set (audit 11-01 JA-42: a Moving job was asked "Open / Licensed / Licensed + Insured"):
 // carrying boxes and furniture is not a licensed trade a member can show, so the choice only adds a question.
+// `assembly` is NOT in the set either (FTU-0310): putting a wardrobe together has no Louisiana licence, same reason.
 export const CREDENTIAL_TIER_CATEGORIES = new Set([
   "handyman",
   "painting",
-  "assembly",
   "storm_prep",
   "yard_work",
   "electrical",

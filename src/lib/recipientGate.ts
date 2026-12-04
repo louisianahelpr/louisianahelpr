@@ -37,14 +37,16 @@
  * thread open, under the 30/hour cap). So the poster's thread closes up front
  * on the server's own answer, with its own one-line reason.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { report } from "@/lib/errorLogger";
 import type { Conversation } from "@/components/messages/types";
 
+// FTU-0483: the rule in one plain sentence, then that the chat can still be read.
 export const RECIPIENT_RESTRICTED_NOTICE =
-  "You can't send messages in this conversation. On this job, only the person who posted it can message applicants and anyone with a pending offer. You can still read everything here.";
+  "Only the person who posted this job can start chats with applicants. You can still read everything here.";
 export const RECIPIENT_RESTRICTED_TOAST =
   "Only the person who posted this job can message them, so the message wasn't sent.";
 
@@ -56,7 +58,7 @@ export const RECIPIENT_NOT_ON_JOB_TOAST =
 
 /** The one-line reason the composer shows, for the poster or anyone else. */
 export function recipientRestrictedNotice(viewerIsPoster: boolean): string {
-  return viewerIsPoster ? RECIPIENT_NOT_ON_JOB_NOTICE : RECIPIENT_RESTRICTED_NOTICE;
+  return viewerIsPoster ? RECIPIENT_NOT_ON_JOB_NOTICE : wordInLang("msg.recipientRestricted", RECIPIENT_RESTRICTED_NOTICE);
 }
 /** The toast a refused send shows, for the poster or anyone else. */
 export function recipientRestrictedToast(viewerIsPoster: boolean): string {

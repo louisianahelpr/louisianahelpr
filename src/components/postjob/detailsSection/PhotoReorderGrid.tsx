@@ -1,6 +1,7 @@
 import { ImagePlus, X, Plus, GripVertical } from "lucide-react";
 import { Reorder } from "framer-motion";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The drag-to-reorder photo grid of PhotoUpload. This file is the Post-a-Job
@@ -29,6 +30,12 @@ export default function PhotoReorderGrid({
 }) {
   return (
     <>
+      {/* FTU-0307: say that the tiles move and which one is the cover (the post's preview photo). */}
+      <p className="text-ds-13 text-muted-foreground mb-2" data-photo-reorder-hint="">
+        {wordInLang("postJob.photos.reorderHint", "Drag to reorder. The first photo is your cover.")}
+      </p>
+      {/* FTU-0307: the add tile sits in the same row as the photos, not on a row of its own. */}
+      <div className="flex flex-wrap gap-2.5">
       <Reorder.Group
         axis="x"
         values={imagePreviews.map((_, i) => i)}
@@ -73,6 +80,15 @@ export default function PhotoReorderGrid({
                   />
                 </div>
               )}
+              {i === 0 && (
+                <span
+                  data-photo-cover=""
+                  className="absolute top-1 left-1 rounded-full px-1.5 py-0.5 text-ds-10 font-semibold pointer-events-none"
+                  style={{ background: "hsl(var(--ink-deep) / 0.65)", color: "hsl(var(--parchment))" }}
+                >
+                  {wordInLang("postJob.photos.cover", "Cover")}
+                </span>
+              )}
               {/* Drag handle — tiny grip in the bottom-left so
                   the photo itself stays tappable. */}
               <span
@@ -113,7 +129,7 @@ export default function PhotoReorderGrid({
            (the parchment chip), which wins over the class — the ring
            shipped in dbed7befd and never showed (2026-09-12). */
         <label
-          className="mt-2.5 w-20 h-20 rounded-2xl flex items-center justify-center cursor-pointer transition-all active:scale-[0.97] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[hsl(var(--bark)/0.45)]"
+          className="w-20 h-20 rounded-2xl flex items-center justify-center cursor-pointer transition-all active:scale-[0.97] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[hsl(var(--bark)/0.45)]"
           style={{
             background: "hsl(var(--parchment) / 0.7)",
             border: "0.5px solid hsl(var(--bark) / 0.28)",
@@ -135,6 +151,7 @@ export default function PhotoReorderGrid({
           />
         </label>
       )}
+      </div>
     </>
   );
 }

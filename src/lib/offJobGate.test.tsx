@@ -19,11 +19,15 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactElement } from "react";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
 import type { Conversation } from "@/components/messages/types";
 import { OFF_JOB_TOAST, offJobNotice } from "./offJobGate";
 import { blankComments } from "@/test/helpers/blankNonCode";
+// FTU-0483: the off-job notice carries a Browse jobs link, so the composer renders inside a router.
+const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 const ROOT = resolve(__dirname, "..", "..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -68,8 +72,8 @@ describe("off the job: the composer is a read-only notice", () => {
       expect(text).not.toMatch(/\b(poster|posted|helpr|helper|applicant|crew|offer)\b/i);
       expect(text.length).toBeGreaterThan(20);
     }
-    expect(offJobNotice("self")).toMatch(/you're no longer on this job/);
-    expect(offJobNotice("other")).toMatch(/they're no longer on this job/);
+    expect(offJobNotice("self")).toMatch(/^You're no longer on this job/);
+    expect(offJobNotice("other")).toMatch(/^They're no longer on this job/);
   });
 });
 

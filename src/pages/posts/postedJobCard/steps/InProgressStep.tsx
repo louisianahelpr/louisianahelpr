@@ -9,7 +9,7 @@ import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { CompletionChoiceSheet } from "@/pages/posts/CompletionChoiceSheet";
 import { RELEASE_ACTION } from "@/lib/releaseCopy";
 import { shouldShowDisputeLink } from "@/components/jobs/DisputeLink";
-import { hasJobStarted } from "@/lib/dateUtils";
+import { noShowReportOpen } from "@/lib/noShowOpens";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../../../supabase/functions/_shared/escrowTiming";
 import {
   STALLED_APPROVE_DETAIL_TITLE,
@@ -100,6 +100,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
     completionSheetOpen,
     setCompletionSheetOpen,
     completionStartMode = "choice",
+    openRevisionSheet,
   } = ctx;
 
   // VN-33(b): also when the Helpr was refused as a little too far from a map
@@ -133,7 +134,9 @@ export function InProgressStep(ctx: PosterStepCtx) {
     !job.poster_completed_at &&
     !job.helper_arrived_at &&
     !recentNearMiss &&
-    hasJobStarted(job.date_needed, job.start_time);
+    // FTU-0402: the same clock the status line, NoShowDialog and report_helper_no_show use (start + 30 min),
+    // so the chip never opens a dialog whose Confirm is still greyed.
+    noShowReportOpen(job.date_needed, job.start_time);
   // SOS: the shared both-sides rule (on site, until the job is done).
   const showSos = sosOffered(job);
   const showApprove = !!job.helper_completed_at;
@@ -266,6 +269,18 @@ export function InProgressStep(ctx: PosterStepCtx) {
             ariaLabel="Dispute — something wrong? open a dispute about this job"
             tone="danger"
             onClick={() => onDispute(job)}
+          />
+        ) : null,
+        /* FTU-0401: the closed card shows "Something's not right" under Approve; once opened the card stops drawing
+           that line, so the fix form stays one tap away here (More). */
+        showApprove && !job.poster_completed_at && openRevisionSheet ? (
+          <JobActionChip
+            key="notright"
+            icon={AlertTriangle}
+            label="Something's not right"
+            ariaLabel={`Something's not right: ask ${crew ? "your crew" : "your Helpr"} to fix it before you approve`}
+            tone="neutral"
+            onClick={openRevisionSheet}
           />
         ) : null,
         showRefund ? <RefundAskChip key="refund" jobId={job.id} onOpen={() => setRefundOpen(true)} /> : null,

@@ -88,7 +88,7 @@ const job = { id: "abc-123", title: "Move couch upstairs", budget: 80, category:
 const EXPECTED_URL = "https://www.louisianahelpr.com/jobs/abc-123?ref=share";
 const EXPECTED_TITLE = "Move couch upstairs — Need help in Louisiana";
 // JOB-150 (12-03): an $80 job on the guest rate (12%) shares the $70 a stranger opening the link sees.
-const EXPECTED_TEXT = "Move couch upstairs · $70 · Louisiana\n\nApply on Helpr:";
+const EXPECTED_TEXT = "Move couch upstairs · $70 · Louisiana\n\nApply on Louisiana Helpr:";
 const EXPECTED_CLIP = `${EXPECTED_TEXT}\n${EXPECTED_URL}`;
 
 const originalLocation = window.location;

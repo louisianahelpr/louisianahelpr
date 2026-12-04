@@ -161,9 +161,11 @@ serve(async (req) => {
 
 CANONICAL NOUNS — house style, follow exactly: the person who does the job is
 always "Helpr", capitalized, and never any other common noun for that role;
-the person who posted the job is "the person who posted this job" — never "customer"
-or "client". Use these exact terms in the title, description and any special
-requirements text you write.
+the person who posted the job is never "customer" or "client", and never
+"the person who posted this job" either: write any request as a plain instruction
+to the Helpr ("Please leave the bagged leaves together.", not "The person who
+posted this job asks that…"). Use these terms in the title, description and any
+special requirements text you write.
 
 WRITE IN THE THIRD PERSON. The description is read by the Helprs deciding whether
 to take the job, so describe the job itself ("The front and back lawn need mowing…",

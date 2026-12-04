@@ -8,7 +8,7 @@
 // @mutate src/lib/cancelRefundCopy.ts | ${fee} is for your Helpr's time; most of the rest of your payment comes back to your card within the hour. | The ${fee} cancellation fee applies — the rest, less the card-processing fee Stripe keeps, returns to your card.
 // @mutate src/lib/cancelRefundCopy.ts |   return `Job cancelled. Most of your payment comes back to your card within the hour.${keptFeeSentence}`; |   return `Job cancelled — your payment returns to your card, less the card-processing fee Stripe keeps.${keptFeeSentence}`;
 // @mutate src/lib/cancelRefundCopy.ts |   if (!wasFunded) { |   if (false) {
-// @mutate src/components/CancellationDialog.tsx |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew }), |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel: false, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew }),
+// @mutate src/components/CancellationDialog.tsx |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew, backToYouCents }), |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel: false, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew, backToYouCents }),
 // Q?gift-cancel-copy (lh-money-escrow review of 7166349cd, #7, and the Q1806
 // design review, 2026-10-17): a gift-paid job's money goes back to the GIFT
 // balance; the card copy ("returns to your card, less ...") was false for it.
@@ -37,7 +37,7 @@
 // @mutate src/lib/cancelRefundCopy.ts |     if (reserved.payment_status != null && reserved.payment_status !== "paid") return "unknown"; |     if (false) return "unknown";
 // @mutate src/lib/cancelRefundCopy.ts |     return appliedFee > 0\n      ? neutral | return appliedFee < 0\n      ? neutral
 // @mutate src/components/job-card/ActivityDialogs.tsx | &&\n            props.cancelDialogJob.payment_status !== "failed" | && true
-// @mutate src/components/CancellationDialog.tsx |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew }), |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew }),
+// @mutate src/components/CancellationDialog.tsx |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew, backToYouCents }), |         cancelRefundToast({ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, cardShareCents, keptSetupCents: Math.round(keptFee * 100), crew: !!crew, backToYouCents }),
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { cancelRefundToast, cardShareCentsFromRead, giftCostCents, giftOnJobFromRead } from "./cancelRefundCopy";
@@ -160,7 +160,7 @@ describe("cancelRefundToast", () => {
 
   it("CancellationDialog passes the job's own fee model and gift to it", () => {
     const src = blankComments(readFileSync("src/components/CancellationDialog.tsx", "utf8"));
-    expect(src).toMatch(/cancelRefundToast\(\{ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math\.round\(keptFee \* 100\), crew: !!crew \}\)/);
+    expect(src).toMatch(/cancelRefundToast\(\{ wasFunded, cardHeld, appliedFee, flatModel, keptFeeSentence, gift, cardShareCents, keptSetupCents: Math\.round\(keptFee \* 100\), crew: !!crew, backToYouCents \}\)/);
     expect(src).toMatch(/cardShareCents = cardShareCentsFromRead\(giftRows, costCents\);/);
     expect(src).toMatch(/gift = giftOnJobFromRead\(giftRows, giftErr, costCents\);/);
     // The fee model is the job's own stamp plus its poster-fee stamp (a legacy job moved

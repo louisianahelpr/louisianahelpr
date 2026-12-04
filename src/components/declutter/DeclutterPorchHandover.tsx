@@ -117,7 +117,7 @@ export function standing(handover: Pickup, side: "buyer" | "seller", at: number,
     return info(at === 2 ? t("dsl.nx.met") : t("dsl.nx.handedOver"));
   }
   if (at === 0) return side === "buyer" ? you("Book a pickup time", by) : waiting("dsl.nx.waitBookPickup");
-  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(`Pickup ${chosen} · at the door`);
+  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(t("dbuy.nx.doorChosenHome", { chosen }));
   if (at === 1) return side === "seller" ? you(t("dsl.nx.readyAtTime")) : info("Booked. The pickup time is below.");
   return info(at === 2 ? t("dsl.nx.pickedUp") : t("dsl.nx.handedOver"));
 }

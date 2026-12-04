@@ -442,6 +442,12 @@ export const enAccount = {
   "pef.trustCredsAddAria": "Add a license or insurance",
   // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
   "ref.howItWorks": "How it works",
+  "acct.help.backToYou": "Back to You",
+  "acct.help.danger": "If you're in danger, call 911 first.",
+  "acct.help.blockHint": "You can also block this person from the menu on their profile.",
+  "acct.help.blockedLink": "See who you've blocked",
+  "profile.photo.addCaption": "Add a photo so neighbors know who they're dealing with.",
+  "profile.recentWork.onlyIfWork": "Only if you want to work jobs.",
 } as const;
 
 addEnglish(enAccount);

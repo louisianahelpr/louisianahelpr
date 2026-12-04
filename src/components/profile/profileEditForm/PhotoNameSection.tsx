@@ -5,6 +5,10 @@ import type { AvatarPhotoRejection } from "@/lib/avatarImage";
 import type { Profile } from "./types";
 import { formatName } from "@/lib/utils";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** FTU-0597: every member posts and works, so the first-photo hint is not about being hired. */
+const NO_PHOTO_CAPTION = "Add a photo so neighbors know who they're dealing with.";
 
 /**
  * What to say under the name, given `<UserAvatar>`'s verdict on the photo.
@@ -23,13 +27,13 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 export function avatarCaption(rejection: AvatarPhotoRejection | null, uploadedThisVisit = false): string {
   switch (rejection) {
     case "no-photo":
-      return "Add a photo so people know who they're hiring.";
+      return wordInLang("profile.photo.addCaption", NO_PHOTO_CAPTION);
     case "blank-bitmap":
     case "placeholder-url":
       // Q2655 (account audit 1102d row 15): a STORED photo that renders blank showed this upload-error line as a
       // standing message on every visit, though nothing was uploaded. Only right after an upload in this visit is
       // it news; otherwise the initials show with the plain first-photo hint.
-      if (!uploadedThisVisit) return "Add a photo so people know who they're hiring.";
+      if (!uploadedThisVisit) return wordInLang("profile.photo.addCaption", NO_PHOTO_CAPTION);
       // Deliberately not "your photo is blank" — the member chose a file and
       // it uploaded, so blaming the photo without saying what to do next
       // leaves them with no move. Naming the outcome ("came through blank")
@@ -85,7 +89,9 @@ export function PhotoNameSection({
             a full-coverage Camera overlay at opacity-100 on mobile).
             Upload trigger moved to a small floating chip at the bottom-
             right of the avatar so the user always sees their photo. */}
-        <div className="relative shrink-0">
+        {/* FTU-0596: ONE <label> around the photo AND the camera badge, so tapping the photo (as the caption says)
+            opens the picker; the badge is a span inside it now (a label inside a label is invalid). */}
+        <label className="relative shrink-0 cursor-pointer" data-avatar-picker="">
           {/* Squircle (rounded-ds-avatar) to match the avatar on the
               Profile landing hero exactly — both use the same 26px
               curve so the avatar reads identically across pages. */}
@@ -119,7 +125,7 @@ export function PhotoNameSection({
             onPhotoRejected={setPhotoRejection}
             quietWhileLoading
           />
-          <label
+          <span
             className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
             style={{
               background: "hsl(var(--bark))",
@@ -143,8 +149,8 @@ export function PhotoNameSection({
                 the file input properly and works everywhere. */}
             <span className="sr-only focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.45)]">Change profile photo</span>
             <HiddenFileInput accept="image/*" onChange={handlePick} disabled={avatarUploading} />
-          </label>
-        </div>
+          </span>
+        </label>
         <div className="min-w-0 w-full sm:w-auto sm:flex-1">
           <p className="font-display font-bold leading-tight truncate text-headline-section" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
             {`${firstName} ${lastName}`.trim() || "Your name"}

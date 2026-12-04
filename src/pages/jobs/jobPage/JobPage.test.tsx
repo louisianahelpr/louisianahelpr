@@ -164,6 +164,8 @@ vi.mock("@/components/dashboard/ApplyConfirmDialog", () => ({
 // A booked ("accepted") job asks whether its slot was moved; no move on these fixtures.
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // The Helpr Guarantee panel's read (no claim on these jobs); its own behaviour is helprGuarantee.test.ts and the PGlite proof.
+// JOB-210: the hired Helpr's page reads an open date/time ask (useHelprPageExits); none here.
+vi.mock("@/lib/scheduleChange", async (orig) => ({ ...(await orig<typeof import("@/lib/scheduleChange")>()), fetchPendingScheduleChange: async () => null }));
 vi.mock("@/lib/guarantee", async (orig) => ({ ...(await orig<typeof import("@/lib/guarantee")>()), fetchGuaranteeClaim: async () => null }));
 vi.mock("@/lib/declutter/api", () => ({
   // JA-49: the Helpr a direct offer went to (get_job_offer_targets below) is "Yusef"; everyone else "Rhonda".
@@ -730,6 +732,10 @@ describe("job page, the poster confirms the arrival here (F14)", () => {
     expect(screen.getByLabelText(/^Job progress, step 4 of 6: Arrived, waiting on you\./)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Manage job" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Confirm they've arrived" }));
+    // JOB-270: the page asks first, as the Posted card does (ArriveConfirm); nothing is written on the first tap.
+    const ask = await screen.findByRole("button", { name: "Yes, they're here" });
+    expect(confirmArrivalMock).not.toHaveBeenCalled();
+    fireEvent.click(ask);
     await waitFor(() => expect(confirmArrivalMock).toHaveBeenCalledTimes(1));
     expect(confirmArrivalMock.mock.calls[0][0]).toMatchObject({ id: arrived().id, helper_id: POSTER });
     // Still on the job page: the catch-all route (any navigation) never rendered.
@@ -1007,10 +1013,17 @@ describe("job page, the hired Helpr", () => {
     state.job = booked();
     state.party = true;
     renderPage();
-    // The step leads; Message and Open in working sit behind More options, one tap away (owner 2026-11-01).
+    // The step leads. JOB-210: with Ask for a new date or time and Cancel job on the page too, there are 3+ other
+    // actions, so Message takes the one secondary slot beside the step and the rest sit behind More options
+    // (moreOptionsHoldsTwo, the poster's [Message | More options] rule).
     await screen.findByRole("button", { name: "Confirm you'll be at the job" });
+    const message = await screen.findByRole("button", { name: "Message Rhonda" });
     fireEvent.click(screen.getByRole("button", { name: "More options" }));
-    fireEvent.click(await within(document.querySelector("[data-row-options]") as HTMLElement).findByRole("button", { name: "Message Rhonda" }));
+    const menu = document.querySelector("[data-row-options]") as HTMLElement;
+    expect(within(menu).queryByRole("button", { name: "Message Rhonda" })).toBeNull();
+    expect(await within(menu).findByRole("button", { name: "Ask for a new date or time" })).toBeTruthy();
+    expect(within(menu).getByRole("button", { name: "Cancel job" })).toBeTruthy();
+    fireEvent.click(message);
     expect(screen.getByTestId("where").textContent).toBe(`/messages?jobId=${row().id}&userId=${POSTER}`);
   });
 
@@ -1901,7 +1914,7 @@ describe("one row of buttons at every stage (B93)", () => {
   });
 
   // Audit 12-1 #71: the poster's page had SOS in More options; the hired Helpr's page for the same arrived job did not.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, sos.action] | waitingApproval ? null : work]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, ...helprExits.actions, sos.action] | waitingApproval ? null : work, ...helprExits.actions]
   it("the hired Helpr on the way or on site has SOS in More options, which opens Are you safe?; none before setting out", async () => {
     state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: "2026-10-28T12:30:00Z" });
     state.party = true;
@@ -1923,7 +1936,7 @@ describe("one row of buttons at every stage (B93)", () => {
 
   // F287 (audit 11-10): a paid job's Helpr page said only "Approved and paid out to you." beside Message and an
   // "Open in Jobs" that only went back to the list. Now it names what was sent and when, and drops Open in Jobs.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | job.status === "cancelled" ? null : work, sos.action]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action] | job.status === "cancelled" ? null : work, ...helprExits.actions, sos.action]
   // @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} /> |       {paid && false ? <PaidOutLine jobId={job.id} fallback={paid} />
   it("F287: a paid job says 'Paid out $X on <when>' and offers no Open in Jobs", async () => {
     state.paidOut = { cents: 8340, at: "2026-11-09T20:10:00Z" };
@@ -1955,7 +1968,7 @@ describe("one row of buttons at every stage (B93)", () => {
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |  && job.direct_offer_status !== "pending"; | ;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work, sos.action]
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action]
  */
 describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
   const LONG = "Mow and weed eat an empty lot in New Iberia. The edge of the bank near the water has become overgrown and needs to be weed eaten.";

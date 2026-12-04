@@ -63,6 +63,7 @@ import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
 import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
 import { usePosterFinish } from "./usePosterFinish";
+import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PageApplySheet, usePageApply } from "./PageApplySheet";
@@ -80,6 +81,7 @@ import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMem
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
+import { ArriveConfirm } from "@/pages/posts/postedJobCard/ArriveConfirm";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -149,11 +151,15 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const [reviewOpen, setReviewOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [caseOpen, setCaseOpen] = useState(false);
+  // JOB-270: the page's "Confirm they've arrived" asks "Did Lexi arrive?" first, as the Posted card does (Area 03 M8).
+  const [arriveAsk, setArriveAsk] = useState(false);
   const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster); // audit 12-1 #71: its action joins the hired Helpr's row only
+  // JOB-210: the hired Helpr's "Ask for a new date or time" and "Cancel job", the Working card's own flows, on this page.
+  const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null);
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
@@ -268,7 +274,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // Guard: src/test/area03JobsPoster.test.tsx.
   const noShowLead = !job.is_group_job && NO_ARRIVAL_WAITS.has(posterWait ?? "");
   const posterStep = posterWait === "confirm_arrival"
-    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: () => void arrival.confirm(), disabled: arrival.confirming }
+    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: () => setArriveAsk(true), disabled: arrival.confirming }
     : noShowLead
     ? { label: t("jp.reportNoShow"), go: posterFlows.noShow, disabled: !posterFlows.ready, plain: true }
     : jobIsUnfundedDraft(job)
@@ -301,7 +307,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
     // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112).
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };
@@ -554,8 +560,9 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               ...(posterActions.notRight ? [{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }] : []),
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
-            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}
-            {isPoster && posterActions.panel}
+            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}
+            {/* JOB-475: the card's More options (InProgressStep's "Ask for a refund") read the refunds switch from this context. */}
+            {isPoster && <RefundsSwitchProvider>{posterActions.panel}</RefundsSwitchProvider>}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
             {primary && <ViewerPrimaryBar primary={primary} />}
@@ -594,6 +601,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
         </Suspense>
       )}
       {posterActions.dialogs}
+      {isPoster && (
+        <ArriveConfirm open={arriveAsk} first={helperFirst ?? ""} onClose={() => setArriveAsk(false)}
+          onPrimary={() => { setArriveAsk(false); void arrival.confirm(); }} />
+      )}
     </AppPage>
     </MenuShareProvider>
   );

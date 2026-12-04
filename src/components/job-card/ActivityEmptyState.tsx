@@ -64,6 +64,8 @@ export interface ActivityEmptyStateProps {
   /** The signed-in member. On an empty Working tab it powers "Share your page" and "Notify me when one lands"
    *  (UX-4, owner approved 2026-10-29; JOB-217: they were only on a branch the page never drew). */
   userId?: string;
+  /** JOB-219: jobs whose bank payment is still on its way (not posts yet, so not in postedJobsCount). */
+  pendingBankCount?: number;
 }
 
 export function ActivityEmptyState({
@@ -83,6 +85,7 @@ export function ActivityEmptyState({
   noQuoteRequests = false,
   workingDoneCount = 0,
   userId,
+  pendingBankCount = 0,
 }: ActivityEmptyStateProps) {
   // Q1586(c): the "Post a Job" pointer is greyed out under 18; a tap says why.
   const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
@@ -115,7 +118,12 @@ export function ActivityEmptyState({
   // Area 03 L13 (design audit 11-18): an empty Posted chip names itself ("No upcoming jobs"), not a generic "this view".
   // V-132 (audit 12-03): /posts?quotes=1 with no posts and no quote requests drew two empty boxes. One says both.
   const quotesEmpty = isPosted && isTrulyEmpty && !hasSearch && noQuoteRequests;
-  const title = quotesEmpty
+  // JOB-219: a poster whose job waits on a bank payment was told "Nothing posted yet" right under that job and handed a
+  // primary "Post a job" (a second payment). Say the job is on its way; posting another is the quiet option.
+  const bankPending = isPosted && isTrulyEmpty && !hasSearch && pendingBankCount > 0;
+  const title = bankPending
+    ? wordInLang("jw.bankPendingTitle", "Your job is almost posted")
+    : quotesEmpty
     ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
     : isLiveEmpty
     ? (isPosted ? "Nothing posted yet" : "No jobs yet")
@@ -162,7 +170,9 @@ export function ActivityEmptyState({
     searchElsewhereText.length <= 1
       ? searchElsewhereText[0]
       : `${searchElsewhereText.slice(0, -1).join(", ")} and ${searchElsewhereText[searchElsewhereText.length - 1]}`;
-  const body = quotesEmpty
+  const body = bankPending
+    ? wordInLang("jw.bankPendingBody", "It goes live for Helprs as soon as your bank payment arrives, usually within 4 business days. Nothing else to do.")
+    : quotesEmpty
     ? wordInLang("jw.emptyQuotesBody", "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.")
     : bucketEmpty
     ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
@@ -187,7 +197,7 @@ export function ActivityEmptyState({
   // "job", not "task" — the nav, the feed heading and the Messages empty
   // state all say job.
   const ctaLabel = isPosted ? "Post a job" : "Browse jobs";
-  const ctaTo = isPosted ? "/post-job" : "/home";
+  const ctaTo = isPosted ? "/post-job" : "/jobs"; // JOB-203: the job feed is Jobs > Browse (/jobs), not Home
   const ctaButton = (
     <BarkPillButton
       onClick={ctaTo === "/post-job" ? ageGate("post", () => onNavigate(ctaTo)) : () => onNavigate(ctaTo)}
@@ -230,7 +240,14 @@ export function ActivityEmptyState({
              the SEARCH counts, so it lands on the matches it names. */
           /* V-130: a Helpr with done Working jobs who opened Posted's Done is taken to the jobs they did. Only a job
              they were hired on and finished counts: an application never hired would open an empty Working > Done. */
-          bucketEmpty && workingDoneCount > 0 ? (
+          bankPending ? (
+            <>
+              <HideSectionCreateFab />
+              <Button type="button" variant="outline" onClick={ageGate("post", () => onNavigate("/post-job"))} {...ageGatedProps("post")}>
+                {wordInLang("jw.bankPendingPostAnother", "Post another job")}
+              </Button>
+            </>
+          ) : bucketEmpty && workingDoneCount > 0 ? (
             <BarkPillButton onClick={() => onNavigate("/jobs?tab=working&filter=done")}>
               {wordInLang("jw.emptyDoneWorking", "See jobs you've done")}
             </BarkPillButton>

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
-import { useSectionTabs, openingSoonLine } from "@/components/mobileNav/useSectionTabs";
+import { openingSoonLine } from "@/components/mobileNav/useSectionTabs";
+import { useOpenActivitySections } from "./openActivitySections";
 import { useHomeSummary } from "@/pages/home/homeDashboard/useHomeSummary";
 import type { SectionKey } from "@/components/sections/sectionsConfig";
 import { GlassTileButton } from "@/components/ui/GlassTileButton";
@@ -81,18 +81,13 @@ export function YourActivity() {
   // so one cached request, no second fetch).
   const applied = useActivityData(user, "applied", { lean: true });
   const counts = { ...summary.counts, working: bookedWorkCount(applied.appliedApps ?? []) };
-  const { visible } = useSectionPrefs();
-  const live = useSectionTabs();
+  const { open, closed } = useOpenActivitySections();
   const { t: tr } = useLanguage();
   const sectionName = (s: { path: string; label: string }) => { const k = navKey(s.path, s.label); return k ? tr(k) : s.label; };
 
-  const isOn = (s: (typeof visible)[number]) => s.feature === null || !!live.find((t) => t.path === s.path)?.on;
   // A section not yet open to everyone is not listed (owner 10-31 in the app; owner 2026-11-17 on the website too, for
   // testers as well: Shops' and Homes' "Coming soon" tiles are gone until they launch), via the tab's `listed` answer.
-  const isListedHere = (s: (typeof visible)[number]) => live.find((t) => t.path === s.path)?.listed !== false;
-  const open = visible.filter((s) => isOn(s) && isListedHere(s));
-  // M8/M9 (owner 11-16): a section closed to the viewer is not listed, so the line never names it.
-  const soon = openingSoonLine(visible.filter((s) => !isOn(s) && isListedHere(s)).map((s) => s.label));
+  const soon = openingSoonLine(closed.map((s) => s.label));
 
   return (
     <section aria-label={tr("yp.you.activity")} className="flex flex-col gap-2" data-testid="you-activity">

@@ -30,7 +30,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.seeReceipt": "Ver su recibo",
   "jp.arriveTitle": "¿Llegó {name}?",
   "jp.arriveTitleNoName": "¿Llegó su Helpr?",
-  "jp.arriveBody": "Confirme solo cuando ya esté en el trabajo.",
+  "jp.arriveBody": "Confirme solo si sabe que ya llegó, en persona o por teléfono. Así puede empezar a trabajar.",
   "jp.arriveYes": "Sí, ya llegó",
   "jp.arriveNo": "Todavía no",
   "jp.noApplicantsBody": "Nadie se ha postulado todavía. Comparta el enlace o promuévalo para llegar a más Helprs.",

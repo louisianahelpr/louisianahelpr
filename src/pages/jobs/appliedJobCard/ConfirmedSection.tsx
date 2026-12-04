@@ -1,17 +1,12 @@
 import { useState } from "react";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
-import { helperCancelCallout, helperCancelToast } from "./helperCancelCopy";
+import { HelperCancelBookingDialog } from "./HelperCancelBookingDialog";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { MessageSquare, CalendarX2, CalendarClock, Clock } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
 import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { hapticError } from "@/lib/haptics";
-import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { posterFirstName } from "@/lib/deletedPerson";
 import { hasJobStarted, todayLocalISO } from "@/lib/dateUtils";
 import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
@@ -43,7 +38,6 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
   const { data: pendingChange } = usePendingScheduleChange(job.id, canAsk);
   const askedOfMe = !!pendingChange && pendingChange.responder_id === userId;
   const askedByMe = !!pendingChange && pendingChange.requested_by === userId;
-  const [cancelling, setCancelling] = useState(false);
 
   // helper_cancel_booking refuses once the scheduled start has passed
   // (job_already_started: now >= date_needed + COALESCE(start_time,'00:00') in
@@ -59,44 +53,6 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
   const startPassed = hasJobStarted(job.date_needed, job.start_time);
   const confirmOpens = confirmationOpensClock(job.date_needed, job.status, false, undefined, job.start_time ?? null);
 
-  // The sanctioned exit (owner, 2026-08-24): cancelling a committed booking
-  // reopens the job and counts a reliability strike on the shared ladder
-  // (2 warnings → 7-day suspension → 7-day restriction pending admin review).
-  // The dialog states that
-  // BEFORE the tap — the consequence is the point, not a surprise.
-  const handleCancelBooking = async () => {
-    setCancelling(true);
-    const { data, error } = await supabase.rpc("helper_cancel_booking", {
-      p_job_id: app.job_id,
-    });
-    setCancelling(false);
-    if (error) {
-      hapticError();
-      toast.error(
-        rpcErrorMessage("helper_cancel_booking", error) ?? "We couldn't cancel this job — please try again.",
-      );
-      return;
-    }
-    hapticError(); // a strike is not a success moment
-    const action = (data as { action?: string } | null)?.action;
-    if (action === "pending_ban_review" || action === "permanent_ban") {
-      // Fourth strike. As of 20260829010000 this is `pending_ban_review` — a
-      // REVERSIBLE 7-day restriction while an admin decides. Mirror the decline
-      // path (useOfferHandlers): not a toast — hard-load the banned screen so
-      // the restricted session is torn down rather than left live behind
-      // /jobs. The retired "permanent_ban" string is still handled for the
-      // window between this code shipping and the migration reaching prod.
-      window.location.assign("/account-banned");
-      return;
-    }
-    toast.warning(
-      helperCancelToast(action),
-    );
-    setCancelOpen(false);
-    // The job left this list; the realtime jobs subscription refetches, but
-    // navigating home is the honest immediate state.
-    navigate("/jobs");
-  };
 
   /* No "Add to Calendar" (owner, twice — here and on the offer card): "once
      they accept a job it will be on their calendar in the app". Handing the
@@ -230,32 +186,8 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
           onNeedNewTime={canAsk && !askedOfMe ? () => setAskOpen(true) : undefined}
         />
       )}
-      <BrandConfirmDialog
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        title="Cancel this job?"
-        description={`"${job.title}" reopens for other Helprs right away, and the person who posted it is told now — while there's still time to rebook.`}
-        callout={{
-          icon: CalendarX2,
-          // The shared statement, not a hand-typed one. This callout was the
-          // last ladder description in the app still writing its own, and it
-          // had drifted: it threatened "a fourth is permanent" when
-          // helper_cancel_booking → apply_job_denial_consequence's fourth rung
-          // is `pending_ban_review` — a reversible 7-day restriction an admin
-          // then decides on (20260829030000: p_permanent_requires_review =>
-          // true turns the 'permanent' effect into 'review'). Threatening an
-          // automatic permanent ban on the SANCTIONED exit is what pushes a
-          // helper to ghost instead, which is the behaviour this exit exists to
-          // replace.
-          text: helperCancelCallout(job.date_needed, job.start_time),
-        }}
-        primaryLabel={cancelling ? "Cancelling…" : "Cancel job"}
-        primaryTone="sienna"
-        primaryDisabled={cancelling}
-        onPrimary={() => void handleCancelBooking()}
-        // Area 04 #30 (11-18): "Cancel" beside "Cancel job" read as two ways to cancel; the dismiss keeps the job.
-        secondaryLabel="Keep job"
-      />
+      {/* The job left this list; the realtime jobs subscription refetches, but navigating home is the honest immediate state. */}
+      <HelperCancelBookingDialog open={cancelOpen} onOpenChange={setCancelOpen} job={job} onCancelled={() => navigate("/jobs")} />
       </>
       }
     />

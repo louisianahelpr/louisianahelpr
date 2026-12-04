@@ -16,6 +16,7 @@ import { todayLocalISO } from "@/lib/dateUtils";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { ProfileSectionError } from "@/components/profile/ProfileSectionError";
 
 import { ScheduleCard } from "@/components/profile/schedule/ScheduleCard";
 
@@ -33,6 +34,9 @@ interface ScheduleTabProps {
       surface doesn't render two stacked headers. Default false to
       preserve standalone behavior. */
   hideHeader?: boolean;
+  /** FTU-1394: the schedule read failed. The tab says so (with a retry) instead of "Calendar's clear". */
+  loadError?: boolean;
+  onRetry?: () => void;
 }
 
 type UpcomingFilter = "all" | "posted" | "applied";
@@ -72,7 +76,7 @@ const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
  */
 export { SCHEDULE_LAYOUT_CLASS }; // re-exported for the layout test; lives in ./scheduleLayout so the placeholder draws the same grid (Q2013)
 
-export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false }: ScheduleTabProps) {
+export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
   // The viewer's own tier rate — the fallback used for assigned jobs whose
   // stamped fee isn't yet authoritative. Resolved once here rather than per
   // card. Same ladder the Money tab and Work Record use.
@@ -167,7 +171,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
         />
       )}
 
-      {loading ? (
+      {loadError ? (
+        // FTU-1394: a failed read is not an empty calendar; a Helpr with a booked job was told they had none.
+        <ProfileSectionError section="your schedule" onRetry={() => onRetry?.()} />
+      ) : loading ? (
         // The SAME placeholder the tab's chunk load showed a moment earlier
         // (Q169): one skeleton, not two. The calendar-shaped one that stood
         // here drew 5 week rows of 36px bones against a taller real calendar
@@ -364,7 +371,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
               selected day's jobs, or Upcoming jobs — so it is ONE grid cell
               either way and the calendar never loses its left column when a
               day is picked. */}
-          <div data-testid="schedule-list" className="min-w-0">
+          {/* V-397: on a phone the list comes first (order-first), so Upcoming jobs and its buttons are on the first
+              screen instead of under the month grid and the bottom bar; from 1024px it is the right column again. */}
+          <div data-testid="schedule-list" className="min-w-0 order-first min-[1024px]:order-none">
           {selectedDate && (
             <div className="space-y-3">
               <div>
@@ -470,9 +479,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate("/home")}
+                      onClick={() => navigate("/jobs")}
                     >
-                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse open Jobs
+                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse jobs
                     </Button>
                     <Button
                       variant="primary"

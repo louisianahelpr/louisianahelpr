@@ -28,7 +28,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
 | `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | Reason for status override |
-| `src/components/admin/AdminMarketing.tsx` | input×2, textarea×1, select×2 | text, email | 150 | subject · html · Segment · Parish · Pick a parish · test |
+| `src/components/admin/AdminMarketing.tsx` | input×2, textarea×2, select×2 | text, email | 150 | subject · How to write it · plain · html · marketing-preview · Segment · Parish · Pick a parish |
 | `src/components/admin/AdminMessageUserDialog.tsx` | textarea×1 |  |  | Write your message… |
 | `src/components/admin/AdminNotificationLogs.tsx` | input×1, select×3 | text |  | Search notifications · Search by email, subject, or user id · Clear search · Category filter · Category · Status filter · Status · Channel filter |
 | `src/components/admin/AdminNotifications.tsx` | checkbox/switch/radio×4 |  |  | all-push · all-email |
@@ -82,7 +82,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/BulkActions.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/DeclutterBundleRequests.tsx` | checkbox/switch/radio×2 |  |  | bundle-ask-title |
 | `src/components/declutter/DeclutterNoHelpr.tsx` | textarea×1 |  | 1000 |  |
-| `src/components/declutter/DeclutterPickupWindows.tsx` | input×1, date/calendar×1 | datetime-local |  | declutter-no-pickup-slots · declutter-slot-picker · Pickup day · declutter-seller-no-open-times · helpr-same-pickup-slot |
+| `src/components/declutter/DeclutterPickupWindows.tsx` | input×1, date/calendar×1 | datetime-local |  | declutter-no-own-slots · declutter-no-pickup-slots · declutter-slot-picker · Pickup day · declutter-seller-no-open-times · helpr-same-pickup-slot |
 | `src/components/declutter/DeclutterProblemForm.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/DeclutterWantedReplies.tsx` | input×1 | text |  | Photos · wanted-reply-pick · wanted-reply-price · wanted-near-title |
 | `src/components/declutter/DeclutterWantedViews.tsx` | input×2 | text | 60 | wanted-what · wanted-what-problem · wanted-category · wanted-category-problem · wanted-max · wanted-max-fee · wanted-max-problem · wanted-within |
@@ -348,7 +348,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/CancellationDialog.tsx` | textarea×1 |  |  | cancel-nobody-left · cancel-reason |
 | `src/components/DisputeDialog.tsx` | textarea×1 |  | 1000 | dispute-details · dispute-details-requirement · Remove file |
-| `src/components/feedback/NpsPrompt.tsx` | textarea×1 |  | 500 | Rate your experience, 1 to 5 · nps-comment |
+| `src/components/feedback/NpsPrompt.tsx` | textarea×1 |  | 500 | nps-comment |
 | `src/components/job-card/JobCardMetaRow.tsx` | date/calendar×1 |  |  |  |
 | `src/components/rentals/RentalVisitHelpr.tsx` | input×1, date/calendar×1 | datetime-local |  | Visit time · Visit time to offer |
 | `src/components/ResponseDeadlineDialog.tsx` | textarea×1, select×1 |  |  | Response deadline · Message to Helpr (optional) |

@@ -3,6 +3,8 @@
  * finding, each named by its id. Web push sheet (FTU-1575): q4-29-webpush.test.ts.
  *
  * @mutate src/components/rentals/rentalsUi.tsx |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}> |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
+ * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} showAdd={false} | globalSearch={false}
+ * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop || section === "homes"; | const tabsBone = desktop;
  * @mutate src/components/rentals/rentalsUi.tsx |     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}> |     <AppPage title={title} backTo={backTo}>
  * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/sections/MySectionSheet.tsx |               <span className="block text-ds-16 font-semibold text-foreground">{tr("nav.you")}</span> |               <span className="block text-ds-16 font-semibold text-foreground">Your profile</span>
@@ -36,9 +38,10 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 vi.mock("@/components/UserAvatar", () => ({ UserAvatar: () => <span data-avatar="" /> }));
 // The section frame: records whether it would draw the bar's "+ Add" button (AppTopBar draws SectionAddButton from it).
 vi.mock("@/components/sections/SectionScreen", () => ({
-  SectionScreen: ({ title, showAdd = true, children }: { title: string; showAdd?: boolean; children: ReactNode }) => (
+  SectionScreen: ({ title, showAdd = true, tabs, children }: { title: string; showAdd?: boolean; tabs?: ReactNode; children: ReactNode }) => (
     <div data-section-screen={title} data-show-add={String(showAdd)}>
       <h1>{title}</h1>
+      {tabs && <div data-tabs-row="">{tabs}</div>}
       {children}
     </div>
   ),
@@ -54,6 +57,7 @@ vi.mock("@/components/AppPage", () => ({
 vi.mock("@/pages/info/NotFound", () => ({ default: () => <p>Page not found</p> }));
 
 import { RentalsGate, HOMES_OPENS_SOON_BODY } from "@/components/rentals/rentalsUi";
+import { SectionGateFrame } from "@/components/sections/SectionGateFrame";
 import MySectionSheet from "@/components/sections/MySectionSheet";
 import { tourSteps } from "@/components/tour/ShortTour";
 import { pairLabel, PAIR_LABEL_MAX } from "@/components/ui/pairLabel";
@@ -76,12 +80,27 @@ beforeEach(() => {
 });
 
 describe("Q4-29: Homes while it is closed to the member", () => {
-  // The loading frame (SectionGateFrame) keeps the settled bar's "+ Add" by the owner's 10-28 rule (loading ==
-  // settled, src/test/sectionLoadingHeaderIsSettled.test.tsx): a tester's settled Homes has it.
   it("FTU-0898: the Homes 'Coming soon' screen never offers '+ Add a property' (it only reloaded the same screen)", () => {
     wrap(<RentalsGate sectionRoot skeleton={<p>loading</p>}><p>inside</p></RentalsGate>);
     expect(screen.getByText("Coming soon")).toBeTruthy();
     expect(document.querySelector('[data-section-screen="Homes"]')?.getAttribute("data-show-add")).toBe("false");
+  });
+
+  it("FTU-0898: the loading frame (switch not answered yet) never offers '+ Add a property' or '+ Open a shop' either", () => {
+    for (const [section, title] of [["homes", "Homes"], ["shops", "Shops"]] as const) {
+      const { unmount } = wrap(<SectionGateFrame section={section} label={`Loading ${title}`} />);
+      expect(document.querySelector(`[data-section-screen="${title}"]`)?.getAttribute("data-show-add"), section).toBe("false");
+      unmount();
+    }
+  });
+
+  it("V-482 follow-up: Homes' phone loading frame holds the tabs row's place (the settled phone draws the tabs now); Shops' phone has none", () => {
+    st.desktop = false;
+    const homes = wrap(<SectionGateFrame section="homes" label="Loading Homes" />);
+    expect(document.querySelector("[data-tabs-row]")).not.toBeNull();
+    homes.unmount();
+    wrap(<SectionGateFrame section="shops" label="Loading Shops" />);
+    expect(document.querySelector("[data-tabs-row]")).toBeNull();
   });
 
   it("FTU-0899: a repair or listing link keeps its own title and back link over 'Coming soon', never the 404", () => {

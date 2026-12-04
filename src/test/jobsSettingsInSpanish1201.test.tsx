@@ -4,7 +4,7 @@
  * enJobsSettings/esJobsSettings by row key. Mounts the real page in Spanish (instant book on, so every row draws) and
  * fails on any English row word; English must stay exactly what jobsSettingsGroups.tsx says.
  *
- * @mutate src/pages/jobs/JobsSettings.tsx | label: t(`jset.${i.key}.label` as MsgKey), | label: i.label,
+ * @mutate src/pages/jobs/JobsSettings.tsx | wrappedLabel : t(`jset.${i.key}.label` as MsgKey), | wrappedLabel : i.label,
  * @mutate src/pages/jobs/JobsSettings.tsx | title: t(GROUP_KEYS[gi]), | title: g.title,
  * @mutate src/pages/jobs/JobsSettings.tsx | <AppPage title={t("jobs.settings")} | <AppPage title="Jobs settings"
  * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | href: "/profile?tab=notifications" | href: "/profile?tab=schedule"

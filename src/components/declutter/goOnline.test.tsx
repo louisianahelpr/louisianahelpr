@@ -70,7 +70,7 @@ describe("Go online for deliveries", () => {
     await waitFor(() => expect(sw).not.toBeDisabled());
     expect(sw).toHaveAttribute("aria-checked", "false");
     // 44px chips like Browse's (lead 2026-10-28), not native selects.
-    // @mutate src/components/declutter/GoOnlineCard.tsx |               {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => setHours(h)}>{`${h} hours`}</Chip>)} |               {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => setHours(4)}>{`${h} hours`}</Chip>)}
+    // @mutate src/components/declutter/GoOnlineCard.tsx |             {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => pickHours(h)}>{`${h} hours`}</Chip>)} |             {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => pickHours(4)}>{`${h} hours`}</Chip>)}
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByRole("group", { name: "For" }).querySelectorAll("button")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "4 hours" })).toHaveAttribute("aria-pressed", "true");

@@ -26,7 +26,7 @@ import { dropsValue, makeFreeValue } from "@/components/declutter/SellingSetting
 import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
 import { TAX_STATEMENTS, TAX_TICK_LABEL } from "@/components/declutter/declutterUi";
 import { sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
-import { AUTO_FREE_OPTIONS, autoFreeExplainer } from "@/lib/declutter/autoFree";
+import { AUTO_FREE_OPTIONS, autoFreeExplainer, autoFreeSaved } from "@/lib/declutter/autoFree";
 import { groundPrice, sanitizeDraft } from "../../supabase/functions/declutter-ai-draft/sanitize";
 
 const form = (over: Partial<Parameters<typeof priceChoiceToSave>[0]>) => ({ free: false, price: "45", floor: "35", drops: true, dropPct: 5, ...over });
@@ -62,7 +62,9 @@ describe("the form can't be misread as never-drop", () => {
     // The owner's listing: this line said "It stays at your price" while its drops were on.
     expect(autoFreeExplainer(null)).not.toMatch(/stays at your price/i);
     // F125 (UI audit 11-09): the extra "nothing to do with price drops" sentence confused more than it helped.
-    expect(autoFreeExplainer(null)).toBe("It won't become free on its own.");
+    // V-250 (12-3): no line under "Never make it free" at all; the toast after saving still says it.
+    expect(autoFreeExplainer(null)).toBe("");
+    expect(autoFreeSaved(null)).toBe("It won't become free on its own.");
     expect(makeFreeValue(null)).toBe("Off"); // design audit 11-17 #21
     expect(makeFreeValue(14)).toBe("After 14 days");
   });

@@ -22084,6 +22084,17 @@ export type Database = {
         Args: { p_customer_id: string }
         Returns: boolean
       }
+      job_take_home_whole_dollars: {
+        Args: {
+          p_budget: number
+          p_flat_cents: number
+          p_helpers_needed: number
+          p_is_group_job: boolean
+          p_percent: number
+          p_urgent_fee: number
+        }
+        Returns: number
+      }
       jobs_private_select_columns: { Args: never; Returns: string[] }
       kick_payout_schedule_sync: {
         Args: { p_helper_id: string }

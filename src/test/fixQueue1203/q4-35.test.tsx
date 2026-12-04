@@ -5,7 +5,10 @@
 // src/test/pglite/q435JobAlertsAndMap.pglite.mjs (3x, and red on the previous definitions with NEW_MIGRATION=skip).
 //
 // @mutate src/components/dashboard/BrowseTasksFeed.tsx |     const visible = rest.slice(); |     const visible = rest.slice().sort((a, b) => filters.sortBy === "smart" ? Number(b.is_urgent ?? false) - Number(a.is_urgent ?? false) : 0);
-// @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage ? ( |       ) : filters.filteredJobs.length === 0 && false ? (
+// @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? ( |       ) : filters.filteredJobs.length === 0 && false ? (
+// @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? ( |       ) : filters.filteredJobs.length === 0 && hasNextPage ? (
+// @mutate src/components/browseMap/config.ts | export const MAP_EDGE_PAD_PX = 48; | export const MAP_EDGE_PAD_PX = 0;
+// @mutate src/components/browseMap/MapLayers.tsx | {wordInLang("jh.mapKeyClusters", "A number means a few jobs close together.")} |
 // @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length; |     ""].filter(Boolean).length;
 // @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
@@ -41,6 +44,8 @@ import { buildMapJobFilter, type MapJobFilterInput } from "@/components/browseMa
 import type { MapJob } from "@/components/browseMap/config";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+import { BusyAreasMapKey } from "@/components/browseMap/MapLayers";
+import { useFitPinsOnChange } from "@/components/browseMap/useMapLayersSync";
 
 const AGO = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
@@ -71,6 +76,9 @@ function renderFeed(opts: {
   hasFilters?: boolean;
   hasNextPage?: boolean;
   fetchNextPage?: () => void;
+  allJobs?: EnrichedJob[];
+  loadError?: boolean;
+  offline?: boolean;
 }) {
   const filters = {
     filteredJobs: opts.filteredJobs,
@@ -97,8 +105,9 @@ function renderFeed(opts: {
         density={"compact" as never}
         filters={filters as never}
         user={{ id: "viewer-1" } as never}
-        allJobs={opts.filteredJobs}
-        loadError={false}
+        allJobs={opts.allJobs ?? opts.filteredJobs}
+        loadError={opts.loadError ?? false}
+        offline={opts.offline ?? false}
         refresh={noop}
         recommendedJobs={[]}
         recommendedLoading={false}
@@ -176,6 +185,25 @@ describe("Q4-35 Jobs Browse", () => {
     expect(screen.getByText("Loading more jobs…")).toBeInTheDocument();
     expect(screen.queryByText(/No jobs match/i)).toBeNull();
     expect(document.querySelector("[data-browse-empty-slot]")).toBeNull();
+  });
+
+  it("JOB-003: a failed or offline next-page read never leaves the spinner up for good", () => {
+    for (const state of [{ loadError: true }, { offline: true }]) {
+      cleanup();
+      const fetchNextPage = vi.fn();
+      renderFeed({ filteredJobs: [], allJobs: [job("loaded")], hasNextPage: true, fetchNextPage, ...state });
+      expect(screen.queryByText("Loading more jobs…")).toBeNull();
+      expect(fetchNextPage).not.toHaveBeenCalled();
+      expect(document.querySelector("[data-paging-for-matches]")).toBeNull();
+    }
+  });
+
+  it("JOB-003: the paging line reads from i18n in English and Spanish", () => {
+    expect(enJobsHelpr["jh.loadingMore"]).toBe("Loading more jobs…");
+    expect(esJobsHelpr["jh.loadingMore"]).toBe("Cargando más trabajos…");
+    const feed = readFileSync("src/components/dashboard/BrowseTasksFeed.tsx", "utf8");
+    const row = feed.slice(feed.indexOf("data-paging-for-matches"), feed.indexOf("data-paging-for-matches") + 400);
+    expect(row).toContain('wordInLang("jh.loadingMore", "Loading more jobs…")');
   });
 
   it("JOB-003: once the feed has ended, an empty filtered list shows the empty state and reads nothing more", () => {
@@ -260,5 +288,34 @@ describe("Q4-35 Jobs Browse", () => {
     expect(esJobsHelpr["jh.browseHowTo"]).toBe("Abra un trabajo para ver los detalles y postularse.");
     const card = readFileSync("src/components/dashboard/JobCard.tsx", "utf8");
     expect(card).toContain("? `${JOB_CARD_ROW_FRAME} transition-colors lg:hover:bg-muted/50`");
+  });
+});
+
+describe("Q4-35 Jobs map", () => {
+  it("V-101: the map pads 48 px on the top, left and right so no framed pin or city label sits on the edge", () => {
+    class Padding {
+      constructor(public top: number, public right: number, public bottom: number, public left: number) {}
+    }
+    const w = window as unknown as { mapkit?: unknown };
+    const before = w.mapkit;
+    w.mapkit = { Padding, CoordinateRegion: class {}, Coordinate: class {}, CoordinateSpan: class {} };
+    try {
+      const map = { padding: undefined as Padding | undefined, element: { clientHeight: 600 }, setRegionAnimated: vi.fn() };
+      const probe = { current: { offsetHeight: 112 } as HTMLDivElement };
+      renderHook(() => useFitPinsOnChange({ current: map as never }, true, [], probe));
+      expect(map.padding).toBeInstanceOf(Padding);
+      expect([map.padding!.top, map.padding!.right, map.padding!.bottom, map.padding!.left]).toEqual([48, 48, 112, 48]);
+    } finally {
+      w.mapkit = before;
+    }
+  });
+
+  it("V-101: the map key says what a numbered circle is, in English and Spanish", () => {
+    render(<BusyAreasMapKey />);
+    expect(screen.getByTestId("browse-map-busy-key")).toHaveTextContent(
+      "Shaded areas show where jobs are waiting. A number means a few jobs close together.",
+    );
+    expect(enJobsHelpr["jh.mapKeyClusters"]).toBe("A number means a few jobs close together.");
+    expect(esJobsHelpr["jh.mapKeyClusters"]).toBe("Un número quiere decir varios trabajos cerca uno del otro.");
   });
 });

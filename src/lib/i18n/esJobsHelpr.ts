@@ -194,4 +194,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
   // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
   "jh.browseHowTo": "Abra un trabajo para ver los detalles y postularse.",
+  // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
+  "jh.loadingMore": "Cargando más trabajos…",
+  // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
+  "jh.mapKeyClusters": "Un número quiere decir varios trabajos cerca uno del otro.",
 };

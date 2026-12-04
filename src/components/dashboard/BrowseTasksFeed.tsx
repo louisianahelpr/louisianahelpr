@@ -339,11 +339,11 @@ export function BrowseTasksFeed({
       </div>
       ) : savedOnly && (savedRead?.failed || visibleJobs.length === 0) ? (
         <SavedOnlyState savedRead={savedRead} />
-      ) : filters.filteredJobs.length === 0 && hasNextPage ? (
+      ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? (
         <div className="px-4 py-6 flex justify-center" data-paging-for-matches="">
           <span className="text-ds-11 text-muted-foreground inline-flex items-center gap-2">
             <span className="w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin" />
-            Loading more jobs…
+            {wordInLang("jh.loadingMore", "Loading more jobs…")}
           </span>
         </div>
       ) : filters.filteredJobs.length === 0 ? (() => {

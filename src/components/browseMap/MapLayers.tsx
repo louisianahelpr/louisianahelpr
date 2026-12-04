@@ -11,6 +11,7 @@ import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { Crosshair } from "lucide-react";
 import { LA_STATE_BOUNDS, MAP_DOCK_CLEARANCE, type MapJob } from "./config";
 import type { BusyCircle } from "@/lib/busyAreas";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const METERS_PER_DEGREE_LAT = 111_320;
 import {
@@ -192,7 +193,7 @@ export function BusyAreasMapKey() {
       className="pointer-events-none absolute left-3 top-3 z-[420] rounded-full px-3 py-1 text-ds-12 font-medium"
       style={{ background: "hsl(var(--card) / 0.88)", border: "1px solid hsl(var(--olivewood) / 0.22)", color: "hsl(var(--olivewood))" }}
     >
-      Shaded areas show where jobs are waiting
+      Shaded areas show where jobs are waiting. {wordInLang("jh.mapKeyClusters", "A number means a few jobs close together.")}
     </p>
   );
 }

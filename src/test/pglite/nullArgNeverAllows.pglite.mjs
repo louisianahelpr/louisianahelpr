@@ -314,7 +314,8 @@ CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id u
   shop_id uuid, handed_over_at timestamptz, ready_date date, cancel_policy text, items_cents integer, premium_cents integer,
   tax_cents integer, total_cents integer, stripe_payment_intent_id text,
   -- Shops digital downloads (20261108182917): the columns shop_digital_access_ok reads and the fixture's order 0404 writes.
-  is_digital boolean NOT NULL DEFAULT false, digital_access_revoked_at timestamptz);
+  is_digital boolean NOT NULL DEFAULT false, digital_access_revoked_at timestamptz,
+  chargeback_at timestamptz); -- SHO-428 (20261204085809): shop_order_review_window_open also reads chargeback_at.
 -- S018 (20261112090512): shop_problem_photo_unattached reads the problem photo column (and the photo access helper's
 -- problem arm the ready column).
 -- SHO-428 (20261204071406): shop_order_review_window_open also reads confirmed_at (a settled problem).

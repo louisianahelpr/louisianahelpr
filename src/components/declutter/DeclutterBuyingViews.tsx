@@ -78,11 +78,11 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
   const { user } = useCurrentUser();
   const buyerTrades = useMyTrades("buyer", user?.id ?? null);
   // FTU-1175: the ran-out lines whose miss gave a strike (read only while one is listed).
-  const missedItems = [...new Set(ended.filter((l) => l.status === "missed" && l.item_id).map((l) => l.item_id as string))].sort();
+  const missedLines = ended.filter((l) => l.status === "missed").map((l) => l.line_id).sort();
   const struck = useQuery({
-    queryKey: ["declutter", "my-missed-checkout-strikes", missedItems.join(",")],
-    queryFn: () => fetchMyMissedCheckoutStrikeItems(user!.id, missedItems),
-    enabled: !!user?.id && missedItems.length > 0,
+    queryKey: ["declutter", "my-missed-checkout-strikes", missedLines.join(",")],
+    queryFn: () => fetchMyMissedCheckoutStrikeItems(user!.id, missedLines),
+    enabled: !!user?.id && missedLines.length > 0,
   });
   // F409 (whole-app audit 11-10, measured B3g 11-12): "Your pickups today" draws at the TOP of the tab once the bookings
   // and open-problem reads answer; the chips and cart drew first and were pushed down 289px (Buying CLS 0.33-0.58 at 375
@@ -136,7 +136,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           {/* "Ended", not "Ended before paying": an order cancelled after it was paid or claimed is kept here too (A2-4). */}
           <SectionHeading title={t("decl.mv.ended")} />
           {endedOrders > 0 && <PaidOrders side="buyer" views={trk.views} scope={refunded} ended />}
-          {ended.length > 0 && <ul className="space-y-3">{ended.map((l) => <EndedLine key={l.line_id} line={l} back={l.order_id ? trk.endedBack?.get(l.order_id) ?? null : null} struck={!!l.item_id && !!struck.data?.has(l.item_id)} />)}</ul>}
+          {ended.length > 0 && <ul className="space-y-3">{ended.map((l) => <EndedLine key={l.line_id} line={l} back={l.order_id ? trk.endedBack?.get(l.order_id) ?? null : null} struck={struck.data?.has(l.line_id) ?? false} />)}</ul>}
           {/* Q2569: only ended orders, nothing on the way and no offer out: the way back to shopping is above the list. */}
         </section>
       )}

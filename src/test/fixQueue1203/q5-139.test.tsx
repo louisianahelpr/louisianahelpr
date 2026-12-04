@@ -16,10 +16,26 @@ import { CartThumb } from "@/components/declutter/CartThumb";
 import { CheckoutPickupTime } from "@/components/declutter/CheckoutPickupTime";
 import { BunchIntake } from "@/components/declutter/DeclutterBunchIntake";
 import { EndedLine } from "@/components/declutter/BuyingOrders";
+import { fetchMyMissedCheckoutStrikeItems } from "@/lib/declutter/strikes";
 import type { CartLine } from "@/lib/declutter/api";
 import type { PickupDay } from "@/lib/declutter/pickupSlots";
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({}), rpc: async () => ({ data: null, error: null }), storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: "" } }) }) } } }));
+/** FTU-1175: the strikes rows the mocked table holds, and the filters the last read used. */
+const strikeDb = vi.hoisted(() => ({
+  rows: [] as Record<string, unknown>[],
+  calls: [] as { op: string; col?: string; val?: unknown }[],
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
+  let out = [...strikeDb.rows];
+  const chain = {
+    select: (cols: string) => { strikeDb.calls.push({ op: "select", val: cols }); return chain; },
+    eq: (col: string, val: unknown) => { strikeDb.calls.push({ op: "eq", col, val }); out = out.filter((r) => r[col] === val); return chain; },
+    is: (col: string, val: unknown) => { strikeDb.calls.push({ op: "is", col, val }); out = out.filter((r) => (r[col] ?? null) === val); return chain; },
+    in: (col: string, vals: unknown[]) => { strikeDb.calls.push({ op: "in", col, val: vals }); out = out.filter((r) => vals.includes(r[col])); return chain; },
+    then: (res: (v: { data: unknown; error: null }) => unknown) => res({ data: out, error: null }),
+  };
+  return chain;
+}, rpc: async () => ({ data: null, error: null }), storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: "" } }) }) } } }));
 
 const code = (f: string) => blankComments(readFileSync(resolve(process.cwd(), f), "utf8"));
 const key = (k: string) => (en as Record<string, string>)[k];
@@ -186,6 +202,27 @@ describe("Q5-139 Declutter", () => {
     expect(plain.container.textContent).toContain("Nothing was charged.");
     expect(plain.container.textContent).not.toContain("strike");
     bothLanguages("dbuy.end.struck");
-    expect(code("src/components/declutter/DeclutterBuyingViews.tsx")).toContain("struck={!!l.item_id && !!struck.data?.has(l.item_id)}");
+    expect(code("src/components/declutter/DeclutterBuyingViews.tsx")).toContain("struck={struck.data?.has(l.line_id) ?? false}");
+  });
+
+  it("FTU-1175: two missed lines on one item, only the struck line says it counted", async () => {
+    // An accepted offer on the chair ran out (strike, line l1); later a Buy now on the same chair was backed out of
+    // (no strike, line l2). Only l1's row may say it counted.
+    strikeDb.rows = [{ user_id: "u1", reason: "missed_checkout", removed_at: null, item_id: "i1", cart_line_id: "l1" }];
+    strikeDb.calls = [];
+    const set = await fetchMyMissedCheckoutStrikeItems("u1", ["l1", "l2"]);
+    expect(strikeDb.calls).toContainEqual({ op: "in", col: "cart_line_id", val: ["l1", "l2"] });
+    const base = {
+      item_id: "i1", item_title: "Oak chair", my_side: "buyer", seller_id: "s1", price_cents: 2500, status: "missed",
+      checkout_by: "2026-12-01T00:00:00Z", order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, porch_ok: false,
+      closed_at: "2026-12-01T00:00:00Z",
+    };
+    const lines = [{ ...base, line_id: "l1" }, { ...base, line_id: "l2" }] as unknown as CartLine[];
+    const { container } = render(<ul>{lines.map((l) => <EndedLine key={l.line_id} line={l} struck={set.has(l.line_id)} />)}</ul>);
+    const rows = [...container.querySelectorAll("ul > li")];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain("This counted as a strike.");
+    expect(rows[1].textContent).not.toContain("strike");
+    strikeDb.rows = [];
   });
 });

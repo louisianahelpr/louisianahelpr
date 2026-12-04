@@ -70,7 +70,7 @@ describe("DS3-3: the seller's pickup card stops saying 'have it ready' once the 
 
   it("the buyer's card is unchanged after the time", async () => {
     wrap(<PickupStatus orderId="o1" handover="pickup_home" side="buyer" slot={PAST} itemsCents={3000} />);
-    await screen.findByText(/at the door/);
+    await screen.findByText(/· seller's home/);
     expect(line()).not.toContain(PASSED);
   });
 });

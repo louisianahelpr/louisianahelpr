@@ -13,7 +13,7 @@
  * FTU-0821: the handover chat is titled "Work out how to get it" and names the item with its photo.
  * (The server half of JOB-543 is in q4-19.edge.test.ts.)
  *
- * @mutate src/components/NotificationPreferences.tsx |         setPushTokenCount((tokenRead.count ?? 0) + (webSubRead.count ?? 0)); |         setPushTokenCount(tokenRead.count ?? 0);
+ * @mutate src/components/notificationPreferences/pushDeviceCount.ts |   return (tokenRead.count ?? 0) + (webSubRead.count ?? 0); |   return tokenRead.count ?? 0;
  * @mutate src/components/messages/chatView/ChatComposer.tsx |         {closedAfterFinish && activeConvo.jobId && ( |         {false && (
  * @mutate src/components/messages/chatView/ChatComposer.tsx |         if (hoursLeft === null) return null; |         return null;
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {direct && !isExpired && job.customer_id && ( |       {false && job.customer_id && (

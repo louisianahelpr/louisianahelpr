@@ -198,7 +198,7 @@ export const enListingParts = {
   "lp.ld.saved": "Listing defaults saved.",
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery.",
-  "lp.ld.intro": "Your next listing starts with these, and you can change them on any listing. What you pick when you post becomes the new start. Listings already up stay as they are.",
+  "lp.ld.intro": "These are filled in for you on each new item. You can change them any time. Items already posted won't change.",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
   "lp.ld.save": "Save",
@@ -309,7 +309,7 @@ export const enListingParts = {
   "lp.bc.noWords": "This one has no words yet. Tap Write it for me, or fill it in below.",
   "lp.bc.sameAs": "This may be the same thing as \"{name}\".",
   "lp.bc.mergeThem": "Merge them",
-  "lp.bc.flagged": "This item may not be allowed. You can still list it: it gets a closer check, and if that check flags it, someone from Louisiana Helpr looks at it before it goes up. If the photos show the wrong thing, move them, then tap Write it again.",
+  "lp.bc.flagged": "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it. If the photos show the wrong thing, move them, then tap Write it again.",
   "lp.bc.photoFailed": "Photo {n} didn't finish sending, even after we tried again. It's still here, and so is everything else on this item.",
   "lp.bc.tryAgain": "Try again",
   "lp.bc.title": "Title",
@@ -528,6 +528,12 @@ export const enListingParts = {
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",
+  "lp.bc.notAllowed": "What you can't sell",
+  "lp.sr.starting": "Starting choices (change any time)",
+  "lp.sr.dropsStart": "Your price drops {pct}% each evening it doesn't sell, never below {floor}",
+  "lp.ms.policeWhy": "Many police stations have a camera-watched spot set up for meeting online buyers.",
+  "lp.ms.addSpot": "Add {name}",
+  "lp.ms.addShort": "Add",
 } as const;
 
 addEnglish(enListingParts);

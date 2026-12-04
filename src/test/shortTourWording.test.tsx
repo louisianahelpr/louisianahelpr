@@ -4,7 +4,7 @@
  * Help's "Take the tour again". It replaced the 7-step OnboardingTour. The "What brings you to Helpr?" picker that
  * used to lead into it was removed by the owner on 2026-11-24 (C11; src/test/whatBringsYouHereRemoved.test.tsx).
  *
- * @mutate src/components/tour/ShortTour.tsx |     : earn ? "Find jobs near you and apply here" |     : earn ? "Browse jobs near you"
+ * @mutate src/lib/i18n/enNewMember.ts |   "home.tour.jobsEarn": "Find jobs near you and apply here", |   "home.tour.jobsEarn": "Browse jobs near you",
  * @mutate src/pages/home/HomeDashboard.tsx |       <TourReplayHost userId={user?.id} onActiveChange={setTourActive} /> |       {null}
  * @mutate src/components/tour/ShortTour.tsx |   const cameToPost = picks.length === 0 \|\| hire \|\| sell; |   const cameToPost = true;
  */

@@ -400,6 +400,8 @@ export const enAccount = {
   "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
   "sec.sendAgain": "Send again",
   "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
+  // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
+  "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
 } as const;
 
 addEnglish(enAccount);

@@ -38,6 +38,7 @@ import { sellerPayoutRule, type SellerPayoutKind } from "@/lib/declutter/sellerP
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { refundAwaitsSeller } from "./useSellerReportsToAnswer";
+import { useBuyerCheckWindow } from "./BuyerCheckWindow";
 import { fetchRefundRequestView, type RefundRequestView } from "@/lib/declutter/refundRequests";
 import { bookByWords } from "@/lib/declutter/orderPickupTimes";
 import { useFeature } from "@/hooks/useFeature";
@@ -116,7 +117,7 @@ export function standing(handover: Pickup, side: "buyer" | "seller", at: number,
     return info(at === 2 ? t("dsl.nx.met") : t("dsl.nx.handedOver"));
   }
   if (at === 0) return side === "buyer" ? you("Book a pickup time", by) : waiting("dsl.nx.waitBookPickup");
-  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(`Pickup ${chosen} · at the door`);
+  if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(t("dbuy.nx.doorChosenHome", { chosen }));
   if (at === 1) return side === "seller" ? you(t("dsl.nx.readyAtTime")) : info("Booked. The pickup time is below.");
   return info(at === 2 ? t("dsl.nx.pickedUp") : t("dsl.nx.handedOver"));
 }
@@ -204,6 +205,8 @@ export function PickupStatus({
   // A1-B2: the buyer's "You paid" is the card charge (the sale plus a first purchase's setup fee), read for the buyer
   // only; until it is in, no figure.
   const totalCents = useMyPaidCents([orderId], side === "buyer" && !free)?.get(orderId) ?? null;
+  // FTU-0837: while the buyer's 24 hours to check it run (and the seller's payout waits), the bar says "Checking it".
+  const checkUntil = useBuyerCheckWindow(orderId, h.data?.status === "handed_over");
   if (h.isError) return null;
   // The one Declutter order tracker (OrderSteps), from the real rows: the booking, the porch photo, the pickup.
   const facts: OrderFacts = {
@@ -212,6 +215,7 @@ export function PickupStatus({
     // DEC-165: the seller's own Picked up / Handed over moves their tracker, photo or not (door pickup, meetup).
     pickedUp: !!(h.data?.picked_up_at || h.data?.confirmed_at || (side === "seller" && handover !== "porch" && h.data?.seller_confirmed_at)),
     done: h.data?.status === "handed_over",
+    checkOpen: !!checkUntil,
   };
   const at = orderStepAt(facts);
   const done = facts.done || at === 3;
@@ -347,12 +351,15 @@ export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = 
   // A3-71: the buyer's "it wasn't delivered" report (and the seller's answer-by) lives on the handover row.
   const h = useMyHandover(orderId);
   const bookBy = useDeliveryBookBy(orderId, b.data?.status === "needs_time");
+  // FTU-0837: the same "Checking it" step while the buyer's 24 hours run (the handover row's confirmed_at).
+  const checkUntil = useBuyerCheckWindow(orderId, b.data?.order_status === "handed_over");
   if (b.isError || !b.data) return null;
   const facts: OrderFacts = {
     handover: "seller_delivery", side, free,
     booked: b.data.status === "booked" && !!b.data.slot_start,
     delivered: !!b.data.delivered_at,
     done: b.data.order_status === "handed_over",
+    checkOpen: !!checkUntil,
   };
   const at = orderStepAt(facts);
   const done = facts.done || at === 3;

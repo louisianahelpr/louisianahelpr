@@ -35,6 +35,8 @@ export interface AiGeneratedJob {
   /** A2-C25: the day the poster named ("saturday", "tomorrow"...) and their start time ("09:00"). */
   preferred_day?: string;
   start_time?: string;
+  /** JOB-064: true only when the poster named one price; the budget is then theirs, not the model's guess. */
+  price_stated?: boolean;
 }
 
 interface AiJobBuilderProps {

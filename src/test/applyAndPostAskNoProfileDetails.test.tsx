@@ -157,7 +157,7 @@ describe("Apply and Post ask for no photo, phone or birthday (owner, 2026-10-14)
     cacheBareProfile();
     const form = postForm();
     render(<CheckoutStepView form={form} />);
-    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to secure checkout" }));
     await act(async () => {});
     expect(form.handleSubmit).toHaveBeenCalledTimes(1);
     expectNoProfilePrompt();

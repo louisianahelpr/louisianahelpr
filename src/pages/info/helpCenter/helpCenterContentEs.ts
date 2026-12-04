@@ -21,6 +21,7 @@ import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 import { CREDENTIAL_TIER_CATEGORIES } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
 import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT } from "@/lib/declutter/money";
+import { DECLUTTER_NOT_ALLOWED_ES } from "@/lib/declutter/notAllowed";
 // The Spanish category names through wordInLang (the Spanish dictionaries load only through es.ts, never statically).
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { CommonProblem } from "./helpCenterContent";
@@ -206,6 +207,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y se detiene antes de llegar a su precio mínimo. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
+        q: "¿Qué no puedo vender?",
+        a: `${DECLUTTER_NOT_ALLOWED_ES} Las cosas de todos los días que solo suenan parecidas sí se permiten, como un cuchillo de cocina, una espada de juguete, productos para la piel o una botella vacía. La app revisa las publicaciones, y una que marca espera a que alguien de Louisiana Helpr la revise.`,
+      },
+      {
         q: "¿Cómo recibo el artículo?",
         a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
       },
@@ -324,7 +329,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
 // ─── Declutter shipping (twin of declutterShippingCopy.ts) ────────────────────
 
 /** Where "How do I get the item?" sits in the Declutter section (the same position as in FAQ_SECTIONS). */
-const DECLUTTER_GET_ITEM_INDEX = 2;
+const DECLUTTER_GET_ITEM_INDEX = 3; // FTU-0862: "What can't I sell?" sits before it.
 
 /** "No se ofrece envío." in that answer becomes this (HELP_SHIPPING_GET_ITEM in Spanish). */
 const NO_SHIPPING_ES = "No se ofrece envío.";

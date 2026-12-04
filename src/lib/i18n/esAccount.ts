@@ -377,4 +377,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.resendFailedBody": "No pudimos enviarlo ahora. Inténtelo de nuevo.",
   "sec.sendAgain": "Enviar de nuevo",
   "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
+  "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
 };

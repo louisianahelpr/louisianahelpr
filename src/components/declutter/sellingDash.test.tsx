@@ -327,7 +327,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     const view = at(`/declutter?tab=${tab}`);
     const gear = await screen.findByTestId("section-settings");
     expect(screen.queryByRole("button", { name: "Search all sections" })).toBeNull();
-    const link = screen.queryByRole("link", { name: "Search all sections" });
+    const link = screen.queryByRole("link", { name: "Search jobs and items" });
     if (!icon) expect(link).toBeNull();
     else {
       expect(link).toHaveAttribute("href", "/search");

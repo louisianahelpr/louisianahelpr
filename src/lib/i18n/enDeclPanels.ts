@@ -113,6 +113,7 @@ export const enDeclPanels = {
   "drr.buyerSlow": "Your {amount} refund is taking longer than usual. We're on it and will message you.",
   "drr.sellerGot": "The buyer got {amount} back.",
   "drr.sellerGetting": "The buyer is getting {amount} back.",
+  "dbuy.step.Checking it": "Checking it",
 } as const;
 
 addEnglish(enDeclPanels);

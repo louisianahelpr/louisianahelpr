@@ -18,7 +18,7 @@
  * @mutate src/pages/posts/PostedJobCard.tsx | , pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined }) | })
  * @mutate src/components/profile/EarningsTab.tsx |     totalEarningsDollars: paidOutDollars(payoutLedger), |     totalEarningsDollars: 5000,
  * @mutate src/lib/i18n/enPostJob.ts | A draft keeps your words, so add your photos and video again. |
- * @mutate src/pages/post-job/FormStep.tsx | We copied your last job. Add your photos again, and check the crew size, start time and repeat days. |
+ * @mutate src/lib/i18n/enPostJob.ts | We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again. |
  * @mutate src/components/PhotoProof.tsx | Show the job as you found it, before you start. These are your proof if there's ever a question. |
  * @mutate src/pages/jobs/appliedJobCard/crewAcceptCopy.ts | You can head out once the job is booked. At the start time | You can head out once every spot on the crew is filled. At the start time
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantHireRow.tsx |         aria-label={`Hire ${helperName}`} |         aria-label={`Select ${helperName}`}
@@ -81,7 +81,9 @@ describe("source-level words", () => {
     // Audit 11-21: a guest's draft card has its own words (postJob.draftBodyGuest); a member's still reads draftBody.
     expect(code("src/pages/post-job/EntryChoice.tsx")).toContain('t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")');
     expect(code("src/lib/i18n/enPostJob.ts")).toContain("add your photos and video again");
-    expect(code("src/pages/post-job/FormStep.tsx")).toContain("We copied your last job.");
+    // JOB-065 (12-03): the repost line names what a repost copies, from the dictionary (postJob.repostLine).
+    expect(code("src/pages/post-job/FormStep.tsx")).toContain('{t("postJob.repostLine")}');
+    expect(code("src/lib/i18n/enPostJob.ts")).toContain("We copied the title, details, address and price from your last job.");
     expect(code("src/components/PhotoProof.tsx")).toContain("Show the job as you found it");
     expect(CREW_ACCEPT_COPY.onCrewWaiting).not.toMatch(/every spot/);
     expect(code("src/lib/lifecycleErrors.ts")).not.toMatch(/once every spot on the crew is filled/);

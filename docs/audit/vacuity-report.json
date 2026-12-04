@@ -1,13 +1,14 @@
 {
-  "generated": "2026-12-04T00:34:07.639Z",
-  "guards": 4780,
-  "registered": 4775,
+  "generated": "2026-12-04T05:24:01.703Z",
+  "guards": 4799,
+  "registered": 4793,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
     "src/test/fixQueue1203/q5-145-boost.test.tsx",
-    "src/test/fixQueue1203/q5-146.test.tsx"
+    "src/test/fixQueue1203/q5-146.test.tsx",
+    "src/test/fixQueue1203/q5-156.test.tsx"
   ],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
@@ -46,6 +47,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q4-37.test.tsx",
+      "why": [
+        "words (literal declared in this file) is both input and oracle"
       ]
     },
     {

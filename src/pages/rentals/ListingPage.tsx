@@ -3,11 +3,11 @@ import { RentalsGate } from "@/components/rentals/rentalsUi";
 import { RentalsGateFrame } from "@/components/rentals/RentalsSkeletons";
 import ListingView, { ListingUnavailable, isListingId } from "@/components/rentals/listings/ListingView";
 
-/** Homes -> Rent listing page: the 404 unless the hidden 'rentals' switch is on (RentalsGate). */
+/** Homes -> Rent listing page: "Coming soon" unless the hidden 'rentals' switch is on (RentalsGate). */
 export default function ListingPage() {
   const { id } = useParams();
   return (
-    <RentalsGate skeleton={isListingId(id) ? <RentalsGateFrame title="Home for rent" backTo="/rentals" label="Loading the listing" /> : <ListingUnavailable />}>
+    <RentalsGate title="Home for rent" skeleton={isListingId(id) ? <RentalsGateFrame title="Home for rent" backTo="/rentals" label="Loading the listing" /> : <ListingUnavailable />}>
       <ListingView />
     </RentalsGate>
   );

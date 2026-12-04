@@ -106,6 +106,7 @@ const DRAWN_ICON_FILES: string[] = [
   "src/components/Footer.tsx",
   "src/components/feedback/SuccessMoment.tsx",
   "src/pages/admin/preview/previewParts.tsx",
+  "src/components/shops/socialIcons.tsx",
 ];
 const CSS_OFF_SCALE_FONT_SIZES = 5;
 

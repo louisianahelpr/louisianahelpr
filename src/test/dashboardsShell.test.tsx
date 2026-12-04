@@ -33,7 +33,7 @@
  * F204 (owner 11-09): Live now directly below Next up. The mutation puts it back above.
  * @mutate src/pages/home/HomeDashboard.tsx |             <HelprsNearYou userId={user?.id} />\n | <HelprsNearYou userId={user?.id} />\n            {summary.liveNow && <section data-testid="live-now"><p data-testid="live-now-title">{summary.liveNow.title}</p></section>}\n
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |     const liveNow = derive ? derive.deriveLiveNow(pj, aa, posted.helperNames ?? {}, continueDays) : null; |     const liveNow = null;
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       waiting: todos.length \|\| !derive ? null : derive.deriveWaiting( |       waiting: true ? null : derive?.deriveWaiting(
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |     const waiting = todos.length \|\| !derive ? null : derive.deriveWaiting( |     const waiting = true ? null : derive?.deriveWaiting(
  * @mutate src/components/mobileNav/dockItems.ts |     { path: jobs.path, icon: jobs.icon, label: jobs.label, badgeKey: "todoJobs" }, |     { path: jobs.path, icon: jobs.icon, label: jobs.label },
  * @mutate src/components/sections/ExploreSwitcher.tsx |   const options = visible.filter(isListed).map((s) => { |   const options = [...visible].reverse().filter(isListed).map((s) => {
  * @mutate src/components/sections/SectionTabs.tsx |   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map( |   const options = [...tabs.map(

@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/SellerHandedOver.tsx |       {moveHere && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />}\n |
  * AUD31-83: the seller reads "Your pickup times" (own) and the booked time is marked among the chips (current).
- * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own current={current} | onPick={setPick} current={current}
+ * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own helpr current={current} | onPick={setPick} helpr current={current}
  * @mutate src/components/declutter/SellerHandedOver.tsx | who={who} current={pickupAt} /> | who={who} />
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx |           onClick={() => { if (pick) move.mutate(pick); }}> |           onClick={() => setOpen(false)}>
  * @mutate src/lib/helprTasks/api.ts |     await supabase.rpc("helpr_task_seller_move_pickup", { p_task_id: taskId, p_pickup_slot_start: pickupSlotStartIso }), |     await supabase.rpc("helpr_task_seller_move_pickup", { p_task_id: taskId, p_pickup_slot_start: taskId }),

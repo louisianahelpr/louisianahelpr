@@ -39,7 +39,7 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   if (!by) return null;
   if (side === "buyer") {
     return (
-      <p role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" data-no-show-told="">
+      <p role="status" className="border-t border-border pt-3 text-ds-13" data-no-show-told="">
         {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })}
         {" "}{t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
         {" "}{t("dns.buyerOtherwise")}
@@ -48,7 +48,7 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   }
   const noteId = `no-show-answer-${orderId}`;
   return (
-    <div className="space-y-2 rounded-xl border border-border px-3 py-2" data-no-show-answer="">
+    <div className="space-y-2 border-t border-border pt-3" data-no-show-answer="">
       <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : "dns.saysNoShow")}</p>
       <p className="text-ds-13 text-muted-foreground">
         {t("dns.answerBy", { when: when(by) })} {t(free ? "dns.sellerIfFree" : "dns.sellerIfPaid")}

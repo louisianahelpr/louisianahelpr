@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { StepHead } from "./DeclutterSellSteps";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
@@ -109,7 +110,11 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
-  const pickup = usePickupLines(savedWays, form.areaLabel, windows, !!user);
+  // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
+  // so the row keeps the saved place but leaves the times out (they were said twice).
+  const pickup = usePickupLines(savedWays, form.areaLabel, first.needs?.times ? [] : windows, !!user);
+  // FTU-1778: a seller with no saved selling settings yet: the rows are starting choices (SELLER_DEFAULTS), not theirs.
+  const starting = !!first.needs?.defaults;
   // Owner 11-21: a guest's Post opens the sign-up step (SellGuestSignup) instead of posting.
   const [askSignup, setAskSignup] = useState(false);
   // Back from sign-up (?resume=draft): the kept listing is on screen, so it opens at what Post still needs.
@@ -274,9 +279,18 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           settingsRows={s.isGuest ? null : (
             <SellingSettingsRows
               pickup={pickup}
-              drops={form.free ? null : dropsValue(form)}
+              drops={form.free ? null : dropsValue(form, starting)}
               makeFree={form.free ? null : makeFreeValue(autoFreeWanted)}
               problem={problemAt("settings")}
+              // FTU-1778: no saved settings yet, so these are starting choices, with the drops switch right here.
+              starting={starting}
+              dropsControl={starting && !form.free ? (
+                <Switch aria-label={tr("lp.dropsSwitch")} checked={form.drops} onCheckedChange={(v) => s.set("drops", v === true)} data-sell-row-drops={form.drops ? "on" : "off"} />
+              ) : undefined}
+              // FTU-1229: on a first listing (no address, no times saved) the Pickup box owns the times until the first
+              // post, so the row doesn't say them a second time. Change comes back here.
+              hidePickup={!!(first.needs?.times && first.needs?.pickup)}
+              changeTo="/declutter/settings?from=sell"
             />
           )}
         />

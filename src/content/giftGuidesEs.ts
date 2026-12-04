@@ -13,7 +13,7 @@ const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("es
 const gifts = (n: number) => `${n} ${n === 1 ? "regalo" : "regalos"}`;
 
 /** A guide banner's small italic lead (giftGuideIndex.ts / giftGuideCatalog.ts), where the Spanish reads before the title. */
-const LEADS: Record<string, string> = { "gifts for": "regalos para", "gifts for kids": "regalos para niños", "gifts for girls": "regalos para niñas", "gifts for boys": "regalos para niños", gifts: "regalos", shop: "compre en", "shop by store": "compre por tienda" };
+const LEADS: Record<string, string> = { "gifts for": "regalos para", "gifts for kids": "regalos para niños", "gifts for girls": "regalos para niñas", "gifts for boys": "regalos para niños", gifts: "regalos", shop: "compre en", "shop by store": "compre por tienda", "the Netflix movie": "la película de Netflix" };
 /** The person guides' names (brand and theme names stay as they are). */
 const TITLES: Record<string, string> = { Her: "Ella", Him: "Él", Kids: "Niños", Mom: "Mamá", Dad: "Papá", Wife: "Esposa", Husband: "Esposo" };
 /** The Kids filter chips by id (giftGuideKidsFilter.ts KID_AGES / KID_PRICES / KID_GENDERS). Ranges and prices stay. */
@@ -87,6 +87,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   primeTrial: { lead: "Algunos de estos regalos se envían desde Amazon.", label: "Pruebe Prime gratis para recibirlos más rápido en las fiestas", tag: "(enlace de afiliado)" },
   moreKidsGuides: "Más guías para niños",
   needsLine: (what: string) => `Necesita ${what} (se vende por separado)`,
+  needsWhat: { toniebox: "una Toniebox", yoto: "un reproductor Yoto" },
+  playsLine: { "numberblocks-tonies": "Reproduce los tonies de Numberblocks", "numberblocks-yoto": "Reproduce la tarjeta Yoto de Numberblocks" },
   allGuidesLabel: "Todas las guías",
   sidebarLabel: "Guías de regalos navideños",
   menuSheetTitle: "Guías de regalos",

@@ -45,6 +45,8 @@ export const enNewMember = {
   "home.tour.createHand": "Need a hand yourself? Post a job here",
   "home.tour.messagesDesktop": "Messages and updates land here. Money and settings are under You",
   "home.tour.messagesPhone": "Messages and updates land up here. Money and settings are under You (tap your photo)",
+  // FTU-1692: a Get started step for a member with no town or ZIP on their profile.
+  "home.gs.town": "Add your town so we show what's near you.",
 } as const;
 
 addEnglish(enNewMember);

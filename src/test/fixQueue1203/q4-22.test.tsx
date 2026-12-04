@@ -10,11 +10,26 @@
  *   FTU-0528  the hired Helpr's flag read "Report this job" and said nothing about Report a problem.
  *   FTU-0388  the fix notice said "Accept the fix, or dispute" and "Helpr marked revision as fixed".
  *   FTU-0247  a disputed post could be hidden; "Dismiss" on a red trash button; session-only; long-press only.
+ * Second round (review 12-03), red on 4b1a7cf75c:
+ *   FTU-0568  the no-applicant push said "nobody's been picked yet", as if there were applicants to pick.
+ *   FTU-0528  the "Report a problem" note showed on Confirmed and disputed jobs, where the card has no such chip.
+ *   FTU-0247  the Hide button was missing from the grouped All view; hidden posts stayed in the Cancelled count.
+ *   FTU-1692  Get started never asked for a town. (Home's "near you" heading is the train's FTU-1740 nearHeading.)
+ * Rebased onto train/ftux-1203 on 12-05: the train added the skills step (FTU-0074) and the JOB-201 hide rule, so the
+ * step lists below include "skills", and the Hide button and the hidden counts use the JOB-201 rule.
  *
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (picks.length === 0 \|\| picks.includes("earn")) out.push("alerts");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown) { |   if (!facts.data \|\| alertsOff === null) {
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobRead.isError; |   const alertsKnown = alertsOff !== null;
- * @mutate supabase/functions/expiring-jobs-push/index.ts | nobody's been picked yet. Share the link so more Helprs see it.` | nobody's been picked yet. Boost it so more Helprs see it.`
+ * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | yet, and it closes in less than 24 hours. Boost it so more Helprs see it.`
+ * @mutate supabase/functions/expiring-jobs-push/index.ts | message: `Nobody has applied to ${who} yet, and it closes | message: `${who} expires in less than 24 hours and nobody's been picked yet, and it closes
+ * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |             note={hired && cardShowsReportProblem(job) ? { |             note={hired ? {
+ * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |  && !job.has_active_dispute && |  &&
+ * @mutate src/pages/posts/PostedJobsTab.tsx |       {!bulkDismiss.selectionMode && visibleJobs.some( |       {!groupByStatus && !bulkDismiss.selectionMode && visibleJobs.some(
+ * @mutate src/components/job-card/postedHiddenCounts.ts |     if (bucket === "needs_you") continue; |
+ * @mutate src/components/job-card/postedHiddenCounts.ts |     out.all = Math.max(0, (out.all ?? 0) - 1); |
+ * @mutate src/components/job-card/JobListPage.tsx | leanFirstCounts(postedShownCounts, partial) | leanFirstCounts(postedCounts, partial)
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
  * @mutate src/components/job-card/RunningLateSheet.tsx | a message right away saying you're about {minutes} minutes late. | a message right away with your new arrival time.
@@ -22,9 +37,8 @@
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |             note={hired ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} /> | posterFirst={posterFirst} />
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."
- * @mutate src/pages/posts/PostedJobsTab.tsx |       if (j.status !== "cancelled") return true; |       if (j.status !== "cancelled" && j.status !== "disputed") return true;
- * @mutate src/pages/posts/PostedJobsTab.tsx |     const isCancelled = job.status === "cancelled"; |     const isCancelled = job.status === "cancelled" \|\| job.status === "disputed";
- * @mutate src/pages/posts/useBulkDismiss.ts |       localStorage.setItem(storageKey | sessionStorage.setItem(storageKey
+ * @mutate src/pages/posts/PostedJobsTab.tsx |   return job.status === "cancelled" && postedActivityBucket | return (job.status === "cancelled" \|\| job.status === "disputed") && postedActivityBucket
+ * @mutate src/pages/posts/useBulkDismiss.ts |     localStorage.setItem(key, | sessionStorage.setItem(key,
  * @mutate src/pages/posts/BulkDismissBar.tsx |             {t("jp.bulkHide")} |             Dismiss
  */
 import { readFileSync } from "node:fs";
@@ -82,17 +96,17 @@ afterEach(cleanup);
 
 describe("Q4-22", () => {
   it("FTU-0073: alerts on by default is not a done step; the step is only for a member who turned alerts off", async () => {
-    expect(guideSteps([], true, false)).toEqual(["apply", "list", "post", "photo"]);
+    expect(guideSteps([], true, false)).toEqual(["apply", "skills", "list", "post", "photo"]);
     expect(guideSteps(["earn"], true, false)).not.toContain("alerts");
-    expect(guideSteps(["earn"], true, true)).toEqual(["apply", "photo", "alerts"]);
+    expect(guideSteps(["earn"], true, true)).toEqual(["apply", "skills", "photo", "alerts"]);
     render(wrap(<GetStartedGuide userId="n1" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
     const card = await screen.findByTestId("get-started");
-    expect(card.textContent).toContain("0 of 4");
+    expect(card.textContent).toContain("0 of 5");
     expect(card.querySelector('[data-checklist-step="alerts"]')).toBeNull();
     cleanup();
     render(wrap(<GetStartedGuide userId="n2" fresh declutterOpen hasPhoto={false} alertsOff />));
     const off = await screen.findByTestId("get-started");
-    expect(off.textContent).toContain("0 of 5");
+    expect(off.textContent).toContain("0 of 6");
     expect(off.querySelector('[data-checklist-step="alerts"]')?.hasAttribute("data-done")).toBe(false);
   });
 
@@ -100,7 +114,7 @@ describe("Q4-22", () => {
     db.fail = new Set(["applications", "jobs", "declutter_items", "declutter_watchlist"]);
     const { container } = render(wrap(<GetStartedGuide userId="e1" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
     const card = await screen.findByTestId("get-started");
-    expect(card.textContent).toContain("0 of 4");
+    expect(card.textContent).toContain("0 of 5");
     expect(container.querySelector("[data-get-started-loading]")).toBeNull();
     cleanup();
     // Home's first-job read failed: alertsOff stays null. Its query's error state lets the checklist draw.
@@ -109,7 +123,7 @@ describe("Q4-22", () => {
     await client.prefetchQuery({ queryKey: ["home", "first-job-state", "e2"], queryFn: () => Promise.reject(new Error("offline")) });
     expect(client.getQueryState(["home", "first-job-state", "e2"])?.status).toBe("error");
     render(wrap(<GetStartedGuide userId="e2" fresh declutterOpen hasPhoto={false} alertsOff={null} />, client));
-    expect((await screen.findByTestId("get-started")).textContent).toContain("0 of 4");
+    expect((await screen.findByTestId("get-started")).textContent).toContain("0 of 5");
     cleanup();
     // While that read is still out, the placeholder holds the space (unchanged).
     const { container: c3 } = render(wrap(<GetStartedGuide userId="e3" fresh declutterOpen hasPhoto={false} alertsOff={null} />));
@@ -123,12 +137,12 @@ describe("Q4-22", () => {
     const copy = new Function(
       `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final"\)/, "(title, waiting, when)")}; return expiringJobCopy;`,
     )() as (t: string | null, n: number, w: "day" | "final") => { message: string };
-    expect(copy("Mow", 0, "day").message).toBe(`"Mow" expires in less than 24 hours and nobody's been picked yet. Share the link so more Helprs see it.`);
+    expect(copy("Mow", 0, "day").message).toBe(`Nobody has applied to "Mow" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.`);
     expect(copy(null, 0, "day").message).not.toMatch(/boost/i);
     // Spanish readers get it too (noticeEs shapes, matched whole).
     const shapes = code("supabase/functions/_shared/noticeEs.ts");
-    expect(shapes).toContain(`'"{q}" expires in less than 24 hours and nobody\\'s been picked yet. Share the link so more Helprs see it.'`);
-    expect(shapes).toContain(`"Your job expires in less than 24 hours and nobody's been picked yet. Share the link so more Helprs see it."`);
+    expect(shapes).toContain(`'Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.'`);
+    expect(shapes).toContain(`"Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it."`);
     // The Applicants quiet body says "boost it" only where a Boost can be bought.
     expect(code("src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx")).toContain('${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.');
   });
@@ -146,7 +160,8 @@ describe("Q4-22", () => {
   });
 
   it("FTU-0528: for the hired Helpr the flag reports the listing and points pay or work problems at Report a problem", async () => {
-    const { unmount } = render(wrap(<ReportJobControl jobId="j9" posterId="p1" posterFirst="Rhonda" hired />));
+    const onWay = { status: "in_progress", helper_on_the_way_at: "2026-12-03T14:00:00Z", has_active_dispute: false, poster_completed_at: null };
+    const { unmount } = render(wrap(<ReportJobControl jobId="j9" posterId="p1" posterFirst="Rhonda" hired job={onWay} />));
     fireEvent.click(screen.getByRole("button", { name: "Report this listing" }));
     const note = await screen.findByText(/Problem with the work or pay\? Use Report a problem on your job card in Jobs, Working\./);
     const link = screen.getByRole("link", { name: "Open my job" });
@@ -158,7 +173,7 @@ describe("Q4-22", () => {
     fireEvent.click(screen.getByRole("button", { name: "Report this job" }));
     await screen.findByText(/Also block Rhonda/);
     expect(screen.queryByText(/Problem with the work or pay/)).toBeNull();
-    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("posterFirst={posterFirst} hired={isHired} />");
+    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("posterFirst={posterFirst} hired={isHired} job={job} />");
     expect(es["rep.hiredNote" as keyof typeof es]).toMatch(/Reportar un problema/);
   });
 
@@ -182,7 +197,8 @@ describe("Q4-22", () => {
   it("FTU-0247: only cancelled posts hide, the button is a neutral Hide, it lasts past this session, and Undo brings them back", () => {
     const tab = code("src/pages/posts/PostedJobsTab.tsx");
     expect(tab).not.toMatch(/"disputed"/);
-    expect(tab).toContain('const isCancelled = job.status === "cancelled";');
+    expect(tab).toContain('return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";');
+    expect(tab).toContain("if (!canDismiss(job)) return card;");
     expect(tab).toContain('toast(t("jp.bulkHidden"), { action: { label: t("jp.bulkUndo"), onClick: () => bulkDismiss.undismissIds(ids) } });');
     expect(tab).toMatch(/data-bulk-hide-start=""[^>]*onClick=\{\(\) => bulkDismiss\.enterSelectionMode\(\)\}/);
 
@@ -204,5 +220,104 @@ describe("Q4-22", () => {
     expect([...again.result.current.dismissed]).toEqual(["b"]);
     const s = es as Record<string, string>;
     for (const k of ["jp.bulkSelect", "jp.bulkHide", "jp.bulkHideAria", "jp.bulkHideAria1", "jp.bulkHidden", "jp.bulkUndo"]) expect(s[k], k).toBeTruthy();
+  });
+  it("FTU-0568: the no-applicant push says nobody applied, never \"nobody's been picked\", in English and Spanish", () => {
+    const src = readFileSync("supabase/functions/expiring-jobs-push/index.ts", "utf8");
+    const fn = src.slice(src.indexOf("export function expiringJobCopy"), src.indexOf("/** Pending applications per job"));
+    const copy = new Function(
+      `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final"\)/, "(title, waiting, when)")}; return expiringJobCopy;`,
+    )() as (t: string | null, n: number, w: "day" | "final") => { message: string };
+    expect(copy("Mow", 0, "day").message).toBe('Nobody has applied to "Mow" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.');
+    expect(copy(null, 0, "day").message).toBe("Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.");
+    expect(copy("Mow", 0, "day").message).not.toMatch(/picked/);
+    const shapes = code("supabase/functions/_shared/noticeEs.ts");
+    expect(shapes).toContain(`'"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'`);
+    expect(shapes).toContain(`"Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."`);
+  });
+
+  it("FTU-0528: a Confirmed, disputed or approved job gets no Report a problem note (the card has no such chip then)", async () => {
+    const { cardShowsReportProblem } = await import("@/pages/jobs/jobPage/ReportJobControl");
+    const onWay = { status: "in_progress", helper_on_the_way_at: "t", has_active_dispute: false, poster_completed_at: null };
+    expect(cardShowsReportProblem(onWay)).toBe(true);
+    expect(cardShowsReportProblem({ status: "accepted", helper_on_the_way_at: null })).toBe(false);
+    expect(cardShowsReportProblem({ status: "in_progress", helper_on_the_way_at: null })).toBe(false);
+    expect(cardShowsReportProblem({ status: "disputed", helper_on_the_way_at: "t" })).toBe(false);
+    expect(cardShowsReportProblem({ ...onWay, has_active_dispute: true })).toBe(false);
+    expect(cardShowsReportProblem({ ...onWay, disputed_at: "t" })).toBe(false);
+    expect(cardShowsReportProblem({ ...onWay, poster_completed_at: "t" })).toBe(false);
+    expect(cardShowsReportProblem({ status: "completed", helper_on_the_way_at: "t" })).toBe(false);
+    for (const job of [{ status: "accepted", helper_on_the_way_at: null }, { status: "disputed", helper_on_the_way_at: "t", has_active_dispute: true }]) {
+      render(wrap(<ReportJobControl jobId="j9" posterId="p1" posterFirst="Rhonda" hired job={job} />));
+      fireEvent.click(screen.getByRole("button", { name: "Report this listing" }));
+      await screen.findByText(/Also block Rhonda/);
+      expect(screen.queryByText(/Report a problem/)).toBeNull();
+      expect(screen.queryByRole("link", { name: "Open my job" })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("FTU-0247: the Hide button shows in the grouped All view too, and hidden posts leave the Cancelled and All counts", async () => {
+    const tab = code("src/pages/posts/PostedJobsTab.tsx");
+    const btn = tab.slice(tab.indexOf("data-bulk-hide-start") - 300, tab.indexOf("data-bulk-hide-start"));
+    expect(btn).toContain("{!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (");
+    expect(btn).not.toMatch(/groupByStatus/);
+    expect(code("src/components/job-card/JobListPage.tsx")).toContain("leanFirstCounts(postedShownCounts, partial)");
+
+    const { countsLessHidden, usePostedCountsLessHidden } = await import("@/components/job-card/postedHiddenCounts");
+    type J = Parameters<typeof countsLessHidden>[1][number];
+    const job = (id: string, status: string, extra: Record<string, unknown> = {}) => ({ id, status, payment_status: "paid", ...extra }) as unknown as J;
+    const jobs = [job("c1", "cancelled"), job("c2", "cancelled"), job("c3", "cancelled"), job("d1", "disputed"), job("o1", "open")];
+    const counts = { all: 5, cancelled: 3, waiting: 1, needs_you: 1, done: 0 };
+    // A stale id on a disputed job never changes a count (only cancelled posts hide).
+    expect(countsLessHidden(counts, jobs, new Set(["c1", "c2", "d1"]))).toMatchObject({ all: 3, cancelled: 1 });
+    expect(countsLessHidden(counts, jobs, new Set())).toBe(counts);
+    // A cancelled post still in Needs you (a back-out notice waits) can't be hidden, so it stays counted (JOB-201).
+    const backOut = [job("n1", "cancelled", { backout_notice: { helper: "Eli" } })];
+    expect(countsLessHidden({ all: 1, needs_you: 1 }, backOut, new Set(["n1"]))).toEqual({ all: 1, needs_you: 1 });
+
+    // The header's count and the list read ONE shared set: hiding in the list drops the count at once.
+    const hook = renderHook(() => ({ list: useBulkDismiss("posted"), counts: usePostedCountsLessHidden(counts, jobs) }));
+    expect(hook.result.current.counts.cancelled).toBe(3);
+    act(() => hook.result.current.list.dismissIds(["c1", "c2"]));
+    expect(hook.result.current.counts).toMatchObject({ all: 3, cancelled: 1 });
+    act(() => hook.result.current.list.undismissIds(["c1"]));
+    expect(hook.result.current.counts).toMatchObject({ all: 4, cancelled: 2 });
+    hook.unmount();
+  });
+
+  it("FTU-1692: no \"near you\" with no known place, and Get started asks a member with no town or ZIP for one (en + es)", async () => {
+    const { JobsNearYouList } = await import("@/pages/home/homeDashboard/FirstJobHome");
+    const { profileHasTown } = await import("@/pages/home/homeDashboard/profileHasTown");
+    const { JOBS_SHELL } = await import("@/components/landing/LandingBrowseShell");
+    expect(JOBS_SHELL.title).toBe("Open jobs in Louisiana");
+    expect(profileHasTown({ location: null, zip_code: null })).toBe(false);
+    expect(profileHasTown({ location: "  ", zip_code: "" })).toBe(false);
+    expect(profileHasTown({ location: "Lafayette", zip_code: null })).toBe(true);
+    expect(profileHasTown({ location: null, zip_code: "70508" })).toBe(true);
+    // No place known (no distance band): the strip says "Open jobs in Louisiana" (train's FTU-1740 nearHeading).
+    const near = [{ id: "j1", title: "Mow the yard", budget: 40, urgent_fee: null, helpers_needed: 1, is_group_job: false, date_needed: null, location: "Lafayette, LA", parish: "Lafayette", distance_band: null, pricing_mode: null, helper_fee_flat_cents: null, helper_fee_percent: null }];
+    render(wrap(<JobsNearYouList jobs={near} />));
+    const section = document.querySelector("[data-home-jobs-near]")!;
+    expect(section.getAttribute("aria-label")).toBe("Open jobs in Louisiana");
+    expect(section.textContent).not.toMatch(/near you/i);
+    cleanup();
+    const e = en as Record<string, string>;
+    const s = es as Record<string, string>;
+    expect(e["home.gs.town"]).toBe("Add your town so we show what's near you.");
+    expect(s["home.gs.town"]).toBeTruthy();
+
+    // Get started: the town step only for a member with none (never a step that is already done).
+    expect(guideSteps([], true, false, true)).toEqual(["apply", "skills", "list", "post", "photo", "town"]);
+    expect(guideSteps([], true, false, false)).not.toContain("town");
+    render(wrap(<GetStartedGuide userId="t1" fresh declutterOpen hasPhoto={false} alertsOff={false} noTown />));
+    const card = await screen.findByTestId("get-started");
+    expect(card.textContent).toContain("0 of 6");
+    const step = card.querySelector('[data-checklist-step="town"]')!;
+    expect(step.textContent).toContain("Add your town so we show what's near you.");
+    expect(step.hasAttribute("data-done")).toBe(false);
+    cleanup();
+    render(wrap(<GetStartedGuide userId="t2" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
+    expect((await screen.findByTestId("get-started")).querySelector('[data-checklist-step="town"]')).toBeNull();
+    expect(code("src/pages/home/HomeDashboard.tsx")).toContain("noTown={!!profile && !hasTown} />");
   });
 });

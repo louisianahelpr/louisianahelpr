@@ -34,6 +34,7 @@ import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
 import { useCardNotes } from "@/components/job-card/JobNotes";
 import { PostedCancelledBlock } from "./postedJobCard/PostedCancelledBlock";
 import { postedHelperTile } from "./postedJobCard/PostedHelperTile";
+import "@/lib/i18n/enJobPoster";
 
 /**
  * PostedJobCard — one card in the poster's "my posts" feed: the job

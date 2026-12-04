@@ -260,6 +260,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0244 (audit 12-03): expiring-jobs-push asks for a share, never a Boost the iPhone app can't sell.
   ['"{q}" expires in less than 24 hours and nobody\'s been picked yet. Share the link so more Helprs see it.', '"{q}" vence en menos de 24 horas y todavía no ha elegido a nadie. Comparta el enlace para que más Helprs lo vean.'],
   ["Your job expires in less than 24 hours and nobody's been picked yet. Share the link so more Helprs see it.", "Su trabajo vence en menos de 24 horas y todavía no ha elegido a nadie. Comparta el enlace para que más Helprs lo vean."],
+  // FTU-0568: no applicants yet, so the line says nobody applied (not "nobody's been picked").
+  ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
+  ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin falta.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],

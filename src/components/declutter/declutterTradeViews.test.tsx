@@ -1427,12 +1427,12 @@ describe("Declutter slice 3 screens", () => {
     await screen.findAllByRole("radio");
     const porch = document.querySelector('[data-handover-option="porch"]') as HTMLElement;
     await waitFor(() => expect(within(porch).getByText("When you'll pick it up")).toBeInTheDocument());
-    const times = within(porch).getByRole("group", { name: /Pickup time on/ });
-    expect(within(times).getAllByRole("button").every((b) => /^\d{1,2}(:\d\d)?( [AP]M)?–\d{1,2}(:\d\d)? [AP]M$/.test(b.textContent ?? ""))).toBe(true);
+    const times = within(porch).getByRole("radiogroup", { name: /Pickup time on/ });
+    expect(within(times).getAllByRole("radio").every((b) => /^\d{1,2}(:\d\d)?( [AP]M)?–\d{1,2}(:\d\d)? [AP]M$/.test(b.textContent ?? ""))).toBe(true);
     const pay = screen.getByRole("button", { name: /^Pay / });
     expect(pay).toBeDisabled();
     expect(screen.getByText("Choose a pickup day and time above to pay.")).toBeInTheDocument();
-    fireEvent.click(within(times).getAllByRole("button")[0]);
+    fireEvent.click(within(times).getAllByRole("radio")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
     fireEvent.click(pay);
     await waitFor(() => expect(state.paid).toHaveLength(1));
@@ -1442,7 +1442,7 @@ describe("Declutter slice 3 screens", () => {
     fireEvent.click(screen.getByLabelText(/Meet at the seller's home/));
     const home = document.querySelector('[data-handover-option="pickup_home"]') as HTMLElement;
     await waitFor(() => expect(within(home).getByText("When you'll pick it up")).toBeInTheDocument());
-    expect(within(within(home).getByRole("group", { name: /Pickup time on/ })).getAllByRole("button")[0].textContent).toMatch(/^\d{1,2}:\d\d [AP]M$/);
+    expect(within(within(home).getByRole("radiogroup", { name: /Pickup time on/ })).getAllByRole("radio")[0].textContent).toMatch(/^\d{1,2}:\d\d [AP]M$/);
   });
 
   // F361/F352 (audit 11-10): the phone's sticky Pay box floated over the porch choices and the bill while it still
@@ -1461,7 +1461,7 @@ describe("Declutter slice 3 screens", () => {
     expect(bar.contains(pay)).toBe(true);
     expect(screen.getByText("Choose a pickup day and time above to pay.")).toBeInTheDocument();
     expect(bar.className.split(/\s+/)).not.toContain("max-lg:sticky");
-    fireEvent.click(within(within(porch).getByRole("group", { name: /Pickup time on/ })).getAllByRole("button")[0]);
+    fireEvent.click(within(within(porch).getByRole("radiogroup", { name: /Pickup time on/ })).getAllByRole("radio")[0]);
     await waitFor(() => expect(pay).toBeEnabled());
     expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["max-lg:sticky", "max-lg:bottom-0"]));
   });
@@ -1479,14 +1479,14 @@ describe("Declutter slice 3 screens", () => {
     show(<CartView />);
     await screen.findAllByRole("radio");
     const porch = document.querySelector('[data-handover-option="porch"]') as HTMLElement;
-    await waitFor(() => expect(within(porch).getByRole("group", { name: "Pickup day" })).toBeInTheDocument());
-    const dayChips = () => within(within(porch).getByRole("group", { name: "Pickup day" })).getAllByRole("button").map((b) => b.textContent ?? "");
+    await waitFor(() => expect(within(porch).getByRole("radiogroup", { name: "Pickup day" })).toBeInTheDocument());
+    const dayChips = () => within(within(porch).getByRole("radiogroup", { name: "Pickup day" })).getAllByRole("radio").map((b) => b.textContent ?? "");
     await waitFor(() => expect(dayChips().every((d) => d.startsWith("Sat"))).toBe(true));
     expect(dayChips().length).toBeGreaterThan(0);
     fireEvent.click(screen.getByLabelText(/Meet at the seller's home/));
     const home = document.querySelector('[data-handover-option="pickup_home"]') as HTMLElement;
-    await waitFor(() => expect(within(home).getByRole("group", { name: "Pickup day" })).toBeInTheDocument());
-    expect(within(within(home).getByRole("group", { name: "Pickup day" })).getAllByRole("button").length).toBeGreaterThan(3);
+    await waitFor(() => expect(within(home).getByRole("radiogroup", { name: "Pickup day" })).toBeInTheDocument());
+    expect(within(within(home).getByRole("radiogroup", { name: "Pickup day" })).getAllByRole("radio").length).toBeGreaterThan(3);
   });
 
   // A3-53 (audit 11-01): the delivery price list marks the size this checkout is priced at BEFORE any quote: the

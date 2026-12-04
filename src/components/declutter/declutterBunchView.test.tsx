@@ -141,7 +141,7 @@ describe("Sell a bunch", () => {
     // The tool answered the size, so it isn't asked.
     expect(within(cards[0] as HTMLElement).queryByLabelText("Size")).toBeNull();
     expect(cards[1].hasAttribute("data-flagged")).toBe(true);
-    expect(within(cards[1] as HTMLElement).getByText(/You can still list it/)).toBeTruthy();
+    expect(within(cards[1] as HTMLElement).getByText(/You can still post it/)).toBeTruthy();
     // Nothing is ready until it has a price; a flag doesn't stop an item.
     expect(screen.getByRole("heading", { name: "3. Check each item (0 of 2 ready)" })).toBeTruthy();
     fireEvent.change(within(cards[0] as HTMLElement).getByLabelText("Price ($)"), { target: { value: "40" } });

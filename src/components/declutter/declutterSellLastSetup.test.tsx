@@ -163,7 +163,7 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
   // bold sentence, no "Uses your settings · Settings" line, no repeated "Pickup at Home", no lone short day.
   // @mutate src/components/declutter/SellSummaryCard.tsx |         {settingsRows}\n |
   // (Sell one's value; Sell a bunch's is guarded in src/test/listingDefaultsInSpanish.test.tsx, the old bunch mutate here never rendered it.)
-  // @mutate src/components/declutter/SellingSettingsRows.tsx |   return t("lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) }); |   return `Price drops: on, ${choice.dropPct}% each evening, never below ${formatPrice(choice.floorCents)}.`;
+  // @mutate src/components/declutter/SellingSettingsRows.tsx |   return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) }); |   return `Price drops: on, ${choice.dropPct}% each evening, never below ${formatPrice(choice.floorCents)}.`;
   it("the settings are labeled rows of Your listing, below Details, with one Change link (owner 2026-11-01)", async () => {
     places.value = [PLACE];
     open();
@@ -177,7 +177,7 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     expect(settingsValue("drops")).toBe("5% each evening, lowest $23");
     expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");
-    expect(change.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings"]]);
+    expect(change.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings?from=sell"]]);
     const text = document.body.textContent ?? "";
     expect(text).not.toContain("Uses your settings");
     expect(text).not.toContain("Pickup at Home");
@@ -193,7 +193,8 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     expect(document.querySelector("[data-auto-free]")).toBeNull();
     await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $23"));
     expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
-    expect(screen.getByRole("link", { name: "Change your selling settings" }).getAttribute("href")).toBe("/declutter/settings");
+    // FTU-1229: Change carries ?from=sell so Settings' Back returns to the listing.
+    expect(screen.getByRole("link", { name: "Change your selling settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
     expect(document.getElementById("sell-tax")).not.toBeNull();
   });
 
@@ -232,7 +233,8 @@ describe("a new listing remembers the last listing's setup", () => {
     open();
     await addPhotoAndWait();
     // The drop step comes along as the seller set it last time.
-    await waitFor(() => expect(settingsValue("drops")).toMatch(/^10% each evening/));
+    // FTU-1778: nothing saved on the account yet, so the drops are spelled out as starting choices.
+    await waitFor(() => expect(settingsValue("drops")).toMatch(/^Your price drops 10% each evening it doesn't sell/));
     expect(settingsValue("pickup")).toContain(LAST.areaLabel);
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -267,7 +269,9 @@ describe("a new listing starts from the seller's remembered choices", () => {
     places.value = [PLACE];
     open();
     await addPhotoAndWait();
-    await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $23"));
+    // FTU-1778: no saved row, so the head says starting choices and the drops are spelled out.
+    await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $23"));
+    expect(screen.getByText("Starting choices (change any time)")).toBeTruthy();
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(remembered.saves).toHaveLength(1));

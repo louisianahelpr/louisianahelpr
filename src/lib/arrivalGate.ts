@@ -13,9 +13,11 @@
  * encourgage to turn on gps. but even if gps does confirm they are there the
  * poster still needs ro cfnrm wither way"
  *
- * So: `poster_confirmed_arrival_at` ALONE establishes the arrival, and it is
- * required in EVERY case — a GPS-verified arrival included. GPS is evidence
- * and encouragement, never a gate. This SUPERSEDES VN-33 (owner, 2026-09-14,
+ * SINCE 2026-10-08 (owner, "GPS skips it") the last sentence of that is
+ * reversed: a GPS-verified arrival (`helper_arrival_verified_at`) establishes
+ * it on its own, and `poster_confirmed_arrival_at` is needed only for an
+ * arrival the location did not verify (no fix, too far, or a job with no map
+ * pin, 20261203220648). The 09-19 rule SUPERSEDED VN-33 (owner, 2026-09-14,
  * "both required … no fallback"), whose enforcement — `mark_helper_arrival`
  * refusing a far or fix-less arrival and writing NOTHING — is what deadlocked
  * the job: with `helper_arrived_at` NULL the poster's "Confirm they've arrived"
@@ -31,8 +33,8 @@
  * The display states below are about what the job row SAYS, not about whether
  * the gate is open:
  *
- *   confirmed — the poster tapped "Confirm they've arrived". THE GATE.
- *   verified  — the server verified the location; the poster has not yet.
+ *   confirmed — the poster tapped "Confirm they've arrived". Opens the gate.
+ *   verified  — the server verified the location. Also opens the gate (10-08).
  *   claimed   — `helper_arrived_at` with neither. Since 20260919155016 this is
  *               a first-class, expected state again: the RPC records a claim on
  *               every call, with or without a location fix.

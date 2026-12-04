@@ -3,36 +3,40 @@
 // Deno edge runtime (create-payment's helper release). ZERO imports, so vitest
 // and the edge-function harness load it straight from disk.
 //
-// OWNER, 2026-09-19 (pop-up, verbatim): "but they can not start working until
-// the poster confirms they are there. they shoud be aware of this so they dont
-// try to cheat the system. if gps is not on, they can mark themselves as
-// arrived but can not move on until the poster marks them arrived. so
-// encourgage to turn on gps. but even if gps does confirm they are there the
-// poster still needs ro cfnrm wither way"
+// THE RULE TODAY (owner, 2026-10-08 pop-up, "GPS skips it"): arrival is
+// established by EITHER stamp.
 //
-// SUPERSEDED IN PART (owner, 2026-10-08 pop-up, "GPS skips it"): a GPS-verified
-// arrival (helper_arrival_verified_at) now establishes it too; only an arrival
-// the location did NOT verify still needs the poster's tap. The 09-19 text
-// below is the history of why the poster's tap exists at all.
-//
-// So arrival is established by ONE stamp:
-//
+//   helper_arrival_verified_at  — the server measured the coordinates the phone
+//                                 sent within 500 ft of the job's map pin. That
+//                                 alone opens Start working and Mark done; the
+//                                 poster has nothing to do.
 //   poster_confirmed_arrival_at — the poster's "Confirm they've arrived" tap. The
-//                                 half that cannot be faked, and the owner
-//                                 requires it in EVERY case.
+//                                 only way in for every arrival the location did
+//                                 NOT verify: Location off, too far, or (since
+//                                 20261203220648, JOB-253) a job with no map pin.
 //
-// GPS is EVIDENCE, not a gate:
+// The rest is evidence, and unlocks nothing on its own:
 //
-//   helper_arrived_at           — the Helpr's claim. `mark_helper_arrival` now
+//   helper_arrived_at           — the Helpr's claim. `mark_helper_arrival`
 //                                 stamps it on every call (20260919155016), GPS
 //                                 or no GPS, near or far. It is what makes the
 //                                 poster's Confirm they've arrived control appear.
-//   helper_arrival_verified_at  — the server measured the coordinates the phone
-//                                 sent within 500 ft of the job. Shown to both
-//                                 parties as corroboration; unlocks nothing on
-//                                 its own.
 //   helper_arrival_near_miss_at — >500 ft but within a mile: the map pin is the
-//   helper_arrival_near_miss_ft   likely culprit. Evidence too; unlocks nothing.
+//   helper_arrival_near_miss_ft   likely culprit. Shown to both; still a claim.
+//
+// The poster's arrival notice (notify_poster_on_status_change, 20261203233936)
+// and arrival-confirm-reminder follow the same split: a verified arrival tells
+// the poster there is nothing to do and is never nudged; any other arrival asks
+// for the tap.
+//
+// HISTORY. OWNER, 2026-09-19 (pop-up, verbatim), the reason the poster's tap
+// exists at all: "but they can not start working until the poster confirms
+// they are there. they shoud be aware of this so they dont try to cheat the
+// system. if gps is not on, they can mark themselves as arrived but can not
+// move on until the poster marks them arrived. so encourgage to turn on gps.
+// but even if gps does confirm they are there the poster still needs ro cfnrm
+// wither way". The last sentence of that is what 10-08 reversed: from 09-19 to
+// 10-08 the poster's tap was required even after a GPS verification.
 //
 // --- WHAT THIS REPLACED, AND WHY THE HISTORY MATTERS ------------------------
 // VN-33 (owner, 2026-09-14) had made it "verified AND confirmed. No fallback",
@@ -43,11 +47,11 @@
 // tap. VN-33(b) (20260915074058) patched only the within-a-mile case by letting
 // a near miss stand in for the GPS half.
 //
-// Before VN-33 the rule was "verified OR confirmed", where GPS alone unlocked
-// wrap-up. That is NOT what this is: GPS alone unlocks nothing now, and never
-// will — the owner's reversal removed the GPS requirement, not the poster's.
-// The anti-cheat concern VN-33 was written for (a Helpr can send any
-// coordinates) is answered by requiring the human attestation every time.
+// Before VN-33 the rule was "verified OR confirmed", and since 10-08 it is that
+// again, with two things VN-33's era lacked: a claim is always recorded (so the
+// poster's control always appears), and only the server's own distance check
+// counts as verified. A job with no map pin has nothing to measure against, so
+// since 20261203220648 (JOB-253) its arrivals are claims the poster confirms.
 
 export type ArrivalEvidence = {
   helper_arrived_at?: string | null;
@@ -60,7 +64,8 @@ export type ArrivalEvidence = {
 /**
  * Does this job satisfy the arrival requirement for Working and for completion?
  *
- * ONE stamp, by the owner's 2026-09-19 decision. The same predicate is enforced
+ * Either stamp, by the owner's 2026-10-08 rule ("GPS skips it"): the server's
+ * location check at the job, or the poster's tap. The same predicate is enforced
  * server-side by `enforce_job_tracking_arrival_gate` (the tracker's Working
  * step), `enforce_helper_completion_gates` and `rpc_helper_mark_done`
  * (20260919155016). `src/test/jobsGuardRpcParity.test.ts` pins that agreement.
@@ -117,8 +122,9 @@ export function arrivalGateMessage(
   }
   // GPS SKIPS THE POSTER'S TAP (owner, 2026-10-08): nothing is blocking.
   if (gps) return "Your location confirmed you're at the job.";
-  // THE ONE BLOCKER, whatever the location evidence says — that is the owner's
-  // 2026-09-19 rule, and it is why the branches collapsed into one sentence.
+  // THE ONE BLOCKER for every arrival the location did not verify (no fix, too
+  // far, or a job with no map pin): the poster's tap. It is why the branches
+  // collapsed into one sentence.
   //
   // WRITTEN OUT IN BOTH RETURNS, not hoisted into a `const blocker` the two
   // interpolate. `src/test/controlReachability.test.ts` harvests the control

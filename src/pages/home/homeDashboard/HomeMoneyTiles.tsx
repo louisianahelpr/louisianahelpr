@@ -23,6 +23,12 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
   // Payout setup switched off (owner 2026-10-23); no "add your account" ask and
   // no "paused" notice (owner 2026-10-25: "its not paused"). The pay is kept.
   if (!c.hasPayoutAccount && setupPaused) return t("mt.kept");
+  // DEC-293: money from Declutter sales names them; a tile of jobs and sales says both (the job dates are not theirs).
+  if (c.sales && c.sales.cents > 0) {
+    const items = c.sales.titles.length === 1 ? c.sales.titles[0] : t("mt.salesN", { n: c.sales.titles.length });
+    if (c.sales.cents < c.cents) return c.hasPayoutAccount ? t("mt.jobsAndSales") : t("mt.addPayout");
+    return t(c.hasPayoutAccount ? "mt.saleSoon" : "mt.saleKept", { items });
+  }
   // FTU-0105: Home's Needs you card already asks for the payout account; the tile says the plain state, not a second ask.
   if (!c.hasPayoutAccount) return t("mt.addPayout");
   if (c.overdue) return t("mt.notSent");

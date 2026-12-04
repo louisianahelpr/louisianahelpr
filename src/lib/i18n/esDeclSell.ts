@@ -503,4 +503,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "up.q415.inviteNote": "Publique un trabajo y ofrézcaselo primero. Si no lo acepta, queda abierto para todos.",
   "dho.statusErr": "No pudimos cargar cómo va este pedido.",
   "dsl.getOnceChecked": "Recibe {amount}{parts} en cuanto Stripe termine de revisar su banco.",
+  "dsl.minusShare": " ({gross} menos {share} para {name})",
+  "dsl.minusOwed": " ({gross} menos {owed} que debe de un reembolso anterior)",
+  "dsl.minusShareOwed": " ({gross} menos {share} para {name} y {owed} que debe de un reembolso anterior)",
+  "dsl.yourManager": "su encargado",
 };

@@ -254,7 +254,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {done && order.side === "buyer" && order.handover === "delivery" && order.deliveryTaskId && <Suspense fallback={null}><OrderDeliveryPanel taskId={order.deliveryTaskId} side="buyer" orderId={order.orderId} tipOnly /></Suspense>}
       {body && <div ref={bodyRef} className="space-y-3" data-order-body="">
       {/* DC-16: ONE sale card: every handover kind shows the tracker, where it stands and the money note (Helpr delivery's is in OrderDeliveryPanel). */}
-      {!view && !cancelled && order.handover === "seller_delivery" && <SellerDeliveryStatus orderId={order.orderId} side={order.side} itemsCents={items} problemOpen={!!problem} refunded={fullRefund} />}
+      {!view && !cancelled && order.handover === "seller_delivery" && <SellerDeliveryStatus orderId={order.orderId} side={order.side} itemsCents={items} itemCount={order.lines.length} problemOpen={!!problem} refunded={fullRefund} />}
       {!view && !cancelled && (order.handover === "porch" || order.handover === "pickup_home" || order.handover === "meetup") && (
         <PickupStatus
           orderId={order.orderId}
@@ -267,6 +267,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           refunded={fullRefund}
           part={sellerNextFirst ? "status" : "all"}
           payoutShown={order.side === "seller" && !!payout && items > 0}
+          itemCount={order.lines.length}
         />
       )}
       {/* NIGHT-BUYINGopenpr-8: the same order as the buyer's card: the tracker, then the problem note, then each side. */}

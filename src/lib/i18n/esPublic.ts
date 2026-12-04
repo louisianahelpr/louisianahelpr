@@ -228,4 +228,5 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.helprs.moreSkills": "+{n} más",
   "pub.loadingJobs": "Cargando trabajos…",
   "pub.job.report": "Reportar este trabajo",
+  "pub.helprs.offerJob": "Ofrecer un trabajo",
 };

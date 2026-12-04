@@ -269,7 +269,7 @@ export default function FindHelprs() {
                       {...ageGatedProps("post")}
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden />
-                      Offer a job
+                      {w("pub.helprs.offerJob", "Offer a job")}
                     </Button>
                   </div>
                 </li>

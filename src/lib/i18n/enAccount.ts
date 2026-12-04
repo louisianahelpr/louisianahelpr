@@ -402,6 +402,10 @@ export const enAccount = {
   "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
   // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
   "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
+  // FTU-0632: Saved Helprs filtered to a skill nobody saved has.
+  "sh.saved.noneForSkill": "No saved Helprs for {skill}",
+  "sh.saved.noneForSkillBody": "Try another skill, or show everyone you saved.",
+  "sh.saved.showAll": "Show all Helprs",
 } as const;
 
 addEnglish(enAccount);

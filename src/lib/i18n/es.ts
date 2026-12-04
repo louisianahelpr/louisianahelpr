@@ -862,4 +862,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
+  "jobCard.flexible": "Flexible",
 };

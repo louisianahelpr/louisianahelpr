@@ -252,6 +252,8 @@ export const enPublic = {
   "pub.loadingJobs": "Loading jobs…",
   // FTU-0159: the guest job page's report link.
   "pub.job.report": "Report this job",
+  // FTU-0162: the Find a Helpr card's button.
+  "pub.helprs.offerJob": "Offer a job",
 } as const;
 
 addEnglish(enPublic);

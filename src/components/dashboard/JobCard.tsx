@@ -1,5 +1,6 @@
 import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { MapPin, Calendar, Clock, Timer, Repeat } from "lucide-react";
 import { hapticLight } from "@/lib/haptics";
 
@@ -417,7 +418,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               {!job.date_needed && !job.start_time ? (
                 <span className="flex items-center gap-1">
                   <Calendar className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
-                  <span className="font-sans">Flexible</span>
+                  <span className="font-sans">{wordInLang("jobCard.flexible", "Flexible")}</span>
                 </span>
               ) : (
                 <>

@@ -378,4 +378,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.sendAgain": "Enviar de nuevo",
   "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
   "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
+  "sh.saved.noneForSkill": "No tiene Helprs guardados para {skill}",
+  "sh.saved.noneForSkillBody": "Pruebe otra habilidad, o vea a todos los que guardó.",
+  "sh.saved.showAll": "Ver todos los Helprs",
 };

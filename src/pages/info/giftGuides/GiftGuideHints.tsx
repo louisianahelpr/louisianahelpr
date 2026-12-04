@@ -96,19 +96,21 @@ export function FirstHeartHint() {
   };
   return createPortal(
     <div className={forOther ? "gg-toast gg-toast-3" : "gg-toast"} role="status" data-gift-hint={current === "full" ? "list-full" : "first-heart"}>
-      {/* Verify audit H1: at 320 the full words wrapped to 2 lines; a narrow screen gets the short ones (one line). */}
+      {/* Verify audit H1: at 320 the full words wrapped to 2 lines; a narrow screen gets the short ones (one line). No
+          aria-hidden on the short words (fix queue 1203 Q4-13 review, FTU-0906): on a phone they are the only words
+          showing, and display:none already keeps whichever one is hidden out of what a screen reader reads. */}
       <span className="gg-toast-text">
         <span className="gg-toast-long">{current === "full" ? WISH.listFull : HINTS.firstHeart}</span>
-        <span className="gg-toast-short" aria-hidden="true">{current === "full" ? WISH.listFullShort : HINTS.firstHeartShort}</span>
+        <span className="gg-toast-short">{current === "full" ? WISH.listFullShort : HINTS.firstHeartShort}</span>
       </span>
       <Link to={`/gift-guides/${MY_LIST_SLUG}`} className="gg-toast-link" onClick={close} data-gift-hint-see-list="">
         <span className="gg-toast-long">{HINTS.seeList} ›</span>
-        <span className="gg-toast-short" aria-hidden="true">{HINTS.seeListShort} ›</span>
+        <span className="gg-toast-short">{HINTS.seeListShort} ›</span>
       </Link>
       {forOther && (
         <Button type="button" variant="link" size="inline" className="gg-toast-link gg-toast-undo" onClick={() => openForOther(forOther)} data-gift-hint-save-for="">
           <span className="gg-toast-long">{G.saveForOther} ›</span>
-          <span className="gg-toast-short" aria-hidden="true">{G.saveForOtherShort} ›</span>
+          <span className="gg-toast-short">{G.saveForOtherShort} ›</span>
         </Button>
       )}
       <RoundIconButton size="sm" className="gg-hint-x" onClick={close} aria-label="Hide this tip" data-gift-hint-close="first-heart">

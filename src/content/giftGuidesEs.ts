@@ -226,5 +226,5 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   alsoSavedLink: "Ver todas mis listas",
   backToTop: "Volver arriba",
   saveForOther: "Guardar para otra persona",
-  saveForOtherShort: "Otra persona",
+  saveForOtherShort: "Para otra persona",
 };

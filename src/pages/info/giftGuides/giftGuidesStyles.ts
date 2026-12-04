@@ -325,6 +325,14 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-secnav .gg-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gg-line);background:hsl(var(--card));color:var(--gg-ink);font-size:14px;text-decoration:none}
 .gg-secnav .gg-chip:hover,.gg-secnav .gg-chip:focus-visible{border-color:var(--gg-olive)}
 .gg-to-top{margin:16px 0;text-align:center}.gg-to-top button{min-height:44px}
+/* Q4-13 review (V-030): the price jump row is sticky under the fixed top bar (the same height the bar's spacer clears;
+   no bar on a guides page below 768px, so it pins to the safe area there), one line of 44px chips that scrolls sideways,
+   so it is in reach the whole way down a 300-gift guide. Price sections land below it, not under it. */
+.gg-secnav.gg-secnav-stick{--gg-stick-top:calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem));position:sticky;top:var(--gg-stick-top);z-index:5;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:8px 0 12px;padding:8px 0;background:hsl(var(--background));border-bottom:1px solid var(--gg-line)}
+.gg-secnav-stick::-webkit-scrollbar{display:none}
+.gg-secnav-stick .gg-secnav-label{flex:none;flex-basis:auto}.gg-secnav-stick .gg-chip{flex:none}
+.gg-secnav-stick~.gg-sec{scroll-margin-top:calc(var(--gg-stick-top-sec,calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem))) + 72px)}
+@media (max-width:767px){.gg-secnav.gg-secnav-stick{--gg-stick-top:var(--safe-area-top,0px)}.gg-secnav-stick~.gg-sec{--gg-stick-top-sec:var(--safe-area-top,0px)}.gg-secnav-stick .gg-secnav-label{display:none}}
 .gg-finder{margin:12px 0 4px;padding:16px 16px 8px;border:1px solid var(--gg-line);border-radius:16px;background:hsl(var(--card))}.gg-finder-step{margin:6px 0 10px}.gg-finder-q{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--gg-ink)}
 .gg-finder-title{margin:0;font-family:'Bodoni Moda','Bodoni Moda Fallback',Georgia,serif;font-size:22px;line-height:1.15;font-weight:600;color:var(--gg-ink)}.gg-finder-lead{margin:4px 0 10px;font-size:14px;color:var(--gg-muted)}
 @media (min-width:768px){.gg-finder{padding:18px 22px 10px}.gg-finder-title{font-size:24px}}

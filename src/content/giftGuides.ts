@@ -713,7 +713,7 @@ const giftGuidesEnglish = {
   backToTop: "Back to top",
   /** Q4-13 (FTU-0906, FTU-1499): on the heart's "Saved" note, opens Save for someone for the gift just saved. */
   saveForOther: "Save for someone else",
-  saveForOtherShort: "Someone else",
+  saveForOtherShort: "For someone else",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

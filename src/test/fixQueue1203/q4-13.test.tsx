@@ -15,6 +15,9 @@
  * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |     requestSaveFor(gift);\n  }; |     void gift;\n  };
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {sortable && sectionCount.size > 1 && <BackToTop />} |       {null}
  * @mutate src/pages/info/giftGuides/GuideJumpNav.tsx |   if (sections.length < 2) return null; |   return null;
+ * @mutate src/pages/info/giftGuides/GuideJumpNav.tsx | className="gg-secnav gg-secnav-stick" data-gift-price-jump="" | className="gg-secnav" data-gift-price-jump=""
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |           <span className="gg-toast-short">{G.saveForOtherShort} ›</span> |           <span className="gg-toast-short" aria-hidden="true">{G.saveForOtherShort} ›</span>
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |         <span className="gg-toast-short">{HINTS.seeListShort} ›</span> |         <span className="gg-toast-short" aria-hidden="true">{HINTS.seeListShort} ›</span>
  */
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -62,9 +65,11 @@ import { GuidesMenuButton, openGuidesMenu } from "@/pages/info/giftGuides/GiftGu
 import { DupeLink } from "@/pages/info/giftGuides/DupeLink";
 import { PickThumb, letterInitials } from "@/pages/info/giftGuides/GiftGuideView";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { GIFT_WISH_CSS } from "@/pages/info/giftGuides/giftWishStyles";
+import { HINTS } from "@/content/giftWishListCore";
 import { addToWishList, giftListNow, resetGiftListForTests, togglePick } from "@/pages/info/giftGuides/giftList";
 import { closeSaveFor, heartTap, useSaveForHost, useSaveForRequest } from "@/pages/info/giftGuides/saveForPeople";
-import { renderHook } from "@testing-library/react";
+import { renderHook, within } from "@testing-library/react";
 import { resetHintsForTests } from "@/pages/info/giftGuides/GiftHint";
 import { FirstHeartHint, heartTapped, resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints";
 import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
@@ -374,7 +379,26 @@ describe("Q4-13: one heart, one job", () => {
   it("FTU-0906: the new words are in English and Spanish", () => {
     expect(G.saveForOther).toBe("Save for someone else");
     expect(giftGuidesEs.saveForOther).toBe("Guardar para otra persona");
-    expect(giftGuidesEs.saveForOtherShort).toBe("Otra persona");
+    // Q4-13 review: the phone's short word says what it does ("Someone else" alone did not).
+    expect(G.saveForOtherShort).toBe("For someone else");
+    expect(giftGuidesEs.saveForOtherShort).toBe("Para otra persona");
+  });
+
+  it("FTU-0906 FTU-1499: on a phone (short words only) the note, its link and its button all have names", () => {
+    resetFirstHeartForTests();
+    renderHook(() => useSaveForHost());
+    render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
+    const toast = document.body.querySelector<HTMLElement>("[data-gift-hint='first-heart']")!;
+    expect(toast.classList.contains("gg-toast-3")).toBe(true);
+    // Under 520px the stylesheet hides every long span in this note; do the same here, as a phone would.
+    expect(GIFT_WISH_CSS).toContain("@media (max-width:520px){.gg-toast-3 .gg-toast-long{display:none}.gg-toast-3 .gg-toast-short{display:inline}");
+    toast.querySelectorAll<HTMLElement>(".gg-toast-long").forEach((el) => { el.style.display = "none"; });
+    expect(toast.querySelector(".gg-toast-short[aria-hidden]")).toBeNull();
+    const view = within(toast);
+    expect(view.getByRole("button", { name: /someone else/i }).textContent).toContain("For someone else");
+    expect(view.getByRole("link", { name: /view list/i })).toBeTruthy();
+    expect(view.getByText(HINTS.firstHeartShort)).toBeTruthy();
   });
 
   it("FTU-1499: a guide card's heart says it saves to My Wish List, and a tap fills it at once", async () => {
@@ -407,6 +431,16 @@ describe("Q4-13: long guides", () => {
     // Inventory floor: For Her has at least four price sections today.
     expect(links.length).toBeGreaterThan(3);
     expect(links[0].textContent).toBe(G.priceSection["stocking-stuffers"]);
+    // Q4-13 review: the row stays pinned under the top bar all the way down the list (sticky, one sideways line).
+    expect(nav.classList.contains("gg-secnav-stick")).toBe(true);
+    const rule = GIFT_GUIDES_CSS.match(/\.gg-secnav\.gg-secnav-stick\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("position:sticky");
+    expect(rule).toContain("top:var(--gg-stick-top)");
+    expect(rule).toContain("--gg-stick-top:calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem))");
+    expect(rule).toContain("flex-wrap:nowrap;overflow-x:auto");
+    expect(GIFT_GUIDES_CSS).toContain(".gg-secnav .gg-chip{display:inline-flex;align-items:center;min-height:44px");
+    // A price section scrolls in below the pinned row, not under it.
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-secnav-stick~\.gg-sec\{scroll-margin-top:calc\([^}]*\+ 72px\)\}/);
     // Every chip points at a section that is on the page.
     for (const a of links) expect(view.container.querySelector(`#gg-sec-${a.getAttribute("data-gift-price-jump-link")}`)).not.toBeNull();
     const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});

@@ -93,4 +93,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.bankPendingTitle": "Su trabajo ya casi está publicado",
   "jw.bankPendingBody": "Se publica para los Helprs en cuanto llegue el pago de su banco, por lo general en 4 días hábiles. No tiene que hacer nada más.",
   "jw.bankPendingPostAnother": "Publicar otro trabajo",
+  "jw.askNewTime": "Pedir otra fecha u hora",
+  "jw.askDifferentTime": "Pedir una fecha u hora distinta",
 };

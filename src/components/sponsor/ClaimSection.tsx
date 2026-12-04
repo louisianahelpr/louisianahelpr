@@ -203,6 +203,10 @@ export function ClaimSection({
         setExtraFull((x) => [...new Set([...x, ...res.fullDays])]);
         setForm((f) => ({ ...f, days: f.days.filter((d) => !res.fullDays.includes(d)) }));
         setBanner(E.full.replace("{days}", daysLabel(res.fullDays)));
+      } else if (res.kind === "closed") {
+        // FTU-1474 (audit 12-3): the day's post went up while the form was open; say so, not "just filled up".
+        setForm((f) => ({ ...f, days: f.days.filter((d) => !res.closedDays.includes(d)) }));
+        setBanner(E.closed.replace("{days}", daysLabel(res.closedDays)));
       } else if (res.kind === "rateLimited") {
         setBanner(E.rateLimited);
       } else if (res.kind === "invalid") {

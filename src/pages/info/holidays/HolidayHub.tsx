@@ -296,8 +296,6 @@ export default function HolidayHub() {
             </ul>
           )}
         </div>
-        {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down). */}
-        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(GUIDE_UPDATED.holidays?.day))}</p>
         <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} sections={sections} activeFilterCount={active.length}
           onClearAll={clearAll} title="Filters" resultCount={shown.length} resultNoun={["result", "results"]} anchorRef={filtersButton} />
 
@@ -316,6 +314,9 @@ export default function HolidayHub() {
             })}
           </div>
         )}
+        {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down).
+            It sits under the day chips so the chips stay right under the count, search and filter row (owner 11-22). */}
+        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(GUIDE_UPDATED.holidays?.day))}</p>
         {searching ? (
           groups.length === 0 ? (
             // Polish audit 1122 #29: a search with no match says so and clears the search, not "these filters".

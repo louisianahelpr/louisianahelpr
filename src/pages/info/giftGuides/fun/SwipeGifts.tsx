@@ -13,6 +13,7 @@ import { PickRow, PickThumb } from "../GiftGuideView";
 import { GiftOut } from "../GiftOut";
 import { addToWishList } from "../giftList";
 import { FunBody, funHeader } from "./FunPage";
+import { SwipeSaveFor } from "./SwipeSaveFor";
 import { useAccountSync } from "./plannerSync";
 import { readSantaFor, saveIdeaToPlanner, saveSantaIdea } from "./santaIdeas";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
@@ -327,6 +328,7 @@ export default function SwipeGifts() {
               list, so no "shop similar" (owner 2026-11-24 10:36 AM: only in the guides, not the Top 10). */}
           {saved.length > 0 && (
             <>
+              <SwipeSaveFor />
               <ul className="gg-list gg-top10 gg-swipe-saved" data-swipe-saved-grid="">{saved.map((p) => <PickRow key={p.href} pick={p} guide={p.guide} similar={false} />)}</ul>
               <PricesAsOf picks={saved} />
             </>

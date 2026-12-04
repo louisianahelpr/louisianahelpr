@@ -4,9 +4,10 @@
  * @mutate src/lib/sponsor/dates.ts |     while (liveDay < lastDay && nowMs >= giveawayDayClosesUtc(liveDay)) liveDay++; |     liveDay = Math.min(lastDay, firstDay + Math.floor((nowMs - start) / 86_400_000));
  * @mutate supabase/functions/_shared/sponsorSignup.ts | export const SPONSOR_DAY_CLOSES_AT_HOUR = 19; | export const SPONSOR_DAY_CLOSES_AT_HOUR = 24;
  * @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts |  Please ship within a week. Before your day, reply with a photo of the prize so we can show it in the post.' } | ' }
- * @mutate src/pages/sponsor/SponsorPage.tsx |   if (entrant && backend && stateQ.isPending) { |   if (entrant && backend && stateQ.isPending && false) {
+ * @mutate src/pages/sponsor/SponsorPage.tsx |   if (entrant && backend && (stateQ.isPending \|\| on)) { |   if (entrant && backend && on) {
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {share && <GiftGuideShare | {<GiftGuideShare
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <aside | {(\n      <aside
+ * @mutate supabase/functions/sponsor-25days/index.ts | return json({ error: 'day_closed', closed_days: closed }, 409) | return json({ error: 'full', full_days: closed }, 409)
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
@@ -78,6 +79,21 @@ describe("Q4-110 / Q4-39: the 25 Days clock", () => {
     const claim = read("src/components/sponsor/ClaimSection.tsx");
     expect(claim).not.toMatch(/useMemo\(\(\) => new Set\(closedGiveawayDays/);
     expect(claim).toContain("const closedDays = new Set(closedGiveawayDays(DAYS, nowMs));");
+  });
+
+  it("FTU-1474: a day whose post went up is answered as closed, and the page says it's no longer open, not 'just filled up'", () => {
+    const fn = blankComments(read("supabase/functions/sponsor-25days/index.ts"));
+    const check = fn.indexOf("closedGiveawayDays(s.days, Date.now())");
+    expect(check).toBeGreaterThan(0);
+    expect(fn.slice(check, check + 300)).toContain("error: 'day_closed', closed_days: closed");
+    expect(fn.slice(check, check + 300)).not.toContain("error: 'full'");
+    expect(blankComments(read("src/lib/sponsor/api.ts"))).toMatch(/body\?\.error === "day_closed" && Array\.isArray\(body\.closed_days\)\) return \{ ok: false, kind: "closed", closedDays:/);
+    const claim = blankComments(read("src/components/sponsor/ClaimSection.tsx"));
+    const branch = claim.indexOf('res.kind === "closed"');
+    expect(branch).toBeGreaterThan(0);
+    expect(claim.slice(branch, branch + 500)).toContain('E.closed.replace("{days}", daysLabel(res.closedDays))');
+    expect(C.claim.errors.closed).toBe("Sorry, {days} is no longer open. That day's post is already up. Pick another day?");
+    expect(C.claim.errors.closed).not.toMatch(/filled up|\u2014/);
   });
 });
 
@@ -174,6 +190,17 @@ describe("Q4-39: gift guides", () => {
   it("FTU-1016: the finder's results mount the Save for someone picker, so their hearts open the same sheet", () => {
     expect(read("src/pages/info/GiftGuides.tsx")).toContain('{(guide || deals?.kind === "deals" || sidePage === "finder") && <LazySaveForSomeone />}');
   });
+
+  it("FTU-1016: the Swipe done grid mounts the Save for someone picker (its own chunk), so its hearts open the same sheet", () => {
+    const sw = read("src/pages/info/giftGuides/fun/SwipeGifts.tsx");
+    const grid = sw.indexOf("data-swipe-saved-grid");
+    expect(grid).toBeGreaterThan(0);
+    expect(sw.slice(grid - 200, grid)).toContain("<SwipeSaveFor />");
+    expect(sw).toContain('import { SwipeSaveFor } from "./SwipeSaveFor";');
+    const lazy = read("src/pages/info/giftGuides/fun/SwipeSaveFor.tsx");
+    expect(lazy).toContain('const loadSaveFor = () => loadModule(() => import("../SaveForSomeone"));');
+    for (const f of [sw, lazy]) expect(f).not.toMatch(/^import [^;]*from "\.\.\/SaveForSomeone"/m);
+  });
 });
 
 describe("Q4-39: Holiday Hub", () => {
@@ -203,7 +230,9 @@ describe("Q4-39: Holiday Hub", () => {
     const hub = read("src/pages/info/holidays/HolidayHub.tsx");
     const top = hub.indexOf("data-holiday-checked");
     expect(top).toBeGreaterThan(0);
-    expect(top).toBeLessThan(hub.indexOf("<FilterSheet "));
+    // Under the day chips (the chips stay the filters row's next sibling, owner 11-22), above the list itself.
+    expect(top).toBeGreaterThan(hub.indexOf("data-holiday-days="));
+    expect(top).toBeLessThan(hub.indexOf("{searching ? ("));
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
     expect(HOLIDAY_WORDS.checkFirst).not.toContain("Dates TBA");
   });

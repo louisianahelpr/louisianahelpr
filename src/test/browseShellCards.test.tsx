@@ -204,6 +204,15 @@ describe("the shell card wears the real guest JobCard's classes", () => {
     expect(browseShellHtml([row()], NOW)).toContain(`<div class="${c.media}" style="background:${jobCategoryTint(row().category).background}">`);
     expect(c.textCol).toBe(real("[data-feed-card] > div > div:first-child > div:nth-child(2)"));
     expect(c.badgeLine).toBe(real("[data-feed-card] > div > div:first-child > div:nth-child(2) > div:first-child"));
+    // V-102: the row's chevron, the third child of the media row, drawn byte for byte the same in the shell.
+    expect(c.chevron).toBe(real("[data-feed-card] > div > div:first-child > span[data-row-chevron]"));
+    // The icon: lucide chevron-right at w-4 h-4 (jsdom's lucide draws stroke-width 2 with no vector-effect, so compare
+    // the drawing and the classes, not the bytes; the shell's other icons are written the same way).
+    const chev = container.querySelector("[data-row-chevron] svg")!;
+    expect(chev.getAttribute("class")).toBe("lucide lucide-chevron-right w-4 h-4");
+    const chevShell = browseShellHtml([row()], NOW);
+    expect(chevShell).toContain(`<span data-row-chevron="" aria-hidden="true" class="${c.chevron}"><svg `);
+    expect(chevShell).toContain(`class="${chev.getAttribute("class")}" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${chev.querySelector("path")!.getAttribute("d")}"></path></svg></span>`);
     expect(container.querySelector("[data-feed-card]")?.hasAttribute("data-feed-row")).toBe(true);
     // Owner 11-25 (compact rows): a guest card draws no poster line, and the shell none either.
     expect(container.querySelector("[data-testid=job-card-poster]")).toBeNull();

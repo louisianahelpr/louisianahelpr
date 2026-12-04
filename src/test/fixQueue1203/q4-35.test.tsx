@@ -14,6 +14,8 @@
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
 // @mutate src/components/browseMap/mapFilter.ts | !(job.description ?? "").toLowerCase().includes(q) && | true &&
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
+// @mutate supabase/migrations/20261204070812_saved_search_jobs_match_take_home.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
+// @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && ( |         {false && (
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
@@ -46,6 +48,10 @@ import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { BusyAreasMapKey } from "@/components/browseMap/MapLayers";
 import { useFitPinsOnChange } from "@/components/browseMap/useMapLayersSync";
+import { displayedPayDollars } from "@/lib/jobDisplayPay";
+import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
+import { JOB_ROW_CHEVRON } from "@/components/job/cardGeometry";
+import JobCard from "@/components/dashboard/JobCard";
 
 const AGO = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
@@ -159,6 +165,7 @@ function mapJob(over: Partial<MapJob> = {}): MapJob {
 
 const MIG = "supabase/migrations";
 const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.sql";
+const TAKE_HOME_MIGRATION = "20261204070812_saved_search_jobs_match_take_home.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -279,6 +286,53 @@ describe("Q4-35 Jobs Browse", () => {
     const edge = readFileSync("supabase/functions/instant-job-match/index.ts", "utf8");
     expect(edge).toContain("message: `${job.title} in ${displayLocation}. Open it to see the details and apply.`,");
     expect(edge).not.toMatch(/\$\$\{job\.budget\}/);
+  });
+
+  it("JOB-016: Jobs saved searches (the alert trigger and the 'N new' counts) match on the take-home, not the posted price", () => {
+    const TAKE_HOME = /public\.job_take_home_whole_dollars\(([a-zA-Z]+)\.budget, \1\.urgent_fee, \1\.is_group_job, \1\.helpers_needed, \1\.helper_fee_flat_cents, \1\.helper_fee_percent\)/;
+    const trig = newest("notify_saved_searches_on_new_job");
+    expect(defs.get("notify_saved_searches_on_new_job")!.file).toBe(TAKE_HOME_MIGRATION);
+    expect(trig).not.toMatch(/NEW\.budget\s*[<>]=\s*s\.(min|max)_budget/);
+    expect(trig).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
+    expect(trig).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));
+    const counts = newest("saved_search_new_counts");
+    expect(defs.get("saved_search_new_counts")!.file).toBe(TAKE_HOME_MIGRATION);
+    expect(counts).not.toMatch(/j\.budget\s*[<>]=\s*s\.(min|max)_budget/);
+    expect(counts).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
+    expect(counts).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));
+    // The SQL helper's cases (src/test/pglite/q435SavedSearchTakeHome.pglite.mjs CASES) are the whole dollars the card prints.
+    // [budget, urgent_fee, is_group_job, helpers_needed, flat_cents, percent, expected]
+    const CASES: [number, number | null, boolean, number, number | null, number | null, number][] = [
+      [95, null, false, 1, 0, 10, 85], [95, null, false, 1, null, null, 83], [95, null, false, 1, 70, 10, 84],
+      [200, null, true, 3, null, null, 58], [200, null, false, 3, null, null, 176], [100, 10, false, 1, 70, 10, 98],
+      [95, null, false, 1, 0, 0, 95], [95, null, false, 1, 0, null, 95], [0.5, null, false, 1, 70, 10, 0],
+    ];
+    const pglite = readFileSync("src/test/pglite/q435SavedSearchTakeHome.pglite.mjs", "utf8");
+    for (const [budget, urgent, group, helpers, flat, pct, want] of CASES) {
+      // 12: the standard rate a legacy job is priced at (tierFeePercent; memberships retired), as the SQL helper uses.
+      const got = Math.floor(displayedPayDollars({ budget, urgent_fee: urgent, is_group_job: group, helpers_needed: helpers, helper_fee_flat_cents: flat, helper_fee_percent: pct }, 12));
+      expect(got, JSON.stringify([budget, urgent, group, helpers, flat, pct])).toBe(want);
+      expect(pglite).toContain(`[${[budget, urgent, group, helpers, flat, pct, want].map(String).join(", ")}]`);
+    }
+  });
+
+  it("V-102: every Browse row ends in a small muted chevron, and the pre-boot shell row draws the same one", () => {
+    // The Browse feed's rows (MainFeedSection, the default density) and the guest list are JobCard rows.
+    render(
+      <MemoryRouter>
+        <JobCard job={job("a")} effectiveFee={10} currentUserId="viewer" showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />
+        <JobCard job={job("b")} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={1} />
+      </MemoryRouter>,
+    );
+    const chevrons = document.querySelectorAll("[data-feed-row] > div > div:first-child > [data-row-chevron]");
+    expect(chevrons.length).toBe(2);
+    for (const c of Array.from(chevrons)) {
+      expect(c.getAttribute("aria-hidden")).toBe("true");
+      expect(c.getAttribute("class")).toBe(JOB_ROW_CHEVRON);
+      expect(c.querySelector("svg.lucide-chevron-right")).not.toBeNull();
+    }
+    expect(JOB_ROW_CHEVRON).toMatch(/\btext-muted-foreground\b/);
+    expect(SHELL_CARD_CLASSES.chevron).toBe(JOB_ROW_CHEVRON);
   });
 
   it("V-102: a Browse row tints under the pointer on desktop, and one line says what opening a job does", () => {

@@ -145,10 +145,11 @@ describe("useDashboardFilters — base filter behaviors", () => {
     expect(ids).not.toContain("pricey");
   });
 
+  // JOB-016: the pay filter compares the card's whole-dollar take-home (12% off here): $57 shows $50.
   it("filters by minBudget — strictly greater-than-or-equal", () => {
     const jobs = [
       makeJob({ id: "cheap", budget: 30 }),
-      makeJob({ id: "mid", budget: 50 }),
+      makeJob({ id: "mid", budget: 57 }),
       makeJob({ id: "pricey", budget: 100 }),
     ];
     const { result } = setup(jobs);

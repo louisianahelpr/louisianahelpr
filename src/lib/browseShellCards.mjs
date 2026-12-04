@@ -243,7 +243,7 @@ export function escapeShellText(value) {
 export const SHELL_CARD_CLASSES = {
   // Design audit A J2 (owner approved 11-08): the feed's cards are hairline ROWS (data-feed-row), the category on
   // the place line, at most one badge in its own line above the title (the shell draws none: an empty line is hidden).
-  root: "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+  root: "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors lg:hover:bg-muted/50",
   inner: "relative h-full",
   badgeLine: "flex pl-3 pt-2.5 -mb-1.5 empty:hidden",
   catLabel: "job-cat-label inline-flex items-center gap-1.5 min-w-0 text-ds-11 font-semibold text-muted-foreground shrink-0",

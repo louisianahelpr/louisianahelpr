@@ -28,7 +28,7 @@
  * (origin/cloud/q139-notification-subjects, 20260923162545) in place of
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
- * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
+ * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
  * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
  * @mutate src/test/helpers/effectiveFunctionDefs.ts | const next = pgRegexpReplace(cur.stmt, r.pattern, r.replacement, r.flags); | const next = cur.stmt;
@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-011 (fix queue 12-03 Q4-35): the daily "New jobs in <parish>" list said "Tap to browse" but linked '/home', the
+  // Home dashboard (feedLinkTarget forwards only feed params). It links '/jobs?tab=browse' now.
+  "20261204004751_job_alerts_take_home_and_map_description.sql::sweep_daily_job_digest",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",

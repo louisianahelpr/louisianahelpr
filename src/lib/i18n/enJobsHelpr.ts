@@ -200,6 +200,8 @@ export const enJobsHelpr = {
   "jh.s.appliedView": "Applied · View application",
   "jh.ap.timeSameAsJob": "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
   "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",
+  // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
+  "jh.browseHowTo": "Open a job to see the details and apply.",
 } as const;
 
 addEnglish(enJobsHelpr);

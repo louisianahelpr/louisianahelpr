@@ -127,6 +127,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   } = useDashboardSideQueries({ userId: user?.id, allJobs });
   const [savedOnly, setSavedOnly] = useState(false);
   const toggleSavedOnly = useCallback(() => setSavedOnly((v) => !v), []);
+  const clearSavedOnly = useCallback(() => setSavedOnly(false), []);
   const { quotesOn, wantsQuotes, toggleWantsQuotes, showAllJobs } = useWantsQuotes();
 
   /**
@@ -158,6 +159,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     // so the list, the count and the map share the exclusions (2026-09-19); savedJobIds: the bookmark count (Q1739).
     appliedJobIds, blockedUserIds, dismissedJobIds, savedJobIds,
     savedOnlyJobIds: exclusions.savedOnlyJobIds,
+    onClearSavedOnly: clearSavedOnly,
   });
 
   // The header's "N jobs": with every page loaded the list IS the set, never a server total (owner, 2026-10-05; headerJobCount.ts).
@@ -298,6 +300,9 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
      other line above to save space"). The search still opens in place, leftward, out of the cluster. */
   const desktopBrowseEnd = isWebDesktop ? (
     <div ref={desktopStripRef} data-feed-strip="" className="flex items-center gap-1 shrink-0 pb-0.5">
+      {/* FTU-0357: what is ON shows here on desktop too ("Saved ×"), so a narrowed list says why. */}
+      <JobActiveFilters savedOn={savedOnly} onClearSaved={toggleSavedOnly}
+        category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />
       {filters.searchOpen && (
         <BrowseSearchBar filters={filters} className="ml-auto" />
       )}

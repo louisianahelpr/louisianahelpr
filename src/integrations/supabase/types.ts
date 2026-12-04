@@ -21515,6 +21515,7 @@ export type Database = {
           category: string
           created_at: string
           date_needed: string
+          description: string
           expires_at: string
           helpers_needed: number
           id: string

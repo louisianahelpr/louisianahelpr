@@ -88,16 +88,18 @@ export function OrderTalkRow({ row }: { row: OrderTalkListRow }) {
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-1.5">
           <span className={`font-sans ${row.unread ? "font-bold" : "font-semibold"} truncate min-w-0 grow text-ds-15`} title={orderTalkRowTitle(row)}>{orderTalkRowTitle(row)}</span>
-          <span className="ml-auto shrink-0 text-ds-11 text-muted-foreground whitespace-nowrap">{rowAge(row.last_at)}</span>
-          {/* FTU-0474: the job row's unread pill on the right edge. An order chat knows only that something is unread,
-              not how many, so it says "New". */}
-          {row.unread && (
-            <span aria-hidden="true" data-order-talk-unread-pill=""
-              className="inline-flex h-5 shrink-0 items-center justify-center rounded-full px-1.5 font-sans text-ds-11 font-semibold"
-              style={{ background: "hsl(var(--bark))", color: "hsl(var(--parchment))" }}>
-              {t("msg.ot.new")}
-            </span>
-          )}
+          {/* FTU-0474: the job row's right-edge cluster, in its order: unread pill, then the time. An order chat knows
+              only that something is unread, not how many, so the pill says "New". */}
+          <span className="ml-auto shrink-0 flex items-center gap-1.5">
+            {row.unread && (
+              <span aria-hidden="true" data-order-talk-unread-pill=""
+                className="inline-flex h-5 shrink-0 items-center justify-center rounded-full px-1.5 font-sans text-ds-11 font-semibold"
+                style={{ background: "hsl(var(--bark))", color: "hsl(var(--parchment))" }}>
+                {t("msg.ot.new")}
+              </span>
+            )}
+            <span className="text-ds-11 text-muted-foreground whitespace-nowrap" data-order-talk-time="">{rowAge(row.last_at)}</span>
+          </span>
         </span>
         <span className="block text-ds-12 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-order-talk-line=""
           title={`${row.side !== "buyer" ? t("msg.ot.sold") : t("msg.ot.bought")} · ${orderTalkRowLine(row)}`}>

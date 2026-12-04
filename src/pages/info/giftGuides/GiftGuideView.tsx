@@ -48,6 +48,7 @@ import { dismissHint, seen } from "./GiftHint";
 import { report } from "@/lib/errorLogger";
 import { loadModule } from "@/lib/loadModule";
 import { settleScroll } from "./settleScroll";
+import { notMonsterJam } from "./notMonsterJam";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -228,10 +229,6 @@ const amazonCartTapped = () => {
     (e) => report(e as Error, { tags: { source: "GiftGuideView.amazonCartHint" } }),
   );
 };
-
-/** V-515: monster-truck gifts on the Monster Jam guide that are not the Monster Jam brand (each shows a gray note). */
-const NOT_MONSTER_JAM = /^(Hot Wheels |Crazy Truck |Creativity for Kids |GOOSH |Xuanlur |Licensed BIGFOOT )/;
-const notMonsterJam = (guide: string | undefined, name: string) => guide === "monster-jam" && NOT_MONSTER_JAM.test(name);
 
 /** A guide's items: the numbered list, or (holding nothing) related guides, then its full-guide links. */
 /**

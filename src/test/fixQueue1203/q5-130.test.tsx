@@ -12,6 +12,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} | to="/signup"
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | className="gg-cart" title={G.amazonCartTitle} onOpen={amazonCartTapped} | className="gg-cart"
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {notMonsterJam(guide, pick.name) && | {false &&
+ * @mutate src/pages/info/giftGuides/notMonsterJam.ts | !/monster jam/i.test(name) | /^Hot Wheels /.test(name)
  * @mutate src/components/sponsor/ClaimSection.tsx |         <StarRule className="lh25-title-rule" /> |         <StarRule />
  * @mutate src/content/sponsorPage.ts |     primaryCta: "Become a sponsor 🎁", |     primaryCta: "Join the Giveaways 🎁",
  * @mutate src/pages/sponsor/sponsor.css |   .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 48px) / 4); } |   .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 32px) / 3); }
@@ -32,6 +33,7 @@ import { WISH } from "@/content/giftWishList";
 import { KIDS_THEME_GUIDES_1124 } from "@/content/giftGuideLive.mjs";
 import { MENU_HINT_GUIDES } from "@/pages/info/giftGuides/GiftGuideMenuHint";
 import { GiftGuideSharedList } from "@/pages/info/giftGuides/GiftGuideSharedList";
+import { notMonsterJam } from "@/pages/info/giftGuides/notMonsterJam";
 import { ClaimSection } from "@/components/sponsor/ClaimSection";
 import { BrandGets, Footer, Hero, publicPartners } from "@/components/sponsor/Sections";
 import { sponsorPage as C } from "@/content/sponsorPage";
@@ -115,16 +117,30 @@ describe("Q5-130: gift guides", () => {
     expect(G.amazonCartHint).toBe("Opens your Amazon cart in a new tab.");
   });
 
-  it("V-515: a monster-truck gift that isn't Monster Jam brand says so on the Monster Jam guide", async () => {
+  it("V-515: every Monster Jam guide pick that isn't Monster Jam brand says so, and none that is", async () => {
     const mj = (await import("@/content/giftGuidePicks/monster-jam.json")).default as { picks: { name: string }[] };
-    const src = read("src/pages/info/giftGuides/GiftGuideView.tsx");
-    const re = new RegExp(src.match(/const NOT_MONSTER_JAM = \/(.+)\/;/)![1]);
-    const flagged = mj.picks.filter((p) => re.test(p.name)).map((p) => p.name);
-    for (const n of ["GOOSH 7.2 ft Santa Monster Truck Christmas Inflatable", "Licensed BIGFOOT 24V 2-Seater Ride-On Monster Truck", "Creativity for Kids Monster Trucks Craft Kit"]) expect(flagged).toContain(n);
-    expect(flagged.length).toBeGreaterThan(8);
+    const flagged = mj.picks.filter((p) => notMonsterJam("monster-jam", p.name)).map((p) => p.name);
     expect(flagged.some((n) => /monster jam/i.test(n))).toBe(false);
+    expect(mj.picks.filter((p) => !/monster jam/i.test(p.name)).every((p) => flagged.includes(p.name))).toBe(true);
+    for (const n of [
+      "GOOSH 7.2 ft Santa Monster Truck Christmas Inflatable",
+      "Licensed BIGFOOT 24V 2-Seater Ride-On Monster Truck",
+      "Hot Wheels City Ultimate Dual Dragon Transporter + 2 Cars",
+      "Baby Carter's 2-Piece Monster Truck Hoodie and Pant Set",
+      "Grayson Threads Raw Power Monster Trucks Tee (Boys 4-8)",
+      "Sweet Home Collection Kids' Monster Truck Comforter Set with Sheets",
+      "Monster Truck Glow-in-the-Dark Throw Blanket",
+      "Green Monster Truck Christmas Gift Bag, 13 in",
+      "Boys Monster Santa Truck Plush Sleep Pants (Happy Trends)",
+    ]) expect(flagged).toContain(n);
+    expect(mj.picks.some((p) => /monster jam/i.test(p.name))).toBe(true);
+    expect(notMonsterJam("kids", "Green Monster Truck Christmas Gift Bag, 13 in")).toBe(false);
+    expect(notMonsterJam(undefined, "Monster Truck Glow-in-the-Dark Throw Blanket")).toBe(false);
+    const src = read("src/pages/info/giftGuides/GiftGuideView.tsx");
     expect(src).toContain('{notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}');
-    expect(G.notMonsterJam).toBe("Monster-truck style, not Monster Jam brand");
+    expect(G.notMonsterJam).toBe("Not Monster Jam brand");
+    expect(giftGuidesEs.notMonsterJam).toBe("No es de la marca Monster Jam");
+    expect(`${G.notMonsterJam} ${giftGuidesEs.notMonsterJam}`).not.toMatch(/Monster-truck style|Estilo monster truck/);
   });
 
   it("FTU-1520: a 'shop similar' panel that fails to load says so under the words", () => {

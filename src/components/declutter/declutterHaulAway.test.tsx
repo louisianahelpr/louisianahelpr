@@ -47,7 +47,7 @@ describe("HaulAwayCard", () => {
   it("one tap opens Post a job pre-filled with every item of the trip", () => {
     wrap(<HaulAwayCard group={[row({ item_id: "i1" }), row({ item_id: "i2" })]} />);
     expect(screen.getByText("2 items haven't sold")).toBeTruthy();
-    expect(screen.getByText(/donation, or the dump/)).toBeTruthy();
+    expect(screen.getByText(/donation center, or the dump/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Haul it away" })).toBeTruthy();
     const link = screen.getByRole("link", { name: "Post a haul-away job for 2 items" });
     expect(link.getAttribute("href")).toBe("/post-job?haulAway=i1,i2");
@@ -103,7 +103,7 @@ describe("HaulAwayItemLine", () => {
         <HaulAwayItemActions row={row({ state: "paying" })} onFinishBooking={vi.fn()} onPutBack={vi.fn()} pending={false} />
       </>,
     );
-    expect(screen.getByText(/checkout for this haul-away is still open/)).toBeTruthy();
+    expect(screen.getByText(/You started paying for this haul-away/)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("hauled: says so and links the job", () => {

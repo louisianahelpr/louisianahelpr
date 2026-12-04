@@ -366,7 +366,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "dsl.end.missedRefund": "Se canceló después de que el comprador pagó. Se le reembolsó, y su artículo está a la venta otra vez.",
   "dsl.end.sellerRefundFree": "Se canceló de su lado después de que lo apartaron.",
   "dsl.end.sellerRefund": "Se canceló de su lado después de que el comprador pagó. Se le reembolsó.",
-  "dsl.end.missedFree": "El comprador no eligió una recogida en 48 horas.",
+  "dsl.end.missedFree": "La persona que lo reclamó no eligió una recogida en 48 horas. Ya está publicado otra vez.",
   "dsl.end.missed": "El comprador no pagó a tiempo. No se cobró nada.",
   "dsl.end.calledOff": "Usted canceló la venta. No se cobró nada.",
   "dsl.ho.thanks": "Gracias. El Helpr ya puede marcarlo como recogido.",

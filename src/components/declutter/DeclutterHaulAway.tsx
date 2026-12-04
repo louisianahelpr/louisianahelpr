@@ -157,7 +157,13 @@ export function HaulAwayItemLine({ row, itemStatus, optedIn = false }: { row: Ha
   if (row.state === "paying") {
     return (
       <p className="text-xs text-muted-foreground" data-haul-state="paying">
-        {t("dsl.haul.paying")}
+        {t("dsl.haul.paying")}{" "}
+        {/* FTU-1010: "that payment page" names a place; when the job exists, link to it. */}
+        {row.job_id ? (
+          <Link to={`/jobs/${row.job_id}`} className="font-medium text-foreground underline underline-offset-2">
+            {t("dsl.haul.seeJob")}
+          </Link>
+        ) : null}
       </p>
     );
   }

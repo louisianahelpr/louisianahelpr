@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
 import { ConfirmSheet } from "@/components/declutter/DeclutterConfirmSheet";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { ListingDefaultsCard } from "@/components/declutter/DeclutterListingDefaults";
 import { DeclutterSettingsSkeleton } from "@/components/declutter/DeclutterSkeletons";
@@ -30,6 +30,25 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enListingParts";
+
+/**
+ * FTU-0868: a seller could add meet spots buyers never see, because the Safe meeting spot tick sat at the bottom of
+ * Listing defaults. While it is not ticked, say so under Meet spots and offer a jump to the tick. The same query key
+ * the Listing defaults card and MeetupTimesCard read, so saving the tick hides this note.
+ */
+function MeetSpotsHiddenNote({ userId }: { userId: string }) {
+  const defaults = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
+  if (!defaults.data || defaults.data.handovers.includes("meetup")) return null;
+  return (
+    <p role="note" className="text-ds-13 text-muted-foreground" data-meet-hidden-note="">
+      {t("dset.meetHidden")}{" "}
+      <Button type="button" variant="link" size="sm" className="h-auto whitespace-normal p-0 text-left text-ds-13 font-medium text-foreground underline underline-offset-2"
+        onClick={() => document.querySelector("[data-defaults-ways]")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+        {t("dset.meetHiddenGo")}
+      </Button>
+    </p>
+  );
+}
 
 /** The page's index (F346): each name is the English aria-label of a section on this page; INDEX_LABEL holds its words in the reader's language. */
 const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const;
@@ -125,6 +144,7 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
             <SellPorchPlaces card />
             {/* B110 (owner 11-01): the seller's own public meet spots, for buyers choosing Meet up. */}
             <SellMeetupSpots />
+            <MeetSpotsHiddenNote userId={user.id} />
             {/* Lead's call 2026-10-31: the usual times are only for meetups, so they show only when a meetup is offered. */}
             <MeetupTimesCard userId={user.id} />
             <section className="space-y-2" aria-label={t("dset.defaults")}>

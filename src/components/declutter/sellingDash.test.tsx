@@ -418,7 +418,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     at("/declutter?tab=selling");
     await screen.findByRole("heading", { name: /^Your listings/ });
     expect(screen.queryByText("Nothing waiting to be paid right now")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^To be paid/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Buyer paying/ }));
     expect(await screen.findByText("Nothing waiting to be paid right now")).toBeInTheDocument();
   });
 
@@ -789,7 +789,7 @@ describe("Selling history: sales that ended without a handover (A2-20)", () => {
       "Seller cancelled": "Cancelled on your side after the buyer paid. They were refunded.",
       "Free no-show": "Cancelled after it was claimed. Your item is back up.",
       "Free cancelled": "Cancelled on your side after it was claimed.",
-      "Free ran out": "The buyer didn't pick a pickup in 48 hours.",
+      "Free ran out": "The person who claimed it didn't pick a pickup in 48 hours. It's back up.",
     };
     const { container } = at("/declutter?tab=selling");
     const group = await screen.findByRole("region", { name: "Selling history" });

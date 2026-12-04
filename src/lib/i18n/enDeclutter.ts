@@ -265,7 +265,7 @@ export const enDeclutter = {
   "dsl.end.missedRefund": "Cancelled after the buyer paid. They were refunded, and your item is back on sale.",
   "dsl.end.sellerRefundFree": "Cancelled on your side after it was claimed.",
   "dsl.end.sellerRefund": "Cancelled on your side after the buyer paid. They were refunded.",
-  "dsl.end.missedFree": "The buyer didn't pick a pickup in 48 hours.",
+  "dsl.end.missedFree": "The person who claimed it didn't pick a pickup in 48 hours. It's back up.",
   "dsl.end.missed": "The buyer didn't check out in time. Nothing was charged.",
   "dsl.end.calledOff": "You called off the sale. Nothing was charged.",
   "dsl.ho.thanks": "Thanks. The Helpr can mark it picked up now.",

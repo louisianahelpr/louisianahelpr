@@ -300,6 +300,8 @@ export const enScreens = {
   "chat.emptyBody": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here.",
   "chat.emptyBodyDeclutter": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here. Chats about Declutter items show up here too.",
   "chat.postJob": "Post a job",
+  // FTU-0029 (audit 12-3): /signup?intent=helper, the helper install funnel (cppRouting).
+  "signup.helperSubtitle": "Sign up to find paid work near you.",
 } as const;
 
 addEnglish(enScreens);

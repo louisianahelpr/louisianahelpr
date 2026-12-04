@@ -306,7 +306,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.ban.replyPromise": "Por lo general respondemos en unas pocas horas.",
   // Fix queue 1203 Q5-121 (audit 12-3).
   "fd.reset.signedInAs": "Inició sesión como {email}. Para cambiar la contraseña de esta cuenta, vaya a Perfil › Configuración › Cuenta y seguridad.",
-  "fd.signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
   "fd.unsub.manageLink": "Perfil › Notificaciones",
   "fd.pend.step2OtherLead": "¿Lo abrió en otro dispositivo?",
   "fd.pend.step2OtherLink": "Inicie sesión aquí",

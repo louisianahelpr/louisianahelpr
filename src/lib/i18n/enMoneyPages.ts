@@ -235,6 +235,10 @@ export const enMoneyPages = {
   "mny.tip.notOpen": "Tips aren't open for {name} yet",
   "mny.tip.waitsOnId": "Tips open once {name} finishes their ID check. The Tip button comes back here when they do.",
   "mny.tip.thisHelpr": "this Helpr",
+  // Fix queue 12-3 Q5-144 FTU-0702 (range captions) and FTU-0557 (the owed line names the job).
+  "mny.r.weekCaption": "Includes this week's projection",
+  "mny.r.monthCaption": "Set a monthly goal below",
+  "mny.rc.owedFaultJob": "Card cost owed after a ruling on \"{title}\"",
 } as const;
 
 addEnglish(enMoneyPages);

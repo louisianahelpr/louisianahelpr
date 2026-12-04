@@ -86,6 +86,10 @@ export function EarningsSummaryCard({
           worse than one that owns its own line at every width. */}
       <div className="mb-4">
         <EarningsRangeToggle value={range} onChange={onRangeChange} />
+        {/* Fix queue 12-3 FTU-0702: Week and Month each add a card below (the
+            projection, the monthly goal); say so, so the extra card isn't a surprise. */}
+        {range === "week" && <p data-range-caption="week" className="mt-2 text-ds-12 text-muted-foreground">{t("mny.r.weekCaption")}</p>}
+        {range === "month" && <p data-range-caption="month" className="mt-2 text-ds-12 text-muted-foreground">{t("mny.r.monthCaption")}</p>}
       </div>
 
       {loading ? (

@@ -225,7 +225,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     // Header
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
-    doc.text("Helpr — Earnings Statement", 40, 50);
+    doc.text("Louisiana Helpr earnings statement", 40, 50);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text(`Name: ${helperName}`, 40, 70);

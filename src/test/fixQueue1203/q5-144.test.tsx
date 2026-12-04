@@ -11,6 +11,8 @@
  * @mutate src/components/money/MoneyHelp.tsx |       {tooShort && question.trim().length > 0 && ( |       {false && (
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = saleCount > 0 && jobCount === 0; |   const sellerOnly = false;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |         {pendingTotal > 0 && ( |         {true && (
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |         {range === "week" && <p data-range-caption="week" | {false && <p data-range-caption="week"
+ * @mutate src/components/money/FeesOwedLine.tsx |     d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label; |     r.label;
  * @mutate src/components/profile/earningsTab/SpentSection.tsx | to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} | to="/declutter?view=cart"
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -24,13 +26,18 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } } }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
-vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn() }));
+vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn(), hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 let takesTips: boolean | null = null;
 vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/hooks/useHelprTakesTips")>();
   return { ...real, useHelprTakesTips: () => takesTips, useTipWaitsOnId: () => true };
 });
 vi.mock("@/pages/info/SupportAi", () => ({ askSupportAiOutcome: vi.fn() }));
+let owedRows: { id: string; kind: "fault" | "seller"; cents: number; jobTitle?: string | null }[] = [];
+vi.mock("@/components/money/payoutProblems", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/components/money/payoutProblems")>();
+  return { ...real, useFeesOwed: () => ({ data: owedRows }) };
+});
 
 import { TipDialog } from "@/components/TipDialog";
 import { TipPicker } from "@/components/TipCostBreakdown";
@@ -44,13 +51,17 @@ import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsTool
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { WISH } from "@/content/giftWishList";
+import { FeesOwedLine } from "@/components/money/FeesOwedLine";
+import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
+import { useState } from "react";
+import type { EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 
 const withQuery = (ui: ReactElement) =>
   rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 const presetLabels = () => [...document.querySelectorAll('[role="group"][aria-label="Tip amount"] button')].map((b) => b.textContent);
 
-beforeEach(() => { invoke.mockReset(); takesTips = null; });
+beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; });
 
 describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
@@ -60,6 +71,9 @@ describe("Q5-144", () => {
       expect(exp).toContain(s);
     }
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
+    // The PDF header: the full name, sentence case, no em dash.
+    expect(exp).toContain('doc.text("Louisiana Helpr earnings statement", 40, 50);');
+    expect(exp).not.toContain("Earnings Statement");
     expect(WISH.clearMissing(1)).toBe("Remove it");
     expect(WISH.clearMissing(3)).toBe("Remove them");
     expect(WISH.sharedMissingGifts(1)).toBe("1 gift on this list isn't available anymore.");
@@ -149,6 +163,37 @@ describe("Q5-144", () => {
     expect(payouts).toContain("isn't set up yet. Tap to add your bank so we can send it.`");
     expect(payouts).not.toContain("Add it in Profile → Payments.");
     expect(readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8")).toContain("isn\\'t set up yet. Tap to add your bank so we can send it.'");
+    // Part 3: the owed line names the job the ruling was on (job title read with the debt), on Money and Receipts.
+    expect(src("src/components/money/payoutProblems.ts")).toContain('.select("id, card_fee_remaining_cents, jobs(title)")');
+    owedRows = [{ id: "a", kind: "fault", cents: 310, jobTitle: "Move a couch" }, { id: "b", kind: "fault", cents: 90, jobTitle: null }];
+    const owed = rtlRender(<FeesOwedLine />);
+    expect(owed.container.textContent).toContain('Card cost owed after a ruling on "Move a couch"');
+    // No readable title: the old general line, never an empty quote.
+    expect(owed.container.textContent).toContain("Card cost owed after a ruling on one of your jobs");
+    expect(owed.container.textContent).not.toContain('""');
+    owed.unmount();
+    expect(src("src/pages/profile/Receipts.tsx")).toContain('d.kind === "fault" && d.jobTitle\n                        ? t("mny.rc.owedFaultJob", { title: d.jobTitle })');
+    expect(esMoneyPages["mny.rc.owedFaultJob"]).toContain('"{title}"');
+  });
+
+  it("FTU-0702: Week says it adds this week's projection, Month says to set a goal below, Lifetime and Year say nothing", () => {
+    function Card() {
+      const [range, setRange] = useState<EarningsRange>("lifetime");
+      return <EarningsSummaryCard loading={false} range={range} onRangeChange={setRange} earnedDollars={40} jobCount={2} saleCount={0}
+        tipsDollars={0} tipCount={0} inProgressCount={0} />;
+    }
+    rtlRender(<Card />);
+    const caption = () => document.querySelector("[data-range-caption]")?.textContent ?? null;
+    expect(caption()).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "This week" }));
+    expect(caption()).toBe("Includes this week's projection");
+    fireEvent.click(screen.getByRole("radio", { name: "This month" }));
+    expect(caption()).toBe("Set a monthly goal below");
+    fireEvent.click(screen.getByRole("radio", { name: /This year/ }));
+    expect(caption()).toBeNull();
+    expect(enMoneyPages["mny.r.weekCaption"]).toBe("Includes this week's projection");
+    expect(esMoneyPages["mny.r.weekCaption"]).toBeTruthy();
+    expect(esMoneyPages["mny.r.monthCaption"]).toBeTruthy();
   });
 
   it("FTU-1455: the hired card's Set up payouts is the outline pill, not a second solid primary", () => {

@@ -74,6 +74,8 @@ export const DEALS_WORDS: {
   endsOn: (ymd: string) => string;
   startsOn: (ymd: string) => string;
   runs: (start?: string | null, end?: string | null, today?: string) => string;
+  whenShown: (start?: string | null, end?: string | null, today?: string) => string;
+  endsTodayClass: (end?: string | null, today?: string) => string;
   shopSmall: string;
   none: string;
   noneCta: string;

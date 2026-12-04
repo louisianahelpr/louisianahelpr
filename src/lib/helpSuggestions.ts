@@ -10,8 +10,25 @@ type FaqSection = { topic: string; items: ReadonlyArray<{ q: string; a: string }
 export interface HelpSuggestion {
   q: string;
   topic: string;
-  /** /help#faq-<topic>, the Help center's own topic anchor (it opens that topic). */
+  /** /help#faq-<topic>-q<n>: the Help center opens that topic AND that question (FTU-0957). */
   href: string;
+}
+
+/** The anchor of the n-th (0-based) question in a topic: faq-<topic>-q<n+1>. HelpCenter gives each FaqRow this id. */
+export function helpQuestionAnchor(topic: string, index: number): string {
+  return `faq-${helpTopicSlug(topic)}-q${index + 1}`;
+}
+
+/** Which question (0-based) of the section with anchor `sectionId` the hash targets, or null for none. */
+export function targetedQuestionIndex(hash: string | null, sectionId: string): number | null {
+  if (!hash || !hash.startsWith(`${sectionId}-q`)) return null;
+  const n = Number(hash.slice(sectionId.length + 2));
+  return Number.isInteger(n) && n >= 1 ? n - 1 : null;
+}
+
+/** Lower case with accents dropped, so "artículo" stays one word and matches "articulo" (FTU-1558). */
+function fold(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
 }
 
 /** The Help center's anchor slug for a topic (HelpCenter's topicSlug; the guard checks they agree). */
@@ -24,7 +41,7 @@ const STOP = new Set(["what", "when", "where", "which", "with", "your", "have", 
   "were", "here", "some", "like", "want", "please", "thanks", "hello"]);
 
 function words(text: string): string[] {
-  return [...new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w)))];
+  return [...new Set(fold(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4 && !STOP.has(w)))];
 }
 
 /** Up to `max` questions sharing the most words with `text` (question words count double); none for no shared word. */
@@ -34,12 +51,12 @@ export function suggestHelp(text: string, sections: readonly FaqSection[], max =
   const scored: { s: HelpSuggestion; score: number; order: number }[] = [];
   let order = 0;
   for (const sec of sections) {
-    for (const item of sec.items) {
-      const q = item.q.toLowerCase();
-      const a = item.a.toLowerCase();
+    for (const [i, item] of sec.items.entries()) {
+      const q = fold(item.q);
+      const a = fold(item.a);
       let score = 0;
       for (const w of ws) score += (q.includes(w) ? 2 : 0) + (a.includes(w) ? 1 : 0);
-      if (score > 0) scored.push({ s: { q: item.q, topic: sec.topic, href: `/help#faq-${helpTopicSlug(sec.topic)}` }, score, order: order++ });
+      if (score > 0) scored.push({ s: { q: item.q, topic: sec.topic, href: `/help#${helpQuestionAnchor(sec.topic, i)}` }, score, order: order++ });
     }
   }
   return scored.sort((x, y) => y.score - x.score || x.order - y.order).slice(0, max).map((x) => x.s);

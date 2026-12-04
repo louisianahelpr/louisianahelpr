@@ -1058,7 +1058,7 @@ describe("job page, the hired Helpr", () => {
     state.tracking = "working";
     const { unmount } = renderPage();
     expect((screen.getByRole("button", { name: "Mark it done" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Available in 20 min — 30 minutes after you arrived, to ensure quality.")).toBeTruthy();
+    expect(screen.getByText("You can mark it done 30 minutes after you arrived (20 min left).")).toBeTruthy();
     unmount();
 
     state.job = row({ ...stamps, helper_arrived_at: new Date(Date.now() - 31 * 60_000).toISOString() });

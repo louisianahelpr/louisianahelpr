@@ -84,7 +84,7 @@ export const enFrontDoor = {
   "fd.sup.err.email": "We need an email address to reply to.",
   "fd.sup.err.emailBad": "That doesn’t look like a valid email address.",
   "fd.sup.err.topic": "Choose what your message is about.",
-  "fd.sup.err.subject": "Add a short subject so we can triage this.",
+  "fd.sup.err.subject": "Add a short subject so we know what it’s about.",
   "fd.sup.err.message": "Tell us what’s going on.",
   "fd.sup.err.messageShort": "Please write at least {n} characters so we can help.",
   "fd.sup.err.send": "We couldn’t send that. Please try again.",
@@ -326,6 +326,7 @@ export const enFrontDoor = {
   "fd.pend.appTitle": "You’re confirmed",
   "fd.pend.appBody": "Go back to the Louisiana Helpr app to finish.",
   "fd.pend.appOpen": "Open the app",
+  "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
 } as const;
 
 addEnglish(enFrontDoor);

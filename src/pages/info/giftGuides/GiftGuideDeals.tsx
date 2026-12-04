@@ -100,7 +100,7 @@ function DealCard({ deal, today }: { deal: Deal; today: string }) {
   // An announced deal not started yet says when it starts; otherwise its end day, when it has one.
   const ends = dealEnds(deal, STORE_CODES);
   // Owner 2026-11-21: every card says when it starts and ends (both when both are known; never an invented day).
-  const when = W.runs(deal.starts, ends);
+  const when = W.whenShown(deal.starts, ends, today);
   // The code chip goes once that code has expired, even on a card whose sale runs on.
   const code = dealCode(deal, today, STORE_CODES);
   return (
@@ -120,7 +120,7 @@ function DealCard({ deal, today }: { deal: Deal; today: string }) {
       <p className="gg-deal-text" data-gift-deal-text="">{deal.deal}</p>
       {/* Holiday audit 1121: no "On <store>" line (owner 11-21 took it off the item cards); only when it starts or ends. */}
       {when && (
-        <p className="gg-deal-meta" data-gift-deal-dates="">{when}</p>
+        <p className={`gg-deal-meta${W.endsTodayClass(ends, today)}`} data-gift-deal-dates="">{when}</p>
       )}
       {code && (
         <div className="gg-card-actions" data-gift-deal-code={code}>
@@ -181,8 +181,8 @@ function DealSections({ day, today, deals, dealCount, steals, shownCodes }: { da
     ...(dealCount !== 0 ? [{ id: "deals", title: CARD_WORDS.dealsTitle, count: dealCount, body: deals }] : []),
     // The steals, one section per category (owner pop-up 11-24: "Toys & Kids (22)"), open like every section.
     ...steals.map((s) => ({ id: `steals-${s.id}`, title: s.title, count: s.count as number | null, body: s.body })),
-    ...(codes.length ? [{ id: "codes", title: CARD_WORDS.codesTitle, count: codeCardCount(codes), body: <CodeCards codes={codes} /> }] : []),
-    ...(sales.length ? [{ id: "sales", title: CARD_WORDS.salesTitle, count: sales.length, body: <SaleCards stores={sales} /> }] : []),
+    ...(codes.length ? [{ id: "codes", title: CARD_WORDS.codesTitle, count: codeCardCount(codes), body: <CodeCards codes={codes} today={today} /> }] : []),
+    ...(sales.length ? [{ id: "sales", title: CARD_WORDS.salesTitle, count: sales.length, body: <SaleCards stores={sales} today={today} /> }] : []),
   ];
   const [open, setOpen] = useState<Record<string, boolean>>({});
   if (sections.length === 0) {

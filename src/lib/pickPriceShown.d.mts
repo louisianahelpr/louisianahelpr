@@ -5,3 +5,4 @@ export type PriceSectionId = "stocking-stuffers" | "under-25" | "25-to-50" | "50
 export const PRICE_SECTIONS: readonly { id: PriceSectionId; max: number }[];
 export const STOCKING_SECTION_ID: "stocking-stuffers";
 export function priceSectionId(price: number | undefined | null): PriceSectionId;
+export function checkedDays(first: string, last: string, locale: "en-US" | "es-US"): string;

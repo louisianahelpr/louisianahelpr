@@ -107,6 +107,9 @@ export type PolicyRow = {
    *  Pass when `body` contains text that should be findable but the
    *  caller doesn't want to traverse the rendered tree at runtime. */
   searchText?: string;
+  /** FTU-0312: deep-link slug for this one row (e.g. `/legal?tab=terms#helpr-guarantee`). When the URL hash matches,
+   *  the row opens and scrolls into view; its section lists the slug in `rowAnchors` so it opens first. */
+  anchorId?: string;
 };
 
 /**
@@ -133,11 +136,23 @@ const matches = (query: string, haystack: string) =>
  *  row links to) cannot drift from it. */
 export const policySearchMatches = matches;
 
-export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: PolicyRow) => {
+export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText, anchorId }: PolicyRow) => {
   const fullText = useContext(PolicyFullTextContext);
   const query = useContext(PolicySearchContext);
   const isSearching = !!query.trim();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!anchorId) return;
+    const checkHash = () => {
+      if (window.location.hash.replace(/^#/, "") !== anchorId) return;
+      setOpen(true);
+      requestAnimationFrame(() => document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+    return () => window.removeEventListener("hashchange", checkHash);
+  }, [anchorId]);
 
   const haystack = useMemo(
     () => rowHaystack({ title, searchText, body }),
@@ -150,7 +165,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
   if (isSearching && !hit) return null;
   if (fullText) {
     return (
-      <div data-policy-row className="px-3 py-2.5">
+      <div data-policy-row id={anchorId} className="scroll-mt-24 px-3 py-2.5">
         <h3 className="m-0 flex items-center gap-2.5 text-ds-13 font-semibold text-foreground leading-snug">
           <span className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 text-primary" data-warning={warning ? "" : undefined}>
             <Icon className="w-3.5 h-3.5" aria-hidden />
@@ -166,7 +181,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
   const effectiveOpen = isSearching ? true : open;
 
   return (
-    <Collapsible open={effectiveOpen} onOpenChange={setOpen}>
+    <Collapsible open={effectiveOpen} onOpenChange={setOpen} id={anchorId} className={anchorId ? "scroll-mt-24" : undefined}>
       <CollapsibleTrigger
         className="group w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-ds-md text-left transition-colors btn-press hover:bg-primary/5 focus-visible:[outline-offset:-2px]"
       >
@@ -214,10 +229,12 @@ interface PolicySectionProps {
    *  page scrolls it into view. Rendered as the section's DOM `id` so
    *  browser hash navigation works without extra JS. */
   anchorId?: string;
+  /** FTU-0312: the `anchorId`s of rows inside; a hash naming one opens this section too, so the row can open. */
+  rowAnchors?: readonly string[];
   children: ReactNode;
 }
 
-export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpen = false, anchorId, children }: PolicySectionProps) => {
+export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpen = false, anchorId, rowAnchors, children }: PolicySectionProps) => {
   const fullText = useContext(PolicyFullTextContext);
   const query = useContext(PolicySearchContext);
   const tabLabel = useContext(PolicyTabContext);
@@ -236,11 +253,16 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
   // Collapsible finish its open animation before we scroll, so the final
   // position lands the heading at the top of the viewport rather than
   // mid-animation.
+  const rowAnchorKey = rowAnchors?.join(" ") ?? "";
   useEffect(() => {
-    if (!anchorId) return;
+    if (!anchorId && !rowAnchorKey) return;
     const checkHash = () => {
       const hash = (typeof window !== "undefined" ? window.location.hash : "").replace(/^#/, "");
-      if (hash && hash === anchorId) {
+      if (hash && rowAnchorKey.split(" ").includes(hash)) {
+        setOpen(true);
+        return;
+      }
+      if (anchorId && hash && hash === anchorId) {
         setOpen(true);
         requestAnimationFrame(() => {
           const el = document.getElementById(anchorId);
@@ -251,7 +273,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
     checkHash();
     window.addEventListener("hashchange", checkHash);
     return () => window.removeEventListener("hashchange", checkHash);
-  }, [anchorId]);
+  }, [anchorId, rowAnchorKey]);
 
   // A section is "hit" when its own title/subtitle match, OR when at
   // least one PolicyRowItem child matches (the section is the gateway

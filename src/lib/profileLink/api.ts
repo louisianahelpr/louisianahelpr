@@ -12,6 +12,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./errorCopy";
 import { takeProfilePage } from "@/lib/profileBootTake";
+import { HELPR_TEAM_NAME, isHelprTeam } from "@/lib/helprTeam";
 
 /** What a caller shows when a call fails: the code's words, or a plain fallback. */
 type HandleResult = { handle: string; error?: undefined } | { handle?: undefined; error: string };
@@ -153,7 +154,8 @@ export async function fetchPublicProfile(handle: string, given: { data: unknown 
   }
   const raw = (data as unknown as (Omit<PublicProfile, "listings"> & { listings?: WireListing[] | null }) | null) ?? null;
   if (!raw) return null;
-  return { ...raw, listings: (raw.listings ?? []).map(({ price_cents, ...l }) => ({ ...l, current_price_cents: price_cents })) };
+  // FTU-0218: the support account shows the team's name, not its admin's full_name ("Admin").
+  return { ...raw, ...(isHelprTeam(raw.handle) ? { name: HELPR_TEAM_NAME } : {}), listings: (raw.listings ?? []).map(({ price_cents, ...l }) => ({ ...l, current_price_cents: price_cents })) };
 }
 
 /**

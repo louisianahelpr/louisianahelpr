@@ -21,6 +21,7 @@
  *     2026-11-18; one line 2026-11-22).
  */
 import { inGuideLang } from "./giftGuidesLang";
+import { checkedDays } from "@/lib/pickPriceShown.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
 
 export interface GiftLink {
@@ -260,20 +261,8 @@ export const codesByStore = (codes: DiscountCode[]) => {
 };
 
 /** A guides sub-page's banner words and gingham colour (the guides' own three: CatalogGuide["tint"]). */
-/**
- * Audit 11-30 #106: two YYYY-MM-DD check days as one short span in `locale`: "Nov 21" (same day), "Nov 21–29" (same
- * month), "Nov 29–Dec 1"; in Spanish "21 nov", "21–29 nov", "29 nov–1 dic".
- */
-export function checkedDays(first: string, last: string, locale: "en-US" | "es-US"): string {
-  const at = (ymd: string, o: Intl.DateTimeFormatOptions) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(locale, { ...o, timeZone: "UTC" });
-  const md = (ymd: string) => at(ymd, { month: "short", day: "numeric" }).replace(/\.$/, "");
-  if (first === last) return md(first);
-  if (first.slice(0, 7) === last.slice(0, 7)) {
-    const d = (ymd: string) => at(ymd, { day: "numeric" });
-    return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`;
-  }
-  return `${md(first)}–${md(last)}`;
-}
+/** The price check days as one short span (src/lib/pickPriceShown.mjs, shared with the guides' Q&A). */
+export { checkedDays };
 
 export interface PageBanner { lead: string; title: string; tint: "red" | "green" | "oat" }
 

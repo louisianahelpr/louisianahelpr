@@ -444,11 +444,11 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
      Same words on both tabs (completedAndRefunded). */
   done_refunded: { detail: "Done · payment refunded" },
   done_paid: { detail: "Done · paid and closed" },
-  done_tip_open: { detail: "Reviewed — tip still open", tone: "them" },
+  done_tip_open: { detail: "Reviewed · add a tip if you like", tone: "them" },
   /* Not reviewed, but the review window has closed (30 days, DH-003): only the tip is left to offer. */
-  done_tip_open_review_closed: { detail: "Tip still open", tone: "them" },
+  done_tip_open_review_closed: { detail: "Add a tip if you like", tone: "them" },
   done_review_open: { detail: "Tip left — review still open", tone: "them" },
-  done_both_open: { detail: "Review and tip still open", tone: "them" },
+  done_both_open: { detail: "Leave a review · tip optional", tone: "them" },
   /* A cancelled job filed under Done (owner 2026-10-25, jobs.poster_marked_done_at):
      "just have them in my done section", and no "done outside the app" wording. */
   done_marked: { detail: "Done" },

@@ -17,8 +17,8 @@ export const GUIDE_UPDATED = {
     "hash": "4f129fc8b54acc72"
   },
   "black-friday": {
-    "day": "2026-11-28",
-    "hash": "065af7c2d3646b05"
+    "day": "2026-12-03",
+    "hash": "94562574069b9094"
   },
   "small-business-saturday": {
     "day": "2026-11-27",

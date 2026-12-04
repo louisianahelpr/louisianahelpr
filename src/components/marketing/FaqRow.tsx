@@ -14,15 +14,19 @@ const FaqRow = ({
   q,
   a,
   defaultOpen = false,
+  id,
 }: {
   q: string;
   a: string;
   defaultOpen?: boolean;
+  /** Anchor id (HelpCenter: faq-<topic>-q<n>), so a link can land on this one question. */
+  id?: string;
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div
-      className="border-b last:border-0"
+      id={id}
+      className="scroll-mt-24 border-b last:border-0"
       style={{ borderColor: "hsl(var(--olivewood) / 0.18)" }}
     >
       {/* The shared row (Q2709): its hover is the sanctioned tint, not a fade. -mx-3 cancels the row's px-3 so the

@@ -52,7 +52,7 @@ describe("crewMemberFace: the member's step is the page's button (A3-33)", () =>
     const face = crewMemberFace("j1", s, JOB, vi.fn(), NOW);
     expect(face?.label).toBe("Mark my part done");
     expect(face?.disabled).toBe(true);
-    expect(face?.note).toMatch(/^Available in 20 min/);
+    expect(face?.note).toBe("You can mark your part done 30 minutes after you arrived (20 min left).");
     requestFaceAction("j1", "crew_done");
     expect(takeCrewFaceRequest("j1", s, JOB, NOW)).toBeNull();
   });

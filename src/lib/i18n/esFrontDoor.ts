@@ -76,7 +76,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sup.err.email": "Necesitamos un correo electrónico para responderle.",
   "fd.sup.err.emailBad": "Ese correo electrónico no parece válido.",
   "fd.sup.err.topic": "Elija de qué se trata su mensaje.",
-  "fd.sup.err.subject": "Agregue un asunto corto para que podamos organizarlo.",
+  "fd.sup.err.subject": "Agregue un asunto corto para saber de qué se trata.",
   "fd.sup.err.message": "Cuéntenos qué está pasando.",
   "fd.sup.err.messageShort": "Escriba por lo menos {n} caracteres para que podamos ayudarle.",
   "fd.sup.err.send": "No pudimos enviarlo. Inténtelo de nuevo.",
@@ -301,4 +301,5 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.appTitle": "Su correo está confirmado",
   "fd.pend.appBody": "Vuelva a la app de Louisiana Helpr para terminar.",
   "fd.pend.appOpen": "Abrir la app",
+  "fd.sup.sendFailedEmail": "¿Sigue sin enviarse? Escriba a admin@louisianahelpr.com.",
 };

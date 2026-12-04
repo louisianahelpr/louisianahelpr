@@ -435,6 +435,7 @@ export const HOLIDAY_WORDS = {
   // shows any more.
   undatedNote: "We don't have 2026 dates for these yet. House light displays are usually lit most evenings in December. Check with the organizer before you go.",
   checkFirst: "Dates and times can change, so check with the organizer before you go.",
-  // V-556 (audit 12-3): said at the top, under the count; {date} is the list's Updated day (guideUpdated.mjs).
-  checkedTop: "Checked by Louisiana Helpr on {date}. Times can change, so tap Website before you go.",
+  // V-556 (audit 12-3): said at the top, under the count; {date} is the list's Updated day (guideUpdated.mjs). Not
+  // "tap Website": some cards and many undated rows have no Website link (review 12-4).
+  checkedTop: "Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.",
 };

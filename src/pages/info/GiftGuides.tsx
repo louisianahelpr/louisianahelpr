@@ -4,7 +4,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, newSlugFor, picksReady, subscribeGuidePicks, type CatalogGuide } from "@/content/giftGuideCatalog";
 import { TOP10_GUIDES } from "@/content/giftGuideTop10";
 import { GIFT_GUIDES_CSS } from "./giftGuides/giftGuidesStyles";
@@ -15,12 +15,13 @@ import { openGuidesMenu } from "./giftGuides/GiftGuidesPhoneNav";
 import { Button } from "@/components/ui/button";
 import { GiftGuideLanding, finderAsked } from "./giftGuides/GiftGuideLanding";
 import { useWishListSync } from "./giftGuides/wishListSync";
-import { FirstHeartHint } from "./giftGuides/GiftGuideHints";
+import { FirstHeartHint, heartTapped } from "./giftGuides/GiftGuideHints";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { whenPageSettled } from "@/lib/pageSettled";
 import { report } from "@/lib/errorLogger";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
-import { MY_LIST_SLUG } from "./giftGuides/giftList";
+import { MY_LIST_SLUG, togglePick } from "./giftGuides/giftList";
+import { takeQueuedSaveFor, useLazySaveForHost } from "./giftGuides/saveForPeople";
 import { GiftGuideTools } from "./giftGuides/GiftGuideShare";
 import { dropGuideShell, flushShellGiftOuts } from "@/boot/guideShellDrop";
 import { track } from "@/lib/analytics";
@@ -79,33 +80,62 @@ function guideHead(guide: CatalogGuide) {
 /**
  * The save-for-someone picker and My lists pill (owner 2026-11-21) load once the page has drawn, never on its
  * critical path: with the dialog, the input and the planner store they put /gift-guides/<slug> at 372 KB gz against
- * a 336 KB budget (train 1121f build). Until the chunk is in, a heart saves to My Wish List as before
- * (requestSaveFor is false with no picker mounted). Its CSS ships in the same chunk.
+ * a 336 KB budget (train 1121f build). A heart tapped before the chunk is in queues its gift and loads it at once, and
+ * the picker opens on it (FTU-1016, useLazySaveForHost); only a failed load saves it to My Wish List. Its CSS ships in
+ * the same chunk.
  */
 type SaveForModule = { SaveForSomeone: ComponentType; SAVE_FOR_CSS: string };
 const loadSaveFor = () => loadModule(() => import("./giftGuides/SaveForSomeone"));
+/** A queued heart's gift that no picker took, saved to My Wish List as before the picker (never lost). */
+function saveQueuedToWishList() {
+  const queued = takeQueuedSaveFor();
+  if (queued) heartTapped(togglePick({ href: queued.href, name: queued.name, ...(queued.guide ? { guide: queued.guide } : {}) }));
+}
 function LazySaveForSomeone() {
   const [mod, setMod] = useState<SaveForModule | null>(null);
+  const live = useRef(true);
+  // One load per mount: the settled page or a heart tapped before then (FTU-1016, review 12-4), whichever comes first.
+  const started = useRef(false);
+  const loaded = useRef(false);
+  const start = useCallback(() => {
+    if (started.current) {
+      // Loaded, yet a heart still queued (no picker registered): it saves to My Wish List.
+      if (loaded.current) saveQueuedToWishList();
+      return;
+    }
+    started.current = true;
+    void loadSaveFor()
+      .then((m) => m ?? untilReload())
+      .then(
+        (m) => { if (live.current) setMod(m); },
+        (e) => {
+          report(e as Error, { tags: { source: "GiftGuides.loadSaveFor" } });
+          // No picker after all: a heart tapped while it loaded saves to My Wish List, and so does every later tap.
+          loaded.current = true;
+          saveQueuedToWishList();
+        },
+      );
+  }, []);
+  useLazySaveForHost(start);
   useEffect(() => {
-    let live = true;
+    live.current = true;
     // Guide speed 1124 (speed-1122n S1/S8): only once the page has settled (whenPageSettled: loaded, then 1 s with no
     // download). Started at the first render, this chunk's preload list (~150 KB: the dialog, the planner store,
     // signed-in-deep) shared the phone's link with the guide's own picks chunk, and the list drew at 7.0 s (local build,
-    // Slow 4G + 4x, 375; her.json took 2.2-2.4 s to arrive instead of 0.8 s).
-    // An empty module (a stale-chunk reload on its way) waits on untilReload(); the hearts save to My Wish List meanwhile.
-    const stop = whenPageSettled(() => {
-      void loadSaveFor()
-        .then((m) => m ?? untilReload())
-        .then(
-          (m) => { if (live) setMod(m); },
-          (e) => report(e as Error, { tags: { source: "GiftGuides.loadSaveFor" } }),
-        );
-    });
+    // Slow 4G + 4x, 375; her.json took 2.2-2.4 s to arrive instead of 0.8 s). A heart tapped sooner starts it at once.
+    // An empty module (a stale-chunk reload on its way) waits on untilReload(); a tapped heart's gift waits with it.
+    const stop = whenPageSettled(start);
     return () => {
-      live = false;
+      live.current = false;
       stop();
     };
-  }, []);
+  }, [start]);
+  useEffect(() => {
+    // Child effects run first, so a real picker has registered by now (and took the queued gift); otherwise it saves.
+    if (!mod) return;
+    loaded.current = true;
+    saveQueuedToWishList();
+  }, [mod]);
   if (!mod) return null;
   const { SaveForSomeone, SAVE_FOR_CSS } = mod;
   return (

@@ -287,8 +287,11 @@ describe("Q4-39: Holiday Hub", () => {
     expect(maps.className).toMatch(/font-semibold/);
   });
 
-  it("V-556, FTU-0910: who checked the list and when sits at the top; the undated note is not only about house lights", () => {
-    expect(HOLIDAY_WORDS.checkedTop).toBe("Checked by Louisiana Helpr on {date}. Times can change, so tap Website before you go.");
+  it("V-556: who checked the list and when sits at the top; the undated note is not only about house lights", () => {
+    expect(HOLIDAY_WORDS.checkedTop).toBe("Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.");
+    // Some cards have no Website link (A Cajun Night Before Christmas, SRAC...), so the top line can't point at one.
+    expect([...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS].some((i) => !i.url)).toBe(true);
+    expect(HOLIDAY_WORDS.checkedTop).not.toMatch(/Website/);
     const hub = read("src/pages/info/holidays/HolidayHub.tsx");
     const top = hub.indexOf("data-holiday-checked");
     expect(top).toBeGreaterThan(0);

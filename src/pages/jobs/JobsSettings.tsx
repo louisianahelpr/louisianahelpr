@@ -7,6 +7,7 @@ import { useFeature } from "@/hooks/useFeature";
 import "@/lib/i18n/enJobsSettings";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { wrappedSeasonLabel } from "@/lib/format";
 
 /** The group heads' keys, in JOBS_SETTINGS_GROUPS order. */
 const GROUP_KEYS: MsgKey[] = ["jset.group.post", "jset.group.work"];
@@ -19,9 +20,12 @@ export default function JobsSettings() {
   const navigate = useNavigate();
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): no row for its settings.
   const instantBookOn = useFeature("instant_book");
+  // FTU-0629: the Wrapped row says the screen's own title for this season (TAB_TITLES.wrapped), in the member's language.
+  const season = wrappedSeasonLabel();
+  const wrappedLabel = t(season.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar", { year: season.year });
   const groups = JOBS_SETTINGS_GROUPS.map((g, gi) => ({
     title: t(GROUP_KEYS[gi]),
-    items: g.items.filter((i) => instantBookOn || i.key !== "instant-book").map((i) => ({ ...i, label: t(`jset.${i.key}.label` as MsgKey), desc: t(`jset.${i.key}.desc` as MsgKey) })),
+    items: g.items.filter((i) => instantBookOn || i.key !== "instant-book").map((i) => ({ ...i, label: i.key === "wrapped" ? wrappedLabel : t(`jset.${i.key}.label` as MsgKey), desc: t(`jset.${i.key}.desc` as MsgKey) })),
   }));
   return (
     <AppPage title={t("jobs.settings")} backTo="/jobs?tab=posted">

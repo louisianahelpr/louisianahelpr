@@ -92,7 +92,7 @@ export function PinnedFilterChip({ inboxTab, setInboxFilter }: { inboxTab: Inbox
           uses, so the inbox's two explanatory notes now match instead of
           differing by an alpha nobody chose. */}
       {inboxTab === "recentlyDeleted" && (
-        <p className="px-4 pb-1 text-ds-10 font-sans" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
+        <p className="px-4 pb-1 text-ds-12 font-sans" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
           {t("msg.hiddenNote")}
         </p>
       )}

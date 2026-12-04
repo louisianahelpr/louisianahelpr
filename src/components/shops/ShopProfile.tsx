@@ -20,6 +20,8 @@ import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import type { ShopLinks } from "@/lib/shops/links";
+import { ShopSocialRow } from "./ShopSocialRow";
 
 /** A member's read carries storage paths; the public read carries ids only (publicPhotoUrl). */
 type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
@@ -62,6 +64,21 @@ export function ShopCard({ id, title, children, action }: { id: string; title: s
       </div>
       {children}
     </section>
+  );
+}
+
+/**
+ * The about card, with the shop's "Find us on" row below the text (Social pages, 12-03 L2). Shown when the shop has
+ * about text or at least one link; ShopView and PublicShopView both use it so the two pages never drift apart.
+ */
+export function ShopAboutCard({ title, about, links }: { title: string; about: string; links?: Partial<ShopLinks> | null }) {
+  const anyLink = !!links && Object.values(links).some(Boolean);
+  if (!about && !anyLink) return null;
+  return (
+    <ShopCard id="shop-about" title={title}>
+      {about ? <p className="text-ds-13 whitespace-pre-line break-words">{about}</p> : null}
+      <ShopSocialRow links={links} />
+    </ShopCard>
   );
 }
 
@@ -149,7 +166,7 @@ export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
  * photo. Declutter's breakpoints (DECLUTTER_GRID): 2 on a phone, 3 from sm, 4 from lg. The loading skeleton uses it too. */
 export const SHOP_ITEMS_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
 
-export function ShopItemsGrid({ items, reportable = false, withOptions, preorders, onOrder, onOpen }: {
+export function ShopItemsGrid({ items, reportable = false, withOptions, preorders, onOrder, onOpen, orderableIds, onBuyDigital }: {
   items: (Omit<ShopItem, "photos"> & { photos: ItemPhoto[] })[];
   reportable?: boolean;
   /** S026 (Shops audit 11-12): an "Order" button on each card that takes the buyer to that item's row in the order
@@ -157,6 +174,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
   onOrder?: (itemId: string) => void;
   /** S026 (rest): tapping the card's photo or title opens the item sheet (photos, description, options, quantity). */
   onOpen?: (itemId: string) => void;
+  /** SHO-154 (12-03): the ids the order can hold (orderableItems). A card outside it (sold out, closed preorder) shows no
+   * "Order"; its readiness line already says why. Left out, every card gets "Order", as before. */
+  orderableIds?: ReadonlySet<string>;
+  /** SHO-154: a download's card reads "Buy" and opens that download's billing step. */
+  onBuyDigital?: (itemId: string) => void;
   withOptions?: ReadonlyMap<string, unknown>;
   /** Preorder items (20261108184654), keyed by id: the card says "Preorder · ready by ..." and its goal progress. */
   preorders?: ReadonlyMap<string, ItemPreorder>;
@@ -193,7 +215,7 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
               <div className="space-y-0.5 p-2.5">
                 {onOpen ? (
                   <InlineTextButton
-                    className="block w-full text-left text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex min-h-11 w-full items-center text-left text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-haspopup="dialog"
                     title={item.title}
                     onClick={() => onOpen(item.id)}
@@ -221,7 +243,18 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     <span className="sr-only">{HOME_KITCHEN_NOTICE}</span>
                   </p>
                 )}
-                {onOrder && (
+                {onOrder && item.kind === "digital" && onBuyDigital ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-1.5 w-full text-ds-13 font-semibold"
+                    aria-label={t("shb.items.buyAria", { title: item.title })}
+                    onClick={() => onBuyDigital(item.id)}
+                  >
+                    {t("shb.items.buy")}
+                  </Button>
+                ) : onOrder && (!orderableIds || orderableIds.has(item.id)) && (
                   <Button
                     type="button"
                     variant="outline"

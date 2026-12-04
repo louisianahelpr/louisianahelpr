@@ -86,7 +86,7 @@ export function MeetupPanel({ orderId, side, slotStart }: { orderId: string; sid
   const theirs = side === "buyer" ? m.seller_here_at : m.buyer_here_at;
   const open = !!slotStart && Date.now() >= new Date(slotStart).getTime() - 60 * 60_000;
   return (
-    <section className="space-y-2 rounded-xl border border-border p-3" data-meetup-panel="" aria-label="Meeting spot">
+    <section className="space-y-2 border-t border-border pt-3" data-meetup-panel="" aria-label="Meeting spot">
       <p className="flex items-center gap-2 text-ds-14 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden />Meet at a safe spot</p>
       <p className="text-ds-14 [overflow-wrap:anywhere]">{m.spot_name}</p>
       <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">{m.spot_address}</p>

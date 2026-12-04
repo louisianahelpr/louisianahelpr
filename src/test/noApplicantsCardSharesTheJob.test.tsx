@@ -53,7 +53,8 @@ describe("F265: a Posted card nobody has applied to offers to share the job", ()
     act(() => result.current.faceAction.onClick());
     expect(shareNative).toHaveBeenCalledWith(expect.objectContaining({
       url: "https://www.louisianahelpr.com/jobs/job-265?ref=share",
-      text: expect.stringContaining("Hang two shelves · $60"),
+      // JOB-150 (12-03): the take-home a stranger sees ($60 at the guest 12%), not the budget.
+      text: expect.stringContaining("Hang two shelves · $52"),
     }));
     expect(toggle).not.toHaveBeenCalled();
     act(() => result.current.faceAction.also!.onClick());

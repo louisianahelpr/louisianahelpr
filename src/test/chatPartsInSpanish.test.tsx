@@ -9,7 +9,7 @@
  * @mutate src/components/QuickReplies.tsx |     onSelect(t(qr.message)); |     onSelect(qr.message);
  * @mutate src/components/QuickReplies.tsx |           {t("msg.qr.enRoute")} |           I'm en route
  * @mutate src/components/QuickReplies.tsx | toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleTimeString("en-US", {
- * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")} |           {approveDue ? "Approve" : "Open job"}
+ * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")} |           {approveDue ? "Approve" : viewerIsPoster ? "Open job" : "Open in Jobs"}
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (mins <= 0) return t("msg.dc.timesUp"); |   if (mins <= 0) return "time's up, Helpr support steps in";
  * @mutate src/components/messages/chatView/ApplicationNoteCard.tsx |       aria-label={t("msg.dc.theirApplication")} |       aria-label="Their application"
  * @mutate src/components/messages/chatView/ChatComposer.tsx | {replyTo.content?.trim() \|\| t("msg.dc.attachment")} | {replyTo.content?.trim() \|\| "Attachment"}
@@ -68,7 +68,7 @@ describe("F260q: Messages' chat pieces follow the member's language", () => {
   });
 
   it("the job card, the note and the reply preview read their words from the dictionary", () => {
-    expect(src("src/components/messages/chatView/DealCard.tsx")).toContain('{approveDue ? t("msg.dc.approve") : t("msg.dc.openJob")}');
+    expect(src("src/components/messages/chatView/DealCard.tsx")).toContain('{approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")}');
     expect(src("src/components/messages/chatView/DealCard.tsx")).toContain('if (mins <= 0) return t("msg.dc.timesUp");');
     expect(src("src/components/messages/chatView/ApplicationNoteCard.tsx")).toContain('aria-label={t("msg.dc.theirApplication")}');
     expect(src("src/components/messages/chatView/ChatComposer.tsx")).toContain('t("msg.dc.attachment")');

@@ -25,7 +25,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
@@ -88,7 +88,6 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
   // shows an upgrade offer. Its one entry point (Earnings) is hidden too; a
   // deep link lands on a plain note instead.
   const membershipsOn = useMembershipsOn();
-  const navigate = useNavigate();
 
   // The commission to apply to a legacy row that predates the per-job
   // `helper_fee_percent` column — the helper's own tier rate, exactly as the
@@ -115,24 +114,9 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
   }
 
   if (!membershipsOn) {
-    return wrap(
-      <EmptyState
-        variant="inline"
-        icon={BarChart3}
-        title="Advanced analytics is off for now"
-        body="Your earnings and payouts are on the Money page."
-        action={
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            onClick={() => navigate("/profile?tab=earnings")}
-          >
-            Go to Money
-          </Button>
-        }
-      />,
-    );
+    // Fix queue 1203 V-331: no "off for now" dead end. While there is no Advanced analytics, the old link goes
+    // straight to Money, where earnings and payouts are (no screen links here then: EarningsTab hides its row).
+    return <Navigate to="/profile?tab=earnings" replace />;
   }
 
   if (isError) {

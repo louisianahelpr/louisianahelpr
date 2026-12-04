@@ -11,8 +11,8 @@
  * @mutate supabase/functions/shop-digital/index.ts |   const off = await requireFeature(admin, "shops", user, corsHeaders);\n  if (off) return off;\n |
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql | VALUES ('shop-digital', 'shop-digital', false, 104857600, | VALUES ('shop-digital', 'shop-digital', true, 104857600,
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF o.is_digital AND NOT COALESCE(p_allow_problem, false) THEN |   IF false THEN
- * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql |   IF o.is_digital AND p_how = 'auto' AND o.captured_at + interval '72 hours' > now() THEN |   IF false THEN
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |   IF o.is_digital AND p_how = 'auto' AND o.captured_at + interval '72 hours' > now() THEN |   IF false THEN
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.status IN ('accepted', 'handed_over')\n       AND o.captured_at IS NOT NULL | AND o.status IN ('accepted', 'handed_over', 'refunded')\n       AND o.captured_at IS NOT NULL
  * Review 11-08 (money BLOCK): the snapshot trigger is restated from its NEWEST body; a paid-not-captured order counts
  * as bought; the card that pays is the address taxed; a hand refund or a chargeback ends the download.
@@ -33,10 +33,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { readdirSync } from "./helpers/trackedFiles";
 
 const ROOT = resolve(__dirname, "../..");
 const EDGE = blankComments(readFileSync(resolve(ROOT, "supabase/functions/shop-digital/index.ts"), "utf8"));
-const SQL = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261108182917_shops_digital_downloads.sql"), "utf8"));
+// The newest migration that sets up the shop-digital bucket and its file grants (20261108182917 today), found by
+// content, not by name: its functions are read through effectiveDefs, and a later restatement of one of them
+// (SHO-108, 20261203154500) must not leave this file pinned to a superseded copy.
+const MIG_DIR = resolve(ROOT, "supabase/migrations");
+const SQL = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => blankSqlComments(readFileSync(resolve(MIG_DIR, f), "utf8")))
+  .filter((sql) => sql.includes("VALUES ('shop-digital', 'shop-digital',")).pop() ?? "";
 
 describe("Shops digital downloads: private files, short links, checked bytes", () => {
   it("every action runs behind the Shops switch, after the token is read", () => {

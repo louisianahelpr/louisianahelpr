@@ -7,7 +7,7 @@
  * Inventory: every string value in those three files' copy, comments blanked.
  *
  * @mutate src/lib/i18n/enLanding.ts | "landing.how.hire3Title": "Pay when it’s done", | "landing.how.hire3Title": "Pay when it's done",
- * @mutate src/components/landing/HowItWorksSection.tsx | You’re paid once the buyer | You're paid once the buyer
+ * @mutate src/components/landing/SectionsShowcase.tsx | if the buyer doesn’t answer | if the buyer doesn't answer
  * @mutate src/components/landing/hireSteps.ts | "Pay when it’s done" | "Pay when it's done"
  */
 import { readFileSync } from "node:fs";

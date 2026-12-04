@@ -7,8 +7,8 @@
  * An English member reads the old words, word for word; the Listing defaults' offers/trades lines equal the shared
  * English helpers (offersOnPost / trades), which other screens still read.
  *
- * @mutate src/components/declutter/SellingSettingsRows.tsx |   const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey)); |   const names = uniq.map((d) => `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}s`);
- * @mutate src/components/declutter/SellingSettingsRows.tsx | text-foreground">{t("lp.sr.from")}</p> | text-foreground">From your settings</p>
+ * @mutate src/components/declutter/DeclutterPickupTimes.tsx |   const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey)); |   const names = uniq.map((d) => `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}s`);
+ * @mutate src/components/declutter/SellingSettingsRows.tsx | text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p> | text-foreground">{starting ? "Starting choices (change any time)" : "From your settings"}</p>
  * @mutate src/components/declutter/SellingSettingsRows.tsx | title={t("lp.sr.drops")} | title="Price drops"
  * @mutate src/components/declutter/SellingSettingsRows.tsx | (w === "porch" ? t("lp.sr.porch") : wayTitle(w)) | (w === "porch" ? "Porch" : wayTitle(w))
  * @mutate src/components/declutter/BunchChoices.tsx | {drops ? t("lp.b.dropsOn", { pct: dropPct, floor: floorPct }) : t("lp.b.dropsOff")} | {drops ? t("lp.b.dropsOn", { pct: dropPct, floor: floorPct }) : "Each priced item stays at its price."}
@@ -94,7 +94,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByRole("button", { name: "List 2 items" })).toBeTruthy();
     expect(screen.getByText("Takes about 1 minute. Keep this page open.")).toBeTruthy();
     expect(await screen.findByText("Open to trades")).toBeTruthy();
-    expect(screen.getByText(/^Your next listing starts with these, and you can change them on any listing\./)).toBeTruthy();
+    expect(screen.getByText(/^These are filled in for you on each new item\. You can change them any time\./)).toBeTruthy();
   });
 
   it("Spanish: the rows, the bunch switches and list step, and Listing defaults", async () => {

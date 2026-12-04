@@ -15,7 +15,7 @@
  *     SectionScreen header every HomeView draws (asserted from source below);
  *   - Jobs (no switch): the /jobs route skeleton against JobsSection's own header (its lists stubbed).
  *
- * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title="Shops" skeleton={<SectionGateFrame section="shops" label="Loading Shops" />}> | <ShopsGate title="Shops">
+ * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title="Shops" skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders | <ShopsGate title="Shops" allowOpenOrders
  * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label="Loading Homes" />}> | <RentalsGate sectionRoot skeleton={<AppPage title="Homes"><p>Loading Homes</p></AppPage>}>
  * @mutate src/components/JobsSectionSkeleton.tsx |       <PageTitleBar\n        title="Jobs" |       <PageTitleBar\n        title="Jobs"\n        back={{ backTo: "/home" }}
  */
@@ -63,8 +63,11 @@ const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")
 const FRAMES: Record<SectionKey, { loading: () => ReactNode; settled: () => ReactNode; settledFile: string }> = {
   jobs: { loading: () => <JobsSectionSkeleton />, settled: () => <JobsSection />, settledFile: "src/pages/jobs/JobsSection.tsx" },
   declutter: { loading: () => <DeclutterPage />, settled: () => <SectionScreen section="declutter" title="Declutter"><p /></SectionScreen>, settledFile: "src/components/declutter/DeclutterHomeView.tsx" },
-  shops: { loading: () => <ShopsPage />, settled: () => <SectionScreen section="shops" title="Shops"><p /></SectionScreen>, settledFile: "src/components/shops/ShopsHomeView.tsx" },
-  homes: { loading: () => <RentalsPage />, settled: () => <SectionScreen section="homes" title="Homes"><p /></SectionScreen>, settledFile: "src/components/rentals/RentalsHomeView.tsx" },
+  // Shops and Homes: the settled header before the bar knows the member may add (FTU-0898, 12-03). The gate can't tell
+  // yet whether the section is open, and a closed section's "+ Add" only reloaded "Coming soon"; settled Shops starts
+  // the same way (showAdd={known}). The test below proves "+ Add" is the ONLY thing that differs from the open bar.
+  shops: { loading: () => <ShopsPage />, settled: () => <SectionScreen section="shops" title="Shops" showAdd={false}><p /></SectionScreen>, settledFile: "src/components/shops/ShopsHomeView.tsx" },
+  homes: { loading: () => <RentalsPage />, settled: () => <SectionScreen section="homes" title="Homes" showAdd={false}><p /></SectionScreen>, settledFile: "src/components/rentals/RentalsHomeView.tsx" },
 };
 
 let slot: HTMLDivElement;
@@ -108,6 +111,21 @@ describe("a section's loading frame draws exactly its settled header (owner 2026
     const settledBar = slot.innerHTML;
     expect(settledBar, `${key}: the settled bar has its title`).toContain(SECTIONS.find((s) => s.key === key)!.label);
     expect(loadingBar).toBe(settledBar);
+  });
+
+  it.each([["shops", "/shops"], ["homes", "/rentals"]] as const)("%s: the loading bar is the open section's bar minus its '+ Add' (FTU-0898)", (key, path) => {
+    draw(FRAMES[key].loading(), path);
+    const loadingBar = slot.innerHTML;
+    expect(slot.querySelector('[data-testid="section-add"]'), `${key} loading: + Add`).toBeNull();
+    cleanup();
+    draw(<SectionScreen section={key} title={SECTIONS.find((s) => s.key === key)!.label}><p /></SectionScreen>, path);
+    const add = slot.querySelector('[data-testid="section-add"]');
+    expect(add, `${key} open: + Add`).not.toBeNull();
+    // The bar's actions row holds only "+ Add" here: it goes with it.
+    const row = add!.parentElement!;
+    add!.remove();
+    if (row.childElementCount === 0) row.remove();
+    expect(slot.innerHTML).toBe(loadingBar);
   });
 
   it.each(SECTIONS.map((s) => [s.key, s.path] as const))("%s: phone loading frame has no back arrow either", (key, path) => {

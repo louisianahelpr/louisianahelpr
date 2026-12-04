@@ -122,7 +122,7 @@ vi.mock("@/hooks/useProofPhotoUrls", () => ({
   PENDING_PHOTO_SRC: "pending",
   useProofPhotoUrls: (values: readonly string[]) => values.map((v) => `https://signed.example/${v}`),
 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => state.owed, useJobTakeHomeFeeDollars: () => state.owed }));
 // F108: the released line reads the Helpr's payout readiness (get_safe_profiles); posterMoneyAfterRelease.test covers it.
 vi.mock("@/hooks/useHelprTakesTips", async (orig) => ({ ...(await orig<typeof import("@/hooks/useHelprTakesTips")>()), useHelprPayoutWaitsOnBank: () => null }));
 // Q2701: the refunded-amount read (payment_refunds); covered by src/test/refundSaidOnce.test.tsx and lateCancelByPosterSaysTheMoney.test.tsx.
@@ -470,7 +470,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
   });
 
   // Jobs audit 1102b row 9 (Q2595): an applicant of a listing that expired read "Not paid · This job was cancelled,
-  // so there's nothing to pay out." and "The street address is shared once you're offered the job.", with no way on.
+  // so there's nothing to pay out." and "You'll get the street address after you accept the job.", with no way on.
   // @mutate src/pages/jobs/jobPage/viewerState.ts |   if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: EXPIRED_BEFORE_HIRE }; |
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const helprPrice = isPoster \|\| closedToMe ? null : |   const helprPrice = isPoster ? null :
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |     : closedToMe ? null : <HelprMoneyNotes |     : <HelprMoneyNotes
@@ -503,7 +503,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     expect(document.querySelector("[data-helpr-money]")?.textContent ?? "").not.toMatch(/fee|%/i);
     expectWhenWhere();
     expect(document.body.textContent).not.toContain("123 Main St");
-    expect(screen.getByText("The street address is shared once you're offered the job.")).toBeTruthy();
+    expect(screen.getByText("You'll get the street address after you accept the job.")).toBeTruthy();
     expect(screen.getByText("Home · Pressure washing")).toBeTruthy();
     // A Helpr browsing an open job is not on it yet: no tracker.
     expect(document.querySelector("[data-job-tracker]")).toBeNull();
@@ -945,7 +945,7 @@ describe("job page, the hired Helpr", () => {
     renderPage();
     expect(screen.getByLabelText(/^Job progress, step 5 of 6: Working, waiting on you\./)).toBeTruthy();
     expect(screen.getByText("Next: mark it done when you finish")).toBeTruthy();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open in Jobs" }));
     // F10: Working's own card for THIS job, in its bucket and opened (`?job=`; `?highlight=` there is an application id).
     expect(screen.getByTestId("where").textContent).toBe(`/jobs?tab=working&job=${row().id}&open=1`);
@@ -1125,7 +1125,7 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
     expect(screen.queryByRole("button", { name: "See the offer" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
     expect(document.querySelector("[data-viewer-status]")).toBeNull();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   // B80 / B111: after the Helpr answers, the pending-offer row is gone (offeredToMe false, so the viewer is no longer
@@ -1139,7 +1139,7 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
     state.instantUntil = new Date(Date.now() + 60 * 60_000).toISOString();
     renderPage();
     expect(document.querySelector(`[data-instant-booking="${row().id}"]`)).not.toBeNull();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   it("past the 2 hours: the card says they're booked, with no buttons", () => {
@@ -1196,7 +1196,7 @@ describe("job page, the street address follows the Working card", () => {
     expect(document.body.textContent).not.toMatch(/offered you this job/);
     expectAddressRow();
     expectWhenWhere(true);
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
   it("the hired, working Helpr sees the street too", () => {
@@ -1213,7 +1213,7 @@ describe("job page, the street address follows the Working card", () => {
     renderPage();
     await screen.findByText("You applied · Waiting on Rhonda");
     expectWhenWhere(true);
-    expect(screen.getByText("The street address is shared once you're offered the job.")).toBeTruthy();
+    expect(screen.getByText("You'll get the street address after you accept the job.")).toBeTruthy();
   });
 
   it("the poster's page is unchanged (the city in the meta line)", () => {
@@ -1357,8 +1357,8 @@ describe("a crew member's own job page (A2-B8)", () => {
     state.myApplication = { status: "accepted", closed_reason: null };
     state.onCrew = true;
     renderPage();
-    // JA-18: "See your crew steps" opens the Working card, so no "Open in working" beside it (two buttons, one place).
-    expect(await screen.findByRole("button", { name: "See your crew steps" })).toBeTruthy();
+    // JA-18: "Open your crew card" (JOB-515, was "See your crew steps") opens the Working card, so no "Open in working" beside it.
+    expect(await screen.findByRole("button", { name: "Open your crew card" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open in Jobs" })).toBeNull();
     expect(screen.queryByText("This job is no longer available")).toBeNull();
     expect(document.querySelector("[data-job-address]")?.textContent).toContain("4412 Highland Rd");
@@ -1368,14 +1368,14 @@ describe("a crew member's own job page (A2-B8)", () => {
 
   // JOBS-27 (Jobs audit 10-30, h6-crew): the member's page offered only a generic "Manage job"; their steps are on
   // the crew roster in the Working card, so the button names them and opens that card.
-  // @mutate src/pages/jobs/jobPage/hiredHelprFace.ts | ?? { ...face, label: "See your crew steps" }; | ?? face;
+  // @mutate src/pages/jobs/jobPage/hiredHelprFace.ts | ?? { ...face, label: wordInLang("jw.crewOpenCard", "Open your crew card") }; | ?? face;
   it("names the crew steps as the button, not a generic Manage job, and opens the Working card", async () => {
     state.job = row({ status: "in_progress", is_group_job: true, helpers_needed: 3, helper_id: null, location: "4412 Highland Rd, Baton Rouge, LA 70808" });
     state.party = true;
     state.myApplication = { status: "accepted", closed_reason: null };
     state.onCrew = true;
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "See your crew steps" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open your crew card" }));
     expect(screen.queryByRole("button", { name: "Manage job" })).toBeNull();
     expect(screen.getByTestId("where").textContent).toBe(`/jobs?tab=working&job=${row().id}&open=1`);
   });
@@ -1416,7 +1416,7 @@ describe("a crew member's own job page (A2-B8)", () => {
 
   // A3-33 (audit 11-01): working, the member's page said "Next: finish and mark it done" but its only button was "See
   // your crew steps". Their own step is the button now; it opens the Working card, which takes it (crewMemberFace).
-  // @mutate src/pages/jobs/jobPage/hiredHelprFace.ts |     return crewMemberFace(job.id, o.crewSlot, job, o.open) ?? { ...face, label: "See your crew steps" }; |     return { ...face, label: "See your crew steps" };
+  // @mutate src/pages/jobs/jobPage/hiredHelprFace.ts |     return crewMemberFace(job.id, o.crewSlot, job, o.open) ?? { ...face, label: wordInLang("jw.crewOpenCard", "Open your crew card") }; |     return { ...face, label: wordInLang("jw.crewOpenCard", "Open your crew card") };
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | review: () => setReviewOpen(true), crewSlot: crewSlot.data, application: myApplication.data, | review: () => setReviewOpen(true), application: myApplication.data,
   it("A3-33: a working crew member's button is 'Mark my part done', not 'See your crew steps'", async () => {
     state.job = row({ status: "in_progress", is_group_job: true, helpers_needed: 2, helper_id: null });
@@ -1902,7 +1902,7 @@ describe("one row of buttons at every stage (B93)", () => {
 
   // Audit 12-1 #71: the poster's page had SOS in More options; the hired Helpr's page for the same arrived job did not.
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, sos.action] | waitingApproval ? null : work]
-  it("the hired Helpr on site has SOS in More options, which opens Are you safe?; none before arriving", async () => {
+  it("the hired Helpr on the way or on site has SOS in More options, which opens Are you safe?; none before setting out", async () => {
     state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: "2026-10-28T12:30:00Z" });
     state.party = true;
     const { unmount } = renderPage();
@@ -1912,7 +1912,8 @@ describe("one row of buttons at every stage (B93)", () => {
     fireEvent.click(await list.findByRole("button", { name: "SOS — call 911 or share where you are" }));
     expect(await screen.findByText("Are you safe?")).toBeTruthy();
     unmount();
-    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: null });
+    // JOB-265 (audit 12-03): on the way counts too (JOB-LIFECYCLE step 7); before setting out there is none.
+    state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: null, helper_arrived_at: null });
     renderPage();
     await waitFor(() => expect(rowLabels().length).toBeGreaterThan(0));
     const more = screen.queryByRole("button", { name: "More options" });
@@ -2174,7 +2175,7 @@ describe("job page, an offered Helpr is not told the address comes with an offer
     state.offeredToMe = true;
     renderPage();
     expect(screen.getByRole("button", { name: "See the offer" })).toBeTruthy();
-    expect(screen.queryByText("The street address is shared once you're offered the job.")).toBeNull();
+    expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 });
 

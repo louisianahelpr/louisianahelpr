@@ -13,24 +13,24 @@
  * jobs restored, no hold check, no switch gate, no gift guard, no 7-day
  * age, and Part C without the PaymentIntent or gift guard each RED (2-6 checks).
  *
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |         ON CONFLICT (item_id) DO NOTHING | ON CONFLICT (item_id) DO UPDATE SET notified_at = now()
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |        AND public.feature_enabled_for_user('declutter_haul_away', i.seller_id) |        AND true
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |        AND NOT public.declutter_member_out(i.seller_id) |        AND true
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |          AND j.stripe_payment_intent_id IS NULL\n         AND j.updated_at <= now() - interval '1 day'\n         AND NOT EXISTS |          AND j.updated_at <= now() - interval '1 day'\n         AND NOT EXISTS
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |                           WHERE g.job_id = j.id AND g.status IN ('reserved', 'redeemed')); |                           WHERE false);
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |         IF v_pay IS DISTINCT FROM 'abandoned' OR v_job_touched |         IF v_job_touched
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |  OR v_pi IS NOT NULL\n | \n
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |                        WHERE g.job_id = v_link.job_id AND g.status IN ('reserved', 'redeemed')) THEN |                        WHERE false) THEN
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         ON CONFLICT (item_id) DO NOTHING | ON CONFLICT (item_id) DO UPDATE SET notified_at = now()
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |        AND public.feature_enabled_for_user('declutter_haul_away', i.seller_id) |        AND true
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |        AND NOT public.declutter_member_out(i.seller_id) |        AND true
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |          AND j.stripe_payment_intent_id IS NULL\n         AND j.updated_at <= now() - interval '1 day'\n         AND NOT EXISTS |          AND j.updated_at <= now() - interval '1 day'\n         AND NOT EXISTS
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |                           WHERE g.job_id = j.id AND g.status IN ('reserved', 'redeemed')); |                           WHERE false);
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         IF v_pay IS DISTINCT FROM 'abandoned' OR v_job_touched |         IF v_job_touched
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |  OR v_pi IS NOT NULL\n | \n
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |                        WHERE g.job_id = v_link.job_id AND g.status IN ('reserved', 'redeemed')) THEN |                        WHERE false) THEN
  * @mutate supabase/migrations/20261027165903_declutter_haul_away_sweep.sql |               AND j.stripe_payment_intent_id IS NULL)) |               AND true))
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |      FOR UPDATE OF j SKIP LOCKED |      
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |       ELSIF v_hold <> 'none' THEN |       ELSIF false THEN
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |         IF v_photos BETWEEN 3 AND 12 THEN |         IF true THEN
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |       IF NOT FOUND OR v_link.updated_at > now() - interval '7 days' THEN |       IF NOT FOUND THEN
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |      FOR UPDATE OF j SKIP LOCKED |      
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |       ELSIF v_hold <> 'none' THEN\n        CONTINUE;  -- paying, booked | ELSIF false THEN\n        CONTINUE;  -- paying, booked
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         IF v_photos BETWEEN 1 AND 12 THEN |         IF true THEN
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |       IF NOT FOUND OR v_link.updated_at > now() - interval '7 days' THEN |       IF NOT FOUND THEN
  * @mutate supabase/migrations/20261027165903_declutter_haul_away_sweep.sql | REVOKE ALL ON FUNCTION public.declutter_haul_away_sweep() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_haul_away_sweep() FROM PUBLIC;
  * @mutate supabase/migrations/20261027165903_declutter_haul_away_sweep.sql |     PERFORM cron.schedule('declutter-haul-away', '21 15 * * *', |     PERFORM cron.schedule('declutter-haul-away', '23 3 * * *',
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |     WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text, |     WHEN division_by_zero THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text,
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |     EXCEPTION WHEN lock_not_available THEN\n      v_locked := v_locked + 1;\n    WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text, |     EXCEPTION WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text,
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |       v_hold := public.declutter_haul_job_hold(v_link.job_id); |       v_hold := 'none';
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |     WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text, |     WHEN division_by_zero THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text,
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |     EXCEPTION WHEN lock_not_available THEN\n      v_locked := v_locked + 1;\n    WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text, |     EXCEPTION WHEN OTHERS THEN\n      v_errors := v_errors + 1;\n      PERFORM public.log_cron_defect('declutter_haul_away_sweep', r.item_id::text,
+ * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |       v_hold := public.declutter_haul_job_hold(v_link.job_id);\n      IF v_hold = 'job_open' THEN | v_hold := 'none';\n      IF v_hold = 'job_open' THEN
  * @mutate src/test/pglite/declutterHaulAwaySweep.pglite.mjs | if (!skip) for (let i = 0; i < 3; i++) await db.exec(MIG); | if (!skip) await db.exec(MIG);
  * @mutate docs/archive/OPEN-done-2026-10.md | done-when: test src/test/declutterHaulAwaySweep.test.ts. | done-when: later.
  */
@@ -65,7 +65,8 @@ describe("Declutter haul-away daily sweep (20261027165903, Q1962)", () => {
   it("reads a real inventory (floors)", () => {
     expect(SWEEP.length).toBeGreaterThan(3_000);
     // Restated by 20261120152652 (owner 2026-11-20: Part A only for listings whose seller opted in).
-    expect(DEFS.get("declutter_haul_away_sweep")?.file).toBe("20261120152652_declutter_haul_away_opt_in.sql");
+    // Then by DEC-518 (20261203155736): verbatim with publish's 1-12 photo rule in part C.
+    expect(DEFS.get("declutter_haul_away_sweep")?.file).toBe("20261203155736_haul_away_puts_back_with_one_photo.sql");
     expect(body("declutter_haul_away_state").length).toBeGreaterThan(1_000);
     expect(body("declutter_haul_job_hold").length).toBeGreaterThan(500);
   });
@@ -143,7 +144,8 @@ describe("Declutter haul-away daily sweep (20261027165903, Q1962)", () => {
     expect(rule).toContain("IF v_pay IS DISTINCT FROM 'abandoned' OR v_job_touched > now() - interval '1 day' OR v_pi IS NOT NULL OR EXISTS (SELECT 1 FROM public.gift_cards g WHERE g.job_id = v_link.job_id AND g.status IN ('reserved', 'redeemed')) THEN CONTINUE;");
     expect(rule).toContain("ELSIF v_hold <> 'none' THEN CONTINUE;");
     expect(SWEEP).toContain("IF v_status = 'ended' AND v_link.prior_status = 'live' THEN");
-    expect(SWEEP).toContain("IF v_photos BETWEEN 3 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
+    // DEC-518 (20261203155736): publish's 1-12 photo rule (was 3-12).
+    expect(SWEEP).toContain("IF v_photos BETWEEN 1 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");
     // The hold rule the sweep trusts still says what it did when this was written (job_open = deletable, never-paid).
     const h = flat(body("declutter_haul_job_hold"));
     expect(h).toContain("RETURN CASE WHEN v_session IS NOT NULL AND v_pay <> 'abandoned' THEN 'paying' WHEN v_pay = 'failed' THEN 'job_stuck' ELSE 'job_open' END;");

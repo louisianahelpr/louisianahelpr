@@ -93,7 +93,7 @@ describe("walk 12-1 front door", () => {
     expect(recognizedAuthError("Email not confirmed")).toBe(EMAIL_NOT_CONFIRMED_MESSAGE);
     expect(recognizedAuthError("Email rate limit exceeded")).toBe(AUTH_RATE_LIMIT_MESSAGE);
     expect(recognizedAuthError("Load failed")).toBe("Connection trouble. Check your signal and try again.");
-    expect(friendlyAuthError("never seen")).toBe("Couldn’t sign you in. Give it another try.");
+    expect(friendlyAuthError("never seen")).toBe("Couldn’t log you in. Give it another try.");
     expect(friendlyAuthError("never seen")).not.toContain("—");
   });
 

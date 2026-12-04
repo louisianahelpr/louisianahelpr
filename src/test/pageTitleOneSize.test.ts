@@ -44,6 +44,9 @@ const EXEMPT: Record<string, string> = {
   // The decorative "404" numeral, not a page title.
   // Audit 11-30 Medium #13: the auth cards (Forgot, Reset, Check your email, the Terms step) head at Log in's line size, 16px.
   "src/components/auth/AuthCardHead.tsx": "auth card heading at the Log in line size (audit 11-30 #13: one auth layout)",
+  // FTU-1134: the route crash card looks like every other error card (EmptyState/ErrorState's text-headline-section title);
+  // it is an h1 only so it takes focus when it replaces the page (FTU-1621), not a page title.
+  "src/components/RouteErrorBoundary.tsx": "route crash card heading at the error cards' title size (FTU-1134), an h1 only for focus (FTU-1621)",
 };
 
 const TITLE_SIZE = /\b(text-page-title|text-headline-hero|sr-only)\b/;

@@ -7,7 +7,7 @@
  *   - the accept confirms with a toast that renders (it carries an action, which toastPolicy lets through);
  *   - Save says "Vehicle saved." on the form, and the line goes once the Helpr changes a box.
  *
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] }); |
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] }); |
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx | queryFn: () => fetchTaskPickupWindows(taskId), enabled } | queryFn: () => fetchTaskPickupWindows(taskId) }
  * @mutate src/components/declutter/DeliverVehicleForm.tsx |       {save.isSuccess && <p className="text-sm font-medium" role="status">{t("ddv.v.saved")}</p>} |
  * @mutate src/components/declutter/DeliverVehicleForm.tsx | onCheckedChange={(v) => { save.reset(); setCar(v === true); }} /> | onCheckedChange={(v) => { setCar(v === true); }} />
@@ -38,6 +38,8 @@ vi.mock("@/components/busyAreas/BusyAreasCard", () => ({ BusyAreasCard: () => nu
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.5, lng: -91.15 }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchTaskView: async () => null,
   fetchOpenTasks: async () => state.open,
   fetchMyTasks: async () => state.mine,
@@ -87,6 +89,8 @@ describe("Deliver: accepting confirms, and asks nothing more of the taken task (
   it("after Accept delivery no pickup-times read goes out for that task, and a toast that renders confirms it", async () => {
     show();
     await screen.findByText("Blue mug");
+    // FTU-1272: the times fold behind one button.
+    fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
     const group = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(group.querySelector("button") as HTMLButtonElement);
     const reads = state.windowReads.length;

@@ -114,7 +114,11 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Stripe's minimum Checkout lifetime is 30 minutes; one more for clock skew. */
 const PAGE_LIFETIME_S = 31 * 60;
-const TRY_AGAIN = "We couldn't open the payment page just now. Please try again.";
+/** Only on the paths that open a payment page before any charge (order, buy_digital, pay_balance). */
+const TRY_AGAIN = "We couldn't open the payment page just now. Nothing was charged. Please try again.";
+/** SHO-192 (12-03 review): every other failure, the top-level catch included. It makes no claim about money: that catch
+ * also runs after a charge went through (charge_rest: the PaymentIntent succeeded, then recording it failed). */
+const SERVER_TROUBLE = "Something went wrong on our end. Please try again in a minute.";
 const API_VERSION = "2025-08-27.basil";
 
 // deno-lint-ignore no-explicit-any
@@ -123,7 +127,8 @@ type Db = any;
 /** An RPC refusal as the app's error code (the SQL message) + a status. */
 function rpcRefusal(error: { message?: string; code?: string; hint?: string }): Response {
   const status = error.code === "P0002" || error.code === "PT404" ? 404 : error.code === "42501" ? 403 : error.code === "22023" || error.code === "23514" ? 400 : 409;
-  return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
+  // SHO-192 (12-03): the code too, so the app can tell a sentence (the note filter's 23514) from a code.
+  return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status);
 }
 
 const stripeFor = (mode: StripeMode) => new Stripe(stripeSecretKeyFor(mode), { apiVersion: API_VERSION });
@@ -967,7 +972,7 @@ async function pickupPoint(user: { id: string }, asOwner: Db, admin: Db) {
   const { data: shopRow, error: shopErr } = await admin.from("shops").select("id").eq("owner_id", user.id).maybeSingle();
   if (shopErr) {
     console.error(`[shop-checkout] pickup point shop read failed: ${shopErr.message}`);
-    return json({ error: TRY_AGAIN }, 503);
+    return json({ error: SERVER_TROUBLE }, 503);
   }
   const shopId = (shopRow as { id?: string } | null)?.id;
   if (!shopId) return json({ error: "shop_not_found" }, 404);
@@ -1034,7 +1039,7 @@ async function helprQuote(body: Record<string, unknown>, asBuyer: Db, admin: Db)
   const miles = Number((q as { delivery_miles?: unknown } | null)?.delivery_miles);
   if (!Number.isInteger(cents) || cents <= 0 || !Number.isInteger(miles) || miles < 1) {
     console.error(`[shop-checkout] Helpr quote for shop ${shopId} returned no usable figure`);
-    return json({ error: TRY_AGAIN }, 503);
+    return json({ error: SERVER_TROUBLE }, 503);
   }
   // Only the price and miles: never the shop's point or the drop-off's.
   return json({ delivery_cents: cents, delivery_miles: miles });
@@ -1047,7 +1052,7 @@ async function accept(body: Record<string, unknown>, asMaker: Db, admin: Db) {
   if (error) return rpcRefusal(error);
   if ((data as { captured?: boolean } | null)?.captured === true) return json({ accepted: true, charged: true });
   const o = await readOrder(admin, orderId);
-  if (!o?.stripe_payment_intent_id) return json({ error: TRY_AGAIN }, 503);
+  if (!o?.stripe_payment_intent_id) return json({ error: SERVER_TROUBLE }, 503);
   // 11-07 money review: the order IS accepted (the RPC committed). A capture step that throws (the plan read, Stripe, a
   // record) is not the shop's error: logged, and declutter-money's 10-minute run captures it (shop_captures_due).
   let outcome: Awaited<ReturnType<typeof captureShopHold>>;
@@ -1216,14 +1221,14 @@ async function chargeRest(body: Record<string, unknown>, user: { id: string }, a
   const switchedOff = await requireFeature(admin, "shops", user, corsHeaders);
   if (switchedOff) return switchedOff;
   const { data: me, error: meErr } = await admin.from("profiles").select("ban_status, auto_suspended_until").eq("user_id", user.id).maybeSingle();
-  if (meErr) return json({ error: TRY_AGAIN }, 503);
+  if (meErr) return json({ error: SERVER_TROUBLE }, 503);
   const standing = me as { ban_status?: string | null; auto_suspended_until?: string | null } | null;
   if (isLockedOut(standing?.ban_status, standing?.auto_suspended_until)) return json({ error: "account_restricted" }, 403);
   // Waiting on the buyer (the card did not take it, or the tries ran out): the shop waits; no new charge from the tap.
   // No saved card: chargeShopBalance below makes it the buyer's to pay at once (no Stripe call).
   if (o.balance_failed_at) return json({ paid: false, waiting_on_buyer: true });
   const { data: today, error: todayErr } = await admin.rpc("shop_local_today");
-  if (todayErr || typeof today !== "string") return json({ error: TRY_AGAIN }, 503);
+  if (todayErr || typeof today !== "string") return json({ error: SERVER_TROUBLE }, 503);
   if (o.ready_date > today) return json({ paid: false, not_due: true });
   const done = await chargeShopBalance(await stripeForOrder(admin, o, "new"), admin, {
     order_id: o.id, buyer_id: o.buyer_id, seller_id: o.seller_id, balance_cents: Number(o.balance_cents),
@@ -1498,6 +1503,6 @@ serve(async (req) => {
   } catch (error) {
     if (error instanceof StripeModeRefused) return stripeModeRefusedResponse(error, corsHeaders);
     console.error("[shop-checkout] error:", error);
-    return json({ error: TRY_AGAIN }, 500);
+    return json({ error: SERVER_TROUBLE }, 500);
   }
 });

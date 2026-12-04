@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ConfirmSheet } from "@/components/declutter/DeclutterConfirmSheet";
 import { useQueries } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
@@ -102,9 +103,11 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  // FTU-1229: opened from the Sell form's Change (?from=sell), Back goes back to the listing (kept on the device).
+  const backTo = new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
   if (!ready) return <DeclutterSettingsSkeleton />;
   return (
-    <AppPage title={t("dset.title")} backTo="/declutter?tab=selling" onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
+    <AppPage title={t("dset.title")} backTo={backTo} onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
       <div className="space-y-section pb-6" data-testid="declutter-settings">
         {/* Q2574 (audit 1102a): Browse's gear opens this page, and a buyer met only seller setup (places, meet spots,
             listing defaults) with Notifications, the one part for them, below a long scroll. The seller block says it
@@ -114,10 +117,13 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
           {/* Audit 11-10 F346: "Notifications ... are at the end." was an odd first line; a short index says what is on
               the page and still takes a buyer straight to Notifications (Q2574). */}
           {/* Area 06b L6 (design audit 11-18): 44px chips, Meet spots included (were 19px text links that skipped it). */}
-          <nav aria-label={t("dset.onThisPage")} className="flex flex-wrap items-center gap-2" data-settings-index="">
+          {/* V-251: outlined pills here looked like the 5% / 10% choices below; they are text links in one sideways row,
+              after "Jump to:". */}
+          <nav aria-label={t("dset.onThisPage")} className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" data-settings-index="">
+            <span className="shrink-0 text-ds-14 text-muted-foreground" aria-hidden>{t("dset.jumpTo")}</span>
             {SETTINGS_INDEX.map((name) => (
-              <Button key={name} variant="ghost" size="wrapSm" data-settings-index-chip=""
-                className="border border-border bg-card font-medium tracking-normal text-foreground"
+              <Button key={name} variant="link" size="inlineTap" data-settings-index-chip=""
+                className="shrink-0 text-ds-14 font-semibold tracking-normal"
                 onClick={() => document.querySelector(INDEX_TARGET[name] ?? `section[aria-label="${t(INDEX_LABEL[name])}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t(INDEX_LABEL[name])}</Button>
             ))}
           </nav>
@@ -144,15 +150,16 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
           >
             <Bell className="h-5 w-5 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">{t("dset.notifRow")}</span>
-              <span className="block text-xs text-muted-foreground">{t("dset.notifHint")}</span>
+              {/* V-253: the same sizes as the setting rows above (it was 14 / 12px, the smallest words on the page). */}
+              <span className="block text-ds-15 font-semibold">{t("dset.notifRow")}</span>
+              <span className="block text-ds-13 text-muted-foreground">{t("dset.notifHint")}</span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           </Link>
         </section>
       </div>
       <ConfirmSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-settings" plain
-        onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate("/declutter?tab=selling"); }}>
+        onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate(backTo); }}>
         {t("dset.leaveBody")}
       </ConfirmSheet>
     </AppPage>

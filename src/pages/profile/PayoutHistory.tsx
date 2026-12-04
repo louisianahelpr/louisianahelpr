@@ -64,7 +64,7 @@ function payoutStatusLabel(status: string): string {
     case "in_transit": return "On the way";
     case "pending": return "Scheduled";
     case "failed": return "Didn't go through";
-    case "canceled": return "Canceled";
+    case "canceled": return "Cancelled";
     default: return status;
   }
 }
@@ -87,7 +87,8 @@ export function payoutNextStep(p: Pick<StripePayout, "status" | "arrival_date">)
     case "failed":
       return { step: { who: "you", text: "Check your payout account", by: "we try again once it's right" }, action: { label: "Payout settings", to: "/profile?tab=payment" } };
     case "canceled":
-      return { step: { who: "you", text: "Message support" }, action: { label: "Message support", to: "/support?topic=message" } };
+      // FTU-1386: the line says what happened; the button says what to do (never the same words twice).
+      return { step: { who: "info", text: "This payout was cancelled. We'll help you get it sent." }, action: { label: "Message support", to: "/support?topic=message" } };
     case "pending":
     case "in_transit":
       return { step: { who: "them", text: "Waiting on the bank", by: `arrives about ${payoutDay(p.arrival_date)}` }, action: null };

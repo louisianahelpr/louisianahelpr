@@ -16,6 +16,7 @@ import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import type { ShopBadges, ShopHour, ShopPhotoKind } from "./api";
 import type { ShopItem } from "./items";
+import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /** Built from this constant, never window.location: a native build's origin is capacitor://localhost. */
@@ -41,6 +42,9 @@ export interface PublicShop {
   /** By id only: a storage path names the owner's user id (see publicPhotoUrl). */
   photos: { id: string; kind: ShopPhotoKind; position: number }[];
   items: PublicShopItem[];
+  /** Social pages (20261203192627): the shop's Instagram, Facebook and TikTok links (null = none); missing from an
+   * older server. The page shows them under "Find us on" (ShopSocialRow). */
+  links?: ShopLinks | null;
 }
 
 /** S044: a paused shop's link answers only its name (shops_public_shop, 20261112195345). */

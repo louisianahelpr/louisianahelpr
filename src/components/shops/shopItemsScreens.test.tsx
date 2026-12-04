@@ -41,7 +41,7 @@
  * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.photos < 3) out.push( |   if (x.photos < 0) out.push(
  * @mutate src/components/shops/ShopItemEditor.tsx | After a rejection, new items are checked by an admin for 30 days. | New items may be checked.
  * @mutate src/components/shops/ShopItemEditor.tsx |   const price = x.price.replace(/[$,\s]/g, ""); |   const price = x.price.replace(/[$\s]/g, "");
- * @mutate src/components/shops/ShopItemEditor.tsx |     if (field) {\n      setFieldError({ field, msg: shopsErrorMessage(err) }); |     if (false) {\n      setFieldError({ field, msg: shopsErrorMessage(err) });
+ * @mutate src/components/shops/ShopItemEditor.tsx |     if (field && document.getElementById(`item-${field}`)) {\n      setFieldError({ field, msg: shopsErrorMessage(err) }); |     if (false) {\n      setFieldError({ field, msg: shopsErrorMessage(err) });
  * @mutate src/components/shops/ShopItemEditor.tsx |     enabled: !!id && (status === "rejected" \|\| status === "draft"), |     enabled: !!id && status === "rejected",
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (merged.kindChanged) setTicked([]); |     if (false) setTicked([]);
  * @mutate src/components/shops/ShopDailyCap.tsx |   const clearing = shown.trim() === "" && cap.data != null; |   const clearing = false;
@@ -295,7 +295,7 @@ describe("ShopItemsReviewCard (admin)", () => {
     item_id: "it1", shop_id: "s1", shop_name: "Bayou Bakes", owner_id: "u2", kind: "made", subtype: "candles",
     title: "Fig candle", description: "Soy wax.", price_cents: 1800, submitted_at: "2026-10-17 10:00:00.123456+00",
     ai_checked_at: null, ai_flag_reason: null, text_flag_reason: null, approved_items: 0, photo_paths: [],
-    owner_last_rejected_at: null, owner_last_rejection_note: null, is_seed: false,
+    owner_last_rejected_at: null, owner_last_rejection_note: null, is_seed: false, hold_reason: null,
   };
 
   it("an item held by the 30-day hold shows the owner's last rejection and its reason", async () => {
@@ -430,7 +430,7 @@ describe("ShopItemEditor", () => {
     expect(screen.queryByLabelText("Days you need to make it")).toBeNull();
   });
 
-  // @mutate src/components/shops/ShopItemEditor.tsx |       toast.success("Stock and ready time saved.");\n      refresh();\n    },\n    onError: errorUnderFieldOrToast, |       toast.success("Stock and ready time saved.");\n      refresh();\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
+  // @mutate src/components/shops/ShopItemEditor.tsx |       toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");\n      refresh();\n    },\n    onError: errorUnderFieldOrToast, |       toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");\n      refresh();\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
   it("S041: a refused stock count from 'Save stock and ready time' shows under the stock box, not as a toast", async () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", stock_count: 3 })} onCreated={() => {}} onDone={() => {}} />);
     const stock = screen.getByLabelText("How many are ready");

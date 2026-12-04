@@ -12,7 +12,7 @@
  * planted out, "the giver may NOT open a payout account" FAILs). This guard pins the newest definitions
  * and the screens that carry it.
  *
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
@@ -52,7 +52,8 @@ describe("the Declutter Free section", () => {
     // 11-10 (20261110223800, reserved notice): restated with the reserved notice naming its deadline; the free claim is kept (asserted below).
     // 11-11 (20261112004748, F356 follow-up): restated with the buyer named in the seller's notices; the free claim is kept.
     // 11-11 (20261112023602, b1f): restated again so the reserved notice says who accepted; the free claim is kept.
-    expect(newestFunction("declutter_take_item").file).toContain("20261112023602_declutter_reserved_notice_says_who_accepted.sql");
+    // 12-03 (20261203173255, fix queue 1203 Q1-05 DEC-124): restated with the buyer told the fee-included price; the free claim is kept.
+    expect(newestFunction("declutter_take_item").file).toContain("20261203173255_declutter_checkout_offer_fixes.sql");
     // declutter_checkout_free: restated by #26 (20261028204431, its notice line), #37 (20261028223036, its seller link)
     // and the ways the giver ticked (20261028235247_declutter_handover_choices.sql: handover_not_offered).
     // Then D-NEW14 porch places (20261030164712: porch_place_needed and the frozen place, insertion only).
@@ -82,13 +83,17 @@ describe("the Declutter Free section", () => {
     // Q2259 lost sweep (20261103203204): verbatim plus ship_lost in v_seller_fault (the free-claim branch unchanged).
     // Q2106 S3b step 5 (20261105052751): verbatim plus the gift-share wrap of the buyer's refund notice.
     // Q?giftclose (20261118002340): verbatim plus a gift-only order (no payment intent, gift_cents > 0) counted as paid.
-    expect(newestFunction("declutter_close_paid_order").file).toContain("20261118002340_declutter_gift_only_close_and_refund.sql");
+    // Fix queue 12-03 Q1-06 (20261203175522, DEC-381): verbatim plus, in the free branch, the 30-day pause and its notice
+    // on a missed free pickup; the strike rules below are unchanged.
+    expect(newestFunction("declutter_close_paid_order").file).toContain("20261203175522_declutter_porch_no_show_and_free_pause.sql");
     // declutter_buy_now: owner 11-07 (20261107174801, ONE Stripe page) restated it with only its lock call changed (no
     // saved card needed); the free-item refusal below still reads that newest definition.
     expect(newestFunction("declutter_buy_now").file).toContain("20261107174801_declutter_buy_now_one_page.sql");
     const names = ["declutter_free_rules",
       "payout_setup_hire_allowed"];
-    for (const n of names) expect(newestFunction(n).file, n).toContain(FILE);
+    // payout_setup_hire_allowed: DEC-273 (20261203154639) restated it verbatim plus a manager's share; its free line
+    // (read below) is unchanged.
+    for (const n of names) expect(newestFunction(n).file, n).toContain(n === "payout_setup_hire_allowed" ? "20261203154639" : FILE);
     // declutter_update_draft: Q2390 p38 (20261103224137) restated it verbatim with its not-found as PT404 only.
     expect(newestFunction("declutter_update_draft").file).toContain("20261103224137");
     expect(names.length).toBeGreaterThan(1);
@@ -138,7 +143,8 @@ describe("the Declutter Free section", () => {
     expect(itemPriceLabel(4050)).toBe("$40.50");
     const view = read("src/components/declutter/DeclutterItemView.tsx");
     expect(view).toContain("(free ? <FreeClaimPanel item={it} /> : <OfferPanel item={it} userId={user.id} askSignal={offerAsk} footer={deliveredLine} />)");
-    expect(view).toContain("{!free && user && <PriceHint");
+    // DEC-057 (Q4-17): the buyer looking at the item they bought sees no price hint either.
+    expect(view).toContain("{!free && user && !boughtByMe && <PriceHint");
     const cart = read("src/components/declutter/DeclutterTradeViews.tsx");
     expect(cart).toContain("const allFree = lines.every((l) => l.price_cents === 0);");
     expect(cart).toContain("{allFree ? ( <FreeCheckoutForSeller");

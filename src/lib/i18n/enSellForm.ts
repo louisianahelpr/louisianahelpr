@@ -194,6 +194,8 @@ export const enSellForm = {
   // Audit 12-1 #35: the sell form's buyer preview card.
   "sf.buyersSee": "What buyers see",
   "sf.buyersSeeFree": "Free",
+  // FTU-1248: the address problem on a free listing (sellForm formProblemWords).
+  "sf.fp.addressFree": "Add the pickup address. Only the person you give it to sees it.",
 } as const;
 
 addEnglish(enSellForm);

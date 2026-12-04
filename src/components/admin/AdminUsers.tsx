@@ -354,7 +354,7 @@ const AdminUsers = () => {
 
       {/* Search — panelled as the view's filter block, so the page reads
           header → filters → list like every other admin view. */}
-      <AdminCard title="Find a User" contentClassName="flex flex-col gap-3">
+      <AdminCard title="Find a user" contentClassName="flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row gap-2">
         {/* A magnifier and a placeholder. It had neither — just an aria-label —
             so it rendered as a bare empty pill with no indication of what it

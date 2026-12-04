@@ -78,7 +78,7 @@ export function shareListing(it: Pick<ShareableListing, "id" | "title" | "curren
  * share dialog for the item's link in a new tab. A blocked pop-up copies the link instead, so the tap always does
  * something.
  */
-function shareListingToFacebook(it: ShareItem, surface: ShareSurface): void {
+export function shareListingToFacebook(it: ShareItem, surface: ShareSurface): void {
   const url = listingLink(it.id);
   if (shareToFacebookPath(readShareEnv(isNativePlatform)) === "native") {
     trackShareClick("native", surface);
@@ -99,7 +99,8 @@ function shareListingToFacebook(it: ShareItem, surface: ShareSurface): void {
  * two boxes that both talked about Facebook groups; now the heading, the caller's `lead` line, the buttons and the post
  * share one card.
  */
-export function ShareListingRow({ item, surface = "item", lead }: { item: ShareItem; surface?: ShareSurface; lead?: ReactNode }) {
+/** `facebook` false: the caller already shows Share to Facebook as its main button (ListedWhatNext, FTU-0851). */
+export function ShareListingRow({ item, surface = "item", lead, facebook = true }: { item: ShareItem; surface?: ShareSurface; lead?: ReactNode; facebook?: boolean }) {
   const { t: tr } = useLanguage();
   const post = groupPostText(item, listingLink(item.id));
   const copyPost = async () => {
@@ -118,10 +119,12 @@ export function ShareListingRow({ item, surface = "item", lead }: { item: ShareI
       </p>
       {lead ? <p className="text-ds-13 text-muted-foreground" data-share-lead="">{lead}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => shareListingToFacebook(item, surface)}>
-          <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
-          {tr("decl.share.facebook")}
-        </Button>
+        {facebook && (
+          <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => shareListingToFacebook(item, surface)}>
+            <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
+            {tr("decl.share.facebook")}
+          </Button>
+        )}
         <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void copyListingLink(item, surface)}>
           <Link2 className="mr-1.5 h-4 w-4" aria-hidden />
           {tr("decl.share.copy")}

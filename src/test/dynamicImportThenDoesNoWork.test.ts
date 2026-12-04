@@ -160,6 +160,7 @@ describe("no read runs inside Vite's dynamic-import wrapper", () => {
       "src/hooks/useNotifyWhenWorkLands.ts": 1, // Q2705 pass 3 (/jobs first screen): the job-match preference is already saved; only the OS push ask is skipped while the stale-chunk reload runs, and the next tap asks (same as useWebPush)
       "src/lib/appSignIns.ts": 1, // app sign-ins (11-20): a best-effort record; an empty client module skips this one, and the next launch or resume records it again
       "src/lib/quotes/api.ts": 1, // owner 11-20: the poster-ID sheet opener on identity_required_to_offer; the refusal's words are still thrown, only the sheet waits for the stale-chunk reload
+      "src/pages/info/GiftGuides.tsx": 1, // FTU-0911: LazyThemeRow's `if (!mod) {` is its loading stand-in, not a drop: useLazyPart waits an empty module on untilReload() and a failed load is its own branch (the menu line), so nothing is lost
       "src/pages/info/HelpCenter.tsx": 1, // front door 11-30: the Spanish help answers; an empty module leaves them in English (the words around them stay Spanish) while loadModule's reload takes over
       "src/pages/info/support/useSpanishHelpSections.ts": 1, // walk 12-1 #160: the Support page's Spanish help suggestions; an empty module leaves them in English, the form is unaffected, loadModule's reload takes over
       "src/lib/cppRouting.ts": 1, // boot-bytes 11-15: PPO attribution from a PPO link, best-effort like recordPpoAttribution's own storage write; loadModule's reload takes over

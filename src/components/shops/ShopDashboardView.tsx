@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchMyShopId } from "@/lib/shops/api";
+import { fetchMyShopId, fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
 import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import {
   acceptOrder,
@@ -37,7 +37,7 @@ import {
   type ShopOrder,
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { ShopsNotice } from "./shopsUi";
+import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import CancelPolicyPicker from "./ShopCancelPolicyPicker";
@@ -60,6 +60,7 @@ const SHOP_GROUP_KEY = { answer: "shb.dash.needsYou", make: "shb.dash.toMake", e
 import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import ShopSetupCard from "./ShopSetupCard";
 
 /**
  * A seller's order card title (Area 07 M3): the buyer's first name and the first item, "Ann · 2 × Pecan pralines",
@@ -98,7 +99,14 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const [accepting, setAccepting] = useState<ShopOrder | null>(null);
   const [declining, setDeclining] = useState<ShopOrder | null>(null);
   const [reason, setReason] = useState("");
-  const myId = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
+  // SHO-004 (L91): with Shops switched off, ShopsGate lets a shop with an open order in; shops_my_shop_id refuses then,
+  // so its id comes from its own shops row, and only the orders show (products, settings and requests need Shops on).
+  const paused = useShopsPaused();
+  const myId = useQuery({
+    queryKey: paused ? ["shops", "mine", "paused", user?.id ?? null] : ["shops", "mine"],
+    queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
+    enabled: !paused || !!user?.id,
+  });
   const orders = useQuery({
     // S028: its own key; the badge read seeds the shared one with shorter rows (see shopDashboardOrdersKey).
     queryKey: shopDashboardOrdersKey(user?.id ?? null),
@@ -119,7 +127,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const show = (g: ShopGroup) => status === null || status === g;
   // S2-017 (Shops audit 2): new custom requests need an answer (they end after 7 days), so they count in "Waiting for
   // your answer" and show at the top. Same query key as ShopCustomRequestsList: one fetch.
-  const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests });
+  const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused });
   const newRequests = (requests.data ?? []).filter((r) => r.role === "shop" && r.status === "requested").length;
   const Frame = embedded ? EmbeddedFrame : AppPage;
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
@@ -195,14 +203,18 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     <Frame title={t("shb.tab.shop")} backTo={`/shops/${myId.data}`}>
       {/* Area 07 M13 (design audit 11-18: 1440 was a stretched phone column): from lg the orders take the left column
           and Products + Shop settings sit beside them; below lg it is the one column, orders first. */}
-      <div className="space-y-6 pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-8 lg:space-y-0" data-testid="shop-dashboard-columns">
+      <div className={paused ? "space-y-6 pb-6" : "space-y-6 pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-8 lg:space-y-0"} data-testid="shop-dashboard-columns">
       <div className="min-w-0 space-y-6">
-        {header?.(myId.data)}
+        {/* SHO-004: "Shops is paused for now" while the switch is off and this shop still has an open order. */}
+        <ShopsPausedNotice />
+        {/* SHO-038 (deep audit 12-03): the owner's setup steps, pickup address first, until each is done. */}
+        {!paused && <ShopSetupCard shopId={myId.data} />}
+        {!paused && header?.(myId.data)}
         {/* Area 07 M5: the settings sat under every order with no way to them from the top; one link jumps there
             (from lg they are already in view in the side column). */}
-        <InlineTextButton onClick={toSettings} className="btn-press inline-flex min-h-11 items-center gap-1.5 text-ds-13 font-semibold text-primary no-underline lg:hidden" data-testid="shop-settings-jump">
+        {!paused && <InlineTextButton onClick={toSettings} className="btn-press inline-flex min-h-11 items-center gap-1.5 text-ds-13 font-semibold text-primary no-underline lg:hidden" data-testid="shop-settings-jump">
           <Settings className="h-4 w-4" aria-hidden /> {t("shb.dash.toSettings")}
-        </InlineTextButton>
+        </InlineTextButton>}
         {embedded && !orders.isError && (
           <StatusBoxes
             boxes={[
@@ -226,7 +238,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         {show("answer") && (
           <section className="space-y-2" aria-labelledby="shop-group-answer">
             <ShopSectionHead {...head("answer", waiting.length + newRequests)} />
-            <ShopCustomRequestsList side="shop" />
+            {!paused && <ShopCustomRequestsList side="shop" />}
             {orders.isError ? (
               <ErrorState variant="inline" title={t("shb.dash.loadOrdersFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
             ) : waiting.length === 0 ? (
@@ -248,16 +260,23 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                       >
                         {t("shb.dash.decline")}
                       </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="btn-grad-primary"
-                        disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
-                        onClick={() => setAccepting(o)}
-                      >
-                        {t("shb.dash.accept")}
-                      </Button>
+                      {/* SHO-004 review: shops_accept_order needs Shops on (require_feature), so while it is paused
+                          Accept could only fail; Decline still works. */}
+                      {!paused && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="btn-grad-primary"
+                          disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
+                          onClick={() => setAccepting(o)}
+                        >
+                          {t("shb.dash.accept")}
+                        </Button>
+                      )}
                     </div>
+                    {paused && (
+                      <p className="text-ds-13 text-muted-foreground" data-testid="shop-paused-held-order">{t("shb.paused.heldOrder")}</p>
+                    )}
                   </ShopOrderCard>
                 ))}
               </ul>
@@ -293,7 +312,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           </section>
         )}
       </div>
-      <div className="min-w-0 space-y-6">
+      {!paused && <div className="min-w-0 space-y-6">
         {/* Area 07 M8: the shop's products on its dashboard, not only at the bottom of Edit my shop. */}
         <ShopDashboardProducts shopId={myId.data} />
         {/* Area 07 M5: every setting under one "Shop settings" head, one radio-card look and one save line. */}
@@ -313,7 +332,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           <CustomOrdersPicker shopId={myId.data} />
           {footer}
         </section>
-      </div>
+      </div>}
       </div>
       <BrandConfirmDialog
         open={!!accepting}

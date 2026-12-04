@@ -10,6 +10,8 @@
 // is the service role. This function is that writer for the claim step.
 //
 // Body: { claim_token: string }
+//    or { action: "resend", gift_id: string } (FTU-0680): the DONOR re-sends the claim email of a gift nobody has
+//    claimed yet, at most once an hour. Same token, same address; nothing about the gift changes.
 //
 // Idempotent: a second click by the same user returns success, not an error.
 // Security: a leaked token can't be claimed by a stranger — if the gift names
@@ -21,6 +23,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { sessionIdMode, stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused } from "../_shared/stripeMode.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
+import { sendGiftCardEmail } from "../_shared/giftCardEmail.ts";
+import { memberDisplayName } from "../_shared/memberDisplayName.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +70,60 @@ serve(async (req) => {
     if (unconfirmedEmail) return unconfirmedEmail;
 
     const body = await req.json().catch(() => ({}));
+
+    // FTU-0680: the sender's own way to recover a lost claim email (it used to be an ops alert and a manual resend).
+    if (body?.action === "resend") {
+      const giftId = typeof body?.gift_id === "string" ? body.gift_id.trim() : "";
+      if (!giftId) return json(400, { error: "This gift is missing its id." });
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        (Deno.env.get("SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) ?? "",
+      );
+      const { data: g, error: gErr } = await admin
+        .from("gift_cards")
+        .select("id, donor_id, recipient_id, recipient_email, amount, status, payment_status, message, claim_token, expires_at, occasion, design_id")
+        .eq("id", giftId)
+        .maybeSingle();
+      if (gErr) {
+        console.error("[claim-gift-card] resend read failed:", gErr);
+        return json(500, { error: "Couldn't look up this gift. Please try again." });
+      }
+      // Only the donor, and only a live, paid gift nobody has claimed: anything else has no email to resend.
+      if (!g || g.donor_id !== user.id) return json(404, { error: "We couldn't find that gift." });
+      if (g.recipient_id) return json(409, { error: "This gift was already claimed." });
+      if (g.status !== "sent" || g.payment_status !== "paid" || !g.claim_token || !g.recipient_email) {
+        return json(409, { error: "This gift can't be sent again." });
+      }
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { data: recent, error: recentErr } = await admin
+        .from("email_send_log")
+        .select("id")
+        .eq("template_name", "gift-card")
+        .eq("recipient_email", g.recipient_email)
+        .gte("created_at", hourAgo)
+        .limit(1);
+      if (recentErr) {
+        console.error("[claim-gift-card] resend rate check failed:", recentErr);
+        return json(500, { error: "Couldn't send it right now. Please try again." });
+      }
+      if ((recent?.length ?? 0) > 0) {
+        return json(429, { error: "We sent it in the last hour. You can send it again after that." });
+      }
+      const { data: donor } = await admin.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
+      const sent = await sendGiftCardEmail(admin, {
+        recipientEmail: g.recipient_email,
+        donorName: memberDisplayName((donor as { full_name?: string | null } | null)?.full_name, "Someone"),
+        amountCents: Math.round(Number(g.amount) * 100),
+        message: g.message,
+        claimToken: g.claim_token,
+        expiresAt: g.expires_at,
+        occasion: g.occasion,
+        designId: g.design_id,
+      });
+      if (!sent) return json(500, { error: "Couldn't send it right now. Please try again." });
+      return json(200, { ok: true, resent: true });
+    }
+
     const claimToken = typeof body?.claim_token === "string" ? body.claim_token.trim() : "";
     if (!claimToken) return json(400, { error: "This claim link is missing its code." });
 

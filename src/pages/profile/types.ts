@@ -45,7 +45,8 @@ export const TAB_TITLES: Record<Exclude<Tab, "landing">, string> = {
   subscription: "Membership",
   support: "Help",
   notifications: "Notifications",
-  warnings: "Warnings and strikes",
+  // Fix queue 1203 V-319: a calm name for a new member; the page itself still explains warnings and strikes.
+  warnings: "Account standing",
   credentials: "Licenses & insurance",
   saved_helpers: "Saved Helprs",
   // Q2275 (board 91): You › Settings › Alerts › Saved searches.

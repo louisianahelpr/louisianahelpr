@@ -19,6 +19,11 @@ export type ReportedShop = {
   status: string;
   shop_hidden: boolean;
   is_seed: boolean;
+  /** Social pages (20261203192627): the shop's links (the reported shop's, for an item or a chat message too); null
+   * when not set. Missing from an older server. Admins can't read the shops table, so this is the only way in. */
+  instagram_url?: string | null;
+  facebook_url?: string | null;
+  tiktok_url?: string | null;
 };
 
 type AdminCopy = NonNullable<Awaited<ReturnType<typeof loadAdminRpcErrorCopy>>>;
@@ -58,4 +63,14 @@ export async function hideReportedShop(shopId: string, reason: string, reportId:
   // The shop is hidden either way; a report that didn't resolve stays in the queue for the next look.
   unwrapMutation(await supabase.from("reports").update({ status: "resolved" }).eq("id", reportId).select("id"),
     { action: "close this report", context: { reportId } });
+}
+
+/**
+ * Social pages (20261203192627): take one of a shop's links off, or all of them, with the admin's reason. The server
+ * keeps a shop_link_removals row per link and tells the owner the reason. The report stays open: a link is a small
+ * fix, and the admin may still hide the shop. Returns how many links came off.
+ */
+export async function clearShopLinks(shopId: string, kind: "instagram" | "facebook" | "tiktok" | "all", reason: string): Promise<number> {
+  const res = await supabase.rpc("shops_admin_clear_links", { p_shop_id: shopId, p_kind: kind, p_reason: reason });
+  return ((await adminRpc(res, (a, e) => a.rpcErrorMessage("shops_admin_clear_links", e))) ?? 0) as number;
 }

@@ -30,7 +30,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/hooks/useFeature", () => ({ useFeatureStatus: (key: string) => ({ on: key === "declutter", settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => undefined }));
 vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: async () => new Set<string>() }));
 vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
@@ -40,7 +40,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const rows = (table: string) => {
     let filter = "";
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "in", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "neq", "in", "order", "limit", "eq"]) b[m] = () => b;
     b.or = (f: string) => { filter = f; return b; };
     b.then = (res: (v: unknown) => unknown) => {
       // The title-only read names no description column (searchOrFilter with title three times).

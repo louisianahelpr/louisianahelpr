@@ -9,8 +9,6 @@ import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { helperTakeHomeDollars, isSettledForDisplay } from "@/lib/helperEarnings";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { jobStartTimeLabel } from "@/lib/jobDate";
-import { inProgressBadgeTarget } from "@/components/dashboard/DashboardInProgressBadge";
-import { bucketPostedJob } from "@/components/job-card/activityFilters";
 import { exportJobRowToCalendar } from "@/lib/calendarExport";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import type { ReadableJobRow } from "@/lib/jobColumns";
@@ -22,48 +20,12 @@ import { jobDayLabel } from "@/lib/jobDateWindow";
 type Job = ReadableJobRow;
 
 /**
- * Where a schedule row goes when you tap it.
- *
- * The list is a MIX: some rows are jobs this user POSTED, some are jobs they
- * were ASSIGNED, and the two live on different screens — so one destination
- * can't serve both.
- *
- * Neither half invents a status→route table. The assigned half delegates to
- * {@link inProgressBadgeTarget}, the app's single router for "the helper's
- * live job", so the calendar and the dashboard pill land in the same place
- * for the same job. The posted half has no such router, so it reuses the
- * other existing primitive — `bucketPostedJob`, the same classifier My Posts
- * uses to build its own filter chips — which guarantees the filter we hand
- * the URL is one the page actually accepts.
- *
- * The one place the badge router doesn't reach: it only models a LIVE job
- * (in progress vs. upcoming), because that's all the dashboard pill ever
- * shows. The calendar also lists settled jobs — picking a past date is the
- * whole point of a calendar — and sending a completed job to the active list
- * would land the user on a screen their job isn't on. So terminal statuses
- * are mapped to the My Jobs filter key that actually holds them (each one
- * verified against `filteredAppliedApps` in `components/job-card/activityFilters`),
- * and everything still-running goes through the shared router untouched.
+ * Where a schedule row goes when you tap it: the job's own page (FTU-0650).
+ * It used to open a filtered My Posts / My Jobs list, so you had to find the
+ * same job again in a list.
  */
-const TERMINAL_ASSIGNED_FILTER: Record<string, string> = {
-  completed: "completed",
-  cancelled: "not_selected",
-  disputed: "disputed",
-  revision_requested: "revision",
-};
-
-function scheduleRowTarget(job: Job, isPosted: boolean): { to: string; destination: string } {
-  if (isPosted) {
-    return {
-      to: `/posts?filter=${bucketPostedJob(job)}`,
-      destination: "open this job in My Posts",
-    };
-  }
-  const settled = TERMINAL_ASSIGNED_FILTER[job.status];
-  if (settled) {
-    return { to: `/jobs?filter=${settled}`, destination: "open this job in My Jobs" };
-  }
-  return inProgressBadgeTarget(job);
+function scheduleRowTarget(job: Job): string {
+  return `/jobs/${job.id}`;
 }
 
 /**
@@ -125,7 +87,7 @@ export const ScheduleCard = ({
 }) => {
   const navigate = useNavigate();
   const firstPayoutFee = useFirstPayoutFeeDollars();
-  const { to, destination } = scheduleRowTarget(job, isPosted);
+  const to = scheduleRowTarget(job);
   // ONE rule for "when" (src/lib/jobDate.ts): a clock time, the word
   // "Flexible" only when the poster ticked `is_flexible_schedule`, else null
   // and the chip below does not render.
@@ -189,7 +151,7 @@ export const ScheduleCard = ({
              in the same words, plus where the tap goes — without it a screen
              reader would read title, money, place, date, time, status and role
              as one undifferentiated run. */
-          aria-label={`${job.title} — ${isPosted ? "you posted this" : "you're helping"}, ${jobStatusLabel(job.status).toLowerCase()}. Tap to ${destination}.`}
+          aria-label={`${job.title} — ${isPosted ? "you posted this" : "you're helping"}, ${jobStatusLabel(job.status).toLowerCase()}. Opens this job.`}
           className="peer absolute inset-0 w-full h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[hsl(var(--ring))]"
         />
         {/* `pt-6` clears the category tab JobCardShell paints over the top-left

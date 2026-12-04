@@ -25,7 +25,7 @@ import { offerBucket, tradeBucket } from "@/lib/declutter/buyingBucket";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 const offer = (offer_id: string, status: string, awaiting: "buyer" | "seller" = "seller") => ({
   offer_id, item_id: `i-${offer_id}`, item_title: `Item ${offer_id}`, my_side: "buyer", amount_cents: 600, awaiting, status,
   respond_by: new Date(Date.now() + 47 * 3_600_000).toISOString(), counter_count: 0, current_price_cents: 1000, floor_price_cents: null, updated_at: "2026-11-10",

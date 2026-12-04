@@ -11,7 +11,7 @@
  * @mutate src/pages/home/homeDashboard/comingUp.ts |     if (o.status !== "accepted" \|\| !/^\d{4}-\d{2}-\d{2}$/.test(o.ready_date ?? "")) return null; |     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.ready_date ?? "")) return null;
  * @mutate src/pages/home/homeDashboard/comingUp.ts |   return rows.filter((r) => r.at >= from).sort((x, y) => x.at - y.at); |   return rows.filter((r) => r.at >= from);
  * @mutate src/pages/home/homeDashboard/comingUp.ts |   for (const o of i.shopOrders) { const r = shopRow(o, "shop"); if (r) rows.push(r); } |   void shopRow;
- * @mutate src/pages/home/homeDashboard/comingUp.ts |   if (days > 1 && days < 7) return day.toLocaleDateString(locale(), { weekday: "short" }); |   if (days > 1 && days < 8) return day.toLocaleDateString("en-US", { weekday: "short" });
+ * @mutate src/pages/home/homeDashboard/comingUp.ts |   return day.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" }); |   return day.toLocaleDateString("en-US", days < 8 ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" });
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       cart: (declutterOn ? cart.data : undefined) ?? [], |       cart: [],
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
@@ -59,8 +59,9 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
     const hook = blankComments(readFileSync(resolve(__dirname, "../pages/home/homeDashboard/useHomeSummary.ts"), "utf8"));
     expect(hook).toMatch(/cart: \(declutterOn \? cart\.data : undefined\) \?\? \[\]/);
     expect(hook).toMatch(/bookings: bookings\.data \?\? \[\]/);
-    expect(hook).toMatch(/myOrders: \(shopsOn \? orders\.data : undefined\) \?\? \[\]/);
-    expect(hook).toMatch(/shopOrders: \(shopsOn \? shopOrders\.data : undefined\) \?\? \[\]/);
+    // SHO-004 (L91): the shop order reads feed Coming up whatever the Shops switch says (an open order still finishes).
+    expect(hook).toMatch(/myOrders: orders\.data \?\? \[\]/);
+    expect(hook).toMatch(/shopOrders: shopOrders\.data \?\? \[\]/);
   });
 
   it("a booked Declutter pickup shows for the buyer and the seller, with the slot's own day and time", () => {
@@ -115,8 +116,8 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
       shopOrders: [order({ id: "fill", buyer_id: "b", seller_id: "me", ready_date: "2026-10-24" })],
     }, NOW);
     expect(rows.map((r) => [r.id, r.role, r.title, r.day, r.time, r.to])).toEqual([
-      ["o-mine", "ordered", "Pick up Pecan pralines", "Thu", null, "/shops/orders"],
-      ["s-fill", "shop", "Get Pecan pralines ready", "Sat", null, "/shops/dashboard"],
+      ["o-mine", "ordered", "Pick up Pecan pralines", "Thu, Oct 22", null, "/shops/orders"],
+      ["s-fill", "shop", "Get Pecan pralines ready", "Sat, Oct 24", null, "/shops/dashboard"],
     ]);
   });
 
@@ -133,7 +134,7 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
     expect(rows[2].to).toBe("/jobs/sat");
   });
 
-  it("the day reads as boards 7 and 11 do: Today, Tomorrow, the weekday this week, then the date", () => {
+  it("the day reads as boards 7 and 11 do: Today, Tomorrow, then the date (V-080: never a bare weekday)", () => {
     const at = (d: number, mo = 9) => ({ order_id: `o${mo}-${d}`, slot_start: new Date(2026, mo, d, 18).toISOString(), slot_end: null, porch_mode: null, porch_until: null });
     const days = [20, 21, 26, 27].map((d) => at(d)).concat([at(1, 10)]);
     const rows = deriveComingUp({
@@ -141,7 +142,7 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
       cart: days.map((b, n) => line({ line_id: `l${n}`, order_id: b.order_id })),
       bookings: days,
     }, NOW);
-    expect(rows.map((r) => `${r.day} ${r.time}`)).toEqual(["Today 6:00 PM", "Tomorrow 6:00 PM", "Mon 6:00 PM", "Tue, Oct 27 6:00 PM", "Sun, Nov 1 6:00 PM"]);
+    expect(rows.map((r) => `${r.day} ${r.time}`)).toEqual(["Today 6:00 PM", "Tomorrow 6:00 PM", "Mon, Oct 26 6:00 PM", "Tue, Oct 27 6:00 PM", "Sun, Nov 1 6:00 PM"]);
   });
 
   it("the Helpr's side of a job: an accepted application on a hired job", () => {

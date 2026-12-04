@@ -4,8 +4,11 @@
  * to that item's row in the order sheet (scrolls to it, focuses its first live control). The owner's own page and a
  * paused shop show none, and neither does the signed-out public page (no order sheet there).
  *
- * @mutate src/components/shops/ShopView.tsx | <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={!s.mine && !s.paused} />} | <ShopItemsList shopId={s.id} reportable={!s.mine} />}
- * @mutate src/components/shops/ShopItemsList.tsx | onOrder={orderable ? goToOrderRow : undefined} | onOrder={undefined}
+ * @mutate src/components/shops/ShopView.tsx | <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />} | <ShopItemsList shopId={s.id} reportable={!s.mine} />}
+ * SHO-154 (12-03): the card's "Order" now opens the item sheet (it starts at 1), shows only on items the order can
+ * hold, and a download's card reads "Buy" (src/test/fixQueue1203/q1-02.test.tsx mounts it). goToOrderRow stays for
+ * a direct jump to an item's row.
+ * @mutate src/components/shops/ShopItemsList.tsx | onOrder={orderable && sharesOrder ? setOpenId : undefined} | onOrder={undefined}
  * @mutate src/components/shops/ShopOrderSheet.tsx |  data-order-item={i.id}> | >
  */
 import { describe, expect, it, vi } from "vitest";
@@ -27,7 +30,7 @@ const item = (id: string) => ({
 const src = (f: string) => blankComments(readFileSync(resolve(__dirname, f), "utf8"));
 
 describe("S026: an item card's Order goes to that item's row in the order sheet", () => {
-  it("each card has an Order button that scrolls to and focuses the item's order row", () => {
+  it("goToOrderRow scrolls to and focuses the item's order row", () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     render(
@@ -51,8 +54,10 @@ describe("S026: an item card's Order goes to that item's row in the order sheet"
   });
 
   it("is wired only on a visitor's view of an open shop, to rows the order sheet marks", () => {
-    expect(src("ShopView.tsx")).toMatch(/<ShopItemsList shopId=\{s\.id\} reportable=\{!s\.mine\} orderable=\{!s\.mine && !s\.paused\} \/>/);
-    expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable \? goToOrderRow : undefined\}/);
+    // SHO-038: and only while the shop can take orders (it has a pickup address).
+    expect(src("ShopView.tsx")).toMatch(/<ShopItemsList shopId=\{s\.id\} reportable=\{!s\.mine\} orderable=\{canOrder\} \/>/);
+    expect(src("ShopView.tsx")).toMatch(/const canOrder = !s\.mine && !s\.paused && !ordersOff;/);
+    expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable && sharesOrder \? setOpenId : undefined\}/);
     expect(src("ShopOrderSheet.tsx")).toMatch(/data-order-item=\{i\.id\}/);
     expect(src("ShopOrderOptions.tsx")).toMatch(/data-order-item=\{item\.id\}/);
     expect(src("PublicShopView.tsx")).not.toMatch(/onOrder|orderable/);

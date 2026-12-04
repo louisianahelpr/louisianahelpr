@@ -15,7 +15,7 @@ import { seriesLaterVisitsCharged, seriesVisitsSuffix } from "@/lib/seriesMoneyC
  */
 export function CheckoutBudgetLine({
   budgetNum, totalWithTax, hasGift, giftAppliedAmount, isUrgent, urgentFeeNum, onboardingFeeAmount, visitCount = 1, crewSize = 1,
-  taxable = false,
+  taxable = false, visitTotal,
 }: {
   budgetNum: number;
   totalWithTax: number;
@@ -30,6 +30,8 @@ export function CheckoutBudgetLine({
   crewSize?: number;
   /** The category's labor carries Louisiana sales tax (hasTaxableLine): later visits are charged it too. */
   taxable?: boolean;
+  /** JOB-506: one visit's total in dollars (budget, fee and tax). $300 and up is paid by hand, visit by visit. */
+  visitTotal?: number;
 }) {
   const series = visitCount > 1;
   const crew = crewSize > 1;
@@ -48,7 +50,7 @@ export function CheckoutBudgetLine({
           {hasGift ? ` · $${formatPriceExact(giftAppliedAmount)} gift applied` : ""}
         </p>
         <p className="text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {`The total is for the first visit; ${seriesLaterVisitsCharged(taxable)}.`}
+          {`The total is for the first visit; ${seriesLaterVisitsCharged(taxable, visitTotal ?? budgetNum)}.`}
         </p>
         {crewLine}
       </>

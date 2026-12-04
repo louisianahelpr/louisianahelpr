@@ -177,7 +177,7 @@ describe("Schedule card — Add to calendar sits in the meta row, no extra row",
 
   it("the whole card still navigates through one labelled button", async () => {
     renderTab([job({ id: "a" })]);
-    const nav = screen.getByRole("button", { name: /Mow the front lawn — you posted this, open\. Tap to open this job in My Posts\./ });
+    const nav = screen.getByRole("button", { name: /Mow the front lawn — you posted this, open\. Opens this job\./ });
     const body = screen.getByTestId("schedule-card-body");
     // The navigation button is the body's preceding sibling, stretched over it.
     expect(nav.nextElementSibling).toBe(body);

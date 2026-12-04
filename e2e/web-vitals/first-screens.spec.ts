@@ -148,11 +148,12 @@ interface Screen { path: string; signedIn: boolean }
  * "/posts: landed on /jobs" and "/admin: landed on /home" measured another page under the entry's name). The landed
  * check below proves each destination on every run, so a stale row here fails at once.
  *  - /posts: PostsPage forwards to the Jobs section's Posted tab (Q2205, the old Posts screen retired).
- *  - /admin: AdminRoute sends a non-admin to /home; the poster is not an admin, and /home is already measured.
+ *  - /admin: not measured (null). AdminRoute shows a non-admin the Not found page in place (FTU-1140, fix queue 12-03), and
+ *    the poster is not an admin, so there is no admin first screen to measure here.
  */
-const LANDS_ON: Record<string, string> = {
+const LANDS_ON: Record<string, string | null> = {
   "/posts": "/jobs?tab=posted",
-  "/admin": "/home",
+  "/admin": null,
 };
 
 /** The path a screen must land on: its URL without the query. */
@@ -168,7 +169,9 @@ function firstScreens(): Screen[] {
   // data); `[^":]` skips it. The item page's speed is measured on a live item by cwv-lab (Q2708's done-when).
   for (const m of block.matchAll(/^ {2}"(\/[^":]*)": \{\n\s*guest: \[([^\]]*)\]/gm)) {
     entries.push(m[1]);
-    const path = LANDS_ON[m[1]] ?? m[1];
+    const landsOn = LANDS_ON[m[1]];
+    if (landsOn === null) continue;
+    const path = landsOn ?? m[1];
     // A destination that is itself a first screen is measured once.
     if (out.some((s) => s.path === path)) continue;
     // Signed in when the guest list only starts the sign-in gate; a page there (inline, or a shared loader such as

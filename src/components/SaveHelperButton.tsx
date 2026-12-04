@@ -133,9 +133,12 @@ const SaveHelperButton = ({
         // grew 8px while the saved status loaded and shrank back when it
         // landed (CLS 0.039 on /user/:id at 375).
         className={`${variant === "icon" ? "h-10 w-10 shrink-0 " : ""}${className}`}
-        aria-label="Loading saved status"
+        aria-label="Save Helpr"
+        // V-186: while the saved status loads, the heart shows disabled. A spinner here read as a page stuck loading.
+        data-save-helper-loading=""
       >
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <Heart className={`w-4 h-4 text-muted-foreground${variant === "full" ? " mr-1.5" : ""}`} aria-hidden />
+        {variant === "full" ? "Save Helpr" : null}
       </Button>
     );
   }

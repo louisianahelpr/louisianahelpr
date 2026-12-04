@@ -7,8 +7,15 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
+import { newestFunction } from "./helpers/parityReaders";
 
-const SQL = readFileSync("supabase/migrations/20261112224850_shops_custom_request_reopen.sql", "utf8");
+// The newest migration that creates the reopen trigger (20261112224850 today), found by content: the request sender
+// it also defined was restated later (SHO-153/SHO-322, 20261203154755), so S2-021 reads that function's newest copy.
+const SQL = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"))
+  .filter((sql) => sql.includes("CREATE TRIGGER trg_shop_orders_custom_request_reopen")).pop() ?? "";
+const SENDER = newestFunction("shops_send_custom_request").body;
 
 describe("S2-020 a request reopens when its held order closes uncharged", () => {
   it("only an order leaving 'held' for an uncharged close, only its own accepted request", () => {
@@ -24,7 +31,7 @@ describe("S2-020 a request reopens when its held order closes uncharged", () => 
 
 describe("S2-021 the shop's new-request notice names the day to answer by", () => {
   it("7 days out, or the wanted date when sooner", () => {
-    expect(SQL).toContain("Send a price or decline it by %s.");
-    expect(SQL).toContain("to_char(LEAST(p_wanted_date, v_today + 7), 'FMMonth FMDD')");
+    expect(SENDER).toContain("Send a price or decline it by %s.");
+    expect(SENDER).toContain("to_char(LEAST(p_wanted_date, v_today + 7), 'FMMonth FMDD')");
   });
 });

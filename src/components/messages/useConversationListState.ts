@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { coerceInboxView, defaultInboxTab } from "@/lib/inboxDefault";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { hapticLight } from "@/lib/haptics";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useSearchOnOwnLine } from "@/components/messages/useSearchOnOwnLine";
@@ -444,7 +446,7 @@ export function useConversationListState({
     const key = convoKey(c);
     const already = selectedKeys.has(key);
     if (!already && selectedKeys.size >= MAX_SELECT) {
-      toast(`You can select up to ${MAX_SELECT} conversations.`);
+      toast(t("msg.selectCap", { n: MAX_SELECT }));
       return;
     }
     hapticLight();

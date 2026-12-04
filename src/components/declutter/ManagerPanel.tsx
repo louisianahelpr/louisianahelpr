@@ -27,13 +27,32 @@ import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { ManagerActForSeller } from "./ManagerActForSeller";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import UserAvatar from "@/components/UserAvatar";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 import {
   MANAGER_PART_LABELS, answerManageOffer, endManaging, fetchManagedOverview, grantParts, offerToManage, searchMembers,
   setManagerParts, shareWords, splitOf, splitWords, useMyManagerGrants, useOrderManagerShares,
   type ManagerGrant, type ManagerPart, type ManagerParts, type MemberHit, type ShareType,
 } from "@/lib/declutter/managerMode";
 
-const PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
+/**
+ * FTU-1179 / DEC-516 (fix queue 12-03): the parts a new grant can offer. Prices and Pickups have no screen for the
+ * manager yet (only respond_offer, answer_question and submit_for_approval are wired, in ManagerActForSeller), so a
+ * new offer does not ask for them. The server's parts are unchanged, so:
+ * - every summary lists EVERY part a grant holds (ALL_PARTS), and "Change parts" draws a box for an older grant's
+ *   Prices or Pickups so the seller can see it and take it away (FTU-1179 review);
+ * - "list" is labelled with what the APP lets the manager do today: send the seller's drafts to her for an OK
+ *   (FTU-1179 second review). The manager has no screen yet to write, edit, pause or take down a listing, so the
+ *   label promises none of that, on her side or the manager's.
+ */
+const OFFERED_PARTS: ManagerPart[] = ["list", "offers", "messages"];
+const ALL_PARTS: ManagerPart[] = ["list", "prices", "offers", "messages", "pickups"];
+const partLabel = (p: ManagerPart) => (p === "list" ? t("dsl.mgr.partSendDrafts") : MANAGER_PART_LABELS[p]);
+const managerPartLabel = (p: ManagerPart, seller: string) =>
+  (p === "list" ? t("dsl.mgr.partSendDraftsForManager", { seller }) : MANAGER_PART_LABELS[p]);
+const heldParts = (g: ManagerGrant) => ALL_PARTS.filter((p) => g[`can_${p}` as const]);
 const NO_PARTS: ManagerParts = { list: false, prices: false, offers: false, messages: false, pickups: false };
 /** The preview's example sale. */
 const EXAMPLE_CENTS = 4000;
@@ -45,14 +64,16 @@ function firstName(full: string): string {
   return full.trim().split(/\s+/)[0] || full;
 }
 
-function PartsPicker({ id, value, onChange }: { id: string; value: ManagerParts; onChange: (p: ManagerParts) => void }) {
+function PartsPicker({ id, value, onChange, parts = OFFERED_PARTS }: {
+  id: string; value: ManagerParts; onChange: (p: ManagerParts) => void; parts?: ManagerPart[];
+}) {
   return (
     <fieldset className="space-y-1" data-manager-parts={id}>
       <legend className="text-ds-13 font-medium">What they handle</legend>
-      {PARTS.map((p) => (
+      {parts.map((p) => (
         <label key={p} className="flex min-h-11 items-center gap-3 text-ds-15">
           <Checkbox checked={value[p]} onCheckedChange={(c) => onChange({ ...value, [p]: c === true })} />
-          {MANAGER_PART_LABELS[p]}
+          {partLabel(p)}
         </label>
       ))}
     </fieldset>
@@ -68,6 +89,7 @@ function GrantSetup() {
   const [parts, setParts] = useState<ManagerParts>({ ...NO_PARTS, list: true, messages: true });
   const [type, setType] = useState<ShareType>("percent");
   const [value, setValue] = useState("20");
+  const [confirming, setConfirming] = useState(false);
   const hits = useQuery({
     queryKey: ["declutter-manager-member-search", query.trim()],
     queryFn: () => searchMembers(query),
@@ -77,12 +99,12 @@ function GrantSetup() {
   const num = Number(value);
   const shareValue = type === "percent" ? Math.round(num) : Math.round(num * 100);
   const valueOk = Number.isFinite(num) && num > 0 && (type === "percent" ? shareValue >= 1 && shareValue <= 100 : shareValue >= 1);
-  const anyPart = PARTS.some((p) => parts[p]);
+  const anyPart = OFFERED_PARTS.some((p) => parts[p]);
   const name = picked ? firstName(picked.full_name) : "them";
   const split = splitOf(EXAMPLE_CENTS, { type, value: valueOk ? shareValue : 0 });
   const send = useMutation({
     mutationFn: () => offerToManage(picked!.user_id, type, shareValue, parts),
-    onSuccess: () => { toast(`Asked ${name}.`); setOpen(false); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
+    onSuccess: () => { toast(`Asked ${name}.`); setConfirming(false); setOpen(false); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't send that. Try again.")),
   });
 
@@ -92,7 +114,7 @@ function GrantSetup() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-[12rem] flex-1">
             <h2 className="text-base font-semibold">Let a friend sell for you</h2>
-            <p className="text-ds-13 text-muted-foreground">Someone you trust lists and answers for you, and keeps a share of each sale.</p>
+            <p className="text-ds-13 text-muted-foreground">{t("dsl.mgr.promoLine")}</p>
           </div>
           {/* Walk 3 DS3-7: an outlined sm button, so it never outweighs the empty card's "Sell an item" (sm) above it. */}
           <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" onClick={() => setOpen(true)}>Ask someone</Button>
@@ -105,9 +127,11 @@ function GrantSetup() {
     <section className={card} aria-labelledby="manager-setup-title" data-manager-setup="open">
       <h2 id="manager-setup-title" className="text-base font-semibold">Let a friend sell for you</h2>
       <NextStep className="mt-1" value={{ who: "you", text: picked ? "Choose what they handle and their share" : "Pick who helps you" }} />
-      <form className="mt-3 space-y-4" onSubmit={(e) => { e.preventDefault(); if (picked && anyPart && valueOk) send.mutate(); }}>
+      <form className="mt-3 space-y-4" onSubmit={(e) => { e.preventDefault(); if (picked && anyPart && valueOk) setConfirming(true); }}>
         {picked ? (
           <div className="flex items-center gap-3" data-manager-picked={picked.user_id}>
+            {/* DEC-524: the photo the search already returns, so two members with one name can be told apart. */}
+            <UserAvatar userId={picked.user_id} src={picked.avatar_url} name={picked.full_name} pixelSize={40} className="h-10 w-10 shrink-0" aria-hidden data-manager-picked-photo="" />
             <p className="flex-1 text-ds-15 font-medium">{formatName(picked.full_name, "A member")}</p>
             <Button type="button" variant="outline" className="rounded-full" onClick={() => setPicked(null)}>Change</Button>
           </div>
@@ -120,7 +144,8 @@ function GrantSetup() {
               <ul className="mt-2 divide-y divide-border rounded-xl border border-border" aria-label="Members">
                 {hits.data.map((m) => (
                   <li key={m.user_id}>
-                    <Button type="button" variant="ghost" className="w-full justify-start px-3 text-left text-ds-15 font-normal" onClick={() => setPicked(m)} data-member-hit={m.user_id}>
+                    <Button type="button" variant="ghost" className="w-full justify-start gap-3 px-3 text-left text-ds-15 font-normal" onClick={() => setPicked(m)} data-member-hit={m.user_id}>
+                      <UserAvatar userId={m.user_id} src={m.avatar_url} name={m.full_name} pixelSize={32} className="h-8 w-8 shrink-0" aria-hidden data-member-hit-photo="" />
                       {formatName(m.full_name, "A member")}
                     </Button>
                   </li>
@@ -155,6 +180,15 @@ function GrantSetup() {
           <Button type="submit" className="rounded-full" disabled={!picked || !anyPart || !valueOk || send.isPending}>Send offer</Button>
         </div>
       </form>
+      {/* DEC-524: one more look, with the photo, before a member gets the power to answer and sell for her. */}
+      <ConfirmSheet open={confirming && !!picked} pending={send.isPending} onConfirm={() => send.mutate()} onClose={() => setConfirming(false)}
+        title={t("dsl.mgr.confirmTitle", { name: formatName(picked?.full_name, "A member") })}
+        confirmLabel={t("dsl.mgr.confirmSend")} cancelLabel={t("dsl.mgr.confirmBack")} testId="manager-confirm">
+        <span className="flex items-center gap-3" data-manager-confirm-who={picked?.user_id}>
+          {picked && <UserAvatar userId={picked.user_id} src={picked.avatar_url} name={picked.full_name} pixelSize={56} className="h-14 w-14 shrink-0" aria-hidden data-manager-confirm-photo="" />}
+          <span>{t("dsl.mgr.confirmBody", { parts: OFFERED_PARTS.filter((p) => parts[p]).map(partLabel).join(", ") })}</span>
+        </span>
+      </ConfirmSheet>
     </section>
   );
 }
@@ -176,21 +210,23 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
     onSuccess: () => { toast(g.status === "offered" ? "Offer taken back." : `${name} can't manage your Declutter now.`); refresh(); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't do that. Try again.")),
   });
-  const on = PARTS.filter((p) => g[`can_${p}` as const]).map((p) => MANAGER_PART_LABELS[p]);
+  const on = heldParts(g).map(partLabel);
+  // An older grant's Prices or Pickups gets a box too, so it can be seen and unticked.
+  const boxes = ALL_PARTS.filter((p) => OFFERED_PARTS.includes(p) || g[`can_${p}` as const]);
   const offered = g.status === "offered";
   return (
     <section className={card} aria-labelledby="managed-by-title" data-manager-managed-by={g.status}>
       <h2 id="managed-by-title" className="text-base font-semibold">{offered ? `Asked ${name} to help` : `Managed by ${name}`}</h2>
       <NextStep className="mt-1" value={offered
         ? { who: "them", text: `Waiting on ${name} to accept` }
-        : { who: "info", text: `${name} drafts; you approve before anything posts` }} />
+        : { who: "info", text: t("dsl.mgr.approveFirst", { name }) }} />
       <p className="mt-2 text-ds-14 text-muted-foreground">{shareWords(g)} · {on.join(", ")}</p>
       {editing ? (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-          <PartsPicker id="change" value={parts} onChange={setParts} />
+          <PartsPicker id="change" value={parts} onChange={setParts} parts={boxes} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" className="rounded-full" onClick={() => { setParts(grantParts(g)); setEditing(false); }}>Cancel</Button>
-            <Button type="submit" className="rounded-full" disabled={!PARTS.some((p) => parts[p]) || save.isPending}>Save</Button>
+            <Button type="submit" className="rounded-full" disabled={!boxes.some((p) => parts[p]) || save.isPending}>Save</Button>
           </div>
         </form>
       ) : (
@@ -213,7 +249,7 @@ function OfferCard({ g }: { g: ManagerGrant }) {
     onSuccess: (r) => { toast(r === "active" ? `You're managing for ${g.seller_first_name}.` : "Declined."); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't answer that. Try again.")),
   });
-  const on = PARTS.filter((p) => g[`can_${p}` as const]).map((p) => MANAGER_PART_LABELS[p]);
+  const on = heldParts(g).map((p) => managerPartLabel(p, g.seller_first_name));
   return (
     <section className={card} aria-labelledby={`offer-${g.id}`} data-manager-offer={g.id}>
       <h2 id={`offer-${g.id}`} className="text-base font-semibold">{g.seller_first_name} asked you to help sell</h2>
@@ -230,10 +266,14 @@ function OfferCard({ g }: { g: ManagerGrant }) {
 
 /** "Set up payouts to get your share", shown to an active manager until their own payout account is ready. */
 function ManagerPayoutPrompt() {
-  const paused = usePayoutSetupBlock() === "paused";
+  const block = usePayoutSetupBlock();
   const { payoutPrompt } = useStripeConnectStatus();
   if (payoutPrompt.kind !== "setup") return null;
-  if (paused) return <PayoutSetupPausedNotice />;
+  if (block === "paused") return <PayoutSetupPausedNotice />;
+  // DEC-273: only once the server says money is owed to them (a share recorded; payout_setup_hire_allowed counts
+  // manager shares from 20261203154639), the same rule SellerPayoutPrompt uses. Before that, setup would be refused,
+  // and the needs_hire notice's "once you're hired" words are wrong for a manager, so nothing shows.
+  if (block === "needs_hire") return null;
   return (
     <div className="mt-3 rounded-2xl bg-muted/50 p-3" data-manager-payout-prompt="">
       <NextStep value={{ who: "you", text: "Set up payouts to get your share" }} />

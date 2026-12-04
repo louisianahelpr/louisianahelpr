@@ -1,4 +1,11 @@
+import { useEffect, useState } from "react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
+import { hardReloadBypassCache } from "@/lib/chunkReload";
+import { useLanguage } from "@/lib/i18n/language";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+
+/** FTU-1626: after this long on "Loading…", offer a way out of the reload loop. */
+export const CHUNK_RECOVERING_ESCAPE_MS = 8000;
 
 /**
  * The quiet "reloading" state every error boundary shows while a stale-chunk
@@ -9,7 +16,25 @@ import { ICON_STROKE_PX } from "@/lib/iconWeight";
  * Inline SVG, not lucide-react: ErrorBoundary and RouteErrorBoundary are
  * statically imported and must not pull the lucide chunk onto the entry.
  */
-export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean }) => (
+export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean }) => {
+  const { t } = useLanguage();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSlow(true), CHUNK_RECOVERING_ESCAPE_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+  const reloadNow = (
+    // The shared text button (OWN-SHARED; dependency-free, so the statically imported boundaries stay light). Its
+    // own overlay is the 44px tap target; decoration-current keeps the underline showing at rest.
+    <InlineTextButton
+      onClick={() => void hardReloadBypassCache()}
+      className="px-2 font-sans text-ds-14 font-semibold decoration-current underline-offset-2"
+      style={{ color: "hsl(var(--ink-deep))" }}
+    >
+      {t("chunk.reloadNow")}
+    </InlineTextButton>
+  );
+  return (
   <div
     className={
       compact
@@ -42,5 +67,12 @@ export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean })
     <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
       Loading…
     </p>
+    {slow && !compact && (
+      <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {t("chunk.stillLoading")}
+      </p>
+    )}
+    {slow && reloadNow}
   </div>
-);
+  );
+};

@@ -26,6 +26,7 @@ const state = vi.hoisted(() => ({
   addressFails: false,
   errors: [] as string[],
   outAt: {} as Record<string, string | null>,
+  times: {} as Record<string, { pickup_slot_start: string; pickup_slot_end: string }>,
 }));
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: (m: string) => state.errors.push(m) }) }));
@@ -37,6 +38,11 @@ vi.mock("@/lib/declutter/handover", () => ({
     if (state.addressFails) throw new Error("nope");
     return { pickup_address: `${id} Main St`, pickup_lat: 30, pickup_lng: -91 };
   },
+}));
+// DEC-178: the porch window is the order row's (the order card's read); no row unless a test sets one.
+vi.mock("@/lib/declutter/orderPickupTimes", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/orderPickupTimes")>()),
+  fetchOrderPickupTimes: async (ids: string[]) => ids.filter((id) => state.times[id]).map((id) => ({ id, book_by: null, ...state.times[id] })),
 }));
 vi.mock("@/lib/declutter/meetup", () => ({
   fetchOrderMeetup: async () => ({ spot_name: "Central Library", spot_address: "7711 Goodwood Blvd", spot_lat: 30.44, spot_lng: -91.1 }),
@@ -67,6 +73,7 @@ beforeEach(() => {
   state.addressFails = false;
   state.errors = [];
   state.outAt = {};
+  state.times = {};
 });
 
 describe("which orders are today's pickups", () => {
@@ -150,7 +157,7 @@ describe("the pickup-day card", () => {
   });
 
   it("a whole-day porch pickup says so", () => {
-    show([order("p", "porch")], [booked("p", { pickup_day: ymdToday() })]);
+    show([order("p", "porch")], [booked("p", { pickup_day: ymdToday(), porch_mode: "all_day" })]);
     expect(screen.getByText("Today, any time")).toBeInTheDocument();
   });
 

@@ -85,7 +85,7 @@ describe("Go online for deliveries", () => {
   it("online: says until when and within how far, and the switch turns it off", async () => {
     state.status = { online_until: inHours(2), radius_miles: 10 };
     show(<GoOnlineCard userId="u1" where={null} />);
-    expect(await screen.findByText(/Online until .*New deliveries within 10 mi are sent to you\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Online until .*New deliveries within 10 mi are sent to you as a notification\./)).toBeInTheDocument();
     const sw = screen.getByRole("switch", { name: "Online for deliveries" });
     expect(sw).toHaveAttribute("aria-checked", "true");
     fireEvent.click(sw);

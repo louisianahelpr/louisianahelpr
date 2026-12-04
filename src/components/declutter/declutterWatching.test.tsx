@@ -6,7 +6,7 @@
  * A3-98 (audit 7, 11-01): one word, "Save", for keeping something for later in both sections (Jobs' "Save job").
  * @mutate src/components/declutter/DeclutterWatching.tsx | <h2 className="text-base font-semibold">Saved</h2> | <h2 className="text-base font-semibold">Watching</h2>
  * @mutate src/components/declutter/DeclutterWatching.tsx | aria-label="Saved" data-watching="" | aria-label="Watching" data-watching=""
- * @mutate src/components/declutter/declutterLightActions.ts | Find it under Buying, in Saved. | Find it under Buying, in Watching.
+ * @mutate src/lib/i18n/enDeclBrowse.ts | Find it under Buying › Saved. | Find it under Buying › Watching.
  * @mutate src/components/declutter/DeclutterItemCard.tsx | : t("decl.card.save", { title: displayTitle(item.title) })} | : `Watch ${displayTitle(item.title)}`}
  * @mutate src/components/declutter/DeclutterItemView.tsx | : t("decl.item.save")} | : "Watch this item"}
  * @mutate src/components/declutter/DeclutterWatching.tsx |   if (item.status === "reserved") return "On hold for another buyer"; |   if (item.status === "reserved") return "No longer for sale";
@@ -93,11 +93,11 @@ describe("Watching under Buying (SS-5)", () => {
   it("the toast says where the item went and opens Buying", () => {
     const go = vi.fn();
     toastWatching(go);
-    expect(state.toasts[0][0]).toBe("Saved. Find it under Buying, in Saved.");
+    expect(state.toasts[0][0]).toBe("Saved. Find it under Buying › Saved. The seller may send you a lower price.");
     const opts = state.toasts[0][1] as { action: { label: string; onClick: () => void } };
     expect(opts.action.label).toBe("See it");
     opts.action.onClick();
-    expect(go).toHaveBeenCalledWith("/declutter?tab=buying");
+    expect(go).toHaveBeenCalledWith("/declutter?tab=buying#declutter-saved");
   });
 
   it("Buying shows the list, and a heart turned ON (item page and Browse) shows the toast", () => {

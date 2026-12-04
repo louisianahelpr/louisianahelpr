@@ -86,7 +86,7 @@ export class StripeModeRefused extends Error {
 
 /** What the person is told, per refusal. Written for people, never a bare error. */
 const REFUSAL_COPY: Record<StripeModeRefusalReason, string> = {
-  mixed_parties: "This job pairs a test account with a real account, so no money can move on it.",
+  mixed_parties: "This pairs a test account with a real account, so no money can move.",
   test_key_missing: "Payments are unavailable for this account right now. No money was moved.",
   test_key_not_test: "Payments are unavailable for this account right now. No money was moved.",
   lookup_failed: "Payments are unavailable for this account right now. No money was moved.",

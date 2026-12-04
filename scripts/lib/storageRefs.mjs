@@ -50,6 +50,7 @@ export const STORAGE_REFERENCE_COLUMNS = [
   // Declutter slice 4 (20261015042253): porch and problem photos, in the PRIVATE declutter-handover bucket (20261017055502), paths under <uid>/declutter/<handover|problem>/<order>/.
   { table: "declutter_handovers", column: "set_out_photo_path", array: false, bucket: "declutter-handover", writer: "declutter_porch_photo RPC, seller's set-out photo (src/lib/declutter/handover.ts uploads it; path)" },
   { table: "declutter_handovers", column: "picked_up_photo_path", array: false, bucket: "declutter-handover", writer: "declutter_porch_photo RPC, buyer's picked-up photo (src/lib/declutter/handover.ts uploads it; path)" },
+  { table: "declutter_handovers", column: "missed_set_out_photo_path", array: false, bucket: "declutter-handover", writer: "declutter_report_no_show (DEC-155): the porch photo from a missed pickup, kept as evidence (path)" },
   { table: "declutter_order_talk_messages", column: "photo_path", array: false, bucket: "declutter-handover", writer: "declutter_send_order_message RPC (F389, 20261112060000), a photo in the order chat (src/components/declutter/OrderTalkPhotoParts.tsx uploads it; path <uid>/declutter/talk/<talk>/<file>)" },
   { table: "shop_handovers", column: "ready_photo_path", array: false, bucket: "shop-handover", writer: "shops_mark_ready RPC, the shop's ready photo (src/lib/shops/handover.ts uploads it; path <uid>/shops/handover/<order>/<file>)" },
   { table: "shop_handovers", column: "problem_photo_path", array: false, bucket: "helpr-tasks", writer: "shop_helpr_answer_no_show RPC (20261107035259), the Helpr's proof photo copied onto the problem row; helpr_task_photo_ok checks it is the Helpr's own task folder (path <uid>/task/<task>/<file>); admins read it through shops_admin_queue" },
@@ -86,6 +87,10 @@ export const STORAGE_REFERENCE_COLUMNS = [
  * object, each with the reason. Two-way with types.ts in the test.
  */
 export const NOT_STORAGE_COLUMNS = {
+  "shops.instagram_url": "Shops social pages (20261203192627): the canonical https://www.instagram.com/<handle> link the owner saved (shop_link_normalize), not an object in our storage",
+  "shops.facebook_url": "Shops social pages (20261203192627): the canonical https://www.facebook.com/... link the owner saved (shop_link_normalize), not an object in our storage",
+  "shops.tiktok_url": "Shops social pages (20261203192627): the canonical https://www.tiktok.com/@<handle> link the owner saved (shop_link_normalize), not an object in our storage",
+  "shop_link_removals.url": "Shops social pages (20261203192627): the social page link an admin took off a shop, kept for the audit record, not an object in our storage",
   "wish_link_requests.url": "Santa wish links (20261121221514): the public https product link a member pasted (wish_link_url_ok checks it), not an object in our storage",
   "wish_link_requests.affiliate_url": "Santa wish links (20261121221514): the https store link an admin fills in for a queued request, not an object in our storage",
   "wish_link_requests.page_image": "Wish list link page details (20261122034304): the https photo link a shop's product page names (og:image), read by the admin-only wish-link-pages function and shown to admins only, not an object in our storage",

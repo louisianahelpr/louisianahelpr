@@ -57,7 +57,7 @@ import { CHUNK_RELOAD_MAX_ATTEMPTS, CHUNK_RELOAD_SCHEDULE_MS } from "../../src/l
 
 const GUARD_KEY = "helpr_chunk_reload_at";
 const COUNT_KEY = "helpr_chunk_reload_count";
-const HONEST = /This page hit a problem\.|You're offline\./;
+const HONEST = /We couldn’t load this page\.|You're offline\./;
 const FORBIDDEN = /Update ready|newer version/i;
 
 interface RouteCase {

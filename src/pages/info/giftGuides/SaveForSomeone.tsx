@@ -269,6 +269,7 @@ export const SAVE_FOR_CSS = `
 .gg-mylists-budget{margin:2px 0 0;font-size:12.5px;color:var(--gg-muted)}
 .gg-mylists-items{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .gg-mylists-items li{display:flex;align-items:center;gap:8px;min-width:0}
+.gg-mylists-out{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
 .gg-mylists-items .gg-photo,.gg-mylists-items .gg-thumb,.gg-mylists-noimg{width:40px;height:40px;flex:none}
 .gg-mylists-name{flex:1;min-width:0;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gg-mylists-price{flex:none;font-size:13px;font-weight:600}

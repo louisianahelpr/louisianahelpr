@@ -18,10 +18,10 @@
  * old code: 5 FAIL; measured 2026-10-18).
  */
 // @mutate supabase/migrations/20261018210400_shops_pickup_address.sql | REVOKE ALL ON TABLE public.shop_pickup_addresses FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.shop_pickup_addresses TO authenticated;
-// @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND o.status = 'accepted'\n | \n
-// @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND public.shop_local_today() <= o.ready_date + 7\n | \n
-// @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND NOT public.is_caller_banned())); | ));
-// @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
+// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND o.status = 'accepted'\n | \n
+// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND public.shop_local_today() <= o.ready_date + 7\n | \n
+// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT public.is_caller_banned())); | ));
+// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql |   PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN | IF public.is_caller_banned() THEN
 // @mutate supabase/migrations/20261018210400_shops_pickup_address.sql |   BEFORE INSERT ON public.shop_orders\n | BEFORE INSERT ON public.shop_order_lines\n
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^(70[013-8]\|71[0-4])[0-9]{2}$' THEN |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^7[01][0-9]{3}$' THEN
@@ -60,6 +60,8 @@ describe("Shops pickup address stays private (20261018210400)", () => {
     // Shops audit 11-08 #2 (20261108195900): only a buyer who picks up at the shop, never for work at the buyer's place.
     expect(b).toMatch(/AND\s+\(o\.fulfillment\s*=\s*'pickup'\s+OR\s+\(o\.fulfillment\s*=\s*'helpr_delivers'\s+AND\s+o\.helpr_unfilled_at\s+IS\s+NOT\s+NULL\)\)\s+AND\s+NOT\s+EXISTS\s+\(SELECT\s+1\s+FROM\s+public\.shop_order_lines\s+l\s+WHERE\s+l\.order_id\s*=\s*o\.id\s+AND\s+l\.at_buyer\)/i);
     expect(b).not.toMatch(/handed_over/i);
+    // SHO-068 (20261203154334): a download's buyer never reads it (a download is 'accepted' at payment).
+    expect(b).toMatch(/AND\s+o\.status\s*=\s*'accepted'[^;]*?AND\s+NOT\s+o\.is_digital\s/i);
     // The address must be the order's seller's own (authz review 2026-10-18, note 4).
     expect(b).toMatch(/a\.owner_id\s*=\s*o\.seller_id/i);
     // Every buyer test in the body carries the status test (no second, bare buyer branch).
@@ -87,7 +89,13 @@ describe("Shops pickup address stays private (20261018210400)", () => {
         "shops_set_helpr_delivery", "shop_set_order_helpr_delivery", "shop_delivery_open_task", "shop_helpr_delivery_quote",
         // Q2146 (20261110205854): the service-only stamp when Stripe refuses the address for tax, and the owner's own
         // "was it refused" read (a timestamp only, never the address or Stripe's words).
-        "shops_mark_pickup_address_refused", "shops_clear_pickup_address_refused", "shops_my_pickup_address_problem"], name).toContain(name);
+        "shops_mark_pickup_address_refused", "shops_clear_pickup_address_refused", "shops_my_pickup_address_problem",
+        // SHO-322 (20261203154755): service-only yes/no "does this shop have a pickup address and an open day" for
+        // custom orders; it returns a boolean, never the address.
+        "shop_takes_custom",
+        // SHO-038 (20261203182427, moved into a helper by 20261204072422): service-only yes/no "does this shop have a
+        // pickup address" (the order trigger's own rule) that shops_get_shop calls for takes_orders; a boolean, never the address.
+        "shop_takes_orders"], name).toContain(name);
     }
   });
 

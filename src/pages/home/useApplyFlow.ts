@@ -25,6 +25,8 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 import type { ApplyVars, ApplySnapshot, DashboardContextSlice } from "./dashboardTypes";
 import type { ApplyTimeSuggestion } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
 import { userFacingError } from "@/lib/userFacingError";
+import { safeStorage } from "@/lib/safeStorage";
+import { pitchDraftKey } from "@/components/dashboard/applyConfirmDialog/applyConfirmDialogHelpers";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isNetworkFailure } from "@/lib/networkFailure";
 import { APPLICATION_ATTACHMENT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
@@ -341,6 +343,9 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     },
     onSuccess: async (_data, vars) => {
       outcomeUnknownJobIds.current.delete(vars.jobId);
+      // JOB-144 (12-03): the note's draft goes only once the apply has landed; a refusal leaves it for the reopen.
+      const draftKey = pitchDraftKey(vars.helperId, vars.jobId);
+      if (draftKey) safeStorage.removeItem(draftKey);
       // The apply LANDED, so this id is now a server fact, not a guess: write
       // it into the context set the list, the header count and the map all
       // read (viewerFeedExclusions.ts). Without this the only copy was the

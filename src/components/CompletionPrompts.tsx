@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +37,9 @@ import { insertReviewWithTags } from "@/lib/reviewTags";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { usePosterTipState } from "@/hooks/usePosterTipState";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 
 // NpsPrompt is mounted as the final step in the post-completion sequence —
 // after review/tip/share. It self-gates on eligibility (2nd qualifying job
@@ -67,10 +70,25 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   // UX-7: the prompt now opens for the Helpr too (review the poster after the
   // "Mark done" that finished the job). A Helpr never tips the poster, and a
   // poster who already tipped is not asked again: both go review → share.
-  const offerTip = !isHelper && !alreadyTipped;
+  // JOB-363 (audit 12-03): a poster whose automatic tip covers this job, or who already tipped (any source, read from
+  // their own tips rows), is never asked to tip by hand: a second tip was a second, final charge. The automatic tip is
+  // said in one line instead. Null while the read answers: the tip step waits for it (a failed read answers 'ask').
+  const { t } = useLanguage();
+  const tipState = usePosterTipState(jobId, revieweeId, !isHelper && !alreadyTipped);
+  const offerTip = !isHelper && !alreadyTipped && tipState?.state === "ask";
+  const tipDecided = isHelper || alreadyTipped || tipState !== null;
+  const autoTipSaid = useRef(false);
   useEffect(() => {
-    if (step === "tip" && (!offerTip || takesTips === false)) setStep("share");
-  }, [step, takesTips, offerTip]);
+    if (step !== "tip" || !tipDecided) return;
+    if (tipState?.state === "auto" && !autoTipSaid.current) {
+      autoTipSaid.current = true;
+      const name = revieweeName.trim().split(/\s+/)[0] || revieweeName;
+      toast(tipState.autoDollars != null
+        ? t("jw.autoTip.amount", { amount: `$${formatPriceExact(tipState.autoDollars)}`, name })
+        : t("jw.autoTip.noAmount", { name }));
+    }
+    if (!offerTip || takesTips === false) setStep("share");
+  }, [step, takesTips, offerTip, tipDecided, tipState, revieweeName, t]);
 
   // "More work nearby" — only useful when the viewer is the helper.
   // Fetches up to 3 open jobs in the same category once the share step opens.
@@ -317,6 +335,12 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     }
   };
 
+  // FTU-0094: one stable onClose. ActivityDialogs passes a new inline onDone on every render, so onDone is read
+  // through a ref; closeNps never changes and NpsPrompt does not re-check eligibility or re-log nps_prompt_shown.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const closeNps = useCallback(() => { setStep(null); onDoneRef.current(); }, []);
+
   if (!step) return null;
 
   return (
@@ -357,7 +381,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       {/* Tip Prompt (board 180) — close advances to share step (peak
           emotional moment for a referral ask). Skipping the tip still hits
           the share step. */}
-      <Dialog open={step === "tip" && offerTip && takesTips !== false} onOpenChange={() => setStep("share")}>
+      <Dialog open={step === "tip" && tipDecided && offerTip && takesTips !== false} onOpenChange={() => setStep("share")}>
         <DialogContent
           stepped>
           <DialogHero moment title={`Add a tip for ${firstName}?`} />
@@ -456,7 +480,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           Either way the dialog stack closes correctly. */}
       {step === "nps" && (
         <Suspense fallback={null}>
-          <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
+          <NpsPrompt userId={userId} onClose={closeNps} />
         </Suspense>
       )}
       {checkoutPage.sheet}

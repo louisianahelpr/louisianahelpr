@@ -49,7 +49,7 @@ const pressIfPresent = async (page: Page, name: RegExp) => {
  * fails, which is what made these eight visible in the first place.
  */
 const recoverAdminGate = async (page: Page, budgetMs = 30_000) => {
-  const denied = page.getByText(/couldn't verify your access/i).first();
+  const denied = page.getByText(/couldn't verify your access|couldn[’']t open this page/i).first();
   // `role="status"` is what both loading gates wear: AdminRoute's own
   // HelprSpinner while the role is still in flight, and RouteSuspenseFallback
   // while the lazy admin chunk loads. Returning while either is up would be
@@ -433,7 +433,7 @@ export const FORMS: FormSpec[] = [
   { name: "complete-profile", url: "/complete-profile", as: "incomplete", covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"] },
   { name: "profile-edit", url: "/profile?tab=profile", as: "helper", covers: ["src/components/profile/ProfileEditForm.tsx", "src/components/profile/profileEditForm/PhotoNameSection.tsx"] },
   { name: "profile-support", url: "/profile?tab=support", as: "helper", covers: ["src/components/profile/SupportInline.tsx"] },
-  { name: "gift-card", url: "/profile?tab=gift_card", as: "poster", covers: ["src/pages/profile/GiftCard.tsx"] },
+  { name: "gift-card", url: "/profile?tab=gift_card", as: "poster", covers: ["src/pages/profile/GiftCard.tsx", "src/pages/profile/giftCards/GiftNoteField.tsx"] },
   {
     // Auto-tip opens switched off, and the amount and cap fields only exist
     // while it is on (board 182: a switch, then pills 10% 15% 20% $5 flat
@@ -987,6 +987,8 @@ export const GAPS: Record<string, string> = {
   // once the switch reaches testers.
   "src/components/shops/ShopPickupAddressSection.tsx": "behind the 'shops' switch (testers only); field rules pinned by src/test/pglite/shopsPickupAddress.pglite.mjs (length, Louisiana ZIP, blank line 2) and src/components/shops/shopPickupAddressScreens.test.tsx; FORMS sweep owed once on for testers",
   "src/components/shops/ShopEditView.tsx": "behind the 'shops' switch (off); field rules pinned by src/test/pglite/shopsProfiles.pglite.mjs; FORMS sweep owed once on for testers",
+  // Social pages (owner 12-03, slice L2): the Instagram/Facebook/TikTok boxes inside the same Edit my shop form.
+  "src/components/shops/ShopSocialPagesFields.tsx": "behind the 'shops' switch (testers only), inside ShopEditView; each link (200 max) is checked by normalizeShopLink on the client and refused by shops_set_my_links on the server, as pinned by src/test/pglite/shopsSocialPages.pglite.mjs; FORMS sweep owed once on for testers",
   // Shops slice 2 (2026-10-16): items, behind the same switch (off). The server refuses each field (fixed kind/type
   // list, title 3-80, description <= 2000, price $1-$1,000, lead time 0-60, stock 0-9999, daily limit 1-200,
   // contact-leak trigger on title/description) as pinned by src/test/pglite/shopsItems.pglite.mjs.

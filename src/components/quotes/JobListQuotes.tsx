@@ -54,12 +54,15 @@ function Section({ title, focus, className = "", children }: { title: string; fo
   );
 }
 
-function PosterRequests({ focus, className }: { focus: boolean; className?: string }) {
+function PosterRequests({ focus, className, postedEmpty = false }: { focus: boolean; className?: string; postedEmpty?: boolean }) {
   const q = useQuery({ queryKey: ["quotes", "my-requests"], queryFn: fetchMyQuoteRequests });
   if (q.isPending) return focus ? <p role="status" className={`mb-4 ${className ?? ""} text-sm text-muted-foreground`}>Loading your quote requests…</p> : null;
   if (q.isError) return <Section title="Your quote requests" focus={focus} className={className}><ErrorState variant="inline" onRetry={() => void q.refetch()} /></Section>;
   if (q.data.length === 0) {
     if (!focus) return null;
+    // V-132 (audit 12-03): with nothing posted either, the page's one empty state says both (ActivityEmptyState);
+    // a second empty box above it, 400px apart, read as something that failed to load.
+    if (postedEmpty) return null;
     return (
       <Section title="Your quote requests" focus={focus} className={className}>
         <QuotesNotice title="You haven't asked for quotes yet">
@@ -100,6 +103,6 @@ function SentQuotes({ focus, className }: { focus: boolean; className?: string }
   );
 }
 
-export function JobListQuotes({ tab, focus, className }: { tab: "posted" | "applied"; focus: boolean; className?: string }) {
-  return tab === "posted" ? <PosterRequests focus={focus} className={className} /> : <SentQuotes focus={focus} className={className} />;
+export function JobListQuotes({ tab, focus, className, postedEmpty = false }: { tab: "posted" | "applied"; focus: boolean; className?: string; postedEmpty?: boolean }) {
+  return tab === "posted" ? <PosterRequests focus={focus} className={className} postedEmpty={postedEmpty} /> : <SentQuotes focus={focus} className={className} />;
 }

@@ -202,7 +202,7 @@ describe("a REFUSED password says why", () => {
     await typeAndSubmit(GOOD);
     const inline = document.getElementById("reset-password-error");
     expect(inline).toBeTruthy();
-    expect(inline!.textContent).not.toMatch(/sign you in/i);
+    expect(inline!.textContent).not.toMatch(/(sign|log) you in/i);
     expect(inline!.textContent).toMatch(/12 characters/);
   });
 

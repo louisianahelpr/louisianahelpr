@@ -65,7 +65,9 @@ export function PushDeviceHint() {
         <p>{wordInLang("np.push.body", "Hear about messages and job updates as they happen.")}</p>
         {state !== "on" && (
           <Button variant="primary" size="sm" className="w-full" disabled={state === "asking"} onClick={() => { void turnOn(); }}>
-            {wordInLang("np.push.cta", "Get alerts on this phone")}
+            {Capacitor.isNativePlatform()
+              ? wordInLang("np.push.cta", "Get alerts on this phone")
+              : wordInLang("np.push.ctaWeb", "Get alerts in this browser")}
           </Button>
         )}
         {state === "blocked" && (

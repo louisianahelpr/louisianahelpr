@@ -43,6 +43,7 @@ import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
+import { settleScroll } from "./settleScroll";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -98,7 +99,27 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
     );
   }
   // Lead 2026-11-18: a clean white tile with the store's name ("Amazon", "Walmart"), never a blank gap.
-  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{storeLabel(pick)}</span>;
+  const label = storeLabel(pick);
+  const ini = (pick.store === "louisiana" || pick.store === "sponsor") ? letterInitials(label) : "";
+  // V-546: a shop's long name broke mid-word in the phone's small tile ("Photograp / hy"); a phone shows its initials.
+  if (ini) {
+    return (
+      <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">
+        <span className="gg-letter-full">{label}</span>
+        {/* V-546 review: the initials are drawn from data-ini by CSS, so the tile's text stays the shop's full name. */}
+        <span className="gg-letter-ini" data-gift-letter-ini="" data-ini={ini} />
+      </span>
+    );
+  }
+  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{label}</span>;
+}
+
+/** V-546: "Summar T. Photography" -> "ST"; a one-word name ("TABASCO") gives "" and keeps its full name. */
+export function letterInitials(name: string): string {
+  const words = name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w));
+  const main = words.length > 2 && /^the$/i.test(words[0]) ? words.slice(1) : words;
+  if (main.length < 2) return "";
+  return (main[0][0] + main[1][0]).toUpperCase();
 }
 
 const SPONSORS_PAGE = "25-days-sponsors";
@@ -224,35 +245,6 @@ const priceSections = (picks: CatalogPick[]): CatalogPick[] => {
     return { ...p, sectionId: id, section: G.priceSection[id as keyof typeof G.priceSection] };
   });
 };
-
-/**
- * Scroll an element into view and keep it there while the rows above it draw (guide audit 1123 I8: each row skips
- * layout off screen, content-visibility, so one scroll on a full page load landed 46px past the $25 to $50 header as
- * the rows above took their real heights). Re-aligns each frame for SETTLE_MS, and stops the moment the reader scrolls.
- */
-const SETTLE_MS = 1500;
-function settleScroll(id: string, block: ScrollLogicalPosition, onFirst?: (el: HTMLElement) => void) {
-  const until = Date.now() + SETTLE_MS;
-  let first = true;
-  let stopped = false;
-  // A reader who touches, scrolls or types is left where they are. (Not a scrollY check: the browser's own scroll
-  // anchoring moves scrollY as the rows above draw, which is exactly the drift this corrects.)
-  const INPUT = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-  const stop = () => { stopped = true; INPUT.forEach((t) => window.removeEventListener(t, stop)); };
-  INPUT.forEach((t) => window.addEventListener(t, stop, { passive: true }));
-  const step = () => {
-    if (stopped) return;
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ block });
-      if (first) onFirst?.(el);
-      first = false;
-    }
-    if (Date.now() < until) requestAnimationFrame(step);
-    else stop();
-  };
-  requestAnimationFrame(step);
-}
 
 /** The budget filter's choices (owner-approved 11-19 9:05 PM): picks whose band is at most this. */
 export const BUDGETS = [25, 50, 100] as const;

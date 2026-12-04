@@ -252,6 +252,10 @@ export function ApplicantsEmptyState({
     helper_fee_flat_cents: selectedJob.helper_fee_flat_cents,
     helper_fee_percent: selectedJob.helper_fee_percent,
     category: selectedJob.category,
+    location: selectedJob.location,
+    is_group_job: selectedJob.is_group_job,
+    helpers_needed: selectedJob.helpers_needed,
+    urgent_fee: selectedJob.urgent_fee,
   };
   const sharePrimary = <ShareJobButton variant="primary" job={shareJob} />;
   /**

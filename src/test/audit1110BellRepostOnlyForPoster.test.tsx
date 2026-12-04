@@ -11,7 +11,7 @@
  *
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled" \|\| n.message.toLowerCase().includes("auto-cancel")) { |   if (n.type === "warning" \|\| n.title === "Your Helpr cancelled" \|\| n.message.toLowerCase().includes("auto-cancel")) {
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.type === "warning" \|\| n.type === "job_update") { |   if (n.type === "job_update") {
- * @mutate src/components/NotificationPanelView.tsx |                               const action = quickActionFor(n, destinationOf); |                               const action = n.type === "expired" ? { label: "Repost", href: "/post-job" } : null;
+ * @mutate src/components/NotificationPanelView.tsx |                               const action = quickActionFor(n, destinationOf, t("notif.postAgain")); |                               const action = n.type === "expired" ? { label: "Repost", href: "/post-job" } : null;
  * @mutate src/components/sponsor/ClaimSection.tsx |           <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p> |           {done.anyDay ? null : <a href="data:text/calendar,">Add to calendar</a>}
  * @mutate src/pages/info/HireTownPage.tsx |           <Button asChild variant="outline" size="default" className="rounded-full w-full sm:w-auto"> |           <p className="text-ds-15">
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |         <div className="mt-8 border-t border-border pt-4" data-delete-account-apart=""> |         <div data-delete-account-apart="">
@@ -32,10 +32,10 @@ const row = (type: string, title: string, message: string) => ({ type, title, me
 
 describe("F486: the bell's Repost pill reaches only the poster", () => {
   it("the rows that only the poster gets keep Repost", () => {
-    expect(quickActionFor(row("expired", "Listing expired", '"Rake" expired.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
-    expect(quickActionFor(row("job_updates", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
-    expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
-    expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" was auto-cancelled: nobody was hired.'), toJob)).toEqual({ label: "Repost", href: "/post-job" });
+    expect(quickActionFor(row("expired", "Listing expired", '"Rake" expired.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
+    expect(quickActionFor(row("job_updates", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
+    expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
+    expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" was auto-cancelled: nobody was hired.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
   });
 
   it("a Helpr's, seller's or buyer's warning cancel row gets View, never Repost", () => {
@@ -63,7 +63,7 @@ describe("F486: the bell's Repost pill reaches only the poster", () => {
 
   it("the panel picks its pill through quickActionFor", () => {
     const panel = src("src/components/NotificationPanelView.tsx");
-    expect(panel).toContain("const action = quickActionFor(n, destinationOf);");
+    expect(panel).toContain('const action = quickActionFor(n, destinationOf, t("notif.postAgain"));');
     expect(panel).not.toMatch(/label: "Repost"/);
   });
 });

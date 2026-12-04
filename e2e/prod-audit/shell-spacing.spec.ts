@@ -77,7 +77,7 @@ const NOT_A_TITLE_ROW = new Set(["landing", "not-found", "payment-success"]);
  * page that needs an exception again lists its EXACT value here, with why.
  */
 // @mutate src/pages/info/Legal.tsx | className="sticky z-30 -mx-5 px-5 py-2 -my-2" | className="sticky z-30 -mx-5 px-5 py-2"
-// @mutate src/pages/profile/HelprWrapped.tsx | <div className="pb-2 flex flex-col items-center"> | <div className="py-2 flex flex-col items-center">
+// @mutate src/pages/profile/HelprWrapped.tsx | <div className="pb-2 flex flex-col items-start"> | <div className="py-2 flex flex-col items-start">
 const TITLE_TO_CONTENT_EXCEPTIONS: Record<string, { px: number; why: string }> = {};
 
 let poster: Session;

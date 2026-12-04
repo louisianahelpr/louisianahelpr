@@ -155,7 +155,7 @@ export default function SponsorPage() {
           <SponsorChrome />
           <EntrantHero enterUrl={enterUrl} />
           <div className="lh25-main">
-            <Lineup />
+            <Lineup shopLink />
             <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
             <BusinessAsk />
           </div>

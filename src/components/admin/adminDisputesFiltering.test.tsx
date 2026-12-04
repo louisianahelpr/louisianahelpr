@@ -93,7 +93,7 @@ describe("AdminDisputes — Open count and the two empty states", () => {
 
   it("counts the FILTERED queue in the Open tab, not the raw one", async () => {
     render(<AdminDisputes />);
-    await screen.findByText(/Open Queue/);
+    await screen.findByText(/Open queue/);
     expect(openTabText()).toMatch(/Open\s*\(2\)/);
 
     fireEvent.click(screen.getByRole("radio", { name: /^>30d \(\d+\)$/ }));
@@ -105,7 +105,7 @@ describe("AdminDisputes — Open count and the two empty states", () => {
 
   it("shows the FILTERED-empty state, not 'nothing is contested', when filters hide every dispute", async () => {
     render(<AdminDisputes />);
-    await screen.findByText(/Open Queue/);
+    await screen.findByText(/Open queue/);
 
     fireEvent.click(screen.getByRole("radio", { name: /^>30d \(\d+\)$/ }));
 
@@ -118,7 +118,7 @@ describe("AdminDisputes — Open count and the two empty states", () => {
 
   it("Clear filters restores the full queue", async () => {
     render(<AdminDisputes />);
-    await screen.findByText(/Open Queue/);
+    await screen.findByText(/Open queue/);
     fireEvent.click(screen.getByRole("radio", { name: /^>30d \(\d+\)$/ }));
     await screen.findByText(/No disputes match your filters/);
 

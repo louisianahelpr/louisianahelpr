@@ -3,11 +3,14 @@
  * hearts themselves. "Watching" lists them under Buying, each opening its item page. Same watchlist read and key as
  * the hearts (fetchWatching), so a heart tapped anywhere shows here.
  */
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchMyCart, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchMyCart, fetchPhotos, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
+import { firstPhotos } from "./DeclutterItemCard";
+import { ListingThumb } from "./ListingThumb";
 import { myHoldOn } from "./DeclutterYourOffer";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -41,6 +44,18 @@ export function WatchingList() {
   });
   // The Buying tab's own cart read (same key), so this costs no extra request there.
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!user && list.length > 0 });
+  // FTU-1058: each row shows its photo, like every other item list.
+  const photos = useQuery({ queryKey: ["declutter", "photos", list.join(",")], queryFn: () => fetchPhotos(list), enabled: list.length > 0 });
+  const covers = firstPhotos(photos.data ?? []);
+  // FTU-1058: the heart's "See it" opens Buying at #declutter-saved; once the list is in, scroll to it (it sits last).
+  // My Declutter's Saved row links here too, so a Helpr already on Buying is scrolled when the address changes.
+  const shown = !!items.data && list.length > 0;
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (shown && hash === "#declutter-saved") {
+      document.getElementById("declutter-saved")?.scrollIntoView({ block: "start" });
+    }
+  }, [shown, hash]);
   const failed = ids.isError ? ids.error : items.isError ? items.error : null;
   if (failed) {
     return (
@@ -58,15 +73,18 @@ export function WatchingList() {
   const rows = [...items.data].sort((a, b) => rank(a.status) - rank(b.status) || a.title.localeCompare(b.title));
   const gone = goneLine(list.length - rows.length);
   return (
-    <section className="space-y-2" aria-label="Saved" data-watching="">
+    <section id="declutter-saved" className="scroll-mt-20 space-y-2" aria-label="Saved" data-watching="">
       <h2 className="text-base font-semibold">Saved</h2>
       {rows.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {rows.map((item) => (
             <li key={item.id}>
-              <Link to={`/declutter/item/${item.id}`} className="block min-h-11 px-4 py-3">
-                <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
-                <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
+              <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 items-center gap-3 px-4 py-3" data-watching-row="">
+                <ListingThumb row path={covers.get(item.id)} category={item.category} />
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
+                  <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
+                </span>
               </Link>
             </li>
           ))}

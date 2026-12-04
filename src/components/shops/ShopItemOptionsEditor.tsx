@@ -4,7 +4,7 @@
  * by shops_set_item_variants, which holds every limit; while an item has lists, its card shows the lowest price
  * ("From $X") and the summed stock.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -82,7 +82,11 @@ function draftsFrom(opts: ShopItemOptions | undefined): { lists: ListDraft[]; ro
   return { lists, rows };
 }
 
-export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents }: { shopId: string; itemId: string; basePriceCents: number }) {
+export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents, onDirtyChange }: {
+  shopId: string; itemId: string; basePriceCents: number;
+  /** SHO-109 (12-03): true while typed options are not saved yet (the item editor holds Publish). */
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const qc = useQueryClient();
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
   if (options.isLoading) return null;
@@ -100,6 +104,7 @@ export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents }
       itemId={itemId}
       basePriceCents={basePriceCents}
       initial={options.data?.get(itemId)}
+      onDirtyChange={onDirtyChange}
       onSaved={() => {
         void qc.invalidateQueries({ queryKey: ["shops", "item-options", shopId] });
         void qc.invalidateQueries({ queryKey: ["shops", "items"] });
@@ -108,8 +113,9 @@ export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents }
   );
 }
 
-function OptionsForm({ itemId, basePriceCents, initial, onSaved }: {
+function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }: {
   itemId: string; basePriceCents: number; initial: ShopItemOptions | undefined; onSaved: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const start = useMemo(() => draftsFrom(initial), [initial]);
   const [lists, setLists] = useState<ListDraft[]>(start.lists);
@@ -122,6 +128,21 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved }: {
     rows[variantLabel(values)] ?? { price: priceBoxText(basePriceCents), stock: "", active: true };
   const setRow = (values: string[], patch: Partial<RowDraft>) =>
     setRows((r) => ({ ...r, [variantLabel(values)]: { ...rowFor(values), ...patch } }));
+  // SHO-109 (12-03): what Save would send, compared with what is saved. A blank new list is not a change.
+  const sends = (ls: ListDraft[], rs: Record<string, RowDraft>) => {
+    const kept = ls.filter((l) => l.name.trim() || l.values.trim());
+    const vals = kept.map((l) => splitChoices(l.values));
+    const all = kept.length > 0 && vals.every((p) => p.length > 0) ? combinations(vals) : [];
+    return JSON.stringify([kept.map((l) => l.name.trim()), vals, all.map((values) => {
+      const r = rs[variantLabel(values)] ?? { price: priceBoxText(basePriceCents), stock: "", active: true };
+      return [r.price.trim(), r.stock.trim(), r.active];
+    })]);
+  };
+  const dirty = sends(lists, rows) !== sends(start.lists, start.rows);
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   const save = useMutation({
     mutationFn: async (clear: boolean) => {

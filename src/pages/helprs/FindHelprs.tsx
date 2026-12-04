@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Search, Send, Star, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, Send, Star, X } from "lucide-react";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import AppPage from "@/components/AppPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -51,9 +51,11 @@ const chipText = (label: string) => {
 const SKILL_CHIPS_FIRST = 9;
 /** Audit 11-21 (S33): 30 cards (about 3600px) with no "more"; the list shows this many, then "Show more Helprs". */
 const HELPRS_PAGE = 12;
+/** FTU-0229: the most find_helprs sends back in one read. */
+const HELPRS_MAX = 30;
 
 async function fetchDirectory(skill: string, town: string): Promise<{ helprs: DirectoryHelpr[]; stats: Map<string, DirectoryStats>; notReady?: boolean }> {
-  const res = await supabase.rpc("find_helprs", { p_skill: skill || undefined, p_town: town || undefined, p_limit: 30 });
+  const res = await supabase.rpc("find_helprs", { p_skill: skill || undefined, p_town: town || undefined, p_limit: HELPRS_MAX });
   // A build ahead of its migration (PGRST202 until db-deploy runs) says so, not "something went wrong".
   if (isMissingRpcNamed(res.error, "find_helprs")) return { helprs: [], stats: new Map(), notReady: true };
   const helprs = (unwrap(res) ?? []) as DirectoryHelpr[];
@@ -157,9 +159,10 @@ export default function FindHelprs() {
         </form>}
 
         <div className="space-y-1.5">
-          <p id="helpr-skill-label" className="text-ds-13 font-semibold text-foreground">{w("pub.helprs.skill", "Skill")}</p>
-          {/* Phone: one sideways row (as before). Desktop: the first chips and "More skills" (the picked one always shows). */}
-          <div role="radiogroup" aria-labelledby="helpr-skill-label" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible" data-helpr-skills="">
+          <p id="helpr-skill-label" className="text-ds-13 font-semibold text-foreground">{w("pub.helprs.skill", "What do you need help with?")}</p>
+          {/* Phone: one sideways row (as before). Desktop: the first chips and "More skills" (the picked one always shows).
+              V-170: on a phone the row fades out at the right edge, so a cut-off chip reads as "scroll for more", not broken. */}
+          <div role="radiogroup" aria-labelledby="helpr-skill-label" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:[mask-image:none] lg:flex-wrap lg:overflow-visible" data-helpr-skills="">
             {["", ...SKILL_CHIPS].map((label, i) => {
               const on = (label || "") === skill;
               const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on;
@@ -169,8 +172,11 @@ export default function FindHelprs() {
                 </ChoicePill>
               );
             })}
-            <Button type="button" variant="ghost" size="sm" className="hidden lg:inline-flex shrink-0 font-semibold" onClick={() => setAllSkills((v) => !v)} aria-expanded={allSkills} data-more-skills="">
+            {/* V-169: "More skills" is the row's last chip, the same shape and edge as the chips beside it (it sat alone,
+                indented, as plain text). */}
+            <Button type="button" variant="ghost" size="sm" className="hidden lg:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] border-foreground/70 bg-card px-4 font-sans text-ds-13 font-semibold text-foreground" onClick={() => setAllSkills((v) => !v)} aria-expanded={allSkills} data-more-skills="">
               {allSkills ? w("pub.helprs.fewerSkills", "Fewer skills") : w("pub.helprs.moreSkills", "More skills")}
+              <ChevronDown className={`h-4 w-4${allSkills ? " rotate-180" : ""}`} aria-hidden />
             </Button>
           </div>
         </div>
@@ -270,6 +276,12 @@ export default function FindHelprs() {
               );
             })}
           </ul>
+        )}
+        {/* FTU-0229: the server sends at most HELPRS_MAX; once all of those show, say so instead of just stopping. */}
+        {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && (
+          <p className="text-center text-ds-14 text-muted-foreground" data-helprs-capped="">
+            {w("pub.helprs.capped", "Showing 30. Add your town or a skill to narrow it down.")}
+          </p>
         )}
         {q.data && q.data.helprs.length > shownHelprs && (
           <div className="flex justify-center">

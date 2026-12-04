@@ -6,6 +6,7 @@ import {
   reconcilePortfolioObjects,
   uploadPortfolioImage,
 } from "@/lib/portfolioStorage";
+import { compressImage } from "@/lib/imageCompression";
 import type { Profile } from "./types";
 
 export const MAX_PORTFOLIO = 6;
@@ -102,9 +103,15 @@ export function usePortfolio({ profile, onPortfolioChange }: UsePortfolioArgs) {
     const uploaded: string[] = [];
     for (const file of usable) {
       try {
+        // FTU-1408 (first-time user audit 12-03): these go to a PUBLIC bucket and are often taken inside a
+        // customer's home, so each one is re-encoded through the canvas first (the avatar's path), which drops
+        // EXIF and GPS. A GIF carries no EXIF and would lose its frames, so it goes as picked. A photo the canvas
+        // cannot clean is skipped, never uploaded raw.
+        const clean = file.type === "image/gif" ? file : await compressImage(file);
+        if (clean === file && file.type !== "image/gif") throw new Error("not re-encoded");
         // Key derived from the content type at a fresh random id — never from
         // `file.name`. See `@/lib/portfolioStorage`.
-        const { publicUrl } = await uploadPortfolioImage(supabase, userId, file, file.type);
+        const { publicUrl } = await uploadPortfolioImage(supabase, userId, clean, clean.type);
         uploaded.push(publicUrl);
       } catch {
         toast.error(`Couldn't upload ${file.name}.`);

@@ -17,7 +17,6 @@ import { useFeature } from "@/hooks/useFeature";
 import { SECTIONS_OPEN_QUERY_KEY } from "@/components/landing/useSectionsOpen";
 import { FEATURE_AUDIENCES, FEATURE_AUDIENCE_LABEL, RETIRED_FEATURE_SWITCH_KEYS, featureSwitchTitle, featureSwitchSummary, type FeatureAudience, type FeatureKey } from "@/config/featureSwitches";
 import { AdminCard } from "../AdminViewShell";
-import { ShopItemsReviewCard } from "./ShopItemsReviewCard";
 import { CategorySuggestionsCard } from "./CategorySuggestionsCard";
 import { RentalsOwnershipCard } from "./RentalsOwnershipCard";
 import { HomesListingsCard } from "./HomesListingsCard";
@@ -181,7 +180,7 @@ export function FeatureSwitchesCard() {
       />
     </AdminCard>
     {/* Design audit area 10 #2: the Declutter cards moved, unchanged, to their own Queues view (AdminDeclutter). */}
-    <ShopItemsReviewCard />
+    {/* SHO-443: the held Shops items card moved to Admin > Shops (AdminShopsOrders), the one Shops queue. */}
     <CategorySuggestionsCard />
     <RentalsOwnershipCard />
     <HomesListingsCard />

@@ -9,7 +9,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { daysLabel } from "@/lib/sponsor/dates";
 import type { SponsorPublicState, SponsorSignupPayload, SponsorSubmitResult } from "@/lib/sponsor/types";
-import { checkLogo, closedGiveawayDays, validateSponsorSignup } from "../../../supabase/functions/_shared/sponsorSignup";
+import { checkLogo, closedGiveawayDays, giveawaysOver, validateSponsorSignup } from "../../../supabase/functions/_shared/sponsorSignup";
 import { Icon, StarRule } from "./Decor";
 import { lineupCount } from "./Sections";
 import { Button } from "@/components/ui/button";
@@ -150,6 +150,8 @@ export function ClaimSection({
 
   // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
   const closedDays = useMemo(() => new Set(closedGiveawayDays(DAYS, Date.now())), []);
+  // FTU-1093 (audit 12-3): every December day is done: no calendar, no any-day box; the sign-up is for next December.
+  const over = useMemo(() => giveawaysOver(Date.now()), []);
 
   const toggleDay = (d: number) => {
     if (fullDays.has(d) || closedDays.has(d)) return;
@@ -175,7 +177,7 @@ export function ClaimSection({
     ev.preventDefault();
     if (busy) return;
     setBanner(null);
-    const payload = withDelivery(form, delivery);
+    const payload = withDelivery(over ? { ...form, days: [], anyDay: true } : form, delivery);
     const v = validateSponsorSignup({ ...payload });
     const errs: Partial<Record<FieldKey, string>> = {};
     if (!v.ok) for (const [k, code] of Object.entries(v.errors)) errs[k as FieldKey] = errorMessage(code) ?? undefined;
@@ -226,11 +228,13 @@ export function ClaimSection({
       <section className="lh25-section" id={CLAIM_ID} aria-labelledby="lh25-thanks">
         <div className="lh25-thanks" ref={doneRef} tabIndex={-1} data-testid="sponsor-thanks">
           <StarRule />
-          <h2 id="lh25-thanks">{C.thankYou.title}</h2>
-          <p className="lh25-thanks-body">{C.thankYou.body}</p>
-          <p className="lh25-thanks-days">
-            <strong>{C.thankYou.yourDays}</strong> {done.anyDay ? C.thankYou.anyDay : daysLabel(done.days)}
-          </p>
+          <h2 id="lh25-thanks">{over ? C.thankYou.nextYearTitle : C.thankYou.title}</h2>
+          <p className="lh25-thanks-body">{over ? C.thankYou.nextYearBody : C.thankYou.body}</p>
+          {over ? null : (
+            <p className="lh25-thanks-days">
+              <strong>{C.thankYou.yourDays}</strong> {done.anyDay ? C.thankYou.anyDay : daysLabel(done.days)}
+            </p>
+          )}
           <p className="lh25-thanks-days" data-testid="sponsor-thanks-ship">
             {done.delivery === "helpr" ? (
               <><strong>{C.thankYou.shipTo}</strong> {F.shipAddress}</>
@@ -240,7 +244,7 @@ export function ClaimSection({
           </p>
           {/* Area 11b M10 (owner rule 11-17: don't confirm sponsors' days yet): the picked day is only a request, so the
               page says when the final day comes and offers no "Add to calendar" for a day that may still move. */}
-          <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p>
+          {over ? null : <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p>}
         </div>
       </section>
     );
@@ -253,59 +257,63 @@ export function ClaimSection({
   return (
     <section className="lh25-section lh25-claim" id={CLAIM_ID} aria-labelledby="lh25-claim">
       <div className="lh25-section-title">
-        <h2 id="lh25-claim">{C.claim.title}</h2>
+        <h2 id="lh25-claim">{over ? C.claim.nextYear.title : C.claim.title}</h2>
         <StarRule />
       </div>
-      <p className="lh25-lede lh25-center">{C.claim.intro}</p>
-      <p className="lh25-deadline lh25-center">{C.claim.deadline}</p>
-      <p className="lh25-hint lh25-center lh25-days-note" data-testid="claim-days-note">{C.claim.daysNote}</p>
+      <p className="lh25-lede lh25-center">{over ? C.claim.nextYear.intro : C.claim.intro}</p>
+      {over ? null : (
+        <>
+          <p className="lh25-deadline lh25-center">{C.claim.deadline}</p>
+          <p className="lh25-hint lh25-center lh25-days-note" data-testid="claim-days-note">{C.claim.daysNote}</p>
 
-      <div
-        className={`lh25-calendar${err("days") ? " lh25-calendar-error" : ""}`}
-        id="lh25-days"
-        tabIndex={-1}
-        role="group"
-        aria-label="Pick your giveaway day or days in December"
-        aria-describedby={err("days") ? "lh25-days-error" : undefined}
-      >
-        {DAYS.map((d) => {
-          const atCap = dayTileLabel(state.dayCounts[d] ?? 0, state.maxPerDay).full;
-          const { label } = dayTileLabel(tileCount(state, d), null);
-          const closed = closedDays.has(d);
-          const full = atCap || fullDays.has(d) || closed;
-          const selected = form.days.includes(d);
-          const shown = closed ? C.claim.done : full ? C.claim.full : label;
-          return (
-            <ToggleChip
-              key={d}
-              className={`lh25-tile min-h-[76px] sm:min-h-[96px]${selected ? " is-selected" : ""}${full ? " is-full" : ""}`}
-              pressed={selected}
-              disabled={full}
-              onClick={() => toggleDay(d)}
-              aria-label={`December ${d}, ${shown}${selected ? ", picked" : ""}`}
-            >
-              {/* The space keeps the visible text "1 4 brands joined" inside the accessible name "December 1, 4 brands
-                  joined" (axe label-content-name-mismatch read "14 brands joined"); a flex column draws no space. */}
-              <span className="lh25-tile-day">{d}</span>{" "}
-              <span className="lh25-tile-count">{shown}</span>
-              {selected ? <span className="lh25-tile-check" aria-hidden="true"><Icon name="check" size={14} /></span> : null}
-            </ToggleChip>
-          );
-        })}
-      </div>
-      <label className="lh25-anyday min-h-11">
-        <Checkbox
-          checked={form.anyDay}
-          onCheckedChange={(v) => {
-            const on = v === true;
-            setForm((f) => ({ ...f, anyDay: on, days: on ? [] : f.days }));
-            if (errors.days) setErrors((x) => ({ ...x, days: undefined }));
-          }}
-        />
-        <span>{C.claim.anyDay}</span>
-      </label>
-      {err("days") ? <p className="lh25-error lh25-center" id="lh25-days-error" role="alert">{err("days")}</p> : null}
-      {form.days.length > 0 ? <p className="lh25-picked lh25-center">Picked: {daysLabel(form.days)}</p> : null}
+          <div
+            className={`lh25-calendar${err("days") ? " lh25-calendar-error" : ""}`}
+            id="lh25-days"
+            tabIndex={-1}
+            role="group"
+            aria-label="Pick your giveaway day or days in December"
+            aria-describedby={err("days") ? "lh25-days-error" : undefined}
+          >
+            {DAYS.map((d) => {
+              const atCap = dayTileLabel(state.dayCounts[d] ?? 0, state.maxPerDay).full;
+              const { label } = dayTileLabel(tileCount(state, d), null);
+              const closed = closedDays.has(d);
+              const full = atCap || fullDays.has(d) || closed;
+              const selected = form.days.includes(d);
+              const shown = closed ? C.claim.done : full ? C.claim.full : label;
+              return (
+                <ToggleChip
+                  key={d}
+                  className={`lh25-tile min-h-[76px] sm:min-h-[96px]${selected ? " is-selected" : ""}${full ? " is-full" : ""}`}
+                  pressed={selected}
+                  disabled={full}
+                  onClick={() => toggleDay(d)}
+                  aria-label={`December ${d}, ${shown}${selected ? ", picked" : ""}`}
+                >
+                  {/* The space keeps the visible text "1 4 brands joined" inside the accessible name "December 1, 4 brands
+                      joined" (axe label-content-name-mismatch read "14 brands joined"); a flex column draws no space. */}
+                  <span className="lh25-tile-day">{d}</span>{" "}
+                  <span className="lh25-tile-count">{shown}</span>
+                  {selected ? <span className="lh25-tile-check" aria-hidden="true"><Icon name="check" size={14} /></span> : null}
+                </ToggleChip>
+              );
+            })}
+          </div>
+          <label className="lh25-anyday min-h-11">
+            <Checkbox
+              checked={form.anyDay}
+              onCheckedChange={(v) => {
+                const on = v === true;
+                setForm((f) => ({ ...f, anyDay: on, days: on ? [] : f.days }));
+                if (errors.days) setErrors((x) => ({ ...x, days: undefined }));
+              }}
+            />
+            <span>{C.claim.anyDay}</span>
+          </label>
+          {err("days") ? <p className="lh25-error lh25-center" id="lh25-days-error" role="alert">{err("days")}</p> : null}
+          {form.days.length > 0 ? <p className="lh25-picked lh25-center">Picked: {daysLabel(form.days)}</p> : null}
+        </>
+      )}
 
       <form ref={formRef} className="lh25-form" onSubmit={submit} noValidate>
         {/* Honeypot: hidden from people and screen readers. The server only LOGS a filled one (it never drops a

@@ -45,6 +45,11 @@ export interface NotificationEmailProps {
    * URL, and the sender additionally sets the List-Unsubscribe headers.
    */
   unsubscribeUrl?: string
+  /**
+   * FTU-0573: set only on the new-job (job_matches) email. Its signed one-click link turns off that one email
+   * (email_job_matches), shown in the footer next to "Change which emails you get" so a signed-out reader can use it.
+   */
+  jobMatchStopUrl?: string
   /** The button's words, naming where it goes (notificationActionLabel). */
   actionLabel?: string
   /**
@@ -75,6 +80,7 @@ const NOTICE_EMAIL_WORDS = {
     there: 'there',
     why: "You're getting this because email alerts are on for this kind of notice.",
     change: 'Change which emails you get',
+    stopJobs: 'Stop new-job emails',
     open: 'Open Louisiana Helpr',
   },
   es: {
@@ -83,6 +89,7 @@ const NOTICE_EMAIL_WORDS = {
     there: '',
     why: 'Recibe esto porque las alertas por correo están activadas para este tipo de aviso.',
     change: 'Cambiar qué correos recibe',
+    stopJobs: 'Dejar de recibir correos de trabajos nuevos',
     open: 'Abrir Louisiana Helpr',
   },
 } as const
@@ -149,6 +156,7 @@ export const NotificationEmail = ({
   prefsUrl,
   host,
   unsubscribeUrl,
+  jobMatchStopUrl,
   actionLabel,
   receipt,
   lang = 'en',
@@ -174,6 +182,18 @@ export const NotificationEmail = ({
           >
             {w.change}
           </Link>
+          {jobMatchStopUrl ? (
+            <>
+              {' · '}
+              <Link
+                href={jobMatchStopUrl}
+                className="e-footer"
+                style={{ color: brand.footerOlive, textDecoration: 'underline' }}
+              >
+                {w.stopJobs}
+              </Link>
+            </>
+          ) : null}
           .
         </TransactionalFooter>
       )

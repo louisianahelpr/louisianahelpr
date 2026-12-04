@@ -7,6 +7,7 @@ import { JOBS_SHELL, LandingBrowseShell, NO_JOBS_DECLUTTER_SHELL } from "./Landi
 import { FreshDeclutterSection } from "./FreshDeclutterSection";
 import { useGuestSpanish } from "./useGuestSpanish";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
+import { loadModule, untilReload } from "@/lib/loadModule";
 
 /**
  * "Live now: Open jobs near you" (owner, 2026-10-23, landing option B): the
@@ -22,6 +23,8 @@ import { JobMetaLine } from "@/components/job/JobMetaLine";
  */
 /** Three jobs beside the finished-job card (owner 11-09: that card is the grid's first), four cards across from lg. */
 const LIVE_JOBS_LIMIT = 3;
+// FTU-1691: the guest take-home's setup-fee read, loaded beside the jobs read (never on the landing's first paint).
+const onboardingFeeModule = () => loadModule(() => import("@/hooks/useOnboardingFee"));
 /** One row's height: the skeleton's row (F011). */
 const LIVE_JOBS_ROW_H = "h-[120px] lg:h-[176px]";
 /** The finished-job card is at least a row tall, so it lines up with the cards beside it from lg. */
@@ -101,6 +104,15 @@ export function LiveJobsSection() {
     let cancelled = false;
     const load = async (attempt = 0): Promise<void> => {
       try {
+        // FTU-1691: a visitor has never been paid, so the take-home loses the one-time setup fee as it will after they
+        // join (the same figure the job shows once signed in). The fee read starts now, beside the jobs read, so it
+        // adds no round trip before the list shows. fetchOnboardingFeeCents reports its own failure; a failed read
+        // leaves the fee out rather than hiding the jobs.
+        // The import alone in its loader, the read on its result (dynamicImportThenDoesNoWork).
+        const feeCentsP: Promise<number | null> = onboardingFeeModule()
+          .then((m) => m ?? untilReload())
+          .then((m) => m.fetchOnboardingFeeCents())
+          .catch(() => null);
         const { supabase } = await import("@/integrations/supabase/client");
         // readJobsAheadOfDb: LIVE_JOBS_SELECT names helper_fee_percent, which the view gains in 20261025235701 (Q2400).
         const { readJobsAheadOfDb } = await import("@/lib/jobColumns");
@@ -113,6 +125,8 @@ export function LiveJobsSection() {
         // The take-home with the /browse card's own math, loaded here (not at
         // module scope) so the landing's first paint stays as small as before.
         const { computeNet } = await import("@/components/dashboard/JobPrice");
+        const [{ isGiveawayFixedPayJob }, feeCents] = await Promise.all([import("@/lib/helprFlatFee"), feeCentsP]);
+        const feeDollars = (feeCents ?? 0) / 100;
         const jobs = ((data ?? []) as unknown as LiveJob[]).map((j) => {
           const budget = Number(j.budget);
           // A flat-stamped job (5% + 70c, every job since 10-21) prices without a
@@ -120,7 +134,8 @@ export function LiveJobsSection() {
           // the set price.
           if (!Number.isFinite(budget) || budget <= 0 || j.helper_fee_flat_cents == null) return j;
           const helpers = j.is_group_job && j.helpers_needed ? j.helpers_needed : 1;
-          const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, 0, j).netEarnings;
+          const fee = isGiveawayFixedPayJob(j) ? 0 : feeDollars;
+          const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, fee, j).netEarnings;
           return { ...j, take_home: Number.isFinite(net) ? net : null };
         });
         recentJobs = { at: Date.now(), jobs };

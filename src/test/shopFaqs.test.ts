@@ -13,25 +13,25 @@
 // @mutate src/lib/shops/errors.ts |   shop_hidden: "This shop is hidden by Louisiana Helpr right now, so it can't be changed. Contact support.", |   shop_hidden: "Louisiana Helpr hid your shop, so it can't be closed here. Contact support.",
 // @mutate src/components/shops/PublicShopView.tsx |       <ShopFaqs shopId={shop.id} />\n |
 // @mutate src/components/shops/ShopView.tsx |         <ShopFaqs shopId={s.id} />\n |
-// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept; your card is charged only if it does.</p>
+// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
 // @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: "Cancelling", text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: "Cancelling", text: "Free to cancel until the shop accepts" },
 // @mutate src/components/shops/PublicShopView.tsx |       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}\n |
 // @mutate src/components/shops/ShopDashboardView.tsx |         <ShopPayoutRow />\n |
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   IF public.is_caller_banned() THEN
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   IF v_hidden IS NOT NULL THEN |   IF false THEN
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   SELECT id, hidden_at INTO v_shop, v_hidden FROM public.shops WHERE owner_id = v_uid FOR UPDATE; |   SELECT id, hidden_at INTO v_shop, v_hidden FROM public.shops LIMIT 1;
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |   v_reason := COALESCE(public.shop_contact_leak_reason(NEW.question), public.shop_contact_leak_reason(NEW.answer)); |   v_reason := NULL;
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |   NEW.question := btrim(public.shop_text_clean(NEW.question)); |   NEW.question := btrim(NEW.question);
+// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |   v_reason := COALESCE(public.shop_contact_leak_reason(NEW.question), public.shop_contact_leak_reason(NEW.answer)); |   v_reason := NULL;
+// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |   NEW.question := btrim(public.shop_text_clean(NEW.question)); |   NEW.question := btrim(NEW.question);
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   ELSIF v ~* '(^\|[^a-z0-9._])@[a-z0-9_][a-z0-9._]+' THEN |   ELSIF false THEN
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |     v_reason := public.shop_contact_leak_reason(NEW.about); v_where := 'about'; |     v_reason := public.contact_leak_reason(NEW.about); v_where := 'about';
+// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     v_reason := public.shop_contact_leak_reason(NEW.about); v_where := 'about'; |     v_reason := public.contact_leak_reason(NEW.about); v_where := 'about';
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |        OR COALESCE(public.has_role(v_uid, 'admin'::app_role), false)) THEN |        OR false) THEN
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   RETURN COALESCE(public.shop_link_visible(p_shop_id), false); |   RETURN true;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   RETURN (SELECT jsonb_build_object('cancel_policy', s.cancel_policy, 'ready_tap_cancel', s.ready_tap_cancel) |   RETURN (SELECT jsonb_build_object('cancel_policy', s.cancel_policy, 'ready_tap_cancel', s.ready_tap_cancel, 'owner_id', s.owner_id)
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql | REVOKE ALL ON TABLE public.shop_faqs FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.shop_faqs TO anon;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |     normalize(p_text, NFKC), |     p_text,
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |     v_reason := COALESCE(public.shop_contact_leak_reason(v_spaced), public.shop_contact_leak_reason(v_tight), |     v_reason := COALESCE(NULL, NULL,
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |                          public.shop_contact_leak_reason(v_a_spaced), public.shop_contact_leak_reason(v_a_tight)); |                          NULL);
+// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     v_reason := COALESCE(public.shop_contact_leak_reason(v_spaced), public.shop_contact_leak_reason(v_tight), |     v_reason := COALESCE(NULL, NULL,
+// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |                          public.shop_contact_leak_reason(v_a_spaced), public.shop_contact_leak_reason(v_a_tight)); |                          NULL);
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   v_going_live boolean := TG_OP = 'UPDATE' AND NEW.status = 'live' AND OLD.status IS DISTINCT FROM 'live'; |   v_going_live boolean := false;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |     v_reason := public.shop_contact_leak_reason(NEW.description); v_where := 'description'; |     v_reason := public.contact_leak_reason(NEW.description); v_where := 'description';
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |       IF r.status = 'live' THEN |       IF false THEN
@@ -45,6 +45,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 const ROOT = join(__dirname, "..", "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const defs = effectiveDefs(join(ROOT, "supabase", "migrations"));
+const SH12 = "20261019072541_shops_faqs.sql";
 
 describe("SH12 FAQs: the server", () => {
   const set = defs.get("shops_set_my_faqs");
@@ -55,9 +56,10 @@ describe("SH12 FAQs: the server", () => {
   const rowTrig = defs.get("shop_faq_clean_and_check");
   const joined = defs.get("shop_faqs_check_joined");
   const clean = defs.get("shop_text_clean");
-  // The table, its contact triggers, the reads' grants and the backfill live with the row trigger's newest
-  // file; shops_set_my_faqs' own grants are read from the newest file that restates it (Q2390 packet 29).
-  const migSql = () => blankSqlComments(read(join("supabase", "migrations", rowTrig!.file)));
+  // The table, its contact triggers, the reads' grants and the backfill live in SH12's own file (the row trigger's
+  // FUNCTION was restated later, for its words only: Social pages, 20261203192627); shops_set_my_faqs' own grants
+  // are read from the newest file that restates it (Q2390 packet 29).
+  const migSql = () => blankSqlComments(read(join("supabase", "migrations", SH12)));
   const setSql = () => blankSqlComments(read(join("supabase", "migrations", set!.file)));
 
   it("every function exists (newest definition)", () => {
@@ -102,12 +104,16 @@ describe("SH12 FAQs: the server", () => {
     expect((t.match(/public\.shop_contact_leak_reason\(NEW\.(name|about|area_label)\)/g) ?? []).length).toBe(3);
     expect(t).not.toMatch(/public\.contact_leak_reason\(/);
     expect(t).toMatch(/websites and social accounts/);
-    // Every refusal ends with the sentence shopsErrorMessage shows as written (src/lib/shops/errors.ts).
-    const sql = migSql();
-    const msgs = [...sql.matchAll(/MESSAGE = (v_reason \|\|[^\n]*');$/gm)].map((m) => m[1]);
+    // Every refusal ends with a sentence shopsErrorMessage shows as written (src/lib/shops/errors.ts), read from
+    // each trigger's NEWEST body: items keep "does not allow contact details in Shops."; the shop text and both FAQ
+    // refusals point at the Social pages box (20261203192627, owner 12-03).
+    const msgs = ["reject_contact_leak_in_shop", "shop_faq_clean_and_check", "shop_faqs_check_joined", "reject_contact_leak_in_shop_item"]
+      .flatMap((fn) => [...blankSqlComments(defs.get(fn)!.stmt).matchAll(/MESSAGE = (v_reason \|\|[^\n]*');$/gm)].map((m) => m[1]));
     expect(msgs.length).toBe(4); // shop profile, FAQ row, FAQ joined, items
-    for (const m of msgs) expect(m).toMatch(/does not allow contact details in Shops\.'$/);
-    expect(sql).not.toMatch(/Message button/);
+    for (const m of msgs.slice(0, 3)) expect(m).toMatch(/ Add your social pages under Social pages instead\.'$/);
+    expect(msgs[3]).toMatch(/does not allow contact details in Shops\.'$/);
+    for (const m of msgs) expect(m).not.toMatch(/Message button/);
+    expect(migSql()).not.toMatch(/Message button/);
   });
 
   it("the reads: owner, admin, or the public page's own rule; one helper for both", () => {
@@ -144,7 +150,7 @@ describe("SH12 FAQs: the server", () => {
 });
 
 describe("SH12 v2 (lead re-review): the shop filter closes the bypasses", () => {
-  const sqlRaw = () => read(join("supabase", "migrations", defs.get("shop_faq_clean_and_check")!.file));
+  const sqlRaw = () => read(join("supabase", "migrations", SH12));
 
   it("shop_text_clean NFKC-normalizes first, then strips a list that covers the WHOLE invisible classes", () => {
     const clean = blankSqlComments(defs.get("shop_text_clean")!.stmt);
@@ -188,7 +194,7 @@ describe("SH12 v2 (lead re-review): the shop filter closes the bypasses", () => 
 
   it("items use the shop filter, re-checked when an item goes live", () => {
     const item = defs.get("reject_contact_leak_in_shop_item");
-    expect(item?.file).toBe(defs.get("shop_faq_clean_and_check")!.file);
+    expect(item?.file).toBe(SH12);
     const t = blankSqlComments(item!.stmt);
     expect((t.match(/public\.shop_contact_leak_reason\(NEW\.(title|description)\)/g) ?? []).length).toBe(2);
     expect(t).not.toMatch(/public\.contact_leak_reason\(/);
@@ -217,8 +223,9 @@ describe("SH12 FAQs: both shop pages show them, at the end", () => {
       const faq = src.indexOf(`<ShopFaqs shopId={${id}} />`);
       expect(faq, file).toBeGreaterThan(0);
       expect(faq, `${file}: after the gallery`).toBeGreaterThan(src.indexOf("<ShopGallery"));
-      // The policies card, for a shop that sells, just before the FAQs.
-      const sells = id === "s.id" ? "s.offers_selling" : "shop.offers_selling";
+      // The policies card, for a shop that sells, just before the FAQs. SHO-153 (12-03): on ShopView a custom-only
+      // shop shows it too.
+      const sells = id === "s.id" ? "(s.offers_selling || takesCustom)" : "shop.offers_selling";
       const pol = src.indexOf(`{${sells} && <ShopPolicies shopId={${id}} />}`);
       expect(pol, `${file}: ShopPolicies behind offers_selling`).toBeGreaterThan(0);
       expect(pol).toBeLessThan(faq);

@@ -32,7 +32,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: (...a: unknown[]) => mocks.report(...a) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: { user_id: "u1" } }) }));
-vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => "offered" }));
 vi.mock("@/hooks/useStripeConnectStatus", async (orig) => {
   const real = await orig<typeof import("@/hooks/useStripeConnectStatus")>();
   return {

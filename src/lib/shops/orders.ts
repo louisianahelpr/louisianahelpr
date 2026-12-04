@@ -14,6 +14,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
 
@@ -94,7 +95,8 @@ export function buyerPaidCents(o: Pick<ShopOrder, "total_cents" | "setup_fee_cen
   return o.total_cents + setupFeeChargedCents(o);
 }
 
-export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept; your card is charged only if it does.";
+// SHO-191 (12-03): the window ends sooner when the ready date ends first (20261203155133).
+export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
 
 /** The buyer's words for a shop's cancel rule: the preset, and under 'until_handover' the shop's ready-tap choice. */
 export function cancelPolicyText(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
@@ -238,6 +240,18 @@ export async function fetchMyOrders(userId: string): Promise<ShopOrder[]> {
   return (rows ?? []) as unknown as ShopOrder[];
 }
 
+/**
+ * SHO-004 (L91): whether the member has an order still to finish (held or accepted), as buyer or as shop. The
+ * shop_orders read needs no Shops switch, so ShopsGate asks it once the switch has settled off.
+ */
+export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
+  const rows = unwrap(
+    await supabase.from("shop_orders").select("id").or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+      .in("status", ["held", "accepted"]).limit(1),
+  );
+  return (rows ?? []).length > 0;
+}
+
 /** The orders of the member's own shop (the dashboard), newest first. */
 /**
  * S028 (Shops audit 11-12, dashboard CLS 0.63): the shop dashboard's OWN key for the full order rows. The nav badge's
@@ -338,20 +352,40 @@ export async function setReadyTapCancel(choice: ReadyTapCancel): Promise<ReadyTa
 
 /**
  * shop-checkout's answer, or its refusal CODE as the error message. The
- * function answers `{ error: "<code>", hint }` on a refusal.
+ * function answers `{ error: "<code>", code, hint }` on a refusal (SHO-192: code and hint ride on the Error).
  */
 async function invokeShopCheckout(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { data, error } = await supabase.functions.invoke("shop-checkout", { body: { ...body, native: isNativePlatform } });
   if (error) {
     const ctx = (error as { context?: Response }).context;
-    const parsed: { error?: unknown } | null = ctx && typeof ctx.json === "function"
+    const parsed: { error?: unknown; code?: unknown; hint?: unknown } | null = ctx && typeof ctx.json === "function"
       ? await ctx.clone().json().catch((parseErr: unknown) => {
           // A body that is not JSON carries no code: the generic message.
           console.warn("[shops] shop-checkout error body was not JSON", parseErr);
           return null;
         })
       : null;
-    const refusal = new Error(typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable");
+    // SHO-192 (12-03): keep the code and hint. Some refusals put a sentence written for people in `error` (the
+    // stripe_mode_refused, an unconfirmed email, the rate limit, TRY_AGAIN); a code lookup can't read a sentence, so
+    // the buyer saw "Check your connection". Such a sentence (no code, or a lowercase app code) is shown as it is.
+    // A database code (SQLSTATE or PostgREST: duplicate key, timeout, missing function) carries the database's own
+    // wording with table and function names, so it stays on the code lookup and reads the generic message.
+    const text = typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable";
+    const code = typeof parsed?.code === "string" && parsed.code ? parsed.code : undefined;
+    const hint = typeof parsed?.hint === "string" && parsed.hint ? parsed.hint : undefined;
+    const sentence = /\s/.test(text.trim());
+    const dbCode = !!code && (/^[0-9A-Z]{5}$/.test(code) || /^PGRST/.test(code));
+    // The order note's contact filter (check_violation): only this buyer-ordering path gets the buyer's words. The
+    // same SQL sentence from a shop's price note or a Helpr's answer keeps its own words (shopsErrorMessage).
+    // In the member's language (errors.ts noteContactRefusal). With no Shops dictionary loaded it is null: then no
+    // userMessage, and shopsErrorMessage shows the SQL sentence.
+    if (code === "23514" && / in the note\. Keep phone numbers/.test(text)) {
+      const words = noteContactRefusal();
+      throw Object.assign(new Error(text), { code, hint, ...(words ? { userMessage: words } : {}) });
+    }
+    const refusal = sentence && !dbCode
+      ? Object.assign(new Error(code ?? text), { code, hint, userMessage: text })
+      : Object.assign(new Error(text), { code, hint });
     throw refusal;
   }
   return (data ?? {}) as Record<string, unknown>;

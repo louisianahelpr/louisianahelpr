@@ -21,7 +21,7 @@ const nearCountsApi = () => loadModule(() => import("./sectionNearCounts"));
 import { whenPageSettled } from "@/lib/routePrefetch";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useHomeDerive, useNeedsYouTodos } from "./useNeedsYouTodos";
-import { deriveComingUp, type ComingUpItem } from "./comingUp";
+import { deriveComingUp, notInNeedsYou, type ComingUpItem } from "./comingUp";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -55,7 +55,7 @@ export function countLine(parts: ReadonlyArray<readonly [number, string, string?
 
 /**
  * The Jobs and Declutter cards' lines with their live counts (owner request 2026-11-01): Jobs keeps "N need you" when
- * something needs the member, otherwise "N open near you"; Declutter says "N items near you". A count that is 0 or
+ * something needs the member, otherwise "N near you"; Declutter says "N for sale" (V-079: short enough not to cut off). A count that is 0 or
  * not in yet keeps the card's current line (its own counts, or the invitation), so a card never looks empty and the
  * line only changes once, when the count arrives.
  */
@@ -65,11 +65,11 @@ export function sectionCardLines(
   near: { jobs?: number; declutter?: number },
 ): { jobs: string | null; declutter: string | null } {
   // Design audit r2 #37: in the reader's language ("241 items near you" was English in Spanish).
-  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openNear", `${near.jobs} open near you`, { n: near.jobs! }) : null;
+  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openNear", `${near.jobs} near you`, { n: near.jobs! }) : null;
   const declutterNear = (near.declutter ?? 0) > 0
     ? near.declutter === 1
-      ? wordInLang("home.c.itemNear", `${near.declutter} item near you`, { n: 1 })
-      : wordInLang("home.c.itemsNear", `${near.declutter} items near you`, { n: near.declutter! })
+      ? wordInLang("home.c.itemNear", `${near.declutter} for sale`, { n: 1 })
+      : wordInLang("home.c.itemsNear", `${near.declutter} for sale`, { n: near.declutter! })
     : null;
   return { jobs: jobsNear ?? current.jobs, declutter: declutterNear ?? current.declutter };
 }
@@ -100,11 +100,10 @@ export function useHomeSummary(user: SupaUser | null) {
   const posted = useActivityData(user, "posted", { lean: true });
   const applied = useActivityData(user, "applied", { lean: true });
   const { on: declutterOn, settled: declutterSettled } = useFeatureStatus("declutter");
-  const shopsOn = useFeature("shops");
   const homesOn = useFeature("rentals");
   const uid = user?.id ?? "";
   const declutter = useQuery({ queryKey: ["declutter", "mine", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyItems(uid) : untilReload())), enabled: !!uid && declutterOn });
-  const orders = useQuery({ queryKey: ["shops", "my-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchMyOrders(uid) : untilReload())), enabled: !!uid && shopsOn });
+  const orders = useQuery({ queryKey: ["shops", "my-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchMyOrders(uid) : untilReload())), enabled: !!uid });
   // The to-do list is the ONE the nav badges count (badge = To-do, owner 2026-10-20).
   // onOldCall: the badge's one read (my_badge_reads) seeds the cart and shop-order keys; Home reads them from
   // the cache and fetches them itself only when that section is on its old single call (Blockers 8, 2026-11-03).
@@ -117,7 +116,7 @@ export function useHomeSummary(user: SupaUser | null) {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyCart() : untilReload())), enabled: !!uid && declutterOn && onOldCall("cart") });
   const paidIds = [...new Set((cart.data ?? []).filter((l) => l.status === "paid" && l.order_id).map((l) => l.order_id!))];
   const bookings = useQuery({ queryKey: ["declutter", "bookings", paidIds.join(",")], queryFn: () => handoverApi().then((m) => (m ? m.fetchMyBookings(paidIds) : untilReload())), enabled: paidIds.length > 0 });
-  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && shopsOn && onOldCall("shop_orders") });
+  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && onOldCall("shop_orders") });
   // Continue another day (Auditor 11, 11-01): the jobs under way that continue on another day, one shared read.
   const continueDays = useContinueDays(inProgressJobIds([...(posted.postedJobs ?? []), ...(applied.appliedApps ?? []).map((a) => a.job)]));
   // Live "near you" counts for the Jobs and Declutter cards: head-only count reads, started after first paint.
@@ -156,8 +155,9 @@ export function useHomeSummary(user: SupaUser | null) {
       appliedApps: aa,
       cart: (declutterOn ? cart.data : undefined) ?? [],
       bookings: bookings.data ?? [],
-      myOrders: (shopsOn ? orders.data : undefined) ?? [],
-      shopOrders: (shopsOn ? shopOrders.data : undefined) ?? [],
+      // SHO-004 (L91): an open shop order still shows with Shops switched off; the shop_orders reads need no switch.
+      myOrders: orders.data ?? [],
+      shopOrders: shopOrders.data ?? [],
       continueDays,
     }, now);
     const thisWeek = upcoming.filter((c) => c.at < now + 7 * DAY).length;
@@ -170,11 +170,16 @@ export function useHomeSummary(user: SupaUser | null) {
 
     // Board 165: a job happening now sits above Next up. Board 83: with nothing to do, who is up (never the live job again).
     const liveNow = derive ? derive.deriveLiveNow(pj, aa, posted.helperNames ?? {}, continueDays) : null;
+    const waiting = todos.length || !derive ? null : derive.deriveWaiting(pj, posted.pendingApplicantCounts ?? {}, aa, liveNow?.jobId ?? null, posted.helperNames ?? {}, continueDays);
+    // V-080 (fix queue 12-03): Coming up leaves out what Needs you already lists (before the cap, so it still fills).
+    const agenda = notInNeedsYou(upcoming, todos.map((td) => td.id), waiting?.jobId ?? null);
     return {
       loading: (posted.loading && applied.loading) || !derive,
       // Q2706 (B98): the to-do reads have not answered yet, so Next up cannot say "all caught up" (a false empty
       // state that then jumped to "Next up · 1 of 9", half of /home's layout shift). A failed read is not loading.
       todosLoading: todosLoading && !(posted.loadError || applied.loadError),
+      // FTU-0077 (fix queue 12-03): a to-do read failed, so an empty list means nothing; Needs you says it could not check.
+      todosFailed: !!(posted.loadError || applied.loadError),
       todos,
       // Page settle /home at 375 (builder3g-1115 handoff, shift 2): the section chips' "near you" counts are asked after
       // the page settles, so they land late and a longer line wrapped a chip onto a new row. True until each count the
@@ -182,9 +187,11 @@ export function useHomeSummary(user: SupaUser | null) {
       tilesPending: (jobTodos === 0 && jobsNear.data === undefined && !jobsNear.isError)
         || (declutterOn && declutterNear.data === undefined && !declutterNear.isError),
       liveNow,
-      waiting: todos.length || !derive ? null : derive.deriveWaiting(pj, posted.pendingApplicantCounts ?? {}, aa, liveNow?.jobId ?? null, posted.helperNames ?? {}, continueDays),
+      waiting,
       thisWeek,
-      upcoming: upcoming.slice(0, COMING_UP_MAX),
+      upcoming: agenda.rows.slice(0, COMING_UP_MAX),
+      /** V-080: how many dated rows were left out of Coming up because Needs you lists them (empty line: "Nothing else"). */
+      upcomingInNeedsYou: agenda.inNeedsYou,
       upcomingFailed,
       // JA-36 (audit 11-01): a booked job is live (on the way, under way) but not in Coming up: the empty line says
       // "Nothing else booked", never "Nothing booked yet" under that very job.
@@ -237,5 +244,5 @@ export function useHomeSummary(user: SupaUser | null) {
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),
       },
     };
-  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, shopsOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey]);
+  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey]);
 }

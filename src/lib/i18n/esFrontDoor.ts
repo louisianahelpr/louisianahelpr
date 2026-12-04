@@ -298,4 +298,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.oauth.linkingOff": "Conectar {withP} a una cuenta existente aún no está activado. Su cuenta no cambió; inténtelo más tarde.",
   "fd.oauth.multiple": "Más de una cuenta de Helpr usa este correo, así que no pudimos saber cuál es la suya. Contacte a soporte de Helpr desde la página de Ayuda y lo resolveremos.",
   "fd.oauth.failed": "El inicio de sesión con {p} no funcionó. Inténtelo otra vez.",
+  "fd.pend.appTitle": "Su correo está confirmado",
+  "fd.pend.appBody": "Vuelva a la app de Louisiana Helpr para terminar.",
+  "fd.pend.appOpen": "Abrir la app",
 };

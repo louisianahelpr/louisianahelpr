@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({ order: [] as string[], refuse: false }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => { state.order.push("where"); return { lat: 30.5, lng: -91.15 }; } }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   markPickedUp: async (taskId: string, path: string) => {
     state.order.push(`picked:${taskId}:${path}`);
     if (state.refuse) throw new Error("too_far");

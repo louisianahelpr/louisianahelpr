@@ -35,7 +35,7 @@ import { verifyCronSecret } from "../_shared/cron-auth.ts";
 import { cronError, cronResult } from "../_shared/cron-result.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { getAppUrl } from "../_shared/appUrl.ts";
-import { FROM_DEFAULT } from "../_shared/resend.ts";
+import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
 import { confirmLinkUrl } from "../_shared/confirmLink.ts";
 import { CONFIRM_REMINDER_COPY, type ConfirmReminderStep, confirmReminderTemplateName } from "../_shared/confirmReminder.ts";
@@ -138,6 +138,8 @@ serve(async (req) => {
             message_id: messageId,
             to: a.email,
             from: FROM_DEFAULT,
+            // FTU-0566: a reply reaches the support inbox, not noreply@.
+            reply_to: SUPPORT_EMAIL,
             subject: CONFIRM_REMINDER_COPY[step].subject,
             html,
             text,

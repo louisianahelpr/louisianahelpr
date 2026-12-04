@@ -202,7 +202,7 @@ describe('the text "How it works"', () => {
     expect(dds).toEqual([
       "Find work nearby. Get picked. Get paid when it’s done.",
       "Post what you need. Pick your Helpr. Pay when it’s done.",
-      "List it in a minute. Neighbors buy or offer. Hand it over, get paid.",
+      "Find it or list it. Buy now or make an offer. Hand it over.",
     ]);
     expect(screen.getByText("Buy or sell on Declutter")).toBeTruthy();
     expect(screen.getByText("A Helpr is the neighbor who does the job.")).toBeTruthy();

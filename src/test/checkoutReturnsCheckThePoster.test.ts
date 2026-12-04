@@ -69,7 +69,10 @@ const OWNER_CHECK: Record<string, RegExp> = {
   // ever picks among the viewer's own order cards, so it makes no payment claim.
   // H3 (20261108203450): stripeReturn.ts only counts the return as a funnel step (trackFunnel); declutter_funnel_event
   // records an order id only when o.buyer_id = auth.uid(), so it claims nothing for anyone else.
-  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"/,
+  // DEC-160 (Q1-06 review): Admin > Declutter "Waiting orders" (DeclutterWaitingOrdersCard) reads the 72-hour staff
+  // alert's /admin?view=declutter&order=<id> only to mark that row among the rows the admin-only read returned
+  // (declutter_admin_waiting_orders); it is not a checkout return and claims no payment to anyone.
+  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}/,
 };
 const ownerCheck = (param: string) => OWNER_CHECK[param] ?? /\bisJobPoster\(/;
 

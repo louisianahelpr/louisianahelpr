@@ -342,7 +342,7 @@ const AdminReferrals = () => {
         <div className="space-y-4">
           {/* `text-ds-13 font-semibold` sans headings were a fourth section-
               header treatment in the console. AdminCard carries the one. */}
-          <AdminCard title="Program Summary">
+          <AdminCard title="Program summary">
             <div className="grid grid-cols-2 gap-4 text-ds-13">
               <div>
                 <p className="text-muted-foreground">Users with codes</p>
@@ -374,7 +374,7 @@ const AdminReferrals = () => {
           </AdminCard>
 
           {/* Recent activity */}
-          <AdminCard title="Recent Credits">
+          <AdminCard title="Recent credits">
             {credits.slice(0, 5).map(c => (
               <div key={c.id} className="flex items-center justify-between text-ds-13 py-2 border-b border-border last:border-0">
                 <div>

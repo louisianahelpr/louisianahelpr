@@ -69,6 +69,7 @@ const NOT_GATED: Readonly<Record<string, string>> = {
   "src/lib/i18n/enJobPoster.ts": "owner 11-20: jp.idAtOffer is drawn only by posterIdAtOffer.ts on identity_required_to_offer, which the server raises only while the switch is on (s2)",
   "src/lib/i18n/enLanding.ts": "F260q: the landing's English dictionary; its ID words are drawn only by SectionsShowcase.tsx and LandingProof.tsx, which read the switch",
   "src/lib/i18n/enPublic.ts": "F260q: the public pages' English dictionary; safety.idChecked is drawn only by Safety.tsx, which reads the switch",
+  "src/lib/i18n/enDeliverId.ts": "FTU-0754 (fix queue 1203): ddv.q4.howBodyId is drawn only by DeclutterDeliverExplainer.tsx, which picks it with useDeliverHowBodyKey() (src/lib/helprTasks/deliverIdStep.ts, useIdentityCheckOnStore(); ddv.howBody while the switch is off)",
   "src/lib/i18n/enIdentity.ts": "audit 12-1 High #2: the ID check sheet's English dictionary; its idv.* words are drawn only by IdentityCheckSheet.tsx, which reads useIdentityCheckStatus()",
   "src/components/landing/LandingBrowseShell.tsx": "F260q: the Spanish lookup for the line its caller passes; the ID line is picked by proofLine(useIdentityCheckOnStore()) in LandingProof.tsx",
 };

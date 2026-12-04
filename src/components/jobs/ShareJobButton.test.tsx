@@ -87,7 +87,8 @@ const job = { id: "abc-123", title: "Move couch upstairs", budget: 80, category:
 /** The one payload every rung is expected to carry. */
 const EXPECTED_URL = "https://www.louisianahelpr.com/jobs/abc-123?ref=share";
 const EXPECTED_TITLE = "Move couch upstairs — Need help in Louisiana";
-const EXPECTED_TEXT = "Move couch upstairs · $80 · Louisiana\n\nApply on Helpr:";
+// JOB-150 (12-03): an $80 job on the guest rate (12%) shares the $70 a stranger opening the link sees.
+const EXPECTED_TEXT = "Move couch upstairs · $70 · Louisiana\n\nApply on Helpr:";
 const EXPECTED_CLIP = `${EXPECTED_TEXT}\n${EXPECTED_URL}`;
 
 const originalLocation = window.location;
@@ -122,8 +123,9 @@ function setNavigator(overrides: Partial<Navigator>) {
 }
 
 describe("ShareJobButton", () => {
-  // @mutate src/lib/jobShareContent.ts | job.budget != null && isGiveawayFixedPayJob(job) | false
-  it("shares the giveaway at the $50 its page shows, and any other job at its budget", async () => {
+  // @mutate src/lib/jobShareContent.ts | const price = shareTakeHomeDollars(job); | const price = job.budget ?? null;
+  // JOB-150 (12-03): every job shares the take-home its link preview shows, not only the giveaway.
+  it("shares the giveaway at the $50 its page shows, and any other job at its take-home", async () => {
     const shareMock = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "share", { value: shareMock, configurable: true, writable: true });
     try {
@@ -137,7 +139,9 @@ describe("ShareJobButton", () => {
       render(<ShareJobButton job={{ ...giveaway, helper_fee_flat_cents: 70 }} />);
       fireEvent.click(screen.getByRole("button"));
       await waitFor(() => expect(shareMock).toHaveBeenCalledTimes(2));
-      expect(shareMock.mock.calls[1][0].text).toContain("· $60 ·");
+      // $60 less 5% + 70c is $56.30: the share says $56, as the preview card under it does.
+      expect(shareMock.mock.calls[1][0].text).toContain("· $56 ·");
+      expect(shareMock.mock.calls[1][0].text).not.toContain("$60");
     } finally {
       delete (navigator as unknown as { share?: unknown }).share;
     }

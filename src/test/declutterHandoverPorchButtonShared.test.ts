@@ -23,7 +23,7 @@ describe("Handover's add-porch row is the shared Button (Q2709)", () => {
   it("is an outline Button in the growing small size, left-aligned, with its busy guard", () => {
     const tags = [...talk.matchAll(/<Button\b[^>]*>[\s\S]*?<\/Button>/g)].map((m) => m[0]);
     expect(tags.length).toBeGreaterThan(0);
-    const row = tags.find((t) => t.includes("Add porch pickup to {i.title}"));
+    const row = tags.find((t) => t.includes(`tr("cp.ht.porchAdd", { title: i.title })`));
     expect(row, "the add-porch row is not a shared Button").toBeDefined();
     expect(row!).toMatch(/variant="outline"/);
     expect(row!).toMatch(/size="wrapSm"/);

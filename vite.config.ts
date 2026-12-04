@@ -22,9 +22,10 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * so each is inlined into its panel's chunk instead of being one more small file on the item page (Q178).
  * enMoneyTiles and enJobLines left this set in the 11-18 train: area 11 M12/M13 gave each three importers
  * (HomeMoneyTiles, PayoutFailedCard, payoutProblems; OnTheWayNow, jobProgressState, reviewTimeLeft), so each is a
- * grouped dictionary with its own chunk now.
+ * grouped dictionary with its own chunk now. enListForSeller left it in fix queue 12-03 (DEC-519/DEC-522): the Helpr's
+ * ListForSellerPanelOpen and the seller's ListedForYouCard + ApprovePickupTimes all draw its words.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enListForSeller", "enItemPage", "enGuest"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.
@@ -240,6 +241,13 @@ const dockSet = staticReach(process.cwd(), [path.join(process.cwd(), "src/compon
 const bootOrHome = (f: string) => bootSet.has(f) || homeSet.has(f);
 const homeOnly = (f: string) => homeSet.has(f) && !bootSet.has(f);
 const norm = (id: string) => id.split("?")[0].replace(/\\/g, "/");
+// Q178 12-03 (icons-boot): what boot runs besides its icons that lazy screens share: boot's components, the toast
+// facade, Button's packages and lucide's runtime (every icon module imports it).
+const bootDrawn = (id: string) =>
+  (/[\\/]src[\\/]components[\\/]/.test(id) && bootSet.has(norm(id))) ||
+  /[\\/]src[\\/]lib[\\/]sonnerFacade\.ts$/.test(id) ||
+  /[\\/]node_modules[\\/](@radix-ui[\\/](react-slot|react-compose-refs)|class-variance-authority)[\\/]/.test(id) ||
+  /lucide-react[\\/]dist[\\/]esm[\\/](?!icons[\\/]|lucide-react)/.test(id);
 // Q2705 (Builder 4, 11-09): every src module whose static closure reaches the Supabase client (useFeature, authSignOut,
 // socialAuth, the client itself...). See the home-shared-db and shared-late-db groups.
 const reachesClient = clientReachers(process.cwd());
@@ -694,7 +702,7 @@ export default defineConfig(({ mode, command }) => ({
         id: "/?source=helpr-pwa",
         name: "Louisiana Helpr",
         short_name: "Helpr",
-        description: "Connect with trusted Louisiana neighbors for cleaning, errands, moving, yard work, and more.",
+        description: "Hire help, find work, or buy and sell with neighbors across Louisiana.",
         // MUST match public/manifest.webmanifest and the five other places
         // index.html:14-24 enumerates. VitePWA emits manifest.webmanifest as a
         // build asset, so in the production build THIS object wins over the
@@ -973,11 +981,22 @@ export default defineConfig(({ mode, command }) => ({
             // The merged "icons" groups below decided the boot chunk by import-set sizes, so an unrelated change to
             // which chunk imports one icon (Home's derivations going lazy) merged a 100-icon category set into the
             // chunk every page boots with (+5 KB gz on every route). Pinned here, the boot icons are what boot draws.
+            // Q178 12-03: the one chunk for everything boot draws that lazy screens import too: the boot icons and
+            // lucide's runtime (named, no longer taken in as dependencies), boot's own shared components (Button,
+            // ChunkRecoveringState, InlineTextButton, BarkPillButton, RouteSuspenseFallback, desktopTitleSlot,
+            // homeShell...), Button's three packages (Radix Slot, compose-refs, class-variance-authority) and the
+            // toast facade (B56; the toast-facade chunk until today). Each of those was its own file on the boot path,
+            // though all of them are on every page's boot anyway, so the split only added requests and per-file
+            // overhead: 10 boot files 6.5 KB gz became one 5.8 KB file; /posts, /home and the KPI trend lines had gone
+            // over budget on boot growth. The modules alone, and only boot's (a component no boot module imports never
+            // rides here). The name stays icons-boot: the pin above every other icon group still holds.
             {
               name: "icons-boot",
-              test: (id: string) => /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/.test(id) && bootIcons.has(id.split("?")[0].replace(/^.*[\\/]/, "").replace(/\.mjs$/, "")),
+              test: (id: string) => bootDrawn(id) || (/lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/.test(id) && bootIcons.has(id.split("?")[0].replace(/^.*[\\/]/, "").replace(/\.mjs$/, ""))),
               priority: 92,
+              minShareCount: 2,
               minSize: 0,
+              includeDependenciesRecursively: false /* the modules alone */,
             },
             {
               name: "icons-home",
@@ -1352,14 +1371,8 @@ export default defineConfig(({ mode, command }) => ({
             // Home and the job lists do fetch first (check-deferred-vendors). Its
             // importers are lazy screens: same shape as rentals.
             // B56 speed: the build's "sonner" (src/lib/sonnerFacade.ts) is imported from boot and from every
-            // screen; on its own it was captured by signed-in-deep, which then rode onto the boot path.
-            {
-              name: "toast-facade",
-              test: /[\\/]src[\\/]lib[\\/]sonnerFacade\.ts$/,
-              priority: 30,
-              minSize: 0,
-              includeDependenciesRecursively: false /* the facade alone */,
-            },
+            // screen; on its own it was captured by signed-in-deep, which then rode onto the boot path. It rides in
+            // the boot chunk now (icons-boot, Q178 12-03), whose priority is above signed-in-deep's too.
             // The arrival rule's client words and the card-hold capture wrapper (B75, 11-01). Signed-in
             // screens only (job cards, the tracker, crew lifecycle); no signed-out cold load imports them.
             // bootReach puts them in signed-in-shared / signed-in-pages, but once the import loaders
@@ -1623,10 +1636,11 @@ export default defineConfig(({ mode, command }) => ({
             // public-page-reads (giftGuideConstants), never the reverse, so the two chunks form no cycle. Measured 11-22
             // (critical-path.mjs, local build): /gift-guides/:slug 360,281 -> 313,771 B gz (312,159 on train f), since
             // lib/sponsor/api's own imports (the supabase chunk, home-shared-db) left the guides' path with it; /sponsor
-            // 262,175 -> 262,629 B.
+            // 262,175 -> 262,629 B. 12-3: lib/sponsor/prizeText (the lineup's prize text, import-free, split out of
+            // components/sponsor/Sections.tsx) joins them, as the page's own read.
             {
               name: "sponsor-page-reads",
-              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders)|content[\\/]sponsorPage)\.ts$/,
+              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders|prizeText)|content[\\/]sponsorPage)\.ts$/,
               priority: 16.7 /* = public-page-reads (written apart so that group's @mutate find stays unique) */,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as public-page-reads */,
@@ -1738,7 +1752,11 @@ export default defineConfig(({ mode, command }) => ({
                 || /[\\/]src[\\/]components[\\/]tracker[\\/]nextLineCode\.ts$/.test(id.split("?")[0])
                 // payoutAccountReady (11-11, Q178): one dependency-free check the Declutter Selling cards and the job
                 // payout notices share; in signed-in-pages it put that whole chunk on /declutter?tab=selling (+18 KB gz).
-                || /[\\/]src[\\/]lib[\\/]payoutAccountReady\.ts$/.test(id.split("?")[0]),
+                || /[\\/]src[\\/]lib[\\/]payoutAccountReady\.ts$/.test(id.split("?")[0])
+                // usePageRestored (12-03 train, Q178): a dependency-free hook Declutter's Buying trades and Post a Job's
+                // checkout hand-off share (JOB-096); in signed-in-pages it put that chunk, signed-in-dock and shared-late
+                // on /declutter?tab=buying (555 -> 589 KB gz).
+                || /[\\/]src[\\/]hooks[\\/]usePageRestored\.ts$/.test(id.split("?")[0]),
               priority: 15.8,
               minSize: 0,
               includeDependenciesRecursively: false

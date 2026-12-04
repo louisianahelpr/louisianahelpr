@@ -16,7 +16,7 @@
  * @mutate src/lib/declutter/newThisWeek.ts |       return Number.isFinite(t) && t >= since && t <= now + 60_000; |       return Number.isFinite(t);
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const showFresh = !searched && !preview && freshRows.length > 0; |   const showFresh = !preview && freshRows.length > 0;
  * @mutate src/lib/declutter/listingShare.ts |   track(SHARE_CLICK_EVENT, { method, surface }); |   track(SHARE_CLICK_EVENT, { method });
- * @mutate src/components/declutter/ListedWhatNext.tsx |           <ShareListingRow item={it} surface="listed" /> |
+ * @mutate src/components/declutter/ListedWhatNext.tsx |           <ShareListingRow item={it} surface="listed" facebook={false} /> |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -203,7 +203,7 @@ describe("Share to Facebook on the seller's listing", () => {
 
   it("the sheet right after listing carries the share row (Share your listing)", () => {
     const src = blankComments(readFileSync("src/components/declutter/ListedWhatNext.tsx", "utf8"));
-    expect(src).toContain('<ShareListingRow item={it} surface="listed" />');
+    expect(src).toContain('<ShareListingRow item={it} surface="listed" facebook={false} />');
     expect(src).toContain('{t("decl.share.title")}');
   });
 });
@@ -214,11 +214,13 @@ describe("New this week", () => {
   const row = (id: string, ageDays: number, extra: Record<string, unknown> = {}) => ({
     id, seller_id: "s1", status: "live", live_at: new Date(NOW - ageDays * day).toISOString(), created_at: new Date(NOW - ageDays * day).toISOString(), ...extra,
   });
+  // FTU-1076 (12-03): the row shows only when NEW_THIS_WEEK_GRID_MIN (6) listings stay in the grid under it.
+  const pad = (n: number) => Array.from({ length: n }, (_, k) => row(`pad${k}`, 30));
 
   it("the last 7 days' live listings, newest first; never a test listing, the viewer's own, a reserved one or an old one", () => {
     const items = [
       row("old", 8), row("d3", 3), row("d1", 1), row("seed", 0.5, { is_seed: true }), row("mine", 0.2, { seller_id: "me" }),
-      row("reserved", 2, { status: "reserved" }), row("d6", 6.9), row("nolive", 2, { live_at: null }),
+      row("reserved", 2, { status: "reserved" }), row("d6", 6.9), row("nolive", 2, { live_at: null }), ...pad(3),
     ];
     expect(newThisWeek(items, "me", NOW).map((i) => i.id)).toEqual(["d1", "nolive", "d3", "d6"]);
   });
@@ -229,7 +231,9 @@ describe("New this week", () => {
     expect(newThisWeek([row("a", 1), row("b", 2)], null, NOW)).toEqual([]);
     // Owner 11-21: fewer than NEW_THIS_WEEK_MIN new is no row (a one-card row repeated the grid's first card).
     expect(newThisWeek([row("a", 1), row("b", 2), row("c", 9), row("d", 9)], null, NOW)).toEqual([]);
-    expect(newThisWeek([row("a", 1), row("b", 2), row("e", 3), row("c", 9)], null, NOW).map((i) => i.id)).toEqual(["a", "b", "e"]);
+    expect(newThisWeek([row("a", 1), row("b", 2), row("e", 3), row("c", 9), ...pad(5)], null, NOW).map((i) => i.id)).toEqual(["a", "b", "e"]);
+    // FTU-1076: one listing short of 6 left in the grid is no row.
+    expect(newThisWeek([row("a", 1), row("b", 2), row("e", 3), row("c", 9), ...pad(4)], null, NOW)).toEqual([]);
     expect(newThisWeek([row("seed", 1, { is_seed: true }), row("old", 9)], null, NOW)).toEqual([]);
   });
 
@@ -261,7 +265,8 @@ describe("New this week", () => {
 
   it("Browse shows the row above the grid with this week's listings, never the test one", async () => {
     // Owner 11-21: the row needs NEW_THIS_WEEK_MIN (3) new listings (declutterNewThisWeekNoDupe.test.tsx).
-    state.live = [card(1, 1), card(2, 3), card(5, 4), card(3, 20), card(4, 0.5, { is_seed: true })];
+    // FTU-1076: and 6 listings left in the grid under it.
+    state.live = [card(1, 1), card(2, 3), card(5, 4), card(3, 20), card(4, 0.5, { is_seed: true }), card(6, 20), card(7, 20), card(8, 20), card(9, 20)];
     browse();
     const section = await screen.findByRole("region", { name: "New this week" });
     const titles = [...section.querySelectorAll("[data-item-card]")].map((a) => a.textContent ?? "");

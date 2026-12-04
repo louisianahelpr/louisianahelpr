@@ -63,6 +63,24 @@ export async function declutterEmailParts(
   }));
 }
 
+/**
+ * DEC-468: the member's email language, read the way emailSeller does (its own read, so a missing column or a failed
+ * read sends English instead of dropping the email). 'es' only on an exact profiles.language 'es' (F260q).
+ */
+export async function memberEmailLang(db: Db, userId: string, log?: Log): Promise<"en" | "es"> {
+  try {
+    const { data, error } = await db.from("profiles").select("language").eq("user_id", userId).maybeSingle();
+    if (error) {
+      log?.("Declutter email: language unreadable, English", { error: error.message });
+      return "en";
+    }
+    return (data as { language?: string | null } | null)?.language === "es" ? "es" : "en";
+  } catch (e) {
+    log?.("Declutter email: language read threw, English", { error: String(e) });
+    return "en";
+  }
+}
+
 /** What a receipt is built from: the order's own recorded figures (declutter_orders), never recomputed. */
 interface ReceiptOrder {
   handover: string | null;
@@ -174,7 +192,8 @@ function sellerEmailCopy(
     return {
       templateName: "declutter_payout_sent",
       subject: "Su pago va en camino",
-      body: `Se envió su pago de ${dollars(cents)} por ${named}. Llega a su banco según su calendario de pagos habitual, normalmente en 2 días hábiles.`,
+      // DEC-295: Stripe holds a new account's first payout to a bank longer, and every Declutter seller's first sale is that one.
+      body: `Se enviaron sus ${dollars(cents)} por ${named} a su cuenta de Stripe. Su primer pago a un banco nuevo puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.`,
       actionLabel: "Abrir Vendiendo",
     };
   }
@@ -191,7 +210,8 @@ function sellerEmailCopy(
   return {
     templateName: "declutter_payout_sent",
     subject: "Your payout is on its way",
-    body: `Your ${dollars(cents)} payout for ${items} was sent. It lands in your bank on your usual payout schedule, usually within 2 business days.`,
+    // DEC-295: Stripe holds a new account's first payout to a bank longer, and every Declutter seller's first sale is that one.
+    body: `Your ${dollars(cents)} for ${items} was sent to your Stripe account. Your first payout to a new bank can take 7 to 14 days. After that, it usually shows in about 2 business days.`,
     actionLabel: "Open Selling",
   };
 }

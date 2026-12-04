@@ -63,7 +63,7 @@ describe("F260q: the list-for-the-seller panel follows the member's language", (
     expect(form.textContent).toContain("Título");
     expect(form.textContent).toContain("Vecindario o pueblo");
     const options = [...form.querySelectorAll("option")].map((o) => o.textContent ?? "");
-    for (const english of ["Lightly used", "Large: needs a truck", "Furniture"]) expect(options, english).not.toContain(english);
+    for (const english of ["Lightly used", "Large (needs a truck)", "Furniture"]) expect(options, english).not.toContain(english);
     expect(screen.getByRole("button", { name: "Guardar publicación" })).toBeTruthy();
   });
 

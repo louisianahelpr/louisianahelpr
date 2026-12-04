@@ -1,17 +1,17 @@
-Hire someone nearby for the jobs on your list. Post what you need, pick from the people who apply, and pay through the app once the work is done.
+Hire someone nearby for the jobs on your list. Post what you need, pick from the people who apply, and pay through the app. The money is held until the work is done.
 
 HOW IT WORKS
 Post what you need. Describe the job, add photos and set your price.
 
-Pick your Helpr. See who applied, read their profile and reviews, and chat before you hire.
+Pick your Helpr. Helprs are local people who do the jobs. See who applied, read their profile and reviews, and chat before you hire.
 
-Pay when it's done. Your money is held safely until you approve the work.
+Pay when you hire. Your card is charged when you pick your Helpr, and the money is held safely until you approve the work.
 
 WHAT YOU CAN POST
 Yard work, cleaning, moving help, handyman fixes, assembly, pet care, errands, painting, storm prep and events, plus skilled trades like electrical, plumbing, HVAC, roofing, carpentry, flooring and fencing.
 
 SAFE AND SIMPLE
-Pay by card through Stripe, in the app. Keep your messages in the app too. Approve the work only when it's done.
+Pay by card through Stripe, in the app. Keep your messages in the app too. Approve the work only when it's done. Joining and posting are free. Any service fee is shown before you pay: louisianahelpr.com/fees.
 
 ONE ACCOUNT
 The same account can take jobs when you want work, and buy, sell or give away used things on Declutter.

@@ -28,7 +28,7 @@ export interface ConfirmReminderCopy {
 
 export const CONFIRM_REMINDER_COPY: Record<ConfirmReminderStep, ConfirmReminderCopy> = {
   1: {
-    subject: "Confirm your email to finish signing up",
+    subject: "Confirm your email to finish signing up for Louisiana Helpr", // FTU-0155
     preheader: "One tap and your Louisiana Helpr account is ready.",
     heading: "One step left",
     body: [

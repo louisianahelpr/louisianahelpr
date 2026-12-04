@@ -18,10 +18,10 @@
  * @mutate supabase/migrations/20261111194335_arrival_notice_leads_with_the_job.sql | '. Next: review them and approve by ' | '. Review them and confirm. '
  * @mutate supabase/migrations/20261111194335_arrival_notice_leads_with_the_job.sql | NEW.title \|\| '". Next: nothing for you to do until they arrive.' | NEW.title \|\| '"'
  * @mutate supabase/migrations/20261111194335_arrival_notice_leads_with_the_job.sql | NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.' | NEW.title \|\| '"'
- * @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql | '". Next: review and pick a Helpr' | '"'
- * @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql | AND (job_expires IS NULL OR v_start < job_expires) | AND true
- * @mutate supabase/migrations/20261111200206_payout_notice_says_the_amount.sql | - interval '2 hours'; | - interval '12 hours';
- * @mutate supabase/migrations/20261111200206_payout_notice_says_the_amount.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql | '". Next: review and pick a Helpr' | '"'
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql | AND (job_expires IS NULL OR v_start < job_expires) | AND true
+ * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | - interval '2 hours'; | - interval '12 hours';
+ * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

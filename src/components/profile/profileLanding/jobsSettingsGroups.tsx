@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, CalendarDays, ClipboardList, Clock, Coins, FileText, Heart, Home, PawPrint, Zap } from "lucide-react";
+import { BadgeCheck, Bell, CalendarDays, ClipboardList, Clock, Coins, FileText, Gift, Heart, Home, PawPrint, Zap } from "lucide-react";
 import type { MenuItem } from "./types";
 import { SECTION_TINT } from "./workMenuGroup";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -18,8 +18,8 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
     title: "When you post",
     items: [
       { key: "saved_helpers", label: "Saved Helprs", icon: <Heart className="w-5 h-5" />, desc: "Rebook favorites with a direct offer", tint: SECTION_TINT.work, href: "/profile?tab=saved_helpers" },
-      { key: "auto-tip", label: "After a job", icon: <Coins className="w-5 h-5" />, desc: "Automatic tips & instant payment release", tint: SECTION_TINT.work, href: "/profile?tab=auto_tip" },
-      { key: "str-settings", label: "Host automation", icon: <Home className="w-5 h-5" />, desc: "Auto-post cleanings on Airbnb / VRBO checkout", tint: SECTION_TINT.work, href: "/profile?tab=str_settings" },
+      { key: "auto-tip", label: "After a job", icon: <Coins className="w-5 h-5" />, desc: "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done", tint: SECTION_TINT.work, href: "/profile?tab=auto_tip" },
+      { key: "str-settings", label: "Host automation", icon: <Home className="w-5 h-5" />, desc: "Get a cleaning job ready to post after each Airbnb / VRBO checkout", tint: SECTION_TINT.work, href: "/profile?tab=str_settings" },
       { key: "pets", label: "My pets", icon: <PawPrint className="w-5 h-5" />, desc: "Pet profiles & vet notes", tint: SECTION_TINT.work, href: "/profile?tab=pets" },
       { key: "home-history", label: "Home history", icon: <ClipboardList className="w-5 h-5" />, desc: "Your home's permanent maintenance record", tint: SECTION_TINT.work, href: "/profile?tab=home_history" },
     ],
@@ -38,6 +38,8 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
       // every reminder stays on by default there. The row carries the screen's own title (owner 10-08,
       // profileRowsMatchTheirPages); its line says what is there. Guard: src/test/jobsSettingsInSpanish1201.test.tsx.
       { key: "job-reminders", label: TAB_TITLES.notifications, icon: <Bell className="w-5 h-5" />, desc: "Choose which job reminders you get", tint: SECTION_TINT.work, href: "/profile?tab=notifications" },
+      // FTU-0629: Wrapped had no way in (nothing linked to ?tab=wrapped). The row carries the screen's own title.
+      { key: "wrapped", label: TAB_TITLES.wrapped, icon: <Gift className="w-5 h-5" />, desc: "Your year on Helpr: jobs, earnings and reviews", tint: SECTION_TINT.work, href: "/profile?tab=wrapped" },
     ],
   },
 ];

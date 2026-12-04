@@ -49,7 +49,7 @@ describe("Home's section cards: live near-you counts (owner 2026-11-01)", () => 
   const current = { jobs: "Hire help or find work", declutter: "Sell or find a deal" };
 
   it("Jobs says N open near you when nothing needs the member", () => {
-    expect(sectionCardLines(current, 0, { jobs: 12 }).jobs).toBe("12 open near you");
+    expect(sectionCardLines(current, 0, { jobs: 12 }).jobs).toBe("12 near you");
   });
 
   it("Jobs keeps its need-you line when something needs the member", () => {
@@ -57,8 +57,8 @@ describe("Home's section cards: live near-you counts (owner 2026-11-01)", () => 
   });
 
   it("Declutter says N items near you (one item reads singular)", () => {
-    expect(sectionCardLines(current, 0, { declutter: 9 }).declutter).toBe("9 items near you");
-    expect(sectionCardLines(current, 0, { declutter: 1 }).declutter).toBe("1 item near you");
+    expect(sectionCardLines(current, 0, { declutter: 9 }).declutter).toBe("9 for sale");
+    expect(sectionCardLines(current, 0, { declutter: 1 }).declutter).toBe("1 for sale");
   });
 
   it("a 0 or a count not in yet keeps the current line, so a card never looks empty", () => {

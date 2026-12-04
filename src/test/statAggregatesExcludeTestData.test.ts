@@ -47,6 +47,11 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // DEC-522 (20261203154627): the seller's "Waiting for your approval" rows count each listing's own photos.
+  // DEC-518 review (20261203171627): put back an ended listing counts that one listing's own photos (1-12 or none).
+  declutter_relist_listing: "counts the photos on the caller's own listing (seller_id = auth.uid()) to pick live or draft, never a cross-member stat",
+  declutter_my_ended_put_back: "counts the photos on each of the caller's own ended listings (seller_id = auth.uid()), never a cross-member stat",
+  declutter_listed_for_me: "counts the photos on the caller's own waiting listings (seller_id = auth.uid()): a photo count per item, never a cross-member stat",
   // Declutter top 5 #2 (20261120012050): the Selling home counts ONLY the caller's own sales, views and saves on their own
   // listings (seller_id = auth.uid()); a test seller sees their own test numbers, never anyone else's, and no one else sees them.
   declutter_selling_home: "counts only the caller's own selling (seller_id = auth.uid()): a seller's own week, never a cross-member stat",
@@ -85,6 +90,8 @@ const ALLOWED: Record<string, string> = {
   // A3-112 follow-up (20261102033426): sums the refunds on the CALLER's own orders (buyer_id = auth.uid()) for Money >
   // Spent and Receipts; a member's own money, not a stat over members.
   declutter_my_refunded_cents: MONEY,
+  // Q1-07 (20261203193644): the caller's own delivery strikes (user_id = auth.uid()), the same rows the strike step counts.
+  helpr_my_delivery_strikes: "counts only the caller's own delivery strikes (user_id = auth.uid()) to show their own strike count, never a cross-member stat",
   declutter_my_refund_todos: "counts one order's own cart lines for the caller's own refund step, not a stat over members",
   rpc_set_instant_book_floor: LIMIT, // CMP-4: at most 3 floors per Helpr
   block_user_and_settle: SPOTS,
@@ -123,7 +130,6 @@ const ALLOWED: Record<string, string> = {
   // Q2106 S3b (20261105030604): one order's gift paid less what was already restored to the gift balance; refund arithmetic.
   declutter_order_gift_net_cents: MONEY,
   declutter_reopen_wanted: "logic: counts the caller's own open wanted posts for the limit of 10, the same whether or not they are a test account",
-  declutter_pickup_reminder_sweep: "logic: names the first item of one order in its reminder (\"and N more\")",
   declutter_publish_item: VALID,
   declutter_record_hand_refund: MONEY,
   // Q2338 (20261102032514): counts the strikes it just moved back onto a re-verified identity; stripe-idv-webhook
@@ -224,7 +230,6 @@ const ALLOWED: Record<string, string> = {
   suggest_category: LIMIT,
   declutter_on_my_way: "logic: the \"and N more\" count of one order's own lines in one notice",
   sweep_cron_startup_failures: OPS,
-  sweep_dayof_confirm_reminders: SPOTS,
   sweep_dead_crons: OPS,
   sweep_no_show_alerts: SPOTS,
   sweep_quote_alerts: OPS,

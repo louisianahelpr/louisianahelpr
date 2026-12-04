@@ -7,7 +7,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
-import { AlertTriangle, BellRing, CheckCheck, ChevronRight, Loader2, MessageSquare } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCheck, ChevronRight, Loader2, MessageSquare, Settings } from "lucide-react";
 import { useBellMessagesUnread } from "@/components/notificationPanel/useBellMessagesUnread";
 import { formatUnreadBadge } from "@/lib/format";
 import { FilterChips } from "@/components/ui/FilterChips";
@@ -93,6 +93,21 @@ export function NotificationPanelView({
         {t("notif.markAllRead")}
       </Button>
     ) : undefined;
+  // FTU-0494 (audit 12-03): the switches that stop a kind of notice sit under You > Notifications; the list and the
+  // bell now lead there in one tap.
+  const settingsButton = (
+    <Button type="button" variant="ghost" size="iconCompact" aria-label={t("notif.settings")} title={t("notif.settings")} data-testid="notif-settings"
+      onClick={() => { setOpen(false); navigate("/profile?tab=notifications"); }}
+      className="shrink-0 focus-visible:ring-[hsl(var(--bark))]" style={{ color: "hsl(var(--bark))" }}>
+      <Settings aria-hidden />
+    </Button>
+  );
+  const headerActions = (
+    <>
+      {markAllButton}
+      {settingsButton}
+    </>
+  );
   const segmented = (
     <AnchoredPanelSegmented<Filter>
       label={t("notif.filter")}
@@ -127,7 +142,7 @@ export function NotificationPanelView({
   const inlineHeader = inline ? (
     <div data-notif-inline-head="" className="flex items-center gap-2 pt-2 pb-2.5 border-b border-[hsl(var(--olivewood)/0.12)]">
       <div className="min-w-0 flex-1">{inboxChips}</div>
-      {markAllButton}
+      {headerActions}
     </div>
   ) : undefined;
   const pushRow = showPushRow ? (
@@ -149,7 +164,7 @@ export function NotificationPanelView({
           titleId={titleId}
           title={t("notif.title")}
           onClose={() => setOpen(false)}
-          actions={markAllButton}
+          actions={headerActions}
         >
           {segmented}
         </AnchoredPanelHeader>
@@ -302,7 +317,7 @@ export function NotificationPanelView({
               const sections = groupedNotifications.map((group) => (
                 <DaySection key={group.key} framer={framer} exit={collapseExit} transition={exitTransition}>
                   <div
-                    className="sticky top-0 z-10 px-4 py-1.5 flex items-center justify-between font-sans uppercase tracking-[0.18em] text-ds-10"
+                    className="sticky top-0 z-10 px-4 py-1.5 flex items-center justify-between font-sans uppercase tracking-[0.18em] text-ds-12"
                     data-notif-day=""
                     style={{
                       // Polish audit 11-27 #13: an opaque band (the rows showed through the see-through one: "5h ago"
@@ -367,18 +382,19 @@ export function NotificationPanelView({
                                   letterSpacing: "-0.012em",
                                 }}
                               >
+                                {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
                                 {say(n.title)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                                 {timeAgo(n.created_at)}
                               </span>
-                              {/* Colour alone cannot carry "unread" — labelled
-                                  the same way ConversationRow's dot is. */}
+                              {/* Colour alone cannot carry "unread": the title says it (sr-only "Unread, " above). FTU-0508:
+                                  the dot itself is no live region, so loading rows no longer announce "Unread" over and over. */}
                               {!n.read && (
                                 <span
-                                  role="status"
-                                  aria-label={t("notif.unreadDot")}
+                                  data-notif-unread-dot=""
+                                  aria-hidden="true"
                                   className="w-2 h-2 rounded-full flex-shrink-0"
                                   style={{ background: "hsl(var(--bark))" }}
                                 />
@@ -390,7 +406,7 @@ export function NotificationPanelView({
                             {(() => {
                               // MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
                               // F486 (audit 11-10): the pill is picked in quickActions.ts, so Repost reaches only the poster.
-                              const action = quickActionFor(n, destinationOf);
+                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"));
                               const actions: { label: string; href: string }[] = action ? [action] : [];
                               if (actions.length === 0) return null;
                               return (

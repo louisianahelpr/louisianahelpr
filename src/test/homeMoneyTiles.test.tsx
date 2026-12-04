@@ -144,17 +144,20 @@ describe("the tiles (boards 7, 11)", () => {
   const coming = (over: Partial<NonNullable<Parameters<typeof HomeMoneyTiles>[0]["money"]["coming"]>> = {}) =>
     ({ cents: 9655, at: "2026-10-23T15:00:00Z", overdue: false, severalDates: false, hasPayoutAccount: true, ...over });
 
-  it("both: rust amounts, the real wallet date, the job count", () => {
+  it("both: the coming amount in rust, the held amount in ink, the real wallet date, the job count", () => {
     show({ coming: coming(), held: { cents: 4000, jobs: 1, only: { title: "Mow two lawns", helper: "Yusef H." } } });
     const comingTile = screen.getByRole("button", { name: /Coming to you/ });
     expect(comingTile.textContent).toContain("$96.55");
     expect(comingTile.textContent).toMatch(/Reaches your wallet Fri, Oct 23/);
     // Owner 2026-10-21: the poster's OWN payment, held for the Helpr; never "Held for you".
-    const held = screen.getByRole("button", { name: /^Held for Mow two lawns/ });
+    // V-083 (fix queue 12-03): "Held for <job>" read oddly; it says who holds it and that it is safe.
+    const held = screen.getByRole("button", { name: /^We're holding this safely for Mow two lawns/ });
     expect(held.textContent).toContain("$40.00");
-    expect(held.textContent).toContain("Paid to Yusef H. after you confirm it's done");
+    expect(held.textContent).toContain("Yusef H. gets paid after you confirm the job is done");
     expect(document.body.textContent).not.toMatch(/Held for you/);
-    for (const a of document.querySelectorAll("[data-money-amount]")) expect((a as HTMLElement).style.color).toBe("hsl(var(--accent-ink))");
+    // V-083: the held payment is the neutral ink (rust read like a debt); the Helpr's coming pay keeps rust.
+    expect((comingTile.querySelector("[data-money-amount]") as HTMLElement).style.color).toBe("hsl(var(--accent-ink))");
+    expect((held.querySelector("[data-money-amount]") as HTMLElement).style.color).toBe("hsl(var(--ink-deep))");
   });
 
   it("no date on the rows: the rule, never a made-up date; two jobs read plural", () => {

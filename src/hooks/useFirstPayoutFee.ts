@@ -1,3 +1,4 @@
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useOnboardingFeeCents, useOnboardingFeeQuery } from "@/hooks/useOnboardingFee";
 
@@ -26,6 +27,20 @@ export function useFirstPayoutFeeCents(): number {
 /** {@link useFirstPayoutFeeCents} in dollars, the unit every take-home surface computes in. */
 export function useFirstPayoutFeeDollars(): number {
   return useFirstPayoutFeeCents() / 100;
+}
+
+/**
+ * FTU-1691: the setup fee a JOB's take-home loses for this viewer, in dollars. A signed-out visitor has never been
+ * paid, so their first payout will lose the platform's fee too: the job reads the same number before sign-up as
+ * after (it read $71 to a guest and $69 once they joined). Members get {@link useFirstPayoutFeeDollars}. Jobs only:
+ * Shops reads useFirstPayoutFeeCents for a buyer's order total, which this must not change.
+ */
+export function useJobTakeHomeFeeDollars(): number {
+  const owedCents = useFirstPayoutFeeCents();
+  const platformCents = useOnboardingFeeCents();
+  const { user, isReady } = useAuthReady();
+  if (isReady && !user) return (platformCents ?? 0) / 100;
+  return owedCents / 100;
 }
 
 /**

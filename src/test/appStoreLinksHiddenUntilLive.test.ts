@@ -73,7 +73,7 @@ describe("Q1124/Q1289: App Store links and badges follow the listing", () => {
       .filter((f) => !f.endsWith(join("lib", "appStore.ts")))
       .map((f) => ({ f: relative(REPO, f), code: blankComments(readFileSync(f, "utf8")) }))
       .filter((x) => x.code.includes("APP_STORE_URL"));
-    expect(readers.map((r) => r.f).sort()).toEqual(["src/components/Footer.tsx", "src/components/ForceUpdateGate.tsx"]);
+    expect(readers.map((r) => r.f).sort()).toEqual(["src/components/Footer.tsx", "src/components/ForceUpdateGate.tsx", "src/hooks/useWebPush.ts"]);
     for (const r of readers) expect(r.code, r.f).toMatch(/APP_STORE_LISTING_LIVE\s*&&/);
   });
 

@@ -35,7 +35,7 @@ const derived = deriveRouteSet({
 });
 
 // @mutate scripts/audit/press-every-control.mjs | (only !== null && moduleIsPureRedirect(readComponent(only[1], appSrc))) | (only !== null && /Redirect$/.test(only[1]))
-// @mutate scripts/audit/press-every-control.mjs |   return returns.every((r) => /^\(?\s*<Navigate\b/.test(r) \|\| navConsts.has(r)); |   return returns.some((r) => /^\(?\s*<Navigate\b/.test(r) \|\| navConsts.has(r));
+// @mutate scripts/audit/press-every-control.mjs |   return returns.some(isNav) && returns.every((r) => isNav(r) \|\| r === "null"); |   return returns.some(isNav) && returns.some((r) => isNav(r) \|\| r === "null");
 // @mutate scripts/audit/press-every-control.mjs | for (const v of adminViews) push(`${url}?view=${v}`, r, ["admin"]); |
 describe("press-every-control route derivation", () => {
   it("maps every <Route path> in App.tsx to at least one derived row", () => {
@@ -70,6 +70,13 @@ describe("press-every-control route derivation", () => {
     expect(moduleIsPureRedirect(viaConst)).toBe(true);
     expect(moduleIsPureRedirect(page)).toBe(false);
     expect(moduleIsPureRedirect(null)).toBe(false);
+    // FTU-0188: drawing nothing while a read is out keeps it a redirect; only nulls, or a null beside a page, does not.
+    const waitsThenGoes = `export default function Go() {\n  if (!settled) return null;\n  return <Navigate replace to="/a" />;\n}`;
+    const onlyNull = `export default function Go() {\n  if (x) return null;\n  return null;\n}`;
+    const nullOrPage = `export default function Go() {\n  if (x) return null;\n  return <AppPage title="T" />;\n}`;
+    expect(moduleIsPureRedirect(waitsThenGoes)).toBe(true);
+    expect(moduleIsPureRedirect(onlyNull)).toBe(false);
+    expect(moduleIsPureRedirect(nullOrPage)).toBe(false);
     const app = `<Route path="/named" element={routeEl(<SomethingRedirect />)} />\n<Route path="/plain" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><Plain /></ProtectedRoute>)}</RouteErrorBoundary>} />`;
     const modules: Record<string, string> = { SomethingRedirect: page, Plain: pure };
     const parsed = parseAppRoutes(app, (name) => modules[name] ?? null);

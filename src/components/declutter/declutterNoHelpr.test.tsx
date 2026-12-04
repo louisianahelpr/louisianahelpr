@@ -38,6 +38,8 @@ vi.mock("@/lib/declutter/noHelpr", () => ({
   },
 }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   uploadTaskPhoto: async (uid: string, task: string) => { state.calls.push(`upload:${uid}:${task}`); return `${uid}/task/${task}/a.jpg`; },
 }));
 

@@ -53,13 +53,13 @@ export const enDeclutter = {
   "decl.item.messageSeller": "Message the seller",
   "decl.item.about": "About this item",
   "decl.item.category": "Category",
-  "decl.item.size": "Size",
+  "decl.item.size": "Delivery size",
   "decl.item.previewTitle": "This is what buyers see",
   "decl.item.previewBack": "Back to your listing",
   "decl.item.conditionSr": "Condition: ",
-  "decl.size.small": "Small: fits in a car",
-  "decl.size.large": "Large: needs a truck",
-  "decl.size.xl": "Extra large: truck and two people",
+  "decl.size.small": "Small (fits in a car)",
+  "decl.size.large": "Large (needs a truck)",
+  "decl.size.xl": "Extra large (truck and two people)",
 
   "decl.buy.now": "Buy now",
   "decl.buy.short": "Buy",
@@ -306,6 +306,13 @@ export const enDeclutter = {
   "decl.ofa.failed": "We couldn't change your listings. Try again.",
   "decl.ofa.someOnSomeFailed": "Offers turned on for {listings}. {failed} could not be changed. Try again.",
   "decl.ofa.someOffSomeFailed": "Offers turned off for {listings}. {failed} could not be changed. Try again.",
+  "decl.end.putBack": "Put back on sale",
+  "decl.end.putting": "Putting it back…",
+  "decl.end.back": "It's back on sale.",
+  "decl.end.addPhoto": "Add a photo, then post it.",
+  "decl.lwn.another": "List another item",
+  "decl.mine.saved": "Saved ({n})",
+  "decl.lwn.sellAnother": "Sell another",
 } as const;
 
 addEnglish(enDeclutter);

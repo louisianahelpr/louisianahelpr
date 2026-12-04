@@ -60,7 +60,7 @@ export const enSettings = {
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",
   "settings.blocked": "Blocked people",
   "settings.blockedSub": "People you blocked, and unblock",
-  "settings.warnings": "Warnings and strikes",
+  "settings.warnings": "Account standing",
   "settings.warningsSub": "Your account standing",
   "settings.delete": "Delete account",
   "settings.deleteSub": "Permanent",
@@ -81,6 +81,11 @@ export const enSettings = {
   "settings.password": "Password",
   "settings.profileLink": "Your profile link",
   "settings.profileLinkSub": "One link to what you post and do",
+  // Fix queue 1203 Q4-07 (V-318, V-319, V-321).
+  "settings.gettingPaid": "Getting paid",
+  "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
+  "settings.standingSub": "See any warnings on your account",
+  "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
 } as const;
 
 addEnglish(enSettings);

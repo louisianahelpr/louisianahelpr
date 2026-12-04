@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n/language";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import "@/lib/i18n/enScreens";
+import "@/lib/i18n/enMessages";
 import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 
@@ -53,9 +54,8 @@ export function HiddenUnreadBar({
           className="font-sans text-ds-13 leading-snug"
           style={{ color: "hsl(var(--olivewood) / 0.9)" }}
         >
-          {count === 1
-            ? "1 unread conversation isn't in active — show all"
-            : `${count} unread conversations aren't in Active — show all`}
+          {/* FTU-0477: one capital "Active", the filter named as a filter, no dash, both languages. */}
+          {count === 1 ? t("msg.hiddenUnread1") : t("msg.hiddenUnreadN", { n: count })}
         </span>
       </ListRow>
       <Button

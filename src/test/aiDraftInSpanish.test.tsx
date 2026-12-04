@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/SellAiDraft.tsx | {free ? t("aid.busyBodyFree") : t("aid.busyBody")} | {t("aid.busyBody")}
  * @mutate src/components/declutter/SellAiDraft.tsx | CONDITION_LABEL[d.conditionStars] && wordInLang(`decl.cond.${d.conditionStars}`, CONDITION_LABEL[d.conditionStars]), | CONDITION_LABEL[d.conditionStars],
  * @mutate src/components/declutter/SellAiDraft.tsx | SIZE_LABEL[d.deliverySize] && wordInLang(`decl.size.${d.deliverySize}`, SIZE_LABEL[d.deliverySize]), | SIZE_LABEL[d.deliverySize],
- * @mutate src/components/declutter/SellAiDraft.tsx | {oneScreen ? t("aid.hintOne") : t("aid.hintSteps")} | {t("aid.hintSteps")}
+ * @mutate src/components/declutter/SellAiDraft.tsx | {!oneScreen && <p className="text-ds-13 | {true && <p className="text-ds-13
  * @mutate src/lib/i18n/inLang.ts |   return w === key ? english : w; |   return english;
  * @mutate src/lib/i18n/inLang.ts |   return w === key ? english : w; |   return w;
  * @mutate src/lib/i18n/es.ts |   ...esAiDraft, |
@@ -40,7 +40,7 @@ describe("F260q: the photo-tool panel follows the member's language", () => {
   it("English: the panel's English and the tables' own words", () => {
     render(<SellAiDraftPanel state={{ status: "done", draft }} onRun={noop} />);
     expect(screen.getByText("We wrote your listing. Check it before you post")).toBeTruthy();
-    expect(screen.getByText("Furniture · Lightly used · Large: needs a truck")).toBeTruthy();
+    expect(screen.getByText("Furniture · Lightly used · Large (needs a truck)")).toBeTruthy();
     expect(screen.getByText("Suggested price: $40")).toBeTruthy();
     expect(screen.getByText("Check it and change anything on the next steps.")).toBeTruthy();
   });
@@ -64,10 +64,12 @@ describe("F260q: the photo-tool panel follows the member's language", () => {
     expect(screen.getByText(esAiDraft["aid.hintSteps"])).toBeTruthy();
     expect(screen.getByText("Precio sugerido: $40")).toBeTruthy();
     const line = document.querySelector("[data-ai-title]")?.nextElementSibling?.textContent ?? "";
-    expect(line).not.toMatch(/Lightly used|Large: needs a truck|Furniture/);
+    expect(line).not.toMatch(/Lightly used|Large \(needs a truck\)|Furniture/);
     expect(line.split(" · ")).toHaveLength(3);
     rerender(<SellAiDraftPanel state={{ status: "done", draft }} onRun={noop} oneScreen />);
-    expect(screen.getByText(esAiDraft["aid.hintOne"])).toBeTruthy();
+    // FTU-1250 (fix queue 12-03): the one-screen form says "check it" in its title and summary line; no third hint.
+    expect(screen.queryByText(esAiDraft["aid.hintOne"])).toBeNull();
+    expect(screen.queryByText(esAiDraft["aid.hintSteps"])).toBeNull();
     rerender(<SellAiDraftPanel state={{ status: "done", draft: { ...draft, noItem: true } }} onRun={noop} />);
     expect(screen.getByText(esAiDraft["aid.noItem"])).toBeTruthy();
     rerender(<SellAiDraftPanel state={{ status: "idle" }} onRun={noop} />);

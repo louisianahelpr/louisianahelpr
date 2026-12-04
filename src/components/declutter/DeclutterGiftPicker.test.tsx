@@ -82,6 +82,27 @@ describe("Q2106 S5 gifts offered", () => {
     expect(result.current.ids).toEqual(["g-email", "g-mine"]);
   });
 
+  // DEC-123 (fix queue 1203 Q1-05 review 2): a gift this buyer's checkout set aside on an open Declutter order is read
+  // apart (setAside, with its order), never counted as spendable; set aside for a job, someone else's, or not reserved: no.
+  // @mutate src/hooks/useSpendableGiftCards.ts |           if (r.payment_status !== "paid" \|\| r.status !== "reserved" \|\| !r.declutter_order_id \|\| r.job_id) continue; |           if (r.payment_status !== "paid" \|\| !r.declutter_order_id \|\| r.job_id) continue;
+  // @mutate src/hooks/useSpendableGiftCards.ts |           if (r.recipient_id !== userId \|\| !unexpired(r)) continue; |           if (!unexpired(r)) continue;
+  it("DEC-123: useSpendableGiftCards reads a gift set aside on an open Declutter order apart, with its order", async () => {
+    rows = [
+      { id: "g-free", amount: 10, status: "sent", payment_status: "paid", expires_at: null, recipient_id: "me", declutter_order_id: null, job_id: null },
+      { id: "g-held", amount: "7.5", status: "reserved", payment_status: "paid", expires_at: null, recipient_id: "me", declutter_order_id: "o1", job_id: null },
+      { id: "g-job", amount: 5, status: "reserved", payment_status: "paid", expires_at: null, recipient_id: "me", declutter_order_id: null, job_id: "j1" },
+      { id: "g-other", amount: 5, status: "reserved", payment_status: "paid", expires_at: null, recipient_id: "you", declutter_order_id: "o2", job_id: null },
+      { id: "g-spent", amount: 5, status: "redeemed", payment_status: "paid", expires_at: null, recipient_id: "me", declutter_order_id: "o3", job_id: null },
+    ];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useSpendableGiftCards(), { wrapper });
+    await waitFor(() => expect(result.current.cards).toHaveLength(1));
+    expect(result.current.ids).toEqual(["g-free"]);
+    expect(result.current.setAside).toEqual([{ id: "g-held", amountCents: 750, expiresAt: null, claimed: true, orderId: "o1" }]);
+  });
+
   it("draws nothing without a gift", () => {
     const { container } = render(<DeclutterGiftPicker gifts={[]} value={null} onChange={() => {}} split={null} error={null} />);
     expect(container.innerHTML).toBe("");

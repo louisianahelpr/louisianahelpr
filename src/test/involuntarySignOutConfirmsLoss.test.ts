@@ -44,10 +44,6 @@ import { blankComments } from "./helpers/blankNonCode";
 // @two-way src/test/involuntarySignOutConfirmsLoss.test.ts:an entry is one occurrence, drop or fix it
 const ALLOWED = new Map<string, string>([
   [
-    "src/components/SosShareButton.tsx | (anonymous) | window.location.assign(SUPPORT_TALK_PATH)",
-    "the SOS sheet's 'Talk to Helpr' tap when the sheet renders outside the router: a voluntary tap to /support?topic=message (SUPPORT_TALK_PATH, a constant), never a session check (board 156, Builder 5 s1c)",
-  ],
-  [
     "src/hooks/useSessionTimeout.ts | (anonymous) | window.location.href = \"/login\"",
     "the 30-minute idle sign-out of a session that IS present, and not mounted at all (SessionManager.tsx, mounted by App.tsx; a test below keeps it unmounted while it is listed)",
   ],
@@ -66,6 +62,10 @@ const ALLOWED = new Map<string, string>([
   [
     "src/lib/appleSubscriptions.ts | openAppleSubscriptions | window.location.assign(APPLE_SUBSCRIPTIONS_URL)",
     "an Apple member's Manage tap opening Apple's manage-subscriptions page (a constant https://apps.apple.com URL, Q1797): a voluntary tap, never a session check",
+  ],
+  [
+    "src/hooks/useWebPush.ts | (anonymous) | window.location.assign(APP_STORE_URL)",
+    "the iPhone notifications hint's Get the app tap (FTU-1575) opening the App Store listing (the constant https://apps.apple.com APP_STORE_URL): a voluntary tap, never a session check",
   ],
   [
     "src/components/documents/DocumentViewer.tsx | leaveTo | tab.location.href = url",

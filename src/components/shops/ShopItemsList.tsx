@@ -6,7 +6,12 @@
  * Ordering is ShopOrderSheet, below this list on the shop's page (M1).
  */
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { isNativePlatform } from "@/lib/nativeInit";
+import { openExternalUrl } from "@/lib/openExternalUrl";
+import { digitalBuyUrl } from "@/lib/shops/digitalFiles";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchShopItems } from "@/lib/shops/items";
@@ -20,9 +25,9 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
 /**
- * S026 (Shops audit 11-12): the item card's "Order" goes to that item's row in the order sheet below (the same page),
- * scrolls it to the middle and focuses its first live control (the stepper's add, or the first option picker). An
- * item the sheet has no row for lands on the sheet itself.
+ * S026 (Shops audit 11-12): scrolls to an item's row in the order sheet below (the same page) and focuses its first
+ * live control (the stepper's add, or the first option picker). An item the sheet has no row for lands on the sheet.
+ * SHO-154 (12-03): the item card's "Order" no longer uses this; it opens the item sheet, which starts at 1.
  */
 export function goToOrderRow(itemId: string): void {
   const row = document.querySelector<HTMLElement>(`[data-order-item="${CSS.escape(itemId)}"]`);
@@ -47,6 +52,18 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
   const sharesOrder = useHasShopCart();
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = orderable && sharesOrder ? live.find((i) => i.id === openId) ?? null : null;
+  const canOrder = orderableItems(items.data, preorders.data);
+  // SHO-154 (12-03): a download's card "Buy" opens its billing step in ShopDigitalBuy (?buy=<id>, the same param the
+  // app's link-out uses); in the iPhone app it opens the website, as ShopDigitalBuy's own Buy does.
+  const [, setParams] = useSearchParams();
+  const buyDigital = (itemId: string) => {
+    if (isNativePlatform) {
+      void openExternalUrl(digitalBuyUrl(shopId, itemId)).catch(() => toast.error(t("shb.items.webFailed")));
+      return;
+    }
+    setParams((p) => { const next = new URLSearchParams(p); next.set("buy", itemId); return next; }, { replace: true });
+    document.querySelector<HTMLElement>("[data-testid=shop-digital-buy]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
   return (
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="shop-items">
       <h2 id="shop-items" className="font-sans text-base font-bold not-italic text-foreground">{t("shb.items.title")}</h2>
@@ -63,12 +80,13 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
             onRetry={() => void items.refetch()} retryDisabled={items.isFetching} retryLabel={t("shb.pub.retry")} />
         </div>
       ) : (
-        <ShopItemsGrid items={live} reportable={reportable} withOptions={options.data} preorders={preorders.data} onOrder={orderable ? goToOrderRow : undefined}
-          onOpen={orderable && sharesOrder ? setOpenId : undefined} />
+        <ShopItemsGrid items={live} reportable={reportable} withOptions={options.data} preorders={preorders.data} onOrder={orderable && sharesOrder ? setOpenId : undefined}
+          onOpen={orderable && sharesOrder ? setOpenId : undefined} orderableIds={new Set(canOrder.map((i) => i.id))}
+          onBuyDigital={orderable && sharesOrder ? buyDigital : undefined} />
       )}
       {orderable && sharesOrder && (
         <ShopItemSheet item={opened} onClose={() => setOpenId(null)} options={opened ? options.data?.get(opened.id) : undefined}
-          preorder={opened ? preorders.data?.get(opened.id) : undefined} orderable={orderableItems(items.data, preorders.data)}
+          preorder={opened ? preorders.data?.get(opened.id) : undefined} orderable={canOrder}
           preorders={preorders.data} />
       )}
     </section>

@@ -22,7 +22,7 @@ export const enJobWorking = {
   "jw.withdraw": "Withdraw",
   "jw.withdrawing": "Withdrawing…",
   "jw.withdrawAria": "Withdraw application",
-  "jw.dayPassed": "The day passed without a confirm. Message {name} or cancel the job.",
+  "jw.dayPassed": "The day passed without a confirm. Message {name} to sort out what happens next.",
   "jw.dayPassedNobody": "the person who posted this job",
   "jw.confirmBelow": "Confirm the job below to unlock the next step",
   "jw.jobDesc": "Job description",
@@ -30,7 +30,7 @@ export const enJobWorking = {
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",
-  "jw.page.addrLater": "The street address is shared once you're offered the job.",
+  "jw.page.addrLater": "You'll get the street address after you accept the job.",
   "jw.page.applyTitle": "Apply for this job",
   "jw.postedBy": "Posted by",
   "jw.directions": "Directions",
@@ -47,6 +47,25 @@ export const enJobWorking = {
   "jw.messageThem": "Message them",
   "jw.messageName": "Message {name}",
   "jw.messagePoster": "Message the person who posted it",
+  // Fix queue 12-03 Q1-11. JOB-286: an approved job's pay waits on the Helpr's bank.
+  "jw.payout.addBank": "Approved. Add your bank to get your {amount}. It goes out on the next payout after that.",
+  "jw.payout.setUpBtn": "Set up payouts",
+  "jw.payout.posterWaitsOnBank": "{name}'s pay goes out once they add their bank.",
+  // JOB-363: the poster's automatic tip covers this job, so no tip is asked by hand.
+  "jw.autoTip.amount": "Your automatic tip of {amount} goes to {name} within the hour.",
+  "jw.autoTip.noAmount": "Your automatic tip goes to {name} within the hour.",
+  // FTU-0384: the side that didn't file a dispute adds their side through Helpr support.
+  "jw.dispute.addSideSupport": "To add your side or photos, tap Helpr support below. We'll add them to this case before anyone decides.",
+  "jw.crewLeave": "Leave crew",
+  "jw.crewOpenCard": "Open your crew card",
+  "jw.seriesNeedsOk": "next visit needs your OK {date}",
+  "jw.seriesPaidByHand": "visits this size are paid one at a time: we'll ask you to tap Pay a few days before each one",
+  "jw.emptyDoneBody": "Jobs move here once they're marked done.",
+  "jw.emptyDoneWorking": "See jobs you've done",
+  "jw.emptyQuotesTitle": "Nothing here yet",
+  "jw.emptyQuotesBody": "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.",
+  "jw.visitPayTitle": "Pay for your {date} visit",
+  "jw.visitPayBody": "Payments this size need your OK. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
 } as const;
 
 addEnglish(enJobWorking);

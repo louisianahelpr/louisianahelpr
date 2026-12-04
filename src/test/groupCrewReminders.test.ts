@@ -24,7 +24,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * fails until it is taken off.
  */
 
-// @mutate supabase/migrations/20261110224500_dayof_reminder_names_the_day.sql |       AND j.is_group_job IS TRUE\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS | AND false\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS
+// @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql |       AND j.is_group_job IS TRUE\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS | AND false\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS
 // @mutate supabase/migrations/20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql |          OR (j.is_group_job IS TRUE\n             AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)\n             AND NOT EXISTS |          OR (false\n             AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)\n             AND NOT EXISTS
 // @mutate supabase/migrations/20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql |                               WHERE g.job_id = j.id AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL)) |                               WHERE false))
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |   JOIN public.jobs j\n    ON j.status = 'completed'\n   AND (j.helper_id = u.id\n        OR (j.is_group_job IS TRUE AND EXISTS ( |   JOIN public.jobs j\n    ON j.status = 'completed'\n   AND (j.helper_id = u.id\n        OR (false AND EXISTS (
@@ -111,6 +111,8 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
       // open SET continue day only (the roster reads are unchanged).
       // 20261110205345 (audit 11-10 F508) restates sweep_dayof_confirm_reminders with shorter crew titles only.
       // 20261110224500 (audit 11-10 F477) restates it with the job's day and time in the reminder bodies only.
+      // 20261203154839 (JOB-605, audit 12-03) restates it: the crew rows become a heads-up and the crew poster's
+      // T-12h "haven't confirmed" pass is gone (a crew owes no day-of confirm); the roster reads are unchanged.
       const want = fn === "get_public_profile_stats"
         ? [CREW_COUNTS, "20261007033530_seed_switch_hides_test_profiles.sql", "20261015051301_declutter_shared_star_rating.sql", "20261021074131_id_badge_reads_stripe_identity_only.sql", "20261030015205_test_data_never_counts.sql", "20261031234653_public_stats_expired_is_not_cancelled.sql", "20261102040000_declutter_review_report.sql", "20261105171508_public_profile_stats_same_person.sql"]
         : fn === "sweep_no_show_alerts"
@@ -120,7 +122,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
             : fn === "auto_start_due_jobs"
               ? [THIS, "20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql"]
               : fn === "sweep_dayof_confirm_reminders"
-                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql"]
+                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql"]
                 : [THIS];
       expect(want, `${fn} is not the Q728 (or Q731/Q552) definition`).toContain(EFFECTIVE.get(fn)?.file);
     }
@@ -170,7 +172,8 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     const dayof = body("sweep_dayof_confirm_reminders");
     // Each crew path selects crews (not a constant-false branch).
     expect(dayof).toMatch(/WHERE j\.dayof_confirm_reminder_sent_at IS NULL\s+AND j\.is_group_job IS TRUE\s+AND j\.status IN \('open', 'accepted'\)/);
-    expect(dayof).toMatch(/WHERE j\.dayof_unanswered_poster_alert_sent_at IS NULL\s+AND j\.is_group_job IS TRUE/);
+    // JOB-605 (20261203154839): no crew T-12h "haven't confirmed" pass; a crew owes no day-of confirm.
+    expect(dayof).not.toMatch(/WHERE j\.dayof_unanswered_poster_alert_sent_at IS NULL\s+AND j\.is_group_job IS TRUE/);
     expect(body("sweep_job_start_reminders")).toMatch(/WHERE j\.start_reminder_sent_at IS NULL\s+AND j\.is_group_job IS TRUE/);
     expect(body("sweep_no_show_alerts")).toMatch(/WHERE j\.no_show_alert_sent_at IS NULL\s+AND j\.is_group_job IS TRUE/);
     expect(body("auto_start_due_jobs")).toMatch(/OR \(j\.is_group_job IS TRUE\s+AND EXISTS \(SELECT 1 FROM public\.group_job_helpers g WHERE g\.job_id = j\.id AND g\.helper_id IS NOT NULL\)/);
@@ -178,7 +181,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     expect(body("get_public_profile_stats")).toMatch(/OR \(j\.is_group_job IS TRUE AND EXISTS \(\s*SELECT 1 FROM public\.group_job_helpers g WHERE g\.job_id = j\.id AND g\.helper_id = t\.user_id\)\)/);
     expect(dayof).toMatch(/g\.helper_dayof_confirmed_at IS NULL\s+AND \(g\.helper_confirmed_at IS NULL OR v_start - g\.helper_confirmed_at > INTERVAL '24 hours'\)/);
     expect(dayof.match(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\)/g)?.length).toBe(2);
-    expect(dayof.match(/UPDATE public\.jobs SET dayof_unanswered_poster_alert_sent_at = NOW\(\)/g)?.length).toBe(2);
+    expect(dayof.match(/UPDATE public\.jobs SET dayof_unanswered_poster_alert_sent_at = NOW\(\)/g)?.length).toBe(1);
     expect(body("sweep_no_show_alerts")).toMatch(/g\.helper_arrived_at IS NULL/);
     // Auto-start never starts a crew with an unconfirmed member.
     expect(body("auto_start_due_jobs")).toMatch(/NOT EXISTS \(SELECT 1 FROM public\.group_job_helpers g\s+WHERE g\.job_id = j\.id AND g\.helper_id IS NOT NULL AND g\.helper_confirmed_at IS NULL\)/);

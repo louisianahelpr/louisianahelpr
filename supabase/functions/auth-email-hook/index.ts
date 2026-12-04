@@ -9,7 +9,7 @@ import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
 import { getAppUrl } from '../_shared/appUrl.ts'
-import { FROM_DEFAULT, SENDER_DOMAIN } from '../_shared/resend.ts'
+import { FROM_DEFAULT, SENDER_DOMAIN, SUPPORT_EMAIL } from '../_shared/resend.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { kickEmailQueue } from '../_shared/kick-email-queue.ts'
 import { serve } from "../_shared/buildStamp.ts";
@@ -18,7 +18,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { carriesStandardWebhookHeaders } from "../_shared/standardWebhookHeaders.ts";
 import { HOOK_ANSWER_BY_MS, answerBudgetMs, answerOrFinishInBackground } from "../_shared/answerWithin.ts";
 import { authEmailLang, authEmailSubject, type EmailLang } from '../_shared/email-templates/authEmailWords.ts'
-import { confirmLinkItemFromRedirect, confirmLinkJobFromRedirect, confirmLinkUrl } from "../_shared/confirmLink.ts";
+import { confirmLinkFromAppRedirect, confirmLinkItemFromRedirect, confirmLinkJobFromRedirect, confirmLinkUrl, withConfirmLinkFromApp } from "../_shared/confirmLink.ts";
 
 
 // ED-002: every failure branch here blocks a signup confirmation, password
@@ -293,8 +293,9 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     }
   }
   const confirmationUrl = scannerSafe
-    ? confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', confirmLinkJobFromRedirect(emailData.redirect_to),
-        confirmLinkItemFromRedirect(emailData.redirect_to))
+    // FTU-1572: a sign-up made in the app carries from=app into the link, so Safari sends the new member back.
+    ? withConfirmLinkFromApp(confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', confirmLinkJobFromRedirect(emailData.redirect_to),
+        confirmLinkItemFromRedirect(emailData.redirect_to)), confirmLinkFromAppRedirect(emailData.redirect_to))
     : verifyUrl.toString()
 
   // F260q (owner 11-11 "Spanish everything"; lead 11-11): the email follows the recipient's language. A brand-new
@@ -356,6 +357,8 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
       to: user.email,
       from: FROM_DEFAULT,
       sender_domain: SENDER_DOMAIN,
+      // FTU-0566: a reply reaches the support inbox, not noreply@.
+      reply_to: SUPPORT_EMAIL,
       subject: authEmailSubject(emailType, lang),
       html,
       text,

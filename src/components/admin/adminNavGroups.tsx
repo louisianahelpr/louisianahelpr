@@ -102,10 +102,14 @@ export const adminNavGroups: { title: string; items: AdminNavItem[] }[] = [
       // escalates it here for a person to decide. It shipped with no screen at
       // all, so the escalation existed only as an admin_alert notification and
       // a Slack line — an alert that scrolls away, about held money.
-      { id: "stalled", label: "Stuck Jobs", icon: AlarmClock },
+      { id: "stalled", label: "Stuck jobs", icon: AlarmClock },
       // Design audit area 10 #2 (11-18): the Declutter problems queue, claims due, meetup spots, partners and
       // funnel, moved out of the bottom of Settings. Its badge is open problems plus claims due.
       { id: "declutter", label: "Declutter", icon: Package },
+      // SHO-459 (fix queue 12-03): the one Shops queue (problems, held items, paperwork, payouts that need a person,
+      // refunds, strikes), a Queues row like Declutter's. It was "Shops orders" under Revenue. Its badge is open
+      // problems plus held items plus paperwork waiting.
+      { id: "shops", label: "Shops", icon: Store },
     ],
   },
   {
@@ -125,8 +129,6 @@ export const adminNavGroups: { title: string; items: AdminNavItem[] }[] = [
       { id: "referrals", label: "Referrals", icon: Gift },
       { id: "payouts", label: "Payout batches", icon: Banknote },
       { id: "tiers", label: "Helpr tiers", icon: Award },
-      // Shops M4 (20261019071055): Shops order problems, refunds, payouts and strikes.
-      { id: "shops", label: "Shops orders", icon: Store },
     ],
   },
   {

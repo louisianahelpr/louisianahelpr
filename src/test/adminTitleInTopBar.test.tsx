@@ -42,13 +42,18 @@ vi.mock("@/components/ui/sidebar", () => ({
   useSidebar: () => ({ toggleSidebar: () => {}, state: "collapsed" }),
 }));
 vi.mock("@/components/admin/AdminSidebar", () => ({ default: () => null }));
+// FTU-1659 (fix queue 12-03): the bar now reads the admin queues' waiting total; nothing waiting here.
+vi.mock("@/components/admin/adminRailBadges", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/admin/adminRailBadges")>()),
+  useAdminPendingCounts: () => ({ data: {}, isError: false }),
+}));
 vi.mock("@/components/admin/AdminCommandPalette", () => ({ AdminCommandPalette: () => null }));
 vi.mock("@/components/auth/SignOutConfirmDialog", () => ({ SignOutConfirmDialog: () => null, LogOutConfirmDialog: () => null }));
 
 const VIEWS = ["support", "reports", "disputes", "stalled", "people", "settings"];
 const LABELS: Record<string, string> = {
   home: "Dashboard", support: "Support", reports: "Reports", disputes: "Disputes",
-  stalled: "Stuck Jobs", people: "Users", settings: "Settings",
+  stalled: "Stuck jobs", people: "Users", settings: "Settings",
   credentials: "License & insurance", exceptions: "Exception queue",
 };
 

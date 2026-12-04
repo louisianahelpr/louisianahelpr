@@ -1063,7 +1063,10 @@ export async function pauseListing(itemId: string): Promise<string> {
   return rpcData(await supabase.rpc("declutter_pause_listing", { p_item_id: itemId }), (e) => rpcErrorMessage("declutter_pause_listing", e)) as string;
 }
 
-/** Board 158: put a paused listing back on sale. */
+/**
+ * Board 158: put a paused listing back on sale. DEC-518 review: also an ended one fetchMyEndedPutBack lists; with no
+ * photo it comes back as a draft ("draft"), to finish in the sell form.
+ */
 export async function relistListing(itemId: string): Promise<string> {
   return rpcData(await supabase.rpc("declutter_relist_listing", { p_item_id: itemId }), (e) => rpcErrorMessage("declutter_relist_listing", e)) as string;
 }
@@ -1463,6 +1466,11 @@ export interface CartLine {
   closed_at?: string | null;
   /** F372 (20261112054500): the item's first photo (storage path); null once it is gone. Absent before that deploy. */
   photo_path?: string | null;
+  /**
+   * DEC-122 (20261203181503): until when Pay works for this line (the hold on an open order with a page, else the hold
+   * + 10 min, or the hold if that ends first); null once it left the cart. Absent before that deploy: read checkout_by.
+   */
+  pay_until?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {

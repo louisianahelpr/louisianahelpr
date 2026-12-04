@@ -16,7 +16,7 @@
  * producer is listed below with why. Comments never count. Both lists are exact and two-way.
  * Behaviour (the trigger, a block, the backfill, 3x replay): src/test/pglite/applicationNoticeNamesTheApplicant.pglite.mjs.
  *
- * @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
  * @mutate supabase/migrations/20261108201000_jobs_notices_email.sql | v_title := COALESCE(v_tipper, 'Someone') \|\| ' tipped you ' \|\| v_amount; | v_title := 'Someone tipped you ' \|\| v_amount;
  * @mutate supabase/functions/_shared/heldTipRepay.ts | message: `${tipperName} tipped you for a completed job. Thanks for the great work!`, | message: `Someone tipped you for a completed job. Thanks for the great work!`,
  */
@@ -188,7 +188,7 @@ describe("a notification with a known actor names them, never 'Someone' (owner 2
   });
 
   // Q2328 (owner 2026-10-21, issue #3515): the held notice names the reviewer too; the rating stays out of it.
-  // @mutate supabase/migrations/20261108201000_jobs_notices_email.sql |     v_msg := v_reviewer_name \|\| ' reviewed you for "' | v_msg := 'Someone reviewed you for "'
+  // @mutate supabase/migrations/20261203200338_review_notice_pairs_the_reciprocal.sql |     v_msg := v_reviewer_name \|\| ' reviewed you for "' | v_msg := 'Someone reviewed you for "'
   it("both review notices name the reviewer; the held one gives no rating", () => {
     const body = blankSqlComments(defs.get("notify_user_on_review")!.stmt);
     expect(sqlSomeoneOffences(body)).toEqual([]);

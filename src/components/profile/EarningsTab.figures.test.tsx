@@ -46,7 +46,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 // Board 143's fees-owed line has its own read and test (moneyAndSafetyMounts, payoutProblems).
 vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2, useJobTakeHomeFeeDollars: () => 2 }));
 // Board 51: "Coming to you" is the ONE place the approved-not-sent money shows (the Earned card's
 // "Approved" line folded into it, 2026-10-20). Its hook reads its own query; here it is fed the same
 // rule (comingToYou) over this file's jobs at the viewer's Free fee and the $2 setup fee.

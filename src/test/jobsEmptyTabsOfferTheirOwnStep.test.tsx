@@ -7,7 +7,7 @@
  *   "Browse jobs"; no Post a job button on the Posted tab. Now "Post a job". Six filter chips stood over the empty list
  *   (cut off at 375); the chip row is gone while every bucket is empty.
  *
- * @mutate src/components/job-card/ActivityEmptyState.tsx |   const isLiveEmpty = isTrulyEmpty \|\| (statusFilter === "all" && !hasSearch); |   const isLiveEmpty = isTrulyEmpty;
+ * @mutate src/components/job-card/ActivityEmptyState.tsx |   const isLiveEmpty = !bucketEmpty && (isTrulyEmpty \|\| (statusFilter === "all" && !hasSearch)); |   const isLiveEmpty = !bucketEmpty && isTrulyEmpty;
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const ctaLabel = isPosted ? "Post a job" : "Browse jobs"; |   const ctaLabel = isPosted ? "Browse jobs" : "Post a job";
  * @mutate src/components/job-card/ActivityEmptyState.tsx |         ? "Post a job and Helprs near you can apply." |         ? "While you wait for the right moment to post, you can earn by helping — browse open jobs near you and apply."
  * @mutate src/components/job-card/ActivityEmptyState.tsx |           isLiveEmpty && !isTrulyEmpty && jumpTo && onSelectStatusFilter ? ( |           false ? (

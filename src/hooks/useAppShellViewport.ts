@@ -186,8 +186,11 @@ export const isDocumentScrollRoute = (pathname: string) => {
   if (getNotFoundPathname() === pathname) return true;
   if (!isWideDesktopBrowser() && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false;
   if (isNativePlatform && onRoute(NATIVE_APP_SHELL_ROUTES, pathname)) return false;
+  // FTU-1098: React Router matches /25Days case-insensitively, so this does too (the list is all lower case);
+  // otherwise /25Days drew the page inside app-shell (overflow hidden) and it could not scroll past the hero.
+  const path = pathname.toLowerCase();
   return DOCUMENT_SCROLL_ROUTES.some((route) =>
-    route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`),
+    route === "/" ? path === "/" : path === route || path.startsWith(`${route}/`),
   );
 };
 

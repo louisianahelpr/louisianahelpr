@@ -113,7 +113,7 @@ function show(f: never) {
 }
 
 /** Since 2026-11-20 (ease, owner: Budget after When) the price screen IS the last page, where the job is sent
- *  (Review, then pay or Review for quotes): nothing to press first. */
+ *  (Review your post or Review for quotes): nothing to press first. */
 function toScreen4() {
   expect(document.querySelector('[data-form-page="4"]')).not.toBeNull();
 }
@@ -163,14 +163,14 @@ describe("Post a job: Set a price or Get quotes", () => {
     fireEvent.click(soon);
     // Said in the line under the pills (toast.info is silenced app-wide by src/lib/toastPolicy.ts).
     expect(screen.getByText("Getting quotes from local pros is coming soon. For now, set your price.")).toBeInTheDocument();
-    // Still Set a price: the budget and Review, then pay, never the quote window or its RPC.
+    // Still Set a price: the budget and Review your post, never the quote window or its RPC.
     expect(screen.getByRole("radio", { name: "Set a price" })).toHaveAttribute("aria-checked", "true");
     expect(soon).toHaveAttribute("aria-checked", "false");
     expect(screen.getByText("Budget section")).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "48 hours" })).toBeNull();
     toScreen4();
     expect(screen.queryByRole("button", { name: /Ask for quotes/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Review, then pay/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Review your post/ }));
     await waitFor(() => expect(handleReview).toHaveBeenCalled());
     expect(state.calls.filter((c) => /quote/i.test(c.fn))).toEqual([]);
   });
@@ -231,7 +231,7 @@ describe("Post a job: Set a price or Get quotes", () => {
     expect(document.querySelector("aside")?.textContent ?? "").not.toMatch(/\$/);
     expect(screen.queryByText("Total")).toBeNull();
     expect(screen.queryByText(/Payment breakdown/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Continue to payment|Confirm details/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Continue to secure checkout|Confirm details/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Ask for quotes/ }));
     await waitFor(() => expect(state.calls.some((c) => c.fn === "create_quote_request")).toBe(true));
     expect(state.calls.find((c) => c.fn === "create_quote_request")?.args).toMatchObject({

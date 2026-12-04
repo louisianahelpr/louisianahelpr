@@ -20,6 +20,16 @@ export interface SpendableGift {
   claimed: boolean;
 }
 
+/**
+ * DEC-123: a gift this user's Declutter checkout already set aside on an open order (redeem_gift_card_for_declutter_order
+ * left it 'reserved', lowered to what it pays). That order's page charges only what the gift left, so the checkout
+ * offers it again, picked, and the redeem takes it again for the same order. Its amount is what it pays there.
+ */
+interface SetAsideGift extends SpendableGift {
+  /** The Declutter order it is set aside for. */
+  orderId: string;
+}
+
 export interface SpendableGiftCards {
   /** The signed-in user these gifts belong to (undefined when signed out). */
   userId: string | undefined;
@@ -29,9 +39,18 @@ export interface SpendableGiftCards {
   cards: SpendableGift[];
   /** True once the read has answered (or will never run: no user). */
   settled: boolean;
+  /** DEC-123: this user's gifts set aside on an open Declutter order (never counted in `cards` or `ids`). */
+  setAside: SetAsideGift[];
+}
+
+interface GiftRead {
+  cards: SpendableGift[];
+  setAside: SetAsideGift[];
 }
 
 const NONE: SpendableGift[] = [];
+const NONE_SET_ASIDE: SetAsideGift[] = [];
+const NOTHING: GiftRead = { cards: NONE, setAside: NONE_SET_ASIDE };
 
 /**
  * Gift cards this user can actually spend, for the gift card banner
@@ -72,8 +91,8 @@ export function useSpendableGiftCards(): SpendableGiftCards {
   const userEmail = user?.email;
   const query = useQuery({
     queryKey: ["gift-card-count", userId, userEmail],
-    queryFn: async (): Promise<SpendableGift[]> => {
-      if (!userId) return NONE;
+    queryFn: async (): Promise<GiftRead> => {
+      if (!userId) return NOTHING;
       try {
         // Quote the email so a reserved char in the local part can't break
         // the .or() grammar — same guard GiftCard's received-gifts query
@@ -83,13 +102,13 @@ export function useSpendableGiftCards(): SpendableGiftCards {
           : `recipient_id.eq.${userId}`;
         const { data, error } = await supabase
           .from("gift_cards" as never)
-          .select("id, amount, status, payment_status, expires_at, recipient_id")
+          .select("id, amount, status, payment_status, expires_at, recipient_id, declutter_order_id, job_id")
           .or(orClause);
         // None stays the safe default, but the failure has to be observable —
         // a dropped error made a broken count look like "no credits here".
         if (error) {
           report(error, { severity: "warning", tags: { source: "useSpendableGiftCards" } });
-          return NONE;
+          return NOTHING;
         }
         const rows = (data ?? []) as Array<{
           id: string;
@@ -98,9 +117,12 @@ export function useSpendableGiftCards(): SpendableGiftCards {
           payment_status: string | null;
           expires_at: string | null;
           recipient_id?: string | null;
+          declutter_order_id?: string | null;
+          job_id?: string | null;
         }>;
         const now = Date.now();
-        return rows
+        const unexpired = (r: { expires_at: string | null }) => !r.expires_at || new Date(r.expires_at).getTime() > now;
+        const cards = rows
           .filter(
             (r) =>
               r.payment_status === "paid" &&
@@ -114,15 +136,24 @@ export function useSpendableGiftCards(): SpendableGiftCards {
             claimed: r.recipient_id === userId,
           }))
           .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        // DEC-123: set aside on a Declutter order by this user (the redeem's own test for taking it again).
+        const setAside: SetAsideGift[] = [];
+        for (const r of rows) {
+          if (r.payment_status !== "paid" || r.status !== "reserved" || !r.declutter_order_id || r.job_id) continue;
+          if (r.recipient_id !== userId || !unexpired(r)) continue;
+          const amountCents = Math.round(Number(r.amount ?? 0) * 100) || 0;
+          if (amountCents > 0) setAside.push({ id: r.id, amountCents, expiresAt: r.expires_at, claimed: true, orderId: r.declutter_order_id });
+        }
+        return { cards, setAside };
       } catch (e) {
         report(e, { severity: "warning", tags: { source: "useSpendableGiftCards" } });
-        return NONE;
+        return NOTHING;
       }
     },
     enabled: !!userId,
     staleTime: 5 * 60 * 1000,
   });
-  const cards = query.data ?? NONE;
+  const cards = query.data?.cards ?? NONE;
   const ids = useMemo(() => cards.map((c) => c.id), [cards]);
   return {
     userId,
@@ -130,5 +161,6 @@ export function useSpendableGiftCards(): SpendableGiftCards {
     cards,
     // A disabled query (no user) is idle and counts as answered.
     settled: query.fetchStatus === "idle" || query.status !== "pending",
+    setAside: query.data?.setAside ?? NONE_SET_ASIDE,
   };
 }

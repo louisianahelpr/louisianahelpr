@@ -23,11 +23,12 @@ let TOKENS = 0;
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
-    from: () => ({
+    // JOB-543: the device count adds push_subscriptions (browsers); this file's devices are push_tokens only.
+    from: (table: string) => ({
       select: () => ({
         eq: () => ({
           maybeSingle: async () => ({ data: { user_id: "u1", push_enabled: true, quiet_start: null, quiet_end: null }, error: null }),
-          then: (r: (v: unknown) => void) => r({ count: TOKENS, data: null, error: null }),
+          then: (r: (v: unknown) => void) => r({ count: table === "push_tokens" ? TOKENS : 0, data: null, error: null }),
         }),
       }),
       upsert: async () => ({ error: null }),
@@ -57,7 +58,7 @@ describe("Notifications: push first, then text alerts, and how to get push when 
     expect(texts.compareDocumentPosition(firstSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Push is a titled section with a full-width button.
     expect(within(hint).getByRole("heading", { name: "Push notifications" })).toBeInTheDocument();
-    expect(within(hint).getByRole("button", { name: "Get alerts on this phone" }).className).toContain("w-full");
+    expect(within(hint).getByRole("button", { name: "Get alerts in this browser" }).className).toContain("w-full");
   });
 
   it("no registered device: the hint sits at the top of the panel, above the first switch and the Send a test row", async () => {
@@ -65,7 +66,7 @@ describe("Notifications: push first, then text alerts, and how to get push when 
     const hint = await screen.findByTestId("push-device-hint");
     // A3-90: the hint carries its action.
     // Design audit 11-17 #26: the Text alerts card's header (title, then an On / Off pill).
-    expect(hint.textContent).toBe("Push notificationsOffHear about messages and job updates as they happen.Get alerts on this phone");
+    expect(hint.textContent).toBe("Push notificationsOffHear about messages and job updates as they happen.Get alerts in this browser");
     const firstSwitch = screen.getAllByRole("switch")[0];
     expect(hint.compareDocumentPosition(firstSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(hint.compareDocumentPosition(screen.getByText("Send a test")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -74,7 +75,7 @@ describe("Notifications: push first, then text alerts, and how to get push when 
   it("a registered device: no hint", async () => {
     TOKENS = 2;
     render(<NotificationPreferences />);
-    await waitFor(() => expect(screen.getByText(/Push to 2 registered devices/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Push to 2 phones or browsers/)).toBeTruthy());
     expect(screen.queryByTestId("push-device-hint")).toBeNull();
   });
 });

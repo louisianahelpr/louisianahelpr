@@ -37,6 +37,18 @@ export const sponsorPage = {
     timeZone: "America/Chicago",
   },
 
+  /**
+   * FTU-1143 (audit 12-3): /25days and /sponsor while the 25 Days switch is off. Old Facebook posts and emails still
+   * link here, so it says the giveaways aren't on instead of "Page not found". No rules, nothing about how winners are
+   * picked (owner 12-01: she picks them).
+   */
+  ended: {
+    title: "The 25 Days giveaways aren't on right now",
+    body: "Thank you to every business that gave and everyone who entered. Winners are posted on our Facebook page.",
+    facebook: "See the winners on our Facebook page",
+    home: "Go home",
+  },
+
   links: {
     website: "https://www.louisianahelpr.com",
     websiteLabel: "louisianahelpr.com",
@@ -767,12 +779,19 @@ export const sponsorPage = {
       full: "Sorry, {days} just filled up. Pick another day?",
       rateLimited: "Too many tries in a short time. Please wait a few minutes and try again.",
       generic: "Something went wrong and your sign-up wasn't saved. Please try again, or email admin@louisianahelpr.com.",
+      /** FTU-1104: a picked day whose giveaway started while the form was open (not full: over). */
+      started: "{days}'s giveaway has already started, so it can't be picked now. Pick a later day?",
+      /** FTU-1105: the server turned down a field; the field says what to fix. */
+      fixField: "Please fix the highlighted field and send again.",
     },
   },
 
   thankYou: {
     title: "You're in! 🎉",
     body: "We'll be in touch within 48 hours.",
+    /** FTU-1107 / FTU-1491: the confirmation (with our shipping address) goes out on submit. */
+    emailed: "We just emailed {email} a copy with the next steps. Not in your inbox within an hour? Check spam, or email admin@louisianahelpr.com.",
+    shipInEmail: "Our address is in that email.",
     yourDays: "Your requested day(s):",
     /** Area 11b M10: days are not final until we confirm them (owner rule 11-17). */
     daysNote: "We'll email you to confirm your day.",

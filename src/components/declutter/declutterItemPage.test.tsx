@@ -962,7 +962,7 @@ describe("the photo-first Declutter item page", () => {
     const pair = join.querySelector("[data-guest-buttons]")!;
     expect(Array.from(pair.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["Make offer", "Buy now"]);
     for (const a of pair.querySelectorAll("a")) expect(a).toHaveAttribute("href", `/signup?redirect=${back}`);
-    expect(within(join).getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${back}`);
+    expect(within(join).getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${back}&reason=buy`); // FTU-0161
     // No member action runs for a guest: these are links to sign up, never the Buy now button that holds the item.
     expect(screen.queryByRole("button", { name: /Buy now/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Save this item" })).toBeNull();

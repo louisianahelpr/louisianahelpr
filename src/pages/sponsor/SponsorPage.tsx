@@ -15,7 +15,7 @@
  * Its own lazy chunk with its own stylesheet (sponsor.css, scoped under
  * .lh25) and font: nothing here is in the main bundle or the app's theme.
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +34,6 @@ import "./sponsor.css";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-const NotFound = lazy(() => import("@/pages/info/NotFound"));
 
 function useBackend(): SponsorBackend | null {
   const [b, setB] = useState<SponsorBackend | null>(null);
@@ -142,7 +141,22 @@ export default function SponsorPage() {
     );
   }
   if (!on) {
-    return <Suspense fallback={null}><NotFound /></Suspense>;
+    // FTU-1143 (audit 12-3): an ended state, not "Page not found", for every old link to /25days or /sponsor (noindex).
+    return (
+      <>
+        <HeadSponsor />
+        <div className="lh25 min-h-screen bg-premium-page" data-testid="sponsor-ended">
+          <SponsorChrome />
+          <div className="lh25-loading">
+            <h1 className="text-ds-24">{C.ended.title}</h1>
+            <p>{C.ended.body}</p>
+            <a className="lh25-btn lh25-btn-primary" href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.ended.facebook}</a>
+            <p><Link to="/">{C.ended.home}</Link></p>
+          </div>
+          <PlaidTrim />
+        </div>
+      </>
+    );
   }
   const state = stateQ.data;
   // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must

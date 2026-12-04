@@ -396,7 +396,8 @@ const Login = () => {
               <button
                 type="button"
                 onClick={cancelMfa}
-                className="w-full text-center text-ds-11 font-sans tracking-wide hover:opacity-70 active:opacity-50 transition-opacity"
+                data-login-different-account=""
+                className="w-full text-center text-ds-13 font-sans tracking-wide hover:opacity-70 active:opacity-50 transition-opacity"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
                 {t("login.differentAccount")}

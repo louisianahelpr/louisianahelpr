@@ -71,7 +71,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   greetTitle: "¡Felices fiestas!",
   greetLine: "Regalos que nos encantan para todos en su lista",
   menuHint: { before: "Toque", icon: "el menú", after: "para ofertas, imprimibles gratis y más", afterShort: "para ofertas, imprimibles y más", close: "Cerrar" },
-  top10Title: "Los 10 mejores regalos",
+  top10Title: "Los 10 mejores regalos para ella",
   tileCount: gifts,
   moreTitle: "Más guías",
   entries: [
@@ -190,7 +190,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   priceSection: {
     "stocking-stuffers": "Regalitos para la media de menos de $10",
     "under-25": "Menos de $25",
-    "price-soon": "Precio próximamente",
+    "price-soon": "Ver precio en la tienda",
   },
   sortLabel: "Ordenar",
   sortLabelActive: (order: string) => `Ordenar, ${order}`,

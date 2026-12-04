@@ -67,6 +67,9 @@ const ResetPassword = () => {
   // `error_description=` in the URL hash and we surface the specific
   // case below. Null = no explicit error → treat as "no token / bare visit".
   const [linkError, setLinkError] = useState<"expired" | "used" | null>(null);
+  // FTU-0026 / FTU-0029 (audit 12-3): the signed-in account's email, for the "logged in as" line under a dead link and
+  // the hidden username field password managers read.
+  const [sessionEmail, setSessionEmail] = useState("");
   // Holds the id of the post-success redirect timer so we can cancel it if
   // the user navigates away within the 1.5 s window — prevents a "navigate
   // on unmounted component" warning and a phantom navigation to /home.
@@ -117,6 +120,7 @@ const ResetPassword = () => {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
+        setSessionEmail(session?.user?.email ?? "");
         setReady(true);
         settled();
       }
@@ -124,6 +128,7 @@ const ResetPassword = () => {
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
+        setSessionEmail(session.user?.email ?? "");
         setReady(true);
         settled();
       }
@@ -239,7 +244,7 @@ const ResetPassword = () => {
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6" role={done ? "status" : undefined} aria-live={done ? "polite" : undefined}>
         {/* Design audit r3 #47: with no usable link the page's only action is to request one, so it is titled like
             /forgot-password and that button is the primary (was "Set a new password" over an outline button). */}
-        <AuthCardHead testId="reset-card-head" title={done ? wl("fd.reset.done", "Password updated.") : ready || verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password")} />
+        <AuthCardHead testId="reset-card-head" title={done ? wl("fd.reset.done", "Password updated.") : (ready && !linkError) || verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password")} />
         {done ? (
           /* role="status" + aria-live: a screen-reader user gets the same
              evidence a sighted one does. Without it the panel is silent
@@ -270,7 +275,9 @@ const ResetPassword = () => {
           <p role="status" className="text-center font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {wl("fd.reset.checking", "Checking your reset link…")}
           </p>
-        ) : !ready ? (
+        ) : !ready || linkError ? (
+          // FTU-0026: a dead link shows this panel even when the browser is signed in, so the form never changes
+          // the password of whoever happens to be signed in.
           <div className="text-center space-y-4">
             {/* Design audit areas 11-18 #18: plain sentences, no em dash. */}
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
@@ -280,6 +287,11 @@ const ResetPassword = () => {
                   ? wl("fd.reset.used", "This password-reset link has already been used. Request a new one if you still need to change your password.")
                   : wl("fd.reset.openLink", "Open the reset link from your email, or request a new one.")}
             </p>
+            {ready && linkError && sessionEmail ? (
+              <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-reset-signed-in-as="">
+                {wl("fd.reset.signedInAs", "You’re logged in as {email}. To change this account’s password, use You › Settings › Account and security.").replace("{email}", sessionEmail)}
+              </p>
+            ) : null}
             {/* Button asChild, not <Link><Button>: a button inside an anchor
                 is two nested interactive elements, and the inline <a> took
                 the space-y-4 margin, so the link sat flush against the
@@ -293,6 +305,8 @@ const ResetPassword = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* FTU-0029 (3): password managers tie the new password to this account. */}
+            <input type="email" name="username" autoComplete="username" value={sessionEmail} readOnly hidden data-reset-username="" />
             {/* noValidate (app audit A3-L3, 2026-10-29): the browser's own
                 "Please fill out this field" bubble answered an empty or short
                 password before handleSubmit ran, so this screen never showed
@@ -368,7 +382,7 @@ const ResetPassword = () => {
                 // Walk 12-1 #223: "Passwords match" only once the password itself passes the rules.
                 confirm === password ? (passwordProblem(password) ? null :
                   <p
-                    className="inline-flex items-center gap-1 text-ds-11"
+                    className="inline-flex items-center gap-1 text-ds-13"
                     style={{ color: "hsl(var(--primary))" }}
                   >
                     <Check className="w-3 h-3" aria-hidden /> {wl("fd.reset.match", "Passwords match")}

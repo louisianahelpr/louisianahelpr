@@ -318,7 +318,7 @@ const giftGuidesEnglish = {
   // "..."; the owner wants it on one line), the same tip without "free"; 375px and wider keep her exact words.
   menuHint: { before: "Tap", icon: "the menu", after: "for deals, free printables & more", afterShort: "for deals, printables & more", close: "Close" },
   /** The landing's Top 10 row (owner 2026-11-21 ~5:05 PM, src/content/giftGuideTop10.ts). */
-  top10Title: "Top 10 gifts",
+  top10Title: "Top 10 gifts for her",
   /** The quiet line under a landing tile (lead 11-21): "36 gifts". */
   tileCount: (n: number) => `${n} ${n === 1 ? "gift" : "gifts"}`,
   moreTitle: "More guides",
@@ -527,7 +527,7 @@ const giftGuidesEnglish = {
     "50-to-75": "$50–$75",
     "75-to-100": "$75–$100",
     "100-and-up": "$100+",
-    "price-soon": "Price coming soon",
+    "price-soon": "See price at store",
   },
   priceSectionCount: (n: number) => ` (${n})`,
   /** The price sort on Her, Him and Kids (owner 2026-11-21: "the guides should be able to be sorted by price"). One name

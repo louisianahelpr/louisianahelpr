@@ -382,7 +382,8 @@ export const FUN_WORDS = {
   // Secret Santa
   // Holiday audit C15e: "drawer" read as furniture.
   santaTitle: "Secret Santa name draw",
-  santaLead: "Type everyone's first name. We draw the names, then you send each person a private link to their match.",
+  // FTU-1042: organizers often leave themselves out.
+  santaLead: "Type everyone's first name, yours too if you're playing. We draw the names, then you send each person a private link to their match (copy your own and open it yourself).",
   santaNames: "Who's in?",
   santaNamePlaceholder: (n: number) => `Name ${n}`,
   santaAddName: "Add a name",
@@ -412,7 +413,10 @@ export const FUN_WORDS = {
   santaCopy: "Copy link",
   santaCopied: "Copied",
   santaShareText: (name: string) => `${name}, here's your Secret Santa match. Open it when no one's looking!`,
-  santaKeepNote: "Links stop working on Jan 15. We don't save emails or phone numbers.",
+  // FTU-1041/FTU-1516: links last until Jan 15 or the exchange day + 31, whichever is later (santaExpiry).
+  santaKeepNote: "Links stop working Jan 15, or a month after your exchange day if that's later. We don't save emails or phone numbers.",
+  santaKeepUntil: (day: string) => `Links stop working on ${day}. We don't save emails or phone numbers.`,
+  santaPlayingToo: "Playing too? Open your own link (only yours) to see who you got.",
   santaStartOver: "Start a new group",
   santaBudgetPlaceholder: "e.g. 25",
   santaLastDraw: (day: string) => `Your last draw (${day})`,

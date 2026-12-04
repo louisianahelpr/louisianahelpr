@@ -204,13 +204,13 @@ export const enFrontDoor = {
   "fd.choice.error": "We couldn’t finish that sign-in. Tap Apple or Google again to retry.",
   // Unsubscribe (/unsubscribe, an email's link; Unsubscribe.tsx COPY / FAILURE hold the same English)
   "fd.unsub.job_matches.ask": "Turn off new-job emails?",
-  "fd.unsub.job_matches.askBody": "We’ll stop emailing {who} each time a new job is posted. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.",
+  "fd.unsub.job_matches.askBody": "We’ll stop emailing {who} about new jobs near you (at most one email a day), including jobs from your saved searches. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.",
   "fd.unsub.job_matches.confirm": "Turn off new-job emails",
   "fd.unsub.job_matches.done": "New-job emails are off",
   "fd.unsub.job_matches.doneBody": "We won’t email {who} about new jobs any more.",
   "fd.unsub.job_matches.undo": "Turn new-job emails back on",
   "fd.unsub.job_matches.back": "New-job emails are back on",
-  "fd.unsub.job_matches.backBody": "{who} will get an email again whenever a new job is posted.",
+  "fd.unsub.job_matches.backBody": "{who} will get new-job emails again, at most one a day.",
   "fd.unsub.gift_price_alerts.ask": "Stop gift price alerts?",
   "fd.unsub.gift_price_alerts.askBody": "We’ll stop emailing {who} when a gift you saved drops in price, and we won’t send the reminder before Dec 15.",
   "fd.unsub.gift_price_alerts.confirm": "Stop price alerts",
@@ -225,19 +225,19 @@ export const enFrontDoor = {
   "fd.unsub.promotions.done": "You’re unsubscribed",
   "fd.unsub.promotions.doneBody": "We won’t send promotional email to {who} any more.",
   "fd.unsub.promotions.undo": "Resubscribe",
-  "fd.unsub.promotions.back": "Unsubscribe undone",
-  "fd.unsub.promotions.backBody": "{who} is back to the email settings it had before you unsubscribed.",
+  "fd.unsub.promotions.back": "You’re resubscribed",
+  "fd.unsub.promotions.backBody": "{who} will get the same emails it got before.",
   "fd.unsub.fail.invalid_link": "This link isn’t valid. It may have been changed, or it’s from an older email.",
   "fd.unsub.fail.unavailable": "We can’t change email settings right now. Please try again in a few minutes.",
   "fd.unsub.fail.failed": "That may not have saved. Please try again.",
   "fd.unsub.fail.network": "We couldn’t reach Louisiana Helpr, so that may not have saved. Check your connection and try again.",
   "fd.unsub.thisAddress": "this address",
-  "fd.unsub.badTitle": "This link isn’t valid",
-  "fd.unsub.badBody": "It may have been changed, or it’s from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.",
+  "fd.unsub.badTitle": "Stop emails from Louisiana Helpr",
+  "fd.unsub.badBody": "This unsubscribe link isn’t working. It may be from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.",
   "fd.unsub.saving": "Saving…",
   "fd.unsub.logInManage": "Log in to manage emails",
   "fd.unsub.askStop": "Ask us to stop all emails",
-  "fd.unsub.manageLead": "Manage every kind of email under Notifications in your",
+  "fd.unsub.manageLead": "Have an account? Pick which emails you get in",
   "fd.unsub.profile": "profile",
   // Restricted account (/account-banned, AccountBanned.tsx)
   "fd.ban.permTitle": "Account permanently banned",
@@ -330,6 +330,12 @@ export const enFrontDoor = {
   "fd.pend.appOpen": "Open the app",
   // FTU-0023: the reply time under the appeal line (the same words as SUPPORT_REPLY_PROMISE).
   "fd.ban.replyPromise": "We usually answer within a few hours.",
+  // Fix queue 1203 Q5-121 (audit 12-3).
+  "fd.reset.signedInAs": "You’re logged in as {email}. To change this account’s password, use You › Settings › Account and security.",
+  "fd.signup.helperSubtitle": "Sign up to find paid work near you.",
+  "fd.unsub.manageLink": "You › Notifications",
+  "fd.pend.step2OtherLead": "Opened it on another device?",
+  "fd.pend.step2OtherLink": "Log in here",
 } as const;
 
 addEnglish(enFrontDoor);

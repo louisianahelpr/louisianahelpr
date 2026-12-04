@@ -194,4 +194,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
   "jh.s.yourPostManage": "Esta es su publicación · Administrarla",
   "jh.ap.noDetails": "No pudimos cargar los detalles de este trabajo. Aun así puede postularse.",
+  // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
+  "jh.browseHowTo": "Abra un trabajo para ver los detalles y postularse.",
 };

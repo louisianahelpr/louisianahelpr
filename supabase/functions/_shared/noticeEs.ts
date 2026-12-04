@@ -388,6 +388,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Message from our team", "Mensaje de nuestro equipo"],
+  // Fix queue 12-03 Q4-35 (20261204004751 JOB-010, instant-job-match): job alerts name no price.
+  ["{n} new jobs posted in the last 24 hours.", "{n} trabajos nuevos en las últimas 24 horas."],
+  ["1 new job posted in the last 24 hours.", "1 trabajo nuevo en las últimas 24 horas."],
+  ["{q2} in {place}. Open it to see the details and apply.", "{q2} en {place}. Ábralo para ver los detalles y postularse."],
 ];
 
 const MONTHS: Record<string, string> = {

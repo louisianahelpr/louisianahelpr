@@ -202,6 +202,8 @@ export const enJobsHelpr = {
   "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",
   "jh.s.yourPostManage": "This is your post · Manage it",
   "jh.ap.noDetails": "We couldn't load this job's details. You can still apply.",
+  // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
+  "jh.browseHowTo": "Open a job to see the details and apply.",
 } as const;
 
 addEnglish(enJobsHelpr);

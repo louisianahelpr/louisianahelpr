@@ -22,8 +22,8 @@
  *
  * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n      )\n  ) | )\n  )
  * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | SELECT 1 FROM public.user_blocks b\n         WHERE | SELECT 1 FROM public.ban_settlement_queue b\n         WHERE false AND
- * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
- * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
+ * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
+ * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    )\n  ORDER BY | )\n  ORDER BY
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
  *   Q2809 (20261115073802): the public page's items list, listing_count and Wanted list carry the same rule.

@@ -31,6 +31,7 @@ import { ScrollAwaySpacer } from "@/components/sections/ScrollAwayScope";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { JobsSaveSearchRow } from "@/components/dashboard/JobsSaveSearchRow";
 import type { BrowseTasksFeedProps } from "@/components/dashboard/browseTasksFeedProps";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * BrowseTasksFeed — the Dashboard feed body: the Map view, and the
@@ -108,6 +109,14 @@ export function BrowseTasksFeed({
     [setExpandedCardId],
   );
 
+  // JOB-003: filters, search, applied and dismissed jobs are applied on the client over the pages already read. When
+  // those pages hold no match but more pages exist, read the next one and show "Loading more jobs…" instead of
+  // "No jobs match", which only shows once the feed has ended.
+  const pageForMatches = filters.filteredJobs.length === 0 && hasNextPage && !isFetchingNextPage && !loadError && !offline;
+  useEffect(() => {
+    if (pageForMatches) void fetchNextPage();
+  }, [pageForMatches, fetchNextPage]);
+
   // Track previous job count to announce newly appended pages to screen
   // readers via an aria-live="polite" region, without moving focus.
   const prevJobCountRef = useRef(filters.filteredJobs.length);
@@ -150,20 +159,9 @@ export function BrowseTasksFeed({
       showRecommendedBand,
     });
 
-    const visible = rest
-      // Two-sided liquidity signal — float urgent jobs to the top of the
-      // "Everything else" feed. Stable sort: equal-urgency rows keep the
-      // feed's existing order, so this only lifts urgent jobs. Applied
-      // ONLY under the default "smart" sort — when the user picked an
-      // explicit Sort By mode, re-lifting urgent jobs here would scramble
-      // the order useDashboardFilters just produced (e.g. a $368 urgent
-      // job jumping above higher-paying ones under "Highest pay").
-      .slice()
-      .sort((a, b) =>
-        filters.sortBy === "smart"
-          ? Number(b.is_urgent ?? false) - Number(a.is_urgent ?? false)
-          : 0,
-      );
+    // JOB-005: the order comes only from useDashboardFilters (boosted, then parish, then smart score). Owner
+    // 2026-08-29: "Urgent is a badge, not a queue-jump", so no urgent-first re-sort here.
+    const visible = rest.slice();
     // No "Picked for you" band while filtering to saved — the user asked for
     // one specific list, and a personalised section above it is the app
     // answering a question it wasn't asked.
@@ -341,6 +339,13 @@ export function BrowseTasksFeed({
       </div>
       ) : savedOnly && (savedRead?.failed || visibleJobs.length === 0) ? (
         <SavedOnlyState savedRead={savedRead} />
+      ) : filters.filteredJobs.length === 0 && hasNextPage ? (
+        <div className="px-4 py-6 flex justify-center" data-paging-for-matches="">
+          <span className="text-ds-11 text-muted-foreground inline-flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin" />
+            Loading more jobs…
+          </span>
+        </div>
       ) : filters.filteredJobs.length === 0 ? (() => {
         // Geo-aware empty copy: when the "Near me" radius filter is
         // active and the user's coords resolved, suggest a concrete
@@ -477,6 +482,12 @@ export function BrowseTasksFeed({
                 rendered lists. Suppressed entirely during `showFullSkeleton`
                 (above) so the real rows only ever paint once, already in
                 their settled order. */}
+            {/* V-102: what opening a job does, once, above the list (design rule 8: 13px muted, no tooltip). */}
+            {!showFullSkeleton && (
+              <p data-browse-how-to="" className="px-0 lg:px-4 pt-1 lg:pt-3 text-ds-13 text-muted-foreground">
+                {wordInLang("jh.browseHowTo", "Open a job to see the details and apply.")}
+              </p>
+            )}
             {showFullSkeleton ? null : density === "compact" ? (
               /* Compact: plain list of 48px rows — no virtualizer needed
                  at this row height for typical feed sizes. */

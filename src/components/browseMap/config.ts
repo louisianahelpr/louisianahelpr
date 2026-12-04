@@ -77,6 +77,8 @@ export interface MapJob {
   helper_fee_percent?: number | null;
   /** Q2408: the window's last day ("any day Nov 4-10"); null for a one-day job (20261104080753). */
   date_window_end?: string | null;
+  /** JOB-007: the job's description (masked for a guest), so a map search matches it as the list does. */
+  description?: string | null;
 }
 
 // The DEFAULT CAMERA: Louisiana's real geographic extent (state bounding

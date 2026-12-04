@@ -74,6 +74,8 @@ const HIDE_BLOCKED = "20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sq
 const HIDE_BLOCKED_MORE = "20261115064940_teaser_profile_instant_match_hide_blocked.sql";
 // FTU-1740 (fix queue 12-03): get_ranked_open_jobs restated with two far distance bands; crew spots unchanged.
 const FAR_BANDS = "20261203214603_ranked_jobs_far_distance_bands.sql";
+// JOB-007 (fix queue 12-03 Q4-35): the map restated to return the description.
+const MAP_DESCRIPTION = "20261204004751_job_alerts_take_home_and_map_description.sql";
 // A2-B6 restates the browse view verbatim + scope_video_url (the poster's scope video).
 const SCOPE_VIDEO = "20261029194021_browse_carries_scope_video.sql";
 const RELISTED = "(j.status = 'open' OR (j.status = 'accepted' AND j.is_group_job IS TRUE AND public.crew_spots_open(j.id) > 0))";
@@ -100,7 +102,7 @@ describe("Q1409: a booked crew's free spot is re-listed until its start", () => 
   });
 
   it.each(Object.entries(TAKES_APPLICANTS))("%s reads crew_spots_open", (fn, rule) => {
-    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands restatement`).toContain(EFFECTIVE.get(fn)?.file);
+    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description restatement`).toContain(EFFECTIVE.get(fn)?.file);
     expect(body(fn).replace(/\s+/g, " ")).toContain(rule.replace(/\s+/g, " "));
   });
 

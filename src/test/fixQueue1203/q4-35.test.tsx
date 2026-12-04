@@ -1,0 +1,264 @@
+// Fix queue 12-03, Q4-35: Jobs Browse, search, filters, map and job alerts.
+//
+// One test per finding, each named with its id. The SQL halves (JOB-011, JOB-010, FTU-0210, JOB-007) read the
+// NEWEST effective definition of each function; their behaviour is proved in
+// src/test/pglite/q435JobAlertsAndMap.pglite.mjs (3x, and red on the previous definitions with NEW_MIGRATION=skip).
+//
+// @mutate src/components/dashboard/BrowseTasksFeed.tsx |     const visible = rest.slice(); |     const visible = rest.slice().sort((a, b) => filters.sortBy === "smart" ? Number(b.is_urgent ?? false) - Number(a.is_urgent ?? false) : 0);
+// @mutate src/components/dashboard/BrowseTasksFeed.tsx |       ) : filters.filteredJobs.length === 0 && hasNextPage ? ( |       ) : filters.filteredJobs.length === 0 && false ? (
+// @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length; |     ""].filter(Boolean).length;
+// @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
+// @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
+// @mutate src/components/browseMap/mapFilter.ts | !(job.description ?? "").toLowerCase().includes(q) && | true &&
+// @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import type { EnrichedJob } from "@/components/dashboard/types";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "@/test/helpers/blankNonCode";
+
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/components/dashboard/JobsEndCard", () => ({ JobsEndCard: () => null }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/lib/haptics", () => ({
+  hapticLight: vi.fn(), hapticError: vi.fn(), hapticSuccess: vi.fn(),
+  hapticMedium: vi.fn(), hapticSelection: vi.fn(), hapticWarning: vi.fn(), hapticHeavy: vi.fn(),
+}));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null }) }));
+vi.mock("@/hooks/useHelprActivity", () => ({ useHelprActivity: () => ({ activity: null }) }));
+vi.mock("@/hooks/useMembershipsOn", () => ({ useMembershipsOn: () => true }));
+vi.mock("@/hooks/useUserLocation", () => ({ useUserLocation: () => ({ status: "idle" }), getCachedUserLocation: () => null }));
+vi.mock("@/hooks/useDashboardJobsCount", () => ({ useDashboardJobsCount: () => ({ data: undefined, isLoading: false }) }));
+
+import { BrowseTasksFeed } from "@/components/dashboard/BrowseTasksFeed";
+import { useDashboardFilters } from "@/hooks/useDashboardFilters";
+import { buildMapJobFilter, type MapJobFilterInput } from "@/components/browseMap/mapFilter";
+import type { MapJob } from "@/components/browseMap/config";
+import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
+import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+
+const AGO = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+
+function job(tag: string, over: Partial<EnrichedJob> = {}): EnrichedJob {
+  return {
+    id: `id-${tag}`,
+    title: `JOB ${tag}`,
+    description: `Task ${tag} description, long enough to render.`,
+    category: "cleaning",
+    budget: 100,
+    date_needed: jobLocalDateISO(5),
+    location: "New Orleans, LA",
+    parish: "Orleans",
+    customer_id: "poster-1",
+    status: "open",
+    created_at: AGO(60),
+    is_urgent: false,
+    isBoosted: false,
+    start_time: "flexible",
+    expires_at: null,
+    pricing_mode: "set_price",
+    ...over,
+  } as unknown as EnrichedJob;
+}
+
+function renderFeed(opts: {
+  filteredJobs: EnrichedJob[];
+  hasFilters?: boolean;
+  hasNextPage?: boolean;
+  fetchNextPage?: () => void;
+}) {
+  const filters = {
+    filteredJobs: opts.filteredJobs,
+    nearbyJobs: [],
+    hasFilters: opts.hasFilters ?? true,
+    activeFilterCount: opts.hasFilters === false ? 0 : 1,
+    searchQuery: "",
+    selectedCategory: null,
+    sortBy: "smart",
+    userLoc: null,
+    nearbyMiles: null,
+    nearbyApplied: false,
+    locationFilter: "all",
+    boostedOnly: false,
+    mapFilter: "all",
+    clearFilters: vi.fn(),
+    setLocationFilter: vi.fn(),
+  };
+  const noop = vi.fn();
+  render(
+    <MemoryRouter>
+      <BrowseTasksFeed
+        view="list"
+        density={"compact" as never}
+        filters={filters as never}
+        user={{ id: "viewer-1" } as never}
+        allJobs={opts.filteredJobs}
+        loadError={false}
+        refresh={noop}
+        recommendedJobs={[]}
+        recommendedLoading={false}
+        savedOnly={false}
+        savedJobIds={new Set<string>()}
+        effectiveFee={10}
+        handleApplyRequest={noop}
+        handleDismissRequest={noop}
+        handleToggleSave={noop}
+        expandedCardId={null}
+        setExpandedCardId={noop}
+        setReportJobId={noop}
+        setDetailJob={noop}
+        containerRef={{ current: null }}
+        pullDistance={0}
+        refreshing={false}
+        isPulling={false}
+        loadMoreRef={{ current: null }}
+        hasNextPage={opts.hasNextPage ?? false}
+        isFetchingNextPage={false}
+        fetchNextPage={opts.fetchNextPage ?? noop}
+      />
+    </MemoryRouter>,
+  );
+}
+
+function renderedTitles(): string[] {
+  return Array.from(document.querySelectorAll("[aria-label]"))
+    .map((el) => el.getAttribute("aria-label") ?? "")
+    .filter((l) => /^JOB /.test(l))
+    .map((l) => l.split(",")[0]);
+}
+
+function setupFilters(allJobs: EnrichedJob[], extra: Partial<Parameters<typeof useDashboardFilters>[0]> = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>
+  );
+  return renderHook(() => useDashboardFilters({ allJobs, profile: null, helperAvailability: [], effectiveFee: 10, ...extra }), { wrapper });
+}
+
+const NO_MAP_FILTER: MapJobFilterInput = {
+  selectedCategory: null, searchQuery: "", minBudget: "", maxBudget: "", urgentOnly: false, boostedOnly: false,
+  expiresWithin: "", whenRange: null, matchAvailability: false, nearbyMiles: null, userLoc: null, earlyAccessDelayMs: 0,
+};
+function mapJob(over: Partial<MapJob> = {}): MapJob {
+  return { id: "m1", title: "Help around the house", category: "cleaning", budget: 100, is_urgent: false, latitude: 30, longitude: -91, parish: "Orleans", created_at: AGO(60), ...over };
+}
+
+const MIG = "supabase/migrations";
+const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.sql";
+const defs = effectiveDefs(MIG);
+function newest(fn: string): string {
+  const d = defs.get(fn);
+  if (!d) throw new Error(`no definition of ${fn}`);
+  return blankSqlComments(d.stmt);
+}
+
+beforeEach(() => {
+  cleanup();
+  try { window.localStorage.removeItem("helpr_browse_sort"); } catch { /* jsdom has localStorage */ }
+});
+
+describe("Q4-35 Jobs Browse", () => {
+  it("JOB-005: an urgent job does not jump above a better-ranked job under Best match", async () => {
+    // useDashboardFilters already ordered these (boosted, parish, smart score); the feed keeps that order.
+    renderFeed({ filteredJobs: [job("best"), job("urgent", { is_urgent: true })] });
+    await waitFor(() => expect(renderedTitles()).toEqual(["JOB best", "JOB urgent"]), { timeout: 10000 });
+  });
+
+  it("JOB-003: no match on the pages read so far, more pages left: it reads the next page and never says 'No jobs match'", () => {
+    const fetchNextPage = vi.fn();
+    renderFeed({ filteredJobs: [], hasNextPage: true, fetchNextPage });
+    expect(fetchNextPage).toHaveBeenCalled();
+    expect(screen.getByText("Loading more jobs…")).toBeInTheDocument();
+    expect(screen.queryByText(/No jobs match/i)).toBeNull();
+    expect(document.querySelector("[data-browse-empty-slot]")).toBeNull();
+  });
+
+  it("JOB-003: once the feed has ended, an empty filtered list shows the empty state and reads nothing more", () => {
+    const fetchNextPage = vi.fn();
+    renderFeed({ filteredJobs: [], hasNextPage: false, fetchNextPage });
+    expect(fetchNextPage).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-browse-empty-slot]")).not.toBeNull();
+  });
+
+  it("FTU-0357: 'Saved jobs only' counts as a filter, and Clear all turns it off", () => {
+    const onClearSavedOnly = vi.fn();
+    const { result } = setupFilters([job("a")], { savedOnlyJobIds: new Set(["id-a"]), onClearSavedOnly });
+    expect(result.current.activeFilterCount).toBe(1);
+    expect(result.current.hasFilters).toBe(true);
+    act(() => result.current.clearFilters());
+    expect(onClearSavedOnly).toHaveBeenCalledTimes(1);
+    const off = setupFilters([job("a")], { savedOnlyJobIds: null });
+    expect(off.result.current.activeFilterCount).toBe(0);
+  });
+
+  it("FTU-0357: desktop shows what is on (Saved ×) in the Browse strip", () => {
+    const dash = readFileSync("src/pages/home/Dashboard.tsx", "utf8");
+    const strip = dash.slice(dash.indexOf("const desktopBrowseEnd"), dash.indexOf("const phoneBrowseSearch"));
+    expect(strip).toMatch(/<JobActiveFilters savedOn=\{savedOnly\} onClearSaved=\{toggleSavedOnly\}\s+category=\{filters\.selectedCategory\}/);
+    expect(dash).toMatch(/onClearSavedOnly: clearSavedOnly/);
+  });
+
+  it("JOB-016 / FTU-0354: the pay filter compares the take-home the card prints, not the posted price", () => {
+    // 10%: a $95 job shows $85; an $85 job with a $15 urgent bonus shows $91 ($76.50 + $15 less its card fee).
+    const { result } = setupFilters([
+      job("ninetyfive", { budget: 95 }),
+      job("urgent85", { budget: 85, urgent_fee: 15, is_urgent: true }),
+    ]);
+    act(() => result.current.setMinBudget("90"));
+    const ids = result.current.filteredJobs.map((j) => j.id);
+    expect(ids).not.toContain("id-ninetyfive");
+    expect(ids).toContain("id-urgent85");
+    // The server count compares the posted price, so it steps aside while a pay band is on.
+    expect(result.current.totalMatchingCount).toBeNull();
+  });
+
+  it("JOB-016: the map's pay filter uses the same take-home", () => {
+    const f = buildMapJobFilter({ ...NO_MAP_FILTER, minBudget: "90", effectiveFee: 10 });
+    expect(f(mapJob({ budget: 95 }))).toBe(false);
+    expect(f(mapJob({ budget: 100 }))).toBe(true);
+  });
+
+  it("JOB-007: a search that matches only the description finds the pin, and the map RPC returns it (masked for a guest)", () => {
+    const f = buildMapJobFilter({ ...NO_MAP_FILTER, searchQuery: "gutters" });
+    expect(f(mapJob({ description: "Clean the gutters" }))).toBe(true);
+    expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
+    const map = newest("get_open_jobs_for_map");
+    expect(defs.get("get_open_jobs_for_map")!.file).toBe(NEW_MIGRATION);
+    expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
+    expect(map).toMatch(/CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END AS description/);
+    const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");
+    expect(sql).toMatch(/DROP FUNCTION IF EXISTS public\.get_open_jobs_for_map\(\);/);
+    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.get_open_jobs_for_map\(\) TO anon, authenticated, service_role;/);
+  });
+
+  it("JOB-011 / FTU-0363: the daily parish list opens Jobs > Browse, and says only the count", () => {
+    const digest = newest("sweep_daily_job_digest");
+    expect(digest).toContain("'/jobs?tab=browse'");
+    expect(digest).not.toMatch(/'\/home'/);
+    expect(digest).not.toMatch(/Tap to browse/);
+    expect(digest).not.toMatch(/budget_lo|budget_hi|\$%s/);
+  });
+
+  it("JOB-010 / FTU-0210: the saved-search alert names no price and quotes the name only when it has no quotes", () => {
+    const alert = newest("deliver_saved_search_alert");
+    expect(alert).not.toMatch(/v_job\.budget/);
+    expect(alert).toMatch(/p_search_name ~ '\["“”\]' OR p_search_name ~ ' in Jobs\$' THEN p_search_name/);
+    const edge = readFileSync("supabase/functions/instant-job-match/index.ts", "utf8");
+    expect(edge).toContain("message: `${job.title} in ${displayLocation}. Open it to see the details and apply.`,");
+    expect(edge).not.toMatch(/\$\$\{job\.budget\}/);
+  });
+
+  it("V-102: a Browse row tints under the pointer on desktop, and one line says what opening a job does", () => {
+    renderFeed({ filteredJobs: [job("a"), job("b")] });
+    expect(document.querySelector("[data-browse-how-to]")?.textContent).toBe("Open a job to see the details and apply.");
+    expect(enJobsHelpr["jh.browseHowTo"]).toBe("Open a job to see the details and apply.");
+    expect(esJobsHelpr["jh.browseHowTo"]).toBe("Abra un trabajo para ver los detalles y postularse.");
+    const card = readFileSync("src/components/dashboard/JobCard.tsx", "utf8");
+    expect(card).toContain("? `${JOB_CARD_ROW_FRAME} transition-colors lg:hover:bg-muted/50`");
+  });
+});

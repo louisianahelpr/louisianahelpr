@@ -337,7 +337,8 @@ serve(async (req) => {
       matches.push({
         user_id: h.user_id,
         title: `${sameDay ? "Today: " : ""}Match for you${job.is_urgent ? " · Urgent" : ""}`,
-        message: `${job.title} in ${displayLocation} · $${job.budget}. Tap to review and apply.`,
+        // JOB-010: no posted price (a Helpr sees only their take-home, on the card), and no "Tap": it goes by email too.
+        message: `${job.title} in ${displayLocation}. Open it to see the details and apply.`,
         link: `/home?quickApply=${job.id}`,
       });
     }

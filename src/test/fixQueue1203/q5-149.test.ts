@@ -6,6 +6,7 @@
  * @mutate src/lib/guideQa.mjs |     live.length ? plural(live.length, "big store sale", "big store sales") : "", |     live.length ? plural(live.length, "top deal", "top deals") : "",
  * @mutate src/lib/guideQa.mjs |   return `Prices were checked ${checkedDays(days[0], days[days.length - 1], "en-US")}, rounded | return `Prices are as of ${days[0]}, rounded
  * @mutate src/lib/ogProfileCard.mjs |   return card?.handle === "helpr-support" ? HELPR_TEAM_CARD_NAME : clean(card?.name, 40) \|\| "A neighbor"; |   return clean(card?.name, 40) \|\| "A neighbor";
+ * @mutate src/lib/ogProfileCard.mjs |   const town = name === HELPR_TEAM_CARD_NAME ? "" : clean(card?.town, 60); |   const town = clean(card?.town, 60);
  * @mutate src/lib/profileLink/api.ts | ...(isHelprTeam(raw.handle) ? { name: HELPR_TEAM_NAME } : {}), | ...({}),
  * @mutate src/lib/supportTopics.ts |     key: "suggestion", |     key: "suggestionx",
  * @mutate src/pages/info/Support.tsx |       setSendFailed(true); |       setSendFailed(false);
@@ -77,6 +78,9 @@ describe("Q5-149", () => {
     expect(HELPR_TEAM_NAME).toBe("Louisiana Helpr Support");
     expect(profileCardName({ handle: HELPR_TEAM_HANDLE, name: "Admin" })).toBe("Louisiana Helpr Support");
     expect(ogProfileLines({ handle: HELPR_TEAM_HANDLE, name: "Admin" }).name).toBe("Louisiana Helpr Support");
+    // The team card shows no town (it would be the admin's own); a member's town stays.
+    expect(ogProfileLines({ handle: HELPR_TEAM_HANDLE, name: "Admin", town: "Delcambre" }).town).toBe("");
+    expect(ogProfileLines({ handle: "lucy-m", name: "Lucy M", town: "Delcambre" }).town).toBe("Delcambre");
     expect(profileCardName({ handle: "lucy-m", name: "Lucy M" })).toBe("Lucy M");
     const team = await fetchPublicProfile(HELPR_TEAM_HANDLE, { data: { handle: HELPR_TEAM_HANDLE, name: "Admin", listings: [] } });
     expect(team?.name).toBe("Louisiana Helpr Support");

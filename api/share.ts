@@ -1024,7 +1024,10 @@ async function metaForProfile(rawHandle: string, url: string): Promise<Meta | nu
   if (open > 0) parts.push(`${open} open job${open === 1 ? "" : "s"}`);
   const skills = profileSkillsLine(card.skills);
   const town = clean(card.town, 60);
-  const lead = skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
+  // FTU-0218: the team account gets a fixed line, never "Louisiana Helpr Support in <the admin's town> on Louisiana Helpr.".
+  const lead = team
+    ? "Questions about Louisiana Helpr? Message our support team."
+    : skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
   return {
     title: team ? name : `${name} on Louisiana Helpr`,
     ogTitle: team ? name : `${name} on Louisiana Helpr`,

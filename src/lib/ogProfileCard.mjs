@@ -30,7 +30,8 @@ export function profileCardName(card) {
 /** The lines the card prints, worked out from the public_profile_by_handle answer alone. */
 export function ogProfileLines(card) {
   const name = profileCardName(card);
-  const town = clean(card?.town, 60);
+  // FTU-0218: the team account's card shows no town (that would be its admin's own town).
+  const town = name === HELPR_TEAM_CARD_NAME ? "" : clean(card?.town, 60);
   const reviews = Number(card?.stats?.review_count ?? 0);
   const avg = card?.stats?.avg_rating == null ? NaN : Number(card.stats.avg_rating);
   const rating = reviews > 0 && Number.isFinite(avg) ? `★ ${avg.toFixed(1)} · ${reviews} review${reviews === 1 ? "" : "s"}` : "";

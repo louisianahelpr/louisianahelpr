@@ -10,7 +10,7 @@
  * status in_progress and neither done stamp on. Behaviour in real Postgres:
  * src/test/pglite/stalledQueueDropsFinishedJobs.pglite.mjs (12 PASS; 5 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261115185124_stalled_queue_drops_finished_jobs.sql |          AND j.status::text = 'in_progress' |          AND true
+ * @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |          AND j.status::text = 'in_progress' |          AND true
  * @mutate supabase/migrations/20261115185124_stalled_queue_drops_finished_jobs.sql |          OR (j.status::text = 'in_progress' AND j.helper_completed_at IS NULL AND j.poster_completed_at IS NULL)) |          OR true)
  * @mutate supabase/functions/_shared/stalledCompletion.ts |   if (job.helper_completed_at \|\| job.poster_completed_at) return false; |   if (job.helper_completed_at) return false;
  */

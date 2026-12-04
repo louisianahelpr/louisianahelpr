@@ -44,12 +44,10 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   const saving = savingKey !== null;
   const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  // The member's saved row could not be read (Q2311). Every switch stays
-  // disabled and nothing is written until a retry reads it: `prefs` then holds
-  // only `defaultPrefs`, and both writers send the WHOLE row, so one press
-  // would save those defaults over every setting the member really has
-  // (email_messages, quiet hours and the rest). `loadAttempt` re-runs the
-  // load effect from the retry button.
+  // The member's saved row could not be read (Q2311). Every switch stays disabled and nothing is written until a retry
+  // reads it: `prefs` then holds only `defaultPrefs`, and both writers send the WHOLE row, so one press would save
+  // those defaults over every setting the member really has (email_messages, quiet hours and the rest). `loadAttempt`
+  // re-runs the load effect from the retry button.
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const locked = !loaded || loadFailed;
@@ -59,9 +57,8 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   // row really has; a missing one is stripped from writes (deployLagColumns.ts).
   const [columns, setColumns] = useState<ColumnPresence>(ALL_PRESENT);
   const emailMasterColumn = columns.email_enabled;
-  // The sign-up email box (profiles.marketing_consent). It decides what the
-  // Promotions EMAIL switch shows while the member has never chosen
-  // (email_promotions NULL, Q2299): see src/lib/promotionsEmail.ts.
+  // The sign-up email box (profiles.marketing_consent). It decides what the Promotions EMAIL switch shows while the
+  // member has never chosen (email_promotions NULL, Q2299): see src/lib/promotionsEmail.ts.
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   // READ AUTH FROM THE SHARED SNAPSHOT, NOT A ONE-SHOT SAMPLE: a one-shot getUser() on a [] dep array could read

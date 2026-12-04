@@ -1,8 +1,8 @@
 {
   "id": "/?source=helpr-pwa",
   "name": "Louisiana Helpr",
-  "short_name": "Louisiana Helpr",
-  "description": "Connect with trusted Louisiana neighbors for cleaning, errands, moving, yard work, and more.",
+  "short_name": "Helpr",
+  "description": "Hire help, find work, or buy and sell with neighbors across Louisiana.",
   "theme_color": "#FFFFFF",
   "background_color": "#FFFFFF",
   "display": "standalone",

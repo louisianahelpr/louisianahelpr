@@ -94,7 +94,7 @@ export const enDeclBuy = {
   "dbuy.nx.onHold": "On hold until the problem is decided.",
   "dbuy.nx.checkIt": "You have it. Something wrong? Ask for a refund by {when}. After that the sale is final.",
   "dbuy.nx.yours": "Handed over. It's yours.",
-  "dbuy.nx.porchChosen": "Pickup {chosen} · porch",
+  "dbuy.nx.porchChosen": "Pickup {chosen} · porch. Wait for the porch photo before you go.",
   "dbuy.nx.porchOutFor": "The seller puts it out for {when} and posts a photo.",
   "dbuy.nx.porchOutDay": "The seller puts it out on your day and posts a photo.",
   "dbuy.nx.porchPick": "Pick it up from the porch, then tap I got it",
@@ -410,6 +410,27 @@ export const enDeclBuy = {
   // DEC-137: a closed checkout that was paid anyway is refunded; never "Nothing was charged".
   "dbuy.end.paidLate": "Paid after the hold ended, so {amount} is coming back to your card. It shows in 5-10 business days.",
   "dbuy.end.paidCalledOff": "The seller called off the sale. {amount} is coming back to your card. It shows in 5-10 business days.",
+  // Fix queue 12-03 Q1-06 (DEC-156): a porch seller reports a missed pickup only after the porch photo is in.
+  "dns.porchPhotoFirst": "Post the porch photo when you put it out. Then, if the buyer doesn't come, you can say so here.",
+  // DEC-158 / FTU-1144: no time to book before the deadline. The buyer reports it; nothing is cancelled meanwhile.
+  "dbuy.time.noneOpen": "None of the seller's pickup times are open before your pickup deadline. Report it below and we'll sort it out. Nothing is cancelled and you get no strike while we look.",
+  // Fix queue 12-03 Q1-06 review (DEC-158 / FTU-1144): the seller is told the buyer can't book, with a way to fix it.
+  "dbk.sellerNoTimes": "The buyer can't book: none of your pickup times are open before {by}.",
+  "dbk.addPickupTime": "Add a pickup time",
+  "dbuy.pd.today": "Today",
+  "dbuy.pd.todayAt": "Today, {time}",
+  "dbuy.pd.todayUntil": "Today, until {time}",
+  "dbuy.pd.todayAnyTime": "Today, any time",
+  "dbuy.pd.slot": "Today, {start} to {end}",
+  "dbuy.pd.placeFailed": "We couldn't load the place. It's on the order below.",
+  // DEC-122: the cart's pay_until has passed (no new payment page starts after a line's hold + 10 minutes).
+  "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
+  // DEC-123: a gift card already set aside on this open order (its page charges what the gift left), offered picked.
+  "dbuy.gift.setAside": "Your {amount} gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.",
+  "dbuy.q4.dFindingBy": "Finding a Helpr to bring it. If nobody takes it by {when}, what you paid for delivery comes back and you pick it up at the seller's home instead.",
+  "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
+  "dbuy.q4.dDamaged": "Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.",
+  "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
 } as const;
 
 addEnglish(enDeclBuy);

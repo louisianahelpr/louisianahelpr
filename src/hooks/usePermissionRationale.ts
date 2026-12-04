@@ -86,7 +86,7 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     title: "Notifications",
     // For both sides: Browse asks a member looking for work too, so it can't speak only to posters
     // (audit 2026-10-29 A2-C24).
-    body: "Get notified about new jobs near you, messages, and updates on jobs you've posted or are working. You can change what you receive anytime in Settings.",
+    body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. Change it any time in Settings.",
     cta: "Turn on notifications",
   },
   // Web push (2026-10-29): iPhone and iPad Safari give web push ONLY to a site

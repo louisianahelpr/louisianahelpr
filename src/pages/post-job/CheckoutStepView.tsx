@@ -151,6 +151,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         confirmed={form.confirmed}
         setConfirmed={form.setConfirmed}
         saveCardForFuture={form.saveCardForFuture}
+        cardHoldOn={cardHoldOn}
         setSaveCardForFuture={form.setSaveCardForFuture}
         saving={form.saving || form.redirecting}
         uploading={form.uploading}

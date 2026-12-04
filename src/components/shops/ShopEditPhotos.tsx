@@ -1,0 +1,68 @@
+/**
+ * Edit my shop's "Logo, cover and photos" section (split out of ShopEditView.tsx, a god component, on 2026-12-03).
+ * SHO-038: id="photos" is where ShopSetupCard's /shops/mine#photos link lands.
+ */
+import { Button } from "@/components/ui/button";
+import { shopPhotoUrl, type ShopPhotoKind } from "@/lib/shops/api";
+
+function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopPhotoKind; onPick: (k: ShopPhotoKind, f: File) => void; busy: boolean }) {
+  return (
+    <label className="inline-flex">
+      <span className="sr-only">{label}</span>
+      <input
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        disabled={busy}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) onPick(kind, f);
+        }}
+      />
+      <span className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-ds-13 cursor-pointer" aria-hidden>
+        {label}
+      </span>
+    </label>
+  );
+}
+
+export default function ShopEditPhotos({ photos, busy, onAdd, onRemove }: {
+  photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
+  busy: boolean;
+  onAdd: (kind: ShopPhotoKind, file: File) => void;
+  onRemove: (photoId: string) => void;
+}) {
+  return (
+    <section id="photos" className="scroll-mt-20 space-y-2" aria-labelledby="shop-edit-photos">
+      <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
+      <div className="flex flex-wrap gap-2">
+        <PhotoPicker label="Choose logo" kind="logo" busy={busy} onPick={onAdd} />
+        <PhotoPicker label="Choose cover" kind="cover" busy={busy} onPick={onAdd} />
+        <PhotoPicker label="Add a photo" kind="gallery" busy={busy} onPick={onAdd} />
+      </div>
+      {photos.length > 0 && (
+        <ul className="grid grid-cols-3 gap-2">
+          {photos.map((p) => (
+            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+              <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-ds-11">
+                {p.kind === "logo" ? "Logo" : p.kind === "cover" ? "Cover" : "Photo"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="absolute bottom-1 right-1 px-2 text-ds-11"
+                disabled={busy}
+                onClick={() => onRemove(p.id)}
+              >
+                Remove
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

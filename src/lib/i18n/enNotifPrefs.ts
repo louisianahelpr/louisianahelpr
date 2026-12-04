@@ -113,7 +113,7 @@ export const enNotifPrefs = {
   "np.sms.turnOn": "Turn on text alerts",
   "np.sms.turnOff": "Turn off text alerts",
   "np.sms.goTo": "Texts go to",
-  "np.sms.what": "We text only when you haven't seen an alert in the app after a few minutes: job offers, applications, changes and problems on your jobs, payment or payout problems, and new messages. Nothing non-urgent between 9pm and 8am (it waits until morning). Texts never include names or addresses. Reply STOP to any text to stop.",
+  "np.sms.what": "We text only when something needs you and you haven't seen it in the app after a few minutes: job offers, applications, changes and problems on your jobs, Declutter checkouts, pickups, offers and refunds, payment or payout problems, and new messages. Nothing non-urgent between 9pm and 8am (it waits until morning). Texts never include names or addresses. Reply STOP to any text to stop.",
   "np.sms.tryAgain": "Try again",
   "np.sms.onToast": "Text alerts are on.",
   "np.sms.saveErr": "We couldn't save that. Try again.",
@@ -171,6 +171,7 @@ export const enNotifPrefs = {
   "np.jr.l.dayof_crew_poster": "Your crew comes tomorrow",
   "np.jr.d.dayof_crew_poster": "The day before a crew you hired comes.",
   "np.g.News": "News",
+  "np.sms.turnOnHint": "Enter your number and tick the box to turn on.",
 } as const;
 
 addEnglish(enNotifPrefs);

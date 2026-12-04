@@ -56,6 +56,16 @@ export const enJobWorking = {
   "jw.autoTip.noAmount": "Your automatic tip goes to {name} within the hour.",
   // FTU-0384: the side that didn't file a dispute adds their side through Helpr support.
   "jw.dispute.addSideSupport": "To add your side or photos, tap Helpr support below. We'll add them to this case before anyone decides.",
+  "jw.crewLeave": "Leave crew",
+  "jw.crewOpenCard": "Open your crew card",
+  "jw.seriesNeedsOk": "next visit needs your OK {date}",
+  "jw.seriesPaidByHand": "visits this size are paid one at a time: we'll ask you to tap Pay a few days before each one",
+  "jw.emptyDoneBody": "Jobs move here once they're marked done.",
+  "jw.emptyDoneWorking": "See jobs you've done",
+  "jw.emptyQuotesTitle": "Nothing here yet",
+  "jw.emptyQuotesBody": "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.",
+  "jw.visitPayTitle": "Pay for your {date} visit",
+  "jw.visitPayBody": "Payments this size need your OK. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
 } as const;
 
 addEnglish(enJobWorking);

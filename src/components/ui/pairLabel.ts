@@ -20,6 +20,7 @@ const SHORT: ReadonlyArray<[RegExp, string]> = [
   [/^Post this job again$/, "Post again"],
   [/^Change date or time$/, "Change time"],
   [/^See your crew steps$/, "Crew steps"],
+  [/^Open your crew card$/, "Crew card"],
   [/^Take the before photo$/, "Before photo"],
   [/^Take the after photo$/, "After photo"],
   [/^Leave a review$/, "Review"],

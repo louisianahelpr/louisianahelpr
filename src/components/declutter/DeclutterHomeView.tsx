@@ -62,6 +62,7 @@ import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
+  tabFromOldTabLink,
   type DeclutterTab,
   type DeclutterTodo,
   type OldDeclutterView,
@@ -69,7 +70,6 @@ import {
 import { HaulAwayCard, HaulAwayItemActions, HaulAwayItemLine, HaulAwayTooSoonTip } from "./DeclutterHaulAway";
 import { DonationReceipts } from "./DeclutterDonate";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
-import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 // Types only: the predicates (oneTripGroup, haulJobToDelete) come with the lazily loaded haul-away code (Q178).
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -77,15 +77,13 @@ import { DeclutterHomeSkeleton, DeclutterTabBones, ListingsSkeleton, TabSkeleton
 import { ListingThumb } from "./ListingThumb";
 import { isListingsRow, myItemsQuery, PAST_LISTING, useMyItemsFollowNotices } from "./myItemsQuery";
 import { useOpenProblems } from "./useOpenProblems";
-import { releaseHaulJob } from "./releaseHaulJob";
+import { haulLib, useHaulRowActions } from "./useHaulRowActions";
 import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
-import { loadModule, untilReload } from "@/lib/loadModule";
+import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { DECLUTTER_SETTINGS, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
 import "@/lib/i18n/enDeclutter";
 
-/** The haul-away server calls load with My listings' first haul-away read, never on another route's path (Q178). */
-const haulLib = () => loadModule(() => import("@/lib/declutter/haulAway"));
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared Helpr task module rode in signed-in-shared and put /posts over its budget.
 const DeliverView = lazy(() => import("./DeclutterDeliveryViews").then((m) => ({ default: m.DeliverView })));
 
@@ -166,23 +164,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
   // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
   const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
-  const putBack = useMutation({
-    mutationFn: async (row: HaulAwayRow) => {
-      const lib = (await haulLib()) ?? (await untilReload());
-      await releaseHaulJob(row, lib);
-      return lib.cancelHaulAway(row.item_id);
-    },
-    onSuccess: (status) => {
-      toast(status === "live" ? t("decl.sl.backOnSale") : t("decl.sl.haulCancelled"));
-      void qc.invalidateQueries({ queryKey: ["declutter"] });
-    },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
-  });
-  const finishBooking = useMutation({
-    mutationFn: async (row: HaulAwayRow) => releaseHaulJob(row, (await haulLib()) ?? (await untilReload())),
-    onSuccess: (_v, row) => navigate(haulAwayPostJobPath([row.item_id])),
-    onError: (err) => toast.error(declutterErrorMessage(err)),
-  });
+  const { putBack, finishBooking } = useHaulRowActions(); // a haul-away row's Put back on sale / Finish booking
   // An id, not a snapshot (money review 5): the sheet always shows the freshly read listing.
   const [managingId, setManagingId] = useState<string | null>(null);
   const managing = (mine.data ?? []).find((i) => i.id === managingId) ?? null;
@@ -498,7 +480,9 @@ function DeclutterMemberHome() {
   // emails): mine|offers|cart open their tab; deliver and wanted stay sub-views
   // (Wanted only while its switch is on; its tab is hidden, owner 2026-10-19).
   const subView: "deliver" | "wanted" | null = asked === "deliver" ? "deliver" : asked === "wanted" && wantedOn ? "wanted" : null;
-  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : null;
+  // DEC-517 (deep audit 12-03): the manager invite notice linked to ?tab=managing, a tab that never existed (Browse
+  // opened). Its Accept / Decline card is on Selling, so such a link opens Selling and is rewritten to it.
+  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : tabFromOldTabLink(params.get("tab"));
   const view: DeclutterTab = subView ?? fromView ?? sectionTab;
   // An old ?view= link is rewritten to ?tab= once the badges' reads are in
   // (they decide which side an offers/cart link meant), keeping its other params and its router state

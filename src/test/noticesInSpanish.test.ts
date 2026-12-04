@@ -25,6 +25,7 @@ const SAMPLE: Record<string, string> = {
   name: "Ana P.", name2: "Luc B.", q: "Mow the lawn", q2: "Rake leaves", place: "New Iberia", any: "Tue 10:00 PM",
   cat: "yard_work", amount: "$20.00", amount2: "$45", amount3: "$18.00", amount4: "$17.50", date: "Fri, Nov 6", time: "10:00 PM", n: "2",
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
+  ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
 };
 const fill = (tpl: string, vals: Record<string, string>) => tpl.replace(/\{([a-z0-9]+)\}/g, (_, k: string) => vals[k]);
 

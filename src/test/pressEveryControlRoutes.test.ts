@@ -70,6 +70,13 @@ describe("press-every-control route derivation", () => {
     expect(moduleIsPureRedirect(viaConst)).toBe(true);
     expect(moduleIsPureRedirect(page)).toBe(false);
     expect(moduleIsPureRedirect(null)).toBe(false);
+    // FTU-0188: drawing nothing while a read is out keeps it a redirect; only nulls, or a null beside a page, does not.
+    const waitsThenGoes = `export default function Go() {\n  if (!settled) return null;\n  return <Navigate replace to="/a" />;\n}`;
+    const onlyNull = `export default function Go() {\n  if (x) return null;\n  return null;\n}`;
+    const nullOrPage = `export default function Go() {\n  if (x) return null;\n  return <AppPage title="T" />;\n}`;
+    expect(moduleIsPureRedirect(waitsThenGoes)).toBe(true);
+    expect(moduleIsPureRedirect(onlyNull)).toBe(false);
+    expect(moduleIsPureRedirect(nullOrPage)).toBe(false);
     const app = `<Route path="/named" element={routeEl(<SomethingRedirect />)} />\n<Route path="/plain" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><Plain /></ProtectedRoute>)}</RouteErrorBoundary>} />`;
     const modules: Record<string, string> = { SomethingRedirect: page, Plain: pure };
     const parsed = parseAppRoutes(app, (name) => modules[name] ?? null);

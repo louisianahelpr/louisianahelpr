@@ -88,7 +88,7 @@ export function giftSplitWords(split: GiftSplit | null): string {
   return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
-export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error }: {
+export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null }: {
   /** giftsForCheckout(...): the picker is not drawn without one. */
   gifts: SpendableGift[];
   /** Gifts the server refused in this checkout, with its words: shown unavailable, never picked again. */
@@ -100,6 +100,8 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   split: GiftSplit | null;
   /** A refusal from the server (giftPayErrorMessage), shown under the choice. */
   error: string | null;
+  /** DEC-123: the gift already set aside on this buyer's open order (offered first, picked); null with none. */
+  setAside?: SpendableGift | null;
 }) {
   useLanguage();
   if (gifts.length === 0 && !error) return null;
@@ -114,6 +116,11 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   return (
     <div className="space-y-2" data-gift-picker="">
       <p className="mb-2 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground" aria-hidden="true">{t("dbuy.gift.heading")}</p>
+      {setAside && (
+        <p className="text-ds-14 text-foreground" data-gift-set-aside={setAside.id}>
+          {t("dbuy.gift.setAside", { amount: formatPrice(setAside.amountCents) })}
+        </p>
+      )}
       <RadioCardList label={t("dbuy.gift.heading")} options={options} value={value ?? ""} onChange={(v) => onChange(v === "" ? null : v)} />
       {retired.map((g) => (
         <div key={g.id} aria-disabled="true" className="rounded-2xl border border-border px-4 py-3" data-gift-unavailable={g.id}>

@@ -121,7 +121,7 @@ const RETURNING_PAGE_LINES: readonly [prefix: string, line: string][] = [
   ["/messages", "Log in to see your messages."],
   // Audit 11-21 (P27): /tips/:id and /quotes/* links come from a member's own notifications (a tip prompt after a
   // job, a quote asked for or received), so the holder already has an account. They led with Create an account.
-  ["/tips", "Log in to send your tip."],
+  ["/tips", "Log in to see your tip."],
   ["/quotes", "Log in to see your quote."],
 ];
 
@@ -197,7 +197,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to see your payment.", "ln.r.payment"],
   ["Log in to finish your profile.", "ln.r.profile"],
   ["Log in to see your messages.", "ln.r.messages"],
-  ["Log in to send your tip.", "ln.r.tips"],
+  ["Log in to see your tip.", "ln.r.tips"],
   ["Log in to see your quote.", "ln.r.quotes"],
   ["Log in to see this item.", "ln.d.item"],
   ["Log in to sell on Declutter.", "ln.d.sell"],

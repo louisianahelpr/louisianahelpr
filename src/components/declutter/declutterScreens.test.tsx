@@ -655,7 +655,7 @@ describe("Declutter controls are the shared ones", () => {
       expect(screen.getByText("1 de 5")).toBeInTheDocument();
       fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       expect(await screen.findByRole("radio", { name: "Como nuevo" })).toBeInTheDocument();
-      expect(screen.getByRole("radio", { name: "Pequeño: cabe en un carro" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Pequeño (cabe en un carro)" })).toBeInTheDocument();
       fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       await screen.findByRole("heading", { name: "¿Cuál es su precio?" });
       expect(screen.getByText("Regalarlo gratis")).toBeInTheDocument();

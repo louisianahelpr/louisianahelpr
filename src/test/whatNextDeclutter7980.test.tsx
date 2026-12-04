@@ -5,10 +5,10 @@
  * 80 (after listing): price and next drop read back from the item via priceDrop.ts; a fixed-price
  * listing shows no drop step; a listing sent for review says so.
  *
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setSentCents(cents); |       toast.success("Offer sent. The seller has 48 hours to answer.");
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setSentCents(offered); |       toast.success("Offer sent. The seller has 48 hours to answer.");
  * @mutate src/components/declutter/OfferSentWhatNext.tsx | <BuyerTotal priceCents={cents} className={MONEY} /> | <span className={MONEY}>{cents}</span>
  * @mutate src/components/declutter/OfferSentWhatNext.tsx |         returnFocusTo.current.focus({ preventScroll: true }); |         void returnFocusTo;
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | cents={sentCents} returnFocusTo={panel} onClose | cents={sentCents} onClose
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | cents={sentCents} returnFocusTo={panel} outcome | cents={sentCents} outcome
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <section ref={panel} tabIndex={-1} className | <section ref={panel} className
  * @mutate src/components/declutter/ListedWhatNext.tsx |   const drop = live ? nextPriceDrop(it) : null; |   const drop = live ? { at: new Date(), lowestCents: 1 } : null;
  * @mutate src/components/declutter/useSellFlowState.ts |       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } }); |       navigate("/declutter?tab=selling");
@@ -67,7 +67,7 @@ describe("board 79: after an offer", () => {
     // 5000 + round(5000 * 0.05) + 70 = 5320
     expect(steps[2].textContent).toContain("24 hours to check out: $53.20 for pickup");
     expect(sheet.textContent).not.toMatch(/\b(he|she|his|her)\b/i);
-    expect(code("src/components/declutter/DeclutterOfferPanel.tsx")).toMatch(/setSentCents\(cents\);/);
+    expect(code("src/components/declutter/DeclutterOfferPanel.tsx")).toMatch(/setSentCents\(offered\);/);
   });
 
   it("owner 11-20: the pickup total never adds or names the setup fee, owed or not known", () => {

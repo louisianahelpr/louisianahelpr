@@ -15,6 +15,7 @@ import { invalidate, type PaidOrder } from "./paidOrders";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enDeclPanels";
 
 
 const when = orderWhen; // F367: date and Central time
@@ -56,6 +57,8 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
       <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
+      {/* DEC-254: a dark answer button says why. */}
+      {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
       <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
         {t(delivery ? "dns.delivered" : "dns.wasThere")}
       </Button>
@@ -79,6 +82,11 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
   if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
+  // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
+  // it until then (porch_photo_first on the server). Nothing is said while the row loads.
+  if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) {
+    return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
+  }
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">

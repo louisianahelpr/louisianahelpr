@@ -2,8 +2,12 @@
 // each confirmation state. Pure functions of the state, split out of the page
 // so the page stays under its size baseline; the claim logic that decides the
 // state stays in PaymentSuccess.tsx.
+import "@/lib/i18n/enPostJob";
+import { t } from "@/lib/i18n/language";
 
-export type ConfirmState = "checking" | "held" | "not_held" | "unknown" | "not_yours";
+// bank_pending (fix queue 12-03 JOB-097, FTU-0267): a bank (ACH) Checkout finished and the job holds its
+// PaymentIntent, but the bank has not settled (jobAwaitsBankPayment). Not an error, so not "unknown".
+export type ConfirmState = "checking" | "held" | "not_held" | "unknown" | "not_yours" | "bank_pending";
 
 /** Why we ended up in `unknown` — changes only the explanatory sentence. */
 // ME-041 (lh-money-escrow, 2026-09-04): "moved" was declared here but nothing
@@ -26,7 +30,9 @@ export function paymentPageTitle(state: ConfirmState, live: boolean): string {
         ? "Confirming payment — Helpr"
         : state === "not_yours"
           ? "Different account — Helpr"
-          : "Payment status unconfirmed — Helpr";
+          : state === "bank_pending"
+            ? t("postJob.ret.bankTabTitle")
+            : "Payment status unconfirmed — Helpr";
 }
 
 export function paymentHeading(state: ConfirmState, live: boolean): string {
@@ -38,15 +44,29 @@ export function paymentHeading(state: ConfirmState, live: boolean): string {
         ? "Your payment didn't go through."
         : state === "not_yours"
           ? "This payment belongs to a different account."
+        : state === "bank_pending" ? t("postJob.ret.bankHeading")
           : "We couldn't confirm your payment.";
 }
 
+// FTU-0268 (fix queue 12-03): these used to say "open your posted jobs to check the job's payment status", but
+// Posts never shows a job that isn't paid yet (neverPaidStatuses.ts), so a poster looked and found nothing. A paid
+// job does show there, so that is what they say now.
 export function unknownPaymentBody(reason: UnknownReason): string {
   return reason === "no-reference"
-    ? "We don't have a reference for this payment, so we can't tell you whether it went through. Please don't pay again — open your posted jobs to check the job's payment status, or contact support and we'll look it up for you."
+    ? t("postJob.ret.unknownNoRef")
     : reason === "not-found"
-      ? "We couldn't confirm this job on your account yet. That does not mean your payment failed. Please don't pay again — open your posted jobs to check, or contact support and we'll look it up for you."
+      ? t("postJob.ret.unknownNotFound")
     : reason === "pending"
-      ? "Your payment hasn't been confirmed on our side yet. It usually lands within a minute. Please don't pay again — open your posted jobs to see this job's payment status, and contact support if it still isn't confirmed in a few minutes."
-      : "We couldn't reach our records to check this payment. That does not mean it failed — we simply can't tell you either way right now. Please don't pay again — open your posted jobs to see this job's payment status, and contact support if it still isn't clear.";
+      ? t("postJob.ret.unknownPending")
+      : t("postJob.ret.unknownUnreachable");
+}
+
+/** JOB-097: the body under "Your bank payment is on its way". */
+export function bankPendingBody(): string {
+  return t("postJob.ret.bankBody");
+}
+
+/** FTU-0268: the body under "Your payment didn't go through." The retry is Post a job's draft card, not Posts. */
+export function notHeldBody(): string {
+  return t("postJob.ret.notHeldBody");
 }

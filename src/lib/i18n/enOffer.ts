@@ -43,6 +43,18 @@ export const enOffer = {
   "osw.thenPaid": "Then the seller is paid",
   "osw.gotIt": "Got it",
   "osw.keepBrowsing": "Keep browsing",
+  "osw.acceptedTitle": "Accepted right away",
+  "osw.acceptedLead": "Check out by {when} or it goes back up and you get a strike.",
+  "osw.acceptedStep": "The seller accepted right away",
+  "osw.checkoutBy": "Check out by {when}",
+  "osw.checkoutHow": "Choose pickup or delivery, then pay. Your card is charged when you pay.",
+  "osw.goCheckout": "Go to checkout",
+  "osw.counterTitle": "The seller answered",
+  "osw.counterLead": "They'll take",
+  "osw.counterStep": "The seller's price:",
+  "osw.counterDetail": "Accept it, say no or send a different price within 48 hours.",
+  "osw.ifYouAccept": "If you accept",
+  "osw.answerIt": "Answer it",
 } as const;
 
 addEnglish(enOffer);

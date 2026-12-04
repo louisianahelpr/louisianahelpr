@@ -46,7 +46,9 @@ describe("free items are asked for, not grabbed", () => {
 
   it("open asks close when the item stops being live or free", () => {
     expect(body("declutter_free_requests_close_on_item_change")).toContain("IF NEW.status <> 'live' OR NEW.current_price_cents <> 0 THEN");
-    expect(body("declutter_free_pause_on_no_show")).toContain("NEW.close_reason = 'buyer_no_show' AND NEW.paid_with = 'free'");
+    // DEC-381 (fix queue 12-03 Q1-06, 20261203175522): the pause trigger watched a close_reason nothing writes and was
+    // dropped; the close of a missed free pickup writes the pause itself (src/test/fixQueue1203/q1-06.test.tsx).
+    expect(body("declutter_close_paid_order")).toContain("INSERT INTO public.declutter_free_pauses (user_id, free_blocked_until, order_id)");
   });
 
   it("the screens: Requests (n) on a free Selling row, the member's asks and pause in Buying, and the Terms say how it works", () => {

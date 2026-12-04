@@ -1,5 +1,5 @@
 /**
- * A2-C41 rest / A2-C42 rest (audit 2026-10-29). A Repeats job's size, "Weekly · 4 visits until Nov 21"
+ * A2-C41 rest / A2-C42 rest (audit 2026-10-29). A Repeats job's size, "Sat · 4 visits until Nov 21"
  * (seriesSummary), reached the browse card and the apply sheet (seriesSummary.test.ts) but not the three
  * places after it: the "Application sent" sheet, the poster's Hire dialog, and the hired Helpr's own
  * /jobs/:id, which also lacked the standing Helpr's Leave series (their Activity card had it).
@@ -11,7 +11,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {(isHired \|\| isPoster) && <HiredSeriesSection job={job} userId={userId} isPoster={isPoster && !isHired} | {false && <HiredSeriesSection job={job} userId={userId} isPoster={isPoster && !isHired}
  * @mutate src/components/series/JobSeriesCardControls.tsx |       nextStep={nextStep} |
  * @mutate src/pages/jobs/jobPage/HiredSeriesSection.tsx | isPoster={isPoster} inset={false} nextStep /> | isPoster={isPoster} inset={false} />
- * @mutate src/pages/jobs/jobPage/useJobPage.ts | payout_scheduled_at, parent_job_id, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, recurring_helper_id, direct_offer_status, latitude, longitude, | payout_scheduled_at, direct_offer_status, latitude, longitude,
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | payout_scheduled_at, parent_job_id, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, recurring_helper_id, customer_fee_amount, | payout_scheduled_at, customer_fee_amount,
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -38,7 +38,7 @@ vi.mock("@/components/series/JobSeriesCardControls", () => ({ SeriesDatesForJob:
 const read = (f: string) => blankComments(readFileSync(resolve(__dirname, "../..", f), "utf8"));
 // The clock is frozen at Thu Oct 29 2026 (beforeAll), so jobLocalDateISO(2) is Sat, Oct 31; read after the freeze.
 const series = () => ({ date_needed: jobLocalDateISO(2), recurrence_interval: "weekly", recurrence_days: [6], recurrence_weeks: 4, recurrence_end_date: "2026-11-21" });
-const LINE = "Weekly · 4 visits until Nov 21";
+const LINE = "Sat · 4 visits until Nov 21";
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -49,7 +49,7 @@ beforeAll(() => {
 afterAll(() => { vi.useRealTimers(); });
 
 describe("the Application sent sheet says every visit applied for", () => {
-  it("a Repeats job: Do the job: Weekly · 4 visits until Nov 21, starting Sat, Oct 31", () => {
+  it("a Repeats job: Do the job: Sat · 4 visits until Nov 21, starting Sat, Oct 31", () => {
     const job = { id: "j1", title: "Mow", budget: 40, ...series() };
     render(<ApplicationSentDialog sent={{ jobId: "j1", title: "Mow", noteWithheld: false, dateNeeded: job.date_needed, job: job as never }} onClose={() => {}} onView={() => {}} />);
     const steps = within(screen.getByTestId("what-next-sheet")).getAllByRole("listitem");

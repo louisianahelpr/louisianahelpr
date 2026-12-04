@@ -202,6 +202,9 @@ export const enMoneyPages = {
   "mny.ps.failed": "We couldn't check your payout status",
   "mny.ps.failedBody": "Your account may be fine — we just couldn't reach Stripe. Try again in a moment.",
   "mny.retry": "Retry",
+  "mny.rc.noJobUnpaid": "This job hasn't been paid yet.",
+  "mny.rc.paidWithGift": "Paid with gift card",
+  "mny.rc.onYourCard": "On your card",
   "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
 } as const;
 

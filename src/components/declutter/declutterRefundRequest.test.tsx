@@ -26,7 +26,7 @@
  * D2-5 (audit 1b #5): a request Louisiana Helpr decided says so on both sides, never "is looking" or "said no".
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (r.status === "declined" && r.admin_decided) return | if (false) return
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       {r.admin_decided && "Louisiana Helpr decided to refund the buyer. "} |
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const decided = r.admin_decided ? t(side === "buyer" ? "drr.decidedYou" : "drr.decidedBuyer") + " " : ""; |   const decided = "";
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       <Button type="button" variant="primary" size="sm" disabled={send.isPending \|\| !choice \|\| (choice === "part" && offerCents === null) \|\| (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}> |       <Button type="button" variant="primary" size="sm" disabled={send.isPending} onClick={() => setAskingSend(true)}>
  *
  * Audit 1028 part 2, D2-15: both pick-one lists are the app's RadioCardList (no browser radios), and the amount box
@@ -184,7 +184,7 @@ describe("DeclutterRefundPanel: taking a refund request back asks first (DB-11)"
 });
 
 // Audit 1028 part 2, D2-11: "Never got it" was offered after the buyer tapped "I got it".
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const buyerHasIt = handover.data?.confirmed_by === "buyer" \|\| !!handover.data?.picked_up_at; |   const buyerHasIt = false;
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const buyerHasIt = handover.data?.confirmed_by === "buyer" \|\| (!!handover.data?.picked_up_at && !handover.data?.seller_confirmed_at); |   const buyerHasIt = false;
 describe("DeclutterRefundPanel: the reasons fit the handover (D2-11)", () => {
   const reasonLabels = () => screen.getAllByRole("radio").map((r) => r.textContent);
   it("after the buyer's I got it or pickup photo: no Never got it", async () => {
@@ -240,7 +240,7 @@ describe("DeclutterRefundPanel", () => {
     expect(why.textContent).toBe("That's all you paid, less the small part the card network kept for the payment, which it doesn't give back.");
     expect(why.textContent).not.toMatch(/\$|\d|fee/i);
     fireEvent.click(screen.getByRole("radio", { name: "Damaged" }));
-    fireEvent.change(screen.getByLabelText("Tell them more"), { target: { value: "  The leg is cracked.  " } });
+    fireEvent.change(screen.getByLabelText("Tell Nikki what's wrong (needed)"), { target: { value: "  The leg is cracked.  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send to the seller" }));
     await waitFor(() => expect(state.asked).toEqual([["o1", "damaged", "The leg is cracked.", []]]));
   });
@@ -260,7 +260,9 @@ describe("DeclutterRefundPanel", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ask for a refund" }));
     const input = container.querySelector('[data-problem-photos] input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" }), new File(["x"], "b.jpg", { type: "image/jpeg" })] } });
-    fireEvent.change(screen.getByLabelText("Tell them more"), { target: { value: "Cracked" } });
+    // DEC-258: nothing is preselected, so the reason is picked first.
+    fireEvent.click(screen.getByRole("radio", { name: "Not as described" }));
+    fireEvent.change(screen.getByLabelText("Tell Nikki what's wrong (needed)"), { target: { value: "Cracked" } });
     fireEvent.click(screen.getByRole("button", { name: "Send to the seller" }));
     await waitFor(() => expect(state.asked).toEqual([["o1", "not_as_described", "Cracked", ["me/declutter/problem/o1/a.jpg", "me/declutter/problem/o1/b.jpg"]]]));
     expect(state.uploaded).toEqual([["o1", "a.jpg"], ["o1", "b.jpg"]]);
@@ -472,10 +474,12 @@ describe("DeclutterRefundPanel", () => {
     u.unmount();
     const refunded = { ...REQ, status: "agreed" as const, refund_cents: 1330, refund_status: "pending" as const, admin_decided: true };
     u = show({ ...BASE, can_ask: false, can_report: false, request: refunded });
-    expect((await screen.findByText(/Louisiana Helpr decided to refund the buyer\./)).textContent).toBe("Louisiana Helpr decided to refund the buyer. $13.30 is coming back to your card.");
+    // DEC-251: the buyer is "you", and a pending refund is "on its way", never "the buyer" or a promise of "your card".
+    expect((await screen.findByText(/We decided to refund you\./)).textContent).toBe("We decided to refund you. $13.30 is on its way back to you.");
     u.unmount();
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: refunded });
-    expect((await screen.findByText(/Louisiana Helpr decided to refund the buyer\./)).textContent).toBe("Louisiana Helpr decided to refund the buyer. The buyer got $13.30 back.");
+    // DEC-251: still pending, so the seller reads "is getting", not "got".
+    expect((await screen.findByText(/We decided to refund the buyer\./)).textContent).toBe("We decided to refund the buyer. The buyer is getting $13.30 back.");
   });
 });
 

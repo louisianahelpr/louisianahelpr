@@ -525,6 +525,9 @@ export const enListingParts = {
   "lp.ed.size": "Size",
   "lp.ed.saving": "Saving…",
   "lp.ed.save": "Save changes",
+  "lp.or.floorFirst": "Set a lowest price below {price} first.",
+  "lp.or.floorField": "Lowest price in dollars",
+  "lp.or.floorSave": "Save",
 } as const;
 
 addEnglish(enListingParts);

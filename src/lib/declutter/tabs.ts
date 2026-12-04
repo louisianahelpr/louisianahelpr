@@ -15,6 +15,14 @@ import type { CartLine, MyOffer } from "./api";
 export type DeclutterTab = "browse" | "buying" | "selling" | "deliver" | "wanted" | "free";
 
 /**
+ * DEC-517 (deep audit 12-03): ?tab= values no tab ever had, written by notices already sent. The manager invite
+ * linked ?tab=managing; its Accept / Decline card is on Selling. Any other unknown ?tab= falls back as before.
+ */
+export function tabFromOldTabLink(tab: string | null): DeclutterTab | null {
+  return tab === "managing" ? "selling" : null;
+}
+
+/**
  * The tabs before 2026-10-18, still in links already sent; plus "sales" and
  * "bought", which notices have linked since slice 4 and the safe-meetup
  * notices (the seller's paid sales, the buyer's purchases) but which no tab

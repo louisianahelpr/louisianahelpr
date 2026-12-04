@@ -9,7 +9,7 @@ import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
 import { getAppUrl } from '../_shared/appUrl.ts'
-import { FROM_DEFAULT, SENDER_DOMAIN } from '../_shared/resend.ts'
+import { FROM_DEFAULT, SENDER_DOMAIN, SUPPORT_EMAIL } from '../_shared/resend.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { kickEmailQueue } from '../_shared/kick-email-queue.ts'
 import { serve } from "../_shared/buildStamp.ts";
@@ -357,6 +357,8 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
       to: user.email,
       from: FROM_DEFAULT,
       sender_domain: SENDER_DOMAIN,
+      // FTU-0566: a reply reaches the support inbox, not noreply@.
+      reply_to: SUPPORT_EMAIL,
       subject: authEmailSubject(emailType, lang),
       html,
       text,

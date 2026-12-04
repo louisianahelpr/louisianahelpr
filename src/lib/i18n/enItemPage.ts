@@ -7,8 +7,8 @@
 import { addEnglish } from "./enRegistry";
 
 export const enItemPage = {
-  "ip.protected": "Protected: pay in the app, 24 hours to report a problem.",
-  "ip.protectedPorch": "Protected: pay in the app, pick up from the porch, 24 hours to report a problem.",
+  "ip.protected": "You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.",
+  "ip.protectedPorch": "No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.",
   // Declutter top 5 #3 (owner 11-19, 20261120012729): "in demand" lines, real counts past a threshold only.
   "ip.demand.offers": "{n} offers this week",
   "ip.demand.saves": "{n} people saved this",
@@ -39,6 +39,19 @@ export const enItemPage = {
   "ip.buyerProtection": "Buyer protection",
   "ip.porchPickup": "Porch pickup",
   "ip.breadcrumb": "Where this item is in Declutter",
+  // Fix queue 1203 Q4-17 (FTU-0773, V-210, DEC-049, DEC-050, DEC-057, V-214).
+  "ip.protectionHow": "How buyer protection works",
+  "ip.photosFailed": "The photos didn't load.",
+  "ip.photosFailedBody": "Check your signal and try again.",
+  "ip.tryAgain": "Try again",
+  "ip.listedAt": "Listed at {price}",
+  "ip.soldFor": "Sold for {price}",
+  "ip.paidPickupIn": "What you paid, your pickup and messages are in",
+  "ip.newSeller": "New seller",
+  "ip.finishListing": "Finish listing",
+  "ip.reviewIt": "Review it",
+  "ip.seeSale": "See the sale",
+  "ip.helpPendingApproval": "Your Helpr listed this for you. Check it and approve it to put it up for sale.",
 } as const;
 
 addEnglish(enItemPage);

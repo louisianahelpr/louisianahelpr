@@ -87,7 +87,7 @@ const j3 = await job("Paint", { helper_confirmed_at: "now()" });
 await db.query(`UPDATE jobs SET payment_status = 'escrow' WHERE id = $1`, [j3]);
 r = (await notes(j3)).filter((x) => x.link === `/jobs?job=${j3}`);
 check("FTU-0546 job funded reads as good news", r[0]?.title === "Job funded"
-  && r[0]?.message === 'The poster paid for "Paint". We hold the money safely and pay you after the job is approved.', r);
+  && r[0]?.message === 'The person who posted this job paid for "Paint". We hold the money safely and pay you after the job is approved.', r);
 
 // FTU-0553 / FTU-1747: the reminder (start in 10 h) and the repost (start in 1 h).
 const startIn = (h) => ({

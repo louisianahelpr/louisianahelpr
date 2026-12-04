@@ -436,7 +436,7 @@ test.describe.serial("marketplace chain", () => {
       // Ported from the mocked happy-path/helper-apply.spec.ts (Q1035): the Apply CTA must WORK, not just draw.
       // A permanently disabled one renders exactly like a live one; this is ApplyBody's own submit (the
       // footer CTA is never mounted while the inline apply form shows).
-      // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | disabled={applyLoading \|\| underAge} | disabled={true}
+      // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | disabled={applyLoading \|\| underAge \|\| timeBlocked} | disabled={true}
       await expect(dialog.getByRole("button", { name: "Apply now" }), "the Apply affordance renders but is disabled").toBeEnabled();
       await dialog.getByRole("textbox").first().fill(NOTE);
       await journey.milestone(hp, "apply-dialog-filled");

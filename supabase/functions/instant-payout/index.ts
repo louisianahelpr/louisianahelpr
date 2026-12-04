@@ -231,7 +231,7 @@ serve(async (req) => {
     } catch (balanceErr) {
       if (!isUnusableConnectAccountError(balanceErr)) throw balanceErr;
       return new Response(JSON.stringify({
-        error: "Your payout account needs to be set up again. Open Payment settings to reconnect it.",
+        error: "Your payout account needs to be set up again. Open You › Money to set it up.",
         code: "connect_account_unusable",
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 });
     }

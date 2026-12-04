@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { autoTipDollars, posterTipState } from "@/lib/autoTipForJob";
+import { helperShareCount } from "@/lib/helperEarnings";
 
 export type PosterTipAnswer = {
   state: "tipped" | "auto" | "ask";
@@ -42,6 +43,7 @@ export function usePosterTipState(jobId: string, helperId: string | null | undef
   if (isError || (data && (!data.job || !profile))) return { state: "ask", autoDollars: null };
   if (!data || !data.job || !profile) return null;
   const state = posterTipState(data.rows, profile, data.job);
-  const crew = !!data.job.is_group_job && (data.job.helpers_needed ?? 0) > 1;
+  // A crew is the shared roster rule (is_group_job and more than one spot), the one release-payout splits by.
+  const crew = helperShareCount(data.job) > 1;
   return { state, autoDollars: state === "auto" && !crew ? autoTipDollars(profile, data.job.budget) : null };
 }

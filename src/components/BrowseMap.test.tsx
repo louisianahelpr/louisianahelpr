@@ -640,7 +640,7 @@ describe("BrowseMap pin popup — reuses JobCard via mapJobToEnrichedJob", () =>
 // padding lifts them (measured 10-31, B37: padding bottom 112 moved both up by exactly 112 CSS px; shots in
 // ~/.lh-shots/b37-1031/map/), and it frames every region inside the padded area, so the fit must not inset the band
 // a second time.
-// @mutate src/components/browseMap/useMapLayersSync.ts |       map.padding = new mk.Padding!(0, 0, band, 0); |       map.padding = new mk.Padding!(0, 0, 0, 0);
+// @mutate src/components/browseMap/useMapLayersSync.ts |       map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, band, MAP_EDGE_PAD_PX); |       map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, 0, MAP_EDGE_PAD_PX);
 // @mutate src/components/browseMap/useMapLayersSync.ts |     const band = padded.current ? 0 : clearanceProbeRef.current?.offsetHeight ?? 0; |     const band = clearanceProbeRef.current?.offsetHeight ?? 0;
 describe("BrowseMap keeps Apple's logo and Legal above the dock (NIGHT-JOBSMA5-3)", () => {
   it("pads the map by the dock band once, and the fit does not inset it again", async () => {
@@ -657,7 +657,7 @@ describe("BrowseMap keeps Apple's logo and Legal above the dock (NIGHT-JOBSMA5-3
       await waitFor(() => expect(mapInstances.length).toBeGreaterThan(0));
       const map = mapInstances[mapInstances.length - 1] as unknown as { padding?: Padding; setRegionAnimated: ReturnType<typeof vi.fn> };
       await waitFor(() => expect(map.padding).toBeInstanceOf(Padding));
-      expect([map.padding!.top, map.padding!.right, map.padding!.bottom, map.padding!.left]).toEqual([0, 0, 112, 0]);
+      expect([map.padding!.top, map.padding!.right, map.padding!.bottom, map.padding!.left]).toEqual([48, 48, 112, 48]); // V-101 (Q4-35) added the 48 px edge pad on the other three sides
 
       // The same two pins framed with no inset, and with the 112 px band inset by hand (the old way).
       const { fitToPins } = await import("./browseMap/MapLayers");

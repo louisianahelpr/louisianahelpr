@@ -3,7 +3,7 @@ import { report } from "@/lib/errorLogger";
 import { busyAreaCircles, busyAreas, busyCirclesDimmed } from "@/lib/busyAreas";
 import { drawBusyAreas } from "@/components/busyAreas/busyAreaOverlays";
 import { colorSchemeFor, getMapKit, type MKMap } from "./mapkitRuntime";
-import { readIsDark, type MapJob } from "./config";
+import { MAP_EDGE_PAD_PX, readIsDark, type MapJob } from "./config";
 import { fitToPins } from "./MapLayers";
 
 /**
@@ -116,7 +116,8 @@ export function useFitPinsOnChange(
     if (!mk?.Padding || !map) return;
     const apply = () => {
       const band = clearanceProbeRef.current?.offsetHeight ?? 0;
-      map.padding = new mk.Padding!(0, 0, band, 0);
+      // V-101: 48 px on the other three sides too, so a framed pin and its city label clear the edge.
+      map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, band, MAP_EDGE_PAD_PX);
       padded.current = true;
     };
     apply();

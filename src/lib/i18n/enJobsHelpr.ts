@@ -204,6 +204,10 @@ export const enJobsHelpr = {
   "jh.ap.noDetails": "We couldn't load this job's details. You can still apply.",
   // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
   "jh.browseHowTo": "Open a job to see the details and apply.",
+  // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
+  "jh.loadingMore": "Loading more jobs…",
+  // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
+  "jh.mapKeyClusters": "A number means a few jobs close together.",
 } as const;
 
 addEnglish(enJobsHelpr);

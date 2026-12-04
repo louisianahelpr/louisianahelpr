@@ -133,6 +133,9 @@ export const categoryLabels = JOB_CATEGORY_LABELS;
 export const MAP_DOCK_CLEARANCE =
   "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 1rem)";
 
+/** V-101 (fix queue 12-03 Q4-35): MapKit padding on the top, left and right so the fit never parks a pin or its city name on the edge. */
+export const MAP_EDGE_PAD_PX = 48;
+
 /** Reads the app's resolved theme off `<html data-theme>` (set by
  *  `useDarkMode`) so the map's own tiles match the surrounding UI.
  *  (Moved here from BrowseMap.tsx, 2026-10-07, to pay for Q1464's lines.) */

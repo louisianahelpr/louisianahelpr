@@ -197,7 +197,7 @@ export function SettingsTab({
   const word = useSettingsWord();
 
   return (
-    <ProfileTabBody narrow>
+    <ProfileTabBody>
       <ProfileTabHeader title={word("Settings")} onBack={onBack} />
 
       <Group title="Look">

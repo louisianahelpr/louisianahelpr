@@ -10,7 +10,7 @@
  */
 // @mutate src/components/profile/ProfileTabFallback.tsx | if (tab === "legal") return <LegalReserve />; |
 // @mutate src/components/profile/ProfileTabFallback.tsx | if (tab === "schedule") return <ScheduleReserve />; |
-// @mutate src/components/profile/ProfileTabFallback.tsx | wrapped: [{ h: 333, maxW: 720, start: true }], | wrapped: [{ h: 333 }],
+// @mutate src/components/profile/ProfileTabFallback.tsx | wrapped: [{ h: 333 }], | wrapped: [{ h: 333, maxW: 720 }],
 // @mutate src/components/profile/ProfileTabFallback.tsx |     <div ref={ref} style={{ minHeight: reserve }} aria-hidden data-legal-reserve=""> |     <div ref={ref} style={{ minHeight: reserve }} aria-hidden data-legal-reserve="" data-testid="profile-tab-fallback">
 // @mutate src/components/profile/ScheduleTab.tsx | <ProfileTabBodyReserve tab="schedule" /> | <ProfileTabBodyReserve />
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -77,14 +77,15 @@ describe("Q2013: Profile tab placeholders are their page's shape", () => {
     expect(src).toContain('<ProfileTabBodyReserve tab="schedule" />');
   });
 
-  // Fix queue 1203 V-434: the real card is 720px and starts at the title's left edge, so the bone is too.
-  it("wrapped: the card bone matches the real card's 720px, left-aligned", () => {
+  // Fix queue 1203 V-434: the real card starts at the title's left edge. Its 720px cap was undone 2026-12-04 (owner
+  // rule 10-21 "it should all be wide", onePageColumn guard): the card is the shared page width, so the bone is too.
+  it("wrapped: the card bone matches the real card, full page width, left-aligned", () => {
     const c = fallback("wrapped");
     const bone = c.querySelector<HTMLElement>(PH)!;
-    expect(bone.style.maxWidth).toBe("720px");
+    expect(bone.style.maxWidth).toBe("");
     expect(bone.className).not.toContain("mx-auto");
     const src = blankComments(readFileSync(resolve(__dirname, "../pages/profile/HelprWrapped.tsx"), "utf8"));
-    expect(src).toContain("w-full max-w-[720px] rounded-[20px]");
+    expect(src).toContain('className="w-full rounded-[20px]');
     expect(src).toContain('<div className="pb-2 flex flex-col items-start">');
   });
 });

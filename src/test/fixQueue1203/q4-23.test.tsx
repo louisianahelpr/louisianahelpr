@@ -207,6 +207,18 @@ describe("Q4-23 / Q4-53", () => {
     await waitFor(() => expect(h.answered).toEqual([null]));
   });
 
+  it("DEC-092: picking one item of two, the confirm says 1 item, not 1 items (English and Spanish)", async () => {
+    h.bundleRows = [req()];
+    wrap(<BundleRequestsSection side="seller" userId="s1" />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Rug" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept 1 picked" }));
+    expect(await screen.findByText("Accept 1 item for $20?")).toBeTruthy();
+    expect(screen.queryByText(/1 items/)).toBeNull();
+    expect(esDeclOffers["dof.br.confirmTitle1"]).toBe("¿Aceptar 1 artículo por {sum}?");
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    await waitFor(() => expect(h.answered).toEqual([["i1"]]));
+  });
+
   it("DEC-094: a failed read of Selling's bundle and trade lists shows a retry, never nothing", async () => {
     h.bundleError = new Error("network down");
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
@@ -231,6 +243,11 @@ describe("Q4-23 / Q4-53", () => {
     expect(bundleItemChip(accepted("paid").items[0])).toBe("Paid");
     expect(bundleItemChip(accepted("missed").items[0])).toBe("Went back up");
     expect(bundleItemChip(accepted("in_cart").items[0])).toBe("In your cart");
+    // The buyer took every accepted line out of their cart: no strike, so never "you didn't pay in time".
+    const removed = accepted("missed");
+    removed.items[0].line_status = "removed";
+    expect(buyerStatusWords(removed)).toBe("The seller accepted 1 of 2. You took them out of your cart.");
+    expect(esDeclOffers["dof.br.removed"]).toBe("El vendedor aceptó {a} de {n}. Los sacó de su carrito.");
     expect(src("src/lib/declutter/bundleRequest.ts")).toContain("declutter_cart_items(status,checkout_by)");
   });
 

@@ -100,4 +100,6 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.br.chipPaid": "Pagado",
   "dof.br.chipBack": "Volvió a la venta",
   "dof.br.chipRemoved": "Lo sacó de su carrito",
+  "dof.br.confirmTitle1": "¿Aceptar 1 artículo por {sum}?",
+  "dof.br.removed": "El vendedor aceptó {a} de {n}. Los sacó de su carrito.",
 };

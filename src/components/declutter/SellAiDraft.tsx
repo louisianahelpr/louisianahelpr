@@ -20,6 +20,7 @@ import { AI_DRAFT_PHOTOS } from "@/lib/declutter/photoRules";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { WRITER_WARNING_RE } from "@/lib/declutter/writerWarning";
+import { NOT_ALLOWED_HELP_PATH } from "@/lib/declutter/notAllowed";
 import { t } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enAiDraft";
@@ -265,12 +266,15 @@ export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false
           {!free && <AiPriceLine draft={d} />}
         </div>}
         {d.flagged && (
-          <p className="text-ds-13 font-semibold text-foreground">
-            {t("aid.flagged")}
+          // FTU-0862: the flag links to the not-allowed list (Help), opened beside the form so the draft stays.
+          <p className="text-ds-13 font-semibold text-foreground" data-ai-flagged="">
+            <span>{t("aid.flagged")}</span>{" "}
+            <a href={NOT_ALLOWED_HELP_PATH} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-not-allowed-link="">{t("aid.notAllowed")}</a>
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-ds-13 text-muted-foreground" data-ai-change-hint="">{oneScreen ? t("aid.hintOne") : t("aid.hintSteps")}</p>
+          {/* FTU-1250: on the one-screen form the done title and the summary line already say to check it; no third time. */}
+          {!oneScreen && <p className="text-ds-13 text-muted-foreground" data-ai-change-hint="">{t("aid.hintSteps")}</p>}
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onRun}>{t("aid.again")}</Button>
         </div>
       </div>

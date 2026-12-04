@@ -32,7 +32,7 @@ export const enSearch = {
   "srch.soonOne": "{name} is coming soon.",
   "srch.soonMany": "{names} are coming soon.",
   "srch.and": "and",
-  "srch.everySection": "Search every section at once.",
+  "srch.everySection": "Find jobs and items for sale across Louisiana.",
   "srch.recent": "Recent searches",
   "srch.saved": "Your saved searches",
   "srch.byCategory": "Browse by category",

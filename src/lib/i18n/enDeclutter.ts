@@ -310,6 +310,16 @@ export const enDeclutter = {
   "decl.end.putting": "Putting it back…",
   "decl.end.back": "It's back on sale.",
   "decl.end.addPhoto": "Add a photo, then post it.",
+  "decl.lwn.another": "List another item",
+  "decl.mine.saved": "Saved ({n})",
+  "decl.lwn.sellAnother": "Sell another",
+  "decl.ofa.allOnN": "Turn offers on for all {n} now",
+  "decl.ofa.allOffN": "Turn offers off for all {n} now",
+  "decl.mk.police": "Police safe exchange spot · Louisiana Helpr checked",
+  "decl.mk.store": "Busy store · Louisiana Helpr checked",
+  "decl.mk.other": "Public place · Louisiana Helpr checked",
+  "decl.mk.seller": "Seller's spot · public place",
+  "decl.meetWhere": "Where you'll meet",
 } as const;
 
 addEnglish(enDeclutter);

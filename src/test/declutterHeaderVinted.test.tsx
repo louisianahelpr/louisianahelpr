@@ -115,7 +115,7 @@ describe("row 1: the search with the bell and the photo inline on its right (the
     fireEvent.click(photo);
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("My Declutter", { selector: "h2, h3, [role=heading], *" })).toBeInTheDocument();
-    expect(within(sheet).getAllByRole("link").map((r) => r.getAttribute("href"))).toEqual(["/declutter?tab=buying", "/declutter?tab=selling", "/declutter?tab=deliver", "/declutter?tab=free", "/declutter/settings", "/profile"]);
+    expect(within(sheet).getAllByRole("link").map((r) => r.getAttribute("href"))).toEqual(["/profile", "/declutter?tab=buying", "/declutter?tab=selling", "/declutter?tab=deliver", "/declutter?tab=free", "/declutter/settings"]);
     expect(sheet.querySelector('[data-mine-count="buying"]')?.textContent).toBe("2");
     expect(sheet.querySelector('[data-mine-count="selling"]')?.textContent).toBe("1");
     expect(sheet.querySelector('[data-mine-count="deliver"]')).toBeNull();

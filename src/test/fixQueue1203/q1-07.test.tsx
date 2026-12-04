@@ -7,7 +7,7 @@
  * DEC-195 is PART fixed: part 2 (the no-Helpr fallback for a meetup-only seller) waits on Lexi (Fix queue 1203 HOLD).
  *
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' | 'meetup', 'ship')) THEN 'paid_buyer'
- * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
+ * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
@@ -68,9 +68,11 @@ afterEach(() => {
 describe("fix queue 12-03 Q1-07", () => {
   it("reads the newest SQL definitions", () => {
     expect(defs.size).toBeGreaterThan(500);
-    for (const fn of ["declutter_address_access", "helpr_task_view", "public_profile_by_handle", "handle_for_user"]) {
+    for (const fn of ["declutter_address_access", "public_profile_by_handle", "handle_for_user"]) {
       expect(defs.get(fn)?.file, fn).toBe("20261203175650_q1_07_delivery_address_strikes_profile.sql");
     }
+    // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept.
+    expect(defs.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
     for (const fn of ["helpr_task_cant_finish", "helpr_my_delivery_strikes"]) {
       expect(defs.get(fn)?.file, fn).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
     }

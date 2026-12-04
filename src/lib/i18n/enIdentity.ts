@@ -43,6 +43,7 @@ export const enIdentity = {
   "idv.btn.retry": "Try again with Stripe",
   "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
+  "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.",
 } as const;
 
 addEnglish(enIdentity);

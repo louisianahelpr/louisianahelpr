@@ -32,7 +32,7 @@ export function AutoFreeChoice({ days, onChange }: { days: number | null; onChan
           {AUTO_FREE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.value === "never" ? t("lp.afNeverOption") : t("lp.afDays", { n: o.value })}</option>)}
         </NativeSelect>
       </div>
-      <p className="text-ds-13 text-muted-foreground">{autoFreeExplainer(days)}</p>
+      {days === null ? null : <p className="text-ds-13 text-muted-foreground">{autoFreeExplainer(days)}</p>}
       {/* Audit 2 SE2-3: with drops stopped, say that the day count wins (declutter_auto_free_due clears the stop). */}
       {days !== null && <p className="text-ds-13 text-muted-foreground" data-auto-free-wins="">{t("lp.afWins", { n: days })}</p>}
     </div>

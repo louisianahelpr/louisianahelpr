@@ -273,9 +273,10 @@ describe("F052: a guest sees the heart and count on every card; pressing it open
     expect(r.container.querySelector("[data-card-title]")?.textContent).toBe("Vintage Duck Lamp");
     expect(r.getByRole("link", { name: "Sign up to save Vintage Duck Lamp" })).toBeTruthy();
   });
-  it("sign-up says why: 'Sign up to save items.'", () => {
+  // FTU-0160 (12-03): the item the guest tapped is saved for them after sign-up, so the line says so.
+  it("sign-up says why: 'Sign up and we'll save it for you.'", () => {
     expect(signupSubtitle(SAVE_ITEM_REASON, "/declutter")).toBe(SAVE_ITEM_SIGNUP_SUBTITLE);
-    expect(SAVE_ITEM_SIGNUP_SUBTITLE).toMatch(/^Sign up to save items\./);
+    expect(SAVE_ITEM_SIGNUP_SUBTITLE).toMatch(/^Sign up and we'll save it for you\./);
   });
   it("Browse hands a guest's cards the heart (a member keeps the real save)", () => {
     const browse = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterBrowseView.tsx"), "utf8"));

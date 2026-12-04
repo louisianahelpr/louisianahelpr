@@ -14,7 +14,8 @@
  * F277 (owner 2026-11-11 morning pop-up): the JOB TIP SHEET (TipDialog) now shows "Tip $14.25 / Service fee $0.73"
  * above "Pay $14.98", both from the same tipChargeBreakdown the server charges, so the rows add up to the button.
  * The completion prompt and the Declutter delivery tip keep the words-only card above (tip sheet only).
- * @mutate src/components/reviewPanel/ReviewForm.tsx |               Your Helpr gets the whole tip. Includes a small Louisiana Helpr service fee. Most people tip |               Goes straight to the Helpr — no platform cut. Most people tip
+ * FTU-0423 (audit 12-03): the in-between "Send X a tip?" prompt after a review is gone; the review opens the tip sheet
+ * (TipDialog, checked above) straight away, so the fee words live on that one sheet.
  */
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
@@ -67,9 +68,10 @@ describe("F30: the tip says a service fee is included, with no number", () => {
     expect(src).toMatch(/const \[amount, setAmount\] = useState<number \| undefined>\(undefined\);/);
   });
 
-  it("the tip prompt after a review: no 'no platform cut', the fee in words", () => {
+  it("the review form carries no second tip prompt of its own (FTU-0423): no 'no platform cut' anywhere in it", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../components/reviewPanel/ReviewForm.tsx"), "utf8")).replace(/\s+/g, " ");
     expect(src).not.toMatch(/no platform cut/i);
-    expect(src).toContain(`Your Helpr gets the whole tip. ${FEE_WORDS}`);
+    expect(src).not.toMatch(/Most people tip/);
+    expect(src).toContain("<TipDialog");
   });
 });

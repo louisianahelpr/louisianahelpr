@@ -1,6 +1,6 @@
 /**
  * Q199 — a visitor on the site DURING a deploy must land on the working page,
- * never on "Helpr couldn't load." / "This page hit a problem.".
+ * never on "Helpr couldn't load." / "We couldn’t load this page.".
  *
  * Runs against the production build (`dist/`, the same one `vite preview`
  * serves), through deploySwap.ts: build A is served, the page is loaded, then
@@ -26,7 +26,7 @@ import { makeBuildB, startDeployServer, type DeployServer } from "./deploySwap";
 import { CHUNK_RELOAD_MAX_ATTEMPTS } from "../../src/lib/chunkReload";
 
 const DIST = path.resolve("dist");
-const ERROR_SCREEN = /Helpr couldn't load\.|This page hit a problem\./;
+const ERROR_SCREEN = /Helpr couldn't load\.|We couldn’t load this page\./;
 const SUPPORT_PAGE = /Contact support[\s\S]*What[’']s this about\?/;
 const LEGAL_PAGE = /Legal[\s\S]*Terms[\s\S]*Privacy[\s\S]*The short version/;
 

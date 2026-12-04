@@ -12,12 +12,11 @@ export function addingLine(ready: number, total: number): string | null {
   return `Adding ${ready} of ${total} ${total === 1 ? "photo" : "photos"}…`;
 }
 
-export function BunchIntake({ keys, urls, ready, total }: { keys: readonly string[]; urls: ReadonlyMap<string, string>; ready: number; total: number }) {
-  const line = addingLine(ready, total);
-  if (keys.length === 0 && !line) return null;
+export function BunchIntake({ keys, urls }: { keys: readonly string[]; urls: ReadonlyMap<string, string>; ready: number; total: number }) {
+  // FTU-0879 / FTU-1245: no "Adding n of m" line here. ReadingPhotos, right above, already says it; the squares stay.
+  if (keys.length === 0) return null;
   return (
     <div className="space-y-2" data-bunch-intake="">
-      {line && <p className="text-sm font-medium text-foreground" role="status" aria-live="polite" data-bunch-adding="">{line}</p>}
       {keys.length > 0 && (
         <ul className="grid grid-cols-5 gap-1.5 sm:grid-cols-8" aria-label="Photos being sorted">
           {keys.map((k) => {

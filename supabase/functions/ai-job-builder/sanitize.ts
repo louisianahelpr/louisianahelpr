@@ -129,6 +129,8 @@ export function keepStatedFacts(job: Record<string, unknown>, raw: unknown, user
   if (price !== null) {
     out.budget_min = price;
     out.budget_max = price;
+    // JOB-064: the client fills the price only from this; the model's own range stays a guess.
+    out.price_stated = true;
   }
   const day = statedDay(userText) ?? ((JOB_DAYS as readonly unknown[]).includes(r.preferred_day) ? (r.preferred_day as JobDay) : null);
   if (day) out.preferred_day = day;

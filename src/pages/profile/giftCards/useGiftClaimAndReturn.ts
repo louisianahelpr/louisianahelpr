@@ -13,6 +13,11 @@ import { hapticSuccess } from "@/lib/haptics";
 import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** FTU-1382: how often, and how many times, the sent list is re-read after a paid return (2 s for 20 s). */
+export const SENT_POLL_MS = 2000;
+export const SENT_POLL_TRIES = 10;
 
 export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: boolean; userId: string | undefined }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,6 +47,7 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
         description: "We've emailed your recipient a link to claim it. It'll appear below in a moment.",
       });
       void queryClient.invalidateQueries({ queryKey: ["gift-cards-sent"] });
+      setWatchSent(true);
     }
     if (gift) {
       searchParams.delete("gift");
@@ -49,6 +55,35 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
     }
     // Only react to the param on mount / when it changes.
   }, [searchParams, setSearchParams, queryClient]);
+
+  // FTU-1382: the webhook mints the paid row, sometimes after the return. Check the sent list every 2 s for up to
+  // 20 s until its newest row reads paid; if none does, say it is still processing instead of leaving the toast's
+  // "in a moment" unkept.
+  const [watchSent, setWatchSent] = useState(false);
+  useEffect(() => {
+    if (!watchSent) return;
+    let tries = 0;
+    const newestPaid = () => {
+      const rows = queryClient.getQueryData<Array<{ payment_status: string | null }>>(["gift-cards-sent", userId]);
+      return rows?.[0]?.payment_status === "paid";
+    };
+    const id = setInterval(() => {
+      tries += 1;
+      if (newestPaid()) {
+        clearInterval(id);
+        setWatchSent(false);
+        return;
+      }
+      if (tries >= SENT_POLL_TRIES) {
+        clearInterval(id);
+        setWatchSent(false);
+        toast(wordInLang("gc.processing", "Your gift is processing. It will show here shortly."));
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: ["gift-cards-sent"] });
+    }, SENT_POLL_MS);
+    return () => clearInterval(id);
+  }, [watchSent, queryClient, userId]);
 
   // ── Claim a directed gift (?claim=<token>) ────────────────────────────────
   // The donor's email carried a claim link. This route is ProtectedRoute-

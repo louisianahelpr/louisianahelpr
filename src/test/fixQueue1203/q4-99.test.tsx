@@ -15,8 +15,7 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | title={tr("cp.ht.listFailed")} | title="We couldn't load your handover chats."
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!iAmSeller && porchOpen && ( | {false && porchOpen && (
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {sendError && <p id= | {false && sendError && <p id=
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | i.handovers.includes("porch"));
- | i.handovers.includes("meetup"));
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | Array.isArray(i.handovers) && i.handovers.includes("porch")); | Array.isArray(i.handovers) && i.handovers.includes("meetup"));
 
  *
  * FTU-1158: once the seller adds porch pickup, the buyer gets "Go to checkout" in the chat; a refused send is said

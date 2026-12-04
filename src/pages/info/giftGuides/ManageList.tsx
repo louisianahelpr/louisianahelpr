@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowUpRight, Gift, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,9 @@ import { PickThumb } from "./GiftGuideView";
 import { PickPrice, showsPrice } from "@/components/giftGuides/PickPrice";
 import { shownDollars } from "@/lib/pickPriceShown.mjs";
 import { GiftWishShare } from "./GiftWishShare";
+import { GiftOut } from "./GiftOut";
+import { giftGuides as G } from "@/content/giftGuides";
+import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { AmazonCartForList } from "./AmazonCartButton";
 import { AnyStoreAdd } from "./AnyStoreAdd";
 import { MY_LIST_SLUG, emptyWishList, listRefs, pickId, putBackInWishList, removeFromWishList, useGiftList } from "./giftList";
@@ -61,6 +64,21 @@ function ItemThumb({ name, href, image, known }: { name: string; href?: string; 
   if (image) return <PickThumb pick={{ name, href: href ?? "", store: storeForLink(href), image }} size={40} />;
   if (pick) return <PickThumb pick={pick} size={40} />;
   return <span className="gg-mylists-noimg gg-mylists-gift" aria-hidden="true" data-list-gift-icon=""><Gift /></span>;
+}
+
+/**
+ * FTU-1029: a saved gift's photo and name open its store (our link, new tab), as WishRow does on My Wish List; the
+ * remove button stays outside the link. A typed idea with no link, or a 25 Days sponsor whose only page is our own
+ * /25days (walk 12-1 #170), stays plain.
+ */
+function ItemOut({ href, children }: { href?: string; children: ReactNode }) {
+  if (!href || isOur25DaysPage(href)) return <>{children}</>;
+  return (
+    <GiftOut href={href} className="gg-mylists-out" data-mylists-out="">
+      {children}
+      <span className="sr-only"> ({G.newTab})</span>
+    </GiftOut>
+  );
 }
 
 /**
@@ -193,8 +211,10 @@ export function PersonList({ p, ready }: { p: PlanPerson; ready: boolean }) {
         <ul className="gg-mylists-items">
           {p.ideas.map((i, k) => (
             <li key={i.id} data-mylists-item={i.id}>
-              <ItemThumb name={i.name} href={i.href} image={i.image} />
-              <span className="gg-mylists-name">{i.name}</span>
+              <ItemOut href={i.href}>
+                <ItemThumb name={i.name} href={i.href} image={i.image} />
+                <span className="gg-mylists-name">{i.name}</span>
+              </ItemOut>
               {i.price !== undefined ? <span className="gg-mylists-price">{dollars(i.price)}</span>
                 : i.href && <span className="gg-mylists-price gg-mylists-noprice" data-list-no-price={i.id}>{LISTS.priceAtStore}</span>}
               <RoundIconButton className="gg-fun-x" aria-label={WISH.listRemove(i.name, p.name)} disabled={!ready} onClick={() => remove(k)} data-mylists-remove={i.id}>
@@ -246,8 +266,10 @@ export function MyWishList({ onLeave }: { onLeave: () => void }) {
         <ul className="gg-mylists-items">
           {list.picks.map((s, k) => (
             <li key={pickId(s)} data-mylists-me-item={pickId(s)}>
-              <ItemThumb name={s.name} href={s.href} image={known(s.href)?.pick ? undefined : known(s.href)?.image} known={known(s.href)?.pick} />
-              <span className="gg-mylists-name">{s.name}</span>
+              <ItemOut href={s.href}>
+                <ItemThumb name={s.name} href={s.href} image={known(s.href)?.pick ? undefined : known(s.href)?.image} known={known(s.href)?.pick} />
+                <span className="gg-mylists-name">{s.name}</span>
+              </ItemOut>
               <MePrice href={s.href} known={known(s.href)?.pick} />
               <RoundIconButton className="gg-fun-x" aria-label={WISH.removeLabel(s.name)} onClick={() => remove(k)} data-mylists-me-remove={pickId(s)}>
                 <span aria-hidden="true">×</span>

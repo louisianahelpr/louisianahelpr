@@ -200,7 +200,7 @@ const AdminHealth = () => {
           re-run and shows it cleared. First on the page because it is the
           to-do list; the cards below are the instruments. */}
       <AdminCard
-        title="Open Alerts"
+        title="Open alerts"
         surface="none"
         subtitle="Each alert stays open until its detector re-runs and shows it cleared."
       >
@@ -222,7 +222,7 @@ const AdminHealth = () => {
           Running them continuously is the difference between finding this in
           an audit and finding it on the screen you already open. */}
       <AdminCard
-        title="Configuration Checks"
+        title="Configuration checks"
         surface="none"
         subtitle="Problems that do not surface anywhere else in the app."
       >
@@ -245,7 +245,7 @@ const AdminHealth = () => {
           cron audit found money-reconciliation had not completed an observed
           run in four days while every dashboard read green. */}
       <AdminCard
-        title="Scheduled Jobs"
+        title="Scheduled jobs"
         surface="none"
         subtitle="Whether the automation that runs without anyone watching is actually running."
       >
@@ -278,7 +278,7 @@ const AdminHealth = () => {
         />
       ) : (
       <AdminCard
-        title="Platform Status"
+        title="Platform status"
         action={
           <Button variant="outline" size="sm" onClick={() => qc.invalidateQueries({ queryKey })} disabled={isFetching}>
             <RefreshCw className={`w-3 h-3 mr-1 ${isFetching ? "animate-spin" : ""}`} /> Refresh
@@ -334,7 +334,7 @@ const AdminHealth = () => {
           health data: hidden, not zeroed, when it never loaded (Q1194). */}
       {!healthNeverLoaded && (<>
       <AdminCard
-        title="Job Activity"
+        title="Job activity"
         subtitle="Last 7 days."
         contentClassName="grid grid-cols-2 sm:grid-cols-4 gap-3"
       >
@@ -366,7 +366,7 @@ const AdminHealth = () => {
 
       {/* Marketplace pulse: parish-level supply/demand + responsiveness */}
       <AdminCard
-        title={<span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> Marketplace Pulse</span>}
+        title={<span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> Marketplace pulse</span>}
         action={
           <div className="flex flex-wrap items-center gap-2 text-ds-11">
             <span className="flex items-center gap-1 text-muted-foreground">
@@ -430,7 +430,7 @@ const AdminHealth = () => {
       {/* Fill-rate metrics — hidden when RPC not yet deployed (PGRST202) */}
       {fillData?.available && (
         <AdminCard
-          title={<span className="flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-primary" /> Marketplace Health</span>}
+          title={<span className="flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-primary" /> Marketplace health</span>}
           action={
             <div className="flex items-center gap-1">
               <SegmentedControl
@@ -535,7 +535,7 @@ const AdminHealth = () => {
 
       {/* Push notifications */}
       <AdminCard
-        title={<span className="flex items-center gap-2"><Bell className="w-4 h-4 text-primary" /> Push Notifications</span>}
+        title={<span className="flex items-center gap-2"><Bell className="w-4 h-4 text-primary" /> Push notifications</span>}
         contentClassName="space-y-4"
       >
         {/* Token stats */}

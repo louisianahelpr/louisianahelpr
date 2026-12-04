@@ -86,19 +86,24 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     title: "Notifications",
     // For both sides: Browse asks a member looking for work too, so it can't speak only to posters
     // (audit 2026-10-29 A2-C24).
-    body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. Change it any time in Settings.",
+    body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
     cta: "Turn on notifications",
   },
   // Web push (2026-10-29): iPhone and iPad Safari give web push ONLY to a site
   // added to the Home Screen (iOS 16.4+), so in a normal tab there is no prompt
-  // to ask for; this sheet says how instead (src/hooks/useWebPush.ts).
+  // to ask for. FTU-1575 (first-time user audit 12-03): the App Store app has
+  // real push, so the sheet points there instead of a second Home Screen icon
+  // (its button opens APP_STORE_URL, src/hooks/useWebPush.ts).
   notifications_home_screen: {
     icon: "🔔",
-    title: "Notifications",
-    body: "To get notifications on your iPhone, add Louisiana Helpr to your Home Screen: tap the Share button, choose Add to Home Screen, then open Helpr from your Home Screen and turn notifications on.",
-    cta: "Got it",
+    title: "Get the app for notifications",
+    body: "On iPhone, notifications come through the free Louisiana Helpr app. Sign in with the same account.",
+    cta: "Get the app",
   },
 };
+
+/** The words an ask brings with it (title and line; FTU-1575: the "Get the app" sheet brings its button too, in the member's language). */
+export type RationaleWords = { title: string; body: string; cta?: string };
 
 interface State {
   open: boolean;
@@ -107,7 +112,7 @@ interface State {
   /** Called once, when the dialog has actually rendered this rationale (Q2003). */
   onShown?: (() => void) | null;
   /** Owner 11-20 (ease batch): the ask in context ("Want a ping when someone applies?"); null = the kind's own words. */
-  words?: { title: string; body: string } | null;
+  words?: RationaleWords | null;
   /**
    * Apple guideline 5.1.1(iv) (iOS pre-build check, 11-20): in the native iOS app a pre-permission sheet may not offer
    * a way to decline or leave on our own screen. One "Continue", which always raises the OS prompt (its Allow /
@@ -269,7 +274,7 @@ export function usePermissionRationale() {
 export function explainPermission(
   kind: PermissionKind,
   run: () => Promise<void> | void,
-  opts?: { onShown?: () => void; words?: { title: string; body: string }; continueOnly?: boolean },
+  opts?: { onShown?: () => void; words?: RationaleWords; continueOnly?: boolean },
 ): Promise<boolean> {
   return explainThenRun(kind, run, opts?.onShown, opts?.words, opts?.continueOnly === true);
 }
@@ -291,7 +296,7 @@ export function __markRationaleShown(): void {
 }
 
 /** Open the explainer; on a yes, record it and run the OS call. */
-function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: { title: string; body: string }, continueOnly = false): Promise<boolean> {
+function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: RationaleWords, continueOnly = false): Promise<boolean> {
   return new Promise((resolve) => {
     setState({
       open: true,

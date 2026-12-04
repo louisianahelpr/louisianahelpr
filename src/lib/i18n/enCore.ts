@@ -57,7 +57,7 @@ export const enCore = {
   "signup.postSubtitle": "Your job post is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
   // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
   "signup.sellSubtitle": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
-  "signup.saveItemSubtitle": "Sign up to save items. We'll take you straight back to where you were.",
+  "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
   "zip.unknown": "We don't recognise that as a Louisiana ZIP code. Jobs are matched by parish, so double-check it — otherwise nearby work won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
@@ -102,4 +102,10 @@ export const enCore = {
   // Stale-chunk reload state after 8 s (FTU-1626).
   "chunk.stillLoading": "Still loading.",
   "chunk.reloadNow": "Reload now",
+  "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
+  "nps.title": "How likely are you to recommend Louisiana Helpr to a friend?", // FTU-0094
+  "nps.scaleAria": "1 is not likely, 5 is very likely", // FTU-0094
+  "core.waitingForConnection": "Waiting for a connection…", // FTU-1620: the offline error card, under its disabled Try again
+  "core.routeErr.title": "We couldn’t load this page.", // FTU-1134: the route crash card, worded like ErrorState
+  "core.routeErr.body": "We’ve logged it. Try again, or go home.", // FTU-1134
 } as const;

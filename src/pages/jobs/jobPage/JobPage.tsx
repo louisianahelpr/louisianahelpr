@@ -584,7 +584,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
         <Suspense fallback={null}>
           {/* The Working card's own review of the poster (ActivityDialogs' helper mount). */}
           <ReviewForm revieweeRole="poster" open onClose={() => { setReviewOpen(false); owed.refetch(); }}
-            jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? "the person who posted this job"} />
+            jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? ""} />
         </Suspense>
       )}
       {caseOpen && (

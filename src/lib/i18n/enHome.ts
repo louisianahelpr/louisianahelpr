@@ -70,7 +70,7 @@ export const enHome = {
   "home.fj.skills": "Pick what you do",
   "home.fj.skillsWith": "Pick what you do: {skills}",
   "home.fj.about": "Add a photo and a line about you",
-  "home.fj.payouts": "Add your payout bank",
+  "home.fj.payouts": "Add your payout account",
   "home.fj.apply": "Apply to your first job",
   "home.fj.near": "Jobs near you",
   "home.fj.quotes": "Quotes",
@@ -108,6 +108,17 @@ export const enHome = {
   "home.saved": "Saved",
   "home.savedWhere": "Find it in Filters › Saved jobs only.",
   "home.seeSaved": "See saved",
+  "home.boost.unconfirmed": "We couldn't confirm this boost. Check the job in Jobs › Posted.",
+  "home.boost.otherAccount": "That boost belongs to a different account.",
+  "home.boost.switchingOn": "Payment went through. Your boost will show on the job in a minute.",
+  "home.boost.live": "Your job is boosted. It's at the top of the feed for the next {hours} hours.",
+  "home.boost.cancelled": "Boost cancelled. Your job is still posted, just not boosted.",
+  "home.boost.view": "View",
+  "home.near.title": "Helprs near you",
+  "home.near.sub": "Neighbors who do jobs. Tap one to see their profile and offer a job.",
+  "home.near.seeAll": "See all",
+  "home.near.neighbor": "A neighbor",
+  "home.near.activeNow": "{name}, active now",
 } as const;
 
 addEnglish(enHome);

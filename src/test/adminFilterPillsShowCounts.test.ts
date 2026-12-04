@@ -74,6 +74,7 @@ const NOT_A_LIST_FILTER: Record<string, string> = {
   "src/components/admin/settings/FeatureSwitchesCard.tsx": "picks a hidden switch's audience (a setting)",
   "src/components/admin/dashboard/DateRangeBar.tsx": "the Dashboard's date range (7d/30d/90d/custom)",
   "src/components/admin/dashboard/TaxReserveCard.tsx": "the tax reserve rate (20%..35%), a setting",
+  "src/components/admin/AdminMarketing.tsx": "picks how the campaign message is written (plain text or HTML), not a list (FTU-1672)",
   "src/components/admin/adminDisputes/FilterChipGroup.tsx": "the shared labelled chip group; DisputeFilters passes it labels that carry the counts",
 };
 

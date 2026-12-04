@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/SellerHandedOver.tsx |       {moveHere && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={pickupAt} />}\n |
  * AUD31-83: the seller reads "Your pickup times" (own) and the booked time is marked among the chips (current).
- * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own current={current} | onPick={setPick} current={current}
+ * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own helpr current={current} | onPick={setPick} helpr current={current}
  * @mutate src/components/declutter/SellerHandedOver.tsx | who={who} current={pickupAt} /> | who={who} />
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx |           onClick={() => { if (pick) move.mutate(pick); }}> |           onClick={() => setOpen(false)}>
  * @mutate src/lib/helprTasks/api.ts |     await supabase.rpc("helpr_task_seller_move_pickup", { p_task_id: taskId, p_pickup_slot_start: pickupSlotStartIso }), |     await supabase.rpc("helpr_task_seller_move_pickup", { p_task_id: taskId, p_pickup_slot_start: taskId }),
@@ -32,7 +32,7 @@ import { SellerHandedOver } from "./SellerHandedOver";
 
 function show(handedOverAt: string | null) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={qc}><SellerHandedOver taskId="t1" orderId="o1" who="Sam" handedOverAt={handedOverAt} pickupAt="2026-11-01T18:00:00.000Z" /></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><SellerHandedOver taskId="t1" orderId="o1" who="Sam" handedOverAt={handedOverAt} pickupAt="2099-11-01T18:00:00.000Z" /></QueryClientProvider>);
 }
 
 describe("BUY-42: the seller moves a booked Helpr's pickup once", () => {
@@ -43,7 +43,7 @@ describe("BUY-42: the seller moves a booked Helpr's pickup once", () => {
     fireEvent.click(screen.getByRole("button", { name: "Move pickup time" }));
     expect(screen.getByText(/You can move it once; Sam and the buyer are told/)).toBeInTheDocument();
     // AUD31-83: the seller's own times, with the time booked now marked.
-    expect(screen.getByTestId("picker-props").textContent).toBe("own=true current=2026-11-01T18:00:00.000Z");
+    expect(screen.getByTestId("picker-props").textContent).toBe("own=true current=2099-11-01T18:00:00.000Z");
     const go = screen.getByRole("button", { name: "Move to this time" });
     expect(go).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "chip for o1" }));

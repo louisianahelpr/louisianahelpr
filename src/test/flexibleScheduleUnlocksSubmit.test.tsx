@@ -69,13 +69,13 @@ const FORM_STEP_SRC = readFileSync(join(REPO, "src/pages/post-job/FormStep.tsx")
 
 /**
  * Every contextual label FormStep can put on the submit button, read out of its
- * source. "Review, then pay" is the ready state; everything else is a refusal that
+ * source. "Review your post" is the ready state; everything else is a refusal that
  * names a field the poster still has to fill.
  */
 // A3-3 part 2 (Post a job in Spanish): the labels are t("postJob.…") keys, read through the English dictionary.
 const ALL_CTA_LABELS = [...FORM_STEP_SRC.matchAll(/(?:submitLabel|logisticsBlock) = (?:"([^"]+)"|t\("([^"]+)"\))/g)].map((m) => m[1] ?? (enPostJob as Record<string, string>)[m[2]]);
 // "Review" is Get quotes' ready state (A2-C32: it opens Review, then "Ask for quotes"), not a refusal.
-const BLOCKING_CTA_LABELS = ALL_CTA_LABELS.filter((l) => l !== "Review, then pay" && l !== "Review");
+const BLOCKING_CTA_LABELS = ALL_CTA_LABELS.filter((l) => l !== "Review your post" && l !== "Review");
 
 /**
  * FLOOR — the inventory must not be empty, and must not silently collapse to
@@ -166,7 +166,7 @@ function renderFormWith({
   } as unknown as ReturnType<typeof usePostJobForm>;
 
   render(<FormStep form={form} />);
-  const cta = screen.getByRole("button", { name: /Continue|Review, then pay|Has Passed/i });
+  const cta = screen.getByRole("button", { name: /Continue|Review your post|Has Passed/i });
   return { cta, derived };
 }
 
@@ -183,7 +183,7 @@ describe("Flexible Schedule is a SUBSTITUTE for a start time, end to end", () =>
   it("has a non-empty inventory of CTA gate labels read from FormStep", () => {
     expect(ALL_CTA_LABELS.length).toBeGreaterThanOrEqual(CTA_LABEL_FLOOR);
     expect(BLOCKING_CTA_LABELS.length).toBeGreaterThan(0);
-    expect(ALL_CTA_LABELS).toContain("Review, then pay");
+    expect(ALL_CTA_LABELS).toContain("Review your post");
   });
 
   it("ENABLES the submit CTA with Flexible ticked and no start time", () => {
@@ -198,7 +198,7 @@ describe("Flexible Schedule is a SUBSTITUTE for a start time, end to end", () =>
     for (const label of BLOCKING_CTA_LABELS) {
       expect(cta.textContent).not.toContain(label);
     }
-    expect(cta.textContent).toContain("Review, then pay");
+    expect(cta.textContent).toContain("Review your post");
   });
 
   /**
@@ -241,7 +241,7 @@ describe("Flexible Schedule is a SUBSTITUTE for a start time, end to end", () =>
   it("still ENABLES the CTA the ordinary way — a real start time, no flag", () => {
     const { cta } = renderFormWith({ startTime: "09:00", isFlexibleSchedule: false });
     expect(cta).toBeEnabled();
-    expect(cta.textContent).toContain("Review, then pay");
+    expect(cta.textContent).toContain("Review your post");
   });
 
   it("drops the required * from the Start Time label while Flexible is ticked", () => {

@@ -36,7 +36,7 @@ export const STATUSES: TrackerStep[] = [
   // Step 0 is never the TARGET of the next-step button (nextIdx is always
   // currentStatusIdx + 1 ≥ 1), so it has no action phrasing.
   { key: "assigned", label: "Offered", action: null, icon: Clock, color: "text-muted-foreground" },
-  { key: "confirmed", label: "Accepted", action: "I've accepted", icon: CheckCircle2, color: "text-primary" },
+  { key: "confirmed", label: "Hired", action: "I've accepted", icon: CheckCircle2, color: "text-primary" },
   // CalendarCheck, not ShieldCheck: at the 16px the step row draws these at,
   // a shield-with-a-tick and the circle-with-a-tick above it were two dark
   // rings with a check in them and read as the same step twice. This one means

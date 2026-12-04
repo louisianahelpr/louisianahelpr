@@ -106,7 +106,7 @@
     "admin_support_queue(text, text[], integer)": "client",
     "admin_support_replies(uuid[])": "client",
     "apply_cancellation_violation_consequence(uuid)": "reviewed 2026-10-05 (Q14): acts only on auth.uid()'s own cancellation; no client caller today (CancellationDialog notes nothing binds it).",
-    "apply_low_rating_flag(uuid)": "client",
+    "apply_low_rating_flag(uuid)": "reviewed 2026-12-03 (Q14): JOB-374 moved the low-rating flag server side; run by trg_reviews_low_rating_flag on every low review; still granted for older app builds, which its own 30-day dedupe covers.",
     "apply_message_violation_consequence(text, text)": "client",
     "apply_to_job(uuid, text)": "client",
     "apply_to_job_with_time(uuid, text, date, time without time zone)": "client",

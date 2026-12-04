@@ -19,6 +19,7 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
 
 /**
@@ -27,7 +28,7 @@ import "@/lib/i18n/enDeclBuy";
  * An order (the buyer booking) or an OPEN delivery task (the Helpr accepting it: helpr_task_pickup_windows,
  * 20261028232930, the same chips and the same rule).
  */
-export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, current = null, noTimes = null, porch = false, actions = null }: {
+export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null }: {
   orderId?: string;
   taskId?: string;
   value: string | null;
@@ -42,6 +43,8 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   enabled?: boolean;
   /** AUD31-83: the seller moving their own Helpr pickup reads "Your pickup times", not "The seller's". */
   own?: boolean;
+  /** DEC-182 reviewer nit: the seller is moving a Helpr's pickup (SellerMoveHelprPickup): "message the Helpr", not the buyer. */
+  helpr?: boolean;
   /** AUD31-83: the time booked now, marked among the chips ("now"). */
   current?: string | null;
   /**
@@ -75,6 +78,21 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   if (q.isError) return <ErrorState variant="inline" title="We couldn't load the seller's pickup times." body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading the seller's pickup times…</p>;
   if (q.data === null) return <>{fallback}{actions}</>;
+  // DEC-182 (small call S6; reviewer 12-03): the seller moving their own booking with none of their times open before
+  // the buyer's deadline gets no free date-and-time box (any hour, no deadline, no OK from the buyer). The line says
+  // the deadline and the two ways to a time: add pickup times, or agree one with the buyer in the chat.
+  if (days.length === 0 && own && !taskId) {
+    const by = q.data.latestPickupAt;
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{helpr
+          ? (by ? t("dbk.noOwnTimesHelprBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimesHelpr"))
+          : (by ? t("dbk.noOwnTimesBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimes"))}</p>
+        <Link to="/declutter/settings" className="inline-block text-sm font-semibold text-foreground underline underline-offset-2" data-add-pickup-times="">{t("dbk.addPickupTimes")}</Link>
+        {actions}
+      </div>
+    );
+  }
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
       ? "Can't be booked: none of the seller's pickup times are left before the deadline."
@@ -86,7 +104,9 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];
   return (
     <div className="space-y-2" data-testid="declutter-slot-picker">
-      <p className="text-xs text-muted-foreground">{own ? "Your pickup times" : "The seller's pickup times"}: {windowsSummary(q.data?.windows ?? [])}</p>
+      <p className="text-xs text-muted-foreground">{own ? "Your pickup times" : "The seller's pickup times"}: {windowsSummary(q.data?.windows ?? [])}
+        {/* DEC-182: the seller sees the buyer's 7-day deadline their move must beat. */}
+        {own && !taskId && q.data?.latestPickupAt ? ` · ${t("dbk.before", { by: formatDeadline(q.data.latestPickupAt) })}` : null}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Pickup day">
         {days.map((d) => (
           <Chip key={d.ymd} on={d.ymd === chosenDay.ymd} onClick={() => { setDayPick(d.ymd); onPick(null); }}>{d.label}</Chip>
@@ -163,4 +183,10 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, acti
       </>} />
     </div>
   );
+}
+
+/** DEC-182: "Tue, Dec 8, 3:00 PM", the buyer's pickup deadline on the seller's move, in the member's language
+ *  ("mar, 8 dic, 3:00 p. m."), the same en-US / es-US pick as pickupSlots.ts. */
+export function formatDeadline(iso: string): string {
+  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }

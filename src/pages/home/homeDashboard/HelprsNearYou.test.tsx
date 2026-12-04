@@ -67,7 +67,7 @@ describe("Q2008 Helprs near you", () => {
     render(wrap(<HelprsNearYou userId="me" />));
     const row = await screen.findByTestId("helprs-near-you");
     expect(row.textContent).toContain("Helprs near you");
-    const links = row.querySelectorAll("a");
+    const links = row.querySelectorAll("li a");
     expect(links.length).toBe(2);
     expect(links[0].getAttribute("href")).toBe("/user/u-active");
     expect(links[0].getAttribute("aria-label")).toBe("Andy B., active now");

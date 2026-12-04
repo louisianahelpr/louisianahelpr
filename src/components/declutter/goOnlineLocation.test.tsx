@@ -79,7 +79,7 @@ describe("Go online: the location it needs is said first and asked for on the pr
     await waitFor(() => expect(state.calls).toHaveLength(1));
     expect(state.asked).toBe(1);
     expect(state.calls[0]).toEqual(["helpr_go_online", { p_on: true, p_hours: 4, p_lat: 30.4512, p_lng: -91.1512, p_radius_miles: 15 }]);
-    await waitFor(() => expect(state.toasts.success).toContain("You're online. New deliveries near you are sent to you."));
+    await waitFor(() => expect(state.toasts.success).toContain("You're online. New deliveries near you are sent to you as a notification."));
   });
 
   // @mutate src/components/declutter/GoOnlineCard.tsx |   const hasArea = profile?.latitude != null && profile?.longitude != null; |   const hasArea = false;
@@ -109,7 +109,7 @@ describe("Go online: the location it needs is said first and asked for on the pr
     expect(state.calls[0]).toEqual(["helpr_go_online", { p_on: true, p_hours: 4, p_lat: 30.4415, p_lng: -91.1301, p_radius_miles: 15 }]);
   });
 
-  // @mutate src/components/declutter/GoOnlineCard.tsx |         ? "Turn on location, or add your ZIP code to your profile, to go online." |         ? "Turn on location so we can confirm you're at the pickup address."
+  // @mutate src/components/declutter/GoOnlineCard.tsx |         ? toast.error("Turn on location, or add your ZIP code to your profile, to go online.", |         ? toast.error("Turn on location so we can confirm you're at the pickup address.",
   it("location refused: nothing is sent, and the words say both ways to fix it", async () => {
     state.refuse = true;
     show();

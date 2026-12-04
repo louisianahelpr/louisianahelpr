@@ -33,7 +33,7 @@ export const enPostJob = {
   "postJob.extras.photosAfterSignup": "You can add photos after you sign up. Everything else you type here is kept.",
   "postJob.signUpToPost": "Sign up to post",
   "postJob.more.title": "More options",
-  "postJob.more.sub": "Optional: repeats, access and parking notes.",
+  "postJob.more.sub": "Optional: repeat it weekly, hire a crew of 2+, pets, access and parking notes.",
   // Owner 11-20: the fair price hint (get_fair_price_hint)
   "postJob.hint.label": "Fair price",
   // Audit 11-21 (P24): "A fair start for cleaning is" left "is" alone on its own line at 375; the range sits beside it.
@@ -83,7 +83,7 @@ export const enPostJob = {
   "postJob.f.tier.insured": "Licensed + Insured",
   "postJob.f.tier.insuredSub": "Licensed & insured",
   "postJob.f.photoProof": "Require before & after photos",
-  "postJob.f.photoProofOn": "Your Helpr has to upload a photo before they start and another when they finish. Those photos are the proof that releases your payment.",
+  "postJob.f.photoProofOn": "Your Helpr takes a photo before they start and another when they finish, so you can see the work before you approve paying them.",
   "postJob.f.photoProofOff": "Your Helpr can mark this job done without uploading photos. Good for deliveries, errands and pet care, where a before-and-after shot doesn't show much.",
   "postJob.f.jobType": "Job type",
   "postJob.f.once": "One-time",
@@ -105,7 +105,7 @@ export const enPostJob = {
   "postJob.f.row.when": "When",
   "postJob.f.row.notes": "Notes",
   "postJob.f.youPay": "You pay",
-  "postJob.f.continuePay": "Continue to payment",
+  "postJob.f.continuePay": "Continue to secure checkout",
   "postJob.f.priceHow": "How do you want to price it?",
   "postJob.f.priceHowAria": "How to price this job",
   "postJob.f.priceSet": "Set a price",
@@ -126,7 +126,7 @@ export const enPostJob = {
   "postJob.f.budgetSetTo": "Set it to {min}",
   "postJob.f.budgetCap": "The most a job can be is {max}. Split a bigger project into separate jobs.",
   "postJob.f.urgent": "Mark as urgent",
-  "postJob.f.urgentHelp": "⚡ For jobs that need doing right away. Nearby Helprs are notified the moment you post, and the Helpr who takes it gets all of your bonus. Your total is shown at checkout before you pay. (To reach more Helprs over time, Boost the post after publishing instead.)",
+  "postJob.f.urgentHelp": "Add a bonus on top of your price to get a faster yes. Your Helpr gets the whole bonus. You'll see your total on the next screen before you pay.",
   "postJob.f.urgentBonusRange": "Urgent bonus ({min} minimum, {max} maximum)",
   "postJob.f.urgentBonus": "Urgent bonus",
   "postJob.f.customBonus": "Custom bonus",
@@ -192,7 +192,7 @@ export const enPostJob = {
   "postJob.continueWith": "Continue with {category}",
   "postJob.pickToContinue": "Pick a category to continue",
   "postJob.setBudget": "Set a budget to continue",
-  "postJob.reviewThenPay": "Review, then pay",
+  "postJob.reviewThenPay": "Review your post",
   "postJob.addAddress": "Add the address to continue",
   "postJob.pickDate": "Pick a date to continue",
   "postJob.pickStart": "Pick a start time to continue",
@@ -201,8 +201,8 @@ export const enPostJob = {
   "postJob.w.when": "When",
   "postJob.w.flexible": "Flexible",
   "postJob.w.weekNote": "Any day from {from} through {to}. Helprs say which day suits them, and hiring one books that day.",
-  "postJob.w.today": "Today. Helprs nearby who are available now hear about it first, and it closes when it starts.",
-  "postJob.w.todayAt": "Today, starting {time}. Helprs nearby who are available now hear about it first, and it closes when it starts.",
+  "postJob.w.today": "Today. Free: Helprs nearby who are free now see it first. It closes when it starts.",
+  "postJob.w.todayAt": "Today, starting {time}. Free: Helprs nearby who are free now see it first. It closes when it starts.",
   "postJob.w.soonest": "Today, from {time} at the earliest. Jobs need 2 hours' notice.",
   "postJob.w.where": "Where",
   "postJob.w.fromLast": "{city} · from your last job",
@@ -269,6 +269,11 @@ export const enPostJob = {
   "postJob.m.saveCardHold": "Stripe keeps this card on file for this job, so it can be charged when you hire. Turn this on to also use it for your next checkout.",
   "postJob.ret.bankTabTitle": "Bank payment on its way | Helpr",
   "postJob.gift.useHere": "Use it on this job",
+  // JOB-065: what a repost really copies (useJobFormEffects' rebook load): no day, time or photos.
+  "postJob.repostLine": "We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again.",
+  // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
+  "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
+  "postJob.rep.starts": "Starts {date}.",
 } as const;
 
 addEnglish(enPostJob);

@@ -135,10 +135,12 @@ describe("the planner's polish (page)", () => {
     expect(label.textContent).toMatch(/^Yes, email me about price drops/);
     expect(form.querySelector(".gg-alerts-small")!.textContent).toMatch(/^Unsubscribe anytime/);
     expect(form.querySelector("[data-price-alerts-submit]")!.classList.contains("gg-alerts-btn")).toBe(true);
-    // Saved-where is one small line with the log-in link inline; the way on is one row of links.
+    // Saved-where is one small line with the sign-up and sign-in links inline; the way on is one row of links.
     const sync = c.querySelector<HTMLElement>("[data-plan-sync]")!;
     expect(sync.classList.contains("gg-plan-sync")).toBe(true);
-    expect(sync.querySelector("a.gg-link")!.getAttribute("href")).toBe("/login");
+    // Fix queue 1203 FTU-1019: sign up or sign in, and both come back to the planner.
+    expect(sync.querySelector("[data-gift-keep-signup]")!.getAttribute("href")).toBe("/signup?redirect=%2Fgift-guides%2Fplanner");
+    expect(sync.querySelector("[data-gift-keep-login]")!.getAttribute("href")).toBe("/login?redirect=%2Fgift-guides%2Fplanner");
     expect(c.querySelector(".gg-plan-more [data-plan-find-gifts]")!.getAttribute("href")).toBe("/gift-guides/swipe");
   });
 });

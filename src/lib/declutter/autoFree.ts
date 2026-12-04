@@ -27,7 +27,8 @@ export function autoFreeDaysFrom(value: string): number | null {
 /** What the choice does, in one line under the dropdown. */
 export function autoFreeExplainer(days: number | null): string {
   // About free only (owner 2026-10-30): it once said "It stays at your price" here, which a seller read as "no price drops".
-  if (days === null) return t("lp.afNever");
+  // V-250: "Never make it free" says it already; no second line repeating it.
+  if (days === null) return "";
   return t("lp.afExplainer", { n: days });
 }
 

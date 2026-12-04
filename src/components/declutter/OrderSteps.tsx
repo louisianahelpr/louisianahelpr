@@ -184,7 +184,9 @@ export function OrderSteps({ facts, refundOpen = false, refundOffered = false }:
   const marked = (!!facts.problem || refundOpen) && handedOver;
   // F366 (rest): a refund still being worked out holds the bar the same way, named for what it is.
   // Area 05 #5: a counter-offer from the seller reads "Refund offered", not "Refund asked".
-  const steps = marked ? [...words.slice(0, last), facts.problem ? "Problem reported" : refundOffered ? "Refund offered" : "Refund asked"] : words;
+  // FTU-0837: while the buyer's 24 hours to check it run, the bar's last step says "Checking it", never "Done".
+  const checking = !marked && facts.done && !!facts.checkOpen && words[last] === "Done";
+  const steps = marked ? [...words.slice(0, last), facts.problem ? "Problem reported" : refundOffered ? "Refund offered" : "Refund asked"] : checking ? [...words.slice(0, last), "Checking it"] : words;
   const at = marked ? last : orderStepAt(facts);
   return (
     <div data-order-steps={facts.handover} data-order-step={at} data-order-problem={facts.problem ? "" : undefined}>

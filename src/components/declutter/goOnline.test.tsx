@@ -70,7 +70,7 @@ describe("Go online for deliveries", () => {
     await waitFor(() => expect(sw).not.toBeDisabled());
     expect(sw).toHaveAttribute("aria-checked", "false");
     // 44px chips like Browse's (lead 2026-10-28), not native selects.
-    // @mutate src/components/declutter/GoOnlineCard.tsx |               {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => setHours(h)}>{`${h} hours`}</Chip>)} |               {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => setHours(4)}>{`${h} hours`}</Chip>)}
+    // @mutate src/components/declutter/GoOnlineCard.tsx |             {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => pickHours(h)}>{`${h} hours`}</Chip>)} |             {HOURS.map((h) => <Chip key={h} on={hours === h} onClick={() => pickHours(4)}>{`${h} hours`}</Chip>)}
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByRole("group", { name: "For" }).querySelectorAll("button")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "4 hours" })).toHaveAttribute("aria-pressed", "true");
@@ -85,7 +85,7 @@ describe("Go online for deliveries", () => {
   it("online: says until when and within how far, and the switch turns it off", async () => {
     state.status = { online_until: inHours(2), radius_miles: 10 };
     show(<GoOnlineCard userId="u1" where={null} />);
-    expect(await screen.findByText(/Online until .*New deliveries within 10 mi are sent to you\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Online until .*New deliveries within 10 mi are sent to you as a notification\./)).toBeInTheDocument();
     const sw = screen.getByRole("switch", { name: "Online for deliveries" });
     expect(sw).toHaveAttribute("aria-checked", "true");
     fireEvent.click(sw);

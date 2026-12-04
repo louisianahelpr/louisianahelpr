@@ -21,12 +21,13 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { ListedWhatNext } from "./ListedWhatNext";
-import { fetchListedForMe, LISTED_FOR_ME_KEY } from "@/lib/declutter/listForSeller";
+import { ListedForYouCard } from "./ListedForYouCardGate";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { ManagerPanelGate } from "./ManagerPanelGate";
 import { BoughtWhatNext } from "./BoughtWhatNext";
-import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
+import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
+import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyPayouts } from "@/lib/declutter/handover";
 import { listingNextStep, listingRowLine } from "./listingStatusLine";
@@ -95,15 +96,6 @@ const WantedView = lazy(() => import("./DeclutterWantedViews").then((m) => ({ de
 // Opened from a listing's Manage button (or a price-drop notice), never part of the first screen.
 const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.ManageListingSheet })));
 const FreeView = lazy(() => import("./DeclutterFreeView").then((m) => ({ default: m.FreeView })));
-// Q178 (12-03 train): the approval card's code (its pickup times, the Select, the sell-form and list-for-seller words)
-// loads only when a Helpr-written listing waits for this seller. Static, it put ~23 KB gz on every Selling and Buying
-// first load. Same query key as the card, so the card reads the rows this already fetched.
-const ListedForYouCardBody = lazy(() => import("./ListedForYouCard").then((m) => ({ default: m.ListedForYouCard })));
-function ListedForYouCard({ userId }: { userId: string }) {
-  const { data: rows = [] } = useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe });
-  if (rows.length === 0) return null;
-  return <Suspense fallback={null}><ListedForYouCardBody userId={userId} /></Suspense>;
-}
 /** Exported for the admin Declutter stage preview (Q2585), which draws Selling on sample data. */
 export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: { userId: string; haulOn: boolean; search?: string; onClearSearch?: () => void }) {
   const qc = useQueryClient();
@@ -471,6 +463,10 @@ function DeclutterMemberHome() {
   // cached read useUnansweredQuestions makes (and the tab row already waits for), so nothing new is fetched.
   const mineForCount = useQuery({ ...myItemsQuery(user?.id ?? ""), enabled: !!user?.id });
   const forSale = mineForCount.data ? liveListingCount(mineForCount.data) : undefined;
+  // FTU-1058: My Declutter names Saved, so a returning buyer finds it without scrolling to the end of Buying. The same
+  // cached read as the hearts and the Saved list (["declutter", "watching", id]).
+  const savedIds = useQuery({ queryKey: ["declutter", "watching", user?.id ?? ""], queryFn: () => fetchWatching(user?.id ?? ""), enabled: !!user?.id });
+  const savedCount = savedIds.data?.size ?? 0;
   const tabsReady = useArrivalGate(true, wanted.settled && haulAway.settled && movingOut.settled && todoSettled && questions.settled);
   const wantedOn = wanted.on;
   const [sectionTab] = useSectionTab<DeclutterTab>(wantedOn ? MINE_TABS_WITH_WANTED : MINE_TABS_FREE);
@@ -531,7 +527,8 @@ function DeclutterMemberHome() {
   // DESKTOP keeps its row: the tabs, then Browse's search, filters and map, and the gear last (Jobs, owner 2026-10-30).
   const mine: SectionMineMenu = {
     title: tr("decl.myDeclutter"),
-    items: lists.map((l) => ({ key: l.value, label: tr(l.labelKey), to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet })),
+    // FTU-1058: Saved sits under Buying (it is Buying's last list), only while something is saved.
+    items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount, (n) => tr("decl.mine.saved", { n })),
     settings: { label: DECLUTTER_SETTINGS.label, to: DECLUTTER_SETTINGS.path },
   };
   // The tab row's tabs, on desktop and (F153) on a phone: Selling's to-dos are a dot beside its for-sale count.

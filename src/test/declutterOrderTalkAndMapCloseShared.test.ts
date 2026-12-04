@@ -34,7 +34,7 @@ describe("Declutter's order-chat row and map close X are shared controls (Q2709)
 
   it("the map preview's Close X is the bare IconActionButton, placed by its span", () => {
     const src = read("src/components/declutter/DeclutterMap.tsx");
-    const close = src.match(/<IconActionButton\b[^\n]*ariaLabel="Close preview"[^\n]*\/>/);
+    const close = src.match(/<IconActionButton\b[^\n]*ariaLabel=\{t\("decl\.map\.closePreview"\)\}[^\n]*\/>/); // FTU-0732: the label reads the dictionary
     expect(close, "Close preview is not the shared IconActionButton").not.toBeNull();
     expect(close![0]).toMatch(/\bbare\b/);
     expect(src).toMatch(/<span className="absolute right-1\.5 top-1\/2 -translate-y-1\/2"/);

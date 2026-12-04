@@ -413,7 +413,10 @@ export function CrewMemberSection({
             open={cancelOpen}
             onOpenChange={setCancelOpen}
             title={step === "confirm" ? "Turn down this spot?" : "Leave this crew?"}
-            description={`Your spot on "${job.title}" reopens for other Helprs right away, and the person who posted it is told now.`}
+            description={
+              `Your spot on "${job.title}" reopens for other Helprs right away, and the person who posted it is told now.` +
+              (step === "confirm" ? ` ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn't a strike.")}` : "")
+            }
             callout={
               step === "confirm"
                 ? undefined
@@ -426,7 +429,7 @@ export function CrewMemberSection({
             primaryTone="sienna"
             primaryDisabled={busy}
             onPrimary={() => void onCancel()}
-            secondaryLabel="Cancel"
+            secondaryLabel={step === "confirm" ? "Cancel" : wordInLang("jw.crewStay", "Stay on crew")}
           />
           </>
         }

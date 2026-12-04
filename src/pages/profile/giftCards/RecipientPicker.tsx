@@ -154,7 +154,8 @@ export function RecipientPicker({
 
   return (
     <div>
-      <p className="font-sans text-ds-12 mb-2" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+      {/* V-353: the form's step labels read as headings (14px semibold, dark ink), not faint 12px gray. */}
+      <p className="font-sans text-ds-14 font-semibold mb-2" style={{ color: "hsl(var(--ink-deep))" }}>
         {wordInLang("gc.whoFor", "Who's this for?")}
       </p>
 
@@ -197,34 +198,44 @@ export function RecipientPicker({
           </button>
         </div>
       ) : (
-        <div className="relative">
-          <Search
-            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            style={{ color: "hsl(var(--olivewood) / 0.6)" }}
-          />
-          <input
-            type="text"
-            inputMode="email"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={wordInLang("gc.rp.placeholder", "Name or email address…")}
-            aria-label={wordInLang("gc.rp.aria", "Recipient — name or email")}
-            // min-h-11 is the 44px HIG tap target. The global floor in
-            // index.css only covers <button>/[role=button], so this field
-            // measured 37px tall — the one control on the screen under the
-            // minimum, and the first one anybody touches.
-            className="w-full min-h-11 rounded-ds-sm py-2 pl-9 pr-3 text-ds-13 font-sans"
-            style={{
-              background: "hsl(var(--parchment) / 0.6)",
-              border: `0.5px solid hsl(var(--bark) / ${
-                looksLikeEmail && trimmed && !emailValid ? "0.4" : "0.22"
-              })`,
-              color: "hsl(var(--ink-deep))",
-              // No `outline: "none"` — an inline one beats the global
-              // `:focus-visible` rule and left this field with no visible
-              // keyboard focus.
-            }}
-          />
+        <div>
+          {/* V-352: the icon centres on this inner box, so only the icon and
+              the input live here. Hints, errors and results sit below it. */}
+          <div className="relative">
+            <Search
+              className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              style={{ color: "hsl(var(--olivewood) / 0.6)" }}
+            />
+            <input
+              type="text"
+              inputMode="email"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={wordInLang("gc.rp.placeholder", "Name or email address…")}
+              aria-label={wordInLang("gc.rp.aria", "Recipient — name or email")}
+              // min-h-11 is the 44px HIG tap target. The global floor in
+              // index.css only covers <button>/[role=button], so this field
+              // measured 37px tall — the one control on the screen under the
+              // minimum, and the first one anybody touches.
+              className="w-full min-h-11 rounded-ds-sm py-2 pl-9 pr-3 text-ds-13 font-sans"
+              style={{
+                background: "hsl(var(--parchment) / 0.6)",
+                border: `0.5px solid hsl(var(--bark) / ${
+                  looksLikeEmail && trimmed && !emailValid ? "0.4" : "0.22"
+                })`,
+                color: "hsl(var(--ink-deep))",
+                // No `outline: "none"` — an inline one beats the global
+                // `:focus-visible` rule and left this field with no visible
+                // keyboard focus.
+              }}
+            />
+          </div>
+          {/* V-352: say up front that the recipient doesn't need an account. */}
+          {!trimmed && (
+            <p className="font-sans text-ds-12 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-no-account="">
+              {wordInLang("gc.rp.noAccount", "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.")}
+            </p>
+          )}
 
           {looksLikeEmail ? (
             <>
@@ -299,6 +310,12 @@ export function RecipientPicker({
                     ))
                   )}
                 </div>
+              )}
+              {/* FTU-1379: Continue stays grey until a name is picked, so say how to pick one. */}
+              {trimmed.length >= MIN_QUERY_LEN && !searchFailed && !searching && results.length > 0 && (
+                <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-tap-name="">
+                  {wordInLang("gc.rp.tapName", "Tap a name to choose them.")}
+                </p>
               )}
             </>
           )}

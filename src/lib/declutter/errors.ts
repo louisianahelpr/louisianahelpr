@@ -89,9 +89,9 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Slice 3: offers, Buy, checkout, strikes (20261014210518).
   card_required: "Save a card first. It is charged only when you buy, or automatically where you turned on automatic charges.",
   item_not_available: "Someone else got this item first.",
-  invalid_offer_amount: "Offer less than the price. To pay the price, tap Buy.",
+  invalid_offer_amount: "Offer less than the price. To pay the price, tap Buy now.",
   offer_too_low: "Offers must be at least half the current price.",
-  offer_already_open: "You already have an offer on this item. Change it under Offers.",
+  offer_already_open: "You already have an offer on this item. Change it on this page or under Buying.",
   offer_rate_limited: "You can make 3 offers a day on one item. Try again tomorrow.",
   // Declutter top 5 #1 (owner 11-19, 20261120010630): the seller's offer to the people who saved a listing.
   no_savers: "Nobody who saved this can get an offer right now. They may already have one open.",

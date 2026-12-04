@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
@@ -156,7 +156,7 @@ function MoneyTile({ kind, span, label, cents, caption, stack, disabled = false,
       <span className="text-ds-13 text-muted-foreground pr-5">
         {/* V-083 (fix queue 12-03): a small lock on the held payment says the money is kept safe. Drawn here, not a lucide
             import, so Home's shared icon chunks do not move (critical-path budget). */}
-        {kind === "held" && <svg data-money-lock aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline-block h-3.5 w-3.5 -mt-0.5 align-middle"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>}
+        {kind === "held" && <Lock data-money-lock aria-hidden="true" className="mr-1 inline-block h-3.5 w-3.5 -mt-0.5 align-middle" />}
         {label}
       </span>
       {/* M12 (iOS audit 11-16): a zero amount is the neutral ink; rust is for money that is really moving.

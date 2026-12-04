@@ -167,7 +167,7 @@ describe("full-page error screens say offline only when it is confirmed", () => 
         <RouteErrorBoundary><Boom /></RouteErrorBoundary>
       </MemoryRouter>,
     );
-    expect(screen.getByText("This page hit a problem.")).toBeTruthy();
+    expect(screen.getByText("We couldn’t load this page.")).toBeTruthy();
     expect(screen.queryByText("You're offline.")).toBeNull();
   });
 

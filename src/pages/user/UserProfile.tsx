@@ -118,6 +118,7 @@ const UserProfile = () => {
   // and the header can both use it and so this stays above every early return
   // (usePageTitle is a hook).
   const displayName = formatName(profile?.full_name);
+  const inviteFirstName = profile?.full_name?.trim() ? displayName.split(" ")[0] : null;
   const memberSinceLabel = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
     : null;
@@ -389,6 +390,7 @@ const UserProfile = () => {
             onTimeArrivalRate={onTimeArrivalRate} revisionFrequency={revisionFrequency} replyBucket={replyBucket}
             mutualJobsCount={mutualJobsCount} showReviews={showReviews} showPostedJobs={showPostedJobs} showWorkedJobs={showWorkedJobs}
             setShowReviews={setShowReviews} setShowPostedJobs={setShowPostedJobs} setShowWorkedJobs={setShowWorkedJobs}
+            showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName}
           />
           {!declutterFirst && <ProfileDeclutterSections userId={userId!} />}
 
@@ -562,7 +564,8 @@ const UserProfile = () => {
         </div>
 
         {/* Every member can be invited, a new one included: every account posts and does jobs (app audit A3-C9). */}
-        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />}
+        {/* V-188: phones only (lg:hidden on the bar); from lg up the button is in the masthead under the bio. */}
+        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
       </div>
 
       {showReport && userId && (

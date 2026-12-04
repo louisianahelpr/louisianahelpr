@@ -14,7 +14,7 @@
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |               onClick={ageGate("post", () => navigate(`/post-job?maintenance=${r.id}`))} |               onClick={() => navigate(`/post-job?maintenance=${r.id}`)}
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isTenant && r.status === "approved" && workStarted && ( |         {isTenant && r.status === "approved" && !!job.jobId && (
  * @mutate src/components/rentals/rentalsUi.tsx |   if (!settled) return <>{skeleton}</>; |   if (!settled) return null;
- * @mutate src/components/rentals/rentalsUi.tsx |   return sectionRoot ? <HomesOpensSoon /> : <NotFound />; |   return <NotFound />;
+ * @mutate src/components/rentals/rentalsUi.tsx |   if (sectionRoot) return <HomesOpensSoon />; |   if (sectionRoot) return null;
  * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton= | <RentalsGate skeleton=
  * @mutate src/pages/rentals/MaintenanceRequestPage.tsx | : <MaintenanceRequestUnavailable />}> | : <RentalsGateFrame title="Repair request" backTo="/rentals" label="Loading the request" />}>
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |     enabled: validId && !!uid, |     enabled: !!id && !!uid,
@@ -268,11 +268,12 @@ describe("Rentals screens", () => {
     expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/home");
     expect(screen.queryByText("Page not found")).toBeNull();
   });
-  it("the hidden switch off: a Homes sub-screen link (/rentals/requests/:id) stays the 404", async () => {
+  it("the hidden switch off: a Homes sub-screen link (/rentals/requests/:id) says Coming soon under its own title, never the 404 (FTU-0899)", async () => {
     state.feature = false;
     renderAt("/rentals/requests/r1");
-    expect(await screen.findByText("Page not found")).toBeTruthy();
-    expect(screen.queryByText("Coming soon")).toBeNull();
+    expect(await screen.findByText("Coming soon")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Repair request" })).toBeTruthy();
+    expect(screen.queryByText("Page not found")).toBeNull();
   });
 
   describe("loading frames: the page's own shell, never a blank page (measure-loading-states, 2026-10-15)", () => {
@@ -890,19 +891,20 @@ describe("Rentals screens", () => {
 
   // @mutate src/components/sections/SectionTabs.tsx | { value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map | ...tabs.map
   describe("Homes section dashboard (owner, 2026-10-19)", () => {
-    it("phone: opens on Browse with no tabs row; Renting and Owning are in My Homes, and a list names itself with the way back (the Vinted header, owner 11-08)", async () => {
+    it("phone: opens on Browse with the same Browse | Renting | Owning tabs row as desktop (V-482), and Renting and Owning are in My Homes too (the Vinted header, owner 11-08)", async () => {
       state.homeLoads = false;
       renderAt("/rentals");
       expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
-      expect(screen.queryByRole("tablist")).toBeNull();
+      const section = screen.getByRole("tablist", { name: "Homes" });
+      expect(within(section).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Browse", "Renting", "Owning"]);
       const mine = screen.getByRole("navigation", { name: "My Homes" });
       expect(within(mine).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Renting", "/rentals?tab=rent"], ["Owning", "/rentals?tab=own"]]);
     });
-    it("phone: a list (Owning) names itself under the bar with the way back to Browse", async () => {
+    it("phone: on a list (Owning) the Browse tab is the way back", async () => {
       renderAt("/rentals?tab=own");
-      const back = await waitFor(() => { const el = document.querySelector<HTMLElement>("[data-section-list-back]"); if (!el) throw new Error("no back row"); return el; });
-      expect(within(back).getByRole("heading", { level: 2 }).textContent).toBe("Owning");
-      fireEvent.click(within(back).getByRole("button", { name: "Back to Browse" }));
+      const section = await screen.findByRole("tablist", { name: "Homes" });
+      expect(within(section).getByRole("tab", { name: "Owning" }).getAttribute("aria-selected")).toBe("true");
+      fireEvent.click(within(section).getByRole("tab", { name: "Browse" }));
       expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
     });
     it("desktop: opens on Browse, leftmost, with one-word tabs; Browse needs no rental data", async () => {

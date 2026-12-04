@@ -7,8 +7,6 @@
  * Red first (2026-10-28) against origin/main 6b3206e2bd: all four old labels present.
  *
  * @mutate src/components/JobTrackingView.tsx | primaryLabel="Mark it done" | primaryLabel="Mark Complete"
- * @mutate src/components/reviewPanel/ReviewForm.tsx |               No thanks |               No Thanks
- * @mutate src/components/reviewPanel/ReviewForm.tsx |               Send a tip |               Send a Tip
  * @mutate src/components/PhotoProof.tsx |       title="Photo proof"\n      action={ |       title="Photo Proof"\n      action={
  *
  * JA-56 (Jobs audit 11-01): the tracker line said "Mark it done when you finish", the button "Mark job complete", and
@@ -59,14 +57,13 @@ describe("F35: the job's last steps are sentence case", () => {
     expect(named).toBeGreaterThan(4);
   });
 
-  it("the tip prompt's buttons: No thanks / Send a tip", () => {
+  it("the review form's buttons stay sentence case (FTU-0423: its in-between tip prompt is gone, TipDialog asks once)", () => {
     const src = code("components/reviewPanel/ReviewForm.tsx");
     // The static text right before each footer action's closing tag.
     const labels = [...src.matchAll(/>\s*([A-Z][^<>{}\n]*?)\s*<\/Dialog(?:Secondary|Primary)Action>/g)].map((m) => m[1]);
-    // Inventory floor: the review dialog's own pair plus the tip prompt's pair.
-    expect(labels.length).toBeGreaterThan(2);
-    expect(labels).toContain("No thanks");
-    expect(labels).toContain("Send a tip");
+    // Inventory floor: the review dialog's own dismiss ("Skip for now").
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels).toContain("Skip for now");
     expect(labels.filter((l) => /\b(Thanks|Tip)\b/.test(l)), "a Title Case tip button is back").toEqual([]);
   });
 

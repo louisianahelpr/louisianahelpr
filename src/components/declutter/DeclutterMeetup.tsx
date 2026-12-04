@@ -7,7 +7,7 @@
  * "I'm here" from an hour before the meeting time, and who has arrived. The usual handover finishes it.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, ShieldCheck } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { toast } from "sonner";
 import {
   chooseMeetupSpot,
@@ -20,6 +20,7 @@ import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
 import { NativeRadio } from "@/components/ui/NativeRadio";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // A3-52 (audit 11-01): only the spots Louisiana Helpr curated are called checked; a seller's own spot never is.
 const KIND_WORDS: Record<MeetupSpotNear["kind"], string> = {
@@ -29,6 +30,8 @@ const KIND_WORDS: Record<MeetupSpotNear["kind"], string> = {
   // B110: a public place the seller added themselves (not reviewed).
   seller: "Seller's spot · public place",
 };
+/** FTU-1784: the same words in the member's language (decl.mk.* in enDeclutter / esDeclutter). */
+const kindWords = (kind: MeetupSpotNear["kind"]) => wordInLang(`decl.mk.${kind}`, KIND_WORDS[kind]);
 
 export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: string; spots: MeetupSpotNear[]; onChosen: () => void }) {
   const choose = useMutation({
@@ -54,7 +57,7 @@ export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: stri
           <span className="min-w-0 flex-1">
             <span className="block text-ds-14 font-semibold [overflow-wrap:anywhere]">{s.name}</span>
             <span className="block text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
-              {KIND_WORDS[s.kind]} · {s.address}
+              {kindWords(s.kind)} · {s.address}
             </span>
             {s.note && <span className="block text-ds-12 text-muted-foreground [overflow-wrap:anywhere]">{s.note}</span>}
           </span>
@@ -86,8 +89,10 @@ export function MeetupPanel({ orderId, side, slotStart }: { orderId: string; sid
   const theirs = side === "buyer" ? m.seller_here_at : m.buyer_here_at;
   const open = !!slotStart && Date.now() >= new Date(slotStart).getTime() - 60 * 60_000;
   return (
-    <section className="space-y-2 rounded-xl border border-border p-3" data-meetup-panel="" aria-label="Meeting spot">
-      <p className="flex items-center gap-2 text-ds-14 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden />Meet at a safe spot</p>
+    <section className="space-y-2 border-t border-border pt-3" data-meetup-panel="" aria-label="Meeting spot">
+      {/* FTU-1171: the order's frozen spot carries no kind (a seller's own unchecked spot looks the same), so the heading
+          makes no safety claim and wears no shield (A3-52: only curated spots are called checked). */}
+      <p className="flex items-center gap-2 text-ds-14 font-semibold"><MapPin className="h-4 w-4 text-primary" aria-hidden />{wordInLang("decl.meetWhere", "Where you'll meet")}</p>
       <p className="text-ds-14 [overflow-wrap:anywhere]">{m.spot_name}</p>
       <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">{m.spot_address}</p>
       <a className="inline-flex min-h-11 items-center gap-1.5 text-ds-14 font-semibold text-primary" href={meetupMapUrl(m)} target="_blank" rel="noopener noreferrer">

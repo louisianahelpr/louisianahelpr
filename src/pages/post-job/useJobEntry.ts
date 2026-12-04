@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { track } from "@/lib/analytics";
 import type { AiGeneratedJob } from "@/components/postjob/AiJobBuilder";
 import type { SampleJob } from "@/data/sampleJobs";
@@ -89,6 +90,10 @@ export function useJobEntry(params: UseJobEntryParams) {
     resetOtherFields,
   } = params;
 
+  // JOB-057: what filled the form from outside (a draft, a template, the AI builder). "Start fresh" clears those
+  // fields; text the poster typed on a fresh start and backed up to change the category stays.
+  const prefilledFrom = useRef<"draft" | "template" | "ai" | null>(null);
+
   // Apply AI-generated fields to the form. Pure assignment — caller
   // can revise anything before submit. Empty strings/zero values are
   // preserved so a generated "" doesn't blow away existing user input
@@ -98,8 +103,10 @@ export function useJobEntry(params: UseJobEntryParams) {
     if (data.description) setDescription(data.description);
     if (data.category) setCategory(data.category);
     if (data.estimated_hours !== undefined) setEstimatedHours(String(data.estimated_hours));
+    // JOB-064: only a price the poster named. The model's own range is a guess (owner 10-08: no suggested
+    // prices), so the price stays empty and the measured fair-price card offers "Start at $X".
     const budgetCandidate = data.budget_max ?? data.budget_min;
-    if (budgetCandidate !== undefined) setBudget(String(budgetCandidate));
+    if (data.price_stated && budgetCandidate !== undefined) setBudget(String(budgetCandidate));
     if (data.special_requirements) setSpecialRequirements(data.special_requirements);
     if (data.is_group_job) {
       setIsGroupJob(true);
@@ -113,6 +120,7 @@ export function useJobEntry(params: UseJobEntryParams) {
       setStartTime(time);
       setIsFlexibleSchedule(false);
     }
+    prefilledFrom.current = "ai";
   };
 
   // Restores a previously-saved draft into the form fields.
@@ -148,11 +156,12 @@ export function useJobEntry(params: UseJobEntryParams) {
     if (draft.offerToHelperId !== undefined) setOfferToHelperId(draft.offerToHelperId);
 
     setDraftConsumed(true);
+    prefilledFrom.current = "draft";
   };
 
-  /** Every field back to a new job's defaults, except the poster's address. */
-  const resetJobFields = () => {
-    setTitle(""); setDescription(""); setCategory("");
+  /** Every field back to a new job's defaults, except the poster's address (and the category when kept). */
+  const resetJobFields = (keepCategory = false) => {
+    setTitle(""); setDescription(""); if (!keepCategory) setCategory("");
     setDateNeeded(""); setStartTime(""); setEstimatedHours(""); setBudget("");
     setSpecialRequirements("");
     setIsRecurring(false); setRecurrenceInterval("weekly"); setRecurrenceEndDate("");
@@ -160,6 +169,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     setOfferToHelperId(null); setOfferToHelperName("");
     setIsFlexibleSchedule(false); setDateWindowEnd?.(null); setIsUrgent(false); setUrgentFee("5");
     setCredentialTier(0); setIncludeMaterials(false); setMaterialsNote("");
+    prefilledFrom.current = null;
     resetOtherFields?.();
   };
 
@@ -192,6 +202,8 @@ export function useJobEntry(params: UseJobEntryParams) {
    */
   const startFresh = () => {
     track("post_job_entry_choice", { choice: "start_fresh" });
+    // The category stays: a tile sets it just before this call (JobCategoryGroups pick), and a group tile picks a new one next.
+    if (prefilledFrom.current) resetJobFields(true);
     setStep("form");
   };
 
@@ -236,6 +248,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     setBudget("");
     // estimatedHours is stored as a stringified hours number, not minutes.
     setEstimatedHours((sample.typical_duration_minutes / 60).toString());
+    prefilledFrom.current = "template";
     track("sample_job_template_selected", { template_id: sample.id });
   };
 

@@ -150,8 +150,8 @@ class SectionErrorBoundary extends React.Component<
               }}
             >
               {this.props.alone
-                ? wordInLang("sect.err.aloneBody", "Tap Try again to load it again.")
-                : "The rest of the page is still fine. Tap retry to give this section another shot."}
+                ? wordInLang("sect.err.aloneBodyNoTap", "Try again to load it.")
+                : wordInLang("sect.err.restStillWorks", "The rest of the page still works.")}
             </p>
             <div className="mt-3">
               {/* The label is the same either way; what the button DOES differs.
@@ -160,13 +160,12 @@ class SectionErrorBoundary extends React.Component<
                   reload instead of a remount. */}
               <Button
                 variant="primary"
-                size="sm"
                 onClick={
                   isChunkLoadError(this.state.error)
                     ? () => void hardReloadBypassCache()
                     : this.handleReset
                 }
-                className="h-8 text-ds-13"
+                className="h-11 text-ds-13"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
                 Try again

@@ -447,7 +447,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Night audit sold states #3 (door-card-375.png): past the booked time the seller still had "Move the pickup", the
   // door tips told the seller to "Pick a daytime slot" (the buyer's step), and a porch card said "Put it out <day>" twice.
-  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |         Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker |         <FoldedTimePicker
+  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? ( |       ) : booked && order.side === "seller" && false ? (
   // @mutate src/components/declutter/DeclutterOrderBits.tsx | {side === "buyer" && <li>{t("dbk.daytime")}</li>} | <li>{t("dbk.daytime")}</li>
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p> | data-porch-not-yet="">{t("dho.outAllDay")}</p>
   it("sold states #3: no Move once the seller's time has started, seller door tips are the seller's, the porch day is said once", async () => {
@@ -461,13 +461,13 @@ describe("Declutter slice 4: paid-order cards", () => {
     v = show([line({ my_side: "seller" })]);
     expect(await screen.findByRole("button", { name: "Picked up" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
-    const tips = screen.getByText("Pickup at the door").parentElement!;
+    const tips = screen.getByText("Before you meet").parentElement!;
     expect(tips.textContent).not.toMatch(/Pick a daytime slot/);
     expect(tips.textContent).toMatch(/Have someone home with you\./);
     v.unmount();
     v = show([line()]);
     expect(await screen.findByRole("button", { name: "I got it" })).toBeInTheDocument();
-    const buyerTips = screen.getByText("Pickup at the door").parentElement!;
+    const buyerTips = screen.getByText("Before you meet").parentElement!;
     expect(buyerTips.textContent).toMatch(/Pick a daytime slot\./);
     expect(buyerTips.textContent).toMatch(/Bring someone with you\./);
     v.unmount();
@@ -544,7 +544,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(document.body.textContent).not.toMatch(/24 hours after you tap|paid 24 hours after the handover/);
     expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
     expect(screen.queryByLabelText(/code/i)).toBeNull();
-    expect(screen.getByText("Pickup at the door")).toBeInTheDocument();
+    expect(screen.getByText("Before you meet")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Picked up" }));
     const picked = await screen.findByRole("dialog");
     expect(within(picked).getByText("Did Dana take it?")).toBeInTheDocument();
@@ -556,14 +556,14 @@ describe("Declutter slice 4: paid-order cards", () => {
   it("door pickup (owner 2026-10-18): both sides get the safety tips; no \"Add a Helpr below\" promise (F384); porch has no tips and no seller \"Picked up\"", async () => {
     state.bookings = [slot(-60)];
     const { unmount } = show([line()]);
-    expect(await screen.findByText("Pickup at the door")).toBeInTheDocument();
+    expect(await screen.findByText("Before you meet")).toBeInTheDocument();
     // Audit 11-10 F384: the tips no longer promise an "Add a Helpr below" that may not render (feature off, no fitting kinds).
     expect(screen.queryByText(/Add a Helpr below/)).toBeNull();
     unmount();
     show([line({ handover: "porch", my_side: "seller" })]);
     await openPayoutRule();
     expect(await screen.findByText(/the later of the pickup time and your porch photo/)).toBeInTheDocument();
-    expect(screen.queryByText("Pickup at the door")).toBeNull();
+    expect(screen.queryByText("Before you meet")).toBeNull();
     expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
   });
 
@@ -965,7 +965,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // the seller-delivers and meetup cases below.
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | : you(t("dsl.nx.putOutOne")); | : info(t("dsl.nx.putOutOne"));
   // Audit 1110 F405: a booked door pickup names the booking's own time even with no order times read, so the line is
-  // "Next: have it ready at the door · Pickup <time>" / "Pickup <time> · at the door".
+  // "Next: have it ready at the door · Pickup <time>" / "Pickup <time> · seller's home".
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : | ? info(`${t("dsl.nx.readyAtDoor")} · Pickup ${chosen}`) :
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | { who: "you", text: t("dsl.nx.deliverBelow") } | { who: "info", text: "Booked. The delivery time is below." }
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | waiting("dsl.nx.waitBookMeet") | them(`${paid} The buyer books a time to meet.`)
@@ -1023,9 +1023,9 @@ describe("Declutter slice 4: paid-order cards", () => {
           const lines = [...container.querySelectorAll("[data-pickup-status] p")].map((p) => p.textContent ?? "");
           expect(lines.length).toBeGreaterThan(0);
           for (const t of lines) {
-            // A3-19 (lead 11-01, after 10-28) names the booked time as "Pickup <time> · at the door" / "<step> · Pickup
+            // A3-19 (lead 11-01, after 10-28) names the booked time as "Pickup <time> · seller's home" / "<step> · Pickup
             // <time>" on purpose; audit 1110 F405 names a door booking's own time too. That one line is the exception.
-            if (/ · Pickup |^Pickup .* · at the door$/.test(t)) continue;
+            if (/ · Pickup |^Pickup .* · seller's home$/.test(t)) continue;
             expect(t, `${handover}/${side}/step ${at}`).not.toMatch(/ · /);
             // A next-step line (owner 11-01) is "Next: <step>", a step and not a sentence; every other line is one.
             expect(t, `${handover}/${side}/step ${at}`).toMatch(/^Next: [a-z]|[.!?]$/);
@@ -1049,7 +1049,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | false\n            ? <PorchDayPanel
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them("Not out yet. We'll tell you when it's on the porch. Don't go before then."); |       return them("Booked. Pick it up on your day.");
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you("Pick it up today") | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {order.side === "seller" && !booking.pickup_day && ( |       {order.side === "seller" && (
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "seller" && !booking.pickup_day && <PorchOutTime | {order.side === "seller" && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
     const today = new Date();
@@ -1234,7 +1234,7 @@ describe("boards 159 + 160: handover sheets", () => {
     show([line({ my_side: "seller", price_cents: 0, premium_cents: 0, total_cents: 0 })]);
     fireEvent.click(await screen.findByRole("button", { name: "They didn't show" }));
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByText("A second miss cancels the claim, and your item goes back on sale.")).toBeInTheDocument();
+    expect(within(sheet).getByText("A second miss cancels this pickup, and your item is free to ask for again.")).toBeInTheDocument();
     expect(sheet.textContent).not.toMatch(/price back|everything back|\$/);
   });
 });
@@ -1284,7 +1284,7 @@ describe("#6: a free claim never reads like a paid order", () => {
           // Wait for the booking read: a booked door pickup moves to its second step.
           // Polish audit 11-27 #12 (date once): the seller's Next line no longer repeats the booked time the booking
           // panel's "Pickup:" line says right below it.
-          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · at the door/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
+          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · seller's home/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
           if (at !== null && handover === "pickup_home" && side === "seller") expect(card.textContent).not.toMatch(/ready at the door · Pickup /);
           const name = side === "buyer" ? "I got it" : "Picked up";
           // BUY-17: a porch buyer's "I got it" waits for the porch photo (none here), so it is greyed out, never opened.
@@ -1396,13 +1396,15 @@ describe("#2: the buyer books from the seller's pickup times", () => {
     expect(screen.queryByRole("button", { name: "Book" })).toBeNull();
   });
 
-  it("the seller's one move keeps the folded free picker (the server checks only the deadline for the seller)", async () => {
+  // DEC-182 (deep audit 12-03, small call S6): the seller's one move opens their OWN times as chips, with the buyer's
+  // deadline, never the free date-and-time box (any hour, no deadline shown). Proof: src/test/fixQueue1203/q4-29-booking.test.tsx.
+  it("the seller's one move is folded too and opens the seller's own times with the buyer's deadline (DEC-182)", async () => {
     state.windows = { windows, latestPickupAt: new Date(Date.now() + 7 * 86_400_000).toISOString() };
     state.bookings = [slot(-120)];
     show([line({ my_side: "seller" })]);
     fireEvent.click(await screen.findByRole("button", { name: "Move the pickup" }));
-    expect(await screen.findByLabelText("Move it (you can do this once)")).toBeInTheDocument();
-    expect(screen.queryByTestId("declutter-slot-picker")).toBeNull();
+    const picker = await screen.findByTestId("declutter-slot-picker");
+    expect(picker.textContent).toMatch(/Your pickup times: .* · before /);
   });
 
   it("the buyer's one move is folded too (#32) and opens the seller's times (#2)", async () => {
@@ -1800,14 +1802,14 @@ describe("DB-2: no I got it while a problem is open", () => {
   it("openpr-7: a held door-pickup order shows no pickup tips, on either side", async () => {
     state.bookings = [slot(30)];
     const before = show([line({ my_side: "buyer" })]);
-    expect(await screen.findByText("Pickup at the door")).toBeInTheDocument();
+    expect(await screen.findByText("Before you meet")).toBeInTheDocument();
     before.unmount();
     // The seller's 24 hours after a no-show report (no problem row read yet).
     state.handover = { no_show_reported_at: "2026-10-30T12:00:00Z", no_show_answer_by: "2026-10-31T12:00:00Z" };
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
       await screen.findByText(/has until|^Answer by/);
-      expect(screen.queryByText("Pickup at the door")).toBeNull();
+      expect(screen.queryByText("Before you meet")).toBeNull();
       expect(screen.queryByText(/Bring someone with you|Have someone home with you/)).toBeNull();
       r.unmount();
     }
@@ -1817,7 +1819,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
       await screen.findByText("Problem reported. We're looking at it.");
-      expect(screen.queryByText("Pickup at the door")).toBeNull();
+      expect(screen.queryByText("Before you meet")).toBeNull();
       r.unmount();
     }
   });
@@ -2163,7 +2165,7 @@ describe("audit 11-10: cancelled orders and the buyer's 24 hours to check", () =
   for (const side of ["buyer", "seller"] as const) {
     it(`F377: a refunded ${side} order says it was cancelled and offers no pickup to book`, async () => {
       const { container } = show([line({ order_status: "refunded", my_side: side })]);
-      expect(await screen.findByText(side === "buyer" ? /This order was cancelled and refunded to your card/ : /This sale was cancelled before the handover/)).toBeInTheDocument();
+      expect(await screen.findByText(side === "buyer" ? /^Nothing to pick up\.$/ : /This sale was cancelled before the handover/)).toBeInTheDocument();
       const text = container.textContent ?? "";
       expect(text).not.toMatch(/Pick a pickup time|couldn't load/i);
       expect(screen.queryByRole("button", { name: /^Book/ })).toBeNull();
@@ -2186,7 +2188,7 @@ describe("audit 11-10: cancelled orders and the buyer's 24 hours to check", () =
     expect(screen.getByRole("button", { name: "Relist" })).toBeInTheDocument();
     unmount();
     show([line({ order_status: "refunded", my_side: "buyer" })]);
-    await screen.findByText(/This order was cancelled and refunded to your card/);
+    await screen.findByText(/^Nothing to pick up\.$/);
     expect(screen.queryByRole("button", { name: "Relist" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/back up for sale|taken down/);
   });

@@ -13,6 +13,7 @@ import { invalidateTasks } from "./useTaskSteps";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t as tl } from "@/lib/i18n/language";
@@ -63,6 +64,8 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
       clearPendingPick();
       invalidateTasks(qc);
       if (user?.id) void hiredPayout.offer(user.id);
+      // FTU-1270: a web Helpr hears about pickup-time changes, chat and a "didn't come" report.
+      offerPushAfterAction("delivery");
     },
     onError: (err, iso) => {
       // FTU-0754 / FTU-0975 / FTU-1295: the ID sheet is open and explains it; no red toast on top of it.

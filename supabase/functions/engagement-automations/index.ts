@@ -186,7 +186,7 @@ const DRIP_STEPS = {
   },
   3: {
     component: WelcomeDripStep3Email,
-    subject: 'Four tips from neighbors who use Helpr a lot',
+    subject: 'Four tips for your first job or sale',
     path: '/home',
   },
 } as const
@@ -890,7 +890,8 @@ serve(async (_req) => {
         (unsubscribeUrl) =>
           React.createElement(ReEngagementEmail, {
             greetingName: user.full_name || '',
-            dashboardUrl: `${getAppUrl()}/home`,
+            // FTU-0132: the button says "See open jobs", so it opens Jobs, not Home.
+            dashboardUrl: `${getAppUrl()}/jobs`,
             unsubscribeUrl,
           }),
         // Area 08 M19: the subject makes no claim the sender cannot count.

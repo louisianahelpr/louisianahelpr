@@ -21,6 +21,7 @@ import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { Button } from "@/components/ui/button";
 import { nextStep, routeVisits, type LatLng, type NavStep } from "@/lib/declutter/route";
 import { shareMyPosition, stopSharingPosition, type RouteStop } from "@/lib/helprTasks/api";
+import { isNativePlatform } from "@/lib/nativeInit";
 
 // The MapKit JS members this map touches (Apple's runtime is loosely typed; see AppleMapPreview).
 interface MkCoordinate { latitude: number; longitude: number }
@@ -180,6 +181,31 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
   // Live position, only while tracking (after "Start"); never stored or sent to our server.
   useEffect(() => {
     if (!tracking) return;
+    // FTU-1011: inside the iOS app the web API could raise a second, web-style prompt naming "localhost". The app reads
+    // location through the Capacitor plugin there, as the photo steps do (position.ts), and clears the watch on Stop
+    // and when the screen closes.
+    if (isNativePlatform) {
+      let cancelled = false;
+      let stop: (() => void) | null = null;
+      const denied = "Location is off for Louisiana Helpr. Turn it on in Settings to see your next turn.";
+      void (async () => {
+        try {
+          const { Geolocation } = await import("@capacitor/geolocation");
+          const watchId = await Geolocation.watchPosition({ enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 }, (p, err) => {
+            if (cancelled) return;
+            if (err || !p) { setLocError(/denied|permission/i.test(String((err as { message?: string } | undefined)?.message ?? "")) ? denied : "We couldn't find your location."); return; }
+            setLocError(null);
+            setHere({ lat: p.coords.latitude, lng: p.coords.longitude });
+          });
+          stop = () => { void Geolocation.clearWatch({ id: watchId }); };
+          if (cancelled) stop();
+        } catch (e) {
+          console.warn("[route map] native location failed:", e);
+          if (!cancelled) setLocError(denied);
+        }
+      })();
+      return () => { cancelled = true; stop?.(); };
+    }
     if (!("geolocation" in navigator)) { setLocError("This device can't share its location."); setTracking(false); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setLocError(null); setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); },

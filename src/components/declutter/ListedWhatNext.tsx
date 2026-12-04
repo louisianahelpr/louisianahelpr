@@ -4,7 +4,9 @@ import { WhatNextSheet, type WhatNextStep } from "@/components/whatNext/WhatNext
 import { fetchItem, fetchItemDropState } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { dropWhenLabel, nextPriceDrop } from "@/lib/declutter/priceDrop";
-import { ListingLinkCard, ShareListingRow } from "./DeclutterShareCard";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
+import { ListingLinkCard, ShareListingRow, shareListingToFacebook } from "./DeclutterShareCard";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 
@@ -66,7 +68,12 @@ export function ListedWhatNext() {
       title={live ? (free ? t("decl.lwn.titleFree") : t("decl.lwn.titleLive")) : t("decl.lwn.sent")}
       lead={<><strong>{it.title}</strong>{" "}{live ? (free ? t("decl.lwn.leadFree") : t("decl.lwn.leadLive")) : t("decl.lwn.leadReview")}</>}
       steps={steps}
-      primary={{ label: t("decl.lwn.preview"), onClick: () => navigate(`/declutter/item/${it.id}?preview=buyer`) }}
+      // FTU-0851: for a live listing, sharing to local groups is what gets a first sale, so it is the main button, with
+      // "List another item" beside it and Preview as a text link. A listing in review can't be shared: Preview stays main.
+      primary={shareable
+        ? { label: t("decl.share.facebook"), onClick: () => shareListingToFacebook(it, "listed") }
+        : { label: t("decl.lwn.preview"), onClick: () => navigate(`/declutter/item/${it.id}?preview=buyer`) }}
+      secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined}
     >
       {/* Board 192 (Builder 3c): share only a listing buyers can open now, never one paused or in review. Selling boost
           (owner 11-20): "Share your listing", the link's preview, then one-tap Share to Facebook, Copy link and the
@@ -75,7 +82,11 @@ export function ListedWhatNext() {
         <section className="mt-3 space-y-3" aria-label={t("decl.share.title")} data-listed-share="">
           <h3 className="text-ds-15 font-semibold">{t("decl.share.title")}</h3>
           <ListingLinkCard item={it} />
-          <ShareListingRow item={it} surface="listed" />
+          <ShareListingRow item={it} surface="listed" facebook={false} />
+          <InlineTextButton className="text-ds-14 font-semibold text-[hsl(var(--sage-ink))]" data-listed-preview=""
+            onClick={() => navigate(`/declutter/item/${it.id}?preview=buyer`)}>
+            {t("decl.lwn.preview")}
+          </InlineTextButton>
         </section>
       ) : null}
     </WhatNextSheet>

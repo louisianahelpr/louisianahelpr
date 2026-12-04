@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PhotoProofCaptureChip } from "@/components/PhotoProof";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { queryKeys } from "@/lib/queryKeys";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -182,7 +183,18 @@ export function HelperPhotoAsk({
     // still reachable when it is missing, because the completion trigger will
     // refuse the job for it either way.
     if (beforeUrls.length === 0) return beforeAsk;
-    return afterAsk;
+    // FTU-0526: never a tick and "After (1)" here. The fix needs its own photo, and it appends.
+    return (
+      <PhotoProofCaptureChip
+        jobId={jobId}
+        type="after"
+        existingUrls={afterUrls}
+        onUploaded={readBack}
+        label={wordInLang("jw.photoOfFix", "Add photo of the fix")}
+        crew={crew}
+        askAgain
+      />
+    );
   }
   // PHOTO FIRST on a one-Helpr job (owner, 2026-10-08): on site the owed before
   // photo, and at work the owed after photo, IS the row's primary until taken.

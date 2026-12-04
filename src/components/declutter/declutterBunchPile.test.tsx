@@ -1,7 +1,7 @@
 /**
  * What the seller sees when sorting didn't finish (owner 2026-10-30, on an iPhone: "each picture a separate item and
  * don't even write the listing with ai"): one card, with the reason and Sort again; and a card with no words offers
- * "Write it for me", says why it is blank, and shows on that card why writing failed.
+ * "Write my listing", says why it is blank, and shows on that card why writing failed.
  *
  * @mutate src/components/declutter/DeclutterBunchPile.tsx | {item.sortReason}</p> | </p>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | {rewriting ? t("lp.bc.writing") : noWords ? t("lp.bc.writeForMe") : t("lp.bc.writeAgain")} | {rewriting ? t("lp.bc.writing") : t("lp.bc.writeAgain")}
@@ -58,13 +58,13 @@ describe("the photos that aren't sorted yet", () => {
 });
 
 describe("an item with no words", () => {
-  it("offers Write it for me and says why it is blank", () => {
+  it("offers Write my listing and says why it is blank", () => {
     const onRewrite = vi.fn();
     card({ onRewrite });
     expect(document.querySelector("[data-bunch-no-words]")).toBeTruthy();
-    const btn = screen.getByRole("button", { name: /^Write it for me/ });
+    const btn = screen.getByRole("button", { name: /^Write my listing/ });
     // The words on the button, not only its aria-label (vacuity 11-07: the label alone kept a "Write it again" face green).
-    expect(btn.textContent).toBe("Write it for me");
+    expect(btn.textContent).toBe("Write my listing");
     fireEvent.click(btn);
     expect(onRewrite).toHaveBeenCalledTimes(1);
   });

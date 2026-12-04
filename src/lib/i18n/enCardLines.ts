@@ -53,7 +53,7 @@ export const enCardLines = {
   "cl.p.done_marked": "Done",
   "cl.p.cancelled": "Cancelled",
   "cl.h.job_gone": "This job has closed",
-  "cl.h.not_selected": "You weren't picked",
+  "cl.h.not_selected": "Not picked this time",
   "cl.h.helper_cancelled": "You cancelled this job",
   "cl.h.reported_no_show": "Reported as a no-show",
   "cl.h.cancelled": "Cancelled",

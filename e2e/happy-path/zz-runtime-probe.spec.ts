@@ -558,9 +558,9 @@ test("2a · route-level render crash is caught by RouteErrorBoundary", async ({ 
 
   await page.goto("/legal", { waitUntil: "domcontentloaded" });
 
-  const heading = page.getByText("This page hit a problem.", { exact: false });
+  const heading = page.getByText("We couldn’t load this page.", { exact: false });
   await expect(heading).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("We've logged it. Try again or head back home.")).toBeVisible();
+  await expect(page.getByText("We’ve logged it. Try again, or go home.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Try again/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /Go Home/i })).toBeVisible();
   // Not a white screen: the boundary's card is real, painted content.
@@ -632,8 +632,8 @@ test("2b · lazy-chunk fetch failure never white-screens; records what the user 
   const { body, preloadErrors } = await driveChunk404(page, context, { armReloadGuard: true });
   await shot(page, "2b-chunk-fetch-failure");
 
-  const state = body.includes("This page hit a problem.")
-    ? "This page hit a problem. (honest error card)"
+  const state = body.includes("We couldn’t load this page.")
+    ? "We couldn’t load this page. (honest error card)"
     : body.slice(0, 120);
   console.log(`[boundary] chunk-404 user-visible state: ${state}`);
   console.log("[boundary] vite:preloadError payloads: " + JSON.stringify(preloadErrors, null, 2));
@@ -657,18 +657,18 @@ test("an unrecovered chunk 404 shows the honest error card, never 'Update ready'
   // "Failed to fetch dynamically imported module" string `isChunkLoadError()`
   // matches (src/lib/chunkReload.ts:15-32). Consequences whenever
   // recoverFromChunkError() declines to reload (the 10s guard, or offline):
-  //   • the user gets "This page hit a problem." for a routine stale deploy
+  //   • the user gets "We couldn’t load this page." for a routine stale deploy
   //   • "Try again" re-renders the same dead module reference and re-throws
   //   • report() fires, so every stale deploy becomes Sentry route-error noise
   // Was test.fail() while src/main.tsx swallowed the chunk error via an
   // unconditional preventDefault(). Fixed in cea0055f, so this is now a
   // real regression guard: a stale deploy must show the chunk-aware copy,
-  // not the generic "This page hit a problem" card.
+  // not the generic "We couldn’t load this page" card.
   test.slow();
   const { body } = await driveChunk404(page, context, { armReloadGuard: true });
   // Owner, 2026-09-12: an "Update ready" screen is an error in disguise. The
   // boundary auto-reloads once; if that does not recover, it says so plainly.
-  expect(body).toContain("This page hit a problem.");
+  expect(body).toContain("We couldn’t load this page.");
   expect(body).not.toMatch(/Update ready|newer version/i);
 });
 
@@ -683,7 +683,7 @@ test("an offline lazy-route navigation shows chunk/offline copy", async ({
   // Was test.fail() while src/main.tsx swallowed the chunk error via an
   // unconditional preventDefault(). Fixed in cea0055f, so this is now a
   // real regression guard: a stale deploy must show the chunk-aware copy,
-  // not the generic "This page hit a problem" card.
+  // not the generic "We couldn’t load this page" card.
   test.slow();
   await context.addInitScript(installPreloadErrorProbe);
   // Load the SPA first, THEN go offline, THEN client-side-navigate to a route
@@ -703,11 +703,11 @@ test("an offline lazy-route navigation shows chunk/offline copy", async ({
   console.log(`[boundary] offline lazy-route body: ${body.slice(0, 300)}`);
   await shot(page, "2b-offline-lazy-route");
   // The OfflineBanner DOES appear (good). But the route card underneath still
-  // blames the page — "This page hit a problem. We've logged it." — for what is
+  // blames the page — "We couldn’t load this page. We've logged it." — for what is
   // just a missing network, and in production `report()` really does fire.
   expect(body).toContain("You're offline");
   expect(body, "offline must not be reported to the user as a page defect")
-    .not.toContain("This page hit a problem.");
+    .not.toContain("We couldn’t load this page.");
 });
 
 test("2c · section-level crash is contained by SectionBoundary", async ({
@@ -736,7 +736,7 @@ test("2c · section-level crash is contained by SectionBoundary", async ({
 
   // Containment: the route did NOT fall through to the route-level boundary.
   const body = await page.locator("body").innerText();
-  expect(body).not.toContain("This page hit a problem.");
+  expect(body).not.toContain("We couldn’t load this page.");
   expect(body).not.toContain("Something went sideways.");
 });
 

@@ -11,6 +11,8 @@ import { GIFT_GUIDES_CSS } from "./giftGuides/giftGuidesStyles";
 import { GuidesMenuHint, MENU_HINT_GUIDES } from "./giftGuides/GiftGuideMenuHint";
 import { GIFT_WISH_CSS } from "./giftGuides/giftWishStyles";
 import { GuidesTop, type GuidesBanner } from "./giftGuides/GuidesTop";
+import { openGuidesMenu } from "./giftGuides/GiftGuidesPhoneNav";
+import { Button } from "@/components/ui/button";
 import { GiftGuideLanding, finderAsked } from "./giftGuides/GiftGuideLanding";
 import { useWishListSync } from "./giftGuides/wishListSync";
 import { FirstHeartHint } from "./giftGuides/GiftGuideHints";
@@ -194,7 +196,15 @@ const loadThemeRow = () => loadModule(() => import("./giftGuides/GiftGuideThemeR
 const loadThemeTags = () => loadModule(() => import("@/content/giftGuideThemeTags"));
 function LazyThemeRow() {
   const mod = useLazyPart(loadThemeRow, "GiftGuides.loadThemeRow");
-  if (!mod || mod === "failed") {
+  // FTU-0911: a failed load left an invisible stand-in for good; now one line opens the menu, which lists every theme.
+  if (mod === "failed") {
+    return (
+      <p className="gg-themes gg-price-note" data-gift-theme-row-failed="">
+        <Button type="button" variant="link" size="inline" className="gg-link" onClick={openGuidesMenu} data-gift-theme-row-menu="">{G.themeRowFailed} ›</Button>
+      </p>
+    );
+  }
+  if (!mod) {
     return (
       <div className="gg-themes" aria-hidden="true" data-gift-theme-row-wait="">
         <ul className="gg-row gg-themes-row invisible"><li><span className="gg-cover" /></li></ul>

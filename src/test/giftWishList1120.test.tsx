@@ -52,6 +52,8 @@ import { GUIDES, loadAllGuidePicks } from "@/content/giftGuideCatalog";
 import { HINTS, WISH } from "@/content/giftWishList";
 
 // A share keeps a token to stop its link (giftWishListOwnApi.ts, wishListDelete1121.test.tsx); here it never reaches a server.
+// The page now loads a signed-in person's gift planner (FTU-1500): no unit test reaches Supabase for it.
+vi.mock("@/lib/giftGuideFunApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftGuideFunApi")>()), loadAccountPlan: vi.fn(async () => null), saveAccountPlan: vi.fn(async () => undefined) }));
 vi.mock("@/lib/giftWishListOwnApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftWishListOwnApi")>()), claimShare: vi.fn(async () => undefined) }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,

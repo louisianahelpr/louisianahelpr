@@ -287,7 +287,7 @@ const AdminPayoutBatches = () => {
           Money screens are where "which control belongs to which list?" is
           least safe to leave ambiguous. */}
       <AdminCard
-        title="Payout Queue"
+        title="Payout queue"
         subtitle="Completed jobs awaiting a Stripe transfer, batched per Helpr."
         action={
           <Button variant="outline" size="sm" onClick={() => qc.invalidateQueries({ queryKey })} disabled={isFetching}>

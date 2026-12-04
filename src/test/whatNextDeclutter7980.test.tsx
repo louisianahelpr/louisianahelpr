@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/ListedWhatNext.tsx | title={live ? (free ? t("decl.lwn.titleFree") : t("decl.lwn.titleLive")) : t("decl.lwn.sent")} | title={live ? (free ? "Your free listing is live" : "Your listing is live") : "Sent for a review"}
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: t("decl.lwn.dropDetail", { less: formatPrice(it.current_price_cents - drop.lowestCents), pct: drop.pct }), | detail: `That's ${formatPrice(it.current_price_cents - drop.lowestCents)} less.`,
  * @mutate src/components/declutter/ListedWhatNext.tsx | const askOrGet = free ? t("decl.lwn.askFree") : t("decl.lwn.askPaid"); | const askOrGet = free ? t("decl.lwn.askFree") : "Buyers ask questions or buy";
- * @mutate src/components/declutter/ListedWhatNext.tsx | primary={{ label: t("decl.lwn.preview"), onClick: | primary={{ label: "Preview", onClick:
+ * @mutate src/components/declutter/ListedWhatNext.tsx | : { label: t("decl.lwn.preview"), onClick: | : { label: "Preview", onClick:
  */
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";

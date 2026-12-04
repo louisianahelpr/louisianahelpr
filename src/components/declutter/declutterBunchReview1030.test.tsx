@@ -340,7 +340,7 @@ describe("finding 9: the result opens at the top and takes focus", () => {
     await open();
     await listNow();
     const card = await waitFor(() => { const el = document.querySelector("[data-bunch-results]") as HTMLElement; expect(el).not.toBeNull(); return el; });
-    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "What happened" }));
+    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "Your listings are up" }));
     // Above the steps, so it's what the seller sees.
     expect(card.compareDocumentPosition(document.getElementById("bunch-photos") as HTMLElement ?? document.querySelector("#bunch-files")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(card).getByRole("link", { name: "Oak chair" }).getAttribute("href")).toBe("/declutter/item/id-1");
@@ -484,7 +484,7 @@ describe("size is asked only when the photo tool didn't answer it (lead 10-30)",
     openRow("i1");
     expect(within(row("i1")).queryByLabelText("Size")).toBeNull();
     expect(within(row("i1")).getByLabelText("Title")).toBeTruthy();
-    expect(within(row("i1")).getByLabelText("Description")).toBeTruthy();
+    expect(within(row("i1")).getByLabelText("Details")).toBeTruthy();
     expect(within(row("i1")).getByLabelText("Condition")).toBeTruthy();
   });
 });

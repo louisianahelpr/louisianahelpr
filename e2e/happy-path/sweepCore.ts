@@ -381,7 +381,7 @@ export async function captureScreen(
         await tab.goto(href, { waitUntil: "domcontentloaded", timeout: 30_000 });
         await tab.waitForTimeout(2500);
         const text = (await tab.locator("body").innerText()).replace(/\s+/g, " ").trim();
-        if (/This page hit a problem|Something went sideways|Couldn't load|Update ready|newer version/i.test(text)) {
+        if (/We couldn’t load this page|Something went sideways|Couldn't load|Update ready|newer version/i.test(text)) {
           problem = `error boundary: ${text.slice(0, 80)}`;
         } else if (text.length < 40) {
           problem = `blank (${text.length} chars)`;

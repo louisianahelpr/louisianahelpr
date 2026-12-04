@@ -10,6 +10,7 @@ import {
   PriceAlertError,
   alertItemsFromPlan,
   looksLikeEmail,
+  pastedLinkCount,
   readAlertsOnDevice,
   saveAlertsOnDevice,
   subscribePriceAlerts,
@@ -29,6 +30,7 @@ export function PriceAlertsOptIn() {
   const plan = usePlan();
   const { user } = useAuthReady();
   const items = useMemo(() => alertItemsFromPlan(plan), [plan]);
+  const pasted = useMemo(() => pastedLinkCount(plan), [plan]);
   const [onDevice, setOnDevice] = useState(() => readAlertsOnDevice());
   const [email, setEmail] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
@@ -55,6 +57,7 @@ export function PriceAlertsOptIn() {
         <p className="gg-alerts-t">{W.title}</p>
         <p className="gg-alerts-lead" role="status">{W.on(onDevice.email, onDevice.count)}</p>
         {more && <p className="gg-alerts-lead">{W.changed}</p>}
+        {pasted > 0 && <p className="gg-alerts-small" data-price-alerts-pasted="">{W.pastedNotWatched}</p>}
         <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => setEditing(true)} data-price-alerts-update="">{W.update}</Button>
       </div>
     );
@@ -88,6 +91,7 @@ export function PriceAlertsOptIn() {
     <form className="gg-fun-card gg-alerts" onSubmit={submit} aria-labelledby={`${ids}-t`} data-price-alerts="form" noValidate>
       <p id={`${ids}-t`} className="gg-alerts-t">{W.title}</p>
       <p className="gg-alerts-lead">{W.lead}</p>
+      {pasted > 0 && <p className="gg-alerts-small" data-price-alerts-pasted="">{W.pastedNotWatched}</p>}
       <Input type="email" inputMode="email" autoComplete="email" aria-label={W.email} placeholder={W.email} value={typed} maxLength={254}
         onChange={(e) => setEmail(e.target.value)} data-price-alerts-email="" />
       <label className="gg-alerts-consent min-h-11" htmlFor={`${ids}-c`}>

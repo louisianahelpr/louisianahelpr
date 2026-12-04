@@ -106,11 +106,11 @@ describe("admin-support-reply", () => {
 
     it("the mail carries the admin's words and a link back, and nothing the guest typed", async () => {
       await call({ reportId: TICKET, message: "We reset it." });
-      expect(queuedEmails[0].subject).toBe("A reply from Helpr support");
+      expect(queuedEmails[0].subject).toBe("A reply from the Louisiana Helpr team");
       const props = (emailRenders[0] as { props: { paragraphs: unknown[]; ctaUrl: string; greetingName: string } }).props;
       expect(JSON.stringify(props.paragraphs)).toContain("We reset it.");
       expect(JSON.stringify(props)).not.toContain("BUY NOW");
-      expect(props.ctaUrl).toMatch(/\/support\?subject=/);
+      expect(props.ctaUrl).toMatch(/\/support\?topic=message&subject=/);
       expect(props.greetingName).toBeUndefined();
       expect(JSON.stringify(props)).not.toContain("Dana");
     });
@@ -118,7 +118,8 @@ describe("admin-support-reply", () => {
     it("the guest's link is the support form with their ticket noted, and nobody is told to reply by email", async () => {
       await call({ reportId: TICKET, message: "Hi" });
       const { ctaUrl, ctaLabel, footerNote } = (emailRenders[0] as { props: { ctaUrl: string; ctaLabel: string; footerNote: string } }).props;
-      expect(ctaUrl).toMatch(/\/support\?subject=Follow-up%20on%20ticket%2011111111$/);
+      // FTU-0968: the topic is already picked, so the guest only writes their message.
+      expect(ctaUrl).toMatch(/\/support\?topic=message&subject=Follow-up%20on%20ticket%2011111111$/);
       expect(ctaLabel).toBe("Write back to us");
       expect(footerNote).not.toMatch(/reply to this email/i);
     });

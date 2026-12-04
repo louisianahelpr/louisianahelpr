@@ -278,7 +278,7 @@ export const enDeclBuy = {
   "dhs.didntPickUp": "{Who} didn't pick up?",
   "dhs.didntShow": "{Who} didn't show?",
   "dhs.ns.firstMiss": "The first missed pickup: {who} can book one new time before the 7-day pickup deadline.",
-  "dhs.ns.secondFree": "A second miss cancels the claim, and your item goes back on sale.",
+  "dhs.ns.secondFree": "A second miss cancels this pickup, and your item is free to ask for again.",
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
@@ -295,12 +295,12 @@ export const enDeclBuy = {
   "dbk.changed": "Pickup time changed.",
   "dbk.move": "Move",
   "dbk.book": "Book",
-  "dbk.cancel": "Cancel",
+  "dbk.cancel": "Keep the current time",
   "dbk.pickup": "Pickup",
   "dbk.meeting": "Meeting",
   "dbk.remind": "We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time, and a second miss cancels the sale with a strike.",
-  "dbk.movedPickup": "You've already moved this pickup once. Message the other side if the time doesn't work.",
-  "dbk.movedMeet": "You've already moved this meeting once. Message the other side if the time doesn't work.",
+  "dbk.movedPickup": "You've already moved this pickup once. Message the seller if the time doesn't work.",
+  "dbk.movedMeet": "You've already moved this meeting once. Message the seller if the time doesn't work.",
   "dbk.movePickup": "Move the pickup",
   "dbk.moveMeet": "Move the meeting",
   "dbk.moveOnce": "Move it (you can do this once)",
@@ -313,7 +313,7 @@ export const enDeclBuy = {
   "dbk.addrFailed": "We couldn't load the pickup address.",
   "dbk.address": "Pickup address:",
   "dbk.differentAddresses": "These items are picked up at different addresses:",
-  "dbk.door": "Pickup at the door",
+  "dbk.door": "Before you meet",
   "dbk.daytime": "Pick a daytime slot.",
   "dbk.someoneHome": "Have someone home with you.",
   "dbk.bringSomeone": "Bring someone with you.",
@@ -431,6 +431,26 @@ export const enDeclBuy = {
   "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
   "dbuy.q4.dDamaged": "Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.",
   "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
+  // FTU-0830: the seller's card names the buyer (the buyer's card names the seller, dbk.movedPickup / dbk.movedMeet).
+  "dbk.movedPickupSeller": "You've already moved this pickup once. Message the buyer if the time doesn't work.",
+  "dbk.movedMeetSeller": "You've already moved this meeting once. Message the buyer if the time doesn't work.",
+  // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
+  "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
+  // DEC-182: the seller's own move. The server refuses a time past the buyer's 7-day deadline (invalid_slot).
+  "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
+  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
+  "dbk.before": "before {by}",
+  // Reviewer 12-03: no free date-and-time box for the seller (small call S6: a time outside their hours needs the
+  // buyer's OK), so the line says how to get a time instead.
+  "dbk.noOwnTimes": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the buyer to agree on a new time.",
+  "dbk.noOwnTimesBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the buyer to agree on a new time.",
+  "dbk.addPickupTimes": "Add pickup times",
+  // DEC-182 reviewer nit: on a Helpr pickup move the person to agree a time with is the Helpr, not the buyer.
+  "dbk.noOwnTimesHelpr": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the Helpr to agree on a new time.",
+  "dbk.noOwnTimesHelprBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the Helpr to agree on a new time.",
+  "dbuy.cancelled.nothing": "Nothing to pick up.",
+  "dbuy.nx.doorChosenHome": "Pickup {chosen} · seller's home",
+  "dbuy.end.struck": "This counted as a strike.",
 } as const;
 
 addEnglish(enDeclBuy);

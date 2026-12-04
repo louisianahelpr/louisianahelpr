@@ -176,6 +176,26 @@
       "permanent": true
     },
     {
+      "source": "/25Days",
+      "destination": "/25days",
+      "permanent": true
+    },
+    {
+      "source": "/25DAYS",
+      "destination": "/25days",
+      "permanent": true
+    },
+    {
+      "source": "/Sponsor",
+      "destination": "/sponsor",
+      "permanent": true
+    },
+    {
+      "source": "/SPONSOR",
+      "destination": "/sponsor",
+      "permanent": true
+    },
+    {
       "source": "/25-days-of-giveaways",
       "destination": "/25days",
       "permanent": true

@@ -19,7 +19,7 @@
  * @mutate src/pages/info/giftGuides/wishListItems.ts | const pickItemId = (p: { href: string }) => itemId(p.href); | const pickItemId = (p: { href: string }) => itemId(`${p.href}#`);
  * @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | <WishRow key={it.id} item={it} /> | <WishRow key={it.id} item={it} heart={{ saved: true, onToggle: () => undefined }} />
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!putBackInWishList(g.pick, g.index)) return; |     return;
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveForLabel(name)} | {null}<Heart saved={false} label={WISH.saveForLabel(name)}
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveLabel(name)} | {null}<Heart saved={false} label={WISH.saveLabel(name)}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     removeFromWishList(it.id); |     void it;
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |  && list.picks.length === 0 && gone.length === 0; |  && list.picks.length === 0;
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | placeholder={WISH.budgetPlaceholder} | placeholder={WISH.saveForBudget}

@@ -14,7 +14,7 @@ import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { START_OPEN } from "./startOpen";
 import { GuideSectionHead } from "./GuideSectionHead";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor, saveItemOf } from "./saveForPeople";
+import { heartTap, onAnyList, saveItemOf } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,7 @@ import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
 import { settleScroll } from "./settleScroll";
+import { BackToTop, PriceJumpNav } from "./GuideJumpNav";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -177,7 +178,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         </span>
         {!toOurPage && <span className="sr-only"> ({G.newTab})</span>}
       </PickLink>
-      <Heart saved={saved} label={WISH.saveForLabel(pick.name)} onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped(togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) })); }} className="gg-heart-pick" />
+      <Heart saved={saved} label={WISH.saveLabel(pick.name)} onToggle={() => heartTap(saveItemOf(pick, guide), saved, () => togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) }), heartTapped)} className="gg-heart-pick" />
       {/* Owner 2026-11-21 (Amazon Buy Now): an Amazon item gets a small cart icon that puts it straight in the shopper's
           Amazon cart, credited to our tag (src/lib/retailerCart.ts). Its own 44px link, outside the card link, like the
           heart; nothing for other stores. Owner 2026-11-22: it sits right under the heart on the photo's top-right; on a
@@ -433,7 +434,9 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
+      {sortable && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
+      {sortable && sectionCount.size > 1 && <BackToTop />}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />
       {/* Holiday audit 1121: links are never drawn, so they no longer keep the note away from a view with no items. */}

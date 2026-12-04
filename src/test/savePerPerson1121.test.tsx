@@ -2,7 +2,8 @@
  * Save for someone, My lists and sharing every list (owner 2026-11-21: "they should also be able to save items per
  * person, like add a list or something, and it shows the total amount they have added, and they can add/remove stuff
  * as they are browsing the guides"; "they should also be able to share all lists").
- *   - A guide card's heart opens the picker: "Me" (My Wish List, as before) and each planner person with their total;
+ *   - A guide card's heart saves the gift to My Wish List at once, then opens the picker with "Me" ticked (fix queue
+ *     1203 Q4-13, FTU-0906: before, a tap then Done saved nothing) and each planner person with their total;
  *     a tap adds the gift to that person's list (name, photo, shown price, link, guide) and a second tap takes it off.
  *   - "Add a person" (a name, an optional budget) adds someone and saves the gift for them.
  *   - The heart is filled while the gift is on anyone's list; the My lists pill shows the total across lists and its
@@ -12,7 +13,7 @@
  *     link still opens as before.
  *
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const saved = isSaved(wish, itemId(pick.href)) \|\| onAnyList(plan, pick.href); |   const saved = isSaved(wish, itemId(pick.href));
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped( | onToggle={() => { if (true) heartTapped(
+ * @mutate src/pages/info/giftGuides/saveForPeople.ts |   if (r === "added") requestSaveFor(item); |   void item;
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |   if (have) {\n    planActions.removeIdea(personId, have.id);\n    return "removed";\n  } |   if (have) {\n    return "removed";\n  }
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |   amount: Math.round(p.ideas.reduce((t, i) => t + (i.price ?? 0), 0) * 100) / 100, |   amount: 0,
  * @mutate src/pages/info/giftGuides/saveForPeople.ts | (i): ShareRef[] => (i.guide && i.href ? [{ g: i.guide, i: itemId(i.href) }] | (i): ShareRef[] => (i.href ? [{ g: i.guide ?? "", i: itemId(i.href) }]
@@ -108,7 +109,7 @@ afterEach(() => {
 });
 
 describe("save for someone from a guide", () => {
-  it("the heart opens the picker; a person tap adds (name, photo, price, link), a second tap removes; totals and the heart follow", async () => {
+  it("the heart saves to My Wish List and opens the picker; a person tap adds (name, photo, price, link), a second tap removes; totals and the heart follow", async () => {
     setPlanViewer(null);
     const mom = planActions.addPerson("Mom")!;
     planActions.setBudget(mom, 75);
@@ -118,13 +119,15 @@ describe("save for someone from a guide", () => {
     const view = renderAt("/gift-guides/her");
     await pickerLoaded();
     const heart = view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
-    expect(heart.getAttribute("aria-label")).toBe(`Save ${her[0].name} for someone`);
+    expect(heart.getAttribute("aria-label")).toBe(`Save ${her[0].name} to My Wish List`);
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(heart);
     const sheet = picker()!;
     expect(sheet).not.toBeNull();
     expect(sheet.querySelector("[data-savefor-gift]")!.textContent).toBe(her[0].name);
-    expect(sheet.querySelector("[data-savefor-me]")).not.toBeNull();
+    // FTU-0906: the tap already saved it to My Wish List; the sheet shows Me ticked.
+    expect(sheet.querySelector("[data-savefor-me]")!.getAttribute("aria-pressed")).toBe("true");
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([her[0].href]);
     const row = await waitFor(() => {
       const r = sheet.querySelector<HTMLButtonElement>(`[data-savefor-person="${mom}"]`)!;
       expect(r.disabled).toBe(false);
@@ -140,19 +143,21 @@ describe("save for someone from a guide", () => {
     expect(row.getAttribute("aria-pressed")).toBe("true");
     // Owner 11-21: the row also says where Mom's $75 budget stands (saveForManage1121.test.tsx has the exact words).
     expect(sheet.querySelector(`[data-savefor-total="${mom}"]`)!.textContent).toMatch(new RegExp(`^1 gift · \\$${shownDollars(her[0].price)} · \\$[0-9.,]+ (left|over)$`));
-    // Not on My Wish List: saving for Mom never touches the wish list.
-    expect(giftListNow().picks).toHaveLength(0);
+    // Saving for Mom never touches the wish list (it holds the one gift the heart saved).
+    expect(giftListNow().picks).toHaveLength(1);
     // The heart is filled while the gift is on anyone's list.
     expect(heart.getAttribute("aria-pressed")).toBe("true");
     // The My lists pill shows the total.
     const pill = document.querySelector<HTMLButtonElement>("[data-mylists-pill]")!;
-    expect(pill.querySelector("[data-mylists-pill-total]")!.textContent).toBe(`1 gift · $${shownDollars(her[0].price)}`);
+    // FTU-0906: the heart's own save (My Wish List) counts too: the gift on Me and on Mom.
+    const two = 2 * shownDollars(her[0].price);
+    expect(pill.querySelector("[data-mylists-pill-total]")!.textContent).toBe(`2 gifts · $${Number.isInteger(two) ? two : two.toFixed(2)}`);
 
-    // A second tap takes it off.
+    // A second tap takes it off Mom's list; the heart stays filled while My Wish List holds it.
     fireEvent.click(row);
     expect(stored().people[0].ideas).toHaveLength(0);
-    expect(heart.getAttribute("aria-pressed")).toBe("false");
-    expect(document.querySelector("[data-mylists-pill]")).toBeNull();
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector("[data-mylists-pill] [data-mylists-pill-total]")!.textContent).toBe(`1 gift · $${shownDollars(her[0].price)}`);
   });
 
   it("Add a person adds someone with a budget and saves the gift for them; the panel shows the list, total, budget and remove", async () => {
@@ -191,15 +196,16 @@ describe("save for someone from a guide", () => {
     expect(stored().people[0].ideas.map((i) => i.href)).toEqual([her[1].href]);
   });
 
-  it("Me still saves to My Wish List (the heart's old job), so wish list links keep working", async () => {
+  it("the heart saves to My Wish List (so wish list links keep working); Me in the sheet takes it off again", async () => {
     setPlanViewer(null);
     const view = renderAt("/gift-guides/her");
     await pickerLoaded();
     const her = guideBySlug("her")!.picks;
     fireEvent.click(view.container.querySelector("[data-gift-pick] [data-gift-heart]")!);
-    fireEvent.click(picker()!.querySelector("[data-savefor-me]")!);
     expect(giftListNow().picks.map((p) => p.href)).toEqual([her[0].href]);
     expect(stored().people).toHaveLength(0);
+    fireEvent.click(picker()!.querySelector("[data-savefor-me]")!);
+    expect(giftListNow().picks).toHaveLength(0);
   });
 
   it("signed in, nothing is saved for a person before the account's planner is loaded", async () => {

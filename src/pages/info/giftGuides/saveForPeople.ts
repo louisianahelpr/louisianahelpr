@@ -98,6 +98,20 @@ export function requestSaveFor(item: SaveItem): boolean {
   notify();
   return true;
 }
+/**
+ * Fix queue 1203 Q4-13 (FTU-0906, FTU-1499): one heart, one job. A tap on an empty heart saves the gift to My Wish
+ * List at once, every time (before the picker loaded it did; after, it only opened the picker and "Done" saved
+ * nothing). When the picker is on the page it then opens with Me already ticked, so the gift can go on someone else's
+ * list too (owner 11-21). A tap on a filled heart opens the picker to change who has it, or, with no picker, takes the
+ * gift off My Wish List. `toggleMe` is togglePick for this gift; `tapped` is heartTapped (quiet while the sheet opens:
+ * holiday audit 1121 #7, the note covered Done).
+ */
+export function heartTap(item: SaveItem, filled: boolean, toggleMe: () => "added" | "removed" | "full", tapped: (r: "added" | "removed" | "full", quiet?: boolean) => void) {
+  if (filled && requestSaveFor(item)) return;
+  const r = toggleMe();
+  tapped(r, r === "added" && hosts > 0);
+  if (r === "added") requestSaveFor(item);
+}
 export const closeSaveFor = () => {
   request = null;
   notify();

@@ -224,4 +224,5 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   themeRowFailed: "Vea las guías temáticas para niños",
   alsoSaved: (names: string) => `También guardó regalos para ${names}.`,
   alsoSavedLink: "Ver todas mis listas",
+  backToTop: "Volver arriba",
 };

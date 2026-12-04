@@ -261,7 +261,6 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button
             variant="outline"
-            className="min-h-12"
             onClick={this.props.onGoHome}
           >
             <Home className="h-4 w-4 mr-2" />

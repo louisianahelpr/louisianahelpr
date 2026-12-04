@@ -18,7 +18,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { stillInHandLine } from "@/lib/declutter/stillInHand";
 import { useEffect, useState } from "react";
 import { DeliveryTalkButton } from "./DeliveryTalk";
-import { BuyerCantFinishPanel, buyerMayConfirm, cantFinishLine, HelprCantFinish, nextStrikeLine, SellerReturnPanel, strikeCountLine } from "./DeliveryCantFinish";
+import { BuyerCantFinishPanel, buyerMayConfirm, cantFinishLine, nextStrikeLine, SellerReturnPanel, strikeCountLine } from "./DeliveryCantFinish";
 import { invalidateTasks, useTaskSteps } from "./useTaskSteps";
 import { DeliveryRoute } from "./DeliveryRoute";
 import { SellerHandedOver } from "./SellerHandedOver";

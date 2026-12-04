@@ -15,6 +15,7 @@ import { blankComments } from "../helpers/blankNonCode";
 
 // vitest's jsdom environment exposes its JSDOM instance; reconfigure moves window.location to another origin.
 const dom = (globalThis as unknown as { jsdom: { reconfigure: (o: { url: string }) => void } }).jsdom;
+// eslint-disable-next-line no-restricted-syntax -- stays on-device: jsdom is put back on this URL after each test, nothing is sent anywhere.
 const startUrl = window.location.href;
 afterEach(() => {
   dom.reconfigure({ url: startUrl });

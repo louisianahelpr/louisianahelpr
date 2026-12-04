@@ -82,7 +82,9 @@ describe("Q5-138 Search and Find a Helpr", () => {
     const s = code("src/pages/helprs/FindHelprs.tsx");
     const more = s.slice(s.lastIndexOf("<Button", s.indexOf('data-more-skills=""')), s.indexOf('data-more-skills=""'));
     expect(more).toContain("rounded-full border-[1.5px] border-foreground/70");
-    expect(more).toContain("min-h-11");
+    // 44px tall like the chips beside it: the shared Button's sm rung (h-11), never a hand-set height.
+    expect(more).toContain('size="sm"');
+    expect(more).not.toMatch(/\b(?:min-)?h-(?:\d|\[)/);
     expect(s).toContain("[mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:[mask-image:none]");
     expect(en["pub.helprs.skill"]).toBe("What do you need help with?");
     expect(es["pub.helprs.skill"]).toBe("¿Con qué necesita ayuda?");

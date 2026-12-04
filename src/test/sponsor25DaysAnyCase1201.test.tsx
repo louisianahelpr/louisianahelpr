@@ -7,8 +7,8 @@
  * src/components/ScrollToTop.tsx still compare "/25days" exactly (the brand-page preload and scroll), and the server's
  * 404 for /25Days (a vercel.json redirect) is the static-seo lane's file.
  *
- * @mutate src/pages/sponsor/SponsorPage.tsx |   if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") { |   if (pathname.toLowerCase() === "/25days") {
- * @mutate src/pages/sponsor/SponsorPage.tsx |   if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") { |   if (pathname === "/25days") {
+ * @mutate src/pages/sponsor/SponsorPage.tsx |   const entrant = pathname.toLowerCase().replace(/\/+$/, "") === "/25days"; |   const entrant = pathname.toLowerCase() === "/25days";
+ * @mutate src/pages/sponsor/SponsorPage.tsx |   const entrant = pathname.toLowerCase().replace(/\/+$/, "") === "/25days"; |   const entrant = pathname === "/25days";
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

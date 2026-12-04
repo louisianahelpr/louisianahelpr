@@ -178,6 +178,8 @@ export function GiftGuideLanding() {
       <GiftGuideTop10 />
       {/* Owner 2026-11-18: the 25 Days card; owner 11-21 moved it up, right under the guides. App.tsx has no shopper
           giveaway page (/25days is the sponsors' page), so it links to the Facebook page the giveaways run on. */}
+      {/* FTU-0907 (audit 12-3): gone after Dec 25, when no giveaway is left. */}
+      {giveawayDay && (
       <aside className="gg-helpr" aria-label={G.giveaways.title} data-gift-giveaways="">
         <div>
           <b>{G.giveaways.title}</b>
@@ -185,9 +187,11 @@ export function GiftGuideLanding() {
           {/* Audit 11-30 #107: when it starts (then which day it is), and the sponsors page. Rules stay on Facebook. */}
           {giveawayDay && <span className="gg-helpr-when" data-gift-giveaway-day="">{giveawayDay}</span>}
           <Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">{G.giveaways.sponsors}</Link>
+          <small className="gg-helpr-note" data-gift-giveaway-not-facebook="">{G.giveaways.notFacebook}</small>
         </div>
         <a href={LOUISIANA_HELPR_FACEBOOK} target="_blank" rel="noopener noreferrer" className="gg-helpr-btn" data-gift-social="">{G.giveaways.cta}</a>
       </aside>
+      )}
     </div>
   );
 }

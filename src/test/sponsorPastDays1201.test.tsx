@@ -1,4 +1,4 @@
-// @mutate supabase/functions/_shared/sponsorSignup.ts |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs); |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) < nowMs - 86_400_000);
+// @mutate supabase/functions/_shared/sponsorSignup.ts | : giveawayDayClosesUtc(d - 1)) <= nowMs); | : giveawayDayClosesUtc(d - 1)) < nowMs - 86_400_000);
 // @mutate src/components/sponsor/ClaimSection.tsx |           const full = atCap \|\| fullDays.has(d) \|\| closed; |           const full = atCap \|\| fullDays.has(d);
 // @mutate src/components/sponsor/ClaimSection.tsx |           const shown = closed ? C.claim.done : full ? C.claim.full : label; |           const shown = full ? C.claim.full : label;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (closed.length > 0) { |   if (closed.length > 999) {

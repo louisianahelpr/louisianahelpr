@@ -1,0 +1,210 @@
+/**
+ * Fix queue 12-03, unit Q4-39 + Q4-110 (gift guides, 25 Days, Holiday Hub). One test per finding, named with its id.
+ *
+ * @mutate src/lib/sponsor/dates.ts |     while (liveDay < lastDay && nowMs >= giveawayDayClosesUtc(liveDay)) liveDay++; |     liveDay = Math.min(lastDay, firstDay + Math.floor((nowMs - start) / 86_400_000));
+ * @mutate supabase/functions/_shared/sponsorSignup.ts | export const SPONSOR_DAY_CLOSES_AT_HOUR = 19; | export const SPONSOR_DAY_CLOSES_AT_HOUR = 24;
+ * @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts |  Please ship within a week. Before your day, reply with a photo of the prize so we can show it in the post.' } | ' }
+ * @mutate src/pages/sponsor/SponsorPage.tsx |   if (entrant && backend && stateQ.isPending) { |   if (entrant && backend && stateQ.isPending && false) {
+ * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {share && <GiftGuideShare | {<GiftGuideShare
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <aside | {(\n      <aside
+ * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { blankComments } from "@/test/helpers/blankNonCode";
+import { countdown } from "@/lib/sponsor/dates";
+import { closedGiveawayDays, giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
+import { sponsorDeliveryLine } from "../../../supabase/functions/_shared/email-templates/sponsorDelivery";
+import { sponsorPage as C } from "@/content/sponsorPage";
+import { giftGuides as G } from "@/content/giftGuides";
+import { giftGuidesEs } from "@/content/giftGuidesEs";
+import { giveawayDayLine } from "@/pages/info/giftGuides/GiftGuideLanding";
+import { GiftGuideTools } from "@/pages/info/giftGuides/GiftGuideShare";
+import { HolidayCard, HolidayUndatedRow } from "@/pages/info/holidays/holidayParts";
+import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
+import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
+import { HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
+import type { SponsorBackend } from "@/lib/sponsor/api";
+
+// The /25days on/off check never answers in these tests (pending for good), unless a test says otherwise.
+const stateGate = vi.hoisted(() => ({ resolve: null as null | ((v: unknown) => void) }));
+vi.mock("@/lib/sponsor/api", async (orig) => {
+  const real = await orig<typeof import("@/lib/sponsor/api")>();
+  const backend: SponsorBackend = {
+    publicState: () => new Promise((r) => { stateGate.resolve = r as (v: unknown) => void; }) as ReturnType<SponsorBackend["publicState"]>,
+    logVisit: async () => undefined,
+    submit: async () => { throw new Error("no submit in this test"); },
+    logoUrl: () => "",
+    founderPhotoUrl: () => "",
+    entryUrl: async () => null,
+  };
+  return { ...real, sponsorBackend: async () => backend };
+});
+
+import SponsorPage from "@/pages/sponsor/SponsorPage";
+
+const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../../..", p), "utf8"));
+/** Louisiana time in December (CST, UTC-6) as UTC ms. */
+const la = (day: number, hour: number, minute = 0) => Date.UTC(2026, 11, day, hour + 6, minute);
+
+describe("Q4-110 / Q4-39: the 25 Days clock", () => {
+  it("FTU-1090, FTU-1471: the live day turns over at 7 PM Louisiana time, and the giveaway is over at 7 PM on Dec 25", () => {
+    expect(countdown(la(3, 18, 59)).liveDay).toBe(3);
+    expect(countdown(la(3, 19, 0)).liveDay).toBe(4);
+    expect(countdown(la(3, 23, 30)).liveDay).toBe(4);
+    expect(countdown(la(4, 6)).liveDay).toBe(4);
+    // Owner 12-2: Day 2 opened with the 8 PM post on Dec 1.
+    expect(countdown(la(1, 0)).liveDay).toBe(1);
+    expect(countdown(la(1, 19, 30)).liveDay).toBe(1);
+    expect(countdown(la(1, 20, 0)).liveDay).toBe(2);
+    expect(countdown(la(25, 18, 59))).toMatchObject({ phase: "live", liveDay: 25 });
+    expect(countdown(la(25, 19, 0)).phase).toBe("over");
+    expect(countdown(la(24, 21)).liveDay).toBe(25);
+  });
+
+  it("FTU-1094, FTU-1474: a day can't be picked once its post is up (7 PM the day before), and the page re-reads the clock", () => {
+    expect(closedGiveawayDays([4], la(3, 18, 59))).toEqual([]);
+    expect(closedGiveawayDays([4], la(3, 19, 0))).toEqual([4]);
+    expect(closedGiveawayDays([2], la(1, 19, 59))).toEqual([]);
+    expect(closedGiveawayDays([2], la(1, 20, 0))).toEqual([2]);
+    expect(closedGiveawayDays([1], la(1, 0))).toEqual([1]);
+    expect(giveawaysOver(la(24, 18, 59))).toBe(false);
+    expect(giveawaysOver(la(24, 19, 0))).toBe(true);
+    // The calendar no longer freezes the closed days at its first render (a page left open past 7 PM).
+    const claim = read("src/components/sponsor/ClaimSection.tsx");
+    expect(claim).not.toMatch(/useMemo\(\(\) => new Set\(closedGiveawayDays/);
+    expect(claim).toContain("const closedDays = new Set(closedGiveawayDays(DAYS, nowMs));");
+  });
+});
+
+describe("Q4-110: the sponsor confirmation email", () => {
+  it("FTU-1096, FTU-1480: the day is shown as asked for, not final; no 48-hour promise; the post is that day's shared post", () => {
+    const email = read("supabase/functions/_shared/email-templates/sponsor-25days.tsx");
+    const confirm = email.slice(email.indexOf("export const SponsorConfirmationEmail"), email.indexOf("export const SponsorAdminEmail"));
+    expect(confirm.length).toBeGreaterThan(500);
+    expect(confirm).not.toContain('label="Your day(s)"');
+    expect(confirm).toContain('label="Day(s) you asked for"');
+    expect(confirm).not.toContain("You're in for the 25 Days");
+    expect(confirm).toContain("We got your 25 Days sign-up: ${s.daysLabel}. We'll confirm your day.");
+    expect(confirm).not.toContain("within 48 hours");
+    expect(confirm).toContain("Lexi will email you to confirm your day and the prize details.");
+    expect(confirm).not.toContain("your post");
+    expect(confirm).toContain("write and publish that day's post");
+    expect(confirm).toContain("run the entries and pick the winners.");
+  });
+
+  it("FTU-1097: each delivery line asks what the form asked (ship within a week, a photo, pickup address and hours, the card before the day)", () => {
+    const admin = "admin@louisianahelpr.com";
+    const winner = sponsorDeliveryLine("winner", admin).line;
+    expect(winner).toContain("within 24 hours of picking the winner");
+    expect(winner).toContain("shipping address");
+    expect(winner).toContain("Please ship within a week.");
+    expect(winner).toContain("reply with a photo of the prize");
+    expect(sponsorDeliveryLine("pickup", admin).line).toContain("Reply with your pickup address and hours");
+    expect(sponsorDeliveryLine("digital", admin).line).toContain("Please send it before your day.");
+    for (const d of ["helpr", "winner", "digital", "pickup"] as const) expect(sponsorDeliveryLine(d, admin).line).not.toMatch(/—/);
+  });
+});
+
+function at(path: string) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/25days" element={<SponsorPage />} />
+          <Route path="/sponsor" element={<SponsorPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("Q4-110: /25days and /sponsor", () => {
+  it("FTU-1479, FTU-1116: /25days draws its hero and lineup while the on/off check is still out, with no spinner", async () => {
+    const { container } = at("/25days");
+    await waitFor(() => expect(screen.getByText(C.entrant.headlineLead)).toBeTruthy());
+    expect(container.querySelector("[data-sponsor-pending]")).toBeTruthy();
+    expect(container.querySelectorAll('[data-testid="lineup-partner"]').length).toBeGreaterThan(5);
+    expect(container.querySelector(".lh25-spinner")).toBeNull();
+    expect(container.querySelector("form")).toBeNull();
+  });
+
+  it("FTU-1100: on /sponsor the lineup comes after the sign-up, so the brand pitch and form are not pushed down", () => {
+    const page = read("src/pages/sponsor/SponsorPage.tsx");
+    const brand = page.slice(page.indexOf("<HeadSponsor />"));
+    expect(brand.length).toBeGreaterThan(200);
+    const claim = brand.indexOf("<ClaimSection ");
+    const lineup = brand.indexOf("<Lineup />");
+    expect(claim).toBeGreaterThan(0);
+    expect(lineup).toBeGreaterThan(claim);
+    expect(brand.indexOf("<BrandGets />")).toBeLessThan(claim);
+  });
+});
+
+describe("Q4-39: gift guides", () => {
+  it("FTU-1017: My Wish List and a shared list show no header Share (it shared the guides landing, not the list)", () => {
+    const draw = (share: boolean) => render(<MemoryRouter><GiftGuideTools path="/gift-guides" title={G.title} many myList share={share} /></MemoryRouter>);
+    const on = draw(true);
+    expect(on.container.querySelector("[data-gift-share]")).toBeTruthy();
+    on.unmount();
+    const off = draw(false);
+    expect(off.container.querySelector("[data-gift-share]")).toBeNull();
+    expect(read("src/pages/info/GiftGuides.tsx")).toContain('<GiftGuideTools path="/gift-guides" title={G.title} many myList={myList} share={!(myList || shared)} />');
+  });
+
+  it("FTU-0907: the 25 Days card says it's free, where to enter, the Facebook line, and is gone after Dec 25", () => {
+    expect(G.giveaways.body).toMatch(/^Free to enter/);
+    expect(G.giveaways.body).toContain("How to enter is on our Facebook post.");
+    expect(G.giveaways.cta).toBe("How to enter on Facebook");
+    expect(G.giveaways.notFacebook).toBe(C.entrant.notFacebook);
+    expect(giftGuidesEs.giveaways.body).toMatch(/^Gratis para participar/);
+    expect(giftGuidesEs.giveaways.notFacebook).toMatch(/Facebook/);
+    for (const s of [G.giveaways.body, G.giveaways.cta, G.giveaways.notFacebook]) expect(s).not.toMatch(/—|!/);
+    expect(giveawayDayLine("2026-12-26")).toBeNull();
+    const landing = read("src/pages/info/giftGuides/GiftGuideLanding.tsx");
+    expect(landing).toMatch(/\{giveawayDay && \(\s*<aside className="gg-helpr" aria-label=\{G\.giveaways\.title\}/);
+    expect(landing).toContain("{G.giveaways.notFacebook}");
+  });
+
+  it("FTU-1016: the finder's results mount the Save for someone picker, so their hearts open the same sheet", () => {
+    expect(read("src/pages/info/GiftGuides.tsx")).toContain('{(guide || deals?.kind === "deals" || sidePage === "finder") && <LazySaveForSomeone />}');
+  });
+});
+
+describe("Q4-39: Holiday Hub", () => {
+  it("V-555: Website and Add to calendar are outlined pill buttons with icons; the undated row's link reads Directions like Website", () => {
+    const dated = HOLIDAY_EVENTS.find((e) => e.url && e.start && !e.tba);
+    expect(dated).toBeTruthy();
+    const { container, unmount } = render(<MemoryRouter><ul><HolidayCard item={dated!} kind="event" /></ul></MemoryRouter>);
+    const site = container.querySelector("[data-holiday-site]")!;
+    const ics = container.querySelector("[data-holiday-ics]")!;
+    for (const el of [site, ics]) {
+      expect(el.className).toMatch(/\brounded-full\b/);
+      expect(el.className).toMatch(/\bborder\b/);
+      expect(el.className).toMatch(/\bmin-h-11\b/);
+      expect(el.querySelector("svg")).toBeTruthy();
+    }
+    unmount();
+    const undated = [...HOLIDAY_LIGHTS, ...HOLIDAY_EVENTS].find((i) => !i.start && i.address);
+    expect(undated).toBeTruthy();
+    const row = render(<MemoryRouter><ul><HolidayUndatedRow item={undated!} kind="light" /></ul></MemoryRouter>);
+    const maps = row.container.querySelector("[data-holiday-maps]")!;
+    expect(maps.textContent).toMatch(/^Directions/);
+    expect(maps.className).toMatch(/font-semibold/);
+  });
+
+  it("V-556, FTU-0910: who checked the list and when sits at the top; the undated note is not only about house lights", () => {
+    expect(HOLIDAY_WORDS.checkedTop).toBe("Checked by Louisiana Helpr on {date}. Times can change, so tap Website before you go.");
+    const hub = read("src/pages/info/holidays/HolidayHub.tsx");
+    const top = hub.indexOf("data-holiday-checked");
+    expect(top).toBeGreaterThan(0);
+    expect(top).toBeLessThan(hub.indexOf("<FilterSheet "));
+    expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
+    expect(HOLIDAY_WORDS.checkFirst).not.toContain("Dates TBA");
+  });
+});

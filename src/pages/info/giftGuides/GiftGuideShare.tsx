@@ -386,7 +386,11 @@ export function MyListIcon({ current = false }: { current?: boolean }) {
  * `heart` off (the Holiday Hub, owner 11-22 7:49 PM: "remove order by and the heart at the top ... i thought we didnt do
  * that for this section?"): no My list heart in the row.
  */
-export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean }) {
+/**
+ * `share` off (FTU-1017, audit 12-3): My Wish List and a shared list, whose own "Share my list" sends the list; the
+ * row's Share would send the guides landing instead.
+ */
+export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true, share = true }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean; share?: boolean }) {
   const [query, setQuery] = useState("");
   // Owner 2026-11-21 ("make search an icon always"): at every width the search is a magnifier icon like the heart and
   // Share; tapping it opens the field (focused); Escape or its close button shuts it again, and it stays open while a
@@ -538,7 +542,7 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
       {sort && <GiftGuideSort order={sort.order} onChange={sort.onChange} />}
       {filter && <GiftGuideFilter filter={filter} />}
       {heart && <MyListIcon current={myList} />}
-      <GiftGuideShare path={path} title={title} image={image} many={many} />
+      {share && <GiftGuideShare path={path} title={title} image={image} many={many} />}
     </div>
   );
 }

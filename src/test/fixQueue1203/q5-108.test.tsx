@@ -3,8 +3,8 @@
  *
  *   SHO-462  queue RPC not deployed (PGRST202): only the notice and the Paperwork card, never the all-clear lines.
  *   SHO-463  the hold dialog says it holds every payout to the member; Release asks first and says "Hold released."
- *   SHO-465  the year's Louisiana sales line shows once it reaches the warning level.
- *   SHO-468  each decision has its own button, restates the order and says what happened.
+ *   SHO-465  the year's Louisiana sales line always shows, below the warning level too.
+ *   SHO-468  each decision has its own button, restates the order and says what happened (a refund names the amount).
  *   SHO-471  "Shop removed" is not offered on one order, and "Nobody's fault" says who keeps what.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -94,15 +94,26 @@ describe("fix queue Q5-108: Admin > Shops orders", () => {
     expect(rpcCall("admin_release_payout_hold")![1]).toEqual({ p_helper_id: "s3" });
   });
 
-  it("SHO-465 the year's Louisiana sales line shows at the warning level and hides below it", async () => {
+  it("SHO-465 the year's Louisiana sales line shows at the warning level and below it", async () => {
     const { unmount } = renderView();
     const line = await screen.findByTestId("admin-shops-facilitator");
-    expect(line.textContent).toBe("Louisiana sales through the app in 2026: $81,500. We watch for $80,000; the marketplace duty starts at $100,000.");
+    expect(line.textContent).toBe("Louisiana sales through Shops + Declutter this year: $81,500 of the $100,000 registration line (warning at $80,000).");
     unmount();
     queue = { ...QUEUE, facilitator: { ...QUEUE.facilitator, ytd_cents: 120_000 } };
     renderView();
-    await screen.findByText(/"Nobody was there"/);
-    expect(screen.queryByTestId("admin-shops-facilitator")).toBeNull();
+    const low = await screen.findByTestId("admin-shops-facilitator");
+    expect(low.textContent).toBe("Louisiana sales through Shops + Declutter this year: $1,200 of the $100,000 registration line (warning at $80,000).");
+  });
+
+  it("SHO-468 the refund toast names the amount the buyer got back", async () => {
+    invoke.mockResolvedValueOnce({ data: { refunded: true, refund_cents: 2271 }, error: null } as never);
+    renderView();
+    fireEvent.click(await screen.findByRole("button", { name: "Refund…" }));
+    const dialog = screen.getByRole("dialog", { name: "Refund this order?" });
+    fireEvent.click(within(dialog).getByLabelText(/Nobody's fault/));
+    fireEvent.change(within(dialog).getByLabelText("Note (required)"), { target: { value: "Shop never showed" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Refund the buyer" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Refunded $22.71 to the buyer. Both sides were told."));
   });
 
   it("SHO-468 each decision names its action, restates the order and says what happened", async () => {

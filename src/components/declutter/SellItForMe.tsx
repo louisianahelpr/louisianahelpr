@@ -138,7 +138,7 @@ function LocalBusinesses() {
   const loading = origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
   const navigate = useNavigate();
   // Q1947: "Request a quote" opens (or makes) the member's one chat with that business, on its shop page, with the
-  // quote line started in the message box (?ask=quote; ShopTalk.tsx QUOTE_DRAFT).
+  // quote line started in the message box (?ask=quote; ShopTalk.tsx quoteDraft, msg.shop.quoteDraft).
   const ask = useMutation({
     mutationFn: (shopId: string) => openShopTalk(shopId),
     onSuccess: (talkId, shopId) => navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`),

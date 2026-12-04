@@ -218,7 +218,7 @@ describe("Sell it for me: B, ask a local business", () => {
     expect(first.queryByText("Coming soon")).toBeNull();
     talk.opened = [];
     fireEvent.click(ask);
-    // The member's one chat with THAT shop, opened over its page with the quote line started (ShopTalk QUOTE_DRAFT).
+    // The member's one chat with THAT shop, opened over its page with the quote line started (ShopTalk quoteDraft).
     expect(await screen.findByTestId("where")).toHaveTextContent("/shops/s1?talk=00000000-0000-4000-8000-0000000000aa&ask=quote");
     expect(talk.opened).toEqual(["s1"]);
   });

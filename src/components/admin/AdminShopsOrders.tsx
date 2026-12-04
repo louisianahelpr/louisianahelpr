@@ -161,13 +161,14 @@ async function fetchQueue(): Promise<Queue> {
   };
 }
 
-async function runAction(a: Action, note: string, reason: AdminRefundReason | null): Promise<void> {
+/** Runs one decision. A refund answers the cents sent back to the buyer (SHO-468); anything else answers 0. */
+async function runAction(a: Action, note: string, reason: AdminRefundReason | null): Promise<number> {
   if (a.kind === "pay") {
     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_pay_shop"), rpcErrorMessage("shops_admin_pay_shop", error));
   } else if (a.kind === "refund") {
     if (!reason) throw new Error("invalid_reason");
-    await adminRefundOrder(a.orderId, reason, note);
+    return await adminRefundOrder(a.orderId, reason, note);
   } else if (a.kind === "remove_strike") {
     const { error } = await supabase.rpc("shops_admin_remove_strike", { p_strike_id: a.strikeId, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_remove_strike"), rpcErrorMessage("shops_admin_remove_strike", error));
@@ -175,6 +176,7 @@ async function runAction(a: Action, note: string, reason: AdminRefundReason | nu
     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: a.side, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_give_strike"), rpcErrorMessage("shops_admin_give_strike", error));
   }
+  return 0;
 }
 
 const TITLES: Record<Action["kind"], string> = {
@@ -201,6 +203,11 @@ const DONE: Record<Action["kind"], string> = {
   give_strike: "Strike given. They were told.",
   hold: "Payouts held.",
 };
+
+/** SHO-468: the toast after a decision; a refund names the amount the buyer got back. */
+function doneMessage(kind: Action["kind"], refundCents: number): string {
+  return kind === "refund" && refundCents > 0 ? `Refunded ${formatCents(refundCents)} to the buyer. Both sides were told.` : DONE[kind];
+}
 
 function actionDescription(a: Action | null): string {
   if (!a) return "";
@@ -300,15 +307,15 @@ export default function AdminShopsOrders() {
   const queue = useQuery({ queryKey: ["admin-shops-queue"], queryFn: fetchQueue, meta: { persist: false } });
   const open = (a: Action) => { setNote(""); setReason(null); setAction(a); };
   const act = useMutation({
-    mutationFn: async () => {
-      if (!action) return;
+    mutationFn: async (): Promise<number> => {
+      if (!action) return 0;
       if (action.kind === "hold") {
         if (!(await holds.addHold(action.sellerId, note.trim()))) throw Object.assign(new Error("hold_failed"), { toasted: true });
-        return;
+        return 0;
       }
-      await runAction(action, note.trim(), reason);
+      return runAction(action, note.trim(), reason);
     },
-    onSuccess: () => { toast.success(action ? DONE[action.kind] : "Saved."); setAction(null); },
+    onSuccess: (refundCents) => { toast.success(action ? doneMessage(action.kind, refundCents) : "Saved."); setAction(null); },
     onError: (err) => {
       // usePayoutHolds already said why a hold failed.
       if (!(err as { toasted?: boolean }).toasted) toast.error(shopsErrorMessage(err));
@@ -346,23 +353,26 @@ export default function AdminShopsOrders() {
       The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
     </p>
   );
+  // Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). One element for
+  // both returns below.
+  const paperwork = <ShopsPaperworkCard />;
   // SHO-462: with no queue read, the four queue cards would read as "all clear". Show only the notice and the
   // Paperwork card (it has its own not-deployed check).
   if (q.notDeployed) {
     return (
       <AdminViewShell>
         {notDeployedNotice}
-        <ShopsPaperworkCard />
+        {paperwork}
       </AdminViewShell>
     );
   }
   const fac = q.facilitator;
   return (
     <AdminViewShell>
-      {/* SHO-465: the year's Louisiana sales total, once it reaches the warning level. */}
-      {fac && fac.ytd_cents >= fac.warn_cents && (
+      {/* SHO-465: the year's Louisiana sales total, always, not only after the one-time warning notice. */}
+      {fac && (
         <p role="status" className="rounded-xl border border-border p-3 text-sm" data-testid="admin-shops-facilitator">
-          Louisiana sales through the app in {fac.year}: {dollars(fac.ytd_cents)}. We watch for {dollars(fac.warn_cents)}; the marketplace duty starts at {dollars(fac.duty_cents)}.
+          Louisiana sales through Shops + Declutter this year: {dollars(fac.ytd_cents)} of the {dollars(fac.duty_cents)} registration line (warning at {dollars(fac.warn_cents)}).
         </p>
       )}
       {/* SHO-459: one line saying what this screen is for, under its title. */}
@@ -399,8 +409,8 @@ export default function AdminShopsOrders() {
       {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
       <ShopItemsReviewCard />
 
-      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
-      <ShopsPaperworkCard />
+      {/* Q1952: the paperwork card. */}
+      {paperwork}
 
       <AdminCard title="Payouts that need you" subtitle="On hold, held for review, or failed 3 times or more.">
         {needsYou.length === 0 ? <p className="text-sm text-muted-foreground">Nothing needs you.</p> : (

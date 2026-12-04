@@ -33,7 +33,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * Q1947: Declutter's "Sell it for me" sheet opens a business's chat with ?ask=quote, and the message box starts with
  * this line for the member to finish and send (nothing is sent for them). SHO-413: in the member's language.
  */
-export const QUOTE_DRAFT = "I'd like a quote to help sell my items: ";
 export const quoteDraft = () => tr("msg.shop.quoteDraft");
 
 function useTalkParam() {

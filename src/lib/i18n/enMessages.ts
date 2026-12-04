@@ -258,6 +258,17 @@ export const enMessages = {
   "msg.offJob.browse": "Browse jobs",
   "msg.recipientRestricted": "Only the person who posted this job can start chats with applicants. You can still read everything here.",
   "msg.ot.new": "New",
+  // Fix queue 1203 Q5-105 (SHO-406 / SHO-407 / SHO-408 / SHO-413): shop chats.
+  "msg.shop.shopLast": "The shop wrote last",
+  "msg.shop.yourShop": "Your shop",
+  "msg.shop.youAnswered": "You answered",
+  "msg.shop.waitingOnYou": "Waiting on your answer",
+  "msg.shop.unread": "Unread",
+  "msg.shop.loadingTitle": "Chat",
+  "msg.shop.thisShopper": "Message this shopper",
+  "msg.shop.emptyShopSide": "No messages yet. You can let them know when their order is ready or answer a pickup question.",
+  "msg.shop.quoteDraft": "I'd like a quote to help sell my items: ",
+  "msg.shop.quoteSent": "Sent. {shop} answers here, and we'll let you know.",
 } as const;
 
 addEnglish(enMessages);

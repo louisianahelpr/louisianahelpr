@@ -207,4 +207,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.tip.notOpen": "Las propinas para {name} aún no están abiertas",
   "mny.tip.waitsOnId": "Las propinas se abren cuando {name} termine su verificación de identidad. El botón de Propina vuelve aquí cuando lo haga.",
   "mny.tip.thisHelpr": "este Helpr",
+  "mny.r.weekCaption": "Incluye la proyección de esta semana",
+  "mny.r.monthCaption": "Ponga una meta mensual abajo",
+  "mny.rc.owedFaultJob": "Costo de tarjeta que debe después de una decisión sobre \"{title}\"",
 };

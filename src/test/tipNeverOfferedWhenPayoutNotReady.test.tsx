@@ -11,7 +11,7 @@
  * says why. Unknown (loading, read error) still offers it; create-payment stays
  * the backstop.
  *
- * @mutate src/hooks/useHelprTakesTips.ts |   if (waitsOnId) return `Tips open once ${first \|\| "this Helpr"} finishes their ID check. The Tip button comes back here when they do.`; |   if (waitsOnId) return `${first \|\| "This Helpr"} can receive tips once verified. Nothing was charged.`;
+ * @mutate src/hooks/useHelprTakesTips.ts |     return wordInLang("mny.tip.waitsOnId", `Tips open once ${who} finishes their ID check. The Tip button comes back here when they do.`, { name: who }); |     return `${who} can receive tips once verified. Nothing was charged.`;
  * @mutate src/hooks/useHelprTakesTips.ts |     return row\n      ? { |     return null && row\n      ? {
  * @mutate src/hooks/useHelprTakesTips.ts |   return a.payoutReady && (!idCheckOn \|\| a.idVerified); |   return a.payoutReady;
  * @mutate src/components/TipDialog.tsx |         {takesTips === false ? ( |         {false ? (

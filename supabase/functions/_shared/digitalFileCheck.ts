@@ -105,29 +105,109 @@ export function findZipDirectory(tail: Uint8Array, fileSize: number): ZipDirecto
 /** The ZIP central directory's largest size shop-digital reads (enough for tens of thousands of names). */
 export const ZIP_DIRECTORY_MAX_BYTES = 4 * 1024 * 1024;
 
+/** One central-directory entry: its name (raw bytes and decoded) and where its local header starts. */
+export interface ZipCentralEntry {
+  name: string;
+  nameBytes: Uint8Array;
+  localOffset: number;
+}
+
+const refusedName = (name: string): boolean => {
+  const leaf = name.split(/[/\\]/).pop() ?? "";
+  const m = /\.([A-Za-z0-9]{1,10})$/.exec(leaf);
+  return !!m && EXECUTABLE_EXT.has(m[1].toLowerCase());
+};
+
 /**
- * Reads the central directory's entry names. Returns the first entry that is a program or script (by its extension,
- * or a nested archive name hiding one), "unreadable" when the directory is malformed, or null when all entries are
- * fine.
+ * Reads the central directory's entries. Returns the first entry that is a program or script (by its extension, or a
+ * nested archive name hiding one) as `{ bad }`, "unreadable" when the directory is malformed, or the entries.
  */
-export function zipProgramEntry(cd: Uint8Array, expectedEntries: number): string | null {
+export function zipCentralEntries(cd: Uint8Array, expectedEntries: number): ZipCentralEntry[] | { bad: string } | "unreadable" {
   const dv = new DataView(cd.buffer, cd.byteOffset, cd.byteLength);
   let p = 0;
-  let seen = 0;
+  const out: ZipCentralEntry[] = [];
   const dec = new TextDecoder("utf-8", { fatal: false });
   while (p + 46 <= cd.length) {
     if (dv.getUint32(p, true) !== 0x02014b50) return "unreadable";
     const nameLen = dv.getUint16(p + 28, true);
     const extraLen = dv.getUint16(p + 30, true);
     const commentLen = dv.getUint16(p + 32, true);
+    const localOffset = dv.getUint32(p + 42, true);
     if (p + 46 + nameLen > cd.length) return "unreadable";
-    const name = dec.decode(cd.subarray(p + 46, p + 46 + nameLen));
-    const leaf = name.split(/[/\\]/).pop() ?? "";
-    const m = /\.([A-Za-z0-9]{1,10})$/.exec(leaf);
-    if (m && EXECUTABLE_EXT.has(m[1].toLowerCase())) return name;
-    seen++;
+    const nameBytes = cd.slice(p + 46, p + 46 + nameLen);
+    const name = dec.decode(nameBytes);
+    if (refusedName(name)) return { bad: name };
+    out.push({ name, nameBytes, localOffset });
     p += 46 + nameLen + extraLen + commentLen;
   }
-  if (seen !== expectedEntries) return "unreadable";
+  if (out.length !== expectedEntries) return "unreadable";
+  return out;
+}
+
+/**
+ * Reads the central directory's entry names. Returns the first entry that is a program or script (by its extension,
+ * or a nested archive name hiding one), "unreadable" when the directory is malformed, or null when all entries are
+ * fine.
+ */
+export function zipProgramEntry(cd: Uint8Array, expectedEntries: number): string | null {
+  const r = zipCentralEntries(cd, expectedEntries);
+  if (r === "unreadable") return r;
+  return Array.isArray(r) ? null : r.bad;
+}
+
+/**
+ * SHO-373: one entry's LOCAL header, read at the offset the central directory gives (`header` = its first
+ * 30 + name-length bytes). Many unzip tools name the extracted file from the local header, so a ZIP whose local header
+ * says "setup.exe" while the central directory says "setup.pdf" would pass a check of the directory alone. Returns the
+ * local name when it is a refused type, "unreadable" when the header is missing or its name differs from the central
+ * one, or null when the two agree.
+ */
+export function zipLocalHeaderProblem(header: Uint8Array, entry: ZipCentralEntry): string | null {
+  if (header.length < 30) return "unreadable";
+  const dv = new DataView(header.buffer, header.byteOffset, header.byteLength);
+  if (dv.getUint32(0, true) !== 0x04034b50) return "unreadable";
+  const nameLen = dv.getUint16(26, true);
+  const local = header.subarray(30, 30 + nameLen);
+  const localName = new TextDecoder("utf-8", { fatal: false }).decode(local);
+  if (refusedName(localName)) return localName;
+  if (nameLen !== entry.nameBytes.length || local.length !== nameLen || !local.every((b, i) => b === entry.nameBytes[i])) return "unreadable";
   return null;
+}
+
+/**
+ * SHO-373: checks every entry's local header against its central-directory entry while the archive streams past once
+ * (`chunks`, in order from byte 0), keeping only the header bytes: no second copy of a 100 MB file, one request.
+ * Each header is read as 30 + the CENTRAL name's length bytes, so a local name of another length is a mismatch.
+ * Returns what zipLocalHeaderProblem returns for the first bad entry, "unreadable" when a header lies outside
+ * `before` (the central directory's offset) or the stream ends first, or null when all agree.
+ */
+export async function zipLocalHeadersProblem(
+  entries: readonly ZipCentralEntry[],
+  before: number,
+  chunks: AsyncIterable<Uint8Array>,
+): Promise<string | null> {
+  const spans = entries
+    .map((e) => ({ e, start: e.localOffset, end: e.localOffset + 30 + e.nameBytes.length }))
+    .sort((a, b) => a.start - b.start);
+  if (spans.some((s) => s.end > before)) return "unreadable";
+  const bufs = spans.map((s) => new Uint8Array(s.end - s.start));
+  let first = 0; // spans before this one are complete
+  let pos = 0;
+  for await (const chunk of chunks) {
+    const chunkEnd = pos + chunk.length;
+    for (let i = first; i < spans.length && spans[i].start < chunkEnd; i++) {
+      const s = spans[i];
+      const from = Math.max(s.start, pos);
+      const to = Math.min(s.end, chunkEnd);
+      if (to > from) bufs[i].set(chunk.subarray(from - pos, to - pos), from - s.start);
+    }
+    pos = chunkEnd;
+    while (first < spans.length && spans[first].end <= pos) {
+      const problem = zipLocalHeaderProblem(bufs[first], spans[first].e);
+      if (problem) return problem;
+      first++;
+    }
+    if (first === spans.length) return null;
+  }
+  return first === spans.length ? null : "unreadable";
 }

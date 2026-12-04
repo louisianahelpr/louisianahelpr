@@ -500,6 +500,12 @@ export const enDeclSell = {
   "ddv.stop.pickFirst": "Pick this item up first.",
   "ddv.stop.dropLabel": "Photo at the drop-off address",
   "ddv.stop.leftAtDoor": "Left at the door",
+  "ddv.q415.movedOnce": "You've used your one pickup move. Message {who} to change it.",
+  "ddv.q415.started": "The pickup time has started. Message {who} to change it.",
+  "up.q415.hire": "Hire {name}",
+  "up.q415.invite": "Invite to a job",
+  "up.q415.hireNote": "Post a job and offer it to {name} first. If they pass, it opens to everyone.",
+  "up.q415.inviteNote": "Post a job and offer it to them first. If they pass, it opens to everyone.",
 } as const;
 
 addEnglish(enDeclSell);

@@ -1,8 +1,9 @@
 /**
  * The gift card form's personal note: a real label, the character count and the box (moved unchanged out of
- * GiftCard.tsx, 2026-12-03, to keep that page under the 600-line component threshold). The page passes the label
- * and the occasion's placeholder already in the reader's language.
+ * GiftCard.tsx, 2026-12-03, to keep that page under the 600-line component threshold). The page passes its <label>
+ * and the occasion's placeholder, both already in the reader's language.
  */
+import type { ReactNode } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_NOTE_LENGTH } from "./constants";
 
@@ -14,26 +15,14 @@ export function GiftNoteField({
 }: {
   note: string;
   setNote: (note: string) => void;
-  label: string;
+  /** The page's own <label htmlFor="gift-note">, in the reader's language. */
+  label: ReactNode;
   placeholder: string;
 }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        {/* A real <label>, not an aria-label. The aria-label read
-            "Personal note (optional)" while the visible text read
-            "Personal note — optional": an accessible name that does
-            not contain its own visible label is a WCAG 2.5.3 failure,
-            and voice control ("click Personal note — optional")
-            misses it. Associating the visible text is both correct
-            and one fewer string to keep in sync. */}
-        <label
-          htmlFor="gift-note"
-          className="font-sans text-ds-14 font-semibold"
-          style={{ color: "hsl(var(--ink-deep))" }}
-        >
-          {label}
-        </label>
+        {label}
         <span
           className="font-sans tabular-nums text-ds-11"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}

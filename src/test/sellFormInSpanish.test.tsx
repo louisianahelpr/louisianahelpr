@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const catWords = (k: string) => (CATEGORY_LABEL[k] ? t(`decl.cat.${k}` as MsgKey) : k); | const catWords = (k: string) => CATEGORY_LABEL[k] ?? k;
  * @mutate src/components/declutter/CategoryDrillDown.tsx |   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() |   return s.toLowerCase()
  * @mutate src/components/declutter/SellOneScreen.tsx | >{tr("sf.stillWriting")}</p> | >Still writing your listing. It posts when that's done.</p>
- * @mutate src/components/declutter/sellForm.ts | export const formProblemWords = (code: FormProblemCode): string => tr(`sf.fp.${code}` as MsgKey); | export const formProblemWords = (code: FormProblemCode): string => String(code);
+ * @mutate src/components/declutter/sellForm.ts |   tr(code === "address" && free ? "sf.fp.addressFree" : (`sf.fp.${code}` as MsgKey)); |   String(code);
  * @mutate src/components/declutter/sellForm.ts |   if (code === "price" \|\| code === "floor" \|\| code === "dropPct") return "price"; |   if (code === "price") return "price";
  * @mutate src/components/declutter/sellForm.ts | if (step === 3) return code && problemRow(code) === "price" ? formProblemWords(code) : null; | if (step === 3) return code && /price/i.test(formProblemWords(code)) ? formProblemWords(code) : null;
  * @mutate src/components/declutter/useSellFlowState.ts |   const postStage = postStepOf(postStepAt?.key ?? null); |   const postStage = postStepOf(null);

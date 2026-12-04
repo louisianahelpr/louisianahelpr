@@ -43,6 +43,7 @@ import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
+import { settleScroll } from "./settleScroll";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -244,35 +245,6 @@ const priceSections = (picks: CatalogPick[]): CatalogPick[] => {
     return { ...p, sectionId: id, section: G.priceSection[id as keyof typeof G.priceSection] };
   });
 };
-
-/**
- * Scroll an element into view and keep it there while the rows above it draw (guide audit 1123 I8: each row skips
- * layout off screen, content-visibility, so one scroll on a full page load landed 46px past the $25 to $50 header as
- * the rows above took their real heights). Re-aligns each frame for SETTLE_MS, and stops the moment the reader scrolls.
- */
-const SETTLE_MS = 1500;
-function settleScroll(id: string, block: ScrollLogicalPosition, onFirst?: (el: HTMLElement) => void) {
-  const until = Date.now() + SETTLE_MS;
-  let first = true;
-  let stopped = false;
-  // A reader who touches, scrolls or types is left where they are. (Not a scrollY check: the browser's own scroll
-  // anchoring moves scrollY as the rows above draw, which is exactly the drift this corrects.)
-  const INPUT = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-  const stop = () => { stopped = true; INPUT.forEach((t) => window.removeEventListener(t, stop)); };
-  INPUT.forEach((t) => window.addEventListener(t, stop, { passive: true }));
-  const step = () => {
-    if (stopped) return;
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ block });
-      if (first) onFirst?.(el);
-      first = false;
-    }
-    if (Date.now() < until) requestAnimationFrame(step);
-    else stop();
-  };
-  requestAnimationFrame(step);
-}
 
 /** The budget filter's choices (owner-approved 11-19 9:05 PM): picks whose band is at most this. */
 export const BUDGETS = [25, 50, 100] as const;

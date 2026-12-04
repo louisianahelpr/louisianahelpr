@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1289,
-    "files": 376,
-    "rendering": 1213,
+    "calls": 1293,
+    "files": 378,
+    "rendering": 1217,
     "suppressedByPolicy": 76,
     "byKind": {
-      "confirmConsequential": 34,
-      "errorToast": 14,
+      "confirmConsequential": 35,
+      "errorToast": 15,
       "successToast": 9,
-      "toast": 271,
-      "toast.error": 849,
+      "toast": 272,
+      "toast.error": 850,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 83,
       "toast.warning": 27
     },
     "copyPiecesByForm": {
-      "literal": 429,
+      "literal": 428,
       "template": 95,
-      "dynamic": 824,
+      "dynamic": 831,
       "jsx": 0
     }
   },
@@ -9158,11 +9158,28 @@
     },
     {
       "file": "src/components/declutter/declutterLightActions.ts",
-      "line": 11,
+      "line": 16,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Saved. Find it under Buying, in Saved."
+        "form": "dynamic",
+        "text": "t(\"decl.savedToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -9606,7 +9623,7 @@
     },
     {
       "file": "src/components/declutter/useWatchToggle.ts",
-      "line": 32,
+      "line": 34,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9696,7 +9713,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 153,
+      "line": 164,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9706,7 +9723,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 190,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11176,6 +11193,43 @@
         ]
       },
       "renders": false
+    },
+    {
+      "file": "src/components/profile/EmailChangeWaiting.tsx",
+      "line": 56,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(error, t(\"sec.saveFailed\"))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/EmailChangeWaiting.tsx",
+      "line": 60,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"sec.checkInbox\", { email: waitingFor })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
     },
     {
       "file": "src/components/profile/MonthlyGoalCard.tsx",
@@ -18414,7 +18468,7 @@
     },
     {
       "file": "src/pages/profile/GiftCard.tsx",
-      "line": 227,
+      "line": 231,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -18867,6 +18921,97 @@
       "description": {
         "form": "dynamic",
         "text": "userFacingError(e, \"Try again?\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/profile/giftCards/useResendGiftEmail.ts",
+      "line": 28,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"gc.resent\", \"Email sent again\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "wordInLang(\"gc.resentBody\", \"We sent the claim link to the same address.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/profile/giftCards/useResendGiftEmail.ts",
+      "line": 33,
+      "kind": "errorToast",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"gc.resendFailed\", \"Couldn't send the email\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "userFacingError(e, wordInLang(\"gc.resendFailedBody\", \"Couldn't send it right now. Please try again.\"))"
       },
       "renders": true
     },

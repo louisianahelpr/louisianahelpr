@@ -465,7 +465,18 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               <GiftNoteField
                 note={note}
                 setNote={setNote}
-                label={wordInLang("gc.note", "Personal note — optional")}
+                /* A real <label>, not an aria-label. The aria-label read "Personal note (optional)" while the visible
+                   text read "Personal note — optional": an accessible name that does not contain its own visible label
+                   is a WCAG 2.5.3 failure, and voice control ("click Personal note — optional") misses it. */
+                label={
+                  <label
+                    htmlFor="gift-note"
+                    className="font-sans text-ds-14 font-semibold"
+                    style={{ color: "hsl(var(--ink-deep))" }}
+                  >
+                    {wordInLang("gc.note", "Personal note — optional")}
+                  </label>
+                }
                 placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
               />
               {/* Submit.

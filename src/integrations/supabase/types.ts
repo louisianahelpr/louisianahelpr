@@ -14874,6 +14874,7 @@ export type Database = {
           capture_last_attempt_at: string | null
           capture_last_error: string | null
           captured_at: string | null
+          chargeback_at: string | null
           card_fee_cents: number | null
           close_reason: string | null
           closed_at: string | null
@@ -14940,6 +14941,7 @@ export type Database = {
           capture_last_attempt_at?: string | null
           capture_last_error?: string | null
           captured_at?: string | null
+          chargeback_at?: string | null
           card_fee_cents?: number | null
           close_reason?: string | null
           closed_at?: string | null
@@ -15002,6 +15004,7 @@ export type Database = {
           capture_last_attempt_at?: string | null
           capture_last_error?: string | null
           captured_at?: string | null
+          chargeback_at?: string | null
           card_fee_cents?: number | null
           close_reason?: string | null
           closed_at?: string | null

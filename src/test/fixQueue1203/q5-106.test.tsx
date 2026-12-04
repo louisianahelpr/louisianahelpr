@@ -11,6 +11,9 @@
  * @mutate src/components/shops/ShopReviews.tsx | <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen(true)} data-shop-review-open=""> | <Button type="button" className="w-full sm:w-auto" onClick={() => setOpen(true)} data-shop-review-open="">
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |       {side === "buyer" && r.status === "quoted" && r.reopened && ( |       {false && (
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       ) : orders.isLoading \|\| requests.isLoading \|\| !user ? ( |       ) : orders.isLoading \|\| !user ? (
+ * @mutate src/components/shops/ShopDashboardView.tsx |   const requestsFirstLoad = requests.isLoading && requests.errorUpdateCount === 0; |   const requestsFirstLoad = requests.isLoading;
+ * @mutate src/lib/shops/errors.ts |   review_window_closed: "shb.err.reviewWindowClosed", |   review_window_closed_off: "shb.err.reviewWindowClosed",
+ * @mutate supabase/migrations/20261204085809_shops_chargeback_on_every_order.sql |    WHERE stripe_payment_intent_id = p_payment_intent_id; |    WHERE stripe_payment_intent_id = p_payment_intent_id AND is_digital;
  */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,6 +39,9 @@ import { ShopOrderReview, ShopReviewsCard } from "@/components/shops/ShopReviews
 import ShopCustomRequestsList from "@/components/shops/ShopCustomRequestsList";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+import { shopsErrorMessage, SHOPS_ERROR_COPY, SHOPS_ERROR_KEYS } from "@/lib/shops/errors";
+import { SHOPS_RPC_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const MIG = "supabase/migrations/";
@@ -110,8 +116,40 @@ describe("SHO-428: reviews close after 30 days and during a problem or chargebac
     expect(sql).toContain("'can_review', o.handed_over_at IS NOT NULL AND r.id IS NULL AND public.shop_order_review_window_open(o.id),");
     expect(sql).toContain("o.handed_over_at >= now() - interval '30 days'");
     expect(sql).toMatch(/IF p_order_id IS NULL THEN\s+RETURN false;/);
-    expect(read("src/lib/shops/rpcErrorCopy.ts")).toMatch(/review_window_closed: "Reviews for this order are closed\./);
+    expect(read("src/lib/shops/rpcErrorCopy.ts")).toContain("review_window_closed: SC.review_window_closed,");
+    expect(SHOPS_ERROR_COPY.review_window_closed).toBe(enShopsBrowse["shb.err.reviewWindowClosed"]);
+    expect(SHOPS_RPC_ERROR_COPY.shops_leave_review.review_window_closed).toBe(SHOPS_ERROR_COPY.review_window_closed);
     expect(read("scripts/ci/null-arg-validators.sql")).toContain("('shop_order_review_window_open', 'allow',");
+  });
+
+  it("SHO-428 the refusal reads in Spanish for a Spanish member", async () => {
+    expect(SHOPS_ERROR_KEYS.review_window_closed).toBe("shb.err.reviewWindowClosed");
+    expect(esShopsBrowse["shb.err.reviewWindowClosed"]).toMatch(/^Las reseñas de este pedido están cerradas\./);
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      // The RPC path hands the English line over as userMessage (rpcErrorCopy); the member reads it in Spanish.
+      const err = { message: "review_window_closed", userMessage: SHOPS_RPC_ERROR_COPY.shops_leave_review.review_window_closed };
+      expect(shopsErrorMessage(err)).toBe(esShopsBrowse["shb.err.reviewWindowClosed"]);
+      expect(shopsErrorMessage(new Error("review_window_closed"))).toBe(esShopsBrowse["shb.err.reviewWindowClosed"]);
+    } finally {
+      __resetLangForTests();
+    }
+    expect(shopsErrorMessage(new Error("review_window_closed"))).toBe(enShopsBrowse["shb.err.reviewWindowClosed"]);
+  });
+
+  it("SHO-428 a chargeback is recorded on every Shops order, not only downloads, and closes its reviews", () => {
+    const sql = read(MIG + "20261204085809_shops_chargeback_on_every_order.sql");
+    expect(sql).toContain("ALTER TABLE public.shop_orders ADD COLUMN IF NOT EXISTS chargeback_at timestamptz;");
+    // The new UPDATE matches the payment with no is_digital filter.
+    expect(sql).toMatch(/SET chargeback_at = CASE WHEN p_event = 'won' THEN NULL ELSE COALESCE\(chargeback_at, now\(\)\) END\s+WHERE stripe_payment_intent_id = p_payment_intent_id;/);
+    expect(sql).toContain("AND o.chargeback_at IS NULL");
+    // Both stripe-webhook dispute handlers already call this RPC (opened, then lost / won).
+    const created = read("supabase/functions/stripe-webhook/handlers/chargeDisputeCreated.ts");
+    const closed = read("supabase/functions/stripe-webhook/handlers/chargeDisputeClosed.ts");
+    expect(created).toContain('await shopDigitalDisputeEvent(supabase, disputePiId, "opened", logStep);');
+    expect(closed).toContain("if (digitalEvent) await shopDigitalDisputeEvent(supabase, closedPiId, digitalEvent, logStep);");
+    expect(read("supabase/functions/stripe-webhook/handlers/_shopDigitalDispute.ts")).toContain('supabase.rpc("shop_digital_dispute_event"');
   });
 });
 
@@ -180,7 +218,11 @@ describe("SHO-347: requests never pop in above the orders", () => {
     const mine = read("src/components/shops/ShopMyOrdersView.tsx");
     expect(mine).toContain('useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused })');
     expect(mine).toContain(") : orders.isLoading || requests.isLoading || !user ? (");
-    expect(read("src/components/shops/ShopDashboardView.tsx")).toContain("(orders.isLoading || requests.isLoading || !payoutSettled)");
+    const dash = read("src/components/shops/ShopDashboardView.tsx");
+    expect(dash).toContain("(orders.isLoading || requestsFirstLoad || !payoutSettled)");
+    // Review 12-04: a failed read never holds the page (the list below refetches on mount; waiting again looped).
+    // Behaviour: src/components/shops/shopOrderScreens.test.tsx, whose requests read fails, renders the dashboard.
+    expect(dash).toContain("const requestsFirstLoad = requests.isLoading && requests.errorUpdateCount === 0;");
   });
 });
 

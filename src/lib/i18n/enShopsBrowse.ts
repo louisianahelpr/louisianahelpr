@@ -283,6 +283,7 @@ export const enShopsBrowse = {
   "shb.rev.sentPublicShop": "It counts in the buyer's rating.",
   "shb.rev.sentWaiting": "It shows once they review too, or on {day}.",
   "shb.edit.customHint": "Buyers ask from your shop page, and you answer with a price from your Shop tab.",
+  "shb.err.reviewWindowClosed": "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
 } as const;
 
 addEnglish(enShopsBrowse);

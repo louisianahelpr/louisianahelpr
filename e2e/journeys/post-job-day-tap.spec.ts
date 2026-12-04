@@ -6,7 +6,7 @@ import { clearJobPostDraft } from "./jobPostDraft";
 
 /**
  * Journey — on a phone, a TAP on Post a job's date and time controls takes,
- * and the floating "Review, then pay" bar never hides one.
+ * and the floating "Review your post" bar never hides one.
  *
  * Original (owner, 2026-10-27, iPhone): tapping a day on Post a job's calendar
  * did nothing; the date did not change. Board 45 replaced that calendar with a

@@ -353,7 +353,7 @@ test(authedTitle, async ({ browser, request, journey }) => {
     // The calendar is on screen 4, "When and where?" (FormStep data-form-page="4", hidden until reached): steps d
     // and e stop on screen 2, so the date group was never in the accessibility tree there (e2e-journeys 41585440777's
     // error-context is screen 2, "Tell us about it"). Go on the way a poster does (postJobForm.ts fillJobDetails'
-    // second half; owner 11-20 put When before Budget). Nothing is posted: the leg never presses Review, then pay.
+    // second half; owner 11-20 put When before Budget). Nothing is posted: the leg never presses Review your post.
     await page.getByRole("textbox", { name: "Job Title *" }).fill(fitJobTitle(`${E2E_TITLE_MARKER} kbd`));
     await page.getByRole("textbox", { name: "Description *" }).fill(
       "Automated journey test. Not a real job; created and removed by the test suite. Please ignore.",

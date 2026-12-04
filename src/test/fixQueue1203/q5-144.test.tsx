@@ -11,20 +11,38 @@
  * @mutate src/components/money/MoneyHelp.tsx |       {tooShort && question.trim().length > 0 && ( |       {false && (
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = saleCount > 0 && jobCount === 0; |   const sellerOnly = false;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |         {pendingTotal > 0 && ( |         {true && (
- * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |         {range === "week" && <p data-range-caption="week" | {false && <p data-range-caption="week"
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |         {range === "week" && weekProjectionShown && <p data-range-caption="week" | {range === "week" && <p data-range-caption="week"
+ * @mutate src/components/profile/EarningsForecastCard.tsx |   const shown = enabled && !isError && !isLoading && !!data && weekFigures(data, firstPayoutFee).projectedTotal > 0; |   const shown = enabled;
+ * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx |         {hasExportable && (\n          <DropdownMenuItem onSelect={onExportPdf} | {true && (\n          <DropdownMenuItem onSelect={onExportPdf}
+ * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx |         {hasExportable && (\n          <DropdownMenuItem onSelect={onExportCsv} | {true && (\n          <DropdownMenuItem onSelect={onExportCsv}
+ * @mutate supabase/functions/_shared/payDelayNotice.ts | Your pay is kept for you. Tap to fix your payout account.` | Your pay is kept for you. Profile → Payments shows what's needed.`
  * @mutate src/components/money/FeesOwedLine.tsx |     d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label; |     r.label;
  * @mutate src/components/profile/earningsTab/SpentSection.tsx | to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} | to="/declutter?view=cart"
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { render as rtlRender, screen, fireEvent } from "@testing-library/react";
+import { render as rtlRender, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 const invoke = vi.fn();
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } } }));
+// FTU-0702: the week projection card's jobs read (from().select().eq().in().gte().lte()), answered with `forecastRows`.
+let forecastRows: Record<string, unknown>[] = [];
+const forecastChain = (): Record<string, unknown> => {
+  const chain: Record<string, unknown> = {};
+  for (const m of ["select", "eq", "in", "gte", "lte"]) chain[m] = () => chain;
+  chain.then = (ok: (r: unknown) => unknown) => Promise.resolve({ data: forecastRows, error: null }).then(ok);
+  return chain;
+};
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) }, from: () => forecastChain() },
+}));
+vi.mock("@/hooks/useFirstPayoutFee", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/hooks/useFirstPayoutFee")>();
+  return { ...real, useFirstPayoutFeeDollars: () => 0 };
+});
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn(), hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 let takesTips: boolean | null = null;
@@ -48,6 +66,7 @@ import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSu
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
 import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsToolsMenu";
+import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { WISH } from "@/content/giftWishList";
@@ -55,13 +74,15 @@ import { FeesOwedLine } from "@/components/money/FeesOwedLine";
 import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
 import { useState } from "react";
 import type { EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
+import { payDelayMessage } from "../../../supabase/functions/_shared/payDelayNotice";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 
 const withQuery = (ui: ReactElement) =>
   rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 const presetLabels = () => [...document.querySelectorAll('[role="group"][aria-label="Tip amount"] button')].map((b) => b.textContent);
 
-beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; });
+beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; forecastRows = []; });
 
 describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
@@ -163,6 +184,13 @@ describe("Q5-144", () => {
     expect(payouts).toContain("isn't set up yet. Tap to add your bank so we can send it.`");
     expect(payouts).not.toContain("Add it in Profile → Payments.");
     expect(readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8")).toContain("isn\\'t set up yet. Tap to add your bank so we can send it.'");
+    // The pay-delay notice (payDelayNotice.ts) uses the app's own words too, not the "Profile → Payments" path.
+    const delay = readFileSync("supabase/functions/_shared/payDelayNotice.ts", "utf8");
+    expect(delay).not.toContain("Profile → Payments");
+    expect(payDelayMessage("Mow", "account")).toBe('Your pay for "Mow" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.');
+    expect(noticeInSpanish(payDelayMessage("Mow", "account"))).toBe('Su pago por "Mow" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.');
+    expect(noticeInSpanish(payDelayMessage("Mow", "sending"))).toContain('Su pago por "Mow" se retrasó porque no pudimos enviarlo.');
+    expect(noticeInSpanish("Your pay is delayed")).toBe("Su pago se retrasó");
     // Part 3: the owed line names the job the ruling was on (job title read with the debt), on Money and Receipts.
     expect(src("src/components/money/payoutProblems.ts")).toContain('.select("id, card_fee_remaining_cents, jobs(title)")');
     owedRows = [{ id: "a", kind: "fault", cents: 310, jobTitle: "Move a couch" }, { id: "b", kind: "fault", cents: 90, jobTitle: null }];
@@ -176,24 +204,52 @@ describe("Q5-144", () => {
     expect(esMoneyPages["mny.rc.owedFaultJob"]).toContain('"{title}"');
   });
 
-  it("FTU-0702: Week says it adds this week's projection, Month says to set a goal below, Lifetime and Year say nothing", () => {
-    function Card() {
+  it("FTU-0702: Week points to the projection only when that card draws, Month says to set a goal below, Lifetime and Year say nothing", async () => {
+    function Card({ shown }: { shown: boolean }) {
       const [range, setRange] = useState<EarningsRange>("lifetime");
       return <EarningsSummaryCard loading={false} range={range} onRangeChange={setRange} earnedDollars={40} jobCount={2} saleCount={0}
-        tipsDollars={0} tipCount={0} inProgressCount={0} />;
+        tipsDollars={0} tipCount={0} inProgressCount={0} weekProjectionShown={shown} />;
     }
-    rtlRender(<Card />);
     const caption = () => document.querySelector("[data-range-caption]")?.textContent ?? null;
+    // Nothing booked this week: the projection card draws nothing, so Week says nothing about it.
+    const none = rtlRender(<Card shown={false} />);
+    fireEvent.click(screen.getByRole("radio", { name: "This week" }));
+    expect(caption()).toBeNull();
+    none.unmount();
+    rtlRender(<Card shown />);
     expect(caption()).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "This week" }));
-    expect(caption()).toBe("Includes this week's projection");
+    expect(caption()).toBe("Your projected pay for this week is below.");
+    expect(caption()).not.toMatch(/Includes/);
     fireEvent.click(screen.getByRole("radio", { name: "This month" }));
     expect(caption()).toBe("Set a monthly goal below");
     fireEvent.click(screen.getByRole("radio", { name: /This year/ }));
     expect(caption()).toBeNull();
-    expect(enMoneyPages["mny.r.weekCaption"]).toBe("Includes this week's projection");
-    expect(esMoneyPages["mny.r.weekCaption"]).toBeTruthy();
+    expect(esMoneyPages["mny.r.weekProjectionBelow"]).toBe("Su pago estimado de esta semana está abajo.");
     expect(esMoneyPages["mny.r.monthCaption"]).toBeTruthy();
+    // The projection card says whether it drew: false with nothing this week, true with a job lined up.
+    const seen: boolean[] = [];
+    const onShown = (v: boolean) => { seen.push(v); };
+    const empty = withQuery(<EarningsForecastCard helperId="h1" enabled feeFallbackPercent={10} onShownChange={onShown} />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain(true);
+    empty.unmount();
+    seen.length = 0;
+    forecastRows = [{ budget: 100, helpers_needed: 1, is_group_job: false, platform_fee_amount: null, helper_fee_percent: 10,
+      helper_fee_flat_cents: null, payment_status: "held", urgent_fee: null, status: "accepted" }];
+    const booked = withQuery(<EarningsForecastCard helperId="h2" enabled feeFallbackPercent={10} onShownChange={onShown} />);
+    await waitFor(() => expect(seen[seen.length - 1]).toBe(true));
+    expect(booked.container.textContent).toContain("By Sunday");
+    // Leaving Week unmounts the card: the caption flag goes back to false.
+    booked.unmount();
+    expect(seen[seen.length - 1]).toBe(false);
+    // Off (no profile yet): never drawn.
+    seen.length = 0;
+    withQuery(<EarningsForecastCard helperId="h3" enabled={false} feeFallbackPercent={10} onShownChange={onShown} />);
+    expect(seen).toEqual([false]);
+    expect(src("src/components/profile/EarningsTab.tsx")).toContain("weekProjectionShown={weekProjectionShown}");
+    expect(src("src/components/profile/EarningsTab.tsx")).toContain("onShownChange={setWeekProjectionShown}");
   });
 
   it("FTU-1455: the hired card's Set up payouts is the outline pill, not a second solid primary", () => {
@@ -239,13 +295,37 @@ describe("Q5-144", () => {
   });
 
   it("FTU-0688: the money tools button is a download icon named 'Money tools', its words in both languages", () => {
-    rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} />);
+    rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} hasExportable />);
     const btn = screen.getByRole("button", { name: "Money tools" });
     expect(btn.querySelector(".lucide-download")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Earnings settings" })).toBeNull();
     const menu = src("src/components/profile/earningsTab/EarningsToolsMenu.tsx");
     expect(menu).not.toMatch(/Export for taxes|Export payouts CSV|Print \/ save as PDF|> Payout settings/);
     for (const k of ["mny.tools.label", "mny.tools.taxPdf", "mny.tools.csv", "mny.tools.print", "mny.tools.payout"] as const) expect(esMoneyPages[k]).toBeTruthy();
+  });
+
+  it("FTU-1377: a member with nothing to download sees no download items; the tax note has its own download link", async () => {
+    const open = async () => {
+      await act(async () => { fireEvent.keyDown(screen.getByRole("button", { name: "Money tools" }), { key: "Enter" }); });
+    };
+    const fresh = rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} hasExportable={false} />);
+    await open();
+    expect(screen.getByRole("menuitem", { name: /Payout settings/ })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: /Download for taxes/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Download payouts/ })).toBeNull();
+    fresh.unmount();
+    rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} hasExportable />);
+    await open();
+    expect(screen.getByRole("menuitem", { name: /Download for taxes \(PDF\)/ })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /Download payouts \(CSV\)/ })).toBeTruthy();
+    const tab = src("src/components/profile/EarningsTab.tsx");
+    expect(tab).toContain("const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;");
+    expect(tab).toContain("hasExportable={hasExportable}");
+    // Right under the tax note (after its closing </p>, so the note still ends on Learn more), only with something to download.
+    const afterNote = tab.slice(tab.indexOf("</p>", tab.indexOf('{t("mny.learnMore")}')));
+    expect(afterNote).toMatch(/^<\/p>(?:\s|\{\s*\})*\{hasExportable && \(\s*<button\s+type="button"\s+onClick=\{\(\) => setExportDialogOpen\(true\)\}[^>]*>\s*\{t\("mny\.taxDownload"\)\}/);
+    expect(enMoneyPages["mny.taxDownload"]).toBe("Download for taxes");
+    expect(esMoneyPages["mny.taxDownload"]).toBe("Descargar para impuestos");
   });
 
   it("FTU-0699: Declutter purchase rows and receipts open that order on Buying", () => {

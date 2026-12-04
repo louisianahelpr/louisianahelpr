@@ -17,9 +17,14 @@ interface EarningsToolsMenuProps {
   onExportPdf: () => void;
   onExportCsv: () => void;
   onNavigatePayment: () => void;
+  /**
+   * FTU-1377: the member has something to download (an earned job, a sale payout or a Stripe payout).
+   * A brand-new member with none gets no download items, only Payout settings.
+   */
+  hasExportable: boolean;
 }
 
-export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment }: EarningsToolsMenuProps) {
+export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment, hasExportable }: EarningsToolsMenuProps) {
   /* Audit 12-1 #7: "Payout settings" scrolled while the menu was still closing,
      then Radix put focus back on the gear button and the browser pulled the page
      back up (it moved ~57px; the payout card stayed below the fold). The scroll
@@ -52,12 +57,16 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment 
       >
         <DropdownMenuLabel className="text-ds-11">{t("mny.tools.label")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onExportPdf}>
-          <FileText className="w-4 h-4 mr-2" /> {t("mny.tools.taxPdf")}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onExportCsv}>
-          <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csv")}
-        </DropdownMenuItem>
+        {hasExportable && (
+          <DropdownMenuItem onSelect={onExportPdf} data-tools-export="pdf">
+            <FileText className="w-4 h-4 mr-2" /> {t("mny.tools.taxPdf")}
+          </DropdownMenuItem>
+        )}
+        {hasExportable && (
+          <DropdownMenuItem onSelect={onExportCsv} data-tools-export="csv">
+            <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csv")}
+          </DropdownMenuItem>
+        )}
         {/* Lightweight "save as PDF" path — opens the browser print dialog.
             ONLY WHERE A PRINT DIALOG EXISTS. The comment that used to sit here
             claimed this was "useful on iOS, where Safari can save the print

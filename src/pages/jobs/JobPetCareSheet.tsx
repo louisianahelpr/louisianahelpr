@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PawPrint, Stethoscope, Utensils, Phone, AlertTriangle, Pill } from "lucide-react";
 
@@ -5,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import "@/lib/i18n/enJobLines";
+import { t } from "@/lib/i18n/language";
 
 /**
  * The care sheet for the pets on a job — the END of the flow PetPicker starts.
@@ -48,7 +51,7 @@ const Line = ({
 }: {
   icon: typeof PawPrint;
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: "warn";
 }) => (
   <div className="flex items-start gap-2">
@@ -63,6 +66,33 @@ const Line = ({
     </p>
   </div>
 );
+
+/**
+ * FTU-0511: a phone number the poster typed (vet, emergency contact) is a tap-to-call link, so a sitter with a sick
+ * animal does not have to copy digits. The first run of 7+ digits in the text is the number; the words around it
+ * (a name, "after 5 PM") stay as plain text. No number found: the text as typed.
+ */
+const PHONE_RUN = /\+?\(?\d[\d\s().-]{5,}\d/;
+function withCallLink(text: string): ReactNode {
+  const m = PHONE_RUN.exec(text);
+  const dial = m ? m[0].replace(/[^\d+]/g, "") : "";
+  if (!m || dial.replace(/\D/g, "").length < 7) return text;
+  return (
+    <>
+      {text.slice(0, m.index)}
+      <a
+        href={`tel:${dial}`}
+        className="underline underline-offset-2 font-semibold"
+        style={{ color: "hsl(var(--petcare-ink))" }}
+        aria-label={t("jl.petCall", { phone: m[0] })}
+        data-pet-call=""
+      >
+        {m[0]}
+      </a>
+      {text.slice(m.index + m[0].length)}
+    </>
+  );
+}
 
 export function JobPetCareSheet({ jobId }: { jobId: string }) {
   const { data: pets, isError, error } = useQuery({
@@ -97,14 +127,14 @@ export function JobPetCareSheet({ jobId }: { jobId: string }) {
       >
         <PawPrint className="w-3 h-3" />
         {/* JOB-258: "Your charge" read like a card charge in a money app. */}
-        {pets.length === 1 ? "The pet" : `The pets · ${pets.length}`}
+        {pets.length === 1 ? t("jl.petOne") : t("jl.petMany", { n: pets.length })}
       </p>
 
       {pets.map((p) => {
         const meta = [
           p.breed,
           p.species,
-          p.age_years != null ? `${p.age_years} ${p.age_years === 1 ? "yr" : "yrs"}` : null,
+          p.age_years != null ? t(p.age_years === 1 ? "jl.petAgeOne" : "jl.petAgeMany", { n: p.age_years }) : null,
           p.weight_lbs != null ? `${p.weight_lbs} lb` : null,
         ]
           .filter(Boolean)
@@ -145,18 +175,24 @@ export function JobPetCareSheet({ jobId }: { jobId: string }) {
               {/* MEDICAL FIRST. The order here is the order somebody standing in
                   a stranger's kitchen needs it: what could go wrong, what it
                   eats, how it behaves, then who to call. */}
-              {p.medical_notes && <Line icon={Pill} label="Medical" value={p.medical_notes} tone="warn" />}
-              {p.feeding_schedule && <Line icon={Utensils} label="Feeding" value={p.feeding_schedule} />}
-              {p.behavioral_notes && <Line icon={AlertTriangle} label="Behavior" value={p.behavioral_notes} />}
+              {p.medical_notes && <Line icon={Pill} label={t("jl.petMedical")} value={p.medical_notes} tone="warn" />}
+              {p.feeding_schedule && <Line icon={Utensils} label={t("jl.petFeeding")} value={p.feeding_schedule} />}
+              {p.behavioral_notes && <Line icon={AlertTriangle} label={t("jl.petBehavior")} value={p.behavioral_notes} />}
               {(p.vet_name || p.vet_phone) && (
                 <Line
                   icon={Stethoscope}
-                  label="Vet"
-                  value={[p.vet_name, p.vet_phone].filter(Boolean).join(" · ")}
+                  label={t("jl.petVet")}
+                  value={
+                    <>
+                      {p.vet_name}
+                      {p.vet_name && p.vet_phone ? " · " : null}
+                      {p.vet_phone ? withCallLink(p.vet_phone) : null}
+                    </>
+                  }
                 />
               )}
               {p.emergency_contact && (
-                <Line icon={Phone} label="Emergency" value={p.emergency_contact} />
+                <Line icon={Phone} label={t("jl.petEmergency")} value={withCallLink(p.emergency_contact)} />
               )}
             </div>
           </div>

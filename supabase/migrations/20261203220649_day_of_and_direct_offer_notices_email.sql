@@ -20,6 +20,13 @@
 -- 20261203183925 (JOB-371, review-nag-cron's two reminders; it restated 20261110205345), adding only the branches
 -- marked CHANGED 20261203220649. The trigger and email_jobs_notice are unchanged.
 --
+-- TRAIN NOTE (review 12-03): packet Q4-03 (fq/Q4-03-1203, 20261203183925_review_nag_emails_by_trigger.sql) also
+-- restates this function, adding two 'review' lines for review-nag-cron. This file's timestamp is later, so if both
+-- land it wins and would drop them. Whichever lands second carries the other's lines word for word (Q4-03's 'review'
+-- WHEN line into this file, or this file's CHANGED lines into a newer Q4-03 restatement) and adds them to the PGlite
+-- "unchanged" checks. Not copied here ahead of time: without Q4-03's cron change the cron still sends its own email,
+-- so the trigger would send a second one.
+--
 -- Replay-safe: CREATE OR REPLACE only; grants restated as live. Proof: src/test/pglite/dayOfAndDirectOfferNoticesEmail.pglite.mjs
 -- (3x, red with NEW_MIGRATION=skip). Guard: src/test/fixQueue1203/q1-13.test.tsx.
 

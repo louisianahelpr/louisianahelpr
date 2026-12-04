@@ -54,6 +54,7 @@ import { OrderGetHelpNow } from "@/components/jobs/GetHelpNow";
 import { payoutLine } from "./declutterPayoutWords";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { ManagerSaleShareGate } from "./ManagerSaleShareGate";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
@@ -121,6 +122,8 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   // Owner 2026-11-20: no setup fee comes out of a Declutter payout, so the card's "You get" is the row's own amount.
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupPaused();
+  // DEC-287: Stripe still checking the seller's bank: the payout line says so instead of "set up payouts".
+  const payoutChecking = usePayoutChecking(!payoutReady);
   // Audit 1b D2-2: an open problem shows on both cards and hides booking and a second report.
   const { problems, settled: problemsSettled, answered: problemsAnswered } = useOpenProblemsRead(ids);
   // BUY-30: the order a notice opened shows whatever the chip.
@@ -167,6 +170,7 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
           holdUnknown={!problemsSettled}
           payoutReady={payoutReady}
           setupPaused={setupPaused}
+          payoutChecking={payoutChecking}
           problem={problems.get(o.orderId) ?? null}
           linked={o.orderId === linked}
         />
@@ -176,7 +180,7 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   );
 }
 
-function OrderCard({ order, userId, booking, payout, holdUnknown = false, payoutReady = true, setupPaused = true, view, problem, linked }: { order: PaidOrder; userId: string; booking: MyBooking | null; payout: MyPayout | null; holdUnknown?: boolean; payoutReady?: boolean; setupPaused?: boolean; view?: BuyerOrderView; problem: OpenProblem | null; linked: boolean }) {
+function OrderCard({ order, userId, booking, payout, holdUnknown = false, payoutReady = true, setupPaused = true, payoutChecking = false, view, problem, linked }: { order: PaidOrder; userId: string; booking: MyBooking | null; payout: MyPayout | null; holdUnknown?: boolean; payoutReady?: boolean; setupPaused?: boolean; payoutChecking?: boolean; view?: BuyerOrderView; problem: OpenProblem | null; linked: boolean }) {
   useLanguage();
   const title = order.lines.map((l) => l.item_title).join(", ");
   const items = order.lines.reduce((sum, l) => sum + l.price_cents, 0);
@@ -279,7 +283,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* An unsent payout's day waits on every hold read: the open problems and the refund request
               (declutter_payouts_due holds on an open problem or a running request; a declined one moves the day). */}
           {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-sm"><PayoutLineText line={payoutLine(payout, !!problem, {
-            handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused,
+            handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused, payoutChecking,
             declinedAt: refundStatus === "declined" ? refund.data?.request?.declined_at ?? null : null,
             refundAgreed: refundStatus === "agreed" ? refund.data?.request?.refund_status ?? "unknown" : null, saleDecided, })} />
             {/* DEC-274: after the last try "Check your payouts" fixes nothing (the words already say Support). */}

@@ -43,6 +43,8 @@ export interface PayoutLineContext {
    * the line never tells the seller to set up payouts; it says the payout waits for the account. Absent counts as paused.
    */
   setupPaused?: boolean;
+  /** DEC-287: the seller finished Stripe and Stripe is checking the bank (usePayoutChecking): nothing for them to do. */
+  payoutChecking?: boolean;
   /** A refund request the seller declined: declutter_sale_final waits for the later of handover + 24 h and declined_at + 24 h. */
   declinedAt?: string | null;
   /**
@@ -84,6 +86,7 @@ export function payoutLine(payout: MyPayout, problemOpen: boolean, ctx: PayoutLi
   if (problemOpen && payout.status === "pending") return `${gets}. ${t("dpo.heldProblem")}`;
   if (payout.status !== "pending" || (payout.attempts ?? 0) >= PAYOUT_TRIES) return `${gets}. ${payoutStatusWords(payout)}`;
   if (ctx.refundOpen) return `${gets}. ${t("dpo.waitsRefund")}`;
+  if (ctx.payoutReady === false && ctx.payoutChecking) return t("dpo.onceChecked", { gets });
   if (ctx.payoutReady === false) return t(ctx.setupPaused === false ? "dpo.onceSetup" : "dpo.onceReady", { gets });
   // declutter_payouts_due holds while the part refund is pending, failed or held for review (20261111211749; unknown:
   // not promised); succeeded and settled_by_hand do not hold it, so it goes in the next run.

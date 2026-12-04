@@ -196,4 +196,5 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.finishSetup": "Terminar la configuración de pagos",
   "mny.ps.fixBank": "Arregle su banco en Stripe",
   "mny.ins.sales": "Ventas de Declutter",
+  "mny.saleChecking": "Sale en cuanto Stripe termine de revisar su banco.",
 };

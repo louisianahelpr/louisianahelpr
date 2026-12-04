@@ -2,10 +2,10 @@
 import type { enDeclPayout } from "./enDeclPayout";
 
 export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
-  "dpo.promptTitle": "Configure los pagos para recibir sus {amount}.",
+  "dpo.promptTitle": "Agregue su banco para recibir sus {amount}.",
   "dpo.setUp": "Configurar pagos",
   "dpo.youSold": "Vendió {items}.",
-  "dpo.heldSafely": "El dinero queda guardado de forma segura hasta que configure los pagos; es un paso corto.",
+  "dpo.heldSafely": "Guardamos el dinero de forma segura hasta que agregue su banco con Stripe. Toma unos 5 minutos.",
   "dpo.two": "{a} y {b}",
   "dpo.three": "{a}, {b} y {c}",
   "dpo.more": "{a}, {b} y {n} más",
@@ -42,4 +42,12 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.hiredDelivery.body": "Es suya. Stripe agrega su banco en un paso corto, unos minutos, una sola vez. Su pago por esta entrega queda guardado de forma segura hasta entonces.",
   "dpo.hiredDelivery.pausedTitle": "Entrega reservada.",
   "dpo.hiredDelivery.pausedBody": "Es suya. Su pago por esta entrega queda guardado de forma segura hasta que su cuenta de pagos esté lista.",
+  "dpo.soldTitle": "Vendió {items}. Agregue su banco para recibir sus {amount}.",
+  "dpo.whatSetupAsks": "Guardamos el dinero de forma segura hasta entonces. Stripe, nuestro socio de pagos, le pide su nombre, fecha de nacimiento, dirección, los últimos 4 dígitos de su número de Seguro Social y su banco. Toma unos 5 minutos. Le enviamos su dinero 24 horas después de la entrega.",
+  "dpo.addBank": "Agregar mi banco con Stripe",
+  "dpo.opening": "Abriendo Stripe…",
+  "dpo.onceChecked": "{gets} en cuanto Stripe termine de revisar su banco.",
+  "dpo.checkingTitle": "Stripe está revisando su banco",
+  "dpo.checkingBody": "Vendió {items}. Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
+  "dpo.checkingBodyNoItems": "Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
 };

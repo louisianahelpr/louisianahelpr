@@ -172,7 +172,7 @@ describe("the tiles (boards 7, 11)", () => {
       show({ coming: c, held: null });
       return screen.getByRole("button", { name: /Coming to you/ }).textContent ?? "";
     };
-    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Add your payout account to get it");
+    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Kept for you until you add a payout account");
     expect(at(coming({ overdue: true, at: null }))).toContain("Approved, not sent yet");
     expect(at(coming({ overdue: true }))).not.toMatch(/Reaches/);
     expect(at(coming({ severalDates: true }))).toMatch(/First reaches your wallet Fri, Oct 23/);

@@ -15,10 +15,14 @@ import "@/lib/i18n/enMoneyPages";
  * $40.00 · Paid Oct 29" (or "Not sent yet" / "Didn't go through"). Newest first, every payout (the sold cards keep
  * about 30 days). Nothing when the member has sold nothing.
  */
-export function DeclutterSalesEarned({ rows, failed, onRetry }: { rows: SalePayout[]; failed: boolean; onRetry: () => void }) {
+export function DeclutterSalesEarned({ rows, failed, onRetry, payoutChecking = false }: { rows: SalePayout[]; failed: boolean; onRetry: () => void;
+  /** DEC-287: Stripe is checking the bank the seller just added (usePayoutChecking, read by EarningsTab). */
+  payoutChecking?: boolean }) {
   const { profile } = useCurrentUser();
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupBlock() === "paused";
+  // DEC-287: Stripe is checking the bank the seller just added: say so, with no "Set up payouts" link.
+  const checking = !payoutReady && payoutChecking;
   const { t } = useLanguage();
   if (failed) return <ErrorState variant="inline" title={t("mny.salesFailed")} onRetry={onRetry} />;
   if (rows.length === 0) return null;
@@ -48,8 +52,8 @@ export function DeclutterSalesEarned({ rows, failed, onRetry }: { rows: SalePayo
                 payout setup is paused for everyone. */}
             {(r.status === "failed" || (r.status === "pending" && !payoutReady)) && (
               <span className="text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.9)" }} data-sale-payout-why={r.status}>
-                {r.status === "failed" ? payoutStatusWords(r) : t("mny.saleWaits")}
-                {!setupPaused && <>{" "}<Link to="/profile?tab=payment" className="font-semibold underline underline-offset-2" data-sale-payout-setup="">
+                {r.status === "failed" ? payoutStatusWords(r) : checking ? t("mny.saleChecking") : t("mny.saleWaits")}
+                {!setupPaused && !(checking && r.status === "pending") && <>{" "}<Link to="/profile?tab=payment" className="font-semibold underline underline-offset-2" data-sale-payout-setup="">
                   {r.status === "failed" ? t("mny.checkPayouts") : t("mny.setUpPayouts")}
                 </Link></>}
               </span>

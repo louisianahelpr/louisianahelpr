@@ -1,0 +1,180 @@
+/**
+ * Fix queue 12-03, packet Q4-31 (Declutter: seller payouts and fees). One test per finding, each named by its id.
+ * The SQL fixes (DEC-471, DEC-294, DEC-290) run on a real database in
+ * src/test/pglite/payoutNoticesSayWhatHappened.pglite.mjs (applied 3x; NEW_MIGRATION=skip RED); here the EFFECTIVE
+ * (newest) definitions are checked to say the same, and the screens are mounted.
+ *
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (h.isError) return <ErrorState variant="inline" title={t("dho.statusErr")} body={declutterErrorMessage(h.error)} onRetry={() => void h.refetch()} />; |   if (h.isError) return null;
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     hasRow.add(p.order_id); |
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx | && (p.attempts ?? 0) < PAYOUT_TRIES; | ;
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (checking) { |   if (false) {
+ * @mutate src/components/declutter/declutterPayoutWords.ts |   if (ctx.payoutReady === false && ctx.payoutChecking) return t("dpo.onceChecked", { gets }); |
+ * @mutate src/hooks/usePayoutChecking.ts | && (s.requirements?.length ?? 0) === 0; | ;
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactNode } from "react";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+
+const st = vi.hoisted(() => ({
+  handoverFails: false, cart: [] as unknown[], payouts: [] as unknown[], checking: false, start: vi.fn(async () => {}),
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => true }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" } }) }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<Record<string, unknown>>()), usePayoutChecking: () => st.checking }));
+vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: st.start, loading: false, setupPaused: false }) }));
+vi.mock("@/components/payouts/PayoutSetupPausedNotice", () => ({ PayoutSetupPausedNotice: () => <p>paused</p> }));
+vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => st.cart }));
+vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => st.payouts, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  fetchMyHandover: async () => { if (st.handoverFails) throw new Error("network down"); return null; },
+}));
+vi.mock("@/lib/declutter/orderPickupTimes", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchOrderPickupTimes: async () => [] }));
+vi.mock("@/components/declutter/useOrderOtherPerson", () => ({ useOrderOtherPerson: () => ({ first: null }) }));
+vi.mock("@/components/declutter/useMyPaidCents", () => ({ useMyPaidCents: () => null }));
+
+import { PickupStatus, SellerDeliveryMoney } from "@/components/declutter/DeclutterPorchHandover";
+import { SellerPayoutPrompt, declutterMoneyWaiting } from "@/components/declutter/SellerPayoutPrompt";
+import { payoutLine } from "@/components/declutter/declutterPayoutWords";
+import { payoutCheckingOf } from "@/hooks/usePayoutChecking";
+import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
+import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enMoneyTiles } from "@/lib/i18n/enMoneyTiles";
+import type { MyPayout } from "@/lib/declutter/payoutReads";
+
+const ROOT = resolve(__dirname, "../../..");
+const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+const flat = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
+const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
+
+function wrap(ui: ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+}
+
+const SOLD = {
+  line_id: "l1", item_id: "i1", item_title: "Oak chair", my_side: "seller", seller_id: "u1", price_cents: 4000, status: "paid",
+  checkout_by: "2026-10-28", order_id: "o1", order_status: "paid", handover: "porch", premium_cents: null, total_cents: null, porch_ok: true,
+};
+const PAYOUT = { order_id: "o9", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0, title: "Blue mug" };
+
+beforeEach(() => {
+  st.handoverFails = false;
+  st.cart = [];
+  st.payouts = [];
+  st.checking = false;
+  st.start.mockClear();
+});
+
+describe("fix queue 12-03 Q4-31", () => {
+  it("DEC-184: a failed handover read says so with a retry, instead of dropping the tracker, Next line and money note", async () => {
+    st.handoverFails = true;
+    wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
+    expect(await screen.findByText("We couldn't load where this order stands.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(esDeclSell["dho.statusErr"]).toBeTruthy();
+  });
+
+  it("FTU-0976: the Helpr-delivery money note and the picked-up line give the real payout time", () => {
+    wrap(<SellerDeliveryMoney itemsCents={4000} />);
+    const note = document.querySelector("[data-money-note]")?.textContent ?? "";
+    expect(note).toBe("You get $40 24 hours after the buyer taps I got it (about 48 hours after the drop-off if they don't).");
+    const views = src("src/components/declutter/DeclutterDeliveryViews.tsx");
+    expect(views).not.toContain("You're paid when the buyer has it.");
+    // The picked-up line (train DEC-212) says the same rule through ddv.q4.ruleDelivery.
+    expect((views.match(/rule: tl\("ddv\.q4\.ruleDelivery"\)/g) ?? []).length).toBe(2);
+    expect(enDeclSell["ddv.q4.ruleDelivery"]).toContain("24 hours after the buyer taps \"I got it\"");
+    expect(enDeclSell["ddv.q4.ruleDelivery"]).toContain("about 48 hours after the drop-off");
+  });
+
+  it("DEC-275: a payout still owed counts even after its cart line left the 30-day cart; a given-up one does not", () => {
+    const owed = declutterMoneyWaiting([] as never, [PAYOUT] as never);
+    expect(owed).toEqual({ cents: 4000, titles: ["Blue mug"] });
+    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, attempts: 12 }] as never).cents).toBe(0);
+    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, status: "held_for_review" }] as never).cents).toBe(0);
+    // A cart line with no payout row yet still counts its price; one with a row counts the row once.
+    expect(declutterMoneyWaiting([SOLD] as never, [PAYOUT] as never)).toEqual({ cents: 8000, titles: ["Blue mug", "Oak chair"] });
+    expect(declutterMoneyWaiting([SOLD] as never, [{ ...PAYOUT, order_id: "o1", amount_cents: 3800 }] as never)).toEqual({ cents: 3800, titles: ["Oak chair"] });
+    // The prompt reads every payout row (Money > Earned's all-time read), not the cart's payouts.
+    expect(src("src/components/declutter/SellerPayoutPrompt.tsx")).toContain("queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId)");
+  });
+
+  it("DEC-288 FTU-0871 FTU-1252: the first-sale prompt says what setup asks, is calm, opens Stripe in one tap; no 'in Settings'", async () => {
+    st.cart = [SOLD];
+    wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("You sold Oak chair. Add your bank to get your $40.")).toBeInTheDocument();
+    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\./)).toBeInTheDocument();
+    const notice = document.querySelector("[data-notice]")!;
+    expect(notice.getAttribute("data-notice")).toBe("info");
+    expect(notice.getAttribute("role")).toBe("status");
+    fireEvent.click(screen.getByRole("button", { name: "Add my bank with Stripe" }));
+    expect(st.start).toHaveBeenCalledTimes(1);
+    const words = [...Object.values(enDeclPayout), ...Object.values(esDeclPayout), enDeclSell["dsl.getOnceSetup"], esDeclSell["dsl.getOnceSetup"]].join(" | ");
+    expect(words).not.toMatch(/one short step|paso corto|in Settings|en Ajustes/);
+  });
+
+  it("DEC-287: while Stripe checks a bank the seller just added, nothing tells them to set up payouts again", async () => {
+    const cases: [Parameters<typeof payoutCheckingOf>[0], boolean][] = [
+      [{ connected: true, details_submitted: true, payouts_enabled: false, requirements: [] }, true],
+      [{ connected: true, details_submitted: true, payouts_enabled: false, requirements: ["external_account"] }, false],
+      [{ connected: true, details_submitted: false, payouts_enabled: false, requirements: [] }, false],
+      [{ connected: true, details_submitted: true, payouts_enabled: true, requirements: [] }, false],
+      [null, false],
+    ];
+    for (const [s, want] of cases) expect(payoutCheckingOf(s), JSON.stringify(s)).toBe(want);
+    const row = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0 } as MyPayout;
+    expect(payoutLine(row, false, { payoutReady: false, setupPaused: false, payoutChecking: true })).toBe("You get $40 as soon as Stripe finishes checking your bank.");
+    expect(payoutLine(row, false, { payoutReady: false, setupPaused: false })).toBe("You get $40 once you set up payouts.");
+    st.checking = true;
+    st.cart = [SOLD];
+    wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("Stripe is checking your bank")).toBeInTheDocument();
+    expect(screen.getByText("You sold Oak chair. Your $40 goes out as soon as Stripe finishes. Nothing to do.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(src("src/components/declutter/DeclutterPorchHandover.tsx")).toContain('if (!payoutReady && payoutChecking) return <>{strongAmount(t("dsl.getOnceChecked"');
+    expect(src("src/components/profile/earningsTab/DeclutterSalesEarned.tsx")).toContain('checking ? t("mny.saleChecking")');
+    expect(src("src/components/profile/EarningsTab.tsx")).toContain("payoutChecking={salesPayoutChecking}");
+  });
+
+  it("DEC-471: a shop delivery's chat notice goes to the buyer and the shop as shops_messages", () => {
+    const f = flat("helpr_task_send_message");
+    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
+    expect(f).toContain("CASE WHEN t.source_kind = 'shop_delivery' AND v_to IS DISTINCT FROM t.helpr_id THEN 'shops_messages' ELSE 'declutter_sales' END");
+  });
+
+  it("DEC-294: a payout settled by hand tells its payee it was sent", () => {
+    const f = flat("admin_payout_settle_by_hand");
+    expect(DEFS.get("admin_payout_settle_by_hand")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
+    expect(f).toContain("PERFORM public.declutter_notify(v_payee, 'payment', 'Your payout was sent',");
+    expect(f).toContain("public.declutter_order_items_named(v_paid_order)");
+  });
+
+  it("DEC-290: the payout reminder names You › Money, tells a newcomer to add a bank, and never says right away", () => {
+    const f = flat("payout_payee_wait_seen");
+    expect(DEFS.get("payout_payee_wait_seen")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
+    expect(f).toContain("WHEN 'no_account' THEN format('Add your bank to get your $%s', v_amount)");
+    expect(f).not.toContain("Earnings tab");
+    expect(f).not.toContain("Finish payout setup in your profile");
+    expect(f).toContain("Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.");
+    expect(f).toContain("in You › Money");
+  });
+
+  it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {
+    expect(enMoneyTiles["mt.addPayout"]).toBe("Kept for you until you add a payout account");
+  });
+});

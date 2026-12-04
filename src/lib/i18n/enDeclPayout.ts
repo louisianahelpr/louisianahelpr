@@ -9,10 +9,10 @@
 import { addEnglish } from "./enRegistry";
 
 export const enDeclPayout = {
-  "dpo.promptTitle": "Set up payouts to get your {amount}.",
+  "dpo.promptTitle": "Add your bank to get your {amount}.",
   "dpo.setUp": "Set up payouts",
   "dpo.youSold": "You sold {items}.",
-  "dpo.heldSafely": "The money is held safely until payouts are set up, one short step.",
+  "dpo.heldSafely": "We hold the money safely until you add your bank with Stripe. It takes about 5 minutes.",
   "dpo.two": "{a} and {b}",
   "dpo.three": "{a}, {b} and {c}",
   "dpo.more": "{a}, {b} and {n} more",
@@ -51,6 +51,14 @@ export const enDeclPayout = {
   "dpo.hiredDelivery.body": "It's yours. Stripe adds your bank in one short step, a few minutes, once. Your pay for this delivery is held safely until then.",
   "dpo.hiredDelivery.pausedTitle": "Delivery booked.",
   "dpo.hiredDelivery.pausedBody": "It's yours. Your pay for this delivery is held safely until your payout account is ready.",
+  "dpo.soldTitle": "You sold {items}. Add your bank to get your {amount}.",
+  "dpo.whatSetupAsks": "We hold the money safely until then. Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank. It takes about 5 minutes. We send your money 24 hours after the handover.",
+  "dpo.addBank": "Add my bank with Stripe",
+  "dpo.opening": "Opening Stripe…",
+  "dpo.onceChecked": "{gets} as soon as Stripe finishes checking your bank.",
+  "dpo.checkingTitle": "Stripe is checking your bank",
+  "dpo.checkingBody": "You sold {items}. Your {amount} goes out as soon as Stripe finishes. Nothing to do.",
+  "dpo.checkingBodyNoItems": "Your {amount} goes out as soon as Stripe finishes. Nothing to do.",
 } as const;
 
 addEnglish(enDeclPayout);

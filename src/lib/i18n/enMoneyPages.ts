@@ -213,6 +213,7 @@ export const enMoneyPages = {
   "mny.ps.fixBank": "Fix your bank on Stripe",
   // FTU-0673: More insights' bucket for paid Declutter sales.
   "mny.ins.sales": "Declutter sales",
+  "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enMoneyPages);

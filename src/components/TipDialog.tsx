@@ -21,6 +21,7 @@ import { report } from "@/lib/errorLogger";
 import { currentScreen } from "@/lib/currentScreen";
 import { TipCostBreakdown, TipPicker, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS } from "../../supabase/functions/_shared/tipFees";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
 import { t } from "@/lib/i18n/language";
 import { tipRecentAskLine } from "@/lib/tipRecentAsk";
@@ -129,7 +130,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     <Dialog open={open} onOpenChange={onClose}>
       {/* Area 03 L11 (design audit 11-18): the tip sheet has its close X, like every other sheet with a choice in it. */}
       <DialogContent keepClose>
-        <DialogHero moment title={takesTips === false ? `Tips aren't open for ${first || "this Helpr"} yet` : first ? `Add a tip for ${first}?` : "Add a tip?"} />
+        <DialogHero moment title={takesTips === false ? wordInLang("mny.tip.notOpen", `Tips aren't open for ${first || "this Helpr"} yet`, { name: first || wordInLang("mny.tip.thisHelpr", "this Helpr") }) : first ? `Add a tip for ${first}?` : "Add a tip?"} />
         {takesTips === false ? (
           <>
             <p className="font-sans text-ds-13 text-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>

@@ -122,9 +122,10 @@ describe("the LEFT sidebar (board 11)", () => {
     }
   });
 
-  it("inside a section, Explore and that section are both current", () => {
+  // V-037 (fix queue 1203): one current row. Inside a section only that section is current, not Explore too.
+  it("inside a section, only that section is current", () => {
     mount("/declutter");
-    expect(document.querySelector('[data-sidebar-item="/explore"]')?.getAttribute("aria-current")).toBe("page");
+    expect(document.querySelector('[data-sidebar-item="/explore"]')?.getAttribute("aria-current")).toBeNull();
     expect(document.querySelector('[data-sidebar-item="/declutter"]')?.getAttribute("aria-current")).toBe("page");
     expect(document.querySelector('[data-sidebar-item="/home"]')?.getAttribute("aria-current")).toBeNull();
   });

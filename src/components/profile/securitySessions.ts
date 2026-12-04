@@ -25,6 +25,19 @@ interface SessionGroup {
   ipAddress: string | null;
 }
 
+/**
+ * FTU-0617: the ONE group badged "This device". Labels are coarse ("iPhone · Safari"), so a second iPhone with Safari
+ * matches too; only the most recently seen group with this device's label is this device. The rest are ordinary rows.
+ */
+export function thisDeviceFingerprint(groups: readonly Pick<SessionGroup, "fingerprint" | "label" | "lastSeenAt">[], currentLabel: string): string | null {
+  let best: (typeof groups)[number] | null = null;
+  for (const g of groups) {
+    if (g.label !== currentLabel) continue;
+    if (!best || Date.parse(g.lastSeenAt) > Date.parse(best.lastSeenAt)) best = g;
+  }
+  return best ? best.fingerprint : null;
+}
+
 // Coarse device fingerprint from a User-Agent string. Two sessions on
 // the same physical device produce identical labels (e.g. "iPhone ·
 // Safari") so we group instead of listing N near-duplicate rows.

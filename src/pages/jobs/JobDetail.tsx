@@ -195,15 +195,15 @@ const JobDetail = () => {
         <div>
           {(authLoading ? authPhase : phase) === "offline-empty" ? (
             <OfflineEmptyState
-              body="This job will load here as soon as you're back online."
+              body={w("pub.job.offlineBody", "This job will load here as soon as you’re back online.")}
               onRetry={() => { void (authLoading ? refreshCurrentUser() : refetch()); }}
             />
           ) : sessionLost ? (
             <EmptyState
               variant="inline"
               icon={Briefcase}
-              title="You've been signed out."
-              body="Log in again to see this job and apply. It's still here."
+              title={w("pub.job.signedOutTitle", "You’ve been signed out.")}
+              body={w("pub.job.signedOutBody", "Log in again to see this job and apply. It’s still here.")}
               action={
                 <Button asChild size="sm" className="squircle" data-job-session-lost-login="">
                   <Link to={`/login?redirect=${encodeURIComponent(`/jobs/${id ?? ""}`)}&signed_out=session-lost`}>Log in</Link>
@@ -221,8 +221,8 @@ const JobDetail = () => {
                open jobs is still offered, as the honest second option. */
             <ErrorState
               variant="inline"
-              title="We couldn't load this job."
-              body="It may have been taken down, or our end is having a hiccup. Try again, or browse everything that's open."
+              title={w("pub.job.loadFailTitle", "We couldn’t load this job.")}
+              body={w("pub.job.loadFailBody", "It may have been taken down, or our end is having a hiccup. Try again, or browse everything that’s open.")}
               onRetry={() => { void refetch(); }}
               secondaryAction={
                 <Button

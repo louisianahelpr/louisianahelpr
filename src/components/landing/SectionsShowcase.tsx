@@ -42,9 +42,16 @@ const H2_CLASS = "font-display landing-serif text-balance landing-h2";
 /** D005: the two sections the landing draws as cards; the rest are named in one line while they are on the way. */
 export const LANDING_CARD_KEYS: readonly SectionKey[] = ["jobs", "declutter"];
 
-/** "Shops and Homes are on the way." (owner's preview tweak 3, 11-10). */
+/** V-056 / FTU-0062: a newcomer can't guess what "Shops" or "Homes" are (Homes read as real estate), so each says it. */
+export const LATER_DETAIL: Record<string, string> = {
+  Shops: "Shops (from Louisiana makers)",
+  Homes: "Homes (rentals from local owners)",
+};
+
+/** "Shops (from Louisiana makers) and Homes (rentals from local owners) are on the way." (owner's preview tweak 3, 11-10). */
 export function onTheWayLine(labels: string[]): string {
-  const names = labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+  const shown = labels.map((l) => LATER_DETAIL[l] ?? l);
+  const names = shown.length <= 1 ? shown.join("") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
   return `${names} ${labels.length === 1 ? "is" : "are"} on the way.`;
 }
 
@@ -58,7 +65,7 @@ function useLandingWords() {
   const w = (key: string, english: string) => es?.[key] ?? english;
   const onTheWay = (labels: string[]): string => {
     if (!es) return onTheWayLine(labels);
-    const names = labels.map((l) => w(`landing.name.${l.toLowerCase()}`, l));
+    const names = labels.map((l) => w(`landing.nameLong.${l.toLowerCase()}`, w(`landing.name.${l.toLowerCase()}`, l)));
     const joined = names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${w("landing.and", "and")} ${names[names.length - 1]}`;
     return w(names.length === 1 ? "landing.onTheWayOne" : "landing.onTheWayMany", "{names}").replace("{names}", joined);
   };
@@ -158,7 +165,7 @@ export function SectionsShowcase() {
       <div className="mx-auto w-full max-w-6xl flex flex-col gap-8 sm:gap-12">
         <div className="flex flex-col gap-3 max-w-2xl">
           <h2 id="sections-heading" className={H2_CLASS} style={{ color: "var(--lp-ink)" }}>
-            {w("landing.sectionsHeading", "Hire, work, buy and sell. One account.")}
+            {w("landing.sectionsHeading", "What you can do on Helpr today")}
           </h2>
           {idOn && (
             <p className="text-ds-15 sm:text-ds-17" style={{ color: "var(--lp-body)" }}>

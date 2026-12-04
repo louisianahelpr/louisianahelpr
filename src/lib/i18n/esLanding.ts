@@ -2,7 +2,7 @@
 import type { enLanding } from "./enLanding";
 
 export const esLanding: Record<keyof typeof enLanding, string> = {
-  "landing.sectionsHeading": "Contrate, trabaje, compre y venda. Una sola cuenta.",
+  "landing.sectionsHeading": "Lo que puede hacer en Helpr hoy",
   "landing.idOnce": "Verifique su identidad una vez y vale en todo Helpr.",
   "landing.sectionsLabel": "Secciones",
   "landing.name.jobs": "Trabajos",
@@ -53,9 +53,9 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.how.sell3Title": "Entréguelo",
   "landing.how.sell3Desc": "En persona, en el porche o con entrega. El comprador tiene 24 horas para reportar un problema. Al vendedor se le paga como un día después de que el comprador toca “Lo recibí”.",
   "landing.shell.jobsTitle": "Trabajos abiertos en Luisiana",
-  "landing.shell.jobsLine": "Usted elige quién le ayuda. Se paga solo cuando está hecho.",
-  "landing.shell.jobsLineId": "Se verifica una identificación con foto antes de contratar o salir a un trabajo. Se paga solo cuando está hecho.",
-  "landing.shell.declutterTitle": "Lo más popular en Declutter",
+  "landing.shell.jobsLine": "Trabajos que publicaron sus vecinos. Postúlese, lo eligen y le pagan cuando está hecho.",
+  "landing.shell.jobsLineId": "Se verifica una identificación con foto antes de contratar o salir a un trabajo. A los Helprs se les paga cuando está hecho.",
+  "landing.shell.declutterTitle": "Hallazgos en Declutter",
   "landing.shell.declutterLine": "Recójalo, reúnanse o pida que un Helpr se lo entregue.",
   "landing.shell.noJobsTitle": "Lo nuevo en Declutter cerca de usted",
   "landing.shell.noJobsLine": "Todos los trabajos están tomados ahora mismo. Esto es lo que venden sus vecinos.",
@@ -72,4 +72,6 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.giftGuides.title": "Guías de regalos navideños",
   "landing.giftGuides.body": "Ideas de regalos para ella, para él y para los niños.",
   "landing.giftGuides.cta": "Ver las guías de regalos",
+  "landing.nameLong.shops": "Tiendas (de artesanos de Luisiana)",
+  "landing.nameLong.homes": "Casas (alquileres de dueños locales)",
 };

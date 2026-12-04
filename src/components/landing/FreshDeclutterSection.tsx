@@ -47,10 +47,10 @@ export const FRESH_GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:gr
  * D006 (landing design audit 11-10): the card's type, shared with the placeholder so both are the same height: a two-line
  * title, the town, then ONE price, the buyer's total with the fee in it (owner 11-27, "One price, fee included").
  * Polish audit 11-27 #2: title 15px up to two lines on the 2-across phone card (owner 11-18 had cut it to 13px for 3
- * across); town 11, price 16.
+ * across); town 13 (V-057: 11px was too small for older eyes), price 16.
  */
 export const FRESH_TITLE = "text-ds-15 font-semibold leading-snug min-h-[2.75em]";
-export const FRESH_TOWN = "text-ds-11 leading-snug";
+export const FRESH_TOWN = "text-ds-13 leading-snug";
 export const FRESH_PRICE = "text-ds-16 leading-tight";
 /** What the browse card draws, all within the anon column grant on declutter_items (accepts_trades is not, yet). */
 const FRESH_SELECT = "id, title, category, condition_stars, porch_ok, price_cents, current_price_cents, area_label, live_at";

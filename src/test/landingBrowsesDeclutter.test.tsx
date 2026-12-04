@@ -72,7 +72,7 @@ describe("the landing lets a guest browse Declutter (owner 11-04)", () => {
     const items = Array.from({ length: 14 }, (_, i) => item(i + 1, i === 0 ? 0 : undefined));
     render(<MemoryRouter><FreshDeclutterStrip items={items} /></MemoryRouter>);
     const strip = screen.getByTestId("landing-fresh-declutter");
-    expect(within(strip).getByRole("heading", { name: "Popular on Declutter" })).toBeTruthy();
+    expect(within(strip).getByRole("heading", { name: "Finds on Declutter" })).toBeTruthy();
     const cards = within(screen.getByTestId("landing-fresh-declutter-list")).getAllByRole("listitem");
     expect(FRESH_DECLUTTER_LIMIT).toBe(6); // polish audit 11-27 #2: 6 cards, 2 across on a phone (was 12, owner 11-18)
     expect(screen.getByTestId("landing-fresh-declutter-list").className.split(" ")).toEqual(expect.arrayContaining(["grid-cols-2", "lg:grid-cols-6"]));

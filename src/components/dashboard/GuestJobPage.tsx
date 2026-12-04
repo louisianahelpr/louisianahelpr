@@ -12,6 +12,7 @@
  * Guards: src/test/guestOpensSharedJobLink.test.tsx (the page, its reads, its ways on),
  * src/test/pglite/guestsReadMaskedJobDescription.pglite.mjs (the server-side mask).
  */
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
@@ -66,6 +67,17 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
             job={{ id: job.id, title: job.title?.trim() || "A job", budget: job.budget ?? undefined, category: job.category ?? undefined, city: getCity(job.location ?? "") || undefined, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee }}
           />
         </div>
+        {/* FTU-0159: a guest who sees a scam or an offensive post can flag it without signing up (/support works signed
+            out and reads topic and subject). */}
+        <p className="text-center">
+          <Link
+            to={`/support?topic=report_someone&subject=${encodeURIComponent(`Report job: ${window.location.origin}/jobs/${job.id}`)}`}
+            data-guest-report=""
+            className="inline-flex min-h-11 items-center px-1 text-ds-13 text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            {wordInLang("pub.job.report", "Report this job")}
+          </Link>
+        </p>
       </div>
     </article>
   );

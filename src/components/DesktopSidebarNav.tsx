@@ -155,6 +155,8 @@ const DesktopSidebarRail = () => {
     // Owner 2026-11-21 night ("Side menu: move Gift Guides under Explore, right after Jobs and Declutter"): the Holiday
     // Gift Guides row sits under Explore, indented like a section, right after Jobs and Declutter (any later section
     // follows it). Guard: src/test/giftGuidesSignedIn1119.test.tsx.
+    // V-037: the row SHOWS "Gift guides" (nav.giftGuides), so it fits on one line in the 248px rail ("Holiday gift
+    // guides" wrapped). The config label stays the feature's English id.
     { path: "/gift-guides", icon: Gift, label: "Holiday gift guides", nested: true },
     ...sectionRows.slice(giftAt),
     { path: messages.path, to: inboxPath(lastInboxTab()), icon: Inbox, label: "Inbox", badgeKey: "messages" },
@@ -196,10 +198,9 @@ const DesktopSidebarRail = () => {
 
   // Jobs is active on /jobs and on /posts (which forwards to Jobs > Posted).
   const inSection = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`) || (path === "/jobs" && location.pathname.startsWith("/posts"));
-  const isActive = (path: string) =>
-    path === "/explore"
-      ? location.pathname === "/explore" || visibleSections.some((sec) => inSection(sec.path))
-      : inSection(path);
+  // V-037: only the page you are on is current. Explore is current on /explore itself, not also inside a section (two rows
+  // looked selected).
+  const isActive = (path: string) => (path === "/explore" ? location.pathname === "/explore" : inSection(path));
 
   return (
     <nav
@@ -265,8 +266,8 @@ const DesktopSidebarRail = () => {
                 "data-sidebar-item": path,
                 className: `min-h-11 group relative flex w-full items-center gap-3 rounded-full ${item.nested ? "pl-9 pr-3 py-2" : "px-3 py-2.5"} text-left transition-colors${soon ? " cursor-not-allowed" : ""}`,
                 style: {
-                  // Only the current page gets the pill; Explore is bold when one of its sections is open.
-                  background: active && (item.nested || path !== "/explore" || location.pathname === "/explore") ? "hsl(var(--bark) / 0.10)" : "transparent",
+                  // Only the current page gets the pill.
+                  background: active ? "hsl(var(--bark) / 0.10)" : "transparent",
                   color: active ? "hsl(var(--bark))" : soon ? "hsl(var(--muted-foreground))" : "hsl(var(--ink-deep))",
                 },
               };

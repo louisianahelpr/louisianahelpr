@@ -4,7 +4,7 @@
  * "Nothing else booked." whenever the member has a booked job on either side.
  *
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |   return postedJobs.some((j) => BOOKED_STATUSES.has(j.status) && (!!j.helper_id \|\| j.is_group_job === true)) |   return false
- * @mutate src/pages/home/HomeDashboard.tsx | {summary.hasBookedJob ? t("home.nothingElse") : t("home.nothingYet")} | {t("home.nothingYet")}
+ * @mutate src/pages/home/HomeDashboard.tsx | {summary.hasBookedJob \|\| summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")} | {t("home.nothingYet")}
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";

@@ -52,13 +52,13 @@ import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
-import { AMOUNT_PRESETS, MAX_NOTE_LENGTH } from "./giftCards/constants";
+import { AMOUNT_PRESETS } from "./giftCards/constants";
 import { GIFT_OCCASIONS, DEFAULT_OCCASION } from "./giftCards/giftCardDesigns";
 import { OccasionChips } from "./giftCards/OccasionChips";
+import { GiftNoteField } from "./giftCards/GiftNoteField";
 import { ClaimingBanner, WhatIsThis } from "./giftCards/WhatIsThis";
 import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
@@ -462,40 +462,12 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               </div>
 
               {/* Personal note */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  {/* A real <label>, not an aria-label. The aria-label read
-                      "Personal note (optional)" while the visible text read
-                      "Personal note — optional": an accessible name that does
-                      not contain its own visible label is a WCAG 2.5.3 failure,
-                      and voice control ("click Personal note — optional")
-                      misses it. Associating the visible text is both correct
-                      and one fewer string to keep in sync. */}
-                  <label
-                    htmlFor="gift-note"
-                    className="font-sans text-ds-14 font-semibold"
-                    style={{ color: "hsl(var(--ink-deep))" }}
-                  >
-                    {wordInLang("gc.note", "Personal note — optional")}
-                  </label>
-                  <span
-                    className="font-sans tabular-nums text-ds-11"
-                    style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                  >
-                    {note.length}/{MAX_NOTE_LENGTH}
-                  </span>
-                </div>
-                <Textarea
-                  id="gift-note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
-                  placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
-                  rows={2}
-                  maxLength={MAX_NOTE_LENGTH}
-                  className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed"
-                />
-              </div>
-
+              <GiftNoteField
+                note={note}
+                setNote={setNote}
+                label={wordInLang("gc.note", "Personal note — optional")}
+                placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
+              />
               {/* Submit.
 
                   No inline `background` any more. The <Button> default variant

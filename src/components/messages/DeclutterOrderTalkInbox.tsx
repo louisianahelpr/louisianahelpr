@@ -71,6 +71,8 @@ export function OrderTalkRow({ row }: { row: OrderTalkListRow }) {
     <ListRow className={`${CONVERSATION_ROW_FRAME} justify-start`}
       onClick={() => openTalk(row.order_id)} data-order-talk-row={row.order_id}>
       {/* F422 (owner 11-11): title first with its photo, like a job row; the sofa only when the item has no photo. */}
+      {/* FTU-0474: the photo is framed like a job row's avatar, so the unread mark sits on its corner the same way. */}
+      <div className="relative shrink-0">
       {photo ? (
         <OptimizedImage data-order-talk-photo="" src={photo} width={44} height={44} alt="" fadeIn
           className={`${CONVERSATION_ROW_AVATAR} shrink-0 rounded-ds-md object-cover bg-muted`} />
@@ -80,12 +82,22 @@ export function OrderTalkRow({ row }: { row: OrderTalkListRow }) {
           <Sofa className="w-5 h-5" />
         </span>
       )}
-      {/* Audit 1122 #138: the job row's unread mark, on the photo's corner. */}
-      {row.unread && <span className="relative -ml-3 -mt-9 h-2.5 w-2.5 shrink-0 self-start rounded-full" style={UNREAD_MARK} role="status" aria-label={t("msg.ot.unread")} data-order-talk-unread="" />}
+      {/* Audit 1122 #138: the job row's unread mark, on the photo's corner (FTU-0474: placed as ConversationRow places it). */}
+      {row.unread && <span className="absolute -top-0.5 -left-0.5 h-2.5 w-2.5 rounded-full" style={UNREAD_MARK} role="status" aria-label={t("msg.ot.unread")} data-order-talk-unread="" />}
+      </div>
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-1.5">
           <span className={`font-sans ${row.unread ? "font-bold" : "font-semibold"} truncate min-w-0 grow text-ds-15`} title={orderTalkRowTitle(row)}>{orderTalkRowTitle(row)}</span>
           <span className="ml-auto shrink-0 text-ds-11 text-muted-foreground whitespace-nowrap">{rowAge(row.last_at)}</span>
+          {/* FTU-0474: the job row's unread pill on the right edge. An order chat knows only that something is unread,
+              not how many, so it says "New". */}
+          {row.unread && (
+            <span aria-hidden="true" data-order-talk-unread-pill=""
+              className="inline-flex h-5 shrink-0 items-center justify-center rounded-full px-1.5 font-sans text-ds-11 font-semibold"
+              style={{ background: "hsl(var(--bark))", color: "hsl(var(--parchment))" }}>
+              {t("msg.ot.new")}
+            </span>
+          )}
         </span>
         <span className="block text-ds-12 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-order-talk-line=""
           title={`${row.side !== "buyer" ? t("msg.ot.sold") : t("msg.ot.bought")} · ${orderTalkRowLine(row)}`}>

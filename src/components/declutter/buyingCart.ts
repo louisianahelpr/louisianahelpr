@@ -3,6 +3,7 @@
  * on 2026-12-03 so it could shrink). BuyingOrders re-exports finishesByItself for its existing readers.
  */
 import type { CartLine } from "@/lib/declutter/api";
+import { openCheckouts as countCheckouts } from "@/lib/declutter/tabs";
 
 /** The buyer's paid orders in cart order (the same order, and so the same bookings key, as PaidOrdersSection). */
 export function buyerPaidOrders(cart: CartLine[]) {
@@ -16,9 +17,9 @@ export function buyerPaidOrders(cart: CartLine[]) {
   return [...by.values()];
 }
 
-/** A checkout still waiting in the cart (one per seller, CartView's own rule: inside its hold). */
+/** A checkout still waiting in the cart (CartView's own rule: inside its hold). DEC-130: the one count tabs.ts keeps. */
 export function openCheckouts(cart: CartLine[], now: number): number {
-  return new Set(cart.filter((l) => l.my_side === "buyer" && l.status === "in_cart" && new Date(l.checkout_by).getTime() > now).map((l) => l.seller_id)).size;
+  return countCheckouts(cart, now).size;
 }
 
 /**

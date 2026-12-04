@@ -136,8 +136,8 @@ export interface DraftFields {
 /** Live (and reserved) listings the switch lets this member read; RLS decides. */
 export async function fetchLiveItems(): Promise<DeclutterItem[]> {
   // Started at boot on a cold /declutter (src/boot/declutterPrefetch.ts); taken once. Failed, old, not deployed yet, or
-  // a list longer than the answer: ask as before. It holds the member's own live listings too (owner 2026-11-16: Browse
-  // shows them, marked "Yours"; 20261116152258).
+  // a list longer than the answer: ask as before. DEC-013 (20261204083859): the first answer leaves out the member's own
+  // listings (owner 2026-11-25: they show under Selling), so a handed-over list has none; Browse and Free drop them anyway.
   const prefetched = await takeFirstScreenItems();
   if (prefetched) return prefetched as unknown as DeclutterItem[];
   // Q2705: a guest's cold /declutter asked this same read from the entry (src/boot/guestDeclutterPrefetch.ts).
@@ -1688,14 +1688,20 @@ export async function invokeDeclutter(fn: "declutter-card" | "declutter-checkout
   const { data, error } = await supabase.functions.invoke(fn, { body: { ...body, native: isNativePlatform } });
   if (error) {
     const ctx = (error as { context?: Response }).context;
-    const parsed: { error?: unknown } | null = ctx && typeof ctx.json === "function"
+    const parsed: { error?: unknown; code?: unknown; reason?: unknown } | null = ctx && typeof ctx.json === "function"
       ? await ctx.clone().json().catch((parseErr: unknown) => {
           // A body that is not JSON carries no code: fall through to the generic message.
           console.warn(`[declutter] ${fn} error body was not JSON`, parseErr);
           return null;
         })
       : null;
+    // DEC-128: a Stripe mode refusal carries Jobs-worded sentences in `error`; its reason picks Declutter words.
+    if (parsed?.code === "stripe_mode_refused" && typeof parsed.reason === "string") throw new Error(`stripe_mode_${parsed.reason}`);
+    if (ctx?.status === 429) throw new Error("declutter_rate_limited");
     const code = typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable";
+    // DEC-128: the payment functions' own "Please try again." sentence is not a code: it reads as payment_unavailable
+    // (try again, nothing was charged). ship-rates keeps its sentence: ShipToMe shows it as is.
+    if (fn !== "ship-rates" && /\s/.test(code) && code.endsWith(".")) throw new Error("payment_unavailable");
     throw new Error(code);
   }
   return (data ?? {}) as Record<string, unknown>;

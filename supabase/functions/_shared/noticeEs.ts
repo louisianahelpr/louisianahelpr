@@ -188,6 +188,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Take 30 seconds to rate your Helpr for "{q}". Reviews help the next person feel safe choosing.', 'Tome 30 segundos para calificar a su Helpr por "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza.'],
   ['Thanks for approving "{q}". Your Helpr is paid {date}.', 'Gracias por aprobar "{q}". A su Helpr se le paga el {date}.'],
   ["Your card is saved. We'll hold {amount} about 4 days before the job, and you're only charged when you hire someone.", "Su tarjeta está guardada. Retendremos {amount} unos 4 días antes del trabajo, y solo se le cobra cuando contrata a alguien."],
+  // DEC-150 (20261204083605): the "Card saved" notice's words.
+  ["We saved this card so your next Declutter buy is quicker. It's only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.", "Guardamos esta tarjeta para que su próxima compra en Declutter sea más rápida. Solo se cobra cuando usted toca Pagar, o por propinas automáticas o trabajos que se repiten si usted los activa."],
   ["Your card is saved. It is charged only when you buy, or automatically where you turned on automatic charges.", "Su tarjeta está guardada. Solo se le cobra cuando compra, o automáticamente donde activó los cobros automáticos."],
   ['{name} is heading to your job: "{q}". Next: nothing for you to do until they arrive.', '{name} va camino a su trabajo: "{q}". Siguiente: no tiene que hacer nada hasta que llegue.'],
   ['{name} is heading to your job: "{q}"', '{name} va camino a su trabajo: "{q}"'],

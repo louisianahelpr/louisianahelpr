@@ -402,6 +402,9 @@ export const enAccount = {
   "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
   // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
   "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
+  // FTU-0679 / FTU-1370: the gift card name search says where each person is and when they joined.
+  "gc.rp.joined": "joined {date}",
+  "gc.rp.checkPerson": "Check it's the right person before you pay.",
 } as const;
 
 addEnglish(enAccount);

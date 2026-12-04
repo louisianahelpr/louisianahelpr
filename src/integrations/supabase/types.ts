@@ -20824,6 +20824,7 @@ export type Database = {
         Returns: {
           email: string
           full_name: string
+          language: string
           user_id: string
         }[]
       }
@@ -23534,6 +23535,8 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          member_since: string
+          town: string
           user_id: string
         }[]
       }

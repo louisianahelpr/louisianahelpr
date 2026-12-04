@@ -458,6 +458,32 @@ serve(async (_req) => {
     }
     const comeBackRecently = new Set(comeBackScan.rows.map((r) => r.user_id))
 
+    // FTU-0118 (fix queue 12-03): one track for a newcomer. A member who got the day 3 come-back note had not come
+    // back by then, so the day 7 tips email (written for someone using the app) does not go to them too; the
+    // day 10 note is their next and last email. Any time, not just the last 20 hours. Fails closed like the list
+    // above: an email held back today is not lost, a repeat in two voices cannot be undone.
+    const comeBackTrackScan = await scanAll<{ user_id: string }>(
+      'come_back_email_sends step 1',
+      (countOpt) =>
+        supabase
+          .from('come_back_email_sends')
+          .select('user_id', countOpt)
+          .eq('email_step', 1)
+          .order('user_id', { ascending: true }),
+    )
+    if (comeBackTrackScan.error || !comeBackTrackScan.complete) {
+      const why = comeBackTrackScan.error?.message ?? comeBackTrackScan.shortfall
+      console.error('[engagement-automations] come-back note list unavailable:', why)
+      return new Response(
+        JSON.stringify({
+          error: 'Come-back note list unavailable. Aborted before sending.',
+          details: why,
+        }),
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+    const onComeBackTrack = new Set(comeBackTrackScan.rows.map((r) => r.user_id))
+
     const now = new Date()
     const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString()
 
@@ -653,6 +679,8 @@ serve(async (_req) => {
         if (suppressedSet.has(address)) { skip('suppressed'); continue }
         if (promoOptedOut.has(person.user_id)) { skip('opted_out'); continue }
         if (comeBackRecently.has(person.user_id)) { skip('come_back_email_in_20h'); continue }
+        // FTU-0118: no day 7 tips re-send to a member on the come-back track either.
+        if (stepNo === 3 && onComeBackTrack.has(person.user_id)) { skip('come_back_track'); continue }
         if (person.last_drip_at) {
           const hoursSince = (now.getTime() - new Date(person.last_drip_at).getTime()) / (1000 * 60 * 60)
           if (hoursSince < 20) { skip('drip_email_in_20h'); continue }
@@ -779,6 +807,8 @@ serve(async (_req) => {
       if ((user.drip_step ?? 0) < 3 && daysSinceSignup >= 7) targetStep = 3
 
       if (targetStep === -1) continue
+      // FTU-0118: the day 7 tips go only to members who were not sent the come-back note.
+      if (onComeBackTrack.has(user.user_id)) continue
 
       // Never more than one drip email per day.
       if (user.last_drip_at) {

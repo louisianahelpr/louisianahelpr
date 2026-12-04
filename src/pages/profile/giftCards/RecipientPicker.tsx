@@ -24,11 +24,33 @@ import UserAvatar from "@/components/UserAvatar";
 import { formatName } from "@/lib/utils";
 import { report } from "@/lib/errorLogger";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
+import { getLang } from "@/lib/i18n/language";
 
 export interface RecipientMatch {
   user_id: string;
   full_name: string | null;
   avatar_url: string | null;
+  /** FTU-0679: the member's town (city only, worked out server-side), null when unknown. */
+  town?: string | null;
+  /** FTU-0679: when they joined (profiles.created_at). */
+  member_since?: string | null;
+}
+
+/**
+ * FTU-0679 / FTU-1370: "Lafayette · joined Oct 2026", so two "Ashley B." rows can be told apart before
+ * real money is sent. Null when the search gave neither.
+ */
+export function recipientMeta(r: Pick<RecipientMatch, "town" | "member_since">): string | null {
+  const parts: string[] = [];
+  if (r.town) parts.push(r.town);
+  if (r.member_since) {
+    const d = new Date(r.member_since);
+    if (!Number.isNaN(d.getTime())) {
+      const date = d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+      parts.push(wordInLang("gc.rp.joined", `joined ${date}`, { date }));
+    }
+  }
+  return parts.length ? parts.join(" · ") : null;
 }
 
 const MIN_QUERY_LEN = 2;
@@ -184,9 +206,16 @@ export function RecipientPicker({
             className="w-7 h-7 shrink-0"
             fallbackClassName="text-ds-11 ring-0"
           />
-          <p className="flex-1 font-sans text-ds-13 font-semibold truncate" style={{ color: "hsl(var(--ink-deep))" }}>
-            {formatName(selected.full_name)}
-          </p>
+          <div className="flex-1 min-w-0">
+            <p className="font-sans text-ds-13 font-semibold truncate" style={{ color: "hsl(var(--ink-deep))" }}>
+              {formatName(selected.full_name)}
+            </p>
+            {recipientMeta(selected) && (
+              <p className="font-sans text-ds-11 truncate" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-recipient-meta="">
+                {recipientMeta(selected)}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             aria-label={wordInLang("gc.rp.clear", "Clear selected recipient")}
@@ -197,7 +226,14 @@ export function RecipientPicker({
             <XIcon className="w-4 h-4" />
           </button>
         </div>
-      ) : (
+      ) : null}
+      {/* FTU-1370: the money can't follow a wrong pick, so ask once before checkout. */}
+      {selected && (
+        <p className="font-sans text-ds-11 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-check-person="">
+          {wordInLang("gc.rp.checkPerson", "Check it's the right person before you pay.")}
+        </p>
+      )}
+      {selected ? null : (
         <div>
           {/* V-352: the icon centres on this inner box, so only the icon and
               the input live here. Hints, errors and results sit below it. */}
@@ -303,9 +339,16 @@ export function RecipientPicker({
                           className="w-7 h-7 shrink-0"
                           fallbackClassName="text-ds-11 ring-0"
                         />
-                        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-                          {formatName(r.full_name)}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
+                            {formatName(r.full_name)}
+                          </p>
+                          {recipientMeta(r) && (
+                            <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-recipient-meta="">
+                              {recipientMeta(r)}
+                            </p>
+                          )}
+                        </div>
                       </ListRow>
                     ))
                   )}

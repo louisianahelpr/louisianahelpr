@@ -75,12 +75,71 @@ export const COME_BACK_COPY: Record<ComeBackStep, ComeBackCopy> = {
   },
 };
 
-/** "Hi Pat," from "Pat Smith"; "Hi there," when there is no name. */
-export function comeBackGreeting(fullName: string | null | undefined): string {
+/**
+ * FTU-0119 (fix queue 12-03): a member who chose Spanish gets the come-back notes in Spanish, like the day 1 and
+ * day 3 welcomes (welcomeEmail.ts, F260q "Spanish everything"). Same voice as those: "tú", short and plain.
+ */
+export type ComeBackLang = "en" | "es";
+
+/** profiles.language ('es' = Spanish; anything else, null included, is English). */
+export function comeBackLang(language: string | null | undefined): ComeBackLang {
+  return language === "es" ? "es" : "en";
+}
+
+export const COME_BACK_COPY_ES: Record<ComeBackStep, ComeBackCopy> = {
+  1: {
+    subject: "¿Te ayudo a empezar?",
+    preheader: "Una nota de la persona que empezó Louisiana Helpr.",
+    intro: [
+      "Yo empecé Louisiana Helpr, y vi que te registraste hace unos días. Gracias por eso.",
+      "Si algo te detuvo, me gustaría saberlo. ¿Hubo algo confuso, o no encontraste lo que buscabas? Solo responde a este correo y dime.",
+      "Si quieres probarlo, así funciona:",
+    ],
+    bullets: [
+      ["¿Necesitas ayuda?", "Describe el trabajo y pon tu precio. Mira quién se postuló y habla antes de contratar."],
+      ["¿Buscas trabajo?", "Mira trabajos cerca de ti, ve cuánto te queda, y postúlate."],
+      ["¿Tienes cosas que vender?", "Publícalas en Declutter en un minuto."],
+    ],
+    button: "Abrir Louisiana Helpr",
+    closing: "Gracias,",
+  },
+  2: {
+    subject: "Una última nota de Louisiana Helpr",
+    preheader: "Esta es la última. Tu cuenta sigue aquí cuando la necesites.",
+    intro: [
+      "Te escribí la semana pasada para preguntarte si algo te detuvo. Esta es mi última nota, te lo prometo.",
+      "Tu cuenta sigue aquí cuando la necesites. La próxima vez que tengas un trabajo en la casa, o quieras ganar algo con trabajo local, está lista.",
+      "Y si Louisiana Helpr no era para ti, de verdad me gustaría saber qué faltó. Solo responde a este correo.",
+    ],
+    bullets: [],
+    button: "Abrir Louisiana Helpr",
+    closing: "Gracias por registrarte,",
+  },
+};
+
+/** The words for one step in the member's language. */
+export function comeBackCopy(step: ComeBackStep, lang: ComeBackLang = "en"): ComeBackCopy {
+  return lang === "es" ? COME_BACK_COPY_ES[step] : COME_BACK_COPY[step];
+}
+
+/** The founder's title under her name. */
+export const COME_BACK_FOUNDER_TITLE: Record<ComeBackLang, string> = {
+  en: "Founder, Louisiana Helpr",
+  es: "Fundadora de Louisiana Helpr",
+};
+
+/** "Hi Pat," from "Pat Smith"; "Hi there," when there is no name. Spanish: "Hola Pat," / "Hola,". */
+export function comeBackGreeting(fullName: string | null | undefined, lang: ComeBackLang = "en"): string {
   const first = (fullName ?? "").trim().split(/\s+/)[0] ?? "";
+  if (lang === "es") return first ? `Hola ${first},` : "Hola,";
   return `Hi ${first || "there"},`;
 }
 
 /** Why the recipient got it, in the footer above the unsubscribe link. */
 export const COME_BACK_REASON =
   "You're receiving this because you have a Louisiana Helpr account and agreed to emails from us.";
+
+/** FTU-0119: the footer's reason line and unsubscribe link words, in Spanish (welcomeEmail.ts's own words). */
+export const COME_BACK_REASON_ES =
+  "Recibes este correo porque tienes una cuenta en Louisiana Helpr y aceptaste recibir correos nuestros.";
+export const COME_BACK_UNSUBSCRIBE_ES = "Cancelar la suscripción a estos correos";

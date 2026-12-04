@@ -30,7 +30,7 @@
  * @mutate supabase/functions/_shared/comeBackEmail.ts | This is my last note, I promise." | I'll be in touch."
  * @mutate supabase/functions/_shared/comeBackEmail.ts | "Browse jobs near you, see your take-home, then apply." | "Browse jobs near you and apply."
  * @mutate supabase/functions/_shared/comeBackEmail.ts | ["Need a hand?", | ["Need a helper?",
- * @mutate supabase/functions/_shared/email-templates/comeBack.tsx | footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={COME_BACK_REASON} />} | footer={null}
+ * @mutate supabase/functions/_shared/email-templates/comeBack.tsx | reasonLine={es ? COME_BACK_REASON_ES : COME_BACK_REASON} | reasonLine={undefined}
  */
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
@@ -236,7 +236,8 @@ describe("come-back emails: the words (founder voice, plain, sentence case)", ()
 
   it("the template carries the signed unsubscribe footer (commercial mail)", () => {
     const tpl = blankComments(readFileSync(join(ROOT, "supabase/functions/_shared/email-templates/comeBack.tsx"), "utf8"));
-    expect(tpl).toMatch(/footer=\{<MarketingFooter unsubscribeUrl=\{unsubscribeUrl\} reasonLine=\{COME_BACK_REASON\} \/>\}/);
+    // FTU-0119: the reason line follows the member's language (Spanish words for 'es').
+    expect(tpl).toMatch(/footer=\{\s*<MarketingFooter\s+unsubscribeUrl=\{unsubscribeUrl\}\s+reasonLine=\{es \? COME_BACK_REASON_ES : COME_BACK_REASON\}/);
     expect(tpl).toMatch(/unsubscribeUrl: string/);
   });
 });

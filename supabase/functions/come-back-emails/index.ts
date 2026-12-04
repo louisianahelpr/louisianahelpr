@@ -51,7 +51,7 @@ import { getAppUrl } from "../_shared/appUrl.ts";
 import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
 import { buildUnsubscribeUrl, unsubscribeHeaders } from "../_shared/unsubscribe.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
-import { COME_BACK_COPY, type ComeBackStep, comeBackTemplateName } from "../_shared/comeBackEmail.ts";
+import { type ComeBackStep, comeBackCopy, comeBackLang, comeBackTemplateName } from "../_shared/comeBackEmail.ts";
 import { ComeBackEmail } from "../_shared/email-templates/comeBack.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
 
@@ -131,11 +131,13 @@ serve(async (req) => {
         defects.push(`claim_come_back_emails(step ${step}): ${claimErr.message}`);
         continue;
       }
-      const members = (claimed ?? []) as { user_id: string; email: string; full_name: string | null }[];
+      // FTU-0119: language comes from the claim (profiles.language), so a Spanish member gets the Spanish note.
+      const members = (claimed ?? []) as { user_id: string; email: string; full_name: string | null; language?: string | null }[];
       counts.claimed += members.length;
       const template = comeBackTemplateName(step);
 
       for (const m of members) {
+        const lang = comeBackLang(m.language);
         if (isTestAddress(m.email)) {
           // The claim already excludes these; this is the belt to its braces.
           // The row stays, so they are never picked up again (and the
@@ -155,7 +157,7 @@ serve(async (req) => {
             continue;
           }
           ({ html, text } = await renderEmail(
-            React.createElement(ComeBackEmail, { step, fullName: m.full_name, appUrl, unsubscribeUrl }),
+            React.createElement(ComeBackEmail, { step, fullName: m.full_name, appUrl, unsubscribeUrl, lang }),
           ));
           headers = await unsubscribeHeaders(m.email);
         } catch (e) {
@@ -182,7 +184,7 @@ serve(async (req) => {
             from: FROM_DEFAULT,
             // "Just reply" in the copy: a reply reaches the support inbox.
             reply_to: SUPPORT_EMAIL,
-            subject: COME_BACK_COPY[step].subject,
+            subject: comeBackCopy(step, lang).subject,
             html,
             text,
             purpose: "commercial",

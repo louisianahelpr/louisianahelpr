@@ -378,4 +378,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.sendAgain": "Enviar de nuevo",
   "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
   "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
+  "gc.rp.joined": "desde {date}",
+  "gc.rp.checkPerson": "Revise que sea la persona correcta antes de pagar.",
 };

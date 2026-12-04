@@ -889,4 +889,5 @@ export const es: Record<MsgKey, string> = {
   "homes.gate.inviteTitle": "Únase a su alquiler",
   "homes.gate.inviteBody": "Su arrendador lo invitó a Casas, que todavía no está abierto en su cuenta. Cuando abra, pídale a su arrendador un enlace nuevo. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
   "deleteAccount.erasedListings": "Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan",
+  "jobCard.flexible": "Flexible",
 };

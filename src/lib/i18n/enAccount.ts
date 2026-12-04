@@ -464,6 +464,10 @@ export const enAccount = {
   "ref.copyLinkFailed": "Couldn't copy. Your link is {url}",
   "cred.rejectedNoReason": "Send a new copy.",
   "cred.rejectedWhen": "We usually review it {window}. Until then, your verified badge isn't visible to people hiring.",
+  // FTU-0632: Saved Helprs filtered to a skill nobody saved has.
+  "sh.saved.noneForSkill": "No saved Helprs for {skill}",
+  "sh.saved.noneForSkillBody": "Try another skill, or show everyone you saved.",
+  "sh.saved.showAll": "Show all Helprs",
 } as const;
 
 addEnglish(enAccount);

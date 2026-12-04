@@ -435,4 +435,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ref.copyLinkFailed": "No se pudo copiar. Su enlace es {url}",
   "cred.rejectedNoReason": "Envíe una copia nueva.",
   "cred.rejectedWhen": "Normalmente lo revisamos {window}. Hasta entonces, quienes contratan no ven su insignia verificada.",
+  "sh.saved.noneForSkill": "No tiene Helprs guardados para {skill}",
+  "sh.saved.noneForSkillBody": "Pruebe otra habilidad, o vea a todos los que guardó.",
+  "sh.saved.showAll": "Ver todos los Helprs",
 };

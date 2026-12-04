@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ShieldAlert,
   ChevronDown,
@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import HelprMark from "@/components/HelprMark";
 import { useDockSheetsLoader } from "@/components/mobileNav/useDockSheets";
-import { leftItems, rightItems, exploreItem, youItem } from "@/components/mobileNav/mobileNavHelpers";
+import { leftItems, rightItems, exploreItem, youItem, sectionItems } from "@/components/mobileNav/mobileNavHelpers";
 import { useShopTalksInBadge } from "@/components/mobileNav/useShopTalksInBadge";
 import { useSectionTabs, sayComingSoon } from "@/components/mobileNav/useSectionTabs";
 import type { DockItem } from "@/components/mobileNav/dockItems";
@@ -198,9 +198,15 @@ const DesktopSidebarRail = () => {
 
   // Jobs is active on /jobs and on /posts (which forwards to Jobs > Posted).
   const inSection = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`) || (path === "/jobs" && location.pathname.startsWith("/posts"));
-  // V-037: only the page you are on is current. Explore is current on /explore itself, not also inside a section (two rows
-  // looked selected).
-  const isActive = (path: string) => (path === "/explore" ? location.pathname === "/explore" : inSection(path));
+  // V-037: exactly one row is current. Explore is current on /explore itself, not also inside a section (two rows looked
+  // selected). Find a Helpr (/helprs) is part of hiring, so Jobs is current there. A section page with no row of its own
+  // (Shops or Homes not listed for this member) falls back to Explore, where the sections live, so the rail never shows
+  // nothing selected.
+  const rowFor = (path: string) => inSection(path) || (path === "/jobs" && (location.pathname === "/helprs" || location.pathname.startsWith("/helprs/")));
+  const currentPath =
+    navItems.find((i) => !i.comingSoon && i.path !== exploreItem.path && rowFor(i.path))?.path ??
+    (location.pathname === exploreItem.path || [...sectionItems.map((s) => s.path), "/helprs"].some(inSection) ? exploreItem.path : undefined);
+  const isActive = (path: string) => path === currentPath;
 
   return (
     <nav
@@ -253,6 +259,36 @@ const DesktopSidebarRail = () => {
           // Design audit 11-17 #22: Explore's badge is the total of the section rows listed under it, so while they are
           // listed it showed every to-do twice (Explore 9+, Jobs 9+, Declutter 4). Only the rows carry it then.
           const count = soon || (path === exploreItem.path && visibleSections.length > 0) ? 0 : badgeFor(badgeKey);
+          if (path === exploreItem.path) {
+            // V-037: Explore is the small grey heading over the sections, not a row of its own (green with a compass, it
+            // looked selected beside the real page). It stays a link so /explore is still one click away, and it turns
+            // olive only when it is the current page.
+            return (
+              <li key={path}>
+                <Link
+                  to={path}
+                  aria-current={active ? "page" : undefined}
+                  data-sidebar-item={path}
+                  data-sidebar-heading
+                  onClick={() => { if (location.pathname === path) announceTabReselect(path); }}
+                  onMouseEnter={() => prefetchRoute(path)}
+                  className="mt-2 flex min-h-8 w-full items-center gap-2 px-3 pt-2 pb-1 text-left font-sans text-ds-12 font-semibold uppercase tracking-[0.08em] transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                  style={{ color: active ? "hsl(var(--bark))" : "hsl(var(--muted-foreground))" }}
+                >
+                  {shown}
+                  {count > 0 && (
+                    <span
+                      data-sidebar-badge
+                      className="ml-auto flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-ds-12 font-bold normal-case tracking-normal"
+                      style={{ background: "hsl(var(--alert))", color: "#fff" }}
+                    >
+                      {formatUnreadBadge(count)}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          }
           return (
             <li key={path}>
               {(() => {

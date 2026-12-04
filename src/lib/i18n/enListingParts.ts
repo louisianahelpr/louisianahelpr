@@ -540,6 +540,7 @@ export const enListingParts = {
   "lp.afNowBody": "It has been up {age} days, so it becomes free this evening and anyone nearby can claim it. Your {price} price is gone.",
   "lp.afNowConfirm": "Make it free tonight",
   "lp.afNowKeep": "Keep my price",
+  "lp.ed.waysFailed": "We couldn't load how buyers can get it. Try again before you save.",
 } as const;
 
 addEnglish(enListingParts);

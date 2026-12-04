@@ -533,4 +533,5 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.afNowBody": "Lleva {age} días publicado, así que se vuelve gratis esta noche y cualquiera cerca lo puede reclamar. Su precio de {price} se pierde.",
   "lp.afNowConfirm": "Hacerlo gratis esta noche",
   "lp.afNowKeep": "Mantener mi precio",
+  "lp.ed.waysFailed": "No pudimos cargar cómo los compradores pueden recibirlo. Intente de nuevo antes de guardar.",
 };

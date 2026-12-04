@@ -259,9 +259,11 @@ describe("F399: the panel's two places on Selling", () => {
     const { container } = mount("setup");
     expect(container.querySelector("[data-manager-panel]")).toBeNull();
   });
-  it("on Selling, the ask comes after the to-dos: inside the settings slot SellingDash draws last", () => {
+  // FTU-0844 (fix queue 1203 Q4-47): the ask moved to SellingDash's promos slot, drawn in the Tools group after the
+  // lists and only once the seller has a listing.
+  it("on Selling, the ask comes after the to-dos: inside the promos slot SellingDash draws last", () => {
     const home = readFileSync(resolve(__dirname, "DeclutterHomeView.tsx"), "utf8");
-    const slot = home.indexOf("settings={<>");
+    const slot = home.indexOf("promos={<>");
     expect(slot).toBeGreaterThan(-1);
     expect(home.indexOf('<ManagerPanelGate only="setup" />')).toBeGreaterThan(slot);
     expect(home.indexOf('<ManagerPanelGate only="status" />')).toBeLessThan(home.indexOf("<SellingDash"));

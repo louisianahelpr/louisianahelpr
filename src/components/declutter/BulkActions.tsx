@@ -13,7 +13,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { markSoldElsewhere, pauseListing, relistListing } from "@/lib/declutter/api";
-import { BULK_PERCENTS, bulkDiscount } from "@/lib/declutter/sellerTools";
+import { BULK_PERCENTS, bulkDiscountWithSkips, type BulkSkipWhy } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,6 +23,7 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { SectionHeading } from "./DeclutterTabHeads";
 import "@/lib/i18n/enDeclTop5";
 import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /** Which listings a bulk action may tick: the ones Manage acts on (for sale or paused). */
 export const bulkPickable = (i: Pick<DeclutterItem, "status">) => i.status === "live" || i.status === "paused";
@@ -72,6 +73,20 @@ export function BulkHeading({ title, items, bulk }: { title: string; items: Decl
 
 type Action = "pause" | "resume" | "sold";
 
+const SKIP_WORDS: Record<BulkSkipWhy, [MsgKey, MsgKey]> = {
+  free: ["dt5.bulk.skipFree1", "dt5.bulk.skipFreeN"],
+  under_2: ["dt5.bulk.skipUnder1", "dt5.bulk.skipUnderN"],
+  at_lowest: ["dt5.bulk.skipLowest1", "dt5.bulk.skipLowestN"],
+};
+
+/** DEC-356: one short line per reason a bulk % off left listings alone ("2 are already at their lowest price."). */
+export function skipWords(whys: readonly BulkSkipWhy[]): string[] {
+  return (Object.keys(SKIP_WORDS) as BulkSkipWhy[]).flatMap((why) => {
+    const n = whys.filter((w) => w === why).length;
+    return n === 0 ? [] : [n === 1 ? t(SKIP_WORDS[why][0]) : t(SKIP_WORDS[why][1], { n })];
+  });
+}
+
 /** Runs one listing action over many, one at a time; how many went through. */
 export async function runEach(ids: string[], act: (id: string) => Promise<unknown>): Promise<{ done: number; failed: number; failedIds: string[]; firstError: unknown }> {
   let done = 0;
@@ -116,8 +131,16 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const discount = useMutation({
-    mutationFn: () => bulkDiscount(chosen.map((i) => i.id), pct),
-    onSuccess: (n) => finish(n, chosen.length),
+    mutationFn: () => bulkDiscountWithSkips(chosen, pct),
+    // DEC-356: "Done: 0 of 3." said nothing. The skipped listings stay ticked and the toast says why, as Pause does.
+    onSuccess: (r) => {
+      const ids = r.skipped.map((x) => x.id);
+      toast([t("dt5.bulk.doneN", { n: r.changed, total: chosen.length }), ...skipWords(r.skipped.map((x) => x.why))].join(" "));
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      setAsking(null);
+      if (ids.length > 0 && onKeep) onKeep(ids);
+      else onDone();
+    },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const busy = each.isPending || discount.isPending;

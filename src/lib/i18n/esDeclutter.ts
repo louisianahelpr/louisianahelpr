@@ -448,4 +448,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.fv.offline": "Los artículos gratis aparecerán aquí cuando vuelva a tener conexión.",
   "decl.meetWhere": "Dónde se van a ver",
   "decl.guestFreeLine": "Cosas gratis que los vecinos están regalando.",
+  "decl.mv.sellerTools": "Herramientas para vender",
+  "decl.mv.sellerToolsSub": "Oferta de la tienda, modo ausente, intercambios y un amigo que vende por usted",
 };

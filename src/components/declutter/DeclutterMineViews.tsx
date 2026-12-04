@@ -11,8 +11,10 @@
  * (DeclutterOffersSection, DeclutterTabParts), never from DeclutterTradeViews, whose own code is the buyer's cart.
  * Guard: src/boot/declutterTabsLoadAlone.test.ts.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown, Wrench } from "lucide-react";
+import { fetchMyAway, fetchMyShopSale } from "@/lib/declutter/api";
 import { useSearchParams } from "react-router-dom";
 import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -67,7 +69,14 @@ const SELLING = ["listings", "offers", "waiting", "sold", "taken"] as const;
 type SellingGroup = (typeof SELLING)[number];
 
 /** `searching` (deep audit 11-22 #53): a search of the seller's own listings is on, so only the listings show. */
-export function SellingDash({ todo, userId, listings, settings, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; searching?: boolean }) {
+/** A seller with fewer listings than this and no sale yet sees the tools folded into one row (FTU-1774 / FTU-1185). */
+const TOOLS_OPEN_AT = 3;
+
+/**
+ * `promos` (FTU-0844): the "Let a friend sell for you" ask and "Deliver for pay". A seller who has never listed does
+ * not see them; a newer seller finds them inside the folded "Seller tools" row.
+ */
+export function SellingDash({ todo, userId, listings, settings, promos, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; promos?: ReactNode; searching?: boolean }) {
   const [only, toggle] = useStatusFilter(SELLING);
   // FTU-0867 / FTU-1204: the To do "drops" row acts, like the nudge it replaces: Manage at Change price for the first
   // listing due (MyListingsView's usePriceNudgeLink reads manage=first), not just the Listings chip.
@@ -110,11 +119,22 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
   // FTU-1205: the chips show only while one of their lists holds something (owner rule; History already followed it).
   const chipsHoldSomething = hasListings || toAnswer > 0 || history > 0 || (handOver ?? todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
   const topSettled = useSellingTopSettled(userId, only === null && hasListings);
+  // FTU-1774 / FTU-1185: one listing in, the tab stacked the week's zeros, Shop sale, Away mode, the trades card, the
+  // friend ask and Deliver for pay. Until a seller has 3 listings or a first sale, those sit behind one "Seller tools"
+  // row that opens in place. It opens by itself while away mode is on or a shop sale is set, so neither is hidden.
+  const anySale = (mine.data ?? []).some((i) => i.status === "sold" || i.status === "reserved") || (handOver ?? todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
+  const toolsFolded = hasListings && listed < TOOLS_OPEN_AT && !anySale;
+  const [toolsOpen, setToolsOpen] = useState(false);
+  // The away card's and the sale card's own reads and keys (AwayMode, ShopSaleCard), so they add no request once open.
+  const awayOn = useQuery({ queryKey: ["declutter", "away", userId], queryFn: () => fetchMyAway(userId), enabled: only === null && toolsFolded });
+  const saleSet = useQuery({ queryKey: ["declutter", "shop-sale", userId], queryFn: () => fetchMyShopSale(userId), enabled: only === null && toolsFolded });
+  const showTools = !toolsFolded || toolsOpen || !!awayOn.data || !!saleSet.data;
   const sold = show("sold") && <>
     {/* SE-3 + owner 2026-10-28: the payout prompt where the money is, above the sold sales (only while Declutter money waits). */}
     <SellerPayoutPrompt />
     {/* Deep audit 11-22 #50: the "To hand over" chip lists the sales its count counts, headed after the chip. */}
-    <PaidOrders side="seller" handOverOnly={only === "sold"} />
+    {/* FTU-0844 / FTU-1185: the whole tab leaves out the empty "Nothing sold yet" card; the To hand over chip keeps it. */}
+    <PaidOrders side="seller" handOverOnly={only === "sold"} quietWhenEmpty={only === null} />
   </>;
   // Deep audit 11-22 #53: searching "lamp" filtered Your listings to one row about 7,000 px down, under the to-dos, the
   // chips and every sale card, so the search looked like it did nothing. While a search is on, only the listings show
@@ -154,7 +174,8 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
       {show("offers") && <BundleRequestsSection side="seller" userId={userId} />}
       {show("offers") && <TradeOffersSection side="seller" userId={userId} />}
       {/* Area 06b L3: "No offers yet" only while something priced is up for an offer (not over free or sold rows). */}
-      {show("offers") && <OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive} />}
+      {/* FTU-1185: and on the whole tab, only while there is an offer (the To answer chip keeps the empty card). */}
+      {show("offers") && <OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive || only === null} />}
       {show("listings") && listings}
       {show("waiting") && <SalesWaiting emptyNotice={only === "waiting"} />}
       {!soldFirst && sold}
@@ -168,13 +189,26 @@ export function SellingDash({ todo, userId, listings, settings, searching = fals
       {only === null && (
         <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
           <SectionHeading title={t("decl.mv.tools")} />
-          {hasListings && (
+          {toolsFolded && (
+            <button type="button" aria-expanded={showTools} onClick={() => setToolsOpen((v) => !v)} data-seller-tools-toggle=""
+              className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Wrench className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-ds-14 font-semibold">{t("decl.mv.sellerTools")}</span>
+                <span className="block text-ds-13 text-muted-foreground">{t("decl.mv.sellerToolsSub")}</span>
+              </span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${showTools ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+          )}
+          {hasListings && showTools && (
             <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
-              {pricedLive && <ShopSaleCard userId={userId} />}
+              {/* DEC-353: with nothing priced live (away, or all sold or reserved) a sale that is on or set still shows. */}
+              <ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />
               <AwayCard userId={userId} />
             </div>
           )}
-          <DeclutterTradesPrompt userId={userId} />
+          {showTools && <DeclutterTradesPrompt userId={userId} />}
+          {hasListings && showTools && promos}
           {settings}
         </section>
       )}

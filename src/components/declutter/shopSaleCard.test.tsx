@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |                         WHERE x.item_id = i.id AND (x.sale_id = p_sale_id OR x.restored_at IS NULL)) |                         WHERE x.item_id = i.id AND x.sale_id = p_sale_id)
  * Post-merge check 11-20: #7 End / Cancel ask first in the in-app sheet; #13 the card holds its place while it loads.
  * @mutate src/components/declutter/ShopSaleCard.tsx | disabled={end.isPending} onClick={() => setEnding(true)} data-shop-sale-end=""> | disabled={end.isPending} onClick={() => end.mutate()} data-shop-sale-end="">
- * @mutate src/components/declutter/ShopSaleCard.tsx |   if (sale.isPending) return <ShopToolBones name="sale" />; |   if (sale.isPending) return null;
+ * @mutate src/components/declutter/ShopSaleCard.tsx |   if (sale.isPending) return onlyIfSet ? null : <ShopToolBones name="sale" />; |   if (sale.isPending) return null;
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |  FOR EACH ROW WHEN (NEW.status IN ('live', 'paused') AND OLD.status IS DISTINCT FROM NEW.status) |  FOR EACH ROW WHEN (false)
  */
 import { describe, expect, it, vi } from "vitest";

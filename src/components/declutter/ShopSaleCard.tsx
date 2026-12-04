@@ -16,6 +16,7 @@ import { fetchMyShopSale } from "@/lib/declutter/api";
 import { SHOP_SALE_PERCENTS, endShopSale, saleEnd, startShopSale } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enDeclTop5";
@@ -36,7 +37,11 @@ function saleDay(iso: string | Date): string {
   return new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
-export function ShopSaleCard({ userId }: { userId: string }) {
+/**
+ * DEC-353: `onlyIfSet` is true when nothing priced is live (away mode paused it all, or every priced listing sold or is
+ * reserved). Then the card shows only for a sale that is on or scheduled, so the seller can still see and end it.
+ */
+export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; onlyIfSet?: boolean }) {
   const qc = useQueryClient();
   const sale = useQuery({ queryKey: ["declutter", "shop-sale", userId], queryFn: () => fetchMyShopSale(userId) });
   const [open, setOpen] = useState(false);
@@ -47,9 +52,11 @@ export function ShopSaleCard({ userId }: { userId: string }) {
     onSuccess: (r) => { toast(r === "cancelled" ? t("dt5.sale.cancelled") : t("dt5.sale.ended")); setEnding(false); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (sale.isPending) return <ShopToolBones name="sale" />;
-  if (sale.isError) return null;
+  if (sale.isPending) return onlyIfSet ? null : <ShopToolBones name="sale" />;
+  // DEC-353: a failed read said nothing, so a running sale could not be seen or ended. It says so, with a retry (as Away).
+  if (sale.isError) return <ErrorState variant="inline" title={t("dt5.sale.loadFailed")} body={declutterErrorMessage(sale.error)} onRetry={() => void sale.refetch()} />;
   const s = sale.data;
+  if (onlyIfSet && !s) return null;
   return (
     <section className={`flex ${SHOP_TOOL_MIN} items-start gap-3 rounded-[20px] border border-border bg-card p-4`} aria-label={t("dt5.sale.title")} data-shop-sale={s?.status ?? "none"}>
       <Tag className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--sienna-ink))]" aria-hidden />

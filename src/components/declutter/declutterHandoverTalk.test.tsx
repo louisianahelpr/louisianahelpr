@@ -11,7 +11,7 @@
  *
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const talkId = params.get("talk"); |   const talkId = params.get("chat");
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? tr("cp.ot.you") : theOther} | {mine ? tr("cp.ot.you") : m.sender_id}
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |     onError: (err) => toast.error(declutterErrorMessage(err)),\n  });\n  const t = talk.data?.talk; |     onError: () => toast.error("Something went wrong."),\n  });\n  const t = talk.data?.talk;
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const sendError = send.isError ? declutterErrorMessage(send.error) : null; |   const sendError = send.isError ? "Something went wrong." : null;
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {iAmSeller && !ended && <AddPorchPickup | {!ended && <AddPorchPickup
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         {t && !ended && !talk.isError && ( |         {t && !talk.isError && (
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const ended = !!t && (t.closed_at !== null \|\| new Date(t.expires_at).getTime() <= Date.now()); |   const ended = false;
@@ -119,7 +119,9 @@ describe("the handover chat", () => {
     state.sendError = Object.assign(new Error("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."), { code: "23514" });
     fireEvent.change(box, { target: { value: "text me 225 555 0142" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."));
+    // FTU-1158: said under the message box (like the order chat), not in a toast.
+    await waitFor(() => expect(document.querySelector("[data-handover-talk-send-error]")?.textContent).toBe("A phone number in the message. Keep contact details and payment out of the chat; agree the handover here."));
+    expect(toast.error).not.toHaveBeenCalled();
     expect(state.sent).toHaveLength(1);
   });
 

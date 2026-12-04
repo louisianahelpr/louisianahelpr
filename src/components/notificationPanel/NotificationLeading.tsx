@@ -1,5 +1,5 @@
 import { UserAvatar } from "@/components/UserAvatar";
-import { typeIcons, MONEY_TYPES, goodMoneyGlyph } from "./notificationPanelHelpers";
+import { typeIcons, MONEY_TYPES, goodMoneyGlyph, isShopsMoneyNotice } from "./notificationPanelHelpers";
 import type { NotificationFace } from "./useNotificationFaces";
 import type { Notification } from "./types";
 
@@ -21,7 +21,9 @@ export function NotificationLeading({ n, face }: { n: Notification; face: Notifi
       />
     );
   }
-  const money = MONEY_TYPES.has(n.type);
+  const moneyKind = MONEY_TYPES.has(n.type);
+  // SHO-495: a Shops money notice (paid, refunded, accepted with the charge) keeps the money tint it had as 'payment'.
+  const money = moneyKind || isShopsMoneyNotice(n);
   // Design audit 11-17 #28: every non-money notice sat on the same grey circle. A warning wears the warning tone; the
   // rest a light olive tint. Money keeps rust (rust is money).
   const warn = n.type === "warning";

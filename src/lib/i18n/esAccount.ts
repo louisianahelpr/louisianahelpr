@@ -426,4 +426,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "core.waitingForConnection": "Esperando conexión…",
   "core.routeErr.title": "No pudimos cargar esta página.",
   "core.routeErr.body": "Ya lo registramos. Intente de nuevo o vaya al inicio.",
+  "ref.copyLink": "Copiar enlace",
+  "ref.copyCode": "Copiar código",
+  "cred.savedReview": "Guardado. Su insignia vuelve a revisión mientras revisamos el nombre nuevo.",
+  "cred.privacy": "Solo el equipo de Louisiana Helpr ve sus documentos. Nunca se muestran en su perfil.",
+  "cred.rejectedBody": "Envíe una copia nueva que corrija el motivo de abajo.",
+  "cred.badgeBenefit": "Quienes contratan ven esta insignia en su perfil.",
 };

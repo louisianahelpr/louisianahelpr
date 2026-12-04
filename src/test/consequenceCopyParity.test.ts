@@ -468,8 +468,8 @@ describe("review-turnaround promises come from reviewSla", () => {
       "src/pages/info/legal/TermsSection.tsx":
         "manual ID review — 'within 24 hours'; it once matched the deleted IDVPromptDialog, retyped, " +
         "and this one is binding copy in a legal document",
-      "src/components/profile/credentialsTab/CredentialsNotices.tsx":
-        "credential re-upload — 'within one business day'; a third, different number",
+      // src/components/profile/credentialsTab/CredentialsNotices.tsx ("we review within one business day") left the
+      // inventory with fix queue 1203 FTU-0660: the rejection banner now says the window from REVIEW_SLA.
       // Fix queue 12-03 Q1-07 (DEC-199): the Deliver rules line now also says the third strike "puts your whole
       // account under review", so the line matches SURFACE. Its 'within 2 hours' is NOT a review turnaround.
       "src/lib/i18n/enDeclSell.ts":

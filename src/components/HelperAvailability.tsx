@@ -64,7 +64,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
         tags: { source: "HelperAvailability.load" },
         context: { helperId: userId },
       });
-      toast.error("Couldn't load your availability — try again?");
+      // FTU-1402: no toast. The inline ErrorState below already says it, with Try again.
       setLoadFailed(true);
       setLoaded(true);
       return;
@@ -211,7 +211,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
     }
   };
 
-  if (!loaded) return <p className="text-ds-11 text-muted-foreground p-3">Loading availability...</p>;
+  // FTU-1402: the same reserve the tab's loading shape gives this block (TAB_SHAPES.availability, 636px), not bare text.
+  if (!loaded) return <div aria-hidden data-testid="availability-loading" style={{ height: 636 }} className="rounded-2xl liquid-glass" />;
 
   // See `loadFailed` above — never hand back the fabricated default week as if
   // it were the helper's saved schedule.

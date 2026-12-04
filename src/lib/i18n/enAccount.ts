@@ -455,6 +455,12 @@ export const enAccount = {
   "acct.help.blockedLink": "See who you've blocked",
   "profile.photo.addCaption": "Add a photo so neighbors know who they're dealing with.",
   "profile.recentWork.onlyIfWork": "Only if you want to work jobs.",
+  "ref.copyLink": "Copy link",
+  "ref.copyCode": "Copy code",
+  "cred.savedReview": "Saved. Your badge is back in review while we check the new name.",
+  "cred.privacy": "Only the Louisiana Helpr team sees your documents. They're never shown on your profile.",
+  "cred.rejectedBody": "Send a new copy that fixes the reason below.",
+  "cred.badgeBenefit": "People hiring see this badge on your profile.",
 } as const;
 
 addEnglish(enAccount);

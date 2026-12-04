@@ -376,7 +376,10 @@ BEGIN
         -- DEC-290: the tab is You > Money now (no Earnings tab), and a deferred payout goes out on the next run after
         -- setup, up to about an hour later, so never "right away".
         WHEN 'unusable' THEN format('$%s is waiting for you, but your payout account can no longer be used. Set up payouts again in You › Money.', v_amount)
-        WHEN 'no_account' THEN format('$%s from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount)
+        -- "from your sale" only for a seller's payout: a delivery Helpr's pay or a manager's share is not a sale.
+        WHEN 'no_account' THEN CASE WHEN p_kind IN ('declutter', 'shop')
+          THEN format('$%s from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount)
+          ELSE format('$%s is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount) END
         ELSE format('$%s is waiting for you. Finish the last Stripe step in You › Money and we send it within about an hour.', v_amount) END,
       CASE p_category WHEN 'identity' THEN '/home?verify_id=1' ELSE '/profile?tab=earnings' END);
   END IF;

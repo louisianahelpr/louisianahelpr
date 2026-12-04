@@ -123,7 +123,8 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupPaused();
   // DEC-287: Stripe still checking the seller's bank: the payout line says so instead of "set up payouts".
-  const payoutChecking = usePayoutChecking(!payoutReady);
+  // Only a seller order has a payout to check: a buyer on Buying never fires the Stripe status call.
+  const payoutChecking = usePayoutChecking(!payoutReady && orders.some((o) => o.side === "seller"));
   // Audit 1b D2-2: an open problem shows on both cards and hides booking and a second report.
   const { problems, settled: problemsSettled, answered: problemsAnswered } = useOpenProblemsRead(ids);
   // BUY-30: the order a notice opened shows whatever the chip.

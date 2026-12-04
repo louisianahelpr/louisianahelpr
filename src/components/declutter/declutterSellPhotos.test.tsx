@@ -6,13 +6,15 @@
  * The API is stubbed: this checks the order of calls, not the backend.
  *
  * @mutate src/components/declutter/useSellFlowState.ts |       await uploadHeld(id, waiting); |       void waiting;
- * @mutate src/components/declutter/useSellFlowState.ts |       setHeld((h) => [...h, ...good]);\n |       void good;\n
+ * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n |           void f;\n
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |   const count = uploaded.length + held.length; |   const count = uploaded.length;
  * @mutate src/components/declutter/SellOneScreen.tsx |           <SellPhotos\n |           <span hidden />{false && <SellPhotos\n
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |             ) : uploaded.length === 0 && i === 0 && <CoverChip />} |             ) : <CoverChip />}
  */
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { describe, expect, it, vi, beforeEach } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -221,6 +223,8 @@ describe("photo-first selling, one screen", () => {
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
     expect(await screen.findByRole("heading", { name: "Show it off" })).toBeInTheDocument();
+    // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
+    fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryByText(/\b\d of 5\b/)).toBeNull();
     expect(screen.getByRole("button", { name: "Post it" })).toBeInTheDocument();
@@ -331,7 +335,7 @@ describe("photo-first selling, one screen", () => {
 
   // LEAD-POST-SLOW (a), owner 2026-10-31 ("nothing slow for users, under 2 s"): photos go up the moment they are added,
   // into the folder of the id the app picked; Post creates the draft with that id and only attaches them.
-  // @mutate src/components/declutter/useSellFlowState.ts |       stage(ready); |       void ready;
+  // @mutate src/components/declutter/useSellFlowState.ts |           stage([[f, cleaned]]); |           void cleaned;
   // @mutate src/components/declutter/useSellFlowState.ts |       const id = await createDraft(fields, wanted ?? undefined); |       const id = await createDraft(fields);
   it("photos upload when added, not on Post; Post creates the draft with their id and only attaches them", async () => {
     open();
@@ -475,6 +479,8 @@ describe("photo-first selling, one screen", () => {
   it("F326: what the seller typed before the first photo stays; the writer fills the rest", async () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
+    // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
+    fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     fireEvent.click(screen.getByRole("button", { name: "Add title" }));
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "TEST - please ignore" } });
     fireEvent.click(screen.getByRole("button", { name: "Done title" }));
@@ -559,6 +565,8 @@ describe("photo-first selling, one screen", () => {
   it("F329: the open Title row names the box once, and counts the characters, red at the 80 limit", async () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
+    // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
+    fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     fireEvent.click(screen.getByRole("button", { name: /^(Add|Edit) title$/ }));
     const box = screen.getByLabelText("Title");
     expect(box.id).toBe("sell-title");
@@ -581,6 +589,8 @@ describe("photo-first selling, one screen", () => {
   it("r2 #14: an open row's Done is on the label row, centred, and adds no height of its own", async () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
+    // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
+    fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     const rows = document.querySelectorAll("[data-sell-row-head]");
     expect(rows.length).toBeGreaterThan(3);
     fireEvent.click(screen.getByRole("button", { name: /^(Add|Edit) title$/ }));
@@ -757,7 +767,7 @@ describe("photo-first selling, one screen", () => {
   });
 
   // Audit posting 1030 #4: a photo that looked fine was lost at Post, with the AI panel taking the blame.
-  // @mutate src/components/declutter/useSellFlowState.ts |           ready.push([f, await cleanListingPhoto(f)]); |           ready.push([f, f]);
+  // @mutate src/components/declutter/useSellFlowState.ts |           const cleaned = await cleanListingPhoto(f); |           const cleaned = f;
   it("a photo this device can't prepare is said when it is added, by name, and isn't counted", async () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
@@ -936,6 +946,8 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
+    // FTU-1238: each photo shows as it is ready, so both are in before one is taken out.
+    await screen.findByText(/^2 of 12/);
     fireEvent.click(await screen.findByRole("button", { name: "Remove photo 1" }));
     expect(document.querySelectorAll("[data-held-photo]")).toHaveLength(1);
     expect(screen.getByText(/^1 of 12/)).toBeInTheDocument();

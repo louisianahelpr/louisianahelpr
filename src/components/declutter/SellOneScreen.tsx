@@ -40,6 +40,10 @@ import { savedSellWork } from "@/lib/declutter/bunchSaved";
 import { SELL_BUNCH_PATH, SELL_CHOOSER_PATH, SELL_MOVE_PATH } from "@/lib/declutter/sellChooser";
 import { FirstSalePickup, firstSaleProblem, useFirstSale, type FirstSale } from "./FirstSalePickup";
 import { anyNeeded } from "@/lib/declutter/sellerSetupSave";
+// FTU-1232: event names as literals (the analytics freshness guard reads them from each track( call).
+import { track } from "@/lib/analytics";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enSellForm";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 
@@ -61,7 +65,7 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
     // A first sale asks the address in its own Pickup box (FirstSalePickup), so the address and city are marked there.
     const row = problemRow(code);
     const at: Where = row === "settings" && first.needs?.pickup ? "pickup" : row;
-    // A guest is asked only the owner's six (photos, title, details, price, category, condition) and the size: the
+    // A guest is asked only the owner's six (photos, title, details, price, category, condition): the size,
     // address, times and tax box come after sign-up, on this same screen (owner 11-21, guestSellDraft.ts).
     if (s.isGuest && row === "settings") break;
     out.push({ message: formProblemWords(code, probe.free), at });
@@ -73,7 +77,9 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   if (member && first.timesProblem) out.push({ message: first.timesProblem, at: "pickup" });
   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === "settings")) out.push({ message: tr("sf.chooseWay"), at: "settings" });
   // Nobody buys a give-away (audit 1110 F340): that form names the person picking it up.
-  if (!writing && !s.sizeKnown) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" });
+  // FTU-0883: a guest is asked only the owner's six before sign-up. The size is asked after it, with the Pickup box and
+  // the tax box, on this same screen (never guessed as chosen, audit single-free #15).
+  if (!writing && !s.sizeKnown && member) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" });
   if (member && !s.attested) out.push({ message: tr("sf.tickBox"), at: "tax" });
   return out;
 }
@@ -123,6 +129,13 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   const resumed = useRef(false);
   const [open, setOpen] = useState<SummaryField | null>(null);
   const [tried, setTried] = useState(false);
+  // DEC-316: "Start over" asks first, as Sell a bunch's does.
+  const [askStartOver, setAskStartOver] = useState(false);
+  // DEC-320: before any photo the listing card is folded to its heading; the first photo or "Fill it in myself" opens it.
+  const [filling, setFilling] = useState(false);
+  useEffect(() => {
+    if (s.photoTotal > 0) setFilling(true);
+  }, [s.photoTotal]);
   // Post was tapped while the AI was still writing: it posts by itself when that finishes, unless something is missing.
   const [postWhenWritten, setPostWhenWritten] = useState(false);
   // Also while the first-sale reads are out (FirstSalePickup): a saved setup is never overwritten by a guess.
@@ -137,6 +150,19 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     }, 0);
     return () => clearTimeout(t);
   }, [postWhenWritten, writing]);
+
+  // FTU-1232: the screen's steps are recorded (open, photos, the AI's answer, Post tapped or blocked, setup, sign-up).
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || (!user && !s.isGuest)) return;
+    opened.current = true;
+    track("declutter_sell_opened", { entry: form.free ? "free" : "one", guest: s.isGuest, resumed: resuming });
+  }, [user, s.isGuest, form.free, resuming]);
+  const aiStatus = ai.state.status;
+  useEffect(() => {
+    if (aiStatus === "done") track("declutter_sell_ai_done", {});
+    else if (aiStatus === "error") track("declutter_sell_ai_error", {});
+  }, [aiStatus]);
 
   useEffect(() => {
     if (resumed.current || !resuming || !s.keptWork.restored || !first.settled) return;
@@ -164,6 +190,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   }
 
   const problems = postProblems(s, first);
+  // DEC-320: a signed-in member with no photo and nothing brought back sees the card folded (a guest has no AI, so theirs stays open).
+  const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
   const bad = problems[0] ?? null;
   /** The words for what blocks Post, shown in the row they belong to once Post was tapped. */
   const problemAt = (at: Where): ReactNode => {
@@ -171,7 +199,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     return here ? <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-testid="sell-form-problem" data-problem-at={at}>{here.message}</p> : null;
   };
   const post = async () => {
+    setFilling(true);
+    track("declutter_sell_post_tapped", { guest: s.isGuest });
     if (bad) {
+      track("declutter_sell_post_blocked", { at: bad.at, guest: s.isGuest });
       setTried(true);
       if (bad.at === "title" || bad.at === "price" || bad.at === "size") setOpen(bad.at);
       requestAnimationFrame(() => document.querySelector(`[data-sell-row="${bad.at}"]`)?.scrollIntoView?.({ block: "center" }));
@@ -180,6 +211,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     if (s.isGuest) {
       setTried(false);
       setAskSignup(true);
+      track("declutter_sell_guest_signup_shown", {});
       // On the device now, not after the save delay: the next tap may leave for sign-up.
       void s.keptWork.saveNow();
       requestAnimationFrame(() => document.querySelector("[data-sell-guest-signup]")?.scrollIntoView?.({ block: "center" }));
@@ -196,6 +228,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
       setSetupNote(null);
       try {
         await first.save();
+        track("declutter_sell_setup_saved", {});
       } catch (err) {
         // Said in the Pickup box (the exact-spot note there already says "I'm at this address" for an inexact one).
         setSetupNote(firstSaleProblem(err));
@@ -229,9 +262,13 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {s.keptWork.restored && !s.freeChoice && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-border bg-card p-4" data-sell-kept="">
             <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{tr(resuming ? "sf.gu.back" : "sf.kept")}</p>
-            <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}</Button>
+            <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setAskStartOver(true)}>{tr("sf.startOver")}</Button>
           </div>
         )}
+        <ConfirmSheet open={askStartOver} title={tr("lp.bv.startOverQ")} confirmLabel={tr("sf.startOver")} cancelLabel={tr("sf.keepMyListing")} plain
+          onConfirm={() => { setAskStartOver(false); void s.keptWork.finish().then(onStartOver); }} onClose={() => setAskStartOver(false)} testId="sell-start-over">
+          {tr("sf.startOverBody")}
+        </ConfirmSheet>
         {s.keptWork.note && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-sell-not-kept="">{s.keptWork.note}</p>}
 
         <section className="space-y-4" aria-labelledby="sell-step" data-sell-row="photos">
@@ -239,7 +276,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           <SellPhotos
             uploaded={photos.data ?? []}
             held={held}
-            onFiles={(f) => void s.onFiles(f)}
+            onFiles={(f) => {
+              if (f?.length) track("declutter_sell_photo_added", { n: f.length, guest: s.isGuest });
+              void s.onFiles(f);
+            }}
             onRemoveUploaded={(photoId) => void s.onRemovePhoto(photoId)}
             onRemoveHeld={(i) => setHeld((h) => h.filter((_, j) => j !== i))}
             uploading={uploading}
@@ -267,6 +307,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
 
         <SellSummaryCard
           s={s}
+          fold={folded ? { onOpen: () => setFilling(true) } : null}
           open={open}
           setOpen={setOpen}
           problems={{ title: problemAt("title"), price: problemAt("price"), size: problemAt("size") }}
@@ -291,16 +332,17 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
               // post, so the row doesn't say them a second time. Change comes back here.
               hidePickup={!!(first.needs?.times && first.needs?.pickup)}
               changeTo="/declutter/settings?from=sell"
+              stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")}
             />
           )}
         />
 
-        {first.needs && (
+        {first.needs && !folded && (
           <FirstSalePickup s={s} needs={first.needs}
             problem={<>{problemAt("pickup")}{setupNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-first-sale-problem="">{setupNote}</p>}</>} />
         )}
 
-        {!s.isGuest && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
+        {!s.isGuest && !folded && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
 
         <BuyerPreview s={s} />
         {s.failedHeld > 0 && (
@@ -330,6 +372,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             greyed button; the done view after is unchanged. */}
         {s.publishing && <SellProgress title={tr("sf.posting")} rows={[{ name: form.title.trim() || tr("sf.yourItem"), step: s.postStage }]} note={s.postStep ? `${s.postStep}. ${tr("sf.keepOpen")}` : tr("sf.keepOpen")} />}
         {/* The sign-up step takes the button's place once asked for: one next step on screen, not two. */}
+        {/* V-227: a guest is told, before the button, that what they typed is kept through sign-up. */}
+        {s.isGuest && !askSignup && <p className="text-ds-14 text-muted-foreground" data-sell-guest-kept="">{tr("sf.gu.keepNote")}</p>}
         {s.isGuest && askSignup ? <SellGuestSignup onCreate={s.finishAsGuest} /> : (
         <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || postWhenWritten || settingUp} onClick={() => void post()}>
           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : tr("sf.postIt")}

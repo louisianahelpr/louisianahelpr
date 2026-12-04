@@ -39,6 +39,8 @@
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | text-muted-foreground">What would you like to do?</p>} | text-muted-foreground">How many things?</p>}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

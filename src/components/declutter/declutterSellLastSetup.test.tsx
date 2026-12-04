@@ -171,9 +171,10 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     await waitFor(() => expect(settingsValue("pickup")).toBe("Porch · Home, Mid-City · Saturdays"));
     const card = document.querySelector("[data-sell-summary]") as HTMLElement;
     const rows = [...card.querySelectorAll("[data-summary-row],[data-settings-row]")].map((r) => r.getAttribute("data-summary-row") ?? r.getAttribute("data-settings-row"));
-    expect(rows.slice(-4)).toEqual(["description", "pickup", "drops", "free"]);
+    // DEC-315: how long it stays up is said after Pickup.
+    expect(rows.slice(-5)).toEqual(["description", "pickup", "stays", "drops", "free"]);
     const labels = [...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent);
-    expect(labels).toEqual(["Pickup", "Price drops", "Make it free"]);
+    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "Make it free"]);
     expect(settingsValue("drops")).toBe("5% each evening, lowest $23");
     expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");

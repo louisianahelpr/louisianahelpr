@@ -16,7 +16,9 @@
  * @mutate src/components/declutter/useDeviceSaved.ts |     if (!ready.current \|\| held.current \|\| !userId) return Promise.resolve(); |     if (!ready.current \|\| !userId) return Promise.resolve();
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -325,6 +327,15 @@ describe("a new listing is kept on this device", () => {
     // The kept listing's two photos are drawn before Start over, so the absence below is a real change.
     expect(document.querySelector("[data-photo-count]")?.textContent).toContain("2 of 12");
     fireEvent.click(startOver);
+    // DEC-316: it asks first, as Sell a bunch's does.
+    const sheet = await waitFor(() => {
+      const el = document.querySelector('[data-confirm-sheet="sell-start-over"]');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Start over" }));
+    // DEC-320: the fresh form (no photo yet) is folded; open it to read the rows.
+    fireEvent.click(await screen.findByRole("button", { name: "Fill it in myself" }));
     // Wait for the fresh form itself, then assert what is gone (waitForEmptyIsVacuous).
     await waitFor(() => expect(rowValue("title")).toBe("Add a title"));
     expect(document.querySelector("[data-photo-count]")).toBeNull(); // no photos: no count line (design audit 11-17 #21)

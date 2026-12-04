@@ -31,6 +31,9 @@ export const enFreeAsk = {
   "fask.pickNew": "Pick a new time",
   "fask.pickToAsk": "Pick a time to ask",
   "fask.upTo3": "You can ask for up to 3 free items at a time.",
+  // Fix queue 1203 Q4-33 (DEC-394).
+  "fask.askQuestion": "Ask {name} a question",
+  "fask.askQuestionGiver": "Ask the giver a question",
 } as const;
 
 addEnglish(enFreeAsk);

@@ -32,7 +32,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.heldWhile": "Sus {amount} esperan hasta que decidamos.",
   "dsl.refundParts": " ({gross} menos {refunded} reembolsados)",
   "dsl.getOnceReady": "Recibe {amount}{parts} cuando su cuenta de pagos esté lista.",
-  "dsl.getOnceSetup": "Recibe {amount}{parts} cuando configure los pagos en Ajustes.",
+  "dsl.getOnceSetup": "Recibe {amount}{parts} cuando configure los pagos.",
   "dsl.setUpPayouts": "Configurar pagos",
   "dsl.getPaidOn": "Recibe {amount}{parts}, pagado el {day}, salvo que el comprador reporte un problema antes.",
   "dsl.getWindowOver": "Recibe {amount}{parts}. Ya pasaron las 24 horas del comprador para reportar un problema.",

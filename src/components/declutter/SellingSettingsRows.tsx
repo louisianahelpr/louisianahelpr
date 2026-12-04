@@ -103,7 +103,7 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
  * `hidePickup` (FTU-1229): a first sale's Pickup box (FirstSalePickup) shows and edits the times, so they aren't said
  * twice with two different Change buttons. `changeTo`: where Change goes (Sell one adds ?from=sell so Back returns).
  */
-export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, changeTo = "/declutter/settings" }: {
+export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, changeTo = "/declutter/settings", stays = null }: {
   pickup: string[];
   drops: string | null;
   makeFree: string | null;
@@ -112,6 +112,8 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
   starting?: boolean;
   hidePickup?: boolean;
   changeTo?: string;
+  /** DEC-315: how long the listing stays up (lp.lifeKeepUp / lp.life), after Pickup. Null: the row is left out. */
+  stays?: string | null;
 }) {
   return (
     <>
@@ -129,6 +131,7 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
           {problem}
         </SettingRow>
       )}
+      {stays !== null && <SettingRow id="stays" title={t("lp.sr.stays")}>{stays}</SettingRow>}
       {drops !== null && <SettingRow id="drops" title={t("lp.sr.drops")} extra={dropsControl}>{drops}</SettingRow>}
       {makeFree !== null && <SettingRow id="free" title={t("lp.sr.free")}>{makeFree}</SettingRow>}
     </>

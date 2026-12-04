@@ -38,7 +38,7 @@ import {
   addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, watchBunchRun,
   type BunchItem, type BunchOutcome, type BunchPhoto, type BunchRunWatcher, type PhotoProgress,
 } from "@/lib/declutter/bunch";
-import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
+import { louisianaToday, moveDateProblem, setMoveOutDate } from "@/lib/declutter/moves";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
 import { AREA_ADDRESS_RE, NO_CITY_IN_ADDRESS } from "./sellForm";
@@ -408,6 +408,10 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       const c = await place.locate(pickupAddress);
       // Only a change is saved: the times on screen may be older than the seller's saved ones (another tab, Settings).
       if (!samePickupWindows(windows, savedWindows.data ?? [])) await setPickupWindows(windows);
+      // DEC-327: one sale, one date. A new date typed over a running sale moves the sale to it first, so the items
+      // listed now and the ones already up share it (the banner and reminders read max(move_out_on)).
+      const saleDate = qc.getQueryData<string | null>(["declutter", "my-move-date", user!.id]) ?? null;
+      if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate);
       return listBunch(
         user!.id, toList, files,
         { areaLabel: areaLabel.trim(), pickupAddress: pickupAddress.trim(), pickupLat: c.lat, pickupLng: c.lng },

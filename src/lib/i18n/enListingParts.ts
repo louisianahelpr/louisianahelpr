@@ -24,7 +24,7 @@ export const enListingParts = {
   "lp.afNeverOption": "Never make it free",
   "lp.afDays": "{n} days",
   "lp.afNever": "It won't become free on its own.",
-  "lp.afExplainer": "If it hasn't sold by day {n}, it becomes free and anyone nearby can claim it. Already past day {n}? It becomes free tonight.",
+  "lp.afExplainer": "If it hasn't sold by day {n}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day {n}? It becomes free tonight.",
   "lp.afSaved": "If it hasn't sold by day {n}, it becomes free.",
   "lp.afWins": "This wins over a stopped price: on day {n} it's free.",
   "lp.life": "30 days. If it hasn't sold, it goes back up by itself up to 3 more times (about 4 months). We'll remind you before each round ends.",
@@ -531,6 +531,9 @@ export const enListingParts = {
   "lp.bc.notAllowed": "What you can't sell",
   "lp.sr.starting": "Starting choices (change any time)",
   "lp.sr.dropsStart": "Your price drops {pct}% each evening it doesn't sell, never below {floor}",
+  // Fix queue 1203 Q4-33.
+  "lp.sr.stays": "Stays up",
+  "lp.mv.noDate": "No date: these go up as regular listings.",
 } as const;
 
 addEnglish(enListingParts);

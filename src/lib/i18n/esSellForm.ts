@@ -41,7 +41,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.price": "Precio",
   "sf.lower": "Bajar el precio $1",
   "sf.raise": "Subir el precio $1",
-  "sf.freeNote": "Los artículos gratis se piden, no se compran: sin ofertas y sin bajadas de precio. Quien lo pide lo recoge en su porche, y no se cobra nada.",
+  "sf.freeNote": "La gente cercana lo pide y escoge una hora de recogida de sus horarios. Usted escoge quién se lo lleva, y lo recogen en su porche. Sin ofertas, sin bajadas de precio, sin cobrar nada.",
   "sf.offersTitle": "Aceptar ofertas",
   "sf.offersOn": "Los compradores pueden ofrecer un precio más bajo, y usted dice sí o no.",
   "sf.offersOff": "Los compradores pagan su precio con Comprar ahora; sin ofertas.",
@@ -184,4 +184,11 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.buyersSee": "Lo que ven los compradores",
   "sf.buyersSeeFree": "Gratis",
   "sf.fp.addressFree": "Agregue la dirección de recogida. Solo la ve la persona a quien se lo regala.",
+  // Fix queue 1203 Q4-33.
+  "sf.startOverBody": "Sus fotos y palabras de este anuncio se borran de este dispositivo.",
+  "sf.keepMyListing": "Conservar mi anuncio",
+  "sf.gu.keepNote": "Guardamos sus fotos y detalles. Registrarse toma como un minuto, y luego puede publicar.",
+  "sf.fillIn": "Agregue fotos y nosotros llenamos esto.",
+  "sf.fillMyself": "Llenarlo yo mismo",
+  "sf.fs.defaultsPorch": "La recogida es en su porche. Cambie sus ajustes de venta cuando quiera en los ajustes de Declutter.",
 };

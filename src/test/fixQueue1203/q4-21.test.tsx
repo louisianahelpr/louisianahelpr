@@ -3,10 +3,11 @@
  * Findings: First-time user audit 1203/visual-findings.json (V-) and full-audit-findings-from-journal.json (FTU-).
  *
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   return total > NEAR_SHOWN ? tr("home.fj.nearOf", { shown: NEAR_SHOWN, n }) : n; |   return n;
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   return hasLocation && jobs.some((j) => !!j.distance_band && NEAR_BANDS.has(j.distance_band)) ? tr("home.fj.near") : tr("home.fj.nearLa"); |   return tr("home.fj.near");
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   return jobs.some((j) => !!j.distance_band && NEAR_BANDS.has(j.distance_band)) ? tr("home.fj.near") : tr("home.fj.nearLa"); |   return tr("home.fj.near");
  * @mutate src/pages/home/homeDashboard/comingUp.ts |   return day.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" }); |   return day.toLocaleDateString(locale(), days < 7 ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" });
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | cents === 0 \|\| kind === "held" ? | cents === 0 ?
- * @mutate src/pages/home/homeDashboard/ForSaleNearYou.tsx |   if (failed) return null; |   if (failed && false) return null;
+ * @mutate src/pages/home/homeDashboard/ForSaleNearYou.tsx | .filter(({ item }) => !failedIds.has(item.id)) | .filter(() => true)
+ * @mutate src/pages/home/homeDashboard/comingUp.ts | !ids.has(r.id) && | true &&
  * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx | .filter((r) => !skipJobId \|\| r.id !== `job-${skipJobId}`) | .filter(() => true)
  * @mutate src/pages/home/homeDashboard/homeFirstExtras.tsx | t("home.seeMore", { n: rest }) | t("home.seeAll", { n: rest })
  * @mutate src/pages/home/useSaveJob.ts |       if (!vars.saved) return; |       return;
@@ -27,6 +28,16 @@ vi.mock("@/lib/toast", () => ({ successToast: toasts.success, errorToast: toasts
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/useUserLocation", () => ({ getCachedUserLocation: () => loc.current }));
 vi.mock("@/components/mobileNav/useRecentConversationsPreview", () => ({ useRecentConversationsPreview: () => ({ recent: [] }) }));
+const sale = vi.hoisted(() => ({
+  items: [] as { id: string; title: string; seller_id: string; category: string; current_price_cents: number; area_label: string | null }[],
+}));
+vi.mock("@/lib/declutter/myReads", () => ({ readItems: () => Promise.resolve(sale.items) }));
+vi.mock("@/lib/userBlocks", () => ({ getBlockedUserIds: () => Promise.resolve(new Set<string>()) }));
+vi.mock("@/lib/declutter/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/declutter/api")>()),
+  fetchPhotos: (ids: string[]) => Promise.resolve(ids.map((id) => ({ item_id: id, storage_path: `p/${id}.jpg` }))),
+  photoCardUrl: (path: string) => `https://photos.test/${path}`,
+}));
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
   for (const k of ["select", "eq", "delete", "order", "limit", "neq", "or", "in"]) chain[k] = () => chain;
@@ -35,8 +46,9 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: () => chain, rpc: () => Promise.resolve({ data: [], error: null }) } };
 });
 
-import { nearCount, nearHeading, FirstJobHome } from "@/pages/home/homeDashboard/FirstJobHome";
-import { comingUpDay } from "@/pages/home/homeDashboard/comingUp";
+import { nearCount, nearHeading, FirstJobHome, JobsNearYouList } from "@/pages/home/homeDashboard/FirstJobHome";
+import { comingUpDay, notInNeedsYou, type ComingUpItem } from "@/pages/home/homeDashboard/comingUp";
+import ForSaleNearYou from "@/pages/home/homeDashboard/ForSaleNearYou";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 import HomeMoreRows from "@/pages/home/homeDashboard/HomeMoreRows";
 import { NeedsYouList } from "@/pages/home/homeDashboard/homeFirstExtras";
@@ -104,13 +116,39 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     expect(home).toContain("<span data-coming-up-when");
   });
 
+  it("V-080: a Coming up row already under Needs you (same to-do id, or the waiting job) is not repeated", () => {
+    const row = (id: string, to: string): ComingUpItem => ({ id, section: "jobs", role: "posted", title: id, at: 0, day: "Sat, Dec 5", time: null, to });
+    const rows = [row("p-j1", "/jobs/j1"), row("a-x9", "/jobs/j2"), row("p-j3", "/jobs/j3")];
+    expect(notInNeedsYou(rows, ["p-j1"], null)).toEqual({ rows: [rows[1], rows[2]], inNeedsYou: 1 });
+    expect(notInNeedsYou(rows, [], "j2")).toEqual({ rows: [rows[0], rows[2]], inNeedsYou: 1 });
+    expect(notInNeedsYou(rows, ["s-o1"], null)).toEqual({ rows, inNeedsYou: 0 });
+    const sum = src("src/pages/home/homeDashboard/useHomeSummary.ts");
+    expect(sum).toContain("const agenda = notInNeedsYou(upcoming, todos.map((td) => td.id), waiting?.jobId ?? null);");
+    expect(sum).toContain("upcoming: agenda.rows.slice(0, COMING_UP_MAX),");
+    expect(HOME()).toContain('summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse")');
+  });
+
   it("V-081: a sale tile whose photo fails drops out, four or fewer cards sit whole on desktop, more fade at the edge", () => {
     const f = src("src/pages/home/homeDashboard/ForSaleNearYou.tsx");
-    expect(f).toContain("if (failed) return null;");
+    expect(f).toContain("onError={() => onPhotoFailed(item.id)}");
     expect(f).not.toMatch(/\{!failed && \(\s*<img/);
     expect(f).toContain("const whole = shown.length <= 4;");
     expect(f).toContain("lg:grid lg:grid-cols-4 lg:overflow-visible");
     expect(f).toContain("[mask-image:linear-gradient(to_right,black_85%,transparent)]");
+  });
+
+  it("V-081: when every sale photo fails, the whole For sale near you strip goes (no heading over an empty row)", async () => {
+    sale.items = ["i1", "i2", "i3"].map((id) => ({ id, title: `Lamp ${id}`, seller_id: "s1", category: "home", current_price_cents: 500, area_label: null }));
+    const { container } = render(wrap(<ForSaleNearYou userId="u1" />));
+    await waitFor(() => expect(container.querySelectorAll("[data-for-sale-tile] img").length).toBe(3));
+    const imgs = Array.from(container.querySelectorAll("[data-for-sale-tile] img"));
+    fireEvent.error(imgs[0]);
+    expect(container.querySelector("[data-home-for-sale]")).not.toBeNull();
+    expect(container.querySelectorAll("[data-for-sale-tile]").length).toBe(2);
+    fireEvent.error(imgs[1]);
+    fireEvent.error(imgs[2]);
+    expect(container.querySelector("[data-home-for-sale]")).toBeNull();
+    sale.items = [];
   });
 
   it("V-083: the held payment says who holds it and that it is safe, in neutral ink, with a lock", () => {
@@ -227,9 +265,13 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
   it("FTU-1740: far or unknown jobs are Open jobs in Louisiana, on Home and in the welcome email, and the bands go past 30 mi", () => {
     const far = [{ distance_band: "30+ mi" }, { distance_band: "100+ mi" }];
     const near = [{ distance_band: "100+ mi" }, { distance_band: "5-15 mi" }];
-    expect(nearHeading(near, false)).toBe("Open jobs in Louisiana");
-    expect(nearHeading(far, true)).toBe("Open jobs in Louisiana");
-    expect(nearHeading(near, true)).toBe("Jobs near you");
+    expect(nearHeading(far)).toBe("Open jobs in Louisiana");
+    expect(nearHeading([{ distance_band: null }])).toBe("Open jobs in Louisiana");
+    expect(nearHeading(near)).toBe("Jobs near you");
+    // A saved profile place with no cached device fix: the server still banded the job, so it is near.
+    loc.current = null;
+    const { container } = render(wrap(<JobsNearYouList jobs={[{ id: "j1", title: "Rake leaves", distance_band: "Under 5 mi", budget: 40, location: "Lafayette, LA", parish: "Lafayette", date_needed: null, pricing_mode: "fixed", urgent_fee: 0, helpers_needed: 1, helper_fee_flat_cents: null, helper_fee_percent: null } as unknown as Parameters<typeof JobsNearYouList>[0]["jobs"][number]]} />));
+    expect(container.querySelector("[data-home-jobs-near] h2")!.textContent).toContain("Jobs near you");
     expect(welcomeJobsNear(far.map((j) => j.distance_band), true)).toBe(false);
     expect(welcomeJobsNear(near.map((j) => j.distance_band), false)).toBe(false);
     expect(welcomeJobsNear(near.map((j) => j.distance_band), true)).toBe(true);

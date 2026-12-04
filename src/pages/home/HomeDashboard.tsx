@@ -449,7 +449,7 @@ function HomeDashboardScreen() {
               {summary.upcoming.length === 0 ? (
                 // Owner polish 11-20: the empty agenda offers Post a job and Find work (ComingUpCta).
                 <div className="px-4 py-4 flex flex-col gap-3">
-                  <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob ? t("home.nothingElse") : t("home.nothingYet")}</p>
+                  <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}</p>
                   {/* Its own chunk (homeFirstExtras); a 44px placeholder holds its row until it lands, so nothing moves. */}
                   {extras ? <extras.ComingUpCta /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
                 </div>

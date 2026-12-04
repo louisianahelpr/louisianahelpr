@@ -123,11 +123,13 @@ export function useJobsNearYou(enabled = true) {
 const NEAR_BANDS = new Set(["Under 5 mi", "5-15 mi", "15-30 mi"]);
 
 /**
- * FTU-1740 (fix queue 12-03): the strip is "Jobs near you" only when the member's place is known and at least one job
- * is within 30 miles; otherwise (no location yet, or every job farther) it is "Open jobs in Louisiana".
+ * FTU-1740 (fix queue 12-03): the strip is "Jobs near you" only when at least one job is within 30 miles; otherwise
+ * (no place known, or every job farther) it is "Open jobs in Louisiana". A band that is not null already means the
+ * server knew the member's place (the device fix Home sent, or the saved profile place get_ranked_open_jobs falls back
+ * to), so a member with a saved place on a new device still gets "Jobs near you", as the welcome email does.
  */
-export function nearHeading(jobs: readonly { distance_band: string | null }[], hasLocation: boolean): string {
-  return hasLocation && jobs.some((j) => !!j.distance_band && NEAR_BANDS.has(j.distance_band)) ? tr("home.fj.near") : tr("home.fj.nearLa");
+export function nearHeading(jobs: readonly { distance_band: string | null }[]): string {
+  return jobs.some((j) => !!j.distance_band && NEAR_BANDS.has(j.distance_band)) ? tr("home.fj.near") : tr("home.fj.nearLa");
 }
 
 /** V-078 (fix queue 12-03): the count says how many rows are shown out of how many ("3 of 4"), never a bare 4 over 3 rows. */
@@ -140,7 +142,7 @@ export function nearCount(total: number): string {
 export function JobsNearYouList({ jobs, seeAll }: { jobs: NearJob[]; seeAll?: React.ReactNode }) {
   const navigate = useNavigate();
   if (!Array.isArray(jobs) || jobs.length === 0) return null;
-  const heading = nearHeading(jobs, !!getCachedUserLocation());
+  const heading = nearHeading(jobs);
   return (
         <section aria-label={heading} data-home-jobs-near="" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">

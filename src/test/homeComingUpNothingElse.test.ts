@@ -27,6 +27,7 @@ describe("Coming up's empty line knows a job is booked (JA-36)", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../pages/home/HomeDashboard.tsx"), "utf8"));
     const empties = src.match(/data-testid="coming-up-empty"[^\n]*/g) ?? [];
     expect(empties.length).toBeGreaterThan(0);
-    for (const e of empties) expect(e).toContain('{summary.hasBookedJob ? t("home.nothingElse") : t("home.nothingYet")}');
+    // V-080 (fix queue 12-03): rows left out of Coming up because Needs you lists them also mean "Nothing else booked".
+    for (const e of empties) expect(e).toContain('{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}');
   });
 });

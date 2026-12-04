@@ -21,7 +21,7 @@ const nearCountsApi = () => loadModule(() => import("./sectionNearCounts"));
 import { whenPageSettled } from "@/lib/routePrefetch";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useHomeDerive, useNeedsYouTodos } from "./useNeedsYouTodos";
-import { deriveComingUp, type ComingUpItem } from "./comingUp";
+import { deriveComingUp, notInNeedsYou, type ComingUpItem } from "./comingUp";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -170,6 +170,9 @@ export function useHomeSummary(user: SupaUser | null) {
 
     // Board 165: a job happening now sits above Next up. Board 83: with nothing to do, who is up (never the live job again).
     const liveNow = derive ? derive.deriveLiveNow(pj, aa, posted.helperNames ?? {}, continueDays) : null;
+    const waiting = todos.length || !derive ? null : derive.deriveWaiting(pj, posted.pendingApplicantCounts ?? {}, aa, liveNow?.jobId ?? null, posted.helperNames ?? {}, continueDays);
+    // V-080 (fix queue 12-03): Coming up leaves out what Needs you already lists (before the cap, so it still fills).
+    const agenda = notInNeedsYou(upcoming, todos.map((td) => td.id), waiting?.jobId ?? null);
     return {
       loading: (posted.loading && applied.loading) || !derive,
       // Q2706 (B98): the to-do reads have not answered yet, so Next up cannot say "all caught up" (a false empty
@@ -184,9 +187,11 @@ export function useHomeSummary(user: SupaUser | null) {
       tilesPending: (jobTodos === 0 && jobsNear.data === undefined && !jobsNear.isError)
         || (declutterOn && declutterNear.data === undefined && !declutterNear.isError),
       liveNow,
-      waiting: todos.length || !derive ? null : derive.deriveWaiting(pj, posted.pendingApplicantCounts ?? {}, aa, liveNow?.jobId ?? null, posted.helperNames ?? {}, continueDays),
+      waiting,
       thisWeek,
-      upcoming: upcoming.slice(0, COMING_UP_MAX),
+      upcoming: agenda.rows.slice(0, COMING_UP_MAX),
+      /** V-080: how many dated rows were left out of Coming up because Needs you lists them (empty line: "Nothing else"). */
+      upcomingInNeedsYou: agenda.inNeedsYou,
       upcomingFailed,
       // JA-36 (audit 11-01): a booked job is live (on the way, under way) but not in Coming up: the empty line says
       // "Nothing else booked", never "Nothing booked yet" under that very job.

@@ -52,7 +52,8 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), succe
 vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn(), hapticLight: vi.fn() }));
 vi.mock("@/hooks/useReferralData", () => ({ fetchReferralData: async () => ({ referralCode: "ABC123" }) }));
 vi.mock("@/components/jobDone/JobDoneSummary", () => ({ JobDoneSummary: ({ children }: { children?: ReactNode }) => <>{children}</> }));
-vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => null }));
+// The last step stands in as a marker, so a wait for a sheet to close also waits for the flow to reach its end.
+vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => <div data-testid="nps-step" /> }));
 
 import { CompletionPrompts } from "@/components/CompletionPrompts";
 
@@ -100,7 +101,10 @@ describe("CompletionPrompts tip: phase W embedded page on the website", () => {
     state.embeddedOn = true;
     state.paid = true;
     await tipFromJobDone();
-    await waitFor(() => expect(screen.queryByText("Add a tip for Hallie?")).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText("Add a tip for Hallie?")).toBeNull();
+    });
     expect(screen.queryByTestId("embedded-sheet")).toBeNull();
   });
 });

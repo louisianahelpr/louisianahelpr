@@ -87,7 +87,8 @@ vi.mock("@/hooks/useReferralData", () => ({
   },
 }));
 vi.mock("@/components/jobDone/JobDoneSummary", () => ({ JobDoneSummary: ({ children }: { children?: ReactNode }) => <>{children}</> }));
-vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => null }));
+// The last step stands in as a marker, so a wait for a sheet to close also waits for the flow to reach its end.
+vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => <div data-testid="nps-step" /> }));
 vi.mock("@/lib/reviewLeftEvent", () => ({ trackReviewLeft: vi.fn() }));
 vi.mock("@/lib/inAppReview", () => ({ maybeRequestInAppReview: vi.fn() }));
 vi.mock("@/lib/celebrate", () => ({ maybeCelebrate: vi.fn() }));
@@ -137,7 +138,10 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
   it("FTU-0422 JOB-385: a 1 star review is not asked for a tip and never sees 'Loved it?'", async () => {
     wrap(poster());
     await sendReview(1);
-    await waitFor(() => expect(screen.queryByText(/How did Hallie do\?/)).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText(/How did Hallie do\?/)).toBeNull();
+    });
     expect(screen.queryByText(/Add a tip for/)).toBeNull();
     expect(screen.queryByText(/Loved it|Know someone/)).toBeNull();
   });
@@ -157,7 +161,10 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
     wrap(poster());
     await sendReview(5);
     fireEvent.click(await screen.findByRole("button", { name: "No tip" }));
-    await waitFor(() => expect(screen.queryByText("Add a tip for Hallie?")).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText("Add a tip for Hallie?")).toBeNull();
+    });
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByText(/Loading your invite link/)).toBeNull();
     expect(screen.queryByText(/Know someone/)).toBeNull();
@@ -236,7 +243,10 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
   it("JOB-374 FTU-0424: the Job done prompt no longer calls apply_low_rating_flag itself (the server trigger does, for every review)", async () => {
     wrap(poster());
     await sendReview(1);
-    await waitFor(() => expect(screen.queryByText(/How did Hallie do\?/)).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText(/How did Hallie do\?/)).toBeNull();
+    });
     expect(state.rpcs).not.toContain("apply_low_rating_flag");
     const mig = blankSqlComments(readFileSync("supabase/migrations/20261203184309_low_rating_flag_on_every_review.sql", "utf8"));
     expect(mig).toMatch(/CREATE TRIGGER trg_reviews_low_rating_flag\s+AFTER INSERT ON public\.reviews\s+FOR EACH ROW\s+WHEN \(NEW\.rating <= 2\)/);
@@ -254,7 +264,10 @@ describe("Q4-03: the card's Review (ReviewForm)", () => {
     expect(await screen.findByText("Add a tip for Andre?")).toBeTruthy();
     expect(screen.queryByText(/Send Andre L\. a tip\?/)).toBeNull();
     expect(screen.queryByText(/Most people tip/)).toBeNull();
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Send review" })).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByText("Add a tip for Andre?")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Send review" })).toBeNull();
+    });
   });
 
   it("FTU-0425: ReviewForm with no name asks 'How did your Helpr do?'", async () => {

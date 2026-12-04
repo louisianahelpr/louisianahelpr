@@ -3,7 +3,7 @@
  * (showsZoomControl: false). The desktop column (flush) shows MapKit's zoom control; the phone map does not.
  *
  * @mutate src/components/declutter/DeclutterMap.tsx |        showsZoomControl: flush, |        showsZoomControl: false,
- * @mutate src/components/declutter/DeclutterMap.tsx |           <p className="text-ds-13 font-medium text-muted-foreground">Loading map…</p>\n |
+ * @mutate src/components/declutter/DeclutterMap.tsx |           <p className="text-ds-13 font-medium text-muted-foreground">{t("decl.map.loading")}</p>\n |
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";

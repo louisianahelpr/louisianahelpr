@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { fetchMyCart, fetchMyOffers, type CartLine } from "@/lib/declutter/api";
-import { fetchMyRefundTodos } from "@/lib/declutter/refundRequests";
+import { fetchMyRefundTodos, refundTookItBack, REFUNDED_IN_FULL, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { declutterBuyingTodos } from "@/lib/declutter/declutterTodos";
 import { fetchMyBookings, fetchMyHandover, fetchOrderProblem, type MyBooking, type MyHandover, type OrderProblem } from "@/lib/declutter/handover";
@@ -27,12 +27,10 @@ import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
-import { refundTookItBack, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { endedOnPrefix } from "./DeclutterEndedSales";
 import { porchDayWords } from "./DeclutterPorchDay";
 import { useMyPaidCents } from "./useMyPaidCents";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
-import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
@@ -551,7 +549,6 @@ const ACTION_KEYS: Record<string, MsgKey> = {
 };
 const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[action]) : action);
 
-/** A checkout that ended unpaid: nothing was charged (offers and checkouts charge only when paid). */
 /**
  * What an ended line says. Audit 2 A2-4 (B2-1, 2026-10-28, a2-42-buyer-noshow-done-p1-390): after a no-show closed a
  * free order its card left Buying with no record; the record now kept here must not read like an unpaid checkout

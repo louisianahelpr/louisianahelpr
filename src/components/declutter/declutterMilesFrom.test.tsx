@@ -7,7 +7,7 @@
  * "Use my location" beside it, following the filter sheet's rule for when to offer it (offerAsk).
  * Shots: ~/.lh-shots/b104/da10/after-browse-{375,1440}.png (before: ~/.lh-shots/b104/da8/before-all-*.png).
  */
-// @mutate src/components/declutter/DeclutterMilesFrom.tsx | return ask.zip ? `Miles from ${ask.zip}` : "Miles from your ZIP code's area"; | return "Miles from your ZIP code's area";
+// @mutate src/components/declutter/DeclutterMilesFrom.tsx | return ask.zip ? t("decl.mf.zip", { zip: ask.zip }) : t("decl.mf.zipArea"); | return t("decl.mf.zipArea");
 // @mutate src/components/declutter/DeclutterMilesFrom.tsx | ) : offerAsk(ask) ? ( | ) : false ? (
 // @mutate src/components/declutter/DeclutterMilesFrom.tsx | variant="link" size="sm" className="shrink-0 px-1 text-ds-13 font-semibold" | variant="outline" size="sm" className="rounded-full"
 // @mutate src/components/declutter/DeclutterBrowseBar.tsx |   return !fromDevice && (!ask.asked \|\| ask.canAskAgain); |   return !ask.asked \|\| ask.canAskAgain;

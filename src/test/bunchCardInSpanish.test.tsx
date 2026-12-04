@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | {on ? t("lp.ld.tradesOn") : t("lp.ld.tradesOff")}</span> | {on ? t("lp.ld.tradesOn") : "Let buyers offer one of their listings as a swap instead of cash."}</span>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | onClick={onDrop}>{t("lp.bc.drop")}</Button> | onClick={onDrop}>Don't sell this</Button>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | t("lp.b.item", { n: index + 1 }); | `Item ${index + 1}`;
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | <option key={s} value={s}>{t(`decl.cond.${s}` as MsgKey)}</option> | <option key={s} value={s}>{String(s)}</option>
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | label: t(`decl.cond.${s}` as MsgKey) })) | label: String(s) }))
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | <option key={s} value={s}>{t(`decl.size.${s}` as MsgKey)}</option> | <option key={s} value={s}>{s}</option>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

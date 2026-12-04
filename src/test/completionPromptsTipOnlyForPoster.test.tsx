@@ -36,7 +36,8 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), succe
 vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn(), hapticLight: vi.fn() }));
 vi.mock("@/hooks/useReferralData", () => ({ fetchReferralData: async () => ({ referralCode: "ABC123" }) }));
 vi.mock("@/components/jobDone/JobDoneSummary", () => ({ JobDoneSummary: ({ children }: { children?: ReactNode }) => <>{children}</> }));
-vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => null }));
+// The last step stands in as a marker, so a wait for a sheet to close also waits for the flow to reach its end.
+vi.mock("@/components/feedback/NpsPrompt", () => ({ NpsPrompt: () => <div data-testid="nps-step" /> }));
 
 import { CompletionPrompts } from "@/components/CompletionPrompts";
 
@@ -61,7 +62,10 @@ describe("the completion prompt's tip step is the poster's only (UX-7)", () => {
     expect(await screen.findByText(/How was working for Pat\?/)).toBeTruthy();
     await skipReview();
     // A skipped review ends the flow (JOB-385: no share step after a skipped review), and never via the tip.
-    await waitFor(() => expect(screen.queryByText(/How was working for Pat\?/)).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText(/How was working for Pat\?/)).toBeNull();
+    });
     expect(screen.queryByText(/Add a tip for/)).toBeNull();
   });
 
@@ -69,7 +73,10 @@ describe("the completion prompt's tip step is the poster's only (UX-7)", () => {
     wrap(<CompletionPrompts jobId="job-1" jobTitle="Kitchen clean" revieweeId={HELPR} revieweeName="Hallie Helpr" userId={POSTER} onDone={vi.fn()} alreadyTipped />);
     expect(await screen.findByText(/How did Hallie do\?/)).toBeTruthy();
     await skipReview();
-    await waitFor(() => expect(screen.queryByText(/How did Hallie do\?/)).toBeNull());
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText(/How did Hallie do\?/)).toBeNull();
+    });
     expect(screen.queryByText(/Add a tip for/)).toBeNull();
   });
 

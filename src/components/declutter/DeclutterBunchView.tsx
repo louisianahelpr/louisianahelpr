@@ -457,13 +457,12 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const isRowOpen = (it: BunchItem) => openRows.get(it.key) ?? bunchRowStartsOpen(it);
 
   return (
-    <AppPage title={pageTitle} backTo="/declutter?view=selling">
+    <AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>
       {/* A3-69: once all is listed the result is the page; List more (or a failed item) brings the intro back. */}
       {!allListed && (
       <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (
@@ -503,7 +502,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         {blocked ? (
           <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
         ) : (
-          <Button asChild variant="outline" size="sm" className="cursor-pointer">
+          // FTU-1246: before any photo, Add photos is the page's main action: full width and filled.
+          <Button asChild variant={photos.length > 0 ? "outline" : "default"} size={photos.length > 0 ? "sm" : "default"} className={photos.length > 0 ? "cursor-pointer" : "w-full cursor-pointer"}>
             <label htmlFor="bunch-files">{photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")}</label>
           </Button>
         )}
@@ -581,6 +581,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </fieldset>
         </BunchSection>
       )}
+
+      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {items.length > 0 && (
         <BunchListStep

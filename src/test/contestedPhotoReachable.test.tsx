@@ -224,7 +224,7 @@ describe("Jobs card: the Helpr can file photos in BOTH contested states", () => 
     // …and it is the AFTER, relabelled with its count because one already
     // exists. The new photo APPENDS; it does not replace the first.
     expect(chips[0].getAttribute("aria-label")).toMatch(/add the after photo/i);
-    expect(chips[0]).toHaveTextContent("After (1)");
+    expect(chips[0]).toHaveTextContent("Add photo of the fix");
   });
 
   it("revision: it respects the poster's per-job opt-out", () => {

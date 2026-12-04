@@ -564,4 +564,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.addPickupTimes": "Agregar horarios de recogida",
   "dbk.noOwnTimesHelpr": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador. Agregue horarios o escríbale al Helpr para acordar otra hora.",
   "dbk.noOwnTimesHelprBy": "Ninguno de sus horarios de recogida queda abierto antes del plazo del comprador ({by}). Agregue horarios o escríbale al Helpr para acordar otra hora.",
+  "dbuy.end.struck": "Esto contó como una falta.",
 };

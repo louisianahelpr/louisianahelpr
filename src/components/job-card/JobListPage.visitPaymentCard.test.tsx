@@ -7,7 +7,7 @@
  * on payment. Measured on a local build against prod: card absent on the
  * landing bucket at 375 and 1440, light and dark (~/.lh-shots/money-a/q749-landing-*.png).
  *
- * @mutate src/components/job-card/JobListPage.tsx |             {tab === "posted" && user && <RecurringVisitPayments userId={user.id} className="mx-4 mt-3" />} |
+ * @mutate src/components/job-card/JobListPage.tsx |             {tab === "posted" && user && <RecurringVisitPayments userId={user.id} className="mt-3" />} |
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

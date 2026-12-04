@@ -66,6 +66,12 @@ export const enJobWorking = {
   "jw.emptyQuotesBody": "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.",
   "jw.visitPayTitle": "Pay for your {date} visit",
   "jw.visitPayBody": "Payments this size need your OK. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
+  "jw.crewDeclineNoStrike": "Turning it down isn't a strike.",
+  "jw.crewStay": "Stay on crew",
+  "jw.noMessageYet": "No message yet. Tap Edit application to add one.",
+  "jw.addCertOrSample": "Add a certificate or work sample",
+  "jw.upToFiveFiles": "Up to 5 files.",
+  "jw.photoOfFix": "Add photo of the fix",
 } as const;
 
 addEnglish(enJobWorking);

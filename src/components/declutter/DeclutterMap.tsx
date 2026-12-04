@@ -29,6 +29,8 @@ import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBrowse";
 
 const ITEM_NOUN = ["item", "items"] as const;
 
@@ -36,6 +38,7 @@ export interface DeclutterMapRow {
   item: DeclutterItem;
   miles: number | null;
 }
+
 
 export default function DeclutterMap({
   rows,
@@ -59,6 +62,8 @@ export default function DeclutterMap({
   /** The desktop column: edge to edge, no rounded border of its own (BrowseMap's `flush`). */
   flush?: boolean;
 }) {
+  const { t } = useLanguage(); // FTU-0732
+
   const status = useMapKitJs();
   const unusable = status === "missing-token" || status === "error";
   const mapRef = useRef<MKMap | null>(null);
@@ -172,10 +177,10 @@ export default function DeclutterMap({
   if (pinsError && !pins) {
     return (
       <div className={`flex h-full w-full flex-col items-center justify-center gap-3 bg-card/40 px-6 text-center${shell}`} role="status">
-        <ReportErrorScreen source="DeclutterMap.pins" title="We couldn't load the map." />
+        <ReportErrorScreen source="DeclutterMap.pins" title={t("decl.map.failed")} />
         <MapPinOff className="h-6 w-6 text-muted-foreground" aria-hidden />
-        <p className="text-ds-15 font-semibold text-foreground">We couldn't load the map.</p>
-        <Button type="button" variant="ghost" size="sm" onClick={onRetry} className="text-ds-13 tracking-normal text-[hsl(var(--sage-ink))]">Try again</Button>
+        <p className="text-ds-15 font-semibold text-foreground">{t("decl.map.failed")}</p>
+        <Button type="button" variant="ghost" size="sm" onClick={onRetry} className="text-ds-13 tracking-normal text-[hsl(var(--sage-ink))]">{t("decl.map.retry")}</Button>
       </div>
     );
   }
@@ -189,7 +194,7 @@ export default function DeclutterMap({
       {!mapReady && !unusable ? (
         <div role="status" data-map-loading="" className="pointer-events-none absolute inset-0 z-[300] flex flex-col items-center justify-center gap-2" style={{ background: "hsl(var(--surface-band) / 0.96)" }}>
           {spinner}
-          <p className="text-ds-13 font-medium text-muted-foreground">Loading map…</p>
+          <p className="text-ds-13 font-medium text-muted-foreground">{t("decl.map.loading")}</p>
         </div>
       ) : pinsLoading && (
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[300] flex items-center justify-center" style={{ background: "hsl(var(--surface-band) / 0.55)" }}>
@@ -199,22 +204,22 @@ export default function DeclutterMap({
       {unusable && (
         <div role="status" className="absolute inset-0 z-[360] flex flex-col items-center justify-center gap-2 px-6 text-center" style={{ background: "hsl(var(--surface-band) / 0.96)" }}>
           <MapPinOff className="h-6 w-6 text-muted-foreground" aria-hidden />
-          <p className="text-ds-13 font-semibold text-foreground">The map isn't available right now.</p>
-          <p className="text-ds-12 text-muted-foreground">Every item is still in the list.</p>
+          <p className="text-ds-13 font-semibold text-foreground">{t("decl.map.off")}</p>
+          <p className="text-ds-12 text-muted-foreground">{t("decl.map.stillList")}</p>
         </div>
       )}
       {!unusable && !pinsLoading && placed.length === 0 && (
         <div className="pointer-events-none absolute inset-0 z-[350] flex items-center justify-center px-6">
           <div className="pointer-events-auto flex max-w-[280px] flex-col items-center gap-2 rounded-2xl border border-border bg-card/95 px-5 py-5 text-center">
             <MapPin className="h-6 w-6 text-[hsl(var(--bark))]" aria-hidden />
-            <p className="text-ds-15 font-semibold text-foreground">No items on the map here.</p>
+            <p className="text-ds-15 font-semibold text-foreground">{t("decl.map.none")}</p>
           </div>
         </div>
       )}
       {/* Every pin is a rough area, so the map says so once (owner 2026-10-28). */}
       {!unusable && placed.length > 0 && !selected && (
         <p className="pointer-events-none absolute left-3 top-3 z-[400] rounded-full border border-border bg-card/95 px-3 py-1 text-ds-12 text-muted-foreground">
-          Pins show the rough area, not the exact spot.
+          {t("decl.map.rough")}
         </p>
       )}
       {selected && (
@@ -244,7 +249,7 @@ export default function DeclutterMap({
             </Link>
             {/* The one corner-icon look (CHROME_ICON_LOOK: exit disc, tint, press, ring); the span only places it. */}
             <span className="absolute right-1.5 top-1/2 -translate-y-1/2" data-map-preview-close="">
-              <IconActionButton bare ariaLabel="Close preview" onClick={() => setSelectedId(null)} icon={<X className="h-4 w-4" aria-hidden />} />
+              <IconActionButton bare ariaLabel={t("decl.map.closePreview")} onClick={() => setSelectedId(null)} icon={<X className="h-4 w-4" aria-hidden />} />
             </span>
           </div>
         </div>

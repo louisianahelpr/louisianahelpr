@@ -302,7 +302,7 @@ export const enListingParts = {
   "lp.sh.p.small_box": "Small box, up to 1 lb",
   "lp.sh.p.medium_box": "Medium box, up to 3 lb",
   "lp.sh.p.large_box": "Large box, up to 10 lb",
-  "lp.bc.writeForMe": "Write it for me",
+  "lp.bc.writeForMe": "Write my listing",
   "lp.bc.writeAgain": "Write it again",
   "lp.bc.writeAria": "{action}: {name}",
   "lp.bc.writing": "Writing…",
@@ -324,7 +324,7 @@ export const enListingParts = {
   "lp.bc.condition": "Condition",
   "lp.bc.size": "Size",
   "lp.bc.pickSize": "Pick a size",
-  "lp.bc.description": "Description",
+  "lp.bc.description": "Details",
   "lp.bc.sameThing": "Same thing as another item?",
   "lp.bc.pickItem": "Pick an item",
   "lp.bc.mergeAria": "Merge {name}",
@@ -528,6 +528,8 @@ export const enListingParts = {
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",
+  "lp.b.titleNone": "{step}. List your items",
+  "lp.rs.headUp": "Your listings are up",
 } as const;
 
 addEnglish(enListingParts);

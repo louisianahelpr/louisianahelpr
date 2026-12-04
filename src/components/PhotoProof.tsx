@@ -54,6 +54,8 @@ type PhotoProofProps = {
    * rather than the heading's action.
    */
   triggerLabel?: string;
+  /** FTU-0526: a revision wants a NEW photo of the fix, so the chip keeps its label and the edit tone even when photos exist. */
+  askAgain?: boolean;
   /**
    * Draw the trigger as a JOB-CARD ACTION ROW CONTROL rather than the panel's
    * own full-width button (owner, 2026-09-19: "before and after buttons should
@@ -116,7 +118,7 @@ async function saveProofPaths(jobId: string, type: "before" | "after", urls: str
   );
 }
 
-const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip, asPrimary = false, crew = false }: PhotoProofProps) => {
+const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip, asPrimary = false, crew = false, askAgain = false }: PhotoProofProps) => {
   const [open, setOpen] = useState(false);
   // The card's face asked for this photo ("Take the before photo", photoCaptureRequest.ts): the row's primary photo
   // control opens its own capture dialog once, when it draws.
@@ -260,7 +262,7 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
   const hasPhotos = existingUrls.length > 0;
 
   const triggerText =
-    triggerLabel && !hasPhotos
+    triggerLabel && (!hasPhotos || askAgain)
       ? triggerLabel
       : `${type === "before" ? "Before" : "After"} ${hasPhotos ? `(${existingUrls.length})` : "Photos"}`;
 
@@ -278,11 +280,11 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
           variant="outline"
           onClick={(e) => { e.stopPropagation(); setOpen(true); }}
           className={JOB_ACTION_CHIP_CLASS}
-          style={jobActionChipStyle(hasPhotos ? "done" : "edit")}
+          style={jobActionChipStyle(hasPhotos && !askAgain ? "done" : "edit")}
           data-job-action-chip=""
           aria-label={`${triggerText} — add the ${type} photo for this job`}
         >
-          {hasPhotos ? <CheckCircle2 className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
+          {hasPhotos && !askAgain ? <CheckCircle2 className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
           <span className={JOB_ROW_LABEL_CLASS}>{triggerText}</span>
         </Button>
       ) : (
@@ -570,6 +572,7 @@ export const PhotoProofCaptureChip = ({
   label,
   crew = false,
   asPrimary = false,
+  askAgain = false,
 }: {
   jobId: string;
   type: "before" | "after";
@@ -577,6 +580,7 @@ export const PhotoProofCaptureChip = ({
   onUploaded?: () => void;
   label: string;
   asPrimary?: boolean;
+  askAgain?: boolean;
   crew?: boolean; // a group job: the caller's own crew-member photos (PhotoProof `crew`)
 }) => (
   <PhotoProof
@@ -587,6 +591,7 @@ export const PhotoProofCaptureChip = ({
     triggerLabel={label}
     chip
     asPrimary={asPrimary}
+    askAgain={askAgain}
     crew={crew}
   />
 );

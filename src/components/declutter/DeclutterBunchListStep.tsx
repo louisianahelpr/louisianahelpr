@@ -56,7 +56,7 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
   return (
     <>
       <span id="bunch-list-step" tabIndex={-1} className="block focus:outline-none" />
-      <BunchSection id="bunch-list" title={t(readyCount === 1 ? "lp.b.title1" : "lp.b.titleN", { step, n: readyCount })}>
+      <BunchSection id="bunch-list" title={t(readyCount === 0 ? "lp.b.titleNone" : readyCount === 1 ? "lp.b.title1" : "lp.b.titleN", { step, n: readyCount })}>
           {savedSetup.hasSettings && savedWindows.isSuccess && savedWays.length > 0 && !pickupWindowsProblem(windows) ? (
             // The seller's settings as the summary's rows, the same as Sell one's (owner 2026-11-01), with ONE Change (to
             // Settings). LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops can still be switched for this bunch alone,

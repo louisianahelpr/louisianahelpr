@@ -59,4 +59,10 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.emptyQuotesBody": "Publique un trabajo para contratar ayuda. ¿No sabe cuánto pagar? Elija Pedir cotizaciones en el paso del presupuesto.",
   "jw.visitPayTitle": "Pague su visita del {date}",
   "jw.visitPayBody": "Los pagos de este monto necesitan su aprobación. Pague antes del {deadline} o esta visita no queda reservada, y no se le cobrará.",
+  "jw.crewDeclineNoStrike": "Rechazarlo no cuenta como falta.",
+  "jw.crewStay": "Seguir en el equipo",
+  "jw.noMessageYet": "Todavía no hay mensaje. Toque Editar postulación para agregar uno.",
+  "jw.addCertOrSample": "Agregar un certificado o una muestra de trabajo",
+  "jw.upToFiveFiles": "Hasta 5 archivos.",
+  "jw.photoOfFix": "Agregar foto del arreglo",
 };

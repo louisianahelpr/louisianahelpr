@@ -38,8 +38,8 @@ const mount = () =>
 describe("Turn offers off / on for all my listings", () => {
   it("counts the listings each button changes, and off changes only the listings up that take offers", async () => {
     mount();
-    const off = await screen.findByRole("button", { name: "Turn all off" });
-    expect(screen.getByRole("button", { name: "Turn all on" })).toBeInTheDocument();
+    const off = await screen.findByRole("button", { name: "Turn offers off for all 3 now" });
+    expect(screen.getByRole("button", { name: "Turn offers on for all 3 now" })).toBeInTheDocument();
     expect(screen.getByText("Offers are on for 2 of 3 listings.")).toBeInTheDocument();
     fireEvent.click(off);
     await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Offers turned off for 2 listings."));

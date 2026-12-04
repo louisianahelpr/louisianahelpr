@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | className="text-base font-semibold">{t("lp.mv.head")}</h2> | className="text-base font-semibold">Your move</h2>
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <p className="text-sm text-muted-foreground">{t("lp.mv.help")}</p> | <p className="text-sm text-muted-foreground">Need a hand carrying things out? Hire a Helpr for the job.</p>
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | (moving ? t("lp.mv.intro") : t("lp.bv.intro")) | (moving ? "Moving? List everything at once." : t("lp.bv.intro"))
- * @mutate src/components/declutter/DeclutterBunchResults.tsx | focus:outline-none">{t("lp.rs.head")}</h2> | focus:outline-none">What happened</h2>
+ * @mutate src/components/declutter/DeclutterBunchResults.tsx | focus:outline-none">{t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")}</h2> | focus:outline-none">What happened</h2>
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | onClick={onListMore}>{t("lp.rs.listMore")}</Button> | onClick={onListMore}>List more</Button>
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | review > 0 ? t("lp.rs.checking", { n: review }) : null | review > 0 ? `${review} being checked` : null
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | {t("lp.rs.stays")}{" "} | It's still on the list.{" "}
@@ -67,7 +67,7 @@ describe("Sell a bunch's moving sale, fee gate and results follow the member's l
   it("English: the old words", async () => {
     const { container } = show();
     await screen.findByText("Haul away what's left");
-    for (const w of ["Your move", "Move-out date", "Hire a Helpr for moving day", "Haul away what's left", "What happened", "wasn't listed:", "It's still on the list.", "1 for sale, 1 being checked.", "(being checked)", "List more", "See your listings"]) {
+    for (const w of ["Your move", "Move-out date", "Hire a Helpr for moving day", "Haul away what's left", "Your listings are up", "wasn't listed:", "It's still on the list.", "1 for sale, 1 being checked.", "(being checked)", "List more", "See your listings"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(bunchIntro(false)).toBe("Add photos of everything. We'll group them and write each listing.");
@@ -78,7 +78,7 @@ describe("Sell a bunch's moving sale, fee gate and results follow the member's l
     await ensureLangLoaded();
     const { container } = show();
     await screen.findByText("Llevarse lo que quede");
-    for (const w of ["Su mudanza", "Fecha de mudanza", "Contratar a un Helpr para el día de la mudanza", "Llevarse lo que quede", "Qué pasó", "no se publicó:", "Sigue en la lista.", "1 a la venta, 1 en revisión.", "(en revisión)", "Publicar más", "Ver sus publicaciones"]) {
+    for (const w of ["Su mudanza", "Fecha de mudanza", "Contratar a un Helpr para el día de la mudanza", "Llevarse lo que quede", "Sus artículos ya están publicados", "no se publicó:", "Sigue en la lista.", "1 a la venta, 1 en revisión.", "(en revisión)", "Publicar más", "Ver sus publicaciones"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(bunchIntro(true)).toMatch(/^¿Se muda\?/);

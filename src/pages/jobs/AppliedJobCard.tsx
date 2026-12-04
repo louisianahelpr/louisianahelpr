@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 import { useLanguage } from "@/lib/i18n/language";
 import { memo, useRef, useState } from "react";
@@ -417,7 +418,7 @@ function AppliedJobCardInner({
                     was the poster. `jobs.cancelled_by` is already on the row
                     (`get_jobs_for_my_applications` returns SETOF jobs). */}
                 <p className="text-ds-11 text-muted-foreground">
-                  {isCancelled ? describeCancellation(job, userId) : "Not selected"}
+                  {isCancelled ? describeCancellation(job, userId) : wordInLang("jl.notPicked", "Not picked this time")}
                 </p>
                 {/* The fee is the assigned helper's: only the payee sees it. */}
                 {isCancelled && job.helper_id === userId && (

@@ -1440,7 +1440,7 @@ describe("a crew member's own job page (A2-B8)", () => {
     state.party = false;
     state.myApplication = { status: "rejected", closed_reason: null };
     renderPage();
-    expect(await screen.findByText("Not selected this time")).toBeTruthy();
+    expect(await screen.findByText("Not picked this time")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open in Jobs" })).toBeNull();
   });
 });

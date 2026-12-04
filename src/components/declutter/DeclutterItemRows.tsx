@@ -161,7 +161,9 @@ export function DeclutterItemRows({ item, viewerId, from }: { item: DeclutterIte
   // A row that failed to load is left out: the item itself is what the page is for.
   if (!near || more.isLoading || similar.isLoading || photos.isLoading) {
     return (
-      <div ref={spot} className="space-y-2" role="status" aria-label="Loading more items" data-item-rows-waiting={near ? undefined : ""}>
+      // FTU-0795: the skeleton holds the seller row's id, so "See Marie's items" has somewhere to scroll before the rows
+      // load; scrolling it into view is what starts their reads.
+      <div ref={spot} id="declutter-more-from-seller" className="space-y-2" role="status" aria-label="Loading more items" data-item-rows-waiting={near ? undefined : ""}>
         <Skeleton className="h-5 w-40" />
         <div className="flex gap-3 overflow-hidden">
           {[0, 1, 2].map((i) => (

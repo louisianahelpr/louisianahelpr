@@ -407,7 +407,7 @@ const giftGuidesEnglish = {
   /** FTU-1519: shown once, the first time the Amazon cart icon is tapped. */
   amazonCartHint: "Opens your Amazon cart in a new tab.",
   /** V-515: under a monster-truck gift on the Monster Jam guide that is not the Monster Jam brand. */
-  notMonsterJam: "Monster-truck style, not Monster Jam brand",
+  notMonsterJam: "Not Monster Jam brand",
   /** FTU-1520: a "shop similar" panel that did not load. */
   dupeFailed: "Couldn't load. Tap to try again.",
   onStore: (store: string) => `On ${store}`,

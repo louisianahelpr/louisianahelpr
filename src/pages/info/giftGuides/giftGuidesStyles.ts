@@ -384,6 +384,7 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-helpr span{font-size:13px;color:#55554a}
 .gg-helpr .gg-helpr-when{display:block;margin-top:4px;font-weight:700;color:#2f3020}
 .gg-helpr .gg-helpr-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--gg-olive,#4b4f33);text-decoration:none}
+.gg-helpr .gg-helpr-note{display:block;font-size:12px;color:#55554a}
 .gg-cm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:12px 0 0;padding:0 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020;font-size:15px;font-weight:700;text-decoration:none}
 .gg-cm-row:hover,.gg-cm-row:focus-visible{text-decoration:underline}
 .gg-helpr-btn{display:inline-flex;align-items:center;min-height:44px;background:hsl(var(--bark));color:#fff;font-weight:700;font-size:13px;padding:0 16px;border-radius:999px;white-space:nowrap;text-decoration:none}

@@ -125,8 +125,9 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   },
   giveaways: {
     title: "25 Días de sorteos de Luisiana",
-    body: "Un sorteo nuevo de Luisiana cada día, del 1 al 25 de diciembre. Síganos en Facebook para no perderse ninguno.",
-    cta: "Seguir en Facebook",
+    body: "Gratis para participar: un sorteo nuevo de Luisiana cada día, del 1 al 25 de diciembre. Cómo participar está en nuestra publicación de Facebook.",
+    cta: "Cómo participar en Facebook",
+    notFacebook: "Este sorteo no está patrocinado ni organizado por Facebook.",
     startsTomorrow: "Empieza mañana, 1 de dic.",
     startsOn: "Empieza el 1 de dic.",
     dayOf: (n: number) => `Día ${n} de 25`,

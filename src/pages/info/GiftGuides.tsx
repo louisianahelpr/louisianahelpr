@@ -428,7 +428,7 @@ export default function GiftGuides() {
   const tools = deals ? <GiftGuideTools path={`/gift-guides/${deals.id}`} title={deals.pageTitle} image={deals.kind === "deals" ? DEALS_COVER : undefined} />
     // Holiday audit 1121: shared text opens with a capital ("Gifts for Her", not "gifts for Her https://...").
     : guide ? <GiftGuideTools path={`/gift-guides/${guide.slug}`} title={capitalFirst(`${guide.lead} ${guide.title}`)} image={guide.cover} sort={kidsTools ? undefined : sort} filter={toolsFilter} />
-    : <GiftGuideTools path="/gift-guides" title={G.title} many myList={myList} />;
+    : <GiftGuideTools path="/gift-guides" title={G.title} many myList={myList} share={!(myList || shared)} />;
   // The open menu entry beyond the guides: the deals page, or the finder view on the landing.
   const sidePage = deals ? deals.id : landing && finderAsked(params.toString() ? `?${params.toString()}` : "", hash) ? "finder" : undefined;
   // Every page but the landing opens on its gingham banner (its own h1; owner 11-22 #13: the wish lists and Find a gift
@@ -463,7 +463,8 @@ export default function GiftGuides() {
       {/* The first heart's one-time "Saved to your wish list" note (owner 2026-11-20 hints), on every gift guides page. */}
       <FirstHeartHint />
       {/* Owner 2026-11-21: a guide's hearts save for someone (the picker) and the My lists pill, on guide and deals pages. */}
-      {(guide || deals?.kind === "deals") && <LazySaveForSomeone />}
+      {/* FTU-1016 (audit 12-3): the finder's results too, so their hearts open the same "Save for someone" sheet. */}
+      {(guide || deals?.kind === "deals" || sidePage === "finder") && <LazySaveForSomeone />}
       {/* The full public container (78rem), never a narrower page column (owner 2026-11-18: "fill the screen"). */}
       <div className="gg w-full" data-gift-guides="" ref={page}>
         {/* Owner's mockup (2026-11-18): the way back and the header words run across the top, above the menu and the guides. */}

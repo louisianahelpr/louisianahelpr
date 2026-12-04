@@ -43,6 +43,14 @@ import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { LazyGuideQa } from "../giftGuides/LazyGuideQa";
+import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
+
+/** "Nov 23" for "2026-11-23" (the list's Updated day), or "" when it is missing. */
+function checkedDay(day: string | undefined): string {
+  const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? "");
+  if (!p) return "";
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(Date.UTC(Number(p[1]), Number(p[2]) - 1, Number(p[3]))));
+}
 
 type Option = { value: string; label: string };
 const WHAT_OPTIONS: Option[] = [{ value: "all", label: "Everything" }, ...HOLIDAY_WHAT.map((w) => ({ value: w.slug, label: w.label }))];
@@ -288,6 +296,8 @@ export default function HolidayHub() {
             </ul>
           )}
         </div>
+        {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down). */}
+        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(GUIDE_UPDATED.holidays?.day))}</p>
         <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} sections={sections} activeFilterCount={active.length}
           onClearAll={clearAll} title="Filters" resultCount={shown.length} resultNoun={["result", "results"]} anchorRef={filtersButton} />
 

@@ -148,13 +148,15 @@ export function ClaimSection({
     return s;
   }, [state, extraFull]);
 
-  // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
-  const closedDays = useMemo(() => new Set(closedGiveawayDays(DAYS, Date.now())), []);
+  // audit 12-1 #12: a day whose post is up is closed (sponsor-25days refuses it too). FTU-1474 (audit 12-3): read on
+  // every render, and again on a tap, so a page left open past 7 PM stops offering the day that just went up.
+  const nowMs = Date.now();
+  const closedDays = new Set(closedGiveawayDays(DAYS, nowMs));
   // FTU-1093 (audit 12-3): every December day is done: no calendar, no any-day box; the sign-up is for next December.
-  const over = useMemo(() => giveawaysOver(Date.now()), []);
+  const over = giveawaysOver(nowMs);
 
   const toggleDay = (d: number) => {
-    if (fullDays.has(d) || closedDays.has(d)) return;
+    if (fullDays.has(d) || closedDays.has(d) || (!form.days.includes(d) && closedGiveawayDays([d], Date.now()).length > 0)) return;
     const on = !form.days.includes(d);
     const days = on ? [...form.days, d].sort((a, b) => a - b) : form.days.filter((x) => x !== d);
     setForm((f) => ({ ...f, days, anyDay: days.length > 0 ? false : f.anyDay }));

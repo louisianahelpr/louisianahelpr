@@ -17,7 +17,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
-import { answerQuestion, askQuestion, fetchMyQuestionIds, fetchQuestions, fetchSellerCard, type DeclutterQuestion } from "@/lib/declutter/api";
+import { answerQuestion, askQuestion, fetchGuestQuestions, fetchGuestSellerFirstName, fetchMyQuestionIds, fetchQuestions, fetchSellerCard, type DeclutterQuestion } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useManagerLabels } from "@/lib/declutter/managerMode";
 import { DeclutterSuggestedReply } from "./DeclutterSuggestedReply";
@@ -41,11 +41,15 @@ export function askedWhen(iso: string, nowMs: number = Date.now()): string {
   return then.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-/** The seller's first name for "— Marie" / "waiting for Marie"; null when the profile has none. */
-function useSellerFirstName(sellerId: string): string | null {
+/**
+ * The seller's first name for "— Marie" / "waiting for Marie"; null when the profile has none. V-213: a guest reads
+ * declutter_guest_seller_first_name (the seller card is members-only), with DeclutterGuestSeller's key.
+ */
+function useSellerFirstName(sellerId: string, itemId: string, guest: boolean): string | null {
   // Same key as DeclutterSellerCard: one read for both.
-  const card = useQuery({ queryKey: ["declutter", "seller-card", sellerId], queryFn: () => fetchSellerCard(sellerId) });
-  const first = (card.data?.name ?? "").trim().split(/\s+/)[0];
+  const card = useQuery({ queryKey: ["declutter", "seller-card", sellerId], queryFn: () => fetchSellerCard(sellerId), enabled: !guest });
+  const guestName = useQuery({ queryKey: ["declutter", "guest-seller", itemId], queryFn: () => fetchGuestSellerFirstName(itemId), enabled: guest });
+  const first = ((guest ? guestName.data : card.data?.name) ?? "").trim().split(/\s+/)[0];
   return first || null;
 }
 
@@ -204,8 +208,11 @@ export function DeclutterQuestions({
   preview = false,
   onMakeOffer,
   listingDown = false,
+  guest = false,
 }: {
   itemId: string;
+  /** V-213: a signed-out visitor reads the questions and answers (declutter_guest_item_questions) and asks nothing. */
+  guest?: boolean;
   sellerId: string;
   isSeller: boolean;
   /**
@@ -227,10 +234,13 @@ export function DeclutterQuestions({
 }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const sellerName = useSellerFirstName(sellerId);
+  const sellerName = useSellerFirstName(sellerId, itemId, guest);
   const [question, setQuestion] = useState("");
   const [answering, setAnswering] = useState<DeclutterQuestion | null>(null);
-  const questions = useQuery({ queryKey: ["declutter", "questions", itemId], queryFn: () => fetchQuestions(itemId) });
+  const questions = useQuery({
+    queryKey: guest ? ["declutter", "questions", itemId, "guest"] : ["declutter", "questions", itemId],
+    queryFn: () => (guest ? fetchGuestQuestions(itemId) : fetchQuestions(itemId)),
+  });
   // AUD31-15: the viewer's own questions say "Your question". Same key prefix, so asking one refreshes it too. The
   // seller never asks on their own listing and a guest asks nothing, so neither reads it; a failed read only leaves the
   // label off.
@@ -248,7 +258,8 @@ export function DeclutterQuestions({
   });
   const askError = ask.isError ? declutterErrorMessage(ask.error) : null;
   const list = questions.data ?? [];
-  const labels = useManagerLabels("answer", list.filter((x) => x.answer).map((x) => x.id));
+  // A guest has no manager-label read (members only); the answer is signed with the seller's first name.
+  const labels = useManagerLabels("answer", guest ? [] : list.filter((x) => x.answer).map((x) => x.id));
   // AUD31-28: Selling's "Questions to answer" links here with #declutter-questions; once the questions are in, the
   // page scrolls to them (the item page opened at its top, the question ~2 screens down at 375).
   const loaded = questions.isSuccess;

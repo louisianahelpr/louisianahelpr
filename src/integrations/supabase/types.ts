@@ -19213,6 +19213,25 @@ export type Database = {
       }
       declutter_guest_first_screen: { Args: never; Returns: Json }
       declutter_guest_preview: { Args: never; Returns: Json }
+      declutter_guest_item_pickup_places: {
+        Args: { p_item_id: string }
+        Returns: { area: string; label: string; weekdays: number[]; windows: Json }[]
+      }
+      declutter_guest_item_pickup_windows: {
+        Args: { p_item_id: string }
+        Returns: { ends: string; starts: string; weekday: number }[]
+      }
+      declutter_guest_item_questions: {
+        Args: { p_item_id: string }
+        Returns: {
+          answer: string
+          answered_at: string
+          created_at: string
+          id: string
+          item_id: string
+          question: string
+        }[]
+      }
       declutter_guest_seller_card: {
         Args: { p_item_id: string }
         Returns: {

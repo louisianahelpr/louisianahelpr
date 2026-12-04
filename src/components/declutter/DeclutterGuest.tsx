@@ -8,7 +8,7 @@
  */
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight, Flag, Star } from "lucide-react";
 import { fetchGuestSellerCard, pickupsLabel } from "@/lib/declutter/api";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { Link, Navigate, useLocation } from "react-router-dom";
@@ -176,18 +176,31 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
   );
 }
 
-/** V-213: where a member has the Questions box and Report, a guest gets the way to both (each needs an account). */
+/**
+ * V-213: where a member has the ask box and Report, a guest gets the way to both (each needs an account). It sits
+ * under the guest's read-only Questions list, so the "Questions" heading above covers the ask part; Report is its own
+ * small line below, where a member's "Report this listing" sits. Both log in and come back here.
+ */
 export function DeclutterGuestAskReport() {
   const location = useLocation();
   const login = `/login?redirect=${here(location)}`;
   return (
-    <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
-      <h2 className="text-base font-semibold">{gw("g.askTitle")}</h2>
-      <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
-      <Button asChild variant="outline" size="sm" className="rounded-full">
-        <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
-      </Button>
-    </section>
+    <div className="space-y-2">
+      <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
+        <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
+        </Button>
+      </section>
+      <div className="flex justify-center pt-2">
+        <Button asChild variant="ghost" size="sm" className="border border-border font-medium tracking-normal text-muted-foreground [&_svg]:size-4">
+          <Link to={login} data-guest-report-login="">
+            <Flag className="h-4 w-4" aria-hidden />
+            {gw("g.reportLogin")}
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }
 

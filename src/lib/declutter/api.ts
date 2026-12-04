@@ -471,6 +471,17 @@ export async function fetchQuestions(itemId: string): Promise<DeclutterQuestion[
 }
 
 /**
+ * V-213: a guest's read-only questions and answers on an item a guest may open, through
+ * declutter_guest_item_questions (20261204054627, anon only): the same columns as declutter_item_questions, never the
+ * asker, never a removed question.
+ */
+export async function fetchGuestQuestions(itemId: string): Promise<DeclutterQuestion[]> {
+  const res = await supabase.rpc("declutter_guest_item_questions", { p_item_id: itemId });
+  // Raises nothing of its own (an item a guest may not open answers zero rows), so a failure is the transport's.
+  return (rpcData(res, () => null) ?? []) as DeclutterQuestion[];
+}
+
+/**
  * AUD31-15: which of this item's questions the caller asked, so the page can say "Your question" on them. Read through
  * declutter_my_question_ids (20261031183631, SECURITY DEFINER): it answers only the caller's own question ids, so who
  * asked any other question stays hidden (Q2278). Until that migration is on prod (PGRST202 naming it), none are marked.

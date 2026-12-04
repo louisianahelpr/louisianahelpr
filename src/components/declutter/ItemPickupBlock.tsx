@@ -73,18 +73,20 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   itemId: string; sellerId: string; guest: boolean; porchOk: boolean; areaLabel: string; free: boolean; isSeller: boolean;
   /** DA-6: the member who already bought or claimed it gets no "after you pay" words. */
   showAddressNote: boolean;
-  /** Times and places are read only for a signed-in member while the item is for sale (the server answers nothing else). */
+  /** Times and places are read only while the item is for sale (the server answers nothing else); a guest too (V-213). */
   readTimes: boolean;
 }) {
   useLanguage();
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", itemId], queryFn: () => fetchItemHandovers(itemId) });
   const giver = useGiverFirstName(itemId, sellerId, guest, free && !isSeller && showAddressNote);
-  const places = useQuery({ queryKey: ["declutter", "item-pickup-places", itemId], queryFn: () => fetchItemPickupPlaces(itemId), enabled: readTimes, retryOnMount: false });
+  // V-213: a guest reads the guest reads (anon only; city, days and hours), under their own key so a sign-in reads fresh.
+  const who = guest ? ["guest"] : [];
+  const places = useQuery({ queryKey: ["declutter", "item-pickup-places", itemId, ...who], queryFn: () => fetchItemPickupPlaces(itemId, guest), enabled: readTimes, retryOnMount: false });
   const hasPlaces = !readTimes ? false : places.isPending ? null : Array.isArray(places.data) && places.data.length > 0;
   const plan = itemTimesPlan(ways.data, hasPlaces);
   const usual = useQuery({
-    queryKey: ["declutter", "item-pickup-windows", itemId],
-    queryFn: () => fetchItemPickupWindows(itemId),
+    queryKey: ["declutter", "item-pickup-windows", itemId, ...who],
+    queryFn: () => fetchItemPickupWindows(itemId, guest),
     enabled: readTimes && !!plan.usual,
   });
   const way = noDeliveryWay(ways.data);

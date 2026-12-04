@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   listResult: null as null | (() => Promise<BunchOutcome[]>),
 }));
 
+// FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("idb-keyval", () => ({ get: async () => undefined, set: async () => {}, del: async () => {}, delMany: async () => {}, keys: async () => [], createStore: () => ({}) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));

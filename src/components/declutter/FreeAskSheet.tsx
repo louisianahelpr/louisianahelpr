@@ -5,7 +5,7 @@
  * declutter_seller_slot_open): the giver's pickup places' hours when they have places, else their usual times.
  * Loaded only when the button is pressed (the item page stays light, B67).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
@@ -13,7 +13,11 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
-import { requestFreeAt, type DeclutterItem } from "@/lib/declutter/api";
+import { useNavigate } from "react-router-dom";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { fetchWatching, noteFreeNoTimes, requestFreeAt, type DeclutterItem } from "@/lib/declutter/api";
+import { toastWatching } from "./declutterLightActions";
+import { useWatchToggle } from "./useWatchToggle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { pickupDays, type SellerWindow } from "@/lib/declutter/pickupSlots";
@@ -91,6 +95,21 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
   const loading = places.isLoading || (!hasPlaces && places.isSuccess && usual.isLoading);
   const failed = places.isError ? places.error : usual.isError ? usual.error : null;
   const onOpenChange = (o: boolean) => { if (!o && !ask.isPending) onClose(); };
+  // FTU-0714: with no times this week, the main action is the item's own heart (the same watchlist read, key and write
+  // as the item page), so the asker can come back to it.
+  const { user } = useCurrentUser();
+  const navigate = useNavigate();
+  const watching = useQuery({ queryKey: ["declutter", "watching", user?.id], queryFn: () => fetchWatching(user!.id), enabled: open && !!user });
+  const saved = watching.data?.has(item.id) ?? false;
+  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate));
+  const noTimes = !failed && !loading && (days.length === 0 || !day);
+  // DEC-394 step 2: the giver hears (once a day per item, server-checked) that someone wanted it while they had no times.
+  const told = useRef(false);
+  useEffect(() => {
+    if (!open || !noTimes || windows === null || change || !user || told.current) return;
+    told.current = true;
+    void noteFreeNoTimes(item.id);
+  }, [open, noTimes, windows, change, user, item.id]);
   // DEC-394: close the sheet, then bring the item page's public questions box into view and focus it (askSeller in
   // DeclutterItemView). After the sheet's own focus return, so the box keeps the focus.
   const askAQuestion = () => {
@@ -151,16 +170,25 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
             </>
           )}
         </section>
+        {/* FTU-0714: with no time to pick, the booking note has nothing to say. */}
+        {!noTimes && (
         <p className="mt-4 rounded-xl px-3 py-2 text-ds-14 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-sheet-note="">
           {/* Owner mockup 11-01: the pick books this time (declutter_pick_free_request); owner 2026-11-20: for everyone,
               no ID check first. */}
           {t("fask.noteLead", { name: giverFirstName })}
           {slot ? <strong>{askTimeLabel(slot)}</strong> : t("fask.theTimeYouPick")}{t("fask.noteTail")}
         </p>
+        )}
         <SheetFooter className="mt-4">
-          <SheetPrimaryAction onClick={() => slot && ask.mutate(slot)} disabled={!slot || ask.isPending}>
-            {slot ? t(change ? "fask.changeTo" : "fask.askAt", { time: askTimeLabel(slot) }) : change ? t("fask.pickNew") : t("fask.pickToAsk")}
-          </SheetPrimaryAction>
+          {noTimes && !change && user ? (
+            <SheetPrimaryAction data-free-ask-save="" onClick={() => { toggleWatch.mutate({ id: item.id, on: true }); onClose(); }} disabled={saved || toggleWatch.isPending}>
+              {saved ? t("fask.savedIt") : t("fask.saveIt")}
+            </SheetPrimaryAction>
+          ) : (
+            <SheetPrimaryAction onClick={() => slot && ask.mutate(slot)} disabled={!slot || ask.isPending}>
+              {slot ? t(change ? "fask.changeTo" : "fask.askAt", { time: askTimeLabel(slot) }) : change ? t("fask.pickNew") : t("fask.pickToAsk")}
+            </SheetPrimaryAction>
+          )}
         </SheetFooter>
         <p className="mt-2 text-center text-ds-13 text-muted-foreground">{t("fask.upTo3")}</p>
       </SheetContent>

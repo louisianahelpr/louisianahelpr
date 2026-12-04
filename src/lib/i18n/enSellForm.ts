@@ -96,7 +96,7 @@ export const enSellForm = {
   "sf.ds.readyQ": "Ready to list?",
   "sf.ds.readySub": "This is your listing.",
   "sf.ds.howGet": "How buyers get it",
-  "sf.ds.freeBody": "Free: claimed, never bought. No offers or price drops.",
+  "sf.ds.freeBody": "Free: people ask, you pick who gets it. No offers or price drops.",
   "sf.ds.drops": "Price drops",
   "sf.ds.dropsOn": "{pct}% each evening at {time}, to a whole dollar, never below {floor}",
   "sf.ds.dropsOff": "Off: it stays at your price",

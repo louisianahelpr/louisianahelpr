@@ -38,7 +38,9 @@ import {
   addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, watchBunchRun,
   type BunchItem, type BunchOutcome, type BunchPhoto, type BunchRunWatcher, type PhotoProgress,
 } from "@/lib/declutter/bunch";
-import { louisianaToday, moveDateProblem, setMoveOutDate } from "@/lib/declutter/moves";
+import { louisianaToday, moveDateProblem, setMoveOutDate, setMovingSale } from "@/lib/declutter/moves";
+import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
 import { AREA_ADDRESS_RE, NO_CITY_IN_ADDRESS } from "./sellForm";
@@ -86,6 +88,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const place = useExactAddressPoint();
   const coords = place.point;
   const [moveDate, setMoveDate] = useState("");
+  // DEC-327: a first-time mover's sale name and start, typed before the first List and saved right after it.
+  const [saleName, setSaleName] = useState("");
+  const [saleStart, setSaleStart] = useState("");
   const movingOpen = useFeature("declutter_moving_out");
   const today = louisianaToday();
   const [undo, setUndo] = useState<BunchUndo | null>(null);
@@ -239,6 +244,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           if (copy) setCopyUrls((m) => new Map(m).set(key, URL.createObjectURL(copy)));
         },
       });
+      // FTU-1232: the bunch funnel's sort step (counts only).
+      track("declutter_bunch_sorted", { photos: batch.length, items: res.items.length, moving });
       // A photo that couldn't be read is kept, with why, in a pile the seller can Sort again (it is read again then).
       if (res.unusable.length > 0) {
         const n = res.unusable.length;
@@ -412,11 +419,23 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       // listed now and the ones already up share it (the banner and reminders read max(move_out_on)).
       const saleDate = qc.getQueryData<string | null>(["declutter", "my-move-date", user!.id]) ?? null;
       if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate);
-      return listBunch(
+      const out = await listBunch(
         user!.id, toList, files,
         { areaLabel: areaLabel.trim(), pickupAddress: pickupAddress.trim(), pickupLat: c.lat, pickupLng: c.lng },
         savedWays, onProgress, undefined, onStep, { ...choices.choices, moveOutOn: moveDate || null }, onPhoto, stager ?? undefined,
       );
+      // DEC-327: the first List made the sale, so the name and start typed before it are saved on it now.
+      const name = saleName.trim();
+      if (moveDate && !saleDate && (name || saleStart) && out.some((o) => "status" in o)) {
+        try {
+          const n = await setMovingSale(name, saleStart || null);
+          if (n === "not_deployed") toast.error(t("lp.mv.nameNotSaved"));
+        } catch (err) {
+          // Not silent: the items are listed; the seller is told the name didn't save and can save it again above.
+          toast.error(`${t("lp.mv.nameNotSaved")} ${declutterErrorMessage(err)}`);
+        }
+      }
+      return out;
     });
     if (!started) {
       setListing(null);
@@ -427,6 +446,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   runDone.current = (result) => {
     if ("out" in result) {
       setResults(result.out);
+      // FTU-1232: the bunch funnel's end (counts only).
+      track("declutter_bunch_listed", { listed: result.out.filter((o) => "status" in o).length, total: result.out.length, moving: !!moveDate });
       if (result.out.some((o) => "status" in o)) void choices.remember(savedWays);
       // Listed items and items refused at publish leave the list (that draft is finished under Selling);
       // an item that failed getting ready stays with its photos, to fix and try again.
@@ -479,7 +500,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         {t("lp.bv.startOverBody")}
       </ConfirmSheet>
 
-      {showMove && <BunchMovingSale userId={user.id} date={moveDate} setDate={setMoveDate} today={today} />}
+      {showMove && <BunchMovingSale userId={user.id} date={moveDate} setDate={setMoveDate} today={today}
+        first={{ name: saleName, setName: setSaleName, startsOn: saleStart, setStartsOn: setSaleStart }} />}
 
       {whereFolded || allListed ? null : (
       <BunchSection id="bunch-where" title={t("lp.bv.whereHead")}>

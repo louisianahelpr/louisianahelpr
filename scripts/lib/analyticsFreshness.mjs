@@ -236,6 +236,11 @@ export const NOT_MONITORED = {
   declutter_sell_post_blocked: "friction signal: Post tapped with something missing (the row key only)",
   declutter_sell_setup_saved: "funnel step: a first sale's pickup address and times saved from the sell screen",
   declutter_sell_guest_signup_shown: "funnel step: a guest's listing asked for sign-up",
+  declutter_sell_published: "funnel step: the end of the sell funnel, a listing posted from the one-item screen",
+  declutter_sell_guest_resumed: "funnel step: a guest's kept listing brought back after sign-up",
+  declutter_sell_chooser_pick: "funnel step: the way picked on the sell chooser (one, bunch, free)",
+  declutter_bunch_sorted: "funnel step: Sell a bunch sorted photos into items (counts only)",
+  declutter_bunch_listed: "funnel step: Sell a bunch listed its items (counts only)",
   // Ease batch (owner 2026-11-20): the guest post-a-job sign-up hand-off. A funnel count read by hand; the outcome is
   // the jobs a new member posts, which has its own key event. (Its first_run_intent twin went with the "What brings
   // you here?" picker, owner 2026-11-24.)

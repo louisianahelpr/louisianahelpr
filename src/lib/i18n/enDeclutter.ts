@@ -154,7 +154,7 @@ export const enDeclutter = {
   "decl.for.meetup": "for a safe meetup",
   "decl.for.none": "before delivery",
   "decl.for.pickup": "for pickup",
-  "decl.lwn.askFree": "Someone asks a question or claims it",
+  "decl.lwn.askFree": "Someone asks a question or asks for it",
   "decl.lwn.askPaid": "Buyers ask questions or buy",
   "decl.lwn.listedFree": "Listed for free",
   "decl.lwn.listedAt": "Listed at",

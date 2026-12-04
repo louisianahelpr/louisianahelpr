@@ -91,7 +91,11 @@ export function firstSaleProblem(err: unknown): string | null {
 }
 
 /** The Pickup box on the one Sell screen, for a seller with no address or no times saved yet. */
-export function FirstSalePickup({ s, needs, problem }: { s: SellFlow; needs: SetupNeeds; problem: ReactNode }) {
+export function FirstSalePickup({ s, needs, problem, saved = [] }: {
+  s: SellFlow; needs: SetupNeeds; problem: ReactNode;
+  /** DEC-312: the summary's Pickup row lines (usePickupLines), shown here when only the times are asked, since that row is left out. */
+  saved?: readonly string[];
+}) {
   const [changing, setChanging] = useState(false);
   const { form, set, place, windows, setWindows } = s;
   if (!anyNeeded(needs)) return null;
@@ -107,6 +111,12 @@ export function FirstSalePickup({ s, needs, problem }: { s: SellFlow; needs: Set
           <p className="text-ds-13 text-muted-foreground">{tr(form.free ? "sf.wy.privFree" : "sf.wy.priv")}</p>
         </div>
       )}
+      {/* DEC-312: with only the times asked, the summary's Pickup row is left out, so the saved place shows here. */}
+      {!needs.pickup && saved.length > 0 && (
+        <div className="text-ds-14 text-foreground [overflow-wrap:anywhere]" data-first-sale-saved-pickup="">
+          {saved.map((l, i) => <p key={i}>{l}</p>)}
+        </div>
+      )}
       {needs.times && (
         <div className="space-y-3" data-first-sale-times="">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -120,6 +130,12 @@ export function FirstSalePickup({ s, needs, problem }: { s: SellFlow; needs: Set
           </div>
           {changing && <PickupTimesEditor windows={windows} setWindows={setWindows} />}
         </div>
+      )}
+      {/* DEC-312: with only the address asked, the summary's Pickup row is left out too, so the saved times show here. */}
+      {!needs.times && windows.length > 0 && (
+        <p className="text-ds-14 text-foreground" data-first-sale-saved-times="">
+          <span className="font-semibold">{tr("sf.fs.times")}</span> {daysAndHours(windows)}
+        </p>
       )}
       {/* DEC-312: the price drops, make-it-free and offers this listing posts with are its own rows above, so this line
           no longer promises "the price lowers 5% each evening" for a form whose drops are off. */}

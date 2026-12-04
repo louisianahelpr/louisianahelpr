@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for 20261204004921_declutter_free_items_porch_and_banned_askers (fix queue 1203 Q4-64: DEC-387,
- * DEC-393, DEC-384, DEC-385).
+ * DEC-393, DEC-384, DEC-385; review pass: the third-strike trigger and both backfills).
  *
  *   node src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs                  # after (3x replay)
  *   MUTANT=<name> node src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs    # a planted defect: must FAIL
@@ -47,6 +47,12 @@ const MUTANTS = {
   ban: ["    UPDATE public.declutter_free_requests\n       SET status = 'expired', closed_at = now()\n     WHERE requester_id = NEW.user_id AND status = 'open';", "    NULL;"],
   // DEC-385: a block leaves the free asks between the two open.
   block: ["    UPDATE public.declutter_free_requests\n       SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n", "    UPDATE public.declutter_free_requests\n       SET status = 'withdrawn', closed_at = now()\n     WHERE false\n"],
+  // DEC-384 (review pass): the third strike leaves the asks open.
+  strike: ["    IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN", "    IF false THEN"],
+  // DEC-384 (review pass): members already out keep their open asks.
+  backfillOut: [" WHERE status = 'open'\n   AND public.declutter_member_out(requester_id);", " WHERE false\n   AND public.declutter_member_out(requester_id);"],
+  // DEC-385 (review pass): asks between members who blocked each other earlier stay open.
+  backfillBlock: [" WHERE r.status = 'open'\n   AND EXISTS (SELECT 1 FROM public.user_blocks b", " WHERE false\n   AND EXISTS (SELECT 1 FROM public.user_blocks b"],
 };
 let mig = readFileSync(MIG_DIR + THIS, "utf8");
 if (MUTANT) {
@@ -90,6 +96,7 @@ await db.exec(`
   create table public.notes (user_id uuid, title text, message text, link text);
   create table public.blocks (a uuid, b uuid);
   create table public.strikes (user_id uuid, n integer);
+  create table public.declutter_strikes (id uuid primary key default gen_random_uuid(), user_id uuid not null);
   create function public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid default null)
     returns void language sql as $f$ insert into public.notes values (p_user, p_title, p_message, p_link) $f$;
   create function public.declutter_haul_away_opted_in(p uuid) returns boolean language sql as $f$ select false $f$;
@@ -103,10 +110,34 @@ await db.exec(`
   create function public.are_users_blocked(x uuid, y uuid) returns boolean language sql as $f$
     select exists (select 1 from public.blocks where (a = x and b = y) or (a = y and b = x)) $f$;
   create function public.declutter_active_strike_count(u uuid) returns integer language sql as $f$
-    select coalesce((select n from public.strikes where user_id = u), 0) $f$;
+    select coalesce((select n from public.strikes where user_id = u), 0)
+         + (select count(*)::integer from public.declutter_strikes where user_id = u) $f$;
 `);
 await db.exec(newest("declutter_member_out"));
+
+// Before this migration (review pass): open asks the backfills must close, and ones they must leave alone.
+const PRE_BANNED = U(10), PRE_STRUCK = U(11), PRE_BLOCKER = U(12), PRE_OK = U(13), PRE_GIVER = U(14);
+await db.exec(`
+  insert into public.profiles (user_id, full_name, ban_status) values
+    ('${PRE_BANNED}', 'Ja', 'banned'), ('${PRE_STRUCK}', 'Ka', 'active'), ('${PRE_BLOCKER}', 'Li', 'active'),
+    ('${PRE_OK}', 'Mo', 'active'), ('${PRE_GIVER}', 'Ni', 'active');
+  insert into public.strikes values ('${PRE_STRUCK}', 3);
+  insert into public.user_blocks values ('${PRE_GIVER}', '${PRE_BLOCKER}');
+  insert into public.declutter_free_requests (item_id, requester_id, seller_id) values
+    ('${I(7)}', '${PRE_BANNED}', '${PRE_GIVER}'), ('${I(7)}', '${PRE_STRUCK}', '${PRE_GIVER}'),
+    ('${I(7)}', '${PRE_BLOCKER}', '${PRE_GIVER}'), ('${I(8)}', '${PRE_GIVER}', '${PRE_BLOCKER}'),
+    ('${I(7)}', '${PRE_OK}', '${PRE_GIVER}'), ('${I(9)}', '${PRE_BLOCKER}', '${PRE_OK}');
+`);
 for (let i = 0; i < 3; i++) await db.exec(mig);
+{
+  const pre = Object.fromEntries((await db.query(`select requester_id || ':' || item_id as k, status from public.declutter_free_requests`)).rows.map((r) => [r.k, r.status]));
+  check(pre[`${PRE_BANNED}:${I(7)}`] === "expired", "DEC-384 backfill: a member banned before this ran has their open ask closed", pre[`${PRE_BANNED}:${I(7)}`]);
+  check(pre[`${PRE_STRUCK}:${I(7)}`] === "expired", "DEC-384 backfill: a 3-strike member's open ask is closed", pre[`${PRE_STRUCK}:${I(7)}`]);
+  check(pre[`${PRE_BLOCKER}:${I(7)}`] === "withdrawn" && pre[`${PRE_GIVER}:${I(8)}`] === "withdrawn",
+    "DEC-385 backfill: asks between two members who blocked each other earlier close, either way round", [pre[`${PRE_BLOCKER}:${I(7)}`], pre[`${PRE_GIVER}:${I(8)}`]]);
+  check(pre[`${PRE_OK}:${I(7)}`] === "open" && pre[`${PRE_BLOCKER}:${I(9)}`] === "open",
+    "backfill control: an ask with no ban, strikes or block between the two stays open", [pre[`${PRE_OK}:${I(7)}`], pre[`${PRE_BLOCKER}:${I(9)}`]]);
+}
 
 await db.exec(`
   insert into public.profiles (user_id, full_name, ban_status) values
@@ -177,6 +208,18 @@ check((await db.query(`select status from public.declutter_free_requests where r
   "DEC-385 control: other askers on the same item stay open", null);
 const notesB2 = (await db.query("select count(*)::int as c from public.notes")).rows[0].c;
 check(notesB2 === notesB, "DEC-385 the closing sends no notice", notesB2 - notesB);
+
+// DEC-384 (review pass): the third active strike closes the member's open asks; a first strike does not.
+const TWO = U(15), NONE = U(16);
+await db.exec(`
+  insert into public.profiles (user_id, full_name) values ('${TWO}', 'Ol'), ('${NONE}', 'Pa');
+  insert into public.strikes values ('${TWO}', 2);
+  insert into public.declutter_free_requests (item_id, requester_id, seller_id) values ('${I(3)}', '${TWO}', '${SELLER}'), ('${I(3)}', '${NONE}', '${SELLER}');
+  insert into public.declutter_strikes (user_id) values ('${TWO}'), ('${NONE}');
+`);
+const third = Object.fromEntries((await db.query(`select requester_id, status from public.declutter_free_requests where requester_id in ('${TWO}', '${NONE}')`)).rows.map((r) => [r.requester_id, r.status]));
+check(third[TWO] === "expired", "DEC-384 the third strike closes the member's open free asks", third[TWO]);
+check(third[NONE] === "open", "DEC-384 control: a first strike leaves the asks open", third[NONE]);
 
 // Authz unchanged: a stranger cannot read the giver's list.
 await db.exec(`select set_config('request.jwt.claim.sub', '${STRANGER}', false)`);

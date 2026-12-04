@@ -4,6 +4,10 @@
  * The real BunchFlow, with the same mocks as src/components/declutter/declutterBunchReview1030.test.tsx.
  *
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate); |       void saleDate;
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       track("declutter_bunch_sorted", { photos: batch.length, items: res.items.length, moving }); |       void res;
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       track("declutter_bunch_listed", { listed: | void ({ listed:
+ * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!current && myDate.isSuccess && first && ( |       {false && first && (
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |           const n = await setMovingSale(name, saleStart \|\| null); |           const n = 1 as number \| "not_deployed";
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -15,6 +19,12 @@ const state = vi.hoisted(() => ({
   steps: [] as string[],
   moveOutOn: null as string | null,
   listed: [] as (BunchChoices | undefined)[],
+  events: [] as { event: string; props: Record<string, unknown> }[],
+}));
+
+vi.mock("@/lib/analytics", async (orig) => ({
+  ...(await orig<object>()),
+  track: (event: string, props: Record<string, unknown> = {}) => void state.events.push({ event, props }),
 }));
 
 vi.mock("@/lib/declutter/bunchStage", () => ({
@@ -60,6 +70,7 @@ vi.mock("@/lib/declutter/moves", async (orig) => ({
   fetchMyMovingSale: async () => null,
   louisianaToday: () => "2026-10-30",
   setMoveOutDate: async (d: string | null) => { state.steps.push(`move:${d}`); return 2; },
+  setMovingSale: async (name: string, startsOn: string | null) => { state.steps.push(`name:${name}|${startsOn}`); return 2; },
   publishMany: async (ids: string[]) => ids.map((id) => ({ id, status: "live" })),
 }));
 vi.mock("@/lib/declutter/photos", async (orig) => ({
@@ -99,6 +110,7 @@ beforeEach(() => {
   state.steps = [];
   state.moveOutOn = null;
   state.listed = [];
+  state.events = [];
 });
 afterEach(cleanup);
 
@@ -142,5 +154,39 @@ describe("Q4-33 DEC-327: one moving sale, one date", () => {
     await openMoving();
     await listWithDate("2026-11-14");
     expect(state.steps).toEqual(["list:2026-11-14"]);
+  });
+
+  it("DEC-327: a first-time mover names the sale before the first List, and the name is saved right after it", async () => {
+    await openMoving();
+    const name = await waitFor(() => {
+      const el = document.getElementById("move-sale-name") as HTMLInputElement | null;
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(document.querySelector('[data-moving-sale-details="first"]')).not.toBeNull();
+    fireEvent.change(name, { target: { value: "Moving to Lafayette" } });
+    fireEvent.change(document.getElementById("move-sale-start")!, { target: { value: "2026-11-07" } });
+    await listWithDate("2026-11-14");
+    await waitFor(() => expect(state.steps).toEqual(["list:2026-11-14", "name:Moving to Lafayette|2026-11-07"]));
+  });
+
+  it("DEC-327 control: with no date there is no sale, so nothing typed is saved", async () => {
+    await openMoving();
+    const name = await waitFor(() => document.getElementById("move-sale-name") as HTMLInputElement);
+    fireEvent.change(name, { target: { value: "Moving to Lafayette" } });
+    fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
+    fireEvent.click(document.getElementById("bunch-tax")!);
+    const list = await screen.findByRole("button", { name: "List 2 items" });
+    await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(list);
+    await waitFor(() => expect(state.listed).toHaveLength(1));
+    expect(state.steps).toEqual(["list:null"]);
+  });
+
+  it("FTU-1232: Sell a bunch records its sort and list steps (counts only)", async () => {
+    await openMoving();
+    expect(state.events.find((e) => e.event === "declutter_bunch_sorted")?.props).toEqual({ photos: 2, items: 2, moving: true });
+    await listWithDate("2026-11-14");
+    await waitFor(() => expect(state.events.find((e) => e.event === "declutter_bunch_listed")?.props).toEqual({ listed: 2, total: 2, moving: true }));
   });
 });

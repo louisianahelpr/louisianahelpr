@@ -260,7 +260,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.for.meetup": "para un encuentro seguro",
   "decl.for.none": "antes del envío",
   "decl.for.pickup": "para recoger",
-  "decl.lwn.askFree": "Alguien pregunta o lo pide",
+  "decl.lwn.askFree": "Alguien hace una pregunta o lo pide",
   "decl.lwn.askPaid": "Los compradores preguntan o compran",
   "decl.lwn.listedFree": "Publicado gratis",
   "decl.lwn.listedAt": "Publicado a",

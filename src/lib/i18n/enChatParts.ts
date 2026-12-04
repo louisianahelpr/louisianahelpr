@@ -87,6 +87,7 @@ export const enChatParts = {
   "cp.ht.porchAsk": "Can the buyer pick it up from your porch? Add porch pickup and they can check out. You can't take it off later.",
   "cp.ht.porchAdd": "Add porch pickup to {title}",
   "cp.ht.porchAdded": "Porch pickup added. The buyer is told and has at least a day to check out.",
+  "cp.ht.goCheckout": "Go to checkout",
 } as const;
 
 addEnglish(enChatParts);

@@ -13,7 +13,7 @@
  * words the member reads (declutterErrorMessage passes them through).
  */
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -138,9 +138,11 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
   const leak = draft.trim() ? scanMessage(draft)[0] ?? null : null;
   const send = useMutation({
     mutationFn: () => sendHandoverMessage(talkId, draft.trim()),
+    // FTU-1158: a refused send (the server's contact filter, a closed chat) is said under the message box, the same
+    // as the order chat, not in a toast that slips away. send.error holds it until the next try.
     onSuccess: () => { setDraft(""); void qc.invalidateQueries({ queryKey: key }); },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  const sendError = send.isError ? declutterErrorMessage(send.error) : null;
   const t = talk.data?.talk;
   const iAmSeller = !!t && t.seller_id === user?.id;
   const other = iAmSeller ? "buyer" : "seller";
@@ -159,6 +161,8 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
     enabled: !!firstItem,
   });
   const moreItems = (items.data?.length ?? 0) - 1;
+  // FTU-1158: once the seller adds porch pickup, the buyer gets a way to checkout from the chat itself.
+  const porchOpen = (items.data ?? []).some((i) => Array.isArray(i.handovers) && i.handovers.includes("porch"));
   const formId = `talk-form-${talkId}`;
   const messages = talk.data?.messages ?? [];
   return (
@@ -212,6 +216,11 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
               })}
             </ol>
             {iAmSeller && !ended && <AddPorchPickup sellerId={t.seller_id} buyerId={t.buyer_id} />}
+            {!iAmSeller && porchOpen && (
+              <Button asChild variant="primary" size="sm" data-handover-talk-checkout="">
+                <Link to="/declutter?tab=buying">{tr("cp.ht.goCheckout")}</Link>
+              </Button>
+            )}
           </div>
         )}
         </div>
@@ -223,13 +232,14 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
               <Textarea id={`talk-${talkId}`} rows={1} className="min-h-11 max-h-32 flex-1 resize-none rounded-[22px] border border-input bg-background px-4 py-2.5 text-ds-14"
                 maxLength={1000} value={draft} onChange={(e) => setDraft(e.target.value)}
                 placeholder={tr(other === "buyer" ? "cp.ot.writeBuyer" : "cp.ot.writeSeller")}
-                aria-describedby={leak ? `talk-leak-${talkId}` : undefined} />
+                aria-describedby={[leak ? `talk-leak-${talkId}` : "", sendError ? `talk-send-error-${talkId}` : ""].filter(Boolean).join(" ") || undefined} />
               <Button type="submit" variant="primary" size="icon" className="shrink-0 rounded-full" aria-label={send.isPending ? tr("cp.ot.sending") : tr("cp.ot.send")}
                 disabled={send.isPending || draft.trim().length === 0}>
                 <SendHorizontal className="h-5 w-5" aria-hidden />
               </Button>
             </div>
             {leak && <p id={`talk-leak-${talkId}`} className="text-ds-13 text-foreground" data-handover-talk-leak="">{tr("cp.ht.leak", { match: leak.match })}</p>}
+            {sendError && <p id={`talk-send-error-${talkId}`} role="alert" className="text-ds-13 text-destructive-ink" data-handover-talk-send-error="">{sendError}</p>}
           </form>
         )}
       </SheetContent>

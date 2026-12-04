@@ -405,6 +405,8 @@ export async function fetchConversations(
       (jobMap.get(v.jobId)?.helper_id === uid ||
         offerTargets.get(v.jobId) === uid ||
         hiredUnseen.has(v.jobId)),
+    viewerIsOfferedHelper:
+      !!uid && offerTargets.get(v.jobId) === uid && jobMap.get(v.jobId)?.helper_id !== uid && jobMap.get(v.jobId)?.status === "open",
     lastMessage: last.content,
     lastAt: last.created_at,
     unread: threadUnread(v.messages, uid),
@@ -528,6 +530,8 @@ export async function buildDeepLinkPlaceholder(
       (jobRes.data?.helper_id === uid ||
         offerTargets.get(deepLinkJobId) === uid ||
         hiredUnseen.has(deepLinkJobId)),
+    viewerIsOfferedHelper:
+      !!uid && offerTargets.get(deepLinkJobId) === uid && jobRes.data?.helper_id !== uid && jobRes.data?.status === "open",
     lastMessage: "",
     lastAt: new Date().toISOString(),
     unread: 0,

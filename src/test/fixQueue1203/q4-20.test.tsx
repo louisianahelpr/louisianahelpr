@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03, Q4-20: admin screens that touch Shops (AdminShopsOrders, ShopItemsReviewCard,
+ * Fix queue 12-03 (2026-12-03), Q4-20: admin screens that touch Shops (AdminShopsOrders, ShopItemsReviewCard,
  * CategorySuggestionsCard, adminNavGroups, adminRailBadges). One test per finding, each named with its id.
  * Behaviour of the SQL on a real database: src/test/pglite/shopsAdminReviewWords.pglite.mjs (3x; NEW_MIGRATION=skip red).
  *

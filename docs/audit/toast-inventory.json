@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1294,
+    "calls": 1295,
     "files": 378,
-    "rendering": 1218,
+    "rendering": 1219,
     "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 35,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 272,
+      "toast": 273,
       "toast.error": 851,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 428,
       "template": 95,
-      "dynamic": 832,
+      "dynamic": 833,
       "jsx": 0
     }
   },
@@ -15883,7 +15883,17 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 93,
+      "line": 94,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "copy"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
+      "line": 102,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15893,7 +15903,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 97,
+      "line": 106,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15903,7 +15913,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 99,
+      "line": 108,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15913,7 +15923,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 140,
+      "line": 149,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15923,7 +15933,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 141,
+      "line": 150,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15933,7 +15943,7 @@
     },
     {
       "file": "src/pages/auth/completeProfile/ConsentStep.tsx",
-      "line": 148,
+      "line": 157,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

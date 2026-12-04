@@ -57,7 +57,7 @@ import { LIVE_GUIDES_1121, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isEndedPag
 const LIVE_THEMES = THEME_GUIDES_1124.filter((s) => !isEndedPage(s));
 import { CHUNK_PICK_COUNTS, CHUNK_SLUGS, RESEARCHED_STORES } from "@/content/giftGuidePicks";
 import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
-import { GUIDE_INDEX } from "@/content/giftGuideIndex";
+import { GUIDE_INDEX, THEME_GUIDE_LEADS } from "@/content/giftGuideIndex";
 import { WIDE_OG_VERSIONS } from "@/lib/giftGuideWideOg.mjs";
 import { COVER_VERSIONS } from "@/lib/giftGuideCoverVersions.mjs";
 import { COVER_WEBP_SLUGS } from "@/lib/giftGuideShareImages.mjs";
@@ -182,7 +182,7 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
     expect(row?.querySelector("[data-gift-side-dot]")?.getAttribute("data-gift-side-dot")).toBe("green");
     expect(row?.textContent).toContain(name);
     expect(c.querySelector(`[data-gift-live-guides] a[href="/gift-guides/${slug}"]`)).toBeNull();
-    expect(GUIDE_INDEX.filter((g) => g.slug === slug)).toEqual([{ group: "For kids", tint: "green", slug, title: themeTitle(slug), lead: "the" }]);
+    expect(GUIDE_INDEX.filter((g) => g.slug === slug)).toEqual([{ group: "For kids", tint: "green", slug, title: themeTitle(slug), lead: THEME_GUIDE_LEADS[slug] ?? "the" }]);
   });
 
   it("is indexed: SEO title, sitemap, llms.txt and every pick in the search index", () => {

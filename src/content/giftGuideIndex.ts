@@ -7,6 +7,10 @@
  */
 import { THEME_GUIDE_NAMES_1124, themeTitle } from "./giftGuideLive.mjs";
 
+/** V-509: a themed guide whose name alone does not say what it is gets its own italic lead above the title (default "the").
+ *  The lead sits where "the" sat, so it is no subtitle (owner 2026-11-18: no subtitle under a guide's title). */
+export const THEME_GUIDE_LEADS: Readonly<Record<string, string>> = { "kpop-demon-hunters": "the Netflix movie" };
+
 export const GUIDE_INDEX: { group: string; tint: "green" | "oat" | "red"; slug: string; title: string; lead: string; age?: string; parent?: string; via?: "shopmy" }[] = [
   { group: "By person", tint: "green", slug: "mom", title: "Mom", lead: "gifts for" },
   { group: "By person", tint: "green", slug: "dad", title: "Dad", lead: "gifts for" },
@@ -47,7 +51,7 @@ export const GUIDE_INDEX: { group: string; tint: "green" | "oat" | "red"; slug: 
   // then Bluey, Pokémon ...): each its own page on the green gingham ("the preview on the link is the green cover with the
   // 6 images"), right after Kids, from src/content/giftGuideLive.mjs THEME_GUIDE_NAMES_1124.
   // A store deals guide (Sam's Club Black Friday, owner 11-25) keeps its own title (giftGuideLive.mjs themeTitle).
-  ...Object.keys(THEME_GUIDE_NAMES_1124).map((slug) => ({ group: "For kids", tint: "green" as const, slug, title: themeTitle(slug), lead: "the" })),
+  ...Object.keys(THEME_GUIDE_NAMES_1124).map((slug) => ({ group: "For kids", tint: "green" as const, slug, title: themeTitle(slug), lead: THEME_GUIDE_LEADS[slug] ?? "the" })),
   { group: "For kids", tint: "red", slug: "teens", title: "Teens", lead: "gifts for", age: "ages 13+" },
   { group: "For kids", tint: "red", slug: "girls", title: "Girls", lead: "gifts for" },
   { group: "For kids", tint: "red", slug: "boys", title: "Boys", lead: "gifts for" },

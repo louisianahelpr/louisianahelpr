@@ -352,6 +352,10 @@ const giftGuidesEnglish = {
   moreKidsGuides: "More kids' guides",
   /** V-517: the line under a gift that only works with something else. */
   needsLine: (what: string) => `Needs ${what} (sold separately)`,
+  /** V-517: what a figure or card plays on (giftGuidePickNotes.ts), drawn in needsLine. */
+  needsWhat: { toniebox: "a Toniebox", yoto: "a Yoto player" },
+  /** V-517: the line under a player on a theme guide, saying why it is there (giftGuidePickNotes.ts). */
+  playsLine: { "numberblocks-tonies": "Plays the Numberblocks tonies", "numberblocks-yoto": "Plays the Numberblocks Yoto card" },
   allGuidesLabel: "All guides",
   sidebarLabel: "Holiday gift guides",
   /** The phone menu sheet's title: the phone header's own words (guide consistency audit 1122 #19). */

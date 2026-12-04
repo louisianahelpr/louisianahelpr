@@ -24,6 +24,7 @@ import { filterKids, kidsSelectionCount, type KidTags, type KidsSelection } from
 import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { EARN_RANKS, earnFirstInGroups, type GuideOrder } from "@/content/giftGuideEarnOrder";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
+import { pickNote } from "@/content/giftGuidePickNotes";
 import { PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
 import { PRICE_SECTIONS, STOCKING_SECTION_ID, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { PICK_ANCHOR_PREFIX, pickAnchor } from "@/content/giftGuidePickAnchor";
@@ -156,6 +157,10 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
   const needs = splitNeeds(pick.name);
+  // V-517: a figure or card whose name does not say it needs a player (giftGuidePickNotes.ts), and a player's reason.
+  const note = pickNote(pick.name, guide);
+  const needsWhat = needs ? needs.what : note && "needs" in note ? G.needsWhat[note.needs] : undefined;
+  const plays = note && "plays" in note ? G.playsLine[note.plays] : undefined;
   // Walk 12-1 #170: a sponsor with no page of its own keeps its row, but the row is not a link (see PickLink).
   const toOurPage = isOur25DaysPage(pick.href);
   return (
@@ -173,7 +178,8 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         <span className="gg-nm">
           <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{needs ? needs.base : pick.name}</span>
           {/* V-517: what a gift needs to work ("needs Toniebox 2") was the part a 2-line name cut off; it gets its own line. */}
-          {needs && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needs.what)}</small>}
+          {needsWhat && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needsWhat)}</small>}
+          {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (

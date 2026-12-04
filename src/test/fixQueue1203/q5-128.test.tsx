@@ -4,6 +4,9 @@
  * @mutate src/content/guideSearchPages.mjs |   return [...new Set([...first, ...turns, ...same])].slice(0, n); |   return [...new Set([...first, ...same])].slice(0, n);
  * @mutate src/pages/info/giftGuides/GuideSearchLinks.tsx |   if (isKidsTheme(slug)) { |   if (false) {
  * @mutate src/content/themeGuideSearch.mjs |   const lead = THEME_INTRO_LEAD[theme] ?? |   const lead = undefined ??
+ * @mutate src/content/giftGuideIndex.ts | lead: THEME_GUIDE_LEADS[slug] ?? "the" })), | lead: "the" })),
+ * @mutate src/content/giftGuidePickNotes.ts |   "Yoto Sing with Numberblocks Audio Card": { needs: "yoto" }, |   "Yoto Sing with Numberblocks Audio Card (x)": { needs: "yoto" },
+ * @mutate src/content/giftGuidePickNotes.ts | return "plays" in note && note.guide !== guide ? null : note; | return note;
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -15,7 +18,10 @@ import { PrimeTrialLink } from "@/components/giftGuides/PrimeTrialLink";
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { GuideSearchLinks, GUIDE_SEARCH_CSS } from "@/pages/info/giftGuides/GuideSearchLinks";
 import { themeGuideSearch } from "@/content/themeGuideSearch.mjs";
-import { splitNeeds } from "@/pages/info/giftGuides/GiftGuideView";
+import { PickRow, splitNeeds } from "@/pages/info/giftGuides/GiftGuideView";
+import { GUIDE_INDEX } from "@/content/giftGuideIndex";
+import { giftGuidesEs as ES } from "@/content/giftGuidesEs";
+import numberblocks from "@/content/giftGuidePicks/numberblocks.json";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { giftGuides as G } from "@/content/giftGuides";
 
@@ -56,6 +62,10 @@ describe("Q5-128", () => {
     expect(r!.intro.startsWith("Gifts for fans of the Netflix movie KPop Demon Hunters")).toBe(true);
     const other = themeGuideSearch("Bluey", [{ name: "Bluey Plush", price: 20, priceAt: "2026-12-01", store: "Walmart" }], 1, "2026-12-03");
     expect(other!.intro.startsWith("Bluey Christmas gifts for kids")).toBe(true);
+    // At the top of the page: the banner's italic lead (where "the" sits on every theme guide) says it, no subtitle.
+    expect(GUIDE_INDEX.find((g) => g.slug === "kpop-demon-hunters")!.lead).toBe("the Netflix movie");
+    expect(GUIDE_INDEX.find((g) => g.slug === "bluey")!.lead).toBe("the");
+    expect(ES.guideLead!("the Netflix movie")).toBe("la película de Netflix");
   });
 
   it("V-495: a kids' theme guide ends with the other kids' theme guides (phone only)", () => {
@@ -70,7 +80,30 @@ describe("Q5-128", () => {
     expect(splitNeeds("tonies Numberblocks Tonieplay Game (needs Toniebox 2)")).toEqual({ base: "tonies Numberblocks Tonieplay Game", what: "Toniebox 2" });
     expect(splitNeeds("Yoto Mini Audio Player")).toBeNull();
     expect(G.needsLine("Toniebox 2")).toBe("Needs Toniebox 2 (sold separately)");
-    expect(read("src/pages/info/giftGuides/GiftGuideView.tsx")).toContain('{needs && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needs.what)}</small>}');
     expect(GIFT_GUIDES_CSS).toContain(".gg-list .gg-nm-needs{grid-column:1/-1;grid-row:2}");
+  });
+
+  it("V-517: every tonies or Yoto figure or card on the Numberblocks page shows a Needs line, and each player says what it plays", () => {
+    const picks = (numberblocks as { picks: CatalogPick[] }).picks;
+    const row = (p: CatalogPick, guide?: string) => {
+      const c = render(<MemoryRouter><ol><PickRow pick={p} guide={guide} /></ol></MemoryRouter>).container;
+      const out = { needs: c.querySelector("[data-gift-needs]")?.textContent ?? null, plays: c.querySelector("[data-gift-plays]")?.textContent ?? null };
+      cleanup();
+      return out;
+    };
+    const isPlayer = (name: string) => /player|toniebox 2 starter/i.test(name);
+    const addOns = picks.filter((p) => /\btonies?\b|yoto/i.test(p.name) && !isPlayer(p.name));
+    expect(addOns.map((p) => p.name).sort()).toEqual(["Yoto Sing with Numberblocks Audio Card", "tonies Numberblocks Pocket Tonies", "tonies Numberblocks Tonieplay Game (needs Toniebox 2)"]);
+    for (const p of addOns) expect(row(p, "numberblocks").needs, p.name).toMatch(/^Needs .+ \(sold separately\)$/);
+    const byName = (n: string) => picks.find((p) => p.name === n)!;
+    expect(row(byName("tonies Numberblocks Pocket Tonies"), "numberblocks").needs).toBe("Needs a Toniebox (sold separately)");
+    expect(row(byName("Yoto Sing with Numberblocks Audio Card"), "numberblocks").needs).toBe("Needs a Yoto player (sold separately)");
+    expect(row(byName("Toniebox 2 Starter Set, My First Farm"), "numberblocks")).toEqual({ needs: null, plays: "Plays the Numberblocks tonies" });
+    expect(row(byName("Yoto Mini Audio Player"), "numberblocks")).toEqual({ needs: null, plays: "Plays the Numberblocks Yoto card" });
+    // A player shown anywhere else (the Yoto Mini is also a dupe) does not claim the Numberblocks card.
+    expect(row(byName("Yoto Mini Audio Player")).plays).toBeNull();
+    // Spanish twins for every new word.
+    expect(Object.keys(ES.needsWhat!)).toEqual(Object.keys(G.needsWhat));
+    expect(Object.keys(ES.playsLine!)).toEqual(Object.keys(G.playsLine));
   });
 });

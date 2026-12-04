@@ -410,4 +410,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.end.back": "Ya está a la venta otra vez.",
   "decl.end.addPhoto": "Agregue una foto y luego publíquelo.",
   "decl.lwn.another": "Publicar otro artículo",
+  "decl.mine.saved": "Guardados ({n})",
 };

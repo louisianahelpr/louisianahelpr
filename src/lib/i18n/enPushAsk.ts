@@ -16,6 +16,8 @@ export const enPushAsk = {
   "pushAsk.message.body": "We'll let you know when a new message comes in. Change it any time in Settings.",
   "pushAsk.online.title": "Want a ping when a delivery near you is posted?",
   "pushAsk.online.body": "We'll let you know the moment one comes in while you're online. Change it any time in Settings.",
+  "pushAsk.delivery.title": "Want a ping about this delivery?",
+  "pushAsk.delivery.body": "We'll let you know if the pickup time changes or the seller messages you. Change it any time in Settings.",
 } as const;
 
 addEnglish(enPushAsk);

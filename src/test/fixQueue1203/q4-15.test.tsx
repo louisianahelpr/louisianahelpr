@@ -3,7 +3,7 @@
  * profile's save heart). One test per finding id.
  *
  * @mutate src/components/declutter/GoOnlineCard.tsx |       if (on) offerPushAfterAction("online"); |       void on;
- * @mutate src/lib/pushAskWords.ts | "listed", "message", "online"]; | "listed", "message"];
+ * @mutate src/lib/pushAskWords.ts | "listed", "message", "online", | "listed", "message",
  * @mutate src/components/declutter/SellAiDraft.tsx | {t("aid.notAllowed")}</a> | </a>
  * @mutate src/components/declutter/SellingSettingsRows.tsx | {t(starting ? "lp.sr.starting" : "lp.sr.from")} | {t("lp.sr.from")}
  * @mutate src/components/declutter/SellingSettingsRows.tsx |       {hidePickup ? ( |       {false ? (

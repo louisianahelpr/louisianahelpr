@@ -110,7 +110,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
-  const pickup = usePickupLines(savedWays, form.areaLabel, windows, !!user);
+  // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
+  // so the row keeps the saved place but leaves the times out (they were said twice).
+  const pickup = usePickupLines(savedWays, form.areaLabel, first.needs?.times ? [] : windows, !!user);
   // FTU-1778: a seller with no saved selling settings yet: the rows are starting choices (SELLER_DEFAULTS), not theirs.
   const starting = !!first.needs?.defaults;
   // Owner 11-21: a guest's Post opens the sign-up step (SellGuestSignup) instead of posting.

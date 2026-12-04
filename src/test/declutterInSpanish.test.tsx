@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterActiveFilters.tsx |     const label = CATEGORY_LABEL[f.category] ? t(`decl.cat.${f.category}` as MsgKey) : f.category; |     const label = CATEGORY_LABEL[f.category] ?? f.category;
  * @mutate src/components/declutter/DeclutterActiveFilters.tsx | label: t("decl.filter.drops"), | label: "Price drops",
  * @mutate src/components/sections/SectionSearchBar.tsx |   return { search: t("section.search"), noun: key ? t(key) : noun }; |   return { search: "Search", noun };
- * @mutate src/components/declutter/DeclutterHomeView.tsx |     items: lists.map((l) => ({ key: l.value, label: tr(l.labelKey), |     items: lists.map((l) => ({ key: l.value, label: l.label,
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | lists.map((l) => ({ ...l, label: tr(l.labelKey) })) | lists.map((l) => ({ ...l, label: l.label }))
  * @mutate src/components/declutter/declutterUi.tsx |   const label = CONDITION_LABEL[stars] ? t(`decl.cond.${stars}` as MsgKey) : null; |   const label = CONDITION_LABEL[stars];
  * @mutate src/components/declutter/DeclutterItemView.tsx | className="text-base font-semibold">{t("decl.item.about")}</h2> | className="text-base font-semibold">About this item</h2>
  * @mutate src/components/declutter/DeclutterItemView.tsx | const categoryName = CATEGORY_LABEL[it.category] ? t(`decl.cat.${it.category}` as MsgKey) : t("decl.cat.other"); | const categoryName = CATEGORY_LABEL[it.category] ?? "Other";
@@ -101,7 +101,7 @@ describe("F260q: Declutter Browse in Spanish", () => {
     const home = blankComments(readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"));
     for (const k of ["buying", "selling", "deliver", "wanted", "free"]) expect(home).toContain(`labelKey: "decl.tab.${k}"`);
     expect(home).toContain('title: tr("decl.myDeclutter"),');
-    expect(home).toContain("label: tr(l.labelKey),");
+    expect(home).toContain("label: tr(l.labelKey) }))");
   });
 
   it("the item page: the condition chip renders Spanish, and the page draws its words from the dictionary", async () => {

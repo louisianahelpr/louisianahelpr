@@ -106,4 +106,9 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.br.chipRemoved": "Lo sacó de su carrito",
   "dof.br.confirmTitle1": "¿Aceptar 1 artículo por {sum}?",
   "dof.br.removed": "El vendedor aceptó {a} de {n}. Los sacó de su carrito.",
+  "dof.br.chipSellerCanceled": "El vendedor lo canceló",
+  "dof.br.sellerCanceled": "El vendedor aceptó {a} de {n} y luego canceló. No se cobró nada.",
+  "dof.br.acceptedHead": "El vendedor aceptó {a} de {n}.",
+  "dof.br.acceptedHeadGone": "El vendedor aceptó {a} de {n} (vendidos mientras tanto: {g}).",
+  "dof.br.payWithin": "Están en su carrito: pague dentro de 24 horas.",
 };

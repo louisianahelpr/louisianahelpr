@@ -513,6 +513,13 @@ export const enDeclSell = {
   // FTU-0999: a Helpr taking a delivery picked a pickup time that is no longer open (helpr_task_accept invalid_slot).
   "ddv.err.invalidSlot": "That pickup time isn't open any more. Pick another of the seller's pickup times.",
   "dsl.tr.loadFailed": "Couldn't load trade offers",
+  "ddv.raise.line": "No Helpr has taken this yet. Offering more can help: Helprs looking at deliveries see the new pay as soon as you pay.",
+  "ddv.raise.open": "No Helpr yet? Offer more pay",
+  "ddv.map.start": "Start driving",
+  "ddv.map.stop": "Stop sharing",
+  "ddv.map.consent": "Start driving shows your next turn and shares your location. Each seller sees you until you pick up their item, and each buyer until you deliver theirs. Only while this screen is open: they stop seeing you while you're in another maps app. It's deleted when you tap Stop sharing or deliver.",
+  "ddv.map.tapStart": "Tap Start driving to see your next turn here.",
+  "ddv.map.locOff": "Location is off for Louisiana Helpr. Turn it on in your phone or browser settings to see your next turn.",
 } as const;
 
 addEnglish(enDeclSell);

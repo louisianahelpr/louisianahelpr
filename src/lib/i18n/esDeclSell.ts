@@ -505,4 +505,11 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ho.porchPhotoOpen": "Abrir la foto de dónde se dejó el artículo",
   "ddv.err.invalidSlot": "Esa hora de recogida ya no está disponible. Elija otra de las horas de recogida del vendedor.",
   "dsl.tr.loadFailed": "No pudimos cargar las ofertas de intercambio",
+  "ddv.raise.line": "Ningún Helpr la ha tomado todavía. Ofrecer más puede ayudar: los Helprs que buscan entregas ven el nuevo pago en cuanto usted paga.",
+  "ddv.raise.open": "¿Todavía sin Helpr? Ofrezca más pago",
+  "ddv.map.start": "Empezar a manejar",
+  "ddv.map.stop": "Dejar de compartir",
+  "ddv.map.consent": "Empezar a manejar le muestra su próxima vuelta y comparte su ubicación. Cada vendedor lo ve hasta que usted recoja su artículo, y cada comprador hasta que le entregue el suyo. Solo mientras esta pantalla esté abierta: dejan de verlo mientras usa otra app de mapas. Se borra cuando toca Dejar de compartir o entrega.",
+  "ddv.map.tapStart": "Toque Empezar a manejar para ver aquí su próxima vuelta.",
+  "ddv.map.locOff": "La ubicación está apagada para Louisiana Helpr. Actívela en los ajustes de su teléfono o navegador para ver su próxima vuelta.",
 };

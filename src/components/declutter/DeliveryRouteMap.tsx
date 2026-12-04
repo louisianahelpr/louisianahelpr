@@ -19,6 +19,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { Button } from "@/components/ui/button";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 import { nextStep, routeVisits, type LatLng, type NavStep } from "@/lib/declutter/route";
 import { shareMyPosition, stopSharingPosition, type RouteStop } from "@/lib/helprTasks/api";
 import { isNativePlatform } from "@/lib/nativeInit";
@@ -211,7 +213,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       (p) => { setLocError(null); setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       (e) => {
         // FTU-1276: a refusal stops sharing, so the button goes back to "Start driving" instead of staying "Stop sharing".
-        if (e.code === e.PERMISSION_DENIED) { setLocError("Location is off for Louisiana Helpr. Turn it on in your phone or browser settings to see your next turn."); setTracking(false); }
+        if (e.code === e.PERMISSION_DENIED) { setLocError(tr("ddv.map.locOff")); setTracking(false); }
         else setLocError("We couldn't find your location.");
       },
       { enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 },
@@ -275,16 +277,16 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         {/* FTU-1276 / FTU-0995 / FTU-0996: say plainly that Start shares your location, with every seller and buyer on the
             route, and name no one maps app (Open in Maps opens Google Maps). */}
-        <p className="text-ds-13">Start driving shows your next turn and shares your location. Each seller sees you until you pick up their item, and each buyer until you deliver theirs. Only while this screen is open: they stop seeing you while you're in another maps app. It's deleted when you tap Stop sharing or deliver.</p>
+        <p className="text-ds-13">{tr("ddv.map.consent")}</p>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ds-15 font-semibold" aria-live="polite">
-            {!tracking ? "Tap Start driving to see your next turn here."
+            {!tracking ? tr("ddv.map.tapStart")
               : nav?.line ? nav.line
               : here ? `Arriving at stop ${current.seq}.` : "Finding your location…"}
           </p>
           <Button type="button" variant="outline" size="sm" className="text-sm font-semibold"
             onClick={() => setTracking((t) => !t)} aria-pressed={tracking}>
-            {tracking ? "Stop sharing" : "Start driving"}
+            {tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}
           </Button>
         </div>
         {locError && <p className="text-ds-13" role="alert">{locError}</p>}

@@ -25,7 +25,7 @@ export const MESSAGING_LOCKOUT_HOURS = 24;
 
 /** Copy for the read-only notice and for a send refused at the boundary. */
 export const THREAD_CLOSED_NOTICE =
-  "This conversation is closed. Messaging ends 24 hours after a job is completed. You can still read everything here.";
+  "This chat closed 24 hours after the job was finished. You can still read everything here. Need help with this job? Open the job and tap the help icon at the top.";
 const THREAD_CLOSED_TOAST =
   "This conversation closed 24 hours after the job was completed, so the message wasn't sent.";
 
@@ -101,6 +101,20 @@ export function isThreadClosed(
   const t = Date.parse(closesAt);
   if (Number.isNaN(t)) return false;
   return now >= t;
+}
+
+/**
+ * JOB-547: whole hours left before an open thread closes (rounded up), for the warning line above the composer.
+ * null when there is no closing time, it can't be read, or the thread is already closed.
+ */
+export function hoursUntilThreadCloses(
+  closesAt: string | null | undefined,
+  now: number = serverNow(),
+): number | null {
+  if (!closesAt) return null;
+  const t = Date.parse(closesAt);
+  if (Number.isNaN(t) || now >= t) return null;
+  return Math.ceil((t - now) / 3_600_000);
 }
 
 /** True when a refused send is best explained by the lockout. */

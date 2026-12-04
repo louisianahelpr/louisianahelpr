@@ -85,6 +85,7 @@ export const enReport = {
   "rep.title.home_talk_message": "Report message",
   "rep.q.home_talk_message": "What's wrong with this message?",
   "rep.noun.home_talk_message": "message",
+  "rep.r.bad_or_unsafe_link": "Bad or unsafe link",
   "rep.r.copyright_problem": "Copyright problem",
   "rep.r.discriminates_fair_housing": "Discriminates (fair housing)",
   "rep.r.fake_or_dishonest_review": "Fake or dishonest review",

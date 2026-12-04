@@ -16,13 +16,30 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { routeMapsUrl } from "@/lib/declutter/route";
 import { pickupsToday, type PickupOrderLike, type PickupToday } from "@/lib/declutter/pickupDay";
 import { mapsSearchUrl } from "@/lib/mapsLink";
+import { clockOnlyWords, fetchOrderPickupTimes, orderPickupTimesKey, type OrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const sameDeviceDay = (iso: string, now: Date) => new Date(iso).toDateString() === now.toDateString();
 
-function timeWords(p: PickupToday): string {
+/**
+ * DEC-178 / FTU-1153 (deep audit 12-03): a porch booking made at checkout has no porch_until; its time is the order's
+ * 2-hour window (pickup_slot_start / _end, the order card's own read). The card said "Today, any time" for a 3-5 PM
+ * window, so a buyer could go at 9 AM. It now says the window, "until" only when the seller left it out longer, and
+ * "any time" only for an old whole-day porch booking (porch_mode all_day).
+ */
+export function timeWords(p: PickupToday, row: OrderPickupTimes | null | undefined, now = new Date()): string {
   const b = p.booking;
-  if (p.order.handover === "porch") return b.porch_until ? `Today, until ${clock(b.porch_until)}` : "Today, any time";
-  return b.slot_start && b.slot_end ? `Today, ${clock(b.slot_start)} to ${clock(b.slot_end)}` : "Today";
+  if (p.order.handover === "porch") {
+    const start = row?.pickup_slot_start ?? null;
+    const end = row?.pickup_slot_end ?? null;
+    const window = start && end && sameDeviceDay(start, now) ? { start, end } : null;
+    if (b.porch_until && (!window || Date.parse(b.porch_until) > Date.parse(window.end))) return t("dbuy.pd.todayUntil", { time: clockOnlyWords(b.porch_until) });
+    if (window) return t("dbuy.pd.todayAt", { time: clockOnlyWords(window.start, window.end) });
+    return b.porch_mode === "all_day" ? t("dbuy.pd.todayAnyTime") : t("dbuy.pd.today");
+  }
+  return b.slot_start && b.slot_end ? t("dbuy.pd.slot", { start: clock(b.slot_start), end: clock(b.slot_end) }) : t("dbuy.pd.today");
 }
 
 function OnMyWayButton({ orderId, sent }: { orderId: string; sent: boolean }) {
@@ -58,6 +75,14 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
       enabled: p.order.handover === "porch",
     })),
   });
+  // DEC-178: the porch window, from the order card's own read and key (PickupStatus), so nothing is read twice.
+  const porchTimes = useQueries({
+    queries: today.map((p) => ({
+      queryKey: orderPickupTimesKey([p.order.orderId]),
+      queryFn: () => fetchOrderPickupTimes([p.order.orderId]),
+      enabled: p.order.handover === "porch",
+    })),
+  });
   if (today.length === 0) return null;
   const stops = today.map((p, i) => {
     const r = places[i]?.data as { spot_name?: string; spot_address?: string; spot_lat?: number; spot_lng?: number; pickup_address?: string } | null | undefined;
@@ -82,9 +107,9 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
           return (
             <li key={p.order.orderId} className={i > 0 ? "space-y-2 border-t border-border pt-4" : "space-y-2"}>
               <p className="text-ds-15 font-semibold leading-snug line-clamp-2">{p.order.lines.map((l) => l.item_title).join(", ")}</p>
-              <p className="text-ds-13">{timeWords(p)}</p>
+              <p className="text-ds-13">{timeWords(p, porchTimes[i]?.data?.[0])}</p>
               {places[i]?.isError
-                ? <p className="text-ds-13" role="alert">We couldn't load the place. It's on the order below.</p>
+                ? <p className="text-ds-13" role="alert">{t("dbuy.pd.placeFailed")}</p>
                 : (s.name || s.address) && <p className="text-ds-13 font-medium break-words">{[s.name, s.address].filter(Boolean).join(", ")}</p>}
               {notOut ? (
                 <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">Not out yet. Don't go until we tell you it's on the porch.</p>

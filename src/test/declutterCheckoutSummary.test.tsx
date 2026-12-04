@@ -26,10 +26,10 @@ describe("owner 11-07: the checkout price summary", () => {
     render(<CheckoutPriceSummary itemCount={1} itemsCents={300} discountCents={0} way="porch" wayCents={0} serviceFeeCents={85}
       taxCents={0} payCents={385} />);
     const labels = [...document.querySelectorAll("dt")].map((d) => d.textContent);
-    expect(labels).toEqual(["Item", "Service fee", "Pickup", "Sales tax", "Total"]);
+    expect(labels).toEqual(["Seller's price", "Service fee", "Pickup", "Sales tax", "Total"]);
     expect(line("way")?.querySelector("dd")?.textContent).toBe("Free");
     expect(line("total")?.querySelector("dd")?.textContent).toBe("$3.85");
-    for (const l of ["Item", "Service fee", "Pickup", "Sales tax"]) expect(screen.getByRole("button", { name: `About ${l}` })).toBeInTheDocument();
+    for (const l of ["Seller's price", "Service fee", "Pickup", "Sales tax"]) expect(screen.getByRole("button", { name: `About ${l}` })).toBeInTheDocument();
     expect(cents(line("items")!.querySelector("dd")) + cents(line("service-fee")!.querySelector("dd")) + cents(line("tax")!.querySelector("dd")))
       .toBe(cents(line("total")!.querySelector("dd")));
     fireEvent.click(screen.getByRole("button", { name: "About Service fee" }));

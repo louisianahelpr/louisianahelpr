@@ -569,9 +569,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
   );
 };
 
-// No `sub` slot. Its only caller was Total Earnings' "after platform fee"
-// caption, removed 2026-08-31 to match the PDF; an unused optional prop is a
-// standing invitation to put the caption back on this surface alone.
+// No `sub` slot. Its only caller was Total Earnings' "after platform fee" caption, removed 2026-08-31 to match the
+// PDF; an unused optional prop is a standing invitation to put the caption back on this surface alone.
 interface StatBlockProps {
   icon: React.ReactNode;
   label: string;

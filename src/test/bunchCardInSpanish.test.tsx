@@ -66,7 +66,7 @@ describe("Sell a bunch's item card follows the member's language (F260q)", () =>
   it("the condition and size choices read enDeclutter's names in either language (spanish12)", async () => {
     const opts = () => [...document.querySelectorAll("option")].map((o) => o.textContent);
     show();
-    expect(opts()).toEqual(expect.arrayContaining(["Like new", "For parts or repair", "Small: fits in a car", "Extra large: truck and two people"]));
+    expect(opts()).toEqual(expect.arrayContaining(["Like new", "For parts or repair", "Small (fits in a car)", "Extra large (truck and two people)"]));
     cleanup();
     setLang("es");
     await ensureLangLoaded();

@@ -37,7 +37,18 @@
           "/book/*",
           "/tips/*",
           "/search",
-          "/helprs"
+          "/helprs",
+          "/gift-guides",
+          "/gift-guides/*",
+          "/declutter/move",
+          "/declutter/wanted/new",
+          "/declutter/settings",
+          "/profile/security",
+          "/settings",
+          "/fees",
+          "/safety",
+          "/terms",
+          "/privacy"
         ],
         "components": [
           {
@@ -90,7 +101,18 @@
           { "/": "/book/*", "comment": "Book a Helpr directly (/book/:userId). HA-03." },
           { "/": "/tips/*", "comment": "A tip page (/tips/:tipId). HA-03." },
           { "/": "/search", "comment": "Search. HA-03." },
-          { "/": "/helprs", "comment": "Find a Helpr. HA-03. /shops/* stays unclaimed while Shops is not launched (docs/NOT-LAUNCHED.md)." }
+          { "/": "/helprs", "comment": "Find a Helpr. HA-03. /shops/* stays unclaimed while Shops is not launched (docs/NOT-LAUNCHED.md)." },
+          { "/": "/gift-guides", "comment": "Gift guides home, linked from the guide emails. FTU-1580: unclaimed, so the tap opened Safari while sibling links opened the app." },
+          { "/": "/gift-guides/*", "comment": "Every guide, the planner (/gift-guides/planner, linked from email), swipe, printables and shared wish lists. FTU-1580. /25days stays unclaimed." },
+          { "/": "/declutter/move", "comment": "Declutter moving sale. FTU-1580." },
+          { "/": "/declutter/wanted/new", "comment": "Post a wanted ask (redirects to /declutter?tab=wanted&post=1). FTU-1580." },
+          { "/": "/declutter/settings", "comment": "Declutter settings. FTU-1580." },
+          { "/": "/profile/security", "comment": "Sign-in and security (redirects to /profile?tab=security). FTU-1580." },
+          { "/": "/settings", "comment": "Settings (redirects to /profile?tab=settings). FTU-1580." },
+          { "/": "/fees", "comment": "Fees page. FTU-1580." },
+          { "/": "/safety", "comment": "Safety page. FTU-1580." },
+          { "/": "/terms", "comment": "Terms, linked from email footers. Claimed for the same reason /legal is. FTU-1580." },
+          { "/": "/privacy", "comment": "Privacy, linked from email footers. Claimed for the same reason /legal is. FTU-1580." }
         ]
       }
     ]

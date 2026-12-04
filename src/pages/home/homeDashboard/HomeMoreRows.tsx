@@ -101,8 +101,16 @@ export function ActiveRows({ active }: { active: readonly HomeActiveItem[] }) {
 /** Both blocks, under Coming up (HomeDashboard lazy-loads this as one chunk). */
 // The list is derived HERE, in this lazy chunk, from the reads useHomeSummary hands over (`activeFrom`), so the
 // derivation never rides Home's first load (/home's critical-path budget, 11-20).
-export default function HomeMoreRows({ user, from }: { user: User | null | undefined; from?: HomeActiveSource }) {
-  const active = useMemo(() => (from ? deriveHomeActive(from.postedJobs, from.pendingApplicantCounts, from.items) : []), [from]);
+export default function HomeMoreRows({ user, from, skipJobId = null }: {
+  user: User | null | undefined;
+  from?: HomeActiveSource;
+  /** FTU-0075 (fix queue 12-03): the job the Needs you card already shows ("No applicants yet"), not listed again. */
+  skipJobId?: string | null;
+}) {
+  const active = useMemo(
+    () => (from ? deriveHomeActive(from.postedJobs, from.pendingApplicantCounts, from.items) : []).filter((r) => !skipJobId || r.id !== `job-${skipJobId}`),
+    [from, skipJobId],
+  );
   return (
     <div data-home-more="" className="flex flex-col gap-section empty:hidden">
       <RecentMessagesRows user={user} />

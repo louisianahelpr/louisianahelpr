@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { safeStorage } from "@/lib/safeStorage";
 import { GIFT_RECEIVED_HREF } from "@/pages/profile/giftCards/useShowReceivedGifts";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import "@/lib/i18n/enPostJob";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -12,6 +13,14 @@ interface GiftCardTeaserProps {
   userId: string;
   /** Ids of the spendable gift cards (useSpendableGiftCards), sorted. */
   ids: string[];
+  /**
+   * JOB-090 (audit 12-03): the one gift, when it is already claimed by this user, so the banner can put it on THIS
+   * post instead of sending the poster away to the gifts page. Null with several gifts or an unclaimed one (the
+   * post-job apply refuses an unclaimed gift until it is claimed on the gift tab).
+   */
+  useHereId?: string | null;
+  /** Adds `gift_card=<id>` to the post's URL (the banner then hides itself and the budget shows the gift). */
+  onUseHere?: (id: string) => void;
 }
 
 /** One key per user; the value is the set of gift ids that was dismissed. */
@@ -37,7 +46,7 @@ export const giftBannerDismissKey = (userId: string) => `helpr_gift_banner_dismi
  * until claimed. The gift tab is where a gift is claimed and "Use This Gift"
  * starts a post with it.
  */
-const GiftCardTeaser = ({ userId, ids }: GiftCardTeaserProps) => {
+const GiftCardTeaser = ({ userId, ids, useHereId = null, onUseHere }: GiftCardTeaserProps) => {
   const signature = ids.join(",");
   const [dismissed, setDismissed] = useState<string | null>(() =>
     safeStorage.getItem(giftBannerDismissKey(userId)),
@@ -67,9 +76,15 @@ const GiftCardTeaser = ({ userId, ids }: GiftCardTeaserProps) => {
           className="font-sans text-ds-13 mt-0.5 text-muted-foreground"
         >
           {wordInLang("postJob.gift.ready", "Ready to spend on your next job ·")}{" "}
-          <Link to={GIFT_RECEIVED_HREF} className="font-bold" style={{ color: "hsl(var(--bark))" }}>
-            {count > 1 ? wordInLang("postJob.gift.seeThem", "See them") : wordInLang("postJob.gift.seeIt", "See it")}
-          </Link>
+          {count === 1 && useHereId && onUseHere ? (
+            <InlineTextButton onClick={() => onUseHere(useHereId)} className="font-bold" style={{ color: "hsl(var(--bark))" }} data-gift-use-here="">
+              {wordInLang("postJob.gift.useHere", "Use it on this job")}
+            </InlineTextButton>
+          ) : (
+            <Link to={GIFT_RECEIVED_HREF} className="font-bold" style={{ color: "hsl(var(--bark))" }}>
+              {count > 1 ? wordInLang("postJob.gift.seeThem", "See them") : wordInLang("postJob.gift.seeIt", "See it")}
+            </Link>
+          )}
         </p>
       </div>
       <Button

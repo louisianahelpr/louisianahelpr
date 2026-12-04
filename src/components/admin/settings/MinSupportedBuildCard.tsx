@@ -50,7 +50,7 @@ export function MinSupportedBuildCard({
                   and lands on a backgrounded install when it next comes to
                   the foreground — not only on a cold start. */}
           Blocks native installs older than this build with an{" "}
-          <strong className="text-foreground">“Update Helpr to continue”</strong> screen —
+          <strong className="text-foreground">“Update Louisiana Helpr to continue”</strong> screen —
           the one lever that works while a bad build is stuck in App Review. Takes
           effect within a minute on running apps.{" "}
           <code className="text-foreground">0</code> is the off value.

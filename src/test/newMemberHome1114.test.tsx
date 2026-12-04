@@ -7,7 +7,7 @@
  *      each mark by path, never by words, and says "Home", never "Dashboard".
  *
  * @mutate src/components/tour/ShortTour.tsx |   messages: ['[data-testid="top-bar-inbox"]', '[data-sidebar-item="/messages"]'], |   messages: ['nav[aria-label="Bottom navigation"] button[aria-label$="Messages"]', '[data-sidebar-item="/messages"]'],
- * @mutate src/components/tour/ShortTour.tsx |     { target: "home", text: "Home shows what needs you, and what's new near you" }, |     { target: "home", text: "Dashboard shows what needs you" },
+ * @mutate src/lib/i18n/enNewMember.ts |   "home.tour.home": "Home shows what needs you, and what's new near you", |   "home.tour.home": "Dashboard shows what needs you",
  * @mutate src/components/tour/ShortTour.tsx |   const declutterFirst = sells && (sell \|\| deal) && !earn && !hire; |   const declutterFirst = false;
  * @mutate src/components/tour/ShortTour.tsx |   return { left: centred, width: w, top: rect.top + rect.height + 16 }; |   return { left: rect.right + 16, top: rect.top, width: 320 };
  * @mutate src/components/tour/startPicks.ts |     if (Array.isArray(parsed)) picks = ALL.filter((p) => parsed.includes(p)); |     if (Array.isArray(parsed)) picks = parsed as StartPick[];
@@ -143,10 +143,11 @@ describe("3. the Help tour points at today's chrome (owner 11-14)", () => {
 describe("2. Get started guide (owner 11-14)", () => {
   it("is worded from the picks, the picked steps first, photo and alerts after", () => {
     expect(guideSteps(["hire"], true)).toEqual(["post", "photo"]);
-    expect(guideSteps(["earn"], true)).toEqual(["apply", "photo", "alerts"]);
+    // FTU-0074 (fix queue 12-03): "Pick what you can do" right after "Apply to your first job".
+    expect(guideSteps(["earn"], true)).toEqual(["apply", "skills", "photo", "alerts"]);
     expect(guideSteps(["sell", "deal"], true)).toEqual(["list", "save", "photo"]);
-    expect(guideSteps([], true)).toEqual(["apply", "list", "post", "photo", "alerts"]);
-    expect(guideSteps(["sell"], false)).toEqual(["apply", "post", "photo"]);
+    expect(guideSteps([], true)).toEqual(["apply", "skills", "list", "post", "photo", "alerts"]);
+    expect(guideSteps(["sell"], false)).toEqual(["apply", "skills", "post", "photo"]);
   });
 
   it("ticks steps from real rows, each row goes straight there, Hide puts it away, all done hides it", async () => {
@@ -154,7 +155,7 @@ describe("2. Get started guide (owner 11-14)", () => {
     render(wrap(<GetStartedGuide userId="u1" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
     const card = await screen.findByTestId("get-started");
     expect(card.textContent).toContain("Get started");
-    expect(card.textContent).toContain("2 of 5"); // applied + alerts on
+    expect(card.textContent).toContain("2 of 6"); // applied + alerts on (FTU-0074: the skills step is the sixth)
     expect(card.querySelector('[data-checklist-step="apply"]')?.hasAttribute("data-done")).toBe(true);
     expect(card.querySelector('[data-checklist-step="list"]')?.hasAttribute("data-done")).toBe(false);
     // Reads only the member's own rows, a listed item never a draft.
@@ -175,7 +176,7 @@ describe("2. Get started guide (owner 11-14)", () => {
 
   it("goes when every step is done, and never shows for a member who never had the new-member block", async () => {
     db.counts = { applications: 1, jobs: 1, declutter_items: 1, declutter_watchlist: 1 };
-    const { container } = render(wrap(<GetStartedGuide userId="u2" fresh declutterOpen hasPhoto alertsOff={false} />));
+    const { container } = render(wrap(<GetStartedGuide userId="u2" fresh declutterOpen hasPhoto hasSkills alertsOff={false} />));
     // Wait for the DATA (the last count read is made), then let it settle, then assert the absence.
     await waitFor(() => expect(db.calls.some((c) => c.table === "declutter_watchlist" && c.args[1] === "u2")).toBe(true));
     await new Promise((r) => setTimeout(r, 20));
@@ -245,7 +246,7 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
   it("Home swaps the new-member block in (guide, jobs near, items for sale), the items strip loaded on its own", () => {
     const home = src("src/pages/home/HomeDashboard.tsx");
     expect(home).toContain("{welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : (");
-    expect(home).toContain("{!welcome && guide(false)}");
+    expect(home).toContain("{!welcome && !posterCardShows && guide(false)}"); // FTU-0075: one checklist, never two
     expect(home).toContain("withGuide={welcome}");
     const nm = src("src/pages/home/homeDashboard/NewMemberHome.tsx");
     expect(nm).toContain('const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));');

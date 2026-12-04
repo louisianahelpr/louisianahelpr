@@ -16,6 +16,7 @@
 
 import { useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
+import { Button } from "@/components/ui/button";
 
 import { CalendarDays, Plus, ChevronDown, X } from "lucide-react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
@@ -33,7 +34,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { AddFormState, StrConnection } from "./strSettings/types";
-import { cardStyle, connectedToastText, firstSyncError } from "./strSettings/strSettingsHelpers";
+import { cardStyle, connectedToastText, connectionForm, firstSyncError } from "./strSettings/strSettingsHelpers";
 import { ReadyTurnovers } from "./strSettings/ReadyTurnovers";
 import { ConnectionCard } from "./strSettings/ConnectionCard";
 import { AddCalendarForm, validateCleaningBudget } from "./strSettings/AddCalendarForm";
@@ -51,6 +52,8 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
   // Connection pending removal — gates the destructive action behind a
   // branded confirm, same as PetProfiles and FamilyDashboard do for theirs.
   const [connToRemove, setConnToRemove] = useState<StrConnection | null>(null);
+  // FTU-0635: the calendar being changed in place (focusUrl: opened from "Fix link").
+  const [editing, setEditing] = useState<{ conn: StrConnection; focusUrl: boolean } | null>(null);
   const { user } = useCurrentUser();
   const queryClient = useQueryClient();
 
@@ -139,6 +142,8 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
       toast(connectedToastText(saved.syncError));
       setAddOpen(false);
       queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
+      // FTU-0636: the first sync just ran, so the Ready to post card on this screen re-reads its drafts.
+      queryClient.invalidateQueries({ queryKey: ["str-ready-turnovers"] });
     },
     onError: (err: Error) => {
       toast.error(userFacingError(err, "Couldn't connect your calendar — try again?"));
@@ -193,8 +198,46 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
     } finally {
       setSyncingId(null);
       queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
+      // FTU-0636: checkouts the sync imported show in Ready to post now, not after its 60 s staleTime.
+      queryClient.invalidateQueries({ queryKey: ["str-ready-turnovers"] });
     }
   }
+
+  // ── Edit connection (FTU-0635) ────────────────────────────────────────────
+  // Changing a link, budget, name, notes or the cleaning switch used to mean removing the calendar ("This can't be
+  // undone") and adding it again. Saves the same columns the add writes, on this row only, then syncs it again.
+  const { mutate: saveConnection, isPending: savingEdit } = useMutation({
+    mutationFn: async ({ id, form }: { id: string; form: AddFormState }) => {
+      const budgetCheck = validateCleaningBudget(form.cleaning_budget);
+      if (form.auto_create_cleaning && budgetCheck.error) throw new Error(budgetCheck.error);
+      const { data, error } = await supabase
+        .from("str_calendar_connections")
+        .update({
+          platform: form.platform,
+          ical_url: form.ical_url.trim().replace(/^webcal:/, "https:"),
+          property_name: form.property_name.trim() || null,
+          property_address: form.property_address.trim() || null,
+          auto_create_cleaning: form.auto_create_cleaning,
+          ...(budgetCheck.value !== null ? { cleaning_budget: budgetCheck.value } : {}),
+          cleaning_notes: form.cleaning_notes.trim() || null,
+        })
+        .eq("id", id)
+        .select("id");
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error(wordInLang("str.edit.failed", "Couldn't save that calendar. Try again."));
+      return id;
+    },
+    onSuccess: (id) => {
+      hapticSuccess();
+      toast(wordInLang("str.edit.saved", "Calendar saved"));
+      setEditing(null);
+      queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
+      void handleSync(id);
+    },
+    onError: (err: Error) => {
+      toast.error(userFacingError(err, wordInLang("str.edit.failed", "Couldn't save that calendar. Try again.")));
+    },
+  });
 
   // ── Remove connection ─────────────────────────────────────────────────────
   const { mutate: removeConnection } = useMutation({
@@ -335,16 +378,44 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                 {connections.length > 0 && <ReadyTurnovers />}
                 {connections.length > 0 && (
                   <div className="space-y-3">
-                    {connections.map((conn) => (
-                      <ConnectionCard
-                        key={conn.id}
-                        conn={conn}
-                        onSync={handleSync}
-                        onRequestRemove={setConnToRemove}
-                        syncing={syncingId === conn.id}
-                        removing={removingId === conn.id}
-                      />
-                    ))}
+                    {connections.map((conn) =>
+                      editing?.conn.id === conn.id ? (
+                        <div key={conn.id} className="rounded-ds-md p-4 space-y-3" style={cardStyle} data-str-editing="">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-display font-semibold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>
+                              {wordInLang("str.edit.title", "Edit calendar")}
+                            </p>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setEditing(null)}
+                              className="gap-1 text-ds-12 font-medium"
+                              style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+                            >
+                              {wordInLang("str.edit.cancel", "Cancel")}
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          <AddCalendarForm
+                            initial={connectionForm(conn)}
+                            focusUrl={editing.focusUrl}
+                            onAdd={(form) => saveConnection({ id: conn.id, form })}
+                            loading={savingEdit}
+                          />
+                        </div>
+                      ) : (
+                        <ConnectionCard
+                          key={conn.id}
+                          conn={conn}
+                          onSync={handleSync}
+                          onRequestRemove={setConnToRemove}
+                          onEdit={(c, focusUrl) => setEditing({ conn: c, focusUrl })}
+                          syncing={syncingId === conn.id}
+                          removing={removingId === conn.id}
+                        />
+                      ),
+                    )}
                   </div>
                 )}
 

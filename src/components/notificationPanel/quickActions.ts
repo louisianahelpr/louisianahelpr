@@ -2,7 +2,7 @@ import { isHelprCancelCopy } from "./helprCancelCopy";
 
 export type QuickAction = { label: string; href: string };
 
-type Row = { type: string; title: string; message: string };
+type Row = { type: string; title: string; message: string; job_id?: string | null };
 
 /**
  * The bell row's inline quick-action pill, if it earns one. Only actionable types get one, so chat, review and
@@ -16,9 +16,34 @@ type Row = { type: string; title: string; message: string };
  * cancelled", and an auto-cancel. Every other cancel row gets "View" when it knows where to go.
  *
  * MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
+ *
+ * FTU-0496 (audit 12-03): the pill reads "Post again" and opens the job already filled in (/post-job?rebook=<id>,
+ * the same prefill the "Finish posting your job" notice uses), not a blank form.
  */
-export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null): QuickAction | null {
-  if (n.type === "expired") return { label: "Repost", href: "/post-job" };
+/**
+ * FTU-0496 review (12-03): 'expired' rows mostly reach someone who did NOT post the job. Every 'expired' producer in
+ * the tree today writes one of these titles, and none of them goes to the poster:
+ * - "You lost a job offer": expire_unanswered_offers to the offered Helpr (newest 20261109211412).
+ * - "Your offer closed": the Helpr whose offer closed (newest 20261111214523).
+ * - "Job expired": auto-expire-jobs to job.helper_id.
+ * - "Offer expired": declutter_notify to the Declutter buyer and seller (not a job at all).
+ * These rows carry the poster's job_id, so "Post again" here would open /post-job?rebook=<someone else's job> and
+ * fill the reader's form with another member's job. They get "View" (where the row points) instead.
+ */
+export const NOT_POSTER_EXPIRED_TITLES: ReadonlySet<string> = new Set([
+  "You lost a job offer",
+  "Your offer closed",
+  "Job expired",
+  "Offer expired",
+]);
+
+export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null, postAgainLabel = "Post again"): QuickAction | null {
+  const postAgain = (): QuickAction => ({ label: postAgainLabel, href: n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job" });
+  if (n.type === "expired") {
+    if (!NOT_POSTER_EXPIRED_TITLES.has(n.title)) return postAgain();
+    const to = destinationOf(n);
+    return to ? { label: "View", href: to } : null;
+  }
   const cancelled = n.title.toLowerCase().includes("cancelled") || n.message.toLowerCase().includes("cancelled");
   if (!cancelled && !n.message.toLowerCase().includes("auto-cancel")) return null;
   if (isHelprCancelCopy(n)) {
@@ -28,7 +53,7 @@ export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => str
     return to ? { label: "View", href: to } : null;
   }
   if (n.title === "Your Helpr cancelled" || n.message.toLowerCase().includes("auto-cancel")) {
-    return { label: "Repost", href: "/post-job" };
+    return postAgain();
   }
   if (n.type === "warning" || n.type === "job_update") {
     const to = destinationOf(n);

@@ -17,7 +17,7 @@ import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyBookings } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking } from "@/lib/declutter/sellerDelivery";
 import { useBuyingTracker } from "./BuyingOrders";
-import { deliveryStanding, standing, useMyHandover } from "./DeclutterPorchHandover";
+import { deliveryStanding, sellerPickupStep, standing, useMyHandover } from "./DeclutterPorchHandover";
 import { porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { orderStepAt, type OrderFacts } from "./OrderSteps";
@@ -37,7 +37,9 @@ function orderCardHref(orderId: string, side: Side): string {
 function BuyerStep({ orderId }: { orderId: string }) {
   const view = useBuyingTracker().views.get(orderId);
   if (!view) return null;
-  return <StepLine orderId={orderId} side="buyer" step={view.next} action={view.action} />;
+  // FTU-0812: no button on the buyer's line either. It printed the rule's English action name and only opened the card,
+  // the same as the chat's own "See the order" link right under it; the step is done on the card that link opens.
+  return <StepLine orderId={orderId} side="buyer" step={view.next} action={null} />;
 }
 
 function SellerStep({ orderId }: { orderId: string }) {
@@ -69,8 +71,12 @@ function SellerStep({ orderId }: { orderId: string }) {
       pickedUp: !!(handover.data?.picked_up_at || handover.data?.confirmed_at || (kind !== "porch" && handover.data?.seller_confirmed_at)),
       done: done || handover.data?.status === "handed_over",
     };
-    step = standing(kind, "seller", orderStepAt(facts), b?.pickup_day ?? null, free,
+    const at = orderStepAt(facts);
+    const base = standing(kind, "seller", at, b?.pickup_day ?? null, free,
       { ...chatTimeWords(times.data?.[0], kind, b), buyer: other.first, photoDay: kind === "porch" && b ? porchPhotoDay(b) : null });
+    // DEC-180: the card's own late-pickup line (answer the report by / the time passed), never the stale "have it ready".
+    step = sellerPickupStep(base, handover.data, { slot_start: b?.slot_start ?? null, pickup_day: b?.pickup_day ?? null },
+      { side: "seller", handover: kind, at, done: !!facts.done || at === 3 });
   } else if (delivers && sd.data) {
     const facts: OrderFacts = {
       handover: "seller_delivery", side: "seller", free,

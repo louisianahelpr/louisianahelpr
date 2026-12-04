@@ -32,7 +32,7 @@ import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { categoryLabel, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
-import { ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
+import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
 import ShopItemsList from "./ShopItemsList";
@@ -239,11 +239,7 @@ export default function ShopView() {
         </div>
         {s.mine && <ShopTalksCard />}
         <ShopTalkFromLink />
-        {s.about && (
-          <ShopCard id="shop-about" title={t("shv.about")}>
-            <p className="text-ds-13 whitespace-pre-line break-words">{s.about}</p>
-          </ShopCard>
-        )}
+        <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
         {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
         {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
         {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} />}

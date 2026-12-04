@@ -277,7 +277,9 @@ describe("D2-1: the paid-order chat", () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     expect(await screen.findByRole("heading", { name: "Your chat with the seller" })).toBeTruthy();
     const ended = document.querySelector("[data-order-talk-ended]")!;
-    expect(ended.textContent).toMatch(/^This chat ended .+, 48 hours after the handover\. You can still read it\. For a problem with this order, use Report a problem on its card\.$/);
+    expect(ended.textContent).toMatch(/^This chat ended .+, 48 hours after the handover\. You can still read it\. Something still wrong with this order\? Write to us from the Help center\.$/);
+    // DEC-181: the card's Report a problem is gone once the chat ends; the line links the Help center instead.
+    expect(within(ended as HTMLElement).getByRole("link", { name: "Write to us from the Help center." }).getAttribute("href")).toBe("/help");
     expect(screen.queryByRole("heading", { name: "Message the seller" })).toBeNull();
   });
 

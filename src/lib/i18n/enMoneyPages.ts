@@ -149,7 +149,7 @@ export const enMoneyPages = {
   "mny.ph.onWay": "On the way",
   "mny.ph.scheduled": "Scheduled",
   "mny.ph.didntGo": "Didn't go through",
-  "mny.ph.canceled": "Canceled",
+  "mny.ph.canceled": "Cancelled",
   "mny.ph.checkAccount": "Check your payout account",
   "mny.ph.tryAgainOnce": "we try again once it's right",
   "mny.ph.settings": "Payout settings",
@@ -202,6 +202,10 @@ export const enMoneyPages = {
   "mny.ps.failed": "We couldn't check your payout status",
   "mny.ps.failedBody": "Your account may be fine — we just couldn't reach Stripe. Try again in a moment.",
   "mny.retry": "Retry",
+  "mny.rc.noJobUnpaid": "This job hasn't been paid yet.",
+  "mny.rc.paidWithGift": "Paid with gift card",
+  "mny.rc.onYourCard": "On your card",
+  "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
 } as const;
 
 addEnglish(enMoneyPages);

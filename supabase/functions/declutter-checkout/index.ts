@@ -200,6 +200,35 @@ async function startCheckout(asBuyer: Db, sellerId: string, handover: string, sl
  * first and the RPC then refused the new time, so an invalid pick cost the buyer that page. The RPC stays the
  * protection; this only keeps the page open when it would refuse. Null: the time passes.
  */
+/**
+ * DEC-123: what the order's gift card pays toward it (cents 0 with none) and which gift that is; null when it cannot be
+ * read (the caller says try again rather than guess). A missing row is not "no gift" either.
+ */
+async function orderGift(admin: Db, orderId: string): Promise<{ cents: number; cardId: string | null } | null> {
+  const { data, error } = await admin.from("declutter_orders").select("gift_cents, gift_card_id").eq("id", orderId).maybeSingle();
+  if (error || !data) {
+    console.error(`[declutter-checkout] order ${orderId} gift read failed: ${error?.message ?? "no row"}`);
+    return null;
+  }
+  const row = data as { gift_cents?: number | null; gift_card_id?: string | null };
+  return { cents: Number(row.gift_cents ?? 0), cardId: row.gift_card_id ?? null };
+}
+
+/**
+ * DEC-122 (review 2): declutter_start_checkout starts a NEW page only for lines inside their hold + 10 min (BUY-1). Asked
+ * before a page is closed to be replaced, so a buyer is never left with no page. answer null: a new page can start; else
+ * the answer to send, with tooLate true for new_page_too_late (a refusal) and false when the check itself failed (503).
+ */
+async function newPageTooLate(admin: Db, buyerId: string, sellerId: string): Promise<{ answer: Response | null; tooLate: boolean }> {
+  const { error } = await admin.rpc("declutter_new_page_in_time", { p_buyer: buyerId, p_seller: sellerId });
+  if (!error) return { answer: null, tooLate: false };
+  if (error.message !== "new_page_too_late") {
+    console.error(`[declutter-checkout] new page window check failed: ${error.message}`);
+    return { answer: json({ error: TRY_AGAIN }, 503), tooLate: false };
+  }
+  return { answer: rpcRefusal(error), tooLate: true };
+}
+
 async function pickupTimeRefused(admin: Db, orderId: string, sellerId: string, handover: string, slotStart: string): Promise<Response | null> {
   const t = Date.parse(slotStart);
   const now = Date.now();
@@ -457,6 +486,11 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
         const chosen = Array.isArray(spots) && spots.some((s: { chosen?: boolean }) => s.chosen === true);
         if (!chosen) return json({ error: "meetup_spot_needed" }, 400);
       }
+      // DEC-122 (review 2): a changed way, time, spot, price, bundle or quote replaces the order with a NEW page, and
+      // declutter_start_checkout refuses that past a line's hold + 10 min (new_page_too_late). Asked before the page is
+      // closed, so the buyer keeps the page they have (the old choices) and is told why.
+      const changedLate = await newPageTooLate(admin, user.id, sellerId);
+      if (changedLate.answer) return changedLate.answer;
       try {
         await stripeOf(open.stripe_checkout_session_id).checkout.sessions.expire(open.stripe_checkout_session_id);
       } catch (e) {
@@ -475,8 +509,34 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     // Reused only when it can actually be shown: an embedded page whose mode has no key any more is closed and made
     // again below like a page of the other kind (lh-money-escrow + lh-silent-failure review 11-27).
     const reuse = pageServes(existing, surface) ? pageAnswer(existing, surface) : null;
-    if (reuse && !giftCardId) return json({ ...reuse, order_id: row!.order_id });
+    // DEC-123 (deep audit 12-03): an order with a gift card set aside has a page that charges only what the gift left.
+    // That page is handed back only to a Pay that shows the same split: no gift on the order and none sent, or the gift
+    // set aside on it sent again (the checkout offers it, picked, after Back from Stripe). A Pay without the gift is
+    // never handed the remainder page: it is closed and the order retired below (the trigger gives the gift back), and
+    // a new page charges the full amount the screen shows.
+    const giftOnOrder = await orderGift(admin, row!.order_id);
+    if (giftOnOrder === null) return json({ error: TRY_AGAIN }, 503);
+    const sameSplit = giftOnOrder.cents === 0 ? !giftCardId : !!giftCardId && giftCardId === giftOnOrder.cardId;
+    if (reuse && sameSplit) return json({ ...reuse, order_id: row!.order_id });
     if (existing.status === "complete") return json({ paid: true, order_id: row!.order_id });
+    const pageOpen = existing.status === "open";
+    if (pageOpen) {
+      // DEC-122 (deep audit 12-03): declutter_start_checkout hands back the open order's page even after the line's
+      // hold + 10 min, but no NEW page starts past that window. So before a page is closed to be replaced (a page of the
+      // other kind, a gift order's remainder page, a gift added), ask whether a new page can still start; if not, the
+      // buyer keeps the page they have.
+      const late = await newPageTooLate(admin, user.id, sellerId);
+      if (late.answer && !late.tooLate) return late.answer;
+      if (late.answer) {
+        // A hosted page opens on any device (the website takes {url} as well as an embedded page), but only when it
+        // charges what the screen shows (the same split, DEC-123).
+        const hosted = sameSplit && existing.ui_mode !== "embedded" ? pageAnswer(existing, "hosted") : null;
+        if (hosted) return json({ ...hosted, order_id: row!.order_id });
+        // DEC-123: the gift is set aside on the page the buyer already has; a Pay by card only cannot get a new page now.
+        if (giftOnOrder.cents > 0 && !giftCardId) return json({ error: "gift_set_aside_on_page", hint: null }, 409);
+        return late.answer;
+      }
+    }
     if (existing.status === "open" && giftCardId) {
       // Q2106: the buyer now pays with a gift card. Close the open page FIRST (a page Stripe refuses to close was
       // paid meanwhile), then the gift takes this same order and the remainder gets a new page below.

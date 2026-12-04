@@ -200,7 +200,7 @@ describe("#9 /fees and /safety cover Declutter", () => {
     const line = container.querySelector("[data-fees-declutter]")?.textContent ?? "";
     expect(line).toContain(`buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout`);
     expect(line).toContain("The seller receives the whole item price.");
-    expect(container.querySelector("[data-safety-declutter]")?.textContent).toMatch(/24 hours after the handover/);
+    expect(container.querySelector("[data-safety-declutter]")?.textContent).toMatch(/24 hours to ask the seller for a refund/);
   });
   it("the Spanish line carries the same numbers", async () => {
     await spanish();

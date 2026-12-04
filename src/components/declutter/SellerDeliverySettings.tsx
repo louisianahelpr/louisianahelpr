@@ -33,6 +33,7 @@ import {
   type MySellerDelivery,
 } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
+import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { dayOffAllowed, dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";
@@ -258,7 +259,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
       </div>
       <p className="text-xs text-muted-foreground">
         You see the buyer's address after they pay. They choose "Leave it at my door" (take a photo when you leave it) or
-        "Hand it to me". You're paid with the item, when the buyer has it.
+        "Hand it to me". {sellerPayoutRule("seller_delivery")}
       </p>
       </>
       ) : (

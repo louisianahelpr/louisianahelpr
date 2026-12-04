@@ -49,9 +49,9 @@ export function statusHelp(status: DeclutterStatus): string | null {
 }
 
 export const SIZE_LABEL: Record<DeliverySize, string> = {
-  small: "Small: fits in a car",
-  large: "Large: needs a truck",
-  xl: "Extra large: truck and two people",
+  small: "Small (fits in a car)",
+  large: "Large (needs a truck)",
+  xl: "Extra large (truck and two people)",
 };
 
 // The one category-name map (src/lib/declutter/categoryIcons.ts), re-exported for the screens that import it here.

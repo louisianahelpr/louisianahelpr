@@ -119,15 +119,35 @@ export function useJobsNearYou(enabled = true) {
   });
 }
 
-/** "Jobs near you · 12": the three nearest open jobs, each opening its job page (Apply is there), priced by JobPrice. */
+/** The distance bands get_ranked_open_jobs gives a job within 30 miles; anything else is not "near". */
+const NEAR_BANDS = new Set(["Under 5 mi", "5-15 mi", "15-30 mi"]);
+
+/**
+ * FTU-1740 (fix queue 12-03): the strip is "Jobs near you" only when at least one job is within 30 miles; otherwise
+ * (no place known, or every job farther) it is "Open jobs in Louisiana". A band that is not null already means the
+ * server knew the member's place (the device fix Home sent, or the saved profile place get_ranked_open_jobs falls back
+ * to), so a member with a saved place on a new device still gets "Jobs near you", as the welcome email does.
+ */
+export function nearHeading(jobs: readonly { distance_band: string | null }[]): string {
+  return jobs.some((j) => !!j.distance_band && NEAR_BANDS.has(j.distance_band)) ? tr("home.fj.near") : tr("home.fj.nearLa");
+}
+
+/** V-078 (fix queue 12-03): the count says how many rows are shown out of how many ("3 of 4"), never a bare 4 over 3 rows. */
+export function nearCount(total: number): string {
+  const n = total >= NEAR_CAP ? `${NEAR_CAP}+` : String(total);
+  return total > NEAR_SHOWN ? tr("home.fj.nearOf", { shown: NEAR_SHOWN, n }) : n;
+}
+
+/** "Jobs near you · 3 of 12": the three nearest open jobs, each opening its job page (Apply is there), priced by JobPrice. */
 export function JobsNearYouList({ jobs, seeAll }: { jobs: NearJob[]; seeAll?: React.ReactNode }) {
   const navigate = useNavigate();
   if (!Array.isArray(jobs) || jobs.length === 0) return null;
+  const heading = nearHeading(jobs);
   return (
-        <section aria-label={tr("home.fj.near")} data-home-jobs-near="" className="flex flex-col gap-2">
+        <section aria-label={heading} data-home-jobs-near="" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              {tr("home.fj.near")} · {jobs.length >= NEAR_CAP ? `${NEAR_CAP}+` : jobs.length}
+              {heading} · {nearCount(jobs.length)}
             </h2>
             {seeAll}
           </div>
@@ -214,18 +234,23 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
         </section>
       )}
 
-      {/* Design audit A D2 (owner 11-08): one row with "Read more", the full words (unchanged) one tap away. */}
-      <details aria-label={tr("home.fj.howPaid")} data-how-paid="" className="group px-1">
-        <summary className="min-h-11 flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-          <h2 className="text-ds-15 font-semibold text-foreground">{tr("home.fj.howPaid")}</h2>
-          <span className="ml-auto text-ds-13 font-semibold text-primary group-open:hidden">{tr("home.fj.readMore")}</span>
-          <span className="ml-auto hidden text-ds-13 font-semibold text-primary group-open:inline">{tr("home.hide")}</span>
-        </summary>
-        <p className="text-ds-13 text-muted-foreground pb-2">
-          {/* The day counts are the shared payout constants (the English reads STANDARD_PAYOUT_PHRASE / _WINDOW). */}
-          {tr("home.fj.paidBody", { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
-        </p>
-      </details>
+      {/* V-085 + FTU-0072 (fix queue 12-03): a card like every other section, with the same small all-caps label and one
+          plain sentence, for whoever hires AND whoever works (never role-based); "Read more" opens both sides' words. */}
+      <section aria-label={tr("home.fj.howPays")} data-how-paid="" className="liquid-glass p-card flex flex-col gap-1">
+        <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("home.fj.howPays")}</h2>
+        <details className="group">
+          <summary className="min-h-11 flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+            <span className="flex-1 min-w-0 text-ds-14 text-foreground">{tr("home.fj.paysShort")}</span>
+            <span className="shrink-0 text-ds-13 font-semibold text-primary group-open:hidden">{tr("home.fj.readMore")}</span>
+            <span className="shrink-0 hidden text-ds-13 font-semibold text-primary group-open:inline">{tr("home.hide")}</span>
+          </summary>
+          <p className="text-ds-13 text-muted-foreground pb-2">{tr("home.fj.hireBody")}</p>
+          <p className="text-ds-13 text-muted-foreground pb-2">
+            {/* The day counts are the shared payout constants (the English reads STANDARD_PAYOUT_PHRASE / _WINDOW). */}
+            {tr("home.fj.paidBody", { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
+          </p>
+        </details>
+      </section>
     </div>
   );
 }

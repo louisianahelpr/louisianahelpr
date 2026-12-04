@@ -1,10 +1,8 @@
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
-import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from "react";
-import type { NavigateFunction } from "react-router-dom";
 import { navIconFor } from "@/components/mobileNav/mobileNavHelpers";
-import { SectionInboxEmpty, type InboxLeadPanel, type SectionEmpty } from "./SectionInboxEmpty";
-import { UNFILTERED_INBOX_TAB, type InboxView } from "@/lib/inboxDefault";
+import { SectionInboxEmpty, type InboxLeadPanel } from "./SectionInboxEmpty";
+import { UNFILTERED_INBOX_TAB } from "@/lib/inboxDefault";
 import { Archive, MessageSquare, Search } from "lucide-react";
 import { hapticLight } from "@/lib/haptics";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
@@ -16,17 +14,18 @@ import { Button } from "@/components/ui/button";
 // Card-matching skeleton — mirrors the actual ConversationRow shape (avatar + name/job/last-msg lines +
 // timestamp + unread dot) so the loading→loaded swap doesn't shift the row. See task #121.
 import { MessageThreadSkeleton } from "@/components/ui/skeletons/MessageThreadSkeleton";
-import { VirtualList, type VirtualListHandle } from "@/components/VirtualList";
+import { VirtualList } from "@/components/VirtualList";
 import { ConversationRow } from "./ConversationRow";
 import { OrderTalkFromLink } from "@/components/declutter/DeclutterOrderTalk";
-import { OrderTalkLoadError, OrderTalkRow, type OrderTalkInbox } from "./DeclutterOrderTalkInbox";
+import { OrderTalkLoadError, OrderTalkRow } from "./DeclutterOrderTalkInbox";
 import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
+import { posterJobsWithManyThreads } from "./posterJobsWithManyThreads";
 import { HiddenUnreadBar } from "./HiddenUnreadBar";
 import { pinnedKey } from "@/lib/pinnedConversations";
-import type { Conversation } from "./types";
+import type { ConversationListBodyProps } from "./conversationListBodyProps";
 import type { ReactNode } from "react";
 
 /** S2-016: with no threads, the shop chats (a Lead) take the empty inbox's place, which they show only with none. */
@@ -40,60 +39,6 @@ import { THREAD_AGE_OUT_DAYS } from "./threadAgeOut";
  * the virtualized thread rows and the select-mode action bar. Moved verbatim out of ConversationList, which owns
  * every piece of state and passes it down; this file only renders.
  */
-export interface ConversationListBodyProps {
-  /** F420: the Declutter order chats that belong under this chip (useMessageSections), or null when none do. */
-  orderTalks: OrderTalkInbox | null;
-  inboxLead?: InboxLeadPanel | null;
-  loading: boolean;
-  loadError: boolean;
-  conversations: Conversation[];
-  retryInbox: () => void | Promise<void>;
-  isSpecialFilterView: boolean;
-  containerRef: RefObject<HTMLDivElement>;
-  pullDistance: number;
-  refreshing: boolean;
-  isPulling: boolean;
-  canTrigger: boolean;
-  sectionEmpty: SectionEmpty | null;
-  navigate: NavigateFunction;
-  mainEmptyBody: string;
-  isWebDesktop: boolean;
-  inboxTab: InboxView;
-  searchQuery: string;
-  agedOutCount: number;
-  cachedHiddenUnread: number;
-  dismissedHiddenUnread: number;
-  hiddenUnreadCount: number;
-  setInboxFilter: Dispatch<SetStateAction<string | null>>;
-  dismissHiddenUnread: () => void;
-  noTabMatches: boolean;
-  allTabConversations: Conversation[];
-  noSearchMatches: boolean;
-  selectMode: boolean;
-  showAllConvos: boolean;
-  filteredConversations: Conversation[];
-  listHandleRef: MutableRefObject<VirtualListHandle | null>;
-  pinnedSetForRender: Set<string>;
-  activeKey: string | null;
-  selectedKeys: Set<string>;
-  isRecentlyDeletedView: boolean;
-  userId: string | null;
-  openConvo: (convo: Conversation) => void;
-  toggleSelect: (c: Conversation) => void;
-  handleArchive: (convo: Conversation) => void;
-  onDeleteForMe?: (convo: Conversation) => void; // "Delete for me" confirm: the desktop ⋯ menu and the phone swipe
-  handleTogglePin: (convo: Conversation) => void;
-  setShowAllConvos: Dispatch<SetStateAction<boolean>>;
-  hasThreads: boolean;
-  embedded: boolean;
-  exitSelectMode: () => void;
-  handleBatchDelete: () => void;
-  /** The most threads one multi-select may hold (ConversationList's MAX_SELECT). */
-  maxSelect: number;
-  /** The rendered-list cap before "Show all" (ConversationList's CONVO_LIMIT). */
-  convoLimit: number;
-}
-
 export function ConversationListBody({
   orderTalks,
   inboxLead = null,
@@ -152,6 +97,8 @@ export function ConversationListBody({
   const nothingToList = noTabMatches && orderTalkRows.length === 0;
   const nothingFound = noSearchMatches && orderTalkRows.length === 0;
   const items = mixInboxItems(filteredConversations, orderTalkRows, pinnedSetForRender);
+  // FTU-0466 (audit 12-03): jobs the viewer posted that have more than one thread here (several applicants).
+  const sharedJobIds = posterJobsWithManyThreads(filteredConversations);
   return (
     <>
           {/* NO horizontal padding on these two branches. EmptyState/ErrorState
@@ -196,9 +143,15 @@ export function ConversationListBody({
                 body={mainEmptyBody}
                 bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
                 action={
-                  <BarkPillButton onClick={() => navigate("/jobs")}>
-                    {t("chat.browseJobs")}
-                  </BarkPillButton>
+                  // JOB-546: post a job first, browse jobs beside it (never one role only).
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <BarkPillButton onClick={() => navigate("/post-job")}>
+                      {t("chat.postJob")}
+                    </BarkPillButton>
+                    <BarkPillButton variant="outline" onClick={() => navigate("/jobs")}>
+                      {t("chat.browseJobs")}
+                    </BarkPillButton>
+                  </div>
                 }
               />
               </InboxLeadOr>
@@ -479,7 +432,8 @@ export function ConversationListBody({
                           selected={selected}
                           onToggleSelect={() => toggleSelect(c)}
                           pinned={pinned}
-                          trailing={restore ?? (isWebDesktop && !selectMode && !c.teamThread ? <ConversationRowMenu convo={c} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} /> : undefined)}
+                          sharedJob={!!c.jobId && sharedJobIds.has(c.jobId)}
+                          trailing={restore ?? (isWebDesktop && !selectMode && !c.teamThread ? <ConversationRowMenu convo={c} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} isPinned={pinned} onTogglePin={c.otherUserId === null ? undefined : handleTogglePin} /> : undefined)}
                         />
                       );
                       // Swipe gestures (archive / pin) are inert in select mode, and meaningless in the Recently

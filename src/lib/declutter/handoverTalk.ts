@@ -11,7 +11,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { rpcData, type SellerHandover } from "@/lib/declutter/api";
+import { photoPublicUrl, rpcData, type SellerHandover } from "@/lib/declutter/api";
+import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
 
 export interface HandoverTalk {
   id: string;
@@ -77,4 +78,18 @@ export async function fetchTalkItems(sellerId: string, buyerId: string): Promise
   const items = unwrap(await supabase.from("declutter_items").select("id, title, handovers, price_cents").in("id", ids)) as
     { id: string; title: string; handovers: SellerHandover[] | null; price_cents: number }[];
   return items.map((i) => ({ item_id: i.id, title: i.title, handovers: i.handovers, price_cents: i.price_cents }));
+}
+
+/**
+ * FTU-0821: the handover chat's head names the item and shows its first photo, like the order chat. The photo is the
+ * item's first by position, at the order chat's head size; null when it has none.
+ */
+export async function fetchTalkItemPhoto(itemId: string): Promise<string | null> {
+  const rows = unwrap(
+    await supabase.from("declutter_item_photos").select("storage_path").eq("item_id", itemId).order("position", { ascending: true }).limit(1),
+  ) as { storage_path: string }[] | null;
+  const path = rows?.[0]?.storage_path;
+  if (!path) return null;
+  const original = photoPublicUrl(path);
+  return squarePhotoUrl(original, 96) ?? original;
 }

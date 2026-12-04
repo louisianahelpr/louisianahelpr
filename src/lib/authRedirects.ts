@@ -46,7 +46,7 @@ export const getPublicOrigin = (): string => {
  * https://localhost, so the page protocol alone misses it); a non-http origin (iOS capacitor://) counts too, in case
  * the Capacitor global is not there yet. Read at call time, so it never goes stale.
  */
-export const isInNativeApp = (): boolean => {
+const isInNativeApp = (): boolean => {
   if (typeof window === "undefined") return false;
   const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
   return cap?.isNativePlatform?.() === true || !window.location.protocol.startsWith("http");

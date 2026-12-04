@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeliveryRoute.tsx |               ? <span className="font-medium">{stop.address}</span> |               ? <span className="font-medium">{stop.area}</span>
  * @mutate src/lib/declutter/route.ts |   const addressed = stops.map((s) => s.address?.trim() ?? "").filter((a) => a.length > 0); |   const addressed = stops.map((s) => s.address?.trim() ?? "near the buyer");
  * @mutate src/lib/declutter/route.ts |   while (i < steps.length && metersBetween(here, steps[i].start) < STEP_REACHED_M) i++; |   while (false) i++;
- * @mutate src/components/declutter/StopActions.tsx |   if (stop.status !== "picked_up") return <p className="text-ds-13 text-muted-foreground">Pick this item up first.</p>; |   if (false) return null;
+ * @mutate src/components/declutter/StopActions.tsx |   if (stop.status !== "picked_up") return <p className="text-ds-13 text-muted-foreground">{t("ddv.stop.pickFirst")}</p>; |   if (false) return null;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -120,7 +120,7 @@ describe("My route", () => {
     // @mutate src/components/declutter/StopActions.tsx | disabled={delivered.isPending \|\| !dropPhoto} | disabled={delivered.isPending}
     expect(leave).toBeDisabled();
     // Deep audit #41: each stop's input names its own stop, so a screen reader can tell three of them apart.
-    // @mutate src/components/declutter/StopActions.tsx | Photo at the drop-off address<span className="sr-only"> ({stop.title}, stop {stop.seq})</span> | Photo at the drop-off address
+    // @mutate src/components/declutter/StopActions.tsx | {t("ddv.stop.dropLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span> | {t("ddv.stop.dropLabel")}
     fireEvent.change(within(cards[0]).getByLabelText("Photo at the drop-off address (Blue lamp, stop 1)"), { target: { files: [jpeg()] } });
     fireEvent.click(leave);
     await waitFor(() => expect(state.calls).toContainEqual(["delivered", "t9", "u1/task/t9/photo.jpg", { lat: 30.5, lng: -91.15 }]));

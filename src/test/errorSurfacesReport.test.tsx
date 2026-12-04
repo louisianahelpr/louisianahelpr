@@ -124,7 +124,7 @@ describe("every error surface reports with a screen tag", () => {
         </Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByText(/This page hit a problem/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page/)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("RouteErrorBoundary");
     expect(tags.kind, "a crashed route is a person looking at an error screen").toBe(USER_ERROR_SCREEN);
@@ -305,14 +305,14 @@ describe("error-surface inventory", () => {
 // ── Q39: every error screen in src reaches the ops alert ledger ───────────
 //
 // INVENTORY FROM SOURCE: every .tsx file that renders error-screen copy
-// ("couldn't load", "This page hit a problem", "Something went sideways",
+// ("couldn't load", "We couldn’t load this page", "Something went sideways",
 // "We couldn't verify your access") outside comments / toasts / console /
 // report() lines. Each must report with kind "user-error-screen" — by
 // rendering <ErrorState> (which does), by rendering <ReportErrorScreen>, or by
 // its own report(..., { kind: USER_ERROR_SCREEN }). The only other way out is
 // EXCUSED_INLINE, for one-line rows that are not a screen, and that list is
 // two-way (an excused file that stops matching is stale).
-const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|This page hit a problem|Something went sideways|We couldn't verify your access|We couldn[’']t open this page/;
+const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|We couldn’t load this page|This page hit a problem|Something went sideways|We couldn't verify your access|We couldn[’']t open this page/;
 
 function errorCopyLines(src: string): number[] {
   const hits: number[] = [];
@@ -346,7 +346,6 @@ const PREVIEW_BOUNDARIES: Record<string, string> = {
 const EXCUSED_INLINE: Record<string, string> = {
   "components/admin/settings/MeetupSpotsCard.tsx": "one line inside the admin's Declutter meetup spots card when the list read fails (Q2425); the card and its add form stay; not a screen",
   "components/declutter/DeliveryTaskPhotos.tsx": "one line with a Try again button where a Helpr delivery's pickup or drop-off photo would be (moved out of DeclutterDeliveryViews unchanged, Q2615; the order loaded); each photo is a signed-URL read, not a page load",
-  "components/declutter/DeclutterPickupDayCard.tsx": "one line on the pickup-day card when a place read fails; the card and the order below stay; not a screen",
   "components/declutter/DeclutterMeetup.tsx": "one line inside a Declutter order's handover panel when its meeting spot read fails (Q2425); the order and its other controls stay; not a screen",
   "components/admin/settings/DonationPartnersCard.tsx": "one line inside the admin's Declutter partner charities card when the list read fails (Q2428); the card and its add form stay; not a screen",
   "components/admin/AdminNotifications.tsx": "one admin-only <p> under a settings card",

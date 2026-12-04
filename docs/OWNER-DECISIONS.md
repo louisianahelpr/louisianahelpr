@@ -1,6 +1,9 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## Shops social pages (2026-12-03, owner question, decided by the plan's picks)
+- 2026-12-03 (owner asked "Do they also have a place to add social media links so people can follow them"; the lead decided by the build plan's picks under her 12-03 rule "whatever you recommend on all"): Q2 YES. A shop can add Instagram, Facebook and TikTok links (Social pages), shown as small icons under "Find us on". Q3 NO website for now: a shop's own site lets buyers pay off the app, skipping the fee and buyer protection, so there is no website box anywhere. The feature never uses the word "Follow" (the in-app Follow button already exists). Phone numbers, emails and Linktree-style link hubs stay blocked, in the link boxes and in all shop text. This narrows L49 in docs/specs/local-shops-prep.md. Migration supabase/migrations/20261203192627_shops_social_pages.sql; checks src/lib/shops/links.ts and src/test/fixtures/shopLinkCases.json.
+
 ## 25 Days winners and rules (2026-12-01 ~4:20 PM, owner)
 - 2026-12-01 ~4:20 PM (owner): the owner chooses the 25 Days winners herself from the list of eligible entrants; there is no random draw and nothing says "random". No official rules are posted anywhere (site, Facebook, captions, sponsor email); day posts keep one line, "This giveaway isn't sponsored or run by Facebook." Guard src/test/twentyFiveDaysRulesOnFacebook.test.tsx.
 

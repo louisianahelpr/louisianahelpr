@@ -1,5 +1,5 @@
-// @mutate src/components/sponsor/Sections.tsx |   if (p.toLowerCase() === b.toLowerCase()) return ""; |   if (false) return "";
-// @mutate src/components/sponsor/Sections.tsx |   if (p.toLowerCase().startsWith(`${b.toLowerCase()} `)) { |   if (false) {
+// @mutate src/lib/sponsor/prizeText.ts |   if (p.toLowerCase() === b.toLowerCase()) return ""; |   if (false) return "";
+// @mutate src/lib/sponsor/prizeText.ts |   if (p.toLowerCase().startsWith(`${b.toLowerCase()} `)) { |   if (false) {
 // @mutate src/components/sponsor/Sections.tsx |   const [all, setAll] = useState(false); |   const [all, setAll] = useState(true);
 // @mutate src/pages/sponsor/sponsor.css |   .lh25-lineup-day.lh25-lineup-later { display: none; } |   .lh25-lineup-day.lh25-lineup-later { }
 // @mutate src/content/sponsorPage.ts |     websiteButton: "Explore the site", |     websiteButton: "Explore louisianahelpr.com",

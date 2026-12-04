@@ -29,7 +29,8 @@ import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
 import { categories, type Job } from "../../components/job-card/activityConstants";
 import { todayLocalISO } from "@/lib/dateUtils";
 import { formatPriceExact } from "@/lib/format";
-import { computeJobExpiresAt } from "@/lib/jobExpiry";
+import { computeJobExpiresAt, isScheduleTooSoon } from "@/lib/jobExpiry";
+import { SCHEDULE_TOO_SOON_COPY } from "@/lib/jobScheduleCopy";
 import { asksTaxKind, isLaborTaxable, taxKindFor } from "@/lib/salesTax";
 import { useJobAccessNote } from "@/hooks/useJobAccessNote";
 import { saveJobAccessNote } from "@/lib/jobAccessNotes";
@@ -138,6 +139,16 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     if (!accessTouched) setAccessNote(savedAccess);
   }, [savedAccess, accessTouched]);
 
+  // JOB-053 (audit 12-03): a moved schedule follows the post form's rule, at least 2 hours out (isScheduleTooSoon,
+  // the same check as Post a job's submit). Only when the date or time changed: a typo fix on a job whose day is
+  // near must still save.
+  const movedTooSoon = () => {
+    if (!job || job.helper_id) return false;
+    const moved = dateNeeded !== (job.date_needed || "") || startTime !== (job.start_time || "");
+    if (!moved) return false;
+    return isScheduleTooSoon(hasDateWindow(job) && dateNeeded === job.date_needed ? job.date_window_end! : dateNeeded, startTime);
+  };
+
   const save = async () => {
     if (!job) return;
     // Same rule as the post wizard and the jobs_start_time_required CHECK: a
@@ -156,6 +167,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
         toast.error(problem);
         return;
       }
+    }
+    if (movedTooSoon()) {
+      toast.error(SCHEDULE_TOO_SOON_COPY);
+      return;
     }
     setSaving(true);
     const scheduleChanged =
@@ -231,7 +246,13 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     }
   };
 
-  const handleSaveClick = () => setShowConfirm(true);
+  const handleSaveClick = () => {
+    if (movedTooSoon()) {
+      toast.error(SCHEDULE_TOO_SOON_COPY);
+      return;
+    }
+    setShowConfirm(true);
+  };
 
   // Dirty check — did the user actually edit anything? Compares current
   // form state against the job's persisted values. Used to gate the

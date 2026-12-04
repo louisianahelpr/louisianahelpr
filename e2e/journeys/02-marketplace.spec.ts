@@ -345,7 +345,7 @@ test.describe.serial("marketplace chain", () => {
       await page.getByRole("checkbox", { name: /checked the details above/i }).click();
       const [resp] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST", { timeout: 60_000 }),
-        page.getByRole("button", { name: /Continue to payment|Post job/i }).click(),
+        page.getByRole("button", { name: /Continue to secure checkout|Post job/i }).click(),
       ]);
       const body = await resp.json().catch(() => ({}));
       const jobs = await request.get(
@@ -436,7 +436,7 @@ test.describe.serial("marketplace chain", () => {
       // Ported from the mocked happy-path/helper-apply.spec.ts (Q1035): the Apply CTA must WORK, not just draw.
       // A permanently disabled one renders exactly like a live one; this is ApplyBody's own submit (the
       // footer CTA is never mounted while the inline apply form shows).
-      // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | disabled={applyLoading \|\| underAge} | disabled={true}
+      // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | disabled={applyLoading \|\| underAge \|\| timeBlocked} | disabled={true}
       await expect(dialog.getByRole("button", { name: "Apply now" }), "the Apply affordance renders but is disabled").toBeEnabled();
       await dialog.getByRole("textbox").first().fill(NOTE);
       await journey.milestone(hp, "apply-dialog-filled");

@@ -7,7 +7,7 @@
  * preview build in WebKit, every run: `vite:preloadError` → recovery starts
  * (main.tsx calls preventDefault) → Vite resolves the import with `undefined`
  * → React.lazy throws "undefined is not an object (evaluating
- * 'e._result.default')" → "This page hit a problem." at +15ms → pagehide at
+ * 'e._result.default')" → "We couldn’t load this page." at +15ms → pagehide at
  * +37ms. That TypeError is not a chunk error by message, so the boundary's
  * existing `recovering` path never saw it. This drives the same sequence with
  * the REAL chunkReload module.
@@ -100,7 +100,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
 
     renderRoute();
 
-    expect(screen.queryByText(/This page hit a problem/)).toBeNull();
+    expect(screen.queryByText(/We couldn’t load this page/)).toBeNull();
     expect(screen.getByRole("status").textContent).toMatch(/Loading/);
     expect(report).not.toHaveBeenCalled();
   });
@@ -123,7 +123,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
     const added = seen.takeRecords().flatMap((r) => [...r.addedNodes].map((n) => n.textContent ?? ""));
     seen.disconnect();
     expect(added.length).toBeGreaterThan(0);
-    expect(added.join(" ")).not.toMatch(/This page hit a problem/);
+    expect(added.join(" ")).not.toMatch(/We couldn’t load this page/);
     container.remove();
   });
 
@@ -140,7 +140,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
         </Routes>
       </MemoryRouter>,
     );
-    expect(screen.queryByText(/This page hit a problem/)).toBeNull();
+    expect(screen.queryByText(/We couldn’t load this page/)).toBeNull();
     expect(report).not.toHaveBeenCalled();
   });
 
@@ -160,7 +160,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/This page hit a problem/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page/)).toBeTruthy();
     expect(report).toHaveBeenCalledTimes(1);
   });
 
@@ -178,7 +178,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
     renderRoute();
     onLine.mockRestore();
     // Offline changes the wording, not the fact that this is a reported failure.
-    expect(screen.getByText(/This page hit a problem|You're offline/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page|You're offline/)).toBeTruthy();
     expect(report).toHaveBeenCalledTimes(1);
   });
 
@@ -189,7 +189,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
     expect(isRecoveryReloadInFlight()).toBe(false);
 
     renderRoute();
-    expect(screen.getByText(/This page hit a problem/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page/)).toBeTruthy();
     expect(report).toHaveBeenCalledTimes(1);
   });
 });

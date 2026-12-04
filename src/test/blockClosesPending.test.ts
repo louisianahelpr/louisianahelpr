@@ -78,7 +78,7 @@ describe("Q345: block_user_and_settle closes pending applications and offers", (
 // The offer decline disabled.
 // @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | direct_offer_expires_at = NULL\n   WHERE direct_offer_status = 'pending' | direct_offer_expires_at = NULL\n   WHERE false
 // The notification skip removed.
-// @mutate supabase/migrations/20261102043115_job_notices_say_the_next_step.sql |     IF NEW.closed_reason = 'party_blocked' THEN |     IF false THEN
+// @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |     IF NEW.closed_reason = 'party_blocked' THEN |     IF false THEN
 // The constraint not widened. It is restated by later migrations; the guard reads the NEWEST one, so the mutation
 // targets the newest restatement (20261102103429 adds 'offer_withdrawn'; 20261031013445 'helper_cancelled'), never a
 // superseded copy (vacuity found the old 20261029180706 target surviving, B182 11-02).

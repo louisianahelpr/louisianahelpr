@@ -20,8 +20,8 @@
  *      The sender's behaviour (both directions, items too, fail closed) is proven in
  *      src/test/edge/welcome-emails.test.ts.
  *
- * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n      )\n  ) | )\n  )
- * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | SELECT 1 FROM public.user_blocks b\n         WHERE | SELECT 1 FROM public.ban_settlement_queue b\n         WHERE false AND
+ * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n      )\n  ) | )\n  )
+ * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | SELECT 1 FROM public.user_blocks b\n         WHERE | SELECT 1 FROM public.ban_settlement_queue b\n         WHERE false AND
  * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
  * @mutate supabase/migrations/20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    )\n  ORDER BY | )\n  ORDER BY

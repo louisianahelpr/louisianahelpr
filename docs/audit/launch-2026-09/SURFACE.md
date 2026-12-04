@@ -20,17 +20,17 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 261 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1269 (across 371 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Toast messages | **call site** | 1289 (across 376 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 59 |
 | Multi-step flows — probable | flow | 38 |
-| Back/next navigation only | flow | 73 |
+| Back/next navigation only | flow | 74 |
 | Forms (submittable) | form | 149 |
-| Admin components (components/admin + pages/admin/Admin*) | **file** | 194 |
+| Admin components (components/admin + pages/admin/Admin*) | **file** | 195 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **924** |
-| **Copy surfaces** (strings a person may read) | mixed | **1329** |
-| **Total auditable surface** | mixed | **2253** |
+| **Navigable surfaces** (places a person can stand) | mixed | **926** |
+| **Copy surfaces** (strings a person may read) | mixed | **1349** |
+| **Total auditable surface** | mixed | **2275** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -581,7 +581,7 @@ A useState string-union of 2+ states. Some are real flows, some are display-stat
 | `src/pages/jobs/appliedJobCard/OfferedActions.tsx` | union-state |
 | `src/pages/messages/Messages.tsx` | union-state |
 | `src/pages/posts/CompletionChoiceSheet.tsx` | union-state |
-| `src/pages/user/UserProfile.tsx` | union-state |
+| `src/pages/user/useProReturn.ts` | union-state |
 
 ### Back/next navigation only — weakest signal, verify by eye
 
@@ -597,6 +597,7 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/components/declutter/DeclutterBunchView.tsx` | nav-handler |
 | `src/components/declutter/DeclutterTradeViews.tsx` | nav-handler |
 | `src/components/declutter/DeliveryRouteMap.tsx` | nav-handler |
+| `src/components/declutter/payForSellerProps.ts` | nav-handler |
 | `src/components/header/PageTitleBar.tsx` | nav-handler |
 | `src/components/marketing/PublicHeaderPage.tsx` | nav-handler |
 | `src/components/messages/ChatHeader.tsx` | nav-handler |
@@ -707,7 +708,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/components/declutter/DeclutterNoHelpr.tsx` (dialog/mutation)
 - [ ] `src/components/declutter/DeclutterNoShowAnswer.tsx` (dialog/mutation)
 - [ ] `src/components/declutter/DeclutterOfferPanel.tsx` (form tag)
-- [ ] `src/components/declutter/DeclutterOfferRules.tsx` (dialog/mutation)
+- [ ] `src/components/declutter/DeclutterOfferRules.tsx` (form tag)
 - [ ] `src/components/declutter/DeclutterOffersSection.tsx` (form tag)
 - [ ] `src/components/declutter/DeclutterOrderTalk.tsx` (form tag)
 - [ ] `src/components/declutter/DeclutterProblemForm.tsx` (dialog/mutation)

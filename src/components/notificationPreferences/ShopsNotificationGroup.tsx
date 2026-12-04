@@ -23,7 +23,7 @@ export function ShopsNotificationGroup({ renderRow }: { renderRow: (row: Row) =>
           Shops
         </h2>
         <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Your shop and what you order from shops. Everything still lands in the bell icon.
+          Your shop and what you order from shops. Everything still lands in your Inbox.
         </p>
       </div>
       {shopsRows.map((r) => renderRow(r))}

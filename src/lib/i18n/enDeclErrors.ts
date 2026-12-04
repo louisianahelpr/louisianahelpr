@@ -60,9 +60,9 @@ export const enDeclErrors = {
   "de.ai_check_stale": "The listing changed while it was being checked. Try again.",
   "de.card_required": "Save a card first. It is charged only when you buy, or automatically where you turned on automatic charges.",
   "de.item_not_available": "Someone else got this item first.",
-  "de.invalid_offer_amount": "Offer less than the price. To pay the price, tap Buy.",
+  "de.invalid_offer_amount": "Offer less than the price. To pay the price, tap Buy now.",
   "de.offer_too_low": "Offers must be at least half the current price.",
-  "de.offer_already_open": "You already have an offer on this item. Change it under Offers.",
+  "de.offer_already_open": "You already have an offer on this item. Change it on this page or under Buying.",
   "de.offer_rate_limited": "You can make 3 offers a day on one item. Try again tomorrow.",
   "de.no_savers": "Nobody who saved this can get an offer right now. They may already have one open.",
   "de.saver_offer_rate_limited": "You can send one offer a day for each item. Try again tomorrow.",
@@ -301,6 +301,14 @@ export const enDeclErrors = {
   "de.generic": "Couldn't do that just now. Check your connection and try again.",
   "de.offline": "You're offline. Try again when you're back online.",
   "de.check": "Check the details: the title needs 3 to 80 characters and each field must be filled in.",
+  // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522).
+  "de.porch_photo_first": "Post the porch photo when you put it out. Without it the buyer couldn't pick it up.",
+  "de.floor_required": "Set a lowest price below your price first. Then we can answer offers for you.",
+  "de.new_page_too_late": "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
+  "de.shipping_quote_needed": "Get a shipping price for your address first.",
+  "de.shipping_quote_stale": "That shipping price ran out. Get a new one for your address.",
+  // DEC-123 (fix queue 1203 Q1-05 review 2): Pay by card only in a hold's last minutes, a gift set aside on the open page.
+  "de.gift_set_aside_on_page": "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish.",
 } as const;
 
 addEnglish(enDeclErrors);

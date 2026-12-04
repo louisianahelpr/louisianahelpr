@@ -33,7 +33,7 @@
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN v_priv.admin_rejected_at IS NOT NULL THEN 'pending_review'\n | \n
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN v_recent_rejection THEN 'pending_review'\n | \n
 // @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | jsonb_build_object('note', v_note, 'owner_id', v_owner, 'shop_id', v_shop)); | jsonb_build_object('note', v_note));
-// @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql |            rj.created_at, rj.details->>'note', |            NULL::timestamptz, NULL::text,
+// @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql |            rj.created_at, rj.details->>'note', |            NULL::timestamptz, NULL::text,
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     IF public.shop_cottage_cap_reached(v_uid) THEN | IF false THEN
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   IF v_photos < 3 OR v_photos > 12 THEN | IF v_photos < 1 OR v_photos > 12 THEN
 // @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |     WHEN 'home_food' THEN ARRAY['made_in_my_home_kitchen', 'low_risk_no_meat_fish', 'label_says_home_kitchen', | WHEN 'home_food' THEN ARRAY['made_in_my_home_kitchen', 'low_risk_no_meat_fish',
@@ -279,8 +279,10 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
     // N3: new or removed photos drop the approval, as a word edit does.
     expect(flat(body("shop_item_photos_void_ai_check"))).toMatch(/UPDATE public\.shop_items SET admin_approved_at = NULL WHERE id = \(CASE WHEN TG_OP = 'DELETE' THEN OLD\.item_id ELSE NEW\.item_id END\)/);
     // The contact-leak refusals no longer point at a Message button (the Shops Message button item in docs/OPEN.md).
-    for (const fn of ["reject_contact_leak_in_shop_item", "reject_contact_leak_in_shop"]) {
-      expect(body(fn), fn).toContain("does not allow contact details in Shops.");
+    // Social pages (20261203192627, owner 12-03): the shop text refusal now points at the Social pages box instead.
+    for (const [fn, words] of [["reject_contact_leak_in_shop_item", "does not allow contact details in Shops."],
+      ["reject_contact_leak_in_shop", "Add your social pages under Social pages instead."]] as const) {
+      expect(body(fn), fn).toContain(words);
       expect(body(fn), fn).not.toMatch(/Message button/);
     }
   });

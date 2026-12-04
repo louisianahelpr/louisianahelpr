@@ -68,7 +68,7 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
   it("unticked: the button keeps its own words, greyed; it never repeats the checkbox", () => {
     render(<CheckoutStepView form={makeForm()} />);
     expect(screen.getByLabelText(/I've checked the details above/)).toBeTruthy();
-    const btn = screen.getByRole("button", { name: /Continue to payment/ });
+    const btn = screen.getByRole("button", { name: /Continue to secure checkout/ });
     expect(btn).toBeDisabled();
     expect(screen.queryByText(/Confirm details to continue/)).toBeNull();
   });

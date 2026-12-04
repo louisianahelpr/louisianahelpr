@@ -170,3 +170,20 @@ export const GIFT_OCCASIONS: GiftOccasion[] = [
 
 
 export const DEFAULT_OCCASION = GIFT_OCCASIONS[0];
+
+/**
+ * FTU-1350: the occasion and design a stored gift was sent with, or null for a gift that has none (older rows,
+ * or an id no longer in the list). Never guesses a design for a row that named no occasion.
+ */
+export function storedGiftDesign(
+  occasionId: string | null | undefined,
+  designId: string | null | undefined,
+): { occasion: GiftOccasion; design: GiftCardDesign } | null {
+  if (!occasionId && !designId) return null;
+  for (const occasion of GIFT_OCCASIONS) {
+    const design = occasion.designs.find((d) => d.id === designId);
+    if (design) return { occasion, design };
+  }
+  const occasion = GIFT_OCCASIONS.find((o) => o.id === occasionId);
+  return occasion ? { occasion, design: occasion.designs[0] } : null;
+}

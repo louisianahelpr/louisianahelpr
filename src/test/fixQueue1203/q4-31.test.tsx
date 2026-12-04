@@ -12,9 +12,11 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | usePayoutChecking(!payoutReady && orders.some((o) => o.side === "seller")) | usePayoutChecking(!payoutReady)
  * @mutate src/hooks/usePayoutChecking.ts | && (s.requirements?.length ?? 0) === 0; | ;
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const net = grossCents - share - debt; |   const net = grossCents;
- * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   return { total: ready + later, ready, later }; |   return { total: waitingCents, ready, later };
+ * @mutate src/components/declutter/declutterSaleMoney.ts |   return { total: ready + later, ready, later }; |   return { total: waitingCents, ready, later };
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |         {laterCents > 0 && ( |         {false && (
  * @mutate src/components/profile/earningsTab/salesComing.ts |   if (cents <= 0) return money; |   return money;
+ * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
+ * @mutate src/components/profile/earningsTab/salesComing.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
  */
@@ -43,6 +45,7 @@ vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<Record<st
 vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: st.start, loading: false, setupPaused: false }) }));
 vi.mock("@/components/payouts/PayoutSetupPausedNotice", () => ({ PayoutSetupPausedNotice: () => <p>paused</p> }));
 vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => st.cart }));
+vi.mock("@/lib/declutter/myReads", () => ({ fetchMyCart: async () => st.cart }));
 vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => st.payouts, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
 vi.mock("@/lib/declutter/handover", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -71,6 +74,9 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enMoneyTiles } from "@/lib/i18n/enMoneyTiles";
 import type { MyPayout } from "@/lib/declutter/payoutReads";
 import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
+import { useSalesBeforeHandover } from "@/components/profile/earningsTab/useSalesBeforeHandover";
+import type { HomeMoney } from "@/pages/home/homeDashboard/homeMoney";
+import type { SalePayout } from "@/lib/declutter/salePayouts";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { esMoneyTiles } from "@/lib/i18n/esMoneyTiles";
@@ -307,5 +313,51 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(e.container.textContent).toMatch(/0 jobs/);
     expect(e.container.querySelector("[data-earned-seller-only]")).toBeNull();
     for (const k of ["mt.salesN", "mt.saleSoon", "mt.salesSoon", "mt.saleKept", "mt.jobsAndSales"] as const) expect(esMoneyTiles[k], k).toBeTruthy();
+  });
+
+  it("DEC-293 review: a seller with a paid sale not handed over yet (no payout row) sees it coming on You › Money, never '0 jobs'", async () => {
+    const none: HomeMoney = { coming: null, held: null, pending: false, failed: false };
+    const props = { loading: false, range: "lifetime" as const, onRangeChange: () => {}, earnedDollars: 0, jobCount: 0, saleCount: 0, tipsDollars: 0, tipCount: 0, inProgressCount: 0 };
+    // The same read and sums EarningsTab uses for its top tile and Earned card (useEarningsData's salesBeforeHandover).
+    function MoneyTop({ rows, ready }: { rows: SalePayout[]; ready: boolean }) {
+      const before = useSalesBeforeHandover("u1", rows);
+      const money = withSalesComing(none, rows, ready, before);
+      const hasSales = rows.length > 0 || !!before;
+      return <><HomeMoneyTiles money={money} placement="money" /><EarningsSummaryCard {...props} hasSales={hasSales} /></>;
+    }
+    st.cart = [SOLD] as unknown as CartLine[];
+    const a = wrap(<MoneyTop rows={[]} ready />);
+    await screen.findByText("From Oak chair. It goes out after the handover.");
+    expect(screen.getByText("$40.00")).toBeInTheDocument();
+    expect(a.container.textContent).not.toMatch(/0 jobs/);
+    expect(a.container.querySelector("[data-earned-seller-only]")).not.toBeNull();
+    a.unmount();
+    // Less a $5 card-fee debt, as the prompt and the handover pay it.
+    st.owed = [{ id: "d1", kind: "seller", cents: 500 }];
+    const b = wrap(<MoneyTop rows={[]} ready />);
+    await screen.findByText("$35.00");
+    b.unmount();
+    st.owed = [];
+    // Once the handover wrote its payout row, the sale counts once (from the row), not twice.
+    const handed = [{ ...PAYOUT, order_id: "o1", title: "Oak chair" }] as unknown as SalePayout[];
+    const c = wrap(<MoneyTop rows={handed} ready />);
+    await screen.findByText("From Oak chair. It goes out once the sale is final.");
+    expect(screen.getByText("$40.00")).toBeInTheDocument();
+    c.unmount();
+    // No sale at all: no tile, and the old Earned card.
+    st.cart = [];
+    const d = wrap(<MoneyTop rows={[]} ready />);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(d.container.textContent).toMatch(/0 jobs/);
+    d.unmount();
+    const tab = src("src/components/profile/EarningsTab.tsx");
+    expect(tab).toMatch(/hasSales=\{hasSales\}/);
+    expect(tab).toContain("const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;");
+    expect(tab).toContain("withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null)");
+    expect(src("src/components/profile/earningsTab/useEarningsData.ts")).toMatch(/salesBeforeHandover = useSalesBeforeHandover\(helperId, sales\.data\)/);
+    for (const k of ["mt.saleAfterHandover", "mt.salesAfterHandover"] as const) {
+      expect(enMoneyTiles[k], k).toBeTruthy();
+      expect(esMoneyTiles[k], k).toBeTruthy();
+    }
   });
 });

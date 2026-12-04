@@ -29,6 +29,8 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
     if (c.sales.cents < c.cents) return c.hasPayoutAccount ? t("mt.jobsAndSales") : t("mt.addPayout");
     // DEC-293 nit: several sales read "once each sale is final", not "the sale".
     if (!c.hasPayoutAccount) return t("mt.saleKept", { items });
+    // DEC-293 review: a paid sale not handed over yet has no payout to send until the handover.
+    if ((c.sales.afterHandoverCents ?? 0) >= c.sales.cents) return t(c.sales.titles.length > 1 ? "mt.salesAfterHandover" : "mt.saleAfterHandover", { items });
     return t(c.sales.titles.length > 1 ? "mt.salesSoon" : "mt.saleSoon", { items });
   }
   // FTU-0105: Home's Needs you card already asks for the payout account; the tile says the plain state, not a second ask.

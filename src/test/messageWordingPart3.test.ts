@@ -13,7 +13,7 @@
  * F194: the role is "Helpr" in every member notice the edge functions send (it read "the helpr" in five), and the
  * expiring-job push drops "visibility" and "!".
  * @mutate supabase/functions/create-payment/index.ts | Payment was released to the Helpr.` | Payment was released to the helpr.`
- * @mutate supabase/functions/expiring-jobs-push/index.ts | nobody's been picked yet. Share the link so more Helprs see it.` | with no helpr yet. Boost it to get more visibility!`
+ * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | with no helpr yet. Boost it to get more visibility!`
  *
  * F193 (edge part): the edge functions' member notices call the people who step in "our team" (was "Helpr support").
  * One title stays: "Helpr support approved your job" is matched by text in jobs_notice_email_type (20261108214605).

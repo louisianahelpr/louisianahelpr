@@ -125,8 +125,8 @@ export const PostedJobsTab = ({
 
   // Bulk-dismiss for cancelled posts — long-press a Cancelled card to
   // enter selection mode, then bulk-hide them from view. The hide is
-  // local (sessionStorage) so the audit record on the server stays
-  // intact.
+  // local (localStorage, shared with the header count) so the audit
+  // record on the server stays intact.
   const bulkDismiss = useBulkDismiss("posted");
 
 
@@ -295,8 +295,9 @@ export const PostedJobsTab = ({
       {/* Q210(b): $300+ recurring visits the payer must confirm on-session. */}
       {/* "Post a job" is the Jobs & Posts top bar's "+" (owner, 2026-10-19); no second pill here. */}
       <RecurringVisitPayments userId={userId} />
-      {/* FTU-0247: a visible way in, not only a long-press (a mouse can't long-press). */}
-      {!groupByStatus && !bulkDismiss.selectionMode && visibleJobs.some((j) => j.status === "cancelled") && (
+      {/* FTU-0247: a visible way in, not only a long-press (a mouse can't long-press). It shows in the grouped All
+          view too, where the Cancelled group sits, whenever there's a post that can be hidden (JOB-201 rule). */}
+      {!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (
         <Button type="button" variant="link" size="sm" data-bulk-hide-start="" onClick={() => bulkDismiss.enterSelectionMode()} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
           {t("jp.bulkSelect")}
         </Button>

@@ -30,10 +30,13 @@ export default function PhotoReorderGrid({
 }) {
   return (
     <>
-      {/* FTU-0307: say that the tiles move and which one is the cover (the post's preview photo). */}
-      <p className="text-ds-13 text-muted-foreground mb-2" data-photo-reorder-hint="">
-        {wordInLang("postJob.photos.reorderHint", "Drag to reorder. The first photo is your cover.")}
-      </p>
+      {/* FTU-0307: say that the tiles move and which one is the cover (the post's preview photo). One photo has
+          nothing to drag, so the line waits for the second. */}
+      {imagePreviews.length >= 2 && (
+        <p className="text-ds-13 text-muted-foreground mb-2" data-photo-reorder-hint="">
+          {wordInLang("postJob.photos.reorderHint", "Drag to reorder. The first photo is your cover.")}
+        </p>
+      )}
       {/* FTU-0307: the add tile sits in the same row as the photos, not on a row of its own. */}
       <div className="flex flex-wrap gap-2.5">
       <Reorder.Group

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Star, Image } from "lucide-react";
 import { YourReviewDialog } from "@/pages/posts/postedJobCard/steps/YourReviewDialog";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import { JobActionRow, JobActionChip, JobStepPrimaryButton } from "../../../components/job-card/JobActionRow";
 import { HelperSeriesRow } from "@/components/series/JobSeriesCardControls";
@@ -66,8 +67,8 @@ export function HelperDoneBands({
                 {!canLeaveReview ? null : helperReviewedJobIds.has(app.job_id) ? (
                   <JobActionChip
                     icon={Star}
-                    label="See your review"
-                    ariaLabel="See your review: read the review you left for the person who posted this job"
+                    label={wordInLang("jw.seeYourReview", "See your review")}
+                    ariaLabel={wordInLang("jw.seeYourReviewAria", "See your review: read the review you left for the person who posted this job")}
                     tone="neutral"
                     onClick={() => setReviewOpen(true)}
                   />
@@ -94,7 +95,7 @@ export function HelperDoneBands({
                   jobId={app.job_id}
                   userId={userId}
                   names={posterId && app.posterName ? { [posterId]: app.posterName } : {}}
-                  fallbackName="the person who posted"
+                  fallbackName={wordInLang("jw.posterFallback", "the person who posted")}
                 />
               )}
               {/* No dispute link on a completed job (owner, 2026-09-14,

@@ -21,6 +21,7 @@ import { hasTaxableLine } from "@/lib/salesTax";
 import { taxedWork, taxNoteWords } from "./taxedWorkLabel";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
+import type { PostJobScreen } from "./postJobScreens";
 import { HelprActivityNote } from "./HelprActivityNote";
 import { QuoteAskButton } from "@/components/quotes/QuoteAskButton";
 import "@/lib/i18n/enPostJob";
@@ -58,6 +59,10 @@ interface CheckoutStepProps {
   credentialTier?: number;
   requirePhotoProof?: boolean;
   petCount?: number;
+  /** FTU-0296: the picked pets' names when the pets list is loaded; the count shows otherwise. */
+  petNames?: string[];
+  /** FTU-0296: a glance-card row's label opens its form screen (CheckoutStepView's step-bar pick). */
+  onEditRow?: (screen: PostJobScreen) => void;
   recurrenceInterval: string;
   recurrenceEndDate: string;
   recurrenceDays: number[];
@@ -135,6 +140,8 @@ export function CheckoutStep({
   credentialTier = 0,
   requirePhotoProof = false,
   petCount = 0,
+  petNames,
+  onEditRow,
   recurrenceEndDate,
   recurrenceDays,
   recurrenceWeeks,
@@ -226,8 +233,8 @@ export function CheckoutStep({
 
       <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
-        scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount }} visitCount={seriesDates.length}
-        crewSize={isGroupJob ? helpersNeeded : 1} />
+        scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount, petNames, isUrgent }} visitCount={seriesDates.length}
+        crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} />
 
       <HelprActivityNote activity={helprActivity} />
 

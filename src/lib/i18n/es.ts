@@ -874,4 +874,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.pets": "Mascotas",
   "postJob.f.onePet": "1 mascota",
   "postJob.f.petsN": "{n} mascotas",
+  "postJob.f.row.urgent": "Urgente",
+  "postJob.f.urgentYes": "Sí",
+  "postJob.f.editRow": "Cambiar {row}",
 };

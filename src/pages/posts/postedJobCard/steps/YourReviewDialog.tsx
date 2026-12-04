@@ -16,6 +16,8 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 
 /**
  * F278 (audit 11-10): the poster's done job used to show a disabled "Reviewed"
@@ -41,10 +43,11 @@ type YourReview = {
  */
 export function notShownLine(name: string, visibleAt: string | null): string {
   const at = visibleAt ? new Date(visibleAt) : null;
-  if (!at || Number.isNaN(at.getTime())) return `Not shown to ${name} yet.`;
-  const day = at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  if (!at || Number.isNaN(at.getTime())) return wordInLang("jp.review.notShownYet", `Not shown to ${name} yet.`, { name });
+  // The day in the member's language ("Thu, Dec 10" / "jue, 10 dic"), on Louisiana's clock.
+  const day = at.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
   const who = name.charAt(0).toUpperCase() + name.slice(1);
-  return `${who} sees it once they review you, or on ${day}.`;
+  return wordInLang("jp.review.notShownUntil", `${who} sees it once they review you, or on ${day}.`, { name: who, day });
 }
 
 export function YourReviewDialog({
@@ -53,7 +56,7 @@ export function YourReviewDialog({
   jobId,
   userId,
   names,
-  fallbackName = "your Helpr",
+  fallbackName = wordInLang("jp.review.helprFallback", "your Helpr"),
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -286,6 +286,9 @@ export const enPostJob = {
   "postJob.f.row.pets": "Pets",
   "postJob.f.onePet": "1 pet",
   "postJob.f.petsN": "{n} pets",
+  "postJob.f.row.urgent": "Urgent",
+  "postJob.f.urgentYes": "Yes",
+  "postJob.f.editRow": "Change {row}",
 } as const;
 
 addEnglish(enPostJob);

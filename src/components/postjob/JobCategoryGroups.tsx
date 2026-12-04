@@ -119,9 +119,9 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
   };
   // FTU-0294: a match picked from the search carries what was typed into the empty title, as F301 does for no match.
   const pickMatch = (value: string) => {
-    const typed = query.trim().length >= 3 && !(title ?? "").trim() ? titleFromSearch(query) : "";
+    const fromSearch = query.trim().length >= 3 && !(title ?? "").trim() ? titleFromSearch(query) : "";
     pick(value);
-    if (typed) setTitle?.(typed);
+    if (fromSearch) setTitle?.(fromSearch);
   };
 
   const tile = (key: string, Icon: LucideIcon, label: string, onClick: () => void, opts: { pressed?: boolean } = {}) => (
@@ -174,12 +174,11 @@ export function JobCategoryGroups({ category, setCategory, group, setGroup, onPi
       </button>
     );
   };
-  const categoryTile = (it: { value: string; label: string }) =>
+  const kindTile = (it: { value: string; label: string }, onTap: () => void) =>
     // Audit 12-1 High #4: a kind tile's name is the jc.* word in Spanish ("Plomería"), its English label otherwise.
-    tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), () => pick(it.value), { pressed: category === it.value });
-
-  const matchTile = (it: { value: string; label: string }) =>
-    tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), () => pickMatch(it.value), { pressed: category === it.value });
+    tile(it.value, getCategoryIcon(it.value), wordInLang(`jc.${it.value}`, it.label), onTap, { pressed: category === it.value });
+  const categoryTile = (it: { value: string; label: string }) => kindTile(it, () => pick(it.value));
+  const matchTile = (it: { value: string; label: string }) => kindTile(it, () => pickMatch(it.value));
 
   const open = group ? JOB_CATEGORY_GROUPS.find((g) => g.id === group) : null;
   // ONE category-picker element (A0-L1): useJobSubmit's scrollToField("category-picker") finds it in either view.

@@ -126,11 +126,11 @@ describe("the Wanted hub", () => {
   it("#13: words typed survive a reload, a broken draft is ignored, and a successful post forgets them", async () => {
     open("/declutter?tab=wanted&post=1");
     fireEvent.change(await screen.findByLabelText("Item"), { target: { value: "Oak dresser" } });
-    fireEvent.change(screen.getByLabelText("The most you'd pay for the item"), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "40" } });
     cleanup();
     open("/declutter?tab=wanted&post=1");
     expect(await screen.findByLabelText("Item")).toHaveValue("Oak dresser");
-    expect(screen.getByLabelText("The most you'd pay for the item")).toHaveValue("40");
+    expect(screen.getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)")).toHaveValue("40");
     cleanup();
     localStorage.setItem("helpr_wanted_draft", "{not json");
     open("/declutter?tab=wanted&post=1");
@@ -139,7 +139,7 @@ describe("the Wanted hub", () => {
     localStorage.setItem("helpr_wanted_draft", JSON.stringify({ what: "Crib", category: "baby_kids", maxPrice: "40", radius: 10 }));
     open("/declutter?tab=wanted&post=1");
     expect(await screen.findByLabelText("Item")).toHaveValue("Crib");
-    fireEvent.click(screen.getByRole("button", { name: "Post wanted" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post my Wanted" }));
     await waitFor(() => expect(posted.length).toBe(1));
     await screen.findByRole("button", { name: "Post what you're looking for" });
     expect(localStorage.getItem("helpr_wanted_draft")).toBeNull();
@@ -201,7 +201,7 @@ describe("the Wanted hub", () => {
     expect(sheet.querySelector("[data-wanted-where]")!.textContent).toBe("Measured from your ZIP code on file (a rough area, never your address).");
     const dollar = sheet.querySelector("[data-wanted-dollar]")!;
     expect(dollar.className).toContain("text-muted-foreground");
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item"), { target: { value: "30" } });
+    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "30" } });
     expect(sheet.querySelector("[data-wanted-dollar]")!.className).toContain("--burnt-sienna");
     expect(wantedWhereWords("device")).toBe("Measured from where you are now (a rough area, never your address).");
     expect(wantedWhereWords("parish")).toContain("your parish");
@@ -226,7 +226,7 @@ describe("the Wanted hub", () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Post what you're looking for" }));
     const sheet = await screen.findByRole("dialog");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Post wanted" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post my Wanted" }));
     const alerts = await within(sheet).findAllByRole("alert");
     expect(alerts.map((a) => a.textContent)).toEqual([
       "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".",
@@ -250,7 +250,7 @@ describe("the Wanted hub", () => {
     // Polish audit 11-27 #2 (owner): with nothing typed there is no fee line (the "$30 item costs $32.20" example is gone).
     expect(sheet.querySelector("[data-wanted-fee]")).toBeNull();
     expect(sheet.textContent).not.toMatch(/For example/);
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item"), { target: { value: "100" } });
+    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "100" } });
     expect(sheet.querySelector("[data-wanted-fee]")!.textContent).toMatch(/^A \$100 item costs \$105\.70 with our fee\./);
   });
 
@@ -272,7 +272,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).getByText("Edit your post")).toBeInTheDocument();
     const what = within(sheet).getByLabelText("Item");
     expect(what).toHaveValue("Kids bike");
-    expect(within(sheet).getByLabelText("The most you'd pay for the item")).toHaveValue("30");
+    expect(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)")).toHaveValue("30");
     fireEvent.change(what, { target: { value: "Blue bike" } });
     fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(edits).toEqual([["w9", "Blue bike", "30"]]));
@@ -390,17 +390,17 @@ describe("the Wanted hub", () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Post what you're looking for" }));
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByText("Photos (optional, up to 3)")).toBeInTheDocument();
+    expect(within(sheet).getByText("Photos of what you want (optional, up to 3)")).toBeInTheDocument();
     URL.createObjectURL = vi.fn(() => "blob:preview");
     URL.revokeObjectURL = vi.fn();
     const file = new File(["x"], "bike.jpg", { type: "image/jpeg" });
     fireEvent.change(sheet.querySelector('input[type="file"]')!, { target: { files: [file] } });
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike" } });
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item"), { target: { value: "30" } });
+    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "30" } });
     fireEvent.click(within(sheet).getByLabelText("Category"));
     fireEvent.click(within(sheet).getByRole("button", { name: "Family" }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Baby and kids" }));
-    fireEvent.click(within(sheet).getByRole("button", { name: "Post wanted" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post my Wanted" }));
     // The photo first, then its automatic check (audit 10-30 #8).
     await waitFor(() => expect(photoCalls).toEqual([["add", "u1", "w1", file], ["check", "w1"]]));
   });
@@ -469,7 +469,7 @@ describe("the Wanted hub", () => {
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
     expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
     expect(within(sheet).getByText("Your Wanted stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
-    const price = within(sheet).getByLabelText("The most you'd pay for the item");
+    const price = within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike, 16 inch" } });
     fireEvent.change(price, { target: { value: "30" } });
@@ -478,13 +478,13 @@ describe("the Wanted hub", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Baby and kids" }));
     // "Within" wears Browse's distance chips (lead 2026-10-28, shot 39), one pressed at a time, 10 mi by default.
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |             <Chip key={m} on={form.radius === m} onClick={() => setForm((f) => ({ ...f, radius: m }))}>{`${m} mi`}</Chip> |             <button key={m} type="button" className="text-ds-11" onClick={() => setForm((f) => ({ ...f, radius: m }))}>{`${m} mi`}</button>
-    const chips = within(sheet).getByRole("group", { name: "Within" }).querySelectorAll("button");
+    const chips = within(sheet).getByRole("group", { name: "How far you'd go" }).querySelectorAll("button");
     expect([...chips].map((c) => c.textContent)).toEqual(["5 mi", "10 mi", "25 mi", "50 mi"]);
     expect(within(sheet).getByRole("button", { name: "10 mi" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(within(sheet).getByRole("button", { name: "25 mi" }));
     expect(within(sheet).getByRole("button", { name: "25 mi" })).toHaveAttribute("aria-pressed", "true");
     for (const c of chips) expect(c.className).toMatch(/\btext-ds-13\b/);
-    fireEvent.click(within(sheet).getByRole("button", { name: "Post wanted" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post my Wanted" }));
     // The post went out AND the sheet closed (one wait: the absence is checked only once the post is seen).
     await waitFor(() => {
       expect(posted).toHaveLength(1);

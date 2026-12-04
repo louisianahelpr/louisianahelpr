@@ -167,15 +167,16 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
       <p className="text-ds-13 text-muted-foreground">
         {t("lp.ld.intro")}
       </p>
-      <ListingChoiceFields draft={draft} change={change} />
-      {/* LEAD-BUNDLE-DROPDOWN: directly under the free-after row, in its own panel (it applies to all the seller's
-          listings). A3-91: it saves with this card's Save, like every field here. */}
-      <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
-      <div className="space-y-2" role="group" aria-labelledby="defaults-ways">
+      {/* FTU-0868: how buyers can get it comes first; it decides whether meet spots and meetup times matter at all. */}
+      <div className="space-y-2" role="group" aria-labelledby="defaults-ways" data-defaults-ways="">
         <p id="defaults-ways" className="text-ds-14 font-semibold text-foreground">{t("lp.ld.waysHead")}</p>
         <SellWayTiles shown={shown} ways={draft.handovers} setWays={(w) => change({ handovers: w })} onSettingsPage />
         {deliverOff && <p role="note" className="text-ds-13 text-foreground" data-deliver-off-all="">{t("lp.ld.deliverOff")}</p>}
       </div>
+      <ListingChoiceFields draft={draft} change={change} />
+      {/* LEAD-BUNDLE-DROPDOWN: directly under the free-after row, in its own panel (it applies to all the seller's
+          listings). A3-91: it saves with this card's Save, like every field here. */}
+      <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
       {/* Area 06b M5 (design audit 11-18): Save sat about three screens below the first field. While there are unsaved
           changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. */}
       <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-safe-nav z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}

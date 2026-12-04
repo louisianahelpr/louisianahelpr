@@ -311,12 +311,18 @@ describe("board 162: public questions", () => {
     expect(within(sheet).getByRole("button", { name: "Post answer" })).toBeEnabled();
   });
 
-  it("suggested reply with a blank: Edit only, no Send, and it says why", async () => {
+  // FTU-1781: when the listing doesn't say, no draft is shown; the seller answers Yes or No, or writes their own.
+  it("suggested reply with a blank: the seller is asked Yes, No or Write my own, and nothing is posted", async () => {
     suggest.result = { reply: "It is about ___ inches wide.", needsSeller: true };
     const sheet = await openAnswerSheet();
-    expect(await within(sheet).findByText("Your listing doesn't say this. Fill in the blank before you post.")).toBeInTheDocument();
+    expect(await within(sheet).findByText("Your listing doesn't say. What's the answer?")).toBeInTheDocument();
+    expect(within(sheet).queryByText("It is about ___ inches wide.")).toBeNull();
     expect(within(sheet).queryByRole("button", { name: "Post this answer" })).toBeNull();
-    expect(within(sheet).getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Yes" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "No" })).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Write my own" }));
+    await waitFor(() => expect(within(sheet).queryByText("Your listing doesn't say. What's the answer?")).toBeNull());
+    expect(within(sheet).getByLabelText("Your answer")).toHaveValue("");
     expect(calls.answer).toEqual([]);
   });
 

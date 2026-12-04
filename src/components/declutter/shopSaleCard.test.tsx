@@ -99,7 +99,7 @@ describe("Declutter top 5 #4: shop-wide sale", () => {
   it("the item page says the sale only for a listing at its sale price", async () => {
     state.demand = { saves: 0, offers_week: 0, views_today: 0, sale_pct: 15, sale_ends_at: "2026-11-23T05:59:00Z" };
     const a = wrap(<DemandLine itemId="i1" />);
-    expect(await screen.findByText(/^Shop sale: 15% off until /)).toBeTruthy();
+    expect(await screen.findByText(/^Sale: 15% off until /)).toBeTruthy();
     a.unmount();
     state.demand = { saves: 0, offers_week: 0, views_today: 0, sale_pct: null, sale_ends_at: null };
     const { container } = wrap(<DemandLine itemId="i2" />);

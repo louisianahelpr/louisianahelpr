@@ -84,7 +84,7 @@ describe("VERIFY 11-20: Selling's new sheets and first paint", () => {
     for (const lang of ["en", "es"] as const) {
       await act(async () => { setLang(lang); await ensureLangLoaded(); });
       const { unmount } = render(
-        <ConfirmSheet open pair plain title="Pause your shop until" confirmLabel={lang === "es" ? "Pausar mi tienda" : "Pause my shop"} onConfirm={() => {}} onClose={() => {}} testId="pair-probe">
+        <ConfirmSheet open pair plain title="Pause your listings until" confirmLabel={lang === "es" ? "Pausar mis anuncios" : "Pause my listings"} onConfirm={() => {}} onClose={() => {}} testId="pair-probe">
           body
         </ConfirmSheet>,
       );
@@ -93,7 +93,7 @@ describe("VERIFY 11-20: Selling's new sheets and first paint", () => {
       expect(footer.className.split(/\s+/)).toEqual(expect.arrayContaining(["grid", "grid-cols-2"]));
       // [dismiss, commit] in that order: Not now on the left, the action on the right.
       const buttons = [...footer.querySelectorAll(":scope > button")].map((b) => b.textContent);
-      expect(buttons).toEqual([lang === "es" ? "Ahora no" : "Not now", lang === "es" ? "Pausar mi tienda" : "Pause my shop"]);
+      expect(buttons).toEqual([lang === "es" ? "Ahora no" : "Not now", lang === "es" ? "Pausar mis anuncios" : "Pause my listings"]);
       unmount();
     }
     __resetLangForTests();

@@ -410,6 +410,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["A new job matches {any} in Jobs: {q}", "Un trabajo nuevo coincide con {any} en Trabajos: {q}"],
   ["A new job matches {any}: {q} · Urgent", "Un trabajo nuevo coincide con {any}: {q} · Urgente"],
   ["A new job matches {any}: {q}", "Un trabajo nuevo coincide con {any}: {q}"],
+  // ── Q5-144 (12-03, FTU-0557): pay-delay notice (payDelayNotice.ts), title and both reasons. ──
+  ["Your pay is delayed", "Su pago se retrasó"],
+  ['Your pay for "{q}" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.', 'Su pago por "{q}" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.'],
+  ['Your pay for "{q}" is delayed because we couldn\'t send it. You don\'t need to do anything. We\'re trying again and will tell you when it\'s sent.', 'Su pago por "{q}" se retrasó porque no pudimos enviarlo. No tiene que hacer nada. Lo estamos intentando de nuevo y le avisamos cuando se envíe.'],
 ];
 
 const MONTHS: Record<string, string> = {

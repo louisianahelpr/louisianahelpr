@@ -210,4 +210,6 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.r.weekCaption": "Incluye la proyección de esta semana",
   "mny.r.monthCaption": "Ponga una meta mensual abajo",
   "mny.rc.owedFaultJob": "Costo de tarjeta que debe después de una decisión sobre \"{title}\"",
+  "mny.r.weekProjectionBelow": "Su pago estimado de esta semana está abajo.",
+  "mny.taxDownload": "Descargar para impuestos",
 };

@@ -93,6 +93,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const streakState = useHelperStreak(helperId);
   const [payoutDialogOpen, setPayoutDialogOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  // FTU-0702: whether the week projection card drew; the Week caption shows only then.
+  const [weekProjectionShown, setWeekProjectionShown] = useState(false);
   // Instant Payout comes with ANY paid membership — Basic and up (see
   // TIER_PERKS.basic). Free helpers see a paywall when they tap Cash out.
   // Subscription must be active (not expired) to count; a NULL expiry on a
@@ -170,6 +172,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // the payment_status half: money committed (`payout_pending`) or moved
   // (`released`). See the state table in earningsTabHelpers.ts.
   const completedJobs = earningsJobs.filter(isEarnedJob);
+  // FTU-1377: anything to download (an earned job, a sale payout or a Stripe payout). With none, the
+  // download items in Money tools and the tax note's download link stay hidden.
+  const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
@@ -250,6 +255,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             onExportPdf={() => setExportDialogOpen(true)}
             onExportCsv={handleExportCSV}
             onNavigatePayment={scrollToPayoutAccount}
+            hasExportable={hasExportable}
           />
         }
       />
@@ -403,6 +409,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             tipsDollars={rangeTips}
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}
+            weekProjectionShown={weekProjectionShown}
           />
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} />
@@ -418,6 +425,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               feeFallbackPercent={helperFeeFallbackPct}
               // FTU-1358: "Earned so far" is the summary's own week figure (same rows, sales included, in cents).
               earnedSoFarDollars={rangeEarnings + rangeSales.cents / 100}
+              onShownChange={setWeekProjectionShown}
             />
           )}
 
@@ -548,6 +556,18 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               </a>
             </span>
           </p>
+          {/* FTU-1377: the tax download sits right under the tax note too, not only in the Money tools menu.
+              Its own line, so the note still ends on "Learn more" (polish 11-27 #72). Only with something to download. */}
+          {hasExportable && (
+            <button
+              type="button"
+              onClick={() => setExportDialogOpen(true)}
+              className="link-standard tap-44 text-ds-13 font-semibold pl-[18px]"
+              data-tax-download=""
+            >
+              {t("mny.taxDownload")}
+            </button>
+          )}
         </section>
       )}
       </>)}

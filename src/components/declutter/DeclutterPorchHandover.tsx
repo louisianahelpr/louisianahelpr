@@ -22,10 +22,13 @@ import { useState } from "react";
 import { checkWindowEnds, orderWhen, payoutDayAfterWindow } from "@/lib/declutter/timeLeft";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyHandover, handoverPhotoUrl } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking, slotLabel } from "@/lib/declutter/sellerDelivery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -210,7 +213,8 @@ export function PickupStatus({
   const totalCents = useMyPaidCents([orderId], side === "buyer" && !free)?.get(orderId) ?? null;
   // FTU-0837: while the buyer's 24 hours to check it run (and the seller's payout waits), the bar says "Checking it".
   const checkUntil = useBuyerCheckWindow(orderId, h.data?.status === "handed_over");
-  if (h.isError) return null;
+  // DEC-184: a failed read used to return null and drop the tracker, the Next line and the money note with no word.
+  if (h.isError) return <ErrorState variant="inline" title={t("dho.statusErr")} body={declutterErrorMessage(h.error)} onRetry={() => void h.refetch()} />;
   // The one Declutter order tracker (OrderSteps), from the real rows: the booking, the porch photo, the pickup.
   const facts: OrderFacts = {
     handover, side, free, booked: !!slot,
@@ -260,8 +264,10 @@ function strongAmount(line: string, amount: string) {
 }
 
 /** F394: the seller's handed-over line: the payout day while the buyer's 24 hours run, or that they are over. */
-function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolean, payoutReady: boolean, setupPaused: boolean, parts = "") {
+function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolean, payoutReady: boolean, setupPaused: boolean, parts = "", payoutChecking = false) {
   if (held || !handedOverAt) return null;
+  // DEC-287: the seller finished Stripe and Stripe is checking the bank: no "Set up payouts" link, nothing to do.
+  if (!payoutReady && payoutChecking) return <>{strongAmount(t("dsl.getOnceChecked", { amount: formatPrice(cents), parts }), formatPrice(cents))}</>;
   // F360b (lh-money-escrow review): with no ready payout account the run puts the payout off, so no day is promised.
   // While payout setup is not offered (usePayoutSetupPaused), the line never sends the seller to set it up.
   if (!payoutReady) return setupPaused
@@ -287,6 +293,7 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
   const { profile } = useCurrentUser();
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupPaused();
+  const payoutChecking = usePayoutChecking(!payoutReady && side === "seller" && done);
   // Owner 2026-11-20: no setup fee comes out of a Declutter payout, so "You get" is items + delivery.
   const sellerCents = preHandoverSellerCents(itemsCents, deliveryCents);
   // Deep audit 1122 #5: after a part refund the payout is items + delivery minus the refund (declutter_rebook_payout),
@@ -307,7 +314,7 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
       // decide.", so the money line no longer says the seller is paid after the pickup right above it.
       ? totalCents != null ? <>You paid <strong className="tabular-nums">{formatPrice(totalCents)}</strong>{done || problemOpen ? "." : `. The seller is paid after you ${after}.`}</> : null
       : done
-        ? sellerPaidWhen(paidCents, handedOverAt, refunded || problemOpen, payoutReady, setupPaused, refundParts)
+        ? sellerPaidWhen(paidCents, handedOverAt, refunded || problemOpen, payoutReady, setupPaused, refundParts, payoutChecking)
         : problemOpen
           ? <>{strongAmount(t("dsl.heldWhile", { amount: formatPrice(sellerCents) }), formatPrice(sellerCents))}</>
         // Deep audit #31: one payout rule, the live one. LEAD-DOOR-PAYLINE: said per handover kind from the owner's
@@ -412,7 +419,8 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
     </p>
   ) : (
     <p className={GOOD_NEWS_NOTE} data-money-note="" data-tone="good">
-      You get <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> once the buyer has it.
+      {/* FTU-0976: the same rule as the delivery line (sellerPayoutRule "delivery"), not "once the buyer has it". */}
+      You get <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> 24 hours after the buyer taps I got it (about 48 hours after the drop-off if they don't).
     </p>
   );
 }

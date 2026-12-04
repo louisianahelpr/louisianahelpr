@@ -3,7 +3,7 @@
  * had no idea when the money comes. Now the status says when it was handed over and the money line names the payout
  * day: 24 hours after the handover (checkWindowEnds), unless the buyer reports a problem before then.
  *
- * @mutate src/components/declutter/DeclutterPorchHandover.tsx |        ? sellerPaidWhen(paidCents, handedOverAt, refunded \|\| problemOpen, payoutReady, setupPaused, refundParts) |        ? null
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |        ? sellerPaidWhen(paidCents, handedOverAt, refunded \|\| problemOpen, payoutReady, setupPaused, refundParts, payoutChecking) |        ? null
  * F360b (lh-money-escrow review): no ready payout account, no day (the run puts the payout off); the day is a date only.
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (!payoutReady) return | if (false) return
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |  const handedOverAt = done ? h.data?.confirmed_at ?? null : null; |  const handedOverAt = null;
@@ -31,6 +31,8 @@ const me = vi.hoisted(() => ({ profile: { stripe_account_id: "acct_x", stripe_pa
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => me.setupPaused }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" }, profile: me.profile, isAdmin: false }) }));
 vi.mock("./useMyPaidCents", () => ({ useMyPaidCents: () => new Map() }));
+// DEC-287: Stripe is not checking a bank in these cases (and the unit test never asks Stripe).
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 
 import { PickupStatus } from "./DeclutterPorchHandover";
 

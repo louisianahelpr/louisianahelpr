@@ -563,6 +563,8 @@ export const enDeclSell = {
   "dte.trade_needs_pickup": "Trades are picked up from the porch or at home. One of these items isn't set up for pickup.",
   // DEC-211 (audit 12-03): the buyer's waiting line says cancelling will be a choice too.
   "ddv.findingBuyer": "Finding a Helpr. If nobody takes it by {when}, what you paid for delivery comes back, and you can pick it up at the seller's home or cancel the sale.",
+  "dho.statusErr": "We couldn't load where this order stands.",
+  "dsl.getOnceChecked": "You get {amount}{parts} as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enDeclSell);

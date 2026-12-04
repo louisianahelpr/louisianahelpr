@@ -551,4 +551,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dte.trade_expired": "Esta oferta de intercambio se quedó sin tiempo.",
   "dte.trade_needs_pickup": "Los intercambios se recogen en el porche o en la casa. Uno de estos artículos no está listo para recogida.",
   "ddv.findingBuyer": "Buscando un Helpr. Si nadie la toma antes del {when}, se le devuelve lo que pagó por la entrega, y puede recogerlo en la casa del vendedor o cancelar la venta.",
+  "dho.statusErr": "No pudimos cargar cómo va este pedido.",
+  "dsl.getOnceChecked": "Recibe {amount}{parts} en cuanto Stripe termine de revisar su banco.",
 };

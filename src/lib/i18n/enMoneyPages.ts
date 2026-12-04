@@ -221,6 +221,7 @@ export const enMoneyPages = {
   "mny.checkMyPayoutAccount": "Check my payout account",
   // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
   "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
+  "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enMoneyPages);

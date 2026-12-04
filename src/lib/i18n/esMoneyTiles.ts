@@ -3,7 +3,7 @@ import type { enMoneyTiles } from "./enMoneyTiles";
 
 export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.kept": "Guardado para usted",
-  "mt.addPayout": "Agregue su cuenta de pagos para recibirlo",
+  "mt.addPayout": "Guardado para usted hasta que agregue una cuenta de pagos",
   "mt.notSent": "Aprobado, aún no enviado",
   "mt.reaches": "Llega a su billetera el {day}",
   "mt.firstReaches": "El primero llega a su billetera el {day}",

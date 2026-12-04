@@ -116,7 +116,7 @@ const TRY_AGAIN = "We couldn't open the payment page just now. Please try again.
  * (declutter_save_card, 20261108202546). Guard: src/test/declutterNoticesEmail.test.ts.
  */
 const CARD_SAVE_CONSENT =
-  "We'll save this card for your next Declutter buy. It's charged only when you press Pay, or automatically where you turned on automatic charges.";
+  "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.";
 
 type OrderRow = {
   order_id: string;

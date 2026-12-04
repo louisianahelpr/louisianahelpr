@@ -304,4 +304,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.appBody": "Vuelva a la app de Louisiana Helpr para terminar.",
   "fd.pend.appOpen": "Abrir la app",
   "fd.ban.replyPromise": "Por lo general respondemos en unas pocas horas.",
+  "fd.legal.onThisPage": "En esta página",
+  "fd.legal.backToTop": "Volver arriba",
 };

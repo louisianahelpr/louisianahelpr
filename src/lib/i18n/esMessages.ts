@@ -248,4 +248,5 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.offJob.other": "Esa persona ya no está en este trabajo, así que este chat está cerrado. Todavía puede leerlo.",
   "msg.offJob.browse": "Ver trabajos",
   "msg.recipientRestricted": "Solo quien publicó este trabajo puede iniciar chats con quienes se postularon. Todavía puede leer todo aquí.",
+  "msg.ot.new": "Nuevo",
 };

@@ -330,6 +330,8 @@ export const enFrontDoor = {
   "fd.pend.appOpen": "Open the app",
   // FTU-0023: the reply time under the appeal line (the same words as SUPPORT_REPLY_PROMISE).
   "fd.ban.replyPromise": "We usually answer within a few hours.",
+  "fd.legal.onThisPage": "On this page",
+  "fd.legal.backToTop": "Back to top",
 } as const;
 
 addEnglish(enFrontDoor);

@@ -55,6 +55,7 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
+import { useBuyingTracker } from "./BuyingOrders";
 import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
 import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
@@ -457,6 +458,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               // screen shows the new price before the buyer taps Pay again.
               if (delivering && (err as { message?: string } | null)?.message === "delivery_rate_changed") priceIt.mutate(undefined);
             }
+            // DEC-132: a checkout that is gone or changed (hold ended, seller called it off, a way no longer offered) is
+            // read again, so the cart redraws without it instead of leaving a Pay that repeats the same refusal.
+            if (CHECKOUT_GONE.has((err as { message?: string } | null)?.message ?? "")) invalidateTrades(qc);
             // porch_place_needed after a read that stalled, or a place saved since: show the picker it asks for.
             if (needsPlace) void porchPlaces.reread(err);
             // DEC-123: a Pay by card only in a hold's last minutes, with a gift set aside on the open page: the gift is
@@ -484,6 +488,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   );
 }
 
+/** DEC-132: Pay refusals that mean the checkout on screen is gone or changed. */
+const CHECKOUT_GONE = new Set(["cart_empty", "order_not_payable", "item_not_found", "not_in_cart", "handover_not_offered", "porch_unavailable"]);
+
 /** Row 62 (B44): the switch is off for this member, but they agreed a sale: finish it here. */
 export function FinishSalesView() {
   const { t } = useLanguage();
@@ -492,16 +499,23 @@ export function FinishSalesView() {
       <DeclutterNotice title={t("dbuy.co.closedTitle")}>
         {t("dbuy.co.closedBody")}
       </DeclutterNotice>
-      <CartView />
-      <PaidOrders side="buyer" />
+      {/* FTU-1156: no "your cart is empty, tap Buy" while nothing new can start; buyer cards look the same as on Buying. */}
+      <CartView hideEmpty />
+      <FinishBuyerOrders />
       <SalesWaiting />
       <PaidOrders side="seller" />
     </AppPage>
   );
 }
 
+/** FTU-1156: the buyer's paid orders, with the Buying tab's card views (one action button, folded detail). */
+function FinishBuyerOrders() {
+  const trk = useBuyingTracker();
+  return <PaidOrders side="buyer" views={trk.views} />;
+}
+
 /** The buyer's cart (rows 13, 20-22, 24, 38, 59): one checkout per seller. */
-export function CartView() {
+export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   const { t } = useLanguage();
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   // B-1: back from the payment page, the cart is read again until the paid checkout leaves it; its Pay is off meanwhile.
@@ -516,6 +530,14 @@ export function CartView() {
   const lineTimes = useMemo(() => (cart.data ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
     .flatMap((l) => [l.checkout_by, l.pay_until]), [cart.data]);
   useTickAt(lineTimes, () => void cart.refetch());
+  // DEC-131: "29 minutes left" counts down while the cart is open (it was worked out only when something else re-rendered).
+  const [, setClock] = useState(0);
+  const counting = lineTimes.length > 0;
+  useEffect(() => {
+    if (!counting) return undefined;
+    const id = setInterval(() => setClock((c) => c + 1), 30_000);
+    return () => clearInterval(id);
+  }, [counting]);
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
@@ -538,9 +560,10 @@ export function CartView() {
   // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
   const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
   const shown = groups.flatMap(([, lines]) => lines);
+  if (hideEmpty && waiting.length === 0) return <PaySettlingNotice s={settling} />;
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
-      <SectionHeading title={cartSectionWords(shown).title} todo={shown.length} todoWords={cartSectionWords(shown).todoWords} />
+      <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
       <PaySettlingNotice s={settling} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>

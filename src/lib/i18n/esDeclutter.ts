@@ -448,4 +448,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.fv.offline": "Los artículos gratis aparecerán aquí cuando vuelva a tener conexión.",
   "decl.meetWhere": "Dónde se van a ver",
   "decl.guestFreeLine": "Cosas gratis que los vecinos están regalando.",
+  "decl.cardReturn.saved": "Su tarjeta quedó guardada. Abra el artículo otra vez para comprarlo o hacer una oferta.",
+  "decl.cardReturn.cancelled": "No se guardó ninguna tarjeta.",
 };

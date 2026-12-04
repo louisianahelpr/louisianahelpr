@@ -5,7 +5,7 @@
  */
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchMyCart, fetchPhotos, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
@@ -48,12 +48,14 @@ export function WatchingList() {
   const photos = useQuery({ queryKey: ["declutter", "photos", list.join(",")], queryFn: () => fetchPhotos(list), enabled: list.length > 0 });
   const covers = firstPhotos(photos.data ?? []);
   // FTU-1058: the heart's "See it" opens Buying at #declutter-saved; once the list is in, scroll to it (it sits last).
+  // My Declutter's Saved row links here too, so a Helpr already on Buying is scrolled when the address changes.
   const shown = !!items.data && list.length > 0;
+  const { hash } = useLocation();
   useEffect(() => {
-    if (shown && window.location.hash === "#declutter-saved") {
+    if (shown && hash === "#declutter-saved") {
       document.getElementById("declutter-saved")?.scrollIntoView({ block: "start" });
     }
-  }, [shown]);
+  }, [shown, hash]);
   const failed = ids.isError ? ids.error : items.isError ? items.error : null;
   if (failed) {
     return (

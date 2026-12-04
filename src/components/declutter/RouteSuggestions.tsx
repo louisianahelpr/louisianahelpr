@@ -11,6 +11,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -35,6 +36,8 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
       invalidateTasks(qc);
       onTaken();
       if (user?.id) void hiredPayout.offer(user.id);
+      // FTU-1270: a web Helpr hears about pickup-time changes, chat and a "didn't come" report.
+      offerPushAfterAction("delivery");
     },
     // FTU-0975: the ID sheet is open and explains it; no red toast on top of it.
     onError: (err) => { if (!idSheetOpened(err)) toast.error(declutterErrorMessage(err)); },

@@ -8,8 +8,8 @@ import type { MsgKey } from "@/lib/i18n/en";
  * offer?" after listing, "...when they reply?" after a message. A lazy module, loaded with the ask (useWebPush.ts), so
  * no page's first load carries it. Null for an action without its own words: the sheet keeps its general copy.
  */
-export type PushAskContext = "posted" | "applied" | "listed" | "message" | "online";
-export const PUSH_ASK_CONTEXTS: readonly PushAskContext[] = ["posted", "applied", "listed", "message", "online"];
+export type PushAskContext = "posted" | "applied" | "listed" | "message" | "online" | "delivery";
+export const PUSH_ASK_CONTEXTS: readonly PushAskContext[] = ["posted", "applied", "listed", "message", "online", "delivery"];
 
 export function pushAskWords(context: string | null | undefined): { title: string; body: string } | null {
   if (!context || !(PUSH_ASK_CONTEXTS as readonly string[]).includes(context)) return null;

@@ -415,4 +415,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "homes.gate.inviteTitle": "Únase a su alquiler",
   "homes.gate.inviteBody": "Su arrendador lo invitó a Casas, que todavía no está abierto en su cuenta. Cuando abra, pídale a su arrendador un enlace nuevo. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
   "decl.lwn.another": "Publicar otro artículo",
+  "decl.mine.saved": "Guardados ({n})",
 };

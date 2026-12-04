@@ -69,14 +69,16 @@ describe("area 06b: Declutter selling gaps", () => {
     expect(src).toMatch(/\{isSeller && \(\s*<div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">\s*<ItemViewsCount sellerId=\{it\.seller_id\} itemId=\{it\.id\} \/>\s*(?:\{\s*\}\s*)?<Link to=\{memberProfilePath\(it\.seller_id\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
     expect(src).toContain('t("dsl.item.buyersPay", { amount: oneItemTotalDollars(it.current_price_cents) })');
     // "Buyers pay $X" is the seller's line only (a buyer's price already has the fee in it, owner 11-27).
-    expect(src).toMatch(/\{it\.current_price_cents > 0 && isSeller && \(\s*<span data-item-buyers-pay=""/);
+    // DEC-057 (fix queue Q4-17): only while it is for sale; a sold page drops the line (q4-17.test.tsx).
+    expect(src).toMatch(/\{it\.current_price_cents > 0 && isSeller && forSale && \(\s*<span data-item-buyers-pay=""/);
     expect(enDeclutter["dsl.item.buyersPay"]).toBe("Buyers pay {amount} with the fee");
     expect(esDeclutter["dsl.item.buyersPay"]).toContain("{amount}");
     expect(enDeclutter["dsl.item.publicPage"]).toBe("See your public page");
   });
 
   it("L2: one share control on the seller's live listing; Manage listing is the filled button", () => {
-    expect(code(FILES.item)).toMatch(/\{!\(isSeller && it\.status === "live"\) && \(\s*<Button[\s\S]{0,300}?onClick=\{\(\) => shareListing\(it\)\}/);
+    // DEC-047 (fix queue Q4-17): and only on a listing others can open (live or reserved).
+    expect(code(FILES.item)).toMatch(/\{forSale && !\(isSeller && it\.status === "live"\) && \(\s*<Button[\s\S]{0,300}?onClick=\{\(\) => shareListing\(it\)\}/);
     const manage = code(FILES.manage).match(/<Button[^>]*data-manage-listing=""[^>]*>/)?.[0] ?? "";
     expect(manage).not.toBe("");
     expect(manage).not.toContain('variant="outline"');

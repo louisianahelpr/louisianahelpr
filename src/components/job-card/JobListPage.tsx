@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, useCallback, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EmbeddedActivityHeader, EmbeddedActivityLoading, boxLabelledFilters, type EmbeddedHeader } from "@/components/job-card/embeddedActivity";
 import { deepLinkReady, useActivitySettled } from "./deepLinkWait";
@@ -22,11 +22,7 @@ import { type Tab } from "@/components/job-card/activityConstants";
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
 import { leanFirstCounts, PostedTitleBones, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
 
-// Dialogs mount only on a user action, so lazy-loading keeps their subtrees
-// out of the initial chunk entirely (the offer pop-ups: ActivityOfferDialogs).
-// Same "Report" surface Browse uses (Dashboard.tsx) — a Done-tab job on
-// My Posts gets the identical dialog, reportedType="job".
-const ReportDialog = lazy(() => import("@/components/ReportDialog"));
+import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
 import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, postedActivityBucket, workingChip, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { workingChipForFilter } from "@/lib/activityBuckets";
@@ -581,16 +577,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         onRefresh={refresh}
       />
       <ActivityOfferDialogs actions={actions} />
-      {reportJobId && (
-        <Suspense fallback={null}>
-          <ReportDialog
-            open={!!reportJobId}
-            onClose={() => setReportJobId(null)}
-            reportedType="job"
-            reportedId={reportJobId}
-          />
-        </Suspense>
-      )}
+      {reportJobId && <JobReportDialog jobId={reportJobId} onClose={() => setReportJobId(null)} />}
     </>
   );
 };

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { hardReloadBypassCache } from "@/lib/chunkReload";
 import { useLanguage } from "@/lib/i18n/language";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 /** FTU-1626: after this long on "Loading…", offer a way out of the reload loop. */
 export const CHUNK_RECOVERING_ESCAPE_MS = 8000;
@@ -23,14 +24,15 @@ export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean })
     return () => window.clearTimeout(id);
   }, []);
   const reloadNow = (
-    <button
-      type="button"
+    // The shared text button (OWN-SHARED; dependency-free, so the statically imported boundaries stay light). Its
+    // .link-standard overlay is the 44px tap target; decoration-current keeps the underline showing at rest.
+    <InlineTextButton
       onClick={() => void hardReloadBypassCache()}
-      className="min-h-[44px] px-2 font-sans text-ds-14 font-semibold underline underline-offset-2"
+      className="px-2 font-sans text-ds-14 font-semibold decoration-current underline-offset-2"
       style={{ color: "hsl(var(--ink-deep))" }}
     >
       {t("chunk.reloadNow")}
-    </button>
+    </InlineTextButton>
   );
   return (
   <div

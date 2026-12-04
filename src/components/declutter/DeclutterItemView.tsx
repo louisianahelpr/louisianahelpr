@@ -11,7 +11,7 @@
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
+import { seedItemFromBrowse, seedPhotosFromBrowse } from "./itemSeedFromBrowse";
 import { DeclutterItemSkeleton, DeclutterItemUnavailable, isItemId } from "./DeclutterSkeletons";
 import {
   fetchItem,
@@ -43,7 +44,7 @@ import {
 } from "./declutterUi";
 import { isFreeItem } from "./freeItem";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
+import type { DeclutterItem } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
 import { DeclutterGallery } from "./DeclutterGallery";
@@ -105,29 +106,6 @@ function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
 
 /** What a pressed Buy or Offer says in the seller's own preview. */
 const PREVIEW_ACTION_NOTE = "This is your listing. Buyers can press this; you can't buy your own.";
-
-/** The columns every item read returns (ITEM_COLUMNS in src/lib/declutter/myReads.ts): a cached row without them is not used. */
-const SEED_KEYS = ["id", "seller_id", "status", "title", "category", "condition_stars", "delivery_size", "price_cents", "current_price_cents", "area_lat", "area_lng"] as const;
-/**
- * DEC-061 (fix queue 1203 Q4-17): a card tap from Browse already holds this row in ["declutter","live"] (the same
- * ITEM_COLUMNS read), so the page paints from it while the fresh read runs, instead of a full skeleton.
- */
-export function seedItemFromBrowse(qc: QueryClient, itemId: string): DeclutterItem | undefined {
-  const rows = qc.getQueryData<unknown>(["declutter", "live"]);
-  if (!Array.isArray(rows)) return undefined;
-  const row = rows.find((r): r is DeclutterItem => !!r && typeof r === "object" && (r as { id?: unknown }).id === itemId);
-  if (!row || !SEED_KEYS.every((k) => k in row)) return undefined;
-  return row;
-}
-/** DEC-061: Browse's photo read (["declutter","photos","<ids>"]) holds every photo of the items it asked for. */
-export function seedPhotosFromBrowse(qc: QueryClient, itemId: string): DeclutterPhoto[] | undefined {
-  for (const [key, data] of qc.getQueriesData<unknown>({ queryKey: ["declutter", "photos"] })) {
-    const ids = typeof key[2] === "string" ? key[2].split(",") : [];
-    if (!ids.includes(itemId) || !Array.isArray(data)) continue;
-    return (data as DeclutterPhoto[]).filter((p) => p && p.item_id === itemId && typeof p.storage_path === "string");
-  }
-  return undefined;
-}
 
 /** One label / value row of the details list. */
 function Detail({ label, children }: { label: string; children: ReactNode }) {

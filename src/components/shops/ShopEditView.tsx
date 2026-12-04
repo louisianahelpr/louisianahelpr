@@ -51,7 +51,7 @@ import { ShopCategoryQuickPick } from "./ShopCategoryQuickPick";
 import ShopItemsSection from "./ShopItemsSection";
 import ShopPickupAddressSection from "./ShopPickupAddressSection";
 import ShopFaqsEditor from "./ShopFaqsEditor";
-import { UnsavedSectionsProvider } from "./unsavedSections";
+import { UnsavedSectionsProvider, useWarnBeforeUnload } from "./unsavedSections";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import ShopPermitSection from "./ShopPermitSection";
@@ -124,12 +124,7 @@ export default function ShopEditView() {
   const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate("/shops"));
   const mainDirty = loaded && loadedForm.current !== null && JSON.stringify(form) !== loadedForm.current;
   const anyUnsaved = mainDirty || dirtySections.length > 0;
-  useEffect(() => {
-    if (!anyUnsaved) return;
-    const warnNow = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", warnNow);
-    return () => window.removeEventListener("beforeunload", warnNow);
-  }, [anyUnsaved]);
+  useWarnBeforeUnload(anyUnsaved);
   const [confirmClose, setConfirmClose] = useState(false);
   // Shops audit 11-10 F4: "Add an item" is its own screen; the item section names it ("Add an item", then "Edit item").
   const [itemTitle, setItemTitle] = useState("Add an item");

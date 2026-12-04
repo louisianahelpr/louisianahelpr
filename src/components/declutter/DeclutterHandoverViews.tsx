@@ -32,7 +32,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { FailedPayoutLink, PayoutLineText } from "./FailedPayoutLink";
 import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import type { CartLine } from "@/lib/declutter/api";
-import { invalidate, isTradeOrder, liveSalesFirst, paidOrdersFromCart, when, type PaidOrder } from "./paidOrders";
+import { invalidate, isTradeOrder, liveSalesFirst, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
 import { OrderCardHead } from "./OrderCardHead";
 import {
   confirmHandover,
@@ -43,7 +43,6 @@ import {
   porchNote,
   porchPhoto,
   sellerPickedUp,
-  setPorchTime,
   uploadHandoverPhoto,
   type MyBooking,
   type MyPayout,
@@ -77,7 +76,7 @@ import { useLinkedOrder, useScrollToLinkedOrder } from "./useLinkedOrder";
 // Helpr task module rode in signed-in-shared and put /posts over its critical-path budget.
 import { DeliveryDoneStatus, onDay, PickupStatus, PorchOutPhoto, SellerDeliveryMoney, SellerDeliveryStatus } from "./DeclutterPorchHandover";
 import { gotItOpen, gotItOpensAt, refundIsOpen } from "./OrderSteps";
-import { FoldedTimePicker } from "./DeclutterFoldedTime";
+import { PorchOutTime } from "./DeclutterPorchOutTime";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { BookingPanel } from "./DeclutterBookingPanel";
 import { DeclutterProblemDecided, DeclutterProblemSides, DeclutterRefundPanel, OrderDeliveryPanel, ReturnLabelPanel, SellerDeliveryOrderPanel, ShipOrderPanel } from "./handoverLazyPanels";
@@ -510,11 +509,6 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   // the day, the same rule as HandoverPanel's porchReady (porch_photo_not_in on the server, 20261103202118).
   const buyerWaits = !seller && !handoverRow.data?.set_out_at;
   const [shot, setShot] = useState<File | null>(null);
-  const timing = useMutation({
-    mutationFn: (v: { mode: "all_day" | "until"; iso: string | null }) => setPorchTime(order.orderId, v.mode, v.iso),
-    onSuccess: () => { toast(t("dho.saved")); invalidate(qc, order.orderId); },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
-  });
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note?: string }) => {
       // Both sides' porch photos are taken at the address (the seller's since 20261028235709).
@@ -551,20 +545,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   return (
     <div className="space-y-2">
       {/* A porch DAY is out all that day: no "out until" (owner 2026-10-28). A time booked before keeps it. */}
-      {order.side === "seller" && !booking.pickup_day && (
-        <>
-          {/* Area 06 M4 (design audit 11-18): the booked line above already names the time, so "out until <time>" is said
-              only once the porch photo is up (until then it repeated the same time a third way). */}
-          {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p className="text-sm" data-porch-out-line="">
-            {booking.porch_mode === "all_day" ? t("dho.outAllDaySaid") : booking.porch_until ? t("dho.outUntilSaid", { when: when(booking.porch_until) }) : t("dho.whenOut")}
-          </p>}
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={timing.isPending} onClick={() => timing.mutate({ mode: "all_day", iso: null })}>{t("dho.outAllDay")}</Button>
-            <FoldedTimePicker id={`dcl-out-${order.orderId}`} openLabel={t("dho.outUntilOpen")} title={t("dho.outUntil")} fieldLabel={t("dho.outUntil")}
-              confirmLabel={t("dho.outUntilThen")} pending={timing.isPending} onConfirm={(iso) => timing.mutate({ mode: "until", iso })} />
-          </div>
-        </>
-      )}
+      {order.side === "seller" && !booking.pickup_day && <PorchOutTime orderId={order.orderId} booking={booking} posted={posted} />}
       {buyerWaits ? null : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.

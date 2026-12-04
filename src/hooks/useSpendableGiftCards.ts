@@ -25,7 +25,7 @@ export interface SpendableGift {
  * left it 'reserved', lowered to what it pays). That order's page charges only what the gift left, so the checkout
  * offers it again, picked, and the redeem takes it again for the same order. Its amount is what it pays there.
  */
-export interface SetAsideGift extends SpendableGift {
+interface SetAsideGift extends SpendableGift {
   /** The Declutter order it is set aside for. */
   orderId: string;
 }

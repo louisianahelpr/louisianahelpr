@@ -93,7 +93,8 @@ vi.mock("@/components/declutter/DeclutterManageListing", () => ({ SellerListingP
 vi.mock("@/components/declutter/DeclutterSellerCard", () => ({ DeclutterSellerCard: () => <div data-seller-card-stub="" /> }));
 vi.mock("@/components/declutter/DeliveryPriceList", () => ({ DeliveryPriceList: () => null }));
 
-import ItemView, { seedItemFromBrowse, seedPhotosFromBrowse } from "@/components/declutter/DeclutterItemView";
+import ItemView from "@/components/declutter/DeclutterItemView";
+import { seedItemFromBrowse, seedPhotosFromBrowse } from "@/components/declutter/itemSeedFromBrowse";
 import { DeclutterGuestSeller } from "@/components/declutter/DeclutterGuest";
 
 const ID = "11136d8c-5248-49ec-b944-77728e6701ea";

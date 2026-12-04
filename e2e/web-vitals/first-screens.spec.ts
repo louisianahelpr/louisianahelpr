@@ -148,7 +148,7 @@ interface Screen { path: string; signedIn: boolean }
  * "/posts: landed on /jobs" and "/admin: landed on /home" measured another page under the entry's name). The landed
  * check below proves each destination on every run, so a stale row here fails at once.
  *  - /posts: PostsPage forwards to the Jobs section's Posted tab (Q2205, the old Posts screen retired).
- *  - /admin: not measured (null). AdminRoute shows a non-admin the 404 page in place (FTU-1140, fix queue 12-03), and
+ *  - /admin: not measured (null). AdminRoute shows a non-admin the 404 page in place (FTU-1140, fix queue 2026-12-03), and
  *    the poster is not an admin, so there is no admin first screen to measure here.
  */
 const LANDS_ON: Record<string, string | null> = {

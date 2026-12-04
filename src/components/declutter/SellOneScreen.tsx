@@ -41,6 +41,7 @@ import { SELL_BUNCH_PATH, SELL_CHOOSER_PATH, SELL_MOVE_PATH } from "@/lib/declut
 import { FirstSalePickup, firstSaleProblem, useFirstSale, type FirstSale } from "./FirstSalePickup";
 import { anyNeeded } from "@/lib/declutter/sellerSetupSave";
 import "@/lib/i18n/enSellForm";
+import "@/lib/i18n/enListingParts";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 
 type Where = "photos" | SummaryField | "settings" | "pickup" | "tax";

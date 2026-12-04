@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/OrderCardHead.tsx |     default: return t("ho.title.pickup_home"); |     default: return t("dbuy.how.home");
  * @mutate src/components/declutter/OrderCardHead.tsx | ${order.status === "refunded" ? "text-muted-foreground line-through" : | ${false ? "text-muted-foreground line-through" :
  * @mutate src/components/declutter/CancelledOrderNote.tsx | data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>; | data-cancelled-order="">This order was cancelled and refunded to your card, so there's nothing to pick up.</p>;
- * @mutate src/components/declutter/ListedWhatNext.tsx |       secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined} |       secondary={undefined} |
+ * @mutate src/components/declutter/ListedWhatNext.tsx |       secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined} |       secondary={undefined}
  * @mutate src/components/declutter/SellAiDraft.tsx | {!oneScreen && <p className="text-ds-13 | {true && <p className="text-ds-13
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |     if (isNativePlatform) { |     if (false) {
  * @mutate src/components/sections/ExploreSearchEntry.tsx |   const label = t("srch.fieldJI"); |   const label = "Search all sections";
@@ -80,9 +80,11 @@ describe("Q5-138 Search and Find a Helpr", () => {
 
   it("V-169 V-170 V-171: More skills is a chip in the row, the phone row fades at the edge, the label asks in plain words", () => {
     const s = code("src/pages/helprs/FindHelprs.tsx");
-    const more = s.slice(s.lastIndexOf("<button", s.indexOf('data-more-skills=""')), s.indexOf('data-more-skills=""'));
+    // The shared Button since 2026-12-03 (noNewHandMadeControls): its size="sm" is the chips' 44px (h-11), never a hand-set min-h.
+    const at = s.indexOf('data-more-skills=""');
+    const more = s.slice(s.lastIndexOf("<Button", at), at);
     expect(more).toContain("rounded-full border-[1.5px] border-foreground/70");
-    expect(more).toContain("min-h-11");
+    expect(more).toContain('size="sm"');
     expect(s).toContain("[mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:[mask-image:none]");
     expect(en["pub.helprs.skill"]).toBe("What do you need help with?");
     expect(es["pub.helprs.skill"]).toBe("¿Con qué necesita ayuda?");

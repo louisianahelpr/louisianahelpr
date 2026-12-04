@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1294,
-    "files": 378,
-    "rendering": 1218,
+    "calls": 1295,
+    "files": 379,
+    "rendering": 1219,
     "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 35,
       "errorToast": 15,
       "successToast": 9,
       "toast": 272,
-      "toast.error": 851,
+      "toast.error": 852,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 83,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 428,
       "template": 95,
-      "dynamic": 832,
+      "dynamic": 833,
       "jsx": 0
     }
   },
@@ -233,7 +233,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 86,
+      "line": 105,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -253,7 +253,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 165,
+      "line": 196,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -263,7 +263,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 189,
+      "line": 220,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -273,7 +273,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 223,
+      "line": 254,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -283,7 +283,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 224,
+      "line": 255,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -293,7 +293,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 225,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -303,7 +303,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 306,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -313,7 +313,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 323,
+      "line": 326,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -323,7 +323,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 331,
+      "line": 334,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5797,7 +5797,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 182,
+      "line": 173,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5824,7 +5824,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 185,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10051,7 +10051,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 300,
+      "line": 302,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -10065,7 +10065,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 316,
+      "line": 318,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10085,7 +10085,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 333,
+      "line": 335,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -10095,7 +10095,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 335,
+      "line": 337,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -10105,7 +10105,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 353,
+      "line": 355,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10115,7 +10115,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 357,
+      "line": 359,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -10125,7 +10125,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 384,
+      "line": 386,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10135,7 +10135,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 393,
+      "line": 395,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -10145,7 +10145,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 428,
+      "line": 430,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10155,7 +10155,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 460,
+      "line": 462,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -10201,7 +10201,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 468,
+      "line": 470,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11932,6 +11932,37 @@
       "renders": true
     },
     {
+      "file": "src/components/profile/reviewsTab/reviewsAboutYou.tsx",
+      "line": 190,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/profile/savedHelpersTab/useSavedHelpers.ts",
       "line": 142,
       "kind": "toast.error",
@@ -13224,7 +13255,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 66,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13241,7 +13272,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 94,
+      "line": 99,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13251,7 +13282,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 116,
+      "line": 124,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13261,7 +13292,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 121,
+      "line": 129,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13271,7 +13302,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 172,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13291,7 +13322,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 206,
+      "line": 214,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13301,7 +13332,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 213,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13311,7 +13342,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 215,
+      "line": 223,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13321,7 +13352,7 @@
     },
     {
       "file": "src/components/reviewPanel/ReviewForm.tsx",
-      "line": 219,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "literal",

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-04T05:24:01.703Z",
-  "guards": 4799,
-  "registered": 4793,
+  "generated": "2026-12-04T05:42:21.550Z",
+  "guards": 4801,
+  "registered": 4795,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -23,6 +23,7 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
     "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",

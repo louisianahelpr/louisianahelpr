@@ -458,13 +458,14 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
           column), so this tab adds only the card's own centering. No
           `page-measure`/gutter wrapper here — that would be a second
           max-width inside Profile's. */}
-      {/* Fix queue 1203 V-434: the card starts at the title's left edge and is 720px wide at most (a 420px card
-          floated mid-page on desktop with most of the screen blank). */}
+      {/* Fix queue 1203 V-434: the card starts at the title's left edge (a 420px card floated mid-page on desktop
+          with most of the screen blank). It follows the shared page width: owner rule 2026-10-21 "it should all be
+          wide" (onePageColumn guard), so no cap of its own. */}
       <div className="pb-2 flex flex-col items-start">
         <div
           // Spec v2 rebuild (audit 2026-10-21): the one card; no rust/olive
           // gradient wash, no stacked shadows.
-          className="w-full max-w-[720px] rounded-[20px] border border-border bg-card overflow-hidden"
+          className="w-full rounded-[20px] border border-border bg-card overflow-hidden"
         >
           {/* Header band */}
           <div className="px-6 pt-8 pb-4 text-center">

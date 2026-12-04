@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   NEW.at_buyer := COALESCE(NEW.tax_kind = 'fabric_cleaning' AND | NEW.at_buyer := COALESCE(false AND
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)); |        );
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.digital_access_revoked_at IS NULL\n |
- * @mutate supabase/migrations/20261108185110_shops_digital_checkout.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
+ * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
  * @mutate supabase/migrations/20261111025213_shops_gift_hold_steps.sql |   IF p_billing_matches IS NOT TRUE THEN |   IF false THEN
  * @mutate supabase/migrations/20261108185110_shops_digital_checkout.sql |   UPDATE public.shop_orders SET digital_access_revoked_at = COALESCE(digital_access_revoked_at, now()) WHERE id = o.id; |   NULL;
  *
@@ -70,7 +70,9 @@ describe("Shops digital downloads: private files, short links, checked bytes", (
     expect(check).toBeGreaterThan(0);
     expect(mark).toBeGreaterThan(check);
     expect(EDGE).toMatch(/bytesMatchExt\(ext, head\.subarray\(0, SNIFF_BYTES\)\)/);
-    expect(EDGE).toMatch(/zipProgramEntry\(cd, dir\.entries\)/);
+    // SHO-373: the central directory's names, then every local header against them.
+    expect(EDGE).toMatch(/zipCentralEntries\(cd, dir\.entries\)/);
+    expect(EDGE).toMatch(/zipLocalHeadersProblem\(entries, cdOffset, res\.body\)/);
   });
 
   it("the bucket is private and no storage policy in the migration names it", () => {

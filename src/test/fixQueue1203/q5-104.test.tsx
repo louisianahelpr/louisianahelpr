@@ -6,8 +6,13 @@
  *  - SHO-374: the file is re-labelled with its extension's type before upload; a Storage type refusal says so.
  *  - SHO-373: a ZIP holding a nested archive, a page/link file, a newer installer or a macro Office file is refused.
  *  - SHO-380 + SHO-381: the billing step has a heading and says why the address is asked, names Shops > Orders, and
- *    the Downloads section is the same card as the cards around it.
+ *    the Downloads section is the same card as the cards around it. The buyer's paid notice and the already_bought hint
+ *    (SQL, 20261204084657; PGlite proof src/test/pglite/shopsOrdersTabName.pglite.mjs) say Shops > Orders, and the
+ *    setup fee is named on its own, charged once per account.
  */
+// @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
+// @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
+// @mutate src/components/shops/ShopDigitalBuy.tsx | account setup fee, charged once per account) | account setup fee)
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -20,6 +25,7 @@ const h = vi.hoisted(() => ({
   uploads: [] as unknown[][],
   storageError: null as null | { message: string; statusCode?: string },
   removed: [] as unknown[],
+  setupFee: 0,
 }));
 vi.mock("sonner", () => ({ toast: h.toast }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -59,13 +65,15 @@ vi.mock("@/lib/shops/items", async (io) => ({
   ...(await io<typeof import("@/lib/shops/items")>()),
   fetchShopItems: async () => [{ id: "d1", kind: "digital", status: "live", title: "Louisiana Christmas Coloring Book", price_cents: 800 }],
 }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => h.setupFee, useFirstPayoutFeeKnown: () => true }));
 
 import ShopDigitalFiles from "@/components/shops/ShopDigitalFiles";
 import ShopItemOptionsEditor from "@/components/shops/ShopItemOptionsEditor";
 import ShopDigitalBuy from "@/components/shops/ShopDigitalBuy";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { zipProgramEntry } from "../../../supabase/functions/_shared/digitalFileCheck";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
 
 const ROOT = resolve(__dirname, "../../..");
 const qc = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -155,5 +163,36 @@ describe("Q5-104", () => {
     // The other places that named the tab.
     expect(shopsErrorMessage(new Error("already_bought"))).toBe("You already bought this. It is in Shops > Orders.");
     expect(readFileSync(resolve(ROOT, "supabase/functions/shop-checkout/index.ts"), "utf8")).not.toContain("Shops > My orders");
+  });
+
+  it("SHO-380 the setup fee is its own words, charged once per account, with the same amounts", async () => {
+    h.setupFee = 200;
+    try {
+      render(
+        <QueryClientProvider client={qc()}>
+          <MemoryRouter initialEntries={["/shops/s1?buy=d1"]}><ShopDigitalBuy shopId="s1" /></MemoryRouter>
+        </QueryClientProvider>,
+      );
+      const step = await screen.findByTestId("shop-digital-billing");
+      // The total still counts the fee (S2-015); the brackets split it out.
+      const m = /You pay \$([\d.]+) \(\$([\d.]+) and a one-time \$2\.00 account setup fee, charged once per account\) plus sales tax where you live\./.exec(step.textContent ?? "");
+      expect(m, step.textContent ?? "").not.toBeNull();
+      expect(Math.round(Number(m![1]) * 100) - Math.round(Number(m![2]) * 100)).toBe(200);
+      expect(step.textContent).not.toContain("including a one-time");
+    } finally {
+      h.setupFee = 0;
+    }
+  });
+
+  it("SHO-380 the buyer's paid notice and the already_bought hint (the newest SQL) say Shops > Orders", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const code = (name: string) => blankSqlComments(defs.get(name)?.stmt ?? "");
+    const captured = code("shop_order_captured");
+    const request = code("shops_request_digital_order");
+    expect(captured.length).toBeGreaterThan(800);
+    expect(request.length).toBeGreaterThan(800);
+    expect(captured).toContain("Open Shops > Orders and tap Download.");
+    expect(request).toContain("HINT = 'You already bought this. It is in Shops > Orders.'");
+    expect(captured + request).not.toContain("My orders");
   });
 });

@@ -107,7 +107,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
           {/* SHO-380: a real heading for the step. */}
           <h3 className="text-base font-bold [overflow-wrap:anywhere]">Buy “{picked.title}”</h3>
           <p className="text-ds-13">
-            {`You pay ${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents) + setupFeeCents)}${setupFeeCents > 0 ? `, including a one-time ${formatCents(setupFeeCents)} account setup fee,` : ""} plus sales tax where you live${setupFeeKnown ? "" : " and any one-time account setup fee"}. ${SHOP_SERVICE_FEE_INCLUDED}`} Your download is in Shops &gt; Orders as soon as you pay.
+            {/* SHO-380: the setup fee is named on its own and said to be charged once per account. Same amounts as before. */}
+            {`You pay ${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents) + setupFeeCents)}${setupFeeCents > 0 ? ` (${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents))} and a one-time ${formatCents(setupFeeCents)} account setup fee, charged once per account)` : ""} plus sales tax where you live${setupFeeKnown ? "" : " and any one-time account setup fee"}. ${SHOP_SERVICE_FEE_INCLUDED}`} Your download is in Shops &gt; Orders as soon as you pay.
           </p>
           <p className="text-ds-13 font-medium">Your card's billing address (for sales tax)</p>
           <div className="space-y-1.5">

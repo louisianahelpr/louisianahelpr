@@ -188,10 +188,12 @@ describe("fix queue 12-03 Q1-07", () => {
   });
 
   it("FTU-1262 / DEC-199: the can't-finish sheet reads all in Spanish, with which strike it would be", async () => {
-    vi.mocked(supabase.rpc).mockImplementation(((name: string) =>
+    // A test double for the whole client call (not a call site): typed as the client's rpc once, here.
+    const fakeRpc = ((name: string) =>
       Promise.resolve(name === "helpr_task_view"
         ? { data: { task_id: "t1", status: "picked_up", problem_open: false, stuck_stage: null }, error: null }
-        : name === "helpr_my_delivery_strikes" ? { data: 1, error: null } : { data: null, error: null })) as unknown as typeof supabase.rpc);
+        : name === "helpr_my_delivery_strikes" ? { data: 1, error: null } : { data: null, error: null })) as unknown as typeof supabase.rpc;
+    vi.mocked(supabase.rpc).mockImplementation(fakeRpc);
     setLang("es");
     await ensureLangLoaded();
     wrap(<HelprCantFinish taskId="t1" userId="u1" />);

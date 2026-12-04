@@ -273,7 +273,8 @@ export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-ds-13 text-muted-foreground" data-ai-change-hint="">{oneScreen ? t("aid.hintOne") : t("aid.hintSteps")}</p>
+          {/* FTU-1250: on the one-screen form the done title and the summary line already say to check it; no third time. */}
+          {!oneScreen && <p className="text-ds-13 text-muted-foreground" data-ai-change-hint="">{t("aid.hintSteps")}</p>}
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onRun}>{t("aid.again")}</Button>
         </div>
       </div>

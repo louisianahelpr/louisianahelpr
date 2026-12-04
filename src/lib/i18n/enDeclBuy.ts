@@ -313,7 +313,7 @@ export const enDeclBuy = {
   "dbk.addrFailed": "We couldn't load the pickup address.",
   "dbk.address": "Pickup address:",
   "dbk.differentAddresses": "These items are picked up at different addresses:",
-  "dbk.door": "Pickup at the door",
+  "dbk.door": "Before you meet",
   "dbk.daytime": "Pick a daytime slot.",
   "dbk.someoneHome": "Have someone home with you.",
   "dbk.bringSomeone": "Bring someone with you.",
@@ -448,6 +448,7 @@ export const enDeclBuy = {
   // DEC-182 reviewer nit: on a Helpr pickup move the person to agree a time with is the Helpr, not the buyer.
   "dbk.noOwnTimesHelpr": "None of your pickup times are open before the buyer's deadline. Add pickup times, or message the Helpr to agree on a new time.",
   "dbk.noOwnTimesHelprBy": "None of your pickup times are open before the buyer's deadline ({by}). Add pickup times, or message the Helpr to agree on a new time.",
+  "dbuy.cancelled.nothing": "Nothing to pick up.",
 } as const;
 
 addEnglish(enDeclBuy);

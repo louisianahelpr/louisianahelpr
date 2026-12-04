@@ -924,7 +924,8 @@ describe("photo-first selling, one screen", () => {
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post");
-    expect(screen.getByText("Check it below and change anything.")).toBeInTheDocument();
+    // FTU-1250 (fix queue 12-03): the title and the summary line say it; no third "check it" line on the one screen.
+    expect(screen.queryByText("Check it below and change anything.")).toBeNull();
     // Design audit r2 #15: the count line is "2 of 12 photos" (plus the drag hint, area 06 L13), nothing about when they go up.
     expect(document.querySelector("[data-photo-count]")?.textContent).toMatch(/^2 of 12 photos(\. Hold and drag to reorder\.)?$/);
     const words = document.body.textContent ?? "";

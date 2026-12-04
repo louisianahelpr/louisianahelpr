@@ -487,6 +487,19 @@ export const enDeclSell = {
   "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
   "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it.",
   "ddv.q4.ruleDelivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
+  "dset.jumpTo": "Jump to:",
+  "ddv.stop.opensAt": "You can mark it picked up from {when}, or once the seller taps Handed over.",
+  "ddv.stop.reported": "Reported. Louisiana Helpr will look at it and decide. You're not counted as a no-show meanwhile.",
+  "ddv.stop.awayLabel": "The seller wasn't there: a photo of the door, taken at the pickup address",
+  "ddv.stop.awayQ": "Report that the seller wasn't there?",
+  "ddv.stop.reportIt": "Report it",
+  "ddv.stop.awayBody": "Your door photo goes to Louisiana Helpr, who looks at it and decides. You're not counted as a no-show meanwhile.",
+  "ddv.stop.pickLabel": "Picked up: a photo of the item, taken here",
+  "ddv.stop.pickedUp": "Picked up",
+  "ddv.stop.which": "{title}, stop {n}",
+  "ddv.stop.pickFirst": "Pick this item up first.",
+  "ddv.stop.dropLabel": "Photo at the drop-off address",
+  "ddv.stop.leftAtDoor": "Left at the door",
 } as const;
 
 addEnglish(enDeclSell);

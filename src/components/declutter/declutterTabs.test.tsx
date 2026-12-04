@@ -625,7 +625,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(await screen.findByRole("heading", { name: /^Your cart/ })).toBeInTheDocument();
     // LEAD-DECL-SEARCHBAR (2026-10-31): no "Search all sections" bar; LEAD-SEARCH-ALL-TABS (owner 2026-10-31): the
     // search is the icon by the gear on Buying too, matching Jobs (the icon and its place: sellingDash.test.tsx).
-    expect(screen.getByRole("link", { name: "Search all sections" })).toHaveAttribute("href", "/search");
+    expect(screen.getByRole("link", { name: "Search jobs and items" })).toHaveAttribute("href", "/search");
     for (const a of BEFORE_ACTIONS.buying) expect(screen.getAllByRole(a.role, { name: a.name }).length).toBeGreaterThan(0);
     const sent = screen.getByRole("region", { name: "Your offers" });
     // A seller's counter waits on the buyer: Accept / Answer with a price / Say no, here.

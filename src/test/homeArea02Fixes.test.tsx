@@ -116,7 +116,7 @@ describe("area 02 #3: /search speaks Spanish", () => {
   it("the start screen and the Save pill", async () => {
     await spanish();
     render(wrap(<><SearchStart userId={null} declutterOn signedIn={false} /><SaveSearchButton userId="u1" draft={{ section: "jobs", query: "x", category: null, minDollars: null, maxDollars: null, radiusMiles: null }} /></>));
-    expect(await screen.findByText("Busque en todas las secciones a la vez.")).toBeInTheDocument();
+    expect(await screen.findByText("Encuentre trabajos y artículos a la venta en Louisiana.")).toBeInTheDocument();
     expect(await screen.findByText("Ver por categoría")).toBeInTheDocument();
     expect(screen.getByText("Guardar esta búsqueda")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Browse by category|Save this search|Search every section/);

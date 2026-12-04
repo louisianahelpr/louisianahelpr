@@ -42,6 +42,11 @@ const HeroSection = () => {
   // Search: the words open /search (jobs and Declutter together) for a guest or a member (heroSearch.ts).
   const search = (e: React.FormEvent) => {
     e.preventDefault();
+    // FTU-0058: an empty box opened the jobs only, though it says jobs and Declutter. Nothing typed: stay and focus it.
+    if (!query.trim()) {
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     const t = heroSearchTargets(query);
     void goSignedInOr(navigate, t.signedIn, t.signedOut);
   };

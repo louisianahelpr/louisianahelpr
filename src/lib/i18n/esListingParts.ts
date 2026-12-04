@@ -191,7 +191,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ld.saved": "Valores iniciales guardados.",
   "lp.ld.savedStop1": "Valores iniciales guardados. 1 publicación ya no ofrece su entrega.",
   "lp.ld.savedStopN": "Valores iniciales guardados. {n} publicaciones ya no ofrecen su entrega.",
-  "lp.ld.intro": "Su próxima publicación empieza con estos, y puede cambiarlos en cualquier publicación. Lo que elija al publicar pasa a ser el nuevo inicio. Las publicaciones ya activas se quedan como están.",
+  "lp.ld.intro": "Se llenan solos en cada artículo nuevo. Puede cambiarlos cuando quiera. Los artículos ya publicados no cambian.",
   "lp.ld.waysHead": "Cómo los compradores pueden obtenerlo",
   "lp.ld.deliverOff": "Sus publicaciones dejan de ofrecer entrega; los pedidos ya hechos se mantienen.",
   "lp.ld.save": "Guardar",
@@ -524,4 +524,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bc.notAllowed": "Lo que no puede vender",
   "lp.sr.starting": "Opciones para empezar (cámbielas cuando quiera)",
   "lp.sr.dropsStart": "Su precio baja {pct}% cada tarde que no se vende, nunca a menos de {floor}",
+  "lp.ms.policeWhy": "Muchas estaciones de policía tienen un lugar vigilado con cámaras para encontrarse con compradores de internet.",
+  "lp.ms.addSpot": "Agregar {name}",
+  "lp.ms.addShort": "Agregar",
 };

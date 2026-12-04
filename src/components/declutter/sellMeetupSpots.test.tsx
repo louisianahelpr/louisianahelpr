@@ -69,7 +69,7 @@ describe("SellMeetupSpots", () => {
 
   it("a police spot suggestion fills the form; Save sends its point and the days and times; Cancel sits left of Save", async () => {
     wrap(<SellMeetupSpots />);
-    fireEvent.click(await screen.findByRole("button", { name: "+ Iberia Sheriff Safe Zone" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Iberia Sheriff Safe Zone" }));
     expect(screen.getByLabelText("Name")).toHaveValue("Iberia Sheriff Safe Zone");
     const cancel = screen.getByRole("button", { name: "Cancel" });
     const save = screen.getByRole("button", { name: "Save spot" });

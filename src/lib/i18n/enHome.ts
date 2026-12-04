@@ -114,6 +114,11 @@ export const enHome = {
   "home.boost.live": "Your job is boosted. It's at the top of the feed for the next {hours} hours.",
   "home.boost.cancelled": "Boost cancelled. Your job is still posted, just not boosted.",
   "home.boost.view": "View",
+  "home.near.title": "Helprs near you",
+  "home.near.sub": "Neighbors who do jobs. Tap one to see their profile and offer a job.",
+  "home.near.seeAll": "See all",
+  "home.near.neighbor": "A neighbor",
+  "home.near.activeNow": "{name}, active now",
 } as const;
 
 addEnglish(enHome);

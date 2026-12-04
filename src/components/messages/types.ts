@@ -115,6 +115,9 @@ export type Conversation = {
       `can_message_in_job` RLS check, so the client's poster-first lock
       cannot be stricter than the server's own rule. */
   viewerIsAssignedHelper?: boolean;
+  /** JOB-551: the viewer is the Helpr a direct offer is waiting on (offered, not yet hired, job still open). The
+      empty thread then says "Ask anything before you accept." instead of "Say hello." */
+  viewerIsOfferedHelper?: boolean;
   lastMessage: string;
   lastAt: string;
   unread: number;

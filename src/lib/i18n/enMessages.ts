@@ -252,6 +252,7 @@ export const enMessages = {
   // JOB-551: ask before you accept a direct offer.
   "msg.offer.askNamed": "Message {name}",
   "msg.offer.ask": "Ask a question first",
+  "msg.offer.emptyAsk": "Ask anything before you accept.",
 } as const;
 
 addEnglish(enMessages);

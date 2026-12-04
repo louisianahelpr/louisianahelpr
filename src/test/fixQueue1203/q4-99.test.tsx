@@ -13,6 +13,14 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {leak && <p id= | {false && leak && <p id=
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | aria-label={tr("cp.ot.messages")} | aria-label="Messages"
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | title={tr("cp.ht.listFailed")} | title="We couldn't load your handover chats."
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!iAmSeller && porchOpen && ( | {false && porchOpen && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {sendError && <p id= | {false && sendError && <p id=
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | i.handovers.includes("porch"));
+ | i.handovers.includes("meetup"));
+
+ *
+ * FTU-1158: once the seller adds porch pickup, the buyer gets "Go to checkout" in the chat; a refused send is said
+ * under the message box (the order chat's refusal line), not in a toast.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -26,7 +34,7 @@ import { esChatParts } from "@/lib/i18n/esChatParts";
 
 const BUYER = "00000000-0000-4000-8000-0000000000b1";
 const SELLER = "00000000-0000-4000-8000-0000000000a1";
-const state = { me: SELLER, listFails: false, talks: [] as unknown[] };
+const state = { me: SELLER, listFails: false, talks: [] as unknown[], handovers: ["meetup"] as string[], sendRefusal: null as string | null };
 const today = (h: number) => { const d = new Date(); d.setHours(h, 5, 0, 0); return d.toISOString(); };
 const yesterday = (h: number) => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(h, 5, 0, 0); return d.toISOString(); };
 
@@ -46,10 +54,10 @@ vi.mock("@/lib/declutter/handoverTalk", () => ({
       { id: "m2", talk_id: "t1", sender_id: SELLER, body: "Sí, claro.", created_at: today(9) },
     ],
   }),
-  fetchTalkItems: async () => [{ item_id: "i1", title: "Lámpara", handovers: ["meetup"], price_cents: 1500 }],
+  fetchTalkItems: async () => [{ item_id: "i1", title: "Lámpara", handovers: state.handovers, price_cents: 1500 }],
   fetchTalkItemPhoto: async () => "/photos/lamp.jpg",
   fetchMyOpenHandoverTalks: async () => { if (state.listFails) throw new Error("offline"); return state.talks; },
-  sendHandoverMessage: async () => "m3",
+  sendHandoverMessage: async () => { if (state.sendRefusal) throw new Error(state.sendRefusal); return "m3"; },
   openHandoverTalk: async () => "t1",
   addHandover: async () => undefined,
 }));
@@ -89,6 +97,8 @@ beforeEach(async () => {
   state.me = SELLER;
   state.listFails = false;
   state.talks = [];
+  state.handovers = ["meetup"];
+  state.sendRefusal = null;
   const { setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
   await act(async () => { setLang("es"); await ensureLangLoaded(); });
 });
@@ -194,5 +204,46 @@ describe("FTU-0821: the chat about getting an item, all in Spanish and built lik
       ">Message</label>", "None of the ways this", "Can the buyer pick it up", "Porch pickup added.", "Only you and the",
       "This chat isn't available", "Open chat",
     ]) expect(src, old).not.toContain(old);
+  });
+});
+
+describe("FTU-1158: the buyer can check out from the chat, and a refused send stays under the box", () => {
+  it("FTU-1158: after the seller adds porch pickup, the buyer sees Go to checkout to the Buying tab", async () => {
+    state.me = BUYER;
+    state.handovers = ["meetup", "porch"];
+    show(<HandoverTalkFromLink />);
+    const go = await screen.findByRole("link", { name: "Ir a pagar" });
+    expect(go.getAttribute("href")).toBe("/declutter?tab=buying");
+    expect(enChatParts["cp.ht.goCheckout"]).toBe("Go to checkout");
+    expect(esChatParts["cp.ht.goCheckout"]).toBe("Ir a pagar");
+  });
+
+  it("FTU-1158: no checkout button before porch pickup, and never for the seller", async () => {
+    state.me = BUYER;
+    const before = show(<HandoverTalkFromLink />);
+    await screen.findByText("Sí, claro.");
+    await screen.findByText("Sobre “Lámpara”");
+    expect(screen.queryByRole("link", { name: "Ir a pagar" })).toBeNull();
+    before.unmount();
+    state.me = SELLER;
+    state.handovers = ["porch"];
+    show(<HandoverTalkFromLink />);
+    await screen.findByText("Sobre “Lámpara”");
+    expect(screen.queryByRole("link", { name: "Ir a pagar" })).toBeNull();
+  });
+
+  it("FTU-1158: a refused send shows the server's words under the box, tied to it, with no toast", async () => {
+    const { toast } = await import("sonner");
+    state.sendRefusal = "Ese mensaje tiene un número de teléfono.";
+    show(<HandoverTalkFromLink />);
+    const box = await screen.findByPlaceholderText("Escríbale al comprador");
+    fireEvent.change(box, { target: { value: "hola" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    const line = await waitFor(() => { const el = document.querySelector<HTMLElement>("[data-handover-talk-send-error]"); expect(el).not.toBeNull(); return el!; });
+    expect(line.getAttribute("role")).toBe("alert");
+    expect(line.textContent).toBeTruthy();
+    expect(document.querySelector("[data-handover-talk-composer]")!.contains(line)).toBe(true);
+    expect(box.getAttribute("aria-describedby")).toContain(line.id);
+    expect(vi.mocked(toast.error)).not.toHaveBeenCalled();
   });
 });

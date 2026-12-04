@@ -80,4 +80,5 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ht.porchAsk": "¿Puede el comprador recogerlo en su porche? Agregue recogida en el porche y podrá pagar. Después no se puede quitar.",
   "cp.ht.porchAdd": "Agregar recogida en el porche a {title}",
   "cp.ht.porchAdded": "Recogida en el porche agregada. Le avisamos al comprador y tiene al menos un día para pagar.",
+  "cp.ht.goCheckout": "Ir a pagar",
 };

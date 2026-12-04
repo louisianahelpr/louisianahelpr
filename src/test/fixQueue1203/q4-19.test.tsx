@@ -19,6 +19,8 @@
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {direct && !isExpired && job.customer_id && ( |       {false && job.customer_id && (
  * @mutate src/lib/expiredListingInThread.ts |   if (status === "pending_approval" && typeof view?.viewerIsPoster === "boolean") { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         <SheetHero title={tr("cp.ht.title")} /> |         <SheetHero title="Agree the handover" />
+ * @mutate src/components/messages/chatView/ChatTimeline.tsx | : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : | : false ? t("msg.offer.emptyAsk") :
+ * @mutate src/pages/messages/messagesData/loadConversations.ts | && jobRes.data?.status === "open", | ,
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
@@ -74,6 +76,7 @@ vi.mock("@/lib/declutter/handoverTalk", () => ({
 
 import NotificationPreferences from "@/components/NotificationPreferences";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
+import { ChatTimeline } from "@/components/messages/chatView/ChatTimeline";
 import { OfferedActions } from "@/pages/jobs/appliedJobCard/OfferedActions";
 import { HandoverTalkFromLink } from "@/components/declutter/DeclutterHandoverTalk";
 import { hoursUntilThreadCloses, THREAD_CLOSED_NOTICE, resetServerClock } from "@/lib/messagingLockout";
@@ -182,6 +185,40 @@ describe("JOB-551 FTU-0470: ask before you accept a direct offer", () => {
     const app = { id: "app-1", job_id: "job-1", helper_id: "h1", status: "accepted", posterName: "Lexi L.", job } as unknown as AppliedApp;
     render(<MemoryRouter><OfferedActions app={app} job={job} onHelperResponse={vi.fn()} respondingHelperAppId={null} /></MemoryRouter>);
     expect(screen.queryByRole("link", { name: /^Message/ })).toBeNull();
+  });
+});
+
+describe("JOB-551: the offered Helpr's empty thread asks them to ask first", () => {
+  const convo = (over: Partial<Conversation>) => ({
+    otherUserId: "poster-1", otherUserName: "Lexi L.", jobTitle: "Rake the yard", jobId: "job-1", jobStatus: "open",
+    viewerIsPoster: false, viewerIsAssignedHelper: true, lastMessage: "", lastAt: new Date().toISOString(), unread: 0, ...over,
+  }) as Conversation;
+  const timeline = (activeConvo: Conversation) => render(
+    <MemoryRouter>
+      <ChatTimeline timeline={[]} userId="h1" activeConvo={activeConvo} lastOwnMessageId={null} hasMoreMessages={false}
+        loadingMore={false} loadOlderMessages={vi.fn()} chatLoadError={false} chatLoading={false} onRetryLoad={vi.fn()}
+        isOtherTyping={false} bottomRef={{ current: null }} retryMessage={vi.fn()} setLightboxPhoto={vi.fn()}
+        setDeleteMessageConfirm={vi.fn()} setActionMessage={vi.fn()} />
+    </MemoryRouter>,
+  );
+
+  it("JOB-551: a pending direct-offer Helpr reads Ask anything before you accept, in English and Spanish", () => {
+    timeline(convo({ viewerIsOfferedHelper: true }));
+    expect(screen.getByText("Ask anything before you accept.")).toBeTruthy();
+    expect(screen.queryByText("Say hello.")).toBeNull();
+    expect((esMessages as Record<string, string>)["msg.offer.emptyAsk"]).toBe("Pregunte lo que quiera antes de aceptar.");
+  });
+
+  it("JOB-551: a hired Helpr (no pending offer) still reads Say hello.", () => {
+    timeline(convo({ viewerIsOfferedHelper: false }));
+    expect(screen.getByText("Say hello.")).toBeTruthy();
+    expect(screen.queryByText("Ask anything before you accept.")).toBeNull();
+  });
+
+  it("JOB-551: only an open job offered to me and not yet hired counts as a pending offer, on both load paths", () => {
+    const src = blankComments(readFileSync(join(process.cwd(), "src/pages/messages/messagesData/loadConversations.ts"), "utf8"));
+    expect(src).toContain('offerTargets.get(v.jobId) === uid && jobMap.get(v.jobId)?.helper_id !== uid && jobMap.get(v.jobId)?.status === "open"');
+    expect(src).toContain('offerTargets.get(deepLinkJobId) === uid && jobRes.data?.helper_id !== uid && jobRes.data?.status === "open"');
   });
 });
 

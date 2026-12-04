@@ -22,9 +22,9 @@
  * Owner 2026-11-17 (signed-in tweaks, item 4): a quiet day (nothing needs you, nothing booked) shows "Near you" under
  * Coming up: up to 3 jobs and up to 4 items, from the same reads and rows, after the page settles.
  * @mutate src/pages/home/homeDashboard/NewMemberHome.tsx | <ForSaleNearYou userId={userId} max={4} /> | <ForSaleNearYou userId={userId} />
- * @mutate src/pages/home/HomeDashboard.tsx |             {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />} |             {nearYouDay && <NearYouBlock userId={user?.id} sell={sellOpen} />}
+ * @mutate src/pages/home/HomeDashboard.tsx |             {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} located={hasTown} />} |             {nearYouDay && <NearYouBlock userId={user?.id} sell={sellOpen} located={hasTown} />}
  * @mutate src/pages/home/HomeDashboard.tsx | const nearYouDay = !welcome && firstJob !== null && !firstJobShown; | const nearYouDay = !welcome && firstJob !== null;
- * @mutate src/pages/home/HomeDashboard.tsx |             {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : ( |             {welcome ? null : (
+ * @mutate src/pages/home/HomeDashboard.tsx |             {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} located={hasTown} /> : ( |             {welcome ? null : (
  */
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
@@ -248,7 +248,7 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
 
   it("Home swaps the new-member block in (guide, jobs near, items for sale), the items strip loaded on its own", () => {
     const home = src("src/pages/home/HomeDashboard.tsx");
-    expect(home).toContain("{welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : (");
+    expect(home).toContain("{welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} located={hasTown} /> : (");
     expect(home).toContain("{!welcome && guide(false)}");
     expect(home).toContain("withGuide={welcome}");
     const nm = src("src/pages/home/homeDashboard/NewMemberHome.tsx");
@@ -279,7 +279,7 @@ describe("Home's quiet day: Near you under Coming up (owner 11-17, item 4)", () 
   it("Home draws it on every settled day (owner polish 11-20; was quiet days only), after the page settles, from the new-member chunk", () => {
     const home = src("src/pages/home/HomeDashboard.tsx");
     expect(home).toContain("const NearYouBlock = newMemberBlock((m) => m.NearYouBlock);");
-    expect(home).toContain("{nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}");
+    expect(home).toContain("{nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} located={hasTown} />}");
     // Not for a new member (their own blocks list what is near them), once that read has answered.
     expect(home).toContain("const firstJobShown = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending;");
     expect(home).toContain("const nearYouDay = !welcome && firstJob !== null && !firstJobShown;");

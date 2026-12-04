@@ -22,6 +22,8 @@ export const enNewMember = {
   "home.ns.forSale": "For sale near you",
   "home.ns.free": "Free",
   "home.ns.seeAll": "See all",
+  // FTU-1692: a Get started step for a member with no town or ZIP on their profile.
+  "home.gs.town": "Add your town so we show what's near you.",
 } as const;
 
 addEnglish(enNewMember);

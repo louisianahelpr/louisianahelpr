@@ -95,6 +95,8 @@ export const enHome = {
   "home.c.openNear": "{n} open near you",
   "home.c.itemNear": "{n} item near you",
   "home.c.itemsNear": "{n} items near you",
+  // FTU-1692: no town on the profile yet, so the list is not ranked by distance.
+  "home.fj.inLa": "Open jobs in Louisiana",
 } as const;
 
 addEnglish(enHome);

@@ -17,6 +17,7 @@ import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
 import { getCity } from "@/lib/locationUtils";
 import { takeHomeFirstJobPrefetch } from "./homePrefetchTake";
+import { profileHasTown } from "./profileHasTown";
 import type { Profile } from "@/components/profile/profileLanding/types";
 import "@/lib/i18n/enHome";
 import { t as tr } from "@/lib/i18n/language";
@@ -120,14 +121,15 @@ export function useJobsNearYou(enabled = true) {
 }
 
 /** "Jobs near you · 12": the three nearest open jobs, each opening its job page (Apply is there), priced by JobPrice. */
-export function JobsNearYouList({ jobs, seeAll }: { jobs: NearJob[]; seeAll?: React.ReactNode }) {
+export function JobsNearYouList({ jobs, seeAll, located = false }: { jobs: NearJob[]; seeAll?: React.ReactNode; located?: boolean }) {
   const navigate = useNavigate();
   if (!Array.isArray(jobs) || jobs.length === 0) return null;
+  const heading = tr(located ? "home.fj.near" : "home.fj.inLa");
   return (
-        <section aria-label={tr("home.fj.near")} data-home-jobs-near="" className="flex flex-col gap-2">
+        <section aria-label={heading} data-home-jobs-near="" className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              {tr("home.fj.near")} · {jobs.length >= NEAR_CAP ? `${NEAR_CAP}+` : jobs.length}
+              {heading} · {jobs.length >= NEAR_CAP ? `${NEAR_CAP}+` : jobs.length}
             </h2>
             {seeAll}
           </div>
@@ -200,7 +202,7 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
         {payoutStepPaused && <PayoutSetupPausedNotice compact className="mt-2" />}
       </section>}
 
-      {!withGuide && <JobsNearYouList jobs={jobs} />}
+      {!withGuide && <JobsNearYouList jobs={jobs} located={profileHasTown(profile)} />}
 
       {alertsOff && !withGuide && (
         <section aria-label={tr("home.fj.alertsAria")} className="liquid-glass p-card flex items-center gap-3">

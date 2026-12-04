@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
 import SectionBoundary from "@/components/SectionBoundary";
 import { PAGE_COLUMN } from "@/lib/pageColumn";
+import { usePostedCountsLessHidden } from "@/components/job-card/postedHiddenCounts";
 
 /** Jobs > Posted / Working (owner, 2026-10-19; embeddedActivity.tsx). `embeddedHeader` is the section's top bar +
  *  tabs; the status boxes sit under it. The old standalone My Posts / My Jobs headers (PostsHeader / JobsHeader,
@@ -319,7 +320,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // old filter labels ("Nothing under scheduled") while the status boxes above
   // it say Upcoming / Booked / Not picked. One name per bucket: the box's.
   const activeStatusFilters = boxLabelledFilters(tab, tab === "posted" ? POSTED_STATUS_FILTERS : APPLIED_STATUS_FILTERS);
-  const activeCounts = tab === "posted" ? leanFirstCounts(postedCounts, partial) : appliedCounts; // Q2705
+  const postedShownCounts = usePostedCountsLessHidden(postedCounts, postedJobs, pendingApplicantCounts); // FTU-0247: hidden posts leave the count
+  const activeCounts = tab === "posted" ? leanFirstCounts(postedShownCounts, partial) : appliedCounts; // Q2705
 
   /* No auto-switch on open. The old My Posts / My Jobs pages opened on the
      first bucket that held anything (owner, 2026-10-08); the Jobs section

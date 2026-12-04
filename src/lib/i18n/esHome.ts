@@ -88,4 +88,5 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.c.openNear": "{n} abiertos cerca de usted",
   "home.c.itemNear": "{n} artículo cerca de usted",
   "home.c.itemsNear": "{n} artículos cerca de usted",
+  "home.fj.inLa": "Trabajos abiertos en Luisiana",
 };

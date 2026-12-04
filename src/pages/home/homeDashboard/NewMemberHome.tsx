@@ -30,7 +30,7 @@ const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));
  * reads and rows as the new-member block above (useJobsNearYou + JobsNearYouList, ForSaleNearYou), in this chunk,
  * asked only after the page has settled (HomeDashboard). An empty strip is not drawn.
  */
-export function NearYouBlock({ userId, sell }: { userId: string | undefined; sell: boolean }) {
+export function NearYouBlock({ userId, sell, located = false }: { userId: string | undefined; sell: boolean; located?: boolean }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const near = useJobsNearYou();
@@ -38,6 +38,7 @@ export function NearYouBlock({ userId, sell }: { userId: string | undefined; sel
     <div data-testid="home-near-you" className="flex flex-col gap-section">
       <JobsNearYouList
         jobs={near.data ?? []}
+        located={located}
         seeAll={
           <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
@@ -49,7 +50,7 @@ export function NearYouBlock({ userId, sell }: { userId: string | undefined; sel
   );
 }
 
-export function NewMemberHome({ userId, sell, guide }: { userId: string | undefined; sell: boolean; guide: ReactNode }) {
+export function NewMemberHome({ userId, sell, guide, located = false }: { userId: string | undefined; sell: boolean; guide: ReactNode; located?: boolean }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const near = useJobsNearYou();
@@ -58,6 +59,7 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
       {guide}
       <JobsNearYouList
         jobs={near.data ?? []}
+        located={located}
         seeAll={
           <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}

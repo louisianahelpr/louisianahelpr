@@ -36,6 +36,7 @@ import { PageTitleBar } from "@/components/header/PageTitleBar";
 import { JobProgress } from "@/components/tracker/JobProgress";
 import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
+import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard } from "./homeDashboard/PosterFirstJobCard";
 import { HelprsNearYou } from "./homeDashboard/HelprsNearYou";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
@@ -208,9 +209,11 @@ function HomeDashboardScreen() {
   // as the first-job checklist below. (Its welcome card went on 2026-11-24, owner.)
   const welcome = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && !next && !summary.todosLoading && !summary.waiting;
   const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter");
+  // FTU-1692: a town or ZIP on the profile; until then the job strips say "in Louisiana", and Get started asks for it.
+  const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} alertsOff={firstJob ? firstJob.alertsOff : null} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} alertsOff={firstJob ? firstJob.alertsOff : null} noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -292,7 +295,7 @@ function HomeDashboardScreen() {
                 to-do carries a real amount. "See all" is the ONE control for the full list. */}
             {/* Owner 11-14: a new member's Home leads with the Get started guide (its rows are the starting actions)
                 and the real jobs and items near them (NewMemberHome), not an empty "Nothing booked yet". */}
-            {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : (
+            {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} located={hasTown} /> : (
             // F083 (owner UI audit 11-09): the card is named "Needs you" here as everywhere else (it was "Next up").
             <section ref={nextUpRef} data-testid="next-up" aria-label={t(NEEDS_YOU_KEY)} className="liquid-glass p-card flex flex-col gap-1.5" style={summary.todosLoading && nextUpReserve ? { minHeight: nextUpReserve } : undefined}>
               <div className="flex items-center justify-between gap-3">
@@ -480,7 +483,7 @@ function HomeDashboardScreen() {
                 late arrival moves nothing above them. Gated on the page settling ONLY (it fires within 4 s): the parent's
                 1440 shot showed nothing here while the near-you counts (same settle) had drawn. */}
             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} /></Suspense>}
-            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}
+            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} located={hasTown} />}
 
             {/* Design audit A D2 (owner approved 11-08): "Needs you" comes first, the first-week checklist after it as one
                 progress line. Board 189: before a member's first job, the first-job checklist and jobs near them.

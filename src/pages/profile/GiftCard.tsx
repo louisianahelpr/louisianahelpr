@@ -52,13 +52,14 @@ import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
-import { AMOUNT_PRESETS, MAX_NOTE_LENGTH } from "./giftCards/constants";
+import { AMOUNT_PRESETS } from "./giftCards/constants";
 import { GIFT_OCCASIONS, DEFAULT_OCCASION } from "./giftCards/giftCardDesigns";
 import { OccasionChips } from "./giftCards/OccasionChips";
+import { GiftNoteField } from "./giftCards/GiftNoteField";
+import { DollarAffix } from "./giftCards/DollarAffix";
 import { ClaimingBanner, WhatIsThis } from "./giftCards/WhatIsThis";
 import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
@@ -399,21 +400,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   {wordInLang("gc.custom", "Or enter a custom amount")}
                 </label>
                 <div className="relative">
-                  {/* THE "$" AFFIX CHANGED TOKEN, not just alpha. It was
-                      `--bark / 0.7` = 2.96:1 against a 4.5:1 AA floor, and bark
-                      cannot clear AA below ~0.95 — i.e. keeping the hue meant
-                      making the affix a near-solid olive-green, louder than the
-                      amount typed beside it. It is now the field's own quiet
-                      ink, `--olivewood / 0.7` (4.90:1), which is what the label
-                      above the field already uses one step darker (0.8). The
-                      affix belongs to the input, not to the brand palette. */}
-                  <span
-                    aria-hidden
-                    className="absolute left-3 top-1/2 -translate-y-1/2 font-sans font-semibold text-ds-13 pointer-events-none"
-                    style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-                  >
-                    $
-                  </span>
+                  <DollarAffix />
                   <input
                     id="gift-custom-amount"
                     type="number"
@@ -462,15 +449,13 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               </div>
 
               {/* Personal note */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  {/* A real <label>, not an aria-label. The aria-label read
-                      "Personal note (optional)" while the visible text read
-                      "Personal note — optional": an accessible name that does
-                      not contain its own visible label is a WCAG 2.5.3 failure,
-                      and voice control ("click Personal note — optional")
-                      misses it. Associating the visible text is both correct
-                      and one fewer string to keep in sync. */}
+              <GiftNoteField
+                note={note}
+                setNote={setNote}
+                /* A real <label>, not an aria-label. The aria-label read "Personal note (optional)" while the visible
+                   text read "Personal note — optional": an accessible name that does not contain its own visible label
+                   is a WCAG 2.5.3 failure, and voice control ("click Personal note — optional") misses it. */
+                label={
                   <label
                     htmlFor="gift-note"
                     className="font-sans text-ds-14 font-semibold"
@@ -478,24 +463,9 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   >
                     {wordInLang("gc.note", "Personal note — optional")}
                   </label>
-                  <span
-                    className="font-sans tabular-nums text-ds-11"
-                    style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                  >
-                    {note.length}/{MAX_NOTE_LENGTH}
-                  </span>
-                </div>
-                <Textarea
-                  id="gift-note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
-                  placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
-                  rows={2}
-                  maxLength={MAX_NOTE_LENGTH}
-                  className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed"
-                />
-              </div>
-
+                }
+                placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
+              />
               {/* Submit.
 
                   No inline `background` any more. The <Button> default variant

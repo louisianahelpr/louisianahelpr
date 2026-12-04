@@ -7,7 +7,6 @@ import { useLanguage } from "@/lib/i18n/language";
 /* Board 179: each review's row is AboutYouRowCard (reviewsTab/reviewsAboutYou.tsx), which draws
    its stars with the SHARED ReviewStars from reviewCard.tsx (reviewCardOneDesign.test.tsx). */
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { Button } from "@/components/ui/button";
@@ -205,7 +204,6 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
         <EmptyState
           variant="inline"
           icon={Star}
-          illustration={<EmptyStateIllustration variant="reviews" />}
           title={wordInLang("jh.r.noneTitle", "No reviews yet")}
           // Area 04 #6 (11-18): true for a Helpr with 152 jobs done as well as for a new one.
           body={wordInLang("jh.r.noneBody", "People you work for can rate you after each job.")}

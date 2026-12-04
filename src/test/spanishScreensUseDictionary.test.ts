@@ -23,7 +23,7 @@
  * @mutate src/lib/i18n/navLabels.ts |   "/messages": "nav.messages",\n | \n
  * @mutate src/pages/home/HomeDashboard.tsx | >{t("home.caughtUp")}</p> | >You're all caught up</p>
  * @mutate src/pages/home/HomeDashboard.tsx | <GroupSection title={t("home.comingUp")}> | <GroupSection title="Coming up">
- * @mutate src/components/messages/chatView/ChatTimeline.tsx | {composerLocked ? t("msg.noneYet") : t("msg.sayHello")} | {composerLocked ? "No messages yet." : "Say hello."}
+ * @mutate src/components/messages/chatView/ChatTimeline.tsx | {composerLocked ? t("msg.noneYet") : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : t("msg.sayHello")} | {composerLocked ? "No messages yet." : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : "Say hello."}
  * @mutate src/pages/messages/useMessageSections.tsx | label={t("msg.filterAria")} | label="Filter messages"
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <dt className="font-bold text-foreground">{t("offer.youPayIfYes")}</dt> | <dt className="font-bold text-foreground">You pay if the seller says yes</dt>
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |           {t("free.takeBack")}\n |           Take back my ask\n

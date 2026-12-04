@@ -20,17 +20,17 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 261 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1289 (across 376 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Toast messages | **call site** | 1294 (across 378 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 59 |
 | Multi-step flows — probable | flow | 38 |
-| Back/next navigation only | flow | 74 |
-| Forms (submittable) | form | 149 |
-| Admin components (components/admin + pages/admin/Admin*) | **file** | 195 |
+| Back/next navigation only | flow | 73 |
+| Forms (submittable) | form | 148 |
+| Admin components (components/admin + pages/admin/Admin*) | **file** | 196 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **926** |
-| **Copy surfaces** (strings a person may read) | mixed | **1349** |
-| **Total auditable surface** | mixed | **2275** |
+| **Navigable surfaces** (places a person can stand) | mixed | **925** |
+| **Copy surfaces** (strings a person may read) | mixed | **1354** |
+| **Total auditable surface** | mixed | **2279** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -71,7 +71,7 @@ they differ, the reason is understood:
 | Redirect-only routes | 5 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 261 | 130 | agree within method (script counts every menu instance) |
-| Forms | 149 | ~38 | agree |
+| Forms | 148 | ~38 | agree |
 | Confirmed multi-step flows | 59 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
@@ -626,7 +626,6 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/components/profile/SupportInline.tsx` | nav-handler |
 | `src/components/profile/WarningsTab.tsx` | nav-handler |
 | `src/components/ProfileRouteSkeleton.tsx` | nav-handler |
-| `src/components/rentals/RentalsHomeView.tsx` | nav-handler |
 | `src/components/sections/AppTopBar.tsx` | nav-handler |
 | `src/components/sections/SectionListBack.tsx` | nav-handler |
 | `src/components/series/JobSeriesCardControls.tsx` | nav-handler |
@@ -811,7 +810,6 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/pages/posts/EditJobDialog.tsx` (dialog/mutation)
 - [ ] `src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx` (dialog/mutation)
 - [ ] `src/pages/profile/AutoTip.tsx` (dialog/mutation)
-- [ ] `src/pages/profile/GiftCard.tsx` (dialog/mutation)
 - [ ] `src/pages/profile/InstantBookTab.tsx` (form tag)
 - [ ] `src/pages/profile/petProfiles/PetForm.tsx` (dialog/mutation)
 - [ ] `src/pages/profile/petProfiles/petProfilesHelpers.ts` (form tag)

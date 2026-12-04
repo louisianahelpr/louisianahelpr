@@ -2,7 +2,7 @@
  * Q5-152 (Fix queue 1203, emails): the email-change waiting line can send again, and four emails say what they mean.
  *
  * @mutate src/components/profile/EmailChangeWaiting.tsx |     const { error } = await supabase.auth.updateUser({ email: waitingFor }, { emailRedirectTo: getPublicSiteUrl() }); |     const error = null;
- * @mutate src/components/profile/EmailChangeWaiting.tsx |         disabled={sending || resting} |         disabled={sending}
+ * @mutate src/components/profile/EmailChangeWaiting.tsx |         disabled={sending \|\| resting} |         disabled={sending}
  * @mutate supabase/functions/engagement-automations/index.ts |             dashboardUrl: `${getAppUrl()}/jobs`, |             dashboardUrl: `${getAppUrl()}/home`,
  */
 import { readFileSync } from "node:fs";

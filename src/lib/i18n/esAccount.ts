@@ -350,6 +350,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.pets.whoSees": "Solo el Helpr que contrate para un trabajo con esta mascota ve estos datos. Los solicitantes y el público nunca los ven.",
   "acct.pets.emptyBody": "Agregue su mascota una vez. Elíjala cuando publique un trabajo de cuidado de mascotas. Solo el Helpr que contrate ve sus notas del veterinario y de cuidado.",
   "sect.err.aloneBody": "Toque Intentar de nuevo para cargarlo otra vez.",
+  "sect.err.restStillWorks": "El resto de la página sigue funcionando.",
   "str.card.syncFailed": "No se pudo sincronizar",
   "str.card.fixLink": "Corregir enlace",
   "str.card.offBody": "Este calendario no crea trabajos de limpieza. Active “Preparar un trabajo de limpieza” en Editar.",
@@ -375,4 +376,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.resendFailed": "No pudimos enviar el correo",
   "gc.resendFailedBody": "No pudimos enviarlo ahora. Inténtelo de nuevo.",
   "sec.sendAgain": "Enviar de nuevo",
+  "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
+  "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
 };

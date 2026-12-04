@@ -316,7 +316,8 @@ describe("photo-first selling, one screen", () => {
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     // Owner 2026-10-30 (via the lead): drops are ON by default, with the lowest price at half the asking price.
     // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: true, drops: false, dropPct: 5,
-    await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $20"));
+    // FTU-1778: no saved row here, so the drops read as a starting choice, spelled out.
+    await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $20"));
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() =>

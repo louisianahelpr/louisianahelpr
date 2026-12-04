@@ -447,7 +447,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Night audit sold states #3 (door-card-375.png): past the booked time the seller still had "Move the pickup", the
   // door tips told the seller to "Pick a daytime slot" (the buyer's step), and a porch card said "Put it out <day>" twice.
-  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |         Date.now() >= new Date(booked).getTime() ? null : <FoldedTimePicker |         <FoldedTimePicker
+  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? ( |       ) : booked && order.side === "seller" && false ? (
   // @mutate src/components/declutter/DeclutterOrderBits.tsx | {side === "buyer" && <li>{t("dbk.daytime")}</li>} | <li>{t("dbk.daytime")}</li>
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p> | data-porch-not-yet="">{t("dho.outAllDay")}</p>
   it("sold states #3: no Move once the seller's time has started, seller door tips are the seller's, the porch day is said once", async () => {
@@ -1049,7 +1049,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | false\n            ? <PorchDayPanel
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them("Not out yet. We'll tell you when it's on the porch. Don't go before then."); |       return them("Booked. Pick it up on your day.");
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you("Pick it up today") | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {order.side === "seller" && !booking.pickup_day && ( |       {order.side === "seller" && (
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "seller" && !booking.pickup_day && <PorchOutTime | {order.side === "seller" && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
     const today = new Date();
@@ -1396,13 +1396,15 @@ describe("#2: the buyer books from the seller's pickup times", () => {
     expect(screen.queryByRole("button", { name: "Book" })).toBeNull();
   });
 
-  it("the seller's one move keeps the folded free picker (the server checks only the deadline for the seller)", async () => {
+  // DEC-182 (deep audit 12-03, small call S6): the seller's one move opens their OWN times as chips, with the buyer's
+  // deadline, never the free date-and-time box (any hour, no deadline shown). Proof: src/test/fixQueue1203/q4-29-booking.test.tsx.
+  it("the seller's one move is folded too and opens the seller's own times with the buyer's deadline (DEC-182)", async () => {
     state.windows = { windows, latestPickupAt: new Date(Date.now() + 7 * 86_400_000).toISOString() };
     state.bookings = [slot(-120)];
     show([line({ my_side: "seller" })]);
     fireEvent.click(await screen.findByRole("button", { name: "Move the pickup" }));
-    expect(await screen.findByLabelText("Move it (you can do this once)")).toBeInTheDocument();
-    expect(screen.queryByTestId("declutter-slot-picker")).toBeNull();
+    const picker = await screen.findByTestId("declutter-slot-picker");
+    expect(picker.textContent).toMatch(/Your pickup times: .* · before /);
   });
 
   it("the buyer's one move is folded too (#32) and opens the seller's times (#2)", async () => {

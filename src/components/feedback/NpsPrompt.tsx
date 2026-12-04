@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -20,6 +20,7 @@ import {
   type NpsRole,
 } from "@/lib/nps";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /**
  * NpsPrompt — bottom-sheet Net Promoter Score survey.
@@ -59,14 +60,12 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // NOT once on mount, despite what this used to say: the deps include
-  // `onClose`, and the sole caller passes a fresh inline arrow every render
-  // (CompletionPrompts.tsx), which is not memoized. So every re-render while
-  // this sheet is open re-runs checkNpsEligibility AND re-fires the
-  // nps_prompt_shown event, inflating the survey's denominator. Memoizing
-  // the caller's onClose is the fix; not made in this comment-only pass. If the user qualifies, the
-  // sheet opens; otherwise we silently call onClose so the parent can
-  // move on without a flash of an empty prompt.
+  // Runs once per mount (keyed on userId only). onClose is read through a ref, so a parent that passes a new
+  // inline onClose on every render (ActivityDialogs does) does not re-run checkNpsEligibility or re-fire
+  // nps_prompt_shown (FTU-0094). If the user qualifies, the sheet opens; otherwise we silently call onClose so
+  // the parent can move on without a flash of an empty prompt.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -83,20 +82,20 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           track("nps_prompt_shown", { role: result.role, jobs_completed: result.jobsCompleted });
         } else {
           setState({ stage: "hidden", reason: result.reason });
-          onClose?.();
+          onCloseRef.current?.();
         }
       } catch {
         // Treat any unexpected failure as "not eligible" — analytics surveys
         // must never block a job-completion flow.
         if (cancelled) return;
         setState({ stage: "hidden", reason: "error" });
-        onClose?.();
+        onCloseRef.current?.();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [userId, onClose]);
+  }, [userId]);
 
   const dismiss = (reason: "maybe-later" | "overlay") => {
     setNpsLocalCooldown();
@@ -152,7 +151,8 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           so it read as a different material from every dialog and every other
           sheet. */}
       <SheetContent side="bottom">
-        <SheetHero title="How are we doing?" />
+        {/* FTU-0094: the anchors ("Not likely" / "Very likely") answer this question, so the title asks it. */}
+        <SheetHero title={wl("nps.title", "How likely are you to recommend Louisiana Helpr to a friend?")} />
 
         <div className="mt-5 space-y-4">
           {/* 0..10 row. On narrow viewports the row stays one line because
@@ -162,7 +162,7 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
           <div
             className="flex w-full gap-1"
             role="radiogroup"
-            aria-label="Rate your experience, 1 to 5"
+            aria-label={wl("nps.scaleAria", "1 is not likely, 5 is very likely")}
           >
             {/* 1-5, not the NPS standard 0-10 (owner, 2026-09-02). Eleven targets
                 on a phone row were 30px each; five are wide enough to hit, and a

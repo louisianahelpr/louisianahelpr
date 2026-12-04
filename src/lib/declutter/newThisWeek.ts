@@ -17,7 +17,7 @@
 const NEW_THIS_WEEK_DAYS = 7;
 export const NEW_THIS_WEEK_MAX = 10;
 export const NEW_THIS_WEEK_MIN = 3;
-export const NEW_THIS_WEEK_GRID_MIN = 6;
+const NEW_THIS_WEEK_GRID_MIN = 6;
 
 export interface NewThisWeekCandidate {
   id: string;

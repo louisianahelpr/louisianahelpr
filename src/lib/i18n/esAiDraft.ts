@@ -11,10 +11,11 @@ export const esAiDraft: Record<keyof typeof enAiDraft, string> = {
   "aid.done": "Escribimos su publicación. Revísela antes de publicar",
   "aid.photoTip": "Una foto más ayudaría:",
   "aid.price": "Precio sugerido: ${amount}",
-  "aid.flagged": "Puede que este artículo no esté permitido, así que alguien de Louisiana Helpr lo revisará antes de que se publique.",
+  "aid.flagged": "Puede que este artículo no esté permitido. Aún puede publicarlo. Sale ahora y, si nuestra revisión automática lo marca, lo quitamos y alguien de Louisiana Helpr lo revisa.",
   "aid.hintOne": "Revísela abajo y cambie lo que quiera.",
   "aid.hintSteps": "Revísela y cambie lo que quiera en los siguientes pasos.",
   "aid.again": "Escribirla de nuevo",
   "aid.idle": "Podemos escribir el nombre, los detalles, la categoría, el tamaño y el estado a partir de sus fotos.",
   "aid.write": "Escribir mi publicación",
+  "aid.notAllowed": "Lo que no puede vender",
 };

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/OrderCardHead.tsx |     default: return t("ho.title.pickup_home"); |     default: return t("dbuy.how.home");
  * @mutate src/components/declutter/OrderCardHead.tsx | ${order.status === "refunded" ? "text-muted-foreground line-through" : | ${false ? "text-muted-foreground line-through" :
  * @mutate src/components/declutter/CancelledOrderNote.tsx | data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>; | data-cancelled-order="">This order was cancelled and refunded to your card, so there's nothing to pick up.</p>;
- * @mutate src/components/declutter/ListedWhatNext.tsx |       secondary={{ label: t("decl.lwn.sellAnother"), onClick: () => navigate("/declutter/sell") }} |
+ * @mutate src/components/declutter/ListedWhatNext.tsx |       secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined} |       secondary={undefined} |
  * @mutate src/components/declutter/SellAiDraft.tsx | {!oneScreen && <p className="text-ds-13 | {true && <p className="text-ds-13
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |     if (isNativePlatform) { |     if (false) {
  * @mutate src/components/sections/ExploreSearchEntry.tsx |   const label = t("srch.fieldJI"); |   const label = "Search all sections";
@@ -133,8 +133,9 @@ describe("Q5-141 Declutter", () => {
     expect(screen.queryByText(/refunded/)).toBeNull();
   });
 
-  it("FTU-1257: the 'listing is live' sheet offers Sell another", () => {
-    expect(code("src/components/declutter/ListedWhatNext.tsx")).toContain('secondary={{ label: t("decl.lwn.sellAnother"), onClick: () => navigate("/declutter/sell") }}');
+  it("FTU-1257: the 'listing is live' sheet offers a way back into Sell (FTU-0851's List another item)", () => {
+    expect(code("src/components/declutter/ListedWhatNext.tsx")).toContain('secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined}');
+    expect(en["decl.lwn.another"]).toBe("List another item");
     expect(en["decl.lwn.sellAnother"]).toBe("Sell another");
     expect(es["decl.lwn.sellAnother"]).toBe("Vender otro");
   });

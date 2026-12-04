@@ -8,7 +8,7 @@
  * are the grid's own card (same render: heart, photo tag, price), at the grid's column width.
  *
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !freshIds.has(r.item.id)); |   const gridRows = rows;
- * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| fresh.length >= others ? [] : fresh; |   return fresh.length >= others ? [] : fresh;
+ * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh; |   return others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |             {card(it, n)} |             <a data-item-card="" href={`/declutter/item/${it.id}`}>{it.title}</a>
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| items.isError ? undefined : rows.length, |         count: listLoading \|\| preview \|\| items.isError ? undefined : gridRows.length,

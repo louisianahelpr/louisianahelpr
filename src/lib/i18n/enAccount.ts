@@ -373,6 +373,7 @@ export const enAccount = {
   "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
   "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
   "sect.err.aloneBody": "Tap Try again to load it again.",
+  "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
   "str.card.syncFailed": "Sync failed",
   "str.card.fixLink": "Fix link",
   "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",
@@ -398,6 +399,9 @@ export const enAccount = {
   "gc.resendFailed": "Couldn't send the email",
   "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
   "sec.sendAgain": "Send again",
+  "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
+  // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
+  "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
 } as const;
 
 addEnglish(enAccount);

@@ -63,7 +63,7 @@ async function checkPicker(page: Page, width: number) {
   for (const label of ["Mon", "Wed", "Fri"]) await dayGroup.getByRole("button", { name: label }).click();
   await expect(page.getByText("0 visits")).toHaveCount(0);
   // No start date yet: the hint names the field. A date already chosen: a real count.
-  await expect(page.getByText(/Start date.*just below|^[1-9]\d* visits?$/i).first()).toBeVisible();
+  await expect(page.getByText(/start date at the top of this step|^[1-9]\d* visits?$/i).first()).toBeVisible();
 
   let chosen: string[] = [];
   await expect

@@ -102,7 +102,7 @@ export const adminNavGroups: { title: string; items: AdminNavItem[] }[] = [
       // escalates it here for a person to decide. It shipped with no screen at
       // all, so the escalation existed only as an admin_alert notification and
       // a Slack line — an alert that scrolls away, about held money.
-      { id: "stalled", label: "Stuck Jobs", icon: AlarmClock },
+      { id: "stalled", label: "Stuck jobs", icon: AlarmClock },
       // Design audit area 10 #2 (11-18): the Declutter problems queue, claims due, meetup spots, partners and
       // funnel, moved out of the bottom of Settings. Its badge is open problems plus claims due.
       { id: "declutter", label: "Declutter", icon: Package },

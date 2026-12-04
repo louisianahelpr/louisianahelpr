@@ -191,7 +191,7 @@ const AdminCredentialQueue = () => {
       {/* `space-y-4` was one of the six off-shell spacings this view set; the
           lead sentence describing the queue becomes its card subtitle. */}
       <AdminCard
-        title="Pending Credentials"
+        title="Pending credentials"
         subtitle="Approving turns the credential badge live on the user's profile."
       >
       {isInitialLoading ? (

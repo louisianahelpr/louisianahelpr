@@ -17,7 +17,7 @@
  * @mutate src/components/messages/MessageBubble.tsx |             {!hideTime ? ( |             {true ? (
  * @mutate src/components/messages/chatView/ChatTimeline.tsx | export const TIME_GROUP_MS = 10 * 60 * 1000; | export const TIME_GROUP_MS = 0;
  * @mutate supabase/functions/_shared/email-templates/email-changed.tsx |         Questions? Write to us at <SupportAddress />.\n      </TransactionalFooter>\n    }\n  >\n    <Heading className="e-h1" style={h1}>\n      {SELF_CHANGE_HEADING} |         Questions? Contact us at <SupportAddress />.\n      </TransactionalFooter>\n    }\n  >\n    <Heading className="e-h1" style={h1}>\n      {SELF_CHANGE_HEADING}
- * @mutate supabase/functions/_shared/email-templates/drip.tsx |       Questions? Write to us at admin@louisianahelpr.com.\n |       Questions? admin@louisianahelpr.com.\n
+ * @mutate supabase/functions/_shared/email-templates/drip.tsx | widthPx={240} />\n    <Text className="e-text" style={textStyle}>\n      Questions? Write to us at admin@louisianahelpr.com. - Louisiana Helpr\n | widthPx={240} />\n    <Text className="e-text" style={textStyle}>\n      Questions? admin@louisianahelpr.com. - Louisiana Helpr\n
  * @mutate supabase/functions/_shared/email-templates/confirmReminder.tsx | create an account on Louisiana Helpr | create an account on Helpr
  */
 import { readFileSync } from "node:fs";

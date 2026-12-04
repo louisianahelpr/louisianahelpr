@@ -486,7 +486,7 @@ const AdminJobs = () => {
           EmptyState stays painted — with no outer card it IS the card. */}
       <AdminCard
         surface="none"
-        title={filter === "active" ? "Active Jobs" : filter === "flagged" ? "Flagged Jobs" : filter === "resolved" ? "Resolved Flags" : filter === "ghost" ? "Ghost Jobs — open with no escrow" : "All Jobs"}
+        title={filter === "active" ? "Active jobs" : filter === "flagged" ? "Flagged jobs" : filter === "resolved" ? "Resolved flags" : filter === "ghost" ? "Ghost jobs: open with no escrow" : "All jobs"}
         subtitle={
           filteredJobs.length === 0
             ? undefined

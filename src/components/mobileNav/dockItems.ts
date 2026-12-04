@@ -6,11 +6,11 @@ export type DockItem = { path: string; icon: LucideIcon; label: string; badgeKey
 /**
  * The PHONE bottom bar (owner 11-14, replacing F146's Messages and You: "Messages and You are already at the top, so
  * replace those with Shops and Homes and just have those 2 listed as coming soon"): Home, Jobs, Declutter, Shops,
- * Homes. Messages is the top row's chat button and You its photo (AppTopBar). Shops and Homes wear a "Soon" tag while
- * not open to everyone (MobileNav reads useSectionTabs; never in the store app, hideUnopenedInApp) and open their own
- * coming-soon screens (ShopsGate, RentalsGate) for anyone they are closed to. Each section tab carries its share of
- * the to-do count, as on the desktop rail. `comingSoon` marks the two tabs that may wear the tag (never Declutter, which
- * is open to everyone and would flash "Soon" while its switch loads). Guard: src/test/navSoonAndTopMessages.test.tsx.
+ * Homes. Messages is the top row's chat button and You its photo (AppTopBar). Owner 11-16/11-17: Shops and Homes are
+ * not listed for anyone until they launch (MobileNav keeps only useSectionTabs' `listed` tabs), so the dock shows Home,
+ * Jobs and Declutter today. Each section tab carries its share of the to-do count, as on the desktop rail.
+ * `comingSoon` once marked the two tabs that wore a "Soon" tag; a listed tab is launched, so the tag cannot show
+ * (FTU-0902; unreachable, see FTU-0179). Guard: src/test/navSoonAndTopMessages.test.tsx.
  */
 export function phoneDockItems(): DockItem[] {
   const dashboard = leftItems[0];

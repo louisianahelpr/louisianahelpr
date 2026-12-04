@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useBannerContribution, useSetBannerContribution } from "@/lib/offlineBannerLayout";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { formatTimestamp } from "@/lib/format";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { getLang, useLanguage } from "@/lib/i18n/language";
@@ -33,7 +33,8 @@ export default function StrikeBanner() {
   const offlineOffset = useBannerContribution("offline");
   const setContribution = useSetBannerContribution("strike");
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const pathNow = typeof window !== "undefined" ? window.location.pathname : "";
+  // FTU-0187: the router's path, so a client-side move between /login, /account-banned and app pages re-runs this.
+  const { pathname: pathNow } = useLocation();
   useLanguage(); // walk 12-1 #63: re-render when the Spanish dictionary arrives
   const onAuthPage = NO_BANNER_PATHS.includes(pathNow) || pathNow.startsWith("/forgot-password") || pathNow.startsWith("/reset-password");
   const visible = !!status && !onAuthPage && (
@@ -53,8 +54,7 @@ export default function StrikeBanner() {
 
   if (!status) return null;
 
-  const path = typeof window !== "undefined" ? window.location.pathname : "";
-  if (NO_BANNER_PATHS.includes(path) || path.startsWith("/forgot-password") || path.startsWith("/reset-password")) return null;
+  if (onAuthPage) return null;
 
   if (status.ban_status === "temp_banned" && status.auto_suspended_until) {
     const until = new Date(status.auto_suspended_until);

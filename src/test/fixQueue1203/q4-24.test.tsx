@@ -88,7 +88,7 @@ describe("Q4-24", () => {
     spy.mockRestore();
     expect(screen.getByText("Couldn't load Money.")).toBeTruthy();
     expect(screen.queryByText(/rest of the page/)).toBeNull();
-    expect(screen.getByText("Tap Try again to load it again.")).toBeTruthy();
+    expect(screen.getByText("Try again to load it.")).toBeTruthy();
     const profile = read("src/pages/profile/Profile.tsx");
     expect(profile).toContain("<SectionBoundary key={tab} label={profileTabTitle(tab, currentSearch())} alone>");
     expect(profile).not.toContain('tab.replace(/_/g, " ")');

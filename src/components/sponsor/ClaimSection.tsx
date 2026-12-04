@@ -5,9 +5,9 @@
  * messages with the SAME validator the server runs
  * (supabase/functions/_shared/sponsorSignup.ts); the server decides.
  */
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { sponsorPage as C } from "@/content/sponsorPage";
-import { daysLabel } from "@/lib/sponsor/dates";
+import { dayStartUtc, daysLabel } from "@/lib/sponsor/dates";
 import type { SponsorPublicState, SponsorSignupPayload, SponsorSubmitResult } from "@/lib/sponsor/types";
 import { checkLogo, closedGiveawayDays, giveawaysOver, validateSponsorSignup } from "../../../supabase/functions/_shared/sponsorSignup";
 import { Icon, StarRule } from "./Decor";
@@ -58,6 +58,20 @@ export function errorMessage(code: string | undefined): string | null {
     case "tooLong": return "That's a bit long. Please shorten it.";
     default: return E.generic;
   }
+}
+
+/**
+ * FTU-1094 (audit 12-3): the picked days that fall in the next 3 days (Louisiana calendar days), so the page can say
+ * a digital gift card or local pickup works best when a shipped prize may not arrive in time. Exported for its test.
+ */
+export function soonPickedDays(days: readonly number[], nowMs: number, within = 3): number[] {
+  const today = Math.floor((nowMs - dayStartUtc(C.event.firstDay)) / 86_400_000) + C.event.firstDay;
+  return days.filter((d) => d >= today && d - today <= within);
+}
+
+/** The "no longer open" banner for the closed days, singular or plural by how many (FTU-1474). Exported for its test. */
+export function closedMessage(days: readonly number[]): string {
+  return (days.length > 1 ? E.closedMany : E.closed).replace("{days}", daysLabel(days));
 }
 
 /** "3 brands joined" / "Full" for one calendar tile. Exported for its test. */
@@ -148,6 +162,13 @@ export function ClaimSection({
     return s;
   }, [state, extraFull]);
 
+  // FTU-1474 (audit 12-3): redraw every minute, so a page left open past 7 PM shows the day that just went up as Done.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   // audit 12-1 #12: a day whose post is up is closed (sponsor-25days refuses it too). FTU-1474 (audit 12-3): read on
   // every render, and again on a tap, so a page left open past 7 PM stops offering the day that just went up.
   const nowMs = Date.now();
@@ -206,7 +227,7 @@ export function ClaimSection({
       } else if (res.kind === "closed") {
         // FTU-1474 (audit 12-3): the day's post went up while the form was open; say so, not "just filled up".
         setForm((f) => ({ ...f, days: f.days.filter((d) => !res.closedDays.includes(d)) }));
-        setBanner(E.closed.replace("{days}", daysLabel(res.closedDays)));
+        setBanner(closedMessage(res.closedDays));
       } else if (res.kind === "rateLimited") {
         setBanner(E.rateLimited);
       } else if (res.kind === "invalid") {
@@ -318,6 +339,7 @@ export function ClaimSection({
           </label>
           {err("days") ? <p className="lh25-error lh25-center" id="lh25-days-error" role="alert">{err("days")}</p> : null}
           {form.days.length > 0 ? <p className="lh25-picked lh25-center">Picked: {daysLabel(form.days)}</p> : null}
+          {soonPickedDays(form.days, nowMs).length > 0 ? <p className="lh25-hint lh25-center" data-testid="claim-soon-hint">{C.claim.soonHint}</p> : null}
         </>
       )}
 

@@ -8,14 +8,18 @@
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {share && <GiftGuideShare | {<GiftGuideShare
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <aside | {(\n      <aside
  * @mutate supabase/functions/sponsor-25days/index.ts | return json({ error: 'day_closed', closed_days: closed }, 409) | return json({ error: 'full', full_days: closed }, 409)
+ * @mutate src/components/sponsor/ClaimSection.tsx |     const id = setInterval(() => setTick((t) => t + 1), 60_000); |     const id = 0;
+ * @mutate src/components/sponsor/ClaimSection.tsx |   return (days.length > 1 ? E.closedMany : E.closed) |   return (false ? E.closedMany : E.closed)
+ * @mutate src/components/sponsor/ClaimSection.tsx | {soonPickedDays(form.days, nowMs).length > 0 ? | {false ?
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |     while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++; |     while (false) day++;
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { countdown } from "@/lib/sponsor/dates";
 import { closedGiveawayDays, giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
@@ -30,6 +34,8 @@ import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
 import type { SponsorBackend } from "@/lib/sponsor/api";
+import type { SponsorPublicState } from "@/lib/sponsor/types";
+import { ClaimSection, closedMessage, soonPickedDays } from "@/components/sponsor/ClaimSection";
 
 // The /25days on/off check never answers in these tests (pending for good), unless a test says otherwise.
 const stateGate = vi.hoisted(() => ({ resolve: null as null | ((v: unknown) => void) }));
@@ -50,7 +56,9 @@ import SponsorPage from "@/pages/sponsor/SponsorPage";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../../..", p), "utf8"));
 /** Louisiana time in December (CST, UTC-6) as UTC ms. */
-const la = (day: number, hour: number, minute = 0) => Date.UTC(2026, 11, day, hour + 6, minute);
+const la = (day: number, hour: number, minute = 0, second = 0) => Date.UTC(2026, 11, day, hour + 6, minute, second);
+const ST: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
+const tile = (d: number) => screen.getByRole("button", { name: new RegExp(`^December ${d},`) }) as HTMLButtonElement;
 
 describe("Q4-110 / Q4-39: the 25 Days clock", () => {
   it("FTU-1090, FTU-1471: the live day turns over at 7 PM Louisiana time, and the giveaway is over at 7 PM on Dec 25", () => {
@@ -91,9 +99,54 @@ describe("Q4-110 / Q4-39: the 25 Days clock", () => {
     const claim = blankComments(read("src/components/sponsor/ClaimSection.tsx"));
     const branch = claim.indexOf('res.kind === "closed"');
     expect(branch).toBeGreaterThan(0);
-    expect(claim.slice(branch, branch + 500)).toContain('E.closed.replace("{days}", daysLabel(res.closedDays))');
+    expect(claim.slice(branch, branch + 500)).toContain("setBanner(closedMessage(res.closedDays));");
     expect(C.claim.errors.closed).toBe("Sorry, {days} is no longer open. That day's post is already up. Pick another day?");
     expect(C.claim.errors.closed).not.toMatch(/filled up|\u2014/);
+  });
+
+  it("FTU-1474: the closed banner reads right for one day and for two or more", () => {
+    expect(closedMessage([4])).toBe("Sorry, December 4 is no longer open. That day's post is already up. Pick another day?");
+    expect(closedMessage([4, 3])).toBe("Sorry, December 3 and 4 are no longer open. Their posts are already up. Pick another day?");
+    expect(closedMessage([3, 4, 5])).not.toMatch(/ is no longer|That day's/);
+    expect(C.claim.errors.closedMany).not.toMatch(/\u2014/);
+  });
+
+  it("FTU-1474: the sign-up ask no longer says any day still to come is open, and points at the any-day box", () => {
+    expect(C.claim.deadline).toBe("Late sponsors are always welcome. Pick a day still open, or tick 'Any day is fine' and we'll fit you in.");
+    expect(C.claim.deadline).not.toContain("any day still to come");
+    expect(C.claim.deadline).toContain(`'${C.claim.anyDay}'`);
+  });
+
+  it("FTU-1474: a page left open past 7 PM redraws tomorrow's tile as Done within a minute, with no other render", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(la(3, 18, 59, 30));
+    onTestFinished(() => { vi.useRealTimers(); });
+    render(<ClaimSection state={ST} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
+    expect(tile(4).disabled).toBe(false);
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(tile(4).disabled).toBe(true);
+    expect(tile(4).getAttribute("aria-label")).toBe(`December 4, ${C.claim.done}`);
+    expect(tile(5).disabled).toBe(false);
+  });
+
+  it("FTU-1094: a picked day in the next 3 days shows the gift card or pickup advice under the calendar; later days don't", () => {
+    // Dec 4, 10 AM in Louisiana: Dec 5, 6 and 7 are the next 3 days.
+    const now = la(4, 10);
+    expect(soonPickedDays([5, 6, 7, 8, 20], now)).toEqual([5, 6, 7]);
+    expect(soonPickedDays([8], la(4, 23, 59))).toEqual([]);
+    expect(soonPickedDays([1, 2], Date.UTC(2026, 10, 28, 16))).toEqual([1]); // Nov 28, 10 AM: Dec 1 is 3 days out, Dec 2 is 4
+    expect(C.claim.soonHint).toBe("Picking a day in the next 3 days? A digital gift card or local pickup works best.");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    onTestFinished(() => { vi.useRealTimers(); });
+    render(<ClaimSection state={ST} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
+    expect(screen.queryByTestId("claim-soon-hint")).toBeNull();
+    fireEvent.click(tile(12));
+    expect(screen.queryByTestId("claim-soon-hint")).toBeNull();
+    fireEvent.click(tile(6));
+    expect(screen.getByTestId("claim-soon-hint").textContent).toBe(C.claim.soonHint);
+    fireEvent.click(tile(6));
+    expect(screen.queryByTestId("claim-soon-hint")).toBeNull();
   });
 });
 
@@ -182,9 +235,18 @@ describe("Q4-39: gift guides", () => {
     expect(giftGuidesEs.giveaways.notFacebook).toMatch(/Facebook/);
     for (const s of [G.giveaways.body, G.giveaways.cta, G.giveaways.notFacebook]) expect(s).not.toMatch(/—|!/);
     expect(giveawayDayLine("2026-12-26")).toBeNull();
+    // Q4-39 review: with the clock the card's day turns over at 7 PM like /25days, and it's gone after the Dec 25 close.
+    expect(giveawayDayLine("2026-12-03", la(3, 18, 59))).toBe(G.giveaways.dayOf(3));
+    expect(giveawayDayLine("2026-12-03", la(3, 19, 0))).toBe(G.giveaways.dayOf(4));
+    expect(giveawayDayLine("2026-12-03", la(3, 19, 0))).toBe(G.giveaways.dayOf(countdown(la(3, 19, 0)).liveDay!));
+    expect(giveawayDayLine("2026-12-01", la(1, 19, 30))).toBe(G.giveaways.dayOf(1));
+    expect(giveawayDayLine("2026-11-30", la(1, 0) - 3_600_000)).toBe(G.giveaways.startsTomorrow);
+    expect(giveawayDayLine("2026-12-25", la(25, 18, 59))).toBe(G.giveaways.dayOf(25));
+    expect(giveawayDayLine("2026-12-25", la(25, 19, 0))).toBeNull();
     const landing = read("src/pages/info/giftGuides/GiftGuideLanding.tsx");
     expect(landing).toMatch(/\{giveawayDay && \(\s*<aside className="gg-helpr" aria-label=\{G\.giveaways\.title\}/);
     expect(landing).toContain("{G.giveaways.notFacebook}");
+    expect(landing).toContain("giveawayDayLine(today, Date.now())");
   });
 
   it("FTU-1016: the finder's results mount the Save for someone picker, so their hearts open the same sheet", () => {

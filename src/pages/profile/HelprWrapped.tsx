@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useQuery } from "@tanstack/react-query";
-import { Gift, Loader2, Share2 } from "lucide-react";
+import { BarChart3, Loader2, Share2 } from "lucide-react";
 import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
@@ -474,7 +474,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
         >
           {/* Header band */}
           <div className="px-6 pt-8 pb-4 text-center">
-            <Gift className="w-10 h-10 mx-auto mb-3" style={{ color: "hsl(var(--bark))" }} />
+            {/* Fix queue 1203 V-435: a small bar chart, not the gift box the Holiday gift guides use. */}
+            <BarChart3 className="w-10 h-10 mx-auto mb-3" style={{ color: "hsl(var(--bark))" }} />
             {/* The ProfileTabHeader above already names the year — it
                 renders the page's <h1> ("Your {SEASON.title}"). This card used
                 to repeat it ("Your {YEAR} on Helpr."), so two headings restated
@@ -517,7 +518,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                 <p className="text-ds-15 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
                   No activity yet in {YEAR}
                 </p>
-                <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                {/* Fix queue 1203 V-436: the one instruction here, at a readable size and full-contrast muted ink. */}
+                <p data-wrapped-empty-help="" className="text-ds-14 font-sans text-muted-foreground">
                   Post a job or help a neighbor to start building your story.
                 </p>
                 {/* Fix queue 1203 V-434: a grayed preview of what this card will count, so an empty year still has shape.

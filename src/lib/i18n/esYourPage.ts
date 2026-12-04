@@ -68,4 +68,5 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.giveawayStripLine": "Mira el regalo de hoy",
   "yp.you.adminWaiting": "{count} pendientes",
   "yp.you.addBasics": "Agregue una foto y unas palabras",
+  "yp.shareMyProfile": "Compartir mi perfil",
 };

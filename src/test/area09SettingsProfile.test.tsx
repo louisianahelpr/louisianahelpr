@@ -163,12 +163,13 @@ describe("design audit area 09: one name for the public profile (M3)", () => {
   });
 });
 
-describe("design audit area 09: Privacy shows the saved address and where cards live (M14)", () => {
-  it("Settings' Privacy group has a Saved address row and a Payment methods row", () => {
+describe("design audit area 09: Settings shows the saved address and where cards live (M14)", () => {
+  // Fix queue 1203 FTU-0613: the two rows moved from Privacy to Your account (account facts, not privacy choices).
+  it("Settings' Your account group has a Saved address row and a Payment methods row", () => {
     const tab = src("src/components/profile/SettingsTab.tsx");
-    const privacy = tab.slice(tab.indexOf('<Group title="Privacy">'));
-    expect(privacy.indexOf("<SavedAddressRow />")).toBeGreaterThan(0);
-    expect(privacy.indexOf("<PaymentMethodsRow />")).toBeGreaterThan(0);
+    const account = tab.slice(tab.indexOf('<Group title="Your account">'), tab.indexOf('<Group title="Privacy">'));
+    expect(account.indexOf("<SavedAddressRow />")).toBeGreaterThan(0);
+    expect(account.indexOf("<PaymentMethodsRow />")).toBeGreaterThan(0);
     expect(enAccount["acct.paymentMethodsBody"]).toContain("Stripe");
     expect(esAccount["acct.paymentMethodsBody"]).toContain("Stripe");
   });

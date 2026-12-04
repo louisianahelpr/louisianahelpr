@@ -4,7 +4,7 @@
  * Look's first row opens. It now lives only on Color and text; Settings keeps the row that opens it, and Help points
  * there. Inventory: every row drawn in Settings' Look group.
  *
- * @mutate src/components/profile/SettingsTab.tsx | <Group title="Look"> | <Group title="Look"><Row testId="bigger-text" label="Bigger text and buttons" />
+ * @mutate src/components/profile/SettingsTab.tsx | <Group title="Look and language"> | <Group title="Look and language"><Row testId="bigger-text" label="Bigger text and buttons" />
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Bigger text and buttons in You › Settings › Color and text. | Bigger text and buttons in You › Settings.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -35,7 +35,7 @@ describe("#134: Bigger text and buttons has one switch", () => {
         <SettingsTab profile={null} onSelectTab={vi.fn()} onRequestLogout={vi.fn()} onBack={() => {}} />
       </MemoryRouter>,
     );
-    const look = screen.getByRole("region", { name: "Look" });
+    const look = screen.getByRole("region", { name: "Look and language" });
     const rows = [...look.querySelectorAll("[data-settings-row]")].map((r) => r.getAttribute("data-settings-row"));
     expect(rows.length).toBeGreaterThan(1);
     expect(rows).toContain("color-mode");

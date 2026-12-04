@@ -41,7 +41,7 @@
  * @mutate src/pages/auth/Login.tsx |         {/* Creating an account is the alternative to BOTH | <p data-login-new-here="">x</p>{/* Creating an account is the alternative to BOTH
  * @mutate src/pages/auth/ResetPassword.tsx | "Open the reset link from your email, or request a new one." | "To set a new password, use the reset link from your email — or request one below."
  * @mutate src/pages/jobs/JobDetail.tsx |             <div className="mx-auto w-full max-w-[440px] flex" data-job-not-found="login"> |             <div className="flex" data-job-not-found="login">
- * @mutate src/pages/u/PublicProfilePage.tsx | <Link to={user ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link> | <Link to={user ? "/home" : "/"}>Go to Louisiana Helpr</Link>
+ * @mutate src/components/profile/publicProfile/ProfileGoneActions.tsx | <Link to={signedIn ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link> | <Link to={signedIn ? "/home" : "/"}>Go to Louisiana Helpr</Link>
  * @mutate src/pages/info/HelpCenter.tsx | No answers match &ldquo;{query.trim()}&rdquo;. | No answers match "{query.trim()}".
  * @mutate src/pages/info/legal/LegalChrome.tsx |         : "rounded-[20px] border border-border bg-muted/40 px-4 py-3 flex items-center justify-between gap-3" |         : "rounded-[20px] bg-muted px-4 py-3 flex items-center justify-between gap-3"
  * @mutate src/lib/supportTopics.ts |     messagePlaceholder: "Tell us what happened.", |     messagePlaceholder: "How can our team help you today?",

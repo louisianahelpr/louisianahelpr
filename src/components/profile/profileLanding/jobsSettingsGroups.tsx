@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, CalendarDays, ClipboardList, Clock, Coins, FileText, Gift, Heart, Home, PawPrint, Zap } from "lucide-react";
+import { BadgeCheck, BarChart3, Bell, CalendarDays, ClipboardList, Clock, Coins, FileText, Heart, Home, PawPrint, Zap } from "lucide-react";
 import type { MenuItem } from "./types";
 import { SECTION_TINT } from "./workMenuGroup";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -46,7 +46,7 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
       // profileRowsMatchTheirPages); its line says what is there. Guard: src/test/jobsSettingsInSpanish1201.test.tsx.
       { key: "job-reminders", label: TAB_TITLES.notifications, icon: <Bell className="w-5 h-5" />, desc: "Choose which job reminders you get", tint: SECTION_TINT.work, href: "/profile?tab=notifications" },
       // FTU-0629: Wrapped had no way in (nothing linked to ?tab=wrapped). The row carries the screen's own title.
-      { key: "wrapped", label: TAB_TITLES.wrapped, icon: <Gift className="w-5 h-5" />, desc: "Your year on Helpr: jobs, earnings and reviews", tint: SECTION_TINT.work, href: "/profile?tab=wrapped" },
+      { key: "wrapped", label: TAB_TITLES.wrapped, icon: <BarChart3 className="w-5 h-5" />, desc: "Your year on Helpr: jobs, earnings and reviews", tint: SECTION_TINT.work, href: "/profile?tab=wrapped" },
     ],
   },
 ];

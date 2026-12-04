@@ -57,17 +57,13 @@ import { PublicProfileMemberActions } from "@/components/profile/publicProfile/P
 import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicProfile/PublicJobPhotos";
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
+import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
+import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { PublicProfileTabs, activeTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
-
-/** "March 2025". */
-function memberSinceLabel(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
-}
 
 /** "4.8 (12 reviews) · 8 jobs done", or "" when there is nothing to say yet. */
 function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
@@ -234,7 +230,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               {p.town && (
                 <span className="inline-flex items-center gap-1" data-testid="pp-town"><MapPin className="h-3.5 w-3.5" aria-hidden />{p.town}</span>
               )}
-              {since && <span>Member since {since}</span>}
+              {/* Fix queue 1203 FTU-0227: "Member since Mar 2025", the one wording /user and the seller card use. */}
+              {since && <span data-pp-member-since="">{since}</span>}
               {p.stats.is_id_verified && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 max-lg:-order-1 max-lg:px-1.5 max-lg:py-0" style={ID_VERIFIED_PILL_STYLE}>
                   <IdVerifiedShield className="h-3.5 w-3.5" />
@@ -259,12 +256,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         </div>
         {p.bio && <PublicProfileBio bio={p.bio} />}
         {/* Below lg the skills move into the Work tab (pp-skills-phone), keeping the header short. */}
+        {/* Fix queue 1203 V-184: the skills are what Hire me is about, so they read at 14px in full ink, after a label. */}
         {skills.length > 0 && (
-          <ul className="mt-3 flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
-            {skills.map((s) => (
-              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{s}</li>
-            ))}
-          </ul>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 max-lg:hidden" data-pp-skills-row="">
+            <span className="text-ds-14 font-medium text-muted-foreground">{wordInLang("pub.pp.canHelpWith", "Can help with:")}</span>
+            <ul className="flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
+              {skills.map((s) => (
+                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{s}</li>
+              ))}
+            </ul>
+          </div>
         )}
         {/* Below lg: one row, the main action beside Share, its note under the row. */}
         <div className="max-lg:mt-3 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-1.5" data-testid="pp-actions">
@@ -319,9 +320,18 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       <Pane hidden={hide("work")}><PublicJobPhotos handle={p.handle} /></Pane>
       {ctaReady && isMe && <Pane hidden={hide("work")}><MyJobPhotosPicker handle={p.handle} /></Pane>}
 
-      {nothing && (
+      {/* Fix queue 1203 FTU-0220: your own empty page speaks to you, with the ways to fill it. */}
+      {nothing && (ctaReady && isMe ? (
+        <p className="text-center text-ds-14 text-muted-foreground" data-pp-own-nothing="">
+          {wordInLang("pub.pp.ownNothing", "You haven’t posted anything yet.")}{" "}
+          <Link to="/post-job" className="font-semibold text-foreground underline">{wordInLang("pub.pp.postJob", "Post a job")}</Link>,{" "}
+          <Link to="/declutter/sell" className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
+          {wordInLang("pub.pp.or", ", or ")}
+          <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
+        </p>
+      ) : (
         <p className="text-center text-ds-14 text-muted-foreground">{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
-      )}
+      ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
       <Pane hidden={hide("sale")}><PublicProfileMovingSale handle={p.handle} currentUserId={viewerId} isMe={isMe} /></Pane>
@@ -344,7 +354,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       )}
                     </div>
                     <div className="p-2 max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:bg-gradient-to-t max-lg:from-black/75 max-lg:to-transparent max-lg:px-1 max-lg:pb-1 max-lg:pt-5" data-pp-tile-text="">
-                      <p className="truncate text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
+                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. */}
+                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
                         <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span><span className="max-lg:hidden">{l.area_label ? ` · ${l.area_label}` : ""}</span>
@@ -366,6 +377,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       {p.jobs.length > 0 && (
         <Pane hidden={hide("jobs")}>
           <Section id="pp-jobs" title="Open jobs" icon={Briefcase}>
+            {/* Fix queue 1203 V-185: under the heading, at 14px, saying what Apply is and where sign-up brings you back to. */}
+            {!signedIn && <p className="mb-3 text-ds-14 text-muted-foreground" data-pp-jobs-help="">{wordInLang("pub.pp.applyHelp", "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.")}</p>}
             <ul className="flex flex-col gap-2">
               {p.jobs.map((j) => (
                 <li key={j.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
@@ -381,7 +394,6 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 </li>
               ))}
             </ul>
-            {!signedIn && <p className="mt-2 text-ds-13 text-muted-foreground">Free to sign up. We bring you right back.</p>}
           </Section>
         </Pane>
       )}
@@ -488,11 +500,7 @@ export default function PublicProfilePage() {
       // Polish 12-02 #185: in the reader's language, like the own-hidden branch above (English unchanged).
       title={wordInLang("pub.profileGone.title", "This profile isn't available")}
       body={wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
-      action={
-        <Button asChild className="btn-grad-primary rounded-full">
-          <Link to={user ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link>
-        </Button>
-      }
+      action={<ProfileGoneActions signedIn={!!user} />}
     />
   );
   const isMe = !!me?.handle && !!q.data && me.handle === q.data.handle;

@@ -78,13 +78,14 @@ describe("Fix queue 1203 Q5-115: You › Settings part 3", () => {
     const gift = container.querySelector('[data-settings-row="gift-card"]') as HTMLElement;
     expect(gift).toBeTruthy();
     fireEvent.click(gift);
-    expect(onSelectTab).toHaveBeenLastCalledWith("gift_card");
+    expect(onSelectTab).toHaveBeenLastCalledWith("gift_card", []);
     const bug = container.querySelector('[data-settings-row="report_bug"]') as HTMLElement;
     expect(bug).toBeTruthy();
     fireEvent.click(bug);
-    expect(onSelectTab).toHaveBeenLastCalledWith("support");
-    expect(getByTestId("where").textContent).toContain("topic=report");
-    expect(getByTestId("where").textContent).toContain("tab=support");
+    // Review pass: the extra params go to the tab nav, which opens the tab and ?topic=report in ONE navigation
+    // (SettingsTab setting the URL itself raced the tab change). Integration: q5-115-reportBugFromSettings.test.tsx.
+    expect(onSelectTab).toHaveBeenLastCalledWith("support", [["topic", "report"]]);
+    expect(getByTestId("where").textContent).toBe("?tab=settings");
   });
 
   it("FTU-0613: 'Look and language' heading; Saved address and Payment methods sit in Your account, not Privacy", () => {

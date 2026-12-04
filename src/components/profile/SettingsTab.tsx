@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -178,7 +178,7 @@ export function SettingsTab({
   onBack,
 }: {
   profile: Profile | null;
-  onSelectTab: (key: string) => void;
+  onSelectTab: (key: string, extra?: [string, string][]) => void;
   onRequestLogout: () => void;
   /** Fix queue 1203 V-320: Delete account is the last row on the page, below Log out (its dialog does the warning). */
   onRequestDelete?: () => void;
@@ -194,21 +194,13 @@ export function SettingsTab({
   const openKeys = useOpenSectionKeys();
   const { menuGroups } = useProfileLandingDerived({ profile });
   const byKey = new Map<string, MenuItem>(menuGroups.flatMap((g) => g.items).map((i) => [i.key, i]));
-  const [, setSearchParams] = useSearchParams();
   // Fix queue 1203 FTU-0592: a row whose href is another You tab (Gift card, Report a bug) opens it as a tab from
-  // Settings, so its Back returns here. navigate(href) skipped onSelectTab, and Back landed on You.
+  // Settings, so its Back returns here. navigate(href) skipped onSelectTab, and Back landed on You. Extra params
+  // (topic=report) go to onSelectTab so the tab and its params change in one navigation.
   const open = (item: MenuItem) => {
     const tabLink = profileTabLink(item.href);
     if (!tabLink) return item.href ? navigate(item.href) : onSelectTab(item.key);
-    if (tabLink.extra.length) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", tabLink.tab);
-        for (const [k, v] of tabLink.extra) next.set(k, v);
-        return next;
-      });
-    }
-    onSelectTab(tabLink.tab);
+    onSelectTab(tabLink.tab, tabLink.extra);
   };
   const more = MORE_KEYS.map((k) => byKey.get(k)).filter((i): i is MenuItem => !!i);
   const { t } = useLanguage();

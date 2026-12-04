@@ -74,6 +74,7 @@ export const enYourPage = {
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",
   "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
+  "yp.shareMyProfile": "Share my profile", // Fix queue 1203 FTU-0235: one name for the one link
 } as const;
 
 addEnglish(enYourPage);

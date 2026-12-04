@@ -231,6 +231,14 @@ export const enPublic = {
   "adm.gate.retrying": "Trying again…",
   "adm.gate.home": "Go to Home",
   "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
+  // Fix queue 1203 Q5-118 (V-184, V-185, FTU-0220): the /u profile page.
+  "pub.pp.canHelpWith": "Can help with:",
+  "pub.pp.applyHelp": "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.",
+  "pub.pp.ownNothing": "You haven’t posted anything yet.",
+  "pub.pp.postJob": "Post a job",
+  "pub.pp.listItem": "list an item",
+  "pub.pp.or": ", or ",
+  "pub.pp.addSkills": "add your skills",
 } as const;
 
 addEnglish(enPublic);

@@ -209,4 +209,11 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "adm.gate.retrying": "Intentando otra vez…",
   "adm.gate.home": "Ir al inicio",
   "pub.helprs.capped": "Mostrando 30. Agregue su pueblo o una habilidad para acotar la lista.",
+  "pub.pp.canHelpWith": "Puede ayudar con:",
+  "pub.pp.applyHelp": "Le pagan por hacer estos trabajos. Para aplicar necesita una cuenta gratis. Después de registrarse vuelve directo a este trabajo.",
+  "pub.pp.ownNothing": "Todavía no ha publicado nada.",
+  "pub.pp.postJob": "Publique un trabajo",
+  "pub.pp.listItem": "ponga algo a la venta",
+  "pub.pp.or": " o ",
+  "pub.pp.addSkills": "agregue lo que sabe hacer",
 };

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { memberSinceLabel as memberSinceText } from "@/lib/declutter/memberSince";
 import { Briefcase, MapPin } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
 import { PROFILE_BADGE_PILL_BOX } from "./ProfileBadge";
@@ -174,9 +175,8 @@ export const ProfileHeaderCard = ({
      itself when choosing photo vs monogram, which is the part that mattered. */
 
   const location = profile.location ?? null;
-  const memberSinceLabel = profile.created_at
-    ? new Date(profile.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
-    : null;
+  // Fix queue 1203 FTU-0227: "Member since Mar 2025", the same words /u and the Declutter seller card use.
+  const memberSinceLabel = memberSinceText(profile.created_at);
 
   // Server-gated: NULL unless an admin has verified the licence or the COI.
   const businessName =
@@ -297,7 +297,7 @@ export const ProfileHeaderCard = ({
                     ·
                   </span>
                 )}
-                {memberSinceLabel && <span>Since {memberSinceLabel}</span>}
+                {memberSinceLabel && <span data-member-since="">{memberSinceLabel}</span>}
                 {/* PRESENCE — a dot and a phrase on the identity line, not a
                     pill in the badge row (owner, 2026-09-11: it is live
                     state, not something earned). Same separator discipline as

@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -69,11 +69,14 @@ function useSettingsWord(): (english: string) => string {
   };
 }
 
-function Group({ title: english, children }: { title: string; children: ReactNode }) {
-  const title = useSettingsWord()(english);
+function Group({ title: english, note: englishNote, children }: { title: string; note?: string; children: ReactNode }) {
+  const word = useSettingsWord();
+  const title = word(english);
   return (
     <section className="liquid-glass overflow-hidden" aria-label={title}>
       <h2 className="px-4 pt-3.5 pb-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h2>
+      {/* Fix queue 1203 FTU-1421: a group that needs it says what it is for, under its heading. */}
+      {englishNote && <p data-settings-group-note="" className="px-4 pb-2 text-ds-13 text-muted-foreground">{word(englishNote)}</p>}
       <div className="flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]">{children}</div>
     </section>
   );
@@ -191,7 +194,22 @@ export function SettingsTab({
   const openKeys = useOpenSectionKeys();
   const { menuGroups } = useProfileLandingDerived({ profile });
   const byKey = new Map<string, MenuItem>(menuGroups.flatMap((g) => g.items).map((i) => [i.key, i]));
-  const open = (item: MenuItem) => (item.href ? navigate(item.href) : onSelectTab(item.key));
+  const [, setSearchParams] = useSearchParams();
+  // Fix queue 1203 FTU-0592: a row whose href is another You tab (Gift card, Report a bug) opens it as a tab from
+  // Settings, so its Back returns here. navigate(href) skipped onSelectTab, and Back landed on You.
+  const open = (item: MenuItem) => {
+    const tabLink = profileTabLink(item.href);
+    if (!tabLink) return item.href ? navigate(item.href) : onSelectTab(item.key);
+    if (tabLink.extra.length) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", tabLink.tab);
+        for (const [k, v] of tabLink.extra) next.set(k, v);
+        return next;
+      });
+    }
+    onSelectTab(tabLink.tab);
+  };
   const more = MORE_KEYS.map((k) => byKey.get(k)).filter((i): i is MenuItem => !!i);
   const { t } = useLanguage();
   const word = useSettingsWord();
@@ -200,7 +218,8 @@ export function SettingsTab({
     <ProfileTabBody>
       <ProfileTabHeader title={word("Settings")} onBack={onBack} />
 
-      <Group title="Look">
+      {/* Fix queue 1203 FTU-0613: the language switch lives here, so the heading says so. */}
+      <Group title="Look and language">
         <Row testId="color-mode" label="Color and text" sub={COLOR_MODE_LABEL[theme]} onClick={() => onSelectTab("accessibility")} />
         {/* Polish audit 11-27 #134: "Bigger text and buttons" lives only on the Color and text screen this row opens (it
             was a second switch here). Guard: src/test/biggerTextOnePlace1127.test.tsx. */}
@@ -208,7 +227,7 @@ export function SettingsTab({
         <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
       </Group>
 
-      <Group title="Your sections">
+      <Group title="Your sections" note="Turn off what you don't use. It disappears from your menu, and you can turn it back on any time.">
         {/* In the iPhone app a section not open to everyone is not listed (owner 10-31, hideUnopenedInApp). */}
         {SECTIONS.filter((s) => live.find((t) => t.path === s.path)?.listed !== false).map((s) => {
           const tab = live.find((t) => t.path === s.path);
@@ -240,7 +259,8 @@ export function SettingsTab({
         })}
       </Group>
 
-      <Group title="Updates">
+      {/* Fix queue 1203 FTU-1421: "Alerts", the word the rest of the app uses for these. */}
+      <Group title="Alerts">
         <Row testId="notifications" label={TAB_TITLES.notifications} sub="What we tell you, and how" onClick={() => onSelectTab("notifications")} />
         <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get told when something new matches" onClick={() => onSelectTab("saved_searches")} />
       </Group>
@@ -266,6 +286,9 @@ export function SettingsTab({
             The subtitle is true for every member: Settings does not load warnings or strikes (that query runs only on the
             standing page), so it never claims "no warnings" to a member who has one. */}
         <Row testId="warnings" label={TAB_TITLES.warnings} sub="See any warnings on your account" onClick={() => onSelectTab("warnings")} />
+        {/* Fix queue 1203 FTU-0613: your address and cards are account facts, not privacy choices. */}
+        <SavedAddressRow />
+        <PaymentMethodsRow />
       </Group>
 
       {/* Design audit area 09 M5: one Privacy group (the search-engine switch was hidden in the profile link panel,
@@ -279,13 +302,11 @@ export function SettingsTab({
         <ShareJobPhotosRow profile={profile} />
         {/* A3-C16: unblock without having to find the person's profile first. */}
         <Row testId="blocked" label={TAB_TITLES.blocked} sub="People you blocked, and unblock" onClick={() => onSelectTab("blocked")} />
-        <SavedAddressRow />
-        <PaymentMethodsRow />
         {/* A3-I4: downloads here, through the same export as the Privacy policy's card (useDataExport), instead of opening the whole policy. */}
         <Row
           testId="download-data"
           label="Download my data"
-          sub={dataExport.exporting ? "Preparing your file…" : "A copy of what Helpr holds about you"}
+          sub={dataExport.exporting ? "Preparing your file…" : "A file (JSON) with everything Helpr holds about you. Opens on a computer."}
           busy={dataExport.exporting}
           onClick={() => void dataExport.startExport()}
           right={dataExport.exporting
@@ -314,6 +335,18 @@ export function SettingsTab({
       <AppVersionLine />
     </ProfileTabBody>
   );
+}
+
+/**
+ * Fix queue 1203 FTU-0592: "/profile?tab=gift_card" -> { tab: "gift_card", extra: [] }; "/profile?tab=support&topic=report"
+ * -> { tab: "support", extra: [["topic", "report"]] }. Null for any other link (a /u page, an outside site).
+ */
+export function profileTabLink(href: string | undefined): { tab: string; extra: [string, string][] } | null {
+  if (!href || !href.startsWith("/profile?")) return null;
+  const params = new URLSearchParams(href.slice("/profile?".length));
+  const tab = params.get("tab");
+  if (!tab) return null;
+  return { tab, extra: [...params.entries()].filter(([k]) => k !== "tab") };
 }
 
 /** "Nov 26, 2:15 AM" (Central) from an OTA bundle number (UTC yyyymmddHHMMSS), or null when it is not one. */

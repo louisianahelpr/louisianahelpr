@@ -21,7 +21,7 @@
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const showExpiry = isFunded && credit.status !== "redeemed"; |   const showExpiry = expiresAt !== null && isFunded && credit.status !== "redeemed";
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const showExpiry = isFunded && credit.status !== "redeemed"; |   const showExpiry = credit.status !== "redeemed";
  * @mutate src/pages/profile/GiftCard.tsx |  per gift card. Never expires.`, { min | per gift card.`, { min
- * @mutate supabase/functions/_shared/email-templates/gift-card.tsx | : "Your credit never expires."} | : null}
+ * @mutate supabase/functions/_shared/email-templates/gift-card.tsx | : "Your gift card never expires."} | : null}
  * @mutate src/pages/info/legal/termsGiftCards.tsx | Gift cards never expire.</strong> | Gift cards last 90 days.</strong>
  * @mutate src/pages/info/legal/TermsSection.tsx |         body={GIFT_CARDS_TERMS_BODY} |         body={null}
  */
@@ -103,7 +103,7 @@ describe("gift cards never expire (MON-1123-01)", () => {
 
   it("the buy screen, the email and the Terms say it", () => {
     expect(blankComments(read("src/pages/profile/GiftCard.tsx"))).toMatch(/per gift card\. Never expires\./);
-    expect(blankComments(read("supabase/functions/_shared/email-templates/gift-card.tsx"))).toMatch(/: "Your credit never expires\."/);
+    expect(blankComments(read("supabase/functions/_shared/email-templates/gift-card.tsx"))).toMatch(/: "Your gift card never expires\."/);
     // The row stays in TermsSection (PolicySection's search reads its title); its words are in termsGiftCards.tsx.
     expect(blankComments(read("src/pages/info/legal/TermsSection.tsx"))).toMatch(/title="Gift cards"\s+body=\{GIFT_CARDS_TERMS_BODY\}/);
     const terms = blankComments(read("src/pages/info/legal/termsGiftCards.tsx"));

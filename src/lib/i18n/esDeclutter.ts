@@ -448,4 +448,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.fv.offline": "Los artículos gratis aparecerán aquí cuando vuelva a tener conexión.",
   "decl.meetWhere": "Dónde se van a ver",
   "decl.guestFreeLine": "Cosas gratis que los vecinos están regalando.",
+  "decl.card.onHold": "Apartado",
+  "decl.loc.savedNear": "Millas desde donde guardó esta búsqueda",
+  "decl.loc.needPlace": "Agregue su código postal en su perfil o use su ubicación para ver artículos a menos de {miles} mi.",
+  "decl.loc.needPlaceGuest": "Use su ubicación para ver artículos a menos de {miles} mi.",
 };

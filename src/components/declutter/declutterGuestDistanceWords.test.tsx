@@ -2,7 +2,7 @@
  * AUD31-75 (Guests on Declutter, Low): a guest's Filters said "Use your location, or add your ZIP code in your
  * profile, to see how far each item is." A guest has no profile. Their location is the one way to miles.
  *
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | zip, guest: !member }; | zip };
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | fromSavedSearch, guest: !member }; | fromSavedSearch };
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |   if (o.guest) return o.asked | if (false) return o.asked
  */
 import { describe, expect, it } from "vitest";

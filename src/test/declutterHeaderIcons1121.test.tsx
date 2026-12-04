@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} /> |             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} pinned />
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             <FiltersIconButton plain open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} /> |             <FiltersIconButton open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |       active: !!filters.category \|\| filters.freeOnly, |       more: true, active: !!filters.category \|\| filters.freeOnly,
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         {itemsPhase !== "offline-empty" && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />} |
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /> |
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   const words = maxMiles !== null ? t("decl.loc.nearWithin", { miles: maxMiles }) : closest ? t("decl.loc.near") : t("decl.loc.nearPlain"); |   const words = closest ? t("decl.loc.near") : t("decl.loc.nearPlain");
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |     ? `ctl-tint ${on ? "text-[hsl(var(--bark))]" : "text-muted-foreground hover:text-foreground"}` |     ? `ring-1 ring-inset ${on ? "bg-[hsl(var(--bark)/0.12)]" : ""}`
  */

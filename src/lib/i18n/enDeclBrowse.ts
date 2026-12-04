@@ -136,6 +136,10 @@ export const enDeclBrowse = {
   "decl.fv.failed": "We couldn't load free items.",
   "decl.fv.offline": "Free items will show here once you're back online.",
   "decl.guestFreeLine": "Free things neighbors are giving away.",
+  // DEC-010: a saved search's distance, from where it was saved, or what would turn it on.
+  "decl.loc.savedNear": "Miles from where you saved this search",
+  "decl.loc.needPlace": "Add your ZIP in your profile or use your location to see items within {miles} mi.",
+  "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
 } as const;
 
 addEnglish(enDeclBrowse);

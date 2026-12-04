@@ -322,6 +322,7 @@ export const enDeclutter = {
   "decl.mk.other": "Public place · Louisiana Helpr checked",
   "decl.mk.seller": "Seller's spot · public place",
   "decl.meetWhere": "Where you'll meet",
+  "decl.card.onHold": "On hold",
 } as const;
 
 addEnglish(enDeclutter);

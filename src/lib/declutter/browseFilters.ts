@@ -11,7 +11,8 @@
  * sale_mode + last_price_drop_on. Nothing here is a guess about an item.
  */
 import { nextPriceDrop, type PriceDropFields } from "@/lib/declutter/priceDrop";
-import { matchesSearch } from "@/lib/declutter/searchMatch";
+import { buyNowTotalCents } from "@/lib/declutter/money";
+import { matchesSearch, searchWordRank, searchWords } from "@/lib/declutter/searchMatch";
 
 export type DeclutterSort = "closest" | "newest" | "price_low" | "price_high";
 
@@ -248,8 +249,10 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
     // Every word, in the title, description or category, plurals folded (DA-1; the server's alerts use the same rule).
     if (!matchesSearch(query, item)) return false;
     if (f.category && item.category !== f.category) return false;
-    if (minC !== null && item.current_price_cents < minC) return false;
-    if (maxC !== null && item.current_price_cents > maxC) return false;
+    // DEC-006: the price the buyer sees on the card (fee included, buyerPriceLabel); Free stays 0.
+    const shown = shownPriceCents(item.current_price_cents);
+    if (minC !== null && shown < minC) return false;
+    if (maxC !== null && shown > maxC) return false;
     if (f.conditions.length > 0 && !f.conditions.includes(item.condition_stars)) return false;
     if (failsWays(item, f, ways)) return false;
     if (f.freeOnly && item.current_price_cents !== 0) return false;
@@ -257,11 +260,46 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
     if (f.dropsOnly && !dropOutlook(item, drops?.get(item.id), now).planned) return false;
     return true;
   });
-  if (f.sort === "price_low") return [...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents);
-  if (f.sort === "price_high") return [...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents);
+  if (f.sort === "price_low") return heldLast([...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents));
+  if (f.sort === "price_high") return heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents));
   if (f.sort === "newest") {
     const at = (i: BrowseItem) => new Date(i.live_at ?? i.created_at).getTime() || 0;
-    return [...kept].sort((a, b) => at(b.item) - at(a.item));
+    return heldLast(byWordRank([...kept].sort((a, b) => at(b.item) - at(a.item)), query));
   }
-  return kept;
+  return heldLast(byWordRank(kept, query));
+}
+
+/**
+ * DEC-010: `near=<lat>,<lng>`, where a saved search was saved (resultsPath), so Browse measures its radius from the same
+ * place the search's "N new" count and alerts do. Null when absent or not a real position.
+ */
+export function savedNearFromParams(p: URLSearchParams): { lat: number; lng: number } | null {
+  const [lat, lng] = (p.get("near") ?? "").split(",").map((x) => (x.trim() === "" ? NaN : Number(x)));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+/** DEC-006: the one price a card shows (BuyerPrice buyerPriceLabel): the Buy now total, Free stays 0. */
+export function shownPriceCents(priceCents: number): number {
+  return priceCents === 0 ? 0 : buyNowTotalCents(priceCents);
+}
+
+/**
+ * DEC-019: with a search on, whole-word title matches come first ("table" puts "Coffee table" ahead of "Tablet
+ * holder"), then whole-word matches anywhere, each rank keeping the chosen order (Array.sort is stable).
+ */
+function byWordRank<T extends { title: string; description?: string | null }>(rows: { item: T; miles: number | null }[], query: string) {
+  if (searchWords(query).length === 0) return rows;
+  const rank = (i: T) => searchWordRank(query, i.title) * 3 + searchWordRank(query, `${i.title} ${i.description ?? ""}`);
+  return [...rows].sort((a, b) => rank(a.item) - rank(b.item));
+}
+
+/** DEC-007: how many of the rows are for sale; an item on hold for another buyer shows (tagged) but is not counted. */
+export function forSaleCount(rows: readonly { item: { status?: string | null } }[]): number {
+  return rows.filter((r) => r.item.status !== "reserved").length;
+}
+
+/** DEC-007: an item on hold for another buyer sorts after the ones for sale, in the same order otherwise. */
+function heldLast<T extends BrowseItem>(rows: { item: T; miles: number | null }[]) {
+  return [...rows].sort((a, b) => Number(a.item.status === "reserved") - Number(b.item.status === "reserved"));
 }

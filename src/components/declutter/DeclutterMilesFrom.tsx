@@ -73,6 +73,31 @@ export function DeclutterNearYou({ ask, maxMiles, closest, onChange }: { ask: Or
   );
 }
 
+/**
+ * DEC-010: a saved search opened from its row measures "within N mi" from where it was saved, so the page says so, with
+ * Use my location beside it. With a distance in the link and no position at all, the distance is not silently dropped:
+ * the line says what would turn it on. Nothing otherwise. Guard: src/test/fixQueue1203/q4-43.test.tsx.
+ */
+export function DeclutterSavedNear({ ask, maxMiles }: { ask: OriginAsk; maxMiles: number | null }) {
+  const { t } = useLanguage();
+  const { origin } = ask;
+  const saved = ask.fromSavedSearch === true && origin.status === "ready";
+  const lost = !saved && maxMiles !== null && origin.status === "none";
+  if (!saved && !lost) return null;
+  const words = saved ? t("decl.loc.savedNear") : ask.guest ? t("decl.loc.needPlaceGuest", { miles: maxMiles ?? "" }) : t("decl.loc.needPlace", { miles: maxMiles ?? "" });
+  return (
+    <div data-saved-near={saved ? "saved" : "none"} role="status" className="flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      <span>{words}</span>
+      {!ask.asking && offerAsk(ask) && (
+        <Button type="button" variant="link" size="sm" data-saved-near-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
+          {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** The device's note after "Use my location" (denied, timed out), as a quiet status line; nothing without one. */
 export function DeclutterDeviceNote({ ask }: { ask: OriginAsk }) {
   return ask.deviceNote ? <p data-device-note="" className="text-ds-13 text-muted-foreground" role="status">{ask.deviceNote}</p> : null;

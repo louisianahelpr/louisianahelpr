@@ -301,8 +301,8 @@ export const AppliedJobsTab = ({
           body="New jobs are posted across Louisiana every day."
           action={
             <>
-              <Button onClick={() => navigate("/home")} className="btn-press">
-                <Briefcase className="w-4 h-4 mr-1.5" /> Browse open Jobs
+              <Button onClick={() => navigate("/jobs")} className="btn-press">
+                <Briefcase className="w-4 h-4 mr-1.5" /> Browse jobs
               </Button>
               <p
                 className="font-sans text-ds-13 mt-2"

@@ -392,7 +392,7 @@ export const es: Record<MsgKey, string> = {
   "signup.postSubtitle": "Su trabajo quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.sellSubtitle": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
-  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Los trabajos se asignan por parroquia, así que revíselo; si no, el trabajo cercano no le llegará.",
+  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Revíselo. De él depende lo que ve cerca de usted.",
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Primero se termina el trabajo pendiente. No puede borrar su cuenta mientras un trabajo esté reservado, en curso o en disputa, una venta o un pedido esté en marcha, el pago de un trabajo esté retenido o esperando a pagarse, o todavía le llegue dinero.",
@@ -411,7 +411,7 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
-  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr)",
+  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de la otra persona)",
   "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
@@ -877,4 +877,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.urgent": "Urgente",
   "postJob.f.urgentYes": "Sí",
   "postJob.f.editRow": "Cambiar {row}",
+  "jobPage.boost": "Destacar",
 };

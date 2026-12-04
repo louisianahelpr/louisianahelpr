@@ -63,7 +63,7 @@ describe("UX-4: the empty jobs list points to your page link and to job alerts",
     renderEmpty();
     // Inventory floor: Browse plus the two new ways out (a render that drops either sits at 1).
     expect(screen.getAllByRole("button").length).toBeGreaterThan(2);
-    expect(screen.getByRole("button", { name: /Browse open Jobs/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Browse jobs/ })).toBeTruthy();
     const share = screen.getByRole("button", { name: "Share your page" });
     const alerts = screen.getByRole("button", { name: "Notify me when one lands" });
     for (const b of [share, alerts]) expect(b.className.split(/\s+/), b.textContent ?? "").toContain("rounded-full");

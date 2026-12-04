@@ -98,6 +98,9 @@ export const enJobWorking = {
   "jw.seeYourReview": "See your review",
   "jw.seeYourReviewAria": "See your review: read the review you left for the person who posted this job",
   "jw.posterFallback": "the person who posted",
+  "jw.bankPendingTitle": "Your job is almost posted",
+  "jw.bankPendingBody": "It goes live for Helprs as soon as your bank payment arrives, usually within 4 business days. Nothing else to do.",
+  "jw.bankPendingPostAnother": "Post another job",
 } as const;
 
 addEnglish(enJobWorking);

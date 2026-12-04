@@ -90,4 +90,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.seeYourReview": "Ver su reseña",
   "jw.seeYourReviewAria": "Ver su reseña: lea la reseña que le dejó a quien publicó este trabajo",
   "jw.posterFallback": "quien publicó el trabajo",
+  "jw.bankPendingTitle": "Su trabajo ya casi está publicado",
+  "jw.bankPendingBody": "Se publica para los Helprs en cuanto llegue el pago de su banco, por lo general en 4 días hábiles. No tiene que hacer nada más.",
+  "jw.bankPendingPostAnother": "Publicar otro trabajo",
 };

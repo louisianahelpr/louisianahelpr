@@ -262,7 +262,7 @@ export const enScreens = {
   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
-  "deleteAccount.keptReviewsWritten": "Reviews you wrote — they stay on that Helpr's profile",
+  "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on the other person's profile",
   "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",

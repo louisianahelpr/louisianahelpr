@@ -5,8 +5,19 @@ import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatu
 import { useLanguage } from "@/lib/i18n/language";
 import { YouMenuList, youStaticCaptions } from "@/components/profile/profileLanding/YouMenu";
 import { profilePageTitle } from "@/components/profile/profileLanding/profilePageTitle";
+import { TILES_PER_SECTION, useOpenActivitySections } from "@/components/profile/profileLanding/openActivitySections";
+import { Gift } from "lucide-react";
 
 const RESERVE = { kind: "reserve" } as const;
+
+/** FTU-0601: YouMenu's last row (the gift guides link) drawn inert, the same 56px row, so Log out does not jump. */
+const GIFT_GUIDES_ROW = (
+  <div data-skeleton-gift-guides="" className="relative flex min-h-[56px] items-center gap-3.5 px-4 py-3">
+    <span aria-hidden className="hairline pointer-events-none absolute top-0 left-4 right-4" />
+    <Gift className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+    <Skeleton className="h-4 w-32 rounded-md" />
+  </div>
+);
 const noop = () => {};
 
 /** YouCard's box (board 18): 64px photo, name, facts line, "View my public profile". */
@@ -34,6 +45,8 @@ export const ProfilePageSkeleton = () => {
   // slot draws nothing for that member, so the skeleton draws nothing either.
   // While the hire answer is still loading the reserve stays (FTU-1412).
   const payoutHidden = usePayoutRowState() === "hidden";
+  // FTU-0601: as many tiles as Your activity will draw (it drew 8, two rows more than a member's Jobs + Declutter).
+  const tileCount = useOpenActivitySections().open.length * TILES_PER_SECTION;
   return (
     <div className="flex flex-col gap-3 lg:gap-4" data-testid="profile-landing-skeleton">
       {/* ProfileLanding's top bar, with the same `-mb-3 lg:-mb-4` that cancels the column gap under it. */}
@@ -47,16 +60,18 @@ export const ProfilePageSkeleton = () => {
           <PayoutStatusRow prompt={RESERVE} onSetUp={noop} onRetry={noop} setupPaused={payoutHidden} />
         </div>
       )}
+      {/* FTU-0601: YourPageLink's card (every member has a page link from sign-up) sits between the payout row and Your activity. */}
+      <Skeleton data-skeleton-your-page="" className="h-[90px] rounded-2xl" />
       <div className="flex flex-col gap-2" aria-hidden>
         <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Your activity</p>
         <div className="grid grid-cols-2 gap-2.5">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: tileCount }, (_, i) => (
             <Skeleton key={i} className="h-[62px] rounded-ds-lg" />
           ))}
         </div>
       </div>
       <div className="shrink-0" aria-hidden>
-        <YouMenuList captions={youStaticCaptions()} />
+        <YouMenuList captions={youStaticCaptions()} last={GIFT_GUIDES_ROW} />
       </div>
     </div>
   );

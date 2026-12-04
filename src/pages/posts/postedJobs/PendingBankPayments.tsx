@@ -24,7 +24,7 @@ export function PendingBankPayments({ jobs, className }: { jobs: readonly Pendin
       {waiting.map((job) => (
         <div key={job.id} className="rounded-ds-md border border-border bg-card p-3 flex gap-3 items-start">
           <Landmark className="w-5 h-5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <div className="text-sm min-w-0">
+          <div className="text-ds-14 min-w-0">
             <p className="font-semibold break-words">{job.title?.trim() || "Your job"}</p>
             <p className="text-muted-foreground">
               Bank payment pending. This usually takes up to 4 business days; your job posts when it arrives.

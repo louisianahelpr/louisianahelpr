@@ -45,6 +45,8 @@ export function RecentWorkSection({
         </h2>
         <span className="text-ds-11 text-muted-foreground">{portfolioUrls.length}/{MAX_PORTFOLIO}</span>
       </div>
+      {/* FTU-0597: the skills card's own note; everyone posts and works, so this card is optional for a poster. */}
+      <p className="text-ds-11 text-muted-foreground -mt-2" data-recent-work-hint="">{t("profile.recentWork.onlyIfWork")}</p>
       {/* One paragraph, ONE typeface. The emphasis span used to carry
           `not-italic font-sans`, so the sentence broke mid-paragraph from
           serif italic into upright sans — two fonts inside one block of copy.

@@ -271,14 +271,13 @@ export const ProfileTabPanels = ({
       {tab === "schedule" && !user && <TabFallback tab={tab} onBack={onBackFromTab} />}
       {tab === "schedule" && user && (
         <ProfileTabBody>
-          {scheduleQuery.isError && (
-            <ProfileSectionError section="your schedule" onRetry={() => { scheduleQuery.refetch(); }} />
-          )}
           <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
             <ScheduleTab
               postedJobs={schedulePostedJobs}
               assignedJobs={scheduleAssignedJobs}
               loading={scheduleQuery.isPending}
+              loadError={scheduleQuery.isError}
+              onRetry={() => { void scheduleQuery.refetch(); }}
               userId={user.id}
               onBack={onBackFromTab}
             />

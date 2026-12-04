@@ -8,7 +8,6 @@
  * when the seller has other items that can still be bought (status live), and
  * never for the member's own items. Tapping it jumps to "More from this seller".
  */
-import { endSentence } from "@/lib/endSentence";
 import { useQuery } from "@tanstack/react-query";
 import { Layers } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
@@ -16,6 +15,8 @@ import { fetchItemHandovers, fetchSellerCard, fetchSellerItems, fetchSellerLiveC
 import { noDeliveryWay } from "@/lib/declutter/pickupWords";
 import { formatName } from "@/lib/utils";
 import { bundleLabel, fetchBundleApplies, fetchBundleRule } from "@/lib/declutter/bundle";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
 
 export type BundleSummary = { count: number; capped: boolean; firstName: string; free: boolean; pickup: boolean; offer: string | null };
 
@@ -82,6 +83,9 @@ export function BundleLine({ summary }: { summary: BundleSummary }) {
  * flow that already exists: "More from this seller", where the buyer adds items or sends one ask for several.
  * Guard: src/test/declutterItemTrust.test.tsx.
  */
+/** "this seller's deal: ..." opens the sentence, so its first letter is a capital. */
+const capitalFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function BundleSaveBox({ summary }: { summary: BundleSummary }) {
   if (!summary.offer) return null;
   return (
@@ -90,10 +94,11 @@ export function BundleSaveBox({ summary }: { summary: BundleSummary }) {
         <Layers className="h-5 w-5 shrink-0 text-primary" aria-hidden />
         Bundle and save
       </h2>
+      {/* FTU-0778 / FTU-1057: the one simple rule (Buy now on each joins one checkout), then how the ask differs. */}
       <p className="text-sm text-foreground">
-        {summary.offer} from {endSentence(summary.firstName)} {summary.count}{summary.capped ? "+" : ""} more {summary.count === 1 ? "item" : "items"} for sale,{" "}
-        {summary.pickup ? "one pickup and one payment." : "one payment."}
+        {capitalFirst(t(summary.pickup ? "dof.bs.body" : "dof.bs.bodyNoPickup", { offer: summary.offer, name: summary.firstName }))}
       </p>
+      <p className="text-sm text-muted-foreground">{t("dof.bs.ask", { name: summary.firstName })}</p>
       <ListRow
         data-bundle-save-go=""
         onClick={() => document.getElementById("declutter-more-from-seller")?.scrollIntoView({ behavior: "smooth", block: "start" })}

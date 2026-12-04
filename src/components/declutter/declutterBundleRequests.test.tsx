@@ -2,7 +2,7 @@
  * Q2268 bundle requests (Board 161): the seller answers one ask with Accept all (null), Pick some (the ticked
  * items) or Decline ([]); the buyer asks for 2+ of one seller's live items and sees what became of each ask.
  *
- * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => answer.mutate(null)} | onClick={() => answer.mutate([...pick])}
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => setConfirm(null)}> | onClick={() => setConfirm([...pick])}>
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => answer.mutate([])} | onClick={() => answer.mutate(null)}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | disabled={pickedItems.length < BUNDLE_MIN_ITEMS \|\| ask.isPending} | disabled={ask.isPending}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | return it.status === "live" && it.current_price_cents >= 100; | return it.status === "live";
@@ -60,6 +60,7 @@ describe("Q2268 bundle requests", () => {
     h.answerReturns = 0;
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Accept all" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" })); // DEC-092: the confirm sheet
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith("Those items are no longer available, so nothing was accepted. The buyer is told."));
     expect(vi.mocked(toast).mock.calls.map((c) => String(c[0])).some((t) => /Accepted 0/.test(t))).toBe(false);
   });
@@ -68,6 +69,7 @@ describe("Q2268 bundle requests", () => {
     h.rows = [req()];
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Accept all" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" })); // DEC-092: the confirm sheet
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith("Accepted 3. The buyer has 24 hours to pay."));
   });
 
@@ -75,6 +77,7 @@ describe("Q2268 bundle requests", () => {
     h.rows = [req()];
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Accept all" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" })); // DEC-092: the confirm sheet
     await waitFor(() => expect(h.answered).toEqual([null]));
   });
 
@@ -85,6 +88,7 @@ describe("Q2268 bundle requests", () => {
     expect(picked).toBeDisabled(); // all ticked = Accept all, never a second button for the same thing
     fireEvent.click(screen.getByRole("checkbox", { name: "Vase" }));
     fireEvent.click(screen.getByRole("button", { name: "Accept 2 picked" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" })); // DEC-092: the confirm sheet
     await waitFor(() => expect(h.answered).toEqual([["i1", "i2"]]));
   });
 
@@ -118,7 +122,7 @@ describe("Q2268 bundle requests", () => {
 
   it("the buyer's ask needs 2+ priced live items and sends the ticked ones", async () => {
     wrap(<BundleAsk item={item("i1", "Lamp", 2000)} others={[item("i2", "Rug", 1500), item("i4", "Free box", 0), item("i5", "Sold chair", 900, "reserved")]} viewerId="b1" />);
-    fireEvent.click(await screen.findByRole("button", { name: /Want several\?/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Not ready to pay yet\?/ }));
     expect(screen.queryByRole("checkbox", { name: "Free box" })).toBeNull();
     expect(screen.queryByRole("checkbox", { name: "Sold chair" })).toBeNull();
     expect(screen.getByRole("button", { name: "Pick 2 or more" })).toBeDisabled();

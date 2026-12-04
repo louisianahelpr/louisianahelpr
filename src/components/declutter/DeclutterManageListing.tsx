@@ -230,7 +230,8 @@ export function ManageListingSheet({
               {/* Declutter trades (owner 10-31): this listing's own "Open to trades", beside Accept offers. */}
               <DeclutterTradeRules itemId={item.id} rowClassName={ROW} />
               {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
-              <AutoFreeRow itemId={item.id} rowClassName={ROW} />
+              <AutoFreeRow itemId={item.id} rowClassName={ROW}
+                listing={{ title: item.title, startedAt: item.live_at ?? item.created_at, priceCents: item.current_price_cents }} />
               {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
               <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
               </ManageGroup>

@@ -529,4 +529,8 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ms.addShort": "Agregar",
   "lp.b.titleNone": "{step}. Publique sus artículos",
   "lp.rs.headUp": "Sus artículos ya están publicados",
+  "lp.afNowTitle": "¿Hacer \"{title}\" gratis esta noche?",
+  "lp.afNowBody": "Lleva {age} días publicado, así que se vuelve gratis esta noche y cualquiera cerca lo puede reclamar. Su precio de {price} se pierde.",
+  "lp.afNowConfirm": "Hacerlo gratis esta noche",
+  "lp.afNowKeep": "Mantener mi precio",
 };

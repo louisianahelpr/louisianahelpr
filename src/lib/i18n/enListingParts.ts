@@ -536,6 +536,10 @@ export const enListingParts = {
   "lp.ms.addShort": "Add",
   "lp.b.titleNone": "{step}. List your items",
   "lp.rs.headUp": "Your listings are up",
+  "lp.afNowTitle": "Make \"{title}\" free tonight?",
+  "lp.afNowBody": "It has been up {age} days, so it becomes free this evening and anyone nearby can claim it. Your {price} price is gone.",
+  "lp.afNowConfirm": "Make it free tonight",
+  "lp.afNowKeep": "Keep my price",
 } as const;
 
 addEnglish(enListingParts);

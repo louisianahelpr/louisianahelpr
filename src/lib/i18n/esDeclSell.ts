@@ -504,4 +504,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ho.porchPhotoAlt": "Dónde se dejó el artículo",
   "ho.porchPhotoOpen": "Abrir la foto de dónde se dejó el artículo",
   "ddv.err.invalidSlot": "Esa hora de recogida ya no está disponible. Elija otra de las horas de recogida del vendedor.",
+  "dsl.tr.loadFailed": "No pudimos cargar las ofertas de intercambio",
 };

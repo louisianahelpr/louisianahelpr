@@ -586,7 +586,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
       {/* Owner 11-07: the rows load after the item has painted, and guests see them too (they land here from Facebook). */}
       {!isSeller && afterPaint && (
         <div className="mt-8">
-          <DeclutterItemRows item={it} viewerId={user?.id ?? null} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+          <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
         </div>
       )}
     </AppPage>

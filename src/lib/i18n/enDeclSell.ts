@@ -512,6 +512,7 @@ export const enDeclSell = {
   "ho.porchPhotoOpen": "Open the photo of where the item was left",
   // FTU-0999: a Helpr taking a delivery picked a pickup time that is no longer open (helpr_task_accept invalid_slot).
   "ddv.err.invalidSlot": "That pickup time isn't open any more. Pick another of the seller's pickup times.",
+  "dsl.tr.loadFailed": "Couldn't load trade offers",
 } as const;
 
 addEnglish(enDeclSell);

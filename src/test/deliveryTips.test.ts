@@ -102,7 +102,7 @@ describe("tips on Declutter deliveries (Q2453)", () => {
     const view = src("src/components/declutter/DeclutterDeliveryViews.tsx");
     expect(view).toContain('{side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}');
     const panel = src("src/components/declutter/DeliveryTipPanel.tsx");
-    expect(panel).toMatch(/import \{ TipCostBreakdown, TipPicker, centsLabel \} from "@\/components\/TipCostBreakdown";/);
+    expect(panel).toMatch(/import \{ TipCostBreakdown, TipPicker, centsLabel, tipPayLabel \} from "@\/components\/TipCostBreakdown";/);
     expect(panel).toContain("startDeliveryTip(taskId, cents, attempt.current, asksForEmbeddedCheckout(embeddedOn))");
     // Phase W: the page opens through useCheckoutPage (hosted or our own embedded sheet), and the sheet is rendered.
     expect(panel).toContain("await checkoutPage.open(page, () => {");

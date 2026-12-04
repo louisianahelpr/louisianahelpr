@@ -115,7 +115,8 @@ export function browseStateFromParams(p: URLSearchParams): BrowseState {
   return {
     query: p.get("q") ?? "",
     filters: { ...NO_FILTERS, category: p.get("cat") || null, minDollars: positive(p.get("min")), maxDollars: positive(p.get("max")),
-      freeOnly: p.get("free") === "1", tradesOnly: p.get("trades") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
+      // FTU-1312 / FTU-0706: a shared /declutter?tab=free link (a member's Free tab address) opens Browse on free items.
+      freeOnly: p.get("free") === "1" || p.get("tab") === "free", tradesOnly: p.get("trades") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
       ways: OTHER_WAYS.filter((w) => (p.get("ways") ?? "").split(",").includes(w)),
       sort: sort && SORTS.includes(sort) ? sort : NO_FILTERS.sort,
       conditions: (p.get("cond") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5) },
@@ -175,6 +176,9 @@ export function browseStateInParams(current: URLSearchParams, s: BrowseState): U
   put("drops", s.filters.dropsOnly ? "1" : null);
   put("sort", s.filters.sort === NO_FILTERS.sort ? null : s.filters.sort);
   put("cond", s.filters.conditions.length ? s.filters.conditions.join(",") : null);
+  // FTU-0706: a shared ?tab=free became free=1 above (browseStateFromParams); drop it, or turning Free off would come
+  // back on after Back from an item.
+  if (next.get("tab") === "free") next.delete("tab");
   return next;
 }
 

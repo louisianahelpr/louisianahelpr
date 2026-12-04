@@ -14,6 +14,13 @@ import { toast } from "sonner";
 import { Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { formatPrice } from "@/lib/declutter/distance";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
+import { oneItemTotalDollars } from "./BuyerPrice";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
@@ -22,6 +29,8 @@ import {
   BUNDLE_MIN_ITEMS,
   answerBundle,
   bundleAskMissing,
+  bundleCheckoutTotalCents,
+  bundleItemChip,
   bundleTotalCents,
   buyerStatusWords,
   fetchBundleRequests,
@@ -52,7 +61,11 @@ function askable(it: DeclutterItem): boolean {
 }
 
 /** The buyer's "Ask for these" on an item page: this item plus the seller's other live items. */
-export function BundleAsk({ item, others, viewerId }: { item: DeclutterItem; others: DeclutterItem[]; viewerId: string | null }) {
+export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
+  item: DeclutterItem; others: DeclutterItem[]; viewerId: string | null;
+  /** FTU-0778: the item page shows "Bundle and save" (the seller's discount), which already says Buy now on each. */
+  saveBoxShown?: boolean;
+}) {
   const qc = useQueryClient();
   const choices = useMemo(() => [item, ...others].filter(askable).slice(0, BUNDLE_MAX_ITEMS), [item, others]);
   const [open, setOpen] = useState(false);
@@ -83,17 +96,22 @@ export function BundleAsk({ item, others, viewerId }: { item: DeclutterItem; oth
   }
   if (!open) {
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="wrap"
-        data-bundle-ask-start=""
-        onClick={() => setOpen(true)}
-        className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-sm font-normal"
-      >
-        <Layers className="text-primary" aria-hidden />
-        <span><span className="font-semibold">Want several?</span> Ask the seller for them in one request.</span>
-      </Button>
+      <div className="space-y-2">
+        {/* FTU-0778: with no "Bundle and save" box above (no seller discount), the simple rule: Buy now on each. */}
+        {!saveBoxShown && <p className="text-sm text-muted-foreground" data-bundle-tap-each="">{t("dof.ba.tapEach")}</p>}
+        <Button
+          type="button"
+          variant="ghost"
+          size="wrap"
+          data-bundle-ask-start=""
+          onClick={() => setOpen(true)}
+          className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-sm font-normal"
+        >
+          <Layers className="text-primary" aria-hidden />
+          {/* FTU-0778: say how the ask differs from Buy now (it holds items for later; nothing is charged yet). */}
+          <span><span className="font-semibold">{t("dof.ba.start")}</span> {t("dof.ba.startRest")}</span>
+        </Button>
+      </div>
     );
   }
   const pickedItems = choices.filter((c) => picked.has(c.id));
@@ -102,9 +120,8 @@ export function BundleAsk({ item, others, viewerId }: { item: DeclutterItem; oth
     <section data-bundle-ask="" aria-labelledby="bundle-ask-title" className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div className="space-y-1">
         <h2 id="bundle-ask-title" className="text-base font-semibold">Ask for several items</h2>
-        <p className="text-sm text-muted-foreground">
-          Pick 2 or more. The seller accepts all or some within 48 hours; accepted items go to your cart for one checkout and one pickup.
-        </p>
+        {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
+        <p className="text-sm text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
       <ul className="divide-y divide-border">
         {choices.map((c) => (
@@ -112,7 +129,8 @@ export function BundleAsk({ item, others, viewerId }: { item: DeclutterItem; oth
             <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
               <Checkbox checked={picked.has(c.id)} onCheckedChange={(v) => toggle(c.id, v === true)} aria-label={c.title} />
               <span className="min-w-0 flex-1 line-clamp-2 break-words">{c.title}</span>
-              <span className="shrink-0 font-semibold tabular-nums">{itemPriceLabel(c.current_price_cents)}</span>
+              {/* DEC-092: the buyer's one price, fee included, as on the item's own page and card (owner 11-27). */}
+              <span className="shrink-0 font-semibold tabular-nums">{oneItemTotalDollars(c.current_price_cents)}</span>
             </label>
           </li>
         ))}
@@ -126,7 +144,7 @@ export function BundleAsk({ item, others, viewerId }: { item: DeclutterItem; oth
           disabled={pickedItems.length < BUNDLE_MIN_ITEMS || ask.isPending}
           onClick={() => ask.mutate()}
         >
-          {pickedItems.length < BUNDLE_MIN_ITEMS ? "Pick 2 or more" : `Ask for these ${pickedItems.length} (${itemPriceLabel(bundleTotalCents(pickedItems.map((p) => ({ price_cents: p.current_price_cents }))))})`}
+          {pickedItems.length < BUNDLE_MIN_ITEMS ? "Pick 2 or more" : `Ask for these ${pickedItems.length} (${formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))})`}
         </Button>
       </div>
     </section>
@@ -144,9 +162,7 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
             )}
             <span className="min-w-0 flex-1 line-clamp-2 break-words">{i.title ?? "An item"}</span>
             {!pick && i.outcome && (
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {i.outcome === "accepted" ? "In your cart" : i.outcome === "unavailable" ? "Sold meanwhile" : "Not picked"}
-              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">{bundleItemChip(i)}</span>
             )}
             <span className="shrink-0 font-semibold tabular-nums">{itemPriceLabel(i.price_cents)}</span>
           </label>
@@ -173,6 +189,9 @@ function SellerRequest({ r }: { r: BundleRequest }) {
     onError: (err) => toast.error(bundleErrorMessage(err)),
   });
   const all = pick.size === r.items.length;
+  // DEC-092: Accept reserves the items and starts the buyer's 24 hours, so it asks first (as cash offers and trades do).
+  const [confirm, setConfirm] = useState<string[] | null | undefined>(undefined);
+  const confirmItems = confirm === undefined ? [] : confirm === null ? r.items : r.items.filter((i) => confirm.includes(i.item_id));
   const onPick = (id: string, on: boolean) => setPick((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
   return (
     <li data-bundle-request-seller={r.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
@@ -182,7 +201,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => answer.mutate(null)}>
+        <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => setConfirm(null)}>
           Accept all
         </Button>
         <Button
@@ -191,7 +210,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
           data-bundle-accept-picked=""
          
           disabled={answer.isPending || all || pick.size === 0}
-          onClick={() => answer.mutate([...pick])}
+          onClick={() => setConfirm([...pick])}
         >
           {all || pick.size === 0 ? "Pick some" : `Accept ${pick.size} picked`}
         </Button>
@@ -199,6 +218,17 @@ function SellerRequest({ r }: { r: BundleRequest }) {
           Decline
         </Button>
       </div>
+      <ConfirmSheet
+        open={confirm !== undefined}
+        title={t("dof.br.confirmTitle", { n: confirmItems.length, sum: itemPriceLabel(bundleTotalCents(confirmItems)) })}
+        confirmLabel={t("dof.br.confirmYes")}
+        pending={answer.isPending}
+        testId="bundle-accept-confirm"
+        onClose={() => setConfirm(undefined)}
+        onConfirm={() => { if (confirm !== undefined) answer.mutate(confirm); setConfirm(undefined); }}
+      >
+        {t("dof.br.confirmBody")}
+      </ConfirmSheet>
     </li>
   );
 }
@@ -228,7 +258,10 @@ function BuyerRequest({ r }: { r: BundleRequest }) {
 export function BundleRequestsSection({ side, userId }: { side: "buyer" | "seller"; userId: string | null }) {
   const q = useBundleRequests(side, userId);
   const rows = q.data ?? [];
-  // A failed read says nothing here: the offers and orders around it are what the tab is for.
+  // DEC-094: on Selling a failed read shows a retry (asks expire in 48 hours unanswered); on Buying it says nothing.
+  if (side === "seller" && q.isError) {
+    return <ErrorState variant="inline" title={t("dof.br.loadFailed")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
+  }
   if (!rows.length) return null;
   return (
     <section className="space-y-2" aria-label={side === "seller" ? "Bundle requests to answer" : "Your bundle requests"} data-bundle-requests={side}>

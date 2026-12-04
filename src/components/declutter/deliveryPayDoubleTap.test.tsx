@@ -47,6 +47,9 @@ beforeEach(() => {
 describe("delivery pay buttons start one payment per tap burst (Q2709)", () => {
   it("Raise the pay: a double tap and a double submit start one raise, the button disabled while it opens", async () => {
     show(<DeliveryRaisePanel orderId="o1" />);
+    // FTU-0984: the form opens from its fold with an empty field.
+    fireEvent.click(await screen.findByRole("button", { name: "No Helpr yet? Offer more pay" }));
+    fireEvent.change(await screen.findByLabelText("Add to the pay"), { target: { value: "10" } });
     const btn = (await screen.findByRole("button", { name: "Raise the pay" })) as HTMLButtonElement;
     const form = btn.closest("form")!;
     fireEvent.click(btn);
@@ -61,10 +64,11 @@ describe("delivery pay buttons start one payment per tap burst (Q2709)", () => {
   it("Tip: a double tap starts one tip, the button disabled while it opens", async () => {
     show(<DeliveryTipPanel taskId="t1" helprFirstName="Marcus" />);
     fireEvent.click(await screen.findByRole("button", { name: /^\$5/ }));
-    const btn = screen.getByRole("button", { name: "Tip $5.00" }) as HTMLButtonElement;
+    // FTU-0430: the button names what the card is charged (tipPayLabel), and "Opening checkout…" while it opens.
+    const btn = screen.getByRole("button", { name: /^Pay \$5\.\d\d$/ }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
     fireEvent.click(btn);
-    const busy = (await screen.findByRole("button", { name: "Opening payment…" })) as HTMLButtonElement;
+    const busy = (await screen.findByRole("button", { name: "Opening checkout…" })) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
     fireEvent.click(busy);
     await new Promise((r) => setTimeout(r, 20));

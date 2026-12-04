@@ -134,7 +134,7 @@ function useNear(ref: React.RefObject<HTMLElement>): boolean {
   return near;
 }
 
-export function DeclutterItemRows({ item, viewerId, from }: { item: DeclutterItem; viewerId: string | null; from: From }) {
+export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = false }: { item: DeclutterItem; viewerId: string | null; from: From; bundleSaveShown?: boolean }) {
   const spot = useRef<HTMLDivElement>(null);
   const near = useNear(spot);
   const more = useQuery({
@@ -181,7 +181,7 @@ export function DeclutterItemRows({ item, viewerId, from }: { item: DeclutterIte
       {/* A guest (owner 11-07: guests see the rows too) has no ask to send: sign-up comes first. */}
       {moreRows.length > 0 && viewerId && (
         <Suspense fallback={null}>
-          <BundleAsk item={item} others={moreRows} viewerId={viewerId} />
+          <BundleAsk item={item} others={moreRows} viewerId={viewerId} saveBoxShown={bundleSaveShown} />
         </Suspense>
       )}
       {similarRows.length > 0 && <Row title={from ? "Similar near you" : "Similar items"} items={similarRows} cover={cover} from={from} />}

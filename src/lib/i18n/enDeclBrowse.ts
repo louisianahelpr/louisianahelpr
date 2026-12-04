@@ -135,6 +135,7 @@ export const enDeclBrowse = {
   "decl.showList": "Show list",
   "decl.fv.failed": "We couldn't load free items.",
   "decl.fv.offline": "Free items will show here once you're back online.",
+  "decl.guestFreeLine": "Free things neighbors are giving away.",
 } as const;
 
 addEnglish(enDeclBrowse);

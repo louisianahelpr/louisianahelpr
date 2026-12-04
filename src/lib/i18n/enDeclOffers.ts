@@ -48,7 +48,7 @@ export const enDeclOffers = {
   "dof.keepB": ".",
   "dof.billPrice": "Their price",
   "dof.youPay": "You pay {phrase}",
-  "dof.atMost": "At most. More items from this seller make it less.",
+  "dof.atMost": "That's the most you'd pay. It goes down if the price drops or you check out more from this seller together.",
 
   "dof.sayNo": "Say no",
   "dof.answerPrice": "Answer with a price",
@@ -93,6 +93,23 @@ export const enDeclOffers = {
   "dof.saverSaidNo": "{n} said no",
   "dof.saverWho": "See who got it",
   "dof.noSaverOffer": "\"{title}\": the seller's offer ends. Nothing is charged.",
+  "dof.bs.body": "{name}'s deal: {offer}. Tap Buy now on each item you want: they go into one checkout, with one pickup and one payment.",
+  "dof.bs.bodyNoPickup": "{name}'s deal: {offer}. Tap Buy now on each item you want: they go into one checkout and one payment.",
+  "dof.bs.ask": "Not ready to pay? Ask {name} for several at once below, and they have 48 hours to answer.",
+  "dof.ba.tapEach": "Want more than one? Tap Buy now on each item from this seller: they go into one checkout.",
+  "dof.ba.start": "Not ready to pay yet?",
+  "dof.ba.startRest": "Ask the seller to hold several for you.",
+  "dof.ba.intro": "Pick 2 or more. The seller has 48 hours to answer. Accepted items wait in your cart for 24 hours: pay in that time or they go back up and you get a strike. Nothing is charged until you check out.",
+  "dof.br.loadFailed": "Couldn't load bundle requests",
+  "dof.br.confirmTitle": "Accept {n} items for {sum}?",
+  "dof.br.confirmBody": "They go to the buyer's cart and come off sale for now. The buyer gets 24 hours to pay.",
+  "dof.br.confirmYes": "Accept",
+  "dof.br.paid": "The seller accepted {a} of {n}. Paid. See your order in Buying.",
+  "dof.br.missed": "The seller accepted {a} of {n}. You didn't pay in time, so they went back up.",
+  "dof.br.payBy": "They are in your cart: pay by {when}.",
+  "dof.br.chipPaid": "Paid",
+  "dof.br.chipBack": "Went back up",
+  "dof.br.chipRemoved": "Taken out of your cart",
 } as const;
 
 addEnglish(enDeclOffers);

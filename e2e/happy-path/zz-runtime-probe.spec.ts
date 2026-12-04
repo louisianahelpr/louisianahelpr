@@ -726,11 +726,12 @@ test("2c · section-level crash is contained by SectionBoundary", async ({
 
   await page.goto("/profile?tab=legal", { waitUntil: "domcontentloaded" });
 
-  const inline = page.getByText("Couldn't load the legal section.", { exact: false });
+  // FTU-1611 (12-03): a Profile tab's boundary is the whole screen (SectionBoundary `alone`), so it names the tab by
+  // its title and never claims "the rest of the page is still fine": nothing else is there.
+  const inline = page.getByText("Couldn't load Legal and policies.", { exact: false });
   await expect(inline).toBeVisible({ timeout: 20_000 });
-  await expect(
-    page.getByText("The rest of the page is still fine.", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByText("Try again to load it.", { exact: false })).toBeVisible();
+  await expect(page.getByText("The rest of the page", { exact: false })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Try again/i })).toBeVisible();
   await shot(page, "2c-section-crash");
 

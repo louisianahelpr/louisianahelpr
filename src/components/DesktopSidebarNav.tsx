@@ -289,6 +289,10 @@ const DesktopSidebarRail = () => {
                   {/* A2-L17: a tester's open section says "Coming soon" too (olive), as the phone's chips do. */}
                   {preview && <PreviewPill variant="rail" />}
                 </span>
+                {/* The space keeps the label and the count two words ("Jobs 5"), so the visible text sits inside the
+                    "Jobs 5 to do" name for axe's label-content-name-mismatch (WCAG 2.5.3, as Q1816 above). A flex row
+                    draws no whitespace-only text, so nothing moves. */}
+                {count > 0 && " "}
                 {count > 0 && (
                   <span
                     data-sidebar-badge

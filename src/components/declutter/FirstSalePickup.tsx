@@ -121,7 +121,9 @@ export function FirstSalePickup({ s, needs, problem }: { s: SellFlow; needs: Set
           {changing && <PickupTimesEditor windows={windows} setWindows={setWindows} />}
         </div>
       )}
-      {needs.defaults && <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">{tr("sf.fs.defaults")}</p>}
+      {/* DEC-312: the price drops, make-it-free and offers this listing posts with are its own rows above, so this line
+          no longer promises "the price lowers 5% each evening" for a form whose drops are off. */}
+      {needs.defaults && <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">{tr("sf.fs.defaultsPorch")}</p>}
       {problem}
     </section>
   );

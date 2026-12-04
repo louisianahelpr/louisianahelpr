@@ -18,6 +18,8 @@
  * @mutate src/components/declutter/FirstSalePickup.tsx |   const failed = saved.failed \|\| windowsQ.isError; |   const failed = false;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -228,9 +230,11 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
 
   it("the starting times are on screen before Post, and Change opens the editor (audit single-free #16: never a hidden promise)", async () => {
     open("/declutter/sell");
+    // DEC-320: before any photo the listing card (and the Pickup box with it) is folded; "Fill it in myself" opens it.
+    fireEvent.click(await screen.findByRole("button", { name: "Fill it in myself" }));
     await screen.findByRole("heading", { name: "Pickup" });
     expect(document.querySelector("[data-first-sale-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
-    expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toContain("porch pickup");
+    expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toContain("Pickup is from your porch");
     expect(document.querySelector("[data-pickup-times]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(document.querySelector("[data-pickup-times]")).not.toBeNull();
@@ -248,6 +252,8 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
 
   it("Give it away (?free=1) has no setup screen in front of it either", async () => {
     open("/declutter/sell?free=1");
+    // DEC-320: before any photo the listing card (and the Pickup box with it) is folded; "Fill it in myself" opens it.
+    fireEvent.click(await screen.findByRole("button", { name: "Fill it in myself" }));
     await screen.findByRole("heading", { name: "Pickup" });
     expect(document.querySelector("[data-seller-setup]")).toBeNull();
     expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull();

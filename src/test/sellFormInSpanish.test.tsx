@@ -27,6 +27,8 @@
  * @mutate src/components/declutter/useSellFlowState.ts |       toast.error(tr(where, { why: declutterErrorMessage(err) })); |       toast.error(`${declutterErrorMessage(err)} ${tr(where)}`);
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
@@ -95,7 +97,7 @@ describe("the sell screen follows the member's language (F260q)", () => {
     expect(screen.getByRole("switch", { name: /Open to trades\?/ })).toBeTruthy();
     expect(screen.getByText("You get if it sells today")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Lower the price by $1" })).toBeTruthy();
-    expect(screen.getByText(/^Free items are claimed, not bought/)).toBeTruthy();
+    expect(screen.getByText(/^People nearby ask for it and pick a pickup time/)).toBeTruthy();
     expect(screen.getByText("Buyers can offer a lower price, and you say yes or no.")).toBeTruthy();
     expect(screen.getByText("Before you post")).toBeTruthy(); // design audit r3 #27 (was "Confirm about this item")
   });
@@ -108,7 +110,7 @@ describe("the sell screen follows the member's language (F260q)", () => {
     expect(screen.getByText("Usted recibe si se vende hoy")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bajar el precio $1" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Precio" })).toBeTruthy();
-    expect(screen.getByText(/^Los artículos gratis se piden/)).toBeTruthy();
+    expect(screen.getByText(/^La gente cercana lo pide y escoge una hora/)).toBeTruthy();
     expect(screen.getByText("Aceptar ofertas")).toBeTruthy();
     // Polish audit 11-27 #62 (11-25 #35): Accept offers is its own row under a hairline.
     expect(document.querySelector("[data-sell-offers]")?.className).toMatch(/\bborder-t\b/);

@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/AutoFreeRow.tsx | >{t("lp.afLabel")}</label> | >If it doesn't sell, make it free after</label>
  * @mutate src/components/declutter/AutoFreeRow.tsx | {o.value === "never" ? t("lp.afNeverOption") : t("lp.afDays", { n: o.value })} | {o.label}
  * @mutate src/components/declutter/AutoFreeRow.tsx | {t("lp.afWins", { n: days })} | This wins over a stopped price: on day {days} it's free.
- * @mutate src/lib/declutter/autoFree.ts |   return t("lp.afExplainer", { n: days }); |   return `If it hasn't sold by day ${days}, it becomes free and anyone nearby can claim it.`;
+ * @mutate src/lib/declutter/autoFree.ts |   return t("lp.afExplainer", { n: days }); |   return `If it hasn't sold by day ${days}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch.`;
  * @mutate src/components/declutter/DeclutterSellSteps.tsx | >{t("lp.dsHead")}</p> | >If it doesn't sell</p>
  * @mutate src/components/declutter/DeclutterSellSteps.tsx |         {t("lp.dsFoot", { floor: formatPrice(floorCents) })} |         The first drop comes after it has been up 12 hours.
  * @mutate src/components/declutter/KeepUpRow.tsx | >{t("lp.keepUpExplainer")}</span> | >{KEEP_UP_EXPLAINER}</span>
@@ -96,7 +96,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(KEEP_UP_TITLE).toBe("Keep it up until it sells");
     expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
     expect(keepUpSettingLine(false)).toBe("It's up for 30 days at a time, up to 4 times (about 4 months). We'll remind you before each round ends.");
-    expect(autoFreeExplainer(14)).toBe("If it hasn't sold by day 14, it becomes free and anyone nearby can claim it. Already past day 14? It becomes free tonight.");
+    expect(autoFreeExplainer(14)).toBe("If it hasn't sold by day 14, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day 14? It becomes free tonight.");
     expect(autoFreeSaved(7)).toBe("If it hasn't sold by day 7, it becomes free.");
     expect(screen.getByText("If it doesn't sell, make it free after")).toBeTruthy();
     expect(screen.getByRole("option", { name: "14 days" })).toBeTruthy();

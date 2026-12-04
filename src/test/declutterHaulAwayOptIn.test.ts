@@ -13,7 +13,7 @@
  * src/test/pglite/declutterHaulAwayOptIn.pglite.mjs (NEW_MIGRATION=skip: 23 red, the owner's case among them).
  *
  * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |        AND public.declutter_haul_away_opted_in(i.id)\n |        AND true\n
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
+ * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s.', | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s. After that you can have a Helpr take it to donation.',
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT false; | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT true;
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC;

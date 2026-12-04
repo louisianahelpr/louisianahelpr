@@ -58,7 +58,7 @@ describe("the seller's handed-over card says when it was handed over and when th
     const { unmount } = wrap(<PickupStatus orderId="o1" handover="pickup_home" side="seller" slot={null} itemsCents={3000} />);
     // Area 06 H2 (11-18): the line links to the payout settings.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | data-payout-setup-link="">{t("dsl.setUpPayouts")}</Link> | data-payout-setup-link=""></Link>
-    expect(await screen.findByText((_, el) => el?.textContent === "You get $30 once you set up payouts in Settings. Set up payouts" && el.tagName === "P")).toBeInTheDocument();
+    expect(await screen.findByText((_, el) => el?.textContent === "You get $30 once you set up payouts. Set up payouts" && el.tagName === "P")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
     // Audit 12-1 #142: the 100x16 link gets the 44px tap height (link-standard's ::before), like Details beside it.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | className="link-standard underline font-semibold" data-payout-setup-link=""> | className="underline font-semibold" data-payout-setup-link="">

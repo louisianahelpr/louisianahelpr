@@ -7,6 +7,7 @@
  * @mutate src/lib/helpSuggestions.ts | href: `/help#${helpQuestionAnchor(sec.topic, i)}` | href: `/help#faq-${helpTopicSlug(sec.topic)}`
  * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion} | defaultOpen={false}
  * @mutate src/pages/info/HelpCenter.tsx |             const n = found >= 0 ? found : i; |             const n = i;
+ * @mutate src/pages/info/Support.tsx | esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS) | esSections ?? FAQ_SECTIONS
  * @mutate src/lib/helpSuggestions.ts |   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(); |   return text.toLowerCase();
  * @mutate src/pages/info/legal/TermsSection.tsx |       rowAnchors={[GUARANTEE_ROW_ANCHOR]} |       rowAnchors={[]}
  * @mutate src/lib/guarantee/promiseCopy.ts | our team reviews it and decides what's fair. | Louisiana Helpr steps in.
@@ -17,7 +18,10 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+const features = vi.hoisted(() => ({ on: new Set<string>() }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => features.on.has(key) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null, isLoading: false }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/hooks/useOnboardingFee", async (orig) => ({ ...(await orig<typeof import("@/hooks/useOnboardingFee")>()), useOnboardingFeeCents: () => 200 }));
@@ -28,6 +32,7 @@ vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), ha
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
 import HelpCenter, { filterFaqSections } from "@/pages/info/HelpCenter";
+import Support from "@/pages/info/Support";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { helpQuestionAnchor, suggestHelp, targetedQuestionIndex } from "@/lib/helpSuggestions";
 import { TermsContent } from "@/pages/info/legal/TermsSection";
@@ -35,6 +40,7 @@ import { GUARANTEE_PROMISE_BODY, GUARANTEE_ROW_ANCHOR, GUARANTEE_TERMS_HREF } fr
 
 afterEach(() => {
   window.location.hash = "";
+  features.on.clear();
 });
 
 describe("Q5-149 Help links", () => {
@@ -86,6 +92,31 @@ describe("Q5-149 Help links", () => {
     const row = container.querySelector(`#${helpQuestionAnchor(pick!.topic, pick!.full)}`) as HTMLElement;
     expect(row).not.toBeNull();
     expect(row.textContent).toContain(pick!.q);
+    unmount();
+  });
+
+  it("FTU-0957 FTU-1558: with declutter_shipping on, a Declutter suggestion after 'How do I get the item?' opens its own question", () => {
+    features.on.add("declutter_shipping");
+    const decl = FAQ_SECTIONS.find((f) => f.topic === "Declutter")!;
+    const getAt = decl.items.findIndex((x) => x.q === "How do I get the item?");
+    const later = decl.items[getAt + 1];
+    expect(getAt).toBeGreaterThanOrEqual(0);
+    expect(later.q).toBe("What if something's wrong with my item?");
+
+    const s = render(<MemoryRouter initialEntries={["/support"]}><Support /></MemoryRouter>);
+    fireEvent.change(s.getByLabelText(/Subject/), { target: { value: later.q } });
+    const link = [...s.container.querySelectorAll("[data-support-suggestions] a")].find((a) => a.textContent?.includes(later.q));
+    expect(link).toBeDefined();
+    const href = link!.getAttribute("href")!;
+    s.unmount();
+
+    const anchor = href.slice(href.indexOf("#") + 1);
+    window.location.hash = `#${anchor}`;
+    const { container, unmount } = render(<MemoryRouter initialEntries={[href]}><HelpCenter /></MemoryRouter>);
+    const row = container.querySelector(`#${anchor}`) as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.textContent).toContain(later.q);
+    expect(row.querySelector("[aria-expanded]")?.getAttribute("aria-expanded")).toBe("true");
     unmount();
   });
 

@@ -7,6 +7,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { suggestHelp } from "@/lib/helpSuggestions";
 import { FAQ_SECTIONS } from "./helpCenter/helpCenterContent";
+import { withDeclutterShipping } from "./declutterShippingCopy";
 import { useSpanishHelpSections } from "./support/useSpanishHelpSections";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
@@ -190,8 +191,14 @@ const Support = () => {
   // F046: matches for a guest from the subject they type (static Help data; nothing is sent).
   // Walk 12-1 #160: Spanish questions for a Spanish reader. A Spanish section keeps its ENGLISH topic, so each link
   // still opens the Help center's own anchor.
-  const esSections = useSpanishHelpSections(lang);
-  const guestSuggestions = useMemo(() => suggestHelp(draft.subject, esSections ?? FAQ_SECTIONS, 3), [draft.subject, esSections]);
+  // FTU-0957: the same list /help renders. With declutter_shipping on, three shipping answers follow "How do I get the
+  // item?", so a link's faq-<topic>-q<n> must count them too or it lands 3 questions off.
+  const shippingOn = useFeature("declutter_shipping");
+  const esSections = useSpanishHelpSections(lang, shippingOn);
+  const guestSuggestions = useMemo(
+    () => suggestHelp(draft.subject, esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS), 3),
+    [draft.subject, esSections, shippingOn],
+  );
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [askedKey, setAskedKey] = useState<string | null>(null);
   const [answeredByAi, setAnsweredByAi] = useState(false);

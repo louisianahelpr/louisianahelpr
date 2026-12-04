@@ -10,7 +10,7 @@
  * shortfall), so the email states none. MON-1123-01 (2026-11-23): gift cards never expire (20261123090716 keeps
  * expires_at NULL), so a NULL row now reads "Your credit never expires."; a dated row would still name its day
  * (giftCardsNeverExpire.test.tsx).
- * @mutate supabase/functions/_shared/email-templates/gift-card.tsx | {expiresOn ? `Credit expires ${expiresOn}.` | {expiresOn ? `Your credit expires ${expiresOn}.`
+ * @mutate supabase/functions/_shared/email-templates/gift-card.tsx | {expiresOn ? `Gift card expires ${expiresOn}.` | {expiresOn ? `Your gift card expires ${expiresOn}.`
  * @mutate supabase/functions/_shared/giftCardEmail.ts |       note: note \|\| null,\n      expiresOn,\n |       note: note \|\| null,\n
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts |               claimToken,\n              expiresAt,\n |               claimToken,\n
  * @mutate supabase/functions/_shared/centralDateTime.ts | { month: "short", day: "numeric", year: "numeric", timeZone: MEMBER_TIMEZONE } | { month: "short", day: "numeric", timeZone: MEMBER_TIMEZONE }
@@ -56,16 +56,16 @@ describe("email copy, whole-app audit 11-10", () => {
     // Both mint branches (complete the pending row / insert) return expires_at, and the email call carries it.
     expect(webhook.match(/\.select\("id, expires_at"\)/g)).toHaveLength(2);
     expect(webhook).toMatch(/const expiresAt = \(minted\[0\] as \{ expires_at\?: string \| null \}\)\.expires_at \?\? null;/);
-    expect(webhook).toMatch(/await sendGiftCardEmail\(supabase, \{[\s\S]*?claimToken,\s*expiresAt,\s*\}\)/);
+    expect(webhook).toMatch(/await sendGiftCardEmail\(supabase, \{[\s\S]*?claimToken,\s*expiresAt,[\s\S]*?\}\)/);
 
     const sender = read("supabase/functions/_shared/giftCardEmail.ts");
     expect(sender).toContain("expiresAt?: string | null;");
     expect(sender).toContain("const expiresOn = Number.isFinite(expiresMs) ? centralDateLabel(new Date(expiresMs)) : null;");
-    expect(sender).toMatch(/React\.createElement\(GiftCardEmail, \{[\s\S]*?expiresOn,\s*\}\)/);
+    expect(sender).toMatch(/React\.createElement\(GiftCardEmail, \{[\s\S]*?expiresOn,[\s\S]*?\}\)/);
 
     const tpl = read("supabase/functions/_shared/email-templates/gift-card.tsx");
     expect(tpl).toContain("expiresOn?: string | null");
-    expect(tpl).toContain("{expiresOn ? `Credit expires ${expiresOn}.` : \"Your credit never expires.\"}");
+    expect(tpl).toContain("{expiresOn ? `Gift card expires ${expiresOn}.` : \"Your gift card never expires.\"}");
   });
 
   it("F491: the Declutter intro names both handovers the orders table allows, pickup and delivery", () => {

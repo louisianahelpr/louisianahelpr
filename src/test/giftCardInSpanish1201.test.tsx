@@ -68,7 +68,7 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
     setLang("es");
     await ensureLangLoaded();
     render(<><WhatIsThis /><CreditCard credit={gift} currentUserId="me" onRedeem={() => {}} /><OccasionChips occasionId="birthday" setOccasionId={() => {}} /><StatusPill status="nonsense" /></>);
-    expect(screen.getByText(/Envíe crédito para un trabajo o una compra en Declutter en Louisiana Helpr/)).toBeTruthy();
+    expect(screen.getByText(/Envíe una tarjeta de regalo para un trabajo o una compra en Declutter en Louisiana Helpr/)).toBeTruthy();
     expect(screen.getByText("Nunca vence")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Usar este regalo" })).toBeTruthy();
     expect(screen.getByText("Listo para usar")).toBeTruthy();

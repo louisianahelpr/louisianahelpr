@@ -84,7 +84,10 @@ export const WelcomeEmail = ({
   jobsNear?: boolean
   /** Up to three live Declutter items near the member (may be empty). */
   items: WelcomeListing[]
-  /** FTU-0120: the member's place is known, so the items are sorted nearest first; false heads them "Just listed". */
+  /**
+   * FTU-0120: the member's place is known (saved, or their sign-up ZIP's parish), so the items are sorted nearest
+   * first; false heads them "Just listed" and the empty line drops "near you".
+   */
   itemsNear?: boolean
   /** Where the button goes (the member's Home). */
   appUrl: string
@@ -117,7 +120,7 @@ export const WelcomeEmail = ({
       ))}
       {jobs.length === 0 && items.length === 0 ? (
         <Text className="e-text" style={textStyle}>
-          {copy.nothingNear}
+          {itemsNear ? copy.nothingNear : copy.nothingNearFar}
         </Text>
       ) : (
         <>

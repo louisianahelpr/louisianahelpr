@@ -20816,7 +20816,9 @@ export type Database = {
           language: string
           latitude: number
           longitude: number
+          parish: string
           user_id: string
+          zip_code: string
         }[]
       }
       claim_payout_setup_reminders: {

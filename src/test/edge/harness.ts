@@ -724,6 +724,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/welcomeEmail.ts";`,
   );
 
+  // FTU-0120: `_shared/parishCentroids.ts` has ZERO imports (the parish centroid table the app shares), so the REAL
+  // module serves and welcome-emails ranks from the real centroids.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/parishCentroids\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/parishCentroids.ts";`,
+  );
+
   // Tier display names: `_shared/tierNames.ts` has ZERO imports and is a plain
   // lookup table, so the generated file points at the REAL module. It is what
   // stops a lapse notification telling a member "Your pro pass ended" with the

@@ -24,7 +24,8 @@
 //      is due (consent Q2299, exclusions, the day windows, one commercial
 //      email a day) is all in that SQL.
 //   3. For each claimed member: read the three open jobs nearest them, pick the
-//      three nearest items, render the email, log it to email_send_log,
+//      three nearest items (near their saved position or, with none, the
+//      centroid of their sign-up ZIP's parish, FTU-0120), render the email, log it to email_send_log,
 //      enqueue it, then stamp the claim's queued_at and message_id and the
 //      member's profiles.last_drip_at (so the come-back emails and the day 7
 //      drip email wait 20 hours). If the jobs read fails, no one-click
@@ -65,6 +66,7 @@ import {
   welcomeJobsNear,
 } from "../_shared/welcomeEmail.ts";
 import { type WelcomeListing, WelcomeEmail } from "../_shared/email-templates/welcome.tsx";
+import { getParishCentroid } from "../_shared/parishCentroids.ts";
 import { renderEmail } from "../_shared/email-templates/render.ts";
 
 const corsHeaders = {
@@ -118,11 +120,38 @@ function databaseRefused(code: string | undefined): boolean {
 
 type Item = { id: string; seller_id: string; title: string; current_price_cents: number; area_label: string | null; area_lat: number | null; area_lng: number | null };
 type Job = { id: string; title: string | null; location: string | null; parish: string | null; distance_band: string | null };
-type Member = { user_id: string; email: string; full_name: string | null; language: string | null; latitude: number | null; longitude: number | null };
+type Member = {
+  user_id: string;
+  email: string;
+  full_name: string | null;
+  language: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  /** FTU-0120 (20261204064055): the sign-up ZIP and parish, for a member with no saved position. */
+  zip_code?: string | null;
+  parish?: string | null;
+};
+type Point = { lat: number; lng: number };
 
-/** The nearest SHOWN items not the member's own; with no saved position, the newest. */
-function itemsNear(items: Item[], m: Member, lang: WelcomeLang, appUrl: string): WelcomeListing[] {
-  const at = m.latitude != null && m.longitude != null ? { lat: Number(m.latitude), lng: Number(m.longitude) } : null;
+/** The first five digits of a ZIP, or "" when there are fewer. */
+const zip5 = (zip: string | null | undefined) => {
+  const d = (zip ?? "").replace(/\D/g, "").slice(0, 5);
+  return d.length === 5 ? d : "";
+};
+
+/**
+ * FTU-0120: where to rank the member's lists from. The saved position first; with none, the centroid of the parish
+ * their sign-up ZIP is in (louisiana_zip_parishes), then of their profile parish: the app's own chain
+ * (deriveFallbackLocation). Approximate, and NEVER written back to profiles. Null when none of the three is known.
+ */
+function memberPoint(m: Member, zipParish: Map<string, string>): Point | null {
+  if (m.latitude != null && m.longitude != null) return { lat: Number(m.latitude), lng: Number(m.longitude) };
+  const z = zip5(m.zip_code);
+  return getParishCentroid(z ? zipParish.get(z) : null) ?? getParishCentroid(m.parish);
+}
+
+/** The nearest SHOWN items not the member's own; with no point to rank from, the newest. */
+function itemsNear(items: Item[], m: Member, at: Point | null, lang: WelcomeLang, appUrl: string): WelcomeListing[] {
   const mine = items.filter((i) => i.seller_id !== m.user_id);
   const ordered = at
     ? mine
@@ -233,6 +262,18 @@ serve(async (req) => {
       counts.claimed += members.length;
       const template = welcomeTemplateName(step);
 
+      // FTU-0120: the parish of each sign-up ZIP of a member with no saved position, read once per step. A failed
+      // read is a defect (the run answers 500) and those members fall back to their profile parish, else statewide.
+      const zipParish = new Map<string, string>();
+      const zips = [...new Set(members.filter((m) => m.latitude == null || m.longitude == null).map((m) => zip5(m.zip_code)).filter(Boolean))];
+      if (zips.length > 0) {
+        const { data: zipRows, error: zipErr } = await supabase.from("louisiana_zip_parishes").select("zip_code, parish").in("zip_code", zips);
+        if (zipErr) defects.push(`ZIP parish read failed for step ${step} (${zipErr.message}); members with no saved place were ranked from their profile parish`);
+        for (const r of (zipRows ?? []) as { zip_code: string; parish: string | null }[]) {
+          if (r.parish) zipParish.set(r.zip_code, r.parish);
+        }
+      }
+
       for (const m of members) {
         if (isTestAddress(m.email)) {
           // The claim already excludes these. The row stays, so they are never picked up again, and is marked so the
@@ -247,6 +288,7 @@ serve(async (req) => {
           continue;
         }
         const lang = welcomeLang(m.language);
+        const at = memberPoint(m, zipParish);
         // Blocks, either direction: never a job or an item from someone the member blocked or who blocked them. The
         // service role reads user_blocks for this member only. FAIL CLOSED: if the read fails, nothing is mailed and
         // the claim is released for a retry (a list that might show a blocked person is never sent).
@@ -268,7 +310,7 @@ serve(async (req) => {
           p_limit: JOBS_READ,
           p_offset: 0,
           p_include_seed: false,
-          ...(m.latitude != null && m.longitude != null ? { p_lat: m.latitude, p_lng: m.longitude } : {}),
+          ...(at ? { p_lat: at.lat, p_lng: at.lng } : {}),
         });
         if (jobsErr) {
           defects.push(`jobs read failed for member ${m.user_id} step ${step}: ${jobsErr.message}`);
@@ -314,14 +356,15 @@ serve(async (req) => {
               lang,
               fullName: m.full_name,
               jobs: jobRows(jobs, lang, appUrl),
-              // FTU-1740: "Jobs near you" only when a listed job is within 30 miles of the member's saved place.
+              // FTU-1740: "Jobs near you" only when a listed job is within 30 miles of the member's place.
               jobsNear: welcomeJobsNear(
                 jobs.filter((j) => !!j.id && !!j.title && !maskedForGuest(j.title)).slice(0, SHOWN).map((j) => j.distance_band),
-                m.latitude != null && m.longitude != null,
+                at != null,
               ),
-              items: itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, lang, appUrl),
-              // FTU-0120: with no saved place the items are the newest statewide, so they are not "near you".
-              itemsNear: m.latitude != null && m.longitude != null,
+              items: itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, at, lang, appUrl),
+              // FTU-0120: ranked from the saved place or the sign-up ZIP's parish; with neither, the newest statewide,
+              // which are not "near you".
+              itemsNear: at != null,
               appUrl: `${appUrl}/home`,
               unsubscribeUrl,
             }),

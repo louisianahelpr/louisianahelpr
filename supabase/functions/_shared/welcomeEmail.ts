@@ -41,6 +41,8 @@ export interface WelcomeCopy {
   itemsHeadingFar: string;
   /** Shown instead of the two lists when nothing is open nearby. */
   nothingNear: string;
+  /** FTU-0120: the same line when the member's place is unknown (no saved place, no sign-up ZIP), without "near you". */
+  nothingNearFar: string;
   button: string;
   /** The last line, before the footer. */
   closing: string;
@@ -61,6 +63,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       itemsHeading: "For sale near you",
       itemsHeadingFar: "Just listed",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
+      nothingNearFar: "Nothing is listed yet. Post a job or list something, and neighbors will see it first.",
       button: "Open Louisiana Helpr",
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
     },
@@ -77,6 +80,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       itemsHeading: "For sale near you",
       itemsHeadingFar: "Just listed",
       nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
+      nothingNearFar: "Nothing is listed yet. Post a job or list something, and neighbors will see it first.",
       button: "See what's near you",
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
     },
@@ -95,6 +99,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       itemsHeading: "A la venta cerca de ti",
       itemsHeadingFar: "Recién publicado",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
+      nothingNearFar: "Todavía no hay nada publicado. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Abrir Louisiana Helpr",
       closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",
     },
@@ -111,6 +116,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       itemsHeading: "A la venta cerca de ti",
       itemsHeadingFar: "Recién publicado",
       nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
+      nothingNearFar: "Todavía no hay nada publicado. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Ver lo que hay cerca",
       closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",
     },

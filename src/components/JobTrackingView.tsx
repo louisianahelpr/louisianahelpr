@@ -335,15 +335,17 @@ export function JobTrackingView(m: JobTrackingModel) {
         // ONE RULE, NOT A SECOND ONE: `arrivalEstablished` — the same predicate
         // the payout CTA, `completeJob`, create-payment and the DB triggers use.
         //
-        // AND IT IS THE POSTER'S TAP, IN EVERY CASE (owner, 2026-09-19 —
-        // supersedes VN-33's "verified AND confirmed"). A GPS-verified arrival
-        // does NOT open this door; a Location-off arrival does not close it.
-        // `helper_arrival_verified_at` is read nowhere in this gate on purpose.
-        // The job_tracking trigger (`enforce_job_tracking_arrival_gate`) refuses
-        // the Working step on the server under the same one-stamp rule, so this
-        // is the explanation, not the only lock. The poster's tap lands back
-        // here over the `jobs` realtime subscription above, so the button
-        // re-enables itself while the helper is looking at it.
+        // THE DOOR OPENS ON EITHER STAMP (owner, 2026-10-08, "GPS skips it";
+        // it replaced 09-19's poster-tap-in-every-case). A GPS-verified arrival
+        // (`helper_arrival_verified_at`, the server's own 500 ft check) opens it
+        // with no poster tap. Every other arrival (Location off, too far, or a
+        // job with no map pin, 20261203220648) waits on the poster's "Confirm
+        // they've arrived". The job_tracking trigger
+        // (`enforce_job_tracking_arrival_gate`) refuses the Working step on the
+        // server under the same rule, so this is the explanation, not the only
+        // lock. The poster's tap lands back here over the `jobs` realtime
+        // subscription above, so the button re-enables itself while the helper
+        // is looking at it.
         //
         // THIS LINE IS ALSO THE ANTI-CHEAT NOTICE. Owner: "they shoud be aware
         // of this so they dont try to cheat the system" — every branch of

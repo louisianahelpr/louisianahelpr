@@ -5,7 +5,9 @@
  *   JOB-253           src/test/pglite/arrivalWithoutJobPinNeedsPoster.pglite.mjs (no job pin: a claim, not verified,
  *                     solo and crew; a pinned job at the door still verifies)
  *   JOB-169, JOB-237  src/test/pglite/dayOfAndDirectOfferNoticesEmail.pglite.mjs (each listed notice queues one email)
- *   JOB-255           src/test/fixQueue1203/q1-13.edge.test.ts (the real arrival-confirm-reminder's scan)
+ *   JOB-255           src/test/fixQueue1203/q1-13.edge.test.ts (the real arrival-confirm-reminder's scan) and
+ *                     src/test/pglite/arrivalNoticeSaysWhenPosterMustConfirm.pglite.mjs (the real mark_helper_arrival,
+ *                     then the poster's notice: verified, no location, no job pin, already confirmed)
  *   JOB-256 (Helpr)   src/test/fixQueue1203/q1-13-tracking.test.tsx (the real JobTracking, per en-route mode)
  * Here: the effective (newest) SQL definitions, the step cards and the job page mount the pet sheet, the arrival copy,
  * the Working chip mapping, and the poster's "not sharing" line.
@@ -14,7 +16,11 @@
  * @mutate supabase/migrations/20261203220649_day_of_and_direct_offer_notices_email.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
- * @mutate src/pages/jobs/JobPetCareSheet.tsx | label="Behavior" | label="Behaviour"
+ * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
+ * @mutate src/pages/jobs/JobPetCareSheet.tsx |         href={`tel:${dial}`} |         href={undefined}
+ * @mutate src/pages/jobs/JobPetCareSheet.tsx | value={withCallLink(p.emergency_contact)} | value={p.emergency_contact}
+ * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
+ * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
@@ -52,6 +58,9 @@ import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import { arrivalVerdictFromRpc, arrivalVerdictMessage } from "@/lib/arrivalGate";
 import { workingChipForFilter, WORKING_CHIPS } from "@/lib/activityBuckets";
 import { OnTheWayNow } from "@/pages/jobs/jobPage/OnTheWayNow";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+import { enJobLines } from "@/lib/i18n/enJobLines";
+import { esJobLines } from "@/lib/i18n/esJobLines";
 import { EnRouteStep } from "@/pages/jobs/appliedJobCard/steps/EnRouteStep";
 import { OnSiteStep } from "@/pages/jobs/appliedJobCard/steps/OnSiteStep";
 import { WorkingStep } from "@/pages/jobs/appliedJobCard/steps/WorkingStep";
@@ -101,6 +110,26 @@ describe("Q1-13 Day of the job", () => {
     expect(screen.getByText(/Behavior:/)).toBeTruthy();
     expect(screen.queryByText(/Behaviour/)).toBeNull();
     expect(screen.getByText(/3 yrs/)).toBeTruthy();
+    // FTU-0511: the vet's phone and the emergency contact's number are tap-to-call links; the words around stay text.
+    const calls = screen.getAllByRole("link") as HTMLAnchorElement[];
+    expect(calls.map((a) => a.getAttribute("href"))).toEqual(["tel:3375550100", "tel:3375550101"]);
+    expect(calls[1].textContent).toBe("337-555-0101");
+    expect(screen.getByText(/Sam/)).toBeTruthy();
+    expect(screen.getByText(/Dr\. Roy/)).toBeTruthy();
+    cleanup();
+    // Free text with no number stays plain text, no link.
+    mocks.pets = [{ ...PET, vet_phone: null, emergency_contact: "Ask the neighbor" }];
+    withClient(<JobPetCareSheet jobId="job-1" />);
+    expect(await screen.findByText(/Ask the neighbor/)).toBeTruthy();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    // Every sheet word is in English and Spanish (packet copy rule).
+    const petKeys = Object.keys(enJobLines).filter((k) => k.startsWith("jl.pet"));
+    expect(petKeys.length).toBeGreaterThan(8);
+    for (const k of petKeys) {
+      const es = (esJobLines as Record<string, string>)[k];
+      expect(es, k).toBeTruthy();
+      expect(es, k).not.toBe((enJobLines as Record<string, string>)[k]);
+    }
     // The job page mounts it for the hired Helpr while the job is live.
     const page = src("src/pages/jobs/jobPage/JobPage.tsx");
     expect(page).toContain('import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";');
@@ -121,6 +150,36 @@ describe("Q1-13 Day of the job", () => {
     expect(copy).not.toMatch(/location is confirmed|You can start working/);
     // The real verified case is unchanged (10-08 rule).
     expect(arrivalVerdictMessage({ ...v, basis: "gps_verified", verified: true })).toMatch(/You can start working/);
+  });
+
+  it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {
+    const def = defs.get("notify_poster_on_status_change");
+    expect(def?.file).toMatch(/^20261203233936_/);
+    const b = body("notify_poster_on_status_change");
+    const arrived = b.slice(
+      b.indexOf("NEW.helper_arrived_at IS DISTINCT FROM OLD.helper_arrived_at"),
+      b.indexOf("ELSIF NEW.status = 'in_progress'::job_status"),
+    );
+    expect(arrived.length).toBeGreaterThan(200);
+    const verified = arrived.slice(arrived.indexOf("IF NEW.helper_arrival_verified_at IS NOT NULL THEN"), arrived.indexOf("ELSIF NEW.poster_confirmed_arrival_at IS NOT NULL THEN"));
+    const claim = arrived.slice(arrived.lastIndexOf("ELSE"), arrived.lastIndexOf("END IF;"));
+    expect(verified).toContain(`' has arrived for "' || NEW.title || '". Their location confirmed they''re there. Nothing for you to do; they mark it done when they finish.'`);
+    expect(claim).toContain(`' checked in for "' || NEW.title || '". Tap Confirm they''ve arrived on the job so they can start.'`);
+    expect(claim).not.toMatch(/nothing for you to do/i);
+    // Plain copy: no em dash in the new sentences.
+    expect(verified + claim).not.toContain("\u2014");
+    // Spanish for both (the bell renders server notices through noticeEs).
+    expect(noticeInSpanish(`Yusef B. checked in for "Feed the cats". Tap Confirm they've arrived on the job so they can start.`))
+      .toBe('Yusef B. marcó su llegada a "Feed the cats". Toque Confirmar que llegó en el trabajo para que pueda empezar.');
+    expect(noticeInSpanish(`Yusef B. has arrived for "Walk the dog". Their location confirmed they're there. Nothing for you to do; they mark it done when they finish.`))
+      .toBe('Yusef B. llegó para "Walk the dog". Su ubicación confirmó que está ahí. Usted no tiene que hacer nada; lo marcan como terminado al acabar.');
+    // The 09-19 "poster's tap in every case" wording is gone from the rule's own header and the tracker's gate comment.
+    const rule = readFileSync(resolve(ROOT, "supabase/functions/_shared/arrivalRule.ts"), "utf8");
+    expect(rule).toContain('THE RULE TODAY (owner, 2026-10-08 pop-up, "GPS skips it")');
+    expect(rule).not.toMatch(/requires it in EVERY case/);
+    const view = readFileSync(resolve(ROOT, "src/components/JobTrackingView.tsx"), "utf8");
+    expect(view).not.toMatch(/IN EVERY CASE/);
+    expect(view).toContain("THE DOOR OPENS ON EITHER STAMP");
   });
 
   it("JOB-169: a direct job offer is on the email list under the Job offers switch", () => {

@@ -179,6 +179,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Your payment for "{q}" is safely held in escrow and will release after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],
   ['{name} accepted "{q}". You\'re all set.', '{name} aceptó "{q}". Todo listo.'],
   ['{name} has arrived for "{q}". Next: nothing for you to do; they mark it done when they finish.', '{name} llegó para "{q}". Siguiente: usted no tiene que hacer nada; lo marcan como terminado al acabar.'],
+  // JOB-255 (20261203233936): the poster's arrival notice by whether the location confirmed it.
+  ['{name} has arrived for "{q}". Their location confirmed they\'re there. Nothing for you to do; they mark it done when they finish.', '{name} llegó para "{q}". Su ubicación confirmó que está ahí. Usted no tiene que hacer nada; lo marcan como terminado al acabar.'],
+  ['{name} checked in for "{q}". Tap Confirm they\'ve arrived on the job so they can start.', '{name} marcó su llegada a "{q}". Toque Confirmar que llegó en el trabajo para que pueda empezar.'],
   ['{name} has arrived for "{q}"', '{name} llegó para "{q}"'],
   ["Your message was hidden from the other person because it looked like contact info or taking the job off-platform. This is a warning; a second one is a final warning.", "Su mensaje se ocultó a la otra persona porque parecía un dato de contacto o un intento de llevar el trabajo fuera de la app. Esta es una advertencia; la segunda es la advertencia final."],
   ['Take 30 seconds to rate the person who posted this job for "{q}". Reviews help the next person feel safe choosing.', 'Tome 30 segundos para calificar a la persona que publicó "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza.'],

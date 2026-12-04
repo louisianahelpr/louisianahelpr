@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-03T20:17Z",
+  "measured_at": "2026-12-04T16:00Z",
   "issues": {
     "readable": true,
     "open": [
@@ -15,7 +15,7 @@
         "number": 2245,
         "title": "nightly-red: prod-audit",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46243887463",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47247905024",
         "runTruncated": false
       },
       {
@@ -43,7 +43,7 @@
         "number": 2436,
         "title": "nightly-red: e2e-journeys",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46773121800",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47349284787",
         "runTruncated": false
       },
       {
@@ -57,7 +57,7 @@
         "number": 3454,
         "title": "nightly-red: slow-network",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46703018876",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47344864561",
         "runTruncated": false
       },
       {
@@ -71,7 +71,7 @@
         "number": 3813,
         "title": "nightly-red: e2e-real-backend",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/46745926862",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47347074556",
         "runTruncated": false
       },
       {
@@ -85,7 +85,7 @@
         "number": 4733,
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47035227108",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47348945272",
         "runTruncated": false
       },
       {
@@ -99,7 +99,7 @@
         "number": 5134,
         "title": "nightly-red: main: Sensitive review record",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47161316154",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47196967590",
         "runTruncated": false
       }
     ]
@@ -196,6 +196,14 @@
         "issue": 3454
       },
       {
+        "fingerprint": "e9576de5dfb0b5bf8cd0314ff14ff967",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: privacy-journey",
+        "issue": 5131
+      },
+      {
         "fingerprint": "6205197429d4e577570e7970d3a22f83",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -209,7 +217,7 @@
         "source": "nightly-red",
         "status": "open",
         "title": "nightly-red: main: sensitive review record",
-        "issue": null
+        "issue": 5134
       },
       {
         "fingerprint": "2e4f3e726722e14159d0b5cf50568f30",
@@ -244,27 +252,19 @@
         "issue": null
       },
       {
+        "fingerprint": "d630b837976e51102992d64e1c19c32c",
+        "source_kind": "sentry",
+        "source": "sentry:assets/Signup",
+        "status": "open",
+        "title": "error: invalid user",
+        "issue": null
+      },
+      {
         "fingerprint": "b757f9393658386f1d245a1055db0291",
         "source_kind": "user-error-screen",
         "source": "user-error-screen",
         "status": "open",
         "title": "/sponsor · boot stalled #s on the startup screen (boot scripts unfinished: #)",
-        "issue": null
-      },
-      {
-        "fingerprint": "5844c03737d13e6f92de61e382d42d72",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/gift-guides · boot stalled #s on the startup screen (boot scripts unfinished: #)",
-        "issue": null
-      },
-      {
-        "fingerprint": "d13e663f2f12696de59ae802153f3712",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/gift-guides · boot recovered after a stall (reload attempt #)",
         "issue": null
       },
       {
@@ -306,6 +306,22 @@
         "status": "open",
         "title": "missed cron slot not re-run: new-member-daily-summary",
         "issue": null
+      },
+      {
+        "fingerprint": "4b66669407a4d803a6204c684160aac5",
+        "source_kind": "sentry",
+        "source": "sentry:https://www.louisianahelpr.com/25days",
+        "status": "open",
+        "title": "syntaxerror: identifier 'onetrust_version' has already been declared",
+        "issue": null
+      },
+      {
+        "fingerprint": "176d73779ff37d7e9495362391f9d711",
+        "source_kind": "sentry",
+        "source": "sentry:https://www.louisianahelpr.com/25days",
+        "status": "open",
+        "title": "syntaxerror: identifier 'cookiebot_version' has already been declared",
+        "issue": null
       }
     ]
   },
@@ -338,6 +354,7 @@
     "ledger 11f46545733f": "Q2409",
     "ledger 15cc2d7f63f3": "Q2347",
     "ledger 16e6e91f6701": "Q1816",
+    "ledger 176d73779ff3": "Q2878",
     "ledger 1892fa673bfa": "Q2847",
     "ledger 18d08f75c165": "Q2817",
     "ledger 19e18cfd0ddd": "Q2855",
@@ -358,6 +375,7 @@
     "ledger 428558972dc4": "Q2815",
     "ledger 43d77e26f272": "Q1816",
     "ledger 4840f1c5d1e7": "Q2823",
+    "ledger 4b66669407a4": "Q2877",
     "ledger 4fa3a43d27c0": "Q2798",
     "ledger 54ef0bfdcec3": "Q2872",
     "ledger 580d03813c64": "Q2873",
@@ -406,10 +424,12 @@
     "ledger ceb7b6589512": "Q2845",
     "ledger d13e663f2f12": "Q2820",
     "ledger d1f8391b44ec": "Q1631",
+    "ledger d630b837976e": "Q2876",
     "ledger db0fb15c4ec3": "Q1816",
     "ledger e32aa223d475": "Q2844",
     "ledger e41c806b9175": "Q1816",
     "ledger e49f68d9cbd6": "Q2843",
+    "ledger e9576de5dfb0": "Q1816",
     "ledger ed932adeb57d": "Q2848",
     "ledger f1bfed973a2a": "Q2734",
     "ledger f3955cc7a60d": "Q2851",

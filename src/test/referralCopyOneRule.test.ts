@@ -16,7 +16,8 @@ const RULE = "once you have both finished a job or a Declutter sale or purchase"
 const FILES = [
   "src/components/ReferralSection.tsx",
   "src/components/profile/ReferralExtras.tsx",
-  "src/components/referral/EnterReferralCodeCard.tsx",
+  // FTU-0115 (12-03): the Referral code card's words moved to its dictionary (EN here, ES checked below).
+  "src/lib/i18n/enReferral.ts",
 ];
 
 describe("referral copy states the both-finished rule everywhere", () => {
@@ -28,5 +29,9 @@ describe("referral copy states the both-finished rule everywhere", () => {
   it("sign-up help says it in English and Spanish", () => {
     expect((en as Record<string, string>)["signup.referralHelp"]).toContain(RULE);
     expect((es as Record<string, string>)["signup.referralHelp"]).toContain("cuando los dos hayan terminado un trabajo o una venta o compra en Declutter");
+    for (const k of ["referral.lineOne", "referral.lineMany", "referral.recorded"]) {
+      expect((en as Record<string, string>)[k], k).toContain(RULE);
+      expect((es as Record<string, string>)[k], k).toContain("cuando los dos hayan terminado un trabajo o una venta o compra en Declutter");
+    }
   });
 });

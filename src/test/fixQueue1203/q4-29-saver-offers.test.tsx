@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |             if (group[0].offer_id !== o.offer_id) return null; |             if (group[0].offer_id === "") return null;
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |             const group = seller && sentToSavers(o) ? | const group = false && sentToSavers(o) ?
  * @mutate src/lib/declutter/declutterTodos.ts |           : o.counter_count === 0 && o.from_wanted !== true |           : false
- * @mutate src/components/declutter/DeclutterOffersSection.tsx |             : saverOffer |             : false
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx |             : saverOffer\n              ? t("dof.noSaverOffer" |             : false\n              ? t("dof.noSaverOffer"
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";

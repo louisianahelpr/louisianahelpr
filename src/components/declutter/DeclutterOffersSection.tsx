@@ -390,7 +390,7 @@ function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) 
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
           <p className="text-ds-12 font-semibold text-[hsl(var(--sage-ink))]">{t("dof.saverGroup", { n: rows.length })}</p>
-          <Link to={`/declutter/item/${first.item_id}`} className="link-standard block text-ds-15 font-semibold leading-snug" title={first.item_title}><span className="line-clamp-2 break-words">{first.item_title}</span></Link>
+          <Link to={`/declutter/item/${first.item_id}`} className="block link-standard text-ds-15 font-semibold leading-snug" title={first.item_title}><span className="line-clamp-2 break-words">{first.item_title}</span></Link>
           <p className="text-ds-13 text-muted-foreground">{t("dof.priceNow", { price: formatPrice(first.current_price_cents) })}</p>
         </div>
         <div className="shrink-0 text-right">

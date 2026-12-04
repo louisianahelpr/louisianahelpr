@@ -11,7 +11,10 @@
  * @mutate src/components/profile/ProfilePageSkeleton.tsx |           {Array.from({ length: 4 }, (_, i) => ( |           {Array.from({ length: 8 }, (_, i) => (
  * @mutate src/components/profile/SavedHelpersTab.tsx |   const skillOnlyMiss = !!categoryFilter && !search.trim(); |   const skillOnlyMiss = false;
  * @mutate src/components/profile/securitySessions.ts |     if (!best \|\| Date.parse(g.lastSeenAt) > Date.parse(best.lastSeenAt)) best = g; |     best = g;
- * @mutate src/components/DesktopSidebarNav.tsx |   const isActive = (path: string) => (path === "/explore" ? location.pathname === "/explore" : inSection(path)); |   const isActive = (path: string) => (path === "/explore" ? true : inSection(path));
+ * @mutate src/components/DesktopSidebarNav.tsx |   const isActive = (path: string) => path === currentPath; |   const isActive = (path: string) => path === exploreItem.path || path === currentPath;
+ * @mutate src/pages/helprs/FindHelprs.tsx |                       {w("pub.helprs.offerJob", "Offer a job")} |                       Offer a job
+ * @mutate src/components/dashboard/JobCard.tsx | {wordInLang("jobCard.flexible", "Flexible")} | Flexible
+ * @mutate src/components/profile/SavedHelpersTab.tsx |                     {wordInLang("sh.saved.showAll", "Show all Helprs")} |                     Show all Helprs
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -54,6 +57,7 @@ import { es } from "@/lib/i18n/es";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enSettings } from "@/lib/i18n/enSettings";
+import { enJobCard } from "@/lib/i18n/enJobCard";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { GuestJobPage } from "@/components/dashboard/GuestJobPage";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
@@ -129,18 +133,28 @@ describe("Q5-119 front door copy and style", () => {
     expect(src("src/pages/jobs/JobDetail.tsx")).toContain('w("pub.job.signedOutTitle", "You’ve been signed out.")');
     expect(src("src/components/declutter/DeclutterGuest.tsx")).toContain('wordInLang("pub.seller.soldBy", "Sold by")');
     expect(src("src/pages/helprs/FindHelprs.tsx")).toContain('w("pub.helprs.townPh", "e.g. Lafayette")');
+    expect(src("src/pages/helprs/FindHelprs.tsx")).toContain('{w("pub.helprs.offerJob", "Offer a job")}');
+    expect(src("src/pages/helprs/FindHelprs.tsx")).not.toMatch(/^\s*Offer a job\s*$/m);
+    expect(enPublic["pub.helprs.offerJob"]).toBe("Offer a job");
+    expect(esPublic["pub.helprs.offerJob"]).toBe("Ofrecer un trabajo");
+    expect(src("src/components/dashboard/JobCard.tsx")).toContain('{wordInLang("jobCard.flexible", "Flexible")}');
+    expect(src("src/components/dashboard/JobCard.tsx")).not.toMatch(/>Flexible</);
+    expect(enJobCard["jobCard.flexible"]).toBe("Flexible");
+    expect(es["jobCard.flexible"]).toBe("Flexible");
     expect(src("src/components/GuestBrowseSkeleton.tsx")).not.toMatch(/>Loading jobs…</);
     expect(src("src/pages/home/DashboardGuest.tsx")).not.toMatch(/>Loading jobs…</);
   });
 });
 
 describe("Q5-122 mixed small items", () => {
-  it("V-037: the rail's gift guides row is short enough for one line, and Explore is current only on /explore", () => {
+  it("V-037: the rail's gift guides row is short enough for one line, and exactly one row is current", () => {
     expect(enCore["nav.giftGuides"]).toBe("Gift guides");
     expect(es["nav.giftGuides"]).toBe("Guías de regalos");
     const rail = src("src/components/DesktopSidebarNav.tsx");
-    expect(rail).toContain('const isActive = (path: string) => (path === "/explore" ? location.pathname === "/explore" : inSection(path));');
+    expect(rail).toContain("const isActive = (path: string) => path === currentPath;");
     expect(rail).not.toMatch(/visibleSections\.some\(\(sec\) => inSection/);
+    // The mounted rail (one current row on /helprs, /shops, /rentals; Explore a heading with no icon) is
+    // src/test/fixQueue1203/q5-122-rail.test.tsx.
   });
 
   it("FTU-1380: the tab is 'Gift cards' and its You row speaks to people who got one too", () => {
@@ -171,6 +185,25 @@ describe("Q5-122 mixed small items", () => {
     expect(screen.queryByText("Nothing matches that search.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show all Helprs" }));
     expect(saved.setCategoryFilter).toHaveBeenCalledWith(null);
+  });
+
+  it("FTU-0632: the skill-only empty state reads Spanish for a Spanish reader", async () => {
+    expect(enAccount["sh.saved.noneForSkill"]).toBe("No saved Helprs for {skill}");
+    expect(esAccount["sh.saved.noneForSkill"]).toBe("No tiene Helprs guardados para {skill}");
+    expect(esAccount["sh.saved.noneForSkillBody"]).toBe("Pruebe otra habilidad, o vea a todos los que guardó.");
+    expect(esAccount["sh.saved.showAll"]).toBe("Ver todos los Helprs");
+    saved.category = "moving";
+    saved.search = "";
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      render(<MemoryRouter><SavedHelpersTab /></MemoryRouter>);
+      expect(screen.getByText(/^No tiene Helprs guardados para /)).toBeTruthy();
+      expect(screen.getByText("Pruebe otra habilidad, o vea a todos los que guardó.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ver todos los Helprs" })).toBeTruthy();
+    } finally {
+      setLang("en");
+    }
   });
 
   it("FTU-0617: only the newest group with this device's label is 'This device'", () => {

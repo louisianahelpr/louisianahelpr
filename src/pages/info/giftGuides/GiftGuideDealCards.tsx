@@ -128,7 +128,7 @@ export function CodeChip({ code }: { code: string }) {
  * One card per store (guides audit 1122 #13: Bonheur Jewelry showed three times with one photo). The store's best code
  * leads the card; any others sit under a "+N more codes" button, each with its own offer, dates and copy chip.
  */
-function CodeCard({ store, codes }: { store: string; codes: DiscountCode[] }) {
+function CodeCard({ store, codes, today }: { store: string; codes: DiscountCode[]; today?: string }) {
   // Owner 2026-11-22 ("make everything open expanded"): a store's other codes show on arrival (START_OPEN).
   const [all, setAll] = useState(START_OPEN);
   const best = bestCode(codes);
@@ -136,8 +136,8 @@ function CodeCard({ store, codes }: { store: string; codes: DiscountCode[] }) {
   const href = best.href as string;
   // Polish audit 1127 #93: the offer in ink like every deal card, its dates on their own 12px grey line (were one grey line).
   const line = (c: DiscountCode) => {
-    const when = DEALS_WORDS.runs(c.starts, c.expires);
-    return <><span className="gg-card-offer">{offerOnly(c.offer)}</span>{when && <span className="gg-card-when">{when}</span>}</>;
+    const when = DEALS_WORDS.whenShown(c.starts, c.expires, today);
+    return <><span className="gg-card-offer">{offerOnly(c.offer)}</span>{when && <span className={`gg-card-when${DEALS_WORDS.endsTodayClass(c.expires, today)}`}>{when}</span>}</>;
   };
   // Audit 11-30 #57: each offer sits right above its own code (Bonheur's codes read in the other order: the best code's
   // chip sat at the card's foot under the other offers), and codes with the same offer and dates share ONE offer line
@@ -175,30 +175,31 @@ function CodeCard({ store, codes }: { store: string; codes: DiscountCode[] }) {
 
 
 /** The codes that work on `day`, one card per store. */
-export function CodeCards({ codes }: { codes: DiscountCode[] }) {
+/** `today`: the page's day (V-533: "Ends today" reads the page's clock); the real day when left out. */
+export function CodeCards({ codes, today }: { codes: DiscountCode[]; today?: string }) {
   // Holiday audit 1121 #81: every code carries its store link (affiliate, else the brand's plain home page).
   // A code with no link (none today; src/test/giftGuideHolidayPolish1121c.test.tsx) is not drawn as a dead card.
   const byStore = new Map<string, DiscountCode[]>();
   for (const c of codes) if (c.href) byStore.set(c.store, [...(byStore.get(c.store) ?? []), c]);
   return (
     <ul className="gg-deal-grid" data-gift-codes="">
-      {[...byStore.entries()].map(([store, list]) => <CodeCard key={store} store={store} codes={list} />)}
+      {[...byStore.entries()].map(([store, list]) => <CodeCard key={store} store={store} codes={list} today={today} />)}
     </ul>
   );
 }
 
 /** The store sales on `day`, one card per store. */
-export function SaleCards({ stores }: { stores: { store: string; sales: Sale[] }[] }) {
+export function SaleCards({ stores, today }: { stores: { store: string; sales: Sale[] }[]; today?: string }) {
   return (
     <ul className="gg-deal-grid" data-gift-sales="">
-      {stores.map(({ store, sales }) => <SaleCard key={store} store={store} sales={sales} />)}
+      {stores.map(({ store, sales }) => <SaleCard key={store} store={store} sales={sales} today={today} />)}
     </ul>
   );
 }
 
 const SALE_LINES = 2;
 
-function SaleCard({ store, sales }: { store: string; sales: Sale[] }) {
+function SaleCard({ store, sales, today }: { store: string; sales: Sale[]; today?: string }) {
   // Owner 2026-11-22 ("make everything open expanded"): every sale of the store shows on arrival (START_OPEN).
   const [all, setAll] = useState(START_OPEN);
   const shown = all ? sales : sales.slice(0, SALE_LINES);
@@ -207,7 +208,7 @@ function SaleCard({ store, sales }: { store: string; sales: Sale[] }) {
       <ul className="gg-card-sales">
         {shown.map((x) => (
           <li key={x.href} data-gift-sale={x.slug}>
-            <GiftOut href={x.href} className="gg-card-sale">{offerOnly(x.offer)}</GiftOut> <span className="gg-card-when">{DEALS_WORDS.runs(null, x.ends)}</span>
+            <GiftOut href={x.href} className="gg-card-sale">{offerOnly(x.offer)}</GiftOut> <span className={`gg-card-when${DEALS_WORDS.endsTodayClass(x.ends, today)}`}>{DEALS_WORDS.whenShown(null, x.ends, today)}</span>
           </li>
         ))}
         {!all && sales.length > SALE_LINES && (
@@ -259,11 +260,16 @@ export const CARD_CSS = `
 .gg-card-more{font-size:14px}
 .gg-card-when{font-size:12.5px}
 }
+/* V-534: a short store's photo used to stretch the rows beside it (a big gap under Foot Locker's name, none under
+   Universal Standard's); the third row takes the spare height now, so every Sales card spaces its name and deals alike.
+   A long code (LEXILOMBAS20) gets a slightly smaller face and 8px before the copy icon. */
 @media (max-width:479px){
 .gg-deal-grid[data-gift-sales]{grid-template-columns:minmax(0,1fr)}
-[data-gift-sales]>.gg-store-card:has(>.gg-deal-photo){display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:12px;row-gap:4px;align-content:start}
+[data-gift-sales]>.gg-store-card:has(>.gg-deal-photo){display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:4px;align-content:start}
 [data-gift-sales]>.gg-store-card>.gg-deal-photo{grid-column:1;grid-row:1/span 3;align-self:start;height:96px}
 [data-gift-sales]>.gg-store-card:has(>.gg-deal-photo)>:is(.gg-card-head,.gg-card-line,.gg-card-actions){grid-column:2}
 [data-gift-sales]>.gg-store-card>.gg-card-head{padding-right:38px}
+.gg-code-chip{gap:2px 8px}
+.gg-code-chip code{font-size:11.5px}
 }
 `;

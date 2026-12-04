@@ -2,6 +2,7 @@ import type { MineFaceAction } from "@/components/job-card/MineJobFace";
 import { requestFaceAction, takeFaceAction, type CrewFaceRequest } from "@/components/job-card/faceActionRequest";
 import { crewMemberStep, crewMinutesUntilDone, type CrewSlot } from "@/lib/crewLifecycle";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
+import { doneFloorNote } from "@/lib/doneFloor";
 
 /**
  * A3-33 (audit 11-01): A CREW MEMBER'S OWN STEP IS THE PAGE'S BUTTON.
@@ -52,7 +53,7 @@ export function crewMemberFace(
           tone: "primary",
           onClick: () => {},
           disabled: true,
-          note: `Available in ${minutesLeft} min — 30 minutes after you arrived, to ensure quality.`,
+          note: doneFloorNote(minutesLeft, true),
         };
       }
       return take("Mark my part done", "crew_done");

@@ -11,6 +11,10 @@ export interface OgProfileCard {
   listings?: unknown[] | null;
 }
 
+/** FTU-0218: the support account's shown name. */
+export const HELPR_TEAM_CARD_NAME: string;
+export function profileCardName(card: OgProfileCard | null | undefined): string;
+
 export interface OgProfileLines {
   name: string;
   town: string;

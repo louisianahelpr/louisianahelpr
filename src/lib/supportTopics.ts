@@ -82,38 +82,10 @@ export const SUPPORT_TOPICS: readonly SupportTopic[] = [
     submitLabel: "Send message",
     reportLabel: "Admin Message",
   },
-  {
-    key: "suggestion",
-    label: "Suggestion",
-    description: "Share an idea to improve the platform",
-    messagePlaceholder: "Describe your idea to improve Helpr…",
-    messageLabel: "Your idea",
-    submitLabel: "Send suggestion",
-    reportLabel: "Suggestion",
-  },
-  {
-    key: "report",
-    // Owner, 2026-10-07 (Q1028): the bug topic reads "Something's not working";
-    // it attaches the screen, route, device, build and recent errors.
-    label: "Something's not working",
-    description: "A bug, or something in the app that isn't working",
-    // Design audit area 09 L10: ask the two things a bug report needs, and send a "report".
-    messagePlaceholder: "What happened, and what did you expect?",
-    messageLabel: "What went wrong?",
-    submitLabel: "Send report",
-    reportLabel: "Issue Report",
-  },
+  // FTU-0962 (audit 12-03): the commonest reasons to write in come first, after Talk to a real person (spec v2 §9.8);
+  // Suggestion and Other go last.
   // F042 (owner UI audit 11-09; lead go-ahead 11-09): the most common reasons to write in had no topic. Each files
   // under its own label (reportLabel, mirrored in supabase/functions/contact-support TOPIC_LABELS); "Other" stays.
-  {
-    key: "declutter_order",
-    label: "Declutter order",
-    description: "Something about an item you bought or sold",
-    messagePlaceholder: "Which item, and what happened?",
-    messageLabel: "Your message",
-    submitLabel: "Send message",
-    reportLabel: "Declutter Order",
-  },
   {
     key: "job",
     label: "A job",
@@ -122,6 +94,15 @@ export const SUPPORT_TOPICS: readonly SupportTopic[] = [
     messageLabel: "Your message",
     submitLabel: "Send message",
     reportLabel: "Job",
+  },
+  {
+    key: "declutter_order",
+    label: "Declutter order",
+    description: "Something about an item you bought or sold",
+    messagePlaceholder: "Which item, and what happened?",
+    messageLabel: "Your message",
+    submitLabel: "Send message",
+    reportLabel: "Declutter Order",
   },
   {
     key: "payments",
@@ -149,6 +130,27 @@ export const SUPPORT_TOPICS: readonly SupportTopic[] = [
     messageLabel: "Your message",
     submitLabel: "Send report",
     reportLabel: "Report Someone",
+  },
+  {
+    key: "report",
+    // Owner, 2026-10-07 (Q1028): the bug topic reads "Something's not working";
+    // it attaches the screen, route, device, build and recent errors.
+    label: "Something's not working",
+    description: "A bug, or something in the app that isn't working",
+    // Design audit area 09 L10: ask the two things a bug report needs, and send a "report".
+    messagePlaceholder: "What happened, and what did you expect?",
+    messageLabel: "What went wrong?",
+    submitLabel: "Send report",
+    reportLabel: "Issue Report",
+  },
+  {
+    key: "suggestion",
+    label: "Suggestion",
+    description: "Share an idea to improve the platform",
+    messagePlaceholder: "Describe your idea to improve Helpr…",
+    messageLabel: "Your idea",
+    submitLabel: "Send suggestion",
+    reportLabel: "Suggestion",
   },
   {
     key: "other",

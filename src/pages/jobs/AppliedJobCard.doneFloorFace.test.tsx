@@ -114,7 +114,7 @@ describe("the collapsed Working card during the 30-minute wait", () => {
     const toggle = card(10);
     const face = screen.getByRole("button", { name: "Mark it done" }) as HTMLButtonElement;
     expect(face.disabled).toBe(true);
-    expect(screen.getByText("Available in 20 min — 30 minutes after you arrived, to ensure quality.")).toBeTruthy();
+    expect(screen.getByText("You can mark it done 30 minutes after you arrived (20 min left).")).toBeTruthy();
     fireEvent.click(face);
     expect(toggle).not.toHaveBeenCalled();
   });

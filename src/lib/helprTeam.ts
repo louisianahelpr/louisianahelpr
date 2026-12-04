@@ -11,3 +11,10 @@ export const HELPR_TEAM_HANDLE = "helpr-support";
 export function isHelprTeam(handle: string | null | undefined): boolean {
   return handle === HELPR_TEAM_HANDLE;
 }
+
+/**
+ * FTU-0218 (audit 12-03): the support account's page and link previews read "Admin" (the admin account's own
+ * full_name, left alone). The team page shows this name instead. The server's link card carries the same words
+ * (server files can't import src/ TS); src/test/fixQueue1203/q5-149.test.ts holds them equal.
+ */
+export const HELPR_TEAM_NAME = "Louisiana Helpr Support";

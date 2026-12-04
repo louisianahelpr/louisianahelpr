@@ -19,9 +19,17 @@ function clean(value, max) {
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
 
+/** FTU-0218 (audit 12-03): the support account's shown name (src/lib/helprTeam.ts HELPR_TEAM_NAME, same words). */
+export const HELPR_TEAM_CARD_NAME = "Louisiana Helpr Support";
+
+/** The support account's handle shows the team's name; anyone else, their own (src/lib/helprTeam.ts isHelprTeam). */
+export function profileCardName(card) {
+  return card?.handle === "helpr-support" ? HELPR_TEAM_CARD_NAME : clean(card?.name, 40) || "A neighbor";
+}
+
 /** The lines the card prints, worked out from the public_profile_by_handle answer alone. */
 export function ogProfileLines(card) {
-  const name = clean(card?.name, 40) || "A neighbor";
+  const name = profileCardName(card);
   const town = clean(card?.town, 60);
   const reviews = Number(card?.stats?.review_count ?? 0);
   const avg = card?.stats?.avg_rating == null ? NaN : Number(card.stats.avg_rating);

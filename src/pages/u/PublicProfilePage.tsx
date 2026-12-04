@@ -86,7 +86,8 @@ function guestAware(path: string, signedIn: boolean): string {
 
 function Meta({ p, handle }: { p: PublicProfile | null | undefined; handle: string | null }) {
   usePageMeta({
-    title: p ? `${p.name} on Louisiana Helpr` : "Profile — Louisiana Helpr",
+    // FTU-0218: the support account's name already says Louisiana Helpr.
+    title: p ? (isHelprTeam(p.handle) ? p.name : `${p.name} on Louisiana Helpr`) : "Profile — Louisiana Helpr",
     description: p ? `See what ${p.name} posts and does on Louisiana Helpr.` : "A member's profile on Louisiana Helpr.",
     canonical: handle ? profileLinkUrl(handle) : undefined,
     robots: p?.show_in_search === true ? ROBOTS_SHOWN : ROBOTS,

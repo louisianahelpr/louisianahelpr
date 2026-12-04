@@ -186,7 +186,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
     case "pickup_home":
       if (at === 0) return you(t("dbuy.act.bookPickup"), by);
       if (at === 1 && f.sellerConfirmed) return sellerSays();
-      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosen", { chosen }));
+      if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosenHome", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.doorPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.pickupBookedFor", { when }) : t("dbuy.nx.pickupBooked"));
       return info(t("dbuy.nx.pickedUp"));
     case "meetup":

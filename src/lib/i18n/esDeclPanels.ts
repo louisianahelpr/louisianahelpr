@@ -558,4 +558,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.ns.againstTakerFree": "Las recogidas perdidas cuentan en contra de la persona que lo recoge, no de usted. Si esta recogida se cancela por no presentarse, no puede pedir artículos gratis por 30 días.",
   "dbuy.cancelled.nothing": "No hay nada que recoger.",
   "dbuy.step.Checking it": "Revisándolo",
+  "dbuy.nx.doorChosenHome": "Recogida {chosen} · casa del vendedor",
 };

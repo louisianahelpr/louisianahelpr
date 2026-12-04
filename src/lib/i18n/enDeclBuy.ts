@@ -437,6 +437,7 @@ export const enDeclBuy = {
   // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
   "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
   "dbuy.cancelled.nothing": "Nothing to pick up.",
+  "dbuy.nx.doorChosenHome": "Pickup {chosen} · seller's home",
 } as const;
 
 addEnglish(enDeclBuy);

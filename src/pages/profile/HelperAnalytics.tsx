@@ -82,12 +82,13 @@ function RangeToggle({
 export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
   const { user, profile, isLoading: userLoading } = useCurrentUser();
   const [range, setRange] = useState<AnalyticsRange>(DEFAULT_ANALYTICS_RANGE);
-  const { data, isLoading, isError, refetch, isFetching } = useHelperAnalytics(user?.id, range);
   // Roadmap F4a (owner 2026-10-15): while memberships are off, Advanced
   // Analytics is off for EVERYONE, plan holders included, and this page never
   // shows an upgrade offer. Its one entry point (Earnings) is hidden too; a
   // deep link lands on a plain note instead.
   const membershipsOn = useMembershipsOn();
+  // FTU-0692: no analytics read while it is off (it cost a request and a skeleton before the redirect).
+  const { data, isLoading, isError, refetch, isFetching } = useHelperAnalytics(user?.id, range, membershipsOn);
 
   // The commission to apply to a legacy row that predates the per-job
   // `helper_fee_percent` column — the helper's own tier rate, exactly as the
@@ -107,16 +108,17 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
     </ProfileTabBody>
   );
 
+  if (!membershipsOn) {
+    // Fix queue 1203 V-331: no "off for now" dead end. While there is no Advanced analytics, the old link goes
+    // straight to Money, where earnings and payouts are (no screen links here then: EarningsTab hides its row).
+    // FTU-0692: checked before the loading branch, so the redirect never waits on a read.
+    return <Navigate to="/profile?tab=earnings" replace />;
+  }
+
   if (userLoading || isLoading) {
     // Size to content (owner, 2026-10-01): the three bone cards were 305px
     // taller than the upgrade panel that replaces them.
     return wrap(<ProfileTabBodyReserve tab="analytics" />);
-  }
-
-  if (!membershipsOn) {
-    // Fix queue 1203 V-331: no "off for now" dead end. While there is no Advanced analytics, the old link goes
-    // straight to Money, where earnings and payouts are (no screen links here then: EarningsTab hides its row).
-    return <Navigate to="/profile?tab=earnings" replace />;
   }
 
   if (isError) {

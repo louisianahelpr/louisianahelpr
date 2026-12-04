@@ -752,7 +752,7 @@ export const es: Record<MsgKey, string> = {
   "settings.jobs": "Trabajos",
   "settings.declutter": "Declutter",
   "g.logIn": "Iniciar sesión",
-  "g.signUp": "Registrarse",
+  "g.signUp": "Únase gratis",
   "g.joinFree": "Únase gratis",
   "g.joinOrLogIn": "Entrar",
   "settings.password": "Contraseña",

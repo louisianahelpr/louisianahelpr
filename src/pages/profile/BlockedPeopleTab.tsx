@@ -13,7 +13,6 @@ import { useUnblock } from "@/pages/user/useUnblock";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
 
-const card = { background: "hsl(var(--card))" } as const;
 
 /** Shown for someone you blocked whose profile is gone (deleted or removed); read when the list is fetched. */
 const goneName = () => t("acct.goneName");
@@ -48,7 +47,7 @@ function BlockedRow({ me, person }: { me: string; person: BlockedPerson }) {
   const { unblocking, handleUnblock } = useUnblock(me, person.id, blockedPeopleKey(me));
   useLanguage();
   return (
-    <li className="flex items-center gap-3 pl-4 pr-2 py-2 min-h-[60px] border-b border-border last:border-b-0" data-blocked-person={person.id}>
+    <li className="flex items-center gap-3 pl-4 pr-2 py-2 min-h-[60px]" data-blocked-person={person.id}>
       <span className="flex-1 min-w-0 font-sans font-semibold text-ds-15 truncate" style={{ color: "hsl(var(--ink-deep))" }}>
         {person.name}
       </span>
@@ -109,7 +108,8 @@ export default function BlockedPeopleTab({ onBack }: { onBack: () => void }) {
             </div>
           )}
           {rows.length > 0 && (
-            <ul className="rounded-2xl overflow-hidden" style={card}>
+            // FTU-0614: the same card as You › Settings' groups (liquid-glass, sand hairlines between rows).
+            <ul className="liquid-glass overflow-hidden flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]" data-blocked-list="">
               {rows.map((p) => (
                 <BlockedRow key={p.id} me={me} person={p} />
               ))}

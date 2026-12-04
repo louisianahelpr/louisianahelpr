@@ -210,13 +210,17 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     profileRes.data?.subscription_tier ?? null,
     profileRes.data?.subscription_expires_at ?? null,
   );
-  const ledger = unwrap(await supabase.from("payout_transfers").select("job_id, amount_cents, status, metadata").eq("helper_id", userId)) as Array<{ job_id: string; amount_cents: number; status: "pending" | "paid" | "failed" | "reversed"; metadata: unknown }>;
+  // FTU-0646: a failed ledger read no longer blanks the page. It is reported, the earnings are worked out per job
+  // without it, and the card says some of the year didn't load.
+  const ledgerRes = await supabase.from("payout_transfers").select("job_id, amount_cents, status, metadata").eq("helper_id", userId);
+  if (ledgerRes.error) report(ledgerRes.error, { severity: "warning", tags: { area: "helpr_wrapped.ledger" }, context: { user_id: userId } });
+  const ledger = (ledgerRes.error ? [] : ledgerRes.data ?? []) as Array<{ job_id: string; amount_cents: number; status: "pending" | "paid" | "failed" | "reversed"; metadata: unknown }>;
   const totalEarned = earnedDollarsWithLedger(completed, feeFallbackPct, firstPayoutFee, ledger);
 
   // Unique people worked with — union of helper_ids from posted jobs (who accepted)
-  // and customer_ids from completed helper jobs
+  // and customer_ids from completed helper jobs. FTU-0647: finished posted jobs only (a cancelled one kept its helper_id).
   const peopleWorkedWith = new Set<string>([
-    ...posted.map((j) => j.helper_id).filter(Boolean) as string[],
+    ...posted.filter((j) => j.status === "completed").map((j) => j.helper_id).filter(Boolean) as string[],
     ...completed.map((j) => j.customer_id).filter(Boolean) as string[],
   ]);
 
@@ -254,7 +258,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     avgRating,
     reviewsGiven: reviewsGiven.length,
     reviewsReceived: reviewsReceived.length,
-    incomplete: coreErrors.length > 0,
+    incomplete: coreErrors.length > 0 || !!ledgerRes.error,
   };
 }
 
@@ -347,7 +351,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     // it did not get, which is what ignoring the return value amounts to.
     const outcome = await shareNative({
       title: `My ${YEAR} on Helpr`,
-      text: `I ${summary} on @LouisianaHelpr this year! 🎉`,
+      // FTU-0647: the site is in the words (no `url`, see above), so a friend who sees it can find us.
+      text: `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`,
       dialogTitle: SEASON.isYearEnd ? "Share your Helpr Wrapped" : "Share your Helpr year",
     });
     if (outcome === "failed") {

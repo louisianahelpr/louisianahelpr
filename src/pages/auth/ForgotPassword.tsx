@@ -222,7 +222,7 @@ const ForgotPassword = () => {
               </span>
               {" "}{t("forgot.sentTail")}
             </p>
-            <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {t("forgot.spamHint")}
             </p>
             {/* Signup-confusion 11-19: the neutral line above never says whether the address has an account, so the
@@ -234,7 +234,7 @@ const ForgotPassword = () => {
               </Link>
             </p>
             {/* F260a (audit 11-10): a person whose reset email never comes had no way on but waiting. */}
-            <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-forgot-support="">
+            <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-forgot-support="">
               {t("forgot.stillNothing")}{" "}
               <Link to={`/support?topic=login&subject=${encodeURIComponent(wordInLang("fd.sub.resetEmail", "My password reset email didn’t arrive"))}`} className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
                 {t("forgot.contactSupport")}

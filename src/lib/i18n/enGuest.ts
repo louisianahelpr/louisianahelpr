@@ -13,7 +13,7 @@ export const enGuest = {
   "g.makeOffer": "Make offer",
   "g.buyNow": "Buy now",
   "g.signUpAsk": "Sign up to ask for it",
-  "g.trades": "Sign in and list an item to offer a trade.",
+  "g.trades": "Log in and list an item to offer a trade.",
   "g.want.offer": "Log in to see your offer",
   "g.want.order": "Log in to see your order",
   "g.want.sales": "Log in to see your sales",

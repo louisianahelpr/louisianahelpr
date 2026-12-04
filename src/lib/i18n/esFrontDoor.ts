@@ -231,9 +231,9 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.ban.suspBody": "Su cuenta está suspendida mientras la revisamos.",
   "fd.ban.reason": "Motivo",
   "fd.ban.until": "Suspendida hasta",
-  "fd.ban.appealLine": "Si cree que su cuenta se suspendió por error, escriba a nuestro equipo de soporte con el correo de su cuenta y revisaremos su caso.",
+  "fd.ban.appealLine": "Si cree que nos equivocamos, escriba a nuestro equipo con el correo de su cuenta y lo revisaremos de nuevo.",
   "fd.ban.contactSupport": "Contactar a soporte",
-  "fd.ban.rules": "Ver las Reglas de la plataforma",
+  "fd.ban.rules": "Lea las reglas de la comunidad",
   "fd.ban.loggingOut": "Cerrando sesión…",
   "fd.ban.logOut": "Cerrar sesión",
   "fd.ban.delete": "Eliminar cuenta",
@@ -303,4 +303,5 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.appTitle": "Su correo está confirmado",
   "fd.pend.appBody": "Vuelva a la app de Louisiana Helpr para terminar.",
   "fd.pend.appOpen": "Abrir la app",
+  "fd.ban.replyPromise": "Por lo general respondemos en unas pocas horas.",
 };

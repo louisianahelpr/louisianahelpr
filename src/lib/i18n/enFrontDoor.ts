@@ -249,9 +249,9 @@ export const enFrontDoor = {
   "fd.ban.suspBody": "Your account has been suspended pending review.",
   "fd.ban.reason": "Reason",
   "fd.ban.until": "Suspended until",
-  "fd.ban.appealLine": "If you believe your account was suspended in error, contact our support team with your account email and we’ll review your case.",
+  "fd.ban.appealLine": "If you think we got this wrong, contact our team with your account email and we’ll look again.",
   "fd.ban.contactSupport": "Contact support",
-  "fd.ban.rules": "Review platform Rules",
+  "fd.ban.rules": "Read the community rules",
   "fd.ban.loggingOut": "Logging out…",
   "fd.ban.logOut": "Log out",
   "fd.ban.delete": "Delete account",
@@ -328,6 +328,8 @@ export const enFrontDoor = {
   "fd.pend.appTitle": "You’re confirmed",
   "fd.pend.appBody": "Go back to the Louisiana Helpr app to finish.",
   "fd.pend.appOpen": "Open the app",
+  // FTU-0023: the reply time under the appeal line (the same words as SUPPORT_REPLY_PROMISE).
+  "fd.ban.replyPromise": "We usually answer within a few hours.",
 } as const;
 
 addEnglish(enFrontDoor);

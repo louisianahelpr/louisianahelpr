@@ -32,7 +32,7 @@ describe("F402: a guest's order link says the order is behind a log in", () => {
     expect(screen.getByText("Log in to see your order")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?redirect=" + encodeURIComponent("/declutter?tab=buying&order=o1"));
     expect(screen.getByText("New here?")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign up" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Join free" })).toBeInTheDocument();
     expect(screen.queryByText("Sign up to buy, make offers or sell.")).toBeNull();
   });
 
@@ -55,7 +55,7 @@ describe("F402: a guest's order link says the order is behind a log in", () => {
     show("/declutter?tab=wanted");
     const link = screen.getByRole("link", { name: "Log in to post a Wanted" });
     expect(link).toHaveAttribute("href", "/login?redirect=" + encodeURIComponent("/declutter?tab=wanted"));
-    expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();
     expect(screen.queryByText("New here?")).toBeNull();
     expect(document.querySelector('[data-guest-join="wanted"]')?.className).toContain("text-ds-15");
   });

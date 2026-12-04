@@ -17,7 +17,7 @@ export const enCore = {
   // The guest's way in on the public header and Declutter's guest cards (design audit r2 #37). Boot words, so the
   // public header pays for no extra chunk.
   "g.logIn": "Log in",
-  "g.signUp": "Sign up",
+  "g.signUp": "Join free", // FTU-0165: the header's own words
   "g.joinFree": "Join free",
   // Owner 11-22: the phone header's one auth button (its sign-up screen also carries the Log in link).
   "g.joinOrLogIn": "Join / Log in",

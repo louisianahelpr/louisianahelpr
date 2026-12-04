@@ -27,7 +27,7 @@ import { avatarInitials } from "@/lib/avatarImage";
 import { track, AhaEvent } from "@/lib/analytics";
 
 /** The way-in words that are boot words (enCore), so the public header needs no extra chunk. */
-const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Sign up" } as const;
+const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Join free" } as const;
 /** A guest word in the reader's language (design audit r2 #37), English from enGuest or enCore. */
 const gw = (k: keyof typeof enGuest | keyof typeof CORE_GUEST) =>
   wordInLang(k, k in CORE_GUEST ? CORE_GUEST[k as keyof typeof CORE_GUEST] : enGuest[k as keyof typeof enGuest]);

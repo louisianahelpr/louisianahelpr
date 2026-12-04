@@ -51,6 +51,8 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
   const [editingPet, setEditingPet] = useState<PetProfile | null>(null);
   // Desktop-only: reveal the inline create form in the right pane.
   const [desktopAdding, setDesktopAdding] = useState(false);
+  // FTU-0641: which pet's inline editor is open in the desktop right pane (lifted out of PetDetail).
+  const [desktopEditingId, setDesktopEditingId] = useState<string | null>(null);
   // Mobile-only: which card is expanded in the stacked list.
   const [expandedId, setExpandedId] = useState<string | null>(null);
   // Pet pending removal — gates the destructive delete behind a branded
@@ -152,9 +154,16 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
   // Desktop: select a pet → write ?pet=<id>, close any inline-add mode.
   const selectPetDesktop = (pet: PetProfile) => {
     setDesktopAdding(false);
+    setDesktopEditingId(null);
     const next = new URLSearchParams(searchParams);
     next.set("pet", pet.id);
     setSearchParams(next, { replace: true });
+  };
+
+  // FTU-0641: on desktop the rail pencil opens the pet's inline editor in the right pane (as Add does), not the popup.
+  const editDesktop = (pet: PetProfile) => {
+    selectPetDesktop(pet);
+    setDesktopEditingId(pet.id);
   };
 
   return (
@@ -321,8 +330,9 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
               )}
 
               {!!pets?.length && (
+                // FTU-0643: no scroller of its own; only the page scrolls.
                 <ul
-                  className="max-h-[calc(100dvh-16rem)] overflow-y-auto divide-y"
+                  className="divide-y"
                   style={{ borderColor: "hsl(var(--olivewood) / 0.08)" }}
                 >
                   {pets.map((pet) => (
@@ -331,7 +341,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                         pet={pet}
                         active={activePetId === pet.id && !desktopAdding}
                         onSelect={() => selectPetDesktop(pet)}
-                        onEdit={openEditMobile}
+                        onEdit={editDesktop}
                         onRequestDelete={setPetToDelete}
                         deletePending={deleteMutation.isPending}
                       />
@@ -345,10 +355,8 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
 
           {/* Right pane — active pet detail, inline create form, or empty */}
           <section className="lg:col-span-8 xl:col-span-8 min-w-0">
-            <div
-              className="max-h-[calc(100dvh-10rem)] overflow-y-auto pr-1"
-              style={{ scrollbarGutter: "stable" }}
-            >
+            {/* FTU-0643: no scroller of its own (a long note scrolled inside a box); only the page scrolls. */}
+            <div>
               {desktopAdding && userId && (
                 <div ref={inlineFormRef}>
                   <PetForm
@@ -371,6 +379,8 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                   onSaved={handleSaved}
                   onRequestDelete={setPetToDelete}
                   deletePending={deleteMutation.isPending}
+                  editing={desktopEditingId === activePet.id}
+                  onEditingChange={(on) => setDesktopEditingId(on ? activePet.id : null)}
                 />
               )}
 
@@ -405,7 +415,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
         open={petToDelete !== null}
         onOpenChange={(open) => { if (!open) setPetToDelete(null); }}
         title={petToDelete ? `Remove ${petToDelete.name}?` : "Remove pet?"}
-        description="This can't be undone."
+        description={petToDelete ? wordInLang("acct.pets.removeBody", "This can't be undone. {name}'s care sheet is also removed from any job you attached it to.", { name: petToDelete.name }) : "This can't be undone."}
         primaryLabel="Remove"
         primaryTone="sienna"
         primaryHaptic="warning"

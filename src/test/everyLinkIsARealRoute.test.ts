@@ -59,6 +59,7 @@ const NOT_APP_ADDRESSES: Record<string, string> = {
   "/fonts": "public/fonts/ self-hosted brand font files the emails load (email-templates/styles.ts @font-face), served as files, not an app address",
   "/ti": "Apple MapKit CDN path (cdn.apple-mapkit.com/ti/csr/) that csp-report classifies as vendor noise",
   "/events": "Meta's Conversions API Gateway path (POST /events?cee=... on the pixel's *.on.aws / *.cloud.run hosts) that csp-report classifies as known noise, not an app address",
+  "/profile.php": "Facebook's own profile path (www.facebook.com/profile.php?id=...) that a shop's Facebook link is matched on and rebuilt to (src/lib/shops/links.ts, shop_link_normalize in 20261203192627_shops_social_pages.sql), not an app address",
   "/tr": "the Meta Pixel's www.facebook.com/tr/ endpoint (its blocked form-POST fallback) that csp-report classifies as known noise, not an app address",
 };
 

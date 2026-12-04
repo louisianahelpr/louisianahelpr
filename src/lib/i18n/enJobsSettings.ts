@@ -5,7 +5,6 @@
  * jobsSettingsGroups.tsx word for word (jobsSettingsInSpanish1201.test.tsx checks it).
  */
 import { addEnglish } from "./enRegistry";
-import { wrappedSeasonLabel } from "@/lib/format";
 
 export const enJobsSettings = {
   "jset.pageTitle": "Jobs settings — Helpr",
@@ -33,9 +32,11 @@ export const enJobsSettings = {
   "jset.work-record.desc": "Shareable verified earnings document",
   "jset.job-reminders.label": "Notifications",
   "jset.job-reminders.desc": "Choose which job reminders you get",
-  // FTU-0629: the Wrapped row; its title is the screen's own (it names the year), so it is read, not typed: the same
-  // wrappedSeasonLabel() that TAB_TITLES.wrapped reads (src/lib, never src/pages: libImportsNoPages).
-  "jset.wrapped.label": `Your ${wrappedSeasonLabel().title}`,
+  // FTU-0629: the Wrapped row; its title is the screen's own, "Your 2026 Wrapped" in December and "Your 2026 so far"
+  // the rest of the year (TAB_TITLES.wrapped, wrappedSeasonLabel()). Plain words with {year} (designAuditR2):
+  // JobsSettings.tsx picks the season's line and fills the year.
+  "jset.wrapped.label": "Your {year} Wrapped",
+  "jset.wrapped.labelSoFar": "Your {year} so far",
   "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
 } as const;
 

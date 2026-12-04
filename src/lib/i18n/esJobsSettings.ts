@@ -1,8 +1,5 @@
 /** Spanish for enJobsSettings.ts (audit 12-1 High #9): /jobs/settings. Plain, "usted". */
 import type { enJobsSettings } from "./enJobsSettings";
-import { wrappedSeasonLabel } from "@/lib/format";
-
-const season = wrappedSeasonLabel();
 
 export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.pageTitle": "Ajustes de trabajos — Helpr",
@@ -30,6 +27,7 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.work-record.desc": "Documento verificado de ingresos para compartir",
   "jset.job-reminders.label": "Notificaciones",
   "jset.job-reminders.desc": "Elija qué recordatorios de trabajos recibe",
-  "jset.wrapped.label": season.isYearEnd ? `Su resumen de ${season.year}` : `Su ${season.year} hasta ahora`,
+  "jset.wrapped.label": "Su resumen de {year}",
+  "jset.wrapped.labelSoFar": "Su {year} hasta ahora",
   "jset.wrapped.desc": "Su año en Helpr: trabajos, ganancias y reseñas",
 };

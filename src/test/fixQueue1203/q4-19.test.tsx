@@ -16,7 +16,7 @@
  * @mutate src/components/notificationPreferences/pushDeviceCount.ts |   return (tokenRead.count ?? 0) + (webSubRead.count ?? 0); |   return tokenRead.count ?? 0;
  * @mutate src/components/messages/chatView/ChatComposer.tsx |         {closedAfterFinish && activeConvo.jobId && ( |         {false && (
  * @mutate src/components/messages/chatView/ChatComposer.tsx |         if (hoursLeft === null) return null; |         return null;
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {direct && !isExpired && job.customer_id && ( |       {false && job.customer_id && (
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {direct && !isExpired && job.customer_id ? ( |       {false && job.customer_id ? (
  * @mutate src/lib/expiredListingInThread.ts |   if (status === "pending_approval" && typeof view?.viewerIsPoster === "boolean") { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         <SheetHero title={tr("cp.ht.title")} /> |         <SheetHero title="Agree the handover" />
  * @mutate src/components/messages/chatView/ChatTimeline.tsx | : activeConvo.viewerIsOfferedHelper ? t("msg.offer.emptyAsk") : | : false ? t("msg.offer.emptyAsk") :

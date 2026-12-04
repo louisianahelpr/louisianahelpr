@@ -21,8 +21,8 @@ export const APP_STORE_URL = "https://apps.apple.com/us/app/helpr/id6754470134";
 /**
  * Is the listing live? YES, since Apple released 1.0.4 on 2026-11-19 (Q1289).
  * Every App Store link and badge was hidden while it 404'd (owner, 2026-10-04,
- * Q1124). Footer's Apple chip and ForceUpdateGate's "Update on the App Store"
- * button still render only when this is true, and index.html's Smart App
+ * Q1124). Footer's Apple chip, ForceUpdateGate's "Update on the App Store"
+ * button and the iPhone notifications hint's "Get the app" (useWebPush.ts, FTU-1575) render only when this is true, and index.html's Smart App
  * Banner carries the same id; src/test/appStoreLinksHiddenUntilLive.test.ts
  * holds all three to this flag (and to fastlane's apple_id).
  */

@@ -450,6 +450,10 @@
       "destination": "/api/share?_og=noindex&_id=sponsor"
     },
     {
+      "source": "/rentals",
+      "destination": "/api/share?_og=noindex&_id=rentals"
+    },
+    {
       "source": "/25days",
       "destination": "/api/share?_og=page&_id=25days"
     },

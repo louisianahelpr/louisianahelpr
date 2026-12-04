@@ -79,7 +79,7 @@ describe("FTU-0989 FTU-1270: going online asks for notifications", () => {
     }
     expect(pushAskWords("online")).toEqual({
       title: "Want a ping when a delivery near you is posted?",
-      body: "We'll let you know the moment one comes in while you're online. Change it any time in Settings.",
+      body: "We'll let you know the moment one comes in while you're online. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
     });
     expect(esPushAsk["pushAsk.online.title"]).toMatch(/^¿Quiere un aviso/);
   });

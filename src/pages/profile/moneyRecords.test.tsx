@@ -226,7 +226,8 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     renderAt(<Receipts />, "?tab=receipts&job=other");
     await screen.findByText("Trim the hedges");
     expect(document.querySelector("[data-receipt-detail]")).toBeNull();
-    expect(document.querySelector("[data-receipt-job-missing]")?.textContent).toBe("No card receipt for this job yet.");
+    // FTU-1364 (Q4-24): a gift card can pay a job in full, so the line no longer blames the card.
+    expect(document.querySelector("[data-receipt-job-missing]")?.textContent).toBe("This job hasn't been paid yet.");
   });
 
   // AUD31-55 (lead decision 10-31): a job refunded in full stays on Receipts, "Refunded in full", $0 net; a partly

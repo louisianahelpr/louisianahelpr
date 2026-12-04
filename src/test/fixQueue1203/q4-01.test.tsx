@@ -53,6 +53,7 @@ const { useJobTakeHomeFeeDollars } = await import("@/hooks/useFirstPayoutFee");
 const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
 const { SettingsGroup } = await import("@/components/profile/profileLanding/SettingsSection");
 const { TAB_TITLES } = await import("@/pages/profile/types");
+const { wrappedSeasonLabel } = await import("@/lib/format");
 const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
 const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
 const { enLanding } = await import("@/lib/i18n/enLanding");
@@ -139,10 +140,20 @@ describe("Q4-01 Jobs settings", () => {
     const wrapped = row("wrapped");
     expect(wrapped?.href).toBe("/profile?tab=wrapped");
     expect(wrapped?.label).toBe(TAB_TITLES.wrapped);
-    expect(enJobsSettings["jset.wrapped.label"]).toBe(TAB_TITLES.wrapped);
+    // The dictionary is plain words with {year} (designAuditR2); JobsSettings picks the season's line and fills the year.
+    // Filled for this season it is the screen's title, and both seasons read as TAB_TITLES' formula says.
+    const fillYear = (s: string, y: number) => s.replace("{year}", String(y));
+    const season = wrappedSeasonLabel();
+    expect(fillYear(enJobsSettings[season.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar"], season.year)).toBe(TAB_TITLES.wrapped);
+    for (const d of [new Date(2026, 11, 4), new Date(2026, 5, 1)]) {
+      const s = wrappedSeasonLabel(d);
+      expect(fillYear(enJobsSettings[s.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar"], s.year)).toBe(`Your ${s.title}`);
+    }
+    expect(code("src/pages/jobs/JobsSettings.tsx")).toContain('t(season.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar", { year: season.year })');
     expect(enJobsSettings["jset.wrapped.desc"]).toBe("Your year on Helpr: jobs, earnings and reviews");
     expect(esJobsSettings["jset.wrapped.desc"]).toBe("Su año en Helpr: trabajos, ganancias y reseñas");
-    expect(esJobsSettings["jset.wrapped.label"]).toMatch(/^Su /);
+    expect(esJobsSettings["jset.wrapped.label"]).toBe("Su resumen de {year}");
+    expect(esJobsSettings["jset.wrapped.labelSoFar"]).toBe("Su {year} hasta ahora");
   });
 
   it("V-148: on desktop the row title is 16px, its line 14px and darker, the group label 12px", () => {

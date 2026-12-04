@@ -19,7 +19,7 @@ import { readPushPermission, waitForNoModal } from "@/lib/pushPermissionNudge";
 import { isNativeIos, isNativePlatform } from "@/lib/nativeInit";
 import { hasWebPushApis, isIosOutsideHomeScreen, subscribeWebPushOnUse } from "@/lib/webPushSupport";
 import { JOB_ACTION_EVENT } from "@/hooks/useNotificationPermissionPrompt";
-import { APP_STORE_URL } from "@/lib/appStore";
+import { APP_STORE_LISTING_LIVE, APP_STORE_URL } from "@/lib/appStore";
 
 /**
  * The explainer sheet's module, loaded at the ask (Builder 2, 11-15). SessionManager mounts this hook on every page,
@@ -57,7 +57,8 @@ export function webPushAskKind(now: number = Date.now()): "ask" | "home_screen" 
   const last = Number(safeStorage.getItem(WEB_PUSH_ASKED_KEY) ?? 0);
   if (Number.isFinite(last) && last > 0 && now - last < WEB_PUSH_ASK_COOLDOWN_MS) return null;
   if (hasWebPushApis()) return Notification.permission === "default" ? "ask" : null;
-  return isIosOutsideHomeScreen() ? "home_screen" : null;
+  // FTU-1575: the iPhone hint's "Get the app" opens the App Store listing, so it shows only while the listing is live (Q1124).
+  return APP_STORE_LISTING_LIVE && isIosOutsideHomeScreen() ? "home_screen" : null;
 }
 
 /** One ask at a time: a Sell a bunch publishes several items in a row, each offering the ask (PUSH-REACH). */

@@ -17,6 +17,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { JOBS_SETTINGS_GROUPS } from "@/components/profile/profileLanding/jobsSettingsGroups";
+import { wrappedSeasonLabel } from "@/lib/format";
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
 vi.mock("@/integrations/supabase/client", async () => (await import("@/test/helpers/emptySupabaseClient")).emptySupabaseModule());
@@ -33,6 +34,13 @@ const draw = () => {
   return document.body.textContent ?? "";
 };
 const ROWS = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items);
+/** A row's English title from the dictionary. Wrapped's names the year (FTU-0629): this season's line, year filled in. */
+const enLabel = (key: string) => {
+  const dict = enJobsSettings as Record<string, string>;
+  if (key !== "wrapped") return dict[`jset.${key}.label`];
+  const season = wrappedSeasonLabel();
+  return dict[season.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar"].replace("{year}", String(season.year));
+};
 
 describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
   it("English: every head, row and line exactly as jobsSettingsGroups.tsx", () => {
@@ -42,7 +50,7 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     for (const r of ROWS) {
       expect(text).toContain(r.label);
       expect(text).toContain(r.desc);
-      expect((enJobsSettings as Record<string, string>)[`jset.${r.key}.label`], r.key).toBe(r.label);
+      expect(enLabel(r.key), r.key).toBe(r.label);
       expect((enJobsSettings as Record<string, string>)[`jset.${r.key}.desc`], r.key).toBe(r.desc);
     }
     expect(text).toContain("Jobs settings");

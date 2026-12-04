@@ -99,6 +99,8 @@ const NOINDEX = {
   "/payment-success": "post-checkout receipt screen, bound to one session",
   "/unsubscribe": "email opt-out step; needs the signed link from one email (Q1655)",
   "/sponsor": "25 Days sponsor page: reached from pitch emails, dark behind the sponsor_25days switch",
+  // FTU-0903: /rentals answers a signed-out visitor (an old or shared link) with Coming soon instead of a log-in wall.
+  "/rentals": "Homes is closed behind the hidden 'rentals' switch: a signed-out visitor sees only Coming soon (FTU-0903)",
 };
 
 /**

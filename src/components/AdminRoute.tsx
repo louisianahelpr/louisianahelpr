@@ -98,7 +98,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     return (
       <div className="min-h-screen flex bg-premium-page">
         <ErrorState
-          title={w("adm.gate.title", "We couldn’t open this page.")}
+          title={w("adm.gate.loadFail", "We couldn’t open this page.")}
           body={w("adm.gate.body", "Check your connection and try again.")}
           retryDisabled={retrying}
           retryLabel={retrying ? w("adm.gate.retrying", "Trying again…") : w("adm.gate.retry", "Try again")}

@@ -125,7 +125,7 @@ describe("FTU-1270: taking a delivery asks for notifications", () => {
   it("FTU-1270: the 'delivery' ask has its own words in English and Spanish", () => {
     expect(pushAskWords("delivery")).toEqual({
       title: "Want a ping about this delivery?",
-      body: "We'll let you know if the pickup time changes or the seller messages you. Change it any time in Settings.",
+      body: "We'll let you know if the pickup time changes or the seller messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
     });
     expect(esPushAsk["pushAsk.delivery.title"]).toMatch(/^¿Quiere un aviso/);
     expect(esPushAsk["pushAsk.delivery.body"]).toContain("Ajustes");

@@ -225,7 +225,7 @@ export const enPublic = {
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",
   // FTU-1140 (fix queue 12-03): AdminRoute's card when the role lookup fails. Members can see it too.
-  "adm.gate.title": "We couldn’t open this page.",
+  "adm.gate.loadFail": "We couldn’t open this page.",
   "adm.gate.body": "Check your connection and try again.",
   "adm.gate.retry": "Try again",
   "adm.gate.retrying": "Trying again…",

@@ -31,4 +31,6 @@ export const enDeclTodos = {
   "dt.pickWho": "Pick who gets {item}",
   "dt.freeAsked": "Free · {n} asked",
   "dt.pick": "Pick",
+  // DEC-095: the seller's offer to the people who saved an item is an offer, never a counter (the saver made none).
+  "dt.saverOffer": "Answer the seller's {amount} offer",
 } as const;

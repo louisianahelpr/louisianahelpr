@@ -87,6 +87,12 @@ export const enDeclOffers = {
   "dof.hideClosed": "Hide closed offers",
   "dof.showClosed1": "Show {n} closed offer from the last 30 days",
   "dof.showClosedN": "Show {n} closed offers from the last 30 days",
+  // DEC-095 (Declutter deep audit 12-03): one card for an offer sent to the people who saved an item, and a saver's
+  // "Say no" that never calls the seller's offer a counter.
+  "dof.saverGroup": "Your offer to {n} people who saved it",
+  "dof.saverSaidNo": "{n} said no",
+  "dof.saverWho": "See who got it",
+  "dof.noSaverOffer": "\"{title}\": the seller's offer ends. Nothing is charged.",
 } as const;
 
 addEnglish(enDeclOffers);
